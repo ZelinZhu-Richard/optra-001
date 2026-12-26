@@ -167,7 +167,7 @@ function guidance(dt){
  let target=trackedPoint(),obj='',cap='',call='',icon=m?String(MAIL.indexOf(m)+1):'✦';
  const sayKey=(k,t,action)=>`<kbd>${key(k,t)}</kbd> ${action}`;
  const jump=()=>sayKey('Space','Jump','Jump');
- if(passage){show('pRoll',false);show('pCast',false);return guideCall(passage,dt,sayKey);}
+ if(passage){$('pRun').classList.remove('swooping','gold');$('taskHint').classList.remove('catching','golden');show('pRoll',false);show('pCast',false);return guideCall(passage,dt,sayKey);}
  const page=isHeronZone()?pageView(unsent,sayKey):null;
  if(page)({target,obj,cap,call,icon}=page);
  else if(trial){
@@ -306,7 +306,7 @@ function guidance(dt){
      sayKey('F','Match','Burn through the string above the parcel');
   }else if(readyGrate()?.site===LOFT_HEAT)call=P.matches?sayKey('F','Match','Light the chimney'):'Find a red matchbook or climb the chimney';
   else if(P.state==='glide'&&trip.thermal>0&&!said.flying)call=sayKey('W A S D','Move','Steer your letter');
-  else if(P.state==='glide'&&STAT.glide>28&&!said.flying){said.flying=1;say(key('Shift to dive. Space folds the letter.','Tap Dive to descend. Shut folds the letter.'),4);}
+  else if(P.state==='glide'&&STAT.glide>28&&!said.flying){said.flying=1;say(canUseGifts()?key('Shift dives. Release over land on green to swoop.','Tap Dive while moving, then Lift on green to swoop.'):key('Shift to dive. Space folds the letter.','Tap Dive to descend. Shut folds the letter.'),4.6);}
   else if(canBarrel()&&rollReady()&&!said.airRoll){said.airRoll=1;say(key('Steer and press Z for a burst of speed.','Steer and tap Roll for a burst of speed.'),4);}
   else if(feathersLeft()&&P.state==='glide'&&!said.feather&&trip.tailwind<=0){said.feather=1;say(key('R calls a Tailwind.','Tap Gust to call a Tailwind.'),4);}
   else if(tideOpen()&&!said.skiff&&!journal.sea.launches&&P.state==='ground'&&!P.carry&&sayT<=0&&noteT<=0&&pendingFestival<=0){
@@ -335,7 +335,10 @@ function guidance(dt){
  if(P.state==='climb'&&P.rainGrip)call='Rainstitch  ·  Holding fast';
  if(touchUI){
    show('pRun',!loftedSkiff());show('pJump',true);
-   setText('pRun',isSailing()?'Trim':P.state==='glide'?hasEmbers()?'Boost':'Dive':'Run');
+   const flare=!!trip.swoop?.armed&&canSwoop();
+   setText('pRun',isSailing()?'Trim':P.state==='glide'?hasEmbers()?'Boost':flare?'Lift':'Dive':'Run');
+   $('pRun').classList.toggle('swooping',flare);
+   $('pRun').classList.toggle('gold',flare&&trip.swoop.depth<=swoopLow);
    const handsFree=P.state==='ground'||P.state==='air'&&!loftedSkiff();
    show('pUse',!!(handsFree||P.match>0||P.carry||canSkip()));
    show('pGrab',!!(page&&byFold()||handsFree||P.carry||P.state==='swim'||isSailing()||canBeat()||activeDelivery()));
@@ -359,6 +362,13 @@ function guidance(dt){
     if(sayT>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';}
     call=touchUI?sayKey('Space','Jump',bellInTune(bellPhase())?'Now':'On gold'):'';
  }
+ const catchLine=swoopCall();
+ if(catchLine){
+   if(sayT>0){$('say').classList.remove('on');sayT=0;sayLast='';}
+   call=catchLine;
+ }
+ $('taskHint').classList.toggle('catching',!!catchLine&&!!trip.swoop?.armed);
+ $('taskHint').classList.toggle('golden',!!catchLine&&trip.swoop.depth<=swoopLow);
  if(callKey!==call){callKey=call;$('taskHint').innerHTML=call;}
  if(objectiveKey!==cap+obj){objectiveKey=cap+obj;$('objective').innerHTML=obj?`<small>${cap}</small><strong>${obj}</strong>`:'';}
  if(target===LAMP&&STAT.done&&adv)target=null;

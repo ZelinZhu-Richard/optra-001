@@ -9,14 +9,14 @@ const fallLeaves=(()=>{
  m.setColorAt(0,c);m.instanceColor.setUsage(THREE.DynamicDrawUsage);
  m.count=0;
  const R=rng(1217),bits=[],local=[];
- let beat=0,step=0,check=0,x0=0,z0=0;
+ let rustle=0,beat=0,step=0,check=0,x0=0,z0=0;
  function loose(x,y,z,vx,vy,vz,ink,size){
    if(bits.length>=limit)return;
    bits.push({x,y,z,vx,vy,vz,ink,size,age:0,life:3.4+R()*6.7,
     phase:TAU*R(),sink:.74+R()*.72,spin:R()*5-2.5,pitch:0,yaw:R()*TAU,roll:R()-.5,rest:false});
  }
  function clear(){
-    bits.length=0;m.count=0;step=beat=check=0;
+    bits.length=0;m.count=0;rustle=step=beat=check=0;
  }
  function aroundEye(dt){
    const v=camera.position;
@@ -42,6 +42,23 @@ const fallLeaves=(()=>{
      const rate=(.65+Math.min(7,local.length*.245))*(.61+SKY.u*.068);
      beat+=Math.max(.068,1/rate)*(CALM?2.8:1);
    }else if(!local.length)beat=0;
+   if(!CALM&&mode==='play'&&turnAir.count&&P.speed>5.34){
+      rustle-=dt;
+      if(rustle<=0){
+         // Only peel leaves off a crown the flying corner actually grazes.
+         const tips=turnAir.tip.p;
+         branches: for(const [b,k] of local)for(let i=0;i<=3;i+=3){
+            const dx=tips[i]-b.x,dy=tips[i+1]-b.y-b.r*.34,dz=tips[i+2]-b.z;
+            if(dx*dx+dy*dy+dz*dz>(.4*b.r+.72)**2)continue;
+            for(let n=0;n<6;n++){
+               const x=tips[i]+R()-.5,z=tips[i+2]+R()-.5;
+               loose(x,tips[i+1]+R()-.5,z,P.vx*.183+R()-.5,.21+R(),P.vz*.183+R()-.5,
+                 treePalette[k][R()>.31?6:7],.11+.14*R());
+            }
+            rustle=.148;break branches;
+         }
+      }
+   }
    if(mode!=='play'||P.state!=='ground'||P.speed<2.1||CALM)return;
    step+=dt*P.speed;
    if(step<1.53)return;
@@ -61,7 +78,7 @@ const fallLeaves=(()=>{
    if(dt>0){
       aroundEye(dt);shake(dt);
       for(let i=bits.length-1;i>=0;i--){
-        const b=bits[i];if(!moveFolioLeaf(b,dt,t))bits.splice(i,1);
+        const b=bits[i];if(!moveFolioLeaf(b,dt,t,drawSlipstream.stir(b)))bits.splice(i,1);
       }
    }
    m.count=0;

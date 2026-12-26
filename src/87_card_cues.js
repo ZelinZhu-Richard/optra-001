@@ -1,12 +1,12 @@
 /* Prompts follow the simulation. A shared or re-flown tape may have
    different opportunities, including no fire or no flock within reach. */
 function cardCue(a){
- const s=a.score,sea=a.index===2,silk=a.index===3,d=cardDesk;
+ const s=a.score,sea=a.index===2,silk=a.index===3,swallow=a.act.id==='swallow',d=cardDesk;
  const live=d.armed||d.manual,buttons=touchUI&&!padUI;
  const jump=padUI?'A':'Space',use=padUI?'X':'F',key=(button,verb)=>buttons?verb:'<b>'+button+'</b> '+verb;
  const now=a.tick,done=now===a.act.length;
  let value,prompt,hot=false,verb='Jump',facts,gap=0;
- const result=silk?(s.gold?'Golden release':s.stamps===3?'Silk flight':''):a.index===0?s.stamps===3?'Wingtip catch':'Swift caught':sea?
+ const result=swallow?(s.gold===3?'Three gold swoops':s.stamps===3?'Swallow flight':s.low?'Gold swoop':'Swoop'):silk?(s.gold?'Golden release':s.stamps===3?'Silk flight':''):a.index===0?s.stamps===3?'Wingtip catch':'Swift caught':sea?
     ['','First skip','Second skip','Three skips'][s.stamps]:s.stamps===3?'Above the Flue':s.stamps===2?'Halfway up':'Lift off';
  if(a.index===0){
     const b=paperBird.flight,k=b.leads[0];gap=Math.max(0,k.dist-wingCall);
@@ -18,6 +18,21 @@ function cardCue(a){
     const sheet=+k.page?.name.at(-1);
     facts=['Wing contact',['Speed',b.speed.toFixed(1)+' m/s'],['Reach',wingCall+' m'],
        [s.stamps?'At contact':'Separation',k.dist.toFixed(1)+' m'],['Closest fold',sheet?(k.page.side<0?'L':'R')+' '+sheet:'Far away']];
+ }else if(swallow){
+    const q=trip.swoop,rise=q&&q.tick<swoopTicks,dive=!!IN.sprint;
+    const height=Math.max(0,P.y-groundAt(P.x,P.z));
+    hot=!!q?.armed;
+    const gold=hot&&q.depth<=swoopLow;
+    verb=dive?'Lift':'Dive';
+    value=s.stamps+' / 3 swoops';
+    prompt=P.state!=='glide'?'Rewind before you touch down':
+       s.stamps>=3?'Let the wing carry you':
+       hot?key(jump,gold?'Lift now  ·  Gold':'Lift now'):
+       dive?'Wait for green':rise&&q.tick<88?'Ride the updraft':
+       now<156?'Let the heat lift you':key(jump,'Dive');
+    facts=['The wing',['Clearance',height.toFixed(1)+' m'],
+       ['Speed',Math.hypot(P.vx,P.vy,P.vz).toFixed(1)+' m/s'],
+       ['Best rise',s.high.toFixed(1)+' m'],['Gold',String(s.gold||0)+' / 3']];
  }else if(silk){
     const q=lineRide,held=onSilkLine(),target=silkTarget(),ready=q.mask===7;
     const speed=Math.hypot(P.vx,P.vy,P.vz);
@@ -62,7 +77,7 @@ function cardCue(a){
     prompt=s.stamps===3?(d.own?'Save this flight as a postcard':'Try the crucial moment in slow motion'):'Rewind to try a different line';
     hot=false;
  }else if(d.armed){
-    prompt=buttons?(silk?(lineRide.mask===7?'Tap '+verb:onSilkLine()?'Tap Next or Glide':'Tap Cast'):'Steer, tap or press play'):silk?(padUI?'X cast  ·  A glide':'X cast  ·  Space glide  ·  P resume'):padUI?'Steer with the stick  ·  A to '+verb.toLowerCase():
+    prompt=swallow?hot?key(jump,'Lift now'):IN.sprint?'Press play, then lift on green':key(jump,'Dive when ready'):buttons?(silk?(lineRide.mask===7?'Tap '+verb:onSilkLine()?'Tap Next or Glide':'Tap Cast'):'Steer, tap or press play'):silk?(padUI?'X cast  ·  A glide':'X cast  ·  Space glide  ·  P resume'):padUI?'Steer with the stick  ·  A to '+verb.toLowerCase():
        a.index===1?'F match  ·  Space jump or glide  ·  P resume':'WASD steer  ·  Space '+verb.toLowerCase()+'  ·  P resume';
  }else if(d.manual&&now-a.score.hit>177&&s.stamps===3)prompt=buttons?'Rewind to try again':padUI?'Hold LT to rewind':'Hold R to rewind';
  else if(!live&&!d.running)prompt=d.foreign?'Play their route or take over':'Drag the timeline or take over';
@@ -77,7 +92,12 @@ function cardInfo(){
  show('cardStick',touch);show('cardJump',touch);show('cardFire',touch&&(a.index===1||a.index===3&&lineRide.mask!==7));
  setText('cardJump',verb);setText('cardFire',a.index===3?(onSilkLine()?'Next':'Cast'):P.match>0?'Throw':'Strike');
  setText('cardResult',result);setText('cardReading',value);
+ const ready=hot&&a.act.id==='swallow';
  $('cardPrompt').classList.toggle('hot',hot);
+ for(const id of ['cardJump','cardPrompt']){
+    $(id).classList.toggle('wingReady',ready);
+    $(id).classList.toggle('wingGold',!!(ready&&trip.swoop?.depth<=swoopLow));
+ }
  if(d.latest!==prompt){d.latest=prompt;$('cardPrompt').innerHTML=prompt;}
  const pres=$('cardPlay');
  const label=watch?'Pause':end?'Replay':'Play';
@@ -88,7 +108,7 @@ function cardInfo(){
  const time=cardClockAt(a.tick);
  $('cardSeek').value=String(a.tick);$('cardSeek').setAttribute('aria-valuetext',time);
  $('cardTicks').style.setProperty('--head',100*a.tick/a.act.length+'%');
- setText('cardLabel',d.rewind?'Rewind':d.armed?'Ready':d.manual?(d.slow>0?'Slow motion':'In control'):d.foreign?'Received':d.own?'Your flight':'Pilot’s run');
+ setText('cardLabel',d.rewind?'Rewind':d.armed?'Ready':d.manual?(d.slow>0||ready&&a.score.stamps<3?'Slow motion':'In control'):d.foreign?'Received':d.own?'Your flight':'Pilot’s run');
  setText('cardClock',time+' / '+cardClockAt(a.act.length).slice(0,-2));
  setText('cardTake',d.manual||d.armed?'Watch run':end?'Try it':'Take over');
  $('cardTake').classList.toggle('taken',d.manual||d.armed);

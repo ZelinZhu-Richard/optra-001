@@ -136,8 +136,12 @@ function groundShadow(){
    Tuck's glider. Its page starts almost blank; the route inks itself in as you go. */
 const page = document.createElement('canvas'); page.width = page.height = 512; const pageTex = new THREE.CanvasTexture(page); pageTex.colorSpace = THREE.SRGBColorSpace; pageTex.anisotropy = 4;
 const letter = (() => {
-  const nx = 12, nz = 8, W = 3.3, D = 2.35, g = new THREE.PlaneGeometry(W, D, nx, nz).rotateX(-Math.PI / 2).toNonIndexed(), base = g.attributes.position.array.slice(), m = new THREE.MeshLambertMaterial({ map: pageTex, side: THREE.DoubleSide, flatShading: true, emissive: 0xffffff, emissiveMap: pageTex, emissiveIntensity: .14 }), mesh = new THREE.Mesh(g, m); mesh.castShadow = true; mesh.frustumCulled = false; const grp = new THREE.Group(); grp.add(mesh); grp.position.y = 1.98; TK.root.add(grp);
-  return { grp, mesh, base, W, D, open: 0, roll: 0, pitch: 0 };
+  const nx = leafNX, nz = leafNZ, W = leafWidth, D = leafChord, g = new THREE.PlaneGeometry(W, D, nx, nz).rotateX(-Math.PI / 2).toNonIndexed(), base = g.attributes.position.array.slice(), m = canopyPaper(pageTex), mesh = new THREE.Mesh(g, m); mesh.castShadow = true; mesh.frustumCulled = false; const grp = new THREE.Group(); grp.add(mesh); grp.position.y = 1.98; TK.root.add(grp);
+  const pressure=new THREE.BufferAttribute(new Float32Array(base.length/3),1);
+  g.attributes.position.setUsage(THREE.DynamicDrawUsage);
+  g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),3.6);
+  g.setAttribute('aPressure',pressure.setUsage(THREE.DynamicDrawUsage));
+  return {grp,mesh,base,W,D,open:0,roll:0,pitch:0,table:leafTable(base),sheet:makeCanopy(),yaw:null,bank:0};
 })();
 // The four cords share one mesh. Attach one end in hand space, the
 // other to a vertex of the changing canopy, including during a roll.
@@ -180,14 +184,39 @@ const drawBridle=(()=>{
    attr.needsUpdate=true;
  };
 })();
-function foldLetter(dt, t) {
-  const L = letter, want = P.state === 'glide' ? 1 : 0; L.open = want ? Math.min(1, L.open + dt * 5.2) : Math.max(0, L.open - dt * 6.5); L.grp.visible = L.open > .01; if (!L.grp.visible) return; const o = L.open, e = o < 1 ? 1 - Math.pow(1 - o, 3) * Math.cos(o * 5) : 1, a = L.mesh.geometry.attributes.position, b = L.base, sp = Math.hypot(P.vx - P.air.x, P.vz - P.air.z), lift = clamp(P.air.y * .05, 0, .5), soak = P.wet;
-  const beat=beatPose()*(CALM?.36:1);
-  for (let i = 0; i < b.length; i += 3) { const u = b[i] / L.W * 2, v = b[i + 2] / L.D * 2; let y = (1 - u * u) * (.26 + lift) * (1 - soak * .4) + Math.cos(v * 1.4) * .1 - Math.abs(u) * Math.abs(u) * .1; y += Math.sin(t * 14 + v * 3 + u * 2) * .022 * (1 + sp * .12) * (.4 + Math.max(0, v)); y += (1 - e) * .5 * Math.abs(Math.sin((u + 1) * 3.14 * 2)); y -= soak * .2 * Math.abs(u); const foldK=inChoir()?passage.swoop*ss(.4,1,Math.abs(u)):0;
-    const feather=ss(.32,1,Math.abs(u));
-    a.array[i] = b[i] * lerp(.12, 1, e)*(1-.348*foldK-.194*feather*beat*beat);
-    a.array[i + 1] = y+.704*foldK+1.174*beat*feather; a.array[i + 2] = b[i + 2] * lerp(.45, 1, e); } a.needsUpdate = true;
-  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), side = (P.vx * -fz + P.vz * fx); L.roll = damp(L.roll, clamp(-side * .055, -.45, .45), 5, dt); L.pitch = damp(L.pitch, clamp(.24 - P.dive * .75 - P.flare*.298 + P.vy * .012, -.6, .42), 5, dt); L.grp.rotation.set(L.pitch, 0, L.roll); drawBridle();
+function closeFolds(){
+ const L=letter;
+ drawSlipstream.clear();L.sheet.initialized=false;L.yaw=null;L.roll=L.pitch=L.bank=0;
+}
+function foldLetter(dt) {
+ const L=letter,s=L.sheet;
+ const want=P.state==='glide';
+ L.open=want?Math.min(1,L.open+dt*5.2):Math.max(0,L.open-dt*6.5);
+ L.grp.visible=L.open>.01;
+ if(!L.grp.visible){closeFolds();return;}
+ const o=L.open,e=o<1?1-Math.pow(1-o,3)*Math.cos(o*5):1;
+ const a=L.mesh.geometry.attributes,beat=(beatPose()+.443*swoopPose())*(CALM?.36:1);
+ const bank=L.yaw===null||dt>.15||dt<=0?0:clamp(angDiff(P.yaw,L.yaw)/dt,-5,5);
+ L.yaw=P.yaw;
+ const slip=(P.vx-P.air.x)*Math.cos(P.yaw)-(P.vz-P.air.z)*Math.sin(P.yaw);
+ const instant=dt>.15||!s.initialized;
+ const g=instant?1:dt;
+ L.bank=damp(L.bank,bank,6.3,g);
+ const roll=.105*L.bank+.024*slip+(s.initialized?.012*s.draft:0);
+ L.roll=damp(L.roll,clamp(roll,-.57,.57)*(CALM?.46:1),7.93,g);
+ L.pitch=damp(L.pitch,clamp(.241-P.dive*.694-P.flare*.269+P.vy*.011+swoopPose()*.129,-.57,.492),5.16,g);
+ L.grp.rotation.set(L.pitch,0,L.roll);
+ if(dt>0||!s.initialized){
+    L.grp.updateWorldMatrix(true,false);
+    readCanopy(s,L.grp.matrixWorld.elements,P,airAt,CALM);
+    advanceCanopy(s,dt);
+ }
+ const surface=wingGlass.active?wingGlass.study.sheet:s;
+ pressLeaf(surface,L.table,a.position.array,e,beat,inChoir()?passage.swoop:0);
+ for(let i=0;i<L.table.length;i++)a.aPressure.array[i]=surface.load[L.table[i]/3];
+ a.position.needsUpdate=a.aPressure.needsUpdate=true;
+ L.mesh.material.userData.u.uPageWeather.value.set(surface.soak,ss(0,12,P.air.hot),P.flare,ss(4,25,s.airspeed));
+ drawBridle();
 }
 
 /* ---------- posing ---------- */
@@ -207,7 +236,17 @@ function poseTuck(dt, t) {
     w.lLx=.586-lean*.47+flex;w.lRx=-.441+flex*.47;
     w.kL=-.68;w.kR=-1.19;
   } else if (st === 'air') { const up = P.vy > 0; w.lLx = up ? .9 : .5 + S(t * 9) * .3; w.lRx = up ? -.1 : .1 - S(t * 9) * .3; w.kL = -1; w.kR = -.7; w.aLz = up ? -.7 : -1.7 + S(t * 12) * .2; w.aRz = up ? .7 : 1.7 - S(t * 12) * .2; w.tx = up ? -.12 : .05; }
-  else if (st === 'glide') { rate = 10; w.aLx = w.aRx = 3.094; w.aLz = -.451; w.aRz = .451; w.eL = w.eR = .26; const b = clamp(sp / 12, 0, 1); w.bx = -.16 - .5 * b - P.dive * .5 - P.flare*.43; w.lLx = -.2 - .3 * b + S(t * 2.4) * .12; w.lRx = -.2 - .3 * b - S(t * 2.4) * .12; w.kL = -.35 - .2 * S(t * 2); w.kR = -.3; w.hx = .35 * b; w.bz = letter.roll * .8; }
+  else if (st === 'glide') { rate = 10; w.aLx = w.aRx = 3.094; w.aLz = -.451; w.aRz = .451; w.eL = w.eR = .26; const b = clamp(sp / 12, 0, 1); w.bx = -.16 - .5 * b - P.dive * .5 - P.flare*.43; w.lLx = -.2 - .3 * b + S(t * 2.4) * .12; w.lRx = -.2 - .3 * b - S(t * 2.4) * .12; w.kL = -.35 - .2 * S(t * 2); w.kR = -.3; w.hx = .35 * b; w.bz = letter.roll * .8;
+    const rise=swoopPose(),bank=letter.roll,draw=clamp(bank*1.98,-1,1);
+    // Tug the inside cord, look into the bank, and let the boots follow.
+    w.aLx+=.39*Math.max(0,draw);w.aRx-=.39*Math.max(0,-draw);
+    w.eL+=.36*Math.max(0,draw);w.eR+=.36*Math.max(0,-draw);
+    w.lLz=bank*.555-.103;w.lRz=bank*.555+.103;
+    w.lLx+=.61*rise+.18*draw;w.lRx+=1.121*rise-.18*draw;
+    w.kL-=1.34*rise;w.kR-=1.05*rise;
+    w.bx+=.433*rise;w.hx-=.43*rise;
+    w.hy=.37*draw;w.ty=.135*draw;
+  }
   else if (st === 'hang') { w.aLx = w.aRx = 3.05; w.aLz = .14; w.aRz = -.14; w.eL = w.eR = .05; w.bx = S(t * 1.7) * .1; w.bz = S(t * 1.3) * .1; w.lLx = S(t * 1.7) * .2; w.lRx = S(t * 1.7 + .5) * .2; w.kL = w.kR = -.25; w.hx = .3; }
   else if (st === 'climb') { const v = P.vy + 0, mv = Math.hypot(P.vx, P.vy, P.vz); POSE.cph += dt * (mv * 2.6); const p = POSE.cph, m = mv > .1 ? 1 : .35, lp = P.leap > 0; w.bx = -clamp(P.wny, -.4, .62) * .9 - .06; w.aLx = lp ? 3 : 2.5 + S(p) * .5 * m; w.aRx = lp ? 3 : 2.5 - S(p) * .5 * m; w.eL = .5 - S(p) * .35 * m; w.eR = .5 + S(p) * .35 * m; w.lLx = lp ? -.2 : 1 - S(p) * .5 * m; w.lRx = lp ? -.2 : 1 + S(p) * .5 * m; w.kL = lp ? -.2 : -1.45 + S(p) * .4 * m; w.kR = lp ? -.2 : -1.45 - S(p) * .4 * m; w.lLz = -.28; w.lRz = .28; w.by = -.06 + Math.abs(S(p)) * .05; w.hx = .35; if (P.mantle) { w.aLx = w.aRx = 1.2; w.eL = w.eR = .9; } if (P.slick > .4) { w.aLz = -.4 + S(t * 20) * .1; w.aRz = .4 - S(t * 20) * .1; } }
   else if (st === 'swim') { POSE.ph += dt * (2.5 + sp * 1.4); const p = POSE.ph; w.bx = -1.12; w.by = .3; w.aLx = 1.6 + S(p) * 1.5; w.aRx = 1.6 - S(p) * 1.5; w.lLx = S(p * 2) * .4; w.lRx = -S(p * 2) * .4; w.kL = w.kR = -.25; w.hx = .9; w.tz = S(p) * .16; if (sp < .6) { w.bx = -.45; w.by = .12; } }

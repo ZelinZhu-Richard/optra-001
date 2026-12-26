@@ -17,6 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c74428'/%3E%3Cpath d='M3 17L29 6 18 27 14 19 24 10 11 18Z' fill='%23fff6d7'/%3E%3C/svg%3E">
 <style>/*STYLES*/
+
 </style>
 </head>
 <body class="folding">
@@ -659,12 +660,14 @@
 <dialog id="printDesk" class="sheet" aria-label="Postcard album">
  <div class="row spread"><span class="cap">Living postcards</span><button id="printClose" class="round" aria-label="Close album"><svg><use href="#iX"/></svg></button></div>
  <img id="printPhoto" hidden alt="Your frame from Deckle"/>
+ <video id="albumPreview" hidden controls playsinline preload="metadata" aria-label="Movie of this flight"></video>
+ <progress id="albumMeter" hidden aria-label="Making the movie" max="1"></progress>
  <p id="printLine" role="status">Folding the postcard…</p>
  <div class="row" id="printOptions">
-    <button id="printSave" class="go">Save PNG</button><button id="printShare" class="alt">Copy link</button>
-    <button id="printOpen" class="alt">Open PNG</button><input type="file" id="printFile" accept=".png,image/png" hidden/>
+    <button id="printSave" class="go">Save PNG</button><button id="albumFilm" class="alt" hidden>Make MP4</button><button id="printShare" class="alt">Copy link</button>
+    <button id="printOpen" class="alt">Open file</button><input type="file" id="printFile" accept=".png,.mp4,image/png,video/mp4" hidden/>
  </div>
- <p class="fine">The picture holds your controls. Open the original PNG here to replay the flight or take over. Keep the file intact when sharing.</p>
+ <p class="fine" id="albumHelp">Open an original Deckle PNG or MP4 to replay the flight or take over. Keep the file intact when sharing.</p>
 </dialog>
 <section id="routeView" hidden role="dialog" aria-label="Route replay">
   <div id="postDate" class="cap"></div>
@@ -729,6 +732,21 @@
  <p>Your current adventure will move to Previous journey in Saved journeys. This replaces any earlier copy there. Daily times stay safe.</p>
  <div class="row"><button id="cancelNew" class="alt">Cancel</button><button id="confirmNew" class="go">Start over</button></div>
 </dialog>
+<button id="wingEye" hidden aria-pressed="false" aria-controls="windTable"><svg><use href="#iWind"/></svg><span>Wind table</span><kbd>T</kbd></button>
+<section id="windTable" aria-label="Wind table" hidden>
+ <div id="tipStudy"><b id="portTip"></b><span>Tip rise</span><b id="starTip"></b></div>
+ <div class="airTray">
+   <p id="studyHelp"></p>
+   <div class="airKeys">
+     <button id="airUp" aria-pressed="true" title="1 · Push up">↑ Lift</button>
+     <button id="airDown" aria-pressed="false" title="2 · Push down">↓ Press</button>
+     <i></i>
+     <button id="airWet" aria-pressed="false" title="3 · Soak or dry the page">Rain</button>
+     <button id="airLoad" aria-pressed="false" title="4 · Show the load on the sheet">Load</button>
+     <button id="airReset" title="R · Restore the captured wing">Reset</button>
+   </div>
+ </div>
+</section>
 <button id="capturePhoto" hidden>Save photo</button>
 <button id="exitPhoto" hidden class="round" aria-label="Leave photo mode"><svg><use href="#iX"/></svg></button>
 <div role="status" hidden id="storageWarning">Saving is unavailable. Keep this tab open to keep your progress.</div>

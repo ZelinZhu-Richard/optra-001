@@ -1,12 +1,13 @@
 {
   "name": "deckle-the-last-light",
-  "version": "2.24.0",
+  "version": "2.25.0",
   "description": "A self-contained, paper-crafted 3D courier adventure",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node build.mjs && node test/offline.mjs && node --test test/endless.mjs test/aperture.mjs test/bellstep.mjs test/reverse.mjs test/press.mjs test/resonance.mjs test/cinema.mjs test/film-print.mjs test/squall.mjs test/tinboat.mjs test/rainmail.mjs test/villages.mjs test/silk.mjs test/postcards.mjs test/card-cues.mjs test/reply.mjs test/heron.mjs test/migration.mjs test/wind.mjs test/journey.mjs test/duel.mjs test/gifts.mjs test/fireline.mjs test/embers.mjs test/spindle.mjs test/quality.mjs test/airmail.mjs test/archive.mjs test/runtime.mjs test/controller.mjs test/woodland.mjs test/isles.mjs test/sailing.mjs test/regatta.mjs test/glass.mjs test/choir.mjs test/hush.mjs && node test/wing-course.mjs 6 && node test/return-route.mjs 6 && node test/first-flight.mjs && node test/break.mjs && node test/letters.mjs && node test/guide.mjs && node test/round.mjs && node test/tidepost.mjs && node test/matrix.mjs && node test/fuzz.mjs",
+    "test": "node build.mjs && node test/offline.mjs && node --test test/swoop.mjs test/canopy.mjs test/vortex.mjs test/endless.mjs test/aperture.mjs test/bellstep.mjs test/reverse.mjs test/press.mjs test/resonance.mjs test/cinema.mjs test/film-print.mjs test/squall.mjs test/tinboat.mjs test/rainmail.mjs test/villages.mjs test/silk.mjs test/postcards.mjs test/card-cues.mjs test/reply.mjs test/heron.mjs test/migration.mjs test/wind.mjs test/journey.mjs test/duel.mjs test/gifts.mjs test/fireline.mjs test/embers.mjs test/spindle.mjs test/quality.mjs test/airmail.mjs test/archive.mjs test/runtime.mjs test/controller.mjs test/woodland.mjs test/isles.mjs test/sailing.mjs test/regatta.mjs test/glass.mjs test/choir.mjs test/hush.mjs && node test/wing-course.mjs 6 && node test/return-route.mjs 6 && node test/first-flight.mjs && node test/break.mjs && node test/letters.mjs && node test/guide.mjs && node test/round.mjs && node test/tidepost.mjs && node test/matrix.mjs && node test/fuzz.mjs",
+    "test:swoop": "node test/swoop-run.mjs 365",
     "test:endless": "node test/endless-route.mjs 365",
     "test:dive-saves": "node test/voyage-back.mjs 6",
     "test:press": "node test/press-run.mjs 365",

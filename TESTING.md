@@ -17,6 +17,8 @@ The last command exits successfully if the rebuilt game and the published file a
 | Command | Coverage |
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
+| `node --test test/swoop.mjs test/canopy.mjs test/vortex.mjs` | Exercises dive and release, persistence, pins, seam bounds, wet wings, opposed jets and the moving wake. |
+| `npm run test:swoop` | Tries a fixed bearing at a time, seeking three successive gold catches from the starting beach on 365 dates. |
 | `node --test test/endless.mjs` | Checks the double cover, derivatives, gate intersections, flight recorder, media envelopes, lens path, 39-joint koi and saved rivals. |
 | `npm run test:endless` | Simulates both difficulties on 365 courses. Checks mirrored offsets, airspeed, clearance and the exact final state of 730 recordings. |
 | `node --test test/resonance.mjs test/aperture.mjs test/reverse.mjs test/press.mjs test/bellstep.mjs` | Checks arrival times, sound shadows, shoals, depth of field, the cable and guide, camera clearance, arm geometry, attack windows and the return of a wave on land. |
@@ -32,7 +34,7 @@ The last command exits successfully if the rebuilt game and the published file a
 | `npm run test:rain` | Travels on foot from the beach to Kit and the three recipients over 12 forecasts. Reloads after each conversation. Use `node test/rain-round.mjs 365` for a year. |
 | `node --test test/villages.mjs test/rainmail.mjs test/tinboat.mjs` | Exercises 300 routes, reversed edges, corrupted saves, all six delivery orders, scarf grip in a storm and the light, kite and bells in the tin. |
 | `npm run test:silk` | Tests all three launches on 365 dates. Checks the cable length and speed cap, saves, then glides each restored route without steering. |
-| `npm run test:cards` | Plays all four postcards, checks swing estimates at 16 moments and control hints at every tick, compares scrubbed and straight-line states, checks a deliberately failed route and rejects malformed or damaged input tapes. |
+| `npm run test:cards` | Plays all five postcards, checks swing estimates at 16 moments and control hints at every tick, compares scrubbed and straight-line states, checks a deliberately failed route and rejects malformed or damaged input tapes. |
 | `npm run test:rewind` | Changes direction or timing three times on each of 160 flights and checks the resulting tape against a second simulation. |
 | `npm run test:reply` | Starts with the heron solved. Tests the three moving flock encounters in all six orders across 365 forecasts. Checks flight, walking, the reply, mid-scene reloads and the return home. |
 | `node --test test/reply.mjs` | Checks the wingtip, manual override, companion search and saving. Compares a spatial hash with exhaustive pair counts and a 15 Hz formation with 60 Hz. |
@@ -49,6 +51,18 @@ The last command exits successfully if the rebuilt game and the published file a
 The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
 
 ## Browser checks
+
+### The Swallow’s Stamp
+
+1. Select **Postcards**, turn back one page and choose **Try it** at the end. Tap on green. After the rise, alternate dive and lift. Look for three stamps in five taps. Rewind through the catch. The earlier route and the moving wing should agree when the tape plays forward again.
+2. In the adventure, launch above the first fire. Hold **Shift** to dive, release over open ground on green and repeat. Look for the swallow in **M → Trials** and on the paper. Save, quit and reload. Check again.
+3. Open **V → Wind table** while gliding. Use two fingers on opposite tips, then try the load view and rain. Return to the photo. Check the ground, camera and canopy against the original. Resume the flight.
+4. In Postcards, take over from an earlier point in the film. Pause, open the camera and cancel an MP4. Check the playhead, score and earlier path. Make a second movie, save it, rewind it in a video player and drop the original onto the title screen. The game should return to the selected instant. Repeat with sound muted and in a browser without video encoding.
+5. Download [Swallow](swallow.png) as a raw file. Drop it on the title screen. Confirm the first catch at tick 869, the shutter at 913 and the third catch at 1737. Stepping one tick with **Shift** and the arrows must leave the future intact.
+
+The 2.25 test run covered 365 dates from 25 December 2026. One match, two jumps and a fixed heading sufficed on each date, with a new heading on retries. Sampling the release light at 30 Hz gave three gold catches on all dates. The pilot used the first bearing on 144 dates and at most 13 tries on any day, for 1,102 attempts and 2,381,008 simulation steps. The smallest measured rise after the third catch exceeded 6.27 metres.
+
+The in-app check compared 46 nonsequential seeks with continuous flight, including 2,798 sections of wake. Five 1080p MP4 files were read through the game importer. They reproduced the five PNGs’ shutter ticks and all 9,120 control words. An independent decoder found 2,280 video frames and stereo sound in 76 seconds. Additional checks stopped exports during the mix and during rendering. PNG remained available with the video encoder disabled. Browser tests exercised the import handlers with local file objects.
 
 ### The Endless Letter
 

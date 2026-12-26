@@ -15,6 +15,7 @@ function sample(w,a){
  const k=w.active();
  states.add(P.state);
  return {frame:a.tick,person:[P.state,P.x,P.y,P.z,P.vx,P.vy,P.vz,P.stam,P.burning,P.match,P.matches,P.yaw,P.heat,P.fade,STAT.falls],
+    swoop:{...w.trip.swoop},stamp:{...w.journal.swoops},
     cable:{...w.lineRide},travel:[STAT.silk||0,STAT.up.silk||0],
     waves:[skiff.crest,skiff.speed,skiff.folding,skiff.impact,skiff.course,w.journal.sea.distance],
     island:[SKY.a,SKY.u,w.clock,w.THINGS.length,w.PL.length,k.map(i=>[i,w.cFuel[i],w.cHeat[i],w.cHot[i],w.cFire[i],w.cReach[i]])],

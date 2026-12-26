@@ -7,7 +7,14 @@ function startSound() {
   const sr = AC.sampleRate; noiseBuf = AC.createBuffer(1, sr * 3, sr); { const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const ir = AC.createBuffer(2, sr * 2.6, sr); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3.2) * (i < 900 ? i / 900 : 1); } const cv = AC.createConvolver(); cv.buffer = ir; WET = AC.createGain(); WET.gain.value = .55; WET.connect(cv); cv.connect(OUT);
   const crack = AC.createBuffer(1, sr * 4, sr); { const d = crack.getChannelData(0); for (let k = 0; k < 150; k++) { const at = Math.floor(Math.random() * (d.length - 2000)), n = 60 + Math.random() * 700, v = Math.pow(Math.random(), 2.4); for (let i = 0; i < n; i++) d[at + i] += (Math.random() * 2 - 1) * v * Math.exp(-i / n * 5); } }
-  const loop = (name, buf, chain) => { const s = AC.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = 0; let n = s; const fs = chain.map(([type, f, q]) => { const b = AC.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; n.connect(b); n = b; return b; }); const g = AC.createGain(); g.gain.value = 0; n.connect(g); g.connect(OUT); s.start(0, Math.random() * 2); LOOP[name] = { g: g.gain, f: fs, s }; };
+  const loop = (name, buf, chain, side=0) => { const s = AC.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = 0; let n = s; const fs = chain.map(([type, f, q]) => { const b = AC.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; n.connect(b); n = b; return b; }); const g = AC.createGain(); g.gain.value = 0; n.connect(g);
+    if(side&&AC.createStereoPanner){
+       const pan=AC.createStereoPanner();pan.pan.value=side;
+       g.connect(pan);pan.connect(OUT);
+    }else g.connect(OUT);
+    s.start(0, Math.random() * 2); LOOP[name] = { g: g.gain, f: fs, s }; };
+  loop('portLeaf',noiseBuf,[['bandpass',1280,1.62]],-.78);
+  loop('starLeaf',noiseBuf,[['bandpass',1280,1.62]],.78);
   loop('wind', noiseBuf, [['bandpass', 380, .7], ['lowpass', 900, .3]]); loop('hiss', noiseBuf, [['bandpass', 1500, 1.4]]); loop('rain', noiseBuf, [['highpass', 1500, .2], ['lowpass', 7500, .2]]); loop('fire', crack, [['highpass', 500, .2], ['peaking', 2600, .8]]); loop('roar', noiseBuf, [['lowpass', 210, .4]]); loop('falls', noiseBuf, [['lowpass', 1100, .2], ['highpass', 120, .2]]); loop('sea', noiseBuf, [['lowpass', 520, .3]]);
 }
 const setLoop = (n, v, f) => { const L = LOOP[n]; if (!L) return; L.g.setTargetAtTime(v, AC.currentTime, .12); if (f) L.f[0].frequency.setTargetAtTime(f, AC.currentTime, .15); };
@@ -66,9 +73,17 @@ const scaleFor = (weather=WX) => { const root = 196 * Math.pow(2, [0, 2, 3, 5, 7
 const tuneLine = (weather=WX) => { let d = 5; return weather.tune.slice(0, 14).map((r, i) => { d = clamp(d + Math.round((r - .48) * 5), 1, 12); return r > .86 && i % 4 ? null : d; }); };
 let tuneT = 5, tuneI = 0;
 function playPhrase(full) { if (!AC || muted) return; const s = scaleFor(), L = tuneLine(), hi = P.y > 84 ? 5 : 0, beat = full ? .36 : .42, a = full ? 0 : (tuneI++ % 2) * 7, seg = full ? [...L, ...L.slice(0, 7), 5, 5] : L.slice(a, a + 7); seg.forEach((d, i) => { if (d === null) return; const at = i * beat + (i % 2) * .04; tine(s(d + hi), full ? .13 : .052, at, 2); if (full && i % 2 === 0) tine(s(Math.max(0, d - 7)), .08, at, 2.4); if (!full && i === 0) tine(s(0), .035, at, 2.6); }); return seg.length * beat; }
+const leafSound={gain:0,hz:0};
+function soundLeaf(c,scale){
+ if(!AC||AC.state!=='running')return;
+ if(!c||!c.initialized){setLoop('portLeaf',0);setLoop('starLeaf',0);return;}
+ let q=leafVoice(c,-1,leafSound);setLoop('portLeaf',q.gain*scale,q.hz);
+ q=leafVoice(c,1,leafSound);setLoop('starLeaf',q.gain*scale,q.hz);
+}
 let stepAcc = 0;
 function soundscape(dt) {
   if (!AC || AC.state !== 'running') return; const w = Math.hypot(P.air.x, P.air.z), gl = P.state === 'glide', rel = Math.hypot(P.vx - P.air.x, P.vy - P.air.y, P.vz - P.air.z), h = sat((P.y - 20) / 90);
+  soundLeaf(gl?letter.sheet:null,letter.open);
   setLoop('wind', .035 + w * .013 + h * .03 + (gl ? .05 : 0), 260 + w * 42 + SKY.gust * 160); setLoop('hiss', gl ? .02 + rel * .0045 : P.state === 'air' && P.vy < -8 ? .05 : 0, 900 + rel * 70); setLoop('rain', SKY.rain * (under(P.x, P.y + 1, P.z) ? .07 : .16));
   let f = 0; for (const i of active) if (cFire[i] > .1) { const x = cellX(i) - P.x, z = cellZ(i) - P.z; f += cFire[i] / (1 + (x * x + z * z) / 60); } for (const q of FIRES) f += q.k * .8 / (1 + ((q.x - P.x) ** 2 + (q.y - P.y) ** 2 + (q.z - P.z) ** 2) / 24); f = 1 - Math.exp(-f * .55); setLoop('fire', f * .6); setLoop('roar', f * .3 + LAMPWICK.burning * .2 / (1 + ((P.x - LAMP.x) ** 2 + (P.z - LAMP.z) ** 2) / 100));
   setLoop('falls', .34 / (1 + ((P.x - 106) ** 2 + (P.z - POOL.z) ** 2 + (clamp(P.y, 13, 58) - P.y) ** 2) / 320)); const sh = sat(1 - Math.abs(ringAt(COAST, Math.atan2(P.z, P.x)) - Math.hypot(P.x, P.z)) / 40); setLoop('sea', sh * (.07 + .05 * Math.sin(U.uTime.value * .7)));

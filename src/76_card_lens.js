@@ -17,6 +17,25 @@ function cardShot(a){
     eye={x:aim.x+Math.sin(yaw)*radius*Math.cos(tilt),
          y:aim.y+Math.sin(tilt)*radius,z:aim.z+Math.cos(yaw)*radius*Math.cos(tilt)};
     roll=-b.roll*.14*motion;fov=56+3*out+6*narrow;
+ }else if(id==='swallow'){
+    // One long crane shot. Ease out of the thermal, cross to the far
+    // side of the wing and finish over the route drawn on the envelope.
+    const rise=1-ss(.19,3.88,t),swing=ss(2.43,6.41,t);
+    const pass=ss(6.61,10.87,t),turn=ss(11.25,14.6,t),end=ss(14.33,17,t);
+    const course=.52;
+    const yaw=course+motion*(1.63*rise-.37+.47*swing-.92*pass+1.42*turn-.29*end);
+    const tilt=.224+motion*(-.341*rise+.293*ss(2,4.93,t)-.346*ss(5.36,7.6,t)
+       -.114*pass+.168*turn+.47*end);
+    const lift=swoopPose();
+    const radius=(7.88+motion*(-2.83*rise+1.75*swing+.91*pass-2.31*turn-2.28*end+.73*lift))*(1+.63*narrow);
+    const lead=1.18+motion*(1.46*swing-1.77*pass-.85*end);
+    aim={x:P.x-Math.sin(course)*lead,y:P.y+1.34+motion*(.48*pass+.32*end),z:P.z-Math.cos(course)*lead};
+    const x=Math.sin(yaw)*Math.cos(tilt),y=Math.sin(tilt),z=Math.cos(yaw)*Math.cos(tilt);
+    const d=Math.max(1.95,rayHit(aim.x,aim.y,aim.z,x,y,z,radius+.25)-.25);
+    eye={x:aim.x+x*d,y:aim.y+y*d,z:aim.z+z*d};
+    eye.y=Math.max(.68,groundAt(eye.x,eye.z)+.44,eye.y);
+    fov=61+7*narrow+motion*(4.9*swing+2.64*lift-7.89*turn-3.72*end);
+    roll=motion*(.061*rise-.031*swing+.069*pass-.066*turn+.028*end);
  }else if(id==='silk'){
     const launch=ss(.41,3.52,t),over=ss(3.38,6.41,t),arc=ss(6.61,8.85,t);
     const coast=ss(8.17,12.81,t),zoom=ss(1.4,7.38,t)*(1-ss(7.29,11.43,t));
@@ -63,13 +82,13 @@ function cardShot(a){
 }
 function postcardLight(a){
  const t=a.tick*STEP;
- const sea=a.act.id==='sea',wing=a.act.id==='wing',silk=a.act.id==='silk';
- const glow=silk?.54:sea?.61:wing?.67:.35+.29*ss(5,14,t);
+ const sea=a.act.id==='sea',wing=a.act.id==='wing',silk=a.act.id==='silk',swallow=a.act.id==='swallow';
+ const glow=swallow?.57:silk?.54:sea?.61:wing?.67:.35+.29*ss(5,14,t);
  U.uSky0.value.lerp(tmpA.setHex(0xffdfa0),glow);
  U.uSky1.value.lerp(tmpA.setHex(wing?0xffa581:sea?0xffbb88:0xffad75),glow*.65);
  U.uSky2.value.lerp(tmpA.setHex(0x377fa4),.59);
  scene.fog.color.copy(U.uSky0.value).lerp(U.uSky1.value,.21);
- U.uSun.value.copy(silk?tmpSaffron.set(.89,.36,-.51):wing?tmpSaffron.set(.36,.24,-.92):sea?tmpSaffron.set(.63,.24,-.79):tmpSaffron.set(.14,.56,.88)).normalize();
+ U.uSun.value.copy(swallow?tmpSaffron.set(-.71,.27,-.591):silk?tmpSaffron.set(.89,.36,-.51):wing?tmpSaffron.set(.36,.24,-.92):sea?tmpSaffron.set(.63,.24,-.79):tmpSaffron.set(.14,.56,.88)).normalize();
  hemi.intensity=Math.max(1.24,hemi.intensity);
  sun.intensity=Math.max(.846,sun.intensity);
  if(sea)scene.fog.far=Math.max(scene.fog.far,492);
@@ -178,6 +197,34 @@ const cardPen=(()=>{
     draw(heldArc,n,'#f6feff',[3,5]);
     draw(freeArc,m,'#ffce55',[]);
  }
+ function tips(){
+    if(P.state!=='glide')return;
+    const q=trip.swoop,c=letter.sheet,mat=letter.grp.matrixWorld.elements;
+    const gold=q?.armed&&q.depth<=swoopLow;
+    const color=gold?'#ffce55':q?.armed?'#66feba':'#fff3cf';
+    const foot=dot(P.x,groundAt(P.x,P.z)+.06,P.z);
+    if(foot){
+       const line=[dot(P.x,P.y-.06,P.z),foot];
+       rule(line,'#0b2d4680',3.8,[5,5]);rule(line,color,1.88,[5,5]);
+       ring(foot,5,color);
+    }
+    // Same nine samples as the paper solver. Each arrow points in the
+    // direction of the local relative air, on the correct side of a bank.
+    for(let i=0;i<9;i++){
+       const n=(i%3*6+Math.floor(i/3)*4*leafCols)*3;
+       const dx=c.flow[i*3],dy=c.flow[i*3+1],dz=c.flow[i*3+2];
+       const sample=(t,h=0)=>{
+          const x=c.q[n]+t*dx+h,y=c.q[n+1]+t*dy,z=c.q[n+2]+t*dz;
+          return dot(mat[12]+x*mat[0]+y*mat[4]+z*mat[8],
+             mat[13]+x*mat[1]+y*mat[5]+z*mat[9],
+             mat[14]+x*mat[2]+y*mat[6]+z*mat[10]);
+       };
+       const line=[sample(-.034),sample(.037),sample(.022,-.087),sample(.037),sample(.022,.087)];
+       rule(line,'#0b2d46be',3.77);
+       rule(line,dy>0?'#9fffea':'#ffcc68',1.52);
+       ring(line[0],2.7,'#fff8da',true);
+    }
+ }
  function drawCardInk(a,glass){
     if(!glass&&!a.ghost&&!dirty)return;
     const scale=Math.min(2,devicePixelRatio||1);
@@ -194,6 +241,7 @@ const cardPen=(()=>{
        if(a.index===0)feathers();
        else if(a.index===1)lift(CALM?0:a.tick*STEP);
        else if(a.index===3)threads();
+       else if(a.act.id==='swallow')tips();
        else waves();
     }
     echo(a);

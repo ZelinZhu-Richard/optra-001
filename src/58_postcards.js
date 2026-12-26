@@ -12,7 +12,10 @@ const postcardActs=[
   pilot:t=>cardWord(0,0,[320,396,746,822,1110,1186].includes(t))},
  {id:'silk',place:'Flyleaf Beach',name:'The Saffron run',goal:'Link three kites, then glide away.',
   length:1560,cue:836,
-  pilot:t=>cardWord(0,t>=942?1:0,t===942,t===236||t===565||t===755)}
+  pilot:t=>cardWord(0,t>=942?1:0,t===942,t===236||t===565||t===755)},
+ {id:'swallow',place:'Blotter Fen',name:'As the swallow flies',goal:'Tap Dive, then Lift on green. Chain three swoops.',
+  length:2040,cue:654,
+  pilot:t=>cardWord(0,0,false,false,t>=204&&t<868||t>=1000&&t<1248||t>=1380&&t<1736)}
 ];
 function cardWord(x=0,y=0,jump=false,use=false,run=false){
  const axis=v=>Math.round(clamp(v,-1,1)*15)&31;
@@ -23,7 +26,15 @@ function stagePostcard(id){
  WX=makeWeather('2026-12-25');
  simClock=burntCells=0;
  resetRun();freshJournal();trip.kind='postcard';
- if(id==='fire'){
+ if(id==='swallow'){
+    // A six second pre-roll. One match, two jumps, the original beach.
+    trip.swallow=true;
+    for(let j=0;j<720;j++){
+       if(j===240)IN.use=1;
+       if(j===516||j===552)IN.jump=1;
+       oneStep();
+    }
+ }else if(id==='fire'){
     clock=STAT.t=186;readWeather(clock);castLee(true);
     const x=-4.22,z=-115.64;
     Object.assign(P,{x,y:groundAt(x,z)+.002,z,yaw:-2.54});
@@ -52,7 +63,12 @@ function drivePostcard(id,t,word){
  IN.x=cardAxis(word);IN.y=cardAxis(word>>>5);
  IN.jump=(word>>10)&1;IN.use=0;IN.sprint=false;
  IN.cast=IN.gust=IN.slash=IN.drop=IN.grab=0;
- if(id==='sea'){
+ if(id==='swallow'){
+    // The one-button flight supplies forward motion. Steering with
+    // the stick still changes the terrain and timing under the wing.
+    IN.jump=0;IN.cam=t>=160?.65:0;
+    IN.y=t>=160?1:0;IN.sprint=!!(word&4096);
+ }else if(id==='sea'){
     // Race trim. The sail stays full unless you brake. Once airborne
     // Tuck leans into the dive to meet the next crest.
     IN.cam=skiff.course;IN.pitch=.04;
@@ -77,6 +93,15 @@ function scorePostcard(id,n,s){
        s.stamps=returnPost.tips&1?3:k.page?.name.endsWith('2')?2:1;
        s.contact=k.dist;
     }
+ }else if(id==='swallow'){
+    const q=trip.swoop;
+    s.stamps=Math.min(3,Math.max(before,q?.chain||0));
+    if(q?.tick===1){
+       s.gold=(s.gold||0)+Number(q.low);
+       s.low=q.low;s.base=P.y;s.power=q.power;s.release=n;
+    }
+    if(s.stamps)s.high=Math.max(s.high,P.y-s.base);
+    s.speed=Math.max(s.speed,Math.hypot(P.vx,P.vy,P.vz));
  }else if(id==='fire'){
     s.high=Math.max(s.high,P.y-s.base);
     s.lift=Math.max(s.lift,P.air.fire||0);
@@ -114,20 +139,29 @@ function makePostcard(index=0,recording){
  const keys=[],path=new Float32Array((length+1)*3);
  const words=recording?recording.slice():Uint16Array.from({length},(_,i)=>act.pilot(i));
  const score={stamps:0,base:P.y,high:0,lift:0,nearest:Infinity,hit:-999,speed:0,spark:0,off:0,air:0};
- let tick=0,farthest=0,ghost=null;
+ let tick=0,farthest=0,ghost=null,view=null;
+ // A local camera may carry dependent animation through a rewind.
+ // It has no authority over the input words, score or saved PNG.
+ function follow(camera){
+    if(tick||farthest||view)return false;
+    view=camera;
+    view.start();
+    keys[0].image=view.keep();
+    return true;
+ }
  function ink(){
     const q=paperBird.flight||P,i=tick*3;
     path[i]=q.x;path[i+1]=q.y;path[i+2]=q.z;
     if(tick%postcardGap===0){
        const k=tick/postcardGap;
-       if(!keys[k])keys[k]={state:cardImpression(keys[k-1]?.state),score:{...score}};
+       if(!keys[k])keys[k]={state:cardImpression(keys[k-1]?.state),score:{...score},image:view?.keep()};
     }
  }
  function advanceCard(){
     if(tick===length)return;
     drivePostcard(id,tick,words[tick]);
     tick++;
-    scorePostcard(id,tick,score);ink();farthest=Math.max(farthest,tick);
+    scorePostcard(id,tick,score);view?.step(tick);ink();farthest=Math.max(farthest,tick);
  }
  function seek(target){
     target=clamp(Math.round(target)||0,0,length);
@@ -135,11 +169,26 @@ function makePostcard(index=0,recording){
     if(target<tick||k*postcardGap>tick){
        const frame=keys[k];
        frame.state.restore();
+       view?.restore(frame.image);
        for(const key of Object.keys(score))delete score[key];
        Object.assign(score,frame.score);
        tick=k*postcardGap;
     }
     while(tick<target)advanceCard();
+ }
+ // Rendering a film must leave the viewer at the same frame, even if
+ // an early export is cancelled before the end of a hand-flown version.
+ function borrow(){
+    const k=tick,n=keys.length,end=farthest;
+    const state=cardImpression(),line=path.slice(),ledger={...score},image=view?.keep();
+    seek(0);
+    return ()=>{
+       state.restore();view?.restore(image);
+       path.set(line);
+       tick=k;keys.length=n;farthest=end;
+       for(const key of Object.keys(score))delete score[key];
+       Object.assign(score,ledger);
+    };
  }
  function branch(){
     if(tick<farthest)ghost={start:tick,end:farthest,path:path.slice(0,(farthest+1)*3)};
@@ -152,6 +201,6 @@ function makePostcard(index=0,recording){
     advanceCard();
  }
  ink();
- return {act,index,words,path,score,seek,branch,drive,advance:advanceCard,
+ return {act,index,words,path,score,seek,branch,drive,follow,borrow,advance:advanceCard,
    get tick(){return tick;},get ghost(){return ghost;},get farthest(){return farthest;}};
 }

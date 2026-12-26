@@ -69,8 +69,8 @@ function padPrompt(s){
 const PAD_LIST=[
  ['Left stick','move, sail or climb'],['Right stick','turn the camera'],['A','jump, then open or fold the letter'],
  ['X','strike a match, throw'],['Y','pick up, deliver or launch the skiff'],['B','let go, put out fire, roll in flight or ring Bellstep'],
- ['B · A','after the Typesetter, ring on foot and jump on gold'],['RT','sprint, dive or reel in'],['RB','catch a kite · A releases into a glide'],['LB','earned gift · Tailwind or Quillcut'],
- ['LT','wind sight'],['Press LS','look toward the marker'],['View','map, flights and trials'],['Menu','pause or resume'],['Press RS','photo mode'],
+ ['B · A','after the Typesetter, ring on foot and jump on gold'],['RT','sprint, dive or reel in · release on green to swoop off land'],['RB','catch a kite · A releases into a glide'],['LB','earned gift · Tailwind or Quillcut'],
+ ['LT','wind sight'],['Press LS','look toward the marker'],['View','map, flights and trials'],['Menu','pause or resume'],['Press RS','photo mode · LT in a gliding photo opens the Wind Table'],
  ['Menus','D-pad to move, A to choose, B to return. LB / RB turn pages. Right stick scrolls.']
 ];
 const PAD_COMBAT=[['Left stick','Move and circle'],['A','Roll through a hit'],['X','Hold for a combo'],['Y','Heavy cut'],['LB','Gust at full blue bar'],['B','Use a patch']];

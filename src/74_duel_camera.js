@@ -142,7 +142,7 @@ function drawCourt(d,dt,u=0){
  U.uMe.value.copy(court.root.position);U.uRain.value=0;
  TK.root.visible=scarf.m.visible=tuckFoot.visible=letter.grp.visible=false;
  featherGear.dart.visible=featherGear.gustGroup.visible=false;
- featherGear.slash.clear();turnInk.mesh.visible=false;drawGuardianPosts(liveT,false);
+ featherGear.slash.clear();turnInk.mesh.visible=false;drawSlipstream.clear();drawGuardianPosts(liveT,false);
  swallow.root.visible=swallow.bits.visible=rainMesh.visible=coverStage.visible=titleDust.visible=false;
  pointCourtCamera(d,dt,u);
  lightIsland(d.card.light,false);

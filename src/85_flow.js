@@ -15,7 +15,8 @@ function clearHands(){
  for(const b of document.querySelectorAll('#pads button'))b.classList.remove('dn');
 }
 function switchTo(next){
- mode=next;CAM.bearing=null;switchCallView(next);
+ if(next!=='photo'&&wingGlass.active)closeWindStudy();
+ mode=next;setWingEye();CAM.bearing=null;switchCallView(next);
  resetSightView(next);
  if(next!=='play'){
    stitchAim.root.visible=false;stitchAim.weight=0;stitchAim.frame=null;handCamera.released=-10;
@@ -74,8 +75,8 @@ function prepScene(){
  skyPost.reset();skyLook.first=true;skyLook.walkFrom=null;skyLook.whoosh=paperBird.flight?.age>2.85?0:-1;
  clearHands();resetGuidance();handCamera.released=-10;stitchAim.weight=0;BITS.length=smokes.length=0;fallLeaves.clear();
  POSE.ph=POSE.cph=POSE.sq=0;for(const k of jointKeys)POSE.a[k]=0;
- letter.roll=letter.pitch=0;scarf.dir=.41;scarf.fall=-.27;
- Object.assign(CAM,{silk:0,castAim:0,cliff:0,silver:0,flyleaf:trip.trial<0&&horiz(P,GRATE)<7&&P.z>185?1:0,tx:P.x,ty:P.y+1.4,tz:P.z,yaw:P.yaw,pitch:trip.trial===1?-.43:trip.trial<0&&horiz(P,GRATE)<14?.125:-.16,dist:6.6,want:6.6,idle:0,fov:58});
+ closeFolds();scarf.dir=.41;scarf.fall=-.27;
+ Object.assign(CAM,{silk:0,castAim:0,cliff:0,silver:0,descent:0,cant:0,flyleaf:trip.trial<0&&horiz(P,GRATE)<7&&P.z>185?1:0,tx:P.x,ty:P.y+1.4,tz:P.z,yaw:P.yaw,pitch:trip.trial===1?-.43:trip.trial<0&&horiz(P,GRATE)<14?.125:-.16,dist:6.6,want:6.6,idle:0,fov:58});
  if(trip.trial===2){CAM.pitch=.53;CAM.want=3.25;CAM.dist=3.25;}
  camera.clearViewOffset();camera.fov=58;camera.updateProjectionMatrix();
  IN.cam=CAM.yaw;letter.open=+(P.state==='glide');growth.fill(1);printPage();drawPlants(true);paintState(1);
@@ -233,7 +234,7 @@ function enterPhoto(){
 }
 function exitPhoto(){
  if(mode!=='photo')return;
- Object.assign(CAM,photoCam);
+ closeWindStudy();Object.assign(CAM,photoCam);
  if(photoOrigin==='pause'){switchTo('pause');$('photo').focus();}
  else resume();
 }

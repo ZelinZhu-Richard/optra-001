@@ -22,7 +22,7 @@ function openTrials(){
  <div class="print stamp${i} ${journal.stamps.includes(i)?'cleared':''}"><svg><use href="#${['iPlane','iWind','iBook'][i]}"/></svg></div>
  <span class="cap">${journal.stamps.includes(i)?'Stamp earned':t.subject}</span>
  <h3>${t.name}</h3><p>${t.rule}</p>
- <button class="alt" data-launch="${i}">${journal.stamps.includes(i)?'Try again':'Enter trial'}</button></article>`).join('')}</div>`;
+ <button class="alt" data-launch="${i}">${journal.stamps.includes(i)?'Try again':'Enter trial'}</button></article>`).join('')}</div>${canUseGifts()?swoopNote():''}`;
 }
 function openJournal(name){
  if((paperBird.borrowed||airborneShoal)&&name!=='settings')name='wingPage';

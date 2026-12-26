@@ -43,7 +43,7 @@ function touchThings(dt) {
   }
 }
 const spend = (q) => { P.stam -= q; P.rest = 0; if (P.stam <= 0) { P.stam = 0; if (!P.tired) { P.tired = true; sfx('tired'); } } };
-const setState = s => { if (P.state === s) return; if (s === 'glide') sfx('open'); else if (P.state === 'glide') { P.bank=P.flare=0;P.feathered=false;sfx('shut'); } if (s === 'climb') { P.vx = P.vy = P.vz = 0; P.leap = 0; } if (s !== 'ground' && s !== 'air' && P.match > 0) { P.match = 0; sfx('hiss', P.x, P.y, P.z); } P.state = s; P.airT = 0; P.push = 0; };
+const setState = s => { if (P.state === s) return; if (s === 'glide') sfx('open'); else if (P.state === 'glide') { trip.swoop=null;P.bank=P.flare=0;P.feathered=false;sfx('shut'); } if (s === 'climb') { P.vx = P.vy = P.vz = 0; P.leap = 0; } if (s !== 'ground' && s !== 'air' && P.match > 0) { P.match = 0; sfx('hiss', P.x, P.y, P.z); } P.state = s; P.airT = 0; P.push = 0; };
 const canClimb = (nx, nz, wx, wz, wl) => { const l = Math.hypot(nx, nz); return P.cool <= 0 && !P.tired && P.stam > 5 && wl > .3 && l > .3 && -(wx * nx + wz * nz) / l > .42 * wl; };
 const fold = why => { if (P.fade > 0) return; P.fade = 1.5; P.fadeWhy = why; sfx('fold'); if (P.carry) letGo(0); };
 
@@ -113,8 +113,10 @@ function stepPlayer(dt) {
       }
       windForce(dt,A);catchReflection(A);beatLift(A);
       if(inChoir())choirLift(dt,A,wl);
+      swoopHands(dt,A);
       const flare=rideEmbers(dt,A,wl);
       glideVelocity(P,A,dt,wx,wz,wl,flare,IN.sprint,lineRide.carry);
+      swoopArc(P,trip.swoop);
       barrelPush(P,trip.barrel,dt);
       spend(3 * dt * (A.y > 1.4 ? .45 : 1));
       if (P.jbuf > 0 || IN.drop) { P.jbuf = 0; setState('air'); P.airT = .1; } else if (P.stam <= 0 || P.burning > .6) { setState('air'); if (P.burning > 0) hint('burnletter'); }
@@ -151,7 +153,9 @@ function stepPlayer(dt) {
 
   if (wl > .15 && P.state !== 'climb') { const want = Math.atan2(-wx, -wz); P.yaw += angDiff(want, P.yaw) * (1 - Math.exp(-dt * (P.state === 'glide' ? 3.2 : 13))); }
   else if (P.match > 0 && P.state === 'ground' && P.speed < .5) P.yaw += angDiff(IN.cam, P.yaw) * (1 - Math.exp(-dt * 7)); // hold the flame out where you are looking
-  P.speed = Math.hypot(P.vx, P.vz); bodyWeather(dt, depth, wLev); carryStep(); if(onSilkLine())checkSilk(); logStep(dt, x0, y0, z0); IN.jump = IN.drop = IN.grab = IN.use = 0;
+  P.speed = Math.hypot(P.vx, P.vz); bodyWeather(dt, depth, wLev); carryStep(); if(onSilkLine())checkSilk();
+  if(trip.swoop?.fall)aimSwoop(P.air);
+  logStep(dt, x0, y0, z0); IN.jump = IN.drop = IN.grab = IN.use = 0;
 }
 function bodyPushSoft() { const k = FEET.gy, a = FEET.gx, b = FEET.gz; bodyPush(); if (k > FEET.gy) { FEET.gy = k; FEET.gx = a; FEET.gz = b; } }
 

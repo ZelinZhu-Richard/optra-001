@@ -16,7 +16,7 @@ function frame(a){
     Tuck:[scalars(P),P.air,P.safe,P.good,P.good2],journal:w.journal,stats:STAT,
     heron:f&&[scalars(f),f.meet,f.leads.map(q=>[q.page?.name,scalars(q)]),w.returnPost],
     plants:w.PLANTS.map(scalars),things:w.THINGS.map(v=>[scalars(v),v.b&&scalars(v)]),
-    ropes:w.ROPES.map(scalars),letters:w.LETTERS,plumes:w.PL,cells:w.active(),
+    swoop:w.trip.swoop,brush:w.trip.brush,ropes:w.ROPES.map(scalars),letters:w.LETTERS,plumes:w.PL,cells:w.active(),
     skiff:w.skiff,wick:w.LAMPWICK,line:w.lineRide,
     ...Object.fromEntries(['cHeat','cWet','cFire','cChar','cRest','cHot','cFuel','cReach','flag','LEE','scorched','groupOn'].map(k=>[k,hash(w[k])]))
  };
@@ -30,8 +30,8 @@ function compare(a,expected){
     assert.fail(a.act.id+' frame '+a.tick+' '+key+' '+actual[key].slice(s,s+120)+' expected '+value.slice(s,s+120));
  }
 }
-test('All four pilots fly with real inputs on a fixed forecast and each earns three stamps',()=>{
- const [a,b,c,d]=acts.map((act,i)=>{
+test('All five pilots fly with real inputs on a fixed forecast and each earns three stamps',()=>{
+ const [a,b,c,d,e]=acts.map((act,i)=>{
     const v=w.makePostcard(i);assert.equal(w.trip.kind,'postcard');
     assert.equal(w.canChallenge(0),false);play(v);
     assert.equal(v.score.stamps,3);
@@ -42,8 +42,9 @@ test('All four pilots fly with real inputs on a fixed forecast and each earns th
  assert.equal(a.side,1);assert(a.contact>32&&a.contact<w.wingCall);
  assert(b.lift>12&&b.high>82&&b.high<84&&b.spark>142);
  assert(c.air>120&&c.air<125);
- assert(d.gold&&d.linked===3&&d.high>45&&d.speed>34);assert.equal(P.state,'glide');
- w.makePostcard(0);assert.equal(w.canUseSilk(),false);assert.equal(w.trip.silk,false);
+ assert(d.gold&&d.linked===3&&d.high>45&&d.speed>34);
+ assert(e.gold===3&&e.release===1737&&e.high>11.7&&e.speed>29);assert.equal(P.state,'glide');
+ w.makePostcard(0);assert.equal(w.trip.swallow,false);assert.equal(w.canUseSilk(),false);assert.equal(w.trip.silk,false);
 });
 for(const [i,act] of acts.entries()){
  test(act.id+' seeks match linear simulation, including grid, parcels, log, bird and hull',()=>{
@@ -58,7 +59,7 @@ for(const [i,act] of acts.entries()){
  });
  test(act.id+' takeovers cut the future and recover the exact alternate route from controls alone',()=>{
     const a=w.makePostcard(i);play(a);
-    const t=[664,90,120,123][i];
+    const t=[664,90,120,123,676][i];
     a.seek(t);a.branch();
     assert.equal(a.ghost.start,t);assert.equal(a.ghost.end,act.length);assert.equal(a.farthest,t);
     assert(a.words.subarray(t).every(v=>v===0));
@@ -91,6 +92,8 @@ test('Signed analogue sticks and button edges survive single samples, 128 holds 
        const data=w.unpackCard(bytes);
        assert.deepEqual(data,{index:i,shutter:n,words:tape});
        assert.deepEqual(w.readCardCode(w.cardLinkCode(bytes)),data);
+       const movie=Buffer.concat([w.movieLabel(bytes),w.isoBox('moov')]);
+       assert.deepEqual(w.readMovieNegative(movie,w.readPressTape).card,data);
     }
  }
 });
@@ -120,7 +123,7 @@ test('Bad lengths, unknown editions, bad checksums and forbidden controls fail c
     assert.equal(w.unpackCard(t.slice(0,i)),null);
  }
  const validCrc=bad=>{new DataView(bad.buffer).setUint32(bad.length-4,crc32(bad.slice(0,-4)));return bad;};
- for(const [i,v] of [[0,0],[2,33],[3,4],[4,1],[6,250],[7,255],[8,0],[8,255],[9,16],[10,2],[10,128]]){
+ for(const [i,v] of [[0,0],[2,33],[3,9],[4,1],[6,250],[7,255],[8,0],[8,255],[9,16],[10,2],[10,128]]){
     const bad=t.slice();bad[i]=v;
     if(i===6)bad[7]=9;
     assert.equal(w.unpackCard(validCrc(bad)),null);
@@ -164,3 +167,82 @@ test('Both projected arcs match an actual hands-off swing or glide to 10 cm at 1
     }
  }
 });
+
+test('Five taps after the takeover cue work across early and late releases',()=>{
+ const a=w.makePostcard(4),end=a.act.length;
+ const rows=[];
+ play(a);
+ for(const [rest,lag] of [[92,1],[128,16],[165,23],[210,26]]){
+    a.seek(a.act.cue);a.branch();
+    let taps=0,hold=true,lit=0;
+    while(a.tick<end){
+       const q=w.trip.swoop;
+       if(q?.armed)lit++;
+       if(a.score.stamps<3){
+          if(!hold&&a.tick-a.score.release>=rest){hold=true;taps++;}
+          if(hold&&lit>=lag){hold=false;taps++;lit=0;}
+       }
+       a.drive(w.cardWord(0,0,false,false,hold));
+    }
+    assert.equal(taps,5);
+    assert.equal(a.score.stamps,3);
+    assert.equal(w.journal.swoops.best,3);
+    assert.equal(w.trip.kind,'postcard');assert.equal(w.canChallenge(0),false);
+    rows.push(a.score.release);
+ }
+ assert.equal(new Set(rows).size,rows.length);
+});
+
+
+test('The optional wing view rewinds its own folds without altering a word or a route',()=>{
+ const a=w.makePostcard(4),whole=a.words.slice();
+ let n=0,v=0;
+ const f={start(){n=0;},step(i){assert.equal(i,++n);v=v*.99+w.P.vy;},
+    keep(){return {n,v};},restore(x){({n,v}=x);}};
+ assert(a.follow(f));assert(!a.follow(f));
+ const trace=new Float64Array(a.act.length+1);
+ while(a.tick<a.act.length){a.advance();trace[a.tick]=v;}
+ const end=frame(a);
+ for(const i of [0,849,868,869,871,890,1281,765,765,36,2040,143,1999]){
+    a.seek(i);assert.equal(v,trace[i]);assert.equal(n,i);
+ }
+ a.seek(a.act.length);compare(a,end);assert.deepEqual(a.words,whole);
+ const b=w.makePostcard(4);
+ play(b);compare(b,end);
+ a.seek(855);a.branch();
+ while(a.tick<a.act.length)a.drive(w.cardWord());
+ assert.equal(n,a.act.length);assert.equal(a.score.stamps,1);assert.notEqual(v,trace[n]);
+});
+
+
+for(const [i,act] of acts.entries()){
+ test(act.id+' movie playback and cancellation restore a mid-flight branch, ghost and rig',()=>{
+    const a=w.makePostcard(i);
+    let state;
+    a.follow({
+       start(){state={n:0,y:0};},
+       step(t){state.n=t;state.y=state.y*.997+P.y;},
+       keep(){return {...state};},restore(s){state={...s};}
+    });
+    play(a);a.seek([672,128,369,492,854][i]);a.branch();
+    for(let j=0;j<135;j++)a.drive(w.cardWord(Math.sin(j/100),.2,j===27,false,j<24));
+    a.seek(a.tick-7);
+    const shutter=a.tick,now=frame(a),end=a.farthest,path=a.path.slice(),ghost=a.ghost,
+          old=ghost.path.slice(),words=a.words.slice(),view={...state};
+    const tape=w.packCard(i,words,shutter);
+    const head=Buffer.concat([w.movieLabel(tape),w.isoBox('moov')]);
+    const slip=w.readMovieNegative(head,w.readPressTape).card;
+    assert.equal(slip.index,i);assert.equal(slip.shutter,shutter);assert.deepEqual(slip.words,words);
+    for(const stop of [0,shutter+180,act.length]){
+       const restore=a.borrow();
+       assert.equal(a.tick,0);play(a,stop);
+       if(stop===act.length){a.seek(0);a.seek(stop-3);}
+       restore();
+       compare(a,now);assert.equal(a.tick,shutter);assert.deepEqual(state,view);
+       assert.equal(a.farthest,end);assert.equal(a.ghost,ghost);assert.deepEqual(a.ghost.path,old);
+       assert.deepEqual(a.path,path);assert.deepEqual(a.words,words);
+    }
+    a.seek(shutter-111);a.seek(shutter);compare(a,now);assert.deepEqual(state,view);
+    a.drive(0);assert.equal(a.farthest,shutter+1);assert.equal(a.ghost.end,end);
+ });
+}

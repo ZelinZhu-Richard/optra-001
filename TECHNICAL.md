@@ -1,5 +1,29 @@
 # Inside Deckle
 
+## Air under a letter
+
+**Try this first.** Open the original [Swallow postcard](swallow.png) on the title screen. Press **T** to see nine samples of the air relative to the glider. Hold **R** to run the tape backwards. Step one tick at a time with **Shift** and the arrows. Look at the first catch between ticks 868 and 869.
+
+### What counts as a catch
+
+[The courier](src/52_swoop.js) has to lose 2.26 metres in a deliberate dive, be descending faster than 1.63 m/s, carry at least 5.11 m/s of horizontal airspeed and have enough stamina to pull out. The landing surface has to be within 6.4 metres. A release below 2.42 metres costs less and lifts the wing higher. Water and sheer cliffs do not count. At a lip the trailing edge can still be over solid ground. The test checks that point too, with a limit on how far the bank can fall away.
+
+The tip lights use the position after each fixed step. The next step uses the same position to decide the catch. This detail matters at terrace edges. Releasing stores a curve for 132 ticks, with power drawn from the drop, speed and clearance. The curve sets a floor on vertical speed. A stronger updraft can carry the glider higher. A new dive cuts the arc short.
+
+### A sheet with four pins
+
+The [paper solver](src/59_canopy.js) carries 117 points on a 3.30 × 2.35 metre sheet. Four points attach to the bridle. A 3 × 3 grid samples the shared wind field in world space. The solver transforms the relative air into the bridle frame, interpolates it across the material and applies pressure along local normals. Rain increases sag. Each 120 Hz step alternates the order of six passes over 594 stretch, shear and bending constraints. The camera can orbit the model without changing the field.
+
+[Ink, shadows and cords](src/65_flex_paper.js) move with the solved paper. The left and right tips drive separate rustles. A pair of [trailing vortices](src/59_vortex.js) carries four strands through world space. Each of 67 cross-sections keeps two moving cores. A midpoint step advances them at 60 Hz. The finite core radius limits speed near the centre. Loose leaves sample this wake. Flight, fire and scoring remain independent of the graphics frame rate. This is a small game model of a wake, with no global fluid solve.
+
+**Repeat the experiment.** Press **V** while gliding in the adventure. Open the [wind table](src/81_wing_glass.js). A ray through the deformed triangles selects material coordinates. Up to four [air jets](src/59_wind_study.js) push at once with a half-strength radius of 54 cm. Try lifting one corner and pressing the other. A copy holds positions, velocities and air. Leaving the table discards it, so the wing resumes on its original fold.
+
+### Carry the same shot in two files
+
+The [postcard](src/58_postcards.js) stores pilot controls and a shutter tick. The fifth pilot needs 72 bytes for 17 seconds. The recorded inputs run the same flight code as the island. [Local checkpoints](src/87_leaf_replay.js) remember the reconstructed paper, pose, scarf and vortex history every 60 ticks. They stay in the browser. Seeking to tick 913 restores the state at 900 and takes thirteen more steps.
+
+The [short-film renderer](src/87_short.js) borrows the viewer’s timeline. One pass schedules sound on the simulation clock. Another exposes video frames. A local check reads the packet from the finished MP4 and compares every word and the shutter against the original. Success or cancellation restores the viewer’s branch, score, earlier path and pressure field. Drop an original movie onto the title to return to the frame selected when the camera opened. The game needs only the control packet to do this, so the video decoder can remain idle.
+
 ## Flying on both sides of one sheet
 
 Choose **The Endless Letter → Watch**. After the first set of stamps, press **M**. Drag to see the route from behind. Two apparently separate worlds are one strip of paper with half a twist.
@@ -136,7 +160,7 @@ After all three deliveries, open [the little boat](boat.jpg). A second scene sha
 
 ## One thread, two paths
 
-Open **Postcards** and go back one card to **The Saffron run**. Pause near 7.1 seconds and press **T**. Two lines grow out of the courier. The white dots assume you keep the cable. The gold line assumes you open your glider. Step towards 7.7 seconds and watch the exit angle change. Press **Space** to test it.
+Open **Postcards** and go back two cards to **The Saffron run**. Pause near 7.1 seconds and press **T**. Two lines grow out of the courier. The white dots assume you keep the cable. The gold line assumes you open your glider. Step towards 7.7 seconds and watch the exit angle change. Press **Space** to test it.
 
 The [sample picture](saffron.png) opens on tick 856. A replay of its 66 bytes of controls reaches the third ring at tick 890, releases on the upswing at 943 and passes over the Dog-Ear. The compass on the [binding](src/61_gilding.js) points downwind.
 

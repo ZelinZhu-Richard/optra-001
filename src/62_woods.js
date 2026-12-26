@@ -29,13 +29,14 @@ function leafPaper(){
   vec4 n=texture2D(uNoise,fibre);
   // Fold the leaves back where they obscure the courier. A textured,
   // feathered edge avoids a hard circular hole through the canopy.
-  if(dist2<318.&&uCanopyLens>.5){
-    vec3 gaze=uMe+vec3(0.,1.05,0.)-cameraPosition;
+  if(dist2<540.&&uCanopyLens>.5){
+    float wing=clamp(uCanopyLens-1.,0.,1.);
+    vec3 gaze=uMe+vec3(0.,1.05+.56*wing,0.)-cameraPosition;
     float along=clamp(dot(ray,gaze)/max(.02,dot(gaze,gaze)),0.,1.);
     float across=length(ray-along*gaze);
     float feather=smoothstep(.0,1.,along);
-    float span=mix(.37,1.07,feather)+(n.g-.5)*.54;
-    if(across<span||dist2<.42)discard;
+    float span=mix(.37+.56*wing,1.07+wing*1.17,feather)+(n.g-.5)*.54;
+    if(across<span||dist2<.42+wing*1.27)discard;
   }
   float px=length(fwidth(vW));
   vec3 leaf=diffuseColor.rgb;
@@ -85,7 +86,7 @@ function pushTree(mesh,tree){
 }
 function placeTrees(){
  canopyMotion.value=CALM?.16:1;
- canopyLens.value=mode==='play'||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1:0;
+ canopyLens.value=mode==='play'||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1+letter.open:0;
  camera.updateMatrixWorld();
  treeClip.setFromProjectionMatrix(treeMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
  const p=camera.position,range=(TOUCHY?42:60)*Q.far;

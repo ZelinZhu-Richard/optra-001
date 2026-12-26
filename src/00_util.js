@@ -4,7 +4,7 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const sat = v => v < 0 ? 0 : v > 1 ? 1 : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 const ss = (a, b, x) => { const t = sat((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt);
+const damp = (a, b, k, dt) => dt===0?a:b + (a - b) * Math.exp(-k * dt);
 const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 const hash2 = (i, j) => {
   let h = Math.imul(i | 0, 374761393) ^ Math.imul(j | 0, 668265263);

@@ -11,8 +11,15 @@ function printSeal(g,x,y,r,index){
     g.beginPath();g.moveTo(0,-.872*r);g.lineTo(0,-(i%4===0?.745:.812)*r);g.stroke();g.rotate(TAU/32);
  }
  g.save();g.scale(r/24,r/24);
- g.beginPath();g.moveTo(-16,0);g.lineTo(16,-11);g.lineTo(4,11);g.lineTo(-1,4);
- g.lineTo(9,-5);g.lineTo(-5,2);g.closePath();g.fill();
+ g.beginPath();g.moveTo(-16,0);
+ if(index===4){
+    g.lineTo(8,-12);g.lineTo(2,-2);g.lineTo(15,-6);g.lineTo(6,2);
+    g.lineTo(1,3);g.lineTo(-7,11);g.lineTo(-5,3);
+ }else{
+    g.lineTo(16,-11);g.lineTo(4,11);g.lineTo(-1,4);
+    g.lineTo(9,-5);g.lineTo(-5,2);
+ }
+ g.closePath();g.fill();
  g.restore();
  g.font='700 '+r*.316+'px Body,sans-serif';g.textAlign='center';g.fillText('0'+(index+1),0,r*.703);
  g.restore();
@@ -48,7 +55,7 @@ function printPicture(a){
  return cv;
 }
 function clearPrint(){
- albumJob++;albumData=null;
+ albumJob++;albumData=null;clearShortFilm();
  if(albumUrl){
     const url=albumUrl;
     $('printPhoto').removeAttribute('src');albumUrl=null;
@@ -79,16 +86,19 @@ async function printCard(){
     $('printSave').disabled=false;
  }catch{
     if(job===albumJob)setText('printLine','Couldn’t print this frame. You can still open another postcard here.');
+ }finally{
+    if(job===albumJob)offerShortFilm(job);
  }
 }
 async function receiveCard(file){
- if(!file||mode!=='postcard')return;
+ if(!file||mode!=='postcard'||shortFilm.job)return;
  const visit=cardDesk.reel;
  holdCard();
- const {film,card:data}=await openDeckleMedia(file);
+ const {film,turn,card:data}=await openDeckleMedia(file);
  if(mode!=='postcard'||visit!==cardDesk.reel)return;
- if(film){
+ if(turn||film){
     if($('printDesk').open)$('printDesk').close();
+    if(turn){returnCard();openRibbon(turn);return;}
     returnCard();openCinema(newCinema(film,'shared'),false);return;
  }
  if(!data){
@@ -96,8 +106,8 @@ async function receiveCard(file){
        clearPrint();show('printPhoto',false);show('printShare',false);
        $('printSave').disabled=true;$('printDesk').showModal();
     }
-    setText('printLine',file.size>cardPngLimit?'Choose an original postcard up to 16 MB.':
-       'No playable flight found. Try the original Deckle PNG. Messaging apps sometimes remove its controls.');
+    setText('printLine',file.size>cardPngLimit&&file.type==='image/png'?'Choose an original postcard up to 16 MB.':
+       'No playable flight found. Try the original Deckle PNG or MP4. Messaging apps sometimes remove the controls.');
     return;
  }
  if($('printDesk').open)$('printDesk').close();
@@ -111,7 +121,8 @@ function followCardLink(){
 }
 addEventListener('hashchange',followCardLink);
 $('cardPrint').onclick=printCard;
-$('printClose').onclick=()=>$('printDesk').close();
+$('printClose').onclick=closeShortFilm;
+$('printDesk').addEventListener('cancel',e=>{if(shortFilm.job){e.preventDefault();closeShortFilm();}});
 $('printDesk').addEventListener('close',clearPrint);
 $('printOpen').onclick=()=>{$('printFile').value='';$('printFile').click();};
 $('printFile').onchange=e=>receiveCard(e.target.files?.[0]);

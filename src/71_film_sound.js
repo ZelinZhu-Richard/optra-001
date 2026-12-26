@@ -1,7 +1,7 @@
 /* Render the original in-game voices on a sample clock. Install each
    offline graph only for a synchronous batch, restoring the live rig
    before yielding to the browser. There is no microphone or capture. */
-function printStudio(samples,seed,sea=false){
+function printStudio(samples,seed,sea=false,wing=false){
  const hz=48000,rand=rng(seed+919711),ctx=new OfflineAudioContext(2,samples,hz);
  const compressor=ctx.createDynamicsCompressor(),master=ctx.createGain();
  compressor.threshold.value=-19;compressor.knee.value=12;compressor.ratio.value=4;
@@ -29,7 +29,7 @@ function printStudio(samples,seed,sea=false){
  cv.buffer=ir;cv.connect(compressor);mix.wet.gain.value=.48;mix.wet.connect(cv);
  const data=mix.texture.getChannelData(0);
  for(let i=0;i<data.length;i++)data[i]=rand()*2-1;
- function bed(name,type,hz,q,high){
+ function bed(name,type,hz,q,high,side){
     const s=ctx.createBufferSource(),g=ctx.createGain();
     s.buffer=mix.texture;s.loop=true;g.gain.value=0;
     const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=hz;f.Q.value=q;s.connect(f);
@@ -37,7 +37,11 @@ function printStudio(samples,seed,sea=false){
        const h=ctx.createBiquadFilter();h.type='lowpass';h.frequency.value=high;h.Q.value=.2;
        f.connect(h);h.connect(g);
     }else f.connect(g);
-    g.connect(mix.out);s.start(0,rand()*1.87);
+    if(side&&ctx.createStereoPanner){
+       const b=ctx.createStereoPanner();b.pan.value=side;
+       g.connect(b);b.connect(mix.out);
+    }else g.connect(mix.out);
+    s.start(0,rand()*1.87);
     mix.loops[name]={s,g:g.gain,f:[f]};
  }
  bed('wind','bandpass',380,.7,900);
@@ -46,6 +50,10 @@ function printStudio(samples,seed,sea=false){
  if(sea){
     bed('sea','lowpass',520,.3);
     bed('roar','lowpass',210,.4);
+ }
+ if(wing){
+    bed('portLeaf','bandpass',1280,1.62,0,-.78);
+    bed('starLeaf','bandpass',1280,1.62,0,.78);
  }
  return mix;
 }

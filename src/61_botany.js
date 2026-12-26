@@ -153,7 +153,7 @@ function treeSheets(k){
 }
 
 const localGust={};
-function moveFolioLeaf(b,dt,t){
+function moveFolioLeaf(b,dt,t,eddy=null){
  const wind=airAt(b.x,b.y,b.z,localGust);
  const swirl=Math.sin(t*3.3+b.phase),speed=wind.y*.62-b.sink-SKY.rain*1.32;
  b.age+=dt;
@@ -161,13 +161,18 @@ function moveFolioLeaf(b,dt,t){
  // beneath a boot or above a newly lit grate.
  const dx=b.x-P.x,dz=b.z-P.z,q=dx*dx+dz*dz;
  const wake=P.speed>1.8&&q<2.25&&Math.abs(P.y-b.y)<1.2?sat(1-q/2.25):0;
- const lift=wind.y>2||wake>.06;
+ const lift=wind.y>2||wake>.06||!!eddy&&eddy[1]>.12;
  if(!b.rest||lift){
    b.rest=false;
    const curling=swirl*b.sink;
    b.vx=damp(b.vx,wind.x*.53-wind.z*curling*.17,1.72,dt);
    b.vz=damp(b.vz,wind.z*.53+wind.x*curling*.17,1.72,dt);
    b.vy=damp(b.vy,speed+.38*swirl,3.46,dt);
+   if(eddy){
+     const lag=1-Math.exp(-dt*9.83);
+     b.vx+=eddy[0]*lag;b.vy+=eddy[1]*lag;b.vz+=eddy[2]*lag;
+     b.yaw+=dt*(eddy[0]+eddy[2])*1.73;
+   }
    if(wake){
      b.vy+=dt*wake*8.5;
      b.vx+=dt*wake*(dx*6+P.vx*.52);

@@ -1232,12 +1232,21 @@ body.atHelm.touch #taskHint,body.atHelm.touch #say{max-width:46vw}
 #cardStick b{position:absolute;top:50%;left:50%;margin:-18px;width:36px;height:36px;border-radius:50%;background:var(--paper);box-shadow:0 1px 6px #0e233766}
 #cardPlayfield button{width:70px;height:70px;box-shadow:0 2px 6px #0c1f34a3;border-radius:50%;font-weight:700;font-size:14px}
 #cardJump{right:0;background:var(--red)}
+#cardPrompt.wingReady{color:#89ffd2}
+#cardJump.wingReady,#cardPrompt.wingReady b{background:#85ffce;color:#103e33}
+#cardPrompt.wingGold{color:#ffd883}
+#cardJump.wingGold,#cardPrompt.wingGold b{background:#ffd378;color:#422615}
 #cardFire{right:80px;background:var(--paper);color:var(--ink)}
 #printDesk{width:min(94vw,680px);max-height:94%;overflow:auto;padding:18px clamp(16px,3.2vw,32px) 25px}
 #printClose{background:none;box-shadow:none;color:var(--ink);width:36px;height:36px}
-#printPhoto{display:block;margin:9px auto 16px;width:100%;max-height:48vh;object-fit:contain;user-select:auto;-webkit-user-select:auto}
+#albumPreview{background:#102138;border-radius:5px;aspect-ratio:16/9}
+#albumMeter{display:block;width:100%;height:7px;margin:10px auto;accent-color:#1b706c}
+#albumMeter[hidden],#albumPreview[hidden]{display:none}
+#printPhoto,#albumPreview{display:block;margin:9px auto 16px;width:100%;max-height:48vh;object-fit:contain;user-select:auto;-webkit-user-select:auto}
 #printLine{font-size:15px}
-#printOptions{margin:13px 0 16px;gap:8px}
+#printOptions{margin:13px 0 16px;gap:8px;flex-wrap:wrap}
+#albumFilm.busy{background:#f0cabd}
+@media(max-width:490px){#printOptions button:nth-child(n){flex:1 1 40%}}
 #printOptions button{flex:1;white-space:nowrap;padding:8px 12px;font-size:14px}
 #printDesk .fine{font-size:13px}
 @media(max-width:750px){
@@ -2450,3 +2459,64 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  #turnFlight.turnWatching #turnReview{bottom:8px}
  #turnReview button{padding-inline:10px;min-height:32px;font-size:13px}
 }
+
+/* A tiny, detachable wind table inside a frozen photograph. */
+#wingEye,#tipStudy,.airKeys,#studyHelp{background:#092335df;color:#fff5db;border:1px solid #ffefc85c;box-shadow:0 2px 13px #05162e36;backdrop-filter:blur(10px)}
+#wingEye,#tipStudy{position:fixed;z-index:5;top:max(20px,env(safe-area-inset-top));min-height:42px;display:flex;align-items:center;gap:9px;padding:8px 13px;border-radius:4px;font-size:14px;font-weight:700}
+#wingEye{left:max(22px,env(safe-area-inset-left))}
+#wingEye[aria-pressed=true]{background:#fbdeb0;color:#183048;border-color:#fff3c4}
+#wingEye kbd{border:1px solid currentColor;border-radius:4px;padding:1px 5px;font:700 11px var(--sans);opacity:.8}
+#windTable{position:fixed;inset:0;pointer-events:none;z-index:4;user-select:none}
+#tipStudy{left:50%;transform:translateX(-50%);border-radius:30px;white-space:nowrap;gap:6px}
+#tipStudy b{font-variant-numeric:tabular-nums;min-width:69px;text-align:center}
+#portTip{color:#90f2f0}#starTip{color:#ffd494}
+#tipStudy span{text-transform:uppercase;letter-spacing:.14em;font-weight:700;font-size:10px}
+.airTray{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(580px,97vw);display:grid;justify-items:center;gap:10px}
+#studyHelp{font:600 14px/1.35 var(--sans);text-shadow:0 1px 2px #07213570;padding:6px 13px;margin:0;border:none;border-radius:6px;text-align:center;max-width:96%}
+.airKeys{display:flex;align-items:center;justify-content:center;border-radius:8px;padding:4px;gap:3px;pointer-events:auto}
+.airKeys i{display:block;width:1px;height:22px;background:#ffefc858;margin:0 5px}
+.airKeys button{min-height:40px;font-size:14px;font-weight:650;border-radius:4px;padding:7px 17px}
+.airKeys button:hover{background:#ffe3aa38}
+.airKeys [aria-pressed=true]{background:#ffdf9f;color:#14293b}
+.airKeys :is(#airDown,#airWet)[aria-pressed=true]{background:#a3e3ed;color:#14293b}
+@media(max-width:674px){
+ #wingEye{left:10px;padding:7px 10px;gap:5px}
+ #wingEye kbd{display:none}
+ #capturePhoto{right:60px;padding:7px 10px}
+ #exitPhoto{right:10px}
+ #tipStudy{top:calc(max(20px,env(safe-area-inset-top)) + 52px);font-size:13px;padding:5px;min-height:30px}
+ .airKeys button{padding:6px clamp(5px,2.17vw,13px);font-size:13px}
+ .airKeys i{margin:0 2px}
+ .airTray{gap:8px}
+ #studyHelp{font-size:13px}
+}
+@media(max-width:368px){
+ #wingEye svg,.airKeys i{display:none}
+ .airKeys button{padding:4px;font-size:12px}
+}
+@media(max-height:485px){
+ #wingEye,#exitPhoto,#capturePhoto,#tipStudy{top:max(6px,env(safe-area-inset-top));min-height:34px;padding:5px 8px;font-size:13px}
+ #exitPhoto{width:34px;height:34px}
+ #wingEye kbd{display:none}
+ #tipStudy{font-size:12px;padding:4px 7px}
+ #tipStudy b{min-width:58px}
+ .airTray{gap:3px;bottom:max(6px,env(safe-area-inset-bottom))}
+ .airKeys{padding:2px}
+ .airKeys button{min-height:32px;font-size:13px;padding:4px 13px}
+ #studyHelp{font-size:12px;padding:3px 8px}
+}
+@media(max-width:569px) and (max-height:485px){
+ #tipStudy{top:calc(max(6px,env(safe-area-inset-top)) + 39px)}
+ .airKeys button{padding:3px 7px}
+}
+
+.wildSwoop{display:flex;align-items:center;gap:18px;margin-top:20px;padding:16px 2px 4px;border-top:1px solid #17334731}
+.wildSwoop svg{width:72px;height:72px;flex:none}
+.wildSwoop h3{font-size:23px;margin:0}
+#pages .wildSwoop p{font-size:14px;margin:6px 0}
+.wildSwoop b{font-size:13px;color:#216a62;white-space:pre-wrap}
+.touch #pads #pRun.swooping{background:#b0f5da;color:#123c42;border:2px solid #fffcd7}
+.touch #pads #pRun.swooping.gold{background:#ffcc61;color:#56311e}
+#taskHint.catching kbd{background:#a4ffdb;color:#173449}
+#taskHint.golden kbd{background:#ffd374;color:#43281c}
+@media(max-width:490px){.wildSwoop{align-items:start;gap:10px}.wildSwoop svg{width:47px;height:47px}}

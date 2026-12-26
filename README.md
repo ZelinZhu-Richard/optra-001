@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -25,6 +25,18 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Swallow’s Stamp
+
+![The letter lifts above the rooftops of Blotter Fen](swallow.jpg)
+
+**Try a flight in 17 seconds.** Open **Postcards** on the title screen and turn back one page. Watch the tips of the letter. Choose **Try it** when the film ends. Tap **Space** as the tips turn green, let the paper rise, then tap again to dive. Use five taps for three catches. A gold catch lifts you higher. Try the [playable postcard](swallow.png) if you want to start above the houses.
+
+**Earn the stamp in the adventure.** Jump twice over the first fire to open the letter, rise, then aim down a slope. Hold **Shift** to dive and let go on green. On a controller use **RT**. On touch, tap **Dive**, then **Lift**. Chain three swoops before the wing closes. Find your best run in **M → Trials** and the new ink on the letter itself.
+
+**Try the wind table.** In the adventure, press **V** while gliding and choose **Wind table** or press **T**. Push on one corner with the mouse or touch two parts of the sheet at once. Drag the sky to orbit. Move with **WASD**, hold **Space** to blow air, use **1** and **2** to change direction, **3** for rain, **4** to see the load and **R** to reset. Press **T** and **V** to return to your flight. Your courier waits in midair.
+
+Read [how the paper moves](TECHNICAL.md#air-under-a-letter) and [how to test the catch](TESTING.md#the-swallows-stamp).
 
 ## The Endless Letter
 
@@ -134,16 +146,19 @@ In Adventure the right bumper casts, the right trigger reels in and **A** opens 
 | One match | Strike and throw with **F** twice. Stand still while the paper catches. Press **Space** to jump, then again to glide. Try taking off before the heat builds. |
 | Three skips | The sail stays trimmed for speed. Steer with **A** and **D**. Jump off a crest and open the letter before you land. Do it three times. |
 | The Saffron run | Press **X** to catch each kite. Open the letter after the third chime. Press **T** to compare staying on the line with opening the glider. |
+| As the swallow flies | Dive, then lift on green with **Space**, **A** on a controller or the **Lift** button on a touchscreen. Press **T** to see all nine wind samples. |
 
 Drag the playhead to any moment. Choose **Take over**, or move or jump to fly immediately. The dotted turquoise line shows the earlier route. Press **T** to see the forces or wing contact, **P** to pause and **V** for the camera. The arrows move a quarter second. Hold **Shift** with an arrow to step a single tick.
 
 On a controller, try **Y** to take over, **A** to jump or beat, **X** for the match or a cast and **LT** to rewind. Click the right stick for physics. Use the bumpers to turn the page, **Menu** to pause and **View** for the camera. On touchscreens, tap **Take over** for steering and action buttons.
 
-Save a PNG with the camera. Open the original file with **Postcards → camera → Open PNG** or drop it on a flight. The card opens at the photographed moment. Rewind and make your own version. Services that recompress images may discard the controls. A hosted game can also copy a link. Postcards leave adventure saves and daily times alone.
+Open the camera to **Save PNG**. In browsers with video encoding, choose **Make MP4** to render the whole flight. The preview shows the finished movie. Choose **Save MP4** to keep it. Muting the game makes a silent film. You can stop a render and keep playing.
+
+Open either original with **Postcards → camera → Open file** or drop it on the title screen. The flight opens at the photographed moment. Rewind and make your own version. Services that recompress images or video may discard the controls. A hosted game can also copy a link. Postcards leave adventure saves and daily times alone.
 
 ![A courier swings past the Dog-Ear on a red thread at sunset](saffron.png)
 
-**Two cards to try.** Download the original [Saffron PNG](saffron.png), then drop it on any open postcard. Press **T**. Take over and glide when the line turns gold.
+**Try two more cards.** Download the original [Saffron PNG](saffron.png), then drop it on any open postcard. Press **T**. Take over and glide when the line turns gold.
 
 Download the original [One match PNG](postcard.png) using GitHub’s **Download raw file**. It holds a jump made 53 ticks earlier than the title demonstration. Can you climb even higher?
 

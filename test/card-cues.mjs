@@ -7,7 +7,7 @@ const w=boot();
 const code=readFileSync(new URL('../src/87_card_cues.js',import.meta.url),'utf8');
 const cardDesk={};
 const cue=new Function('w','cardDesk',`
- const {P,lineRide,onSilkLine,silkTarget,sweetArc,silkDist,eyeAt,skyfish,paperBird,wingCall,
+ const {P,IN,trip,groundAt,swoopLow,swoopTicks,lineRide,onSilkLine,silkTarget,sweetArc,silkDist,eyeAt,skyfish,paperBird,wingCall,
         skiff,isSailing,loftedSkiff,seaLevel,THINGS}=w;
  let touchUI=false,padUI=false,burntCells=0;
  ${code}

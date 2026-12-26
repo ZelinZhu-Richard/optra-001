@@ -47,7 +47,7 @@ function stormPicture(q,lens={}){
  U.uTime.value=t;
  U.uMe.value.copy(group.position);U.uRain.value=0;
  U.uWind.value.set(.317,-.736,16.1);polarInk.value=0;
- turnInk.mesh.visible=false;
+ turnInk.mesh.visible=false;drawSlipstream.clear();
  TK.root.visible=scarf.m.visible=tuckFoot.visible=letter.grp.visible=false;
  featherGear.dart.visible=featherGear.gustGroup.visible=false;
  featherGear.slash.clear();drawGuardianPosts(t,false);

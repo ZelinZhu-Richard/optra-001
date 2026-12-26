@@ -287,10 +287,10 @@ function bladeTuft(){
 {
   const base = new THREE.BufferGeometry(); base.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, 0, 0, .3, 0, 1, 0, 0, 0, .3, .5, 0, 0, 0, 1, 0], 3)); base.setAttribute('normal', new THREE.Float32BufferAttribute([-.5, .1, .86, -.5, .1, .86, -.5, .1, .86, .5, .1, .86, .5, .1, .86, .5, .1, .86], 3));
   const inner=bladeTuft(),tuftSide={value:TOUCHY?19:31};
-  const mat = inject(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), `uniform float uTuft,uMeadow;attribute vec3 iPos,iCol;attribute vec4 iA;uniform sampler2D uState,uNoise;uniform float uTime;uniform vec3 uWind,uMe;varying vec3 vC;varying float vT,vS;`, '', 'varying vec3 vC;varying float vT,vS;', `vec3 c=vC*mix(.39,1.24,vT);c*=vS>0.?1.13:.89;
+  const mat = inject(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), `uniform float uTuft,uMeadow;uniform vec4 uSwoop,uPass;attribute vec3 iPos,iCol;attribute vec4 iA;uniform sampler2D uState,uNoise;uniform float uTime;uniform vec3 uWind,uMe;varying vec3 vC;varying float vT,vS;`, '', 'varying vec3 vC;varying float vT,vS;', `vec3 c=vC*mix(.39,1.24,vT);c*=vS>0.?1.13:.89;
     c+=vT*vT*vec3(.066,.047,.017)*(1.-uDusk*.8);
     diffuseColor.rgb=c;`);
-  mat.userData.u={uTuft:tuftSide,uMeadow:{value:TOUCHY?66:104}};
+  mat.userData.u={uTuft:tuftSide,uMeadow:{value:TOUCHY?66:104},uSwoop:{value:new THREE.Vector4(0,0,0,-1)},uPass:{value:new THREE.Vector4()}};
   const obc = mat.onBeforeCompile; mat.onBeforeCompile = s => {
     obc(s);
     s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nif(!gl_FrontFacing)normal=-normal;');
@@ -307,10 +307,27 @@ function bladeTuft(){
     vec3 q=vec3(position.x*iA.z,t*hgt,position.z*iA.z);q.xz*=mix(1.,nearBlend,sideLeaf);vec3 transformed=vec3(q.x*ca+q.z*sa,q.y,-q.x*sa+q.z*ca)+iPos;
     vec2 bend=uWind.xy*uWind.z*(.019+.081*gu*gu+.039*sweep)*(1.-st.r*.4)+vec2(sin(uTime*5.+iA.w*40.),cos(uTime*4.3+iA.w*31.))*.02*uWind.z*.25+vec2(cos(iA.w*50.),sin(iA.w*50.))*(.12+st.r*.35);
     vec2 me=iPos.xz-uMe.xz;float md=length(me);if(md<1.15&&abs(uMe.y-iPos.y)<1.3){bend+=me/max(md,.1)*(1.15-md)*1.1;transformed.y-=t*hgt*(1.15-md)*.5;}
-    transformed.xz+=bend*t*hgt;transformed.y-=dot(bend,bend)*t*hgt*.35;
+    float trace=0.;
+    if(uPass.z>0. && md<8. && abs(uMe.y-iPos.y)<6.5){
+       float aft=dot(me,-uPass.xy);
+       float side=dot(me,vec2(-uPass.y,uPass.x));
+       float k=uPass.z*(1.-smoothstep(2.,6.5,abs(uMe.y-iPos.y)))*
+         smoothstep(-2.,.2,aft)*(1.-smoothstep(.3,6.5,aft));
+       trace=k*(1.-smoothstep(.1,3.1,abs(side)));
+       bend+=trace*(.63*uPass.xy+vec2(-uPass.y,uPass.x)*side*.84);
+    }
+    if(uSwoop.w>=0. && uSwoop.w<1.61 && abs(iPos.y-uSwoop.y)<4.){
+       vec2 away=iPos.xz-uSwoop.xz;
+       float r=length(away);
+       float edge=1.-smoothstep(.11,1.92+.63*uSwoop.w,abs(r-(.92+uSwoop.w*7.54)));
+       float gust=edge*(1.-smoothstep(.14,1.61,uSwoop.w))*(1.-smoothstep(1.,4.,abs(iPos.y-uSwoop.y)));
+       bend+=away/max(.1,r)*gust*1.31;
+       trace+=gust;
+    }
+    transformed.xz+=bend*t*hgt;transformed.y-=min(2.69,dot(bend,bend))*t*hgt*.35;
     float ch=smoothstep(.2,.6,st.g);
     vec3 c=mix(iCol,iCol*iCol*.8+iCol*.1,smoothstep(.15,.7,st.r)*.8);
-    c*=mix(.81,1.16,smoothstep(.37,.67,gu));c*=1.-.13*sideLeaf;
+    c+=trace*vec3(.41,.27,.055)*t;c*=mix(.81,1.16,smoothstep(.37,.67,gu));c*=1.-.13*sideLeaf;
     c=mix(c,vec3(.03,.025,.022),ch);c+=vec3(1.,.28,.03)*st.b*ch*(1.-t)*1.4;vC=c;vT=t;vS=normal.x;`);
   };
   const R = rng(99), CH = 12, W = 2 * HALF / CH, buckets = Array.from({ length: CH * CH }, () => []), pal = { [M_TURF]: [0x9fd06a, 0x5fae62, 0xc3dd7a], [M_STRAW]: [0xf6d166, 0xe0a63f, 0xf9e39a], [M_BLOT]: [0x5f9f8a, 0x8cb77e, 0x3f7f78], [M_SCRAP]: [0xf4e6c4, 0xe8c98d, 0xffffff] }; for (const k in pal) pal[k] = pal[k].map(lin); const mint = lin(0x9fdcb4), dens = TOUCHY ? .45 : 1;
@@ -355,5 +372,11 @@ function drawMeadow(){
  }
  if(tufts.length){
    const u=tufts[0].material.userData.u;u.uTuft.value=near;u.uMeadow.value=range;
+   const flight=mode==='play'||mode==='photo',s=trip.brush;
+   if(flight&&s&&clock>=s.t&&clock-s.t<=1.61&&!CALM)u.uSwoop.value.set(s.x,s.y,s.z,clock-s.t);
+   else u.uSwoop.value.w=-1;
+   const speed=Math.hypot(P.vx,P.vz);
+   if(flight&&P.state==='glide'&&speed>4.63&&!CALM)u.uPass.value.set(P.vx/speed,P.vz/speed,ss(4.63,13.7,speed),0);
+   else u.uPass.value.z=0;
  }
 }

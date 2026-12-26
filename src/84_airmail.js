@@ -73,7 +73,7 @@ function finishFlight(jump=false){
  voyage=null;nightjar.root.visible=false;for(const t of galeTrails)t.m.visible=false;
  TK.root.rotation.set(0,P.yaw,0,'XYZ');TK.body.position.y=.76;
  camera.up.set(0,1,0);
- resetGuidance();clearHands();letter.open=+jump;
+ resetGuidance();clearHands();letter.open=+jump;closeFolds();
  Object.assign(CAM,{tx:P.x,ty:P.y+(jump?1.9:1.45),tz:P.z,idle:0,yaw:P.yaw,dist:jump?10:6.6,
    pitch:jump?-.31:-.194,cliff:0,fov:jump?66:58});
  inkPage();saveRun();switchTo('play');if(AC)AC.resume();

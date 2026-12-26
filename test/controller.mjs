@@ -81,3 +81,24 @@ test('Controller hints distinguish movement from the four face buttons',()=>{
  assert.equal(padPrompt('A and D turn. Space leaps.'),'Left and right turn. A leaps.');
  assert.equal(padPrompt('Click a mirror or walk to it and press E.'),'Walk to a mirror and press Y.');
 });
+
+test('Journal targets stay under a finger until click and pad actions keep their focus',()=>{
+ const src=fs.readFileSync(new URL('../src/89_controller_ui.js',import.meta.url),'utf8');
+ const run=new Function(`
+ let padUI=false,touchUI=true,keyboardHints=true,mode='pause',callKey='step',changes=0;
+ const stopController=()=>{padUI=false;};
+ const showKeys=()=>changes++;
+ ${src.slice(src.indexOf('function followInput('),src.indexOf("for(const type of ['pointerdown','click'"))}
+ return (e,pad=false)=>{if(pad)padUI=true;followInput(e);return [padUI,keyboardHints,changes];};`)();
+ const sheet={closest:s=>s.includes('#pause')},play={closest:()=>false};
+ for(const pointerType of ['touch','mouse']){
+    const e={target:sheet,pointerType};
+    assert.deepEqual(run({...e,type:'pointerdown'},true),[true,true,0]);
+    assert.deepEqual(run({target:sheet,type:'click',detail:0}),[true,true,0]);
+ }
+ assert.deepEqual(run({target:sheet,type:'click',pointerType:'touch'}),[false,false,1]);
+ assert.deepEqual(run({target:play,type:'keydown',code:'KeyX'}),[false,true,2]);
+ assert.deepEqual(run({target:play,type:'pointerdown',pointerType:'touch'}),[false,false,3]);
+ assert.deepEqual(run({target:play,type:'keydown',code:'KeyZ'}),[false,true,4]);
+ assert.deepEqual(run({target:play,type:'click',pointerType:'touch'}),[false,true,4]);
+});

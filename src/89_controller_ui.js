@@ -12,7 +12,7 @@ function padMode(on){
     for(const tag of ['cut','heavy'])letStrikeGo('pad-'+tag);
     setTouch(controller.touch);
  }
- syncOptions();
+ syncOptions();if(mode==='photo')setWingEye();
  const words=on?['Stick','A','X','Y','LB','B']:['WASD','Space','J','K','R','E'];
  $('fenceKeys').querySelectorAll('kbd').forEach((k,i)=>k.textContent=words[i]);
  const help=$('duelSheet').querySelector('.fightHow');
@@ -62,7 +62,8 @@ function padTab(sign){
 }
 function controllerBack(root){
  if(root.tagName==='DIALOG'){
-    if(root===$('files')&&filePending)$('fileCancel').click();
+    if(root===$('printDesk'))closeShortFilm();
+    else if(root===$('files')&&filePending)$('fileCancel').click();
     else root.close();
  }else if(mode==='loop')turnBack();
  else if(mode==='under')diveBack(diving);
@@ -157,6 +158,7 @@ function useController(f,dt,first=false){
  if(mode==='tideCut'){if(close||ok)finishCut();return;}
  if(isFilm()){if(close||ok)finishFilm();return;}
  if(mode==='photo'){
+   if(wingPad(f))return;
    if(close||tap&PAD.rs){exitPhoto();return;}
    if(ok)savePhoto();
    const album=onLibrary();
@@ -240,16 +242,26 @@ addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===controller.index
 addEventListener('blur',()=>{controller.quiet=true;controller.frame=freshPad();});
 // A docked tablet may keep its virtual controls on while the courier
 // uses a keyboard. Change the verbs without changing the saved preference.
-for(const event of ['pointerdown','keydown'])addEventListener(event,e=>{
+function followInput(e){
+ const keyboard=e.type==='keydown';
+ if(!keyboard){
+    // The journal and field guide resize around their control lists. A
+    // layout change between down and up can move a button out from under a
+    // finger. Wait for a physical click there. Pad-activated .click() calls
+    // have no pointer and must leave the pad in charge.
+    const sheet=e.target.closest?.('#pause,#info,dialog');
+    if(e.type==='click'?(!sheet||(!e.detail&&!e.pointerType)):sheet)return;
+ }
  if(padUI)stopController(false);
  const old=keyboardHints;
- if(event==='pointerdown'){
+ if(!keyboard){
     if(e.pointerType==='touch'||e.target.closest?.('#stick,#pads,#mapButton,#touchToggle,#faceMarker,#bathTouch'))keyboardHints=false;
- }else if(!e.ctrlKey&&!e.metaKey&&/^(Key[WASDQEFPRGTVJM]|Space|Arrow.+|Shift.+)$/.test(e.code)){
+ }else if(!e.ctrlKey&&!e.metaKey&&/^(Key[WASDQEFPRGTVJMXZC]|Space|Arrow.+|Shift.+)$/.test(e.code)){
     keyboardHints=true;
  }
  if(touchUI&&old!==keyboardHints){callKey='';showKeys();
     if(mode==='loop')turnBindings(ribbonRide);
     if(mode==='under'&&diving&&['ready','helm'].includes(diving.part))waterPanels(diving,false);
  }
-},{capture:true});
+}
+for(const type of ['pointerdown','click','keydown'])addEventListener(type,followInput,{capture:true});

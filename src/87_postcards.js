@@ -31,7 +31,8 @@ function cardSyncTrack(){
  ticks.replaceChildren();
  let last=-30;
  for(let i=0;i<a.words.length;i++){
-    if(!(a.words[i]&3072)||i-last<18)continue;
+    const edge=a.act.id==='swallow'?i>0&&(a.words[i]^a.words[i-1])&4096:a.words[i]&3072;
+    if(!edge||i-last<18)continue;
     const stop=document.createElement('i');
     stop.style.left=(100*i/a.words.length)+'%';
     ticks.append(stop);last=i;
@@ -47,8 +48,14 @@ function loadCard(index=0,record=null,fromLink=false){
  d.foreign=!!record;
  quietSteps(()=>{
     d.reel=makePostcard(index,record?.words);
-    if(record)d.reel.seek(record.shutter);
-    prepScene();skyClothes();
+    if(trip.swallow){
+       prepScene();d.reel.follow(leafReplay());
+       if(record)d.reel.seek(record.shutter);
+    }else{
+       if(record)d.reel.seek(record.shutter);
+       prepScene();
+    }
+    skyClothes();
  });
  const a=d.reel,{act}=a;
  setText('cardTitle',act.name);setText('cardPlace',act.place);setText('cardTask',act.goal);
@@ -71,7 +78,8 @@ function syncCardPose(){
  const d=cardDesk;
  d.dirty=true;
  BITS.length=smokes.length=0;fallLeaves.clear();
- letter.open=+(P.state==='glide');letter.roll=letter.pitch=0;
+ if(trip.swallow)printPage();
+ else{letter.open=+(P.state==='glide');closeFolds();}
  skyPost.reset();
  SHIFT.x=SHIFT.y=SHIFT.z=0;
  cardShot(d.reel);
@@ -80,6 +88,7 @@ function syncCardPose(){
     if(q.to){[q.x,q.y,q.z]=q.to;q.k=Math.min(q.to[3],2.3);}
     else q.k=0;
  }
+ if(trip.swallow)return;
  const time=clock;
  POSE.ph=POSE.cph=POSE.sq=0;
  poseTuck(.48,time);moveScarf(.65);foldLetter(.43,time);
@@ -134,7 +143,11 @@ function cardWordNow(){
  const d=cardDesk,f=controller.frame;
  const k=code=>d.held.has(code)?1:0;
  const x=k('KeyD')-k('KeyA')+d.x+f.x,y=k('KeyW')-k('KeyS')+d.y+f.y;
- const v=cardWord(x,y,d.jump,d.use,k('ShiftLeft')||k('ShiftRight')||f.run);
+ // The swallow card flies straight until steered. Each tap changes
+ // pitch once. After a rewind, use the last played input as the latch.
+ const swallow=d.reel.act.id==='swallow';
+ const run=swallow?!!IN.sprint!==!!d.jump:k('ShiftLeft')||k('ShiftRight')||f.run;
+ const v=cardWord(x,swallow?0:y,!swallow&&d.jump,d.use,run);
  d.jump=d.use=false;return v;
 }
 function cardKey(e){
@@ -215,7 +228,7 @@ cardStick.onlostpointercapture=cardStick.onpointercancel=cardStick.onpointerup=e
  d.pointer=null;d.x=d.y=0;cardStick.firstElementChild.style.transform='translate(0,0)';
 };
 function cardFrame(elapsed){
- const d=cardDesk,a=d.reel;if(!a)return;
+ const d=cardDesk,a=d.reel;if(!a||d.rendering)return;
  if(d.rewind){
     const t=Math.round(elapsed*360);
     if(a.tick>0)seekCard(a.tick-Math.max(1,t));
@@ -223,26 +236,33 @@ function cardFrame(elapsed){
  if(!d.running&&!d.dirty)return;
  let dt=0;
  if(d.running){
-    const factor=d.slow>0?.46+.54*(1-ss(0,.61,d.slow)):1;
+    let factor=d.slow>0?.46+.54*(1-ss(0,.61,d.slow)):1;
+    if(d.manual&&trip.swallow&&trip.swoop?.fall&&a.score.stamps<3){
+       // Only slow the presentation clock. The ink still records every
+       // decision at 120 Hz, even if two landings are very close.
+       const q=trip.swoop;
+       factor=Math.min(factor,q.armed?.26:lerp(.49,1,ss(7,13,q.depth)));
+    }
     d.slow=Math.max(0,d.slow-elapsed);
     d.carry+=elapsed*120*factor;
     const stamp=a.score.stamps;
     while(d.carry>=1&&a.tick<a.act.length){
        if(d.manual){
-          const word=cardWordNow();
+          const word=cardWordNow(),changed=trip.swallow&&IN.sprint!==!!(word&4096);
           a.drive(word);
-          if(word&3072)cardSyncTrack();
+          if(changed||word&3072)cardSyncTrack();
        }else a.advance();
        dt+=STEP;d.carry--;
     }
     if(stamp<a.score.stamps){
        if(a.index===0)pipChirp();
-       if(a.index!==3||a.score.stamps===3)sfx(a.score.stamps===3?'letter':'pick');
+       if(!trip.swallow&&(a.index!==3||a.score.stamps===3))sfx(a.score.stamps===3?'letter':'pick');
        puff(P.x,P.y+1,P.z,13,'star');
     }
     if(a.tick===a.act.length){
        d.slow=0;d.manual=false;holdCard();
     }else soundscape(dt);
  }
+ if(trip.swallow&&inked!==STAT.track.length)inkPage();
  cardShot(a);liveT=clock-dt;draw(dt);cardPen(a,d.glass);cardInfo();d.dirty=false;
 }
