@@ -1,4 +1,11 @@
+let wetLetters=false;
 function openMail(){
+ const enabled=canUseGifts();
+ show('mailSwitch',enabled);show('houseMail',!enabled||!wetLetters);show('rainDesk',enabled&&wetLetters);
+ $('oldMail').setAttribute('aria-pressed',String(!wetLetters));
+ $('wetMail').setAttribute('aria-pressed',String(wetLetters));
+ setText('wetMail','The Rain Letters'+(journal.rain.taken?'  ·  '+rainCount()+'/3':''));
+ if(enabled&&wetLetters){openRainDesk();return;}
  const daily=trip.kind==='daily';
  show('keeperNote',isAdventure()&&!!STAT.done);
  $('found').innerHTML=MAIL.map(m=>{
@@ -28,7 +35,10 @@ function openJournal(name){
  }
  if(name==='atlas')openChart();
  if(name==='wingPage')openWingPage();
- if(name==='mail')openMail();
+ if(name==='mail'){
+    wetLetters=!!rainAddress()||streetReturn;
+    streetReturn=false;openMail();
+ }
  if(name==='trials')openTrials();
  if(name==='duels')openDuels();
  if(name==='settings')syncOptions();

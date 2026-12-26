@@ -4,7 +4,7 @@ const BOOK_KEY='deckle-adventure-v2';
 const BEST_KEY='deckle-ascents-v1';
 let journal;
 function freshJournal(){
- journal={silk:0,seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
+ journal={rain:newRainPost(),silk:0,seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
 }
 freshJournal();
 function restoreDuels(book){
@@ -60,7 +60,7 @@ function recordBest(list,date,time){
 function snapshot(){
  const a=unsent.returnTo||skyAnchor()||passage?.anchor||P;
  const {x,y,z,yaw,stam,max,matches,wet,safe}=a;
- return {v:2,day:DAY.key,clock,heron:heronRecord(),S:STAT,P:{x,y,z,yaw,stam,max,matches,wet,safe,state:a.state,
+ return {v:2,day:DAY.key,clock,walkers:walkerRecord(),heron:heronRecord(),S:STAT,P:{x,y,z,yaw,stam,max,matches,wet,safe,state:a.state,
      vx:a.vx,vy:a.vy,vz:a.vz,dive:a.dive,free:!a.carry&&!a.burning&&!a.fade&&!a.on},
    currents:currents.map(v=>v.heat||0),thermal:trip.thermal,
    flight:{silk:a===P?silkRecord(lineRide):null,beat:trip.beat,beaten:trip.beaten,rise:trip.reflection,mirrorWait:trip.mirrorWait,skimming:trip.skimming,spent:trip.spent,left:trip.tailwind,bank:P.bank,flare:P.flare,returnSail:!passage&&skiff.catching,airHull:!passage&&loftedSkiff(),surge:passage?0:skiff.surge,crest:!passage&&skiff.crestFlight},
@@ -136,6 +136,7 @@ function loadRecord(s){
  const {found}=s.S;
  Object.assign(STAT,s.S);
  if(s.v===2&&s.book){
+  journal.rain=s.book.rain;
   journal.silk=s.book.silk;
   journal.seen=!!s.book.seen&&festivalReady();
   journal.rides=Number.isSafeInteger(s.book.rides)?clamp(s.book.rides,0,999999):0;
@@ -210,6 +211,7 @@ function loadRecord(s){
  for(const t of PLANTS)if(t.kind==='thicket'&&Math.hypot(t.x-P.x,t.z-P.z)<8){
    t.gone=1;t.goneT=0;t.grow=0;t.fuel=0;groupOn[t.group]=0;
  }
+ if(s.walkers)openVillages(s.walkers);
  restoreVisit(s.heron,x,y,z);
  castLee(true);
  return true;

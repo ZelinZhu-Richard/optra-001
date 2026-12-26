@@ -6,7 +6,7 @@ function oneStep() {
   if(!airborneShoal&&IN.drop&&isHeronZone()&&foldedLetterInput())return;
   clock += STEP; readWeather(clock); castLee();
   if(!airborneShoal&&(paperBird.turning||paperBird.gate>0||paperBird.launch||IN.grab&&P.z>330))turnHeron(STEP);
-  simAcc += STEP; if (simAcc >= .1) { simAcc -= .1; simTick(.1); onSim(.1); }
+  simAcc += STEP; if (simAcc >= .1) { simAcc -= .1; simTick(.1);stepVillages(.1); onSim(.1); }
   thingAcc += STEP; if (thingAcc >= 1 / 60) { thingAcc -= 1 / 60; stepThings(1 / 60); }
   if(airborneShoal){migrationStep(STEP);return;}
   if(!onLibrary())stepPlayer(STEP);
@@ -17,7 +17,7 @@ let haltStep=()=>false;
 function advance(dt) { stepAccum += dt; let n = 0; while (stepAccum >= STEP && n < 16) { stepAccum -= STEP; n++; oneStep(); if(haltStep()){stepAccum=0;break;} } if (n >= 16) stepAccum = 0; }
 const FRESH = { P: JSON.stringify({ ...P, on: null, carry: null }), S: JSON.stringify(STAT) };
 function resetRun() {
-  clearJourney(); resetHeron();clearHeronLog(); FIRES.length=0; for(const k of ['on','carry','good','good2','px','py','pz','jumped','squash','badT','goodT'])delete P[k];
+  P.rainGrip=false;closeVillages();clearJourney(); resetHeron();clearHeronLog(); FIRES.length=0; for(const k of ['on','carry','good','good2','px','py','pz','jumped','squash','badT','goodT'])delete P[k];
   Object.assign(IN,{x:0,y:0,sprint:false,jump:0,drop:0,grab:0,use:0,cam:0,pitch:-.1});
   Object.assign(P, JSON.parse(FRESH.P)); for (const k in STAT) if (!(k in JSON.parse(FRESH.S))) delete STAT[k]; Object.assign(STAT, JSON.parse(FRESH.S));
   THINGS.length = 0; ROPES.length = 0; for (const o of PLANTS) { Object.assign(o, { heat: 0, wet: 0, burning: 0, fuel: o.fuel0, gone: 0, grow: 1, hot: 0, live: 1 }); groupOn[o.group] = 1; } Object.assign(LAMPWICK, { heat: 0, wet: 0, burning: 0, hot: 0 });

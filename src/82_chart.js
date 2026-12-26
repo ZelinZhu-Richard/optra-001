@@ -81,6 +81,13 @@ function chart(){
      else pin(q.id,q,q.icon,spotInk(q.type),minor);
    }
  }else{
+   if(isAdventure())for(const n of rainNotes){
+      const q=rainAddress(n.id);if(!q)continue;
+      if(q.id===trip.focus&&V.zoom>1.05){
+         for(const p of village.groups[q.place]||[])dot(...map(p.x,p.z),9,'#336a7b','#ffecc5');
+      }
+      if(q.id===trip.focus||V.zoom>1.55)pin(q.id,q,n.icon,n.tone,true);
+   }
    pin('lamp',LAMP,'✦',STAT.done?'#ae6720':'#222c49');
    MAIL.forEach((m,i)=>pin(m.id,mapGoal(m.id),completed(m.id)?'✓':String(i+1),completed(m.id)?'#166358':sealColor(m)));
  }
@@ -152,6 +159,9 @@ function chartLegend(){
  if(trip.focus==='mark'&&pin){
    heading=pin.title;
    mission='Your pin is '+spotMeters(pin)+' away. The compass will point to it when you resume.';
+ }else if(dest?.type==='rain'){
+   heading=dest.title;
+   mission=dest.lead;
  }else if(places&&!place){
    heading='Island landmarks';
    mission=adv?'Colored diamonds mark kite runs. Link all three kites to restore a wind current.':'Red crosses mark matchbooks. Gold diamonds mark lanterns. Pick a symbol for directions.';
@@ -177,6 +187,7 @@ function chartLegend(){
    rows+=pinRow('lamp','<i class="seal">✦</i>','Summit lamp',STAT.done?'Lit':spotMeters(LAMP));
    if(!STAT.done)rows+=pinRow('road','<i class="seal guideDie"><svg><use href="#iPlane"/></svg></i>','Follow the trail',trip.focus==='road'?'Following':'Guide');
    if(adv)rows+=finchRow();
+   if(adv&&dest?.type==='rain')rows+=pinRow(dest.id,icon(dest.icon,'#17616b'),'The Rain Letters',spotMeters(dest));
    rows+=MAIL.map((v,i)=>pinRow(v.id,icon(i+1,sealColor(v)),STAT.found.includes(v.id)&&adv?v.place:v.title,
      completed(v.id)?'Delivered':inBag(v.id)&&adv?'Deliver':STAT.found.includes(v.id)?'Found':spotMeters(postBoxFor(v.id)))).join('');
  }

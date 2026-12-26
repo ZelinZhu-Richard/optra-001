@@ -22,6 +22,7 @@ function mapGoal(id=trip.focus){
  if(id==='mark')return trip.pin;
  if(tideOpen()&&pilotStop(id))return pilotStop(id);
  if(id==='lamp')return LAMP;
+ if(typeof id==='string'&&id.startsWith('rain'))return rainAddress(id);
  if(id==='road')return roadGuide(P);
  const m=mailFor(id);
  if(m)return STAT.found.includes(id)&&isAdventure()?m:postBoxFor(id);

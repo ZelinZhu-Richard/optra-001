@@ -1,12 +1,14 @@
 {
   "name": "deckle-the-last-light",
-  "version": "2.19.0",
+  "version": "2.20.0",
   "description": "A self-contained, paper-crafted 3D courier adventure",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node build.mjs && node test/offline.mjs && node --test test/silk.mjs test/postcards.mjs test/card-cues.mjs test/reply.mjs test/heron.mjs test/migration.mjs test/wind.mjs test/journey.mjs test/duel.mjs test/gifts.mjs test/fireline.mjs test/embers.mjs test/spindle.mjs test/quality.mjs test/airmail.mjs test/archive.mjs test/runtime.mjs test/controller.mjs test/woodland.mjs test/isles.mjs test/sailing.mjs test/regatta.mjs test/glass.mjs test/choir.mjs test/hush.mjs && node test/wing-course.mjs 6 && node test/return-route.mjs 6 && node test/first-flight.mjs && node test/break.mjs && node test/letters.mjs && node test/guide.mjs && node test/round.mjs && node test/tidepost.mjs && node test/matrix.mjs && node test/fuzz.mjs",
+    "test": "node build.mjs && node test/offline.mjs && node --test test/tinboat.mjs test/rainmail.mjs test/villages.mjs test/silk.mjs test/postcards.mjs test/card-cues.mjs test/reply.mjs test/heron.mjs test/migration.mjs test/wind.mjs test/journey.mjs test/duel.mjs test/gifts.mjs test/fireline.mjs test/embers.mjs test/spindle.mjs test/quality.mjs test/airmail.mjs test/archive.mjs test/runtime.mjs test/controller.mjs test/woodland.mjs test/isles.mjs test/sailing.mjs test/regatta.mjs test/glass.mjs test/choir.mjs test/hush.mjs && node test/wing-course.mjs 6 && node test/return-route.mjs 6 && node test/first-flight.mjs && node test/break.mjs && node test/letters.mjs && node test/guide.mjs && node test/round.mjs && node test/tidepost.mjs && node test/matrix.mjs && node test/fuzz.mjs",
+    "test:rain": "node test/rain-round.mjs 12",
+    "test:villages": "node test/neighbourhoods.mjs 365",
     "test:silk": "node test/silk-route.mjs 365",
     "test:rewind": "node test/rewind.mjs 160",
     "test:cards": "node --test test/postcards.mjs test/card-cues.mjs",

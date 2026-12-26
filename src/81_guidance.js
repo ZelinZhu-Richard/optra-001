@@ -184,6 +184,7 @@ function guidance(dt){
   if(thread&&trip.focus==='spindle'&&P.state==='climb')target=null;
   if(!adv){cap='Daily ascent';obj=fmtTime(STAT.t);}
   else if(trip.focus==='road'){cap='The Long Fold';obj='Follow the gold swallow';}
+  else if(target?.type==='rain'){cap='The Rain Letters  ·  '+rainCount()+'/3';obj=target.title;icon=target.icon;}
   else if(trip.focus==='mark'&&target){cap='Your pin';obj=target.title;icon='×';}
   else if(target?.type&&placeById(trip.focus)){cap=target.type==='court'?'Guardian post':target.type==='silk'?'Kite run':'Landmark';obj=target.title;icon=target.icon;}
   else if(m){cap=completed(m.id)?'Delivered':inBag(m.id)?'Deliver the '+m.seal.toLowerCase()+' letter':'Lost letter  ·  '+(MAIL.indexOf(m)+1);obj=STAT.found.includes(m.id)?m.place:m.title;}
@@ -312,13 +313,20 @@ function guidance(dt){
  }
  const fish=silkTarget(CAM.yaw),silkHint=silkGuide(fish,sayKey);
  if(silkHint)({target,obj,cap,call,icon}=silkHint);
+ const local=streetTalker();
+ if(local)call=sayKey('E','Talk','Speak to '+local.who.name);
+ else if(!page&&!silkHint&&P.state==='ground'&&target?.type==='rain'&&horiz(P,wards[target.place])<25&&!P.match&&!P.carry&&!activeDelivery()&&nearestGuardian()<0){
+    call=!journal.rain.taken?'Ask Kit about the mail':rainKnows(target.place)?'Speak to '+townsfolk[rainNotes[target.place].to].name:rainNotes[target.place].reminder;
+    if(journal.rain.taken&&!rainKnows(target.place))target=null;
+ }
+ if(P.state==='climb'&&P.rainGrip)call='Rainstitch  ·  Holding fast';
  if(touchUI){
    show('pRun',!loftedSkiff());show('pJump',true);
    setText('pRun',isSailing()?'Trim':P.state==='glide'?hasEmbers()?'Boost':'Dive':'Run');
    const handsFree=P.state==='ground'||P.state==='air'&&!loftedSkiff();
    show('pUse',!!(handsFree||P.match>0||P.carry||canSkip()));
    show('pGrab',!!(page&&byFold()||handsFree||P.carry||P.state==='swim'||isSailing()||canBeat()||activeDelivery()));
-   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':nearestGuardian()>=0?'Duel':P.carry?'Put down':'Grab');
+   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
    setText('pUse',canSkip()?'Skip':readyGrate()&&(P.match>0||P.burning>0)?'Light':P.carry?.kind==='lantern'&&!P.carry.burning?'Light':P.carry||P.match>0?'Throw':'Match');
    setText('pJump',isSailing()?'Leap':P.state==='glide'?'Shut':P.state==='air'?'Open':P.state==='climb'?'Leap':'Jump');
    const recall=page&&(P.state==='ground'||P.state==='air'||P.state==='glide')&&!P.carry;
@@ -332,7 +340,7 @@ function guidance(dt){
  if((sayLast==='open'&&P.state==='glide')||(sayLast==='onfire'&&!P.burning)||canDouse()||(atReed()||overRoost()||canSetSail()||isSailing()||hasEmbers())&&['swim','open','hotair','lift','climb'].includes(sayLast)){
     $('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';
  }
- if(sayT>0&&call){if((nearLaunch()&&!['nomatch','damp','rainmatch','fizzle','windSight'].includes(sayLast))||activeDelivery()||sayLast==='lit'&&P.match>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;}else call='';}
+ if(sayT>0&&call){if(local||(nearLaunch()&&!['nomatch','damp','rainmatch','fizzle','windSight'].includes(sayLast))||activeDelivery()||sayLast==='lit'&&P.match>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;}else call='';}
  if(callKey!==call){callKey=call;$('taskHint').innerHTML=call;}
  if(objectiveKey!==cap+obj){objectiveKey=cap+obj;$('objective').innerHTML=obj?`<small>${cap}</small><strong>${obj}</strong>`:'';}
  if(target===LAMP&&STAT.done&&adv)target=null;

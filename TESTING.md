@@ -17,6 +17,9 @@ The last command exits successfully if the rebuilt game and the published file a
 | Command | Coverage |
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
+| `npm run test:villages` | Simulates 365 days of weather samples, 25 fires per forecast and repeated mid-stride saves. Checks 24,090,000 positions against terrain, surfaces, water and other residents. |
+| `npm run test:rain` | Travels on foot from the beach to Kit and the three recipients over 12 forecasts. Reloads after each conversation. Use `node test/rain-round.mjs 365` for a year. |
+| `node --test test/villages.mjs test/rainmail.mjs test/tinboat.mjs` | Exercises 300 routes, reversed edges, corrupted saves, all six delivery orders, scarf grip in a storm and the light, kite and bells in the tin. |
 | `npm run test:silk` | Tests all three launches on 365 dates. Checks the cable length and speed cap, saves, then glides each restored route without steering. |
 | `npm run test:cards` | Plays all four postcards, checks swing estimates at 16 moments and control hints at every tick, compares scrubbed and straight-line states, checks a deliberately failed route and rejects malformed or damaged input tapes. |
 | `npm run test:rewind` | Changes direction or timing three times on each of 160 flights and checks the resulting tape against a second simulation. |
@@ -57,6 +60,11 @@ Run `npm start` after a build. Open the address printed by the server. Use a sep
 
 14. Start Adventure and find the Saffron run just beyond the grate. Cast to each fish on **X**. Quit on the second kite and continue. Finish without landing. Pin Jade on the chart and confirm the Saffron line stays solid. Return to the launch diamond and let the wind take you.
 15. Open [Saffron](saffron.png) in Postcards. The third cast should be in progress. Press **T**. Look for a white dotted swing and a gold glide. Step to tick 923 (about 7.7 seconds) and press **Space**. Check for a golden release. Return to the title and make sure the adventure is unchanged.
+
+16. Meet Kit on the left of the starting beach. Take the mail and ask someone about the first letter. Choose **Find Ivo**. Check that the pin travels with Ivo. Switch the scarf in the journal and check the stitches after a reload. Read the third route hint in portrait.
+17. After the third delivery, open the boat. Press **Watch**, then take control again. Lead the boat through three pairs of lamps. Let it miss one pair to see the retry. Listen to the bells, mute the sound, repeat the pattern from the lights and return to the journal. Check that the island, the weather and your position were preserved.
+
+The 2.20 browser checks included all 30 first meetings, the camera, animated joints, a wrong addressee, a final handoff, a keyboard trip through the theatre and the return to the journal. A second pass ran all six bell orders with simulated stick, range and projected pointer input in desktop, portrait and landscape views. These checks cover the game handlers. Physical touch drags still need a hardware pass.
 
 The 2.18 and 2.19 checks ran the actual file reader on exported PNGs in the in-app browser. The browser’s automated file chooser timed out, so the file objects were supplied directly for the import test. The shared URL was opened separately with a policy blocking network fetches.
 

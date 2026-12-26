@@ -12,7 +12,65 @@ const TK = { root: new THREE.Group(), body: new THREE.Group(), j: {} }, tuckMat 
 }
 /* A narrow silk bookmark with a stamped hem. The fold at each joint turns with
    the relative airflow, so it stays visible even when the wind is behind Tuck. */
-function ribbonMat(){
+function paintHem(c,bits){
+ const ink='#0a3144',flax='#ffefb4',gold='#ffba36';
+ const shape=(color,xy)=>{
+    c.fillStyle=color;c.beginPath();
+    for(let i=0;i<xy.length;i+=2)c[i?'lineTo':'moveTo'](xy[i],xy[i+1]);
+    c.closePath();c.fill();
+ };
+ const dot=(x,y,r,color)=>{c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=color;c.fill();};
+ const brush=c.createLinearGradient(0,0,512,64);
+ brush.addColorStop(0,'#1562a3');brush.addColorStop(.48,'#017f92');brush.addColorStop(1,'#083e6d');
+ c.fillStyle=brush;c.fillRect(0,0,512,64);
+ c.fillStyle='#77ebe0';c.fillRect(0,3,512,4);
+ c.fillStyle=ink;c.fillRect(0,56,512,5);
+ c.fillStyle=gold;c.fillRect(0,59,512,3);
+ for(let x=0;x<485;x+=13){
+    c.fillStyle=flax;c.fillRect(x,11,7,1);c.fillRect(x,52,7,1);
+ }
+ for(const x of [26,41,450,465]){
+    c.fillStyle=ink;c.fillRect(x-1,1,6,62);
+    c.fillStyle=gold;c.fillRect(x,1,4,62);
+ }
+ for(let k=0;k<3;k++){
+   c.save();c.translate(143+107*k,32);
+   if(!(bits&1<<k)){
+      for(const side of [-1,1]){
+         shape('#095573',[-12*side,0,0,-8,12*side,0,0,8]);
+         shape('#138e9e',[-9*side,0,0,-5,9*side,0,0,5]);
+      }
+   }else if(!k){
+      shape(flax,[-38,1,-8,-19,17,0,-6,17]);
+      shape('#3baed8',[-37,1,-8,-16,17,0]);
+      shape(gold,[10,0,32,-16,29,1,32,16]);
+      dot(-19,-1,5,ink);dot(-20,-3,2,flax);
+      shape('#187aab',[-9,-8,5,-17,2,-5]);
+   }else if(k===1){
+      for(const j of [-1,0,1]){
+         c.save();c.translate(j*24,j===0?3:-2);
+         dot(0,-12,4,flax);dot(0,11,4,flax);
+         shape(gold,[-11,9,-6,-9,0,-13,6,-9,11,9]);
+         c.fillStyle=flax;c.fillRect(-11,6,22,3);c.restore();
+      }
+   }else for(const j of [-1,0,1]){
+      const xy=[],r=j?7:20;
+      for(let d=0;d<8;d++){
+         const a=d*Math.PI/4,l=d%2?r*.3:r;
+         xy.push(28*j+l*Math.cos(a),l*Math.sin(a));
+      }
+      shape(j?gold:'#ffffdc',xy);
+   }
+   c.restore();
+ }
+ if(bits===7){
+    c.save();c.translate(76,31);
+    shape('#ff7240',[-22,3,21,3,12,13,-15,13]);
+    shape(flax,[-11,0,2,-19,2,0]);
+    shape(gold,[5,0,5,-14,15,0]);c.restore();
+ }
+}
+function ribbonMat(bits=0){
  const cv=document.createElement('canvas');cv.width=512;cv.height=64;
  const c=cv.getContext('2d');
  c.fillStyle='#f62710';c.fillRect(0,0,512,64);
@@ -20,14 +78,24 @@ function ribbonMat(){
  c.fillStyle='#ff6d2d';c.fillRect(0,61,512,3);
  c.fillStyle='#ffbd51';for(const x of [455,465])c.fillRect(x,0,4,64);
  c.fillStyle='#ffbe5a';for(let j=0;j<44;j++)c.fillRect(j*12,55,6,1);
+ if(bits)paintHem(c,bits);
  c.save();c.globalCompositeOperation='destination-out';
  c.beginPath();c.moveTo(512,0);c.lineTo(512,64);c.lineTo(477,32);c.fill();c.restore();
  const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;
- return new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,emissive:0x812207,emissiveMap:map,alphaTest:.5});
+ return new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,emissive:bits?0x418596:0x812207,emissiveMap:map,alphaTest:.5});
 }
 const SCN=20,scarf={m:new THREE.Mesh(new THREE.PlaneGeometry(1,1,SCN,1),ribbonMat()),anchor:new THREE.Vector3(),dir:.5,fall:0};
 scarf.m.frustumCulled=false;scarf.m.castShadow=true;scene.add(scarf.m);
+const rainRibbon=[scarf.m.material];
+function hemFabric(bits){
+ if(!rainRibbon[bits])rainRibbon[bits]=ribbonMat(bits);
+ return rainRibbon[bits];
+}
 function moveScarf(dt){
+ const made=hemMask();
+ scarf.m.material=hemFabric(made);
+ if(made)scarf.m.material.emissiveIntensity=P.rainGrip?2.45:1;
+
  const t=U.uTime.value,a=P.yaw,c=Math.cos(a),s=Math.sin(a);
  const H=TK.j.torso.localToWorld(scarf.anchor.set(.14,.46,.158));
  const W=P.air,wx=W.x-P.vx,wz=W.z-P.vz,flow=Math.hypot(wx,wz),sweep=Math.sin(t*2.2);

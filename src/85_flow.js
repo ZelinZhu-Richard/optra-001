@@ -1,7 +1,7 @@
 /* The title, journey, film, trial and pause screens share one renderer.
    Only the play state advances the simulation or the race clock. */
 const show=(id,on)=>{$(id).hidden=!on;};
-const screens={postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
+const screens={tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
 let pausedAt=0,filmT=0,filmStart=0,mapT=0,afterDark=0,filmMusic=false,recordMessage='';
 let photoOrigin='play',photoCam;
 const isFilm=()=>mode==='ignite'||mode==='festival'||mode==='delivery';
@@ -69,6 +69,7 @@ function goHome(){
  growth.fill(1);drawPlants(true);printPage();refreshTitle();
 }
 function prepScene(){
+ if(isAdventure())openVillages();
  skyPost.reset();skyLook.first=true;skyLook.walkFrom=null;skyLook.whoosh=paperBird.flight?.age>2.85?0:-1;
  clearHands();resetGuidance();handCamera.released=-10;stitchAim.weight=0;BITS.length=smokes.length=0;fallLeaves.clear();
  POSE.ph=POSE.cph=POSE.sq=0;for(const k of jointKeys)POSE.a[k]=0;

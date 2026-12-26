@@ -208,6 +208,41 @@
  </div>
  <button class="go" id="airLeap" hidden>Open letter</button>
 </section>
+<section id="theatre" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="The Tin Boat">
+ <div id="tinPlay"></div>
+ <header>
+  <button id="tinSound" title="Toggle sound" aria-label="Toggle sound"><svg><use href="#iSound"/></svg></button>
+  <button id="tinWatch" type="button">Watch</button>
+  <button id="tinLeave" aria-label="Close the tin" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button>
+ </header>
+ <div id="tinTitle" hidden><small id="tinAct"></small><h2 id="tinChapter"></h2></div>
+ <footer id="tinHands" hidden>
+    <p id="tinLine" aria-live="polite" aria-atomic="true"></p>
+    <div id="tinHelp" aria-live="polite" aria-atomic="true"></div>
+    <input id="tinPull" type="range" min="-1" max="1" step=".001" aria-label="Move the brass lens" value="0">
+    <div id="tinAnswer" hidden>
+       <button aria-label="Left bell" data-chime="0">1</button>
+       <button aria-label="Middle bell" data-chime="1">2</button>
+       <button aria-label="Right bell" data-chime="2">3</button>
+       <button id="tinListen" type="button">Hear again</button>
+    </div>
+    <div id="tinEnd" hidden>
+       <button id="tinBack" class="go">Return</button><button id="tinReplay" class="alt">Play again</button>
+    </div>
+ </footer>
+</section>
+<section id="talk" hidden role="dialog" aria-modal="true" aria-labelledby="talkName">
+  <article id="talkPanel" class="sheet">
+    <div id="talkPlace"></div>
+    <div class="talkScript" aria-live="polite" aria-atomic="true">
+      <h2 id="talkName"></h2>
+      <canvas id="talkWeave" width="512" height="64" hidden role="img" aria-label="Embroidery on your scarf"></canvas>
+      <p id="talkWords"></p>
+      <small id="talkLine"></small>
+    </div>
+    <div id="talkAnswers"></div>
+  </article>
+</section>
 <section id="pause" class="over" hidden role="dialog" aria-label="Paused">
  <div class="sheet journal">
    <div class="journalHead">
@@ -235,12 +270,14 @@
       <div id="legend"></div><div id="boardBox" hidden></div><p class="fine" id="saveStatus"></p>
     </div>
    </div>
-   <div id="mail" class="tab" hidden><h3>Lost letters</h3>
+   <div id="mail" class="tab" hidden>
+    <div id="mailSwitch" hidden><button id="oldMail" type="button">Lost letters</button><button id="wetMail" type="button">The Rain Letters</button></div>
+    <div id="houseMail"><h3>Lost letters</h3>
     <blockquote id="keeperNote" hidden>
       <div class="cap">In the keeper’s hand</div>
       <p>“I went down the mountain with a flame and six letters. The flame reached every house. The wind got the letters. Tuck, will you finish my round?”</p>
     </blockquote>
-    <div id="found"></div></div>
+    <div id="found"></div></div><div id="rainDesk" hidden></div></div>
    <div id="trials" class="tab" hidden></div>
    <div id="duels" class="tab" hidden></div>
    <div id="wingPage" class="tab" hidden>

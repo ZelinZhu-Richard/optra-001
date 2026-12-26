@@ -26,6 +26,7 @@ function stopController(pauseGame){
  padMode(false);controller.probe=0;
  if(!pauseGame)return;
  if(mode==='play')pause('settings');
+ else if(mode==='tin')holdTin();
  else if(mode==='duel')pauseDuel();
  else if(mode==='postcard')holdCard();
  else if(mode==='ferry')holdFlight(true);
@@ -52,7 +53,8 @@ function controllerBack(root){
  if(root.tagName==='DIALOG'){
     if(root===$('files')&&filePending)$('fileCancel').click();
     else root.close();
- }else if(mode==='pause')resume();
+ }else if(mode==='talk')endTalk();
+ else if(mode==='pause')resume();
  else if(mode==='duelReady'||mode==='duelResult')leaveDuel(false);
  else if(mode==='duelPause')resumeDuel();
  else if(mode==='course')leaveTrial();
@@ -127,6 +129,7 @@ function menuPad(root,f,dt,first){
 const FENCE_PAD=[['cut',PAD.x|PAD.rb],['heavy',PAD.y|PAD.rt],['gale',PAD.lb|PAD.lt],['roll',PAD.a],['mend',PAD.b]];
 function useController(f,dt,first=false){
  const {tap,held,lift}=f,close=tap&(PAD.menu|PAD.b),ok=tap&PAD.a;
+ if(mode==='tin'){tinPad(f);return;}
  const panel=controllerMenu();
  if(panel){menuPad(panel,f,dt,first);return;}
  if(mode==='postcard'){cardPad(f);return;}

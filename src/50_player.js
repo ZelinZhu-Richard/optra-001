@@ -75,7 +75,7 @@ function stepPlayer(dt) {
   if (depth > 1.02 && !heavy && P.state !== 'swim' && P.state !== 'climb' && !P.on && !(P.state === 'hang')) { if (P.vy < -4) sfx('splash', P.x, wLev, P.z, Math.min(1, -P.vy / 14)); puff(P.x, wLev, P.z, 8, 'drop'); setState('swim'); }
   if (lamp && P.state !== 'hang' && P.state !== 'swim' && P.state !== 'climb') setState('hang');
   if (P.state === 'glide' && P.carry) letGo(0);
-  P.mantle = 0; P.slick = 0;
+  P.mantle = 0; P.slick = 0; P.rainGrip=false;
 
   switch (P.state) {
     case 'ground': {
@@ -187,7 +187,10 @@ function climbStep(dt, mx, my, wl, c, s) {
   let nx = NEAR.nx, ny = NEAR.ny, nz = NEAR.nz; if (ny > .66) { setState('ground'); P.coy = .12; P.nx = nx; P.ny = ny; P.nz = nz; P.rest = 0; leanOnTab(); return; } if (ny < -.6) { P.cool = .3; setState('air'); return; }
   P.wnx = damp(P.wnx, nx, 14, dt); P.wny = damp(P.wny, ny, 14, dt); P.wnz = damp(P.wnz, nz, 14, dt);
   const hl = Math.hypot(nx, nz) || 1, ul = Math.sqrt(Math.max(1e-6, 1 - ny * ny)), ux = -nx * ny / ul, uy = (1 - ny * ny) / ul, uz = -nz * ny / ul, rx = nz / hl, rz = -nx / hl, dot = rx * c - rz * s; if (Math.abs(dot) > .3) P.side = Math.sign(dot);
-  const ix = mx * P.side, iy = my; P.slick = under(P.x, P.y + 1, P.z) && !inFalls(P.x + 3, P.y, P.z) && wetAt(P.x, P.z) < .9 ? 0 : ss(.32, .55, wetAt(NEAR.x - nx * .5, NEAR.z - nz * .5, NEAR.y)); const k = 1 - P.slick;
+  const ix = mx * P.side, iy = my; P.slick = under(P.x, P.y + 1, P.z) && !inFalls(P.x + 3, P.y, P.z) && wetAt(P.x, P.z) < .9 ? 0 : ss(.32, .55, wetAt(NEAR.x - nx * .5, NEAR.z - nz * .5, NEAR.y));
+  P.rainGrip=P.slick>.01&&hasRainGrip();
+  if(P.rainGrip)P.slick*=.108;
+  const k = 1 - P.slick;
   if (P.jbuf > 0) {
     P.jbuf = 0; if (iy < -.35 || (wl < .1 && k < .5)) { P.vx = nx / hl * 5.2; P.vz = nz / hl * 5.2; P.vy = 5.4; P.cool = .3; P.yaw = Math.atan2(-nx, -nz); setState('air'); P.airT = .06; sfx('jump'); return; }
     if (P.leap <= 0 && P.stam > 6 && k > .5) { const q = wl > .2 ? Math.hypot(ix, iy) : 1; P.leap = .3; P.lx = wl > .2 ? ix / q : 0; P.ly = wl > .2 ? iy / q : 1; spend(11); sfx('leap'); }
@@ -227,9 +230,13 @@ function bodyWeather(dt, depth, wLev) {
 }
 
 /* hands */
-function pickUp() {
+function pickupTarget() {
   const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), hx = P.x + fx * .7, hz = P.z + fz * .7; let best = 1.75, pick = null;
   for (const t of THINGS) { if (t.gone || t.kind === 'match' || t.fixed || (t.rope && !t.rope.cut)) continue; let d = Math.hypot(t.x - hx, (t.y - P.y - .6) * .8, t.z - hz); if (t.b) d = Math.min(d, Math.hypot((t.x + t.b.x) / 2 - hx, ((t.y + t.b.y) / 2 - P.y - .6) * .8, (t.z + t.b.z) / 2 - hz), Math.hypot(t.b.x - hx, (t.b.y - P.y - .6) * .8, t.b.z - hz)); d -= t.r * .6; if (d < best) { best = d; pick = t; } }
+  return pick;
+}
+function pickUp(){
+  const pick=pickupTarget();
   if (!pick || !['ground', 'swim', 'air'].includes(P.state)) return; if (pick.burning > 0 && pick.kind !== 'lantern') { hint('hot'); return; } P.carry = pick; pick.held = true; pick.asleep = false; P.match = 0; sfx('grip'); hint(pick.kind);
 }
 function letGo(force) {

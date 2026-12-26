@@ -1,5 +1,24 @@
 # Inside Deckle
 
+## Thirty people, three letters
+
+Try **M → Letters → The Rain Letters → Find Kit**. Follow Kit for a minute. If it rains, watch the umbrella fold up under a roof. Light the grass in the street and see which path Kit takes back. Save while Kit is still crossing the path, then continue.
+
+### Living on a fold
+
+* Each of ten [neighborhoods](src/33_lanes.js) samples the same triangles you climb. Width, slope, vertical clearance, roof cover, trees, porch steps and water constrain where people can step. The ten connected areas together have 3,571 nodes and 10,881 undirected links.
+* At 10 Hz [residents](src/54_residents.js) check the weather, how close you are and whether the grass around them is safe. A* uses the length of the walk, uphill cost, wet ground, shelter, fire and other people’s routes. A traveler reserves both ends of a step. Equal midpoints catch crossed diagonals. When fire arrives mid-step, a walker can reverse on the same edge.
+* The [animation rig](src/61_townsfolk.js) interpolates this movement between updates. Each neighborhood shares one skinned mesh with 48 joints. Each piece of paper attaches to one joint so sleeves can hinge cleanly. A downward ray places each foot. Shadows under all the boots share a single instance buffer.
+* Saves carry local node numbers and progress along an edge. Every restored step must exist on the rebuilt graph. If two records claim the same crossing, only that neighborhood returns to its starting points. The [camera](src/83_street.js) tries twelve angles around the speaker, checks the space on either side of the face and makes room for the dialogue panel.
+
+Run `npm run test:villages` to replay 365 forecasts with 9,125 synthetic fires along the routes. The 2.20 simulation checked 24,090,000 positions. The smallest separation between residents was 1.237 m. Across 2,152 save round trips the maximum position change was zero.
+
+### From an envelope to a sea
+
+The [three notes](src/54_rainmail.js) change the actual cloth Tuck wears. With the finished scarf on, try the Spindle in heavy rain. In a controlled [climbing test](test/rainmail.mjs) using the same storm and walking input, the red scarf gained under 21 cm. Rainstitch reached a rest more than 10.7 m up on all three walls.
+
+After all three deliveries, open [the little boat](boat.jpg). A second scene shares the renderer. It keeps the island still while the model inside the tin unfolds. A sum of three traveling waves drives both the [water shader](src/69_tin_art.js) and the [120 Hz simulation](src/54_tinboat.js). Samples off the bow, stern and sides tilt the boat. A ray through the pointer lands at the depth of the sight, kite or advancing gate. The fish follows the hand with a spring. The boat trails behind and has to cross between the lanterns with its own momentum. **Watch** supplies steering and bell choices to the same simulation. You can interrupt it at any point while the puzzles are active.
+
 ## One thread, two paths
 
 Open **Postcards** and go back one card to **The Saffron run**. Pause near 7.1 seconds and press **T**. Two lines grow out of the courier. The white dots assume you keep the cable. The gold line assumes you open your glider. Step towards 7.7 seconds and watch the exit angle change. Press **Space** to test it.

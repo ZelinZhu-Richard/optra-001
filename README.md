@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. Read [how a PNG can carry a flight](TECHNICAL.md) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. Read [how a PNG can carry a flight](TECHNICAL.md) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -25,6 +25,18 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Rain Letters
+
+The rain took the names off three envelopes. A child in a tin boat remembers a blue fish, three voices and one green mitten.
+
+On Flyleaf Beach, take a few steps left to Kit. Stop with your hands free. Press **E** or tap **Talk**, then **Ask about the mail**. Any of the 30 people out walking can offer the letters. Read them under **M → Letters → The Rain Letters**. Track a town and look at what people carry. Ask a neighbor for a clue to put a moving mark on the recipient. If you guess wrong, the letter stays in your bag.
+
+Each delivery adds embroidery to your scarf. Finish in any order and try the blue scarf on a wet wall. Change back to red in the journal. Daily and timed routes have their usual grip.
+
+![The lighthouse, three bells and a child in a paper theatre](boat.jpg)
+
+Choose **Open the little boat** after the third delivery. Drag the light, steer a fish kite through three pairs of lanterns and repeat the bells. You can also use **A/D** or **← →**, then **1**, **2** and **3**. On a controller use the stick, then the D-pad and **A**. Choose **Watch** to let the scene play itself. **Take over** returns control in the same moment. You can replay it from Letters.
 
 ## The Silk Runs
 
@@ -112,7 +124,7 @@ Move with **W A S D** or the left stick. Look with the mouse, a drag, arrow keys
 | --- | --- | --- |
 | Jump, open or fold the letter, leap at sea | Space | A |
 | Strike a match, throw, Mirror Skip | F | X |
-| Pick up, deliver, board the skiff, Upstroke | E | Y |
+| Talk, pick up, deliver, board the skiff, Upstroke | E | Y |
 | Let go or roll out a fire | Q | B |
 | Catch a kite | X | RB |
 | Sprint, dive, spend stored heat, trim sail or reel in | Shift | RT |
