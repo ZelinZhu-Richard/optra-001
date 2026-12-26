@@ -2,7 +2,7 @@
    oblique projection. Redrawing it after a fold shows the change in reach. */
 function finchRow(){
  const h=unsent;
- return `<button type="button" data-finch="story"><i class="seal" style="--wax:#166968"><svg><use href="#iPlane"/></svg></i><span>Pale Finch</span><b>${h.solved?'Revisit':h.mask?countSeals(h.mask)+' / 3 seals':'Fly to the heron'} →</b></button>`;
+ return `<button type="button" data-finch="story"><i class="seal" style="--wax:#166968"><svg><use href="#iPlane"/></svg></i><span>Pale Finch</span><b>${returnPost.read?'Pip & the heron':h.solved?'Revisit':h.mask?countSeals(h.mask)+' / 3 seals':'Fly to the heron'} →</b></button>`;
 }
 function drawFinchPlan(){
  const canvas=$('wingPlan'),c=canvas.getContext('2d');
@@ -120,11 +120,12 @@ function openWingPage(){
   <p>${here?'Use <b>'+action+'</b> to turn the paper. <b>'+back+'</b> takes you back to the last mark on foot.':
   'Your journey waits here. Open the map on Pale Finch to fly back.'}</p>
   ${here&&h.solved?'<button class="go" data-finch="rise">Take flight <svg><use href="#iPlane"/></svg></button>':''}
-  ${buttons}${issue?'<p class="wingReason" role="status">'+issue+'</p>':''}`;
+  ${buttons}${pagePip()}${issue?'<p class="wingReason" role="status">'+issue+'</p>':''}`;
  drawFinchPlan();
 }
 function useWingJournal(button){
  const k=button.dataset.finch;
+ if(swiftJournal(button,k))return;
  if(k==='story'){
     openJournal('wingPage');
     const f=$('wingLetter').querySelector('button:enabled');
@@ -170,10 +171,17 @@ function openAerialJournal(b){
  c.beginPath();c.arc(444,444,airRim*m,0,TAU);c.strokeStyle='#0f53766b';c.setLineDash([9,8]);c.stroke();c.setLineDash([]);
  c.textAlign='center';c.font='600 32px Book';c.fillStyle='#173e48';c.fillText('Mount Quire',444,305);
  compassRose(c,778,126,55,Math.atan2(SKY.dz,SKY.dx));
+ if(b.age>=riseSpan)addFlockChart(c,b,m);
  c.translate(x,z);c.rotate(b.heading);
  c.fillStyle='#ffca50';c.strokeStyle='#0c313e';c.lineWidth=4;c.lineJoin='round';c.beginPath();
  for(const q of [[28,0],[0,10],[-10,40],[-10,6],[-22,0],[-10,-6],[-10,-40],[0,-10]])c.lineTo(...q);
  c.closePath();c.fill();c.stroke();c.restore();
+ if(b.answer||b.age<riseSpan){
+    $('wingLetter').innerHTML=`<div class="cap">Pale Finch   ·   ${Math.round(b.y)} m</div>
+       ${airborneWords(b)}
+       <div class="row"><button class="alt" data-finch="skip">Skip the scene</button></div>`;
+    return;
+ }
  const guide=b.walk?[
    [key('W A S D','Move'),'Explore the wings'],
    [key('Space','Jump'),'Jump, then glide'],
@@ -186,8 +194,7 @@ function openAerialJournal(b){
    [key('Q','Land'),'Land at Pale Finch']
  ];
  $('wingLetter').innerHTML=`<div class="cap">The Unsent   ·   ${Math.round(b.y)} m</div>
-  <h3>A second wing</h3>
-  <p>“There was no room for an address. So I taught the letter to find you.”</p>
+  ${airborneWords(b)}
   <div class="wingSteps">${guide.map(([k,label])=>`<div class="airKey"><b>${k}</b><span>${label}</span></div>`).join('')}</div>
   <p>${(b.distance/1000).toFixed(2)} km in flight　·　${b.beats} ${b.beats===1?'wingbeat':'wingbeats'}</p>
   <div class="row">

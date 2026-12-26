@@ -204,6 +204,7 @@ const WATERF = `
  #ifdef SALT_WATER
  varying vec4 vSwell;
  uniform vec4 uProw,uSkim;
+ uniform float uPostLight;
  #endif
  varying vec3 vW;uniform vec3 uSky0,uSky1,fogColor;uniform sampler2D uDepth,uReef;uniform float fogNear,fogFar,uRain;uniform vec4 uInk;
  void main(){vec2 uv=(vW.xz+${HF}+${(CELL / 2).toFixed(2)})/${(NV * CELL).toFixed(2)};float inside=step(abs(vW.x),${HF})*step(abs(vW.z),${HF});float seabed=texture2D(uReef,vW.xz/1024.+.5).r*17.-13.5;float bed=mix(seabed,texture2D(uDepth,uv).r,inside),dep=vW.y-bed;
@@ -225,13 +226,18 @@ const WATERF = `
  if(uRain>.05){vec2 r=vW.xz*1.6;vec2 ri=floor(r);float h=hs(dot(ri,vec2(7.1,3.3))),t=fract(uTime*1.3+h);float d=length(fract(r)-.5);lit+=step(abs(d-t*.45),.03)*(1.-t)*.22*uRain*step(.4,h);}
  float fd=length(cameraPosition-vW);
  float haze=smoothstep(min(400.,fogNear),min(695.,fogFar),fd);
- gl_FragColor=vec4(mix(lit,fogColor,haze),1.);
+ vec3 colour=mix(lit,fogColor,haze);
+ #ifdef SALT_WATER
+ ${tideStars}
+ #endif
+ gl_FragColor=vec4(colour,1.);
  #include <colorspace_fragment>
  }`;
 const waterMat = (ink = new THREE.Vector4(0, 0, 0, .62)) => new THREE.ShaderMaterial({ uniforms: { ...U, uInk: { value: ink }, fogColor: { value: scene.fog.color }, fogNear: { get value() { return scene.fog.near; } }, fogFar: { get value() { return scene.fog.far; } } }, vertexShader: 'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: GLSL + WATERF, side: THREE.DoubleSide });
 const seaMat = waterMat(), inkMat = waterMat(new THREE.Vector4(.05, .1, .2, .42)), poolMat = waterMat(new THREE.Vector4(.2, .52, .55, .8));
 {
   seaMat.defines={SALT_WATER:1};
+  seaMat.uniforms.uPostLight={value:0};
   seaMat.vertexShader=tideShader;
   const sea=new THREE.Mesh(seaGeometry(),seaMat);
   sea.frustumCulled=false;

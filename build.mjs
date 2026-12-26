@@ -5,7 +5,9 @@ const root=fileURLToPath(new URL('.',import.meta.url));
 const read=(p,enc='utf8')=>fs.readFileSync(path.join(root,p),enc);
 const files=fs.readdirSync(path.join(root,'src')).filter(f=>/^\d\d_.*\.js$/.test(f)).sort();
 const src=files.map(f=>read('src/'+f).trimEnd()).join('\n\n');
-new Function("'use strict';\n"+src);
+// Check inside a strict block so that duplicate function declarations
+// are syntax errors, even though a classic script would accept them.
+new Function("'use strict';\n{\n"+src+"\n}");
 const fonts=[['Body','dm-sans',500],['Body','dm-sans',700],['Book','cormorant-garamond',600],['Book','cormorant-garamond',600,'italic'],['Deck','fraunces',600]];
 const faces=fonts.map(([name,f,w,style='normal'])=>'@font-face{font-family:'+name+';font-style:'+style+';font-weight:'+w+';font-display:swap;src:url(data:font/woff2;base64,'+read('vendor/'+f+'/'+f+'-latin-'+w+'-'+style+'.woff2','base64')+') format("woff2")}').join('\n');
 const license=[...new Set(['three-0.160.0',...fonts.map(q=>q[1])])].map(s=>read('vendor/'+s+'/LICENSE')).join('\n\n');
@@ -17,4 +19,3 @@ const html=read('src/index.src.html').replace('/*STYLES*/',()=>faces+'\n'+styles
 fs.mkdirSync(path.join(root,'dist'),{recursive:true});
 fs.writeFileSync(path.join(root,'dist/index.html'),html);
 console.log('Built Deckle with',files.length,'modules and embedded assets.',Math.round(Buffer.byteLength(html)/1024),'KiB');
-

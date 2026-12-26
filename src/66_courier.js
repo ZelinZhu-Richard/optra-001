@@ -144,7 +144,7 @@ function poseTuck(dt, t) {
   const J = TK.j; J.torso.rotation.set(A.tx, A.ty, A.tz); J.head.rotation.set(A.hx, A.hy - A.ty, 0); for (const [n, s] of [['L', 1], ['R', 1]]) { J['a' + n].rotation.set(A['a' + n + 'x'], 0, A['a' + n + 'z']); J['e' + n].rotation.x = A['e' + n]; J['l' + n].rotation.set(A['l' + n + 'x'], 0, A['l' + n + 'z']); J['k' + n].rotation.x = A['k' + n]; }
   /* crumpling on a hard landing, and springing back */
   if (P.squash) { POSE.sq = 1; P.squash = 0; } POSE.sq = P.stun > .3 ? damp(POSE.sq, .8, 8, dt) : damp(POSE.sq, 0, 7, dt); const q = POSE.sq; TK.body.scale.set(1 + q * .4, 1 - q * .5, 1 + q * .4);
-  TK.body.rotation.set(A.bx, 0, A.bz); TK.body.position.y = .76 + A.by - q * .2; TK.root.position.set(P.x, P.y - (st === 'ground' ? .02 : 0), P.z); TK.root.rotation.y = P.yaw; const u = tuckMat.userData.u.uFx.value; u.y = damp(u.y, P.wet, 6, dt); u.z = P.burning > 0 ? .35 : 0; u.x = P.burning > 0 ? .13 : damp(u.x, 0, 1, dt);
+  TK.body.rotation.set(A.bx, 0, A.bz); TK.body.position.y = .76 + A.by - q * .2; TK.root.position.set(P.x, P.y - (st === 'ground' ? .02 : 0), P.z); TK.root.rotation.set(0,P.yaw,0,'XYZ'); const u = tuckMat.userData.u.uFx.value; u.y = damp(u.y, P.wet, 6, dt); u.z = P.burning > 0 ? .35 : 0; u.x = P.burning > 0 ? .13 : damp(u.x, 0, 1, dt);
   if(P.tumble>0&&st==='ground'&&!P.carry){
     const t=1-P.tumble/rollTime,h=Math.sin(Math.PI*t);
     const curve=ss(0,1,t);

@@ -76,6 +76,7 @@ function showRegion(dt){
 }
 let markerPoint=null;
 function faceMarker(){
+ if(mode==='play'&&atHelm()){toggleSwiftPilot();return;}
  const q=markerPoint;
  if(!q||mode!=='play'||passage||trip.trial>=0||$('marker').hidden||insidePost()||wantsAim())return;
  const d=Math.hypot(P.x-q.x,P.z-q.z);
@@ -106,8 +107,15 @@ function updateMarker(target,icon,dist){
    // Leave the silhouette alone. The pin sits beside the lamp while it is distant.
    x+=x<w-116?61:-61;
  }
+ const flock=atHelm()&&target.flock;
+ if(flock){
+    const b=paperBird.flight;
+    const angle=angDiff(Math.atan2(target.z-b.z,target.x-b.x),b.heading);
+    y-=34+36*(1-ss(58,313,dist));
+    if(Math.abs(angle)>1.64){x=angle>0?w+1:-1;y=h*.426;}
+ }
  const mx=40,my=h<500?63:80;
- if(loc.z>1||loc.z< -1){
+ if(!flock&&(loc.z>1||loc.z< -1)){
    const delta=angDiff(Math.atan2(P.x-target.x,P.z-target.z),CAM.yaw);
    x=delta>0?-1:w+1;y=h*.42;
  }
@@ -118,10 +126,13 @@ function updateMarker(target,icon,dist){
  const side=(dir===-90||dir===90)&&!passage&&trip.trial<0&&!insidePost();
  const face=$('faceMarker');face.hidden=!side;
  if(side){
-   setText('faceMarker',padUI?'LS · Look':touchUI?'Look':'G · Look');
+   const intent=flock?paperBird.flight.pursuit?'Steer':'Follow':'Look';
+   setText('faceMarker',padUI?'LS · '+intent:touchUI?intent:'G · '+intent);
+   face.setAttribute('aria-label',flock?paperBird.flight.pursuit?'Take the helm':'Follow the flock':'Look toward the marker');
    y=clamp(y,Math.min(105,h*.34),Math.max(96,h-(touchUI?Math.min(320,h*.55):185)));
  }
  if(y<91&&Math.abs(x-w*.5)<133)y=91;
+ if(flock&&touchUI&&w<=650&&h>w)y=Math.max(171,y);
  el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
  if(guide&&dir===null&&dist<12){
    el.className='trail';arrow.textContent='';arrow.style.transform='none';return;

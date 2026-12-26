@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [The Unsent](#the-unsent) and wind sight. See [how the island flies and a match changes your route](TECHNICAL.md). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how to fly an island, guide a flock and catch a column of rising air](TECHNICAL.md). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -42,6 +42,8 @@ Find a route over a giant paper heron and bring together the three pieces of a l
 | Steer left and right | A and D | Left stick |
 | Climb or dive | W and S | Up or down |
 | Beat the wings | Space | A |
+| Follow a flock | G | Press left stick |
+| Read the reply at the tail | E | Y |
 | Explore on foot | E | Y |
 | Take the helm again while on foot | Q | B |
 | Land at Pale Finch while steering | Q | B |
@@ -49,6 +51,19 @@ Find a route over a giant paper heron and bring together the three pieces of a l
 | Frame a photo | V | Press right stick |
 
 Touch the left side to steer, drag the right side to look around and use the labelled actions. The bird circles while you walk. A fall brings you back to the helm. After landing, use **Take flight** in the journal to return to the sky.
+
+</details>
+
+## The Reply
+
+Three flocks carry an answer. In flight, press **M** and pick one. Steer alongside or use **G** to follow. A turn or climb gives you the helm again. As the flock shines, press **Space**. Brush it with the outer feather for a wingtip mark.
+
+After all three join, press **E** to walk. Follow the gold arrows to the tail and press **E** at the seal. You can save during the scene. Choose **Free flight** on the chart whenever you want to set the search aside.
+
+<details>
+<summary>After opening the letter</summary>
+
+Pip comes home with you. The little swift perches on your satchel and chirps near lost letters. Track an address to extend the search. Open **Map → Pale Finch** to give Pip a rest. You can watch the scene again from the flight chart.
 
 </details>
 

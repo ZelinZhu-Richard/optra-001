@@ -94,6 +94,8 @@ onWingEvent=(k,q)=>{
  }else goWingEvent(k);
 };
 function aerialGuide(b,bind){
+ const post=swiftGuide(b,bind);
+ if(post)return post;
  let call='',cap='The Unsent',obj='';
  if(b.age>=riseSpan){
    if(b.walk){
@@ -116,8 +118,9 @@ function aerialGuide(b,bind){
 }
 function wingPads(){
  const b=paperBird.flight;
- show('pGift',false);show('pUse',false);show('pRun',!!b.walk);
+ show('pGift',false);show('pUse',!!swiftTarget(b));show('pRun',!!b.walk);
+ setText('pUse',b.pursuit?'Steer':'Follow');
  show('pDrop',!b.walk);show('pGrab',true);show('pJump',true);
- setText('pGrab',b.walk?'Helm':'Walk');setText('pDrop','Land');
+ setText('pGrab',canReply()?'Read':b.walk?'Helm':'Walk');setText('pDrop','Land');
  setText('pJump',b.walk?P.state==='glide'?'Shut':P.state==='air'?'Open':'Jump':b.rest>.03?b.rest.toFixed(1):'Beat');
 }

@@ -71,7 +71,8 @@ function skyFloor(x,z){
  return 99+109*(1-ss(62,283,d))+36*(1-ss(66,161,Math.hypot(x+352,z-18)));
 }
 function soarCourse(b,dt){
- const aim=b.walk,steer=aim?0:IN.x,climb=aim?0:IN.y;
+ const aim=b.walk,auto=b.pursuit?interceptSwift(b):null;
+ const steer=aim?0:auto?auto.x:IN.x,climb=aim?0:auto?auto.y:IN.y;
  let heading=b.heading;
  const cs=Math.cos(heading),sn=Math.sin(heading),rad=Math.hypot(b.x,b.z);
  const wind=SKY.u*.396;

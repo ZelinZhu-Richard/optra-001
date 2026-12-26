@@ -22,7 +22,7 @@
  const scarfRoll=new Sheet(false).at(0,0,0);
  scarfRoll.ring(10,.273,.375,.194,.54,0xc1241b,0xed4021,.06).disc(10,.193,.54,0xcc261b);
  scarfRoll.ring(10,.27,.37,.27,.415,0xf73d22,0xd4211e,.07);
- for(let i=0;i<3;i++)scarfRoll.at(0,.29-i*.115,-.22+i*.016).lump(.029,1,125,0xedaa45);
+ for(let i=0;i<3;i++)scarfRoll.at(0,.30-i*.102,-.189+i*.012).lump(.028,1,125,0xedaa45);
  model(scarfRoll,{crease:.16},J.torso);
  const bag=new Sheet(false).at(0,0,0,0,0,.09);
  bag.box(0,0,.015,.515,.364,.115,0xb3834a,0x825330).box(0,.007,.076,.491,.332,.028,0xffedb6);

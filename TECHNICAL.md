@@ -20,6 +20,23 @@ In [free flight](src/53_migration.js), banking turns the bird. Dives build speed
 
 In the 2.16 flight test, 365 three-minute flights ran for 7,884,000 steps. The smallest sampled clearance was 62.73 m. No run reached the 456 m limit at the centre of the bird. The largest change in helm position across a save and reload was 0 m. These results describe the tested inputs and sampled points. They do not bound every possible manoeuvre.
 
+## The Reply
+
+![A heron made from 432 swifts mirrors the folded wings above the sea](reply.jpg)
+
+**The heron draws a second bird in the sky.** In flight, pin one of three flocks. Get the nearest wing close and time a wingbeat. With every catch, 144 swifts leave their spiral to follow the heron. Once the three flocks fly together, cross the deck and open the envelope.
+
+### Two clocks in the same sky
+
+- **Catching a flock.** At 120 Hz the game [measures the gap](src/53_return.js) between a lead swift and six wing panels. Bounds reject distant panels. For a close one, project onto its plane, test the tapered chord, then find the nearest point on each edge if the projection lies outside. The first tick of a stroke uses the shape you saw before the flex. A catch can still happen later in the stroke. The optional pilot estimates an intercept with wind and turn time and supplies bank and pitch inputs. A manual turn disengages it.
+- **Drawing a bird in flight.** Each swift [steers to its own station](src/53_swarm.js) while adjusting to its neighbours. A spatial hash bins birds in seven-metre cells. The solver visits a pair once and applies opposite impulses. A full pass over 432 birds would check 93,096 pairs. In the reveal, each station is a point on one of the fourteen moving sheets, translated and scaled into the second bird. The two herons can beat their wings together even in a turn.
+- **Light.** An [instanced mesh](src/63_swifts.js) renders the flock in one draw. A second draw uses a [short history of positions](src/63_afterglow.js) for the luminous trails. The [sea shader](src/60_gloaming.js) anchors the stars in world space. The marks stay with the sea as the camera sweeps over them. The visual simulation runs at the display rate, independently of the catch test.
+- **Coming home.** [Pip](src/65_pip.js) can fly ahead toward a lost letter. The [search](src/54_pip.js) checks a fan of rays against world geometry. Flight, the reply, the companion setting and the safe return point survive a save. The bird never collects the mail for you.
+
+Run `npm run test:reply` to repeat [365 trips](test/return-route.mjs) starting after the seals. Each uses a different forecast and one of the six possible orders. The pilot steers. The test waits between 0.20 and 0.82 seconds in range before asking for a stroke, walks to the tail and reloads on the way. In 2.17 all 365 returned home, with a median of 77 simulated seconds from just after takeoff to the end of the reply. These are automated timings. They exclude the puzzle and the takeoff sequence.
+
+Run `node --test test/reply.mjs` for the [manual wingtip catch and formation checks](test/reply.mjs). A separate test counts every close pair to check the hash. The 15 and 60 Hz runs check the same flight record, a mean station error under one metre and a peak under four metres during the settled part of the shot.
+
 ## One Match
 
 **A short experiment in Deckle · The Last Light**

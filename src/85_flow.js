@@ -69,7 +69,7 @@ function goHome(){
  growth.fill(1);drawPlants(true);printPage();refreshTitle();
 }
 function prepScene(){
- skyPost.reset();skyLook.first=true;skyLook.whoosh=paperBird.flight?.age>2.85?0:-1;
+ skyPost.reset();skyLook.first=true;skyLook.walkFrom=null;skyLook.whoosh=paperBird.flight?.age>2.85?0:-1;
  clearHands();resetGuidance();handCamera.released=-10;stitchAim.weight=0;BITS.length=smokes.length=0;fallLeaves.clear();
  POSE.ph=POSE.cph=POSE.sq=0;for(const k of jointKeys)POSE.a[k]=0;
  letter.roll=letter.pitch=0;scarf.dir=.41;scarf.fall=-.27;
@@ -96,7 +96,7 @@ function arriveOnIsland(kind,s){
  if(isAdventure()&&!isHeronZone()&&festivalReady()&&!journal.seen)pendingFestival=1.2;
  else if(isAdventure()&&saveDesk.recovered)say('Your last safe copy was restored.',5);
  else if(s&&airborneShoal){
-    if(paperBird.flight.age>=riseSpan)say(paperBird.flight.walk?'Back on the wing.':'Back at the helm.',2.46);
+    if(!sendingReply()&&paperBird.flight.age>=riseSpan)say(paperBird.flight.walk?'Back on the wing.':'Back at the helm.',2.46);
  }else if(s&&!nearLaunch())say((s.day===DAY.key?'Welcome back to ':'A new wind at ')+niceRegion()+'.',3);
 }
 function pause(name='atlas'){
@@ -266,7 +266,7 @@ $('touchToggle').onclick=()=>{
  store.set('deckle-touch',padUI?controller.touch:touchUI);syncOptions();
 };
 $('photo').onclick=enterPhoto;$('exitPhoto').onclick=exitPhoto;$('capturePhoto').onclick=savePhoto;
-$('skipScene').onclick=()=>airborneShoal?skipWingRise():finishFilm();$('savemap').onclick=exportCard;$('copy').onclick=copySummary;
+$('skipScene').onclick=()=>sendingReply()?finishReply():airborneShoal?skipWingRise():finishFilm();$('savemap').onclick=exportCard;$('copy').onclick=copySummary;
 $('watchRoute').onclick=beginRouteFilm;$('postReturn').onclick=endRouteFilm;
 $('roll').onclick=toggleReel;$('seek').oninput=e=>seekRoute(+e.target.value/1000);
 $('imageClose').onclick=()=>$('imageView').close();

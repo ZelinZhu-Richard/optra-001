@@ -25,6 +25,7 @@ function floatingLetter(q){
  return k;
 }
 function clearHeronLog(){
+ resetReturnPost();
  Object.assign(unsent,{mask:0,aboard:false,elapsed:0,solved:false,film:0,
      recall:'shore',tip:'',intent:'port',climbed:false,tipTime:0,soaked:0,
      bank:0,recover:0,hoist:0,side:'',returnTo:null});
@@ -176,7 +177,7 @@ function bowWind(x,y,z,o){
 }
 function heronRecord(){
  const h=unsent;if(!h.aboard&&!h.mask&&!h.elapsed&&!paperBird.borrowed&&!paperBird.joints.some(b=>b.target||b.t))return null;
- const r={mask:h.mask,solved:h.solved,elapsed:h.elapsed,fly:migrationRecord(),
+ const r={mask:h.mask,solved:h.solved,elapsed:h.elapsed,fly:migrationRecord(),reply:replyRecord(),
      visiting:paperBird.borrowed,aboard:h.aboard,recall:h.recall,intent:h.intent,
      folds:paperBird.joints.map(b=>[b.t,b.target,b.rate])};
  const k=stoodOnSheet();
@@ -193,7 +194,11 @@ function readHeronRecord(s,lit){
      const f=s.folds?.[i];
      return [usableNumber(f?.[0],0,1),+(f?.[1]===1),Number.isFinite(f?.[2])?clamp(f[2],-1,1):0];
    })};
- if(r.aboard&&r.solved)r.fly=readMigration(s.fly);
+ r.reply=readReply(s.reply,r.solved);
+ if(r.aboard&&r.solved){
+    r.fly=readMigration(s.fly);
+    if(r.fly?.answer&&(!r.fly.walk||r.reply.mask!==7))r.fly.answer=0;
+ }
  const f=s.foot,p=Array.isArray(f)&&typeof f[0]==='string'&&paperBird.byName[f[0]];
  if(p&&[f[1],f[2],f[3]].every(Number.isFinite)){
     // A round boot can overhang the corner of the trapezoid. Use the
@@ -206,6 +211,7 @@ function readHeronRecord(s,lit){
 }
 function restoreBirdShape(s){
  if(!s)return;
+ Object.assign(returnPost,s.reply);
  Object.assign(unsent,{mask:s.mask,solved:s.solved,intent:s.intent,elapsed:s.elapsed,
      hoist:s.mask===7&&!s.solved?1.42:0,recall:s.recall});
  for(const [i,b] of paperBird.joints.entries()){
@@ -226,7 +232,12 @@ function restoreVisit(s,x,y,z){
  standAtFinch(s.recall);
  if(s.fly&&leavePerch(s.fly)){
     if(!paperBird.flight.walk)return;
-    if(!s.foot)paperBird.flight.walk=false;
+    if(!s.foot&&paperBird.flight.answer<=0)paperBird.flight.walk=false;
+    if(paperBird.flight.answer){
+       const b=paperBird.flight,k=s.foot;
+       b.signed=k&&k[0]==='pier'?{u:k[1],v:k[2],h:k[4]}:{u:5,v:0,h:P.r+.0004};
+       signTail(b);return;
+    }
  }
  if(!s.foot)return;
  const [key,u,v,yaw,h]=s.foot;

@@ -1,6 +1,6 @@
 /* The lens follows the spine, with a shorter lever arm for the tilt
    than for the bank. Close shots near the courier use the moving deck. */
-const skyLook={yaw:0,pitch:0,first:true,meter:'',caption:'',whoosh:-1};
+const skyLook={walkFrom:null,yaw:0,pitch:0,first:true,meter:'',caption:'',whoosh:-1};
 function aboveTheClouds(b){
  const k=.49+.51*ss(28,114,b.y);
  const range=Math.hypot(camera.position.x-b.x,camera.position.y-b.y,camera.position.z-b.z);
@@ -91,18 +91,18 @@ function skyStory(b){
  }
 }
 function skyClothes(){
- const b=paperBird.flight,live=mode==='play',rising=live&&b&&b.age<riseSpan;
+ const b=paperBird.flight,live=mode==='play',rising=live&&b&&(b.age<riseSpan||b.answer>0);
  if(live){
     show('hud',!rising);show('helper',!rising);
     for(const id of ['bars','captions','skipScene'])show(id,!!rising);
-    if(rising){skyLook.caption='';setText('captions','');skyStory(b);}
+    if(rising){skyLook.caption='';setText('captions','');if(b.answer)answerCaptions(b);else skyStory(b);}
  }
  document.body.classList.toggle('aloft',!!b);
  document.body.classList.toggle('atHelm',!!b&&!b.walk);
 }
 function goWingEvent(k){
  const b=paperBird.flight;
- skyLook.first=true;
+ skyLook.first=true;skyLook.walkFrom=null;
  if(k==='awaken'){
     skyLook.whoosh=-1;
     $('note').classList.remove('on');noteT=0;
@@ -113,7 +113,7 @@ function goWingEvent(k){
  }
  if(k==='awaken')bronzeNote(119,.94);
  if(k==='sky'){say(padUI?'Steer with the left stick. Push up to climb.':key('A D to steer. W to climb, S to dive.','Steer with your thumb. Push up to climb.'),4.3);sfx('open');}
- if(k==='walk')say('She’ll circle while you explore.',2.64);
+ if(k==='walk')say(returnPost.mask===7&&!returnPost.read&&!returnPost.quiet?'Walk to the gold seal on the tail.':'She’ll circle while you explore.',2.64);
  if(k==='helm')say('You have the helm.',2.11);
  if(k==='moor')say('Pale Finch  ·  Landed at the heart.',2.11);
  if(k==='stroke'&&AC&&!muted){
