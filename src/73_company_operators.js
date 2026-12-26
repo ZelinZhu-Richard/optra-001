@@ -8,6 +8,11 @@ function crewEnemyRig(k){
     else if(k==='hound')crewBlotHound(g);
     else if(k==='kite')crewInkKite(g);
     else if(k==='stamp')crewStampMill(g);
+    else if(k==='errata')crewErrata(g);
+    else if(k==='toll')crewTuppence(g);
+    else if(k==='lacquer')crewLacquer(g);
+    else if(k==='cinder')crewBrindle(g);
+    else if(k==='winder')crewGossamer(g);
     else crewSoldier(g,k);
     g.joint('root','rank',0,0,0,S=>{
        for(const d of [-1,1]){
@@ -163,8 +168,16 @@ function crewEnemyPose(r,a,time){
  r.mesh.position.set(a.x,a.y,a.z);j.root.rotation.y=a.yaw;
  j.root.scale.setScalar(size*(1-v.dead*.31));
  j.root.position.y=-v.dead*a.height*.216;
+ if(a.salute){
+    v.rage=a.salute;v.wind=a.salute*.654;v.danger=a.salute*.589;
+ }
  if(u)crewSoldierPose(r,a,v);
  else if(k==='stamp')crewStampPose(r,a,v);
+ else if(k==='errata')crewErrataPose(r,a,v);
+ else if(k==='toll')crewTuppencePose(r,a,v);
+ else if(k==='lacquer')crewLacquerPose(r,a,v);
+ else if(k==='cinder')crewBrindlePose(r,a,v);
+ else if(k==='winder')crewGossamerPose(r,a,v);
  else if(k==='hound')crewBlotPose(r,a,v);
  else if(k==='kite')crewKitePose(r,a,v);
  else j.target.rotation.set(v.pain*.274,0,time*.493);

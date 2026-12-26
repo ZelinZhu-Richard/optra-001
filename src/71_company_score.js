@@ -84,7 +84,7 @@ function crewAudioFrame(d,q){
     crewPitch(m,138,.051,.184,now,'sine',61);
  }
  m.foot=foot;
- const boss=q.foes.find(o=>o.boss&&o.hp>0),second=!!boss?.second;
+ const boss=q.port?q.port.boss:q.foes.find(o=>o.boss&&o.hp>0),second=!!boss?.second;
  const step=15/(second?145:boss?134:q.lab?98:116);
  if(m.tick<now-.14)m.tick=now+.022;
  while(m.tick<now+.112){

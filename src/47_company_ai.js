@@ -35,7 +35,8 @@ function crewRetire(q,a){
     a.x=a.from.x;a.z=a.from.z;a.y=a.from.y+a.flying;
     a.ground=true;a.vx=a.vy=a.vz=a.kx=a.kz=0;a.trapped=0;return;
  }
- const yaw=crewYaw(a,a.from);
+ const direct=crewYaw(a,a.from);
+ const yaw=q.field.routes?crewLane(q,a,a.from,direct):direct;
  crewFace(a,yaw,.12);
  crewWalkFoe(q,a,yaw,5.5);
 }
@@ -45,11 +46,11 @@ function crewFoeOrders(q,a){
  if(a.statue||a.anchored)return;
  if(a.home)return crewRetire(q,a);
  if(!a.aware){
-    if(!a.agro&&(d>watch||Math.abs(h.y-a.y)>10||!crewSight(q,a,h))){
-       a.vx=a.vz=0;
+    if(!a.agro&&(d>watch||Math.abs(h.y-a.y)>10||a.ignore&&d>3.13||!crewSight(q,a,h))){
+       if(a.patrol)crewPatrol(q,a);else a.vx=a.vz=0;
        return;
     }
-    a.aware=true;
+    a.aware=true;a.ignore=a.search=0;
     crewEvent(q,'alert',a,{foe:a.id});
     // A squad hears the alarm even if the courier is behind a pier.
     if(a.nest>=0)for(const b of q.foes){
@@ -57,15 +58,21 @@ function crewFoeOrders(q,a){
     }
  }
  if(!a.agro&&q.field.key!=='court'&&(d>44||crewGap(a,a.from)>52||Math.abs(h.y-a.y)>26)){
-    a.home=1;a.hp=a.max;a.poise=spec.poise*(a.elite?1.25:1);
-    a.fracture=0;a.second=false;a.cycle=0;
+    // Re-arm only after a genuine retreat. A search behind a wall keeps
+    // damage. The post's difficulty multiplier already lives in poise.
+    a.home=1;a.hp=a.max;a.shield=a.initialShield;
+    a.fracture=a.restore=a.sealed=a.cracked=a.etched=a.resolve=0;
+    a.tint=0;a.coat=-1;a.root=0;a.pull=a.route=null;
+    a.inscribed=a.glyph=a.search=a.cycle=0;
+    a.second=a.resetWrit=false;a.writ=null;a.writWait=0;
     return;
  }
+ if(q.field.routes&&crewSearch(q,a,h,spec.range?12:5.08,d<8.491))return;
  if(d<32)q.threat=Math.max(q.threat,60);
  const key=crewNextPlan(q,a);
  if(!key)return;
  const m=CREW_PLANS[key],yaw=crewYaw(a,h);
- const long=!!spec.range&&(m.form==='arrows'||m.form==='pool'||m.form==='support');
+ const long=!!spec.range&&(m.form==='arrows'||m.form==='print'||m.form==='pool'||m.form==='support');
  const edge=(m.range||m.reach)-(m.form==='fan'?.51:.27);
  const range=key==='repair'?16:long?Math.min(edge,16):edge;
  const close=d<range&&Math.abs(a.y-h.y)<(long?12:5.1)&&crewSight(q,a,h);
@@ -85,8 +92,10 @@ function crewFoeOrders(q,a){
     if(d>4.3&&d<12)dir+=a.direction*(a.id%4)*.113;
     if(!close&&d<crewFoeSpacing(a))speed*=.5;
  }
+ if(q.field.routes&&!close&&speed>0)dir=crewLane(q,a,h,dir);
  const turn=a.guard==='front'?.021:a.boss?.039:.074;
- crewFace(a,a.yaw+clamp(angDiff(yaw,a.yaw),-turn,turn));
+ const facing=a.route?.at<a.route?.steps.length&&!close?dir:yaw;
+ crewFace(a,a.yaw+clamp(angDiff(facing,a.yaw),-turn,turn));
  crewWalkFoe(q,a,dir,speed);
 }
 const crewFoeSpacing=a=>a.r+.32;
@@ -104,6 +113,9 @@ function crewWalkPlan(q,a){
  if(p.age<=p.wind)crewAimFoe(q,a,p);
  if(p.age<p.wind)return;
  const rel=p.age-p.wind;
+ if(p.prints&&rel%p.skip===0&&rel<p.skip*3||p.double&&rel===Math.ceil(p.hit*.5)){
+    p.spent=false;p.cleared=false;
+ }
  if(!rel){
     a.phase='attack';a.age=0;
     crewEvent(q,'releaseFoe',a,{foe:a.id,kind:p.key});
@@ -126,7 +138,7 @@ function crewFoeStep(q,a){
     if(a.fallen>216)a.gone=true;
     return;
  }
- for(const k of ['agro','tint','sealed','cracked','etched','open','resolve','restore','angry','wait','root','blocked'])if(a[k])a[k]--;
+ for(const k of ['agro','ignore','tint','sealed','cracked','etched','open','resolve','restore','angry','wait','root','blocked'])if(a[k])a[k]--;
  if(!a.tint)a.coat=-1;
  if(!a.restore)a.fracture=Math.max(0,a.fracture-.141);
  if(a.pull){
@@ -168,7 +180,7 @@ function crewFoeFire(q,a){
     p.spent=true;return;
  }
  if(p.form==='support'){
-    for(const o of q.foes)if(o.hp>0&&o!==a&&!o.asleep&&crewGap(a,o)<p.reach){
+    for(const o of q.foes)if(o.hp>0&&o!==a&&!o.asleep&&crewGap(a,o)<p.reach&&(!q.field.clip||crewSight(q,a,o))){
        o.hp=Math.min(o.max,o.hp+Math.round(Math.min(281,o.max*.21)));
        o.shield=Math.max(o.shield,85);
        crewEvent(q,'repair',o,{foe:o.id});
@@ -180,13 +192,18 @@ function crewFoeFire(q,a){
  // through it. Only count it when the vacated spot was actually hit.
  const touch=crewGate(p,b)?b:slip&&crewGate(p,u.origin)?u.origin:null;
  if(!touch)return;
- const floor=crewFloor(q,touch.x,touch.z);
+ const floor=crewFloor(q,touch.x,touch.z,touch.y+.256);
  if(p.low&&!p.cleared&&touch===b&&b.y-floor>.47&&!b.ground){
     p.cleared=true;
     crewEvent(q,'clear',b,{foe:a.id,kind:p.key,slot:b.slot});
  }
+ if(q.field.routes&&p.form!=='pool'&&touch.y>a.y+(p.low?.54:a.height+.913)+crewGap(touch,a)*.502)return;
  if(touch.y-floor>(p.low?.47:p.form==='pool'?4.1:a.height+.76)||touch.y<a.y-4.52&&p.form!=='pool')return;
  if(p.form!=='pool'&&!crewSight(q,a,touch))return;
+ if(q.field.clip&&p.form==='pool'){
+    if(touch.y<p.mark.y-1.8||touch.y>p.mark.y+4.1)return;
+    if(!crewSight(q,{...p.mark,height:1.18},touch))return;
+ }
  p.spent=true;
  crewHurt(q,b,a,{kind:p.key,power:p.power,push:p.push||8.4,dir:crewYaw(a,b),lift:p.lift||0});
 }

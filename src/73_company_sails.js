@@ -122,7 +122,7 @@ function crewSailPose(w,a,pilot,t){
     half.rotation.z=d*lerp(-1.562,.164+.051*Math.sin(t*4.78-.55*d),k);
     end.rotation.z=d*lerp(2.911,-.323-.119*Math.cos(t*4.77+.486*d),fold);
     const harness=crewV(d*.21,a.height*.637,.131);
-    const grip=crewWingShot(a)||!a.glide?crewV(d*.322,a.height*.846,.147):pilot.j['hand'+d].position;
+    const grip=crewWingShot(a)||!a.glide&&a.travel?.kind!==1?crewV(d*.322,a.height*.846,.147):pilot.j['hand'+d].position;
     const point=(x,z)=>crewV(d*x,0,z).applyQuaternion(half.quaternion).multiplyScalar(boom.scale.x)
        .applyQuaternion(boom.quaternion).add(boom.position);
     crewPoseLink(j['strap'+d],harness,grip,1,1);

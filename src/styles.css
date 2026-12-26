@@ -3990,3 +3990,167 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  .crSteps article p{font-size:13px;margin:2px 0 0 22px}
  #company .crStep{font-size:14px}
 }
+
+/* Bellwater. Tide chart, post office and the reading light. */
+#company .crHome .crNext{margin:clamp(13px,2.61vh,22px) 0 5px}
+#company .crCourtWay{height:39px;color:#fff1d0;justify-content:flex-start;padding:0 8px;font-size:16px;width:min(100%,362px);border-bottom:var(--crRule);border-radius:0}
+#company .crCourtWay svg{color:var(--crGold)}
+#company .crCourtWay:hover{color:var(--crGold);background:#ffe7be0a}
+#company .crHome .crWays{margin-top:5px}
+#company .crHome .crSummary{margin:1.537vh 0 2.041vh}
+#company .crHome h1{font-size:clamp(41px,min(5.426vw,7.741vh),87px)}
+#company[data-part=mail] #crShade{background:linear-gradient(#081423cf,transparent 24%,transparent 42%,#0a1a31ba 75%,#091426f7)}
+#company[data-part=mail] #crPage{padding:0}
+.crStory{position:relative;display:flex;flex:1;min-height:0;flex-direction:column;justify-content:space-between}
+.crStoryCap{padding:var(--crT) var(--crL) 8px}
+.crStoryCap .crCap{min-height:40px;margin-right:77px;font-size:clamp(10px,1.2vw,14px);line-height:1.5}
+.crStoryCap .crCap svg,.crStoryLine h2 svg,.crCartHead svg,.crGoal i svg{fill:none;stroke:currentColor;stroke-width:1.56;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px;flex:none}
+.crStoryWords{padding:12px var(--crL) var(--crB);text-align:center;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin}
+.crStoryWords .crPages{display:flex;gap:12px;align-items:center;justify-content:center;padding:10px}
+.crPages i{width:6px;height:6px;transform:rotate(45deg);background:#ffffff78;display:block}
+.crPages .on{background:var(--crGold);outline:1px solid #ffedc382;outline-offset:3px}
+.crStoryLine h2{display:flex;align-items:center;justify-content:center;gap:12px;font:600 clamp(25px,min(4.26vh,4.311vw),48px)/1.04 Deck,Georgia,serif;color:#ffde8a;margin:.131em 0 .291em;text-shadow:0 2px 2px #0a172aa8}
+.crStoryLine h2 svg{width:1em;height:1em;color:var(--shine)}
+.crStoryLine p{font:500 clamp(17px,min(2.933vh,2.582vw),28px)/1.31 var(--serif);max-width:36em;margin:0 auto;text-shadow:0 2px 6px #061127,0 1px 1px #051027;text-wrap:balance}
+.crResponse{display:flex;align-items:center;justify-content:center;gap:1.37vw;margin-top:clamp(14px,2.73vh,32px)}
+#company .crTake{font-size:15px;min-height:44px;padding:0 clamp(7px,2.1vw,23px)}
+#company .crTake:hover{color:var(--crGold)}
+#company[data-part=atlas] #crShade{background:linear-gradient(118deg,#101e2af5,#123044f6 57%,#0c1b2bf9);backdrop-filter:blur(12px)}
+#company[data-part=atlas] #crPage{gap:min(2vh,24px);padding:var(--crT) var(--crL) var(--crB);overflow:hidden}
+.crCartHead{display:flex;align-items:center;gap:2vw;font-size:clamp(12px,1.23vw,15px);color:#eee5ce;flex:none}
+.crCartHead i{height:1px;background:linear-gradient(90deg,transparent 0,#ebd49e45 32%,#e5d4a838);flex:1}
+.crCartHead span{display:flex;align-items:center;gap:8px}
+.crCartHead span svg{color:var(--crGold);width:18px}
+.crChart{display:grid;grid-template-columns:minmax(0,1fr) minmax(308px,.683fr);flex:1;min-height:0;gap:clamp(20px,3.695vw,68px);width:min(100%,1336px);margin:auto}
+.crMapPaper{min-width:0;display:grid;place-items:center;width:100%;height:100%;min-height:0}
+.crMapPane{width:min(calc(100vw * .519),calc(100vh - var(--crT) - var(--crB) - 79px),100%,743px);aspect-ratio:1;position:relative;outline:1px solid #ffecb663;outline-offset:5px;background:#0d3850;box-shadow:0 12px 41px #091a2cc4}
+#crWaterMap{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#company .crMapPin{background:#162b3f;border-radius:50%;color:#fff4da;border:1px solid #ffe5acbd;width:clamp(21px,min(3.23vw,4.23vh),37px);height:auto;aspect-ratio:1;position:absolute;transform:translate(-50%,-50%);transition:background .2s,box-shadow .2s;box-shadow:0 3px 7px #0a18265e}
+#company .crMapPin svg{width:58%;height:58%;stroke-width:1.98}
+#company .crMapPin.place.on{color:#253441;background:#ffc968;border-color:#fff1bd}
+#company .crMapPin.danger{background:#8c3240}
+#company .crMapPin.danger.on{box-shadow:0 0 0 4px #ffe87981}
+#company .crMapPin:hover,#company .crMapPin:focus-visible{background:#fff5d9;color:#18394a;box-shadow:0 0 0 4px #ffc15aa1}
+.crPortLog{display:flex;flex-direction:column;min-height:0;padding:min(3.514vh,43px) 0;max-height:100%;touch-action:pan-y}
+.crPortLog h2{font:600 clamp(39px,min(5.417vw,7.739vh),81px)/1.13 Deck,Georgia,serif;letter-spacing:-.041em;color:#fff2d2;margin:0 0 1.3vh}
+.crPortLog .crMiniTabs{gap:clamp(17px,2.79vw,46px);flex:none}
+#company .crPortLog .crMiniTabs button{white-space:nowrap;font-size:clamp(13px,1.213vw,17px)}
+.crScroll{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffdda660 transparent;touch-action:pan-y;padding:1.31vh 5px 12px}
+.crLegend{display:flex;align-items:center;justify-content:space-between;min-height:34px;color:var(--crGold);font-size:14px;letter-spacing:.046em}
+#company .crLegend button{font-size:13px;color:#d3e4f5;text-decoration:underline;text-underline-offset:4px;font-weight:500;min-height:31px}
+#company .crGoal{width:100%;display:flex;align-items:center;text-align:left;gap:15px;padding:clamp(9px,1.369vh,17px) 11px;color:#fff1d4;border-bottom:var(--crRule);border-radius:0}
+#company .crGoal.chosen,#company .crTravelStops .chosen{background:linear-gradient(93deg,#ffdf8a29,#ffdc910a);box-shadow:inset 3px 0 var(--crGold);color:#ffdf95}
+#company .crGoal span:not(.crFace){display:block;flex:1;min-width:0}
+#company .crGoal b,.crFieldManual b{display:block;font:600 clamp(16px,1.646vw,22px)/1.13 Deck,Georgia,serif}
+.crGoal em,.crGoal small{display:block;font:500 13.26px/1.263 var(--sans);color:#fff2e0;margin-top:4px}
+.crGoal small{color:#b4ced5;font-size:12.49px}
+#company .crGoal .crFace,.crFieldManual .crFace,.crGoal i{width:49px;height:49px;flex:none}
+.crGoal i{display:grid;place-items:center;border:1px solid #fddc9259;border-radius:50%}
+.crGoal i svg{color:var(--crGold);width:24px;height:24px}
+#company .crGoal>svg{width:17px;height:17px;color:var(--crGold)}
+#company .crGoal:enabled:hover,#company .crTravelStops button:hover{background-color:#ffe8be18}
+.crTravelStops{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;margin:7px 0 clamp(14px,3.11vh,31px)}
+#company .crTravelStops button{justify-content:flex-start;padding:7px 6px 7px 9px;text-align:left;font-size:clamp(13px,1.137vw,16px);min-height:47px;border-bottom:var(--crRule);border-radius:0}
+#company .crTravelStops button svg{color:var(--crGold);width:17px}
+.crPortLog p{font-size:15px;line-height:1.476;margin:10px 0 1.241em;color:#d5e1e6}
+.crPortLog h3{font:600 27px/1.24 Deck,Georgia,serif;margin-top:1em;color:#ffe2a3}
+.crFieldManual article{display:flex;gap:16px;align-items:center;border-bottom:var(--crRule);padding:12px 0}
+.crFieldManual p{font-size:14px;margin:3px 0 6px}
+#company .crLandings .crMain{width:100%;max-width:426px;font-size:clamp(14px,1.318vw,18px)}
+@media(max-height:615px) and (min-aspect-ratio:7/6){
+ #company .crHome h1{font-size:clamp(32px,7.5vh,47px)}
+ #company .crHome .crNext{margin:12px 0 2px}
+ #company .crHome .crCourtWay{height:33px;font-size:14px}
+ #company .crHome .crLogo{display:none}
+ .crPortLog{padding:0}
+ .crPortLog h2{font-size:28px;margin:0}
+ #company .crPortLog .crMiniTabs button{min-height:32px;padding:7px 3px}
+ .crStoryWords{padding-top:3px}
+ .crResponse{margin-top:12px}
+ .crStoryWords .crPages{padding:3px}
+ .crStoryLine p{font-size:17px}
+}
+@media(max-width:715px) and (max-aspect-ratio:7/6),(max-aspect-ratio:4/5){
+ #company[data-part=atlas] #crPage{padding-top:max(7px,env(safe-area-inset-top));gap:10px}
+ .crChart{display:flex;flex-direction:column;gap:12px}
+ .crMapPaper{flex:none;height:auto}
+ .crMapPane{width:min(100%,44vh)}
+ .crCartHead span:last-child{display:none}
+ .crPortLog{padding:0;flex:1}
+ .crPortLog h2{display:none}
+ .crPortLog .crMiniTabs{justify-content:space-evenly}
+ #company .crPortLog .crMiniTabs button{padding:7px;min-height:35px}
+ .crScroll{padding-top:4px}
+ .crLegend{font-size:13px}
+ .crStoryWords{padding-left:5vw;padding-right:5vw}
+ #company .crTake{font-size:13px;padding:0 6px}
+ #company .crRead{min-width:100px;font-size:14px}
+ .crStoryLine p{font-size:clamp(17px,4.761vw,21px)}
+ #company .crHome h1{font-size:clamp(34px,5.669vh,52px)}
+}
+#company #crMap{display:none;position:absolute;right:calc(var(--padX) + 96px);top:var(--padY);width:39px;height:39px;align-items:center;justify-content:center;color:#ffe4a6;border-radius:50%;border:1px solid #ffdf90b8;background:#112033bf;opacity:calc(1 - var(--cut))}
+#company.crCity #crMap{display:flex}
+#company #crMap:hover{background:#264356}
+#company #crMap kbd{position:absolute;right:-6px;bottom:-4px;font-size:11px}
+#company.crTouch #crMap{right:calc(var(--padX) + 187px)}
+#company.crCity #crActions [data-move=ride]{display:grid;place-items:center}
+#company.crTouch #crActions [data-move=ride]{right:94%;bottom:45%}
+#company.crCity #crActions [data-move=use]:not([hidden]){display:flex;position:fixed;inset:auto auto 22% 50%;transform:translateX(-50%);background:#11273ae8;border:1px solid #ffdc8fbb;color:#ffedc5;height:auto;width:max-content;max-width:78vw;border-radius:28px;gap:11px;padding:11px 18px;align-items:center;pointer-events:auto}
+#company.crCity #crActions [data-move=use] i{display:none}
+#company.crCity #crActions [data-move=use] kbd{position:relative;inset:auto;order:-1}
+#company.crCity #crActions [data-move=use] span{opacity:1}
+#company.crCity #crActions [data-move=use] svg{width:19px;height:19px}
+#company.crCity #crActions [data-move=use] small{display:block;position:static;transform:none;padding:0;font-weight:600;font-size:15px;background:none;color:inherit}
+#company #crActions [data-move][hidden]{display:none!important}
+@media(max-width:880px){
+ #company.crCity:not(.crTouch) #crActions{gap:8px}
+ #company.crCity:not(.crTouch) #crArea{--ab:43px}
+ #company.crTouch #crMap{width:36px;height:36px;right:calc(var(--padX) + 188px)}
+ #company.crTouch.crCity #crActions [data-move=use]:not([hidden]){bottom:36%;padding:10px 14px}
+}
+@media(max-width:505px){
+ #company.crTouch #crMap{width:35px;height:35px;right:calc(var(--padX) + 86px)}
+ #company.crCity.crTouch #crActions [data-move=lock]{right:var(--padX);top:auto;bottom:calc(var(--ab)*3.623 + max(66px,env(safe-area-inset-bottom) + 44px))}
+ #company.crCity.crTouch #crActions [data-move=aim]{right:calc(var(--padX) + 45px);top:auto;bottom:calc(var(--ab)*3.623 + max(66px,env(safe-area-inset-bottom) + 44px))}
+}
+.crBearing{position:absolute;pointer-events:none;width:clamp(17px,3.75%,30px);height:auto;filter:drop-shadow(0 1px 2px #102536bf);z-index:3}
+
+.crPortLog .crMiniTabs{gap:clamp(5px,1.388vw,23px);justify-content:space-between}
+#company .crPortLog .crMiniTabs button{padding-inline:1px}
+.crStampList{max-width:526px;margin:0 auto}
+.crStampList .crLegend small{font-size:12px}
+.crStampRack{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#company .crStampSlot{display:grid;place-items:center;position:relative;background:#1b3542aa;border:1px dashed #eee6be6e;border-radius:5px;min-height:46px;height:clamp(54px,8.113vh,90px);transition:background-color .16s}
+#company .crStampSlot.has{border:1px solid #dcd4a06b;background:#fdf2c611}
+#company .crStampSlot svg{height:77%;width:82%;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round}
+#company .crStampSlot:not(.has) svg{opacity:.53;filter:grayscale(.8)}
+#company .crStampSlot:hover,#company .crStampSlot.show{border-color:#ffe5a3;background:#fff6d627;box-shadow:0 0 0 1px #fada9677}
+#company .crStampSlot svg+svg{width:19px;height:19px;position:absolute;right:-4px;top:-3px;background:#ffdd98;color:#152637;padding:3px;border-radius:50%;stroke-width:3px}
+.crPortLog .crStampList h3{margin:.561em 0 .151em}
+.crPortLog .crStampList h3 small{font:600 15px Body,sans-serif;color:#a4ccdb;margin-left:.337em}
+.crPortLog .crStampList p{margin:4px 0 14px}
+.crPortLog .crStampList p.crFine{font-size:13px;color:#b6d1d9;margin:14px 0}
+#company .crStampList .crMain{width:100%;min-height:46px}
+@media(max-width:539px),(max-height:540px){
+ .crStampRack{gap:5px}
+ #company .crStampSlot{height:48px}
+ .crPortLog .crStampList h3{font-size:22px;margin:.33em 0 .121em}
+ .crPortLog .crStampList p{font-size:14px;margin:2px 0 10px;line-height:1.33}
+}
+@media(max-width:350px){
+ #company .crPortLog .crMiniTabs button{font-size:11.9px}
+}
+
+
+/* Flight of Marigold */
+#company[data-part=voyage] #crPage{padding:0;overflow:hidden}
+#company[data-part=voyage] #crShade{background:linear-gradient(#0b121edb,transparent 22%,transparent 56%,#101524ba)}
+.crPass{position:absolute;inset:0;isolation:isolate;padding:var(--crT) var(--crL);background:linear-gradient(#091321 0 5.6%,transparent 5.6% 94.4%,#091321 94.4%)}
+.crPass::after{content:"";position:absolute;inset:0;pointer-events:none;background:#f9e4b6;z-index:5;opacity:var(--shutter,0)}
+.crPass .crCap{position:absolute;top:10%;display:flex;align-items:center;color:#fff2cc;text-shadow:0 1px 5px #112033}
+.crPass .crSkip{top:9%}
+.crPass .crCap svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5}
+.crLandfall{position:absolute;bottom:12.8%;left:var(--crL);opacity:var(--word,0);transform:translateY(calc(14px * (1 - var(--word,0))));color:#ffebbe;text-shadow:0 2px 12px #102337ab}
+.crLandfall small{font-size:clamp(10px,1.4vw,16px);text-transform:uppercase;letter-spacing:.33em}
+#company .crLandfall h2{font-size:clamp(40px,min(9.25vw,12vh),123px);line-height:1.1;color:#fff6db}
+@media(max-width:550px){.crPass .crCap{font-size:9px;letter-spacing:.08em}.crPass .crCap svg{width:15px;height:15px}}

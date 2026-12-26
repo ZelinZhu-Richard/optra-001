@@ -249,7 +249,7 @@ function fit(){
   if(mode==='ferry'&&voyage?.paused){voyage.snap=true;flyFrame(0);}
 }
 new ResizeObserver(()=>{
-  Q.samples=[];Q.skip=9;Q.slow=Q.headroom=0;
+  Q.samples=[];Q.skip=9;Q.overload=Q.slow=Q.headroom=0;
   fit();
 }).observe($('view'));fit();
 function keepQuick(ms){
@@ -297,7 +297,7 @@ function frame(now) {
   readController(now);
   const sample=samplePaint(pace,now,mode,CALM,mode==='title'&&($('files').open||$('info').open));
   if(!sample)return;
-  if(mode==='play'||mode==='duel'||mode==='company'&&companyDesk?.part==='play'||ticketDesk?.playing||minuteDesk?.playing||yesterdayDesk?.part==='walk'||ribbonRide?.part==='fly'||diving?.part==='helm'||squallRun?.part==='chase'||mode==='cinema'&&filmRoom?.play||mode==='ferry'&&!voyage?.paused||mode==='postcard'&&cardDesk.running)keepQuick(sample.ms);
+  if(mode==='play'||mode==='duel'||mode==='company'&&(companyDesk?.part==='play'||companyDesk?.part==='intro'||companyDesk?.part==='mail'&&!CALM)||ticketDesk?.playing||minuteDesk?.playing||yesterdayDesk?.part==='walk'||ribbonRide?.part==='fly'||diving?.part==='helm'||squallRun?.part==='chase'||mode==='cinema'&&filmRoom?.play||mode==='ferry'&&!voyage?.paused||mode==='postcard'&&cardDesk.running)keepQuick(sample.ms);
   tickFrame(sample.dt);
   if (DEV && frameNo % 15 === 0) $('fps').textContent = `${(1000 / Q.ms).toFixed(0)} fps  x${Q.ratio.toFixed(2)}  ${renderer.info.render.calls} calls  ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris`;
 }
@@ -352,6 +352,9 @@ function tickFrame(dt) {
     if(atYesterday()&&yesterdayAvailable()){
        IN.grab=0;openYesterday();return;
     }
+    if(atPassengerBell()){
+       IN.grab=0;boardForBellwater();return;
+    }
     if(atDiveBell()&&canGoBelow()){
        IN.grab=0;inviteDive();return;
     }
@@ -388,12 +391,16 @@ if(DEV)$('fps').hidden=false;
 applySettings();readWeather(0);castLee(true);printPage();setTouch(touchUI);
 drawPlants(true);paintState(1);onSim(.1);refreshTitle();
 
-/* draw every last thing once, unseen, so no shader has to be built in the middle of a flight */
-{ const was = []; scene.traverse(o => { if (o.isLight) return; was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); renderer.render(scene, camera); for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }
+/* The first frame warms only visible scenery. Forcing every hidden
+   volume, particle system and animation into the same depth pass can
+   monopolise the GPU on a lower-memory device. Other shores render
+   their own first frame under the cover. */
 attachRuntime();
 requestAnimationFrame(now=>{
+  // Links to the far shore need no island frame or shadow map.
+  followCompanyLink();
   frame(now);
-  followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();followCompanyLink();
+  followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();
   document.body.classList.remove('folding');
   if(mode==='title')setTimeout(()=>$('firstPrint')?.remove(),650);
   else $('firstPrint')?.remove();

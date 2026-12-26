@@ -3,8 +3,12 @@
 const BOOK_KEY='deckle-adventure-v2';
 const BEST_KEY='deckle-ascents-v1';
 let journal;
+function readFerry(log){
+ const trips=Number.isSafeInteger(log?.trips)?clamp(log.trips,0,999999):0;
+ return {trips,away:trips>0&&log?.away===true};
+}
 function freshJournal(){
- journal={line:readLineBook(),yesterday:yesterdayBook(),wild:readWildBook(),pages:readFacingPages(),swoops:readSwoopBook(),turn:null,deep:null,ray:null,rain:newRainPost(),silk:0,seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
+ journal={ferry:readFerry(),line:readLineBook(),yesterday:yesterdayBook(),wild:readWildBook(),pages:readFacingPages(),swoops:readSwoopBook(),turn:null,deep:null,ray:null,rain:newRainPost(),silk:0,seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
 }
 freshJournal();
 function restoreDuels(book){
@@ -136,6 +140,7 @@ function loadRecord(s){
  const {found}=s.S;
  Object.assign(STAT,s.S);
  if(s.v===2&&s.book){
+  journal.ferry=readFerry(s.book.ferry);
   journal.line=s.book.line;
   journal.yesterday=s.book.yesterday;
   journal.wild=s.book.wild;

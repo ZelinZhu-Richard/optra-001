@@ -2,7 +2,7 @@
    release independently so lifting one finger never drops another. */
 const crewKeys=Object.freeze({
  KeyJ:'cut',KeyK:'heavy',KeyE:'skill',KeyQ:'burst',KeyR:'chorus',
- ShiftLeft:'evade',ShiftRight:'evade',Space:'jump',Tab:'lock',KeyX:'aim',KeyF:'use',
+ ShiftLeft:'evade',ShiftRight:'evade',Space:'jump',Tab:'lock',KeyX:'aim',KeyF:'use',KeyC:'ride',
  Digit1:'tuck',Digit2:'sen',Digit3:'miri',Digit4:'orris',
  Numpad1:'tuck',Numpad2:'sen',Numpad3:'miri',Numpad4:'orris',
  BracketLeft:'prev',BracketRight:'next'
@@ -47,6 +47,21 @@ function crewKeyDown(e){
  if(key==='Escape'){
     e.preventDefault();if(!e.repeat)crewMenuBack(d);return;
  }
+ if(d.q?.port&&key==='KeyM'&&['atlas','mail','play','rest'].includes(d.part)){
+    e.preventDefault();if(!e.repeat)crewPortAtlas(d);return;
+ }
+ if(d.part==='voyage'){
+    if(['Space','KeyJ','Enter','KeyF'].includes(key)){
+       e.preventDefault();if(!e.repeat)crewVoyageEnd(d);
+    }
+    return;
+ }
+ if(d.part==='mail'){
+    if(['KeyF','KeyJ','Space'].includes(key)){
+       e.preventDefault();if(!e.repeat)crewPortBack(d);
+    }
+    return;
+ }
  if(d.part==='outro'){
     if(!e.repeat&&(key==='Enter'||key==='Space')){e.preventDefault();crewChange(d,'result');}
     return;
@@ -88,8 +103,10 @@ function crewPadFrame(f,dt,first){
  const d=companyDesk;
  if(!d||d.part!=='play')return;
  if(f.tap&PAD.menu){crewRest(d);return;}
- if(f.tap&PAD.view){crewCommand('guide');return;}
- d.controls.tap|=crewPadMask(f.tap);
+ if(f.tap&PAD.view){crewCommand(d.q?.port?'atlas':'guide');return;}
+ const taps=crewPadMask(f.tap);
+ if(d.q?.port&&taps&CREW_KEY.use&&!d.q.port.focus)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.ride;
+ else d.controls.tap|=taps;
 }
 function crewReadInput(d,dt){
  const c=d.controls,pressed=k=>+c.keys.has(k);
@@ -122,10 +139,11 @@ function crewStickMove(d,e){
 function crewPointerDown(e){
  const d=companyDesk;
  if(!d||d.part!=='play'||mode!=='company')return;
- if(e.target.closest('#crHelp,#crPause'))return;
+ if(e.target.closest('#crHelp,#crPause,#crMap'))return;
  const c=d.controls,id=e.pointerId,hit=e.target.closest('[data-move]');
  const mouse=e.pointerType==='mouse';
  const zone=$('crArea');
+ if(d.entrance)d.entrance.skip=true;
  e.preventDefault();
  if(hit){
     const key=hit.dataset.move,bit=CREW_KEY[key];

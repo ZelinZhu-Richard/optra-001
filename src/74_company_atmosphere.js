@@ -121,6 +121,7 @@ function crewTone(v,at,time,weather={}){
  s.tick.value=time;s.storm.value=rain;s.night.value=night;
  dir.set(.419+.106*Math.sin(time*.0082),.102+(.043+(weather.sun??.78)*.09),-1).normalize();
  const sun=v.sun,p=sun.target.position;
+ if(v.blocks){v.hemi.color.set(0xc7eaff);v.key.color.set(0xffe7dc);}
  p.set(Math.round(at.x*8)/8,Math.round(at.y*8)/8,Math.round(at.z*8)/8);
  sun.position.copy(p).addScaledVector(dir,42);sun.position.y+=17.2;
  sun.intensity=(3.473-1.071*night)*(1-.531*rain);
@@ -129,6 +130,16 @@ function crewTone(v,at,time,weather={}){
  v.key.intensity=1.286-night*.259;
  v.hemi.intensity=1.743-.586*night;
  v.sc.fog.color.set(0xf2c899).lerp(v.stormColor,rain*.891).lerp(v.blueColor,night);
+ if(v.blocks){
+    const daylight=weather.sun||0;
+    dir.set(.38+.186*Math.sin(time*.0161),.317+.513*daylight-.196*night,-1).normalize();
+    sun.position.copy(p).addScaledVector(dir,46);sun.position.y+=6.17;
+    v.sc.fog.color.set(0x9cd8e2).lerp(v.stormColor,rain*.711).lerp(v.blueColor,night);
+    v.sc.fog.far=618-278*rain-117*night;
+    sun.intensity=3.168*(1-.372*night)*(1-.663*rain);
+    v.hemi.intensity=1.723-.897*night;
+    v.key.intensity=1.171-.481*night;
+ }
  if(v.water)v.water.position.set(at.x,v.sea,at.z);
 }
 function crewStageBase(field,level=2){

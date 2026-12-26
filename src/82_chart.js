@@ -66,6 +66,7 @@ function chart(){
  if(flights)chartFlights(pin,path);
  else if(sea)chartStations(pin,path,V,map,c);
  else if(currentLayer==='facing'){
+   if(isAdventure())pin(passengerBell.id,passengerBell,passengerBell.icon,passengerBell.ink);
    pin('lamp',LAMP,'✦','#315266',true);
  }else if(places){
    if(isAdventure())for(const q of silkPoints){
@@ -92,6 +93,7 @@ function chart(){
       }
       if(q.id===trip.focus||V.zoom>1.55)pin(q.id,q,n.icon,n.tone,true);
    }
+   if(isAdventure())pin(passengerBell.id,passengerBell,passengerBell.icon,passengerBell.ink);
    pin('lamp',LAMP,'✦',STAT.done?'#ae6720':'#222c49');
    MAIL.forEach((m,i)=>pin(m.id,mapGoal(m.id),completed(m.id)?'✓':String(i+1),completed(m.id)?'#166358':sealColor(m)));
  }
@@ -191,7 +193,7 @@ function chartLegend(){
  if(pin)rows+=pinRow('mark',icon('×','#ad2719'),'Your pin',spotMeters(pin));
  if(places&&facingBook())rows+=facingRow(icon);
  if(places){
-   const list=[nearBy(refillPoints),nearBy(balloonPoints),...(adv?[stormBell,diveBell,lineStation,yesterdayPoint,...wildDens,...silkPoints]:[]),...crossingPoints,...(adv?watchPoints:[])];
+   const list=[nearBy(refillPoints),nearBy(balloonPoints),...(adv?[passengerBell,stormBell,diveBell,lineStation,yesterdayPoint,...wildDens,...silkPoints]:[]),...crossingPoints,...(adv?watchPoints:[])];
    if(place&&!list.includes(place))list.unshift(place);
    rows+=list.map(q=>{
      const desc=q===nearBy(refillPoints)||q===nearBy(balloonPoints)?'Nearest '+q.title.toLowerCase():q.title;
@@ -202,6 +204,7 @@ function chartLegend(){
    rows+=pinRow('lamp','<i class="seal">✦</i>','Summit lamp',STAT.done?'Lit':spotMeters(LAMP));
    if(!STAT.done)rows+=pinRow('road','<i class="seal guideDie"><svg><use href="#iPlane"/></svg></i>','Follow the trail',trip.focus==='road'?'Following':'Guide');
    if(facingBook())rows+=facingRow(icon);
+   if(adv)rows+=pinRow('bellwater',icon('⚓','#923438'),'Bellwater ferry',spotMeters(passengerBell));
    if(adv&&lineAllowed())rows+=lineRow(icon);
    if(adv)rows+=wildRow(icon);
    if(adv&&yesterdayAvailable())rows+='<button data-yesterday="yes" class="waterSlip">'+icon('◷','#8d412b')+

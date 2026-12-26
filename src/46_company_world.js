@@ -3,14 +3,15 @@
 function crewCourt(radius=36){
  return {radius,sea:-12,walls:[],floor:()=>0,spawns:[],zone:0,key:'court'};
 }
-function crewFloor(q,x,z){
- return q.field.floor(x,z);
+function crewFloor(q,x,z,limit=Infinity){
+ return q.field.floor(x,z,limit);
 }
 function crewWalls(q,x,z,r){
  return q.field.near?q.field.near(x,z,r):q.field.walls;
 }
 function crewCollide(q,o,x,z){
  const field=q.field,r=o.r;
+ if(field.slide)return field.slide(q,o,x,z);
  if(field.radius){
     const range=Math.hypot(x,z),lim=field.radius-r;
     if(range>lim){x*=lim/range;z*=lim/range;}
@@ -43,6 +44,7 @@ function crewDisplace(q,o,dx,dz){
  for(let i=0;i<steps;i++)if(!crewCollide(q,o,o.x+dx/steps,o.z+dz/steps))break;
 }
 function crewGround(q,o,takeoff=false){
+ if(q.field.ground)return q.field.ground(q,o,takeoff);
  const floor=crewFloor(q,o.x,o.z);
  const sea=q.field.sea;
  o.swim=!o.foe&&floor<sea-.86&&o.y<=sea-.41;
@@ -71,6 +73,7 @@ function crewImpulse(a,yaw,power,lift=0){
  }
 }
 function crewSight(q,a,b,radius=0){
+ if(q.field.clip)return crewStreetSight(q,a,b,radius);
  const x=a.x,y=a.y+a.height*.61,z=a.z,dx=b.x-x,dy=b.y+b.height*.49-y,dz=b.z-z;
  const len2=dx*dx+dz*dz;
  if(len2<.0001)return true;
@@ -101,7 +104,7 @@ function crewSeparate(q,a,b){
 }
 function crewContacts(q){
  const a=crewLead(q),list=q.foes;
- const skip=a.hp<=0||crewBlocks(a,'dodge')||crewFormOf(a)?.through;
+ const skip=a.hp<=0||a.travel&&[0,2,3].includes(a.travel.kind)||crewBlocks(a,'dodge')||crewFormOf(a)?.through;
  for(let i=0;i<list.length;i++){
     const o=list[i];if(o.hp<=0||o.asleep||o.gone)continue;
     if(!skip)crewSeparate(q,a,o);

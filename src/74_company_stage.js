@@ -2,6 +2,7 @@
    borrow immutable patterns. Inactive camps do not allocate skeletons. */
 function crewStage(field,level=2){
  const v=crewStageBase(field,level);
+ if(field.key==='bellwater'&&field.stops)crewTownCloth(v);
  v.heroes=[null,null,null,null];v.foes=new Map();v.pool=new Map();
  if(field.key==='court'){
     crewClockFace(v,field.radius);crewCourtRails(v,field.radius);
@@ -23,7 +24,8 @@ function crewFoeCache(v,q){
  }
 }
 function crewShowActors(v,q,options={}){
- const time=q.clock*CREW_DT;
+ const time=q.clock*CREW_DT;v.naming=null;
+ if(v.script)v.script.root.visible=false;
  for(const a of q.heroes){
     const i=a.slot;
     let r=v.heroes[i];
@@ -39,6 +41,7 @@ function crewShowActors(v,q,options={}){
  crewFoeCache(v,q);
  for(const [o,r] of v.foes)crewEnemyPose(r,o,time);
  if(v.bell)v.bell.rotation.z=.067*Math.sin(time*.91);
+ if(v.blocks){crewTownTick(v,q);crewSkating(v,q);crewCivilians(v,q);crewTraders(v,q);}
  crewTone(v,crewLead(q),time,q.climate);
 }
 function crewCloseStage(v){

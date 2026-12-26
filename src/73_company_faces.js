@@ -25,8 +25,8 @@ function crewFaceOval(S,x,y,z,rx,ry,c,bow=0,n=14,depth=.001){
     S.tri([x,y,z-depth],at(w),at(t),typeof c==='function'?c(Math.sin(t+Math.PI/n),i):c,6);
  }
 }
-function crewEyes(S,i,d){
- const p=crewDye[i],t=i===0,old=i===3,big=i===2,ink=old?0x100f19:0x240f22;
+function crewEyes(S,i,d,p=crewDye[i]){
+ const t=i===0,old=i===3,big=i===2,ink=old?0x100f19:0x240f22;
  const x=old?.036:t?.038:.041,y=old?.018:t?.037:big?.029:.028;
  const k=old?.016:t?.027:.024;
  const slope=t?-.012:big?.224:old?.024:.148;
@@ -44,13 +44,13 @@ function crewEyes(S,i,d){
  S.line([[x*d,0,.003],[x*.64*d,-y*.78,.002],[x*.1*d,-y,.0006]],
     [.0033,.0022,.0004],p.brow,5);
 }
-function crewBrow(S,i,d){
- const p=crewDye[i],k=i===3?.016:i===0?.009:.0068;
+function crewBrow(S,i,d,p=crewDye[i]){
+ const k=i===3?.016:i===0?.009:.0068;
  S.satin(.32).strip([[-d*.036,-.005,0],[-d*.017,0,-.003],[d*.012,.011,-.003],[d*.031,.012,.001],[d*.047,.003,.011]],
     [k*.46,k,k*.91,k*.51,0],[.001,.004,.004,.002,0],[0,0,-1],p.brow,p.shadeHair,i===3?0x6f929f:null);
 }
-function crewSculptFace(S,i){
- const p=crewDye[i],old=i===3,girl=i===1||i===2;
+function crewSculptFace(S,i,p=crewDye[i]){
+ const old=i===3,girl=i===1||i===2;
  S.satin(.87).lathe([
     [-.17,0,0,0,-.075],[-.162,.049,.058,0,-.065],[-.144,old?.1:.084,.088,0,-.047],
     [-.118,old?.134:.119,.119,0,-.024],[-.078,.151,.142,0,-.007],
@@ -87,8 +87,8 @@ function crewSculptFace(S,i){
     S.badge(0,.018,-.164,.004,.006,-.004,p.trim,p.deep);
  }
 }
-function crewMouth(S,i){
- const p=crewDye[i],arc=i===0?.011:i===2?.001:.005;
+function crewMouth(S,i,p=crewDye[i]){
+ const arc=i===0?.011:i===2?.001:.005;
  S.satin(.59).line([[-.033,arc,.003],[-.018,arc*.26,.0001],[0,0,0],[.02,arc*.42,0],[.033,arc*.67,.003]],
     [.0012,.0033,.003,.0036,0],p.lip,6);
  if(i===1||i===2){

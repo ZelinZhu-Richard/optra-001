@@ -99,6 +99,18 @@ function crewCue(m,v,q,e){
     case 'strike':case 'block':
        if(lapse('contact',e.passive?.077:.026))crewImpactSound(m,q,e,pan,k,now);
        break;
+    case 'alert':{
+       const o=crewFind(q,e.foe);
+       if(!o||!o.boss||!q.port||!lapse('warden',6.51))break;
+       const i=o.boss-2,base=[73.42,164.81,98,110,55][i]||82.41;
+       crewHiss(m,164,892,.269,.813,now,-.231,.17);
+       crewPitch(m,base*.737,.216,1.321,now,'sine',base*.531,pan,.196);
+       for(let j=0;j<3;j++){
+          const t=now+j*.264+.043;
+          crewPeal(m,base*(j===1?3:2),.093,t,j-.934,1.727);
+       }
+       break;
+    }
     case 'tell':
        crewPitch(m,154,.064*k,.24,now,'triangle',266,pan);
        crewHiss(m,876,362,.194*k,.236,now,pan);
@@ -200,5 +212,33 @@ function crewCue(m,v,q,e){
        crewPitch(m,root*1.501,.081,1.144,now+.041,'sine',root*1.499,-pan);
        break;
     }
+ }
+}
+
+/* Each shoreline answers once. The spatial bell effects are on the
+   scene gate so skipping a line also silences any pending answer. */
+function crewLetterFoley(d){
+ crewSilence(d);
+ if(muted||!AC)return;
+ const i=d.reading,m=crewSoundGate(d),t=m.tick;
+ if(i===0||i===2){
+    crewHiss(m,2168,748,.023,.483,t,-.4,.65);
+    crewHiss(m,865,1751,.016,.297,t+.378,.291,.667);
+ }else if(i===1){
+    crewHiss(m,1156,412,.039,.369,t+.621,.018,.746);
+    crewPeal(m,392,.081,t+.938,.06,2.861);
+ }else if(i===3){
+    const c=d.q.field.stops.slice().sort((a,b)=>a.z-b.z);
+    for(const [n,s] of c.entries()){
+       const at=t+.496+Math.hypot(s.x,s.z+288.77)/98.31;
+       crewPeal(m,216+19.5*(n%3),.056,at,clamp(s.x/180,-.91,.91),2.027);
+    }
+ }else if(i===4){
+    crewHiss(m,311,861,.03,2.89,t,.131,.544);
+    crewPeal(m,174.61,.067,t+.237,-.463,3.91);
+ }else if(i===5){
+    crewHiss(m,1198,641,.013,.46,t+.83,.144,.92);
+    crewHiss(m,617,1591,.018,.252,t+2.029,.003,.76);
+    crewPeal(m,261.626,.032,t+2.343,-.19,3.117);
  }
 }

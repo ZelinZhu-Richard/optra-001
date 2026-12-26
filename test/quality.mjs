@@ -50,3 +50,19 @@ test('Explicit graphics modes and megapixel budgets survive rotation and very la
  const q=qualityState(true,1,'unknown');assert.equal(q.preferred,'auto');
  assert.equal(frames(q,120,1000).changes,0);assert.equal(q.ratio,1);
 });
+
+test('a sequence below twelve fps escapes the sample cutoff and recovers without affecting one-off stalls',()=>{
+ const q=qualityState(false,2);
+ frames(q,7,231);assert.equal(q.ratio,1.5);assert.equal(q.far,1);
+ frames(q,9,17);frames(q,5,119);frames(q,3,16.7);
+ assert.equal(q.ratio,1.5);
+ assert.equal(frames(q,8,251).changes,1);
+ assert(q.ratio<1&&q.far<.847&&q.far>.66);
+ assert.equal(frames(q,8,119).changes,1);
+ assert(q.ratio<=.73&&q.far<.66);
+ frames(q,4000,16.67);assert.equal(q.ratio,q.cap);assert.equal(q.far,1);
+ for(const preset of ['speed','detail']){
+    const b=qualityState(false,2,preset);
+    assert.equal(frames(b,63,317).changes,0);
+ }
+});

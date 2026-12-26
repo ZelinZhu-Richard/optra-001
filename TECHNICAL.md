@@ -1,5 +1,14 @@
 # Inside Deckle
 
+## Above and below the bridge
+
+In Bellwater an arrow can fly under a bridge while a fight continues on the deck. A roof, a room and a street can all occupy the same point on a map.
+
+* [The city plan](src/49_company_bellwater.js) locates the districts. [The collision queries](src/49_company_layers.js) keep the bottom, top, horizontal extent and slope of each slab. Feet sweep for a landing between two heights. A rising head tests the underside. Projectiles and camera rays can intersect the same pieces from either side. On a moving deck, the support carries a courier between steps. A character switch transfers the footing.
+* [The travel moves](src/49_company_travel.js) feed the same physics as combat. [Orris’s line](src/49_company_rope.js) can reach a ring or an adversary. [The city atlas](src/83_company_atlas.js) uses the known bells, patrols and addresses from the current journey.
+* [The ferry](src/86_company_ferry.js) records a crossing before the camera leaves Flyleaf. The island simulation stops at the mooring. The city keeps its own safe return point. [Joining two books](src/48_company_record.js) carries discoveries across a file import without paying for an address twice.
+* [The procession](src/74_company_procession.js) draws lanterns in two instanced batches. Their departures follow distance from the last house. For the close shot, both actors reach toward a shared moving target. [The pose tests](test/crew-evening.mjs) check the contact and projection as the camera moves.
+
 ## One edge, two hands
 
 In The Drowned Press a stroke can still land after the player has changed characters. Press **E** in reach of a training post. Press **2** while Tuck is still moving. Look for the two couriers in the same frame.

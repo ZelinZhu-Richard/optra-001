@@ -108,6 +108,7 @@ const featherGear=(()=>{
 })();
 function drawGifts(t){
  const live=(mode==='play'||mode==='photo')&&canUseGifts();
+ drawPassengerFerry(t,live);
  drawGuardianPosts(t,live);drawBellstep(live);
  const {blade,slash,gustGroup,dart,wind}=featherGear;
  const cut=live&&trip.cut;

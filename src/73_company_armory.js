@@ -33,6 +33,7 @@ function crewEdgeFold(S,rows,c,d,e,shine=1.55){
  S.gilt(0);
 }
 function crewSabre(S,a){
+ if(a===3)return crewBreadknife(S);
  const red=[0xd71d14,0x922922,0x632137][a],heat=[0xff8a27,0xffdf50,0xff3d0a][a];
  crewGrip(S,0,-.134,.117,.023);
  S.lathe([[-.225,.0],[-.189,.042,.042,0,0,crewGold],[-.165,.04,.04,0,0,red],[-.144,.027]],7,crewOld);
@@ -77,6 +78,7 @@ function crewSabre(S,a){
  crewGem(S,0,.142,0,.072,red,heat);
 }
 function crewTwin(S,a,d){
+ if(a===3)return crewMargins(S,d);
  const ice=[0x79deff,0xb48afd,0x64fbf4][a],c=[0x2841a9,0x241051,0x005897][a];
  const metal=a===1?crewGold:0xd0e9ee;
  crewGrip(S,2,-.119,.119,.019);
@@ -119,6 +121,7 @@ function crewQuill(S,i=0){
  }
 }
 function crewArcLimb(S,a,d){
+ if(a===3)return crewSwallowLimb(S,d);
  const green=[0x077a64,0x245642,0x005486][a],blue=[0x25ffc1,0xc4f665,0x73efff][a];
  const copper=a===2?0x9db5c9:crewGold;
  const at=(y,z,x=0)=>[x,y*d,z];
@@ -184,6 +187,7 @@ function crewBowTension(r){
  }
 }
 function crewAnchor(S,a){
+ if(a===3)return crewCopperMoon(S);
  const ink=[0x213955,0xa34724,0x262034][a],bright=[crewGold,0xffb329,0xd0e9ee][a],edge=a===2?0x506784:crewOld;
  crewGrip(S,3,-.492,.246,.041);
  S.hoop([0,-.586,0],[0,0,1],.093,.026,bright,14,6);
@@ -249,7 +253,8 @@ function crewPoseGear(r,a,v){
     const sword=j['weapon'+d];if(!sword)continue;
     const hand=j['hand'+d];
     sword.position.copy(hand.position);sword.quaternion.copy(hand.quaternion);
-    sword.scale.setScalar(a.swim||a.glide&&!crewWingShot(a)||a.hp<=0||v.relax?.00001:1);
+    sword.scale.setScalar(a.climb||a.travel?.kind===3||a.travel?.kind===1||a.swim||a.glide&&!crewWingShot(a)||a.hp<=0||v.relax?.00001:1);
  }
  if(i===1)crewBowTension(r);
+ if(i===3&&a.travel?.kind===3)crewHurlAnchor(r,a,a.travel);
 }

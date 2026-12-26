@@ -2,15 +2,27 @@
    journal parks the walk, including a skiff or a flight, at that tick. */
 let companyDesk=null;
 const crewQuality=()=>Q.preferred==='speed'||Q.far<.66?0:Q.small||Q.far<.847?1:2;
-function crewStore(d){
- store.set(CREW_BOOK_KEY,d.book);
+function crewMatchQuality(v,level){
+ if(!v)return;
+ v.level=level;
+ v.sun.castShadow=level>0;
+ if(!level)return;
+ const tile=level===2?2048:1024;
+ const shadow=v.sun.shadow;
+ if(shadow.mapSize.x===tile)return;
+ shadow.mapSize.set(tile,tile);
+ if(shadow.map){shadow.map.dispose();shadow.map=null;}
 }
-function openCompany(deep=false){
- if(!['title','pause'].includes(mode)||companyDesk||mode==='pause'&&!isAdventure())return;
- const b=crewReadRecord(store.get(CREW_BOOK_KEY));
+function crewStore(d,passive=false){
+ if(d.q?.port)crewPortSave(d.q);
+ return crewKeepRecord(d,store,passive);
+}
+function openCompany(deep=false,boarding=false){
+ if(companyDesk||!['title','pause'].includes(mode)&&!(boarding&&mode==='play')||mode!=='title'&&!isAdventure())return;
+ const raw=store.get(CREW_BOOK_KEY),b=crewReadRecord(raw);
  const field=crewCourt(23.7),view=crewStage(field,crewQuality()),origin=mode;
  if(!deep)startSound();
- const d=companyDesk={book:b,view,origin,field,cover:crewNew({field,book:b}),q:null,part:'',age:0,
+ const d=companyDesk={book:b,bookPrint:JSON.stringify(raw),view,origin,field,cover:crewNew({field,book:b}),q:null,part:'',age:0,
     page:Math.min(crewReachPage(b),7),card:b.front,trialArms:b.arms.slice(),chosen:b.arms[b.front],
     trial:false,moves:false,roll:0,manual:0,prev:'',suspended:false,reading:0,introTime:0,
     controls:crewHandle(),dirty:true,carry:0,cut:0,deep,rumble:0,overlay:null,audio:null};
@@ -18,23 +30,32 @@ function openCompany(deep=false){
  view.eye=crewLens(crewLead(d.cover));
  crewPortraitSheet();
  crewInstallHUD(d);
- crewChange(d,'hub');
- if(!deep)crewChime('port');
+ if(!boarding){
+    crewChange(d,'hub');
+    if(!deep)crewChime('port');
+ }
+ return d;
 }
 function leaveCompany(){
  const d=companyDesk;
  if(!d||mode!=='company')return;
  crewSilence(d);
  crewDropHands(d);
+ if(d.q?.port)crewStore(d,true);
+ crewEndFitting(d);
  crewCloseStage(d.view);
  $('crPage').replaceChildren();$('crSquad').replaceChildren();$('crActions').replaceChildren();
  $('crInk').width=1;$('crInk').height=1;
  document.body.classList.remove('crBattle');
- if(location.hash==='#press'){
+ if(location.hash==='#press'||location.hash==='#bellwater'){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  companyDesk=null;switchTo(d.origin);
- if(d.origin==='pause'){
+ if(d.origin==='play'){
+    journal.ferry.away=false;clearHands();resetGuidance();
+    saveRun();AC?.resume();moveCamera(.016);draw(0);guidance(.016);
+    say('Flyleaf Beach  ·  Marigold is moored here.',3.4);
+ }else if(d.origin==='pause'){
     draw(0);AC?.suspend();$('companyGate').focus({preventScroll:true});
  }else{
     coverCamera(titleT);draw(0);refreshTitle();
@@ -44,12 +65,13 @@ function leaveCompany(){
 function crewChange(d,part,focus=''){
  if(d.part!==part){
     crewDropHands(d);
-    d.part=part;d.dirty=true;
+    d.entrance=null;d.part=part;d.dirty=true;
  }
  const play=part==='play',menu=$('crPage'),root=$('company');
  const view={hub:crewHubCard,wardrobe:crewRosterCard,pages:crewPagesCard,guide:crewGuideCard,
-    practice:crewPracticeCard,options:crewSettingsCard,intro:crewIntroCard,rest:crewRestCard,result:crewResultCard};
+    practice:crewPracticeCard,options:crewSettingsCard,intro:crewIntroCard,rest:crewRestCard,result:crewResultCard,mail:crewMailCard,voyage:crewVoyageCard,atlas:crewAtlasCard};
  root.dataset.part=part;
+ root.classList.toggle('crCity',!!d.q?.port);
  root.classList.toggle('crOnHold',!!d.suspended);
  root.classList.toggle('crTouch',touchUI&&!padUI);
  root.classList.toggle('crPad',padUI);
@@ -67,13 +89,14 @@ function crewChange(d,part,focus=''){
  }
  if(!view[part])return;
  menu.innerHTML=view[part](d);
+ if(part==='atlas')crewMapDraw(d);
  if(part!=='rest')$('crLive').textContent='';
  if(focus){
     menu.scrollTop=old;
     if(menu.querySelector('.crFolio'))menu.querySelector('.crFolio').scrollTop=previous;
     if(menu.querySelector('.crLeaf'))menu.querySelector('.crLeaf').scrollTop=frame;
  }
- const select=focus||({hub:'continue',rest:'resume',intro:'read'})[part]||'';
+ const select=focus||({hub:'city',rest:'resume',intro:'read',mail:'forward'})[part]||'';
  const focusable=select?menu.querySelector('[data-cr="'+select+'"]:enabled'):null;
  const node=focusable||menu.querySelector('.crMain:enabled,.crSelected:enabled')||menu.querySelector('button:enabled');
  if(node){
@@ -86,7 +109,8 @@ function crewExitBout(d,dest='hub'){
     d.q.outcome='retired';crewScoreBook(d.book,d.q);
  }
  crewStore(d);crewSilence(d);
- d.suspended=false;d.q=null;d.reading=0;
+ if(d.q?.port)crewTakeStage(d,d.field);
+ d.returnCity=false;d.suspended=false;d.q=null;d.reading=0;
  d.view.cam.clearViewOffset();
  d.view.eye=crewLens(crewLead(d.cover));
  d.page=Math.min(7,crewReachPage(d.book));
@@ -99,7 +123,7 @@ function crewEnterFight(d,type,id,again=false){
  startSound();crewSilence(d);
  d.suspended=false;d.trial=type==='lab';
  d.last=0;d.finished=0;d.audio=null;d.soundSerial=0;d.carry=0;d.reading=0;d.introTime=0;
- d.view.level=crewQuality();d.view.sun.castShadow=d.view.level>0;
+ crewMatchQuality(d.view,crewQuality());
  const q=d.q=crewSeries(d.book,info,{field:d.field,arms:d.trialArms});
  crewReadyPortrait(d);
  crewResetHUD(d);
@@ -114,9 +138,10 @@ function crewReadNext(d,skip=false){
  crewReadyPortrait(d);
  crewChange(d,'play');
 }
-function crewRest(d=companyDesk){
+function crewRest(d=companyDesk,passive=false){
  if(!d||d.part!=='play'||!d.q||d.q.outcome)return;
  d.suspended=true;
+ if(d.q.port)crewStore(d,passive);
  crewSilence(d);
  crewChange(d,'rest');
 }
@@ -124,14 +149,14 @@ function crewUnpause(d){
  if(!d.q||!d.suspended)return;
  d.suspended=false;
  if(!muted)startSound();
- d.view.level=crewQuality();d.view.sun.castShadow=d.view.level>0;
+ crewMatchQuality(d.view,crewQuality());
  crewChange(d,'play');
 }
 function crewBackground(){
  const d=companyDesk;
  if(!d)return;
  crewDropHands(d);
- if(d.part==='play')crewRest(d);
+ if(d.part==='play')crewRest(d,true);
  crewSilence(d);
 }
 function crewRestore(){
@@ -146,10 +171,15 @@ function crewMenuBack(d=companyDesk){
     case 'intro':crewReadNext(d,true);return;
     case 'play':crewRest(d);return;
     case 'rest':crewUnpause(d);return;
+    case 'mail':crewPortBack(d,true);return;
+    case 'voyage':crewVoyageEnd(d);return;
+    case 'atlas':crewAtlasBack(d);return;
     case 'result':crewExitBout(d);return;
     case 'guide':
-    case 'options':crewChange(d,d.suspended?'rest':d.prev||'hub');return;
-    case 'wardrobe':crewChange(d,d.trial?'practice':'hub');return;
+    case 'options':crewChange(d,d.returnCity?'wardrobe':d.suspended?'rest':d.prev||'hub');return;
+    case 'wardrobe':
+       if(d.returnCity){crewEndFitting(d);crewChange(d,'rest');return;}
+       crewChange(d,d.trial?'practice':'hub');return;
     case 'pages':
     case 'practice':crewChange(d,'hub');return;
  }
@@ -175,7 +205,8 @@ function crewFXTick(d,q,dt,aspect){
  crewShowActors(v,q);
  if(d.part==='intro')crewIntroView(d,v,q,aspect);
  else{
-    crewFollow(v,q,dt,aspect,{cinema:d.book.cinema});
+    if(d.entrance)crewOpenWarden(v,q,d.entrance,aspect);
+    else crewFollow(v,q,dt,aspect,{cinema:d.book.cinema});
     if(d.part==='outro'){
        const t=ss(0,1.313,d.finished),a=crewLead(q);
        v.eye.cut=t*.651;
@@ -200,10 +231,11 @@ function crewFrame(dt){
  if(vertical!==d.vertical){d.vertical=vertical;$('company').classList.toggle('crVertical',vertical);d.dirty=true;}
  if(d.pw!==w||d.ph!==h){d.pw=w;d.ph=h;d.dirty=true;}
  d.age+=dt;
+ if(Q.preferred==='auto'&&v.level!==crewQuality())crewMatchQuality(v,crewQuality());
  if(part==='play'){
     const src=crewReadInput(d,dt);
-    d.carry=Math.min(13,d.carry+dt*120);
-    while(d.carry>=1&&!q.outcome){
+    if(!q.port||!crewEntrance(d,q,dt,src))d.carry=Math.min(13,d.carry+dt*120);
+    while(d.carry>=1&&!q.outcome&&!q.port?.dialog){
        d.carry--;
        crewSeriesStep(q,src);
        src.tap=0;d.controls.tap=0;
@@ -211,7 +243,11 @@ function crewFrame(dt){
     crewAudioFrame(d,q);
     crewFXTick(d,q,dt,aspect);
     crewHUD(d,q,dt,aspect);
-    if(q.outcome)crewFinish(d);
+    if(q.port?.save)crewStore(d);
+    if(q.port?.dialog)crewReadPort(d);
+    else if(q.outcome)crewFinish(d);
+ }else if(part==='voyage'){
+    crewVoyageFrame(d,dt,aspect);
  }else if(part==='intro'){
     d.introTime+=dt;
     q.clock+=dt*120;
@@ -220,7 +256,13 @@ function crewFrame(dt){
     d.finished+=dt;
     crewFXTick(d,q,dt,aspect);
     if(d.finished>=(CALM?.256:1.216))crewChange(d,'result');
+ }else if(part==='mail'){
+    d.introTime+=dt;
+    if(!CALM||d.dirty){crewPortFrame(d,q,dt,aspect);d.dirty=false;}
+ }else if(d.returnCity&&part==='wardrobe'){
+    crewLobbyParty(d,crewPortLaundry(d),aspect);
  }else if(d.suspended||part==='result'){
+    if(part==='atlas'&&d.dirty)crewMapDraw(d);
     if(d.dirty){
        crewFXTick(d,q,0,aspect);
        d.dirty=false;
@@ -232,7 +274,11 @@ function crewFrame(dt){
  }
 }
 function followCompanyLink(){
- if(mode==='title'&&location.hash==='#press')openCompany(true);
+ if(mode==='title'&&(location.hash==='#press'||location.hash==='#bellwater')){
+    const town=location.hash==='#bellwater';
+    openCompany(true);
+    if(town&&companyDesk)crewEnterPort(companyDesk);
+ }
 }
 $('companyDoor').onclick=()=>openCompany();
 $('companyGate').onclick=()=>openCompany();

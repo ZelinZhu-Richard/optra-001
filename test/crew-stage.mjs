@@ -30,7 +30,7 @@ function check(q,ratio=1,show=false){
  if(show)console.log(q.real,q.t,count);
  return count;
 }
-test('all ten actors have normalized faces and finite transforms through windup and contact',()=>{
+test('all enemy actors have normalized faces and finite transforms through windup and contact',()=>{
  for(const kind of Object.keys(C.CREW_FOES)){
     const q=fresh({foes:[[kind,0,0]]});
     const o=q.foes[0],r=C.crewEnemyRig(kind),n=r.mesh.geometry.attributes.normal.array;
@@ -44,11 +44,15 @@ test('all ten actors have normalized faces and finite transforms through windup 
     C.crewDropRig(r);
  }
 });
-test('windups and all eight plan geometries paint on both a dial and a sampled incline',()=>{
+test('windups and all plan geometries paint on both a dial and a sampled incline',()=>{
  for(const field of [flat,climb]){
     for(const key of Object.keys(C.CREW_PLANS)){
        const q=fresh({field,foes:[['harrow',0,1]]}),foe=q.foes[0];
        const empty=check(q),p=C.crewPlan(q,foe,key);
+       for(let age=1;age<=p.wind;age++){
+          p.age=age;C.crewAimFoe(q,foe,p);
+       }
+       if(p.prints)assert.equal(p.prints.length,3);
        for(const t of [p.wind-1,p.wind,p.wind+Math.floor(p.hit*.5),p.wind+p.hit-1]){
           p.age=t;foe.phase=t<p.wind?'wind':'attack';p.locked=true;
           assert(check(q)>empty,key);

@@ -60,6 +60,7 @@ function crewHurt(q,a,o,source){
  const incoming=Math.round(source.power*q.rules.enemy*(armor?.71:1));
  const guard=Math.min(q.ward,incoming),n=Math.round(incoming-guard);
  if(guard){
+    crewCoinIn(q,guard);
     q.stats.guards++;q.ward=Math.max(0,q.ward-guard);
     crewEvent(q,'absorb',a,{slot:a.slot,value:Math.round(guard)});
  }

@@ -5,21 +5,21 @@ function crewSpirit(fx,v,i,arm,slot){
  let r=fx.spirits[slot];
  if(r&&(r.i!==i||r.arm!==arm)){crewDropRig(r);r=null;}
  if(!r){
-    r=fx.spirits[slot]=crewRig(i,arm,slot===0);
+    r=fx.spirits[slot]=crewRig(i,arm,slot===0||slot===5);
     r.mesh.renderOrder=24;v.sc.add(r.mesh);
  }
  r.mesh.visible=true;
  return r;
 }
 function crewEchoInk(fx,q,v,e,k){
- const a=q.heroes[2],r=crewSpirit(fx,v,2,e.arm??a.arm,0);
+ const a=q.heroes[2],r=crewSpirit(fx,v,2,e.arm??a.arm,e.twin?5:0);
  const beat=Math.floor((e.age-e.delay+21)/e.interval);
  const span=(e.age-e.delay+21+e.interval)%e.interval;
  const slice=(e.age-e.delay+e.interval)%e.interval;
  const t=e.yaw+beat*2.361;
  const pos=crewPolar(e,t,-.921);
  const ink={...a,x:pos.x,y:crewPrintAt(fx,pos.x,pos.z).y,z:pos.z,
-    yaw:t,ground:true,glide:false,flight:0,hp:1,flash:0,stun:0,vy:0,vx:0,vz:0,
+    yaw:t,ground:true,glide:false,travel:null,climb:null,sail:0,flight:0,hp:1,flash:0,stun:0,vy:0,vx:0,vz:0,
     action:beat<0?null:{key:'five',age:span+4,heading:t},fade:k*.736};
  crewPose(r,ink,fx.time,{floor:q.field.floor});
  const half=ss(0,19,slice)*Math.PI;

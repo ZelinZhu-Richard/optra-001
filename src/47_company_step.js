@@ -9,6 +9,7 @@ function crewTickDown(q){
  if(q.threat)q.peace=0;else q.peace++;
  for(const a of q.heroes){
     crewRemember(a);
+    if(a.rushWait>0)a.rushWait--;
     for(const k of ['skill','burstWait','entry','evade','dodgeLock','haste','follow','reprise','timer','tagged','defend'])if(a[k]>0)a[k]--;
     if(q.peace>270&&!q.lab&&q.t%30===0)crewMend(q,a,Math.ceil(a.max*.012),true);
  }
@@ -35,6 +36,7 @@ function crewStep(q,input={}){
  for(const o of q.foes)crewFoeStep(q,o);
  crewContacts(q);
  for(const a of q.heroes)crewFinishForm(q,a);
+ if(q.kite)crewKiteBeat(q);
  crewFieldStep(q);
  for(const o of q.foes)crewFoeFire(q,o);
  crewArrows(q);

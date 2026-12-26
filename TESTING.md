@@ -60,6 +60,12 @@ The last command exits successfully if the rebuilt game and the published file a
 
 The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
 
+## Bellwater
+
+Run `npm run test:crew` to include the city and the courts. [Layer tests](test/crew-layers.mjs) exercise the ceiling, the street under the aqueduct, fast falls and mid-stride switches. [Trade tests](test/crew-stamps.mjs) visit every stall, trigger the stamp effects and check the eight bird rigs. [Ferry tests](test/crew-ferry.mjs) cover the journey record and the crossing. [Evening tests](test/crew-evening.mjs) inspect lanterns, hands and the framing of the final letter.
+
+For a round trip, use an adventure save. Walk west to the **Bellwater ferry**, press **E**, then reload during the flight. Continue the adventure. At First Ferry visit a bell, press **M** and inspect the new stop. Try switching to Miri and pressing **C** on the canal. Return to the southern dock with the atlas, press **F** at the ferry and sail to **Mount Quire**. Check your island position, time, letters and inventory. Reload once more and confirm you are on Flyleaf Beach. Try a direct visit from the title as a separate check that the island still resumes.
+
 ## The Drowned Press
 
 The [series driver](test/crew-series.mjs) clears eight story battles at three difficulties. [Practice](test/crew-lessons.mjs) has eighteen independent goals. [Stage checks](test/crew-stage.mjs) exercise a frozen hit, changing display rates, a sloping floor, the gliders, six hull transforms and the instant a gun fires. The [stress run](test/crew-circuit.mjs) in 3.0 sampled 1,551,250 inputs in 365 seeded trials, with 9,249 switches, 2,354 reactions and 7,821 shots.

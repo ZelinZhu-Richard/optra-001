@@ -255,6 +255,10 @@ function guidance(dt){
     target=null;cap='Dear Yesterday';obj='The pop-up city';
     call=sayKey('E','Clock','Turn the clock');
   }
+  else if(atPassengerBell()){
+    target=null;cap='Flyleaf Beach';obj='Bellwater ferry';
+    call=sayKey('E','Board','Cross to Bellwater');
+  }
   else if(atDiveBell()){
     target=null;cap='The Underprint';obj='Minnow, the diving moth';
     call=sayKey('E','Dive',journal.deep?'Return to the Underprint':'Ring the diving bell');
@@ -372,7 +376,7 @@ function guidance(dt){
    const handsFree=P.state==='ground'||P.state==='air'&&!loftedSkiff();
    show('pUse',!!(handsFree||P.match>0||P.carry||canSkip()));
    show('pGrab',!!(page&&byFold()||handsFree||P.carry||P.state==='swim'||isSailing()||canBeat()||activeDelivery()));
-   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':atYesterday()?'Clock':atDiveBell()?'Dive':atStormBell()?'Ring':nearWild()?trip.wild.phase==='shy'?'Retry':'Meet':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
+   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':atYesterday()?'Clock':atPassengerBell()?'Board':atDiveBell()?'Dive':atStormBell()?'Ring':nearWild()?trip.wild.phase==='shy'?'Retry':'Meet':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
    setText('pUse',canSkip()?'Skip':readyGrate()&&(P.match>0||P.burning>0)?'Light':P.carry?.kind==='lantern'&&!P.carry.burning?'Light':P.carry||P.match>0?'Throw':'Match');
    setText('pJump',isSailing()?'Leap':P.state==='glide'?'Shut':P.state==='air'?'Open':P.state==='climb'?'Leap':'Jump');
    const recall=page&&(P.state==='ground'||P.state==='air'||P.state==='glide')&&!P.carry;

@@ -5,7 +5,7 @@ const CREW_HZ=120;
 const CREW_DT=1/CREW_HZ;
 const CREW_KEY=Object.freeze({
  cut:1,heavy:2,skill:4,burst:8,evade:16,jump:32,chorus:64,lock:128,
- tuck:256,sen:512,miri:1024,orris:2048,use:4096,aim:8192,next:16384,prev:32768
+ tuck:256,sen:512,miri:1024,orris:2048,use:4096,aim:8192,next:16384,prev:32768,ride:65536
 });
 const CREW_TAGS=[256,512,1024,2048];
 const CREW_ALL=15;
@@ -30,7 +30,8 @@ const CREW_CAST=[
     arms:[
       ['Red Letter','A perfect dodge sets your next three cuts alight.'],
       ['Sun Dial','A parry charges Sunbreak and opens a second Kindle.'],
-      ['Bonfire','A fully charged wheel leaves a burning circle.']
+      ['Bonfire','A fully charged wheel leaves a burning circle.'],
+      ['Breadknife','Each sabre hit saves one ember, up to three. Switch out to heal your partner and throw the embers.']
     ]
  },
  {
@@ -46,7 +47,8 @@ const CREW_CAST=[
     arms:[
       ['Tern','The last shot of a string splits into three arrows.'],
       ['High Tea','Firing in the air holds you up. A full draw adds two arrows.'],
-      ['Squall','Crosswind lasts longer and sends out a parting gust.']
+      ['Squall','Crosswind lasts longer and sends out a parting gust.'],
+      ['Swallowtail','A charged arrow leaves a kite. For eight seconds, it shoots beside your allies.']
     ]
  },
  {
@@ -62,7 +64,8 @@ const CREW_CAST=[
     arms:[
       ['Ditto','The final pair of cuts mends the whole party.'],
       ['Night Swim','Your double cuts twice more. It gives up its healing to hit harder.'],
-      ['Riptide','Finish Undertow from behind for a second hit and a shorter skill wait.']
+      ['Riptide','Finish Undertow from behind for a second hit and a shorter skill wait.'],
+      ['Twin Margins','Switch while a double is cutting to trade places. A second double finishes your cuts.']
     ]
  },
  {
@@ -78,7 +81,8 @@ const CREW_CAST=[
     arms:[
       ['Ballast','Heavy blows and the last swing do extra damage to guards.'],
       ['Tollgate','The anchor pulls a wider circle and grants a thicker shield.'],
-      ['Headland','The last swing strikes again in a line of brass teeth.']
+      ['Headland','The last swing strikes again in a line of brass teeth.'],
+      ['Copper Moon','Your shield stores incoming hits. Your next heavy swing spends them in a shockwave.']
     ]
  }
 ];

@@ -90,17 +90,19 @@ function prepScene(){
  setTouch(touchUI);bagKey='';tuneT=4.8;tuneI=0;saveT=0;
  stripHold=stripA=0;pendingFestival=0;afterDark=STAT.done?6:0;
 }
-function begin(cont=false,kind='adventure',legacy=false){
+function begin(cont=false,kind='adventure',legacy=false,returning=false){
  startSound();turnPage();
  const s=cont?(legacy?legacyAdventure():saved()):null;
  if(kind==='adventure')saveDesk.enter({replace:!cont});
  if(!s||!loadRun(s)){
    resetRun();freshJournal();for(const k in said)delete said[k];
  }
+ if(returning)journal.ferry.away=false;
  arriveOnIsland(kind,s);
 }
 function arriveOnIsland(kind,s){
  trip.kind=kind;prepScene();switchTo('play');saveRun();
+ if(s&&isAdventure()&&journal.ferry.away){boardForBellwater(true);return;}
  if(s&&journal.deep?.active&&canGoBelow()){inviteDive(true);return;}
  if(!s&&isAdventure()&&!CALM&&trip.trial<0)startDispatch();
  grabMouse();

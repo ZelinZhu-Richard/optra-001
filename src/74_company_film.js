@@ -166,6 +166,7 @@ function crewFilmLayer(v){
 }
 function crewExpose(v,q,settings={}){
  const target=renderer.getRenderTarget();
+ if(v.blocks)crewWaterMirror(v);
  const enabled=settings.post??(v.level>0);
  const layer=enabled?(v.film||(v.film=crewFilmLayer(v))):null;
  if(layer){

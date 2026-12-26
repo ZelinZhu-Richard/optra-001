@@ -13,16 +13,17 @@ function crewHubCard(d){
  const b=d.book,reach=crewReachPage(b),index=Math.min(CREW_PAGE.length-1,reach);
  const name=CREW_PAGE[index].title,complete=reach===CREW_PAGE.length;
  const arms=crewArmCount(b);
- return `${crewBackHead(d,d.origin==='pause'?'Return to the island':'Deckle')}
+ return `${crewBackHead(d,d.origin!=='title'?'Return to the island':'Deckle')}
  <div class="crLeaf crHome">
-   <div class="crLogo"><span>${crewSigil()}</span><p>Deckle<i></i>Battle story</p></div>
+   <div class="crLogo"><span>${crewSigil()}</span><p>Deckle<i></i>The far shore</p></div>
    <h1>The Drowned<br><em>Press</em></h1>
-   <p class="crSummary">${complete?'Eight letters recovered. Harrow’s fleet returns at midnight.':'Four couriers. One sunken city. Recover the letters that should never have come back.'}</p>
+   <p class="crSummary">${complete?'Eight letters recovered. Harrow’s fleet returns at midnight.':'Take four couriers across the water. Recover the letters that should never have come back.'}</p>
+   ${crewPrime('city',b.port.visited?'Return to Bellwater':'Explore Bellwater')}
    <div class="crNext"><b>${complete?'Final battle':'Letter '+crewIndex(index)}</b><span>${name}</span></div>
-   ${crewPrime('continue',complete?'Face Harrow':reach?'Continue story':'Begin story')}
+   ${crewButton('continue',complete?'Face Harrow':reach?'Continue story':'Begin story','Play','crCourtWay')}
    <div class="crWays">
     ${crewButton('pages','Battles<small>'+reach+' / 8</small>','Company')}
-    ${crewButton('party','Party &amp; weapons<small>'+arms+' / 12</small>','sword')}
+    ${crewButton('party','Party &amp; weapons<small>'+arms+' / 16</small>','sword')}
     ${crewButton('practice','Practice','sigil')}
     ${crewButton('guide','Combat guide','Book')}
    </div>
@@ -84,8 +85,8 @@ function crewRosterCard(d){
        '',pending===j?'crSelected':'',`aria-pressed="${pending===j}"`);
  }).join('');
  const chosen=open?crewButton('wear',pending===old?(d.trial?'On loan':'Equipped'):(d.trial?'Try in practice':'Equip weapon'),old===pending?'ok':'sword',
-    'crWear',pending===old?'disabled':''):`<p class="crUnlock">Earn this in Letter ${crewIndex(page)} · ${CREW_PAGE[page].title}</p>`;
- return `${crewBackHead(d,d.trial?'Practice room':'The Drowned Press')}
+    'crWear',pending===old?'disabled':''):pending===3?`<p class="crUnlock">Return a letter to ${CREW_ADDRESSES[i].person} in Bellwater.</p>`:`<p class="crUnlock">Earn this in Letter ${crewIndex(page)} · ${CREW_PAGE[page].title}</p>`;
+ return `${crewBackHead(d,d.returnCity?'Bellwater':d.trial?'Practice room':'The Drowned Press')}
  <div class="crTurner" aria-hidden="true"><span>${crewIcon('Orbit')} Drag to turn</span></div>
  <div class="crLeaf crWard" style="${crewStyle(i)}">
    <div class="crCast">${buttons}</div>
@@ -98,7 +99,7 @@ function crewRosterCard(d){
    </div>
    ${d.moves?`<div class="crAbilities">${[[cast.skill,cast.gift],[cast.burst,cast.finish],[cast.heavy,cast.practice]].map(([n,t],j)=>`<article>${crewIcon(j===0?crewToneID[i]:j===1?'sigil':crewArmID[i])}<div><b>${n}</b><p>${t}</p></div></article>`).join('')}</div>`:
    `<div class="crArmList">${arms}</div><p class="crBenefit">${cast.arms[pending][1]}</p><div class="crEquip">${chosen}</div>`}
-   <div class="crSlotRow">${crewButton('lead',b.front===i?'Party leader':'Lead with '+cast.name,b.front===i?'ok':'seal','crLeader',b.front===i?'disabled':'')}
+   <div class="crSlotRow">${d.returnCity?'':crewButton('lead',b.front===i?'Party leader':'Lead with '+cast.name,b.front===i?'ok':'seal','crLeader',b.front===i?'disabled':'')}
     ${crewButton('turn','Turn','Orbit','crTurn')}</div>
  </div>`;
 }

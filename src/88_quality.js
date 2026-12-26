@@ -8,7 +8,7 @@ function qualityState(small=false,density=1,setting='auto'){
  const preferred=clarityModes.includes(setting)?setting:'auto';
  const ratio=preferred==='detail'?cap:preferred==='speed'?Math.min(1,cap):Math.min(small?1.25:1.5,cap);
  return {small,cap,preferred,ratio,far:preferred==='speed'?.72:1,ms:16.67,limit:cap,reserved:0,samples:[],slow:0,headroom:0,
-   probe:null,skip:12,guard:0,probed:false,lastMedian:0,lastP90:0};
+   overload:0,probe:null,skip:12,guard:0,probed:false,lastMedian:0,lastP90:0};
 }
 function scaleQuality(q,ratio,far=q.far){
  const next=clamp(ratio,.72,q.cap),range=clamp(far,.55,1);
@@ -18,7 +18,21 @@ function scaleQuality(q,ratio,far=q.far){
  return true;
 }
 function qualityTick(q,ms){
- if(!Number.isFinite(ms)||ms<=0||ms>190)return false;
+ if(!Number.isFinite(ms)||ms<=0||ms>790){q.overload=0;return false;}
+ // A slow renderer can miss the entire sampling window. A lone shader
+ // compile, a hidden tab or a steady low-power display must not trigger
+ // this path. Intervene only for a sustained run below twelve fps.
+ q.overload=ms>83?q.overload+1:Math.max(0,q.overload-3);
+ if(q.overload>=8&&q.preferred==='auto'){
+    q.overload=0;
+    const full=q.ratio>1.05&&q.far>.817;
+    const ratio=Math.min(q.ratio,full?.924:.72);
+    const far=Math.min(q.far,full?.782:.584);
+    if(scaleQuality(q,ratio,far)){
+       q.samples=[];q.probe=null;q.guard=2;q.skip=9;return true;
+    }
+ }
+ if(ms>190)return false;
  q.ms+=(ms-q.ms)*.06;
  if(q.preferred!=='auto')return false;
  if(q.skip>0){q.skip--;return false;}

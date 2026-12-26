@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [The Drowned Press](#the-drowned-press), [The Second Ticket](#the-second-ticket), [The Lantern Line](#the-lantern-line), [The Minute Mail](#the-minute-mail), [Dear Yesterday](#dear-yesterday), [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how to walk on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [Bellwater](#bellwater), [The Drowned Press](#the-drowned-press), [The Second Ticket](#the-second-ticket), [The Lantern Line](#the-lantern-line), [The Minute Mail](#the-minute-mail), [Dear Yesterday](#dear-yesterday), [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how to walk on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -27,6 +27,19 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## Bellwater
+
+![Marigold sails between the clock towers of Bellwater](bellwater.jpg)
+
+There’s a bell under a red pennant just west of Flyleaf Beach. Ring it with **E**. A paper fish called Marigold will carry you over the water, high enough to see the second city.
+
+* Speak to Captain Moss at First Ferry with **F**. Then set out in any direction. Four people are waiting for the post. Find their letters, fight the keepers and take the replies home to earn a weapon for each courier. The last address is harder to reach.
+* Use **1–4** to change courier and **C** for a field art. Tuck lays fire you can glide on. Sen catches a column of wind. Miri skates on water. Orris fires a line at brass rings and enemies. Hold **Space** against a wall to climb. Tap it in the air to unfold the letter.
+* Open **M** to pick a route. Visit a bell to heal your crew and open a fast travel stop. Look for bird traders when you get there. Collect eight stamps and wear two together. Try one for a perfect dodge and another for a well-timed switch.
+* To head home, press **F** at the south end of First Ferry or choose **Mount Quire** from the pause menu. Your clock and position on the island stay where you left them. **Continue adventure** remembers a ferry trip. A journey file also carries your crew’s progress.
+
+For a quick visit choose **The Drowned Press → Explore Bellwater** from the title or open `/#bellwater`. [See how the bridges and moving decks work](TECHNICAL.md#above-and-below-the-bridge).
 
 ## The Drowned Press
 
@@ -50,7 +63,7 @@ Start in **Practice → Cutting paper**. Stand close to a post. Use **E** as Tuc
 * Use **E** for a skill and **Q** for a charged burst. Land a coloured strike with every courier and fill the team seal to cast **Four Signatures** with **R**. Switch during a swing and the departing courier can still finish it.
 * **P** pauses and **H** opens the move guide. Touch controls and gamepad mappings are available in the game.
 
-Win eight story fights to collect eight more weapons. Switch loadouts in **Party & weapons**. A different bow can keep Sen in the air or add a parting gust to her skill. Try all twelve weapons in practice, earn eighteen stitches, or take the party into **Daily crossing** and **Endless**. For a closer look at the [contact model and moving ships](TECHNICAL.md#one-edge-two-hands), see the engineering notes.
+Win eight story fights to collect eight more weapons. Switch loadouts in **Party & weapons**. A different bow can keep Sen in the air or add a parting gust to her skill. Try all sixteen weapons in practice, earn eighteen stitches, or take the party into **Daily crossing** and **Endless**. For a closer look at the [contact model and moving ships](TECHNICAL.md#one-edge-two-hands), see the engineering notes.
 
 ## The Second Ticket
 

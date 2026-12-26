@@ -1,0 +1,145 @@
+/* Only the current shore owns render targets. A transit tears down
+   the old stage before preparing the new one. The book and the island
+   are independent of the two combat sets. */
+function crewTakeStage(d,field){
+ crewCloseStage(d.view);
+ d.view=crewStage(field,crewQuality());
+ d.dirty=true;d.entrance=null;
+ d.last=0;d.finished=0;d.audio=null;d.soundSerial=0;d.carry=0;d.reading=0;d.introTime=0;
+ d.trial=false;d.suspended=false;
+}
+function crewEnterPort(d,stop=-1){
+ if(d.q?.port){
+    if(!Number.isInteger(stop)||stop<0||stop>7||!crewBit(d.book.port.bells,stop))return;
+    crewStore(d);
+ }
+ if(!d.deep||AC)startSound();
+ crewSilence(d);
+ const q=crewPortBegin(d.book,stop);
+ d.q=q;
+ crewTakeStage(d,q.field);
+ d.travelTab=0;
+ crewReadyPortrait(d);
+ crewResetHUD(d);
+ crewStore(d);
+ if(q.port.dialog)crewReadPort(d);
+ else{
+    crewChange(d,'play');
+    crewChime('port');
+ }
+}
+function crewReadPort(d){
+ const q=d.q;
+ if(!q?.port?.dialog||d.part==='mail'&&d.suspended)return;
+ d.suspended=true;d.reading=0;d.dirty=true;d.introTime=0;
+ crewSilence(d);crewStore(d);
+ crewChange(d,'mail');
+ const k=q.port.dialog.kind;
+ if(k==='read')crewLetterFoley(d);
+ else if(k==='rescue')crewChime('fall');
+ else if(k==='letter'||k==='return'||k==='inked')crewChime('victory');
+ else crewChime('port');
+}
+function crewPortBack(d,last=false){
+ const q=d.q,p=q.port,scene=p.dialog;
+ if(!scene)return;
+ const pages=crewPortLines(q,scene);
+ if(!last&&d.reading+1<pages.length){
+    d.reading++;
+    if(scene.kind==='read')crewLetterFoley(d);
+    d.introTime=0;crewChange(d,'mail');d.dirty=true;return;
+ }
+ if(scene.kind==='rescue'){crewEnterPort(d,p.log.home);return;}
+ if(scene.kind==='read')crewSilence(d);
+ p.dialog=null;
+ d.view.cam.clearViewOffset();d.view.eye.start=true;
+ d.reading=0;d.introTime=0;
+ crewUnpause(d);
+}
+function crewPortAtlas(d){
+ if(!d.q?.port)return;
+ if(d.part==='atlas'){crewAtlasBack(d);return;}
+ if(!['rest','play','mail'].includes(d.part)||d.q.outcome)return;
+ d.backAtlas=d.part;
+ d.suspended=true;
+ crewSilence(d);crewStore(d);
+ const stamp=d.q.port.dialog?.kind==='stamp';
+ d.travelTab=stamp?2:0;d.atlasStop=d.book.port.home;
+ if(stamp)d.stampID=d.q.port.dialog.id;
+ crewChange(d,'atlas');
+}
+function crewAtlasBack(d){
+ if(d.backAtlas==='rest'||d.backAtlas==='mail'){crewChange(d,d.backAtlas);return;}
+ crewUnpause(d);
+}
+function crewPortCommand(d,word,n){
+ if(word==='land'&&d.part==='voyage'){crewVoyageEnd(d);return true;}
+ if(word==='city'&&d.part==='hub'){crewEnterPort(d);return true;}
+ if(!d.q?.port)return false;
+ const p=d.q.port;
+ switch(word){
+    case 'atlas':crewPortAtlas(d);return true;
+    case 'sail':
+       if(d.part==='rest'||d.part==='mail'&&p.dialog?.kind==='sail')crewSailHome(d);
+       return true;
+    case 'forward':crewPortBack(d);return true;
+    case 'dismiss':crewPortBack(d,true);return true;
+    case 'prize':{
+       if(d.part!=='mail'||p.dialog?.kind!=='return')return true;
+       const i=p.dialog.id;
+       if(!crewArmOwned(d.book,i,3))return true;
+       d.book.arms[i]=d.trialArms[i]=d.q.heroes[i].arm=3;crewStore(d);
+       crewChime('wear',i);crewChange(d,'mail');d.dirty=true;
+       return true;
+    }
+    case 'stamp':
+       if(d.part==='atlas'&&CREW_STAMPS[n]){d.stampID=n;crewChange(d,'atlas','stamp-'+n);}
+       return true;
+    case 'wearstamp':
+       if(d.part==='atlas'&&crewWearStamp(d.q,n)){
+          crewStore(d);crewChime('wear',d.q.front);crewChange(d,'atlas','stamp-'+n);
+       }
+       return true;
+    case 'chart':d.travelTab=n;crewChange(d,'atlas','chart-'+n);return true;
+    case 'locate':d.atlasStop=n;d.travelTab=1;crewChange(d,'atlas','locate-'+n);return true;
+    case 'track':
+       crewSetCourse(d.q,n===8?-1:n);
+       crewStore(d);
+       if(d.backAtlas==='mail'){p.dialog=null;d.view.cam.clearViewOffset();d.view.eye.start=true;}
+       crewUnpause(d);return true;
+    case 'travel':
+       if(d.part==='atlas'&&!p.threat&&!p.reward&&crewBit(p.log.bells,n)&&!d.q.outcome)crewEnterPort(d,n);
+       return true;
+    case 'reequip':
+       if(d.part==='rest'&&!p.threat){
+          d.trial=false;d.moves=false;d.returnCity=true;
+          crewSelectHero(d,d.q.front);
+          crewChange(d,'wardrobe');
+       }
+       return true;
+ }
+ return false;
+}
+addEventListener('pagehide',()=>{
+ const d=companyDesk;
+ if(d?.q?.port)crewStore(d,true);
+});
+function crewRefit(q,i,n){
+ const h=q.heroes[i];
+ if(h.arm===n)return;
+ h.crumbs=h.coins=0;
+ if(i===1)q.kite=null;
+ h.arm=n;
+}
+function crewPortLaundry(d){
+ if(!d.fitting){
+    d.fitting=crewStage(d.field,crewQuality());
+    d.fitting.eye=crewLens(crewLead(d.cover));
+ }
+ return d.fitting;
+}
+function crewEndFitting(d){
+ if(d.fitting){crewCloseStage(d.fitting);d.fitting=null;}
+ d.returnCity=false;d.dirty=true;
+}
+$('crMap').onclick=()=>crewCommand('atlas');

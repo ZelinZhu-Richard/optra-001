@@ -73,7 +73,8 @@ function previewFile(data,source,kind){
  const note=kind==='keep'?'This will replace the other tab’s save and move it to Previous journey.':
    kind==='switch'?'This tab’s version will move to Previous journey. Close the other tab to avoid saving twice.':
    fileShowing?'Your current adventure will move to Previous journey, replacing the copy there.':'This will become your current adventure.';
- setText('fileExplain',note);setText('filePlay',kind==='keep'?'Keep journey':'Open journey');
+ const merge=kind==='import'&&copy.couriers?' The couriers will travel with you. Keep earned weapons, stamps and best times from both saves.':'';
+ setText('fileExplain',note+merge);setText('filePlay',kind==='keep'?'Keep journey':'Open journey');
  $('files').scrollTop=0;$('fileCancel').focus({preventScroll:true});
 }
 function acceptJourney(){
@@ -83,11 +84,12 @@ function acceptJourney(){
  if(!validRecord(copy))return fileList('This save could not be opened. Your current journey is safe.');
  turnPage();
  if(!loadRun(copy))return fileList('This save could not be opened. Your current journey is safe.');
+ if(kind==='import'&&copy.couriers)store.set(CREW_BOOK_KEY,crewJoinBooks(store.get(CREW_BOOK_KEY),copy.couriers));
  saveDesk.enter({replace:true,adopt:kind});
  $('files').close();startSound();arriveOnIsland('adventure',copy);
 }
 function downloadJourney(data=fileShowing,status='fileFeedback'){
- const raw=packJourney(data);
+ const raw=packJourney(data,store.get(CREW_BOOK_KEY));
  if(!raw){setText(status,'This journey could not be packed. Keep this tab open.');return;}
  let url;
  try{

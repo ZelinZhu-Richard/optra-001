@@ -1,10 +1,10 @@
 /* Vital information remains in real controls. Ink in world space
    can slide behind them and disappear without moving a button. */
-const crewActions=['cut','heavy','jump','evade','lock','skill','burst','chorus','aim','use'];
+const crewActions=['cut','heavy','jump','evade','lock','skill','burst','chorus','aim','use','ride'];
 const crewNames={cut:'Attack',heavy:'Heavy',jump:'Jump',evade:'Dodge',lock:'Lock',skill:'Skill',burst:'Burst',
- chorus:'Seal',aim:'Target',use:'Use'};
-const crewLetters={cut:'J',heavy:'K',jump:'Space',evade:'Shift',lock:'Tab',skill:'E',burst:'Q',chorus:'R',aim:'X',use:'F'};
-const crewPrompts={cut:'X',heavy:'Y',jump:'A',evade:'B',lock:'RS',skill:'RT',burst:'RB',chorus:'LB',aim:'LT',use:'LS'};
+ chorus:'Seal',aim:'Target',use:'Use',ride:'Art'};
+const crewLetters={cut:'J',heavy:'K',jump:'Space',evade:'Shift',lock:'Tab',skill:'E',burst:'Q',chorus:'R',aim:'X',use:'F',ride:'C'};
+const crewPrompts={cut:'X',heavy:'Y',jump:'A',evade:'B',lock:'RS',skill:'RT',burst:'RB',chorus:'LB',aim:'LT',use:'LS',ride:'LS'};
 function crewInstallHUD(d){
  const ui=d.overlay={hand:'',cursor:0,last:'',end:0,hero:-1,near:false,gesture:false,indicator:0};
  const face=CREW_CAST.map((a,i)=>`<button type="button" data-move="${a.id}" aria-label="Switch to ${a.name}" style="${crewStyle(i)}">
@@ -19,7 +19,7 @@ function crewInstallHUD(d){
  for(const b of $('crActions').children){
     ui.controls[b.dataset.move]={b,key:b.querySelector('kbd'),type:b.querySelector('span'),name:b.querySelector('small'),clock:b.querySelector('b')};
  }
- ui.controls.use.b.hidden=true;
+ ui.controls.use.b.hidden=ui.controls.ride.b.hidden=true;
  ui.c=$('crInk').getContext('2d');
 }
 function crewResetHUD(d){
@@ -31,16 +31,16 @@ function crewResetHUD(d){
 }
 function crewLabelPad(d,q){
  const u=d.overlay,no=q.front,form=CREW_CAST[no],touch=touchUI&&!padUI;
- const next=[no,padUI,touch].join('-');
+ const next=[no,padUI,touch,!!q.port].join('-');
  if(next===u.hand)return;
  u.hand=next;
  const active=$('crArea');
  active.style.cssText=crewStyle(no);
  const icon={cut:crewArmID[no],heavy:'sword',jump:'jump',evade:'dash',lock:'lock',aim:'Orbit',
-    skill:crewToneID[no],burst:'sigil',chorus:'seal',use:'Card'};
+    skill:crewToneID[no],burst:'sigil',chorus:'seal',use:'bell',ride:['dash','wind','ink','anchor'][no]};
  const keys=padUI?crewPrompts:crewLetters;
  for(const [name,node] of Object.entries(u.controls)){
-    const title=name==='skill'?form.skill:name==='burst'?form.burst:name==='chorus'?'Four Signatures':name==='heavy'?form.heavy:crewNames[name];
+    const title=name==='ride'?CREW_PASS[no].name:name==='skill'?form.skill:name==='burst'?form.burst:name==='chorus'?'Four Signatures':name==='heavy'?form.heavy:crewNames[name];
     node.key.textContent=keys[name];node.type.innerHTML=crewIcon(icon[name]);
     node.name.textContent=name==='skill'?form.skill:crewNames[name];
     node.b.setAttribute('aria-label',title);
@@ -75,6 +75,21 @@ function crewControlsUI(d,q){
  mark('jump',1,h.ground||h.glide,0,!h.ground);
  mark('lock',q.focus?1:0,q.focus>0);
  mark('aim',1,q.focus>0);
+ const focus=q.port?.focus;
+ u.controls.use.b.hidden=!focus;
+ u.controls.ride.b.hidden=!q.port;
+ if(q.port){
+    if(focus){
+       const use=u.controls.use;
+       if(use.name.textContent!==focus.label){
+          use.name.textContent=focus.label;
+          use.b.setAttribute('aria-label',focus.label);use.b.title=focus.label;
+       }
+    }
+    const r=h.rushWait||0;
+    mark('ride',1-r/CREW_PASS[h.slot].wait,!r,r,!!h.travel);
+    $('crMap').querySelector('kbd').textContent=padUI?'View':'M';
+ }
  const now=!!q.assist;
  for(const [i,a] of q.heroes.entries()){
     const {b,bar}=u.roster[i],active=i===q.front;
@@ -105,6 +120,10 @@ function crewLiveWords(d,what){
 function crewTell(d,q,e){
  const u=d.overlay,h=CREW_CAST[e.slot],hero=crewLead(q);
  switch(e.type){
+    case 'city':crewPortTell(d,q,e);break;
+    case 'postmark':crewSay(d,CREW_STAMPS[e.index].name,1.18,2);crewChime('wear',e.slot);break;
+    case 'saved':crewSay(d,h.name+'  ·  Seal broken',1.37,5);break;
+    case 'catch':crewSay(d,'Caught the updraft',1.17,5);break;
     case 'next':
        crewSay(d,'Next wave  ·  '+(e.wave+1),1.22,4);break;
     case 'tag':
@@ -141,6 +160,7 @@ function crewTell(d,q,e){
        break;
     case 'hint':crewSay(d,e.text,1.44,3);break;
     case 'change':
+       if(q.port){crewSay(d,CREW_FOES[e.kind].name+'  ·  Second seal',1.63,6);break;}
        crewSay(d,'Harrow  ·  Starboard',2.66,6);
        crewLiveWords(d,'Harrow, second phase');break;
     case 'mix':

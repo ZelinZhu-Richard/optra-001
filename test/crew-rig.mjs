@@ -3,8 +3,8 @@ import test from 'node:test';
 import {rigBoot} from './crew-riglib.mjs';
 const c=rigBoot();
 const V=c.crewV;
-const rigs=c.CREW_CAST.map((_,i)=>[0,1,2].map(k=>c.crewRig(i,k)));
-test('all twelve equipment sets bind once, preserve folds and draw in one mesh per character',()=>{
+const rigs=c.CREW_CAST.map((_,i)=>[0,1,2,3].map(k=>c.crewRig(i,k)));
+test('all sixteen equipment sets bind once, preserve folds and draw in one mesh per character',()=>{
  for(const row of rigs)for(const r of row){
     const {mesh,spec}=r;
     const g=mesh.geometry,A=g.attributes;

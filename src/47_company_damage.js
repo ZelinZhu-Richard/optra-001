@@ -51,7 +51,7 @@ function crewCrack(q,o,a,n){
  if(!o.poise||o.open||o.statue||o.hp<=0)return;
  o.fracture=Math.min(o.poise,o.fracture+n);o.restore=369;
  if(o.fracture<o.poise)return;
- o.stun=o.open=o.boss?268:174;
+ o.stun=o.open=q.port&&o.boss?[181,127,98][q.level]:o.boss?268:174;
  o.fracture=0;
  o.phase='break';o.age=0;o.plan=null;o.shield=0;
  q.stats.breaks++;crewPower(q,11);crewEnergy(a,9);
@@ -61,9 +61,10 @@ function crewCrack(q,o,a,n){
 function crewDeal(q,a,o,h){
  if(!o||o.hp<=0||o.asleep||o.gone||o.safety>0||q.outcome)return 0;
  const f=crewGlance(q,a,o,h),key=h.key||'',struck=h.kind==='edge';
- const weak=o.open>0||o.cracked>0,hard=key==='heavy'||key==='burst'||key==='chorus';
- const hitGuard=o.open?0:(h.guard||0)*(o.cracked?1.33:1);
- const factor=(h.force||1)*q.rules.force*(weak?o.open?1.47:1.28:1)*(f?.35:1)*
+ const sigil=crewOpenSigil(q,o,a,h);
+ const weak=o.open>0||o.cracked>0||sigil,hard=key==='heavy'||key==='burst'||key==='chorus';
+ const hitGuard=o.open?0:(h.guard||0)*(o.cracked?1.33:1)+(sigil?o.poise*.266:0);
+ const factor=(h.force||1)*q.rules.force*crewWritFactor(q,o)*(weak?sigil?1.9:o.open?1.47:1.28:1)*(f?.35:1)*
     (a.atk||1)*(o.etched&&h.element?1.18:1);
  let n=Math.max(1,Math.round(h.power*factor));
  const hp=o.hp;
@@ -103,6 +104,7 @@ function crewDeal(q,a,o,h){
  if(o.hp>0)crewCrack(q,o,a,hitGuard*(h.force||1)*(f?1.15:1));
  if(h.element&&!h.reaction)crewInk(q,o,a);
  if(!o.hp&&!o.dying)crewDefeat(q,o,a);
+ if(q.kite)crewKiteAssist(q,a,o,h);
  return n;
 }
 function crewStrike(q,a,o,e){
@@ -115,6 +117,7 @@ function crewStrike(q,a,o,e){
  if(!amount)return;
  const first=!u.hits;
  u.hits++;a.lastHit=q.t;
+ crewStoreEmber(q,a);
  if(back&&!u.trace){
     u.trace=true;
     crewDeal(q,a,o,{kind:'trace',key,element:0,force:u.force,power:112,guard:15,bypass:true});

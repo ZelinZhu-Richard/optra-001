@@ -90,12 +90,14 @@ function crewTag(q,slot,rescue=false){
  const act=current.action;
  const live=!!act&&act.key!=='dodge'&&act.key!=='draw'&&act.key!=='chorus';
  const timed=!rescue&&(q.assist>0||live&&act.hits&&q.t-current.lastHit<30);
+ if(current.travel)crewEndPass(q,current,'pass');
+ if(current.climb){a.climb=current.climb;current.climb=null;}
  current.entry=68;current.aim=false;current.chain=0;
  if(!live)current.action=null;
  current.stay=rescue?12:live?Math.max(22,crewFormOf(current).total-act.age+17):19;
  if(!live){current.vx=current.vz=0;}
  q.front=slot;
- for(const k of ['x','y','z','yaw','vx','vy','vz','ground','swim','wet','glide','airDodge','flight','sail','airCuts','stride'])
+ for(const k of ['x','y','z','yaw','vx','vy','vz','ground','swim','wet','glide','airDodge','flight','sail','airCuts','stride','deck'])
     a[k]=current[k];
  crewRemember(a);
  a.fallen=a.chain=a.stun=a.stay=a.entry=0;
@@ -105,6 +107,7 @@ function crewTag(q,slot,rescue=false){
  a.action=null;
  q.tagCool=rescue?12:ranked?timed?62:82:timed?34:46;
  q.assist=0;
+ if(!rescue)crewSwitchGift(q,current,a);
  const target=crewTarget(q,a,'tag');
  if(!rescue&&target&&!a.glide&&!a.swim){
     crewBegin(q,a,'tag',{force:timed?1.54:1,perfect:timed});
@@ -157,6 +160,8 @@ function crewOrders(q){
     crewTag(q,slot);a=crewLead(q);
  }
  if(a.stun>0)return;
+ if(q.field.arts&&crewTravelOrders(q,a))return;
+ if(q.field.solids&&crewWallInput(q,a))return;
  const d=a.action,f=crewFormOf(a),busy=crewBusy(a);
  const drawing=d?.key==='draw';
  const canCancel=!busy||drawing||!f.cinema&&d.age>=(d.key==='heavy'?21:d.key==='skill'?16:9);
@@ -235,6 +240,14 @@ function crewHeroStep(q,a){
  if(!active){a.stay--;a.fade=sat(a.stay/19);}
  else a.fade=1;
  if(a.hp<=0)return;
+ if(a.travel){
+    if(active&&!a.stun){crewTravelTick(q,a);return;}
+    crewEndPass(q,a,'hit');
+ }
+ if(a.climb){
+    if(active&&!a.stun){crewWallPose(q,a);return;}
+    crewDropWall(q,a);
+ }
  crewTrackAttack(q,a);
  const manual=active&&!a.stun&&(drawing||!busy||u?.key==='air'&&a.slot===1);
  let dx=manual?c.dx:0,dz=manual?c.dz:0;

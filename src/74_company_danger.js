@@ -1,14 +1,14 @@
 /* Ground plans are painted in metres. Thick strokes fall inside each
    tell. In the streets, subdivide them and sample the actual floor. */
-function crewPrintAt(fx,x,z,raise=.038){
+function crewPrintAt(fx,x,z,raise=.038,limit=fx.levelY){
  const f=fx.ground;
- return crewV(x,Math.max(f.sea,f.floor(x,z))+raise,z);
+ return crewV(x,Math.max(f.sea,f.floor(x,z,limit))+raise,z);
 }
 function crewPolar(o,angle,r,h=0){
  return crewV(o.x-r*Math.sin(angle),o.y+h,o.z-r*Math.cos(angle));
 }
 function crewDeckAt(fx,o,turn,r,h=.036){
- return crewPrintAt(fx,o.x-Math.sin(turn)*r,o.z-Math.cos(turn)*r,h);
+ return crewPrintAt(fx,o.x-Math.sin(turn)*r,o.z-Math.cos(turn)*r,h,o.y+1.2);
 }
 function crewMarkArc(fx,batch,o,from,to,h,alpha,dir=0,half=Math.PI,height=.037,segments=0,kind=0){
  if(alpha<.004||to<=from||to<=0||half<=0)return;
@@ -105,6 +105,94 @@ function crewWarning(fx,q,o){
        add.dash(a,b,.044,cream,rim*.886,rim*.38,3,.23);
     }
  };
+ if(form==='rake'||form==='shutter'){
+    const gaps=crewRails(p);
+    for(const [index,offset] of gaps.entries()){
+       const bar=crewLineOrigin(p,offset);
+       line(bar,d,-.673,r,b);
+       const side=index===0?1:-1;
+       if(form==='shutter'&&!go){
+          // A second pair of arrows follows the corridor inwards from
+          // the edge of the screen, so the warning is legible up close.
+          const shift=Math.min(Math.abs(offset),3.37)*Math.sign(offset);
+          const centre=crewLineOrigin(p,shift);
+          const hero=crewLead(q);
+          const along=clamp(-(hero.x-p.x)*Math.sin(d)-(hero.z-p.z)*Math.cos(d),.814,r-.7);
+          for(let j=0;j<3;j++){
+             const local={...centre,yaw:d};
+             const at=(x,z)=>{
+                const u=crewPoint(local,side*(x-j*.57+((q.t*.021)%1.23)),0,z+along);
+                return crewPrintAt(fx,u.x,u.z,.068);
+             };
+             const point=at(.224,0);
+             for(const dir of [-1,1]){
+                const start=at(-.177,.587*dir);
+                paint.dash(start,point,.139,base,.45,.82,0);
+                add.dash(start,point,.063,0xff8139,.34,rim);
+             }
+          }
+          for(let i=0;i<5;i++){
+             const y=(i+.351)*r/5;
+             const mid=crewPoint({...bar,yaw:d},(1+(q.t*.071)%1.161)*side,0,y);
+             const dot=crewPrintAt(fx,mid.x,mid.z,.331);
+             const pt=(x,z)=>crewPoint({...dot,yaw:d},side*x,0,z);
+             add.dash(pt(-.57,-.53),pt(0,0),.077,cream,.19,rim);
+             add.dash(pt(-.57,.53),pt(0,0),.077,cream,.19,rim);
+          }
+       }
+       if(go){
+          const h=p.low?.41:1.832;
+          const n=Math.max(9,Math.ceil(r));
+          const point=(i,w)=>crewDeckAt(fx,bar,d,i*r/n,.057+w);
+          for(let i=0;i<n;i++){
+             const x=point(i,0),y=point(i+1,0);
+             const tall=point(i,h*(.731+.23*Math.cos(i*2.2+q.t*.128)));
+             paint.face(x,y,tall,base,.643);
+             add.dash(x,tall,.08,bright,.91,.32,3,.173,cream);
+          }
+       }
+    }
+ }
+ if(form==='shell'){
+    const gap=p.safe;
+    const upper=lerp(r,gap,u);
+    crewMarkArc(fx,paint,p,gap,r,base,.933*fill);
+    crewMarkArc(fx,paint,p,upper,r,bright,.337*fill);
+    crewMarkArc(fx,add,p,upper-.127,upper,cream,rim);
+    crewMarkArc(fx,add,p,gap,gap+.162,0x74e5e3,.812);
+    crewMarkArc(fx,add,p,r-.129,r,bright,rim);
+    if(go){
+       for(let j=0;j<22;j++){
+          const angle=j*TAU/22+q.t*.029;
+          const at=crewDeckAt(fx,p,angle,lerp(gap,r,hash2(j,433)),.089);
+          const above=crewPolar(at,angle,1.331,.141+3.214*Math.sin(Math.PI*a/p.hit));
+          add.dash(at,above,.671,0xff6711,rim,rim*.516,4,.167,crewGold);
+       }
+    }
+ }
+ if(form==='print'){
+    for(const [i,mark] of p.prints.entries()){
+       const n=crewPrintedStep(p,i);
+       if(n>=p.length+12)continue;
+       const left=ss(-86,0,n),fall=ss(-34,4,n),opacity=ss(p.length+12,p.length-6,n);
+       const stamp=crewPrintAt(fx,mark.x,mark.z,.041,mark.y+.44);
+       const fade=opacity*(.382+left*.618);
+       crewMarkArc(fx,paint,stamp,0,r,base,.204*fade);
+       crewMarkArc(fx,add,stamp,r-.172,r,bright,fade,0,Math.PI,.097,28);
+       crewMarkArc(fx,add,stamp,left*r-.12,left*r,crewSalt,.916*fade,0,Math.PI,.19,28);
+       const cap=stamp.clone().addScaledVector(crewUp,.161+(1-fall)*5.471);
+       const turn=i*.714+q.t*.033;
+       for(let j=0;j<6;j++){
+          const x=crewPolar(cap,turn+j*Math.PI/3,.831);
+          const tip=crewPolar(cap,turn+j*Math.PI/3,1.016,1.478);
+          const y=crewPolar(cap,turn+(j+1)*Math.PI/3,.831);
+          paint.face(x,y,tip,0x46215f,fade);add.dash(x,y,.062,cream,fade);
+          add.dash(x,tip,.043,0xe995e5,fade,fade*.41);
+       }
+       add.dash(cap,stamp,.046,bright,fade,fade*.41);
+       if(n>=0)crewArc3D(add,stamp,r-.27,r,cream,opacity,0,Math.PI,.073+n*.044,32,0,3);
+    }
+ }
  if(form==='fan')disc(p,p.half);
  if(form==='disc'||weak)disc(p);
  if(form==='line'){
@@ -140,7 +228,7 @@ function crewWarning(fx,q,o){
  if(form==='wave'){
     const edge=crewRingAt(p);
     if(!go){
-       const s=r*ss(.21,1,t);
+       const s=r*(p.inward?1-ss(.21,1,t):ss(.21,1,t));
        crewMarkArc(fx,add,p,r-.087,r,bright,rim*.614);
        crewMarkArc(fx,add,p,s-.144,s,bright,rim*.641);
        crewMarkArc(fx,paint,p,0,2.96,base,fill);

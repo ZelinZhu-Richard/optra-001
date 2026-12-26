@@ -4,7 +4,7 @@
 function crewBindFX(v,q){
  const fx=v.fx||crewPaintFX(v);
  if(fx.q&&fx.q!==q)fx.q.onSample=null;
- fx.q=q;fx.tick=-1;fx.swipes.length=0;fx.last=0;
+ fx.q=q;fx.runs=[];fx.tick=-1;fx.swipes.length=0;fx.last=0;
  fx.shots.clear();fx.past.clear();fx.sheets.clear();fx.shapes.clear();
  for(const r of fx.spirits)if(r)r.mesh.visible=false;
  fx.ground=q.field;fx.flat=q.field.key==='court';
@@ -15,6 +15,7 @@ function crewBindFX(v,q){
 function crewSamplePaint(fx,q){
  if(fx.tick===q.t)return;
  const now=fx.tick=q.t;
+ if(q.field.arts)crewTravelMark(fx,q);
  while(fx.swipes.length&&fx.swipes[0].t<now-32)fx.swipes.shift();
  for(const a of q.heroes){
     if(!a.fade||a.hp<=0||!a.action)continue;
@@ -116,6 +117,10 @@ function crewArrowsInk(fx,q){
     }
     if(!live)continue;
     const ray=crewV().subVectors(origin,pts[n-1].p).normalize(),wide=crewV().crossVectors(ray,crewUp).normalize();
+    if(b.kind==='shoal'||b.kind==='star'){
+       crewMarkedArrow(fx,q,b,origin,ray,wide);
+       continue;
+    }
     const back=origin.clone().addScaledVector(ray,-b.size*1.97);
     const eye=origin.clone().addScaledVector(ray,-b.size*.37);
     const front=origin.clone().addScaledVector(ray,b.size*.79);

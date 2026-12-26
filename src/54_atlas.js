@@ -50,6 +50,13 @@ const watchPoints=guardiansHome.map((p,i)=>({
 }));
 const lineStation={...lanternStop,id:'train',title:'Flyleaf Halt',type:'line',ink:'#ac351d',icon:'◈',
  hint:'Ring the brass bell east of the red flags. Run along the flying roofs, or jump and open your letter. The dragon circles Mount Quire every two minutes.'};
+const passengerBell={...atLand(-24.72,190.41),id:'bellwater',title:'Bellwater ferry',type:'ferry',icon:'⚓',ink:'#923438',
+ hint:'West of Flyleaf Beach, ring the bell under the red pennant. Travel with the four couriers to the canals and rooftops of Bellwater.'};
+function atPassengerBell(){
+ if(!canUseGifts()||passage||isHeronZone()||airborneShoal||P.state!=='ground'||distanceTo(P,passengerBell)>=3.582)return false;
+ return !wildEngaged()&&!P.on&&P.burning<=0&&!P.carry&&P.match<=0&&P.fade<=0&&P.stun<=0&&
+    !trip.cut&&!activeDelivery()&&!pickupTarget()&&!caravan.rider&&!caravan.call&&!caravan.duty;
+}
 const diveBell={...atLand(15.9,189.2),id:'underprint',title:'Diving bell',type:'basin',icon:'◉',ink:'#1b667b',
  hint:'A yellow diving moth watches the shore east of Flyleaf. Step under its wings to explore the sunken town, or choose Dive from Journey.'};
 function atDiveBell(){
@@ -80,8 +87,8 @@ const crossingPoints=[
 const silkPoints=silkRuns.map(({start:[x,z],ink,name},r)=>({
  ...atLand(x,z),id:'silk'+r,type:'silk',run:r,ink,icon:'◆',title:name+' run'
 }));
-const atlasPlaces=[...crossingPoints,...watchPoints,stormBell,diveBell,lineStation,yesterdayPoint,...wildDens,...refillPoints,...balloonPoints,...silkPoints];
-const placeById=id=>atlasPlaces.find(q=>q.id===id&&(!['court','silk','storm','basin','clock','den','line'].includes(q.type)||isAdventure()));
+const atlasPlaces=[...crossingPoints,...watchPoints,stormBell,diveBell,passengerBell,lineStation,yesterdayPoint,...wildDens,...refillPoints,...balloonPoints,...silkPoints];
+const placeById=id=>atlasPlaces.find(q=>q.id===id&&(!['court','silk','storm','basin','clock','den','line','ferry'].includes(q.type)||isAdventure()));
 const nearBy=(list,p=P)=>list.reduce((a,b)=>distanceTo(p,a)<distanceTo(p,b)?a:b);
 function editMark(q){
  const pin=q&&inkMark(q.x,q.z);if(!pin)return false;

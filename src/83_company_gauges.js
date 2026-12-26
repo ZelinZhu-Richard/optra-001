@@ -1,6 +1,7 @@
 function crewDrawHUD(d,q,u){
  const {w,h,x,y,compact,portrait,c,scale:s,cut,time,touch}=u;
- const a=crewLead(q),cast=CREW_CAST[q.front],o=q.foes.find(b=>b.boss&&b.hp>0&&!b.asleep);
+ if(d.entrance){crewGuardianTitle(u,d.entrance);return;}
+ const a=crewLead(q),cast=CREW_CAST[q.front],o=q.port?q.port.boss:q.foes.find(b=>b.boss&&b.hp>0&&!b.asleep);
  const hide=cut>.93;
  const info=q.playlist;
  if(!hide){
@@ -10,16 +11,19 @@ function crewDrawHUD(d,q,u){
     const title=info.type==='page'?'LETTER '+crewIndex(info.id):info.type==='lab'?'PRACTICE':info.type==='daily'?'DAILY CROSSING':'MIDNIGHT WATCH';
     const top=margin+(slim?6:1);
     const label=q.lab?info.title:info.waves?.length===1?'Final battle':'Wave '+(1+q.wave)+(info.waves?' / '+info.waves.length:'');
+    if(q.port)crewMapOverlay(d,q,u,margin,top,o);
+    else{
     crewLabel(c,title,margin,top,Math.max(10,11.43*s),crewHUDGold,'left','Body');
     crewLabel(c,label,margin,top+23*s,Math.max(14,19.36*s),crewHUDPaper,'left','Deck',600,1.097,w*.39);
     if(q.lesson)crewTrainingHUD(d,q,u,margin,top);
     else if(!compact)crewLabel(c,crewTime(q.real,true),margin,top+46*s,13.73*s,crewHUDPaper,'left');
+    }
     if(o){
-       const mid=slim?73:top+6;
+       const mid=slim||touch&&w<893?73:top+6;
        const length=Math.min(w*(slim?.675:touch&&w<800?.357:.401),469*s),left=x-length/2;
        const pos=mid+19*s;
        const rage=o.second?'  ·  II':'  ·  I';
-       const danger=o.plan&&o.phase==='wind',k=o.open?o.open/268:o.fracture/o.poise;
+       const danger=o.plan&&o.phase==='wind',k=o.open?o.open/(q.port?[181,127,98][q.level]:268):o.fracture/o.poise;
        const body=CREW_FOES[o.kind];
        const title=o.statue?body.name:body.name+rage;
        crewLabel(c,title,x,mid,Math.max(15,22*s),crewHUDPaper,'center','Deck',600);
@@ -28,17 +32,25 @@ function crewDrawHUD(d,q,u){
        crewGauge(c,left+length*.052,pos+11*s,length*.896,4.66*s,k,o.open?'#fff5c9':'#ffbd46');
        if(o.coat>=0)crewLozenge(c,left-12*s,pos+4*s,6*s,10*s,crewColorHex(crewDyeFor(o.coat)));
        if(o.open||danger||o.angry){
-          const wind=o.angry?'The lost fleet':o.open?'Guard broken':o.plan.name+(o.plan.low?'  ·  Jump':'');
+          const wind=o.angry?(q.port?'Second seal':'The lost fleet'):o.open?'Guard broken':o.plan.name+(o.plan.low?'  ·  Jump':'');
           crewLabel(c,wind,x,pos+29*s,13.7*s,o.open?crewHUDGold:crewHUDPaper);
           if(danger){
              const span=Math.min(length*.44,116*s),f=sat(o.plan.age/o.plan.wind);
              crewGauge(c,x-span/2,pos+40*s,span,4.87*s,f,o.plan.locked?'#ffdf73':'#f26947');
           }
        }
+       if(o.writ)crewWritHUD(q,u,o,pos);
     }
     const base=slim?h-(touch?25:36):touch?h-22*s:h-27*s;
-    const pwidth=Math.min(slim?w*.78:touch?w*.282:w*.381,424*s);
-    const cx=x-(touch&&!slim&&w<898?w*.037:0);
+    const dim=d.overlay;
+    if(dim.sizeW!==w||dim.sizeH!==h||dim.sizeHand!==dim.hand){
+       dim.sizeHand=dim.hand;dim.sizeW=w;dim.sizeH=h;
+       dim.available=$('crActions').getBoundingClientRect().left-(touch?12:18)*s;
+       dim.notes=$('crSub').getBoundingClientRect().right+12*s;
+    }
+    const preferred=Math.min(slim?w*.78:touch?w*.282:w*.381,424*s);
+    const pwidth=slim?preferred:Math.max(121*s,Math.min(preferred,dim.available-dim.notes-12));
+    const cx=slim?x:clamp(x,dim.notes+pwidth*.5,dim.available-pwidth*.5);
     const left=cx-pwidth*.5,bar=base-8*s;
     const fill=a.hp/a.max;
     const marked=q.signs;
@@ -48,11 +60,12 @@ function crewDrawHUD(d,q,u){
     const ty=bar-(q.ward>0?17:14.7)*s;
     crewLabel(c,cast.name,left,ty,17.58*s,crewHUDPaper,'left','Deck',600);
     crewLabel(c,a.hp+' / '+a.max,left+pwidth,ty,13.58*s,crewHUDPaper,'right');
-    if(pwidth>164)for(let i=0;i<4;i++){
+    if(pwidth>187*s)for(let i=0;i<4;i++){
        const x=cx+(i-1.5)*17*s;
        const fill=marked&1<<i;
        crewLozenge(c,x,ty,4.961*s,7.358*s,fill?crewColorHex(crewDyeFor(i)):'#102433c4',fill?'#ffecad':'#e6d5b08c');
     }
+    if(q.port)crewStampRow(q,u,cx,ty);
     if(q.combo>1){
        const hi=q.combo>12,l=q.comboClock;
        const tx=margin+2,ey=slim?o?149:101:compact?q.lab?104:92:(q.lab?155:133)*s;
@@ -116,4 +129,25 @@ function crewTrainingHUD(d,q,u,margin,top){
        tip.good?'#fff1bd':'#ffc5b3','center','Body',700,1.17,w*.59);
     c.restore();
  }
+}
+
+function crewGuardianTitle(u,cut){
+ const {c,x,w,h,scale:s}=u;
+ const {o,age,span}=cut,t=age/span;
+ const boss=CREW_FOES[o.kind];
+ const y=h*.76+14*ss(.367,0,t);
+ const high=ss(0,.19,t)*ss(1,.827,t);
+ c.save();c.globalAlpha=high;
+ const fade=c.createLinearGradient(0,h*.46,0,h*.94);
+ fade.addColorStop(0,'#0a172c00');fade.addColorStop(.61,'#09162a90');fade.addColorStop(1,'#051629ea');
+ c.fillStyle=fade;c.fillRect(0,h*.46,w,h*.54);
+ const cap=Math.min(w*.179,145*s)*ss(.09,.56,t);
+ for(const d of [-1,1]){
+    c.beginPath();c.moveTo(x+14*d,y-49*s);c.lineTo(x+cap*d,y-49*s);
+    c.lineWidth=1.19;c.strokeStyle='#ffe1ae';c.stroke();
+ }
+ crewLozenge(c,x,y-49*s,5.33*s,8.01*s,'#ffdc85','#ffd891');
+ crewLabel(c,boss.name,x,y,55*s,crewHUDPaper,'center','Deck',600,.72,w*.85);
+ crewLabel(c,boss.title.toUpperCase(),x,y+39*s,Math.max(11.4,14*s),crewHUDGold,'center','Body',700,1,w*.78);
+ c.restore();
 }

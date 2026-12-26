@@ -2,7 +2,14 @@ function crewFX(v,q){
  const fx=v.fx?.q===q?v.fx:crewBindFX(v,q);
  const {paint,add}=fx;
  paint.begin(v.cam);add.begin(v.cam);
- fx.time=q.clock*CREW_DT;fx.level=v.level;
+ fx.time=q.clock*CREW_DT;fx.level=v.level;fx.levelY=crewLead(q).y+1.34;
+ if(v.naming){
+    for(const r of fx.spirits)if(r)r.mesh.visible=false;
+    crewFootInk(fx,q,v.naming.o);
+    crewWardenFlurry(fx,v,q,v.naming);
+    paint.end();add.end();return fx;
+ }
+ if(v.folk)crewCivilShade(fx,v);
  for(const a of q.heroes)crewFootInk(fx,q,a);
  for(const [o] of v.foes)crewFootInk(fx,q,o);
  for(const r of fx.spirits)if(r)r.mesh.visible=false;
@@ -12,10 +19,16 @@ function crewFX(v,q){
  add.factor=paint.factor=1;
  if(v.packets)crewFleetLight(fx,v,q);
  crewAssembly(fx,q,v);
- for(const [o] of v.foes)crewWarning(fx,q,o);
+ for(const [o] of v.foes){
+    crewWarning(fx,q,o);
+    if(o.writ)crewWritInk(fx,q,o);
+ }
+ if(q.port){crewPostalLight(fx,q);crewStampInk(fx,v,q);}
+ if(!q.outcome&&(q.kite||q.heroes[3].coins||q.heroes[0].crumbs))crewKeepsakes(fx,q,v);
  crewBladeInk(fx,q);
  crewArrowsInk(fx,q);
  crewHits(fx,q);
+ if(v.blocks){crewVoyageInk(fx,q,v);crewTownAir(fx,v,q);}
  crewBreeze(fx,v,q);
  paint.end();add.end();
  return fx;

@@ -113,6 +113,13 @@ function crewHits(fx,q){
     if(age<54&&(type==='strike'||type==='block'||type==='hurt')){
        crewHitMark(fx,q,e,age);continue;
     }
+    if(type==='signBreak'&&age<61){
+       const c=CREW_CAST[e.slot],t=age/61;
+       crewSplinters(fx,e,e.id,t,14,c.color,c.bright,1.89,.102,.116,true);
+       crewFlair(fx,e,.059,ss(.61,0,t),1.136,c.color,c.bright);
+       continue;
+    }
+
     if(type==='mix'&&age<107){crewInkMix(fx,q,e,age);continue;}
     if(type==='ring'&&age<55){crewRingMark(fx,q,e,age);continue;}
     if(type==='defeat'||type==='break'||type==='fall'||type==='change'){

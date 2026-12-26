@@ -47,6 +47,7 @@ function crewPull(q,e,strength){
     if(o.anchored||o.boss||o.statue||!o.hp||o.asleep||o.gone)continue;
     const d=crewGap(e,o);
     if(d>e.r+o.r||d<.27||Math.abs(e.y-o.y)>6)continue;
+    if(q.field.clip&&!crewSight(q,{...e,height:1.27},o))continue;
     const force=strength*(.44+ss(.43,e.r,d))*(1-.39*ss(e.r*.78,e.r,d));
     crewImpulse(o,crewYaw(o,e),force);
  }
@@ -59,12 +60,12 @@ function crewFieldStep(q){
        const o=crewFind(q,e.link);
        if(o){
           e.x=lerp(e.x,o.x,.074);e.z=lerp(e.z,o.z,.074);
-          e.y=lerp(e.y,crewFloor(q,o.x,o.z),.13);
+          e.y=lerp(e.y,Math.max(q.field.sea,crewFloor(q,o.x,o.z,o.y+.36)),.13);
        }
     }
     if(e.dx||e.dz){
        e.x+=e.dx;e.z+=e.dz;
-       e.y=crewFloor(q,e.x,e.z);
+       e.y=Math.max(q.field.sea,crewFloor(q,e.x,e.z,e.y+.36));
     }
     if(e.kind==='firestorm'||e.kind==='storm'||e.kind==='funnel')crewPull(q,e,e.kind==='funnel'?.66:.46);
     if(e.hit&&e.age>=e.delay&&(e.age-e.delay)%e.interval===0){
@@ -94,7 +95,7 @@ function crewReel(q,centre,a){
  }
 }
 function crewOnSoil(q,b){
- const y=crewFloor(q,b.x,b.z);
+ const y=crewFloor(q,b.x,b.z,b.y+.47);
  return {x:b.x,y:Math.max(y,q.field.sea),z:b.z,yaw:b.yaw};
 }
 function crewClearCast(q,a,point){
@@ -123,6 +124,7 @@ function crewCastMove(q,a,e){
     case 'flock':
     case 'pierce':{
        const piercing=k==='pierce';
+       if(piercing)crewKiteStation(q,a,u);
        const n=k==='flock'&&(a.arm===0||u.key==='air')||piercing&&a.arm===1&&u.force>1.1?3:1;
        for(let j=0;j<n;j++){
           const side=j===1?-1:j===2?1:0;
@@ -157,6 +159,7 @@ function crewCastMove(q,a,e){
        const x=inFront(1.84);
        crewBlast(q,a,x,3.62,{...hit,lift:6.14,push:4});
        crewEvent(q,'ring',x,{slot,kind:k,r:3.6});
+       if(u.key==='heavy')crewCoinWave(q,a,x);
        if(u.key==='three'&&a.arm===2)crewField(q,a,'teeth',inFront(2.45),2.19,91,22,{...hit,power:86},
           {dx:-Math.sin(a.yaw)*.102,dz:-Math.cos(a.yaw)*.102});
        break;

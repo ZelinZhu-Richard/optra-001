@@ -54,9 +54,9 @@ function crewWaveIn(q){
  crewEvent(q,'wave',a,{wave,count:next.length});
 }
 function crewSeriesStep(q,input){
- if(!crewStep(q,input))return false;
+ if(q.port?.dialog||!crewStep(q,input))return false;
  const info=q.playlist;
- if(!info||q.outcome)return true;
+ if(!info||q.outcome||q.port)return true;
  if(q.lab){
     crewLessonTick(q);
     for(const a of q.heroes){

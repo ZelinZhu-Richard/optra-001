@@ -11,7 +11,7 @@ function crewEntry(x){
 function crewReadRecord(raw={}){
  const bestRows=x=>crewArray(x,3,crewEntry);
  const pages=crewArray(raw?.pages,CREW_PAGE.length,bestRows);
- const book={edition:1,pages,practice:crewArray(raw?.practice,CREW_LABS.length,n=>crewNat(n,7)),front:crewNat(raw?.front,3),arms:[0,0,0,0],
+ const book={edition:1,port:crewPortRead(raw?.port),pages,practice:crewArray(raw?.practice,CREW_LABS.length,n=>crewNat(n,7)),front:crewNat(raw?.front,3),arms:[0,0,0,0],
     level:raw?.level===0?0:raw?.level===2?2:1,
     endless:crewArray(raw?.endless,3,x=>crewNat(x)),daily:[],seen:crewNat(raw?.seen,255),
     cues:raw?.cues!==false,cinema:raw?.cinema!==false,numbers:raw?.numbers!==false,
@@ -24,7 +24,7 @@ function crewReadRecord(raw={}){
     if(!book.daily.some(r=>r.key===x.key))book.daily.push({key:x.key,rows:bestRows(x.rows)});
  }
  book.arms=crewArray(raw?.arms,4,(value,i)=>{
-    const k=crewNat(value,2);return crewArmOwned(book,i,k)?k:0;
+    const k=crewNat(value,3);return crewArmOwned(book,i,k)?k:0;
  });
  return book;
 }
@@ -41,12 +41,13 @@ function crewArmPage(i,arm){
 }
 function crewArmOwned(book,i,arm){
  if(!arm)return true;
+ if(arm===3)return crewBit(book.port?.sent||0,i);
  const n=crewArmPage(i,arm);
  return n!==-1&&!!(crewSeals(book,n)&1);
 }
 function crewArmCount(book){
  let n=0;
- for(let i=0;i<4;i++)for(let j=0;j<3;j++)if(crewArmOwned(book,i,j))n++;
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++)if(crewArmOwned(book,i,j))n++;
  return n;
 }
 function crewFlagCount(book){
@@ -94,4 +95,70 @@ function crewScoreBook(book,q){
  if(record.fast)row.best=q.real;
  record.best=row.best;
  return record;
+}
+
+/* A save file is a copy, not a transaction log. Combine flags and retain
+   high scores without counting the same imported victory twice. Arrival,
+   gear and stamina follow the imported traveller. Keep this device's
+   visual preferences if someone has already played on it. */
+function crewJoinBooks(local,traveller){
+ if(traveller?.edition!==1)return crewReadRecord(local);
+ const a=crewReadRecord(traveller);
+ if(local?.edition!==1)return a;
+ const b=crewReadRecord(local);
+ for(const k of ['cues','cinema','numbers'])a[k]=b[k];
+ const combine=(x,y)=>{
+    for(let i=0;i<x.length;i++){
+       const u=x[i],v=y[i];
+       u.flags|=v.flags;
+       if(v.best&&(!u.best||u.best>v.best))u.best=v.best;
+       for(const k of ['clears','chain','damage'])u[k]=Math.max(u[k],v[k]);
+    }
+ };
+ a.seen|=b.seen;
+ for(let i=0;i<a.pages.length;i++)combine(a.pages[i],b.pages[i]);
+ a.practice=a.practice.map((v,i)=>v|b.practice[i]);
+ a.endless=a.endless.map((v,i)=>Math.max(v,b.endless[i]));
+ const days=new Map(a.daily.map(d=>[d.key,d]));
+ for(const day of b.daily){
+    if(days.has(day.key))combine(days.get(day.key).rows,day.rows);
+    else days.set(day.key,day);
+ }
+ a.daily=[...days.values()].sort((u,v)=>u.key<v.key?-1:u.key===v.key?0:1).slice(-28);
+ for(const k of Object.keys(a.totals)){
+    const u=a.totals[k],v=b.totals[k];
+    a.totals[k]=Array.isArray(u)?u.map((n,i)=>Math.max(n,v[i])):Math.max(u,v);
+ }
+ if(!a.port.visited&&b.port.visited)a.port=b.port;
+ const p=a.port,r=b.port;
+ for(const k of ['faced','asked','sent','held','bells','been','cleared','album'])p[k]|=r[k];
+ for(const k of ['inked','fifth','read','visited'])p[k]=p[k]||r[k];
+ for(const k of ['falls','time'])p[k]=Math.max(p[k],r[k]);
+ if(p.path>=0&&p.path<4&&crewBit(p.sent,p.path)||p.path===4&&p.inked||p.path===5&&p.fifth||p.path===6&&p.read||p.path>=9&&crewBit(p.album,p.path-9)){
+    p.held&=~p.sent;
+    p.path=crewNextJob(p);
+ }
+ if(p.dusk>p.clock)p.dusk=0;
+ return crewReadRecord(a);
+}
+
+/* An older tab may be closed after a second courier found another
+   address. A passive flush keeps the newer location and loadout.
+   Never change a fight's live combatants underneath a player. */
+function crewKeepRecord(d,storage,passive=false){
+ const saved=storage.get(CREW_BOOK_KEY);
+ const other=saved?.edition===1&&JSON.stringify(saved)!==d.bookPrint;
+ if(other)d.shared=true;
+ let record=d.book;
+ if(d.shared&&saved?.edition===1){
+    const preferOther=passive&&(other||d.shelved);
+    d.shelved=!!preferOther;
+    const owner=preferOther?saved:d.book;
+    record=preferOther?crewJoinBooks(d.book,saved):crewJoinBooks(saved,d.book);
+    if(!d.q?.port&&!preferOther&&saved.port?.visited)record.port=crewJoinBooks(d.book,saved).port;
+    for(const k of ['cues','cinema','numbers'])record[k]=owner[k]!==false;
+ }
+ const ok=storage.set(CREW_BOOK_KEY,record);
+ d.bookPrint=JSON.stringify(record);
+ return ok;
 }

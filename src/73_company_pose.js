@@ -193,10 +193,12 @@ function crewPlant(r,a,v,d){
  if(a.hp<=0){contact.x*=1.23;contact.z+=d*.213;}
  if(v.floor&&a.ground&&!a.swim){
     const t=crewPoint(a,contact.x,0,-contact.z);
-    contact.y+=clamp(v.floor(t.x,t.z)-a.y,-.164,.193);
+    contact.y+=clamp(v.floor(t.x,t.z,a.y+.29)-a.y,-.164,.193);
  }
+ const fieldAngle=a.climb||a.travel?crewFieldFoot(r,a,v,d,contact):null;
  foot.position.copy(contact);
  foot.rotation.set(-lift*.826-v.leap*.48-(a.glide?.395:0),-d*(.163+v.action*.221)+v.run*v.dirx*-.417,0,'YXZ');
+ if(fieldAngle)foot.rotation.set(...fieldAngle,'YXZ');
  const src=crewV(d*S.stance,0,0).applyQuaternion(j.hip.quaternion).add(j.hip.position);
  crewChain(j,d,false,src,contact,crewV(d*(.293+.283*v.action),0,-1),
     S.thigh,S.shin,S.leg,-d*(.121+.264*v.action));
@@ -237,7 +239,10 @@ function crewPose(r,a,time,options={}){
     .034*Math.cos(time*1.4)+.117*pivot,'YXZ');
  crewFacePose(r,time,Math.max(impact,action),options.talk||0);
  crewWrists(r,a,v,b,l);
+ if(a.climb||a.travel)crewFieldStance(r,a,v);
  if(options.display)crewPresent(r,v);
+ if(options.read)crewLetterPose(r,v,options.read);
+ if(options.friends)crewTakeHand(r,a,options.friends.t);
  for(const d of [-1,1]){
     crewPlant(r,a,v,d);
     const start=crewV(d*S.span,S.shoulder,0).applyQuaternion(j.chest.quaternion).add(j.chest.position);

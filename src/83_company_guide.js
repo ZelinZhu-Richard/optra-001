@@ -11,6 +11,9 @@ function crewGuideLines(which){
     ['Space','A','Jump','Jump, then glide or plunge with attack'],
     ['R','LB','Seal','Four Signatures'],
     ['Tab / X','RS / LT','Target','Lock or choose another foe'],
+    ['C','LS','Art','Travel ability in Bellwater'],
+    ['F','LS','Prompt','Interact at a city bell'],
+    ['M','View','Map','Open your atlas'],
     ['Esc / P','Menu','Pause','Pause and settings']
  ];
  return rows.map(row=>[row[which],row[3]]);
@@ -70,14 +73,15 @@ function crewRestCard(d){
  return `<div class="crFolio crBreak">
    <div class="crCap">${q.lab?'Practice':q.rules.name} &nbsp; / &nbsp; ${crewTime(q.real,true)}</div>
    <h2>${info.title}</h2>
-   ${q.lab?'':`<p>${info.note}</p>`}
+   ${q.port?`<p>${crewPortAim(q)?.label||'Free exploration'} &nbsp; · &nbsp; ${crewCountBits(q.port.log.sent)} / 4 names restored</p>`:q.lab?'':`<p>${info.note}</p>`}
    ${q.lesson?crewTrainingSteps(d,q):`<div class="crRestSquad">${rows}</div>`}
-   ${crewPrime('resume',q.lab?'Keep practising':'Resume battle','Play')}
+   ${crewPrime('resume',q.port?'Return to the city':q.lab?'Keep practising':'Resume battle','Play')}
    <div class="crAway">
     ${crewButton('guide','Combat guide','Book')}
     ${crewButton('options','Settings','pawl')}
-    ${q.lab?crewButton('lab-'+((info.id+1)%CREW_LABS.length),'Next practice','right'):crewButton('retry','Restart','Backtime')}
-    ${crewButton(q.lab?'practice':'retire',q.lab?'Practice room':info.type==='endless'?'Bank waves & leave':'Leave battle','back')}
+    ${q.port?crewButton('atlas','Bellwater atlas','chart')+crewButton('reequip',q.port.threat?'Equipment locked':'Change weapons','sword','',q.port.threat?'disabled':''):q.lab?crewButton('lab-'+((info.id+1)%CREW_LABS.length),'Next practice','right'):crewButton('retry','Restart','Backtime')}
+    ${q.port?crewButton('sail','Mount Quire','back'):''}
+    ${crewButton(q.lab?'practice':'retire',q.port?'The Drowned Press':q.lab?'Practice room':info.type==='endless'?'Bank waves & leave':'Leave battle','back')}
    </div>
   </div>`;
 }

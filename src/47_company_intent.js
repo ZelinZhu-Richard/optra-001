@@ -18,7 +18,7 @@ function crewBuffer(q){
  for(let i=Q.length-1;i>=0;i--)if(Q[i].expires<=q.t)Q.splice(i,1);
  if(!c.tap)return;
  const b=c.tap;
- for(let n=1;n<=32768;n*=2)if(n&b){
+ for(let n=1;n<=65536;n*=2)if(n&b){
     const tag=(n&0xf00)||n===CREW_KEY.next||n===CREW_KEY.prev;
     for(let i=Q.length-1;i>=0;i--)if(Q[i].key===n||tag&&Q[i].tag)Q.splice(i,1);
     Q.push({key:n,tag:!!tag,at:q.t,expires:q.t+(tag?28:n===CREW_KEY.evade?18:n===CREW_KEY.cut?24:29)});

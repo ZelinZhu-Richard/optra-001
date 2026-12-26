@@ -86,11 +86,11 @@ function crewLobbyParty(d,v,aspect){
  const home=d.part==='hub'||d.part==='pages';
  const y=wardrobe?[1.103,1.077,.99,1.322][lead]:info?1.31:1.091;
  const aim=crewV(0,y,wardrobe?0:.31);
- const range=wardrobe?[4.223,4.063,4.34,4.978][lead]:info?2.982:5.633;
+ const range=wardrobe?(d.chosen===3?[4.29,4.561,4.49,5.163]:[4.223,4.063,4.34,4.978])[lead]:info?2.982:5.633;
  const fit=portrait?Math.max(wardrobe?2.234:2.046,(wardrobe?.891:1.051)/aspect):
     wardrobe?Math.max(.954,[.988,.939,1.183,1.229][lead]/aspect):Math.max(.977,1.657/aspect);
  const eye=crewV(sway*1.89,wardrobe?1.207:1.018+sway*.391,range*fit);
- const pos=wardrobe?[.753,.675,.733,.793][lead]:home?.706:.714;
+ const pos=wardrobe?(d.chosen===3?[.737,.637,.72,.753]:[.753,.675,.733,.793])[lead]:home?.706:.714;
  const tilt=portrait?(wardrobe?-.257:-.264):.011;
  crewViewSet(v,aim,eye,aspect,wardrobe?41.38:43.291,portrait?0:pos-.5,tilt);
  crewShowActors(v,q,wardrobe?{display:true}:{relax:.946});

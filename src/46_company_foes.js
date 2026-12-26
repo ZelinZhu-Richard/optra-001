@@ -43,17 +43,18 @@ const CREW_FOES={
 };
 function crewFoe(q,kind,x,z,opts={}){
  const spec=CREW_FOES[kind];if(!spec)throw Error('Unbound actor '+kind);
- const y=Math.max(q.field.sea,crewFloor(q,x,z));
+ const y=Math.max(q.field.sea,crewFloor(q,x,z,opts.ceiling));
  const a=crewBody(++q.next,x,y+(spec.flying||0),z,opts.yaw??Math.PI,spec.r,spec.h,spec.mass);
  const k=opts.scale??1,elite=!!opts.elite,hp=Math.round((opts.hp||spec.hp)*k*(elite?1.56:1));
  Object.assign(a,{kind,hp,max:hp,foe:true,boss:spec.boss||0,statue:!!spec.statue,anchored:!!spec.statue,
     from:{x,y,z},nest:opts.nest??-1,order:opts.order??0,level:k,elite,
     phase:'rest',age:0,wait:opts.wait??Math.floor(26+crewRandom(q)*35),cycle:opts.cycle||0,
     agro:0,aware:opts.aware??false,asleep:!!opts.asleep,plan:null,blocked:0,guard:spec.guard||null,
-    tint:0,coat:-1,sealed:0,cracked:0,etched:0,root:0,resolve:0,shield:opts.shield||(elite?153:0),
+    tint:0,coat:-1,sealed:0,cracked:0,etched:0,root:0,resolve:0,shield:opts.shield??(elite?153:0),
     open:0,fracture:0,restore:0,poise:spec.poise*(elite?1.25:1),flying:spec.flying||0,
     owner:-1,dying:false,gone:false,pull:null,direction:crewRandom(q)>.5?1:-1,
     last:-1e4,lastYaw:0,second:false,angry:0,steer:0,trapped:0,home:0,camp:opts.camp??0});
+ a.initialShield=a.shield;
  q.foes.push(a);return a;
 }
 function crewPlan(q,a,key){
@@ -65,6 +66,7 @@ function crewPlan(q,a,key){
     mark:{x:hero.x,y:hero.y,z:hero.z},locked:false,spent:false,played:false,
     power:Math.round(m.power*(a.elite?1.22:1)*(a.second?1.13:1)*Math.sqrt(a.level)),
     rest:Math.round(m.rest*rage*q.rules.rest),pitch:0,sign:a.direction};
+ if(p.form==='print')p.prints=[];
  a.age=0;a.plan=p;a.phase='wind';a.yaw=dir;
  crewAimFoe(q,a,p);
  crewEvent(q,'tell',a,{foe:a.id,kind:key,span:wind});
@@ -72,6 +74,7 @@ function crewPlan(q,a,key){
 }
 function crewAimFoe(q,a,p){
  const h=crewLead(q);
+ if(p.prints)crewInkFootprint(p,h);
  if(p.locked)return;
  const rate=a.guard==='front'?.018:a.boss?.037:p.form==='arrows'?.09:.066;
  crewFace(a,a.yaw+clamp(angDiff(crewYaw(a,h),a.yaw),-rate,rate));
@@ -80,7 +83,7 @@ function crewAimFoe(q,a,p){
     const target=crewPoint(a,0,0,Math.max(crewGap(a,h),a.r+1));
     p.mark.x=target.x;p.mark.z=target.z;
  }else{p.mark.x=h.x;p.mark.z=h.z;}
- p.mark.y=crewFloor(q,h.x,h.z);
+ p.mark.y=Math.max(q.field.sea,crewFloor(q,h.x,h.z,h.y+.28));
  p.aimY=h.y+h.height*.55;
  if(p.age>=p.wind-p.hold){
     p.locked=true;crewEvent(q,'lock',a,{foe:a.id,kind:p.key,span:p.hold});
@@ -91,6 +94,16 @@ function crewGate(p,h,relative=p.age-p.wind,margin=h.r){
  const s=Math.sin(p.dir),c=Math.cos(p.dir);
  const side=c*dx-s*dz,fwd=-s*dx-c*dz;
  const d=Math.hypot(dx,dz);
+ if(p.form==='rake'||p.form==='shutter'){
+    return fwd>-r-.673&&fwd<p.reach+r&&crewRails(p,relative).some(x=>Math.abs(side-x)<p.width+r);
+ }
+ if(p.form==='shell')return d<p.reach+r&&d>p.safe-r;
+ if(p.form==='print'){
+    return p.prints.some((x,i)=>{
+       const t=crewPrintedStep(p,i,relative);
+       return t>=0&&t<p.length&&Math.abs(h.y-x.y)<3.87&&crewGap(h,x)<p.reach+r;
+    });
+ }
  if(p.form==='disc')return d<p.reach+r;
  if(p.form==='fan'){
     if(d>p.reach+r)return false;
@@ -115,5 +128,5 @@ function crewGate(p,h,relative=p.age-p.wind,margin=h.r){
  }
  return false;
 }
-const crewRingAt=(p,t=p.age-p.wind)=>p.reach*sat(t/p.hit);
+const crewRingAt=(p,t=p.age-p.wind)=>p.reach*(p.inward?1-sat(t/p.hit):sat(t/p.hit));
 const crewSpokeAt=(p,t=p.age-p.wind)=>p.dir+p.sign*p.turn*sat(t/p.hit);

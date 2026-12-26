@@ -7,6 +7,7 @@ function crewCommand(action){
  if(!d||mode!=='company')return;
  const [word,arg]=action.split('-'),n=Number(arg),b=d.book;
  const card=d.part,refresh=(target=action)=>crewChange(d,card,target);
+ if(crewPortCommand(d,word,n))return;
  switch(word){
     case 'back':crewMenuBack(d);return;
     case 'skip':crewReadNext(d,true);return;
@@ -24,7 +25,9 @@ function crewCommand(action){
     case 'wear':
        if(d.trial)d.trialArms[d.card]=d.chosen;
        else if(crewArmOwned(b,d.card,d.chosen)){
-          b.arms[d.card]=d.chosen;d.trialArms[d.card]=d.chosen;crewStore(d);
+          b.arms[d.card]=d.chosen;d.trialArms[d.card]=d.chosen;
+          if(d.q?.port){crewRefit(d.q,d.card,d.chosen);d.dirty=true;}
+          crewStore(d);
        }else return;
        refresh('arm-'+d.chosen);crewChime('wear',d.card);return;
     case 'claim':{
@@ -61,7 +64,7 @@ function crewCommand(action){
     case 'quality':
        chooseClarity(clarityModes[(clarityModes.indexOf(Q.preferred)+1)%3]);
        $('quality').value=Q.preferred;
-       d.view.level=crewQuality();d.view.sun.castShadow=d.view.level>0;d.dirty=true;
+       crewMatchQuality(d.view,crewQuality());d.dirty=true;
        break;
     case 'sensitivity':
        lookSpeed=lookSpeed>=1.79?.4:Math.round((lookSpeed+.2)*10)/10;

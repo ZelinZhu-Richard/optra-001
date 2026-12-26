@@ -13,6 +13,13 @@ function crewPan(e,dx,dy){
 }
 function crewViewTrim(q,from,to){
  if(q.field.key==='court')return;
+ if(q.field.clip){
+    const dist=from.distanceTo(to);
+    const hit=q.field.clip(from,to,.184);
+    if(hit<1)to.lerpVectors(from,to,Math.max(.006,hit-.066/(dist||1)));
+    to.y=Math.max(q.field.sea+.238,to.y);
+    return;
+ }
  const delta=to.clone().sub(from),d=delta.length(),n=Math.ceil(d/.4);
  if(!n)return;
  let i=1;
@@ -58,6 +65,7 @@ function crewCutView(v,q,a,lens,aspect,m,u){
        p.lerp(crewPoint(a,.85+Math.sin(bearing)*range,1.214+.27*Math.sin(progress*6)+2.59*rise,
           Math.cos(bearing)*range),reveal);
        focus.lerp(crewPoint(a,.85,1.29+.165*rise,-.461),reveal);
+       if(q.field.clip)crewViewTrim(q,focus,p);
     }
     camera.position.copy(p);camera.lookAt(focus);
     camera.rotateZ(side*(film?.071-.127*twist:.121-.21*twist));
@@ -76,6 +84,13 @@ function crewFollow(v,q,dt,aspect,opt={}){
     (o.plan?.dash||o.age<131));
  const target=lock||(busy||a.aim?soft:null)||crossing||null;
  const gap=target?crewGap(a,target):0,aim=a.aim&&a.slot===1,small=aspect<1;
+ const keeper=v.blocks&&q.foes.find(o=>o.boss&&!o.gone&&!o.asleep&&o.hp&&o.aware&&crewGap(o,a)<26);
+ const plan=keeper?.plan;
+ const towering=keeper&&(keeper===target||!target)&&!aim?ss(3.306,5.153,keeper.height)*ss(26,19,crewGap(a,keeper)):0;
+ const tall=towering*(small?.562:1);
+ const clash=tall*ss(9,2.73,crewGap(a,keeper||a));
+ const wideTell=!aim&&plan&&['shutter','rake','shell','print','spokes','wave'].includes(plan.form);
+ const space=(wideTell?(plan.form==='shutter'?4.22:plan.form==='print'?2.96:2.36):keeper?1.714:0)+tall*1.561+clash*.737;
  const boss=!!target?.boss,dash=u?.key==='dodge';
  const calm=opt.calm??CALM;
  const w=clamp(aspect,.524,2.436);
@@ -90,21 +105,21 @@ function crewFollow(v,q,dt,aspect,opt={}){
  }
  if(!e.manual&&!opt.still){
     const delta=target?clamp(((target.y-a.y)*.693+(target.height-2)*.244)/(gap+5),-.36,.36):0;
-    const pitch=(a.glide?.221:lock?.353:aim?.163:q.threat?.279:.193)-delta;
+    const pitch=(a.glide?.221:wideTell?.491:lock?.353:aim?.163:q.threat?.279:.193)-delta;
     e.pitch=damp(e.pitch,pitch,aim?4.83:2.06,dt);
  }
  e.yaw=angDiff(e.yaw,0);
  const lead=target?Math.min((lock?.263:.179)*gap,1.873):0;
- const offset=aim?.617:.283;
+ const offset=aim?.617:.283+.426*clash;
  const c=Math.cos(e.yaw),s=Math.sin(e.yaw);
  const x=a.x+c*offset-s*lead,z=a.z-s*offset-c*lead;
- const y=a.y+a.height*(aim?.739:.798)+Math.min(.611,boss?.31:.067*lead);
+ const y=a.y+a.height*(aim?.739:.798)+Math.min(.611,boss?.31:.067*lead)+tall*.615+clash*.133;
  const spring=force?999:(a.glide?12:22)*dt;
  e.at.x=damp(e.at.x,x,1,spring);e.at.z=damp(e.at.z,z,1,spring);
  e.at.y=damp(e.at.y,y,force?1:a.ground?.839:.546,spring);
  const framing=Math.max(1,1.011/Math.pow(w,.581));
- const behind=(aim?3.774:6.187+(a.slot===3?.553:0)+(boss?1.592:0)+.124*lead+speed*.326+(a.glide?.76:0));
- e.range=damp(e.range,behind*framing*e.zoom,8.41,force?1:dt);
+ const behind=(aim?3.774:6.187+(a.slot===3?.553:0)+Math.max(space,boss?1.592:0)+.124*lead+speed*.326+(a.glide?.76:0));
+ e.range=damp(e.range,behind*framing*e.zoom,keeper?3.821:8.41,force?1:dt);
  const p=e.pitch,flat=Math.cos(p)*e.range;
  camera.position.set(e.at.x+s*flat,e.at.y+Math.sin(p)*e.range,e.at.z+c*flat);
  const limit=q.field.key==='court'?.422:q.field.sea+.314;
@@ -117,9 +132,12 @@ function crewFollow(v,q,dt,aspect,opt={}){
  camera.rotateZ(calm?0:e.tilt);
  e.converge=camera.position.distanceTo(e.at);
  camera.aspect=aspect;
- camera.fov=51.641+(speed*3.746+(dash?4.22:0)+hit*3.018)*(1-calm)-(aim?6.22:0)+(small?2.76:0);
+ camera.fov=51.641+3.951*tall+(speed*3.746+(dash?4.22:0)+hit*3.018)*(1-calm)-(aim?6.22:0)+(small?2.76:0);
  e.cut=0;
  if(m?.cinema&&u.age<m.cinema+13&&!calm&&opt.cinema!==false&&e.cinema)crewCutView(v,q,a,e,aspect,m,u);
+ else if(q.port&&!calm&&!e.manual&&!opt.still&&opt.cinema!==false&&e.cinema){
+    crewCloseWarden(v,q,a,e,aspect);
+ }
  else if(!calm&&!e.manual&&!opt.still&&opt.cinema!==false&&q.field.key==='court'&&e.cinema){
     const leader=q.foes.find(o=>o.angry>0&&o.boss&&o.second&&o.hp>0);
     if(leader)crewFleetReveal(v,q,a,leader,e,aspect);
@@ -132,6 +150,10 @@ function crewFollow(v,q,dt,aspect,opt={}){
 function crewSightline(v,q,a=crewLead(q)){
  const center=crewV(a.x,a.y+a.height*.518,a.z).applyMatrix4(v.cam.matrixWorldInverse);
  const z=Math.max(.1,-center.z);
+ if(v.stone?.userData.u.sight){
+    v.stone.userData.u.sight.value.set(center.x/z,center.y/z,z,Math.min(1.167,a.height*.583));
+    for(const r of v.folk||[])if(r?.mesh.visible)r.aperture.set(center.x/z,center.y/z,z,.849);
+ }
  for(const [o,r] of v.foes){
     const portrait=v.eye?.cut||0,wide=a.action?.key==='chorus';
     r.aperture.set(center.x/z,center.y/z,z+portrait*.84,a.height*.644+portrait*(wide?7:1.16));
