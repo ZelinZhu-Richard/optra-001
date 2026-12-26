@@ -25,7 +25,7 @@ function readWildBook(v){
 const wildFreed=(book=journal)=>+!!book.wild.marks[0]+!!book.wild.marks[1]+!!book.wild.marks[2];
 const wildNear=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const wildAim=(f,q=P)=>Math.atan2(q.x-f.x,q.z-f.z);
-const wildAvailable=()=>canFace()&&isAdventure()&&!isSailing()&&!onLibrary()&&!inChoir();
+const wildAvailable=()=>trip.kind==='minute'||canFace()&&isAdventure()&&!isSailing()&&!onLibrary()&&!inChoir();
 const wildBusy=w=>w&&w.phase!=='roam'&&w.phase!=='free'&&w.phase!=='shy';
 const wildEngaged=()=>!!wildBusy(trip.wild);
 // A binding only opens once between two attacks. The resting fox

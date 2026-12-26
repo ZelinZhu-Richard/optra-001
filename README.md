@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [Dear Yesterday](#dear-yesterday), [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [The Minute Mail](#the-minute-mail), [Dear Yesterday](#dear-yesterday), [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -25,6 +25,19 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Minute Mail
+
+![A paper fox carries a glowing letter under the northern lights](minute.jpg)
+
+A fox brings a letter from tomorrow. **Play trailer** gives you a minute to answer. Watch Tuck fly or press **Space**, tap the scene or press **A** as the little plane crosses gold. Once you step in, you have the next shot too.
+
+* Press **R** or the controller’s **X** to retry this shot. Eight moves, eight seals. Try crossing the water early. There are three ways to catch that crest.
+* **P** or **Menu** pauses. The arrows move a quarter second, or hold Shift with an arrow to move one tick. **F** or **View** takes you straight into the full activity. Try it by the fox at 17 seconds. Return from practice to the frame you left.
+* **M** or **Y** opens Scenes. **Watch** plays the whole letter. **Play all eight** puts you in charge. Switch to half speed, try a different shot or open your personal best to fill in missing seals. Shared moves and Tuck’s help earn no personal credit.
+* Send the original PNG or MP4 to a friend. A link carries the same choices. The island save stays separate. A screen recording or a social media copy may lose the controls.
+
+[Download the original postcard](minute.png) using the download button on the GitHub file page. Drop the PNG onto Deckle’s title screen. It opens in the middle of a page turn. Press **Resume** or try the recall yourself.
 
 ## Dear Yesterday
 
@@ -125,7 +138,7 @@ On touch screens, steer with the stick and drag the scene to look around. In the
 
 One minute above Mount Quire. Five perfect rolls. Take the controls and see how many you can match.
 
-Choose **Playable film** on the title screen. Drag the timeline anywhere. **Space** plays or pauses. **T** shows a new steering plan in mint and the recorded flight in amber. **F** hands you the threadbow. Hold **J** to shoot, use **WASD** to evade, roll with **Space** and spend a star arrow with **K**.
+Choose **Film studio** on the title screen. Drag the timeline anywhere. **Space** plays or pauses. **T** shows a new steering plan in mint and the recorded flight in amber. **F** hands you the threadbow. Hold **J** to shoot, use **WASD** to evade, roll with **Space** and spend a star arrow with **K**.
 
 * **Keep your take.** Press **P → Use this take**. Your new flight replaces everything after the takeover. You can return to the original from the player. Practice leaves the adventure, rewards and daily times alone.
 * **Make a cut.** Press **C**. Split on **S**, change cameras with **1–9**, drag to turn and scroll to zoom. Enable **Glide into shot** to move from the previous camera. Use **I** and **O** to trim, **Z** and **Y** to undo and redo. The folder holds up to three recent edits on this device.

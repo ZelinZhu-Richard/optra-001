@@ -7,7 +7,7 @@ function legacyAdventure(){
  return validRecord(record)&&record.v===1&&!record.S.done?record:null;
 }
 function saveRun(){
- if(!isAdventure()||mode==='title'||mode==='cinema'||yesterdayLoose()||mode==='loop'&&ribbonRide?.home||squallRun?.practice)return;
+ if(!isAdventure()||mode==='title'||mode==='minute'||mode==='cinema'||yesterdayLoose()||mode==='loop'&&ribbonRide?.home||squallRun?.practice)return;
  saveT=0;lastSaved=saveDesk.write(snapshot());
  if(!lastSaved){
    setText('storageWarning',saveDesk.conflict?'Another tab saved. Keep this tab open or download your journey in Settings.':'Progress is in this tab only. Download a copy in Settings.');
@@ -187,7 +187,8 @@ function guidance(dt){
   const resting=thread&&restingOnTab();
   const edge=hasGift('seal')&&P.state==='ground'&&!P.carry&&P.match<=0?quillTarget():null;
   if(thread&&trip.focus==='spindle'&&P.state==='climb')target=null;
-  if(!adv){cap='Daily ascent';obj=fmtTime(STAT.t);}
+  if(inMinuteFight()){cap='Sable';obj='Practice';target=null;}
+  else if(!adv){cap='Daily ascent';obj=fmtTime(STAT.t);}
   else if(trip.focus==='road'){cap='The Long Fold';obj='Follow the gold swallow';}
   else if(target?.type==='facing'){
     cap='Facing Pages  ·  '+target.icon;obj=target.title+(target.sky?'  ·  '+Math.round(target.y)+' m up':'');icon=target.icon;

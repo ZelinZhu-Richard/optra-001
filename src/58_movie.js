@@ -31,13 +31,13 @@ function movieLabel(tape){
  ]);
 }
 function readMovieNegative(b,decode=unpackFilm){
- if(!(b instanceof Uint8Array)||b.length<91)return null;
+ if(!(b instanceof Uint8Array)||b.length<82)return null;
  const v=new DataView(b.buffer,b.byteOffset,b.length);
  if(v.getUint32(4)!==0x66747970)return null;
  const head=v.getUint32(0);
  if(head!==32||v.getUint32(head+4)!==0x75756964)return null;
  const start=head+24,end=head+v.getUint32(head);
- if(end<start+31||end>start+filmTapeLimit||b.length<end+8||
+ if(end<start+18||end>start+filmTapeLimit||b.length<end+8||
     negativeID.some((n,i)=>b[head+8+i]!==n)||v.getUint32(end+4)!==0x6d6f6f76)return null;
  return decode(b.subarray(start,end));
 }

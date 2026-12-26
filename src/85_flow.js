@@ -1,7 +1,7 @@
 /* The title, journey, film, trial and pause screens share one renderer.
    Only the play state advances the simulation or the race clock. */
 const show=(id,on)=>{$(id).hidden=!on;};
-const screens={yesterday:'yesterday',loop:'ribbonRide',under:'underprint',cinema:'filmRoom',squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
+const screens={minute:'minute',yesterday:'yesterday',loop:'ribbonRide',under:'underprint',cinema:'filmRoom',squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
 let pausedAt=0,filmT=0,filmStart=0,mapT=0,afterDark=0,filmMusic=false,recordMessage='';
 let photoOrigin='play',photoCam;
 const isFilm=()=>mode==='ignite'||mode==='festival'||mode==='delivery';
@@ -29,7 +29,7 @@ function switchTo(next){
  for(const [name,element] of Object.entries(screens))show(element,name===next);
  show('capturePhoto',next==='photo');show('hud',next==='play'||next==='duel');show('helper',next==='play');
  for(const e of ['bars','captions','skipScene'])show(e,isFilm()||next==='dispatch');
- show('trialStop',trip.trial>=0);show('mapButton',trip.trial<0);
+ show('trialStop',trip.trial>=0);show('mapButton',trip.trial<0&&!inMinuteFight());
  skyClothes();
  if(next!=='play'){clearHands();if(next!=='delivery')releaseMouse();}
  if(next!=='play'&&next!=='photo')silenceWeather();
@@ -111,6 +111,7 @@ function arriveOnIsland(kind,s){
 }
 function pause(name='atlas'){
  if(mode!=='play')return;
+ if(inMinuteFight()){minuteFightBill();return;}
  if(passage){pauseCall();return;}
  showKeys();
  pausedAt=performance.now();saveRun();switchTo('pause');if(AC)AC.suspend();
@@ -151,7 +152,7 @@ onFinishTrial=ok=>{
  setText('raceOn',ok&&t.fold?(t.fold==='spark'?'Throw again':'Fly again'):'Retry');
  (next?$('nextLeaf'):ok?$('backFromRace'):$('raceOn')).focus();
 };
-function leaveTrial(){begin(true);}
+function leaveTrial(){if(inMinuteFight())minuteFightLeave();else begin(true);}
 function startFilm(name){
  filmT=0;filmStart=dayT;filmMusic=false;pendingFestival=0;
  if(name==='festival'){
@@ -164,7 +165,7 @@ function startFilm(name){
  if(name!=='delivery')sfx('lamp');
 }
 onLamp=()=>{
- if(mode==='postcard')return;
+ if(mode==='postcard'||inMinuteFight())return;
  freezePostcard();
  if(isAdventure()){
   trip.focus=STAT.found.find(inBag)||MAIL.find(m=>!completed(m.id))?.id||'none';
@@ -290,8 +291,13 @@ $('skipScene').onclick=()=>sendingReply()?finishReply():airborneShoal?skipWingRi
 $('watchRoute').onclick=beginRouteFilm;$('postReturn').onclick=endRouteFilm;
 $('roll').onclick=toggleReel;$('seek').oninput=e=>seekRoute(+e.target.value/1000);
 $('imageClose').onclick=()=>$('imageView').close();
-$('nextLeaf').onclick=()=>{if(trip.result&&facingTrial()&&trip.trial+1<TRIALS.length)selectTrial(trip.trial+1);};
+$('nextLeaf').onclick=()=>{if(inMinuteFight()){minuteFight(minuteTicket);return;}if(trip.result&&facingTrial()&&trip.trial+1<TRIALS.length)selectTrial(trip.trial+1);};
 $('raceOn').onclick=()=>{
+ if(inMinuteFight()){
+    if(minuteTicket.over)minuteFight(minuteTicket);
+    else{startSound();resume();}
+    return;
+ }
  if(trip.result!==null)selectTrial(trip.trial);
  trip.armed=true;resume();
 };

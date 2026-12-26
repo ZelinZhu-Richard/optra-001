@@ -59,7 +59,7 @@ function leaveTurn(r=ribbonRide){
        try{history.replaceState(null,'',location.pathname+location.search);}catch{}
     }
     switchTo('title');refreshTitle();
-    if(padUI)padFocus($('turnDoor'));
+    if(!minuteReturn()&&padUI)padFocus($('turnDoor'));
     return;
  }
  renewMarble();switchTo('play');

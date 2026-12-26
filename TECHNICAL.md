@@ -1,5 +1,31 @@
 # Inside Deckle
 
+## A one-minute game inside an 18-byte message
+
+[This picture](minute.png) opens 33 ticks into the third scene. There is a strip of the first island on the folding paper, and a fox waiting behind it. Both scenes can be reconstructed from eight decisions.
+
+![The Back Pages at dusk](minute.jpg)
+
+### One button, eight physical actions
+
+The [director](src/58_minute.js) gives each scene 840 ticks at 120 Hz. Two quadratic ramps meet a constant-rate interval at the moment of action. The picture can slow down near Ravel’s needle and speed up on the way out. In the storm, 102 ticks of film cover 16 ticks of the original fight.
+
+The [pilots](src/58_minute_pilots.js) supply the surrounding controls. They leave the match jump, kite cast, blade recall, bridge run, crest skip, bank, dodge and wingbeat to the viewer. A seal comes from the simulated result. For example, the skiff has to score a second crest. You can catch it at three separate times. The gold interval suggests one of the three.
+
+[Try every input](test/minute-inputs.mjs) with `npm run test:minute`. The 2.29 sweep found three successful intervals for the skiff at ticks 201–269, 330–485 and 568–635. On all eight stages every suggested tick from 361 through 463 worked.
+
+### A cut you can rewind
+
+The [curled sheet](src/76_minute_paper.js) is a double-sided mesh. Its vertices follow distance along a cylinder with a flat return past half a turn. The shader reads the previous frame on the front, draws ruled stock and an airmail edge on the back and casts a soft shadow over the new shot. The [stage](src/86_minute_stage.js) keeps one outgoing colour texture during the cut. If the viewer seeks into a page turn from a different scene, the stage reconstructs the outgoing view before rendering the destination. Reduced motion skips the curl.
+
+[Stepping into the action](src/86_minute_visit.js) carries the physical cursor to the full game. A small return record holds the choices and viewing position. It does not keep a second active island.
+
+### Sending a minute
+
+The [packet](src/58_minute_post.js) uses three bytes for identification and version, two for the shutter, nine for eight nine-bit decisions and four for a CRC. Each decision names one of 493 possible input times, a pilot or an untouched solo shot. A URL-safe code is 24 characters. It carries no score or save. The recipient replays the actions. Local best takes keep only successful actions the viewer played.
+
+The same packet travels inside an [original PNG](src/86_minute_print.js) or a [movie](src/58_movie.js). The [film recorder](src/86_minute_movie.js) renders a fixed frame sequence. A 30 fps picture spans four ticks and a 24 fps picture spans five. At 48 kHz each tick is 400 stereo samples. The [score](src/58_minute_print.js) locates the physics events before mixing, so a chime can land between video frames. The game checks the packet again before offering the result to download.
+
 ## A walk that can change its mind
 
 Stand on the low lift on page three of **Dear Yesterday**. Press **R**. Now hold the right key before the copy reaches the lift. Watch where it lands. Rewind and press a little later. One identical recording can produce two different journeys.

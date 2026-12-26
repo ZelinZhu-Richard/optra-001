@@ -59,7 +59,7 @@ function closeYesterday(d=yesterdayDesk){
  if(d.home){
     if(location.hash.startsWith('#dear='))try{history.replaceState(null,'',location.pathname+location.search);}catch{}
     switchTo('title');refreshTitle();coverCamera(titleT);draw(0);
-    if(padUI)padFocus($('begin'));
+    if(!minuteReturn()&&padUI)padFocus($('begin'));
     return;
  }
  switchTo('play');moveCamera(0);draw(0);

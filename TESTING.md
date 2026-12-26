@@ -18,6 +18,7 @@ The last command exits successfully if the rebuilt game and the published file a
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
 | `node --test test/swoop.mjs test/canopy.mjs test/vortex.mjs` | Exercises dive and release, persistence, pins, seam bounds, wet wings, opposed jets and the moving wake. |
+| `npm run test:minute` | Checks timing, retakes, credit, binary readers and stereo event times. Tries all 493 possible input times in each of eight shots and checks the two automatic choices. |
 | `npm run test:yesterday` | Solves nine clockwork pages alone and in pairs at 66 input cadences per page per mode. Tests the reversible courier across 365 weather forecasts. |
 | `npm run test:wild` | Runs 17 focused checks, then attempts all three rescues on 365 dates from the start of the day and again in the first shower. |
 | `npm run test:dens` | Walks from Flyleaf to all three dens on six dates with three save round trips each day. Use `node test/wild-walk.mjs 365` for a full year. |
@@ -55,6 +56,15 @@ The last command exits successfully if the rebuilt game and the published file a
 The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
 
 ## Browser checks
+
+### The Minute Mail
+
+1. Choose **Play trailer**. Let one scene pass, then press Space on gold. You should see **Pilot** on the first scene in **M** and **Sealed** on the next after you land it. Select **Open my best**. The pilot's seal stays empty.
+2. Choose **Watch**, press **P** and then **R**. The action prompt comes back. Try **Play all eight** at half speed. You can use **[** and **]** to reach a scene and **F** to enter it. Leave the full activity and verify the frame and the choices on both sides are intact.
+3. Download the [original PNG](minute.png). Drop it on the title screen and check the shutter at 14.27 seconds. Step across the page turn in both directions. With reduced motion enabled the cut is direct.
+4. In Scenes, export a PNG, then an MP4 if supported. Cancel one export partway through and check that the scene still plays. Reopen each original and check the shutter and the controls. Repeat with a saved journey open on the island.
+
+The 2.29 timing sweep produced 1,468 successes from 3,944 presses. All 824 presses inside the gold interval worked. The in-app browser check covered 24 trips into the full activities, four best-take reloads and three cancellations. Ten PNG and three MP4 originals were replayed via simulated file selection and drop events. For the 1080p and 720p stereo copies, all 1,800 frames and both audio tracks decoded. The smaller 24 fps cut had 1,440 frames.
 
 ### Dear Yesterday
 
@@ -122,7 +132,7 @@ A 2.23 in-app playthrough with accelerated inputs covered 2.2 km in 20,666 physi
 
 ### The Cutting Room
 
-1. Start **Playable film**. Pause with **P**. Seek to the middle, turn on **Wind Sight**, then step with **Shift + Right**. Check the mint steering plan against the amber recording. Press **F**, hold **J** and roll. Pause and choose **Use this take**. Return with **Watch → Original**. Check the original ending and the adventure save.
+1. Start **Film studio**. Pause with **P**. Seek to the middle, turn on **Wind Sight**, then step with **Shift + Right**. Check the mint steering plan against the amber recording. Press **F**, hold **J** and roll. Pause and choose **Use this take**. Return with **Watch → Original**. Check the original ending and the adventure save.
 2. Open **Re-cut**. Change the camera, split a shot, drag the frame and check that undo reverses the entire drag. Set a trim and reload the game. Find the edit under the folder button. Check that three recent edits survive when storage is available.
 3. Save the original cover and a short stereo movie on a browser that offers AVC and AAC. Play the movie in a normal player. Drop each original on the title screen and compare the restored frame, camera edits, trim and controls. Also try a screenshot, an unrelated movie, a cancelled print and a browser without a supported encoder.
 4. Pause a live flight and make a film. Complete a practice branch and go back. Resume the original paused flight. Only a victory in that flight should affect the saved game. Compare all three slots before and after practice.

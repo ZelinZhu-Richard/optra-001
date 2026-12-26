@@ -69,8 +69,9 @@
       <p id="slowNote">Still waiting? Open Deckle directly in a browser with JavaScript and WebGL 2 enabled.</p>
       <p hidden class="noGraphics" id="bootMessage" role="alert"></p>
       <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
+      <button class="secondary" id="minuteDoor" title="The Minute Mail · Watch or take over in eight scenes"><svg><use href="#iPlay"/></svg><b>Play trailer</b><small>1 MIN</small></button>
       <button class="secondary" id="turnDoor" title="A one-minute flight over both sides of the world"><svg><use href="#iLoop"/></svg>The Endless Letter</button>
-      <button class="secondary" id="matinee" title="The Threadstorm · Watch, fly or edit the scene"><svg><use href="#iCinema"/></svg>Playable film</button>
+      <button class="secondary" id="matinee" title="The Threadstorm · Watch, fly or edit the scene"><svg><use href="#iCinema"/></svg>Film studio</button>
       <button class="secondary" id="openCards" title="Play, rewind and take over five short flights"><svg><use href="#iCard"/></svg>Postcards</button>
       <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
       <button class="secondary" id="guide"><svg><use href="#iBook"/></svg>How to play</button>
@@ -83,6 +84,80 @@
     <div class="utilities"><button class="round" id="titleFiles" title="Saved journeys" aria-label="Saved journeys"><svg><use href="#iFiles"/></svg></button><button class="round" id="titleSound" aria-label="Mute sound"><svg><use href="#iSound"/></svg></button><button class="round" id="fullscreen" aria-label="Toggle fullscreen"><svg><use href="#iSize"/></svg></button></div>
   </div>
 </section>
+<section id="minute" aria-label="The Minute Mail" hidden>
+  <canvas id="minuteVerse" hidden role="img" aria-label="A letter to Tuck"></canvas>
+  <div id="minuteScreen">
+    <div id="minuteProgress" aria-hidden="true"></div>
+    <div id="minuteHeading">
+      <span id="minuteNumber">01</span>
+      <div><b id="minutePlace">The Flue</b><h2 id="minuteTitle">One match</h2></div>
+    </div>
+    <div id="minuteTop">
+      <span id="minuteTime">0:00</span>
+      <button id="minuteList" aria-label="Scenes" title="Scenes and sharing (M)"><svg><use href="#iCinema"/></svg><span>Scenes</span></button>
+      <button id="minutePlay" aria-label="Pause" title="Pause or play (P)"><svg><use href="#iHold"/></svg></button>
+      <button id="minuteLeave" aria-label="Back to title" title="Back to title (Esc)"><svg><use href="#iX"/></svg></button>
+    </div>
+    <div id="minuteActions">
+      <p id="minutePrompt" role="status"></p>
+      <button id="minuteAction" aria-describedby="minuteGoal">
+        <div id="minuteRail" aria-hidden="true"><i></i><strong><svg viewBox="0 0 24 24"><use href="#iPlane"/></svg></strong></div>
+        <span id="minuteCall"><kbd>Space</kbd><b>Leap</b></span>
+      </button>
+      <p id="minuteGoal"></p>
+    </div>
+    <div id="minuteCredit" hidden><h2>Deckle</h2><div class="cap">The Last Light</div><p></p></div>
+    <div id="minuteHint"></div>
+    <button id="minuteRetry" title="Try this shot again (R)"><svg><use href="#iBacktime"/></svg>Retry</button>
+    <div id="minuteTools" hidden>
+      <div><span id="minuteElapsed"></span><input id="minuteSeek" type="range" min="0" max="7200" step="1" aria-label="Film time"><span>1:00</span></div>
+      <div>
+        <button id="minuteRehearse"><svg><use href="#iBacktime"/></svg>Retry shot</button>
+        <button id="minuteBeyond"><svg><use href="#iPlane"/></svg><span>Fly the postcard</span></button>
+        <button id="minuteContinue"><svg><use href="#iPlay"/></svg>Resume</button>
+      </div>
+    </div>
+  </div>
+  <div id="minuteShade" hidden>
+    <section id="minuteBill" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="minuteName">
+      <div class="mtHead">
+        <div><div class="cap" id="minuteIssue">Deckle · Playable trailer</div><h2 id="minuteName">The Minute Mail</h2></div>
+        <button id="minuteBack" aria-label="Close scenes"><svg><use href="#iX"/></svg></button>
+      </div>
+      <p id="minuteSummary"></p>
+      <button id="minuteBest" title="Keep your own seals and choose another scene" hidden></button>
+      <div id="minuteStubs" aria-label="Choose a scene"></div>
+      <div class="mtChoices">
+        <button id="minuteAgain" class="go"><svg><use href="#iPlay"/></svg><span>Resume</span></button>
+        <button id="minuteChallenge" class="alt">Play all eight</button>
+        <button id="minuteTour" class="alt">Watch</button>
+      </div>
+      <div id="minuteExtras">
+        <button id="minutePilot">Tuck helps</button>
+        <button id="minuteRate">1× speed</button>
+        <button id="minuteMute" aria-label="Mute sound"><svg><use href="#iSound"/></svg></button>
+        <button id="minuteShare"><svg><use href="#iSend"/></svg>Link</button>
+        <button id="minutePrint"><svg><use href="#iCamera"/></svg>PNG</button>
+        <button id="minuteMovie">MP4</button>
+      </div>
+      <p id="minuteNote" role="status"></p>
+      <div id="minuteFoot"><button id="minuteIsland">Start adventure</button><button id="minuteHome">Title screen</button></div>
+    </section>
+  </div>
+</section>
+<dialog id="minuteLab" class="sheet" aria-labelledby="minuteLabTitle">
+  <div class="row spread"><b class="cap">The Minute Mail</b><button id="minuteDismiss" aria-label="Close film export" class="round"><svg><use href="#iX"/></svg></button></div>
+  <h2 id="minuteLabTitle">A film you can play</h2>
+  <p>Watch the whole minute as a video. Drop the original MP4 on Deckle’s title screen to enter at this frame.</p>
+  <video id="minutePreview" hidden controls playsinline></video>
+  <div class="row" id="minuteSetup">
+    <label>Film size <select id="minuteSize"></select></label>
+    <label><input type="checkbox" id="minuteMusic" checked> Sound</label>
+  </div>
+  <progress id="minuteWork" hidden max="1"></progress>
+  <p role="status" id="minuteStatus"></p>
+  <div class="row"><button id="minuteMake" class="go">Make MP4</button><button id="minuteCover" class="alt">Save PNG</button></div>
+</dialog>
 <dialog id="info" class="sheet" aria-label="Field guide">
   <button id="closeInfo" class="round" aria-label="Close"><svg><use href="#iX"/></svg></button>
   <div id="how">

@@ -72,6 +72,7 @@ function wildSound(e,w,p){
  }
 }
 onWild=(e,w,p)=>{
+ if(mode==='postcard')return;
  if(e==='meet'){
     CAM.idle=1;CAM.bearing=null;wildLens.mix=0;saveRun();
  }else if(e==='free'||e==='fetched')saveRun();

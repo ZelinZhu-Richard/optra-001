@@ -31,6 +31,7 @@ function stopController(pauseGame){
  padMode(false);controller.probe=0;
  if(!pauseGame)return;
  if(mode==='play')pause('settings');
+ else if(mode==='minute')holdMinute();
  else if(mode==='yesterday')pauseYesterday();
  else if(mode==='loop')pauseTurn();
  else if(mode==='under')pauseWater();
@@ -44,6 +45,7 @@ function stopController(pauseGame){
 }
 function controllerMenu(){
  return document.querySelector('dialog[open]')||(
+  mode==='minute'?(minuteDesk?.menu?$('minuteBill'):null):
   mode==='yesterday'?($('dyScreen').hidden?null:$('dyScreen')):
   mode==='loop'?($('turnPaper').hidden?null:$('turnPaper')):
   mode==='under'?($('bathPanel').hidden?null:$('bathPanel')):
@@ -66,10 +68,12 @@ function padTab(sign){
 }
 function controllerBack(root){
  if(root.tagName==='DIALOG'){
-    if(root===$('printDesk'))closeShortFilm();
+    if(root===$('minuteLab'))minuteLabBack();
+    else if(root===$('printDesk'))closeShortFilm();
     else if(root===$('files')&&filePending)$('fileCancel').click();
     else root.close();
- }else if(mode==='yesterday')yesterdayBack();
+ }else if(mode==='minute')minuteCloseList(minuteDesk);
+ else if(mode==='yesterday')yesterdayBack();
  else if(mode==='loop')turnBack();
  else if(mode==='under')diveBack(diving);
  else if(mode==='cinema')cinemaBack();
@@ -153,6 +157,7 @@ function useController(f,dt,first=false){
  if(mode==='tin'){tinPad(f);return;}
  const panel=controllerMenu();
  if(panel){menuPad(panel,f,dt,first);return;}
+ if(mode==='minute'){minutePad(f);return;}
  if(mode==='yesterday'){yesterdayPad(yesterdayDesk,f,dt);return;}
  if(mode==='loop'){turnPad(ribbonRide,f,dt);return;}
  if(mode==='under'){divePad(diving,f,dt);return;}

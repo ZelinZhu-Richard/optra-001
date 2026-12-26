@@ -121,14 +121,14 @@ function cinemaBack(){
  }else{
     switchTo('title');refreshTitle();
     coverCamera(titleT);draw(0);
-    if(padUI)padFocus($('matinee'));
+    if(!minuteReturn()&&padUI)padFocus($('matinee'));
  }
 }
-function takeCinema(at){
+function takeCinema(at,source=null){
  const d=filmRoom;if(!d||d.printing)return;
  let tick=Number.isFinite(at)?at:filmAt(d);
  if(tick===d.book.end&&d.last.outcome)tick=Math.max(0,tick-600);
- const cut=clipFlight(d.book,tick);
+ const cut=clipFlight(source||d.book,tick);
  if(!cut||cut.q.outcome)return;
  holdCinema();startSound();clearHands();
  document.body.classList.remove('cutting');

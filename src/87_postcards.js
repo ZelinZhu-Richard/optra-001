@@ -24,7 +24,7 @@ function returnCard(){
  WX=d.forecast;d.forecast=null;BITS.length=smokes.length=0;fallLeaves.clear();
  liveT=d.age;simClock=0;burntCells=0;
  goHome();skyClothes();onSim(0);
- if(padUI)padFocus($('openCards'));
+ if(!minuteReturn()&&padUI)padFocus($('openCards'));
 }
 function cardSyncTrack(){
  const a=cardDesk.reel,ticks=$('cardTicks');

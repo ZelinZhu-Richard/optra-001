@@ -56,6 +56,7 @@ function mapHeavens(){
  }else{skyCenter.set(0,60,40);skySpan=280;}
 }
 function drawNight(t){
+ if(mode==='minute'&&minuteDesk?.view===8){minuteLanterns(minuteDesk,t);return;}
  const inFilm=mode==='festival'||mode==='lastNote',inWorld=isAdventure()&&journal.seen&&mode!=='title';
  skyMail.visible=printStars.visible=inFilm||inWorld;
  beaconCore.visible=!!STAT.done&&mode!=='title';
