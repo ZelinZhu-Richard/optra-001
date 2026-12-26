@@ -48,6 +48,8 @@ const watchPoints=guardiansHome.map((p,i)=>({
  ...p,id:'court'+i,title:GUARDIANS[i].name,type:'court',icon:'✧',duel:i,
  hint:GUARDIANS[i].title+' watches over '+GUARDIANS[i].home+'. Challenge the guardian at the seal or in Duels.'
 }));
+const lineStation={...lanternStop,id:'train',title:'Flyleaf Halt',type:'line',ink:'#ac351d',icon:'◈',
+ hint:'Ring the brass bell east of the red flags. Run along the flying roofs, or jump and open your letter. The dragon circles Mount Quire every two minutes.'};
 const diveBell={...atLand(15.9,189.2),id:'underprint',title:'Diving bell',type:'basin',icon:'◉',ink:'#1b667b',
  hint:'A yellow diving moth watches the shore east of Flyleaf. Step under its wings to explore the sunken town, or choose Dive from Journey.'};
 function atDiveBell(){
@@ -78,8 +80,8 @@ const crossingPoints=[
 const silkPoints=silkRuns.map(({start:[x,z],ink,name},r)=>({
  ...atLand(x,z),id:'silk'+r,type:'silk',run:r,ink,icon:'◆',title:name+' run'
 }));
-const atlasPlaces=[...crossingPoints,...watchPoints,stormBell,diveBell,yesterdayPoint,...wildDens,...refillPoints,...balloonPoints,...silkPoints];
-const placeById=id=>atlasPlaces.find(q=>q.id===id&&(!['court','silk','storm','basin','clock','den'].includes(q.type)||isAdventure()));
+const atlasPlaces=[...crossingPoints,...watchPoints,stormBell,diveBell,lineStation,yesterdayPoint,...wildDens,...refillPoints,...balloonPoints,...silkPoints];
+const placeById=id=>atlasPlaces.find(q=>q.id===id&&(!['court','silk','storm','basin','clock','den','line'].includes(q.type)||isAdventure()));
 const nearBy=(list,p=P)=>list.reduce((a,b)=>distanceTo(p,a)<distanceTo(p,b)?a:b);
 function editMark(q){
  const pin=q&&inkMark(q.x,q.z);if(!pin)return false;

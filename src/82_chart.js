@@ -61,6 +61,8 @@ function chart(){
    atlasPins.push({a,b,id,hue,text,active,minor});
  }
  const places=currentLayer==='places',flights=currentLayer==='air';
+ if(!wide&&(places||currentLayer==='quest')&&lineAllowed()&&
+   (trip.focus==='train'||caravan.rider||caravan.call||caravan.duty))printTrain(c,path,map);
  if(flights)chartFlights(pin,path);
  else if(sea)chartStations(pin,path,V,map,c);
  else if(currentLayer==='facing'){
@@ -182,10 +184,14 @@ function chartLegend(){
    heading=inBag(m.id)&&adv||completed(m.id)?m.place:m.title;
    mission=completed(m.id)?m.reply:inBag(m.id)&&!adv?'This letter adds a pleat to your stamina strip.':inBag(m.id)?'Take the letter to the red postbox by the '+m.recipient.toLowerCase()+' at '+m.place+'.':m.clue;
  }else mission=STAT.done?journal.seen?'You brought the light home. The whole island is yours to explore.':'The lamp is lit. Return the remaining letters to fill the lantern hooks.':'Follow the dotted trail, climb the cliffs or ride hot air to the summit. Light the lamp at the top.';
+ if(!places&&lineAllowed()&&(caravan.call||caravan.duty||caravan.rider)){
+   heading=caravan.duty?'Night Shift':'The Lantern Line';
+   mission=lineBrief();
+ }
  if(pin)rows+=pinRow('mark',icon('×','#ad2719'),'Your pin',spotMeters(pin));
  if(places&&facingBook())rows+=facingRow(icon);
  if(places){
-   const list=[nearBy(refillPoints),nearBy(balloonPoints),...(adv?[stormBell,diveBell,yesterdayPoint,...wildDens,...silkPoints]:[]),...crossingPoints,...(adv?watchPoints:[])];
+   const list=[nearBy(refillPoints),nearBy(balloonPoints),...(adv?[stormBell,diveBell,lineStation,yesterdayPoint,...wildDens,...silkPoints]:[]),...crossingPoints,...(adv?watchPoints:[])];
    if(place&&!list.includes(place))list.unshift(place);
    rows+=list.map(q=>{
      const desc=q===nearBy(refillPoints)||q===nearBy(balloonPoints)?'Nearest '+q.title.toLowerCase():q.title;
@@ -196,6 +202,7 @@ function chartLegend(){
    rows+=pinRow('lamp','<i class="seal">✦</i>','Summit lamp',STAT.done?'Lit':spotMeters(LAMP));
    if(!STAT.done)rows+=pinRow('road','<i class="seal guideDie"><svg><use href="#iPlane"/></svg></i>','Follow the trail',trip.focus==='road'?'Following':'Guide');
    if(facingBook())rows+=facingRow(icon);
+   if(adv&&lineAllowed())rows+=lineRow(icon);
    if(adv)rows+=wildRow(icon);
    if(adv&&yesterdayAvailable())rows+='<button data-yesterday="yes" class="waterSlip">'+icon('◷','#8d412b')+
      '<span>Dear Yesterday</span><b>'+(journal.yesterday.done||journal.yesterday.live.some(Boolean)?'Return':'Open')+'</b></button>';

@@ -19,7 +19,7 @@ function forgetThought(){
 }
 const knowsThought=()=>canUseGifts()&&journal.yesterday?.star===1;
 function thoughtClear(){
- return knowsThought()&&!passage&&!airborneShoal&&!isHeronZone()&&!paperBird.turning&&!paperBird.launch&&
+ return knowsThought()&&!caravan.rider&&!caravan.call&&!caravan.grace&&!passage&&!airborneShoal&&!isHeronZone()&&!paperBird.turning&&!paperBird.launch&&
     !wildEngaged()&&!trip.cut&&!trip.wing&&!isSailing()&&!loftedSkiff()&&!onSilkLine()&&!skiff.catching&&
     !P.carry&&!P.on&&P.fade<=0&&P.burning<=0&&P.match<=0&&
     (P.state==='ground'||P.state==='air'||P.state==='glide'||P.state==='climb'||P.state==='swim');

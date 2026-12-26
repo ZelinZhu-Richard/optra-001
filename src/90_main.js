@@ -51,10 +51,15 @@ addEventListener('keydown', e => {
   if(mode==='play'&&(e.code==='KeyP'||escKey||journalKey)){
     if(!e.repeat)pause(journalKey?'atlas':'settings');e.preventDefault();return;
   }
+  if(mode==='play'&&caravan.call){
+    if(['KeyE','Space','Enter'].includes(e.code)&&!e.repeat)IN.grab=1;
+    if(e.code!=='KeyV'){e.preventDefault();return;}
+  }
   if(e.code==='KeyV'&&!e.repeat){if(!inMinuteFight())enterPhoto();return;}
   if(e.code==='KeyT'&&mode==='play'){if(!e.repeat)toggleWindSight();e.preventDefault();return;}
   if(e.code==='KeyG'&&mode==='play'){if(!e.repeat)faceMarker();e.preventDefault();return;}
   if(mode==='photo'){if(KEY[e.code])down.add(KEY[e.code]);return;}
+  if(e.code==='KeyL'&&hasFan()){if(!e.repeat)IN.fan=1;e.preventDefault();return;}
   if(e.code==='KeyY'&&knowsThought()){
     if(!e.repeat)thoughtBegin('key');e.preventDefault();return;
   }
@@ -97,7 +102,7 @@ const moveStick = e => { const dx = (e.clientX - stick.x) / 56, dy = (e.clientY 
 $('stick').addEventListener('pointerdown', e => { if (stick.id !== null) return; stick.id = e.pointerId; stick.x = e.clientX; stick.y = e.clientY; const i = $('stick').firstElementChild, r = $('stick').getBoundingClientRect(); i.style.left = e.clientX - r.left + 'px'; i.style.top = e.clientY - r.top + 'px'; i.classList.add('on'); try { $('stick').setPointerCapture(e.pointerId); } catch (_) { /* synthetic events have no capture */ } moveStick(e); e.preventDefault(); });
 $('stick').addEventListener('pointermove', e => { if (e.pointerId === stick.id) moveStick(e); }); const endStick = e => { if (e.pointerId !== stick.id) return; stick.id = null; stick.mx = stick.my = 0; stick.far = false; $('stick').firstElementChild.classList.remove('on'); }; for (const n of ['pointerup', 'pointercancel']) $('stick').addEventListener(n, endStick);
 canvas.addEventListener('pointerdown', e => { if(thought.active)return; if(mode==='dispatch'){finishDispatch();e.preventDefault();return;} if(weaving()&&mode==='play')return; if(mode==='duel'&&e.pointerType==='touch'&&!touchUI)setTouch(true);if(e.pointerType==='mouse'||(mode!=='play'&&mode!=='photo'))return; if (!touchUI) setTouch(true); if (look.id === null) { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; } }); canvas.addEventListener('pointermove', e => { if (e.pointerId !== look.id) return; turn(e.clientX - look.x, e.clientY - look.y, .0062); look.x = e.clientX; look.y = e.clientY; }); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => { if (e.pointerId === look.id) look.id = null; });
-for (const [id, k] of [['pJump', 'jump'], ['pWing','wing'], ['pUse', 'use'], ['pGrab', 'grab'], ['pDrop', 'drop'],['pCast','cast'],['pRoll','roll']]) { const b = $(id); b.addEventListener('pointerdown', e => { IN[id==='pRoll'&&bellFooting()?'drop':k] = 1; b.classList.add('dn'); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); }
+for (const [id, k] of [['pJump', 'jump'], ['pWing','wing'], ['pUse', 'use'], ['pGrab', 'grab'], ['pDrop', 'drop'],['pCast','cast'],['pRoll','roll']]) { const b = $(id); b.addEventListener('pointerdown', e => { IN[id==='pRoll'&&bellFooting()?'drop':k] = id==='pGrab'&&lineWaiting()?3:1; b.classList.add('dn'); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); }
 { const b = $('pRun'); b.addEventListener('pointerdown', e => { runLatch = !runLatch; b.classList.toggle('dn', runLatch); e.preventDefault(); }); }
 $('pPage').addEventListener('pointerdown',e=>{
  if(mode==='play'){turnFacing(false);e.preventDefault();}
@@ -123,6 +128,7 @@ function readHands(dt) {
 
 /* ---------- the camera ---------- */
 function moveCamera(dt) {
+  if(lanternCamera(dt))return;
   if(mode==='photo'&&wingGlass.active){examineWing(dt);return;}
   if(mode==='play'&&sendingReply()){answerCamera(paperBird.flight);return;}
   if((atHelm()||airborneShoal&&mode==='photo')&&(mode==='photo'||mode==='play')){heronCamera(dt,paperBird.flight);return;}
@@ -263,16 +269,17 @@ function draw(dt) {
   polarInk.value=skyRibbon?1:0;polarClock.value=CALM?0:t;
   if(airborneShoal)f=lerp(f,.481,ss(0,3,paperBird.flight.age));
   if(skyRibbon)f=.973;
+  f=lanternHour(f,dt);
   lightIsland(f,mode==="title"); hemi.intensity *= 1 + U.uDusk.value * .25; filmLighting();if(mode==='dispatch')dispatchLight();if(mode==='route')routeLight();else if(mode==='ferry')skyRideLight();
   if(skyRibbon)polarLight(edda);
-  wildLight();yesterdayLight();
+  wildLight();yesterdayLight();lanternLight();
   if(mode==='minute'&&minuteDesk?.view===8)minuteDawn(minuteDesk,t);
   if(airborneShoal)aboveTheClouds(paperBird.flight);
   if(mode==='postcard')postcardLight(cardDesk.reel);
   seaMat.uniforms.uPostLight.value=0;
   if(sendingReply())answerLight(paperBird.flight);
   const personDt=mode==='postcard'&&trip.swallow?0:dt;
-  poseTuck(personDt, t); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);monitorGlass(); drawLights(dt, t);
+  poseTuck(personDt, t); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);monitorGlass(); drawLights(dt, t);
   if(mode==='talk')TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
   if(mode==='yesterday')aimSun(yesterdayBay.x,yesterdayBay.y,yesterdayBay.z);
   else aimSun(P.x,P.y,P.z);
@@ -325,14 +332,15 @@ function tickFrame(dt) {
   if(pendingFestival>0&&(pendingFestival-=dt)<=0){startFilm('festival');return;}
   afterDark=Math.max(0,afterDark-dt);
   readHands(dt);
-  if(IN.grab&&!airborneShoal){
+  if(IN.grab&&atLineStop()){callLine(false,CALM);}
+  if(IN.grab&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
     if(wildShot(trip.wild)||trip.wild?.phase==='meet'){
        skipWildShot();IN.grab=0;
     }else if(nearWild()){
        IN.grab=0;inviteWild(CALM);
     }
   }
-  if(IN.grab&&!airborneShoal){
+  if(IN.grab&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
     if(atYesterday()&&yesterdayAvailable()){
        IN.grab=0;openYesterday();return;
     }
@@ -358,7 +366,7 @@ function tickFrame(dt) {
   if(inMinuteFight()&&minuteFightTick())return;
   if(airborneShoal&&paperBird.flight.age<riseSpan)skyStory(paperBird.flight);
   if(sendingReply())answerCaptions(paperBird.flight);
-  thoughtHud();hintsTick(dt);drawStrip(dt);drawBag();drawVane(dt);drawFade();soundscape(dt);
+  thoughtHud();fanHud();hintsTick(dt);drawStrip(dt);drawBag();drawVane(dt);drawFade();soundscape(dt);
   if(noteT>0&&(noteT-=dt)<=0)$('note').classList.remove('on');
   inkT+=dt;saveT+=dt;
   if(inkT>.35&&P.state==='glide'){inkPage();inkT=0;}

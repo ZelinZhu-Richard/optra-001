@@ -11,7 +11,9 @@ function oneStep() {
   simAcc += STEP; if (simAcc >= .1) { simAcc -= .1; simTick(.1);stepVillages(.1); onSim(.1); }
   thingAcc += STEP; if (thingAcc >= 1 / 60) { thingAcc -= 1 / 60; stepThings(1 / 60); }
   if(airborneShoal){migrationStep(STEP);return;}
+  if(IN.fan||trip.firefly)fanStep();
   if(!onLibrary())stepPlayer(STEP);
+  if(caravan.duty)nightStep();
   journeyStep(STEP); seaJournalStep(STEP);wildStep(STEP);followPostscript(STEP);
   if(P.z>330||isHeronZone())onHeron(STEP); if(passage)callStep(STEP); if (trip.trial<0 && !STAT.done && LAMPWICK.burning > .5) { if(P.match>0&&inReachOfWick())P.match=0; STAT.done = STAT.t; STAT.track.push([LAMP.x, P.y, LAMP.z, 'r']); onLamp(); }
   thoughtTick(STEP);

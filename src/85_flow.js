@@ -9,7 +9,7 @@ const releaseMouse=()=>{if(document.pointerLockElement)document.exitPointerLock?
 function clearHands(){
  down.clear();dragging=null;
  trip.queueWind=trip.queueCut=0;
- Object.assign(IN,{x:0,y:0,wing:0,jump:0,use:0,grab:0,drop:0,cast:0,roll:0,gust:0,slash:0,sprint:false});
+ Object.assign(IN,{x:0,y:0,fan:0,wing:0,jump:0,use:0,grab:0,drop:0,cast:0,roll:0,gust:0,slash:0,sprint:false});
  Object.assign(stick,{id:null,mx:0,my:0,far:false});look.id=null;runLatch=false;
  $('stick').firstElementChild.classList.remove('on');
  for(const b of document.querySelectorAll('#pads button'))b.classList.remove('dn');
@@ -18,7 +18,7 @@ function switchTo(next){
  if(next!=='play'&&thought.active)thoughtCancel();
  if(next!=='play')show('pThought',false);
  if(next!=='photo'&&wingGlass.active)closeWindStudy();
- mode=next;if(next!=='play')hideWildHud();setWingEye();CAM.bearing=null;switchCallView(next);
+ mode=next;liftClothes();if(next!=='play')hideWildHud();setWingEye();CAM.bearing=null;switchCallView(next);
  resetSightView(next);
  if(next!=='play'){
    stitchAim.root.visible=false;stitchAim.weight=0;stitchAim.frame=null;handCamera.released=-10;
@@ -79,6 +79,7 @@ function prepScene(){
  POSE.ph=POSE.cph=POSE.sq=0;for(const k of jointKeys)POSE.a[k]=0;
  closeFolds();scarf.dir=.41;scarf.fall=-.27;
  Object.assign(CAM,{silk:0,castAim:0,cliff:0,silver:0,descent:0,cant:0,flyleaf:trip.trial<0&&horiz(P,GRATE)<7&&P.z>185?1:0,tx:P.x,ty:P.y+1.4,tz:P.z,yaw:P.yaw,pitch:trip.trial===1?-.43:trip.trial<0&&horiz(P,GRATE)<14?.125:-.16,dist:6.6,want:6.6,idle:0,fov:58});
+ lineLensReset();
  if(facingTrial()){
     CAM.pitch=IN.pitch;CAM.dist=CAM.want=facingTrial()==='spark'?5.27:6.7;
  }

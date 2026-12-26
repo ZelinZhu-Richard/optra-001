@@ -18,6 +18,9 @@ The last command exits successfully if the rebuilt game and the published file a
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
 | `node --test test/swoop.mjs test/canopy.mjs test/vortex.mjs` | Exercises dive and release, persistence, pins, seam bounds, wet wings, opposed jets and the moving wake. |
+| `npm run test:lantern` | Tests couplings, contact triangles, 749 boarding positions, rescues, the fan, charge windows, ticket rejection and exact reloads. Rides a complete lap on each of 365 forecasts and walks all nine roofs. |
+| `npm run test:night` | Uses ordinary inputs on all 365 dates at both difficulties. Checks every spark, both kinds of lateral attack, the low thread, a save in each run, damage, rescues and both personal bests. |
+| `npm run test:firefly` | Launches from standing, a gliding turn and a moving train. Changes the carriage and position around the circuit. Saves during the opening, reloads, unfolds and measures the resulting climb. |
 | `npm run test:minute` | Checks timing, retakes, credit, binary readers and stereo event times. Tries all 493 possible input times in each of eight shots and checks the two automatic choices. |
 | `npm run test:yesterday` | Solves nine clockwork pages alone and in pairs at 66 input cadences per page per mode. Tests the reversible courier across 365 weather forecasts. |
 | `npm run test:wild` | Runs 17 focused checks, then attempts all three rescues on 365 dates from the start of the day and again in the first shower. |
@@ -56,6 +59,16 @@ The last command exits successfully if the rebuilt game and the published file a
 The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
 
 ## Browser checks
+
+### The Lantern Line
+
+1. Walk east from the red flags and press **E** at the bell. Watch the line connect to the courier and transfer to the letter. Test **Space** to skip, then test reduced motion. Both should end on the last roof.
+2. Stand still through a bend. Run across a joint, jump and land. Open **M**. Check your position against the nine coaches. **Back to Orra** returns you to the invitation without restarting the route. A saved lap should continue through the next bend.
+3. Take the shift with **E**. Deliberately miss three attacks. Check the rescue, the slower approach on the following attempt and the renewed three lives. Test **Q** and the glider as exits.
+4. Turn a gold spark, vault a red thread and move outside blue. Check **G** from a view behind the player. Reach all three lamps, wait for the final shot and try **L** from the crown. After landing, wait for the fan to recharge. A new shift with **Shift + E** should show the expert counts.
+5. Repeat on a tall touch viewport. Check the three life icons, timer, **Fan**, **Jump**, **Leave**, expert control, gift and the available skip controls. In the standard pad mapping, check **Y**, **X**, **A**, **B**, **RT + Y** and **LT + X**. Releasing the trigger after lift-off must leave wind sight unchanged.
+
+For the 2.30 simulation, the circuit test checked 5,256,000 riding ticks. All 730 runs by the [test pilot](test/lantern-pilot.mjs) ended at the crown, with 6,205 returns and no damage. The fan sweep restored all 1,095 opening saves. In this sample, median gains from the beach, a moving glider and the train were 25.53, 24.32 and 18.03 metres. These figures describe the inputs in the tests. Human play, later starting times and different weather will vary.
 
 ### The Minute Mail
 

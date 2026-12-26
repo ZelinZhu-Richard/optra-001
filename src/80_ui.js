@@ -38,6 +38,11 @@ const showKeys = () => {
  ]);
  const extra=ringing('glass')?[padUI?['X over water','Mirror Skip · use it while gliding low']:tap?['Skip','bounce your glider off open water']:['F over water','Mirror Skip · use it while gliding low']]:[];
  if(ringing('rook'))extra.push(padUI?['Y in flight','Upstroke · beat your wings once per flight']:tap?['Beat','lift your letter once per flight']:['E in flight','Upstroke · beat your wings once per flight']);
+ if(isAdventure()){
+    extra.push([key('E','Board'),'Board the Lantern Line at the red bell east of Flyleaf, or from the map. Help Orra on the last roof.']);
+    if(caravan.duty||journal.line.rides)extra.push([key('F','Fan'),'Return gold sparks, jump red thread and step off blue paper. '+key('Q leaves.','Tap Leave to stop.')]);
+    if(hasFan())extra.push([fanControl(),'Firefly Fan · lift off from the ground or raise a whirlwind in flight. Land and rest to refill.']);
+ }
  for(const k of ['keysA','keysB'])$(k).innerHTML=keyHTML([...common,...extra]);
 };
 const printDay = () => { const f = forecast(); $('fDay').textContent = `No. ${DAY.n}, ${DAY.label}`; $('fWind').textContent = f.wind; $('fRain').textContent = f.rain; }; printDay();
@@ -72,7 +77,7 @@ function say(t, s = 3) { $('say').textContent = t; $('say').classList.add('on');
 let promptObj = null, promptT = 0;
 function hintsTick(dt) {
   sayGap -= dt; if (sayT > 0) { sayT -= dt; if (sayT <= 0) { $('say').classList.remove('on'); sayLast = ''; } }
-  if(onSilkLine()||lineRide.carry>.1||trip.trial>=0||isHeronZone()||nearLaunch()||isSailing()||skiff.catching||canSetSail()||atReed()||overRoost())return; if (P.state === 'climb') hint('climb'); if(!trip.thermal&&P.state === 'air' && P.vy < -6 && P.y - groundAt(P.x, P.z) > 4 && STAT.glide < 5) hint('open'); if (P.state !== 'glide' && P.air.hot > 4 && STAT.up.hot < 12 && P.burning <= 0) hint('hotair'); if (P.state === 'glide' && !hasEmbers() && P.air.lift > 1.7 && P.air.hot < 1) hint('lift');
+  if(caravan.call||caravan.rider||onSilkLine()||lineRide.carry>.1||trip.trial>=0||isHeronZone()||nearLaunch()||isSailing()||skiff.catching||canSetSail()||atReed()||overRoost())return; if (P.state === 'climb') hint('climb'); if(!trip.thermal&&P.state === 'air' && P.vy < -6 && P.y - groundAt(P.x, P.z) > 4 && STAT.glide < 5) hint('open'); if (P.state !== 'glide' && P.air.hot > 4 && STAT.up.hot < 12 && P.burning <= 0) hint('hotair'); if (P.state === 'glide' && !hasEmbers() && P.air.lift > 1.7 && P.air.hot < 1) hint('lift');
   promptT -= dt; if (promptT <= 0) { promptT = .15; let near = null; if (!P.carry && P.state === 'ground') { const fx = P.x - Math.sin(P.yaw) * .7, fz = P.z - Math.cos(P.yaw) * .7; for (const q of THINGS) if (!q.gone && !q.fixed && q.kind !== 'match' && !(q.rope && !q.rope.cut) && Math.hypot(q.x - fx, (q.y - P.y - .6) * .8, q.z - fz) - q.r * .6 < 1.7) near = q; } if (near !== promptObj) { promptObj = near; if (near && sayT <= 0 && (said['near' + near.kind] || 0) < 3) { said['near' + near.kind] = (said['near' + near.kind] || 0) + 1; say(key('E to pick up the ', 'Grab the ') + { crumple: 'crumpled ball', tube: 'card tube', parcel: 'parcel', weight: 'glass paperweight', lantern: 'lantern' }[near.kind], 2); } } }
 }
 let noteT = 0;

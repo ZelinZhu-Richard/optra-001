@@ -1,5 +1,43 @@
 # Inside Deckle
 
+## Walking on a flying train
+
+![Nine articulated coaches follow Vermilion around Mount Quire](lantern.jpg)
+
+**Try this** on Flyleaf Beach. Open **M → Map → Journey → The Lantern Line → Board**. On a bend, stop moving. The little brass arrow under your boots will stay there. Now jump. The roof turns under you. Open your letter at the top of the jump and the train will pass underneath.
+
+### A track, a chain and a surface
+
+1. A [closed cubic spline](src/29_lantern_path.js) describes one 1,851.91 m circuit. Sample 160 intervals per span, accumulate arc length, index by whole metres and interpolate inside a bin with Hermite cubics. Each lap takes two minutes. For the next coupling, solve `|C(s) − front|² = 16²` on the preceding arc by Newton iteration. This preserves the length of each car through the curves.
+2. The forward difference of neighbouring positions determines the axis of each rigid body. The change in heading ahead of and behind the coupling controls its bank. The roof and its flexible connections share [184 vertices and 270 triangles](src/29_lantern_roof.js). Each vertex carries a permanent address in metres along and across the train. The shader reads that address to print tiles and warning strips. The collision solver reads it to find your feet.
+3. [An attached courier](src/53_lantern.js) has a material address on a triangle. Evaluate that address at the beginning and end of a tick. The difference moves the courier. Divide by 1/120 s to get the local velocity inherited on takeoff. Free flight integrates in island space. Land only when your trajectory crosses the visible face of the moving roof from above.
+4. A [saved ticket](src/53_lantern_ticket.js) stores the train’s phase offset and the address of your feet. Rebuild both poses from the saved clock, then verify that this address reproduces your saved world position to within one millimetre. A bad ticket falls back to ordinary recovery. The game can also reopen a journey partway through boarding, a jump, an attack or a rescue.
+
+### Combat at fifteen metres per second
+
+![A returned spark above the moving roofs](mallow.jpg)
+
+The [encounter](src/53_lantern_night.js) and the [painted cues](src/73_lantern_cast.js) share the roof coordinates. For each attack, subtract the previous and current courier positions from the corresponding attack positions. Find the nearest approach of that relative segment to zero. Interpolate the lateral position and heel height at that instant to decide whether the wing, spark or thread makes contact. A player moving toward the attack can cross a thin hazard between samples.
+
+The ring predicts contact from the player’s rate of approach, the windup remaining, projectile speed and the stopping point at the sash. The [camera](src/74_lantern_camera.js) uses the grade, local bank, predicted top of the wings and the angle to the player’s heels. This lets the lens accommodate a climb without nodding on every wing beat. Aiming away from the fight releases that correction.
+
+For Mallow, a [shared pair of wing surfaces](src/73_lantern_mallow.js) bends according to phase delayed along the span. The two hinges have separate poses. [186 smaller moths](src/73_lantern_migrate.js) use instancing and a vertex deformation for their wing beats. Their positions come from the clock, so they can be revisited after loading.
+
+### A fan that moves air
+
+Press **L** once you have the fan. [The centre](src/52_firefly.js) starts with some of the departing courier’s horizontal velocity, including the motion of the coach, and decays exponentially toward the local wind. The column has radius `R = 13.62 m`. For `s = r²/R²`, height envelope `b` and time envelope `A`, its axisymmetric stream function inside the cylinder is
+
+```text
+ψ = ½ A r² (1 − s)⁴ b(h)
+vertical velocity = (1/r) ∂ψ/∂r = A b(h) (1 − s)³ (1 − 5s)
+radial velocity   = −(1/r) ∂ψ/∂h
+```
+
+The centre rises. At `r = R/√5` the vertical component changes sign. The outer ring carries the same volume down. A second planar flow turns the air and steers the core through a crosswind. The [numerical test](test/firefly.mjs) measures the added field in a uniform background. It checks divergence by central differences and disk flux at eleven heights. Terrain and other wind sources still vary in the game.
+
+The courier, loose paper and [144 tracer paths](src/73_lantern_drafts.js) all use this field. The tracers step with a midpoint integrator. It contributes no fuel or heat. Try leaving the eye and steering back into it before the fan folds.
+
+
 ## A one-minute game inside an 18-byte message
 
 [This picture](minute.png) opens 33 ticks into the third scene. There is a strip of the first island on the folding paper, and a fox waiting behind it. Both scenes can be reconstructed from eight decisions.

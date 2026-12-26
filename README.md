@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [The Minute Mail](#the-minute-mail), [Dear Yesterday](#dear-yesterday), [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [The Lantern Line](#the-lantern-line), [The Minute Mail](#the-minute-mail), [Dear Yesterday](#dear-yesterday), [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how to walk on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -25,6 +25,25 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Lantern Line
+
+![Vermilion pulls a lit train over the sea](lantern.jpg)
+
+**Ring the brass bell just east of the red flags on Flyleaf Beach.** You can also board from solid ground with **M → Map → Journey → The Lantern Line → Board**. A red silk line will catch your wrist. From above, you can land on a roof without ringing the bell.
+
+Take a two-minute ride around Mount Quire, run the nine carriages or jump off a bend and open your letter. Your jump carries the speed of the roof. Return to the last carriage from **Map → Back to Orra**.
+
+**Night Shift** starts when you press **E** beside Orra. She has one flame left. Run toward the blue moth. Flick the fan with **F** when the gold ring closes, jump the red thread with **Space** and move out of blue with **A** or **D**. **G** faces Mallow. If you fall or lose three lights, Orra pulls you back to the current bank of lamps. **Q** ends the shift. You can always glide away.
+
+![Tuck turns a gold spark back to Mallow](mallow.jpg)
+
+Reach the crown to earn the **Firefly Fan**. Press **L** on foot or in the air. The rising column will carry you up on your letter. Bank out for speed or circle back into the rising eye. Land and wait for the fan to refill. Try it on a moving roof.
+
+For **Expert**, return to Orra and press **Shift + E**. The fan window is shorter. Return ten sparks across three rooms. A star on the map marks a run without damage or rescues.
+
+On a controller use **Y** to board or take the shift, **X** to fan a spark, **A** to jump, **B** to leave, **RT + Y** for Expert and **LT + X** to lift off with the reward. The touch controls label the actions.
+
 
 ## The Minute Mail
 

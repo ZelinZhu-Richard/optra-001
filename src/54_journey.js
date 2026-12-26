@@ -19,7 +19,7 @@ function restorePaths(){
  for(const m of MAIL)foldProgress(m,completed(m.id)?1:0);
 }
 function clearJourney(){
- passage=null;resetGifts();resetSkiff();clearWild();forgetThought();
+ passage=null;resetGifts();resetSkiff();clearWild();forgetThought();lineClear();
  for(const m of MAIL)foldProgress(m,0);
  for(const v of currents)if(!v.unlock)v.heat=0;
  trip.slip=null;

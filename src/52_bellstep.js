@@ -63,7 +63,7 @@ function echoTravel(field,x,z){
     h[i+1+bellSide]*(s+t-1)+h[i+1]*(1-t)+h[i+bellSide]*(1-s);
 }
 const knowsBell=()=>canUseGifts()&&!!journal.deep?.q.clear&&!passage&&!airborneShoal&&!isHeronZone();
-const bellFooting=()=>knowsBell()&&P.state==='ground'&&!P.on&&!P.carry&&!P.fade&&!P.burning&&
+const bellFooting=()=>!caravan.rider&&!caravan.call&&knowsBell()&&P.state==='ground'&&!P.on&&!P.carry&&!P.fade&&!P.burning&&
  P.match<=0&&P.stun<=0&&P.tumble<=0&&!trip.cut&&!isSailing()&&!onSilkLine();
 const canRingBell=()=>bellFooting()&&!P.tired&&P.stam>=bellPrice+2;
 function bellPhase(b=trip.chord){

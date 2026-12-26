@@ -45,7 +45,7 @@ onThought=(kind,a,frames)=>{
     setText('pullAction','Release to take a different path');
     setText('pullCancel',touchHints()?'Cancel':padUI?'B   Cancel':'Esc   Cancel');
     dragging=null;look.id=null;
-    for(const k of ['jump','use','grab','drop','wing','cast','roll','gust','slash'])IN[k]=0;
+    for(const k of ['fan','jump','use','grab','drop','wing','cast','roll','gust','slash'])IN[k]=0;
     thoughtSound(kind);
     return;
  }

@@ -124,10 +124,11 @@ function moveScarf(dt){
 /* Contact with the floor is readable even when the shadow map is distant. */
 const tuckFoot=contact(scene,2.05,1.55,.9),footNormal=new THREE.Vector3();
 function groundShadow(){
- const h=groundAt(P.x,P.z),height=P.y-h;
+ const roof=caravan.awake&&!caravan.call&&lineFloor(caravan.now,P.x,P.y,P.z,4,lineLens.foot);
+ const h=roof?roof.y:groundAt(P.x,P.z),height=P.y-h;
  tuckFoot.visible=!isSailing()&&mode!=='title'&&TK.root.visible&&height<4&&P.state!=='swim'&&P.state!=='climb';
  if(!tuckFoot.visible)return;
- const n=footNormal.set(groundAt(P.x-.18,P.z)-groundAt(P.x+.18,P.z),.36,groundAt(P.x,P.z-.18)-groundAt(P.x,P.z+.18)).normalize();
+ const n=roof?footNormal.set(roof.nx,roof.ny,roof.nz):footNormal.set(groundAt(P.x-.18,P.z)-groundAt(P.x+.18,P.z),.36,groundAt(P.x,P.z-.18)-groundAt(P.x,P.z+.18)).normalize();
  tuckFoot.position.set(P.x,h+.042,P.z);tuckFoot.quaternion.setFromUnitVectors(V3.set(0,0,1),n);
  tuckFoot.material.opacity=.76*(1-ss(.04,3.5,height));tuckFoot.scale.setScalar(1+.22*Math.max(height,0));
 }
@@ -265,6 +266,18 @@ function poseTuck(dt, t) {
        w.hx+=.15;w.kL-=.076;w.kR-=.054;
     }
     rate=23;
+  }
+  if(caravan.call&&st!=='glide'){
+    const tick=caravan.call.tick;
+    const grip=ss(4,41,tick)*ss(778,683,tick);
+    w.aRx=lerp(w.aRx,2.68,grip);w.aRz=lerp(w.aRz,.417,grip);
+    w.eR=lerp(w.eR,.039,grip);w.hx+=grip*.327;
+    w.bz+=grip*.093;w.aLz-=grip*.34;rate=24;
+  }
+  if(caravan.duty&&caravan.duty.phase!=='rescue'){
+    vermFanPose(w,caravan.duty);rate=29;
+  }else if(fanInHand()){
+    vermFanPose(w,trip.firefly);w.hy=0;rate=35;
   }
   if (P.match > 0) { w.aRx = 1.35; w.aRz = -.05; w.eR = .35; }
   if (P.burning > 0) { w.aLz = -1.6 + S(t * 24) * .6; w.aRz = 1.6 - S(t * 24) * .6; }

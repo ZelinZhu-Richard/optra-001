@@ -215,8 +215,11 @@ function useController(f,dt,first=false){
     else faceMarker();
  }
  if(ok)IN.jump=1;
- if(tap&PAD.x){
-    const wing=wildShot(trip.wild)||!!trip.wing||waxReady()&&(wildEngaged()||f.run||trip.waxFlash>0);
+ if(tap&PAD.lt)controller.windCombo=false;
+ if(tap&PAD.x&&held&PAD.lt&&hasFan()&&!caravan.duty){
+    controller.windCombo=true;IN.fan=1;
+ }else if(tap&PAD.x){
+    const wing=!caravan.duty&&(wildShot(trip.wild)||!!trip.wing||waxReady()&&(wildEngaged()||f.run||trip.waxFlash>0));
     IN[wing?'wing':'use']=1;
  }
  if(tap&PAD.b){
@@ -224,7 +227,9 @@ function useController(f,dt,first=false){
     else IN.drop=1;
  }
  if(tap&PAD.y)IN.grab=1;
- if(tap&PAD.lt)toggleWindSight();
+ if(hasFan()){
+    if(lift&PAD.lt&&!controller.windCombo)toggleWindSight();
+ }else if(tap&PAD.lt)toggleWindSight();
  if(tap&PAD.rb)IN.cast=1;
  if(tap&PAD.lb)IN[P.state==='glide'?'gust':'slash']=1;
 }

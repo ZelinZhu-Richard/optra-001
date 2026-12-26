@@ -78,6 +78,7 @@ function showRegion(dt){
 }
 let markerPoint=null;
 function faceMarker(){
+ if(turnForTrain())return;
  if(mode==='play'&&atHelm()){toggleSwiftPilot();return;}
  const q=markerPoint;
  if(!q||mode!=='play'||passage||trip.trial>=0||$('marker').hidden||insidePost()||wantsAim())return;
@@ -245,6 +246,7 @@ function guidance(dt){
     call=sayKey('Space','Open','Open your letter');cap=obj='';
   }
   else if(active)call=sayKey('E','Deliver','Deliver to the '+active.recipient.toLowerCase());
+  else if(caravan.call||caravan.rider||atLineStop())call='';
   else if(atYesterday()){
     target=null;cap='Dear Yesterday';obj='The pop-up city';
     call=sayKey('E','Clock','Turn the clock');
@@ -398,6 +400,14 @@ function guidance(dt){
     if(sayT>0){$('say').classList.remove('on');sayT=0;sayLast='';}
     if(trip.wild?.phase!=='roam'&&trip.wild){target=null;cap=obj='';}
     call=rescue;
+ }
+ if(liveFirefly()&&trip.firefly.tick<437&&P.state==='glide'&&P.air.y>1.72&&!catchLine){
+    call=sayKey('W A S D','Move','Steer out of the rising air');
+ }
+ const rail=linePrompt(sayKey);
+ if(rail){
+    if(sayT>0){$('say').classList.remove('on');sayT=0;sayLast='';}
+    ({target,cap,obj,call,icon}=rail);
  }
  if(callKey!==call){callKey=call;$('taskHint').innerHTML=call;}
  if(objectiveKey!==cap+obj){objectiveKey=cap+obj;$('objective').innerHTML=obj?`<small>${cap}</small><strong>${obj}</strong>`:'';}

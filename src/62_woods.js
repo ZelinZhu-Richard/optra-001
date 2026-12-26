@@ -75,6 +75,9 @@ const woodland=(()=>{
  const p=new THREE.Vector3(),size=new THREE.Vector3(),turn=new THREE.Quaternion();
  for(const [id,v] of [...COPSES,...seaTrees].entries()){
     const [x,y,z,h,f]=v,k=v[5]??groveSpecies(v,id);
+    // Room for Flyleaf Halt, the hanging bell and the departure arc.
+    if(v[5]===undefined&&(Math.hypot(x-lanternStop.x,z-lanternStop.z)<6.91||
+        Math.hypot(x-lanternStop.x+1,z-lanternStop.z-7.77)<4.62))continue;
     const scale=h*(.76+hash2(id,32)*.38)*(k===0||k===4?1:.88);
     const mat=new THREE.Matrix4();
     mat.compose(p.set(x,y,z),turn.setFromAxisAngle(UPV,f*38.26),size.set(scale,h,scale));
