@@ -1,7 +1,7 @@
 /* The title, journey, film, trial and pause screens share one renderer.
    Only the play state advances the simulation or the race clock. */
 const show=(id,on)=>{$(id).hidden=!on;};
-const screens={ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
+const screens={postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
 let pausedAt=0,filmT=0,filmStart=0,mapT=0,afterDark=0,filmMusic=false,recordMessage='';
 let photoOrigin='play',photoCam;
 const isFilm=()=>mode==='ignite'||mode==='festival'||mode==='delivery';
@@ -149,6 +149,7 @@ function startFilm(name){
  if(name!=='delivery')sfx('lamp');
 }
 onLamp=()=>{
+ if(mode==='postcard')return;
  freezePostcard();
  if(isAdventure()){
   trip.focus=STAT.found.find(inBag)||MAIL.find(m=>!completed(m.id))?.id||'none';

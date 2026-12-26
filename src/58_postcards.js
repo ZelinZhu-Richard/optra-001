@@ -1,0 +1,134 @@
+/* A living postcard plays the actual island at 120 Hz. The tape contains
+   controls. There is no recorded position, score, scenery, or save data.
+   Each set has a fixed departure, camera direction and Weather No. 1. */
+const postcardActs=[
+ {id:'wing',place:'Pale Finch',name:'A brush of wings',goal:'Catch the gold swift on a wingtip.',
+  length:1680,cue:884,pilot:t=>cardWord(t<53?-1:0,t<636?1:0,t===1020)},
+ {id:'fire',place:'The Flue',name:'One match',goal:'Ride the rising heat up 70 metres.',
+  length:2160,cue:558,
+  pilot:t=>cardWord(0,0,t===720||t===746,t===119||t===142)},
+ {id:'sea',place:'Glasswake Sound',name:'Three skips',goal:'Jump three crests and glide back to sea.',
+  length:1680,cue:136,
+  pilot:t=>cardWord(0,0,[320,396,746,822,1110,1186].includes(t))}
+];
+function cardWord(x=0,y=0,jump=false,use=false,run=false){
+ const axis=v=>Math.round(clamp(v,-1,1)*15)&31;
+ return axis(x)|(axis(y)<<5)|(jump?1024:0)|(use?2048:0)|(run?4096:0);
+}
+function cardAxis(a){return ((a&15)-(a&16))/15;}
+function stagePostcard(id){
+ WX=makeWeather('2026-12-25');
+ simClock=burntCells=0;
+ resetRun();freshJournal();trip.kind='postcard';
+ if(id==='fire'){
+    clock=STAT.t=186;readWeather(clock);castLee(true);
+    const x=-4.22,z=-115.64;
+    Object.assign(P,{x,y:groundAt(x,z)+.002,z,yaw:-2.54});
+    for(let i=0;i<12;i++)oneStep();
+    IN.cam=-3.11;IN.pitch=.05;
+ }else if(id==='sea'){
+    const yaw=-.35;
+    STAT.done=1;IN.cam=yaw;
+    Object.assign(P,{x:190,z:310,yaw,vx:-Math.sin(yaw)*12,vz:-Math.cos(yaw)*12});
+    setSail(true);
+ }else{
+    for(let i=0;i<12;i++)oneStep();
+    paperBird.borrowed=true;
+    shiftHeron({tail:1,port:1,starboard:1,neck:1});
+    standAtFinch('heart');Object.assign(unsent,{mask:7,solved:true});
+    leavePerch();skipWingRise();
+ }
+}
+function drivePostcard(id,t,word){
+ IN.x=cardAxis(word);IN.y=cardAxis(word>>>5);
+ IN.jump=(word>>10)&1;IN.use=0;IN.sprint=false;
+ IN.gust=IN.slash=IN.drop=IN.grab=0;
+ if(id==='sea'){
+    // Race trim. The sail stays full unless you brake. Once airborne
+    // Tuck leans into the dive to meet the next crest.
+    IN.cam=skiff.course;IN.pitch=.04;
+    if(IN.y>=0)IN.y=1;
+    IN.sprint=true;
+ }else if(id==='fire'){
+    IN.cam=t<265?-3.11:-2.54;IN.pitch=.05;
+    IN.sprint=!!(word&4096);IN.use=(word>>11)&1;
+ }
+ oneStep();
+}
+function scorePostcard(id,n,s){
+ const before=s.stamps;
+ if(id==='wing'){
+    const b=paperBird.flight,k=b.leads[0];
+    s.nearest=Math.min(s.nearest,k.dist);
+    if(!s.stamps&&returnPost.mask&1){
+       s.side=k.page?.side||0;
+       s.stamps=returnPost.tips&1?3:k.page?.name.endsWith('2')?2:1;
+       s.contact=k.dist;
+    }
+ }else if(id==='fire'){
+    s.high=Math.max(s.high,P.y-s.base);
+    s.lift=Math.max(s.lift,P.air.fire||0);
+    s.stamps=s.high>=70?3:s.high>=36?2:s.high>=10?1:0;
+    if(!s.spark&&burntCells)s.spark=n;
+ }else{
+    if(skiff.catching){
+       if(!s.off)s.off=n;
+       if(P.state==='glide')s.open=true;
+       s.air+=Math.hypot(P.x-P.px,P.z-P.pz);
+    }else if(s.off){
+       if(isSailing()&&s.open&&s.crest)s.stamps=Math.min(3,s.stamps+1);
+       s.off=0;s.open=false;
+    }
+    if(skiff.catching)s.crest=skiff.crestFlight;
+    s.speed=Math.max(s.speed,skiff.speed);
+ }
+ if(s.stamps!==before)s.hit=n;
+}
+const postcardGap=60;
+function makePostcard(index=0,recording){
+ const act=postcardActs[index],{id,length}=act;
+ stagePostcard(id);
+ const keys=[],path=new Float32Array((length+1)*3);
+ const words=recording?recording.slice():Uint16Array.from({length},(_,i)=>act.pilot(i));
+ const score={stamps:0,base:P.y,high:0,lift:0,nearest:Infinity,hit:-999,speed:0,spark:0,off:0,air:0};
+ let tick=0,farthest=0,ghost=null;
+ function ink(){
+    const q=paperBird.flight||P,i=tick*3;
+    path[i]=q.x;path[i+1]=q.y;path[i+2]=q.z;
+    if(tick%postcardGap===0){
+       const k=tick/postcardGap;
+       if(!keys[k])keys[k]={state:cardImpression(keys[k-1]?.state),score:{...score}};
+    }
+ }
+ function advanceCard(){
+    if(tick===length)return;
+    drivePostcard(id,tick,words[tick]);
+    tick++;
+    scorePostcard(id,tick,score);ink();farthest=Math.max(farthest,tick);
+ }
+ function seek(target){
+    target=clamp(Math.round(target)||0,0,length);
+    const k=Math.min(keys.length-1,Math.floor(target/postcardGap));
+    if(target<tick||k*postcardGap>tick){
+       const frame=keys[k];
+       frame.state.restore();
+       for(const key of Object.keys(score))delete score[key];
+       Object.assign(score,frame.score);
+       tick=k*postcardGap;
+    }
+    while(tick<target)advanceCard();
+ }
+ function branch(){
+    if(tick<farthest)ghost={start:tick,end:farthest,path:path.slice(0,(farthest+1)*3)};
+    farthest=tick;keys.length=Math.floor(tick/postcardGap)+1;words.fill(0,tick);
+ }
+ function drive(word){
+    if(tick===length)return;
+    if(tick<farthest)branch();
+    words[tick]=word;
+    advanceCard();
+ }
+ ink();
+ return {act,index,words,path,score,seek,branch,drive,advance:advanceCard,
+   get tick(){return tick;},get ghost(){return ghost;},get farthest(){return farthest;}};
+}

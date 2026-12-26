@@ -1181,6 +1181,142 @@ body.atHelm.touch #taskHint,body.atHelm.touch #say{max-width:46vw}
  body.aloft #note.on{top:76px;padding:11px 14px;max-width:260px}
  body.aloft #note .prose{font-size:16px}
 }
+
+/* Living postcards. Leave the centre of the picture clear. */
+@media(max-aspect-ratio:9/10) and (min-height:375px){
+ .menuChoices{grid-template-columns:repeat(3,1fr);width:min(93vw,366px)}
+ .menuChoices .secondary{flex-direction:column;gap:4px;font-size:clamp(12px,3.45vw,15px);height:50px}
+ .menuChoices .secondary:hover{transform:none}
+}
+@media(max-height:480px) and (min-aspect-ratio:901/1000),(max-height:374px){
+ .cover{top:43%}
+ .cover .secondary{height:29px;font-size:13px}
+ .cover .secondary svg{width:18px;height:18px}
+ .foot .round{width:37px;height:37px}
+}
+#postcards{--edge:clamp(22px,4vw,74px);--inset:clamp(21px,4vh,50px);
+ position:fixed;inset:0;overflow:hidden;touch-action:none;color:var(--paper);
+ background:linear-gradient(180deg,#0b203e9c,transparent 24%,transparent 69%,#051a32e8 98%),
+ radial-gradient(ellipse 56% 40% at 0 0,#122c3abf,transparent);
+ text-shadow:0 1px 5px #10212eab}
+#cardInk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cardHeader,.cardDeck{position:absolute;left:max(var(--edge),env(safe-area-inset-left));right:max(var(--edge),env(safe-area-inset-right))}
+.cardHeader{top:max(var(--inset),env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.cardName{filter:drop-shadow(0 2px 5px #1029446b)}
+.cardTag,.cardClock b,#cardFacts strong{color:#ffdd9c;font-size:11px;text-transform:uppercase;letter-spacing:.17em;font-weight:700}
+.cardTag{display:flex;align-items:center;gap:12px}
+.cardTag i{width:46px;height:1px;background:#ffd796}
+.cardName h2{font:600 clamp(36px,4.2vw,67px)/1.12 var(--serif);margin:4px 0;letter-spacing:-.026em}
+.cardName p{font-size:clamp(14px,1.3vw,20px);line-height:1.25}
+.cardTools{display:flex;gap:10px}
+.cardTools .round:hover,.cardTools .round[aria-pressed=true]{color:var(--ink);background:var(--paper)}
+.cardDeck{bottom:max(var(--inset),env(safe-area-inset-bottom));font-size:15px}
+.cardNotes,.cardButtons,.cardChange,.cardExtras,.cardMeter,#cardStars{display:flex;align-items:center}
+.cardNotes{justify-content:space-between;gap:10px;font-size:clamp(14px,1.2vw,19px)}
+.cardMeter{gap:13px;font-weight:700;color:#ffe4ac;font-variant-numeric:tabular-nums}
+#cardStars{gap:6px;margin-left:3px}
+#cardStars i{width:11px;height:11px;transform:rotate(45deg);border:1.5px solid #ffde9d;box-shadow:0 1px 6px #45281c45}
+#cardStars i.on{background:#ffce71;box-shadow:0 0 9px #ffca66b0}
+#cardPrompt{text-align:right}
+#cardPrompt.hot{color:#ffdc8b;font-weight:700}
+#cardPrompt b{font-size:.91em;font-weight:700;display:inline-block;background:var(--paper);color:var(--ink);border-radius:3px;padding:1px 6px;text-shadow:none;margin-right:3px}
+.cardRail{height:32px;position:relative;display:flex;align-items:center;margin:0 0 3px}
+#cardSeek{appearance:none;position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;background:transparent;margin:0;touch-action:none}
+#cardSeek::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:var(--paper);border-radius:50%;box-shadow:0 1px 6px #32221e66}
+#cardSeek::-moz-range-thumb{width:14px;height:14px;background:var(--paper);border:0;box-shadow:0 1px 6px #32221e66}
+#cardTicks{width:100%;height:3px;border-radius:2px;position:relative;background:linear-gradient(90deg,#ffd289 0 var(--head),#fff5d87a var(--head) 100%)}
+#cardTicks i{position:absolute;top:50%;width:7px;height:7px;background:#ffcd79;box-shadow:0 0 0 1px #71452788;transform:translate(-50%,-50%) rotate(45deg)}
+.cardButtons{gap:clamp(11px,2.2vw,43px)}
+.cardButtons button{white-space:nowrap}
+.cardButtons button:not(.go){height:44px;min-width:38px;padding:0 8px}
+.cardButtons button:not(.go):hover{color:#ffdc8f}
+.cardChange{margin-left:-10px;gap:2px}
+#cardPrev svg{transform:rotate(180deg)}
+#cardPlay{width:44px;border-color:#ffedc999}
+#cardPlay svg{width:18px;height:18px}
+.cardClock{display:grid;line-height:1.3;gap:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cardClock span{font-size:14px}
+.cardExtras{gap:clamp(6px,1.3vw,22px);margin-left:auto}
+#cardTake{min-width:138px;height:48px}
+#cardTake.taken{background:var(--paper);color:var(--ink);box-shadow:0 2px 0 #b6a68e}
+#cardResult{position:absolute;top:26%;left:50%;transform:translateX(-50%);text-align:center;
+ font:italic 600 clamp(25px,3.6vw,60px)/1 var(--serif);text-shadow:0 2px 8px #0f2537,0 0 22px #0f253750;white-space:nowrap}
+#cardResult:empty{display:none}
+#cardDrop{position:absolute;inset:0;display:grid;place-items:center;background:#132b40de;font:600 32px var(--serif);pointer-events:none}
+#cardFacts{position:absolute;top:calc(var(--inset) + 65px);right:max(var(--edge),env(safe-area-inset-right));
+ font:500 13px/1.46 var(--sans);padding:13px 16px;border-left:2px solid var(--gold);background:#092233c9;border-radius:2px}
+#cardFacts strong{font-size:10px}
+#cardFacts div{display:flex;gap:19px;justify-content:space-between;margin-top:3px;font-variant-numeric:tabular-nums}
+#cardFacts b{font-weight:700}
+#cardPlayfield{position:absolute;bottom:calc(max(var(--inset),env(safe-area-inset-bottom)) + 118px);left:var(--edge);right:var(--edge);pointer-events:none}
+#cardPlayfield>*{pointer-events:auto;position:absolute;bottom:0;touch-action:none}
+#cardStick{left:0;width:90px;height:90px;border:2px solid #fff3d9ae;border-radius:50%;background:#172b433b}
+#cardStick b{position:absolute;top:50%;left:50%;margin:-18px;width:36px;height:36px;border-radius:50%;background:var(--paper);box-shadow:0 1px 6px #0e233766}
+#cardPlayfield button{width:70px;height:70px;box-shadow:0 2px 6px #0c1f34a3;border-radius:50%;font-weight:700;font-size:14px}
+#cardJump{right:0;background:var(--red)}
+#cardFire{right:80px;background:var(--paper);color:var(--ink)}
+#printDesk{width:min(94vw,680px);max-height:94%;overflow:auto;padding:18px clamp(16px,3.2vw,32px) 25px}
+#printClose{background:none;box-shadow:none;color:var(--ink);width:36px;height:36px}
+#printPhoto{display:block;margin:9px auto 16px;width:100%;max-height:48vh;object-fit:contain;user-select:auto;-webkit-user-select:auto}
+#printLine{font-size:15px}
+#printOptions{margin:13px 0 16px;gap:8px}
+#printOptions button{flex:1;white-space:nowrap;padding:8px 12px;font-size:14px}
+#printDesk .fine{font-size:13px}
+@media(max-width:750px){
+ .cardExtras span{display:none}
+ .cardButtons{gap:11px}
+ .cardExtras{gap:4px}
+ #cardTake{min-width:105px;padding:8px 12px;height:44px}
+}
+@media(max-width:560px){
+ #postcards{--edge:4.6vw;--inset:24px}
+ .cardTag,.cardClock b{font-size:10px;letter-spacing:.1em}
+ .cardTag{gap:7px}.cardTag i{width:20px}
+ .cardHeader{display:block}
+ .cardName h2{font-size:clamp(30px,8vw,39px);margin:7px 0 5px;max-width:90%}
+ .cardName p{font-size:14px;max-width:100%}
+ .cardTools{position:absolute;top:-9px;right:0;gap:6px}
+ .cardTools .round{width:34px;height:34px}.cardTools button svg{width:18px;height:18px}
+ .cardNotes{flex-direction:column-reverse;align-items:stretch;gap:11px}
+ #cardPrompt{font-size:14px;text-align:center;min-height:23px}
+ #cardSeek{height:32px}.cardRail{margin-bottom:3px}
+ .cardClock{position:absolute;right:0;bottom:78px;align-items:end}
+ .cardClock b{display:none}
+ .cardClock span{font-size:12px}
+ .cardExtras{gap:1px}
+ .cardButtons{gap:5px;justify-content:space-between}
+ .cardButtons button:not(.go){min-width:32px;padding:0 6px}
+ .cardChange{gap:1px;margin-left:-7px}
+ #cardTake{font-size:14px;min-width:96px}
+ #cardPlay{height:39px;width:39px}
+ #cardFacts{top:calc(var(--inset) + 106px);font-size:12px;padding:7px 10px}
+ #cardResult{top:31%}
+ #cardPlayfield{bottom:calc(max(var(--inset),env(safe-area-inset-bottom)) + 151px)}
+ #printOptions button{padding:7px 8px;font-size:13px}
+}
+@media(max-height:515px){
+ #postcards{--edge:3.6vw;--inset:12px}
+ .cardButtons,.cardTools{gap:6px}
+ .cardName h2{font-size:28px;margin:1px 0 3px}
+ .cardName p{font-size:13px}
+ .cardTag{font-size:10px}
+ .cardButtons button:not(.go),#cardPlay,#cardTake,.cardTools .round{height:36px;min-height:36px}
+ #cardPlay,.cardTools .round{width:36px}
+ .cardClock{gap:0}.cardClock b{font-size:10px}.cardClock span{font-size:12px}
+ .cardNotes{font-size:13px}.cardRail{height:24px;margin:0}
+ #cardFacts{top:calc(var(--inset) + 46px);font-size:11px;padding:6px 11px}
+ #cardPlayfield{bottom:calc(var(--inset) + 82px)}
+ #cardStick{width:68px;height:68px}
+ #cardPlayfield button{width:56px;height:56px;font-size:13px}
+ #cardFire{right:65px}
+ .cardExtras{gap:3px}
+ #cardResult{top:30%}
+ #postcards.focusing #cardFacts{display:none}
+}
+
+#cardSeek:focus-visible{outline-offset:-5px;outline-width:2px;border-radius:8px}
+#cardSeek:hover::-webkit-slider-thumb{background:#ffd088}
+#cardJump:active,#cardFire:active{filter:brightness(1.3)}
 </style>
 </head>
 <body class="folding">
@@ -1198,6 +1334,13 @@ body.atHelm.touch #taskHint,body.atHelm.touch #say{max-width:46vw}
 <symbol viewBox="0 0 24 24" id="iX"><path d="M5 5l14 14M5 19 19 5"/></symbol>
 <symbol viewBox="0 0 24 24" id="iArrow"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
 <symbol viewBox="0 0 24 24" id="iWind"><path d="M2 9h11c6 0 3-9-1-5M3 13h16c5 0 3-8 0-5M7 17h7c4 0 2 7-1 4"/></symbol>
+<symbol viewBox="0 0 24 24" id="iCard"><path d="M2 4.5h20v15H2zM13 8v8M5 15l2.5-3 3 3M16 8h3v3h-3zM16 15h3"/><circle cx="6" cy="9" r=".64"/></symbol>
+<symbol viewBox="0 0 24 24" id="iGlass"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l6 6M5 12h2.7l2-5 2.4 7 1.6-4H16"/></symbol>
+<symbol viewBox="0 0 24 24" id="iCamera"><path d="M2 7h5l1.5-3h7L17 7h5v13H2z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol viewBox="0 0 24 24" id="iPlay"><path d="M6 3.5 20 12 6 20.5z" fill="currentColor"/></symbol>
+<symbol viewBox="0 0 24 24" id="iHold"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></symbol>
+<symbol viewBox="0 0 24 24" id="iBacktime"><path d="m3 4 .2 6 5-2M3.5 10A9 9 0 1 1 5 17M12 7v5l3 2"/></symbol>
+<symbol viewBox="0 0 24 24" id="iNext"><path d="m9 5 7 7-7 7"/></symbol>
 </defs></svg>
 <section id="title">
   <div class="cover">
@@ -1214,6 +1357,7 @@ body.atHelm.touch #taskHint,body.atHelm.touch #say{max-width:46vw}
       <p id="slowNote">Still waiting? Open Deckle directly in a browser with JavaScript and WebGL 2 enabled.</p>
       <p hidden class="noGraphics" id="bootMessage" role="alert"></p>
       <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
+      <button class="secondary" id="openCards" title="Play, rewind and take over three short flights"><svg><use href="#iCard"/></svg>Postcards</button>
       <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
       <button class="secondary" id="guide"><svg><use href="#iBook"/></svg>How to play</button>
     </div>
@@ -1473,6 +1617,60 @@ body.atHelm.touch #taskHint,body.atHelm.touch #say{max-width:46vw}
     </div>
  </div>
 </section>
+<section id="postcards" aria-label="Living postcards" hidden>
+ <canvas id="cardInk" aria-hidden="true"></canvas>
+ <div class="cardHeader">
+    <div class="cardName">
+       <div class="cardTag"><span id="cardIssue"></span><i></i><span id="cardPlace"></span></div>
+       <h2 id="cardTitle"></h2>
+       <p id="cardTask"></p>
+    </div>
+    <div class="cardTools">
+       <button class="round" id="cardGlass" aria-label="Show physics" title="Show physics (T)" aria-pressed="false"><svg><use href="#iGlass"/></svg></button>
+       <button class="round" id="cardSound" aria-label="Mute sound"><svg><use href="#iSound"/></svg></button>
+       <button class="round" id="cardClose" aria-label="Back to title" title="Back to title (Esc)"><svg><use href="#iX"/></svg></button>
+    </div>
+ </div>
+ <div id="cardFacts" hidden></div>
+ <div id="cardResult" aria-live="polite"></div>
+ <div id="cardPlayfield">
+    <div id="cardStick" aria-label="Steer" hidden><b></b></div>
+    <button id="cardFire" hidden>Strike</button><button id="cardJump" hidden>Beat</button>
+ </div>
+ <div class="cardDeck">
+    <div class="cardNotes">
+       <div class="cardMeter"><div id="cardStars" aria-hidden="true"><i></i><i></i><i></i></div><span id="cardReading"></span></div>
+       <div id="cardPrompt"></div>
+    </div>
+    <div class="cardRail">
+       <span id="cardTicks"></span><input id="cardSeek" type="range" min="0" step="1" aria-label="Scrub flight"/>
+    </div>
+    <div class="cardButtons">
+       <div class="cardChange">
+          <button id="cardPrev" aria-label="Previous postcard" title="Previous postcard"><svg><use href="#iNext"/></svg></button>
+          <button id="cardPlay" class="round" aria-label="Pause" title="Pause (P)"><svg><use href="#iHold"/></svg></button>
+          <button id="cardNext" aria-label="Next postcard" title="Next postcard"><svg><use href="#iNext"/></svg></button>
+       </div>
+       <div class="cardClock"><b id="cardLabel"></b><span id="cardClock"></span></div>
+       <div class="cardExtras">
+          <button id="cardRewind" title="Rewind two seconds (hold R)" aria-label="Rewind"><svg><use href="#iBacktime"/></svg><span>Rewind</span></button>
+          <button id="cardPrint" title="Save or open a postcard" aria-label="Save or open a postcard"><svg><use href="#iCamera"/></svg><span>Postcard</span></button>
+       </div>
+       <button id="cardTake" class="go">Take over</button>
+    </div>
+ </div>
+ <div id="cardDrop" hidden>Open a Deckle postcard</div>
+</section>
+<dialog id="printDesk" class="sheet" aria-label="Postcard album">
+ <div class="row spread"><span class="cap">Living postcards</span><button id="printClose" class="round" aria-label="Close album"><svg><use href="#iX"/></svg></button></div>
+ <img id="printPhoto" hidden alt="Your frame from Deckle"/>
+ <p id="printLine" role="status">Folding the postcard…</p>
+ <div class="row" id="printOptions">
+    <button id="printSave" class="go">Save PNG</button><button id="printShare" class="alt">Copy link</button>
+    <button id="printOpen" class="alt">Open PNG</button><input type="file" id="printFile" accept=".png,image/png" hidden/>
+ </div>
+ <p class="fine">The picture holds your controls. Open the original PNG here to replay the flight or take over. Keep the file intact when sharing.</p>
+</dialog>
 <section id="routeView" hidden role="dialog" aria-label="Route replay">
   <div id="postDate" class="cap"></div>
   <button id="postReturn">Back to postcard</button>
@@ -5145,7 +5343,7 @@ function catchReflection(air){
 /* The skiff is the other fold of the same sheet. E launches or steps off.
    A second jump folds the hull into the glider until it meets the sea. */
 const skiff={wave:{}};
-const tideOpen=()=>!paperBird.borrowed&&isAdventure()&&trip.trial<0&&STAT.done>0;
+const tideOpen=()=>!paperBird.borrowed&&(isAdventure()||trip.kind==='postcard')&&trip.trial<0&&STAT.done>0;
 const isSailing=()=>P.state==='sail';
 const loftedSkiff=()=>skiff.airHull&&skiff.catching&&P.state==='air';
 const saltWater=(x,z)=>x*x+z*z>160*160&&waterAt(x,z)===0&&groundAt(x,z)<-.32;
@@ -5745,6 +5943,7 @@ function swiftPath(q,t,out={}){
 // overestimates the distance when the nearest edge runs diagonally.
 function swiftDistance(p,k,out){
  const v=fromSheet(p,k.x,k.y,k.z,out),t=v.u/p.span;
+ v.nearU=v.u;v.nearV=v.v;
  let d=0;
  if(t<0||t>1||Math.abs(v.v-t*p.sweep)>lerp(p.b0,p.b1,t)){
     d=Infinity;
@@ -5752,7 +5951,8 @@ function swiftDistance(p,k,out){
        const a=p.local[i],b=p.local[(i+1)&3];
        const x=b[0]-a[0],z=b[2]-a[2],u=v.u-a[0],w=v.v-a[2];
        const f=sat((u*x+w*z)/(x*x+z*z)),dx=u-x*f,dz=w-z*f;
-       d=Math.min(d,dx*dx+dz*dz);
+       const gap=dx*dx+dz*dz;
+       if(gap<d){d=gap;v.nearU=a[0]+x*f;v.nearV=a[2]+z*f;}
     }
  }
  return d+v.h*v.h;
@@ -7849,6 +8049,300 @@ function summary() {
   return `Deckle no. ${DAY.n}, ${DAY.label}\n${f.wind}. ${f.rain}.\nLamp lit in ${fmtTime(STAT.done)}, mostly ${upWords[bestWay()]}\n${bars}\nAscent · ${ways}\nLetters ${STAT.found.length}/${LETTERS.length}, matches struck ${STAT.struck}, grass burnt ${burntShare()}%\n${reg.map((s, i) => i ? s.replace(/^the /, '') : s).join(' > ')}`;
 }
 
+/* Rewind points for the short, playable postcards. These are local
+   objects, never imported or serialised. Restoring one keeps the original
+   closures on the lamps, ropes and parcels and their object identities.
+   Only the input tape leaves this browser. */
+function cardImpression(last){
+ const objects=[P,IN,P.air,skiff,skiff.wave,LAMPWICK,FEET,AIR,FLOW,...THINGS,...ROPES,...LETTERS];
+ for(const t of THINGS)if(t.b)objects.push(t.b);
+ const bodies=objects.map(q=>[q,{...q}]);
+ const plants=PLANTS.map(t=>[t.heat,t.wet,t.burning,t.hot,t.gone,t.goneT,t.grow,t.fuel,t.live,groupOn[t.group]]);
+ const trail=structuredClone({trip,STAT,journal,safe:P.safe});
+ const sequence=THINGS.slice(),fires=FIRES.slice(),plumes=PL.slice();
+ const hot=active.slice();
+ // The dry postcard forecasts affect only a small part of the grid.
+ // Include cold ash and residual plume height as well as active fires.
+ const cells=[];
+ for(let i=0;i<NC;i++){
+   if(cWet[i]===cWetMin[i]&&!flag[i]&&!scorched[i]&&!cFire[i]&&!cHeat[i]&&
+      !cHot[i]&&!cReach[i]&&!cChar[i]&&!cRest[i])continue;
+   cells.push(i,cWet[i],cFuel[i],cFire[i],cHeat[i],cHot[i],cChar[i],cRest[i],cReach[i],scorched[i],flag[i]);
+ }
+ const angle=leeAngle,shadow=last&&angle===last.angle?last.shadow:LEE.slice();
+ const time={clock,simClock,simAcc,thingAcc,lastLit,firesLit,burntCells};
+ const heat=currents.map(s=>s.heat);
+ const b=paperBird.flight;
+ const journey=b&&{...b,meet:b.meet.slice(),leads:b.leads.map(k=>({...k}))};
+ const mail=replyRecord();
+ return {angle,shadow,restore(){
+   for(const q of bodies){
+      const [dst,src]=q;
+      for(const k in dst)if(!Object.hasOwn(src,k))delete dst[k];
+      Object.assign(dst,src);
+   }
+   THINGS.length=0;THINGS.push(...sequence);
+   for(let j=0;j<PLANTS.length;j++){
+      const t=PLANTS[j];
+      [t.heat,t.wet,t.burning,t.hot,t.gone,t.goneT,t.grow,t.fuel,t.live,groupOn[t.group]]=plants[j];
+   }
+   const data=structuredClone(trail);
+   P.safe=data.safe;
+   Object.assign(trip,data.trip);Object.assign(STAT,data.STAT);journal=data.journal;
+   ({clock,simClock,simAcc,thingAcc,lastLit,firesLit,burntCells}=time);
+   readWeather(clock);leeAngle=angle;LEE.set(shadow);
+   flag.fill(0);scorched.fill(0);cWet.set(cWetMin);
+   cHeat.fill(0);cHot.fill(0);cFire.fill(0);cChar.fill(0);cRest.fill(0);cReach.fill(0);
+   for(let i=0;i<NC;i++)cFuel[i]=MATS[cMat[i]][0];
+   for(let j=0;j<cells.length;j+=11){
+     const i=cells[j];cWet[i]=cells[j+1];cFuel[i]=cells[j+2];cFire[i]=cells[j+3];cHeat[i]=cells[j+4];
+     cHot[i]=cells[j+5];cChar[i]=cells[j+6];cRest[i]=cells[j+7];cReach[i]=cells[j+8];
+     scorched[i]=cells[j+9];flag[i]=cells[j+10];
+   }
+   active=hot.slice();FIRES.length=0;FIRES.push(...fires);
+   // A call to buildPlumes would advance the rising air one extra tick.
+   for(const i of binsUsed)plumeBins[i].length=0;
+   PL.length=0;binsUsed=[];
+   for(const p of plumes)addPlume(...p);
+   for(let k=0;k<currents.length;k++)currents[k].heat=heat[k];
+   Object.assign(returnPost,mail);
+   if(b){
+      Object.assign(b,journey,{meet:journey.meet.slice(),leads:journey.leads.map(k=>({...k}))});
+      spreadWings(b);
+   }
+ }};
+}
+
+/* A living postcard plays the actual island at 120 Hz. The tape contains
+   controls. There is no recorded position, score, scenery, or save data.
+   Each set has a fixed departure, camera direction and Weather No. 1. */
+const postcardActs=[
+ {id:'wing',place:'Pale Finch',name:'A brush of wings',goal:'Catch the gold swift on a wingtip.',
+  length:1680,cue:884,pilot:t=>cardWord(t<53?-1:0,t<636?1:0,t===1020)},
+ {id:'fire',place:'The Flue',name:'One match',goal:'Ride the rising heat up 70 metres.',
+  length:2160,cue:558,
+  pilot:t=>cardWord(0,0,t===720||t===746,t===119||t===142)},
+ {id:'sea',place:'Glasswake Sound',name:'Three skips',goal:'Jump three crests and glide back to sea.',
+  length:1680,cue:136,
+  pilot:t=>cardWord(0,0,[320,396,746,822,1110,1186].includes(t))}
+];
+function cardWord(x=0,y=0,jump=false,use=false,run=false){
+ const axis=v=>Math.round(clamp(v,-1,1)*15)&31;
+ return axis(x)|(axis(y)<<5)|(jump?1024:0)|(use?2048:0)|(run?4096:0);
+}
+function cardAxis(a){return ((a&15)-(a&16))/15;}
+function stagePostcard(id){
+ WX=makeWeather('2026-12-25');
+ simClock=burntCells=0;
+ resetRun();freshJournal();trip.kind='postcard';
+ if(id==='fire'){
+    clock=STAT.t=186;readWeather(clock);castLee(true);
+    const x=-4.22,z=-115.64;
+    Object.assign(P,{x,y:groundAt(x,z)+.002,z,yaw:-2.54});
+    for(let i=0;i<12;i++)oneStep();
+    IN.cam=-3.11;IN.pitch=.05;
+ }else if(id==='sea'){
+    const yaw=-.35;
+    STAT.done=1;IN.cam=yaw;
+    Object.assign(P,{x:190,z:310,yaw,vx:-Math.sin(yaw)*12,vz:-Math.cos(yaw)*12});
+    setSail(true);
+ }else{
+    for(let i=0;i<12;i++)oneStep();
+    paperBird.borrowed=true;
+    shiftHeron({tail:1,port:1,starboard:1,neck:1});
+    standAtFinch('heart');Object.assign(unsent,{mask:7,solved:true});
+    leavePerch();skipWingRise();
+ }
+}
+function drivePostcard(id,t,word){
+ IN.x=cardAxis(word);IN.y=cardAxis(word>>>5);
+ IN.jump=(word>>10)&1;IN.use=0;IN.sprint=false;
+ IN.gust=IN.slash=IN.drop=IN.grab=0;
+ if(id==='sea'){
+    // Race trim. The sail stays full unless you brake. Once airborne
+    // Tuck leans into the dive to meet the next crest.
+    IN.cam=skiff.course;IN.pitch=.04;
+    if(IN.y>=0)IN.y=1;
+    IN.sprint=true;
+ }else if(id==='fire'){
+    IN.cam=t<265?-3.11:-2.54;IN.pitch=.05;
+    IN.sprint=!!(word&4096);IN.use=(word>>11)&1;
+ }
+ oneStep();
+}
+function scorePostcard(id,n,s){
+ const before=s.stamps;
+ if(id==='wing'){
+    const b=paperBird.flight,k=b.leads[0];
+    s.nearest=Math.min(s.nearest,k.dist);
+    if(!s.stamps&&returnPost.mask&1){
+       s.side=k.page?.side||0;
+       s.stamps=returnPost.tips&1?3:k.page?.name.endsWith('2')?2:1;
+       s.contact=k.dist;
+    }
+ }else if(id==='fire'){
+    s.high=Math.max(s.high,P.y-s.base);
+    s.lift=Math.max(s.lift,P.air.fire||0);
+    s.stamps=s.high>=70?3:s.high>=36?2:s.high>=10?1:0;
+    if(!s.spark&&burntCells)s.spark=n;
+ }else{
+    if(skiff.catching){
+       if(!s.off)s.off=n;
+       if(P.state==='glide')s.open=true;
+       s.air+=Math.hypot(P.x-P.px,P.z-P.pz);
+    }else if(s.off){
+       if(isSailing()&&s.open&&s.crest)s.stamps=Math.min(3,s.stamps+1);
+       s.off=0;s.open=false;
+    }
+    if(skiff.catching)s.crest=skiff.crestFlight;
+    s.speed=Math.max(s.speed,skiff.speed);
+ }
+ if(s.stamps!==before)s.hit=n;
+}
+const postcardGap=60;
+function makePostcard(index=0,recording){
+ const act=postcardActs[index],{id,length}=act;
+ stagePostcard(id);
+ const keys=[],path=new Float32Array((length+1)*3);
+ const words=recording?recording.slice():Uint16Array.from({length},(_,i)=>act.pilot(i));
+ const score={stamps:0,base:P.y,high:0,lift:0,nearest:Infinity,hit:-999,speed:0,spark:0,off:0,air:0};
+ let tick=0,farthest=0,ghost=null;
+ function ink(){
+    const q=paperBird.flight||P,i=tick*3;
+    path[i]=q.x;path[i+1]=q.y;path[i+2]=q.z;
+    if(tick%postcardGap===0){
+       const k=tick/postcardGap;
+       if(!keys[k])keys[k]={state:cardImpression(keys[k-1]?.state),score:{...score}};
+    }
+ }
+ function advanceCard(){
+    if(tick===length)return;
+    drivePostcard(id,tick,words[tick]);
+    tick++;
+    scorePostcard(id,tick,score);ink();farthest=Math.max(farthest,tick);
+ }
+ function seek(target){
+    target=clamp(Math.round(target)||0,0,length);
+    const k=Math.min(keys.length-1,Math.floor(target/postcardGap));
+    if(target<tick||k*postcardGap>tick){
+       const frame=keys[k];
+       frame.state.restore();
+       for(const key of Object.keys(score))delete score[key];
+       Object.assign(score,frame.score);
+       tick=k*postcardGap;
+    }
+    while(tick<target)advanceCard();
+ }
+ function branch(){
+    if(tick<farthest)ghost={start:tick,end:farthest,path:path.slice(0,(farthest+1)*3)};
+    farthest=tick;keys.length=Math.floor(tick/postcardGap)+1;words.fill(0,tick);
+ }
+ function drive(word){
+    if(tick===length)return;
+    if(tick<farthest)branch();
+    words[tick]=word;
+    advanceCard();
+ }
+ ink();
+ return {act,index,words,path,score,seek,branch,drive,advance:advanceCard,
+   get tick(){return tick;},get ghost(){return ghost;},get farthest(){return farthest;}};
+}
+
+/* Pocket-sized input tape. Small packets interleave verbatim stick
+   samples and long holds. Each control word has two signed 5-bit axes,
+   jump, match and run. Five-bit -16 and the top three bits are reserved.
+   No object deserialisation. Max allocation is one known scene duration. */
+const cardTapeLimit=4608,cardPngLimit=16*1024*1024;
+function cardCrc(bytes,start=0,end=bytes.length){
+ let c=-1;
+ for(let i=start;i<end;i++){
+    c^=bytes[i];
+    for(let b=0;b<8;b++)c=(c>>>1)^(c&1?0xedb88320:0);
+ }
+ return (~c)>>>0;
+}
+function packCard(index,words,shutter=0){
+ const n=words.length,bytes=[68,75,1,index,n&255,n>>8,shutter&255,shutter>>8];
+ const emit=v=>bytes.push(v&255,v>>8);
+ const hold=i=>i+1<n&&words[i]===words[i+1];
+ for(let i=0;i<n;){
+    let j=i+1;
+    if(hold(i)){
+       while(j<n&&words[j]===words[i]&&j-i<128)j++;
+       bytes.push(127+j-i);emit(words[i]);
+    }else{
+       while(j<n&&!hold(j)&&j-i<128)j++;
+       bytes.push(j-i-1);
+       for(let k=i;k<j;k++)emit(words[k]);
+    }
+    i=j;
+ }
+ const crc=cardCrc(bytes);
+ return Uint8Array.from([...bytes,crc>>>24,crc>>>16,crc>>>8,crc]);
+}
+function unpackCard(bytes){
+ if(!(bytes instanceof Uint8Array)||bytes.length<15||bytes.length>cardTapeLimit)return null;
+ if(bytes[0]!==68||bytes[1]!==75||bytes[2]!==1)return null;
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const index=bytes[3],length=view.getUint16(4,true),shutter=view.getUint16(6,true);
+ const end=bytes.length-4;
+ if(postcardActs[index]?.length!==length||shutter>length||view.getUint32(end)!==cardCrc(bytes,0,end))return null;
+ const words=new Uint16Array(length);
+ let n=0,p=8;
+ while(p<end){
+    const tag=bytes[p++],repeat=tag>=128,total=(tag&127)+1;
+    if(n+total>length||p+(repeat?2:total*2)>end)return null;
+    const count=repeat?1:total;
+    for(let i=0;i<count;i++){
+       const v=view.getUint16(p,true);p+=2;
+       if((v&57344)||(v&31)===16||((v>>>5)&31)===16)return null;
+       if(repeat){words.fill(v,n,n+total);n+=total;}
+       else words[n++]=v;
+    }
+ }
+ return n===length?{index,words,shutter}:null;
+}
+function cardLinkCode(bytes){
+ return btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+}
+function readCardCode(code){
+ if(typeof code!=='string'||code.length>cardTapeLimit*4/3||!/^[A-Za-z0-9_-]+$/.test(code))return null;
+ try{return unpackCard(Uint8Array.from(atob(code.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0)));}
+ catch{return null;}
+}
+// PNG ancillary chunk deCk. Image viewers can skip it. The game never
+// decodes or displays someone else's pixels, even when given a huge IHDR.
+const postcardPngHeader=[137,80,78,71,13,10,26,10];
+function stampPng(png,tape){
+ const chunk=new Uint8Array(12+tape.length),view=new DataView(chunk.buffer);
+ view.setUint32(0,tape.length);chunk.set([100,101,67,107],4);chunk.set(tape,8);
+ view.setUint32(8+tape.length,cardCrc(chunk,4,8+tape.length));
+ const out=new Uint8Array(png.length+chunk.length);
+ // Keep all IDAT chunks contiguous, immediately before our private chunk.
+ out.set(png.subarray(0,-12),0);out.set(chunk,png.length-12);out.set(png.subarray(-12),out.length-12);
+ return out;
+}
+function readCardPng(png){
+ if(!(png instanceof Uint8Array)||png.length<57||png.length>cardPngLimit||
+    postcardPngHeader.some((b,i)=>png[i]!==b))return null;
+ const view=new DataView(png.buffer,png.byteOffset,png.byteLength);
+ let tape=null,image=false;
+ for(let p=8,n=0;p+12<=png.length&&n<4096;n++){
+    const size=view.getUint32(p),end=p+8+size;
+    if(end+4>png.length)return null;
+    const kind=view.getUint32(p+4);
+    if(p===8&&(kind!==0x49484452||size!==13))return null; // IHDR
+    if(kind===0x49444154)image=true; // IDAT
+    if(kind===0x6465436b){
+       if(tape||size>cardTapeLimit||view.getUint32(end)!==cardCrc(png,p+4,end))return null;
+       tape=png.subarray(p+8,end);
+    }
+    if(kind===0x49454e44)return image&&size===0&&end+4===png.length&&tape?unpackCard(tape):null;
+    p=end+4;
+ }
+ return null;
+}
+
 /* The postcard, route film and sky lanterns all honour the same breaks.
    A rescue should never become an invented flight across the water. */
 const breakInTrack=(p,q)=>q[4]||Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])>25;
@@ -9551,7 +10045,7 @@ function pushTree(mesh,tree){
 }
 function placeTrees(){
  canopyMotion.value=CALM?.16:1;
- canopyLens.value=mode==='play'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1:0;
+ canopyLens.value=mode==='play'||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1:0;
  camera.updateMatrixWorld();
  treeClip.setFromProjectionMatrix(treeMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
  const p=camera.position,range=(TOUCHY?42:60)*Q.far;
@@ -9726,7 +10220,7 @@ const fallLeaves=(()=>{
    }
  }
  function draw(dt,t){
-   m.visible=mode==='play'||mode==='photo'||mode==='ferry'||mode==='delivery';
+   m.visible=mode==='play'||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery';
    if(!m.visible)return;
    if(dt>0){
       aroundEye(dt);shake(dt);
@@ -10315,15 +10809,100 @@ function makeWindAtlas(capacity=160,segments=19){
 }
 
 /* ---------- flame, smoke, scraps, rain and visible wind ---------- */
-const flames = (() => {
-  const g = new THREE.InstancedBufferGeometry(), p = [], c = [], L = [[.44, 1.3, 0, 0xc92f22, 0xf04a2a], [.3, .92, .06, 0xf2701f, 0xff9433], [.16, .55, .12, 0xffc23f, 0xffe58a]];
-  for (const [w, h, z, a, b] of L) { p.push(0, 0, z, 0, h, z, -w, h * .34, z, 0, 0, z, w, h * .34, z, 0, h, z); const A = lin(a), B = lin(b); c.push(...A, ...A, ...A, ...B, ...B, ...B); }
-  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); const n = 1500; g.setAttribute('iP', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('iS', new THREE.InstancedBufferAttribute(new Float32Array(n), 1).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0;
-  const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexColors: true, uniforms: { ...U, fogColor: { value: scene.fog.color }, fogNear: { get value() { return scene.fog.near; } }, fogFar: { get value() { return scene.fog.far; } } }, vertexShader: `attribute vec4 iP;attribute float iS;uniform float uTime;uniform vec3 uWind;varying vec3 vC;varying float vF;float hs(float n){return fract(sin(n*91.7)*43758.5);}
-  void main(){float st=floor(uTime*11.+iS*7.),a=hs(iS+st*.13),b=hs(iS*3.+st*.29),h=position.y;vec3 p=iP.xyz;vec3 d=cameraPosition-p;d.y=0.;d=normalize(d);vec3 r=vec3(d.z,0.,-d.x);float s=iP.w;p+=r*(position.x*(.85+.3*b)+h*h*(a-.5)*.42)*s+vec3(0.,h*(.72+.6*a),0.)*s+d*position.z*s;p.xz+=uWind.xy*uWind.z*.055*h*h*s;vC=color;vec4 v=viewMatrix*vec4(p,1.);vF=-v.z;gl_Position=projectionMatrix*v;}`, fragmentShader: `varying vec3 vC;varying float vF;uniform vec3 fogColor;uniform float fogNear,fogFar;void main(){gl_FragColor=vec4(mix(vC*1.12,fogColor,smoothstep(fogNear,fogFar,vF)*.6),1.);
-  #include <colorspace_fragment>
-  }` });
-  const q = new THREE.Mesh(g, m); q.frustumCulled = false; scene.add(q); return q;
+/* Cut each flame from folded strips. A hot crease joins the darker
+   folds, and two scraps of gold rise with the same wind. The shape is
+   driven by the instance seed and clock to survive a rewind. */
+const flames=(()=>{
+ const g=new THREE.InstancedBufferGeometry(),vertices=[],tints=[];
+ function fold(rows,z,palette){
+    const l=[],m=[],r=[];
+    const [left,hot,right,top]=palette.map(lin);
+    const tri=(a,b,c,x,y,w)=>{
+       vertices.push(...a,...b,...c);tints.push(...x,...y,...w);
+    };
+    for(const [y,centre,w,rise] of rows){
+       l.push([centre-w,y+rise,z]);r.push([centre+w,y-rise,z+.006]);m.push([centre+w*.1,y,z+.24*w]);
+    }
+    for(let i=1;i<rows.length;i++){
+       const cap=i===rows.length-1,h=cap?top:hot;
+       tri(l[i-1],m[i-1],l[i],left,hot,cap?top:left);
+       tri(m[i-1],r[i-1],r[i],hot,right,cap?top:right);
+       if(!cap){
+          tri(l[i],m[i-1],m[i],left,hot,h);
+          tri(m[i],m[i-1],r[i],h,hot,right);
+       }
+    }
+ }
+ fold([[-.18,0,.17,0],[.23,0,.376,.01],[.58,-.03,.245,-.108],[.84,.03,.146,.061],[1.37,-.087,0,0]],
+    0,[0xd82f21,0xff862b,0xf24920,0xff6224]);
+ fold([[-.08,-.066,.122,.02],[.247,-.19,.194,-.03],[.86,-.424,0,0]],
+    .069,[0xe54f22,0xffaf32,0xff7020,0xff6e23]);
+ fold([[-.105,.04,.126,0],[.312,.185,.172,.084],[.714,.451,0,0]],
+    .088,[0xff8521,0xffbb3a,0xff511e,0xff8b24]);
+ fold([[-.12,.005,.127,0],[.197,-.013,.23,-.018],[.36,-.04,.127,.075],[.924,.12,0,0]],
+    .154,[0xff9728,0xffec72,0xffbd33,0xffad23]);
+ fold([[-.136,0,.069,0],[.168,.026,.116,.03],[.52,-.034,0,0]],
+    .225,[0xffdb5c,0xfff5ae,0xffed87,0xffd652]);
+ const ink=lin(0xffe779);
+ for(const j of [1,2]){
+    vertices.push(-.016,0,j,0,-.048,j,.016,0,j,.016,0,j,0,.06,j,-.016,0,j);
+    for(let i=0;i<6;i++)tints.push(...ink);
+ }
+ g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+ g.setAttribute('color',new THREE.Float32BufferAttribute(tints,3));
+ const n=1500;
+ g.setAttribute('iP',new THREE.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(THREE.DynamicDrawUsage));
+ g.setAttribute('iS',new THREE.InstancedBufferAttribute(new Float32Array(n),1).setUsage(THREE.DynamicDrawUsage));
+ g.instanceCount=0;
+ const m=new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexColors:true,
+   uniforms:{...U,fogColor:{value:scene.fog.color},fogNear:{get value(){return scene.fog.near;}},fogFar:{get value(){return scene.fog.far;}}},
+   vertexShader:`
+    attribute vec4 iP;
+    attribute float iS;
+    uniform float uTime;
+    uniform vec3 uWind;
+    varying vec3 vC;
+    varying float vF;
+    void main(){
+       vec3 p=iP.xyz;
+       vec3 d=cameraPosition-p;
+       d.y=0.;
+       d/=max(.0001,length(d));
+       vec3 r=vec3(d.z,0.,-d.x);
+       float s=iP.w;
+       float a=sin(iS*71.13+uTime*7.8),b=sin(iS*39.76-uTime*12.34);
+       float phase=sin(2.91*iS-uTime*4.29);
+       float h=position.y;
+       vec3 local;
+       if(position.z>.9){
+          float t=fract(iS*19.41+position.z*.527+uTime*(.51+.034*sin(iS)));
+          float scale=(1.-smoothstep(.6,1.,t))*(1.+.28*b);
+          float drift=sin(t*4.+iS*2.1)*.23+.42*sin(iS+position.z*3.);
+          local=r*(drift+position.x*scale)+vec3(0.,.5+t*(1.7+.66*sin(iS*4.3))+h*scale,0.);
+          local.xz+=uWind.xy*uWind.z*(.035+.21*t*t);
+          vC=color;
+       }else{
+          float height=.93+.12*a+.09*b+.085*phase;
+          float sway=.081*phase+.068*sin(5.*h-uTime*9.+iS*4.7);
+          local=r*(position.x*(.89-.085*b)+h*h*sway)+vec3(0.,h*height,0.)+d*position.z;
+          local.xz+=uWind.xy*uWind.z*.045*max(0.,h)*(.7+.3*h);
+          vC=color*(1.04+.086*b);
+       }
+       vec4 v=viewMatrix*vec4(p+local*s,1.);
+       vF=-v.z;gl_Position=projectionMatrix*v;
+    }`,
+   fragmentShader:`
+    varying vec3 vC;
+    varying float vF;
+    uniform vec3 fogColor;
+    uniform float fogNear,fogFar;
+    void main(){
+       gl_FragColor=vec4(mix(vC,fogColor,smoothstep(fogNear,fogFar,vF)*.65),1.);
+       #include <colorspace_fragment>
+    }`
+ });
+ const mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;scene.add(mesh);
+ return mesh;
 })();
 function layFlames() {
   const P0 = flames.geometry.attributes.iP, S0 = flames.geometry.attributes.iS; let n = 0; const put = (x, y, z, s, k) => { if (n >= 1500 || s < .05) return; P0.setXYZW(n, x, y, z, s); S0.setX(n++, k); }, cx = camera.position.x, cz = camera.position.z;
@@ -10344,7 +10923,7 @@ const smokes = [], smokeMesh = (() => {
   const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), 150); m.frustumCulled = false; for (let i = 0; i < 150; i++) m.setColorAt(i, tmpA.set(0xffffff)); scene.add(m); return m;
 })(), ROLL = new THREE.Quaternion(), ZV = new THREE.Vector3(0, 0, 1);
 const BITK = { ash: { c: [0x2d2624, 0x4a3f3a, 0x15100f], s: .13, l: 3.2, g: 1.2, d: 1.6, v: 1.6 }, scrap: { c: [INK.paper, INK.cream, 0xe9d3a4], s: .16, l: 2, g: 5, d: 2.2, v: 3.4 }, drop: { c: [0xe9fbfa, 0x9adfe0, 0x67bfc9], s: .12, l: .9, g: 15, d: .4, v: 4.6 }, spout: { c: [0xffffff, 0xd9f1f2, 0x9adfe0], s: .42, l: 1.9, g: 9, d: .5, v: 8.5 }, ember: { c: [0xff8a2a, 0xffd25a, 0xff5a26], s: .1, l: 2.4, g: -1, d: 1.2, v: .8 }, dust: { c: [0xe8d2a6, 0xd9b98a], s: .1, l: .6, g: 4, d: 2, v: 1.4 }, star: { c: [0xfff3c4, 0xffd25a, INK.rose], s: .2, l: 1.8, g: -.6, d: 1.6, v: 3 } };
-function puff(x, y, z, n, type) { const K = BITK[type]; if (type === 'spout') { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = .6 + Math.random() * 1.6; BITS.push({ x, y, z, vx: Math.cos(a) * v, vy: K.v * (.7 + Math.random() * .5), vz: Math.sin(a) * v, K, t: 0, l: K.l, s: K.s * (.5 + Math.random()), c: K.c[i % 3], r: Math.random() * 6, w: 4, type: 'drop' }); } return; } for (let i = 0; i < n && BITS.length < 455; i++) { const a = Math.random() * TAU, u = Math.random(), v = K.v * (.4 + u); BITS.push({ x, y, z, vx: Math.cos(a) * v * .7, vy: v * (.3 + Math.random() * .8), vz: Math.sin(a) * v * .7, K, t: 0, l: K.l * (.6 + Math.random() * .7), s: K.s * (.6 + Math.random() * .8), c: K.c[Math.floor(Math.random() * K.c.length)], r: Math.random() * 6, w: (Math.random() - .5) * 9, type }); } }
+function puff(x, y, z, n, type) { if(mode==='postcard'&&cardDesk.seeking)return;const K = BITK[type]; if (type === 'spout') { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = .6 + Math.random() * 1.6; BITS.push({ x, y, z, vx: Math.cos(a) * v, vy: K.v * (.7 + Math.random() * .5), vz: Math.sin(a) * v, K, t: 0, l: K.l, s: K.s * (.5 + Math.random()), c: K.c[i % 3], r: Math.random() * 6, w: 4, type: 'drop' }); } return; } for (let i = 0; i < n && BITS.length < 455; i++) { const a = Math.random() * TAU, u = Math.random(), v = K.v * (.4 + u); BITS.push({ x, y, z, vx: Math.cos(a) * v * .7, vy: v * (.3 + Math.random() * .8), vz: Math.sin(a) * v * .7, K, t: 0, l: K.l * (.6 + Math.random() * .7), s: K.s * (.6 + Math.random() * .8), c: K.c[Math.floor(Math.random() * K.c.length)], r: Math.random() * 6, w: (Math.random() - .5) * 9, type }); } }
 const BA = {};
 function drawBits(dt) {
   let n = 0; for (let i = BITS.length - 1; i >= 0; i--) { const b = BITS[i]; b.t += dt; if (b.t > b.l) { BITS.splice(i, 1); continue; } const K = b.K, k = Math.exp(-K.d * dt); let wx = SKY.dx * SKY.u * .5, wz = SKY.dz * SKY.u * .5, wy = 0; if (b.type === 'ember' && (i & 3) === (frameNo & 3)) { airAt(b.x, b.y, b.z, BA); b.ax = BA.x; b.ay = BA.y; b.az = BA.z; } if (b.ax !== undefined) { wx = b.ax; wy = b.ay * .8; wz = b.az; } if (b.type === 'drop') wx = wz = 0; b.vx = wx + (b.vx - wx) * k; b.vz = wz + (b.vz - wz) * k; b.vy = wy + (b.vy - wy) * k - K.g * dt; b.x += (b.vx + (b.type === 'drop' ? 0 : Math.sin(b.t * 6 + b.r) * .5)) * dt; b.y += b.vy * dt; b.z += b.vz * dt; E3.set(b.r + b.t * b.w, b.r * 2, b.t * b.w * .7); Q4.setFromEuler(E3); const s = b.s * Math.min(1, (b.l - b.t) * 3); M4.compose(V3.set(b.x, b.y, b.z), Q4, S3.setScalar(s)); bitMesh.setMatrixAt(n, M4); bitMesh.setColorAt(n++, tmpA.set(b.c)); if (n >= 460) break; }
@@ -12432,6 +13011,7 @@ function noise(dur, vol, type, f0, f1, q = 1, at = 0) { const t = AC.currentTime
 function tone(f0, f1, dur, vol, type = 'sine', at = 0, wet = 0) { const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0004, t + dur); o.connect(g); g.connect(OUT); if (wet) g.connect(WET); o.start(t); o.stop(t + dur + .05); }
 const tine = (f, vol, at = 0, len = 1.5) => { tone(f, f, len, vol, 'sine', at, 1); tone(f * 2.005, f * 2.005, len * .5, vol * .22, 'sine', at, 1); tone(f * 6.27, f * 6.27, .09, vol * .26, 'sine', at); };
 function sfx(n, x, y, z, k = 1) {
+  if(mode==='postcard'&&cardDesk.seeking)return;
   if (!AC || muted || AC.state !== 'running') return; let v = k; if (x !== undefined) { const d = Math.hypot(x - P.x, y - P.y, z - P.z); v *= 1 / (1 + d * d / 90); if (v < .015) return; } const r = .92 + Math.random() * .16;
   switch (n) {
     case 'sail':
@@ -15735,6 +16315,7 @@ function drawMatchArc(t){
 const handCamera={position:new THREE.Vector3(),target:new THREE.Vector3(),forward:new THREE.Vector3(),
   released:-10,pitch:0,thread:false};
 onMatchCast=()=>{
+  if(mode==='postcard')return;
   const h=handCamera;
   h.released=clock;h.pitch=IN.pitch;
   h.thread=stitchAim.frame?.contact==='string';
@@ -16982,7 +17563,7 @@ const drawWash=(()=>{
  }
  function fract(x){return x-Math.floor(x);}
  return dt=>{
-   const art=mode==='play'||mode==='photo'||mode==='pause';
+   const art=mode==='play'||mode==='postcard'||mode==='photo'||mode==='pause';
    const boat=art&&isSailing();
    const t=clock,change=t-last;
    if(change<0||change>.32||!art){
@@ -17048,6 +17629,169 @@ function drawBigMap(cv, upto) {
   /* the day's wind, as an arrow */
   { const a = card?.wind??WX.wind[0].a, x = S * .09, y = S * .09, r = 34 * u; c.save(); c.translate(x, y); c.rotate(a); c.strokeStyle = c.fillStyle = '#23375f'; c.lineWidth = 4 * u; c.beginPath(); c.moveTo(-r, 0); c.lineTo(r * .7, 0); c.stroke(); c.beginPath(); c.moveTo(r, 0); c.lineTo(r * .45, -r * .3); c.lineTo(r * .45, r * .3); c.fill(); c.restore(); c.font = `italic ${Math.round(19 * u)}px Book,Georgia,serif`; c.fillStyle = '#23375f'; c.textAlign = 'center'; c.fillText('first wind', x, y + r * 1.55); }
 }
+
+/* The camera is a function of the sheet and the playhead. It can go
+   backwards and cut to a new time without waiting for a spring to settle. */
+function cardShot(a){
+ const {id}=a.act,t=a.tick*STEP,aspect=camera.aspect;
+ const narrow=1-ss(.41,1.25,aspect);
+ const motion=CALM?0:1;
+ let fov,roll=0,aim,eye;
+ if(id==='wing'){
+    const b=paperBird.flight,side=-Math.sin(b.heading),along=Math.cos(b.heading);
+    const near=ss(3.07,8.12,t)*(1-ss(9.14,12.75,t))*motion;
+    const opening=(1-ss(0,4.82,t))*motion,out=ss(10.15,14,t)*motion;
+    const yaw=birdYaw(b)-.73*opening+.39*near+.48*out;
+    const lead=11+5*near,lateral=46*near;
+    const radius=(149-34*near+18*opening+24*out)*clamp(1.18/aspect,1,2.53);
+    const tilt=.47+.18*opening-.19*near+.12*out;
+    aim={x:b.x+along*lead+side*lateral,y:b.y+6,z:b.z-side*lead+along*lateral};
+    eye={x:aim.x+Math.sin(yaw)*radius*Math.cos(tilt),
+         y:aim.y+Math.sin(tilt)*radius,z:aim.z+Math.cos(yaw)*radius*Math.cos(tilt)};
+    roll=-b.roll*.14*motion;fov=56+3*out+6*narrow;
+ }else{
+    const sea=id==='sea',high=ss(2,33,P.y-a.score.base),inAir=sea?ss(.6,5.6,P.y):high;
+    const open=sea?ss(.1,3.7,t):ss(0,5.5,t);
+    const start=(1-open)*motion;
+    const yaw=sea?skiff.course+start*1.49-.165*motion*(1-start)+.47*ss(10,14,t)*motion:
+       -3.11+.91*start+(.29+1.46*high)*motion*ss(5,12,t);
+    const radius=(sea?9.86+.68*inAir-2.42*start:5.55+3.3*open+5.43*high)*(1+.59*narrow);
+    const tilt=sea?.22+.19*inAir-.115*start:.32+.16*open-.364*ss(1.05,13.06,P.y-a.score.base)+.042*high-.23*start;
+    const course=sea?skiff.course:-3.11;
+    const focus=sea?1.4-.43*start:1.44+high*.76;
+    const lead=sea?1.41:1.38*(1-high);
+    aim={x:P.x-Math.sin(course)*lead,y:P.y+focus,z:P.z-Math.cos(course)*lead};
+    const x=Math.sin(yaw)*Math.cos(tilt),y=Math.sin(tilt),z=Math.cos(yaw)*Math.cos(tilt);
+    const hit=rayHit(aim.x,aim.y,aim.z,x,y,z,radius+.36);
+    const d=Math.max(1.63,hit-.36);
+    eye={x:aim.x+x*d,y:aim.y+y*d,z:aim.z+z*d};
+    eye.y=Math.max(.6,groundAt(eye.x,eye.z)+.42,eye.y);
+    fov=(sea?58-5*start+3*inAir:55+3*high-8*start)+6*narrow;
+    roll=sea?-skiff.heel*.15*motion:0;
+ }
+ camera.position.set(eye.x,eye.y,eye.z);camera.lookAt(aim.x,aim.y,aim.z);camera.rotateZ(roll);
+ camera.fov=fov;camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+ CAM.tx=aim.x;CAM.ty=aim.y;CAM.tz=aim.z;
+ CAM.yaw=Math.atan2(eye.x-aim.x,eye.z-aim.z);
+ CAM.dist=Math.hypot(eye.x-aim.x,eye.z-aim.z,eye.y-aim.y);
+}
+function postcardLight(a){
+ const t=a.tick*STEP;
+ const sea=a.act.id==='sea',wing=a.act.id==='wing';
+ const glow=sea?.61:wing?.67:.35+.29*ss(5,14,t);
+ U.uSky0.value.lerp(tmpA.setHex(0xffdfa0),glow);
+ U.uSky1.value.lerp(tmpA.setHex(wing?0xffa581:sea?0xffbb88:0xffad75),glow*.65);
+ U.uSky2.value.lerp(tmpA.setHex(0x377fa4),.59);
+ scene.fog.color.copy(U.uSky0.value).lerp(U.uSky1.value,.21);
+ U.uSun.value.copy(wing?tmpSaffron.set(.36,.24,-.92):sea?tmpSaffron.set(.63,.24,-.79):tmpSaffron.set(.14,.56,.88)).normalize();
+ hemi.intensity=Math.max(1.24,hemi.intensity);
+ sun.intensity=Math.max(.846,sun.intensity);
+ if(sea)scene.fog.far=Math.max(scene.fog.far,492);
+}
+// Project the simulated path, wing and water surface into the same lens.
+// This ink lives on a separate sheet so it never obscures an exported photo.
+const cardPen=(()=>{
+ const cv=document.getElementById('cardInk'),g=cv.getContext('2d'),vec=new THREE.Vector3();
+ const flow=new Float32Array(6*32);
+ let width=0,height=0,dpr=0,dirty=false;
+ function dot(x,y,z){
+    vec.set(x,y,z).project(camera);
+    if(vec.z>1||vec.z< -1||!Number.isFinite(vec.x+vec.y))return null;
+    return [(vec.x+1)*width*.5,(1-vec.y)*height*.5];
+ }
+ function rule(points,color,weight,dash=[]){
+    g.beginPath();let live=false;
+    for(const q of points){
+       if(q){if(live)g.lineTo(q[0],q[1]);else g.moveTo(q[0],q[1]);}
+       live=!!q;
+    }
+    g.lineWidth=weight;g.strokeStyle=color;g.setLineDash(dash);g.stroke();g.setLineDash([]);
+ }
+ function ring(q,size,color,solid=false){
+    if(!q)return;
+    g.beginPath();g.arc(q[0],q[1],size,0,TAU);
+    if(solid){g.fillStyle=color;g.fill();}
+    else{g.lineWidth=1.65;g.strokeStyle=color;g.stroke();}
+ }
+ function point(p){return dot(p.x,p.y,p.z);}
+ function echo(a){
+    const v=a.ghost;
+    if(!v||a.tick<v.start||a.tick>v.end+125)return;
+    const tail=Math.max(v.start,a.tick-165),head=Math.min(v.end,a.tick+315),path=[];
+    const sample=i=>dot(v.path[i*3],v.path[i*3+1]+(a.index===0?1:.26),v.path[i*3+2]);
+    for(let i=tail;i<=head;i+=5)path.push(sample(i));
+    rule(path,'#102b4088',3.7,[2,7]);rule(path,'#9fffee',2.25,[2,7]);
+    const q=sample(Math.min(v.end,a.tick));
+    ring(q,7,'#18364588',true);ring(q,6,'#a6ffed');ring(q,2.5,'#eeffe2',true);
+ }
+ function feathers(){
+    const b=paperBird.flight,k=b.leads[0],v={};
+    let closest=null,d=Infinity;
+    for(const p of paperBird.pages){
+       if(!p.side)continue;
+       const pts=p.local.map(q=>point(sheetSpot(p,...q)));
+       pts.push(pts[0]);
+       rule(pts,k.page===p?'#ffcf45':'#fff7e3a3',k.page===p?2.5:1.12);
+       const wind=swiftDistance(p,k,v);
+       if(wind<d){d=wind;closest=point(sheetSpot(p,v.nearU,0,v.nearV));}
+    }
+    if(returnPost.mask&1)return;
+    const q=point(k),ink=d<=wingCall*wingCall?'#ffd455':'#fff3cc';
+    rule([closest,q],'#34222899',3.4,[4,5]);rule([closest,q],ink,1.7,[4,5]);
+    ring(closest,4,ink,true);ring(q,12,ink);ring(q,3,ink,true);
+ }
+ function lift(t){
+    for(let j=0;j<16;j++){
+       const d=j*2.4,r=1.95+(j%4)*.93,x=P.x+Math.cos(d)*r,z=P.z+Math.sin(d)*r;
+       const y=Math.max(P.y-9.7+1.28*(j%5),groundAt(x,z)+.46+(j%4));
+       const n=brushWind(flow,0,x,y,z,0,29,.078);
+       const curve=[];let hot=0;
+       for(let i=0;i<n;i++){
+          curve.push(dot(flow[i*6],flow[i*6+1],flow[i*6+2]));hot=Math.max(hot,flow[i*6+4]);
+       }
+       const amber=hot>.81;
+       rule(curve,amber?'#ffd558cb':'#f9ffff9e',amber?1.88:1.19);
+       const u=(t*.62+j*.343)%1;
+       ring(curve[Math.floor(u*29)],2.24,amber?'#ffdf65':'#ffffea',true);
+    }
+ }
+ function waves(){
+    const c=Math.cos(skiff.course),s=Math.sin(skiff.course);
+    for(let i=-1;i<=14;i++){
+       const line=[],u=i*1.38;
+       let y=0;
+       for(let k=-7;k<=7;k++){
+          const x=P.x-s*u+c*k,z=P.z-c*u-s*k;
+          const sea=seaLevel(x,z);
+          line.push(dot(x,sea+.049,z));if(k===0)y=sea;
+       }
+       const top=y>.171;
+       rule(line,top?'#ffda70e8':'#c1fbff94',top?2.4:1);
+    }
+    const q=dot(P.x,P.y+.18,P.z),w=dot(P.x,seaLevel(P.x,P.z)+.06,P.z);
+    rule([q,w],'#fff2ae',1.7,[2,4]);ring(w,5,'#ffe19d');
+ }
+ function drawCardInk(a,glass){
+    if(!glass&&!a.ghost&&!dirty)return;
+    const scale=Math.min(2,devicePixelRatio||1);
+    if(width!==innerWidth||height!==innerHeight||dpr!==scale){
+       width=innerWidth;height=innerHeight;dpr=scale;
+       cv.width=Math.round(width*dpr);cv.height=Math.round(height*dpr);
+       g.setTransform(dpr,0,0,dpr,0,0);
+    }
+    g.clearRect(0,0,width,height);
+    dirty=!!(glass||a.ghost);
+    if(!dirty)return;
+    g.lineJoin=g.lineCap='round';
+    if(glass){
+       if(a.index===0)feathers();
+       else if(a.index===1)lift(CALM?0:a.tick*STEP);
+       else waves();
+    }
+    echo(a);
+ }
+ return drawCardInk;
+})();
 
 /* Always paint the full route onto a fresh canvas, even mid-reveal. */
 function postcard(){
@@ -17221,6 +17965,7 @@ function readNote(m,reply=false){
  $('note').classList.add('on');noteT=reply?6:8.5;
 }
 function onLetter(L){
+ if(mode==='postcard')return;
  const m=mailFor(L.id);
  if(isAdventure())trip.focus=m.id;
  else if(trip.focus===m.id)trip.focus='lamp';
@@ -17233,6 +17978,7 @@ onPost=m=>{
  else if(festivalReady()&&!journal.seen)pendingFestival=3.6;
 };
 onVent=(v,source)=>{
+ if(mode==='postcard')return;
  const q=v.site;puff(q.x,q.y+.6,q.z,28,'ember');
  if(v.site===GRATE){said.grate=1;sayT=0;$('say').classList.remove('on');}
  if(source==='coat'){puff(P.x,P.y+1,P.z,11,'scrap');say('The grate took the flame from your coat.',3.2);}
@@ -17567,6 +18313,7 @@ function noiseOfCut(){
 
 
 onSkiff=event=>{
+ if(mode==='postcard')return;
  if(event==='set'||event==='catch'){
    CAM.idle=.94;letter.open=0;skiff.chase=.81;regionTime=0;prevRegion=niceRegion();
    if(event==='set'){sayT=0;$('say').classList.remove('on');$('say').textContent='';sayLast='';saveRun();}
@@ -17575,12 +18322,14 @@ onSkiff=event=>{
  }
 };
 onLandfall=q=>{
+ if(mode==='postcard')return;
  saveRun();sfx('pick');
  if(q.id==='rook')return;
  if(q.id)say('Follow the path up to the post to open a flight.',3.65);
  else say(q.name+' is on your sea chart.',2.65);
 };
 onStation=q=>{
+ if(mode==='postcard')return;
  saveRun();sfx('pick');puff(P.x,P.y+.96,P.z,14,'star');
  say('The Nightjar can now fly to '+q.name+'.',seaCalls.has(q.id)?2.32:4);
 };
@@ -17664,6 +18413,7 @@ onCrease=b=>{
  }
 };
 onWingEvent=(k,q)=>{
+ if(mode==='postcard'){if(k==='stroke'&&!cardDesk.seeking)goWingEvent(k);return;}
  if(k==='letter'){
     const n=countSeals(unsent.mask);
     if(CAM.bearing)CAM.bearing=null;
@@ -17766,6 +18516,7 @@ function pagePip(){
    <button class="alt" data-finch="pip" aria-pressed="${home}">${home?'Let Pip rest':'Bring Pip along'}</button></div>`;
 }
 onReturnPost=(type,k,tip)=>{
+ if(mode==='postcard')return;
  if(type==='collect'){
     const q=k.flock;
     sayT=sayGap=0;$('say').classList.remove('on');sayLast='';
@@ -19111,7 +19862,7 @@ bindFlightLook(renderer.domElement);
 /* The title, journey, film, trial and pause screens share one renderer.
    Only the play state advances the simulation or the race clock. */
 const show=(id,on)=>{$(id).hidden=!on;};
-const screens={ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
+const screens={postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
 let pausedAt=0,filmT=0,filmStart=0,mapT=0,afterDark=0,filmMusic=false,recordMessage='';
 let photoOrigin='play',photoCam;
 const isFilm=()=>mode==='ignite'||mode==='festival'||mode==='delivery';
@@ -19259,6 +20010,7 @@ function startFilm(name){
  if(name!=='delivery')sfx('lamp');
 }
 onLamp=()=>{
+ if(mode==='postcard')return;
  freezePostcard();
  if(isAdventure()){
   trip.focus=STAT.found.find(inBag)||MAIL.find(m=>!completed(m.id))?.id||'none';
@@ -20203,6 +20955,100 @@ $('callBack').onclick=()=>leaveCall();
 $('callAgain').onclick=()=>beginCall();
 $('callSkip').onclick=finishCut;
 
+/* Prompts follow the simulation. A shared or re-flown tape may have
+   different opportunities, including no fire or no flock within reach. */
+function cardCue(a){
+ const s=a.score,sea=a.index===2,d=cardDesk;
+ const live=d.armed||d.manual,buttons=touchUI&&!padUI;
+ const jump=padUI?'A':'Space',use=padUI?'X':'F',key=(button,verb)=>buttons?verb:'<b>'+button+'</b> '+verb;
+ const now=a.tick,done=now===a.act.length;
+ let value,prompt,hot=false,verb='Jump',facts;
+ const result=a.index===0?s.stamps===3?'Wingtip catch':'Swift caught':sea?
+    ['','First skip','Second skip','Three skips'][s.stamps]:s.stamps===3?'Above the Flue':s.stamps===2?'Halfway up':'Lift off';
+ if(a.index===0){
+    const b=paperBird.flight,k=b.leads[0],gap=Math.max(0,k.dist-wingCall);
+    hot=!s.stamps&&gap===0&&b.rest<=0;verb='Beat';
+    value=s.stamps?Math.round(s.contact)+' m catch':gap===0?'In reach':Math.ceil(gap)+' m to reach';
+    prompt=s.stamps?s.stamps===3?'Caught on the outer fold':'Try the outer fold for three stamps':
+       hot?key(jump,'Beat now'):b.rest>0?'Recovering  ·  '+b.rest.toFixed(1)+' s':
+       live?key(jump,'Beat when the wings glow'):now<54?'Bank left and climb':now<638?'Climb toward the flock':'Beat once when the wings glow';
+    const sheet=+k.page?.name.at(-1);
+    facts=['Wing contact',['Speed',b.speed.toFixed(1)+' m/s'],['Reach',wingCall+' m'],
+       [s.stamps?'At contact':'Separation',k.dist.toFixed(1)+' m'],['Closest fold',sheet?(k.page.side<0?'L':'R')+' '+sheet:'Far away']];
+ }else if(sea){
+    const sail=isSailing(),air=loftedSkiff(),wing=P.state==='glide';
+    hot=sail&&skiff.crest>0||air;
+    value=s.stamps+' / 3 skips';
+    prompt=wing?'Fold back into the waves':air?key(jump,'Open the letter'):
+       sail?hot?key(jump,'Jump the crest'):live?'Wait for a crest':'Jump on gold, then open the letter':
+       'Rewind to return to sea';
+    verb=air?'Glide':wing?'Fold':'Jump';
+    facts=['The skiff',['Speed',P.speed.toFixed(1)+' m/s'],['Crest',sail?(skiff.crest*1000).toFixed(0)+' ms':'In flight'],
+       ['Wave',seaLevel(P.x,P.z).toFixed(2)+' m'],['Airborne',s.air.toFixed(1)+' m']];
+ }else{
+    const gl=P.state==='glide',air=P.state==='air',f=P.air.fire||0;
+    value=Math.round(s.high)+' m rise';
+    hot=!gl&&(air||f>2.05||P.match>0);
+    verb=air?'Glide':gl?'Fold':'Jump';
+    prompt=gl?f>1.2?'Stay in the rising heat':'Glide toward the embers':
+       air?key(jump,'Open the letter'):P.match>0?key(use,'Throw the match'):
+       !s.spark?THINGS.some(v=>v.kind==='match')?'Watch the paper catch':key(use,'Strike, then throw'):
+       f<2.05?'Let the heat build':key(jump,'Jump, then glide');
+    facts=['Air at the letter',['Fire lift',f.toFixed(1)+' m/s'],['Ridge lift',(P.air.lift||0).toFixed(1)+' m/s'],
+       ['Climb',P.vy.toFixed(1)+' m/s'],['Burning cells',String(burntCells)]];
+ }
+ if(done){
+    prompt=s.stamps===3?(d.own?'Save this flight as a postcard':'Try the crucial moment in slow motion'):'Rewind to try a different line';
+    hot=false;
+ }else if(d.armed){
+    prompt=buttons?'Steer, tap or press play':padUI?'Steer with the stick  ·  A to '+verb.toLowerCase():
+       a.index===1?'F match  ·  Space jump or glide  ·  P resume':'WASD steer  ·  Space '+verb.toLowerCase()+'  ·  P resume';
+ }else if(d.manual&&now-a.score.hit>177&&s.stamps===3)prompt=buttons?'Rewind to try again':padUI?'Hold LT to rewind':'Hold R to rewind';
+ else if(!live&&!d.running)prompt=d.foreign?'Play their route or take over':'Drag the timeline or take over';
+ else if(live&&s.stamps===0&&a.index===0&&gap>45&&now>1190)prompt='Try rewinding before the turn';
+ return {facts,prompt,hot,verb,value,result:now-s.hit<169||done&&s.stamps===3?result:''};
+}
+function cardInfo(){
+ const d=cardDesk,a=d.reel;if(!a)return;
+ const end=a.tick===a.act.length;
+ const {facts,prompt,hot,verb,value,result}=cardCue(a);
+ const touch=touchUI&&!padUI&&(d.manual||d.armed),watch=d.running;
+ show('cardStick',touch);show('cardJump',touch);show('cardFire',touch&&a.index===1);
+ setText('cardJump',verb);setText('cardFire',P.match>0?'Throw':'Strike');
+ setText('cardResult',result);setText('cardReading',value);
+ $('cardPrompt').classList.toggle('hot',hot);
+ if(d.latest!==prompt){d.latest=prompt;$('cardPrompt').innerHTML=prompt;}
+ const pres=$('cardPlay');
+ const label=watch?'Pause':end?'Replay':'Play';
+ if(label!==pres.getAttribute('aria-label')){
+    pres.querySelector('use').setAttribute('href',watch?'#iHold':end?'#iBacktime':'#iPlay');
+    pres.setAttribute('aria-label',label);pres.title=label+' (P)';
+ }
+ const time=cardClockAt(a.tick);
+ $('cardSeek').value=String(a.tick);$('cardSeek').setAttribute('aria-valuetext',time);
+ $('cardTicks').style.setProperty('--head',100*a.tick/a.act.length+'%');
+ setText('cardLabel',d.rewind?'Rewind':d.armed?'Ready':d.manual?(d.slow>0?'Slow motion':'In control'):d.foreign?'Received':d.own?'Your flight':'Pilot’s run');
+ setText('cardClock',time+' / '+cardClockAt(a.act.length).slice(0,-2));
+ setText('cardTake',d.manual||d.armed?'Watch run':end?'Try it':'Take over');
+ $('cardTake').classList.toggle('taken',d.manual||d.armed);
+ $('cardStars').childNodes.forEach((n,i)=>n.classList?.toggle('on',i<a.score.stamps));
+ show('cardFacts',d.glass);
+ $('postcards').classList.toggle('focusing',!!touch);
+ const state=(id,attr,val)=>{const e=$(id);if(e.getAttribute(attr)!==val)e.setAttribute(attr,val);};
+ state('cardGlass','aria-pressed',String(d.glass));state('cardGlass','title',(d.glass?'Hide':'Show')+' physics (T)');state('cardGlass','aria-label',d.glass?'Hide physics':'Show physics');
+ state('cardSound','aria-label',muted?'Unmute sound':'Mute sound');
+ const use=$('cardSound').querySelector('use'),href=muted?'#iMute':'#iSound';if(use.getAttribute('href')!==href)use.setAttribute('href',href);
+ if(d.glass){
+    const box=$('cardFacts');
+    if(!box.children.length)box.innerHTML='<strong></strong>'+'<div><span></span><b></b></div>'.repeat(4);
+    if(box.firstElementChild.textContent!==facts[0])box.firstElementChild.textContent=facts[0];
+    for(let i=1;i<facts.length;i++){
+       const row=box.children[i];
+       for(let j=0;j<2;j++)if(row.children[j].textContent!==facts[i][j])row.children[j].textContent=facts[i][j];
+    }
+ }
+}
+
 /* Keep the game paused until a fully checked file has been accepted.
    The title and the journal share this same little paper dossier. */
 let filePending=null,fileShowing=null,fileEpoch=0,fileRevision='';
@@ -20331,6 +21177,397 @@ addEventListener('storage',e=>{
    show('storageWarning',true);
    if(mode==='pause')setText('home','Return to title');
  }
+});
+
+/* Playback, takeovers and free rewind have their own transport. A seek
+   simulates silently, without dispatching a chain of old sounds or notes. */
+const cardDesk={
+ reel:null,seeking:false,running:false,manual:false,armed:false,own:false,foreign:false,
+ glass:false,dirty:true,carry:0,rewind:false,slow:0,held:new Set(),jump:false,use:false,
+ pointer:null,x:0,y:0,forecast:null,age:0,latest:null
+};
+function quietSteps(fn){
+ const d=cardDesk;
+ d.seeking=true;
+ try{fn();}finally{d.seeking=false;}
+}
+function cardClockAt(t){
+ const seconds=Math.floor(t/12);
+ return Math.floor(seconds/600)+':'+String(Math.floor(seconds/10)%60).padStart(2,'0')+'.'+seconds%10;
+}
+function returnCard(){
+ if(mode!=='postcard')return;
+ const d=cardDesk;
+ holdCard();d.reel=null;d.held.clear();
+ if(location.hash.startsWith('#postcard=')){
+    try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+ }
+ WX=d.forecast;d.forecast=null;BITS.length=smokes.length=0;fallLeaves.clear();
+ liveT=d.age;simClock=0;burntCells=0;
+ goHome();skyClothes();onSim(0);
+ if(padUI)padFocus($('openCards'));
+}
+function cardSyncTrack(){
+ const a=cardDesk.reel,ticks=$('cardTicks');
+ ticks.replaceChildren();
+ let last=-30;
+ for(let i=0;i<a.words.length;i++){
+    if(!(a.words[i]&3072)||i-last<18)continue;
+    const stop=document.createElement('i');
+    stop.style.left=(100*i/a.words.length)+'%';
+    ticks.append(stop);last=i;
+ }
+}
+function loadCard(index=0,record=null,fromLink=false){
+ if(mode!=='title'&&mode!=='postcard')return;
+ const d=cardDesk;
+ if(mode==='title'){d.forecast=WX;d.age=liveT;d.glass=false;}
+ if(!fromLink)startSound();
+ switchTo('postcard');
+ cardHandsOff();d.slow=0;d.own=d.manual=d.armed=false;d.rewind=false;d.carry=0;
+ d.foreign=!!record;
+ quietSteps(()=>{
+    d.reel=makePostcard(index,record?.words);
+    if(record)d.reel.seek(record.shutter);
+    prepScene();skyClothes();
+ });
+ const a=d.reel,{act}=a;
+ setText('cardTitle',act.name);setText('cardPlace',act.place);setText('cardTask',act.goal);
+ setText('cardIssue','0'+(index+1)+' / 0'+postcardActs.length);
+ $('cardSeek').max=String(act.length);
+ d.running=!record;d.dirty=true;
+ d.latest=null;
+ cardSyncTrack();syncCardPose();cardInfo();
+ $('cardTake').blur();if(document.activeElement?.id==='openCards')document.activeElement.blur();
+}
+function flipCard(direction){
+ loadCard((cardDesk.reel.index+postcardActs.length+direction)%postcardActs.length);
+}
+function cardHandsOff(){
+ const d=cardDesk;
+ d.held.clear();d.jump=d.use=false;d.x=d.y=0;d.pointer=null;
+ $('cardStick').firstElementChild.style.transform='translate(0,0)';
+}
+function syncCardPose(){
+ const d=cardDesk;
+ d.dirty=true;
+ BITS.length=smokes.length=0;fallLeaves.clear();
+ letter.open=+(P.state==='glide');letter.roll=letter.pitch=0;
+ skyPost.reset();
+ SHIFT.x=SHIFT.y=SHIFT.z=0;
+ cardShot(d.reel);
+ onSim(0);growth.fill(1);drawPlants(true);paintState(1);
+ for(const q of LT){
+    if(q.to){[q.x,q.y,q.z]=q.to;q.k=Math.min(q.to[3],2.3);}
+    else q.k=0;
+ }
+ const time=clock;
+ POSE.ph=POSE.cph=POSE.sq=0;
+ poseTuck(.48,time);moveScarf(.65);foldLetter(.43,time);
+}
+function holdCard(){
+ const d=cardDesk;
+ d.running=d.rewind=false;d.carry=0;cardHandsOff();silenceWeather();
+ if(d.reel)cardInfo();
+}
+function seekCard(n){
+ const d=cardDesk;
+ if(mode!=='postcard'||!d.reel)return;
+ d.running=d.manual=d.armed=false;d.carry=d.slow=0;
+ cardHandsOff();silenceWeather();
+ quietSteps(()=>d.reel.seek(n));
+ syncCardPose();cardInfo();
+}
+function toggleCard(){
+ const d=cardDesk;
+ if(d.running){holdCard();return;}
+ if(d.reel.tick===d.reel.act.length)seekCard(0);
+ if(d.armed)takeCard();
+ d.running=true;
+ startSound();cardInfo();
+}
+function armCard(){
+ const d=cardDesk,a=d.reel;
+ if(d.manual||d.armed){
+    // See what you did, including the approach to your first input.
+    seekCard(0);d.running=true;cardInfo();return;
+ }
+ const end=a.tick===a.act.length;
+ if(end)seekCard(a.act.cue);
+ if(end||d.running){takeCard();d.slow=end?2.21:1.2;}
+ else{holdCard();d.armed=true;}
+ cardInfo();$('cardTake').blur();
+}
+function takeCard(){
+ const d=cardDesk,a=d.reel;
+ if(!a||d.rewind)return;
+ if(a.tick===a.act.length)seekCard(a.act.cue);
+ if(!d.manual){
+    const here=a.tick;
+    // Plot the untaken path before taking the scissors to the tape.
+    quietSteps(()=>{a.seek(a.act.length);a.seek(here);});
+    a.branch();cardSyncTrack();d.own=true;d.foreign=false;
+    d.manual=true;syncCardPose();
+ }
+ d.armed=false;d.running=true;
+}
+function cardWordNow(){
+ const d=cardDesk,f=controller.frame;
+ const k=code=>d.held.has(code)?1:0;
+ const x=k('KeyD')-k('KeyA')+d.x+f.x,y=k('KeyW')-k('KeyS')+d.y+f.y;
+ const v=cardWord(x,y,d.jump,d.use,k('ShiftLeft')||k('ShiftRight')||f.run);
+ d.jump=d.use=false;return v;
+}
+function cardKey(e){
+ const d=cardDesk,a=d.reel,k=e.code;
+ if(e.altKey||!a)return;
+ if(k==='Escape'){e.preventDefault();if(!e.repeat)returnCard();return;}
+ if(!['Space','KeyR','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyF','KeyP','KeyT','KeyV','ArrowLeft','ArrowRight','BracketLeft','BracketRight'].includes(k))return;
+ if(k==='Space'&&e.target.matches('button:focus-visible')&&!d.manual&&!d.armed)return;
+ e.preventDefault();
+ if(k==='ArrowLeft'||k==='ArrowRight'){
+    seekCard(a.tick+(k==='ArrowLeft'?-1:1)*(e.shiftKey?1:30));return;
+ }
+ if(e.repeat)return;
+ // Shift also modifies arrow-key scrubbing. It must not cut the tape.
+ if(k==='ShiftLeft'||k==='ShiftRight'){d.held.add(k);return;}
+ if(k==='KeyT'){toggleCardGlass();return;}
+ if(k==='KeyV'){printCard();return;}
+ if(k==='KeyP'){toggleCard();return;}
+ if(k==='BracketLeft'||k==='BracketRight'){flipCard(k==='BracketLeft'?-1:1);return;}
+ if(k==='KeyR'){
+    seekCard(a.tick-12);d.rewind=true;return;
+ }
+ if(k==='KeyF'&&a.index!==1||d.rewind)return;
+ startSound();takeCard();d.held.add(k);
+ if(k==='Space')d.jump=true;
+ if(k==='KeyF')d.use=true;
+}
+function cardPad(f){
+ const d=cardDesk,{tap,held}=f;
+ if(tap&PAD.b){returnCard();return;}
+ if(tap&PAD.menu){toggleCard();return;}
+ if(tap&PAD.view){printCard();return;}
+ if(tap&PAD.rs){toggleCardGlass();return;}
+ if(tap&(PAD.lb|PAD.rb)){flipCard(tap&PAD.lb?-1:1);return;}
+ if(held&PAD.lt){
+    if(!d.rewind){seekCard(d.reel.tick-12);d.rewind=true;}
+    return;
+ }
+ if(d.rewind){d.rewind=false;cardInfo();return;}
+ if(tap&PAD.y){armCard();return;}
+ if(tap&(PAD.a|PAD.x)||d.reel.tick<d.reel.act.length&&(f.x||f.y)){
+    takeCard();
+    if(tap&PAD.a)d.jump=true;
+    if(tap&PAD.x)d.use=true;
+ }
+}
+function toggleCardGlass(){
+ cardDesk.glass=!cardDesk.glass;cardDesk.dirty=true;cardInfo();
+}
+$('openCards').onclick=()=>loadCard();
+$('cardPrev').onclick=()=>flipCard(-1);$('cardNext').onclick=()=>flipCard(1);
+$('cardClose').onclick=returnCard;$('cardPlay').onclick=toggleCard;
+$('cardSeek').oninput=e=>seekCard(+e.target.value);
+$('cardRewind').onclick=()=>seekCard(cardDesk.reel.tick-240);
+$('cardTake').onclick=armCard;$('cardGlass').onclick=toggleCardGlass;
+$('cardSound').onclick=()=>{toggleAudio();if(!muted)startSound();cardInfo();};
+function cardScreenButton(e,verb){
+ e.preventDefault();if(cardDesk.rewind)return;
+ startSound();takeCard();cardDesk[verb]=true;
+}
+$('cardJump').onpointerdown=e=>cardScreenButton(e,'jump');
+$('cardFire').onpointerdown=e=>cardScreenButton(e,'use');
+const cardStick=$('cardStick');
+function dragCardStick(e){
+ const d=cardDesk;if(d.pointer!==e.pointerId)return;
+ const r=cardStick.getBoundingClientRect(),rate=r.width*.36;
+ const v=padVector((e.clientX-r.left-r.width/2)/rate,-(e.clientY-r.top-r.height/2)/rate,.08);
+ d.x=v.x;d.y=v.y;
+ cardStick.firstElementChild.style.transform='translate('+v.x*rate+'px,'+-v.y*rate+'px)';
+}
+cardStick.onpointerdown=e=>{
+ e.preventDefault();const d=cardDesk;if(d.pointer!==null)return;
+ startSound();takeCard();d.pointer=e.pointerId;cardStick.setPointerCapture(e.pointerId);dragCardStick(e);
+};
+cardStick.onpointermove=dragCardStick;
+cardStick.onlostpointercapture=cardStick.onpointercancel=cardStick.onpointerup=e=>{
+ const d=cardDesk;if(d.pointer!==e.pointerId)return;
+ d.pointer=null;d.x=d.y=0;cardStick.firstElementChild.style.transform='translate(0,0)';
+};
+function cardFrame(elapsed){
+ const d=cardDesk,a=d.reel;if(!a)return;
+ if(d.rewind){
+    const t=Math.round(elapsed*360);
+    if(a.tick>0)seekCard(a.tick-Math.max(1,t));
+ }
+ if(!d.running&&!d.dirty)return;
+ let dt=0;
+ if(d.running){
+    const factor=d.slow>0?.46+.54*(1-ss(0,.61,d.slow)):1;
+    d.slow=Math.max(0,d.slow-elapsed);
+    d.carry+=elapsed*120*factor;
+    const stamp=a.score.stamps;
+    while(d.carry>=1&&a.tick<a.act.length){
+       if(d.manual){
+          const word=cardWordNow();
+          a.drive(word);
+          if(word&3072)cardSyncTrack();
+       }else a.advance();
+       dt+=STEP;d.carry--;
+    }
+    if(stamp<a.score.stamps){
+       if(a.index===0)pipChirp();
+       sfx(a.score.stamps===3?'letter':'pick');
+       puff(P.x,P.y+1,P.z,13,'star');
+    }
+    if(a.tick===a.act.length){
+       d.slow=0;d.manual=false;holdCard();
+    }else soundscape(dt);
+ }
+ cardShot(a);liveT=clock-dt;draw(dt);cardPen(a,d.glass);cardInfo();d.dirty=false;
+}
+
+/* Album. The photograph is a new render at print resolution with a
+   letterpress border. Opening a card reads only its limited control tape. */
+let albumJob=0,albumUrl=null,albumData=null;
+function printSeal(g,x,y,r,index){
+ g.save();g.translate(x,y);g.rotate(-.18);
+ g.strokeStyle=g.fillStyle='#b13d27';g.lineWidth=r*.034;
+ for(const k of [1,.875]){
+    g.beginPath();g.arc(0,0,k*r,0,TAU);g.stroke();
+ }
+ for(let i=0;i<32;i++){
+    g.beginPath();g.moveTo(0,-.872*r);g.lineTo(0,-(i%4===0?.745:.812)*r);g.stroke();g.rotate(TAU/32);
+ }
+ g.save();g.scale(r/24,r/24);
+ g.beginPath();g.moveTo(-16,0);g.lineTo(16,-11);g.lineTo(4,11);g.lineTo(-1,4);
+ g.lineTo(9,-5);g.lineTo(-5,2);g.closePath();g.fill();
+ g.restore();
+ g.font='700 '+r*.316+'px Body,sans-serif';g.textAlign='center';g.fillText('0'+(index+1),0,r*.703);
+ g.restore();
+}
+function printPicture(a){
+ const cv=document.createElement('canvas'),g=cv.getContext('2d');
+ const vertical=camera.aspect<.86;
+ const aspect=clamp(camera.aspect,.69,1.9),w=vertical?1240:1800,h=Math.round(w/aspect);
+ const fw=w+80,fh=h+201;
+ cv.width=fw;cv.height=fh;
+ g.fillStyle='#fff3d7';g.fillRect(0,0,fw,fh);
+ airmail(g,fw,fh,13);
+ const original=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio(),old=camera.aspect;
+ try{
+    renderer.setSize(w/ratio,h/ratio,false);
+    camera.aspect=aspect;cardShot(a);renderWorld();
+    g.drawImage(canvas,40,40,w,h);
+ }finally{
+    renderer.setSize(original.x,original.y,false);
+    camera.aspect=old;cardShot(a);renderWorld();
+ }
+ g.strokeStyle='#af9062';g.lineWidth=1.35;g.strokeRect(40,40,w,h);
+ const y=h+41;
+ g.fillStyle='#9a412f';g.font='700 20px Body,sans-serif';
+ g.fillText('Nº 0'+(1+a.index)+'     /     '+a.act.place.toUpperCase(),54,y+45);
+ g.font='600 68px Book,Georgia,serif';g.fillStyle='#203748';g.fillText(a.act.name,50,y+114,w*.45);
+ g.textAlign='right';g.font='600 63px Deck,Georgia,serif';g.fillText('Deckle',fw-200,y+72);
+ g.font='700 17px Body,sans-serif';g.fillStyle='#95412f';g.fillText('T H E   L A S T   L I G H T',fw-199,y+106);
+ printSeal(g,fw-111,y+74,56,a.index);
+ g.textAlign='center';g.fillStyle='#253c47';g.font='italic 600 28px Book,serif';
+ g.fillText(cardCue(a).value,fw*.55,y+63);
+ g.font='600 18px Body,sans-serif';g.fillStyle='#6d5d47';g.fillText('PLAY IN DECKLE    ·    '+cardClockAt(a.tick),fw*.55,y+97);
+ return cv;
+}
+function clearPrint(){
+ albumJob++;albumData=null;
+ if(albumUrl){
+    const url=albumUrl;
+    $('printPhoto').removeAttribute('src');albumUrl=null;
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+ }
+}
+async function printCard(){
+ if(mode!=='postcard'||$('printDesk').open)return;
+ holdCard();clearPrint();
+ const job=albumJob;
+ const a=cardDesk.reel,stamp=a.tick;
+ const bytes=packCard(a.index,a.words,stamp);
+ const hosted=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|\[::1\])/.test(location.hostname);
+ show('printShare',hosted);show('printPhoto',false);$('printSave').disabled=true;
+ setText('printLine','Folding the postcard…');$('printDesk').showModal();
+ albumData=bytes;
+ try{
+    if(cardDesk.dirty)cardFrame(0);
+    const pic=printPicture(a);
+    const blob=await new Promise(resolve=>pic.toBlob(resolve,'image/png'));
+    if(!blob||blob.size+bytes.length+12>cardPngLimit)throw Error();
+    const image=stampPng(new Uint8Array(await blob.arrayBuffer()),bytes);
+    if(job!==albumJob)return;
+    if(!readCardPng(image))throw Error();
+    albumUrl=URL.createObjectURL(new Blob([image],{type:'image/png'}));
+    $('printPhoto').src=albumUrl;show('printPhoto',true);
+    setText('printLine',a.act.name+'   ·   '+cardClockAt(stamp)+'   ·   '+bytes.length+' bytes of flight controls');
+    $('printSave').disabled=false;
+ }catch{
+    if(job===albumJob)setText('printLine','Couldn’t print this frame. You can still open another postcard here.');
+ }
+}
+async function receiveCard(file){
+ if(!file||mode!=='postcard')return;
+ const visit=cardDesk.reel;
+ holdCard();
+ let data=null;
+ if(file.size>0&&file.size<=cardPngLimit){
+    try{data=readCardPng(new Uint8Array(await file.arrayBuffer()));}catch{}
+ }
+ if(mode!=='postcard'||visit!==cardDesk.reel)return;
+ if(!data){
+    if(!$('printDesk').open){
+       clearPrint();show('printPhoto',false);show('printShare',false);
+       $('printSave').disabled=true;$('printDesk').showModal();
+    }
+    setText('printLine',file.size>cardPngLimit?'Choose an original postcard up to 16 MB.':
+       'No playable flight found. Try the original Deckle PNG. Messaging apps sometimes remove its controls.');
+    return;
+ }
+ if($('printDesk').open)$('printDesk').close();
+ loadCard(data.index,data);
+}
+function followCardLink(){
+ const hash=location.hash;
+ if(!hash.startsWith('#postcard=')||mode!=='title'||document.querySelector('dialog[open]'))return;
+ const data=readCardCode(hash.slice(10));
+ if(data)loadCard(data.index,data,true);
+}
+addEventListener('hashchange',followCardLink);
+$('cardPrint').onclick=printCard;
+$('printClose').onclick=()=>$('printDesk').close();
+$('printDesk').addEventListener('close',clearPrint);
+$('printOpen').onclick=()=>{$('printFile').value='';$('printFile').click();};
+$('printFile').onchange=e=>receiveCard(e.target.files?.[0]);
+$('printSave').onclick=()=>{
+ if(!albumUrl)return;
+ const a=document.createElement('a'),r=cardDesk.reel;
+ a.href=albumUrl;a.download='Deckle-'+r.act.id+'-'+r.tick+'.png';
+ document.body.append(a);a.click();a.remove();
+ setText('printLine','Look for '+a.download+' in your downloads.');
+};
+$('printShare').onclick=async()=>{
+ if(!albumData)return;
+ const job=albumJob,link=location.origin+location.pathname+'#postcard='+cardLinkCode(albumData);
+ try{
+    await navigator.clipboard.writeText(link);
+    if(job===albumJob)setText('printLine','Flight link copied. It includes your controls and the selected frame.');
+ }catch{if(job===albumJob)setText('printLine','Couldn’t copy in this browser. Save the PNG to share your flight.');}
+};
+let cardDrags=0;
+$('postcards').addEventListener('dragenter',e=>{
+ if(!e.dataTransfer?.types.includes('Files'))return;
+ e.preventDefault();cardDrags++;show('cardDrop',true);holdCard();
+});
+$('postcards').addEventListener('dragleave',()=>{if(--cardDrags<=0){cardDrags=0;show('cardDrop',false);}});
+$('postcards').addEventListener('dragover',e=>{e.preventDefault();});
+$('postcards').addEventListener('drop',e=>{
+ e.preventDefault();cardDrags=0;show('cardDrop',false);receiveCard(e.dataTransfer?.files[0]);
 });
 
 /* Standard Gamepad layout. The input reducer has no browser or world state.
@@ -20519,6 +21756,7 @@ function padMode(on){
  $('fenceKeys').querySelectorAll('kbd').forEach((k,i)=>k.textContent=words[i]);
  const help=$('duelSheet').querySelector('.fightHow');
  if(help&&duel)help.outerHTML=fightControls();
+ if(mode==='postcard')cardInfo();
  if(mode==='ferry')setText('airLeap',key('Space  ·  Open letter','Open letter'));
  if(mode==='play')callKey='';
 }
@@ -20528,6 +21766,7 @@ function stopController(pauseGame){
  if(!pauseGame)return;
  if(mode==='play')pause('settings');
  else if(mode==='duel')pauseDuel();
+ else if(mode==='postcard')holdCard();
  else if(mode==='ferry')holdFlight(true);
  else if(mode==='duelReel')lostContestFocus();
 }
@@ -20535,7 +21774,7 @@ function controllerMenu(){
  return document.querySelector('dialog[open]')||(
   mode==='callCard'?$('callCard'):
   ['duelReady','duelPause','duelResult'].includes(mode)?$('duelPanel'):
-  mode==='photo'||mode==='route'||mode==='ferry'?null:
+  mode==='photo'||mode==='postcard'||mode==='route'||mode==='ferry'?null:
   screens[mode]?$(screens[mode]):null);
 }
 function padFocus(node){
@@ -20629,6 +21868,7 @@ function useController(f,dt,first=false){
  const {tap,held,lift}=f,close=tap&(PAD.menu|PAD.b),ok=tap&PAD.a;
  const panel=controllerMenu();
  if(panel){menuPad(panel,f,dt,first);return;}
+ if(mode==='postcard'){cardPad(f);return;}
  if(mode==='dispatch'){if(close||ok||tap&PAD.view)finishDispatch();return;}
  if(mode==='duelReel'){if(close||ok)finishCourtReel();return;}
  if(mode==='tideCut'){if(close||ok)finishCut();return;}
@@ -20748,6 +21988,7 @@ function losePicture(){
  if(noPicture)return;
  noPicture=true;
  if(mode==='play')pause('settings');
+ else if(mode==='postcard')holdCard();
  else if(mode==='ferry')holdFlight(true);
  else if(duel)lostContestFocus();
  clearHands();releaseMouse();
@@ -20781,6 +22022,7 @@ const canvas = renderer.domElement; canvas.tabIndex = 0; const down = new Set(),
 const KEY = { KeyW: 'f', ArrowUp: 'cu', KeyS: 'b', ArrowDown: 'cd', KeyA: 'l', ArrowLeft: 'cl', KeyD: 'r', ArrowRight: 'cr', ShiftLeft: 'run', ShiftRight: 'run' };
 addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey)return;
+  if(mode==='postcard'){cardKey(e);return;}
   if(passage&&courseKey(e))return;
   if(duel){contestKey(e);return;}
   if(mode==='ferry'){flightKey(e);return;}
@@ -20820,8 +22062,10 @@ addEventListener('keydown', e => {
   if(touchUI&&!TOUCHY&&store.get('deckle-touch')!==true)setTouch(false);
   if (KEY[e.code]) { down.add(KEY[e.code]); e.preventDefault(); } if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; } if (e.code === 'Space') { IN.jump = 1; e.preventDefault(); } else if (e.code === 'KeyE') IN.grab = 1; else if(e.code==='KeyR')IN.gust=1; else if(e.code==='KeyJ')IN.slash=1; else if (e.code === 'KeyF') IN.use = 1; else if (e.code === 'KeyQ' || e.code === 'KeyC') IN.drop = 1;
 });
-addEventListener('keyup', e => { if(duel){letStrikeGo(e.code);if(duelWalk[e.code])down.delete(duelWalk[e.code]);} if (KEY[e.code]) down.delete(KEY[e.code]); });
-addEventListener('blur', () => { down.clear(); if (mode === 'play') pause();else if(duel)lostContestFocus();else if(mode==='ferry')holdFlight(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') pause();else if(document.hidden&&duel)lostContestFocus();else if(document.hidden&&mode==='ferry')holdFlight(true); });
+addEventListener('keyup', e => {
+ if(mode==='postcard'){cardDesk.held.delete(e.code);if(e.code==='KeyR'){cardDesk.rewind=false;cardInfo();}}
+ if(duel){letStrikeGo(e.code);if(duelWalk[e.code])down.delete(duelWalk[e.code]);} if (KEY[e.code]) down.delete(KEY[e.code]); });
+addEventListener('blur', () => { down.clear(); if (mode === 'play') pause();else if(mode==='postcard')holdCard();else if(duel)lostContestFocus();else if(mode==='ferry')holdFlight(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') pause();else if(document.hidden&&mode==='postcard')holdCard();else if(document.hidden&&duel)lostContestFocus();else if(document.hidden&&mode==='ferry')holdFlight(true); });
 /* mouse: pointer lock where allowed, otherwise hold and drag */
 /* Esc then a quick click makes browsers refuse for a second: only fall back to dragging if a lock has never worked */
 let locked = false, everLocked = false, dragging = null; const noLock = () => { if (!everLocked) dragLook = true; }, grabMouse = () => { if (padUI || touchUI || dragLook || locked || weaving()) return; try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(noLock); } catch (e) { noLock(); } };
@@ -20951,6 +22195,7 @@ function fit(){
   }
   if(['title','pause','duelPause','duelReady','duelResult','callCard','course','lastNote','end'].includes(mode)&&frameNo)renderWorld();
   if(mode==='route')routeFrame(0);
+  if(mode==='postcard'){cardDesk.dirty=true;}
   if(mode==='ferry'&&voyage?.paused){voyage.snap=true;flyFrame(0);}
 }
 new ResizeObserver(()=>{
@@ -20968,7 +22213,7 @@ function chooseClarity(preference){
 $('quality').value=Q.preferred;
 $('quality').onchange=e=>chooseClarity(e.target.value);
 let titleT = 0, liveT = 0;
-onSim = dt => { paintState(dt); layFlames(); pickLights(); };
+onSim = dt => { if(mode==='postcard'&&cardDesk.seeking)return;paintState(dt); layFlames(); pickLights(); };
 /* draw between the last two fixed steps, so motion is even whatever the screen's rate */
 const between = f => { const a = sat(stepAccum / STEP), x = P.x, y = P.y, z = P.z; if (P.px !== undefined && Math.hypot(x - P.px, y - P.py, z - P.pz) < 1) { P.x = lerp(P.px, x, a); P.y = lerp(P.py, y, a); P.z = lerp(P.pz, z, a); } SHIFT.x = P.x - x; SHIFT.y = P.y - y; SHIFT.z = P.z - z; f(); P.x = x; P.y = y; P.z = z; }, SHIFT = { x: 0, y: 0, z: 0 };
 function draw(dt) {
@@ -20983,6 +22228,7 @@ function draw(dt) {
   lightIsland(f,mode==="title"); hemi.intensity *= 1 + U.uDusk.value * .25; filmLighting();if(mode==='dispatch')dispatchLight();if(mode==='route')routeLight();else if(mode==='ferry')skyRideLight();
   if(skyRibbon)polarLight(edda);
   if(airborneShoal)aboveTheClouds(paperBird.flight);
+  if(mode==='postcard')postcardLight(cardDesk.reel);
   seaMat.uniforms.uPostLight.value=0;
   if(sendingReply())answerLight(paperBird.flight);
   poseTuck(dt, t); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(dt, t);drawEmbers(dt,t);drawPinions(t);skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(dt); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);monitorGlass(); drawLights(dt, t);
@@ -20994,13 +22240,14 @@ function frame(now) {
   readController(now);
   const sample=samplePaint(pace,now,mode,CALM,mode==='title'&&($('files').open||$('info').open));
   if(!sample)return;
-  if(mode==='play'||mode==='duel'||mode==='ferry'&&!voyage?.paused)keepQuick(sample.ms);
+  if(mode==='play'||mode==='duel'||mode==='ferry'&&!voyage?.paused||mode==='postcard'&&cardDesk.running)keepQuick(sample.ms);
   tickFrame(sample.dt);
   if (DEV && frameNo % 15 === 0) $('fps').textContent = `${(1000 / Q.ms).toFixed(0)} fps  x${Q.ratio.toFixed(2)}  ${renderer.info.render.calls} calls  ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris`;
 }
 haltStep=()=>mode!=='play';
 let inkT=0;
 function tickFrame(dt) {
+  if(mode==='postcard'){cardFrame(dt);return;}
   if(mode==='dispatch'){dispatchFrame(dt);return;}
   if(mode==='callCard'||mode==='tideCut'){callFrame(dt);return;}
   if(duel){fightFrame(dt);return;}
@@ -21059,6 +22306,7 @@ drawPlants(true);paintState(1);onSim(.1);refreshTitle();
 attachRuntime();
 requestAnimationFrame(now=>{
   frame(now);
+  followCardLink();
   document.body.classList.remove('folding');
   setTimeout(()=>$('firstPrint')?.remove(),650);
 });

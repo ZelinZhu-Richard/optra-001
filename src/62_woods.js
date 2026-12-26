@@ -85,7 +85,7 @@ function pushTree(mesh,tree){
 }
 function placeTrees(){
  canopyMotion.value=CALM?.16:1;
- canopyLens.value=mode==='play'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1:0;
+ canopyLens.value=mode==='play'||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1:0;
  camera.updateMatrixWorld();
  treeClip.setFromProjectionMatrix(treeMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
  const p=camera.position,range=(TOUCHY?42:60)*Q.far;

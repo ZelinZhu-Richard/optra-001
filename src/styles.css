@@ -1158,3 +1158,139 @@ body.atHelm.touch #taskHint,body.atHelm.touch #say{max-width:46vw}
  body.aloft #note.on{top:76px;padding:11px 14px;max-width:260px}
  body.aloft #note .prose{font-size:16px}
 }
+
+/* Living postcards. Leave the centre of the picture clear. */
+@media(max-aspect-ratio:9/10) and (min-height:375px){
+ .menuChoices{grid-template-columns:repeat(3,1fr);width:min(93vw,366px)}
+ .menuChoices .secondary{flex-direction:column;gap:4px;font-size:clamp(12px,3.45vw,15px);height:50px}
+ .menuChoices .secondary:hover{transform:none}
+}
+@media(max-height:480px) and (min-aspect-ratio:901/1000),(max-height:374px){
+ .cover{top:43%}
+ .cover .secondary{height:29px;font-size:13px}
+ .cover .secondary svg{width:18px;height:18px}
+ .foot .round{width:37px;height:37px}
+}
+#postcards{--edge:clamp(22px,4vw,74px);--inset:clamp(21px,4vh,50px);
+ position:fixed;inset:0;overflow:hidden;touch-action:none;color:var(--paper);
+ background:linear-gradient(180deg,#0b203e9c,transparent 24%,transparent 69%,#051a32e8 98%),
+ radial-gradient(ellipse 56% 40% at 0 0,#122c3abf,transparent);
+ text-shadow:0 1px 5px #10212eab}
+#cardInk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cardHeader,.cardDeck{position:absolute;left:max(var(--edge),env(safe-area-inset-left));right:max(var(--edge),env(safe-area-inset-right))}
+.cardHeader{top:max(var(--inset),env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.cardName{filter:drop-shadow(0 2px 5px #1029446b)}
+.cardTag,.cardClock b,#cardFacts strong{color:#ffdd9c;font-size:11px;text-transform:uppercase;letter-spacing:.17em;font-weight:700}
+.cardTag{display:flex;align-items:center;gap:12px}
+.cardTag i{width:46px;height:1px;background:#ffd796}
+.cardName h2{font:600 clamp(36px,4.2vw,67px)/1.12 var(--serif);margin:4px 0;letter-spacing:-.026em}
+.cardName p{font-size:clamp(14px,1.3vw,20px);line-height:1.25}
+.cardTools{display:flex;gap:10px}
+.cardTools .round:hover,.cardTools .round[aria-pressed=true]{color:var(--ink);background:var(--paper)}
+.cardDeck{bottom:max(var(--inset),env(safe-area-inset-bottom));font-size:15px}
+.cardNotes,.cardButtons,.cardChange,.cardExtras,.cardMeter,#cardStars{display:flex;align-items:center}
+.cardNotes{justify-content:space-between;gap:10px;font-size:clamp(14px,1.2vw,19px)}
+.cardMeter{gap:13px;font-weight:700;color:#ffe4ac;font-variant-numeric:tabular-nums}
+#cardStars{gap:6px;margin-left:3px}
+#cardStars i{width:11px;height:11px;transform:rotate(45deg);border:1.5px solid #ffde9d;box-shadow:0 1px 6px #45281c45}
+#cardStars i.on{background:#ffce71;box-shadow:0 0 9px #ffca66b0}
+#cardPrompt{text-align:right}
+#cardPrompt.hot{color:#ffdc8b;font-weight:700}
+#cardPrompt b{font-size:.91em;font-weight:700;display:inline-block;background:var(--paper);color:var(--ink);border-radius:3px;padding:1px 6px;text-shadow:none;margin-right:3px}
+.cardRail{height:32px;position:relative;display:flex;align-items:center;margin:0 0 3px}
+#cardSeek{appearance:none;position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;background:transparent;margin:0;touch-action:none}
+#cardSeek::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:var(--paper);border-radius:50%;box-shadow:0 1px 6px #32221e66}
+#cardSeek::-moz-range-thumb{width:14px;height:14px;background:var(--paper);border:0;box-shadow:0 1px 6px #32221e66}
+#cardTicks{width:100%;height:3px;border-radius:2px;position:relative;background:linear-gradient(90deg,#ffd289 0 var(--head),#fff5d87a var(--head) 100%)}
+#cardTicks i{position:absolute;top:50%;width:7px;height:7px;background:#ffcd79;box-shadow:0 0 0 1px #71452788;transform:translate(-50%,-50%) rotate(45deg)}
+.cardButtons{gap:clamp(11px,2.2vw,43px)}
+.cardButtons button{white-space:nowrap}
+.cardButtons button:not(.go){height:44px;min-width:38px;padding:0 8px}
+.cardButtons button:not(.go):hover{color:#ffdc8f}
+.cardChange{margin-left:-10px;gap:2px}
+#cardPrev svg{transform:rotate(180deg)}
+#cardPlay{width:44px;border-color:#ffedc999}
+#cardPlay svg{width:18px;height:18px}
+.cardClock{display:grid;line-height:1.3;gap:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cardClock span{font-size:14px}
+.cardExtras{gap:clamp(6px,1.3vw,22px);margin-left:auto}
+#cardTake{min-width:138px;height:48px}
+#cardTake.taken{background:var(--paper);color:var(--ink);box-shadow:0 2px 0 #b6a68e}
+#cardResult{position:absolute;top:26%;left:50%;transform:translateX(-50%);text-align:center;
+ font:italic 600 clamp(25px,3.6vw,60px)/1 var(--serif);text-shadow:0 2px 8px #0f2537,0 0 22px #0f253750;white-space:nowrap}
+#cardResult:empty{display:none}
+#cardDrop{position:absolute;inset:0;display:grid;place-items:center;background:#132b40de;font:600 32px var(--serif);pointer-events:none}
+#cardFacts{position:absolute;top:calc(var(--inset) + 65px);right:max(var(--edge),env(safe-area-inset-right));
+ font:500 13px/1.46 var(--sans);padding:13px 16px;border-left:2px solid var(--gold);background:#092233c9;border-radius:2px}
+#cardFacts strong{font-size:10px}
+#cardFacts div{display:flex;gap:19px;justify-content:space-between;margin-top:3px;font-variant-numeric:tabular-nums}
+#cardFacts b{font-weight:700}
+#cardPlayfield{position:absolute;bottom:calc(max(var(--inset),env(safe-area-inset-bottom)) + 118px);left:var(--edge);right:var(--edge);pointer-events:none}
+#cardPlayfield>*{pointer-events:auto;position:absolute;bottom:0;touch-action:none}
+#cardStick{left:0;width:90px;height:90px;border:2px solid #fff3d9ae;border-radius:50%;background:#172b433b}
+#cardStick b{position:absolute;top:50%;left:50%;margin:-18px;width:36px;height:36px;border-radius:50%;background:var(--paper);box-shadow:0 1px 6px #0e233766}
+#cardPlayfield button{width:70px;height:70px;box-shadow:0 2px 6px #0c1f34a3;border-radius:50%;font-weight:700;font-size:14px}
+#cardJump{right:0;background:var(--red)}
+#cardFire{right:80px;background:var(--paper);color:var(--ink)}
+#printDesk{width:min(94vw,680px);max-height:94%;overflow:auto;padding:18px clamp(16px,3.2vw,32px) 25px}
+#printClose{background:none;box-shadow:none;color:var(--ink);width:36px;height:36px}
+#printPhoto{display:block;margin:9px auto 16px;width:100%;max-height:48vh;object-fit:contain;user-select:auto;-webkit-user-select:auto}
+#printLine{font-size:15px}
+#printOptions{margin:13px 0 16px;gap:8px}
+#printOptions button{flex:1;white-space:nowrap;padding:8px 12px;font-size:14px}
+#printDesk .fine{font-size:13px}
+@media(max-width:750px){
+ .cardExtras span{display:none}
+ .cardButtons{gap:11px}
+ .cardExtras{gap:4px}
+ #cardTake{min-width:105px;padding:8px 12px;height:44px}
+}
+@media(max-width:560px){
+ #postcards{--edge:4.6vw;--inset:24px}
+ .cardTag,.cardClock b{font-size:10px;letter-spacing:.1em}
+ .cardTag{gap:7px}.cardTag i{width:20px}
+ .cardHeader{display:block}
+ .cardName h2{font-size:clamp(30px,8vw,39px);margin:7px 0 5px;max-width:90%}
+ .cardName p{font-size:14px;max-width:100%}
+ .cardTools{position:absolute;top:-9px;right:0;gap:6px}
+ .cardTools .round{width:34px;height:34px}.cardTools button svg{width:18px;height:18px}
+ .cardNotes{flex-direction:column-reverse;align-items:stretch;gap:11px}
+ #cardPrompt{font-size:14px;text-align:center;min-height:23px}
+ #cardSeek{height:32px}.cardRail{margin-bottom:3px}
+ .cardClock{position:absolute;right:0;bottom:78px;align-items:end}
+ .cardClock b{display:none}
+ .cardClock span{font-size:12px}
+ .cardExtras{gap:1px}
+ .cardButtons{gap:5px;justify-content:space-between}
+ .cardButtons button:not(.go){min-width:32px;padding:0 6px}
+ .cardChange{gap:1px;margin-left:-7px}
+ #cardTake{font-size:14px;min-width:96px}
+ #cardPlay{height:39px;width:39px}
+ #cardFacts{top:calc(var(--inset) + 106px);font-size:12px;padding:7px 10px}
+ #cardResult{top:31%}
+ #cardPlayfield{bottom:calc(max(var(--inset),env(safe-area-inset-bottom)) + 151px)}
+ #printOptions button{padding:7px 8px;font-size:13px}
+}
+@media(max-height:515px){
+ #postcards{--edge:3.6vw;--inset:12px}
+ .cardButtons,.cardTools{gap:6px}
+ .cardName h2{font-size:28px;margin:1px 0 3px}
+ .cardName p{font-size:13px}
+ .cardTag{font-size:10px}
+ .cardButtons button:not(.go),#cardPlay,#cardTake,.cardTools .round{height:36px;min-height:36px}
+ #cardPlay,.cardTools .round{width:36px}
+ .cardClock{gap:0}.cardClock b{font-size:10px}.cardClock span{font-size:12px}
+ .cardNotes{font-size:13px}.cardRail{height:24px;margin:0}
+ #cardFacts{top:calc(var(--inset) + 46px);font-size:11px;padding:6px 11px}
+ #cardPlayfield{bottom:calc(var(--inset) + 82px)}
+ #cardStick{width:68px;height:68px}
+ #cardPlayfield button{width:56px;height:56px;font-size:13px}
+ #cardFire{right:65px}
+ .cardExtras{gap:3px}
+ #cardResult{top:30%}
+ #postcards.focusing #cardFacts{display:none}
+}
+
+#cardSeek:focus-visible{outline-offset:-5px;outline-width:2px;border-radius:8px}
+#cardSeek:hover::-webkit-slider-thumb{background:#ffd088}
+#cardJump:active,#cardFire:active{filter:brightness(1.3)}

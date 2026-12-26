@@ -50,6 +50,7 @@ function swiftPath(q,t,out={}){
 // overestimates the distance when the nearest edge runs diagonally.
 function swiftDistance(p,k,out){
  const v=fromSheet(p,k.x,k.y,k.z,out),t=v.u/p.span;
+ v.nearU=v.u;v.nearV=v.v;
  let d=0;
  if(t<0||t>1||Math.abs(v.v-t*p.sweep)>lerp(p.b0,p.b1,t)){
     d=Infinity;
@@ -57,7 +58,8 @@ function swiftDistance(p,k,out){
        const a=p.local[i],b=p.local[(i+1)&3];
        const x=b[0]-a[0],z=b[2]-a[2],u=v.u-a[0],w=v.v-a[2];
        const f=sat((u*x+w*z)/(x*x+z*z)),dx=u-x*f,dz=w-z*f;
-       d=Math.min(d,dx*dx+dz*dz);
+       const gap=dx*dx+dz*dz;
+       if(gap<d){d=gap;v.nearU=a[0]+x*f;v.nearV=a[2]+z*f;}
     }
  }
  return d+v.h*v.h;

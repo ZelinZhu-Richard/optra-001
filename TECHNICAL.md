@@ -1,5 +1,25 @@
 # Inside Deckle
 
+## The picture you can play
+
+Open [the sample postcard](postcard.png) as an ordinary image. It shows a courier with a letter for a wing. Now download the original PNG, open **Postcards** in the game and drop the file on the scene. It's paused at tick 1,347, with a rise of 48 m. Rewind to the beginning. Take over before the match, leave it in the box and try the same jump.
+
+### What travelled with the picture
+
+The PNG carries **84 bytes of controls**. The game [prints a fresh frame](src/87_print.js) and appends a private, ancillary `deCk` chunk immediately before `IEND`. The [tape](src/58_tape.js) names a scene, edition, duration and shutter tick. A control word has two signed stick axes and three button flags. Holds use run lengths. Changing inputs use literal packets. A CRC checks the tape in both a file and a link.
+
+The reader checks the edition, scene duration, packet bounds, checksum, stick ranges, reserved bits and final sample count. It reads at most 16 MiB of file data, scans at most 4,096 chunks and caps the tape at 4,608 bytes. It never decompresses the supplied pixels. The sender supplies neither positions nor player progress. The recipient can make a different jump, photograph that flight and send it back.
+
+### What stayed on the island
+
+Each [short flight](src/58_postcards.js) starts from the same staging and forecast in every copy of this edition. The ordinary [world tick](src/55_step.js) runs the courier at 120 Hz, loose paper at 60 Hz and the fire grid at 10 Hz. At each half second a [local rewind point](src/58_impression.js) keeps the mutable world. It preserves object identity on ropes and parcels, shares unchanged wind shadows, records altered fire cells and rebuilds the hot-air index without adding a tick of buoyancy.
+
+Revisiting a played interval requires at most 59 new steps after restoring a frame. Entering an unplayed interval simulates the missing stretch. Taking over saves the old path for comparison, cuts later snapshots and records the new controls. The camera follows the current geometry. Press **T** for [an ink layer](src/76_card_lens.js) projected through that same lens. It marks the nearest point on a moving trapezoid, samples the local airflow or traces the wave surface. Scenery effects such as individual falling leaves can vary. The simulation owns the score.
+
+### Reproduce the difference
+
+Run `npm run test:cards` and `npm run test:rewind`. The latter makes 120 flights, changes direction or timing at 360 forks, then plays the new tapes linearly in a second copy of the island. The test compares 1,680 states, including fire fuel, heat, plume reach, the folded skiff and which wing caught a flock. The three built-in demonstrations occupy 60, 84 and 78 bytes respectively.
+
 ## The Unsent
 
 **The floor you walk on takes flight.** Try **M → Map → Pale Finch** from steady ground in Adventure. Raise the jade wing while standing on its seal. On the red wing, time your jump to leave the paper at its fastest. Once the three letters come together, let the bird take you up. Press **E** in flight and walk out over the ocean on those same wings.

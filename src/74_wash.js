@@ -125,7 +125,7 @@ const drawWash=(()=>{
  }
  function fract(x){return x-Math.floor(x);}
  return dt=>{
-   const art=mode==='play'||mode==='photo'||mode==='pause';
+   const art=mode==='play'||mode==='postcard'||mode==='photo'||mode==='pause';
    const boat=art&&isSailing();
    const t=clock,change=t-last;
    if(change<0||change>.32||!art){

@@ -36,6 +36,7 @@ function readNote(m,reply=false){
  $('note').classList.add('on');noteT=reply?6:8.5;
 }
 function onLetter(L){
+ if(mode==='postcard')return;
  const m=mailFor(L.id);
  if(isAdventure())trip.focus=m.id;
  else if(trip.focus===m.id)trip.focus='lamp';
@@ -48,6 +49,7 @@ onPost=m=>{
  else if(festivalReady()&&!journal.seen)pendingFestival=3.6;
 };
 onVent=(v,source)=>{
+ if(mode==='postcard')return;
  const q=v.site;puff(q.x,q.y+.6,q.z,28,'ember');
  if(v.site===GRATE){said.grate=1;sayT=0;$('say').classList.remove('on');}
  if(source==='coat'){puff(P.x,P.y+1,P.z,11,'scrap');say('The grate took the flame from your coat.',3.2);}
@@ -382,6 +384,7 @@ function noiseOfCut(){
 
 
 onSkiff=event=>{
+ if(mode==='postcard')return;
  if(event==='set'||event==='catch'){
    CAM.idle=.94;letter.open=0;skiff.chase=.81;regionTime=0;prevRegion=niceRegion();
    if(event==='set'){sayT=0;$('say').classList.remove('on');$('say').textContent='';sayLast='';saveRun();}
@@ -390,12 +393,14 @@ onSkiff=event=>{
  }
 };
 onLandfall=q=>{
+ if(mode==='postcard')return;
  saveRun();sfx('pick');
  if(q.id==='rook')return;
  if(q.id)say('Follow the path up to the post to open a flight.',3.65);
  else say(q.name+' is on your sea chart.',2.65);
 };
 onStation=q=>{
+ if(mode==='postcard')return;
  saveRun();sfx('pick');puff(P.x,P.y+.96,P.z,14,'star');
  say('The Nightjar can now fly to '+q.name+'.',seaCalls.has(q.id)?2.32:4);
 };

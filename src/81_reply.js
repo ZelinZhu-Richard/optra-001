@@ -52,6 +52,7 @@ function pagePip(){
    <button class="alt" data-finch="pip" aria-pressed="${home}">${home?'Let Pip rest':'Bring Pip along'}</button></div>`;
 }
 onReturnPost=(type,k,tip)=>{
+ if(mode==='postcard')return;
  if(type==='collect'){
     const q=k.flock;
     sayT=sayGap=0;$('say').classList.remove('on');sayLast='';

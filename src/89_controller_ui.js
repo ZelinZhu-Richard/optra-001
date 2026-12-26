@@ -17,6 +17,7 @@ function padMode(on){
  $('fenceKeys').querySelectorAll('kbd').forEach((k,i)=>k.textContent=words[i]);
  const help=$('duelSheet').querySelector('.fightHow');
  if(help&&duel)help.outerHTML=fightControls();
+ if(mode==='postcard')cardInfo();
  if(mode==='ferry')setText('airLeap',key('Space  ·  Open letter','Open letter'));
  if(mode==='play')callKey='';
 }
@@ -26,6 +27,7 @@ function stopController(pauseGame){
  if(!pauseGame)return;
  if(mode==='play')pause('settings');
  else if(mode==='duel')pauseDuel();
+ else if(mode==='postcard')holdCard();
  else if(mode==='ferry')holdFlight(true);
  else if(mode==='duelReel')lostContestFocus();
 }
@@ -33,7 +35,7 @@ function controllerMenu(){
  return document.querySelector('dialog[open]')||(
   mode==='callCard'?$('callCard'):
   ['duelReady','duelPause','duelResult'].includes(mode)?$('duelPanel'):
-  mode==='photo'||mode==='route'||mode==='ferry'?null:
+  mode==='photo'||mode==='postcard'||mode==='route'||mode==='ferry'?null:
   screens[mode]?$(screens[mode]):null);
 }
 function padFocus(node){
@@ -127,6 +129,7 @@ function useController(f,dt,first=false){
  const {tap,held,lift}=f,close=tap&(PAD.menu|PAD.b),ok=tap&PAD.a;
  const panel=controllerMenu();
  if(panel){menuPad(panel,f,dt,first);return;}
+ if(mode==='postcard'){cardPad(f);return;}
  if(mode==='dispatch'){if(close||ok||tap&PAD.view)finishDispatch();return;}
  if(mode==='duelReel'){if(close||ok)finishCourtReel();return;}
  if(mode==='tideCut'){if(close||ok)finishCut();return;}

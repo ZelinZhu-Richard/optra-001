@@ -22,6 +22,7 @@ function losePicture(){
  if(noPicture)return;
  noPicture=true;
  if(mode==='play')pause('settings');
+ else if(mode==='postcard')holdCard();
  else if(mode==='ferry')holdFlight(true);
  else if(duel)lostContestFocus();
  clearHands();releaseMouse();

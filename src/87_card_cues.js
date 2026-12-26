@@ -1,0 +1,93 @@
+/* Prompts follow the simulation. A shared or re-flown tape may have
+   different opportunities, including no fire or no flock within reach. */
+function cardCue(a){
+ const s=a.score,sea=a.index===2,d=cardDesk;
+ const live=d.armed||d.manual,buttons=touchUI&&!padUI;
+ const jump=padUI?'A':'Space',use=padUI?'X':'F',key=(button,verb)=>buttons?verb:'<b>'+button+'</b> '+verb;
+ const now=a.tick,done=now===a.act.length;
+ let value,prompt,hot=false,verb='Jump',facts;
+ const result=a.index===0?s.stamps===3?'Wingtip catch':'Swift caught':sea?
+    ['','First skip','Second skip','Three skips'][s.stamps]:s.stamps===3?'Above the Flue':s.stamps===2?'Halfway up':'Lift off';
+ if(a.index===0){
+    const b=paperBird.flight,k=b.leads[0],gap=Math.max(0,k.dist-wingCall);
+    hot=!s.stamps&&gap===0&&b.rest<=0;verb='Beat';
+    value=s.stamps?Math.round(s.contact)+' m catch':gap===0?'In reach':Math.ceil(gap)+' m to reach';
+    prompt=s.stamps?s.stamps===3?'Caught on the outer fold':'Try the outer fold for three stamps':
+       hot?key(jump,'Beat now'):b.rest>0?'Recovering  ·  '+b.rest.toFixed(1)+' s':
+       live?key(jump,'Beat when the wings glow'):now<54?'Bank left and climb':now<638?'Climb toward the flock':'Beat once when the wings glow';
+    const sheet=+k.page?.name.at(-1);
+    facts=['Wing contact',['Speed',b.speed.toFixed(1)+' m/s'],['Reach',wingCall+' m'],
+       [s.stamps?'At contact':'Separation',k.dist.toFixed(1)+' m'],['Closest fold',sheet?(k.page.side<0?'L':'R')+' '+sheet:'Far away']];
+ }else if(sea){
+    const sail=isSailing(),air=loftedSkiff(),wing=P.state==='glide';
+    hot=sail&&skiff.crest>0||air;
+    value=s.stamps+' / 3 skips';
+    prompt=wing?'Fold back into the waves':air?key(jump,'Open the letter'):
+       sail?hot?key(jump,'Jump the crest'):live?'Wait for a crest':'Jump on gold, then open the letter':
+       'Rewind to return to sea';
+    verb=air?'Glide':wing?'Fold':'Jump';
+    facts=['The skiff',['Speed',P.speed.toFixed(1)+' m/s'],['Crest',sail?(skiff.crest*1000).toFixed(0)+' ms':'In flight'],
+       ['Wave',seaLevel(P.x,P.z).toFixed(2)+' m'],['Airborne',s.air.toFixed(1)+' m']];
+ }else{
+    const gl=P.state==='glide',air=P.state==='air',f=P.air.fire||0;
+    value=Math.round(s.high)+' m rise';
+    hot=!gl&&(air||f>2.05||P.match>0);
+    verb=air?'Glide':gl?'Fold':'Jump';
+    prompt=gl?f>1.2?'Stay in the rising heat':'Glide toward the embers':
+       air?key(jump,'Open the letter'):P.match>0?key(use,'Throw the match'):
+       !s.spark?THINGS.some(v=>v.kind==='match')?'Watch the paper catch':key(use,'Strike, then throw'):
+       f<2.05?'Let the heat build':key(jump,'Jump, then glide');
+    facts=['Air at the letter',['Fire lift',f.toFixed(1)+' m/s'],['Ridge lift',(P.air.lift||0).toFixed(1)+' m/s'],
+       ['Climb',P.vy.toFixed(1)+' m/s'],['Burning cells',String(burntCells)]];
+ }
+ if(done){
+    prompt=s.stamps===3?(d.own?'Save this flight as a postcard':'Try the crucial moment in slow motion'):'Rewind to try a different line';
+    hot=false;
+ }else if(d.armed){
+    prompt=buttons?'Steer, tap or press play':padUI?'Steer with the stick  ·  A to '+verb.toLowerCase():
+       a.index===1?'F match  ·  Space jump or glide  ·  P resume':'WASD steer  ·  Space '+verb.toLowerCase()+'  ·  P resume';
+ }else if(d.manual&&now-a.score.hit>177&&s.stamps===3)prompt=buttons?'Rewind to try again':padUI?'Hold LT to rewind':'Hold R to rewind';
+ else if(!live&&!d.running)prompt=d.foreign?'Play their route or take over':'Drag the timeline or take over';
+ else if(live&&s.stamps===0&&a.index===0&&gap>45&&now>1190)prompt='Try rewinding before the turn';
+ return {facts,prompt,hot,verb,value,result:now-s.hit<169||done&&s.stamps===3?result:''};
+}
+function cardInfo(){
+ const d=cardDesk,a=d.reel;if(!a)return;
+ const end=a.tick===a.act.length;
+ const {facts,prompt,hot,verb,value,result}=cardCue(a);
+ const touch=touchUI&&!padUI&&(d.manual||d.armed),watch=d.running;
+ show('cardStick',touch);show('cardJump',touch);show('cardFire',touch&&a.index===1);
+ setText('cardJump',verb);setText('cardFire',P.match>0?'Throw':'Strike');
+ setText('cardResult',result);setText('cardReading',value);
+ $('cardPrompt').classList.toggle('hot',hot);
+ if(d.latest!==prompt){d.latest=prompt;$('cardPrompt').innerHTML=prompt;}
+ const pres=$('cardPlay');
+ const label=watch?'Pause':end?'Replay':'Play';
+ if(label!==pres.getAttribute('aria-label')){
+    pres.querySelector('use').setAttribute('href',watch?'#iHold':end?'#iBacktime':'#iPlay');
+    pres.setAttribute('aria-label',label);pres.title=label+' (P)';
+ }
+ const time=cardClockAt(a.tick);
+ $('cardSeek').value=String(a.tick);$('cardSeek').setAttribute('aria-valuetext',time);
+ $('cardTicks').style.setProperty('--head',100*a.tick/a.act.length+'%');
+ setText('cardLabel',d.rewind?'Rewind':d.armed?'Ready':d.manual?(d.slow>0?'Slow motion':'In control'):d.foreign?'Received':d.own?'Your flight':'Pilot’s run');
+ setText('cardClock',time+' / '+cardClockAt(a.act.length).slice(0,-2));
+ setText('cardTake',d.manual||d.armed?'Watch run':end?'Try it':'Take over');
+ $('cardTake').classList.toggle('taken',d.manual||d.armed);
+ $('cardStars').childNodes.forEach((n,i)=>n.classList?.toggle('on',i<a.score.stamps));
+ show('cardFacts',d.glass);
+ $('postcards').classList.toggle('focusing',!!touch);
+ const state=(id,attr,val)=>{const e=$(id);if(e.getAttribute(attr)!==val)e.setAttribute(attr,val);};
+ state('cardGlass','aria-pressed',String(d.glass));state('cardGlass','title',(d.glass?'Hide':'Show')+' physics (T)');state('cardGlass','aria-label',d.glass?'Hide physics':'Show physics');
+ state('cardSound','aria-label',muted?'Unmute sound':'Mute sound');
+ const use=$('cardSound').querySelector('use'),href=muted?'#iMute':'#iSound';if(use.getAttribute('href')!==href)use.setAttribute('href',href);
+ if(d.glass){
+    const box=$('cardFacts');
+    if(!box.children.length)box.innerHTML='<strong></strong>'+'<div><span></span><b></b></div>'.repeat(4);
+    if(box.firstElementChild.textContent!==facts[0])box.firstElementChild.textContent=facts[0];
+    for(let i=1;i<facts.length;i++){
+       const row=box.children[i];
+       for(let j=0;j<2;j++)if(row.children[j].textContent!==facts[i][j])row.children[j].textContent=facts[i][j];
+    }
+ }
+}

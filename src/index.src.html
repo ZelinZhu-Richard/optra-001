@@ -33,6 +33,13 @@
 <symbol viewBox="0 0 24 24" id="iX"><path d="M5 5l14 14M5 19 19 5"/></symbol>
 <symbol viewBox="0 0 24 24" id="iArrow"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
 <symbol viewBox="0 0 24 24" id="iWind"><path d="M2 9h11c6 0 3-9-1-5M3 13h16c5 0 3-8 0-5M7 17h7c4 0 2 7-1 4"/></symbol>
+<symbol viewBox="0 0 24 24" id="iCard"><path d="M2 4.5h20v15H2zM13 8v8M5 15l2.5-3 3 3M16 8h3v3h-3zM16 15h3"/><circle cx="6" cy="9" r=".64"/></symbol>
+<symbol viewBox="0 0 24 24" id="iGlass"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l6 6M5 12h2.7l2-5 2.4 7 1.6-4H16"/></symbol>
+<symbol viewBox="0 0 24 24" id="iCamera"><path d="M2 7h5l1.5-3h7L17 7h5v13H2z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol viewBox="0 0 24 24" id="iPlay"><path d="M6 3.5 20 12 6 20.5z" fill="currentColor"/></symbol>
+<symbol viewBox="0 0 24 24" id="iHold"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></symbol>
+<symbol viewBox="0 0 24 24" id="iBacktime"><path d="m3 4 .2 6 5-2M3.5 10A9 9 0 1 1 5 17M12 7v5l3 2"/></symbol>
+<symbol viewBox="0 0 24 24" id="iNext"><path d="m9 5 7 7-7 7"/></symbol>
 </defs></svg>
 <section id="title">
   <div class="cover">
@@ -49,6 +56,7 @@
       <p id="slowNote">Still waiting? Open Deckle directly in a browser with JavaScript and WebGL 2 enabled.</p>
       <p hidden class="noGraphics" id="bootMessage" role="alert"></p>
       <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
+      <button class="secondary" id="openCards" title="Play, rewind and take over three short flights"><svg><use href="#iCard"/></svg>Postcards</button>
       <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
       <button class="secondary" id="guide"><svg><use href="#iBook"/></svg>How to play</button>
     </div>
@@ -308,6 +316,60 @@
     </div>
  </div>
 </section>
+<section id="postcards" aria-label="Living postcards" hidden>
+ <canvas id="cardInk" aria-hidden="true"></canvas>
+ <div class="cardHeader">
+    <div class="cardName">
+       <div class="cardTag"><span id="cardIssue"></span><i></i><span id="cardPlace"></span></div>
+       <h2 id="cardTitle"></h2>
+       <p id="cardTask"></p>
+    </div>
+    <div class="cardTools">
+       <button class="round" id="cardGlass" aria-label="Show physics" title="Show physics (T)" aria-pressed="false"><svg><use href="#iGlass"/></svg></button>
+       <button class="round" id="cardSound" aria-label="Mute sound"><svg><use href="#iSound"/></svg></button>
+       <button class="round" id="cardClose" aria-label="Back to title" title="Back to title (Esc)"><svg><use href="#iX"/></svg></button>
+    </div>
+ </div>
+ <div id="cardFacts" hidden></div>
+ <div id="cardResult" aria-live="polite"></div>
+ <div id="cardPlayfield">
+    <div id="cardStick" aria-label="Steer" hidden><b></b></div>
+    <button id="cardFire" hidden>Strike</button><button id="cardJump" hidden>Beat</button>
+ </div>
+ <div class="cardDeck">
+    <div class="cardNotes">
+       <div class="cardMeter"><div id="cardStars" aria-hidden="true"><i></i><i></i><i></i></div><span id="cardReading"></span></div>
+       <div id="cardPrompt"></div>
+    </div>
+    <div class="cardRail">
+       <span id="cardTicks"></span><input id="cardSeek" type="range" min="0" step="1" aria-label="Scrub flight"/>
+    </div>
+    <div class="cardButtons">
+       <div class="cardChange">
+          <button id="cardPrev" aria-label="Previous postcard" title="Previous postcard"><svg><use href="#iNext"/></svg></button>
+          <button id="cardPlay" class="round" aria-label="Pause" title="Pause (P)"><svg><use href="#iHold"/></svg></button>
+          <button id="cardNext" aria-label="Next postcard" title="Next postcard"><svg><use href="#iNext"/></svg></button>
+       </div>
+       <div class="cardClock"><b id="cardLabel"></b><span id="cardClock"></span></div>
+       <div class="cardExtras">
+          <button id="cardRewind" title="Rewind two seconds (hold R)" aria-label="Rewind"><svg><use href="#iBacktime"/></svg><span>Rewind</span></button>
+          <button id="cardPrint" title="Save or open a postcard" aria-label="Save or open a postcard"><svg><use href="#iCamera"/></svg><span>Postcard</span></button>
+       </div>
+       <button id="cardTake" class="go">Take over</button>
+    </div>
+ </div>
+ <div id="cardDrop" hidden>Open a Deckle postcard</div>
+</section>
+<dialog id="printDesk" class="sheet" aria-label="Postcard album">
+ <div class="row spread"><span class="cap">Living postcards</span><button id="printClose" class="round" aria-label="Close album"><svg><use href="#iX"/></svg></button></div>
+ <img id="printPhoto" hidden alt="Your frame from Deckle"/>
+ <p id="printLine" role="status">Folding the postcard…</p>
+ <div class="row" id="printOptions">
+    <button id="printSave" class="go">Save PNG</button><button id="printShare" class="alt">Copy link</button>
+    <button id="printOpen" class="alt">Open PNG</button><input type="file" id="printFile" accept=".png,image/png" hidden/>
+ </div>
+ <p class="fine">The picture holds your controls. Open the original PNG here to replay the flight or take over. Keep the file intact when sharing.</p>
+</dialog>
 <section id="routeView" hidden role="dialog" aria-label="Route replay">
   <div id="postDate" class="cap"></div>
   <button id="postReturn">Back to postcard</button>

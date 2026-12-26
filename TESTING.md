@@ -17,6 +17,8 @@ The last command exits successfully if the rebuilt game and the published file a
 | Command | Coverage |
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
+| `npm run test:cards` | Plays all three postcards, compares scrubbed and straight-line states, checks a deliberately failed route and rejects malformed or damaged input tapes. |
+| `npm run test:rewind` | Changes direction or timing three times on each of 120 flights and checks the resulting tape against a second simulation. |
 | `npm run test:reply` | Starts with the heron solved. Tests the three moving flock encounters in all six orders across 365 forecasts. Checks flight, walking, the reply, mid-scene reloads and the return home. |
 | `node --test test/reply.mjs` | Checks the wingtip, manual override, companion search and saving. Compares a spatial hash with exhaustive pair counts and a 15 Hz formation with 60 Hz. |
 | `npm run test:heron` | Reaches Pale Finch from the beach by map. Solves the three seals in rotating orders over 365 consecutive days. Checks saves on moving paper and during takeoff, then returns to the starting point. |
@@ -48,6 +50,11 @@ Run `npm start` after a build. Open the address printed by the server. Use a sep
 9. Let the launch play, dive, bank, press **Space** and watch the wingtips. Press **E** and walk to the tail while the bird circles. Reload there. Verify that **Q** returns you to the helm and another **Q** lands. Take off again from the journal. **Fly back** should restore your starting point and original trail.
 10. In flight, pin a flock. Press **G**, take over by turning and press **G** again. Beat the wings near the flock. Pause and toggle **Free flight**. Check that the other two calls return when you resume the search.
 11. Gather the three flocks. Walk back to the seal and read the reply. Quit during the scene and continue. Check the new companion on land, then let Pip rest, reload and bring Pip along again. Repeat with touch controls in portrait mode.
+
+12. Open Postcards at the title. Scrub to 8.5 seconds, tap **T** and check the gold line to the outside right fold. Take over, press **Space** and look for a wingtip catch. Rewind and turn away. Confirm that the old path appears. Test one-tick seeking with **Shift** and the arrows.
+13. Open the camera, save an image and load the original PNG. Verify its paused frame and replay from the beginning. Try an ordinary image. It should leave the current flight intact. Repeat with the [sample from the Flue](postcard.png) and check the rise of 48 m at 11.2 seconds. Exit and confirm the same adventure and daily record.
+
+The 2.18 checks ran the actual file reader on exported PNGs in the in-app browser. The browser’s automated file chooser timed out, so the file objects were supplied directly for the import test. The shared URL was opened separately with a policy blocking network fetches.
 
 ### Scope of the release checks
 

@@ -77,6 +77,7 @@ onCrease=b=>{
  }
 };
 onWingEvent=(k,q)=>{
+ if(mode==='postcard'){if(k==='stroke'&&!cardDesk.seeking)goWingEvent(k);return;}
  if(k==='letter'){
     const n=countSeals(unsent.mask);
     if(CAM.bearing)CAM.bearing=null;

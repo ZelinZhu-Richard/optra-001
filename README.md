@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how to fly an island, guide a flock and catch a column of rising air](TECHNICAL.md). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. Read [how a PNG can carry a flight](TECHNICAL.md) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -25,6 +25,24 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## Living postcards
+
+**Try this in 15 seconds.** Choose **Postcards** on the title. Watch the right wing brush a flock. Press **Try it** at the end. When the distance reads **In reach**, press **Space**. The outer fold earns three stamps. Hold **R** to rewind for another try.
+
+| Flight | What to try |
+| --- | --- |
+| A brush of wings | Bank and climb with **WASD**. Beat once at the edge of the flock. |
+| One match | Strike and throw with **F** twice. Stand still while the paper catches. Press **Space** to jump, then again to glide. Try taking off before the heat builds. |
+| Three skips | The sail stays trimmed for speed. Steer with **A** and **D**. Jump off a crest and open the letter before you land. Do it three times. |
+
+Drag the playhead to any moment. Choose **Take over**, or move or jump to fly immediately. The dotted turquoise line shows the earlier route. Press **T** to see the forces or wing contact, **P** to pause and **V** for the camera. The arrows move a quarter second. Hold **Shift** with an arrow to step a single tick.
+
+On a controller, try **Y** to take over, **A** to jump or beat, **X** for the match and **LT** to rewind. Click the right stick for physics. Use the bumpers to turn the page, **Menu** to pause and **View** for the camera. On touchscreens, tap **Take over** for steering and action buttons.
+
+Save a PNG with the camera. Open the original file with **Postcards → camera → Open PNG** or drop it on a flight. The card opens at the photographed moment. Rewind and make your own version. Services that recompress images may discard the controls. A hosted game can also copy a link. Postcards leave adventure saves and daily times alone.
+
+**A card to try.** Download the original [One match PNG](postcard.png) using GitHub’s **Download raw file**. It holds a jump made 53 ticks earlier than the title demonstration. Can you climb even higher?
 
 ## The Unsent
 

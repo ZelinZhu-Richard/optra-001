@@ -56,7 +56,7 @@ const fallLeaves=(()=>{
    }
  }
  function draw(dt,t){
-   m.visible=mode==='play'||mode==='photo'||mode==='ferry'||mode==='delivery';
+   m.visible=mode==='play'||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery';
    if(!m.visible)return;
    if(dt>0){
       aroundEye(dt);shake(dt);

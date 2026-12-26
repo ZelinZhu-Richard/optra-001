@@ -1,13 +1,98 @@
 /* ---------- flame, smoke, scraps, rain and visible wind ---------- */
-const flames = (() => {
-  const g = new THREE.InstancedBufferGeometry(), p = [], c = [], L = [[.44, 1.3, 0, 0xc92f22, 0xf04a2a], [.3, .92, .06, 0xf2701f, 0xff9433], [.16, .55, .12, 0xffc23f, 0xffe58a]];
-  for (const [w, h, z, a, b] of L) { p.push(0, 0, z, 0, h, z, -w, h * .34, z, 0, 0, z, w, h * .34, z, 0, h, z); const A = lin(a), B = lin(b); c.push(...A, ...A, ...A, ...B, ...B, ...B); }
-  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); const n = 1500; g.setAttribute('iP', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('iS', new THREE.InstancedBufferAttribute(new Float32Array(n), 1).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0;
-  const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexColors: true, uniforms: { ...U, fogColor: { value: scene.fog.color }, fogNear: { get value() { return scene.fog.near; } }, fogFar: { get value() { return scene.fog.far; } } }, vertexShader: `attribute vec4 iP;attribute float iS;uniform float uTime;uniform vec3 uWind;varying vec3 vC;varying float vF;float hs(float n){return fract(sin(n*91.7)*43758.5);}
-  void main(){float st=floor(uTime*11.+iS*7.),a=hs(iS+st*.13),b=hs(iS*3.+st*.29),h=position.y;vec3 p=iP.xyz;vec3 d=cameraPosition-p;d.y=0.;d=normalize(d);vec3 r=vec3(d.z,0.,-d.x);float s=iP.w;p+=r*(position.x*(.85+.3*b)+h*h*(a-.5)*.42)*s+vec3(0.,h*(.72+.6*a),0.)*s+d*position.z*s;p.xz+=uWind.xy*uWind.z*.055*h*h*s;vC=color;vec4 v=viewMatrix*vec4(p,1.);vF=-v.z;gl_Position=projectionMatrix*v;}`, fragmentShader: `varying vec3 vC;varying float vF;uniform vec3 fogColor;uniform float fogNear,fogFar;void main(){gl_FragColor=vec4(mix(vC*1.12,fogColor,smoothstep(fogNear,fogFar,vF)*.6),1.);
-  #include <colorspace_fragment>
-  }` });
-  const q = new THREE.Mesh(g, m); q.frustumCulled = false; scene.add(q); return q;
+/* Cut each flame from folded strips. A hot crease joins the darker
+   folds, and two scraps of gold rise with the same wind. The shape is
+   driven by the instance seed and clock to survive a rewind. */
+const flames=(()=>{
+ const g=new THREE.InstancedBufferGeometry(),vertices=[],tints=[];
+ function fold(rows,z,palette){
+    const l=[],m=[],r=[];
+    const [left,hot,right,top]=palette.map(lin);
+    const tri=(a,b,c,x,y,w)=>{
+       vertices.push(...a,...b,...c);tints.push(...x,...y,...w);
+    };
+    for(const [y,centre,w,rise] of rows){
+       l.push([centre-w,y+rise,z]);r.push([centre+w,y-rise,z+.006]);m.push([centre+w*.1,y,z+.24*w]);
+    }
+    for(let i=1;i<rows.length;i++){
+       const cap=i===rows.length-1,h=cap?top:hot;
+       tri(l[i-1],m[i-1],l[i],left,hot,cap?top:left);
+       tri(m[i-1],r[i-1],r[i],hot,right,cap?top:right);
+       if(!cap){
+          tri(l[i],m[i-1],m[i],left,hot,h);
+          tri(m[i],m[i-1],r[i],h,hot,right);
+       }
+    }
+ }
+ fold([[-.18,0,.17,0],[.23,0,.376,.01],[.58,-.03,.245,-.108],[.84,.03,.146,.061],[1.37,-.087,0,0]],
+    0,[0xd82f21,0xff862b,0xf24920,0xff6224]);
+ fold([[-.08,-.066,.122,.02],[.247,-.19,.194,-.03],[.86,-.424,0,0]],
+    .069,[0xe54f22,0xffaf32,0xff7020,0xff6e23]);
+ fold([[-.105,.04,.126,0],[.312,.185,.172,.084],[.714,.451,0,0]],
+    .088,[0xff8521,0xffbb3a,0xff511e,0xff8b24]);
+ fold([[-.12,.005,.127,0],[.197,-.013,.23,-.018],[.36,-.04,.127,.075],[.924,.12,0,0]],
+    .154,[0xff9728,0xffec72,0xffbd33,0xffad23]);
+ fold([[-.136,0,.069,0],[.168,.026,.116,.03],[.52,-.034,0,0]],
+    .225,[0xffdb5c,0xfff5ae,0xffed87,0xffd652]);
+ const ink=lin(0xffe779);
+ for(const j of [1,2]){
+    vertices.push(-.016,0,j,0,-.048,j,.016,0,j,.016,0,j,0,.06,j,-.016,0,j);
+    for(let i=0;i<6;i++)tints.push(...ink);
+ }
+ g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+ g.setAttribute('color',new THREE.Float32BufferAttribute(tints,3));
+ const n=1500;
+ g.setAttribute('iP',new THREE.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(THREE.DynamicDrawUsage));
+ g.setAttribute('iS',new THREE.InstancedBufferAttribute(new Float32Array(n),1).setUsage(THREE.DynamicDrawUsage));
+ g.instanceCount=0;
+ const m=new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexColors:true,
+   uniforms:{...U,fogColor:{value:scene.fog.color},fogNear:{get value(){return scene.fog.near;}},fogFar:{get value(){return scene.fog.far;}}},
+   vertexShader:`
+    attribute vec4 iP;
+    attribute float iS;
+    uniform float uTime;
+    uniform vec3 uWind;
+    varying vec3 vC;
+    varying float vF;
+    void main(){
+       vec3 p=iP.xyz;
+       vec3 d=cameraPosition-p;
+       d.y=0.;
+       d/=max(.0001,length(d));
+       vec3 r=vec3(d.z,0.,-d.x);
+       float s=iP.w;
+       float a=sin(iS*71.13+uTime*7.8),b=sin(iS*39.76-uTime*12.34);
+       float phase=sin(2.91*iS-uTime*4.29);
+       float h=position.y;
+       vec3 local;
+       if(position.z>.9){
+          float t=fract(iS*19.41+position.z*.527+uTime*(.51+.034*sin(iS)));
+          float scale=(1.-smoothstep(.6,1.,t))*(1.+.28*b);
+          float drift=sin(t*4.+iS*2.1)*.23+.42*sin(iS+position.z*3.);
+          local=r*(drift+position.x*scale)+vec3(0.,.5+t*(1.7+.66*sin(iS*4.3))+h*scale,0.);
+          local.xz+=uWind.xy*uWind.z*(.035+.21*t*t);
+          vC=color;
+       }else{
+          float height=.93+.12*a+.09*b+.085*phase;
+          float sway=.081*phase+.068*sin(5.*h-uTime*9.+iS*4.7);
+          local=r*(position.x*(.89-.085*b)+h*h*sway)+vec3(0.,h*height,0.)+d*position.z;
+          local.xz+=uWind.xy*uWind.z*.045*max(0.,h)*(.7+.3*h);
+          vC=color*(1.04+.086*b);
+       }
+       vec4 v=viewMatrix*vec4(p+local*s,1.);
+       vF=-v.z;gl_Position=projectionMatrix*v;
+    }`,
+   fragmentShader:`
+    varying vec3 vC;
+    varying float vF;
+    uniform vec3 fogColor;
+    uniform float fogNear,fogFar;
+    void main(){
+       gl_FragColor=vec4(mix(vC,fogColor,smoothstep(fogNear,fogFar,vF)*.65),1.);
+       #include <colorspace_fragment>
+    }`
+ });
+ const mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;scene.add(mesh);
+ return mesh;
 })();
 function layFlames() {
   const P0 = flames.geometry.attributes.iP, S0 = flames.geometry.attributes.iS; let n = 0; const put = (x, y, z, s, k) => { if (n >= 1500 || s < .05) return; P0.setXYZW(n, x, y, z, s); S0.setX(n++, k); }, cx = camera.position.x, cz = camera.position.z;
@@ -28,7 +113,7 @@ const smokes = [], smokeMesh = (() => {
   const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), 150); m.frustumCulled = false; for (let i = 0; i < 150; i++) m.setColorAt(i, tmpA.set(0xffffff)); scene.add(m); return m;
 })(), ROLL = new THREE.Quaternion(), ZV = new THREE.Vector3(0, 0, 1);
 const BITK = { ash: { c: [0x2d2624, 0x4a3f3a, 0x15100f], s: .13, l: 3.2, g: 1.2, d: 1.6, v: 1.6 }, scrap: { c: [INK.paper, INK.cream, 0xe9d3a4], s: .16, l: 2, g: 5, d: 2.2, v: 3.4 }, drop: { c: [0xe9fbfa, 0x9adfe0, 0x67bfc9], s: .12, l: .9, g: 15, d: .4, v: 4.6 }, spout: { c: [0xffffff, 0xd9f1f2, 0x9adfe0], s: .42, l: 1.9, g: 9, d: .5, v: 8.5 }, ember: { c: [0xff8a2a, 0xffd25a, 0xff5a26], s: .1, l: 2.4, g: -1, d: 1.2, v: .8 }, dust: { c: [0xe8d2a6, 0xd9b98a], s: .1, l: .6, g: 4, d: 2, v: 1.4 }, star: { c: [0xfff3c4, 0xffd25a, INK.rose], s: .2, l: 1.8, g: -.6, d: 1.6, v: 3 } };
-function puff(x, y, z, n, type) { const K = BITK[type]; if (type === 'spout') { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = .6 + Math.random() * 1.6; BITS.push({ x, y, z, vx: Math.cos(a) * v, vy: K.v * (.7 + Math.random() * .5), vz: Math.sin(a) * v, K, t: 0, l: K.l, s: K.s * (.5 + Math.random()), c: K.c[i % 3], r: Math.random() * 6, w: 4, type: 'drop' }); } return; } for (let i = 0; i < n && BITS.length < 455; i++) { const a = Math.random() * TAU, u = Math.random(), v = K.v * (.4 + u); BITS.push({ x, y, z, vx: Math.cos(a) * v * .7, vy: v * (.3 + Math.random() * .8), vz: Math.sin(a) * v * .7, K, t: 0, l: K.l * (.6 + Math.random() * .7), s: K.s * (.6 + Math.random() * .8), c: K.c[Math.floor(Math.random() * K.c.length)], r: Math.random() * 6, w: (Math.random() - .5) * 9, type }); } }
+function puff(x, y, z, n, type) { if(mode==='postcard'&&cardDesk.seeking)return;const K = BITK[type]; if (type === 'spout') { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = .6 + Math.random() * 1.6; BITS.push({ x, y, z, vx: Math.cos(a) * v, vy: K.v * (.7 + Math.random() * .5), vz: Math.sin(a) * v, K, t: 0, l: K.l, s: K.s * (.5 + Math.random()), c: K.c[i % 3], r: Math.random() * 6, w: 4, type: 'drop' }); } return; } for (let i = 0; i < n && BITS.length < 455; i++) { const a = Math.random() * TAU, u = Math.random(), v = K.v * (.4 + u); BITS.push({ x, y, z, vx: Math.cos(a) * v * .7, vy: v * (.3 + Math.random() * .8), vz: Math.sin(a) * v * .7, K, t: 0, l: K.l * (.6 + Math.random() * .7), s: K.s * (.6 + Math.random() * .8), c: K.c[Math.floor(Math.random() * K.c.length)], r: Math.random() * 6, w: (Math.random() - .5) * 9, type }); } }
 const BA = {};
 function drawBits(dt) {
   let n = 0; for (let i = BITS.length - 1; i >= 0; i--) { const b = BITS[i]; b.t += dt; if (b.t > b.l) { BITS.splice(i, 1); continue; } const K = b.K, k = Math.exp(-K.d * dt); let wx = SKY.dx * SKY.u * .5, wz = SKY.dz * SKY.u * .5, wy = 0; if (b.type === 'ember' && (i & 3) === (frameNo & 3)) { airAt(b.x, b.y, b.z, BA); b.ax = BA.x; b.ay = BA.y; b.az = BA.z; } if (b.ax !== undefined) { wx = b.ax; wy = b.ay * .8; wz = b.az; } if (b.type === 'drop') wx = wz = 0; b.vx = wx + (b.vx - wx) * k; b.vz = wz + (b.vz - wz) * k; b.vy = wy + (b.vy - wy) * k - K.g * dt; b.x += (b.vx + (b.type === 'drop' ? 0 : Math.sin(b.t * 6 + b.r) * .5)) * dt; b.y += b.vy * dt; b.z += b.vz * dt; E3.set(b.r + b.t * b.w, b.r * 2, b.t * b.w * .7); Q4.setFromEuler(E3); const s = b.s * Math.min(1, (b.l - b.t) * 3); M4.compose(V3.set(b.x, b.y, b.z), Q4, S3.setScalar(s)); bitMesh.setMatrixAt(n, M4); bitMesh.setColorAt(n++, tmpA.set(b.c)); if (n >= 460) break; }

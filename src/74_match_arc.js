@@ -74,6 +74,7 @@ function drawMatchArc(t){
 const handCamera={position:new THREE.Vector3(),target:new THREE.Vector3(),forward:new THREE.Vector3(),
   released:-10,pitch:0,thread:false};
 onMatchCast=()=>{
+  if(mode==='postcard')return;
   const h=handCamera;
   h.released=clock;h.pitch=IN.pitch;
   h.thread=stitchAim.frame?.contact==='string';
