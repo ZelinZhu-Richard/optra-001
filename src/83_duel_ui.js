@@ -1,0 +1,156 @@
+
+/* Stamps are drawn from the same folds as the guardians on the court. */
+function guardianStamp(i){
+ const g=GUARDIANS[i],base=sealColor(g),gold='#ffd279',ivory='#fff4d5',ink='#1b3042';
+ const mark=[
+  `<path fill="${ink}" d="M50 30 28 16 32 35 12 29 19 46 36 56 45 74 50 81 55 74 64 56 81 46 88 29 68 35 72 16Z"/>
+    <path fill="${base}" d="M50 30 32 22 38 44 35 52 50 75 65 52 62 44 68 22Z"/>
+    <path fill="${gold}" d="M50 33 45 41 50 51 55 41Z M19 36 40 43 48 51 35 51Z M81 36 60 43 52 51 65 51Z M50 50 42 58 50 71 58 58Z"/>
+    <path fill="${ivory}" d="M31 45 46 49 39 53Z M69 45 54 49 61 53Z M50 50 42 58 50 71Z"/>`,
+  `<path fill="${ink}" d="M50 28 39 30 43 46 31 54 35 68 50 73 65 68 69 54 57 46 61 30Z"/>
+    <path fill="${base}" d="M26 68 12 60 9 41 14 31 23 26 35 31 24 35 21 43 29 39 32 34 34 51 41 56 50 52 59 56 66 51 68 34 71 39 79 43 76 35 65 31 77 26 86 31 91 41 88 60 74 68 65 58 50 70 35 58Z"/>
+    <path fill="${gold}" d="m25 45 3 6 7 1-5 4 1 7-6-4-6 4 1-7-5-4 7-1Z M75 45l3 6 7 1-5 4 1 7-6-4-6 4 1-7-5-4 7-1Z M37 22h26v9H37Z"/>
+    <path stroke="${ink}" stroke-width="5" d="m32 43 10 9m26-9-10 9"/>
+    <path stroke="${gold}" stroke-width="4" d="m33 41 8 4m26-4-8 4"/>`,
+  `<path fill="${base}" d="M50 29 35 33 22 20 25 41 12 37 23 53 12 58 33 62 50 80 67 62 88 58 77 53 88 37 75 41 78 20 65 33Z"/>
+    <path fill="${ink}" d="m50 35-17 3-5 12 14 17 8 9 8-9 14-17-5-12Z"/>
+    <path fill="${gold}" d="M43 37 23 24 17 12 29 22 31 13 34 24 44 30Z M57 37 77 24 83 12 71 22 69 13 66 24 56 30Z"/>
+    <path fill="${ivory}" d="m50 36-7 15-7 7 14 12 14-12-7-7Z M30 42l14 9-9-2Z M70 42 56 51l9-2Z"/>
+    <path d="M46 60 23 55 10 67l10 10m34-17 23-5 13 12-10 10" fill="none" stroke="${gold}" stroke-width="3"/>
+    <path fill="${base}" d="M50 52 39 60 50 65 61 60Z"/>`
+ ][i];
+ return `<svg viewBox="0 0 100 100" class="stormStamp" aria-hidden="true" style="--stamp:${base}">
+  <path fill="${base}" d="M2 2H98V98H2Z"/>
+  <path fill="none" stroke="${ivory}" stroke-width="1" d="M6 6H94V94H6Z"/>
+  <path fill="${ivory}" d="M8 8H92V78H8Z"/>
+  <circle fill="${gold}" cx="50" cy="45" r="29"/>
+  <path fill="${ivory}" d="M9 58 26 56 39 61 88 57V77H9Z"/>
+  ${mark}
+  <text x="50" y="90.5" text-anchor="middle" fill="${ivory}" font-size="10.5" font-weight="700" letter-spacing="3">${['I','II','III'][i]} · POST</text>
+ </svg>`;
+}
+const GUARDIAN_HINTS=['Catch a gust in flight.','Cut through thorns and string.','Call a second gust before landing.'];
+const DUEL_TIPS=['Longer warnings, gentler hits and three patches.','The standard duel, with two patches.','Faster attacks, harsher hits and a single patch.'];
+function openDuels(){
+ const wins=GUARDIANS.filter(g=>journal.duels[g.id]).length;
+ $('duels').innerHTML=`<div class="row spread"><h3>The storm letters</h3><span class="cap">${wins} of 3 freed</span></div>
+   <p>Three storm letters folded themselves into guardians. Free them to learn new skills, or leave them sleeping and find your own way up.</p>
+   <div class="courses courtList">${GUARDIANS.map((g,i)=>{
+      const can=canChallenge(i),won=journal.duels[g.id];
+      return `<article class="${can?'':'asleep'}">
+       ${guardianStamp(i)}<div class="cap">${won?'Seal earned':can?g.title:'Sealed'}</div>
+       <h3>${g.name}</h3>
+       <p>${can?`<b>${g.gift}</b> · ${GUARDIAN_HINTS[i]}`:'Free Vesper and Carmine to wake the watch dragon.'}</p>
+       ${can?`<button class="alt" data-contest="${i}">${won?'Rematch':'Face'} ${g.name}</button>`:'<span class="quietLock">Two seals needed</span>'}
+       </article>`;
+   }).join('')}</div>
+   <p class="fine">Your journey pauses while you fight. Earned abilities stay in this adventure and leave races and trials unchanged.</p>`;
+}
+function fightControls(){
+ return `<dl class="fightHow">${(touchUI?
+  [['Left stick','Move and circle'],['Dodge','Roll through a hit'],['Cut','Hold for a combo'],['Heavy','Crack the seal'],['Gust','Spend the blue bar'],['Mend','Use a patch']]:
+  [['WASD','Move and circle'],['Space','Dodge through a hit'],['J / left click','Hold for a combo'],['K / right click','Heavy cut'],['R','Gust at full blue bar'],['E','Use a patch']])
+  .map(([control,action])=>`<div><dt>${control}</dt><dd>${action}</dd></div>`).join('')}</dl>`;
+}
+function fillDifficulty(){
+ const {card,level}=duel.d,best=journal.duels[card.id]?.best[level];
+ for(const b of $('fightLevel').querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.level===level));
+ setText('levelTip',DUEL_TIPS[level]+(best?' Best '+fmtRace(best)+'.':''));
+}
+function duelPaper(next){
+ const {d}=duel,{card,index,record,rules}=d;
+ const info=next==='duelReady',paused=next==='duelPause',won=d.outcome==='won';
+ const top=info?card.title:paused?'Duel paused':won?rules.name+'  ·  Seal earned':rules.name+'  ·  Last impression';
+ const title=info||paused?card.name:won?card.name+' is free':'Try another fold';
+ const first=duel.score?.first;
+ const active=info||paused;
+ const lore=info?card.intro:paused?'The island is waiting exactly where you left it.':won?(first?card.reply:'The guardian folds back into a letter. Your seal shines a little brighter.'):INK_MOVES[record.lastMove]?.advice||card.tip;
+ const details=active?card.tip:won?card.power:record.punished&&SWORD_MOVES[record.punished]?
+   'A committed move can’t be cancelled. Wait for the opening, then strike.':'Keep a patch for when the guardian is recovering. You can retry immediately.';
+ const time=fmtRace(d.real);
+ $('duelSheet').innerHTML=`<div class="row spread"><span class="cap">${top}</span>${info?'':`<span class="fightClock">${time}</span>`}</div>
+  <h2 id="challengeName">${title}</h2>
+  <p class="lore">${lore}</p>
+  ${info?`<div id="fightLevel" role="group" aria-label="Difficulty">${DUEL_RULES.map((r,i)=>`<button data-level="${i}">${r.name}</button>`).join('')}</div>
+    <div class="fine" id="levelTip"></div>`:''}
+  ${active?fightControls():`<div class="fightResult">
+    <div><b>${record.hits}</b>hits</div><div><b>${record.perfect}</b>perfect folds</div><div><b>${record.stagger}</b>seals opened</div>
+   </div>`}
+  <div class="resultLine">${won?`<b>${first?'Learned':'Ability'} · ${card.gift}</b> `:''}${details}</div>
+  ${won?`<span class="fightBest">${!record.damage?'Untouched  ·  ':''}${duel.score?.faster&&!first?'New best':'Best'} on ${rules.name}  ·  ${fmtRace(journal.duels[card.id].best[d.level])}</span>`:''}
+  ${paused?`<div class="row duelPref"><button class="alt" id="fenceMute">${muted?'Sound off':'Sound on'}</button><button class="alt" id="fenceCalm">${CALM?'Calm camera':'Full motion'}</button><button class="alt" data-duel="retry">Retry</button></div>`:''}
+  <button id="duelMain" class="go" data-duel="${info?'start':paused?'resume':won?'leave':'retry'}">${info?'Draw the quill':paused?'Resume duel':won?'Back to the island':'Try again'} <svg><use href="#iArrow"/></svg></button>
+  <div class="row underDuel"><button data-duel="list">All duels</button>${won?'<button data-duel="retry">Rematch</button>':'<button data-duel="leave">Back to the island</button>'}</div>`;
+ if(info)fillDifficulty();
+ $('duelPanel').scrollTop=0;$('duelMain').focus({preventScroll:true});
+}
+function firstFightHint(d){
+ const {p,b}=d;
+ const close=betweenDuelists(d)-d.card.radius<3.14;
+ const roll=touchUI?'Dodge':'Space';
+ if(d.seals.some(q=>q.kind==='wave'&&!q.hit))
+    return roll+'  ·  Roll through the moving ring';
+ if(d.shots.length)return 'Move between the flying quills';
+ if(b.state==='wind'){
+   const shape=INK_MOVES[b.move].shape;
+   if(shape==='rush')return 'Step off the stripe before the dive';
+   if(shape==='wave')return 'Wait for the ring to reach you';
+   if(shape==='fan')return 'Stand between the gold lines';
+   if(shape==='drops')return 'Keep moving between the marks';
+   if(shape==='beam'||shape==='spokes')return 'Find a gap before the ink lands';
+   return roll+'  ·  Dodge as the bar fills';
+ }
+ if(b.state==='strike')return '';
+ if(b.state==='change')return p.hp<69&&p.heals?(touchUI?'Mend now':'E  ·  Mend now'):'';
+ if(!close)return touchUI?'Move toward the guardian':'W  ·  Move toward the guardian';
+ if(!p.action&&b.state==='recover')return touchUI?'Hold Cut for a combo':'Hold J for a combo';
+ return '';
+}
+function cutHud(d,t){
+ const {p,b,card}=d;
+ const meter=(id,u)=>{$(id).style.transform='scaleX('+sat(u)+')';};
+ setText('guardianName',card.name);
+ setText('guardianPhase',b.phase?'II':'I');
+ const percentage=Math.ceil(b.hp/card.hp*100);
+ if(duel.foeMeter!==percentage){
+   $('foeMeter').setAttribute('aria-valuenow',percentage);duel.foeMeter=percentage;
+   meter('foeLevel',b.hp/card.hp);
+ }
+ if(duel.playerMeter!==p.hp){
+   $('tuckMeter').setAttribute('aria-valuenow',p.hp);duel.playerMeter=p.hp;
+   meter('tuckLevel',p.hp/100);
+ }
+ meter('sealLevel',b.guard/card.poise);meter('gustLevel',p.ink/100);
+ $('duelLens').classList.toggle('fullGust',p.ink>=100);
+ $('duelLens').classList.toggle('openSeal',b.state==='stagger');
+ $('duelLens').classList.toggle('lowLife',p.hp<=30);
+ $('duelBorder').style.opacity=CALM?0:sat(p.hurt*2.92);
+ setText('blotCount',p.heals===1?'1 patch':p.heals+' patches');
+ setText('gustText',p.ink>=100?(touchUI?'Gust ready':'R · Gust ready'):'Gust '+Math.floor(p.ink)+'%');
+ setText('combatClock',fmtTime(d.real));
+ const hasWind=b.state==='wind',open=b.state==='stagger',turning=b.state==='change';
+ const active=hasWind||open||turning||b.state==='strike';
+ show('windRead',active);
+ if(active){
+   const warning=INK_MOVES[b.move]?.name||'';
+   setText('windName',open?'Seal open':turning?'Second fold':warning);
+   meter('windLevel',b.state==='strike'?1:(open?1-b.age/b.duration:b.age/b.duration));
+   $('windRead').classList.toggle('fixed',hasWind&&b.duration-b.age<=Math.min(.53,b.duration*.5));
+ }
+ let hint=d.answerUntil>d.real?d.answer:'';
+ if(open)hint=betweenDuelists(d)-card.radius<3.8?(touchUI?'Cut now':'J  ·  Finishing cut'):'Move close and cut';
+ else if(!hint&&d.real<8.62&&!journal.duels[card.id])hint=firstFightHint(d);
+ else if(!hint&&!hasWind&&p.ink===100&&d.record.gales===0&&d.real<50)hint=touchUI?'Gust clears flying ink':'R  ·  Gust clears flying ink';
+ setText('fenceTip',hint);show('fenceTip',!!hint);
+ const event=d.events.findLast(e=>['block','hit','hurt','sealbreak','mend'].includes(e.type)&&t-e.t<.62);
+ const popup=$('strokeNum');show('strokeNum',!!event&&!CALM);
+ if(event&&!CALM){
+    const age=t-event.t;
+    const a=duel.floatAt.set(event.x,1.64+1.53*ss(0,.62,age),event.z).add(court.root.position).project(camera);
+    popup.style.left=clamp((1+a.x)*50,4,96)+'%';popup.style.top=clamp((1-a.y)*50,8,90)+'%';
+    popup.style.opacity=1-ss(.31,.62,age);
+    popup.className=event.type;
+    setText('strokeNum',(event.type==='mend'?'+':'')+event.text);
+ }
+}
+

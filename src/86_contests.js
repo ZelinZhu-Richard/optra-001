@@ -1,0 +1,222 @@
+
+/* A duel borrows the stage and the controls. The island, its inventory,
+   weather, camera and ascent clock remain intact until the courier returns. */
+let duel=null;
+const DUEL_KEY='deckle-duel-level';
+const duelActions={KeyJ:'cut',KeyK:'heavy',KeyR:'gale',Space:'roll',KeyE:'mend'};
+const duelWalk={KeyA:'l',KeyD:'r',KeyW:'f',KeyS:'b',ArrowLeft:'l',ArrowRight:'r',ArrowUp:'f',ArrowDown:'b'};
+const strikeButtons=[...$('fencePads').querySelectorAll('button')];
+function clearFence(){
+ if(!duel)return;
+ loosenGrip(duel.d);
+ duel.held.clear();strikeButtons.forEach(el=>el.classList.remove('dn'));
+}
+function contestState(index,level){
+ const d=newDuel(index,level);
+ return {
+   d,poster:duelPicture(d),accum:0,sceneT:0,played:0,beat:0,beatAt:0,
+   cut:true,shot:{eye:new THREE.Vector3(),look:new THREE.Vector3(),yaw:0,fov:54},
+   floatAt:new THREE.Vector3(),held:new Map(),tape:[],reel:'',score:null,
+   review:null,span:0,elapsed:0,disabled:false
+ };
+}
+function setCourtScreen(type){
+ clearFence();
+ switchTo(type);
+ if(['duelReady','duelPause','duelResult'].includes(type))duelPaper(type);
+ if(type==='duel'||type==='duelReel')canvas.focus({preventScroll:true});
+}
+function inviteGuardian(index){
+ if(duel||!canChallenge(index)||!['pause','play'].includes(mode))return;
+ saveRun();startSound();
+ const stored=store.get(DUEL_KEY);
+ const level=Number.isInteger(stored)&&DUEL_RULES[stored]?stored:1;
+ duel=contestState(index,level);
+ moveCourt(index);inkLayer.at=-1;fightingTuck.arc.clear();
+ setCourtScreen('duelReady');
+ drawCourt(duel.poster,0);
+}
+function leaveDuel(list=false){
+ if(!duel)return;
+ clearFence();clearHands();
+ court.root.visible=false;camera.clearViewOffset();
+ duel=null;
+ switchTo('play');
+ // Do not change time of day, the courier's state, or the user's camera.
+ camera.fov=CAM.fov;camera.updateProjectionMatrix();moveCamera(0);draw(0);
+ if(list){pause('duels');return;}
+ if(AC)AC.resume();grabMouse();
+}
+function pauseDuel(){
+ if(mode!=='duel'||!duel)return;
+ pausedAt=performance.now();setCourtScreen('duelPause');
+ if(AC)AC.suspend();
+}
+function resumeDuel(){
+ if(!duel||mode!=='duelPause')return;
+ clearHands();setCourtScreen('duel');duel.beatAt=0;
+ if(AC)AC.resume();
+}
+function reelShot(key){
+ const {d,tape}=duel;
+ const review=key==='review',arrival=key==='arrival';
+ duel.elapsed=0;duel.reel=key;
+ duel.span=review?5.38:arrival?3.24:3.73;
+ if(CALM)duel.span=review?3.62:1.87;
+ duel.sceneT=arrival?0:d.time;
+ if(review){
+   const fold=findFold(tape),frame=fold?inkFrameAt(tape,fold.when):tape.at(-1);
+   duel.review={fold,yaw:toward(frame.p,frame.b),start:Math.max(tape[0].real,d.real-3)};
+ }
+ inkLayer.at=-1;fightingTuck.arc.clear();
+ setCourtScreen('duelReel');
+ setText('duelReelHead',arrival?d.rules.name+'  ·  '+d.card.home:review?'Last three seconds':'The storm letters');
+ setText('duelReelName',arrival?d.card.name:review?INK_MOVES[d.record.lastMove]?.name||d.card.name:d.card.name+' is free');
+ setText('duelReelLine',arrival?d.card.title:review?'Watch the ink.':duel.score?.first?d.card.gift+' learned':'The seal holds.');
+ $('duelReelScrub').hidden=!review;
+}
+function finishCourtReel(){
+ if(!duel||mode!=='duelReel')return;
+ const arrival=duel.reel==='arrival';
+ clearHands();fightingTuck.arc.clear();inkLayer.at=-1;
+ duel.cut=true;duel.reel='';
+ if(arrival){
+   setCourtScreen('duel');
+   takePicture(duel.tape,duel.d);
+   if(duel.disabled||document.hidden){duel.disabled=false;pauseDuel();}
+   else drawCourt(duel.d,0);
+ }else{
+   setCourtScreen('duelResult');
+   drawCourt(duel.poster,0);
+ }
+}
+function startContest(again=false){
+ if(!duel)return;
+ const {index,level}=duel.d;
+ startSound();clearFence();
+ duel=contestState(index,level);inkLayer.at=-1;
+ fightingTuck.arc.clear();clearHands();
+ if(again){
+    setCourtScreen('duel');takePicture(duel.tape,duel.d);
+    drawCourt(duel.d,0);return;
+ }
+ guardianVoice(index,.71);reelShot('arrival');
+}
+function frameReel(dt){
+ const a=duel,d=a.d;
+ a.elapsed+=dt;
+ const u=sat(a.elapsed/a.span);
+ if(u>=1){finishCourtReel();return;}
+ if(a.reel==='review'){
+   const {fold,start}=a.review;
+   const at=lerp(start,d.real,sat(u*1.075));
+   const frame=inkFrameAt(a.tape,at);
+   const hint=INK_MOVES[d.record.lastMove]?.advice||d.card.tip;
+   let text=hint;
+   if(fold){
+      const delta=at-fold.when;
+      text=delta<-1.04?'Watch the ink.':delta<-.15?'Get ready to dodge '+fold.move.name+'.':
+          delta<.28?(touchUI?'Dodge '+fold.move.name+' now':fold.move.key+' + Space   ·   Dodge now'):hint;
+   }
+   setText('duelReelLine',text);
+   $('duelReelScrub').firstElementChild.style.transform='scaleX('+u+')';
+   drawCourt(frame,dt,u);return;
+ }
+ drawCourt(d,dt,u);
+}
+function fightFrame(dt){
+ if(!duel||mode==='duelPause')return;
+ duel.sceneT+=dt;
+ if(mode==='duelReel'){frameReel(dt);return;}
+ if(mode==='duelReady'||mode==='duelResult'){
+    drawCourt(duel.poster,dt);
+    return;
+ }
+ if(mode!=='duel')return;
+ const {d,tape}=duel;
+ duel.accum+=dt;
+ d.input.x=clamp((+down.has('r'))-(+down.has('l'))+stick.mx,-1,1);
+ d.input.y=clamp((+down.has('f'))-(+down.has('b'))+stick.my,-1,1);
+ while(duel.accum>=DUEL_DT&&!d.outcome){
+    duel.accum-=DUEL_DT;duelStep(d);takePicture(tape,d);
+ }
+ duelSound(duel,dt);
+ drawCourt(d,dt);
+ if(d.outcome==='won'){
+    duel.score=recordDuel(d);saveRun();reelShot('free');
+ }else if(d.outcome==='lost')reelShot('review');
+}
+function requestStrike(code,action){
+ if(!duel||mode!=='duel'||!action)return;
+ if(action==='cut'||action==='heavy'){
+   duel.held.set(code,action);duel.d.input.held=action;
+ }
+ orderDuel(duel.d,action);
+}
+function letStrikeGo(code){
+ if(!duel||!duel.held.delete(code))return;
+ duel.d.input.held=[...duel.held.values()].at(-1)||'';
+}
+function contestKey(e){
+ const k=e.code,back=k==='Escape',pause=k==='KeyP';
+ if(mode==='duelReel'){
+   if(back||k==='Space'||k==='Enter'){e.preventDefault();if(!e.repeat)finishCourtReel();}
+   return;
+ }
+ if(mode==='duelPause'&&(back||pause)){
+   if(!e.repeat&&performance.now()-pausedAt>140)resumeDuel();
+   e.preventDefault();return;
+ }
+ if(mode==='duelReady'||mode==='duelResult'){
+    if(back){e.preventDefault();if(!e.repeat)leaveDuel(false);}
+    return;
+ }
+ if(mode!=='duel')return;
+ if(back||pause){
+   e.preventDefault();if(!e.repeat)pauseDuel();return;
+ }
+ if(duelWalk[k]){e.preventDefault();down.add(duelWalk[k]);}
+ if(duelActions[k]){e.preventDefault();if(!e.repeat)requestStrike(k,duelActions[k]);}
+}
+function lostContestFocus(){
+ if(!duel)return;
+ if(mode==='duel')pauseDuel();
+ else if(mode==='duelReel'&&duel.reel==='arrival')duel.disabled=true;
+}
+$('cutAway').onclick=finishCourtReel;
+$('duelSheet').addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!b||!duel)return;
+ if(b.hasAttribute('data-level')){
+   const n=+b.dataset.level;
+   store.set(DUEL_KEY,n);
+   duel.d=newDuel(duel.d.index,n);duel.poster=duelPicture(duel.d);
+   fillDifficulty();return;
+ }
+ if(b.id==='fenceMute'){
+   toggleAudio();setText('fenceMute',muted?'Sound off':'Sound on');return;
+ }
+ if(b.id==='fenceCalm'){
+   CALM=!CALM;store.set('deckle-calm',CALM);syncOptions();
+   setText('fenceCalm',CALM?'Calm camera':'Full motion');return;
+ }
+ switch(b.dataset.duel){
+   case 'retry':startContest(true);break;
+   case 'start':startContest();break;
+   case 'resume':resumeDuel();break;
+   case 'list':leaveDuel(true);break;
+   case 'leave':leaveDuel();break;
+ }
+});
+for(const button of strikeButtons){
+ button.addEventListener('pointerdown',e=>{
+   if(mode!=='duel')return;
+   try{button.setPointerCapture(e.pointerId);}catch{}
+   requestStrike(e.pointerId,button.dataset.fence);
+   button.classList.add('dn');e.preventDefault();
+ });
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,e=>{
+   letStrikeGo(e.pointerId);button.classList.remove('dn');
+ });
+}
+

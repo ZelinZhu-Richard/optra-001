@@ -1,0 +1,255 @@
+/* The title, journey, film, trial and pause screens share one renderer.
+   Only the play state advances the simulation or the race clock. */
+const show=(id,on)=>{$(id).hidden=!on;};
+const screens={ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
+let pausedAt=0,filmT=0,filmStart=0,mapT=0,afterDark=0,filmMusic=false,recordMessage='';
+let photoOrigin='play',photoCam;
+const isFilm=()=>mode==='ignite'||mode==='festival'||mode==='delivery';
+const releaseMouse=()=>{if(document.pointerLockElement)document.exitPointerLock?.();};
+function clearHands(){
+ down.clear();dragging=null;
+ trip.queueWind=trip.queueCut=0;
+ Object.assign(IN,{x:0,y:0,jump:0,use:0,grab:0,drop:0,gust:0,slash:0,sprint:false});
+ Object.assign(stick,{id:null,mx:0,my:0,far:false});look.id=null;runLatch=false;
+ $('stick').firstElementChild.classList.remove('on');
+ for(const b of document.querySelectorAll('#pads button'))b.classList.remove('dn');
+}
+function switchTo(next){
+ mode=next;switchCallView(next);
+ if(next!=='play'){
+   stitchAim.root.visible=false;stitchAim.weight=0;stitchAim.frame=null;handCamera.released=-10;
+ }
+ document.body.classList.toggle('inDuel',next==='duel');
+ show('duelLens',next==='duel');show('duelReel',next==='duelReel');
+ show('duelPanel',['duelReady','duelPause','duelResult'].includes(next));
+ for(const [name,element] of Object.entries(screens))show(element,name===next);
+ show('capturePhoto',next==='photo');show('hud',next==='play'||next==='duel');show('helper',next==='play');
+ for(const e of ['bars','captions','skipScene'])show(e,isFilm());
+ show('trialStop',trip.trial>=0);show('mapButton',trip.trial<0);
+ if(next!=='play'){clearHands();if(next!=='delivery')releaseMouse();}
+ if(next!=='play'&&next!=='photo')silenceWeather();
+ if(next==='play'||next==='photo')canvas.focus({preventScroll:true});
+ if(next!=='play')$('fade').style.opacity='0';
+}
+function applySettings(){
+ muted=!!store.get('deckle-muted');
+ const calm=store.get('deckle-calm');if(typeof calm==='boolean')CALM=calm;
+ const touch=store.get('deckle-touch');if(typeof touch==='boolean')touchUI=touch;
+ syncOptions();
+}
+function syncOptions(){
+ $('titleSound').querySelector('use').setAttribute('href',muted?'#iMute':'#iSound');
+ $('titleSound').setAttribute('aria-label',muted?'Unmute sound':'Mute sound');
+ setText('mute',muted?'Sound off':'Sound on');$('mute').setAttribute('aria-pressed',String(!muted));
+ setText('motion',CALM?'Reduced motion on':'Reduced motion off');
+ $('motion').setAttribute('aria-pressed',String(CALM));document.body.classList.toggle('calm',CALM);
+ setText('touchToggle',touchUI?'Touch controls on':'Touch controls off');
+ $('touchToggle').setAttribute('aria-pressed',String(touchUI));$('look').value=lookSpeed;
+ show('photo',isAdventure());show('saveFiles',isAdventure());
+}
+function toggleAudio(){setMuted(!muted);store.set('deckle-muted',muted);syncOptions();if(!muted&&mode==='title'){startSound();sfx('pick');}}
+function refreshTitle(){
+ turnPage();printDay();const record=saved();
+ setText('beginText',record?'Continue adventure':'Start adventure');$('begin').disabled=false;
+ show('importOld',!record&&!!legacyAdventure());setText('weatherPlace',record?fileSummary(record).place:'Flyleaf Beach');
+ setText('weatherWord',forecast().wind.split(',')[0]);
+ const best=store.get(BEST_KEY)?.[DAY.key];
+ setText('record',best?'Your best today  ·  '+fmtTime(best):'Set your first time for today.');
+}
+function goHome(){
+ if(isAdventure()&&mode!=='title'&&mode!=='lastNote')saveRun();
+ saveDesk.leave();switchTo('title');if(AC)AC.resume();
+ resetRun();freshJournal();turnPage();resetGuidance();afterDark=0;pendingFestival=0;
+ growth.fill(1);drawPlants(true);printPage();refreshTitle();
+}
+function prepScene(){
+ clearHands();resetGuidance();handCamera.released=-10;stitchAim.weight=0;BITS.length=smokes.length=0;fallLeaves.clear();
+ POSE.ph=POSE.cph=POSE.sq=0;for(const k of jointKeys)POSE.a[k]=0;
+ letter.roll=letter.pitch=0;scarf.dir=.41;scarf.fall=-.27;
+ Object.assign(CAM,{cliff:0,tx:P.x,ty:P.y+1.4,tz:P.z,yaw:P.yaw,pitch:trip.trial===1?-.43:trip.trial<0&&horiz(P,GRATE)<14?.125:-.16,dist:6.6,want:6.6,idle:0,fov:58});
+ if(trip.trial===2){CAM.pitch=.53;CAM.want=3.25;CAM.dist=3.25;}
+ camera.clearViewOffset();camera.fov=58;camera.updateProjectionMatrix();
+ IN.cam=CAM.yaw;letter.open=+(P.state==='glide');growth.fill(1);printPage();drawPlants(true);paintState(1);
+ setTouch(touchUI);bagKey='';tuneT=4.8;tuneI=0;saveT=0;
+ stripHold=stripA=0;pendingFestival=0;afterDark=STAT.done?6:0;
+}
+function begin(cont=false,kind='adventure',legacy=false){
+ startSound();turnPage();
+ const s=cont?(legacy?legacyAdventure():saved()):null;
+ if(kind==='adventure')saveDesk.enter({replace:!cont});
+ if(!s||!loadRun(s)){
+   resetRun();freshJournal();for(const k in said)delete said[k];
+ }
+ arriveOnIsland(kind,s);
+}
+function arriveOnIsland(kind,s){
+ trip.kind=kind;prepScene();switchTo('play');saveRun();grabMouse();
+ if(isAdventure()&&festivalReady()&&!journal.seen)pendingFestival=1.2;
+ else if(isAdventure()&&saveDesk.recovered)say('Your last safe copy was restored.',5);
+ else if(s&&!nearLaunch())say((s.day===DAY.key?'Welcome back to ':'A new wind at ')+niceRegion()+'.',3);
+}
+function pause(name='atlas'){
+ if(mode!=='play')return;
+ if(passage){pauseCall();return;}
+ pausedAt=performance.now();saveRun();switchTo('pause');if(AC)AC.suspend();
+ const trial=trip.trial>=0,adv=isAdventure();
+ setText('pauseTitle',adv?'Courier’s journal':trial?'Trial paused':'Daily ascent  ·  '+fmtTime(clock));
+ setText('home',adv?(lastSaved?'Save & quit':'Return to title'):trial?'Leave trial':'Leave race');
+ setText('restart',adv?'Start over':trial?'Retry trial':'Restart race');
+ show('again',adv&&!!STAT.done);show('replay',adv&&festivalReady());
+ openJournal(trial?'settings':name);$('resume').focus({preventScroll:true});
+}
+function resume(){
+ if(!['pause','course','lastNote','end','photo'].includes(mode))return;
+ switchTo('play');if(AC)AC.resume();grabMouse();
+}
+function selectTrial(n){
+ if(isAdventure())saveRun();
+ resetRun();freshJournal();prepareTrial(n);prepScene();
+ switchTo('course');moveCamera(1);draw(.016);
+ const t=TRIALS[n];
+ setText('courseStamp','Courier trial  ·  '+(n+1)+' of 3');setText('courseName',t.name);
+ setText('courseRule',t.rule);setText('raceOn','Start trial');$('raceOn').focus();
+}
+onGate=n=>{sfx('pick');puff(P.x,P.y+1.2,P.z,17,'star');};
+onFinishTrial=ok=>{
+ if(ok){sfx('letter');saveStamp(trip.trial);}
+ else sfx('fold');
+ switchTo('course');
+ const t=TRIALS[trip.trial];
+ setText('courseStamp',ok?'Stamp earned  ·  '+fmtTime(clock):'Try again  ·  '+trip.gate+' of '+t.gates.length);
+ setText('courseName',ok?t.name+' complete':'A missed fold');
+ setText('courseRule',ok?'Your stamp is in the journal. The island is just as you left it.':t.rule);
+ setText('raceOn','Retry');(ok?$('backFromRace'):$('raceOn')).focus();
+};
+function leaveTrial(){begin(true);}
+function startFilm(name){
+ filmT=0;filmStart=dayT;filmMusic=false;pendingFestival=0;
+ if(name==='festival'){
+   mapHeavens();findPortrait();
+   const nearestHome=MAIL.reduce((a,b)=>distanceTo(P,a)<distanceTo(P,b)?a:b);
+   if(distanceTo(P,nearestHome)<22)setDoorstep(nearestHome);else doorstep=LAMP;
+ }
+ switchTo(name);$('captions').textContent='';$('captions').style.opacity=0;
+ if(AC)AC.resume();
+ if(name!=='delivery')sfx('lamp');
+}
+onLamp=()=>{
+ freezePostcard();
+ if(isAdventure()){
+  trip.focus=STAT.found.find(inBag)||MAIL.find(m=>!completed(m.id))?.id||'none';
+  saveRun();
+ }else{
+   const before=store.get(BEST_KEY)||{},best=before[DAY.key];
+   const after=recordBest(before,DAY.key,STAT.done);store.set(BEST_KEY,after);
+   recordMessage=best&&best<=STAT.done?'Your best for this day is '+fmtTime(best)+'.':best?'A new personal best.':'Your first finish for this day.';
+ }
+ puff(LAMP.x,LAMP.y+2,LAMP.z,65,'ember');puff(LAMP.x,LAMP.y+3,LAMP.z,37,'star');
+ startFilm('ignite');
+};
+function filmBeat(dt){
+ if(mode==='delivery')return deliveryFrame(dt);
+ filmT+=dt;
+ const fest=mode==='festival';
+ if(!filmMusic&&filmT>.75){filmMusic=true;if(fest)ensemble(true);else playPhrase(true);}
+ if(filmT>(fest?CALM?17.4:21.8:8.9)){finishFilm();return;}
+ const missing=6-STAT.delivered.length;
+ const hooks=missing===6?'The keeper took the fire down to six homes.':missing===0?'Six homes have answered. One letter remains.':missing===1?'A single empty hook sways in the rafters.':'The keeper’s fire still waits in '+['','one','two','three','four','five'][missing]+' homes.';
+ const beats=fest?
+   [[0,3.55,'One light for every house.'],[3.65,8.4,'The island has a letter for you.'],[8.8,13.6,'Look at the line the lanterns make.'],[14,18.35,'Every turn. Every fall. Every flight.'],[18.56,21.7,'For Tuck, at the end of the road.']]:
+   isAdventure()?[[0,3.72,'The lamp on Mount Quire is lit.'],[3.8,8.84,hooks]]:
+      [[0,3.72,'The lamp is lit.'],[3.8,8.84,recordMessage]];
+ const cue=beats.find(([a,b])=>filmT>=a&&filmT<b);
+ setText('captions',cue?cue[2]:'');$('captions').style.opacity=cue?Math.min(ss(0,.45,filmT-cue[0]),ss(0,.42,cue[1]-filmT)):0;
+ cinemaCamera();draw(dt);
+}
+function finishFilm(){
+ if(mode==='delivery'){
+   foldProgress(waking,1);waking=null;saveRun();
+   if(festivalReady()&&!journal.seen){startFilm('festival');return;}
+   $('note').classList.remove('on');noteT=0;switchTo('play');moveCamera(1);
+   if(everLocked&&!locked)dragLook=true;
+   return;
+ }
+ if(mode==='ignite')return showEnd();
+ if(mode!=='festival')return;
+ journal.seen=true;saveRun();switchTo('lastNote');
+ $('sixSeals').innerHTML=MAIL.map(wax).join('');$('afterWatch').focus();
+}
+function showEnd(instant=false){
+ if(!journal.summit)return;
+ switchTo('end');if(AC)AC.resume();
+ const card=journal.summit,adv=isAdventure();
+ $('end').scrollTop=0;show('watchRoute',STAT.track.length>1&&!!readTrace(STAT.track));mapT=instant===true||CALM?1:0;drawBigMap($('big'),mapT);
+ const ways=Object.entries(STAT.up).sort((a,b)=>b[1]-a[1]),top=Math.max(1,ways[0][1]);
+ const col={foot:MODE.r.c,climb:MODE.c.c,hot:MODE.h.c,wind:MODE.g.c,lantern:MODE.l.c};
+ const nm={foot:'On foot',climb:'Climbing',hot:'Hot air',wind:'Wind',lantern:'Lantern'};
+ setText('stamp',(adv?'Mount Quire':'Daily ascent')+'  ·  '+card.day.label);
+ setText('took',`${fmtTime(card.time)}   ·   ${Math.round(ways.reduce((s,e)=>s+e[1],0))} m gained   ·   ${card.found.length}/6 letters`);
+ setText('endNote',adv?'Your letter was blank when you set out. This is what it says now.':recordMessage);
+ $('ways').innerHTML=ways.map(([k,v])=>`<div><span>${nm[k]}</span><div><i style="width:${(v/top*100).toFixed(1)}%;background:${col[k]}"></i></div><span>${Math.round(v)} m</span></div>`).join('');
+ $('sum').value=card.summary;show('sum',false);setText('copy','Copy summary');
+ setText('stay',!adv?'Race again':festivalReady()&&!journal.seen?'Open the last letter':'Keep exploring');
+ show('openSeaChart',adv&&(!festivalReady()||journal.seen));
+ $('stay').focus({preventScroll:true});
+}
+function backToIsland(){
+ if(!isAdventure())return begin(false,'daily');
+ if(festivalReady()&&!journal.seen){startFilm('festival');return;}
+ afterDark=20;resetGuidance();resume();
+ if(!journal.seen&&STAT.done)say(key('Press M to trace the keeper’s six letters.','Open the map to trace the keeper’s six letters.'),5);
+}
+function enterPhoto(){
+ if(!isAdventure()||!['play','pause'].includes(mode))return;
+ photoOrigin=mode;photoCam={...CAM};
+ switchTo('photo');if(AC)AC.suspend();
+}
+function exitPhoto(){
+ if(mode!=='photo')return;
+ Object.assign(CAM,photoCam);
+ if(photoOrigin==='pause'){switchTo('pause');$('photo').focus();}
+ else resume();
+}
+function savePhoto(){
+ renderWorld();
+ const url=canvas.toDataURL('image/png');
+ $('imageCard').src=url;$('imageView').showModal();
+ const a=document.createElement('a');a.href=url;a.download='Deckle-'+DAY.key+'-photo.png';
+ document.body.append(a);a.click();a.remove();
+}
+$('begin').onclick=()=>begin(!!saved());
+$('resume').onclick=resume;$('menu').onclick=()=>duel?pauseDuel():pause('settings');$('mapButton').onclick=()=>pause();
+$('again').onclick=showEnd;$('replay').onclick=()=>startFilm('festival');
+$('openSeaChart').onclick=()=>{
+ if(!tideOpen()||mode!=='end')return;
+ afterDark=20;resetGuidance();switchTo('play');pause('atlas');selectLayer('sea');
+};
+$('stay').onclick=backToIsland;$('afterWatch').onclick=backToIsland;$('redo').onclick=goHome;
+$('home').onclick=()=>trip.trial>=0?leaveTrial():goHome();
+$('restart').onclick=()=>isAdventure()?( $('restartAsk').showModal(),$('cancelNew').focus() ):trip.trial>=0?selectTrial(trip.trial):begin(false,'daily');
+$('cancelNew').onclick=()=>$('restartAsk').close();
+$('confirmNew').onclick=()=>{$('restartAsk').close();begin(false);};
+$('mute').onclick=$('titleSound').onclick=toggleAudio;
+$('look').oninput=e=>{lookSpeed=+e.target.value;store.set('deckle-look',lookSpeed);};
+$('motion').onclick=()=>{CALM=!CALM;store.set('deckle-calm',CALM);syncOptions();};
+$('touchToggle').onclick=()=>{setTouch(!touchUI);store.set('deckle-touch',touchUI);syncOptions();};
+$('photo').onclick=enterPhoto;$('exitPhoto').onclick=exitPhoto;$('capturePhoto').onclick=savePhoto;
+$('skipScene').onclick=finishFilm;$('savemap').onclick=exportCard;$('copy').onclick=copySummary;
+$('watchRoute').onclick=beginRouteFilm;$('postReturn').onclick=endRouteFilm;
+$('roll').onclick=toggleReel;$('seek').oninput=e=>seekRoute(+e.target.value/1000);
+$('imageClose').onclick=()=>$('imageView').close();
+$('raceOn').onclick=()=>{
+ if(trip.result!==null)selectTrial(trip.trial);
+ trip.armed=true;resume();
+};
+$('backFromRace').onclick=$('trialStop').onclick=leaveTrial;
+$('guide').onclick=()=>{show('how',true);show('racing',false);show('importOld',!saved()&&!!legacyAdventure());setText('goInfo','Got it');$('info').showModal();};
+$('daily').onclick=()=>{refreshTitle();show('how',false);show('importOld',false);show('racing',true);setText('goInfo','Start race');$('info').showModal();};
+$('importOld').onclick=()=>{$('info').close();begin(true,'adventure',true);};
+$('closeInfo').onclick=()=>$('info').close();
+$('goInfo').onclick=()=>{$('info').close();if(!$('racing').hidden)begin(false,'daily');};
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{show('fullscreen',false);}};
+if(!document.fullscreenEnabled)show('fullscreen',false);
+setInterval(()=>{if(mode==='title'&&DAY.key!==today().key)refreshTitle();},15000);
+addEventListener('pagehide',()=>{if(isAdventure()&&mode!=='title')saveRun();});
+

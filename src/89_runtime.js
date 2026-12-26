@@ -1,0 +1,51 @@
+/* The title and duel portraits have slow-moving background art. Present
+   those at film-like rates, even on high-refresh displays. Real input,
+   action and cinematics remain on the display clock. */
+function samplePaint(state,now,mode,calm,obscured){
+ const quiet=mode==='title'||mode==='callCard'||mode==='duelReady'||mode==='duelResult';
+ const changed=state.mode!==mode;
+ const step=quiet?(calm?1000/15:1000/30):0;
+ if(changed){state.mode=mode;state.last=now;state.next=now;}
+ if(obscured){
+    state.last=now;state.next=now;
+    return null;
+ }
+ if(step&&now+.8<state.next)return null;
+ const raw=now-state.last;
+ state.last=now;
+ state.next=step?Math.max(now+step*.25,state.next+step):now;
+ return {ms:raw,dt:clamp(raw*.001,.001,.1)};
+}
+const pace={mode:'',last:0,next:0};
+let noPicture=false;
+function losePicture(){
+ if(noPicture)return;
+ noPicture=true;
+ if(mode==='play')pause('settings');
+ else if(mode==='ferry')holdFlight(true);
+ else if(duel)lostContestFocus();
+ clearHands();releaseMouse();
+ if(AC)AC.suspend();
+ if(!$('graphicsLost').open)$('graphicsLost').showModal();
+}
+function restorePicture(){
+ if(!noPicture)return;
+ noPicture=false;
+ $('graphicsLost').close();
+ pace.mode='';Q.samples=[];Q.skip=12;
+ // Three recreates its caches before this listener. Textures constructed
+ // from the current journey must still refer to its latest pixels.
+ for(const t of [pageTex,stateTex,tintTex,noiseTex,depthTex])t.needsUpdate=true;
+ fit();renderWorld();
+ if(AC&&!document.hidden&&mode!=='pause'&&mode!=='duelPause'&&passage?.card!=='paused'&&mode!=='photo'&&!voyage?.paused)AC.resume();
+}
+function attachRuntime(){
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();losePicture();});
+ canvas.addEventListener('webglcontextrestored',restorePicture);
+ $('graphicsLost').addEventListener('cancel',e=>e.preventDefault());
+ $('rescueGame').onclick=()=>{
+    const s=saved();
+    if(!s){setText('rescueStatus','There isn’t a saved adventure yet.');return;}
+    downloadJourney(s,'rescueStatus');
+ };
+}

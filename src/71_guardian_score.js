@@ -1,0 +1,112 @@
+
+/* Quill on paper, the weight of the seal and a bright intake of breath.
+   Match the island's tuned glass, reed and bass to the guardian's pulse. */
+function paperDrum(weight,delay=0){
+ tone(168,46,.328,.125*weight,'sine',delay);
+ noise(.165,.164*weight,'lowpass',1235,112,.9,delay);
+ noise(.048,.054*weight,'highpass',1870,2393,.73,delay);
+}
+function sweepQuill(power,delay=0){
+ if(!AC||muted||AC.state!=='running')return;
+ noise(.207,.24*power,'bandpass',1271,4920,.61,delay);
+ noise(.267,.168*power,'lowpass',2951,187,.64,delay+.047);
+ tone(516,109,.142,.042*power,'sine',delay+.017);
+}
+function guardianVoice(index,loud=1){
+ if(!AC||muted||AC.state!=='running')return;
+ if(index===0){
+   tone(862,1452,.163,.042*loud,'sine',0,.35);
+   tone(1456,644,.623,.034*loud,'triangle',.091,.32);
+   noise(.814,.12*loud,'bandpass',745,287,.68,.03);
+ }else if(index===1){
+   for(let i=0;i<3;i++){
+     const at=.077*i;
+     noise(.091,.229*loud,'bandpass',4388,714,.61,at);
+     tone(293,143,.091,.076*loud,'triangle',at,.14);
+   }
+   tone(132,55,.721,.148*loud,'sine',.14,.16);
+ }else{
+   for(const f of [119,144,188]){
+     tone(f*.8,f,.34,.038*loud,'triangle',0,.62);
+     tone(f,63,.913,.06*loud,'triangle',.319,.58);
+   }
+   noise(1.013,.247*loud,'lowpass',623,195,1.18);
+ }
+}
+function markSound(d,e){
+ if(!AC||muted||AC.state!=='running')return;
+ const f=scaleFor(),pitch=f(1+d.index);
+ switch(e.type){
+  case 'warning':
+    guardianVoice(d.index,.69);break;
+  case 'cast':
+    paperDrum(1.37);
+    noise(.532,.231,'bandpass',3114,251,.7);
+    if(e.text==='double')paperDrum(1.03,1.08);
+    break;
+  case 'roll':
+    noise(.285,.18,'bandpass',1765,496,.81);
+    noise(.107,.108,'highpass',2668,1303,.6,.104);break;
+  case 'swing':
+    sweepQuill(e.k*.8,Math.max(0,SWORD_MOVES[e.text].wind-.119));break;
+  case 'hit':
+  case 'sealbreak':
+    noise(.081,.38*e.k,'bandpass',2798,769,.4);
+    tone(340/e.k,64,.155,.161*e.k,'sine');
+    tine(pitch*2.01,.072*e.k,0,.226);
+    if(e.type==='sealbreak'){
+       paperDrum(1.2,.13);
+       for(let j=0;j<4;j++)tine(f(j+4),.094,j*.074,.98);
+    }
+    break;
+  case 'block':
+    noise(.095,.23,'highpass',4137,1925,.66);tone(1132,978,.047,.057,'triangle');break;
+  case 'perfect':
+    noise(.316,.123,'bandpass',1181,4257,1.2);
+    tine(f(7),.15,0,.82);tine(f(10),.116,.087,.61);break;
+  case 'stagger':
+    for(let i=0;i<5;i++)noise(.146,.22,'bandpass',2151+i*421,240,.9,.033*i);
+    tone(302,87,.32,.148,'triangle');break;
+  case 'gale':
+    noise(.701,.22,'bandpass',419,2191,.7);
+    tone(130,638,.447,.058,'sine',0,.5);
+    paperVoice(2,5,0,1.02,.095,.24);break;
+  case 'hurt':
+    noise(.264,.31,'lowpass',2187,107,1.3);
+    tone(197,61,.248,.189,'triangle');break;
+  case 'mend':
+    for(let i=0;i<3;i++)tine(f(2+i*2),.084,.094*i,1.19);break;
+  case 'free':
+    for(const [i,n] of [0,5,2,7,9,12].entries())paperVoice(d.index===2?1:4,n,.178*i,2.1,.076,.16*(i-3));
+    break;
+  case 'fall':tone(201,69,.92,.083,'sine',.1,.35);break;
+  case 'turn':
+    guardianVoice(d.index,.95);paperVoice(3,-2,.21,1.68,.094,-.31);
+    tine(f(4),.079,.11,1.66);break;
+ }
+}
+function duelSound(state,dt){
+ const d=state.d;
+ for(const e of d.events)if(e.id>state.played){
+   state.played=e.id;markSound(d,e);
+ }
+ if(!AC||muted||AC.state!=='running'||d.outcome)return;
+ const t=AC.currentTime;
+ const pace=(d.b.phase?.865:1)*[.276,.316,.252][d.index];
+ if(state.beatAt<t-.04)state.beatAt=t+.004;
+ if(state.beatAt>t+.09)return;
+ const at=Math.max(0,state.beatAt-t);
+ const index=state.beat++,beat=index%16;
+ state.beatAt+=pace;
+ const line=[0,-1,2,-2,1,0,3,-1],root=line[Math.floor(index/16)%line.length]-4;
+ if(beat%4===0||beat===11||d.b.phase&&beat===14)paperDrum(beat%8===0?.86:.39,at);
+ if(beat===0||beat===8)paperVoice(3,root+Number(beat===8),at,pace*7.6,.044,-.26);
+ if(beat%4===2)noise(.094,.068,'bandpass',1912,636,.75,at);
+ const strokes=[[1,6,9,12],[0,3,8,14],[1,3,7,10,13]][d.index];
+ if(strokes.includes(beat)){
+   const degree=root+5+Math.floor(5*WX.tune[(index+2)%16]);
+   paperVoice([1,5,2][d.index],degree,at,pace*3.1,.038,.27);
+   if(d.b.phase)paperVoice(4,degree-3,at+.045,pace*3,.028,-.23);
+ }
+}
+

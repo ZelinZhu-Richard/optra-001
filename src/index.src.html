@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deckle · The Last Light</title>
+<meta name="description" content="Fly a letter across a handmade island of paper. Carry the light to Mount Quire. Every journey draws its own map.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#142b37">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c74428'/%3E%3Cpath d='M3 17L29 6 18 27 14 19 24 10 11 18Z' fill='%23fff6d7'/%3E%3C/svg%3E">
+<style>/*STYLES*/</style>
+</head>
+<body>
+<div id="view" role="img" aria-label="A folded paper island with a lamp above the clouds"></div>
+<div id="lens"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol viewBox="0 0 24 24" id="iPlane"><path fill="currentColor" stroke="none" d="M1 11 23 2l-8 20-4-8 8-8-10 7zM9.8 15.5l1.8 3.2-2.3 2z"/></symbol>
+<symbol viewBox="0 0 24 24" id="iClock"><circle cx="12" cy="14" r="8"/><path d="M12 6V2M9 2h6m3 6 2-2m-8 8 3-4"/><circle r=".8" cx="12" cy="14"/></symbol>
+<symbol viewBox="0 0 24 24" id="iFiles"><path d="M3 7V4h7l3 3h7v3M2 7h8l2 3h10l-2 10H4zM10 15h4"/></symbol>
+<symbol viewBox="0 0 24 24" id="iSound"><path d="M3 9v6h4l5 4V5L7 9zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol viewBox="0 0 24 24" id="iMute"><path d="M3 9v6h4l5 4V5L7 9zM16 9l6 6m-6 0 6-6"/></symbol>
+<symbol viewBox="0 0 24 24" id="iSize"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol viewBox="0 0 24 24" id="iBook"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+<symbol viewBox="0 0 24 24" id="iMap"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></symbol>
+<symbol viewBox="0 0 24 24" id="iX"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol viewBox="0 0 24 24" id="iArrow"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol viewBox="0 0 24 24" id="iWind"><path d="M2 9h11c6 0 3-9-1-5M3 13h16c5 0 3-8 0-5M7 17h7c4 0 2 7-1 4"/></symbol>
+</defs></svg>
+<section id="title">
+  <div class="cover">
+    <div class="crest" aria-hidden="true">
+      <svg viewBox="0 0 216 72" fill="none">
+        <path d="M2 56C50 16 76 69 101 39S66 3 71 30c5 25 53 11 82-4" stroke="#ffe2aa" stroke-dasharray="4 5" stroke-width="1.6"/>
+        <g transform="translate(149 0) rotate(-6 26 20)"><path d="M0 17 61 3 33 46 26 24 52 8 20 23Z" fill="#fff0c8"/><path fill="#f5b668" d="M20 23 52 8 26 24 19 36Z"/><path d="m19 36 7-12 2 7Z" fill="#ac5036"/></g>
+      </svg>
+    </div>
+    <h1>Deckle</h1>
+    <div class="sub"><i></i>THE LAST LIGHT<i></i></div>
+    <div class="menuChoices">
+      <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
+      <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
+      <button class="secondary" id="guide"><svg><use href="#iBook"/></svg>How to play</button>
+    </div>
+  </div>
+  <div class="foot">
+    <div id="weather"><svg><use href="#iWind"/></svg><div><b id="weatherPlace">Flyleaf Beach</b><small id="weatherWord"></small></div></div>
+    <div class="utilities"><button class="round" id="titleFiles" title="Saved journeys" aria-label="Saved journeys"><svg><use href="#iFiles"/></svg></button><button class="round" id="titleSound" aria-label="Mute sound"><svg><use href="#iSound"/></svg></button><button class="round" id="fullscreen" aria-label="Toggle fullscreen"><svg><use href="#iSize"/></svg></button></div>
+  </div>
+</section>
+<dialog id="info" class="sheet">
+  <button id="closeInfo" class="round" aria-label="Close"><svg><use href="#iX"/></svg></button>
+  <div id="how">
+    <div class="cap">Field guide</div><h2>How to play</h2>
+    <p>You’re Tuck, the island courier. Light the lamp atop Mount Quire. Any way up will do.</p>
+    <dl class="keys" id="keysA"></dl>
+    <p class="fine">Climb by pushing against a wall. Rest to refill your stamina. Fire lifts a glider, but scorches paper. Take shelter in rain to strike a match. Open the map to find lost mail or challenge the three guardians in Duels.</p>
+  </div>
+  <div id="racing">
+    <div class="cap" id="fDay"></div><h2>Daily ascent</h2>
+    <p>Race from Flyleaf Beach to the summit lamp. Everyone starts with the same weather and three matches. The next forecast arrives at midnight UTC.</p>
+    <div class="forecast"><b id="fWind"></b><span id="fRain"></span></div>
+    <p id="record"></p><p class="fine">Your adventure stays safe. A race is one continuous attempt. Your best time stays in this browser.</p>
+  </div>
+  <button hidden id="importOld" class="alt">Resume original Deckle save</button>
+  <button id="goInfo" class="go">Set out</button>
+</dialog>
+<div id="hud" hidden>
+  <div id="stick" hidden><i><b></b></i></div>
+  <div id="vane" aria-hidden="true"></div>
+  <div id="decklog" hidden>
+    <svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><circle cx="24" cy="24" r="22" stroke="currentColor" opacity=".45"/>
+      <path d="M24 3v4M3 24h4M24 45v-4M45 24h-4M9 9l2 2M39 9l-2 2M39 39l-2-2M9 39l2-2" stroke="currentColor"/>
+      <circle id="hullArc" cx="24" cy="24" r="18.8" pathLength="100" stroke-width="2.5" stroke="currentColor" transform="rotate(-90 24 24)"/>
+      <path d="M12 27h24l-4.7 5H16.7L12 27ZM23.2 10v15H15ZM25 14l8 11h-8Z" fill="currentColor"/>
+      <path d="m15 35 3-1.4 3 1.4 3-1.4 3 1.4 3-1.4 3 1.4" stroke="currentColor"/></svg>
+    <div><span id="deckPlace"></span><strong id="deckSpeed"></strong><span id="deckCourse"></span></div>
+  </div>
+  <div id="callWatch" hidden>
+    <div id="watchCount"><b id="watchLabel"></b><span id="watchTime"></span></div>
+    <div id="watchProgress" aria-hidden="true"></div>
+    <div id="watchPrize" aria-live="polite"></div>
+  </div>
+  <div id="bag"></div><div id="feathers" hidden aria-label="Tailwind"></div>
+  <canvas id="strip" width="800" height="88" aria-label="Stamina"></canvas>
+  <div id="say" role="status"></div>
+  <div id="note" class="sheet" aria-live="polite"></div>
+  <button id="menu" aria-label="Pause"><i></i></button>
+  <div id="pads" hidden><button id="pRun">Run</button><button id="pGrab">Grab</button><button id="pUse">Match</button><button id="pDrop" hidden>Let go</button><button id="pGift" hidden></button><button id="pJump">Jump</button></div>
+  <div id="fps" hidden></div>
+</div>
+<div id="fade" aria-hidden="true"></div>
+<div id="helper" hidden>
+ <div id="objective"></div><div id="marker"><i></i><span></span></div>
+ <div id="region"></div><div id="taskHint"></div>
+ <button class="round" id="mapButton" aria-label="Map and mail"><svg><use href="#iMap"/></svg></button>
+ <button id="trialStop" hidden>Leave trial</button>
+</div>
+<section id="callCard" role="dialog" aria-labelledby="callTitle" hidden>
+ <article>
+   <div id="callCrest" aria-hidden="true"></div>
+   <div class="cap" id="callPlace"></div>
+   <h2 id="callTitle"></h2>
+   <p id="callLine"></p>
+   <div id="callFacts"><strong id="callGoal"></strong><p id="callHow"></p></div>
+   <div id="callRecord"></div>
+   <div class="callOptions">
+     <button id="callPlay" class="go"><span id="callAction"></span><svg aria-hidden="true"><use href="#iArrow"/></svg></button>
+     <button id="callAgain" class="callGhost">Try again</button>
+     <button id="callBack" class="callGhost">Back to shore</button>
+   </div>
+ </article>
+</section>
+<div id="callFilm" hidden>
+ <div></div><div id="callLyric" aria-live="polite"></div>
+ <button id="callSkip">Skip</button>
+</div>
+<div id="bars" hidden></div>
+<div id="captions" aria-live="polite" hidden></div>
+<button id="skipScene" hidden>Skip</button>
+<section id="airRide" role="dialog" aria-label="Nightjar flight" hidden>
+ <div id="airTitle"><span class="cap">The Nightjar</span><strong id="airDestination"></strong></div>
+ <div id="airLine"><i></i></div>
+ <div id="airActions">
+  <button id="airHold" aria-label="Pause flight"><svg viewBox="0 0 24 24"><path d="M8 6v12m8-12v12"/></svg></button>
+  <button id="airView">View</button>
+  <button id="airArrive">Land now</button>
+ </div>
+ <button class="go" id="airLeap" hidden>Open letter</button>
+</section>
+<section id="pause" class="over" hidden role="dialog" aria-label="Paused">
+ <div class="sheet journal">
+   <div class="row spread"><div class="cap" id="pauseTitle">Adventure</div><button class="go" id="resume">Resume <svg><use href="#iArrow"/></svg></button></div>
+   <nav aria-label="Journal"><button data-tab="atlas">Map</button><button data-tab="mail">Letters</button><button data-tab="trials">Trials</button><button data-tab="duels">Duels</button><button data-tab="settings">Settings</button></nav>
+   <div id="atlas" class="tab">
+    <div class="mapCol">
+     <div class="mapWrap">
+       <canvas id="atlasMap" width="896" height="896" tabindex="0" aria-label="Map of Mount Quire" aria-describedby="pinHelp"></canvas>
+       <div class="mapTools" role="group" aria-label="Map tools">
+         <button id="nearTuck" aria-label="Centre on Tuck" title="Centre on Tuck"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v4m0 12v4m6-10h4M2 12h4"/></svg></button>
+         <button id="moreMap" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+         <button id="lessMap" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+       </div>
+     </div>
+     <div class="mapFoot"><span id="pinHelp">Tap the map to mark a spot.</span><button id="clearPin" hidden>Erase pin</button></div>
+    </div>
+    <div id="atlasSide">
+      <div class="chartTabs" role="group" aria-label="Map layers">
+       <button data-layer="quest">Journey</button><button data-layer="places">Places</button><button data-layer="sea" id="tideTab" hidden>Sea chart</button><button data-layer="air" id="flightTab" hidden>Flights</button>
+      </div>
+      <div aria-live="polite"><h3 id="where"></h3><p id="mission"></p></div>
+      <div id="legend"></div><div id="boardBox" hidden></div><p class="fine" id="saveStatus"></p>
+    </div>
+   </div>
+   <div id="mail" class="tab" hidden><h3>Lost letters</h3>
+    <blockquote id="keeperNote" hidden>
+      <div class="cap">In the keeper’s hand</div>
+      <p>“I went down the mountain with a flame and six letters. The flame reached every house. The wind got the letters. Tuck, will you finish my round?”</p>
+    </blockquote>
+    <div id="found"></div></div>
+   <div id="trials" class="tab" hidden></div>
+   <div id="duels" class="tab" hidden></div>
+   <div id="settings" class="tab" hidden><div class="two">
+     <div><h3>Controls</h3><dl class="keys" id="keysB"></dl></div>
+     <div class="options"><h3>Preferences</h3>
+      <label for="look">Look speed <input id="look" type="range" min="0.4" max="2" step="0.1" value="1"></label>
+      <label for="quality">Graphics <select id="quality">
+       <option value="auto">Automatic</option>
+       <option value="detail">High detail</option>
+       <option value="speed">Performance</option>
+      </select></label>
+      <button id="mute" class="alt">Mute sound</button><button class="alt" id="motion"></button>
+      <button class="alt" id="touchToggle"></button><button class="alt" id="photo">Photo mode</button>
+      <button class="alt" id="saveFiles">Saved journeys</button>
+     </div>
+    </div></div>
+   <div class="row spread bottom"><button id="home" class="alt">Save &amp; quit</button><button id="again" class="alt" hidden>My postcard</button><button id="replay" class="alt" hidden>Replay festival</button><button id="restart" class="alt">Start over</button></div>
+ </div>
+</section>
+<section hidden id="duelPanel" role="dialog" aria-label="The storm letters">
+  <div class="sheet" id="duelSheet"></div>
+</section>
+<section hidden id="duelLens" aria-label="Guardian duel">
+  <div id="duelBorder"></div>
+  <div id="guardianScore">
+    <div class="combatName"><b id="guardianName"></b><span id="guardianPhase"></span></div>
+    <div class="hpTrack" role="meter" aria-label="Guardian health" aria-valuemin="0" aria-valuemax="100" id="foeMeter"><i id="foeLevel"></i></div>
+    <div class="poiseTrack"><i id="sealLevel"></i></div>
+    <div id="windRead"><span id="windName"></span><i id="windLevel"></i></div>
+  </div>
+  <div id="tuckScore">
+    <div class="combatName"><b>Tuck</b><span id="blotCount"></span></div>
+    <div class="hpTrack" role="meter" aria-label="Tuck’s health" aria-valuemin="0" aria-valuemax="100" id="tuckMeter"><i id="tuckLevel"></i></div>
+    <div class="gustTrack"><i id="gustLevel"></i></div>
+    <div class="combatName"><span id="gustText"></span><span id="combatClock"></span></div>
+  </div>
+  <div id="fenceKeys" aria-hidden="true">
+    <span><kbd>WASD</kbd> Move</span><span><kbd>Space</kbd> Dodge</span><span><kbd>J</kbd> Cut</span>
+    <span><kbd>K</kbd> Heavy</span><span><kbd>R</kbd> Gust</span><span><kbd>E</kbd> Mend</span>
+  </div>
+  <div id="fencePads">
+    <button data-fence="mend">Mend</button><button data-fence="heavy">Heavy</button>
+    <button data-fence="cut">Cut</button><button data-fence="gale">Gust</button><button data-fence="roll">Dodge</button>
+  </div>
+  <div id="fenceTip" role="status"></div>
+  <div id="strokeNum" aria-hidden="true"></div>
+</section>
+<section id="duelReel" hidden>
+  <div class="cap" id="duelReelHead"></div>
+  <div id="duelReelFoot"><h2 id="duelReelName"></h2><p id="duelReelLine"></p><div id="duelReelScrub"><i></i></div></div>
+  <button id="cutAway">Skip</button>
+</section>
+<section id="end" class="over" hidden role="dialog" aria-label="Summit postcard">
+ <div class="sheet souvenir">
+    <canvas id="big" width="1000" height="1000" aria-label="Map of the island with your route"></canvas>
+    <div class="txt">
+     <div id="stamp" class="cap"></div>
+     <h2>The lamp is lit</h2>
+     <p id="endNote">Your letter was blank when you set out. This is what it says now.</p>
+     <p id="took"></p><div id="ways"></div>
+     <div class="row"><button id="stay" class="go">Keep exploring</button><button id="redo" class="alt">Title</button></div>
+     <div class="row tours"><button id="openSeaChart" class="alt" hidden><svg><use href="#iMap"/></svg>Unfold the sea chart</button>
+     <button id="watchRoute" class="alt"><svg viewBox="0 0 24 24"><use href="#iPlane"/></svg>Watch my route</button></div>
+     <div class="row"><button id="savemap" class="alt">Save postcard</button><button id="copy" class="alt">Copy summary</button></div>
+     <textarea id="sum" readonly hidden aria-label="Summary to share"></textarea>
+    </div>
+ </div>
+</section>
+<section id="routeView" hidden role="dialog" aria-label="Route replay">
+  <div id="postDate" class="cap"></div>
+  <button id="postReturn">Back to postcard</button>
+  <div class="reel">
+    <div class="cap" id="postLeg"></div><h2 id="postRegion"></h2>
+    <div class="rail">
+      <button id="roll">Pause</button>
+      <input id="seek" aria-label="Distance along route" type="range" min="0" max="1000" step="1" value="0">
+      <span id="rollDistance"></span>
+    </div>
+  </div>
+</section>
+<dialog id="imageView" class="sheet"><img id="imageCard" alt="Your complete postcard"><p>If the download doesn’t start, press and hold or right-click the image to save it.</p><button class="alt" id="imageClose">Close</button></dialog>
+<section id="course" class="over" role="dialog" aria-label="Courier trial" hidden><div class="sheet">
+ <div id="courseStamp" class="cap"></div><h2 id="courseName"></h2>
+ <p id="courseRule"></p><div class="row"><button class="go" id="raceOn"></button><button class="alt" id="backFromRace">Back to adventure</button></div>
+</div></section>
+<section id="receipt" class="over" role="dialog" aria-label="The last letter" hidden><div class="sheet">
+ <div class="cap">The seventh letter</div>
+ <div id="sixSeals" aria-hidden="true"></div>
+ <h2>Dear Tuck,</h2><p>You got us home.<br>We’ll take the night watch.</p>
+ <div class="signature">All six of us</div>
+ <button id="afterWatch" class="go">Keep exploring <svg><use href="#iArrow"/></svg></button>
+</div></section>
+<dialog id="files" class="sheet" aria-labelledby="fileTitle">
+ <button id="fileClose" class="round" aria-label="Close"><svg><use href="#iX"/></svg></button>
+ <div id="fileSource" class="cap">The post office</div>
+ <h2 id="fileTitle">Saved journeys</h2>
+ <div id="fileRecord">
+   <canvas id="fileMap" width="288" height="288" aria-label="Route and last position"></canvas>
+   <div><strong id="filePlace"></strong><span id="fileStamp"></span><span id="fileTally"></span><small id="fileDate"></small></div>
+ </div>
+ <p id="fileEmpty">Your first adventure will be saved here. You can also bring a save file from another device.</p>
+ <p id="fileExplain" class="fine"></p>
+ <div id="fileActions">
+   <button id="fileExport" class="go">Download save</button>
+   <button id="fileImport" class="alt">Choose file</button>
+   <input type="file" hidden id="saveInput" accept=".json,application/json" aria-label="Choose Deckle save">
+ </div>
+ <div id="fileAlternates" hidden>
+   <button id="fileRestore" class="fileOption" hidden></button>
+   <button id="fileUndo" class="fileOption" hidden></button>
+   <button id="fileOther" class="fileOption" hidden></button>
+   <button id="fileCommit" class="fileOption" hidden></button>
+ </div>
+ <div id="fileConfirm" hidden>
+   <button id="fileCancel" class="alt">Cancel</button>
+   <button id="filePlay" class="go">Open journey</button>
+ </div>
+ <p id="fileFeedback" role="status"></p>
+ <p class="fine" id="fileLocal">Daily times and settings stay in this browser.</p>
+</dialog>
+<dialog id="graphicsLost" class="sheet" aria-labelledby="recoverTitle">
+ <div class="cap">Game paused</div><h3 id="recoverTitle">Restoring the island</h3>
+ <p>The browser interrupted 3D graphics. Deckle will return when it can draw again. If this takes a while, keep a copy of your adventure before reloading.</p>
+ <button id="rescueGame" class="go">Download adventure</button>
+ <p id="rescueStatus" role="status"></p>
+</dialog>
+<dialog id="restartAsk" class="sheet">
+ <h3>Start a new adventure?</h3>
+ <p>Your current adventure will move to Previous journey in Saved journeys. This replaces any earlier copy there. Daily times stay safe.</p>
+ <div class="row"><button id="cancelNew" class="alt">Cancel</button><button id="confirmNew" class="go">Start over</button></div>
+</dialog>
+<button id="capturePhoto" hidden>Save photo</button>
+<button id="exitPhoto" hidden class="round" aria-label="Leave photo mode"><svg><use href="#iX"/></svg></button>
+<div role="status" hidden id="storageWarning">Saving is unavailable. Keep this tab open to keep your progress.</div>
+<script>/*THREE*/</script>
+<script>
+(() => {
+'use strict';
+const dead = m => {const b=document.getElementById('beginText');b.textContent=m;};
+if (!window.THREE) { dead('Unable to load 3D graphics'); return; }
+/*SOURCE*/
+})();
+</script>
+</body>
+</html>

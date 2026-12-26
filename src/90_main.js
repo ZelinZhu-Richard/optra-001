@@ -1,0 +1,218 @@
+/* ---------- hands on ---------- */
+const canvas = renderer.domElement; canvas.tabIndex = 0; const down = new Set(), CAM = { yaw: 0, pitch: -.12, dist: 6.6, want: 6.6, idle: 9, x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0, fov: 58 };
+const KEY = { KeyW: 'f', ArrowUp: 'cu', KeyS: 'b', ArrowDown: 'cd', KeyA: 'l', ArrowLeft: 'cl', KeyD: 'r', ArrowRight: 'cr', ShiftLeft: 'run', ShiftRight: 'run' };
+addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey)return;
+  if(passage&&courseKey(e))return;
+  if(duel){contestKey(e);return;}
+  if(mode==='ferry'){flightKey(e);return;}
+  if(mode==='route'){
+    if(e.code==='Escape')endRouteFilm();
+    else if(e.code==='ArrowRight'||e.code==='ArrowLeft')seekRoute(routeFilm.u+(e.code==='ArrowRight'?.025:-.025));
+    else if(e.code==='Space'){if(!e.repeat)toggleReel();}
+    else return;
+    e.preventDefault();return;
+  }
+  if(e.target.matches('textarea,input')&&e.code!=='Escape')return;
+  const escKey=e.code==='Escape',journalKey=e.code==='KeyM',ok=e.code==='Space'||e.code==='Enter';
+  if(isFilm()&&(ok||escKey)){e.preventDefault();if(!e.repeat)finishFilm();return;}
+  if(mode==='end'&&escKey){backToIsland();return;}
+  if(mode==='lastNote'&&escKey){backToIsland();return;}
+  if(mode==='photo'&&(e.code==='KeyV'||escKey)){exitPhoto();return;}
+  if(mode==='course'&&escKey){leaveTrial();return;}
+  if(mode==='pause'&&(e.code==='KeyP'||escKey||journalKey)){
+    e.preventDefault();
+    if(!e.repeat&&performance.now()-pausedAt>160){
+      if(journalKey&&openPage!=='atlas'&&trip.trial<0)openJournal('atlas');else resume();
+    }
+    return;
+  }
+  if(mode!=='play'&&mode!=='photo')return;
+  if(mode==='play'&&(e.code==='KeyP'||escKey||journalKey)){
+    if(!e.repeat)pause(journalKey?'atlas':'settings');e.preventDefault();return;
+  }
+  if(e.code==='KeyV'&&!e.repeat){enterPhoto();return;}
+  if(mode==='photo'){if(KEY[e.code])down.add(KEY[e.code]);return;}
+  if(touchUI&&!TOUCHY&&store.get('deckle-touch')!==true)setTouch(false);
+  if (KEY[e.code]) { down.add(KEY[e.code]); e.preventDefault(); } if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; } if (e.code === 'Space') { IN.jump = 1; e.preventDefault(); } else if (e.code === 'KeyE') IN.grab = 1; else if(e.code==='KeyR')IN.gust=1; else if(e.code==='KeyJ')IN.slash=1; else if (e.code === 'KeyF') IN.use = 1; else if (e.code === 'KeyQ' || e.code === 'KeyC') IN.drop = 1;
+});
+addEventListener('keyup', e => { if(duel){letStrikeGo(e.code);if(duelWalk[e.code])down.delete(duelWalk[e.code]);} if (KEY[e.code]) down.delete(KEY[e.code]); });
+addEventListener('blur', () => { down.clear(); if (mode === 'play') pause();else if(duel)lostContestFocus();else if(mode==='ferry')holdFlight(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') pause();else if(document.hidden&&duel)lostContestFocus();else if(document.hidden&&mode==='ferry')holdFlight(true); });
+/* mouse: pointer lock where allowed, otherwise hold and drag */
+/* Esc then a quick click makes browsers refuse for a second: only fall back to dragging if a lock has never worked */
+let locked = false, everLocked = false, dragging = null; const noLock = () => { if (!everLocked) dragLook = true; }, grabMouse = () => { if (touchUI || dragLook || locked) return; try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(noLock); } catch (e) { noLock(); } };
+document.addEventListener('pointerlockchange', () => { const was = locked; locked = document.pointerLockElement === canvas; if (locked) everLocked = true; if (was && !locked && mode === 'play') pause(); }); document.addEventListener('pointerlockerror', noLock);
+const turn = (dx, dy, k) => { if(dx||dy)handCamera.released=-10; CAM.yaw -= dx * k * lookSpeed; CAM.pitch = clamp(CAM.pitch - dy * k * lookSpeed, -1.25, 1.15); CAM.idle = 0; };
+addEventListener('mousemove', e => { if (mode !== 'play' && mode!=='photo') return; if (locked) { if (Math.abs(e.movementX) < 400) turn(e.movementX, e.movementY, .0023); } else if (dragging) turn(e.movementX, e.movementY, .0042); });
+canvas.addEventListener('mousedown', e => {
+    if(mode==='duel'){
+      if(!touchUI&&(e.button===0||e.button===2)){requestStrike('mouse'+e.button,e.button===0?'cut':'heavy');e.preventDefault();}
+      return;
+    }
+    if(mode==='delivery'&&locked){finishFilm();return;} if ((mode !== 'play'||touchUI)&&mode!=='photo')return; if (locked) { if (e.button === 0) IN.use = 1; else if (e.button === 2) IN.grab = 1; } else { dragging = { x: e.clientX, y: e.clientY }; if (!dragLook&&mode!=='photo') grabMouse(); } }); $('note').addEventListener('click', () => { noteT = 0; $('note').classList.remove('on'); });
+addEventListener('mouseup', e => { letStrikeGo('mouse'+e.button);dragging = null; }); canvas.addEventListener('contextmenu', e => e.preventDefault()); canvas.addEventListener('wheel', e => { if(duel)return; CAM.want = clamp(CAM.want * (1 + Math.sign(e.deltaY) * .1), 3, 13); e.preventDefault(); }, { passive: false });
+/* touch: a stick under the left thumb, look on the right, buttons where the right thumb rests */
+const stick = { id: null, x: 0, y: 0, mx: 0, my: 0 }, look = { id: null, x: 0, y: 0 }; let runLatch = false,flightLatch = false;
+function setTouch(on) { touchUI = on; document.body.classList.toggle('touch', on); $('stick').hidden = $('pads').hidden = !on; showKeys(); }
+const moveStick = e => { const dx = (e.clientX - stick.x) / 56, dy = (e.clientY - stick.y) / 56, l = Math.hypot(dx, dy), k = l > 1 ? 1 / l : 1; stick.mx = dx * k; stick.my = -dy * k; stick.far = l > 1.45; $('stick').firstElementChild.firstElementChild.style.transform = `translate(${stick.mx * 42}px,${-stick.my * 42}px)`; };
+$('stick').addEventListener('pointerdown', e => { if (stick.id !== null) return; stick.id = e.pointerId; stick.x = e.clientX; stick.y = e.clientY; const i = $('stick').firstElementChild, r = $('stick').getBoundingClientRect(); i.style.left = e.clientX - r.left + 'px'; i.style.top = e.clientY - r.top + 'px'; i.classList.add('on'); try { $('stick').setPointerCapture(e.pointerId); } catch (_) { /* synthetic events have no capture */ } moveStick(e); e.preventDefault(); });
+$('stick').addEventListener('pointermove', e => { if (e.pointerId === stick.id) moveStick(e); }); const endStick = e => { if (e.pointerId !== stick.id) return; stick.id = null; stick.mx = stick.my = 0; stick.far = false; $('stick').firstElementChild.classList.remove('on'); }; for (const n of ['pointerup', 'pointercancel']) $('stick').addEventListener(n, endStick);
+canvas.addEventListener('pointerdown', e => { if(mode==='duel'&&e.pointerType==='touch'&&!touchUI)setTouch(true);if(e.pointerType==='mouse'||(mode!=='play'&&mode!=='photo'))return; if (!touchUI) setTouch(true); if (look.id === null) { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; } }); canvas.addEventListener('pointermove', e => { if (e.pointerId !== look.id) return; turn(e.clientX - look.x, e.clientY - look.y, .0062); look.x = e.clientX; look.y = e.clientY; }); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => { if (e.pointerId === look.id) look.id = null; });
+for (const [id, k] of [['pJump', 'jump'], ['pUse', 'use'], ['pGrab', 'grab'], ['pDrop', 'drop']]) { const b = $(id); b.addEventListener('pointerdown', e => { IN[k] = 1; b.classList.add('dn'); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); }
+{ const b = $('pRun'); b.addEventListener('pointerdown', e => { runLatch = !runLatch; b.classList.toggle('dn', runLatch); e.preventDefault(); }); }
+$('pGift').addEventListener('pointerdown',e=>{if(mode==='play'){IN[P.state==='glide'?'gust':'slash']=1;e.preventDefault();}});
+function readHands(dt) {
+  const soaring=P.state==='glide';
+  if(flightLatch!==soaring){
+    // Running off a ledge should never latch the touch controls into a dive.
+    flightLatch=soaring;runLatch=false;$('pRun').classList.remove('dn');
+  }
+  if(soaring&&runLatch&&P.feathered&&!hasEmbers()){
+    runLatch=false;$('pRun').classList.remove('dn');
+  }
+  const f = n => down.has(n) ? 1 : 0; IN.x = clamp(f('r') - f('l') + stick.mx, -1, 1); IN.y = clamp(f('f') - f('b') + stick.my, -1, 1); IN.sprint = down.has('run') || (stick.far&&!soaring) || (runLatch && Math.hypot(stick.mx, stick.my) > .3); const u = f('cr') - f('cl'), v = f('cu') - f('cd'); if (u || v) turn(u * dt * 780, -v * dt * 520, .0031); IN.cam = CAM.yaw; IN.pitch = CAM.pitch; IN.lookAtSail=isSailing()&&CAM.idle<.42; }
+
+/* ---------- the camera ---------- */
+function moveCamera(dt) {
+  afterThrow();
+  if((isSailing()||loftedSkiff())&&mode==='play'){chaseSkiff(dt);return;}
+  if(insidePost()&&mode!=='photo'){
+   const h=P.y-POST.y;CAM.dist=7;CAM.pitch=0;CAM.yaw=0;CAM.idle=0;
+   const z=POST.z+7.8,level=POST.y+clamp(h+1.63,2.37,16.8);
+   camera.position.set(POST.x+.35,level,z);
+   camera.lookAt(POST.x,level+.62,POST.z);
+   camera.fov=54;camera.updateProjectionMatrix();return;
+  }
+  CAM.idle += dt; const gl = P.state === 'glide' || P.state === 'hang'; if (mode==='play'&&trip.trial<0&&(touchUI || dragLook) && !wantsAim() && CAM.idle > 1 && P.speed > 1.5 && P.state !== 'climb') { const d = angDiff(Math.atan2(-P.vx, -P.vz), CAM.yaw); if (Math.abs(d) < 2.4) CAM.yaw += d * Math.min(1, dt * .8); if (gl&&!trip.thermal) CAM.pitch = damp(CAM.pitch, -.3, .5, dt); }
+  if(!CALM&&mode==='play'&&gl&&CAM.idle>.51&&atReed()){
+    const tilt=lerp(.347,-.39,ss(35,65,P.y));CAM.pitch=damp(CAM.pitch,tilt,1.87,dt);
+  }
+  if(!CALM&&mode==='play'&&CAM.idle>.471&&overRoost()){
+    CAM.pitch=damp(CAM.pitch,-.81,2.71,dt);
+  }
+  if(!CALM&&mode==='play'&&trip.thermal>0&&CAM.idle>.7){
+    CAM.pitch=damp(CAM.pitch,.08-.19*ss(13,35,P.y),1.27,dt);
+  }
+  const k = dt > .2 ? 1 : 1 - Math.exp(-dt * 13); const hy = P.y + (gl ? 1.9 : P.state === 'swim' ? 1.3 : 1.45); CAM.tx += (P.x - CAM.tx) * k; CAM.tz += (P.z - CAM.tz) * k; CAM.ty += (hy - CAM.ty) * (1 - Math.exp(-dt * (P.state === 'ground' ? 9 : 15))); if (Math.hypot(P.x - CAM.tx, hy - CAM.ty, P.z - CAM.tz) > 9) { CAM.tx = P.x; CAM.ty = hy; CAM.tz = P.z; }
+  // Keep both boots and the next handhold in view during a climb.
+  const onWall=P.state==='climb'||restingOnTab();
+  CAM.cliff=damp(CAM.cliff||0,onWall&&mode==='play'?1:0,5.16,dt);
+  const orbitPitch=mode==='play'?Math.min(CAM.pitch,.221):CAM.pitch;
+  // On a narrow screen both wing tips and the destination must fit.
+  // Do not override a player's deliberate close-up with the photo camera.
+  const paperWidth=gl&&mode==='play'?(1+.32*(1-ss(.365,.788,camera.aspect))):1;
+  const cp = Math.cos(orbitPitch), dx = Math.sin(CAM.yaw) * cp, dy = -Math.sin(orbitPitch), dz = Math.cos(CAM.yaw) * cp, want = CAM.want*paperWidth*(1+.19*CAM.cliff)*(gl?(trip.thermal>0&&!CALM?1.94:1.42):1); let d = want; const h = rayHit(CAM.tx, CAM.ty, CAM.tz, dx, dy, dz, want + .4); if (h < want + .4) d = Math.max(.7, h - .35); CAM.dist = d < CAM.dist ? damp(CAM.dist, d, 26, dt) : damp(CAM.dist, d, 3.2, dt);
+  let x = CAM.tx + dx * CAM.dist, y = CAM.ty + dy * CAM.dist, z = CAM.tz + dz * CAM.dist; const g = Math.max(groundAt(x, z) + .28, 0 + .22); if (y < g) y = g; camera.position.set(x, y, z); camera.lookAt(CAM.tx + -Math.sin(CAM.yaw) * .2, CAM.ty + (y > CAM.ty + dy * CAM.dist + .01 ? .1 : 0), CAM.tz - Math.cos(CAM.yaw) * .2); const fv = 58 + (!CALM&&trip.thermal>0?14:0)+(CALM ? 0 : ss(0,.88,trip.tailwind)*8+clamp((Math.hypot(P.vx, P.vy, P.vz) - 9) * .7, 0, 10)); CAM.fov = damp(CAM.fov, fv, 3, dt); if (Math.abs(camera.fov - CAM.fov) > .05) { camera.fov = CAM.fov; camera.updateProjectionMatrix(); }
+  if(CAM.cliff>.002&&mode==='play')camera.lookAt(CAM.tx,CAM.ty+CAM.cliff*.91,CAM.tz);
+  frameThrow(dt,x,y,z,CAM.tx-Math.sin(CAM.yaw)*.2,CAM.ty,CAM.tz-Math.cos(CAM.yaw)*.2);
+  TK.root.visible = TK.root.visible && CAM.dist > 1.1;
+}
+
+/* ---------- drawing, and keeping it quick ---------- */
+let frameNo=0;
+const Q=qualityState(TOUCHY,devicePixelRatio||1,store.get('deckle-quality'));
+function fit(){
+  const w=$('view').clientWidth||innerWidth,h=$('view').clientHeight||innerHeight;
+  const ratio=outputRatio(Q,w,h);
+  if(Math.abs(renderer.getPixelRatio()-ratio)>.001)renderer.setPixelRatio(ratio);
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  const shadowSide=TOUCHY||Q.far<.81?1024:2048;
+  if(sun.shadow.mapSize.x!==shadowSide){
+    sun.shadow.mapSize.set(shadowSide,shadowSide);
+    if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
+  }
+  if(['title','pause','duelPause','duelReady','duelResult','callCard','course','lastNote','end'].includes(mode)&&frameNo)renderWorld();
+  if(mode==='route')routeFrame(0);
+  if(mode==='ferry'&&voyage?.paused){voyage.snap=true;flyFrame(0);}
+}
+new ResizeObserver(()=>{
+  Q.samples=[];Q.skip=9;Q.slow=Q.headroom=0;
+  fit();
+}).observe($('view'));fit();
+function keepQuick(ms){
+  if(qualityTick(Q,ms))fit();
+}
+function chooseClarity(preference){
+  Object.assign(Q,qualityState(TOUCHY,devicePixelRatio||1,preference));
+  store.set('deckle-quality',Q.preferred);
+  fit();
+}
+$('quality').value=Q.preferred;
+$('quality').onchange=e=>chooseClarity(e.target.value);
+let titleT = 0, liveT = 0;
+onSim = dt => { paintState(dt); layFlames(); pickLights(); };
+/* draw between the last two fixed steps, so motion is even whatever the screen's rate */
+const between = f => { const a = sat(stepAccum / STEP), x = P.x, y = P.y, z = P.z; if (P.px !== undefined && Math.hypot(x - P.px, y - P.py, z - P.pz) < 1) { P.x = lerp(P.px, x, a); P.y = lerp(P.py, y, a); P.z = lerp(P.pz, z, a); } SHIFT.x = P.x - x; SHIFT.y = P.y - y; SHIFT.z = P.z - z; f(); P.x = x; P.y = y; P.z = z; }, SHIFT = { x: 0, y: 0, z: 0 };
+function draw(dt) {
+  frameNo++; liveT += dt; const t = U.uTime.value = liveT; U.uWind.value.set(SKY.dx, SKY.dz, SKY.u); U.uMe.value.set(P.x, P.y, P.z); U.uRain.value = SKY.rain; let f = mode === 'title' ? .37 : .38*(1-ss(0,100,clock))+.67*ss(180,950,clock); if(isFilm()&&mode!=='delivery'||mode==='lastNote')f=lerp(filmStart,1,ss(0,mode==='ignite'?5:2,filmT));
+  else if(afterDark>0)f=lerp(f,.99,ss(0,12,afterDark));
+  else if(STAT.done)f=.52-.4*Math.cos(clock*.005); if(mode==='route')f=.24+.38*routeFilm.u;
+  lightIsland(f,mode==="title"); hemi.intensity *= 1 + U.uDusk.value * .25; filmLighting();if(mode==='route')routeLight();else if(mode==='ferry')skyRideLight();
+  poseTuck(dt, t); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(dt, t);drawEmbers(dt,t);skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt); TK.root.updateMatrixWorld(true); moveScarf(dt); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);drawNight(t);breathe(t); drawWhale(dt, t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);monitorGlass(); drawLights(dt, t);
+  aimSun(P.x,P.y,P.z);drawMeadow();fallLeaves.draw(dt,t);drawHalo(t); rainMesh.visible=SKY.rain>.02&&mode!=='title'&&mode!=='route'&&!isFilm(); if (rainMesh.visible) rainMesh.geometry.instanceCount = Math.floor(rainMesh.geometry.attributes.iR.count * Math.min(1, SKY.rain * 1.15)); renderWorld();
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  if(HOLD.on||noPicture||document.hidden){pace.mode='';return;}
+  const sample=samplePaint(pace,now,mode,CALM,mode==='title'&&($('files').open||$('info').open));
+  if(!sample)return;
+  if(mode==='play'||mode==='duel'||mode==='ferry'&&!voyage?.paused)keepQuick(sample.ms);
+  tickFrame(sample.dt);
+  if (DEV && frameNo % 15 === 0) $('fps').textContent = `${(1000 / Q.ms).toFixed(0)} fps  x${Q.ratio.toFixed(2)}  ${renderer.info.render.calls} calls  ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris`;
+}
+haltStep=()=>mode!=='play';
+let inkT=0;
+function tickFrame(dt) {
+  if(mode==='callCard'||mode==='tideCut'){callFrame(dt);return;}
+  if(duel){fightFrame(dt);return;}
+  if(mode==='ferry'){flyFrame(dt);return;}
+  if (mode==='pause'||mode==='course'||mode==='lastNote')return;
+  if (mode==='photo'){
+    const before={...IN};readHands(dt);Object.assign(IN,before);
+    moveCamera(dt);draw(0);return;
+  }
+  if (mode==='title'){
+    titleT+=dt;thingAcc+=dt;readWeather(0);simAcc+=dt;
+    if(simAcc>=.1){simAcc=0;onSim(.1);}
+    while(thingAcc>=1/60){thingAcc-=1/60;stepThings(1/60);}
+    P.stam=P.max;coverCamera(titleT);draw(dt);return;
+  }
+  if (isFilm()){filmBeat(dt);return;}
+  if(mode==='route'){if(routeFilm.running)routeFrame(dt);return;}
+  if(mode==='end'){
+    if(mapT<1){mapT=Math.min(1,mapT+dt/4.8);drawBigMap($('big'),mapT);}
+    return;
+  }
+  if(pendingFestival>0&&(pendingFestival-=dt)<=0){startFilm('festival');return;}
+  afterDark=Math.max(0,afterDark-dt);
+  readHands(dt);
+  if(IN.grab){
+    const n=nearestGuardian();
+    if(n>=0){
+       IN.grab=0;
+       if(canChallenge(n)){
+          // Exit pointer lock without the browser's automatic pause stealing
+          // focus. The moving world waits in the same state, below the court.
+          inviteGuardian(n);return;
+       }
+       say('The dragon sleeps until you free Vesper and Carmine.',3.6);
+    }
+  }
+  advance(dt);if(mode!=='play')return;
+  hintsTick(dt);drawStrip(dt);drawBag();drawVane(dt);drawFade();soundscape(dt);
+  if(noteT>0&&(noteT-=dt)<=0)$('note').classList.remove('on');
+  inkT+=dt;saveT+=dt;
+  if(inkT>.35&&P.state==='glide'){inkPage();inkT=0;}
+  if(saveT>6&&isAdventure())saveRun();
+  between(()=>{moveCamera(dt);draw(dt);guidance(dt);});
+}
+
+const DEV = location.hash === '#dev', HOLD = { on: false };
+if (DEV) { $('fps').hidden = false; window.DECKLE = { audio: () => ({ AC, OUT, LOOP }), sfx, playPhrase, moveCamera, drawBigMap, POSE, CLOUDS, ROPES, RINGC, N, CELL, HALF, NC, cFuel, cConf, cCover, cReach, wetAt, under, forecast, REGION, rayHit, bil, LEE, SMOOTH, TIERS, ringAt, PL, FIRES, groupOn, NEAR, FEET, GLYPH, glyphAt, pushOut, TOUCH, letGo, pickUp, simTick, resetRun, said, get WX() { return WX; }, get clock() { return clock; }, get log() { return Object.keys(said); }, P, IN, STAT, SKY, CAM, Q, HOLD, THINGS, PLANTS, LETTERS, LAMP, LAMPWICK, renderer, scene, camera, U, TK, GATE, DOGEAR, POST, CRANE, SPINDLE, TARN, POOL, MATCHBOOKS, RACKS, TABS, FOLIO, HIGHPATH, LOWPATH, MIDPATH, groundAt, waterAt, slopeAt, cellOf, cFire, cWet, cHot, cMat, cChar, heatCell, wetCell, airAt, clearLine, pol, oneStep, advance, draw, tickFrame, summary, begin, pause, resume, setClock: t => { clock = t; STAT.t = t; readWeather(t); castLee(true); }, setWX: w => { WX = w; readWeather(clock); castLee(true); }, makeWeather, get mode() { return mode; }, get active() { return active; }, get firesLit() { return firesLit; }, showEnd, nearSurface, spawn, get sound() { return AC && AC.state; }, down }; }
+/* Bootstrap only after all of the systems are present. */
+applySettings();readWeather(0);castLee(true);printPage();setTouch(touchUI);
+drawPlants(true);paintState(1);onSim(.1);refreshTitle();
+
+/* draw every last thing once, unseen, so no shader has to be built in the middle of a flight */
+{ const was = []; scene.traverse(o => { if (o.isLight) return; was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); renderer.render(scene, camera); for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }
+attachRuntime();requestAnimationFrame(frame);

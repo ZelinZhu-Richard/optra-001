@@ -1,0 +1,118 @@
+/* ---------- Tuck in paper ---------- */
+const TK = { root: new THREE.Group(), body: new THREE.Group(), j: {} }, tuckMat = paper({ crease: .75 });
+{
+  const part = (f, par, x, y, z) => { const S = new Sheet(false).at(0, 0, 0); f(S); const m = new THREE.Mesh(sheetGeo(S), tuckMat); m.castShadow = true; m.receiveShadow = true; const g = new THREE.Group(); g.position.set(x, y, z); g.add(m); par.add(g); return g; };
+  const coat = 0x2f5590, coat2 = 0x25447a, skin = 0xf6dfbd, J = TK.j; scene.add(TK.root); TK.root.add(TK.body); TK.body.position.y = .76;
+  J.torso = part(S => { S.ring(10, .3, -.2, .185, .08, coat, coat2, .1); S.ring(8, .185, .08, .235, .4, coat2, coat); S.ring(8, .235, .4, .1, .5, coat, coat2); S.ring(8, .2, .05, .2, .11, INK.gold, INK.straw); }, TK.body, 0, 0, 0); J.torso.children[0].scale.set(1.08, 1, .82);
+  /* the mailbag: an envelope with its flap and seal, since you mostly see Tuck from behind */
+  J.bag = part(S => { S.box(0, 0, 0, .46, .33, .12, INK.cream); S.tri([-.23, .165, .065], [.23, .165, .065], [0, -.05, .1], INK.paper).tri([-.23, -.165, .062], [0, .0, .075], [.23, -.165, .062], 0xe6d3ac); S.ring(8, .055, 0, .055, .001, INK.red); S.box(0, -.03, .1, .1, .1, .03, INK.red); }, J.torso, .02, .22, .225); J.bag.rotation.x = -.08;
+  J.head = part(S => { S.ring(8, .08, -.02, .135, .08, skin, 0xeccfa6); S.ring(8, .135, .08, .13, .2, skin, 0xeccfa6); S.box(-.055, .105, -.128, .03, .045, .02, INK.char); S.box(.055, .105, -.128, .03, .045, .02, INK.char); S.box(0, .06, -.128, .05, .014, .02, INK.rose); }, J.torso, 0, .5, 0);
+  J.hat = part(S => { const a = INK.paper, b = INK.cream, L = [-.31, .02, 0], R = [.31, .02, 0]; S.tri([-.26, .06, -.13], [.26, .06, -.13], [0, .36, 0], a).tri([.26, .06, .13], [-.26, .06, .13], [0, .36, 0], a); S.tri([.26, .06, -.13], [.26, .06, .13], [0, .36, 0], b).tri([-.26, .06, .13], [-.26, .06, -.13], [0, .36, 0], b); for (const s of [1, -1]) { S.quad([-.3, -.04, -.15 * s], [.3, -.04, -.15 * s], [.265, .085, -.14 * s], [-.265, .085, -.14 * s], b); S.quad([-.285, .015, -.152 * s], [.285, .015, -.152 * s], [.278, .04, -.15 * s], [-.278, .04, -.15 * s], INK.red); S.tri([.3, -.04, -.15 * s], [.4, .03, 0], [.265, .085, -.14 * s], a).tri([-.3, -.04, -.15 * s], [-.265, .085, -.14 * s], [-.4, .03, 0], a); } }, J.head, 0, .17, 0);
+  for (const s of [-1, 1]) { const n = s < 0 ? 'L' : 'R'; J['a' + n] = part(S => S.box(0, -.12, 0, .1, .27, .11, coat, coat2), J.torso, s * .25, .4, 0); J['e' + n] = part(S => { S.box(0, -.11, 0, .085, .24, .085, coat2, coat); S.box(0, -.255, 0, .1, .1, .1, skin); }, J['a' + n], 0, -.24, 0); J['l' + n] = part(S => S.box(0, -.18, 0, .125, .38, .14, INK.plum, 0x5b3150), TK.body, s * .105, -.02, 0); J['k' + n] = part(S => { S.box(0, -.17, 0, .1, .36, .11, INK.cream, INK.bone); S.box(0, -.345, -.045, .125, .08, .23, INK.red, INK.brick); }, J['l' + n], 0, -.36, 0); }
+}
+/* A narrow silk bookmark with a stamped hem. The fold at each joint turns with
+   the relative airflow, so it stays visible even when the wind is behind Tuck. */
+function ribbonMat(){
+ const cv=document.createElement('canvas');cv.width=512;cv.height=64;
+ const c=cv.getContext('2d');
+ c.fillStyle='#f62710';c.fillRect(0,0,512,64);
+ c.fillStyle='#bd190a';c.fillRect(0,0,512,18);
+ c.fillStyle='#ff6d2d';c.fillRect(0,61,512,3);
+ c.fillStyle='#ffbd51';for(const x of [455,465])c.fillRect(x,0,4,64);
+ c.fillStyle='#ffbe5a';for(let j=0;j<44;j++)c.fillRect(j*12,55,6,1);
+ c.save();c.globalCompositeOperation='destination-out';
+ c.beginPath();c.moveTo(512,0);c.lineTo(512,64);c.lineTo(477,32);c.fill();c.restore();
+ const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;
+ return new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,emissive:0x812207,emissiveMap:map,alphaTest:.5});
+}
+const SCN=20,scarf={m:new THREE.Mesh(new THREE.PlaneGeometry(1,1,SCN,1),ribbonMat()),anchor:new THREE.Vector3(),dir:.5,fall:0};
+scarf.m.frustumCulled=false;scarf.m.castShadow=true;scene.add(scarf.m);
+function moveScarf(dt){
+ const t=U.uTime.value,a=P.yaw,c=Math.cos(a),s=Math.sin(a);
+ const H=TK.j.torso.localToWorld(scarf.anchor.set(.14,.46,.158));
+ const W=P.air,wx=W.x-P.vx,wz=W.z-P.vz,flow=Math.hypot(wx,wz),sweep=Math.sin(t*2.2);
+ const speed=ss(0,9,flow),drift=clamp((wx*c-wz*s)/Math.max(flow,1),-1,1);
+ const side=drift<-.44?-1:1;
+ scarf.dir=damp(scarf.dir,drift*.43+side*(.75-.36*speed),3.8,dt);
+ scarf.fall=damp(scarf.fall,clamp((W.y-P.vy)*.07-.76+.79*speed,-.76,.32),4.2,dt);
+ const v=scarf.m.geometry.attributes.position;
+ let x=H.x,y=H.y,z=H.z;
+ for(let i=0;i<=SCN;i++){
+  const u=i/SCN,w=.086+.01*Math.sin(u*8-t*3);
+  const phase=t*(4+speed*3.8)-u*7.2;
+  if(i){
+    const left=scarf.dir+.26*Math.sin(phase)+.08*sweep,back=.62+speed*.68+.26*Math.cos(phase);
+    const down=scarf.fall+.31*Math.sin(phase+.87)+.15*Math.sin(u*3.15);
+    const len=(1.39+speed*.56)/SCN/Math.hypot(left,down,back);
+    x+=(c*left+s*back)*len;z+=(c*back-s*left)*len;y+=down*len;
+  }
+  const tilt=.55*Math.sin(u*10-t*5)+.54*speed;
+  const dy=w*Math.cos(tilt),dw=w*Math.sin(tilt);
+  v.setXYZ(i,x+c*dw,y+dy,z-s*dw);
+  v.setXYZ(i+SCN+1,x-c*dw,y-dy,z+s*dw);
+ }
+ v.needsUpdate=true;scarf.m.geometry.computeVertexNormals();
+}
+/* Contact with the floor is readable even when the shadow map is distant. */
+const tuckFoot=contact(scene,2.05,1.55,.9),footNormal=new THREE.Vector3();
+function groundShadow(){
+ const h=groundAt(P.x,P.z),height=P.y-h;
+ tuckFoot.visible=!isSailing()&&mode!=='title'&&TK.root.visible&&height<4&&P.state!=='swim'&&P.state!=='climb';
+ if(!tuckFoot.visible)return;
+ const n=footNormal.set(groundAt(P.x-.18,P.z)-groundAt(P.x+.18,P.z),.36,groundAt(P.x,P.z-.18)-groundAt(P.x,P.z+.18)).normalize();
+ tuckFoot.position.set(P.x,h+.042,P.z);tuckFoot.quaternion.setFromUnitVectors(V3.set(0,0,1),n);
+ tuckFoot.material.opacity=.76*(1-ss(.04,3.5,height));tuckFoot.scale.setScalar(1+.22*Math.max(height,0));
+}
+
+/* ---------- the letter ----------
+   Tuck's glider. Its page starts almost blank; the route inks itself in as you go. */
+const page = document.createElement('canvas'); page.width = page.height = 512; const pageTex = new THREE.CanvasTexture(page); pageTex.colorSpace = THREE.SRGBColorSpace; pageTex.anisotropy = 4;
+const letter = (() => {
+  const nx = 12, nz = 8, W = 3.3, D = 2.35, g = new THREE.PlaneGeometry(W, D, nx, nz).rotateX(-Math.PI / 2).toNonIndexed(), base = g.attributes.position.array.slice(), m = new THREE.MeshLambertMaterial({ map: pageTex, side: THREE.DoubleSide, flatShading: true, emissive: 0xffffff, emissiveMap: pageTex, emissiveIntensity: .14 }), mesh = new THREE.Mesh(g, m); mesh.castShadow = true; mesh.frustumCulled = false; const grp = new THREE.Group(); grp.add(mesh); grp.position.y = 1.98; TK.root.add(grp);
+  const lines = new THREE.BufferGeometry(); lines.setAttribute('position', new THREE.Float32BufferAttribute([-.42, -.62, 0, -1.1, .02, -.75, .42, -.62, 0, 1.1, .02, -.75, -.42, -.62, 0, -1.1, .02, .7, .42, -.62, 0, 1.1, .02, .7], 3)); const ln = new THREE.LineSegments(lines, new THREE.LineBasicMaterial({ color: 0xb98a58 })); grp.add(ln); return { grp, mesh, base, W, D, open: 0, roll: 0, pitch: 0 };
+})();
+function foldLetter(dt, t) {
+  const L = letter, want = P.state === 'glide' ? 1 : 0; L.open = want ? Math.min(1, L.open + dt * 5.2) : Math.max(0, L.open - dt * 6.5); L.grp.visible = L.open > .01; if (!L.grp.visible) return; const o = L.open, e = o < 1 ? 1 - Math.pow(1 - o, 3) * Math.cos(o * 5) : 1, a = L.mesh.geometry.attributes.position, b = L.base, sp = Math.hypot(P.vx - P.air.x, P.vz - P.air.z), lift = clamp(P.air.y * .05, 0, .5), soak = P.wet;
+  for (let i = 0; i < b.length; i += 3) { const u = b[i] / L.W * 2, v = b[i + 2] / L.D * 2; let y = (1 - u * u) * (.26 + lift) * (1 - soak * .4) + Math.cos(v * 1.4) * .1 - Math.abs(u) * Math.abs(u) * .1; y += Math.sin(t * 14 + v * 3 + u * 2) * .022 * (1 + sp * .12) * (.4 + Math.max(0, v)); y += (1 - e) * .5 * Math.abs(Math.sin((u + 1) * 3.14 * 2)); y -= soak * .2 * Math.abs(u); a.array[i] = b[i] * lerp(.12, 1, e); a.array[i + 1] = y; a.array[i + 2] = b[i + 2] * lerp(.45, 1, e); } a.needsUpdate = true;
+  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), side = (P.vx * -fz + P.vz * fx); L.roll = damp(L.roll, clamp(-side * .055, -.45, .45), 5, dt); L.pitch = damp(L.pitch, clamp(.24 - P.dive * .75 - P.flare*.298 + P.vy * .012, -.6, .42), 5, dt); L.grp.rotation.set(L.pitch, 0, L.roll);
+}
+
+/* ---------- posing ---------- */
+const POSE = { a: {}, ph: 0, cph: 0, sq: 0, land: 0 };
+const jointKeys = ['tx', 'tz', 'ty', 'hx', 'hy', 'aLx', 'aLz', 'aRx', 'aRz', 'eL', 'eR', 'lLx', 'lLz', 'lRx', 'lRz', 'kL', 'kR', 'bx', 'by', 'bz']; for (const k of jointKeys) POSE.a[k] = 0;
+function poseTuck(dt, t) {
+  const st = P.state, A = POSE.a, w = {}; for (const k of jointKeys) w[k] = 0; const sp = P.speed, S = Math.sin, C = Math.cos; let rate = 14;
+  w.aLz = -.12; w.aRz = .12; w.eL = w.eR = .25;
+  if (st === 'ground') {
+    if (sp > .4) { POSE.ph += dt * (3.6 + sp * 1.45); const p = POSE.ph, m = clamp(sp / 6, .35, 1.35); w.lLx = S(p) * .85 * m; w.lRx = -S(p) * .85 * m; w.kL = -(.25 + .95 * Math.max(0, C(p))) * m; w.kR = -(.25 + .95 * Math.max(0, -C(p))) * m; w.aLx = -S(p) * .8 * m; w.aRx = S(p) * .8 * m; w.eL = w.eR = .5 + .7 * sat(m - .5); w.tx = -.1 - .2 * m; w.ty = S(p) * .12 * m; w.by = Math.abs(C(p)) * .06 * m - .03; w.hx = .1 * m; } else { w.by = S(t * 1.8) * .012 - .012; w.tx = -.02; w.aLx = S(t * 1.8) * .05; w.aRx = -S(t * 1.8) * .05; w.hy = S(t * .6) * .3 * (S(t * .23) > .3 ? 1 : 0); w.kL = w.kR = -.06; }
+    if (P.tired) { w.tx -= .4; w.hx -= .2; w.aLx += .4; w.aRx += .4; }
+  } else if (st === 'air') { const up = P.vy > 0; w.lLx = up ? .9 : .5 + S(t * 9) * .3; w.lRx = up ? -.1 : .1 - S(t * 9) * .3; w.kL = -1; w.kR = -.7; w.aLz = up ? -.7 : -1.7 + S(t * 12) * .2; w.aRz = up ? .7 : 1.7 - S(t * 12) * .2; w.tx = up ? -.12 : .05; }
+  else if (st === 'glide') { rate = 10; w.aLx = 2.95; w.aRx = 2.95; w.aLz = .2; w.aRz = -.2; w.eL = w.eR = .15; const b = clamp(sp / 12, 0, 1); w.bx = -.16 - .5 * b - P.dive * .5 - P.flare*.43; w.lLx = -.2 - .3 * b + S(t * 2.4) * .12; w.lRx = -.2 - .3 * b - S(t * 2.4) * .12; w.kL = -.35 - .2 * S(t * 2); w.kR = -.3; w.hx = .35 * b; w.bz = letter.roll * .8; }
+  else if (st === 'hang') { w.aLx = w.aRx = 3.05; w.aLz = .14; w.aRz = -.14; w.eL = w.eR = .05; w.bx = S(t * 1.7) * .1; w.bz = S(t * 1.3) * .1; w.lLx = S(t * 1.7) * .2; w.lRx = S(t * 1.7 + .5) * .2; w.kL = w.kR = -.25; w.hx = .3; }
+  else if (st === 'climb') { const v = P.vy + 0, mv = Math.hypot(P.vx, P.vy, P.vz); POSE.cph += dt * (mv * 2.6); const p = POSE.cph, m = mv > .1 ? 1 : .35, lp = P.leap > 0; w.bx = -clamp(P.wny, -.4, .62) * .9 - .06; w.aLx = lp ? 3 : 2.5 + S(p) * .5 * m; w.aRx = lp ? 3 : 2.5 - S(p) * .5 * m; w.eL = .5 - S(p) * .35 * m; w.eR = .5 + S(p) * .35 * m; w.lLx = lp ? -.2 : 1 - S(p) * .5 * m; w.lRx = lp ? -.2 : 1 + S(p) * .5 * m; w.kL = lp ? -.2 : -1.45 + S(p) * .4 * m; w.kR = lp ? -.2 : -1.45 - S(p) * .4 * m; w.lLz = -.28; w.lRz = .28; w.by = -.06 + Math.abs(S(p)) * .05; w.hx = .35; if (P.mantle) { w.aLx = w.aRx = 1.2; w.eL = w.eR = .9; } if (P.slick > .4) { w.aLz = -.4 + S(t * 20) * .1; w.aRz = .4 - S(t * 20) * .1; } }
+  else if (st === 'swim') { POSE.ph += dt * (2.5 + sp * 1.4); const p = POSE.ph; w.bx = -1.12; w.by = .3; w.aLx = 1.6 + S(p) * 1.5; w.aRx = 1.6 - S(p) * 1.5; w.lLx = S(p * 2) * .4; w.lRx = -S(p * 2) * .4; w.kL = w.kR = -.25; w.hx = .9; w.tz = S(p) * .16; if (sp < .6) { w.bx = -.45; w.by = .12; } }
+  if (P.carry && st !== 'hang') { const k = P.carry.kind, hi = k === 'tube' || k === 'lantern'; w.aLx = w.aRx = hi ? 2.75 : 1.3; w.aLz = hi ? -.1 : .22; w.aRz = hi ? .1 : -.22; w.eL = w.eR = hi ? .3 : .35; if (k === 'weight') { w.tx = .12; w.by -= .05; } }
+  if (P.match > 0) { w.aRx = 1.35; w.aRz = -.05; w.eR = .35; }
+  if (P.burning > 0) { w.aLz = -1.6 + S(t * 24) * .6; w.aRz = 1.6 - S(t * 24) * .6; }
+  if (P.stun > 0) { w.tx = -1.1; w.hx = -.6; w.lLx = w.lRx = 1.4; w.kL = w.kR = -2; w.by = -.42; rate = 26; }
+  for (const k of jointKeys) A[k] = damp(A[k], w[k], rate, dt);
+  const J = TK.j; J.torso.rotation.set(A.tx, A.ty, A.tz); J.head.rotation.set(A.hx, A.hy - A.ty, 0); for (const [n, s] of [['L', 1], ['R', 1]]) { J['a' + n].rotation.set(A['a' + n + 'x'], 0, A['a' + n + 'z']); J['e' + n].rotation.x = A['e' + n]; J['l' + n].rotation.set(A['l' + n + 'x'], 0, A['l' + n + 'z']); J['k' + n].rotation.x = A['k' + n]; }
+  /* crumpling on a hard landing, and springing back */
+  if (P.squash) { POSE.sq = 1; P.squash = 0; } POSE.sq = P.stun > .3 ? damp(POSE.sq, .8, 8, dt) : damp(POSE.sq, 0, 7, dt); const q = POSE.sq; TK.body.scale.set(1 + q * .4, 1 - q * .5, 1 + q * .4);
+  TK.body.rotation.set(A.bx, 0, A.bz); TK.body.position.y = .76 + A.by - q * .2; TK.root.position.set(P.x, P.y - (st === 'ground' ? .02 : 0), P.z); TK.root.rotation.y = P.yaw; const u = tuckMat.userData.u.uFx.value; u.y = damp(u.y, P.wet, 6, dt); u.z = P.burning > 0 ? .35 : 0; u.x = P.burning > 0 ? .13 : damp(u.x, 0, 1, dt);
+  if(P.tumble>0&&st==='ground'&&!P.carry){
+    const t=1-P.tumble/rollTime,h=Math.sin(Math.PI*t);
+    const curve=ss(0,1,t);
+    J.lL.rotation.x=J.lR.rotation.x=1.55*h;
+    J.kL.rotation.x=J.kR.rotation.x=-1.82*h;
+    J.head.rotation.x-=.75*h;J.torso.rotation.x-=.49*h;
+    J.aR.rotation.set(1.63*h,0,.25*h);J.aL.rotation.set(1.63*h,0,-.25*h);
+    J.eL.rotation.x=J.eR.rotation.x=1.41*h;
+    const compact=1-(CALM?.25:.11)*h;
+    TK.body.rotation.x-=CALM?.25*h:TAU*curve;
+    TK.body.rotation.z+=.25*h;
+    TK.body.scale.set(1,compact,1);
+    TK.body.position.y+=(CALM?-.21:.056)*h;
+  }
+  TK.root.visible = !(P.fade > 0 && P.fade < .9 && P.fadeWhy === 'fire');
+}
