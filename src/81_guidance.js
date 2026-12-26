@@ -236,6 +236,10 @@ function guidance(dt){
     call=sayKey('Space','Open','Open your letter');cap=obj='';
   }
   else if(active)call=sayKey('E','Deliver','Deliver to the '+active.recipient.toLowerCase());
+  else if(atDiveBell()){
+    target=null;cap='The Underprint';obj='Minnow, the diving moth';
+    call=sayKey('E','Dive',journal.deep?'Return to the Underprint':'Ring the diving bell');
+  }
   else if(atStormBell()){
     target=null;cap='The Threadstorm';obj='Ravel, the night ray';
     call=sayKey('E','Ring',journal.ray?'Fly with Ravel again':'Ring the storm bell');
@@ -276,6 +280,8 @@ function guidance(dt){
    else call=sayKey('W','Move','Climb up the stitches to the bookmark');
   }else if(thread&&P.state==='climb'&&thread.tab.y-P.y>0&&thread.tab.y-P.y<3.04&&horiz(P,thread.tab)<1.6){
    call=key('Release W on the bookmark to rest','Release the stick on the bookmark to rest');
+  }else if(P.state==='air'&&trip.chord?.spent&&P.airT<2.83&&P.stam>1&&!P.carry){
+   call=sayKey('Space','Open','Unfold your letter');
   }else if(trip.focus==='road'&&nearLaunch()&&currents[0].heat<=0){
    call=sayKey('W A S D','Move','Take the trail past the grate');
   }else if(trip.focus==='road'&&['gutter','flue'].includes(target?.leg)&&P.state==='ground'){
@@ -333,7 +339,7 @@ function guidance(dt){
    const handsFree=P.state==='ground'||P.state==='air'&&!loftedSkiff();
    show('pUse',!!(handsFree||P.match>0||P.carry||canSkip()));
    show('pGrab',!!(page&&byFold()||handsFree||P.carry||P.state==='swim'||isSailing()||canBeat()||activeDelivery()));
-   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':atStormBell()?'Ring':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
+   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':atDiveBell()?'Dive':atStormBell()?'Ring':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
    setText('pUse',canSkip()?'Skip':readyGrate()&&(P.match>0||P.burning>0)?'Light':P.carry?.kind==='lantern'&&!P.carry.burning?'Light':P.carry||P.match>0?'Throw':'Match');
    setText('pJump',isSailing()?'Leap':P.state==='glide'?'Shut':P.state==='air'?'Open':P.state==='climb'?'Leap':'Jump');
    const recall=page&&(P.state==='ground'||P.state==='air'||P.state==='glide')&&!P.carry;
@@ -347,7 +353,12 @@ function guidance(dt){
  if((sayLast==='open'&&P.state==='glide')||(sayLast==='onfire'&&!P.burning)||canDouse()||(atReed()||overRoost()||canSetSail()||isSailing()||hasEmbers())&&['swim','open','hotair','lift','climb'].includes(sayLast)){
     $('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';
  }
- if(sayT>0&&call){if(local||atStormBell()||(nearLaunch()&&!['nomatch','damp','rainmatch','fizzle','windSight'].includes(sayLast))||activeDelivery()||sayLast==='lit'&&P.match>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;}else call='';}
+ if(sayT>0&&call){if(local||atStormBell()||atDiveBell()||(nearLaunch()&&!['nomatch','damp','rainmatch','fizzle','windSight'].includes(sayLast))||activeDelivery()||sayLast==='lit'&&P.match>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;}else call='';}
+ if(bellFooting()&&canRingBell()&&bellPhase()>=-bellLate){
+    // The grate and other context prompts must give way to the beat.
+    if(sayT>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';}
+    call=touchUI?sayKey('Space','Jump',bellInTune(bellPhase())?'Now':'On gold'):'';
+ }
  if(callKey!==call){callKey=call;$('taskHint').innerHTML=call;}
  if(objectiveKey!==cap+obj){objectiveKey=cap+obj;$('objective').innerHTML=obj?`<small>${cap}</small><strong>${obj}</strong>`:'';}
  if(target===LAMP&&STAT.done&&adv)target=null;
@@ -361,13 +372,29 @@ function drawFeathers(){
  const flying=P.state==='glide',n=maxGusts(),left=feathersLeft();
  const ready=left>0&&trip.tailwind<.11;
  const roll=canBarrel(),available=roll&&rollReady();
- const next=[+roll,+available,n,left,+ready,+flying,+touchUI,+padUI,+hasGift('seal'),P.state,+!!P.carry,+(P.match>0),+!!trip.cut].join('|');
+ const bell=bellFooting(),phase=bell?bellPhase():-Infinity,b=trip.chord;
+ const charged=bell&&canRingBell(),leaping=charged&&bellInTune(phase);
+ const beat=!bell?'':!charged?'rest':leaping?'leap':!b?'call':phase>0?'listen':Math.ceil((bellWait-b.tick)/120);
+ const next=[beat,+roll,+available,n,left,+ready,+flying,+touchUI,+padUI,+hasGift('seal'),P.state,+!!P.carry,+(P.match>0),+!!trip.cut].join('|');
  if(gustKey===next)return;
  gustKey=next;
  const badge=$('feathers');
  show('feathers',(n>0&&flying)||roll);
- show('pRoll',touchUI&&roll);
- $('pRoll').disabled=!available;
+ const btn=$('pRoll');
+ show('pRoll',touchUI&&(roll||bell));
+ btn.disabled=bell?!!b||!charged:!available;
+ btn.setAttribute('aria-keyshortcuts',bell?'Q':'Z');
+ btn.classList.toggle('toll',bell);
+ setText('pRoll',!bell?'Roll':beat==='call'?'Bell':beat==='listen'?'Echo':beat==='leap'?'Now':beat==='rest'?'Rest':beat+' s');
+ badge.classList.toggle('inTune',leaping);
+ $('pJump').classList.toggle('inTune',leaping);
+ if(bell){
+    const label=leaping?(padUI?'A':'Space')+' · Jump now':
+      beat==='call'?(padUI?'B':'Q')+' · Bellstep':
+      beat==='listen'?'Jump on gold':beat==='rest'?'Rest to ring':'Bellstep · '+beat+' s';
+    badge.innerHTML='<b>'+label+'</b>';badge.setAttribute('aria-label',label);
+    show('feathers',!touchUI);
+ }
  if(n>0&&flying||roll){
    const row=Array.from({length:n},(_,i)=>'<i class="'+(left>i?'charged':'spent')+'">'+sealDrawing(GUARDIANS[0])+'</i>').join('');
    const rollHint=roll&&!touchUI?'<b class="airRoll '+(available?'':'spent')+'">'+(padUI?'B':'Z')+' · Roll</b>':'';
@@ -382,6 +409,24 @@ function drawFeathers(){
 }
 onGift=type=>{
  if(mode!=='play')return;
+ if(type==='bell'||type==='chime'||type==='hop'||type==='resound'){
+   if(type==='hop'||type==='resound'){
+      puff(P.x,P.y+.13,P.z,CALM?4:type==='resound'?25:8,'star');
+      puff(P.x,P.y+.33,P.z,CALM?2:7,'scrap');
+   }
+   if(AC&&!muted){
+      if(type==='bell'){
+         tine(289.1,.092,0,1.524);tine(583.6,.044,.013,1.074);
+         noise(.338,.091,'bandpass',1366,227,.71,.088);
+      }else if(type==='chime')tine(869,.069,0,.264);
+      else{
+         const gain=type==='resound'?1:.48;
+         noise(.52,.154*gain,'bandpass',316,2868,.63,.032);
+         tone(144,736,.336,.093*gain,'sine',0,.43);
+         tine(578.2,.074*gain,.034,.958);
+      }
+   }
+ }
  if(type==='barrel'){
    sweepQuill(.87);
    if(AC&&!muted)noise(.465,.118,'bandpass',214,1736,.8,.089);

@@ -68,8 +68,8 @@ function padPrompt(s){
 }
 const PAD_LIST=[
  ['Left stick','move, sail or climb'],['Right stick','turn the camera'],['A','jump, then open or fold the letter'],
- ['X','strike a match, throw'],['Y','pick up, deliver or launch the skiff'],['B','let go, put out fire or barrel roll after freeing Ravel'],
- ['RT','sprint, dive or reel in'],['RB','catch a kite · A releases into a glide'],['LB','earned gift · Tailwind or Quillcut'],
+ ['X','strike a match, throw'],['Y','pick up, deliver or launch the skiff'],['B','let go, put out fire, roll in flight or ring Bellstep'],
+ ['B · A','after the Typesetter, ring on foot and jump on gold'],['RT','sprint, dive or reel in'],['RB','catch a kite · A releases into a glide'],['LB','earned gift · Tailwind or Quillcut'],
  ['LT','wind sight'],['Press LS','look toward the marker'],['View','map, flights and trials'],['Menu','pause or resume'],['Press RS','photo mode'],
  ['Menus','D-pad to move, A to choose, B to return. LB / RB turn pages. Right stick scrolls.']
 ];

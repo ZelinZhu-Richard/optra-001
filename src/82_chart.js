@@ -177,7 +177,7 @@ function chartLegend(){
  }else mission=STAT.done?journal.seen?'You brought the light home. The whole island is yours to explore.':'The lamp is lit. Return the remaining letters to fill the lantern hooks.':'Follow the dotted trail, climb the cliffs or ride hot air to the summit. Light the lamp at the top.';
  if(pin)rows+=pinRow('mark',icon('×','#ad2719'),'Your pin',spotMeters(pin));
  if(places){
-   const list=[nearBy(refillPoints),nearBy(balloonPoints),...(adv?[stormBell,...silkPoints]:[]),...crossingPoints,...(adv?watchPoints:[])];
+   const list=[nearBy(refillPoints),nearBy(balloonPoints),...(adv?[stormBell,diveBell,...silkPoints]:[]),...crossingPoints,...(adv?watchPoints:[])];
    if(place&&!list.includes(place))list.unshift(place);
    rows+=list.map(q=>{
      const desc=q===nearBy(refillPoints)||q===nearBy(balloonPoints)?'Nearest '+q.title.toLowerCase():q.title;
@@ -187,6 +187,8 @@ function chartLegend(){
  }else{
    rows+=pinRow('lamp','<i class="seal">✦</i>','Summit lamp',STAT.done?'Lit':spotMeters(LAMP));
    if(!STAT.done)rows+=pinRow('road','<i class="seal guideDie"><svg><use href="#iPlane"/></svg></i>','Follow the trail',trip.focus==='road'?'Following':'Guide');
+   if(adv&&canGoBelow())rows+='<button data-dive="yes" class="waterSlip">'+icon('◉','#145d72')+
+     '<span>The Underprint</span><b>'+(journal.deep?'Dive again':'Dive')+'</b></button>';
    if(adv)rows+=finchRow();
    if(adv&&dest?.type==='rain')rows+=pinRow(dest.id,icon(dest.icon,'#17616b'),'The Rain Letters',spotMeters(dest));
    rows+=MAIL.map((v,i)=>pinRow(v.id,icon(i+1,sealColor(v)),STAT.found.includes(v.id)&&adv?v.place:v.title,

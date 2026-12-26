@@ -4,7 +4,7 @@ const BOOK_KEY='deckle-adventure-v2';
 const BEST_KEY='deckle-ascents-v1';
 let journal;
 function freshJournal(){
- journal={ray:null,rain:newRainPost(),silk:0,seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
+ journal={deep:null,ray:null,rain:newRainPost(),silk:0,seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
 }
 freshJournal();
 function restoreDuels(book){
@@ -63,7 +63,7 @@ function snapshot(){
  return {v:2,day:DAY.key,clock,walkers:walkerRecord(),heron:heronRecord(),S:STAT,P:{x,y,z,yaw,stam,max,matches,wet,safe,state:a.state,
      vx:a.vx,vy:a.vy,vz:a.vz,dive:a.dive,free:!a.carry&&!a.burning&&!a.fade&&!a.on},
    currents:currents.map(v=>v.heat||0),thermal:trip.thermal,
-   flight:{barrel:a===P?readBarrel(trip.barrel):null,silk:a===P?silkRecord(lineRide):null,beat:trip.beat,beaten:trip.beaten,rise:trip.reflection,mirrorWait:trip.mirrorWait,skimming:trip.skimming,spent:trip.spent,left:trip.tailwind,bank:P.bank,flare:P.flare,returnSail:!passage&&skiff.catching,airHull:!passage&&loftedSkiff(),surge:passage?0:skiff.surge,crest:!passage&&skiff.crestFlight},
+   flight:{chord:a===P?readChord(trip.chord):null,barrel:a===P?readBarrel(trip.barrel):null,silk:a===P?silkRecord(lineRide):null,beat:trip.beat,beaten:trip.beaten,rise:trip.reflection,mirrorWait:trip.mirrorWait,skimming:trip.skimming,spent:trip.spent,left:trip.tailwind,bank:P.bank,flare:P.flare,returnSail:!passage&&skiff.catching,airHull:!passage&&loftedSkiff(),surge:passage?0:skiff.surge,crest:!passage&&skiff.crestFlight},
    hedge:PLANTS.flatMap((q,i)=>q.kind==='thicket'&&q.gone?[[i,Math.min(200,q.goneT)]]:[]),
    book:journal,focus:trip.focus,pin:trip.pin&&{x:trip.pin.x,z:trip.pin.z},said,parcel:+(!!postBoxFor('parcel').held&&!ROPES[0].cut),burnt:packBits(scorched)};
 }
@@ -136,6 +136,7 @@ function loadRecord(s){
  const {found}=s.S;
  Object.assign(STAT,s.S);
  if(s.v===2&&s.book){
+  journal.deep=s.book.deep;
   journal.ray=s.book.ray;
   journal.rain=s.book.rain;
   journal.silk=s.book.silk;
@@ -204,6 +205,18 @@ function loadRecord(s){
    if(trip.spent)trip.tailwind=clamp(Number(s.flight?.left)||0,0,windSpan);
    STAT.breakLine=!!s.S.breakLine;STAT.trackT=s.S.trackT||0;
  }
+ // Keep the actual impulse when the player closes the page mid-leap.
+ // Only a clear arc near the stored bell may replace a safe foothold.
+ const note=s.flight?.chord;
+ if(note?.hit&&knowsBell()&&a.free&&!aboard&&a.state==='air'&&!s.flight.silk&&
+    note.tick-note.hit<260&&Math.abs(a.vy)<=20&&Math.hypot(a.vx,a.vz)<14&&
+    distanceTo(a,note)<30&&a.y>=note.y-.35&&a.y<=note.y+10.8&&
+    allowedSpot(STAT.done)([a.x,a.y,a.z])&&!enclosedByHome(a.x,a.y,a.z)&&
+    a.y>Math.max(groundAt(a.x,a.z),waterAt(a.x,a.z))+.14&&
+    !nearSurface(a.x,a.y+.42,a.z,.46)&&!nearSurface(a.x,a.y+1.2,a.z,.42)){
+    Object.assign(P,{x:a.x,y:a.y,z:a.z,vx:a.vx,vy:a.vy,vz:a.vz,state:'air',airT:(note.tick-note.hit)*STEP,jumped:1});
+    STAT.breakLine=!!s.S.breakLine;STAT.trackT=s.S.trackT||0;
+ }
  resumeSilk(s);
  if(tideOpen()&&ringing('bell')){
     if(isSailing())skiff.surge=clamp(Number(s.flight?.surge)||0,0,2.29);
@@ -214,6 +227,16 @@ function loadRecord(s){
  }
  if(s.walkers)openVillages(s.walkers);
  restoreVisit(s.heron,x,y,z);
+ if(knowsBell()&&s.flight?.chord){
+   const b=trip.chord=readChord(s.flight.chord);
+   if(!b.spent&&b.tick<=bellReturn+bellLate&&distanceTo(P,b)<16){
+      b.field=soundLand(b);
+      if(a.state==='ground'&&a.free&&Math.hypot(x-a.x,z-a.z)<.01&&Math.abs(y-a.y)<.25){
+         P.y=y;P.state='ground';P.airT=.16;bodyPush();
+      }
+      b.cue=bellPhase(b)<0;
+   }else b.spent=true;
+ }
  if(knowsRoll()&&s.flight?.barrel){
    trip.barrel=readBarrel(s.flight.barrel);
    if(!canBarrel())trip.barrel.tick=Math.max(turnTicks,trip.barrel.tick);

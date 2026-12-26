@@ -51,7 +51,7 @@ function guardianPost(index){
 }
 const duelPosts=GUARDIANS.map((_,i)=>guardianPost(i));
 function drawGuardianPosts(t,visible){
- wakeBell(t,visible);ravelVisitor(visible);
+ flyleafSlip(t,visible);wakeBell(t,visible);ravelVisitor(visible);
  for(const [i,post] of duelPosts.entries()){
    const {p,base,top,coin,wings,aura,stem,gilt,stone}=post;
    const k=horiz(p,P);
@@ -108,7 +108,7 @@ const featherGear=(()=>{
 })();
 function drawGifts(t){
  const live=(mode==='play'||mode==='photo')&&canUseGifts();
- drawGuardianPosts(t,live);
+ drawGuardianPosts(t,live);drawBellstep(live);
  const {blade,slash,gustGroup,dart,wind}=featherGear;
  const cut=live&&trip.cut;
  blade.root.visible=!!cut;
@@ -160,4 +160,3 @@ function drawGifts(t){
     mat.opacity=(CALM?.28:.74)*k*(1-ss(4.55,8.3,run));
  }
 }
-

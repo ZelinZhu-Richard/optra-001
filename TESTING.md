@@ -17,6 +17,11 @@ The last command exits successfully if the rebuilt game and the published file a
 | Command | Coverage |
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
+| `node --test test/resonance.mjs test/aperture.mjs test/reverse.mjs test/press.mjs test/bellstep.mjs` | Checks arrival times, sound shadows, shoals, depth of field, the cable and guide, camera clearance, arm geometry, attack windows and the return of a wave on land. |
+| `npm run test:deep` | Sends 365 pilots through all three districts and six echoes, rotating the order. Checks clearance, the tow and each objective. |
+| `npm run test:reef` | Tests 1,095 races over 365 currents, the lead-in and splits, and the precision of the fastest lap recording. |
+| `npm run test:press` | Engages the Typesetter 365 times, alternating counter and evasion strategies and testing 37 deliberate losses before a rematch. |
+| `npm run test:dive-saves` | Compares an uninterrupted voyage with its restored copy at each tick over six voyages, including the active wave, winch, battle and ending. |
 | `node --test test/cinema.mjs test/film-print.mjs` | Regenerates the original flight. Checks every byte against the title film, nine camera rigs, undo and redo, invalid inputs, a full 21,600-tick movie, MP4 offsets, audio alignment and stereo levels. |
 | `npm run test:cinema` | Simulates 365 wins, 365 losses and 365 branches, plus 365 short clips. Re-encodes and seeks the films and compares control words, cameras and state. |
 | `npm run test:storm` | Flies 365 fights using only the planner and ordinary controls. Replays every result, then checks steering and collisions for ten patterns from 365 starting states. |
@@ -42,6 +47,15 @@ The last command exits successfully if the rebuilt game and the published file a
 The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
 
 ## Browser checks
+
+### The Underprint
+
+1. Start on the beach and use **M → The Underprint**. Pause, restart and skip the opening. Press **J** to reach the gate, then **G** and hold **W** to reach the choir. Look for the wave on the stones and listen for the three separate voices. Turn away from the route and check that steering overrides Guide.
+2. Select a new district on the chart. Leave the game during a race, while towing a bell and during a windup. Continue from the title. Check the previous depth, link position and warning. Finish Ribbon Reef twice and compare your splits and rival. Pause and test the options to return the bell and abandon a run.
+3. Pull a lock free using **J**, **E**, then reverse. Look at the red warning and counter it just before the strike. Try a failed attempt and enter again with Guide. After completing the encounter, return to dry ground, ring with **Q** and jump on the gold edge. Reopen the dive and check the six homes. On the final approach, hold the throttle for 45 seconds and make sure the pilot holds clear of the lamp.
+4. Press **V** above the rooftops. Change the lens with **J**. Click a roof to focus, drag, zoom and refocus on Minnow with **F**. Cancel one print and save another. Check dimensions, focus, the absence of controls in the print and that the game remains at the same instant. Test in both wide and portrait layouts.
+
+A 2.23 in-app playthrough with accelerated inputs covered 2.2 km in 20,666 physics ticks and 1,981 rendered frames. It used the actual chart, sonar, guide, hook, burst and steering logic, then returned to land and reloaded with the new ability. The camera test produced a 3840 × 2160 PNG with 65 samples. Touch and controller inputs were simulated. Physical controller, phone memory and mobile GPU checks are still useful.
 
 ### The Cutting Room
 

@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how a movie becomes a playable level](TECHNICAL.md) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how sonar works](TECHNICAL.md) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -25,6 +25,34 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Underprint
+
+![Minnow, the brass diving moth, in the streets beneath Flyleaf](under.jpg)
+
+Mount Quire is a hollow on the other side of the page. The gold thread above your head is the path you walked on land.
+
+In **Start adventure**, open **M → The Underprint → Begin descent**. Or walk to the diving bell at Flyleaf. **J** sends a pulse through the water. Watch the gate as the wave reaches it. You have air for as long as you want to stay.
+
+Use **M** to choose a destination. To have Minnow steer, press **G** and hold **W**. Take the helm at any time by turning or changing depth. Your courier waits exactly where you left them. Pause and choose **Return to island** to surface.
+
+* **Glass Choir.** Find the spot where one ping can make three bells sing together.
+* **Ribbon Reef.** Hook the first ring. Boost along the straights and chase the ribbon left by your fastest run. Twelve seconds earns gold.
+* **Bell foundry.** Hook the lost bell and bring it home. Give its cable enough clearance over the rooftops.
+* **The Typesetter.** Ping to reveal a lock. Hook it and pull back. Counter a stamp with a late ping or burst. Turn Guide on before you enter for a gentler fight.
+
+Afterwards, try **Q** on solid ground. Jump as the gold ring reaches your feet and open the letter at the top of the leap.
+
+| In the water | Keyboard | Controller |
+| --- | --- | --- |
+| Pilot, reverse or pull | W A S D | Left stick |
+| Rise / dive | Space / Shift | A / LT |
+| Ping / hook | J / E | X / Y |
+| Burst / guide | F / G | B / RB |
+| Chart / pause | M / Esc | View / Menu |
+| Camera | V | Click right stick |
+
+On touch screens, steer with the stick and drag the scene to look around. In the camera, tap a subject to focus, pinch to zoom and switch between Clear, Portrait and Miniature. Underwater photos save as ordinary PNGs. The playable films and postcards below have their own recording tools.
 
 ## The Cutting Room
 
@@ -155,7 +183,7 @@ Move with **W A S D** or the left stick. Look with the mouse, a drag, arrow keys
 | Jump, open or fold the letter, leap at sea | Space | A |
 | Strike a match, throw, Mirror Skip | F | X |
 | Talk, pick up, deliver, board the skiff, Upstroke | E | Y |
-| Let go or roll out a fire | Q | B |
+| Let go, roll out a fire or ring Bellstep | Q | B |
 | Catch a kite | X | RB |
 | Sprint, dive, spend stored heat, trim sail or reel in | Shift | RT |
 | Tailwind in flight or Quillcut on foot | R or J | LB |

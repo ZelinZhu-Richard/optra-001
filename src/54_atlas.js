@@ -40,6 +40,13 @@ const watchPoints=guardiansHome.map((p,i)=>({
  ...p,id:'court'+i,title:GUARDIANS[i].name,type:'court',icon:'✧',duel:i,
  hint:GUARDIANS[i].title+' watches over '+GUARDIANS[i].home+'. Challenge the guardian at the seal or in Duels.'
 }));
+const diveBell={...atLand(15.9,189.2),id:'underprint',title:'Diving bell',type:'basin',icon:'◉',ink:'#1b667b',
+ hint:'A yellow diving moth watches the shore east of Flyleaf. Step under its wings to explore the sunken town, or choose Dive from Journey.'};
+function atDiveBell(){
+ return canUseGifts()&&!passage&&!isHeronZone()&&!airborneShoal&&P.state==='ground'&&
+    !P.on&&P.burning<=0&&!P.carry&&P.match<=0&&P.fade<=0&&P.stun<=0&&!trip.cut&&
+    distanceTo(P,diveBell)<3.63&&!activeDelivery()&&!pickupTarget();
+}
 const stormBell={...atLand(-16.6,176.3),id:'ravel',title:'Storm bell',type:'storm',icon:'✦',ink:'#244c76',
  hint:'Ring the bell west of Flyleaf launch to find Ravel. The night ray is caught in three red cords. Free it to learn the barrel roll.'};
 function atStormBell(){
@@ -58,8 +65,8 @@ const crossingPoints=[
 const silkPoints=silkRuns.map(({start:[x,z],ink,name},r)=>({
  ...atLand(x,z),id:'silk'+r,type:'silk',run:r,ink,icon:'◆',title:name+' run'
 }));
-const atlasPlaces=[...crossingPoints,...watchPoints,stormBell,...refillPoints,...balloonPoints,...silkPoints];
-const placeById=id=>atlasPlaces.find(q=>q.id===id&&(!['court','silk','storm'].includes(q.type)||isAdventure()));
+const atlasPlaces=[...crossingPoints,...watchPoints,stormBell,diveBell,...refillPoints,...balloonPoints,...silkPoints];
+const placeById=id=>atlasPlaces.find(q=>q.id===id&&(!['court','silk','storm','basin'].includes(q.type)||isAdventure()));
 const nearBy=(list,p=P)=>list.reduce((a,b)=>distanceTo(p,a)<distanceTo(p,b)?a:b);
 function editMark(q){
  const pin=q&&inkMark(q.x,q.z);if(!pin)return false;

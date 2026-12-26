@@ -18,6 +18,7 @@ function padMode(on){
  const help=$('duelSheet').querySelector('.fightHow');
  if(help&&duel)help.outerHTML=fightControls();
  if(mode==='postcard')cardInfo();
+ if(mode==='under')rebindDive(diving);
  if(mode==='squall')stormBindings(squallRun);
  if(mode==='ferry')setText('airLeap',key('Space  ·  Open letter','Open letter'));
  if(mode==='play')callKey='';
@@ -27,6 +28,7 @@ function stopController(pauseGame){
  padMode(false);controller.probe=0;
  if(!pauseGame)return;
  if(mode==='play')pause('settings');
+ else if(mode==='under')pauseWater();
  else if(mode==='cinema')holdCinema();
  else if(mode==='squall')bindStormPause();
  else if(mode==='tin')holdTin();
@@ -37,6 +39,7 @@ function stopController(pauseGame){
 }
 function controllerMenu(){
  return document.querySelector('dialog[open]')||(
+  mode==='under'?($('bathPanel').hidden?null:$('bathPanel')):
   mode==='cinema'?null:
   mode==='squall'?($('rayPaper').hidden?null:$('rayPaper')):
   mode==='callCard'?$('callCard'):
@@ -58,7 +61,8 @@ function controllerBack(root){
  if(root.tagName==='DIALOG'){
     if(root===$('files')&&filePending)$('fileCancel').click();
     else root.close();
- }else if(mode==='cinema')cinemaBack();
+ }else if(mode==='under')diveBack(diving);
+ else if(mode==='cinema')cinemaBack();
  else if(mode==='squall')stormEscape(squallRun);
  else if(mode==='talk')endTalk();
  else if(mode==='pause')resume();
@@ -102,7 +106,7 @@ function menuPad(root,f,dt,first){
      return;
    }
  }
- if(tap&PAD.b||!dialog&&(tap&PAD.menu||journalPage&&tap&PAD.view)){
+ if(tap&PAD.b||!dialog&&(tap&PAD.menu||(journalPage||mode==='under'&&diving?.part==='chart')&&tap&PAD.view)){
     controllerBack(root);return;
  }
  if(journalPage&&tap&(PAD.lb|PAD.rb)){padTab(tap&PAD.rb?1:-1);return;}
@@ -139,6 +143,7 @@ function useController(f,dt,first=false){
  if(mode==='tin'){tinPad(f);return;}
  const panel=controllerMenu();
  if(panel){menuPad(panel,f,dt,first);return;}
+ if(mode==='under'){divePad(diving,f,dt);return;}
  if(mode==='cinema'){cinemaPad(f,dt,first);return;}
  if(mode==='squall'){stormPad(squallRun,f,dt);return;}
  if(mode==='postcard'){cardPad(f);return;}
@@ -234,9 +239,11 @@ for(const event of ['pointerdown','keydown'])addEventListener(event,e=>{
  if(padUI)stopController(false);
  const old=keyboardHints;
  if(event==='pointerdown'){
-    if(e.pointerType==='touch'||e.target.closest?.('#stick,#pads,#mapButton,#touchToggle,#faceMarker'))keyboardHints=false;
+    if(e.pointerType==='touch'||e.target.closest?.('#stick,#pads,#mapButton,#touchToggle,#faceMarker,#bathTouch'))keyboardHints=false;
  }else if(!e.ctrlKey&&!e.metaKey&&/^(Key[WASDQEFPRGTVJM]|Space|Arrow.+|Shift.+)$/.test(e.code)){
     keyboardHints=true;
  }
- if(touchUI&&old!==keyboardHints){callKey='';showKeys();}
+ if(touchUI&&old!==keyboardHints){callKey='';showKeys();
+    if(mode==='under'&&diving&&['ready','helm'].includes(diving.part))waterPanels(diving,false);
+ }
 },{capture:true});

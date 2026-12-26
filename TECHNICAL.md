@@ -1,5 +1,41 @@
 # Inside Deckle
 
+## A ping in the Underprint
+
+From Flyleaf Beach, open **M → The Underprint**. Press **J**. A wave lights the underside of the gate. A school of tiny folded fish turns away. A bell rings. All three respond to one simulated sound.
+
+### Turn the island over
+
+[The seabed](src/23_underprint.js) samples the actual mountain with east and west exchanged. Each metre you climb on land deepens its impression underwater by 85.5 cm before the seabed detail is added. [The quays](src/23_quays.js) place each of the six houses at its reflected address. The gold line follows the surface journey and breaks at a rescue or fast travel.
+
+A 161 × 161 mesh defines the bed. The drawing and the collision queries split each square along the same diagonal. A second structure indexes 198 walls, lintels and columns by the squares their footprints touch. The collision solver, the sonar and the planner all query this geometry.
+
+### Listen through stone
+
+[The solver](src/23_echo.js) advances a damped wave on a 120 × 40 × 120 grid. Only the 100,512 water cells need work. Every fifth physics tick the engine updates a six-neighbour stencil and swaps the two pressure arrays. The 4 m spacing and 24 Hz time step give a maximum Courant number of 0.5. The wave travels at up to 48 m/s so players can follow its progress. It slows a little with depth. Stone reflects pressure with the same sign. The free surface inverts it.
+
+* [The choir](src/25_soundings.js) interpolates signed pressure at each bell. All three must cross their thresholds within four solver steps of each other from a single nearby ping. Try moving closer to the last bell you heard.
+* [The fish](src/25_fry.js) sample local pressure while following the school, avoiding walls and slipping away from the propeller. All 919 are visual. They cannot push Minnow or change the result of a race.
+* [The water shader](src/73_bath_light.js) samples a decaying envelope of the field as a 3D texture. The volume pass walks along the camera ray up to the visible surface. It tests sunlight against the roofs and lights the moving pulse along the way.
+
+[The save](src/56_low_record.js) keeps the origin and age of an active pulse. Loading the game recovers both pressure buffers by solving those few steps again. The guide’s current route, the moving cable, the press and the reef clock are saved with the dive. A damaged dive bookmark can be discarded independently of the island.
+
+### Get a bell through an arch
+
+[The guide](src/24_sounding_path.js) searches the water grid with 26 possible moves per cell. The hull needs room on every face crossed by a diagonal. A second pass tests shortcuts through the original geometry. The controller steers a turn and trims the dive planes. Thrust, braking and manual overrides still belong to the player.
+
+A safe route for Minnow can leave the bell caught on a roof. [The winch](src/24_lowline.js) gives each of twelve links its own moving endpoints. Alternating length and contact constraints let a line wrap around a column. With the bell attached the pilot also checks the bed under the cable and six metres ahead, then adjusts the requested depth.
+
+### Use the same clock for the warning and the hit
+
+[The Typesetter](src/25_typesetter.js) holds Minnow in an orbit. The pilot can steer sideways, change depth or pull against one of six locks. Four attack patterns and three tempos share one impact tick with the warning and the counter. Each of the eight arms has [22 brass sections](src/26_print_arms.js). The joints solve forward and backward to reach a fixed point at the strike.
+
+The reward travels back to land. [Bellstep](src/52_bellstep.js) measures shortest path distances over a local 49 × 49 mesh at 64 cm intervals. Its sixteen directions include long diagonals that sample intermediate height. Run uphill as the ring returns. The gold edge and the jump window use the same interpolated distance over the fold.
+
+### Bring a lens
+
+Tap to focus in [the underwater camera](src/73_bath_camera.js). A single-pixel depth probe sets the focal distance. [Paired aperture samples](src/26_aperture.js) move the eye across a disc while shifting the projection to keep that plane fixed. The game renders the scene and light shafts again for each sample. A foreground rail can blur enough to reveal the town behind it. The printer can accumulate up to 65 exposures for a still, with smaller prints on constrained devices.
+
 ## The movie carries the controls
 
 Download [the sample poster](studio.png) and open it in the game. You are beside the lighthouse at simulation tick 2,840. Press **T** to compare the courier’s recorded movement with a fresh forecast. Press **F** to play the next few seconds yourself. The next arrow, roll and hit all belong to you.

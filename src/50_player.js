@@ -59,7 +59,7 @@ function douseCoat(){
   puff(P.x,P.y+.55,P.z,10,'scrap');sfx('douse');
 }
 function stepPlayer(dt) {
-  silkHands(dt);useGifts(dt);rookBeat(dt);mirrorStep(dt);barrelHands();
+  silkHands(dt);useGifts(dt);rookBeat(dt);mirrorStep(dt);barrelHands();bellHands();
   if(takeHelm(dt))return;
   if (P.fade > 0) { const was = P.fade; P.fade -= dt; if (was > .75 && P.fade <= .75) { const s = P.safe[0] || [0, groundAt(0, 187), 187]; P.good = P.good2 = null; STAT.breakLine=true; Object.assign(P, { x: s[0], y: s[1] + .05, z: s[2], vx: 0, vy: 0, vz: 0, burning: 0, heat: 0, scorch: 0, stam: P.max * .6, tired: false, stun: 0, on: null, match: 0 }); if (P.fadeWhy !== 'sea') P.wet = 0; setState('ground'); STAT.falls++; } IN.jump = IN.drop = IN.grab = IN.use = 0; if (P.fade > .75) { P.vx *= .97; P.vz *= .97; } else return; }
   const c = Math.cos(IN.cam), s = Math.sin(IN.cam); let mx = IN.x, my = IN.y, wl = Math.hypot(mx, my); if (wl > 1) { mx /= wl; my /= wl; wl = 1; } if (P.stun > 0 || P.fade > 0) { P.stun -= dt; mx = my = wl = 0; IN.jump = IN.grab = IN.use = 0; }
@@ -85,7 +85,7 @@ function stepPlayer(dt) {
       const up = -(wx * P.nx + wz * P.nz) / Math.max(.5, P.ny); if (up > 0) sp *= 1 - .38 * Math.min(1, up);
       P.vx = damp(P.vx, wx * sp, wl > .1 ? 11 : 14, dt); P.vz = damp(P.vz, wz * sp, wl > .1 ? 11 : 14, dt); P.vy = -(P.vx * P.nx + P.vz * P.nz) / Math.max(.5, P.ny) - .6; if (wl < .05 && Math.hypot(P.vx, P.vz) < .06) P.vx = P.vy = P.vz = 0; // stand still on a slope
       if (!run && P.rest > .3) { P.stam = Math.min(P.max, P.stam + (P.tired ? 24 : 34) * dt); if (P.tired && P.stam > P.max * .42) P.tired = false; }
-      if (P.jbuf > 0 && (P.coy > 0 || P.airT > 0)) { P.vy = 7.1; if(paperBird.launch)inheritStroke(); P.jbuf = 0; P.coy = 0; P.nx = P.nz = 0; P.ny = 1; setState('air'); P.airT = 0; P.jumped = 1; sfx('jump'); }
+      if (P.jbuf > 0 && (P.coy > 0 || P.airT > 0)) { P.vy = bellSpring(); if(paperBird.launch)inheritStroke(); P.jbuf = 0; P.coy = 0; P.nx = P.nz = 0; P.ny = 1; setState('air'); P.airT = 0; P.jumped = 1; sfx('jump'); }
       break;
     }
     case 'air': {
