@@ -169,6 +169,9 @@ const gateFrames=TRIALS.map((trial,index)=>{
    }
    model(s,{},parent);
  }
+ if(trial.fold){
+   return {parent,gates:trial.fold==='sky'?trial.gates.map((q,i)=>makeSkySeal(q,i,parent)):[]};
+ }
  const gates=trial.gates.map(([x,y,z])=>{
    const g=new THREE.TorusGeometry(index===0?5.2:index===1?.9:1.15,index===0?.15:.088,6,24);
    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffb329}));parent.add(m);
@@ -182,6 +185,7 @@ function drawTrial(t){
  gateFrames.forEach(({parent,gates},i)=>{
   parent.visible=trip.trial===i;
   if(!parent.visible)return;
+  if(TRIALS[i].fold){gates.forEach((g,k)=>lightSkySeal(g,k,t));return;}
   gates.forEach((g,k)=>{g.visible=k>=trip.gate;g.material.color.setHex(k===trip.gate?0xffc13e:0xfff3ca);g.scale.setScalar(1+.025*Math.sin(t*4+k));});
  });
 }

@@ -79,5 +79,18 @@ const TRIALS=[
  {name:'Mill run',subject:'Flight',rule:'Steer through all five hoops before touching down. Use short turns. Stay level and let the letter fly.',start:[-127,48,43],yaw:-Math.PI/2,
   gates:[[-116,47.3,43],[-103,45.4,49.6],[-90,42.9,43],[-76,40.2,36.5],[-62,37.7,43]],radius:5.2},
  {name:'Raindance',subject:'Precision',rule:'Jump from leaf to leaf without getting wet. Land on all four gold seals in order.',start:trialFloors[0],yaw:Math.PI/2,gates:trialFloors.slice(1),radius:1.64},
- {name:'Chimney post',subject:'Lift',rule:'Jump, open the letter, then ride one updraft to the golden seal in the loft. Release movement to rise vertically.',start:[POST.x,POST.y+.15,POST.z+.58],yaw:0,gates:[[POST.x,POST.y+14.35,POST.z-.35]],radius:1.67}
+ {name:'Chimney post',subject:'Lift',rule:'Jump, open the letter, then ride one updraft to the golden seal in the loft. Release movement to rise vertically.',start:[POST.x,POST.y+.15,POST.z+.58],yaw:0,gates:[[POST.x,POST.y+14.35,POST.z-.35]],radius:1.67},
+ {name:'The Sky Post',subject:'Facing Pages',fold:'sky',
+  rule:'Walk through red to open your glider high above the island. Steer through the three gold seals. Keep the wing level.',
+  entry:[6,176,-.12,8],exit:[130,46,47,-2.12],radius:4.15,
+  gates:[[11,44.67,0],[29,41.9,2.4],[49,38.98,-2.2]].map(([d,h,t])=>
+    [130+Math.sin(-2.12)*d+Math.cos(-2.12)*t,h,47+Math.cos(-2.12)*d-Math.sin(-2.12)*t])},
+ {name:'A single spark',subject:'250 metres',fold:'spark',
+  rule:'Light the summit lamp from the beach. Strike a match, sight the brass bowl through the red page and throw. Stay on this side.',
+  entry:[-15.45,181.97,.029,4],exit:[0,groundAt(0,-39.5)+.36,-39.5,Math.PI],radius:1.64,
+  gates:[[LAMP.x,LAMP.y,LAMP.z]]},
+ {name:'The triple fold',subject:'Crosswinds',fold:'loop',
+  rule:'Fly through the red page three times. Each pass turns the crosswind. Steer into it, then straighten out before you reach the frame.',
+  entry:[32,84,0,11,58],exit:[32,61.32,108,Math.PI],radius:3.28,
+  gates:[[32,60.8,84],[32,60.8,84],[32,60.8,84]]}
 ];

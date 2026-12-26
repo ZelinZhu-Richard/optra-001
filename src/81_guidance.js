@@ -21,7 +21,7 @@ function loadRun(s){
 }
 function saveStamp(n){
  const s=saved();if(!s)return;
- if(!s.book.stamps.includes(n)){s.book.stamps.push(n);saveDesk.write(s);}
+ if(markTrial(n,s.book))saveDesk.write(s);
 }
 function setText(id,t){const e=$(id);if(e.textContent!==t)e.textContent=t;}
 const niceRegion=()=>airborneShoal?'Above the island':isHeronZone()?'Pale Finch':REGION(P.x,P.y,P.z).replace(/^the /,'The ');
@@ -167,13 +167,18 @@ function guidance(dt){
  let target=trackedPoint(),obj='',cap='',call='',icon=m?String(MAIL.indexOf(m)+1):'✦';
  const sayKey=(k,t,action)=>`<kbd>${key(k,t)}</kbd> ${action}`;
  const jump=()=>sayKey('Space','Jump','Jump');
+ if(touchUI){
+    show('pPage',!!(facingBook()&&facingTransit()&&P.match<=0));
+    $('pPage').classList.toggle('blue',!!journal.pages.home);
+ }
  if(passage){$('pRun').classList.remove('swooping','gold');$('taskHint').classList.remove('catching','golden');show('pRoll',false);show('pCast',false);return guideCall(passage,dt,sayKey);}
  const page=isHeronZone()?pageView(unsent,sayKey):null;
  if(page)({target,obj,cap,call,icon}=page);
  else if(trial){
   target=null;
   cap=trial.name;obj=`${trip.gate} / ${trial.gates.length}   ·   ${fmtTime(clock)}`;
-  if(trip.trial===1)call=sayKey('W + Space','Move + Jump','Jump to the gold seal');
+  if(trial.fold)({call,obj}=foldGuide(trial,sayKey,obj));
+  else if(trip.trial===1)call=sayKey('W + Space','Move + Jump','Jump to the gold seal');
   else if(trip.trial===2)call=P.state==='ground'?jump():P.state==='glide'?'Let the current carry you':sayKey('Space','Open','Open your letter');
   else if(clock<3)call=sayKey('W A D','Move','Steer through the hoops');
  }else{
@@ -184,6 +189,9 @@ function guidance(dt){
   if(thread&&trip.focus==='spindle'&&P.state==='climb')target=null;
   if(!adv){cap='Daily ascent';obj=fmtTime(STAT.t);}
   else if(trip.focus==='road'){cap='The Long Fold';obj='Follow the gold swallow';}
+  else if(target?.type==='facing'){
+    cap='Facing Pages  ·  '+target.icon;obj=target.title+(target.sky?'  ·  '+Math.round(target.y)+' m up':'');icon=target.icon;
+  }
   else if(target?.type==='rain'){cap='The Rain Letters  ·  '+rainCount()+'/3';obj=target.title;icon=target.icon;}
   else if(trip.focus==='mark'&&target){cap='Your pin';obj=target.title;icon='×';}
   else if(target?.type&&placeById(trip.focus)){cap=target.type==='court'?'Guardian post':target.type==='silk'?'Kite run':'Landmark';obj=target.title;icon=target.icon;}
@@ -255,6 +263,7 @@ function guidance(dt){
    const contact=stitchAim.frame?.contact;
    const aimingForThread=distanceTo(P,DOGEAR)<14&&!ROPES[0].cut;
    call=contact==='string'?sayKey('F','Throw','Send a spark to the string'):
+     contact==='wick'?sayKey('F','Throw','Reach the wick through the page'):
      contact==='thorn'?sayKey('F','Throw','Set the thorns alight'):
      contact==='damp'?'Those thorns are still wet':
      contact==='water'?'Water puts out your match':
@@ -315,6 +324,9 @@ function guidance(dt){
   else if(adv&&Math.hypot(P.x,P.z)<232&&airReady()&&!said.nightjar&&clock>4&&noteT<=0&&sayT<=0&&P.state==='ground'&&!P.carry&&pendingFestival<=0){
     said.nightjar=1;say(key('M  ·  Flights. The Nightjar now carries you to lit homes.','Choose Flights on the map to visit lit homes.'),5);
   }
+  else if(adv&&facingBook()&&!journal.pages.home&&!said.pages&&clock>78&&clock<108&&sayT<=0&&P.state==='ground'){
+    said.pages=1;sayLast='pages';say(facingHand()+' places a doorway. Open Facing Pages on the map for a first flight.',4.7);
+  }
   else if(adv&&Math.hypot(P.x,P.z)<232&&!said.duelNotice&&clock>48&&clock<72&&sayT<=0&&!Object.keys(journal.duels).length&&P.state==='ground'){
     said.duelNotice=1;say(key('M  ·  Open Duels to learn a new skill.','Open Duels in the map to learn a new skill.'),4);
   }
@@ -356,7 +368,7 @@ function guidance(dt){
  if((sayLast==='open'&&P.state==='glide')||(sayLast==='onfire'&&!P.burning)||canDouse()||(atReed()||overRoost()||canSetSail()||isSailing()||hasEmbers())&&['swim','open','hotair','lift','climb'].includes(sayLast)){
     $('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';
  }
- if(sayT>0&&call){if(local||atStormBell()||atDiveBell()||(nearLaunch()&&!['nomatch','damp','rainmatch','fizzle','windSight'].includes(sayLast))||activeDelivery()||sayLast==='lit'&&P.match>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;}else call='';}
+ if(sayT>0&&call){if(sayLast!=='pages'&&(local||atStormBell()||atDiveBell()||(nearLaunch()&&!['nomatch','damp','rainmatch','fizzle','windSight'].includes(sayLast))||activeDelivery()||sayLast==='lit'&&P.match>0)){$('say').classList.remove('on');$('say').textContent='';sayT=0;}else call='';}
  if(bellFooting()&&canRingBell()&&bellPhase()>=-bellLate){
     // The grate and other context prompts must give way to the beat.
     if(sayT>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';}

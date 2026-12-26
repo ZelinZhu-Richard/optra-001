@@ -1,5 +1,25 @@
 # Inside Deckle
 
+## A 250-metre match
+
+**Try the shot.** Open **M → Trials → A single spark**. Stay on the beach. Strike a match with **F**, watch the stitches travel through the arch, then tap **F** again. A little flame lands 250 metres away. Watch how long it takes the lamp to catch. The player, the preview and the burning match all use the same opening.
+
+### Draw the other side
+
+The [camera](src/63_page_camera.js) moves through the two local coordinate systems with exactly the same half turn as the glider. Clip a six-sided paper opening against the view before dividing by depth. This keeps the crop well defined when the edge passes behind the eye. The crop takes up a [render target](src/63_page_glass.js) that grows in 96-pixel steps. Tilt the virtual near plane along the receiving page to hide the hillside between its surface and the virtual eye.
+
+In **The triple fold**, one opening faces the other. The renderer paints the smallest visible view first, with up to two nested views beyond the first on a full-quality desktop. It uses separate textures at each level. Nearby leaves, islands and the meadow are selected again for each eye. When the courier goes through before the camera, a second set of meshes shares the pose and paper geometry. The camera can finish its journey through the frame while the wing opens on the far side.
+
+### Send a flame
+
+[Each step](src/52_facing.js) tests the segment from the previous to the new position against the sheet. The time of intersection gives the lateral offset and height. The bevel narrows near the top, and the courier needs more clearance than a match. The remainder of the step rotates into the exit along with horizontal velocity. Vertical velocity is unchanged. The route ends one line and begins another, so the map credits no extra hiking or climbing.
+
+The [aiming preview](src/51_match.js) advances a temporary match with the same 60 Hz trajectory and page crossings as the live object. The projected marker faces the transformed camera. The thrown ember carries its original fuel, heading and heat. The [lamp](src/30_sim.js) warms on the fire clock. If the gust rolls the match out of reach before ignition, try a higher arc. The course checks for a real flame and an actual page crossing while both boots remain on the beach.
+
+### Bring it back
+
+The [practice routes](src/54_fold.js) borrow an isolated world. The first teaches the transfer. The second uses the daily wind. The third changes the crosswind at each pass. All three seals unlock a link to the Sky Post in the open world, where the local weather takes over. Their three bits live beside the custom pair in the adventure record. Earlier readers still see the three original trial numbers.
+
 ## Air under a letter
 
 **Try this first.** Open the original [Swallow postcard](swallow.png) on the title screen. Press **T** to see nine samples of the air relative to the glider. Hold **R** to run the tape backwards. Step one tick at a time with **Shift** and the arrows. Look at the first catch between ticks 868 and 869.

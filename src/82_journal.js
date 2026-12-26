@@ -17,12 +17,12 @@ function openMail(){
  }).join('');
 }
 function openTrials(){
- $('trials').innerHTML=`<h3>Courier trials</h3><p>Earn a stamp for each short course. Return to your adventure at any time.</p>
+ $('trials').innerHTML=`<h3>Courier trials</h3><p>Earn a stamp on each course. The three Facing Pages stamps let you call the Sky Post from anywhere on the island.</p>
  <div class="courses">${TRIALS.map((t,i)=>`<article>
- <div class="print stamp${i} ${journal.stamps.includes(i)?'cleared':''}"><svg><use href="#${['iPlane','iWind','iBook'][i]}"/></svg></div>
- <span class="cap">${journal.stamps.includes(i)?'Stamp earned':t.subject}</span>
+ <div class="print stamp${i} ${ownsTrial(i)?'cleared':''}"><svg><use href="#${['iPlane','iWind','iBook','iArch','iSpark','iOrbit'][i]}"/></svg></div>
+ <span class="cap">${ownsTrial(i)?'Stamp earned':t.subject}</span>
  <h3>${t.name}</h3><p>${t.rule}</p>
- <button class="alt" data-launch="${i}">${journal.stamps.includes(i)?'Try again':'Enter trial'}</button></article>`).join('')}</div>${canUseGifts()?swoopNote():''}`;
+ <button class="alt" data-launch="${i}">${ownsTrial(i)?'Try again':'Enter trial'}</button></article>`).join('')}</div>${canUseGifts()?swoopNote():''}`;
 }
 function openJournal(name){
  if((paperBird.borrowed||airborneShoal)&&name!=='settings')name='wingPage';
@@ -89,6 +89,7 @@ function track(id){
 $('pause').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab)openJournal(b.dataset.tab);
+ if(b.dataset.fold)useFacingDesk(b);
  if(b.hasAttribute('data-finch'))useWingJournal(b);
  if(b.dataset.layer)selectLayer(b.dataset.layer);
  if(b.dataset.pin){

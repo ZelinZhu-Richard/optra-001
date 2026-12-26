@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -25,6 +25,16 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## Facing Pages
+
+![The courier steps through an airmail arch and opens a glider high above the island](facing.jpg)
+
+**Walk off the beach and into the sky.** In an adventure, open **M → Facing Pages → The Sky Post**. Hold **W** to walk through the red frame. Your letter catches the fall. Aim for the seals and keep your wing open. Choose **Next trial** to light the summit from the shore and then fly through a repeating doorway. All three stamps earn a new mark on your wing and a permanent shortcut to the Sky Post.
+
+**Make your own pair.** Face a clearing and press **B**. Travel at least 12 metres and press **B** again. Red stays put. Each new press moves blue. Walk or glide through either side, or throw a match through to the other shore. You can set a page in midair. Use the map to find both ends again. Press **N** to close them.
+
+On touch, tap **Page**. On a controller, hold **RT** and click the left stick. Use **Map → Facing Pages** to put the pair away or call the earned Sky Post. Practice courses keep your adventure and custom pages separate.
 
 ## The Swallow’s Stamp
 
@@ -217,6 +227,8 @@ Move with **W A S D** or the left stick. Look with the mouse, a drag, arrow keys
 | Sprint, dive, spend stored heat, trim sail or reel in | Shift | RT |
 | Tailwind in flight or Quillcut on foot | R or J | LB |
 | Face your marker | G | Press left stick |
+| Set a page or move blue | B | Hold RT and click left stick |
+| Fold both pages away | N | Map → Facing Pages |
 | Wind sight | T | LT |
 | Map and journal | M | View |
 | Pause and settings | P or Esc | Menu |

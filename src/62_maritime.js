@@ -51,10 +51,10 @@ const cliffFaces=ISLES.map((q,i)=>{
  }
  return {q,objects,land};
 });
-function placeIsles(){
+function placeIsles(lens=camera){
  if(!distantIsles.visible)return;
  drawReeds(U.uTime.value);heronPrint.draw();
- const eye=camera.position;
+ const eye=lens.position;
  for(const {q,objects} of cliffFaces){
     if(q.rook){
       const phase=U.uTime.value*.62;

@@ -77,6 +77,10 @@ function prepScene(){
  POSE.ph=POSE.cph=POSE.sq=0;for(const k of jointKeys)POSE.a[k]=0;
  closeFolds();scarf.dir=.41;scarf.fall=-.27;
  Object.assign(CAM,{silk:0,castAim:0,cliff:0,silver:0,descent:0,cant:0,flyleaf:trip.trial<0&&horiz(P,GRATE)<7&&P.z>185?1:0,tx:P.x,ty:P.y+1.4,tz:P.z,yaw:P.yaw,pitch:trip.trial===1?-.43:trip.trial<0&&horiz(P,GRATE)<14?.125:-.16,dist:6.6,want:6.6,idle:0,fov:58});
+ if(facingTrial()){
+    CAM.pitch=IN.pitch;CAM.dist=CAM.want=facingTrial()==='spark'?5.27:6.7;
+ }
+ facingPass=null;
  if(trip.trial===2){CAM.pitch=.53;CAM.want=3.25;CAM.dist=3.25;}
  camera.clearViewOffset();camera.fov=58;camera.updateProjectionMatrix();
  IN.cam=CAM.yaw;letter.open=+(P.state==='glide');growth.fill(1);printPage();drawPlants(true);paintState(1);
@@ -126,8 +130,8 @@ function selectTrial(n){
  resetRun();freshJournal();prepareTrial(n);prepScene();
  switchTo('course');moveCamera(1);draw(.016);
  const t=TRIALS[n];
- setText('courseStamp','Courier trial  ·  '+(n+1)+' of 3');setText('courseName',t.name);
- setText('courseRule',t.rule);setText('raceOn','Start trial');$('raceOn').focus();
+ setText('courseStamp',t.fold?'Facing Pages  ·  '+(n-2)+' of 3':'Courier trial  ·  '+(n+1)+' of 3');setText('courseName',t.name);
+ setText('courseRule',t.rule);setText('raceOn','Start trial');show('nextLeaf',false);$('raceOn').focus();
 }
 onGate=n=>{sfx('pick');puff(P.x,P.y+1.2,P.z,17,'star');};
 onFinishTrial=ok=>{
@@ -137,8 +141,13 @@ onFinishTrial=ok=>{
  const t=TRIALS[trip.trial];
  setText('courseStamp',ok?'Stamp earned  ·  '+fmtTime(clock):'Try again  ·  '+trip.gate+' of '+t.gates.length);
  setText('courseName',ok?t.name+' complete':'A missed fold');
- setText('courseRule',ok?'Your stamp is in the journal. The island is just as you left it.':t.rule);
- setText('raceOn','Retry');(ok?$('backFromRace'):$('raceOn')).focus();
+ const next=ok&&t.fold&&trip.trial+1<TRIALS.length;
+ const prize=ok&&t.fold&&facingPrize(saved()?.book);
+ setText('courseRule',ok?prize?'The twin arches are on your glider. Open Facing Pages on the map to send blue to the Sky Post.':
+   'Your stamp is in the journal. The island is just as you left it.':trip.slip?.wrong||t.rule);
+ show('nextLeaf',!!next);
+ setText('raceOn',ok&&t.fold?(t.fold==='spark'?'Throw again':'Fly again'):'Retry');
+ (next?$('nextLeaf'):ok?$('backFromRace'):$('raceOn')).focus();
 };
 function leaveTrial(){begin(true);}
 function startFilm(name){
@@ -279,6 +288,7 @@ $('skipScene').onclick=()=>sendingReply()?finishReply():airborneShoal?skipWingRi
 $('watchRoute').onclick=beginRouteFilm;$('postReturn').onclick=endRouteFilm;
 $('roll').onclick=toggleReel;$('seek').oninput=e=>seekRoute(+e.target.value/1000);
 $('imageClose').onclick=()=>$('imageView').close();
+$('nextLeaf').onclick=()=>{if(trip.result&&facingTrial()&&trip.trial+1<TRIALS.length)selectTrial(trip.trial+1);};
 $('raceOn').onclick=()=>{
  if(trip.result!==null)selectTrial(trip.trial);
  trip.armed=true;resume();

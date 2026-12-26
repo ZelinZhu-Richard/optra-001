@@ -2520,3 +2520,29 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 #taskHint.catching kbd{background:#a4ffdb;color:#173449}
 #taskHint.golden kbd{background:#ffd374;color:#43281c}
 @media(max-width:490px){.wildSwoop{align-items:start;gap:10px}.wildSwoop svg{width:47px;height:47px}}
+
+/* Facing Pages */
+.touch #pads #pPage{bottom:178px;right:12px;width:58px;height:58px;background:#87342de0;color:#fff4dc;border:1px solid #ffd48e}
+.touch #pads #pPage.blue{background:#175b78e8;border-color:#c7f7ff}
+#legend [data-fold]{color:#234b62}
+#legend [data-fold=open] i,#legend [data-fold=start] i{background:linear-gradient(110deg,#b63823 49%,#fff6db 50%,#fff6db 54%,#205776 55%)}
+#legend [data-fold=start]{background:#164959;color:#fff0c0;border:1px solid #265059;border-radius:4px;padding:8px;margin-bottom:5px}
+#legend [data-fold=start]:hover{background:#236678}
+#legend [data-fold=close]{color:#94371f}
+#legend [data-fold] b{text-transform:none}
+#legend [data-fold] svg{width:21px;height:21px;fill:currentColor}
+#legend .pageTotals{color:#704523;font:700 12px/1.5 var(--sans);padding:6px}
+#legend .seal.pageSeal{display:grid;place-items:center}
+@media (max-width:560px) and (orientation:portrait){
+ .touch:has(#pPage:not([hidden])) :is(#taskHint,#say){bottom:calc(218px + max(14px,env(safe-area-inset-bottom)))}
+}
+
+
+#course .row{flex-wrap:wrap;justify-content:center;gap:8px}
+#course .row:has(#nextLeaf:not([hidden])) button{padding-inline:14px;font-size:14px}
+#course .row:has(#nextLeaf:not([hidden])) #raceOn{color:#2b4450;background:transparent;border:1px solid #967658}
+@media(max-height:440px){
+ #course>.sheet{padding:16px 21px}
+ #course h2{font-size:32px;margin:8px 0}
+ #course p{font-size:15px;margin:8px 0 13px}
+}

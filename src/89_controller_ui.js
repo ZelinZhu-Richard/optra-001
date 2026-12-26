@@ -193,7 +193,10 @@ function useController(f,dt,first=false){
  if(mode!=='play')return;
  if(tap&(PAD.menu|PAD.view)){pause(tap&PAD.view?'atlas':'settings');return;}
  if(tap&PAD.rs){enterPhoto();return;}
- if(tap&PAD.ls)faceMarker();
+ if(tap&PAD.ls){
+    if(f.run&&facingBook())turnFacing(false);
+    else faceMarker();
+ }
  if(ok)IN.jump=1;
  if(tap&PAD.x)IN.use=1;
  if(tap&PAD.b){

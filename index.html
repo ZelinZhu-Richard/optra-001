@@ -2544,6 +2544,32 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 #taskHint.golden kbd{background:#ffd374;color:#43281c}
 @media(max-width:490px){.wildSwoop{align-items:start;gap:10px}.wildSwoop svg{width:47px;height:47px}}
 
+/* Facing Pages */
+.touch #pads #pPage{bottom:178px;right:12px;width:58px;height:58px;background:#87342de0;color:#fff4dc;border:1px solid #ffd48e}
+.touch #pads #pPage.blue{background:#175b78e8;border-color:#c7f7ff}
+#legend [data-fold]{color:#234b62}
+#legend [data-fold=open] i,#legend [data-fold=start] i{background:linear-gradient(110deg,#b63823 49%,#fff6db 50%,#fff6db 54%,#205776 55%)}
+#legend [data-fold=start]{background:#164959;color:#fff0c0;border:1px solid #265059;border-radius:4px;padding:8px;margin-bottom:5px}
+#legend [data-fold=start]:hover{background:#236678}
+#legend [data-fold=close]{color:#94371f}
+#legend [data-fold] b{text-transform:none}
+#legend [data-fold] svg{width:21px;height:21px;fill:currentColor}
+#legend .pageTotals{color:#704523;font:700 12px/1.5 var(--sans);padding:6px}
+#legend .seal.pageSeal{display:grid;place-items:center}
+@media (max-width:560px) and (orientation:portrait){
+ .touch:has(#pPage:not([hidden])) :is(#taskHint,#say){bottom:calc(218px + max(14px,env(safe-area-inset-bottom)))}
+}
+
+
+#course .row{flex-wrap:wrap;justify-content:center;gap:8px}
+#course .row:has(#nextLeaf:not([hidden])) button{padding-inline:14px;font-size:14px}
+#course .row:has(#nextLeaf:not([hidden])) #raceOn{color:#2b4450;background:transparent;border:1px solid #967658}
+@media(max-height:440px){
+ #course>.sheet{padding:16px 21px}
+ #course h2{font-size:32px;margin:8px 0}
+ #course p{font-size:15px;margin:8px 0 13px}
+}
+
 
 </style>
 </head>
@@ -2557,6 +2583,9 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 <symbol viewBox="0 0 24 24" id="iSound"><path d="M3 9v6h4l5 4V5L7 9zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
 <symbol viewBox="0 0 24 24" id="iMute"><path d="M3 9v6h4l5 4V5L7 9zM16 9l6 6m-6 0 6-6"/></symbol>
 <symbol viewBox="0 0 24 24" id="iSize"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol viewBox="0 0 24 24" id="iArch"><path d="M2 21V7l4-4h5v18m2 0V3h5l4 4v14M5 20V9l2-3h1v14m8 0V6h1l2 3v11"/></symbol>
+<symbol viewBox="0 0 24 24" id="iSpark"><path d="M12 2c1 6 7 8 7 13a7 7 0 1 1-14 0q0-4 4-8v5q4-3 3-10Zm-3 17q-1-3 3-6 4 3 3 6"/></symbol>
+<symbol viewBox="0 0 24 24" id="iOrbit"><path d="M3 18a10 10 0 1 1 17 0M2 13l1 6 5-2M7 14a5 5 0 1 1 8 2l-6 5m9 0-2-5h5"/></symbol>
 <symbol viewBox="0 0 24 24" id="iBook"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
 <symbol viewBox="0 0 24 24" id="iMap"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></symbol>
 <symbol viewBox="0 0 24 24" id="iX"><path d="M5 5l14 14M5 19 19 5"/></symbol>
@@ -2706,7 +2735,7 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
   <div id="say" role="status"></div>
   <div id="note" class="sheet" aria-live="polite"></div>
   <button id="menu" aria-label="Pause"><i></i></button>
-  <div id="pads" hidden><button id="pRun">Run</button><button id="pGrab">Grab</button><button id="pUse">Match</button><button id="pDrop" hidden>Let go</button><button id="pCast" aria-keyshortcuts="X" hidden>Cast</button><button id="pRoll" aria-keyshortcuts="Z" hidden>Roll</button><button id="pGift" hidden></button><button id="pJump">Jump</button></div>
+  <div id="pads" hidden><button id="pRun">Run</button><button id="pGrab">Grab</button><button id="pUse">Match</button><button id="pDrop" hidden>Let go</button><button id="pCast" aria-keyshortcuts="X" hidden>Cast</button><button id="pRoll" aria-keyshortcuts="Z" hidden>Roll</button><button id="pPage" aria-keyshortcuts="B" hidden>Page</button><button id="pGift" hidden></button><button id="pJump">Jump</button></div>
   <div id="fps" hidden></div>
 </div>
 <div id="fade" aria-hidden="true"></div>
@@ -3211,7 +3240,7 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 <dialog id="imageView" class="sheet"><img id="imageCard" alt="Your complete postcard"><p>If the download doesn’t start, press and hold or right-click the image to save it.</p><button class="alt" id="imageClose">Close</button></dialog>
 <section id="course" class="over" role="dialog" aria-label="Courier trial" hidden><div class="sheet">
  <div id="courseStamp" class="cap"></div><h2 id="courseName"></h2>
- <p id="courseRule"></p><div class="row"><button class="go" id="raceOn"></button><button class="alt" id="backFromRace">Back to adventure</button></div>
+ <p id="courseRule"></p><div class="row"><button class="go" id="nextLeaf" hidden>Next trial</button><button class="go" id="raceOn"></button><button class="alt" id="backFromRace">Back to adventure</button></div>
 </div></section>
 <section id="receipt" class="over" role="dialog" aria-label="The last letter" hidden><div class="sheet">
  <div class="cap">The seventh letter</div>
@@ -5046,7 +5075,20 @@ const TRIALS=[
  {name:'Mill run',subject:'Flight',rule:'Steer through all five hoops before touching down. Use short turns. Stay level and let the letter fly.',start:[-127,48,43],yaw:-Math.PI/2,
   gates:[[-116,47.3,43],[-103,45.4,49.6],[-90,42.9,43],[-76,40.2,36.5],[-62,37.7,43]],radius:5.2},
  {name:'Raindance',subject:'Precision',rule:'Jump from leaf to leaf without getting wet. Land on all four gold seals in order.',start:trialFloors[0],yaw:Math.PI/2,gates:trialFloors.slice(1),radius:1.64},
- {name:'Chimney post',subject:'Lift',rule:'Jump, open the letter, then ride one updraft to the golden seal in the loft. Release movement to rise vertically.',start:[POST.x,POST.y+.15,POST.z+.58],yaw:0,gates:[[POST.x,POST.y+14.35,POST.z-.35]],radius:1.67}
+ {name:'Chimney post',subject:'Lift',rule:'Jump, open the letter, then ride one updraft to the golden seal in the loft. Release movement to rise vertically.',start:[POST.x,POST.y+.15,POST.z+.58],yaw:0,gates:[[POST.x,POST.y+14.35,POST.z-.35]],radius:1.67},
+ {name:'The Sky Post',subject:'Facing Pages',fold:'sky',
+  rule:'Walk through red to open your glider high above the island. Steer through the three gold seals. Keep the wing level.',
+  entry:[6,176,-.12,8],exit:[130,46,47,-2.12],radius:4.15,
+  gates:[[11,44.67,0],[29,41.9,2.4],[49,38.98,-2.2]].map(([d,h,t])=>
+    [130+Math.sin(-2.12)*d+Math.cos(-2.12)*t,h,47+Math.cos(-2.12)*d-Math.sin(-2.12)*t])},
+ {name:'A single spark',subject:'250 metres',fold:'spark',
+  rule:'Light the summit lamp from the beach. Strike a match, sight the brass bowl through the red page and throw. Stay on this side.',
+  entry:[-15.45,181.97,.029,4],exit:[0,groundAt(0,-39.5)+.36,-39.5,Math.PI],radius:1.64,
+  gates:[[LAMP.x,LAMP.y,LAMP.z]]},
+ {name:'The triple fold',subject:'Crosswinds',fold:'loop',
+  rule:'Fly through the red page three times. Each pass turns the crosswind. Steer into it, then straighten out before you reach the frame.',
+  entry:[32,84,0,11,58],exit:[32,61.32,108,Math.PI],radius:3.28,
+  gates:[[32,60.8,84],[32,60.8,84],[32,60.8,84]]}
 ];
 
 /* A striped match seller's awning hung from the lintel. The outer stripe
@@ -8313,7 +8355,8 @@ function stepThings(dt) {
     if (t.gone) continue; if (t.grow < 1) t.grow = Math.min(1, t.grow + dt * 2);
     if (t.held) { t.vx = P.vx; t.vy = P.vy; t.vz = P.vz; continue; }
     if (t.asleep) { t.nap = (t.nap || 0) + dt; if (t.nap < .4) continue; t.nap = 0; airAt(t.x, t.y, t.z, AIR); const a = AIR.x * AIR.x + AIR.y * AIR.y + AIR.z * AIR.z; if (a / (t.vt * t.vt) < t.roll * .9 && !t.burning) continue; poke(t); }
-    const px = t.x, pz = t.z; stepBall(t, t, dt);
+    let px=t.x,pz=t.z;stepBall(t,t,dt);
+    if(t.kind==='match'&&journal.pages?.far&&facingSpark(t)){px=t.ox;pz=t.oz;}
     // Check fast sparks at the same frequency as their motion. A burning
     // match could previously cross the string between two fire ticks.
     if (t.kind === 'match' && t.burning > .1 && !t.afloat) {
@@ -10190,7 +10233,9 @@ function stepPlayer(dt) {
   else if (P.match > 0 && P.state === 'ground' && P.speed < .5) P.yaw += angDiff(IN.cam, P.yaw) * (1 - Math.exp(-dt * 7)); // hold the flame out where you are looking
   P.speed = Math.hypot(P.vx, P.vz); bodyWeather(dt, depth, wLev); carryStep(); if(onSilkLine())checkSilk();
   if(trip.swoop?.fall)aimSwoop(P.air);
-  logStep(dt, x0, y0, z0); IN.jump = IN.drop = IN.grab = IN.use = 0;
+  logStep(dt, x0, y0, z0);
+  if(journal.pages?.far)stepFacing(x0,y0,z0);
+  IN.jump = IN.drop = IN.grab = IN.use = 0;
 }
 function bodyPushSoft() { const k = FEET.gy, a = FEET.gx, b = FEET.gz; bodyPush(); if (k > FEET.gy) { FEET.gy = k; FEET.gx = a; FEET.gz = b; } }
 
@@ -10348,13 +10393,17 @@ const inReachOfWick=()=>!STAT.done&&P.state==='ground'&&horiz(P,LAMP)<=3.3&&Math
 function matchFlight(yaw=IN.cam,pitch=IN.pitch){
   const p={...KIND.match,...matchLaunch(yaw,pitch),wet:0,burning:1};
   const points=[[p.x,p.y,p.z]],r=ROPES[0];
-  const nearString=r && !r.cut && horiz(p,r)<18;
+  const pages=journal.pages;
+  const nearString=r&&!r.cut&&(horiz(p,r)<18||pages?.far&&
+     (horiz(pages.home,r)<18||horiz(pages.far,r)<18));
   // Predict the moving attachment as well as the match. A side wind
   // can swing the bottom of the thread by over a metre in one lob.
   const cord=nearString?{...r,t:{...r.t}}:null;
   let contact='air',steps=0,miss=Infinity;
   for(let i=1;i<=120;i++){
+    if(pages?.far){p.ox=p.x;p.oy=p.y;p.oz=p.z;}
     const collision=stepBall(p,p,1/60);
+    if(pages?.far)facingSpark(p,false);
     steps=i;
     if(p.afloat||p.wet)contact='water';
     if(cord){
@@ -10364,6 +10413,7 @@ function matchFlight(yaw=IN.cam,pitch=IN.pitch){
     }
     if(collision&&contact==='air'){
       contact='land';
+      if(p.via&&!STAT.done&&horiz(p,LAMP)<2.19&&Math.abs(p.y-LAMP.y)<2.2)contact='wick';
       for(const h of PLANTS)if(!h.gone&&h.kind==='thicket'&&horiz(p,h)<h.r+.48&&Math.abs(p.y-h.y)<h.r+.86){
          contact=h.wet>.47?'damp':'thorn';break;
       }
@@ -10371,7 +10421,7 @@ function matchFlight(yaw=IN.cam,pitch=IN.pitch){
     if(i%3===0 || contact!=='air')points.push([p.x,p.y,p.z]);
     if(contact!=='air')break;
   }
-  return {points,contact,steps,miss};
+  return {points,contact,steps,miss,via:p.via};
 }
 
 /* Ravel's last lesson. The wing rolls about its suspension point while
@@ -10528,6 +10578,258 @@ function bellSpring(){
  spend(timed?bellPrice:bellPrice*.5);
  onGift(timed?'resound':'hop');
  return timed?19.32:10.56;
+}
+
+/* Facing Pages. Both sides of a standing fold are open. A rotation by
+   half a turn in its plane frame carries a point to the facing sheet.
+   The same transform acts on the lens, courier and flying match. */
+const facingHalf=3.28,facingTop=6.48,facingBevel=1.03;
+function facingFrame(x,y,z,yaw,sky=false){
+ const c=Math.cos(yaw),s=Math.sin(yaw);
+ return {x,y,z,yaw:Math.atan2(s,c),s,c,sky};
+}
+function facingDepth(f,x,z){return (x-f.x)*f.s+(z-f.z)*f.c;}
+function facingLocal(f,x,y,z,out={}){
+ out.u=(x-f.x)*f.c-(z-f.z)*f.s;
+ out.h=y-f.y;out.d=facingDepth(f,x,z);
+ return out;
+}
+function facingWorld(f,u,h,d,out={}){
+ out.x=f.x+u*f.c+d*f.s;out.y=f.y+h;out.z=f.z-u*f.s+d*f.c;
+ return out;
+}
+function facingTurn(a,b){
+ return angDiff(b.yaw+Math.PI,a.yaw);
+}
+function throughPage(a,b,p,out={}){
+ const x=p.x-a.x,z=p.z-a.z,u=x*a.c-z*a.s,d=x*a.s+z*a.c;
+ return facingWorld(b,-u,p.y-a.y,-d,out);
+}
+function pageVector(a,b,x,z,out={}){
+ const u=x*a.c-z*a.s,d=x*a.s+z*a.c;
+ out.x=-u*b.c-d*b.s;out.z=u*b.s-d*b.c;
+ return out;
+}
+function facingWidth(h){
+ return facingHalf-Math.max(0,h-facingTop+facingBevel);
+}
+// Sweep between physical steps. A crossing belongs to exactly one step,
+// even if the new position lies on the paper to machine precision.
+function facingSweep(f,ox,oy,oz,x,y,z,r,top,heel=0){
+ if(Math.abs(ox-f.x)>6||Math.abs(oz-f.z)>6)return null;
+ const a=facingDepth(f,ox,oz),b=facingDepth(f,x,z);
+ if((a>0?b>0:a<0?b<0:true)||Math.abs(a-b)<1e-8)return null;
+ const t=a/(a-b);
+ const hit=facingLocal(f,lerp(ox,x,t),lerp(oy,y,t),lerp(oz,z,t));
+ if(hit.h< -heel||hit.h+top>facingTop||Math.abs(hit.u)+r>facingWidth(hit.h+top))return null;
+ hit.side=a>0?1:-1;hit.t=t;
+ return hit;
+}
+function facingRegion(x,z){
+ // Anchor to the stationary mainland. A voyage, duel or borrowed flight
+ // may still return to these places without moving the door itself.
+ return x*x+z*z<215*215;
+}
+function readFacingFrame(v){
+ if(!v||![v.x,v.y,v.z,v.yaw].every(Number.isFinite)||!facingRegion(v.x,v.z)||
+    v.y<.07||v.y>195||Math.abs(v.yaw)>Math.PI+.00001)return null;
+ const y=groundAt(v.x,v.z);
+ if(v.sky===true?v.y<y+.28:Math.abs(y-v.y)>.001||v.y<waterAt(v.x,v.z)+.05)return null;
+ return facingFrame(v.x,v.y,v.z,v.yaw,v.sky===true);
+}
+function facingSpan(a,b){return Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);}
+function facingApart(a,b){
+ return Math.hypot(a.x-b.x,a.z-b.z)>=12;
+}
+function readFacingPages(v){
+ const home=readFacingFrame(v?.home),far=home&&readFacingFrame(v?.far);
+ const n=x=>Number.isSafeInteger(x)&&x>0?Math.min(x,999999):0;
+ const walk=n(v?.walk),fly=n(v?.fly);
+ const seals=Number.isInteger(v?.seals)&&v.seals>=0&&v.seals<=7?v.seals:0;
+ return {home,far:far&&facingApart(home,far)?far:null,walk,fly,seals,
+    longest:walk+fly?Math.min(n(v?.longest),480):0,sparks:n(v?.sparks)};
+}
+function facingTrial(){return trip.kind==='trial'&&TRIALS[trip.trial]?.fold;}
+function canFace(){
+ return !!facingTrial()||isAdventure()&&trip.trial<0&&!passage&&!airborneShoal&&!isHeronZone()&&!paperBird.borrowed;
+}
+function facingBook(){
+ return trip.trial<0&&canFace()?journal.pages:null;
+}
+// The first editions understand only the original three stamp numbers.
+ // Store the new arches beside the pages so earlier readers can still
+ // read the island, the six houses and the ordinary trials.
+function ownsTrial(n,book=journal){
+ return TRIALS[n]?.fold?!!(book?.pages?.seals&1<<(n-3)):!!book?.stamps.includes(n);
+}
+function markTrial(n,book){
+ if(!book||!Number.isInteger(n)||!TRIALS[n]||ownsTrial(n,book))return false;
+ if(TRIALS[n].fold){
+    book.pages=readFacingPages(book.pages);
+    book.pages.seals|=1<<(n-3);
+ }else book.stamps.push(n);
+ return true;
+}
+function facingPrize(book=journal){
+ return book?.pages?.seals===7;
+}
+function postInSky(yaw=IN.cam){
+ const q=facingBook();
+ if(!q||!facingPrize())return false;
+ if(!facingTransit()){onFacing(P.carry?'hands':'stop');return false;}
+ const home=q.home||choosePage(yaw);
+ if(!home){onFacing('room');return false;}
+ const far=facingFrame(...TRIALS[3].exit,true);
+ if(!facingApart(home,far)){onFacing('overlap');return false;}
+ q.home=home;q.far=far;trip.focus='red-page';
+ onFacing('sky',home,far);return true;
+}
+function facingTransit(){
+ return (P.state==='ground'||P.state==='air'||P.state==='glide')&&!P.on&&!onSilkLine()&&
+    !P.carry&&!P.fade&&P.stun<=0&&!skiff.catching;
+}
+function facingAisle(f,look){
+ // A decorative copse has no collision triangles. The trunk must still
+ // miss the seam, and a clear approach gets priority over parting leaves.
+ let count=0;
+ for(const [x,y,z,h]of COPSES){
+    if(y+h<f.y-.25||y>f.y+facingTop||Math.abs(x-f.x)>17||Math.abs(z-f.z)>17)continue;
+    const d=facingDepth(f,x,z),u=Math.abs((x-f.x)*f.c-(z-f.z)*f.s);
+    if(Math.abs(d)<.65&&u<facingHalf+.36)return -1;
+    if(d>-.9&&d<look+.65&&u<1.31)return -1;
+    if(d>-.29*h&&d<look+6&&u<h*.25+1.9)count++;
+ }
+ return count;
+}
+function facingRoom(f){
+ // The lower edge can sink slightly into grass. Reject a ledge or a
+ // narrow space between solids which would trap a courier on the exit.
+ for(const u of [0,-1.49,1.49,-2.87,2.87]){
+    for(const d of [0,.73,-.73]){
+       const {x,y,z}=facingWorld(f,u,0,d),g=groundAt(x,z);
+       if(y<g-.53||!f.sky&&(g<y-.88||waterAt(x,z)>g-.07||slopeAt(x,z)<.79))return false;
+       if(f.sky&&Math.max(waterAt(x,z),g)>y-.1)return false;
+       const h=Math.max(g,y);
+       if(nearSurface(x,h+.74,z,.635)||nearSurface(x,h+1.8,z,.715)||
+          nearSurface(x,h+3.16,z,.742)||nearSurface(x,h+4.55,z,.747))return false;
+    }
+ }
+ return true;
+}
+function choosePage(yaw=IN.cam,other=null){
+ const sky=P.state!=='ground'&&P.y>groundAt(P.x,P.z)+2.9;
+ const c=Math.cos(yaw),s=Math.sin(yaw);
+ const look=sky?[12,9,15,6.4,19,4.73]:[5.6,4.1,7.53,9.87,3.12];
+ let best=null,trees=Infinity;
+ for(const d of look){
+    const x=P.x-s*d,z=P.z-c*d;
+    if(!facingRegion(x,z))continue;
+    const g=groundAt(x,z);
+    const drop=d*clamp(P.vy/Math.max(8,Math.hypot(P.vx,P.vz)),-.38,.45);
+    const y=sky?Math.max(g+.51,P.y+drop-2.29):g;
+    if(y<.1||y>195||(sky?y>P.y+drop+.17:Math.abs(g-P.y)>1.22))continue;
+    const f=facingFrame(x,y,z,yaw,sky);
+    const cost=facingAisle(f,d);
+    if(cost<0||cost>=trees||other&&!facingApart(f,other)||!facingRoom(f))continue;
+    if(clearLine(P.x,P.y+1.18,P.z,x,y+(sky?2.58:1.3),z)){
+       if(!cost)return f;
+       best=f;trees=cost;
+    }
+ }
+ return best;
+}
+let onFacing=()=>{};
+function stampPage(reset=false){
+ const q=facingBook();
+ if(!q)return false;
+ if(reset){
+    if(!q.home)return false;
+    if(pageAddress())trip.focus=STAT.done?'none':'lamp';
+    q.home=q.far=null;onFacing('close');return true;
+ }
+ if(!facingTransit()){onFacing(P.carry?'hands':'stop');return false;}
+ const f=choosePage(IN.cam,q.home);
+ if(!f){onFacing(q.home&&facingSpan(q.home,P)<16?'near':'room');return false;}
+ const which=q.home?'far':'home';
+ q[which]=f;
+ onFacing(which,f);
+ return true;
+}
+function facingArrival(hit,from,to,p){
+ const out=throughPage(from,to,p);
+ // Carry the remainder of the step beyond the plane. Avoid the
+ // numerical tie at exactly zero when exiting through the reverse face.
+ const extra=Math.max(0,.003-hit.side*facingDepth(to,out.x,out.z))*hit.side;
+ out.x+=extra*to.s;out.z+=extra*to.c;
+ return out;
+}
+function facingExit(out,p,walking){
+ const g=groundAt(out.x,out.z);
+ if(g>out.y+.93||waterAt(out.x,out.z)>Math.max(out.y,g)+.12)return false;
+ if(out.y<=g+(walking?.18:.02))out.y=g+.015;
+ // Test the lower and upper collision spheres, including any new
+ // geometry that may have appeared since the two folds were marked.
+ return !nearSurface(out.x,out.y+p.r,out.z,p.r*.876)&&!nearSurface(out.x,out.y+1.2,out.z,.349);
+}
+function stepFacing(ox,oy,oz){
+ const q=journal.pages;
+ if(!q?.far||!canFace()||!facingTransit()||Math.abs(ox-P.x)+Math.abs(oz-P.z)>2)return;
+ for(let i=0;i<2;i++){
+    const from=i?q.far:q.home,to=i?q.home:q.far;
+    const hit=facingSweep(from,ox,oy,oz,P.x,P.y,P.z,P.r,1.47,.88);
+    if(!hit)continue;
+    const out=facingArrival(hit,from,to,P),walk=P.state==='ground';
+    if(!facingExit(out,P,walk)){onFacing('shut',from);return;}
+    const v=pageVector(from,to,P.vx,P.vz),yaw=facingTurn(from,to),flying=P.state==='glide';
+    if(!STAT.done){
+       const mark=walk?'r':flying?'g':'r';
+       STAT.track.push([inkMetre(P.x),inkMetre(P.y),inkMetre(P.z),mark,...(STAT.breakLine?[1]:[])]);
+       STAT.track.push([inkMetre(out.x),inkMetre(out.y),inkMetre(out.z),mark,1]);
+       STAT.breakLine=false;STAT.trackT=.27;
+    }
+    P.x=P.px=out.x;P.y=P.py=out.y;P.z=P.pz=out.z;
+    P.vx=v.x;P.vz=v.z;P.yaw+=yaw;IN.cam+=yaw;
+    P.nx=P.nz=0;P.ny=1;P.good=P.good2=[P.x,P.y,P.z];P.goodT=.1;P.badT=0;
+    const height=P.y-groundAt(P.x,P.z);
+    if(walk&&height>.19){
+       // If a footstep goes out into the sky, the letter catches it.
+       // Keep all three components of velocity at the actual crossing.
+       const open=to.sky&&height>4&&!P.tired&&P.stam>2&&P.burning<=0;
+       setState(open?'glide':'air');P.coy=.13;P.airT=0;
+    }
+    P.safeT=0;trip.thermal=0;airAt(P.x,P.y+.77,P.z,P.air);
+    if(trip.swoop?.fall)aimSwoop(P.air);
+    const kind=walk?'walk':'fly';
+    q[kind]=Math.min(999999,q[kind]+1);
+    q.longest=Math.max(q.longest,Math.round(facingSpan(from,to)));
+    if(pageAddress())trip.focus=STAT.done?'none':'lamp';
+    onFacing('step',from,to,hit,yaw);
+    return;
+ }
+}
+// Loose sparks keep heat, fuel, life, pitch and the unused part of the
+// step. Aiming previews use the same mapping without touching the book.
+function facingSpark(t,live=true){
+ const q=journal.pages;
+ if(!q?.far||!canFace()||t.gone||t.afloat)return false;
+ for(let i=0;i<2;i++){
+    const from=i?q.far:q.home,to=i?q.home:q.far;
+    const hit=facingSweep(from,t.ox,t.oy,t.oz,t.x,t.y,t.z,t.r,t.r);
+    if(!hit)continue;
+    const out=facingArrival(hit,from,to,t);
+    if(nearSurface(out.x,out.y,out.z,t.r*.87)||out.y<groundAt(out.x,out.z))return false;
+    const v=pageVector(from,to,t.vx,t.vz);
+    const start=facingWorld(to,-hit.u,hit.h,0);
+    t.ox=start.x;t.oy=start.y;t.oz=start.z;
+    t.x=out.x;t.y=out.y;t.z=out.z;
+    t.vx=v.x;t.vz=v.z;
+    if(live){
+       if(t.burning>.1)q.sparks=Math.min(999999,q.sparks+1);
+       onFacing('spark',from,to,hit,0,t);
+    }else (t.via??=[]).push([from,to]);
+    return true;
+ }
+ return false;
 }
 
 
@@ -12171,7 +12473,15 @@ const inkMark=(x,z,wide=tideOpen())=>{
  const h=q.y<1?'Sea level':Math.round(q.y)+' m up';
  return {...q,title:name,detail:h+(wet&&sea>0?'  ·  Water':'')};
 };
+const pageAddress=(id=trip.focus)=>{
+ if(id!=='red-page'&&id!=='blue-page')return null;
+ const blue=id==='blue-page',spot=facingBook()?.[blue?'far':'home'];
+ if(!spot)return null;
+ return {...spot,id,type:'facing',icon:blue?'II':'I',title:blue?'Blue page':'Red page',
+   ink:blue?'#205776':'#af3823'};
+};
 function mapGoal(id=trip.focus){
+ if(id==='red-page'||id==='blue-page')return pageAddress(id);
  if(id==='mark')return trip.pin;
  if(tideOpen()&&pilotStop(id))return pilotStop(id);
  if(id==='lamp')return LAMP;
@@ -12660,6 +12970,76 @@ function endFlight(r,releaseAt=null){
  airAt(P.x,P.y+1.4,P.z,P.air);
  journal.rides=(journal.rides||0)+1;
  return true;
+}
+
+/* Three sealed commissions. The flight school uses a marked current.
+   The 250 metre match goes through the actual island, with today's wind,
+   into the same lamp bowl that burns at the end of the adventure. */
+function prepareFold(t){
+ const [x,z,yaw,d,h]=t.entry,loop=t.fold==='loop';
+ const a=facingFrame(x,h??groundAt(x,z),z,yaw,loop);
+ const b=facingFrame(...t.exit,true);
+ const start=facingWorld(a,0,0,d);
+ const pages=journal.pages=readFacingPages();
+ pages.home=a;pages.far=b;
+ const y=loop?a.y+3.76:groundAt(start.x,start.z)+.006;
+ Object.assign(P,{x:start.x,y,z:start.z,yaw,vx:0,vy:loop?-1.48:0,vz:loop?-10.5:0,
+     state:loop?'glide':'ground',airT:loop?.76:0,stam:P.max});
+ IN.cam=yaw;IN.pitch=t.fold==='spark'?.379:loop?-.165:-.096;
+ trip.slip={flash:0,wrong:'',crossed:-10,finish:0};
+}
+function foldWind(air){
+ const fold=facingTrial();
+ if(!fold||fold==='spark')return false;
+ if(fold==='loop'){
+   air.x=[0,2.74,-3.41][trip.gate]||0;
+   air.z=-2;air.lift=.1;
+ }else{
+   air.x=2.37*Math.sin(-2.12);air.z=2.37*Math.cos(-2.12);
+   air.lift=.015;
+ }
+ air.hot=0;return true;
+}
+function runFold(t,g){
+ const q=journal.pages,slip=trip.slip;
+ const miss=(line)=>{
+    slip.wrong=line;
+    return finishTrial(false);
+ };
+ if(slip.finish>0){
+    if(clock>=slip.finish)finishTrial(true);
+    return;
+ }
+ if(P.fade>0||P.burning>0||P.state==='swim'||clock>55)return miss('Take the run again from the wax seal.');
+ function ring(){
+    trip.gate++;slip.flash=clock;onGate(trip.gate);
+    if(trip.gate>=t.gates.length)slip.finish=clock+(t.fold==='spark'?1.48:.52);
+ }
+ if(t.fold==='spark'){
+    if(q.walk||q.fly)return miss('Keep both feet on the beach. Only the match needs to cross.');
+    if(q.sparks&&LAMPWICK.burning>.5)return ring();
+    if(!P.matches&&P.match<=0&&!THINGS.some(t=>t.kind==='match'&&t.burning>.1&&!t.gone)){
+       return miss('Aim the dotted arc into the inside of the bowl. The match needs time to heat it.');
+    }
+    return;
+ }
+ if(t.fold==='loop'){
+    if(P.state!=='glide')return miss('Stay under an open glider for all three passes.');
+    if(q.fly>trip.gate)return ring();
+    if(P.z<q.home.z-1.87||P.y<q.home.y-.6||P.z>q.far.z+3||Math.abs(P.x-q.home.x)>10.5){
+       return miss(trip.gate===0?'Hold forward. Diving costs too much height.':
+         'Steer '+(trip.gate===1?'left':'right')+' as soon as you cross. Straighten out for the last few metres.');
+    }
+    return;
+ }
+ if(!q.walk&&!q.fly)return;
+ if(P.state!=='glide'||q.walk+q.fly>1)return miss('Walk through the red page. Your letter opens on its own.');
+ const v=facingLocal(q.far,P.x,P.y+.76,P.z),mark=facingLocal(q.far,...g);
+ if(v.d>=mark.d){
+    if(Math.hypot(v.u-mark.u,v.h-mark.h)>t.radius)return miss('Line up the courier with the gold seal. Keep flying without diving.');
+    ring();return;
+ }
+ if(P.y<g[1]-t.radius-1)return miss('Leave the dive button alone. The warm air holds the letter level.');
 }
 
 /* The sun and the moon. A polished line of silver has two faces.
@@ -13191,6 +13571,7 @@ function clearJourney(){
  passage=null;resetGifts();resetSkiff();
  for(const m of MAIL)foldProgress(m,0);
  for(const v of currents)if(!v.unlock)v.heat=0;
+ trip.slip=null;
  Object.assign(trip,{kind:'adventure',silk:false,swallow:false,focus:'lamp',pin:null,trial:-1,thermal:0,gate:0,result:null,armed:false,returning:false});
  groupOn[trialDeck]=0;
 }
@@ -13228,6 +13609,7 @@ function lightGrate(){
  return true;
 }
 function liftByVent(x,y,z,air){
+ if(trip.trial>=3&&foldWind(air))return;
  if(trip.trial===0){air.x=2.7;air.z=0;air.lift=.03;air.hot=0;return;}
  for(const site of currents){
    const strength=currentStrength(site);
@@ -13250,6 +13632,7 @@ function prepareTrial(index){
  const trial=TRIALS[index];if(!trial)throw new Error('Unknown trial');
  Object.assign(trip,{kind:'trial',trial:index,gate:0,result:null,armed:false,focus:'trial'});
  groupOn[trialDeck]=+(index===1);
+ if(trial.fold){prepareFold(trial);return;}
  [P.x,P.y,P.z]=trial.start;P.y+=.07;P.yaw=IN.cam=trial.yaw;
  if(!index){P.state='glide';P.vx=10;P.vy=-1.5;P.airT=1;}
  if(index===2)currents[4].heat=60;
@@ -13262,6 +13645,7 @@ function finishTrial(success){
 function runTrial(){
  if(trip.result!==null||!trip.armed)return;
  const n=trip.trial,trial=TRIALS[n],g=trial.gates[trip.gate];
+ if(trial.fold)return runFold(trial,g);
  const error=Math.hypot(P.x-g[0],P.y-g[1],P.z-g[2]);
  if(P.fade>0||P.burning>0||clock>55||P.state==='swim')return finishTrial(false);
  if(n===0&&(P.state==='ground'||P.state==='climb'||P.x>g[0]+6||P.y<g[1]-10))return finishTrial(false);
@@ -13283,6 +13667,17 @@ function journeyStep(dt){
      const b=a[i-1],c=a[i+1];
      return p[4]||c[4]||(b[3]!==p[3]||p[3]!==c[3]||Math.hypot(b[0]+c[0]-2*p[0],b[2]+c[2]-2*p[2])>2)&&i%4===1;
    });
+   // Repeated crossings can leave a track made almost entirely of
+   // protected breaks. Carry any discarded break to the next retained
+   // sample, keeping both ends and bounding the save even in that case.
+   if(STAT.track.length>10000){
+      let skip=false;
+      STAT.track=STAT.track.filter((point,i,all)=>{
+         if(i%2&&i<all.length-1){skip=!!point[4];return false;}
+         if(skip){point[4]=1;skip=false;}
+         return true;
+      });
+   }
    STAT.trim=(STAT.trim||0)+1;
  }
 }
@@ -14281,7 +14676,7 @@ const BOOK_KEY='deckle-adventure-v2';
 const BEST_KEY='deckle-ascents-v1';
 let journal;
 function freshJournal(){
- journal={swoops:readSwoopBook(),turn:null,deep:null,ray:null,rain:newRainPost(),silk:0,seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
+ journal={pages:readFacingPages(),swoops:readSwoopBook(),turn:null,deep:null,ray:null,rain:newRainPost(),silk:0,seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
 }
 freshJournal();
 function restoreDuels(book){
@@ -14413,6 +14808,7 @@ function loadRecord(s){
  const {found}=s.S;
  Object.assign(STAT,s.S);
  if(s.v===2&&s.book){
+  journal.pages=s.book.pages;
   journal.swoops=s.book.swoops;
   journal.turn=s.book.turn;
   journal.deep=s.book.deep;
@@ -15338,7 +15734,7 @@ function validStoryData(s){
  if(a.track.some(p=>p.length>6||Math.abs(p[0])>512||Math.abs(p[1])>1024||Math.abs(p[2])>512))return false;
  if(s.v===2){
     if(!Number.isInteger(s.P.matches)||s.P.matches<0||s.P.matches>5)return false;
-    if(!isSelection(s.book.stamps,k=>Number.isInteger(k)&&k>=0&&k<TRIALS.length))return false;
+    if(!isSelection(s.book.stamps,k=>Number.isInteger(k)&&k>=0&&k<TRIALS.length&&!TRIALS[k].fold))return false;
     if(!isMailList(a.found)||!isMailList(a.delivered)||!a.delivered.every(id=>a.found.includes(id)))return false;
     if(a.done){
        if(!validDateKey(card.day.key)||!plainLine(card.day.label,40)||!Number.isSafeInteger(card.day.n))return false;
@@ -15382,7 +15778,7 @@ function recordCopy(s){
    duels[id]={wins:usableNumber(d.wins,0,999999),clean:d.clean===true,perfect:usableNumber(d.perfect,0,999999),
      best:DUEL_RULES.map((_,i)=>finiteRange(d.best[i],86400)&&d.best[i]>0?d.best[i]:null)};
  }
- const book={swoops:readSwoopBook(s.book?.swoops),turn:checkTurns(s.book?.turn),deep:readBelow(s.book?.deep),ray:savedRay(s.book?.ray),rain:readRainPost(s.book?.rain),silk:silkMask(s.book?.silk),seen:s.book?.seen===true,stamps:TRIALS.map((_,i)=>i).filter(i=>s.v===2&&s.book.stamps.includes(i)),
+ const book={pages:readFacingPages(s.book?.pages),swoops:readSwoopBook(s.book?.swoops),turn:checkTurns(s.book?.turn),deep:readBelow(s.book?.deep),ray:savedRay(s.book?.ray),rain:readRainPost(s.book?.rain),silk:silkMask(s.book?.silk),seen:s.book?.seen===true,stamps:TRIALS.map((_,i)=>i).filter(i=>s.v===2&&s.book.stamps.includes(i)),
     rides:usableNumber(s.book?.rides,0,999999),duels,summit:null,sea:copySeaLog(s.book?.sea,a.done)};
  if(a.done){
    book.summit={day:{key:c.day.key,n:c.day.n,label:c.day.label},wind:c.wind,
@@ -16360,9 +16756,9 @@ function bladeTuft(){
     scene.add(near);tufts.push(near);
   });
 }
-function drawMeadow(){
+function drawMeadow(lens=camera){
  const range=(TOUCHY?66:104)*Q.far,near=(TOUCHY?19:31)*Q.far;
- const pos=camera.position;
+ const pos=lens.position;
  for(let j=0;j<grassChunks.length;j++){
    const far=grassChunks[j],close=tufts[j],s=far.geometry.boundingSphere;
    const d=far.userData.sea&&!distantIsles.visible?Infinity:pos.distanceTo(s.center)-s.radius;
@@ -17545,10 +17941,10 @@ const cliffFaces=ISLES.map((q,i)=>{
  }
  return {q,objects,land};
 });
-function placeIsles(){
+function placeIsles(lens=camera){
  if(!distantIsles.visible)return;
  drawReeds(U.uTime.value);heronPrint.draw();
- const eye=camera.position;
+ const eye=lens.position;
  for(const {q,objects} of cliffFaces){
     if(q.rook){
       const phase=U.uTime.value*.62;
@@ -17858,12 +18254,12 @@ function pushTree(mesh,tree){
  mesh.instanceMatrix.array.set(tree.matrix,i*16);
  mesh.fx.array.set(tree.fx,i*4);
 }
-function placeTrees(){
+function placeTrees(lens=camera){
  canopyMotion.value=CALM?.16:1;
  canopyLens.value=mode==='play'||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1+letter.open:0;
- camera.updateMatrixWorld();
- treeClip.setFromProjectionMatrix(treeMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
- const p=camera.position,range=(TOUCHY?42:60)*Q.far;
+ lens.updateMatrixWorld();
+ treeClip.setFromProjectionMatrix(treeMatrix.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse));
+ const p=lens.position,range=(TOUCHY?42:60)*Q.far;
  const sunFocus=sun.target.position;
  for(const {trees,tips,members} of woodland){
    trees.count=tips.count=0;
@@ -17887,6 +18283,7 @@ function placeTrees(){
 function renderWorld(stormTime=null){
  U.uTideClock.value=(stormTime??(mode==='title'?U.uTime.value:clock))%swellCycle;
  U.uTideScale.value=stormTime==null?tideHeave(SKY.u,SKY.rain):1.24;
+ if(renderPages())return;
  placeTrees();
  placeIsles();
  renderer.render(scene,camera);
@@ -18364,6 +18761,412 @@ const heronPrint=(()=>{
  }
  return {root,pieces,draw};
 })();
+
+/* Two envelopes with the centre cut away. The narrow cut faces, stamp
+   perforations and paper vanes are modelled on both sides of each rim. */
+function framePaper(blue){
+ const root=new THREE.Group(),s=new Sheet(false);
+ const ink=blue?0x13778c:0xc54826,bright=blue?0x5bdeca:0xff8c52;
+ const dark=blue?0x173a57:0x753539,cream=0xffefc8,gilt=0xe5a044;
+ const w=facingHalf,h=facingTop,b=facingBevel;
+ function line(a,b,t,d,z,col,side=col){
+    const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+    const x=-dy*t*.5/len,y=dx*t*.5/len;
+    const q=[[a[0]+x,a[1]+y],[b[0]+x,b[1]+y],[b[0]-x,b[1]-y],[a[0]-x,a[1]-y]];
+    s.at(0,0,z).slab(q,d,col,side);
+ }
+ for(const k of [-1,1]){
+    const border=[[w+.19,-1.12],[w+.19,h-b+.078],[w-b+.078,h+.19],[-.01,h+.19]];
+    for(let j=1;j<border.length;j++){
+       const [x0,y0]=border[j-1],[x1,y1]=border[j];
+       const d=Math.hypot(x1-x0,y1-y0),x=(x1-x0)/d,y=(y1-y0)/d;
+       const at=(u,r)=>[k*(x0+d*u*x+y*r),y0+d*u*y-x*r];
+       line(at(0,0),at(1,0),.38,.32,0,ink,dark);
+       for(const side of [-1,1]){
+          line(at(0,-.163),at(1,-.163),.048,.024,side*.172,cream);
+          line(at(0,.187),at(1,.187),.039,.023,side*.172,gilt);
+          const span=Math.max(2,Math.round(d/.49));
+          for(let n=0;n<span;n++){
+             const u=(n+.5)/span;
+             const a=at(u-.31/span,-.097),v=at(u+.01/span,.107),
+                   f=at(u+.34/span,.107),c=at(u+.02/span,-.097);
+             const vec=p=>[p[0],p[1],side*.166];
+             s.at(0,0,0).quad(vec(a),vec(v),vec(f),vec(c),n%2?cream:bright);
+             const u0=at(u,.24);
+             s.box(u0[0],u0[1],side*.107,.083,.086,.09,cream);
+          }
+       }
+    }
+    s.at(0,0,0);
+    s.box(k*(w+.19),.01,0,.49,1.35,.49,dark,gilt);
+    for(const y of [.39,.56,h-b-.015])s.box(k*(w+.19),y,0,.533,.081,.53,gilt,cream);
+    for(const sign of [-1,1]){
+       const vec=(x,y,z)=>[k*x,y,sign*z];
+       const m=vec(w+.2,h-b+.08,.314),p=vec(w-.125,h-.884,.166);
+       s.tri(p,m,vec(w+.664,h-.912,.15),cream)
+        .tri(m,vec(w+.664,h-.912,.15),vec(w+.628,h-.416,.201),bright)
+        .tri(m,vec(w+.628,h-.416,.201),vec(w+.79,h+.435,.098),gilt)
+        .tri(p,m,vec(w+.79,h+.435,.098),ink);
+       const n=vec(w+.32,h-.53,.184),l=vec(w-b,h+.225,.162);
+       s.tri(n,l,vec(w+.14,h+.177,.44),cream)
+        .tri(n,vec(w+.14,h+.177,.44),vec(w+.57,h+.61,.15),bright)
+        .tri(l,vec(w+.14,h+.177,.44),vec(w+.57,h+.61,.15),ink);
+    }
+ }
+ // A stamped envelope clasp. Front and back read from the player's side.
+ for(const side of [-1,1]){
+    for(const k of [-1,1]){
+       const vec=(x,y,z)=>[k*x,h+y,side*z];
+       s.tri(vec(.4,.15,.21),vec(1.64,.775,.22),vec(1.12,.28,.31),gilt)
+        .tri(vec(.4,.15,.21),vec(1.12,.28,.31),vec(1.32,.126,.25),cream)
+        .tri(vec(.28,.02,.205),vec(1.377,.35,.26),vec(.881,-.035,.26),bright);
+    }
+    s.at(0,h+.19,side*.21,side<0?Math.PI:0);
+    s.slab([[-.6,0],[0,.64],[.6,0],[0,-.64]],.134,ink,gilt);
+    s.at(0,h+.19,side*.31,side<0?Math.PI:0);
+    s.box(0,0,0,.65,.415,.046,cream);
+    s.tri([-.316,.18,.025],[0,-.15,.037],[.316,.18,.025],gilt)
+       .tri([-.31,.198,.036],[0,-.097,.044],[.31,.198,.036],0xfff6dc);
+    s.box(0,-.032,.057,.093,.104,.051,ink);
+ }
+ const surround=model(s,{crease:.17,extra:'glow+=.215*c;'},root);
+ surround.castShadow=false;
+ const glow=gleam(bright,2.12,.51,root);glow.position.set(0,h+.27,0);
+ const ribbons=[];
+ for(const k of [-1,1]){
+    const p=new Sheet(false);
+    for(let i=0;i<9;i++){
+       const u=i/9,v=(i+1)/9;
+       const pt=(h,x)=>[x*(.117-.037*h)+h*.09,-h*1.64,Math.sin(h*8.42)*.065];
+       p.quad(pt(u,-1),pt(v,-1),pt(v,1),pt(u,1),i===1||i===7?cream:i%2?ink:bright);
+    }
+    const pennant=model(p,{crease:.105,extra:'glow+=.17*c;'},root);
+    pennant.castShadow=false;pennant.position.set(k*(w+.58),h-.816,0);
+    ribbons.push(pennant);
+ }
+ const film=new THREE.ShaderMaterial({
+    uniforms:{viewPage:{value:null},rect:{value:new THREE.Vector4()},lit:{value:0},
+       ink:{value:new THREE.Color(bright)},t:{value:0}},
+    side:THREE.DoubleSide,
+    vertexShader:`varying vec4 projected;varying vec2 vP;
+      void main(){vP=position.xy;projected=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        gl_Position=projected;}`,
+    fragmentShader:`uniform sampler2D viewPage;
+      uniform vec4 rect;uniform vec3 ink;uniform float lit,t;
+      varying vec4 projected;varying vec2 vP;
+      void main(){
+         vec2 uv=(projected.xy/projected.w-rect.xy)/rect.zw;
+         float edge=min(3.28-abs(vP.x),min(6.48-vP.y,(8.73-vP.y-abs(vP.x))*.7071));
+         float rim=1.-smoothstep(.0,.097,edge);
+         float wash=1.-smoothstep(0.,.43,edge);
+         vec3 view=texture2D(viewPage,clamp(uv,.0005,.9995)).rgb;
+         vec3 linen=mix(vec3(.11,.16,.245),ink,.42+.08*sin(8.*vP.x+5.*vP.y+t));
+         vec3 col=mix(linen,view,lit);
+         col+=ink*(.094*wash+.69*rim)+vec3(.61,.448,.19)*rim*rim;
+         gl_FragColor=vec4(col,1.);
+         #include <colorspace_fragment>
+      }`
+ });
+ const aperture=new THREE.BufferGeometry();
+ const vertices=new THREE.BufferAttribute(new Float32Array(18),3);
+ aperture.setAttribute('position',vertices);aperture.setIndex([0,1,2,0,2,3,0,3,4,0,4,5]);
+ const window=new THREE.Mesh(aperture,film);window.frustumCulled=false;root.add(window);
+ const mark=new THREE.Group();root.add(mark);mark.position.y=2.46;
+ const emblem=new Sheet(false);
+ for(const side of [-1,1]){
+    emblem.at(0,0,side*.067,side===1?0:Math.PI);
+    emblem.box(0,0,0,1.04,.72,.091,cream,gilt);
+    emblem.tri([-.51,.35,.05],[0,-.184,.071],[.51,.35,.05],bright)
+       .tri([-.51,.35,.061],[0,-.112,.093],[.51,.35,.061],ink);
+    emblem.box(0,-.076,.092,.129,.151,.064,gilt);
+ }
+ model(emblem,{crease:.16},mark).castShadow=false;
+ let last=null;
+ function place(f,linked,t){
+    if(f!==last){
+       root.position.set(f.x,f.y,f.z);root.rotation.y=f.yaw;last=f;
+       const pts=pageCutout(f.sky);
+       for(const [i,[x,y]]of pts.entries())vertices.setXYZ(i,x,y,0);
+       vertices.needsUpdate=true;
+       aperture.computeBoundingSphere();
+    }
+    film.uniforms.t.value=t;
+    window.visible=linked;mark.visible=!linked;
+    mark.position.y=2.46+.13*Math.sin(t*2.12);
+    mark.rotation.y=.48*Math.sin(t*1.07);
+    glow.material.opacity=.51+.11*Math.cos(t*3);
+    for(const [i,flag]of ribbons.entries()){
+       flag.rotation.z=(i?1:-1)*.121+Math.sin(t*2+i)*.07;
+       flag.rotation.x=.29*Math.cos(t*2.56+i);
+    }
+ }
+ return {root,film,window,place,target:null,eye:new THREE.PerspectiveCamera()};
+}
+
+/* Perspective through the facing page. The viewer, the window surface
+   and the world on the other side share one exact screen ray. */
+function pageCutout(air=false){
+ const w=facingHalf,t=facingTop,d=facingBevel,h=air?0:-.91;
+ return [[-w,h],[w,h],[w,t-d],[w-d,t],[-w+d,t],[-w,t-d]];
+}
+function pageMatrix(from,to,out=new THREE.Matrix4()){
+ const y=facingTurn(from,to),c=Math.cos(y),s=Math.sin(y);
+ return out.set(c,0,s,to.x-c*from.x-s*from.z,0,1,0,to.y-from.y,
+    -s,0,c,to.z+s*from.x-c*from.z,0,0,0,1);
+}
+function facingLens(from,to,origin,eye){
+ eye.copy(origin,false);
+ eye.matrixAutoUpdate=true;
+ const m=pageMatrix(from,to);
+ eye.position.copy(origin.position).applyMatrix4(m);
+ eye.quaternion.premultiply(new THREE.Quaternion().setFromRotationMatrix(m));
+ eye.updateMatrixWorld(true);
+ return eye;
+}
+// Clip the six corners in homogeneous coordinates. A crossing can put
+// the eye inside the aperture, with some corners behind the near plane.
+function pageBounds(p,lens){
+ const view=new THREE.Matrix4().multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse);
+ let points=pageCutout(p.sky).map(([u,h])=>{
+    const v=facingWorld(p,u,h,0);
+    return new THREE.Vector4(v.x,v.y,v.z,1).applyMatrix4(view);
+ });
+ for(const [axis,d] of [['z',1],['x',1],['x',-1],['y',1],['y',-1],['z',-1]]){
+    let b=points.at(-1),db=b.w+d*b[axis];
+    const polygon=[];
+    for(const a of points){
+       const da=a.w+d*a[axis];
+       if((da<0)!==(db<0))polygon.push(b.clone().lerp(a,db/(db-da)));
+       if(da>=0)polygon.push(a);
+       b=a;db=da;
+    }
+    if(polygon.length<3)return null;
+    points=polygon;
+ }
+ let x=1,y=1,r=-1,t=-1;
+ for(const a of points){
+    const u=a.x/a.w,v=a.y/a.w;
+    x=Math.min(x,u);r=Math.max(r,u);y=Math.min(y,v);t=Math.max(t,v);
+ }
+ const w=r-x,h=t-y;
+ return w>.00001&&h>.00001?{x,y,w,h}:null;
+}
+function facingFrustum(from,to,origin,eye,rect){
+ facingLens(from,to,origin,eye);
+ const {x,y,w,h}=rect;
+ const crop=new THREE.Matrix4().set(2/w,0,0,-1-2*x/w,0,2/h,0,-1-2*y/h,0,0,1,0,0,0,0,1);
+ const projection=eye.projectionMatrix;
+ projection.premultiply(crop);
+ // A view inside a view keeps the previous crop but gets a fresh
+ // clipping plane. Reset only the depth row before applying the tilt.
+ const e=projection.elements,near=eye.near,far=eye.far;
+ e[2]=e[6]=0;e[10]=-(far+near)/(far-near);e[14]=-2*far*near/(far-near);
+ // Make the receiving sheet the near plane, so the patch of land between
+ // the transformed eye and the exit cannot appear inside the window.
+ const side=facingDepth(from,origin.position.x,origin.position.z)>=0?1:-1;
+ const normal=new THREE.Vector3(to.s*side,0,to.c*side);
+ const plane=new THREE.Plane(normal,-(normal.x*to.x+normal.z*to.z)-.004);
+ plane.applyMatrix4(eye.matrixWorldInverse);
+ const n=plane.normal,v=new THREE.Vector4(n.x,n.y,n.z,plane.constant);
+ const q=new THREE.Vector4(Math.sign(v.x)||1,Math.sign(v.y)||1,1,1)
+   .applyMatrix4(eye.projectionMatrixInverse.copy(projection).invert());
+ const distance=v.dot(q);
+ if(distance<1e-7)return false;
+ v.multiplyScalar(2/distance);
+ e[2]=v.x-e[3];e[6]=v.y-e[7];e[10]=v.z-e[11];e[14]=v.w-e[15];
+ eye.projectionMatrixInverse.copy(projection).invert();
+ return true;
+}
+// The courier crosses before a following camera does. While the boom
+// straddles the opening the eye still belongs to the previous hillside.
+function facingBoom(f,p,c){
+ const d=facingDepth(f,p.x,p.z),e=facingDepth(f,c.x,c.z);
+ if(d*e>=0)return false;
+ const t=d/(d-e),h=lerp(p.y+1.22,c.y,t)-f.y;
+ if(h<(f.sky?0:-.91)||h>facingTop)return false;
+ const x=lerp(p.x,c.x,t)-f.x,z=lerp(p.z,c.z,t)-f.z;
+ return Math.abs(x*f.c-z*f.s)<facingWidth(h);
+}
+
+/* Keep the ordinary island render untouched unless a page is visible.
+   Each window only allocates the part of the screen covered by its cut.
+   Texture sizes move in steps so a slow approach can reuse the target. */
+let facingDisplay=null,facingPass=null;
+function createFacingDisplay(){
+ const root=new THREE.Group(),frames=[framePaper(false),framePaper(true)];
+ const boom=new THREE.PerspectiveCamera(),mirror=new THREE.Group();
+ const visitors=new Map(),matrix=new THREE.Matrix4();
+ scene.add(root,mirror);root.add(...frames.map(q=>q.root));
+ // The double occupies the other side of the cut. The page itself
+ // occludes the half beyond the plane. Mesh buffers and poses are shared.
+ function echo(a,b){
+    if(!TK.root.visible||!b||Math.abs(facingDepth(a,P.x,P.z))>2.13||facingSpan(a,P)>8.7){
+       mirror.visible=false;return;
+    }
+    mirror.visible=true;pageMatrix(a,b,matrix);
+    for(const q of visitors.values())q.visible=false;
+    function visit(m){
+       if(!m.isMesh||m.isInstancedMesh||!m.geometry)return;
+       let g=visitors.get(m);
+       if(!g){
+          g=new THREE.Mesh(m.geometry,m.material);g.matrixAutoUpdate=false;
+          g.frustumCulled=false;g.castShadow=m.castShadow;g.receiveShadow=m.receiveShadow;
+          mirror.add(g);visitors.set(m,g);
+       }
+       g.visible=true;g.geometry=m.geometry;g.material=m.material;
+       g.matrix.multiplyMatrices(matrix,m.matrixWorld);g.matrixWorldNeedsUpdate=true;
+    }
+    for(const model of [TK.root,scarf.m,tuckFoot]){
+       model.updateMatrixWorld(true);model.traverseVisible(visit);
+    }
+ }
+ function hide(clear=false){
+    root.visible=mirror.visible=false;
+    if(clear)for(const f of frames){
+       f.film.uniforms.viewPage.value=null;
+       for(let q=f;q;q=q.next)if(q.target){
+          q.target.dispose();q.target=null;
+       }
+    }
+ }
+ return {root,frames,echo,hide,boom};
+}
+function pageTarget(f,r,width,height,depth){
+ const factor=depth?.9:TOUCHY?.61:Q.far<.79?.58:.85;
+ const cap=depth?(depth>1||TOUCHY?192:384):TOUCHY?576:
+    width>=2700&&Q.far>.85?1920:1024;
+ const side=n=>Math.max(96,Math.min(cap,Math.ceil(n*factor/96)*96));
+ const w=side(r.w*.5*width),h=side(r.h*.5*height);
+ if(!f.target){
+    f.target=new THREE.WebGLRenderTarget(w,h,{depthBuffer:true,stencilBuffer:false});
+    f.target.texture.colorSpace=THREE.SRGBColorSpace;
+    f.target.texture.generateMipmaps=false;
+    f.target.texture.minFilter=THREE.LinearFilter;
+ }else if(f.target.width!==w||f.target.height!==h)f.target.setSize(w,h);
+ return f.target;
+}
+/* When the exit looks back at the entry, the entry is itself a
+   smaller moving picture. Draw the smallest visible sheet first.
+   Reading a target while it is bound for drawing is never allowed. */
+function drawOtherSide(f,a,b,lens,slot=f,width=canvas.width,height=canvas.height,depth=0){
+ const r=pageBounds(a,lens);
+ if(!r)return false;
+ const u=f.film.uniforms;
+ f.window.visible=true;
+ const pixels=Math.max(r.w*width,r.h*height)*.5;
+ const stop=depth?20:10;
+ if(pixels<=stop||!facingFrustum(a,b,lens,slot.eye,r)){
+    u.lit.value=0;u.viewPage.value=null;u.rect.value.set(0,0,1,1);
+    return true;
+ }
+ const target=pageTarget(slot,r,width,height,depth);
+ const d=facingDisplay,sibling=d.frames[f===d.frames[0]?1:0];
+ const last=renderer.getRenderTarget(),shadows=renderer.shadowMap.autoUpdate;
+ const earlier=d.root.visible,other=sibling.root.visible;
+ const span=TOUCHY||Q.far<.78?1:2;
+ let nested=false;
+ try{
+    if(depth<span&&pixels>48){
+       const child=slot.next??={eye:new THREE.PerspectiveCamera(),target:null};
+       nested=drawOtherSide(f,a,b,slot.eye,child,target.width,target.height,depth+1);
+    }
+    // The receiving frame coincides with the near plane. Only its
+    // counterpart can appear farther away inside the receiving scene.
+    sibling.root.visible=false;d.root.visible=nested;
+    if(depth||pixels<31||TOUCHY||Q.far<.76)renderer.shadowMap.autoUpdate=false;
+    else aimSun(b.x,b.y,b.z);
+    renderer.setRenderTarget(target);
+    drawMeadow(slot.eye);placeTrees(slot.eye);placeIsles(slot.eye);
+    renderer.render(scene,slot.eye);
+ }finally{
+    sibling.root.visible=other;d.root.visible=earlier;
+    renderer.shadowMap.autoUpdate=shadows;renderer.setRenderTarget(last);
+    if(!depth)aimSun(P.x,P.y,P.z);
+ }
+ u.viewPage.value=target.texture;u.rect.value.set(r.x,r.y,r.w,r.h);
+ u.lit.value=ss(stop,stop+15,pixels);
+ return true;
+}
+function renderPages(){
+ const q=journal.pages;
+ if(!q?.home||!canFace()||!['play','photo','pause','talk','delivery','course'].includes(mode)){
+    if(facingDisplay)facingDisplay.hide(!q?.far);
+    return false;
+ }
+ const a=q.home,b=q.far,d=facingDisplay??=createFacingDisplay();
+ const [home,far]=d.frames,t=CALM?0:U.uTime.value;
+ d.hide(!b);home.root.visible=true;home.place(a,!!b,t);far.root.visible=!!b;
+ camera.updateMatrixWorld();
+ let lens=camera;
+ const p=camera.position;
+ if(b){
+    far.place(b,true,t);
+    const first=facingSpan(a,P)<facingSpan(b,P),n=first?a:b,m=first?b:a;
+    d.echo(n,m);
+    // After an airborne exit the courier can slip below the sill.
+    // Once the eye has left the opening, keep the reverse view behind
+    // the viewer until the chase camera has caught up with the exit.
+    let hideBehind=false;
+    if(facingPass?.to===n){
+       const side=facingPass.side,near=facingDepth(n,p.x,p.z)*side;
+       if(near>5||clock-facingPass.t>3.21||mode!=='play'||facingDepth(n,P.x,P.z)*side<-.045)facingPass=null;
+       else if(near<0&&(!facingBoom(n,P,p)||facingPass.out))hideBehind=facingPass.out=true;
+    }
+    if(!hideBehind&&facingBoom(n,P,p))lens=facingLens(n,m,camera,d.boom);
+    if(Math.abs(facingDepth(n,p.x,p.z))<.29&&facingSpan(n,p)<8.2){
+       if(lens===camera){lens=d.boom.copy(camera,false);lens.updateMatrixWorld(true);}
+       lens.near=.008;lens.updateProjectionMatrix();
+    }
+    home.root.visible=!hideBehind||!first;
+    far.root.visible=!hideBehind||first;
+    if(home.root.visible)home.window.visible=drawOtherSide(home,a,b,lens);
+    if(far.root.visible)far.window.visible=drawOtherSide(far,b,a,lens);
+    drawMeadow(lens);
+ }
+ d.root.visible=true;
+ placeTrees(lens);placeIsles(lens);renderer.render(scene,lens);
+ return true;
+}
+function frameCrossing(){
+ const pass=facingPass;
+ if(!pass||mode!=='play'||!canFace())return;
+ const f=pass.to,age=clock-pass.t;
+ if((f!==journal.pages.home&&f!==journal.pages.far)||age<0||age>3.2){facingPass=null;return;}
+ const c=camera.position,o=facingLocal(f,c.x,c.y,c.z);
+ const d=o.d*pass.side,dist=facingDepth(f,P.x,P.z)*pass.side;
+ if(dist<-.05||d>5){facingPass=null;return;}
+ if(pass.out)return;
+ // Ease the boom through the same opening. Otherwise a crosswind can
+ // pull one of the uprights straight through the lens before it arrives.
+ const focus=ss(0,.46,age)*(1-ss(.91,4.94,d))*(1-ss(2.37,3.19,age))*
+    (1-ss(3.5,6.3,Math.abs(o.u)));
+ if(focus<=0)return;
+ const u=lerp(o.u,clamp(o.u,-1.01,1.01),focus);
+ const h=lerp(o.h,clamp(o.h,1.48,4.39),focus);
+ if(Math.abs(o.u-u)+Math.abs(h-o.h)<.00001)return;
+ const aim=camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(CAM.dist).add(c);
+ facingWorld(f,u,h,o.d,c);
+ camera.lookAt(aim);
+}
+function carryFacingCamera(from,to,yaw){
+ const old=throughPage(from,to,{x:CAM.tx,y:CAM.ty,z:CAM.tz});
+ CAM.tx=old.x;CAM.ty=old.y;CAM.tz=old.z;
+ CAM.yaw+=yaw;CAM.idle=0;CAM.flyleaf=0;CAM.bearing=null;
+ if(letter.yaw!==null)letter.yaw+=yaw;
+ // The air left on the old hillside stays there. Never stitch the last
+ // metre of that trail to the glider hundreds of metres away.
+ drawSlipstream.clear();
+ stitchAim.frame=null;
+}
+onFacing=(event,from,to,hit,yaw,spark)=>{
+ if(event==='step'){
+    facingPass={to,side:hit.side,t:clock,out:false};
+    carryFacingCamera(from,to,yaw);
+ }else if(event==='home'||event==='far'||event==='sky'||event==='close'){
+    facingPass=null;stitchAim.frame=null;
+ }
+ facingCue(event,from,to,hit,spark);
+};
 
 /* Windsocks sewn from paper scales. The mouth is open, with a dark throat
    and two rolled edges. Each gill, fin, pupil and gold border is cut from
@@ -19468,6 +20271,54 @@ const skyPost=(()=>{
  return {reset,sweep};
 })();
 
+/* A cut gold seal with a cloth address ribbon above the opening. The
+   outer perforations are folded in alternating directions, like tabs. */
+function makeSkySeal(g,index,parent){
+ const root=new THREE.Group(),seal=new Sheet(false),r=TRIALS[3].radius;
+ root.position.set(...g);root.rotation.y=TRIALS[3].exit[3];parent.add(root);
+ const red=0xa3341c,gold=0xf2a82f,bone=0xffefbd,side=0x96351a;
+ const p=(a,dist,z)=>[Math.sin(a)*dist,Math.cos(a)*dist,z];
+ const strip=(a,b,lo,hi,z,c)=>seal.quad(p(a,lo,z),p(b,lo,z),p(b,hi,z),p(a,hi,z),c);
+ const n=48,da=TAU/n;
+ seal.at(0,0,0);
+ for(let i=0;i<n;i++){
+    const a=da*i,b=da*(i+1);
+    strip(a,b,r-.062,r+.11,.02,i%2?gold:0xffd783);
+    strip(a,b,r-.102,r-.062,.02,side);
+    strip(a,b,r+.11,r+.16,.02,bone);
+    const m=(a+b)*.5;
+    const top=i%3===0?r+.512:r+.321;
+    seal.tri(p(a+.012,r+.145,.03),p(m,top,-.115),p(m,r+.13,.091),i%3?gold:red);
+    seal.tri(p(m,r+.13,.091),p(m,top,-.115),p(b-.012,r+.145,.03),bone);
+    if(i%6===0){
+       seal.tri(p(a,r+.016,.04),p(a-.048,r-.29,.012),p(a,r-.19,.176),gold);
+       seal.tri(p(a,r+.016,.04),p(a,r-.19,.176),p(a+.048,r-.29,.012),bone);
+    }
+ }
+ for(const k of [-1,1]){
+    const pt=(x,y,z=0)=>[k*x,r+y,z];
+    seal.quad(pt(.63,.02),pt(.63,.38),pt(1.67,.01,-.18),pt(1.41,-.26),red);
+    seal.tri(pt(1.41,-.26),pt(1.86,-.33),pt(.63,.02),0xe36a26);
+ }
+ seal.box(0,r+.24,0,1.33,.73,.17,red,side);
+ for(let i=0;i<=index;i++)seal.box((i-index*.5)*.25,r+.25,.005,.097,.43,.24,bone);
+ const body=model(seal,{},root);body.castShadow=body.receiveShadow=false;
+ const ring=new THREE.Mesh(new THREE.RingGeometry(r-.065,r+.045,64),
+    new THREE.MeshBasicMaterial({color:0xffef90,side:THREE.DoubleSide}));
+ ring.position.z=.117;root.add(ring);
+ const flare=new THREE.Mesh(new THREE.RingGeometry(r-.39,r-.323,36,1,0,2.02),
+    new THREE.MeshBasicMaterial({color:0xfffcce,side:THREE.DoubleSide}));
+ root.add(flare);root.userData.bright=ring;root.userData.flare=flare;
+ return root;
+}
+function lightSkySeal(g,k,t){
+ const enabled=k===trip.gate;
+ g.visible=k>=trip.gate;
+ g.userData.bright.material.color.setHex(enabled?0xffffbb:0xffe7ae);
+ const f=g.userData.flare;
+ f.visible=enabled;f.rotation.z=CALM?.55:t*1.82;
+}
+
 /* Pip. At an arm's length you can see the tucked flight feathers, the
    two sides of a paper cap, the wax-red bib and the brass eyes. The feet
    are the local origin so a hand, a post and a moving bag can all be seats. */
@@ -19824,6 +20675,9 @@ const gateFrames=TRIALS.map((trial,index)=>{
    }
    model(s,{},parent);
  }
+ if(trial.fold){
+   return {parent,gates:trial.fold==='sky'?trial.gates.map((q,i)=>makeSkySeal(q,i,parent)):[]};
+ }
  const gates=trial.gates.map(([x,y,z])=>{
    const g=new THREE.TorusGeometry(index===0?5.2:index===1?.9:1.15,index===0?.15:.088,6,24);
    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffb329}));parent.add(m);
@@ -19837,6 +20691,7 @@ function drawTrial(t){
  gateFrames.forEach(({parent,gates},i)=>{
   parent.visible=trip.trial===i;
   if(!parent.visible)return;
+  if(TRIALS[i].fold){gates.forEach((g,k)=>lightSkySeal(g,k,t));return;}
   gates.forEach((g,k)=>{g.visible=k>=trip.gate;g.material.color.setHex(k===trip.gate?0xffc13e:0xfff3ca);g.scale.setScalar(1+.025*Math.sin(t*4+k));});
  });
 }
@@ -28826,7 +29681,7 @@ function drawMatchArc(t){
     a.frame=matchFlight();
     a.since=clock;a.pitch=IN.pitch;a.yaw=IN.cam;a.at.set(P.x,P.y,P.z);
     const {contact,points}=a.frame;
-    const thread=contact==='string',hit=thread||contact==='thorn',wet=contact==='water'||contact==='damp';
+    const thread=contact==='string',hit=thread||contact==='thorn'||contact==='wick',wet=contact==='water'||contact==='damp';
     dots.material.color.setHex(hit?0xffd861:wet?0x9ce5ed:0xfff4c8);
     tip.position.fromArray(points.at(-1));
     a.brass.visible=hit;
@@ -28847,10 +29702,20 @@ function drawMatchArc(t){
     dots.setMatrixAt(i,matrix);
   }
   dots.instanceMatrix.needsUpdate=true;
-  tip.quaternion.copy(camera.quaternion);
+  // The marker faces the eye that will see it. Looking through an
+  // angled page bends the line of sight, and shortens its apparent length.
+  let eye=camera;
+  if(a.frame.via){
+     a.lenses??=[];
+     for(const [i,[from,to]]of a.frame.via.entries()){
+        const lens=a.lenses[i]??=new THREE.PerspectiveCamera();
+        eye=facingLens(from,to,eye,lens);
+     }
+  }
+  tip.quaternion.copy(eye.quaternion);
   a.timer.geometry.setDrawRange(0,6*Math.ceil(48*sat(P.match/9)));
   a.timer.material.color.setHex(P.match<1.83?0xff682b:0xfff4c0);
-  tip.scale.setScalar(clamp(tip.position.distanceTo(camera.position)*.082,.65,1.46));
+  tip.scale.setScalar(clamp(tip.position.distanceTo(eye.position)*.082,.65,1.46));
   a.brass.rotation.z=CALM?0:t*.9;
 }
 const handCamera={position:new THREE.Vector3(),target:new THREE.Vector3(),forward:new THREE.Vector3(),
@@ -28868,7 +29733,7 @@ function afterThrow(){
   const h=handCamera;
   if(clock<h.released || P.match>0 || mode!=='play' || P.fade>0 || P.state!=='ground') h.released=-10;
   const t=clock-h.released;
-  if(t>3||h.pitch<=.35||CALM)return;
+  if(t>3||h.pitch<=.35||CALM||facingTrial()==='spark')return;
   // Settle on the falling parcel. Manual camera input takes over immediately.
   const target=h.thread?.083:.205;
   CAM.pitch=lerp(h.pitch,target,ss(h.thread?.8:.61,h.thread?2.87:1.72,t));
@@ -28879,8 +29744,9 @@ function afterThrow(){
 function frameThrow(dt,x,y,z,tx,ty,tz){
   const a=stitchAim;
   const highLook=mode==='play'?ss(.218,.64,CAM.pitch)*(1-(CAM.cliff||0)*.94):0;
+  const spark=mode==='play'&&facingTrial()==='spark';
   const follow=mode==='play'?1-ss(.16,.71,clock-handCamera.released):0;
-  a.weight=damp(a.weight,wantsAim()?1:Math.max(highLook,follow),CALM?30:9,dt);
+  a.weight=damp(a.weight,wantsAim()?1:spark?Math.max(.86,follow):Math.max(highLook,follow),CALM?30:9,dt);
   if(a.weight<.001){a.weight=0;return;}
   const u=a.weight,sp=Math.sin(CAM.pitch);
   const sy=Math.sin(CAM.yaw),cy=Math.cos(CAM.yaw);
@@ -28904,7 +29770,25 @@ function frameThrow(dt,x,y,z,tx,ty,tz){
   const reach=Math.cos(angle)*6.7;
   forward.set(hx-sy*reach,hy+Math.sin(angle)*6.7,hz-cy*reach);
   target.set(tx,ty,tz).lerp(forward,u);
+  if(spark)frameWick(target);
   camera.lookAt(target);
+}
+
+/* After a long-distance throw, follow the ember far enough past Tuck's
+   shoulder to see the bowl light. All of the camera motion remains on
+   the near shore. A hand on the camera takes priority over the shot. */
+function frameWick(target){
+ const t=clock-trip.slip.crossed;
+ if(CALM||t<0||t>3.52||clock-handCamera.released>4||P.match>0||P.state!=='ground')return;
+ const q=journal.pages,offset=facingLocal(q.home,P.x,P.y,P.z);
+ if(Math.abs(offset.u)>1.12||offset.d<2.24||offset.d>6.8)return;
+ const lit=!!trip.slip.finish;
+ const f=ss(0,1.33,t)*(1-ss(lit?3:1.73,lit?3.52:2.67,t));
+ if(!f)return;
+ const focus=throughPage(q.far,q.home,LAMP),eye=facingWorld(q.home,1.9-.53*f,2.27+.63*f,1.67);
+ camera.position.lerp(eye,f);
+ focus.y+=.31+ss(.6,1.72,t)*.47;
+ target.lerp(focus,f);
 }
 
 /* The lens follows the spine, with a shorter lever arm for the tilt
@@ -31453,9 +32337,26 @@ function swallowSeal(c){
  c.beginPath();c.fillStyle='#204652';c.arc(-24,-3,2.42,0,TAU);c.fill();
  c.restore();
 }
+function archSeal(c){
+ c.save();c.translate(PW-84,416);c.rotate(.143);
+ c.beginPath();c.arc(0,0,47,0,TAU);c.fillStyle='#233956';c.fill();
+ c.lineWidth=2;c.strokeStyle='#db8b1f';c.stroke();
+ for(let j=0;j<24;j++){
+    c.rotate(TAU/24);c.fillStyle=j%2?'#ffe1ac':'#ffe984';c.fillRect(-2,40,4,4);
+ }
+ for(const d of [-1,1]){
+    c.save();c.scale(d,1);c.beginPath();
+    c.moveTo(4,19);c.lineTo(4,-24);c.lineTo(15,-24);
+    c.lineTo(25,-15);c.lineTo(25,19);c.closePath();
+    c.fillStyle=d<0?'#f14a22':'#27a9ae';c.fill();c.lineWidth=2.5;c.strokeStyle='#fff5b8';c.stroke();
+    c.beginPath();c.moveTo(11,16);c.lineTo(11,-15);c.lineTo(18,-10);c.lineTo(18,16);
+    c.stroke();c.restore();
+ }
+ c.restore();
+}
 function printPage() {
   const c = page.getContext('2d'); c.fillStyle = '#fcf7ea'; c.fillRect(0, 0, PW, PH); airmail(c, PW, PH, 21); c.globalAlpha = .927; c.drawImage(islandPrint(PM), (PW - PM) / 2, (PH - PM) / 2); c.globalAlpha = 1; c.strokeStyle = 'rgba(110,80,50,.28)'; c.lineWidth = 2; for (const u of [1, 2, 3]) { c.beginPath(); c.moveTo(PW * u / 4, 18); c.lineTo(PW * u / 4, PH - 18); c.stroke(); } c.beginPath(); c.moveTo(18, PH / 2); c.lineTo(PW - 18, PH / 2); c.stroke();
-  c.fillStyle = '#2f938c'; c.fillRect(PW - 98, 36, 60, 74); c.fillStyle = '#fcf7ea'; c.fillRect(PW - 92, 42, 48, 62); c.fillStyle = '#d8402c'; c.beginPath(); c.moveTo(PW - 88, 96); c.lineTo(PW - 68, 50); c.lineTo(PW - 48, 96); c.fill(); c.fillStyle = 'rgba(35,49,79,.5)'; for (let i = 0; i < 4; i++) c.fillRect(38, 380 + i * 22, i === 3 ? 44 : 76, 4); if((isAdventure()||trip.swallow)&&journal.swoops.best>=3)swallowSeal(c);inked = 0; inkPage();pageTex.needsUpdate=true;
+  c.fillStyle = '#2f938c'; c.fillRect(PW - 98, 36, 60, 74); c.fillStyle = '#fcf7ea'; c.fillRect(PW - 92, 42, 48, 62); c.fillStyle = '#d8402c'; c.beginPath(); c.moveTo(PW - 88, 96); c.lineTo(PW - 68, 50); c.lineTo(PW - 48, 96); c.fill(); c.fillStyle = 'rgba(35,49,79,.5)'; for (let i = 0; i < 4; i++) c.fillRect(38, 380 + i * 22, i === 3 ? 44 : 76, 4); if((isAdventure()||trip.swallow)&&journal.swoops.best>=3)swallowSeal(c);if(isAdventure()&&facingPrize())archSeal(c);inked = 0; inkPage();pageTex.needsUpdate=true;
 }
 function inkPage() { if(inked>STAT.track.length){printPage();return;} const c = page.getContext('2d'); if (STAT.track.length > inked) { c.save(); c.translate((PW - PM) / 2, (PH - PM) / 2); inkRoute(c, PM, STAT.track, inked, STAT.track.length, 12,'#a61520'); c.restore(); inked = STAT.track.length; pageTex.needsUpdate = true; } }
 /* the ending's map, drawn a stretch at a time */
@@ -33462,7 +34363,7 @@ const store={
 let padUI=false,keyboardHints=false;
 const touchHints=()=>touchUI&&!padUI&&!keyboardHints;
 let mode = 'title', touchUI = TOUCHY, lookSpeed = clamp(Number(store.get('deckle-look')) || 1,.3,2.5), dragLook = false;
-const KEYLIST = [['W A S D', 'move'], ['Mouse', 'look or drag to look · arrows also work'], ['Space', 'jump, then open or shut the letter'], ['Shift', 'sprint, dive or spend stored heat in flight'], ['Release Shift', 'on green over land to swoop · gold gives a higher rise'], ['F or click', 'strike a match, throw'], ['E', 'pick up, put down or deliver'], ['Q', 'let go of a wall or roll to put out fire'], ['Q · Space', 'after the Typesetter, ring on foot and jump on gold'], ['X', 'catch a kite · Shift reels in, Space glides away'], ['T', 'wind sight · trace the breeze and find lift'], ['G', 'look toward the marker'], ['M / P', 'map, trail guide and journal'], ['V', 'photo mode · T in a gliding photo opens the Wind Table'], ['E at sea', 'after the lamp, launch a skiff or swim'], ['W A D / S', 'sail and steer / brake · Space to leap'], ['Z', 'barrel roll while gliding · earned by freeing Ravel'], ['R / J', 'Tailwind in flight / Quillcut on foot, earned in Duels']], TOUCHLIST = [['Left thumb', 'move and push far to sprint'], ['Right side', 'drag to look'], ['Jump', 'again in the air opens the letter'], ['Dive', 'while steering, tap Lift on green to swoop off land'], ['Photo', 'while gliding, pause and open Photo mode for the Wind Table'], ['Match', 'strike it, then throw it'], ['Grab', 'pick up, put down or deliver'], ['Walls', 'push against one to climb'], ['Roll', 'put out fire on foot · speed up in flight after freeing Ravel'], ['Bell', 'after the Typesetter, ring on foot and jump on gold'], ['Cast', 'swing from a kite · Reel pulls you closer, Open lets go'], ['Wind sight', 'tap the compass to trace currents'], ['Look', 'tap the gold edge arrow to face a marker'], ['Map', 'track letters, follow the trail or open trials'], ['Sail', 'after the lamp, fold a skiff in salt water']];
+const KEYLIST = [['W A S D', 'move'], ['Mouse', 'look or drag to look · arrows also work'], ['Space', 'jump, then open or shut the letter'], ['Shift', 'sprint, dive or spend stored heat in flight'], ['Release Shift', 'on green over land to swoop · gold gives a higher rise'], ['F or click', 'strike a match, throw'], ['E', 'pick up, put down or deliver'], ['Q', 'let go of a wall or roll to put out fire'], ['Q · Space', 'after the Typesetter, ring on foot and jump on gold'], ['X', 'catch a kite · Shift reels in, Space glides away'], ['T', 'wind sight · trace the breeze and find lift'], ['G', 'look toward the marker'], ['B / N', 'place a facing page / fold both away'], ['M / P', 'map, trail guide and journal'], ['V', 'photo mode · T in a gliding photo opens the Wind Table'], ['E at sea', 'after the lamp, launch a skiff or swim'], ['W A D / S', 'sail and steer / brake · Space to leap'], ['Z', 'barrel roll while gliding · earned by freeing Ravel'], ['R / J', 'Tailwind in flight / Quillcut on foot, earned in Duels']], TOUCHLIST = [['Left thumb', 'move and push far to sprint'], ['Right side', 'drag to look'], ['Jump', 'again in the air opens the letter'], ['Dive', 'while steering, tap Lift on green to swoop off land'], ['Photo', 'while gliding, pause and open Photo mode for the Wind Table'], ['Match', 'strike it, then throw it'], ['Grab', 'pick up, put down or deliver'], ['Walls', 'push against one to climb'], ['Roll', 'put out fire on foot · speed up in flight after freeing Ravel'], ['Bell', 'after the Typesetter, ring on foot and jump on gold'], ['Cast', 'swing from a kite · Reel pulls you closer, Open lets go'], ['Wind sight', 'tap the compass to trace currents'], ['Look', 'tap the gold edge arrow to face a marker'], ['Page', 'place a facing page · put both away on the map'], ['Map', 'track letters, follow the trail or open trials'], ['Sail', 'after the lamp, fold a skiff in salt water']];
 const keyHTML = L => L.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
 const showKeys = () => {
  const tap=touchHints();
@@ -33527,6 +34428,103 @@ const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), lette
 const FADE = { sea: 'The tide folds you back ashore', fire: 'Burnt to a corner. Folded again from a spare', stuck: 'Caught in a crease. Straightened out' };
 function drawFade() { const f = P.fade, a = f > 0 ? (f > .75 ? sat((1.5 - f) / .45) : sat(f / .6)) : 0, e = $('fade'); if (e.style.opacity !== String(a)) { e.style.opacity = a; if (f > 0) e.textContent = FADE[P.fadeWhy] || ''; } }
 
+/* Two notes answer from opposite ears. On the second stamp the
+   answering note rises. The tiny gust belongs to the arriving side. */
+function facingHand(){return padUI?'RT + LS':touchHints()?'Page':'B';}
+function turnFacing(reset=false){
+ if(mode!=='play'||!facingBook())return;
+ if(!reset)IN.cam=CAM.yaw;
+ stampPage(reset);
+}
+function facingCue(event,from,to,hit,spark){
+ if(mode!=='play')return;
+ const pages=journal.pages,trial=trip.trial>=0;
+ const light=event==='spark',step=event==='step';
+ const sayPage=(line,dur=3.3)=>{
+   if(!trial){sayLast='pages';say(line,dur);}
+ };
+ if(!['step','home','far','sky','close','spark'].includes(event)){
+   const line={
+      stop:'Find your footing or open your glider.',
+      hands:'Put down your cargo to open a page.',
+      overlap:'Red is under the Sky Post. Move it at least 12 metres away.',
+      near:'Move at least 12 metres from the red page.',
+      room:'Face a clear stretch of land or open sky.',
+      shut:'Something is blocking the other side.'
+   }[event];
+   if(line)sayPage(line,2.63);
+   return;
+ }
+ if(!trial)saveT=7;
+ if(event==='close'){
+    sayPage('Both pages folded away.',2.2);
+    sfx('fold');return;
+ }
+ if(event==='sky'){
+    sayPage('The Sky Post is open. Walk through red to take flight.',4.6);
+ }else if(event==='home'){
+    sayPage('Red page set. Travel 12 metres, then press '+facingHand()+' for blue.',4.85);
+ }else if(event==='far'){
+    sayPage('Pages linked  ·  '+Math.round(facingSpan(pages.home,from))+' m. Walk, fly or throw a match through.',4.4);
+ }
+ if(step&&!trial){
+    if(sayLast==='pages'){sayT=0;sayLast='';$('say').classList.remove('on');}
+    if(pages.walk+pages.fly===1)sayPage('First crossing  ·  '+pages.longest+' m',2.13);
+ }
+ if(light){
+    if(spark.burning<=.1)return;
+    if(trial&&facingTrial()==='spark')trip.slip.crossed=clock;
+    puff(spark.x,spark.y,spark.z,CALM?3:9,'ember');
+ }else if(step){
+    for(const d of [-1,1]){
+       const q=facingWorld(to,-hit.u+1.29*d,hit.h+.43,hit.side*.28);
+       puff(q.x,q.y,q.z,CALM?3:11,'scrap');
+    }
+ }else{
+    for(const d of [-1,1]){
+       const q=facingWorld(from,2.86*d,.15,.29);
+       puff(q.x,q.y,q.z,CALM?4:17,'star');
+    }
+ }
+ if(AC&&!muted&&AC.state==='running'){
+    const k=light?.36:step?.88:.68,pan=from===pages.home?-.42:.42;
+    noise(.33,.158*k,'bandpass',step?240:660,step?1880:2520,.89);
+    for(let j=0;j<4;j++)noise(.06,.076*k,'highpass',3320,609,.86,.038*j);
+    paperVoice(1,step?1:3,0,.72,.066*k,pan);
+    paperVoice(2,event==='home'?6:8,.116,.9,.076*k,-pan);
+    if(step||event==='far'||event==='sky')paperVoice(1,11,.233,1.6,.048*k,.14);
+ }
+}
+
+
+function foldGuide(t,sayKey,obj){
+ const q=journal.pages,k=trip.gate;
+ let call='';
+ if(trip.slip?.finish)return {call:'',obj:'Seal earned'};
+ if(t.fold==='sky'){
+    if(!q.walk&&!q.fly){
+       obj='Step through the red page';
+       call=sayKey('W','Up','Walk toward the mountain');
+    }else{
+       obj=k+' of 3 seals';
+       call=k?'Stay level through the gold seal':sayKey('W A D','Stick','Steer through gold');
+    }
+ }else if(t.fold==='spark'){
+    obj='Light the lamp from the beach';
+    if(LAMPWICK.burning>0)call='The wick is catching';
+    else if(P.match>0)call=sayKey('F','Throw',stitchAim.frame?.contact==='wick'?'The wick is in reach':'Aim for the brass bowl');
+    else if(clock-handCamera.released<2.29)call='Watch the wick';
+    else call=sayKey('F','Match',q.sparks?'Adjust your aim and try again':'Strike a match');
+ }else{
+    obj=k+' of 3 passes';
+    if(k===0)call=sayKey('W','Up','Fly straight ahead');
+    else if(P.z>96&&padUI)call=k===1?'Lean left on the stick':'Lean right on the stick';
+    else if(P.z>96)call=k===1?sayKey('W + A','Up left','Lean left'):sayKey('W + D','Up right','Lean right');
+    else call=sayKey('W','Up','Straighten out');
+ }
+ return {obj,call};
+}
+
 /* Keep the adventure in one slot. Daily attempts and trial sessions never replace it. */
 let saveT=0, lastSaved=false, pendingFestival=0;
 const saveDesk=makeSaveDesk(store);
@@ -33550,7 +34548,7 @@ function loadRun(s){
 }
 function saveStamp(n){
  const s=saved();if(!s)return;
- if(!s.book.stamps.includes(n)){s.book.stamps.push(n);saveDesk.write(s);}
+ if(markTrial(n,s.book))saveDesk.write(s);
 }
 function setText(id,t){const e=$(id);if(e.textContent!==t)e.textContent=t;}
 const niceRegion=()=>airborneShoal?'Above the island':isHeronZone()?'Pale Finch':REGION(P.x,P.y,P.z).replace(/^the /,'The ');
@@ -33696,13 +34694,18 @@ function guidance(dt){
  let target=trackedPoint(),obj='',cap='',call='',icon=m?String(MAIL.indexOf(m)+1):'✦';
  const sayKey=(k,t,action)=>`<kbd>${key(k,t)}</kbd> ${action}`;
  const jump=()=>sayKey('Space','Jump','Jump');
+ if(touchUI){
+    show('pPage',!!(facingBook()&&facingTransit()&&P.match<=0));
+    $('pPage').classList.toggle('blue',!!journal.pages.home);
+ }
  if(passage){$('pRun').classList.remove('swooping','gold');$('taskHint').classList.remove('catching','golden');show('pRoll',false);show('pCast',false);return guideCall(passage,dt,sayKey);}
  const page=isHeronZone()?pageView(unsent,sayKey):null;
  if(page)({target,obj,cap,call,icon}=page);
  else if(trial){
   target=null;
   cap=trial.name;obj=`${trip.gate} / ${trial.gates.length}   ·   ${fmtTime(clock)}`;
-  if(trip.trial===1)call=sayKey('W + Space','Move + Jump','Jump to the gold seal');
+  if(trial.fold)({call,obj}=foldGuide(trial,sayKey,obj));
+  else if(trip.trial===1)call=sayKey('W + Space','Move + Jump','Jump to the gold seal');
   else if(trip.trial===2)call=P.state==='ground'?jump():P.state==='glide'?'Let the current carry you':sayKey('Space','Open','Open your letter');
   else if(clock<3)call=sayKey('W A D','Move','Steer through the hoops');
  }else{
@@ -33713,6 +34716,9 @@ function guidance(dt){
   if(thread&&trip.focus==='spindle'&&P.state==='climb')target=null;
   if(!adv){cap='Daily ascent';obj=fmtTime(STAT.t);}
   else if(trip.focus==='road'){cap='The Long Fold';obj='Follow the gold swallow';}
+  else if(target?.type==='facing'){
+    cap='Facing Pages  ·  '+target.icon;obj=target.title+(target.sky?'  ·  '+Math.round(target.y)+' m up':'');icon=target.icon;
+  }
   else if(target?.type==='rain'){cap='The Rain Letters  ·  '+rainCount()+'/3';obj=target.title;icon=target.icon;}
   else if(trip.focus==='mark'&&target){cap='Your pin';obj=target.title;icon='×';}
   else if(target?.type&&placeById(trip.focus)){cap=target.type==='court'?'Guardian post':target.type==='silk'?'Kite run':'Landmark';obj=target.title;icon=target.icon;}
@@ -33784,6 +34790,7 @@ function guidance(dt){
    const contact=stitchAim.frame?.contact;
    const aimingForThread=distanceTo(P,DOGEAR)<14&&!ROPES[0].cut;
    call=contact==='string'?sayKey('F','Throw','Send a spark to the string'):
+     contact==='wick'?sayKey('F','Throw','Reach the wick through the page'):
      contact==='thorn'?sayKey('F','Throw','Set the thorns alight'):
      contact==='damp'?'Those thorns are still wet':
      contact==='water'?'Water puts out your match':
@@ -33844,6 +34851,9 @@ function guidance(dt){
   else if(adv&&Math.hypot(P.x,P.z)<232&&airReady()&&!said.nightjar&&clock>4&&noteT<=0&&sayT<=0&&P.state==='ground'&&!P.carry&&pendingFestival<=0){
     said.nightjar=1;say(key('M  ·  Flights. The Nightjar now carries you to lit homes.','Choose Flights on the map to visit lit homes.'),5);
   }
+  else if(adv&&facingBook()&&!journal.pages.home&&!said.pages&&clock>78&&clock<108&&sayT<=0&&P.state==='ground'){
+    said.pages=1;sayLast='pages';say(facingHand()+' places a doorway. Open Facing Pages on the map for a first flight.',4.7);
+  }
   else if(adv&&Math.hypot(P.x,P.z)<232&&!said.duelNotice&&clock>48&&clock<72&&sayT<=0&&!Object.keys(journal.duels).length&&P.state==='ground'){
     said.duelNotice=1;say(key('M  ·  Open Duels to learn a new skill.','Open Duels in the map to learn a new skill.'),4);
   }
@@ -33885,7 +34895,7 @@ function guidance(dt){
  if((sayLast==='open'&&P.state==='glide')||(sayLast==='onfire'&&!P.burning)||canDouse()||(atReed()||overRoost()||canSetSail()||isSailing()||hasEmbers())&&['swim','open','hotair','lift','climb'].includes(sayLast)){
     $('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';
  }
- if(sayT>0&&call){if(local||atStormBell()||atDiveBell()||(nearLaunch()&&!['nomatch','damp','rainmatch','fizzle','windSight'].includes(sayLast))||activeDelivery()||sayLast==='lit'&&P.match>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;}else call='';}
+ if(sayT>0&&call){if(sayLast!=='pages'&&(local||atStormBell()||atDiveBell()||(nearLaunch()&&!['nomatch','damp','rainmatch','fizzle','windSight'].includes(sayLast))||activeDelivery()||sayLast==='lit'&&P.match>0)){$('say').classList.remove('on');$('say').textContent='';sayT=0;}else call='';}
  if(bellFooting()&&canRingBell()&&bellPhase()>=-bellLate){
     // The grate and other context prompts must give way to the beat.
     if(sayT>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';}
@@ -34943,7 +35953,9 @@ function chart(){
  const places=currentLayer==='places',flights=currentLayer==='air';
  if(flights)chartFlights(pin,path);
  else if(sea)chartStations(pin,path,V,map,c);
- else if(places){
+ else if(currentLayer==='facing'){
+   pin('lamp',LAMP,'✦','#315266',true);
+ }else if(places){
    if(isAdventure())for(const q of silkPoints){
       const r=q.run,pts=silkPaths[r].segments.map(v=>[v.x,v.z]);
       const width=q.id===trip.focus?7:4;
@@ -34971,6 +35983,7 @@ function chart(){
    pin('lamp',LAMP,'✦',STAT.done?'#ae6720':'#222c49');
    MAIL.forEach((m,i)=>pin(m.id,mapGoal(m.id),completed(m.id)?'✓':String(i+1),completed(m.id)?'#166358':sealColor(m)));
  }
+ if(!flights&&!sea&&facingBook())facingPins(path,pin);
  if(trip.pin&&!flights)pin('mark',trip.pin,'×','#ad2719');
  if(!flights&&!atlasPins.some(e=>e.id===trip.focus)){
    const q=mapGoal();
@@ -35035,10 +36048,14 @@ function chartLegend(){
  setText('pinHelp',flights?'Choose a lit address for your flight.':pin?pin.title+'  ·  '+pin.detail:padUI?'Y to mark a spot · LT / RT to zoom':'Tap the map to mark a spot. Use + to zoom.');
  if(flights){flightLegend();return;}
  if(currentLayer==='sea'){tideLegend();return;}
+ if(currentLayer==='facing'){facingLegend(icon);return;}
  let heading=niceRegion(),mission='',rows='';
  if(trip.focus==='mark'&&pin){
    heading=pin.title;
    mission='Your pin is '+spotMeters(pin)+' away. The compass will point to it when you resume.';
+ }else if(dest?.type==='facing'){
+   heading=dest.title;
+   mission=pageLead(dest);
  }else if(dest?.type==='rain'){
    heading=dest.title;
    mission=dest.lead;
@@ -35056,6 +36073,7 @@ function chartLegend(){
    mission=completed(m.id)?m.reply:inBag(m.id)&&!adv?'This letter adds a pleat to your stamina strip.':inBag(m.id)?'Take the letter to the red postbox by the '+m.recipient.toLowerCase()+' at '+m.place+'.':m.clue;
  }else mission=STAT.done?journal.seen?'You brought the light home. The whole island is yours to explore.':'The lamp is lit. Return the remaining letters to fill the lantern hooks.':'Follow the dotted trail, climb the cliffs or ride hot air to the summit. Light the lamp at the top.';
  if(pin)rows+=pinRow('mark',icon('×','#ad2719'),'Your pin',spotMeters(pin));
+ if(places&&facingBook())rows+=facingRow(icon);
  if(places){
    const list=[nearBy(refillPoints),nearBy(balloonPoints),...(adv?[stormBell,diveBell,...silkPoints]:[]),...crossingPoints,...(adv?watchPoints:[])];
    if(place&&!list.includes(place))list.unshift(place);
@@ -35067,6 +36085,7 @@ function chartLegend(){
  }else{
    rows+=pinRow('lamp','<i class="seal">✦</i>','Summit lamp',STAT.done?'Lit':spotMeters(LAMP));
    if(!STAT.done)rows+=pinRow('road','<i class="seal guideDie"><svg><use href="#iPlane"/></svg></i>','Follow the trail',trip.focus==='road'?'Following':'Guide');
+   if(facingBook())rows+=facingRow(icon);
    if(adv&&canGoBelow())rows+='<button data-dive="yes" class="waterSlip">'+icon('◉','#145d72')+
      '<span>The Underprint</span><b>'+(journal.deep?'Dive again':'Dive')+'</b></button>';
    if(adv&&canGoBelow())rows+='<button data-turn="yes" class="waterSlip">'+icon('∞','#97452c')+
@@ -35082,7 +36101,8 @@ function chartLegend(){
 }
 function redrawChart(){chart();chartLegend();}
 function selectLayer(k){
- if(!['quest','places','air','sea'].includes(k)||k==='sea'&&!tideOpen())return;
+ if(k==='facing'&&!facingBook())return;
+ if(!['quest','places','air','sea','facing'].includes(k)||k==='sea'&&!tideOpen())return;
  if(k==='air'&&!isAdventure())return;
  mapPress=mapCursor=null;
  if(k==='air')chooseFlight();
@@ -35093,7 +36113,7 @@ function selectLayer(k){
 }
 function openChart(){
  chartView=mapWindow();mapPress=mapCursor=null;
- selectLayer(tideOpen()&&(offshore()||oceanMark(mapGoal()))?'sea':placeById(trip.focus)?'places':'quest');
+ selectLayer(tideOpen()&&(offshore()||oceanMark(mapGoal()))?'sea':pageAddress()?'facing':placeById(trip.focus)?'places':'quest');
 }
 function setChartZoom(direction,point){
  const levels=[1,1.83,3.5],i=levels.indexOf(chartView.zoom),z=levels[clamp(i+direction,0,2)];
@@ -35162,6 +36182,71 @@ atlasCanvas.addEventListener('keydown',e=>{
  else return;
  e.preventDefault();e.stopPropagation();
 });
+
+/* On the map the broken red / blue line is a link, separate from
+   Tuck's solid route. It never counts toward the distance walked. */
+function facingPins(path,pin){
+ const a=pageAddress('red-page'),b=pageAddress('blue-page');
+ if(!a)return;
+ if(b){
+    const coords=[[a.x,a.z],[b.x,b.z]];
+    path(coords,'#fff6ce9d',7);
+    path(coords,a.ink,4,[5,17]);
+    path(coords.slice().reverse(),b.ink,3,[1,15]);
+ }
+ for(const p of [a,b])if(p)pin(p.id,p,p.icon,p.ink);
+}
+function pageLead(q){
+ const blue=q.id==='blue-page',other=pageAddress(blue?'red-page':'blue-page');
+ if(!other)return 'Travel 12 metres from here. Press '+facingHand()+' to put the blue page in front of you.';
+ return (q.sky?'Glide':'Step')+' through to '+cornerName(other)+
+   (other.sky?', '+Math.round(other.y)+' metres up.':'.')+' The way back stays open.';
+}
+function facingRow(icon){
+ const q=journal.pages;
+ const label=q.far?Math.round(facingSpan(q.home,q.far))+' m':q.home?'Place blue':'Try a portal';
+ return '<button data-fold="open">'+icon('↔','#a33024')+'<span>Facing Pages</span><b>'+label+'</b></button>';
+}
+function facingLegend(icon){
+ const q=journal.pages,hand=facingHand();
+ const btn=(op,i,text,tail)=>'<button data-fold="'+op+'">'+i+'<span>'+text+'</span><b>'+tail+'</b></button>';
+ const a=pageAddress('red-page'),b=pageAddress('blue-page'),spot=pageAddress();
+ setText('where','Facing Pages');
+ setText('mission',spot?pageLead(spot):!a?
+   'Face open land or sky. Press '+hand+' for red. Travel 12 metres and press again for blue. Step through either page.':
+   !b?'Move 12 metres from red. Press '+hand+' on foot or in flight to open the other side.':
+   'Walk, glide or throw a match through either page. Press '+hand+' to move blue.'+(padUI||touchHints()?'':' N closes both.'));
+ let rows=btn('start',icon('↗','#326075'),'The Sky Post',ownsTrial(3)?'Fly again':'First flight');
+ if(facingPrize()&&facingTransit()){
+    rows+=btn('sky',icon('↟','#38608b'),a?'Send blue to Sky Post':'Open a page to Sky Post','46 m up');
+ }
+ for(const p of [a,b])if(p)rows+=pinRow(p.id,icon(p.icon,p.ink),p.title+(p.sky?'  ·  sky':''),spotMeters(p));
+ if(facingTransit())rows+=btn('place',icon(a?'II':'I',a?'#205776':'#af3823'),
+    b?'Move blue here':a?'Place blue here':'Place red here',hand);
+ if(a)rows+=btn('close',icon('×','#922e21'),b?'Fold both away':'Fold red away',padUI||touchHints()?'Close':'N');
+ if(q.walk||q.fly||q.sparks)rows+='<div class="pageTotals">'+q.walk+' on foot  ·  '+q.fly+' in flight  ·  '+q.sparks+' sparks'+
+    (q.longest?'<br>Longest crossing  '+q.longest+' m':'')+'</div>';
+ rows+=btn('trials',icon('✦','#135568'),'More challenges','Trials');
+ rows+=btn('back',icon('←','#244757'),'Back to Journey','Map');
+ $('legend').innerHTML=rows;
+ setText('saveStatus','The Sky Post is a practice flight. Return to the same spot in your adventure afterward.');
+}
+function useFacingDesk(b){
+ if(!facingBook()||mode!=='pause')return;
+ switch(b.dataset.fold){
+   case 'start':selectTrial(3);return;
+   case 'trials':openJournal('trials');if(padUI)padFocus($('trials').querySelector('[data-launch="3"]'));return;
+   case 'sky':resume();postInSky(CAM.yaw);return;
+   case 'place':resume();turnFacing(false);return;
+   case 'close':stampPage(true);saveRun();redrawChart();break;
+   case 'back':selectLayer('quest');break;
+   case 'open':selectLayer('facing');break;
+   default:return;
+ }
+ const first=$('legend').querySelector('[data-fold]');
+ if(padUI)padFocus(first);
+ else first?.focus({preventScroll:true});
+}
 
 /* A chart printed from the current hinge transforms. The drawing is an
    oblique projection. Redrawing it after a fold shows the change in reach. */
@@ -35473,12 +36558,12 @@ function openMail(){
  }).join('');
 }
 function openTrials(){
- $('trials').innerHTML=`<h3>Courier trials</h3><p>Earn a stamp for each short course. Return to your adventure at any time.</p>
+ $('trials').innerHTML=`<h3>Courier trials</h3><p>Earn a stamp on each course. The three Facing Pages stamps let you call the Sky Post from anywhere on the island.</p>
  <div class="courses">${TRIALS.map((t,i)=>`<article>
- <div class="print stamp${i} ${journal.stamps.includes(i)?'cleared':''}"><svg><use href="#${['iPlane','iWind','iBook'][i]}"/></svg></div>
- <span class="cap">${journal.stamps.includes(i)?'Stamp earned':t.subject}</span>
+ <div class="print stamp${i} ${ownsTrial(i)?'cleared':''}"><svg><use href="#${['iPlane','iWind','iBook','iArch','iSpark','iOrbit'][i]}"/></svg></div>
+ <span class="cap">${ownsTrial(i)?'Stamp earned':t.subject}</span>
  <h3>${t.name}</h3><p>${t.rule}</p>
- <button class="alt" data-launch="${i}">${journal.stamps.includes(i)?'Try again':'Enter trial'}</button></article>`).join('')}</div>${canUseGifts()?swoopNote():''}`;
+ <button class="alt" data-launch="${i}">${ownsTrial(i)?'Try again':'Enter trial'}</button></article>`).join('')}</div>${canUseGifts()?swoopNote():''}`;
 }
 function openJournal(name){
  if((paperBird.borrowed||airborneShoal)&&name!=='settings')name='wingPage';
@@ -35545,6 +36630,7 @@ function track(id){
 $('pause').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab)openJournal(b.dataset.tab);
+ if(b.dataset.fold)useFacingDesk(b);
  if(b.hasAttribute('data-finch'))useWingJournal(b);
  if(b.dataset.layer)selectLayer(b.dataset.layer);
  if(b.dataset.pin){
@@ -37440,6 +38526,10 @@ function prepScene(){
  POSE.ph=POSE.cph=POSE.sq=0;for(const k of jointKeys)POSE.a[k]=0;
  closeFolds();scarf.dir=.41;scarf.fall=-.27;
  Object.assign(CAM,{silk:0,castAim:0,cliff:0,silver:0,descent:0,cant:0,flyleaf:trip.trial<0&&horiz(P,GRATE)<7&&P.z>185?1:0,tx:P.x,ty:P.y+1.4,tz:P.z,yaw:P.yaw,pitch:trip.trial===1?-.43:trip.trial<0&&horiz(P,GRATE)<14?.125:-.16,dist:6.6,want:6.6,idle:0,fov:58});
+ if(facingTrial()){
+    CAM.pitch=IN.pitch;CAM.dist=CAM.want=facingTrial()==='spark'?5.27:6.7;
+ }
+ facingPass=null;
  if(trip.trial===2){CAM.pitch=.53;CAM.want=3.25;CAM.dist=3.25;}
  camera.clearViewOffset();camera.fov=58;camera.updateProjectionMatrix();
  IN.cam=CAM.yaw;letter.open=+(P.state==='glide');growth.fill(1);printPage();drawPlants(true);paintState(1);
@@ -37489,8 +38579,8 @@ function selectTrial(n){
  resetRun();freshJournal();prepareTrial(n);prepScene();
  switchTo('course');moveCamera(1);draw(.016);
  const t=TRIALS[n];
- setText('courseStamp','Courier trial  ·  '+(n+1)+' of 3');setText('courseName',t.name);
- setText('courseRule',t.rule);setText('raceOn','Start trial');$('raceOn').focus();
+ setText('courseStamp',t.fold?'Facing Pages  ·  '+(n-2)+' of 3':'Courier trial  ·  '+(n+1)+' of 3');setText('courseName',t.name);
+ setText('courseRule',t.rule);setText('raceOn','Start trial');show('nextLeaf',false);$('raceOn').focus();
 }
 onGate=n=>{sfx('pick');puff(P.x,P.y+1.2,P.z,17,'star');};
 onFinishTrial=ok=>{
@@ -37500,8 +38590,13 @@ onFinishTrial=ok=>{
  const t=TRIALS[trip.trial];
  setText('courseStamp',ok?'Stamp earned  ·  '+fmtTime(clock):'Try again  ·  '+trip.gate+' of '+t.gates.length);
  setText('courseName',ok?t.name+' complete':'A missed fold');
- setText('courseRule',ok?'Your stamp is in the journal. The island is just as you left it.':t.rule);
- setText('raceOn','Retry');(ok?$('backFromRace'):$('raceOn')).focus();
+ const next=ok&&t.fold&&trip.trial+1<TRIALS.length;
+ const prize=ok&&t.fold&&facingPrize(saved()?.book);
+ setText('courseRule',ok?prize?'The twin arches are on your glider. Open Facing Pages on the map to send blue to the Sky Post.':
+   'Your stamp is in the journal. The island is just as you left it.':trip.slip?.wrong||t.rule);
+ show('nextLeaf',!!next);
+ setText('raceOn',ok&&t.fold?(t.fold==='spark'?'Throw again':'Fly again'):'Retry');
+ (next?$('nextLeaf'):ok?$('backFromRace'):$('raceOn')).focus();
 };
 function leaveTrial(){begin(true);}
 function startFilm(name){
@@ -37642,6 +38737,7 @@ $('skipScene').onclick=()=>sendingReply()?finishReply():airborneShoal?skipWingRi
 $('watchRoute').onclick=beginRouteFilm;$('postReturn').onclick=endRouteFilm;
 $('roll').onclick=toggleReel;$('seek').oninput=e=>seekRoute(+e.target.value/1000);
 $('imageClose').onclick=()=>$('imageView').close();
+$('nextLeaf').onclick=()=>{if(trip.result&&facingTrial()&&trip.trial+1<TRIALS.length)selectTrial(trip.trial+1);};
 $('raceOn').onclick=()=>{
  if(trip.result!==null)selectTrial(trip.trial);
  trip.armed=true;resume();
@@ -42566,7 +43662,7 @@ const PAD_LIST=[
  ['Left stick','move, sail or climb'],['Right stick','turn the camera'],['A','jump, then open or fold the letter'],
  ['X','strike a match, throw'],['Y','pick up, deliver or launch the skiff'],['B','let go, put out fire, roll in flight or ring Bellstep'],
  ['B · A','after the Typesetter, ring on foot and jump on gold'],['RT','sprint, dive or reel in · release on green to swoop off land'],['RB','catch a kite · A releases into a glide'],['LB','earned gift · Tailwind or Quillcut'],
- ['LT','wind sight'],['Press LS','look toward the marker'],['View','map, flights and trials'],['Menu','pause or resume'],['Press RS','photo mode · LT in a gliding photo opens the Wind Table'],
+ ['LT','wind sight'],['Press LS','look toward the marker'],['RT + LS','place a facing page · put both away on the map'],['View','map, flights and trials'],['Menu','pause or resume'],['Press RS','photo mode · LT in a gliding photo opens the Wind Table'],
  ['Menus','D-pad to move, A to choose, B to return. LB / RB turn pages. Right stick scrolls.']
 ];
 const PAD_COMBAT=[['Left stick','Move and circle'],['A','Roll through a hit'],['X','Hold for a combo'],['Y','Heavy cut'],['LB','Gust at full blue bar'],['B','Use a patch']];
@@ -42856,7 +43952,10 @@ function useController(f,dt,first=false){
  if(mode!=='play')return;
  if(tap&(PAD.menu|PAD.view)){pause(tap&PAD.view?'atlas':'settings');return;}
  if(tap&PAD.rs){enterPhoto();return;}
- if(tap&PAD.ls)faceMarker();
+ if(tap&PAD.ls){
+    if(f.run&&facingBook())turnFacing(false);
+    else faceMarker();
+ }
  if(ok)IN.jump=1;
  if(tap&PAD.x)IN.use=1;
  if(tap&PAD.b){
@@ -43015,7 +44114,7 @@ addEventListener('keydown', e => {
   }
   if(e.target.matches('textarea,input')&&e.code!=='Escape')return;
   const escKey=e.code==='Escape',journalKey=e.code==='KeyM',ok=e.code==='Space'||e.code==='Enter';
-  if(mode==='dispatch'&&(ok||escKey||KEY[e.code]||['KeyM','KeyV','KeyP','KeyF','KeyE','KeyR','KeyJ','KeyQ','KeyC','KeyX','KeyZ','KeyT'].includes(e.code))){
+  if(mode==='dispatch'&&(ok||escKey||KEY[e.code]||['KeyM','KeyV','KeyP','KeyF','KeyE','KeyR','KeyJ','KeyQ','KeyC','KeyX','KeyZ','KeyT','KeyB','KeyN'].includes(e.code))){
     e.preventDefault();if(e.repeat)return;
     finishDispatch();if(ok||escKey)return;
   }
@@ -43040,6 +44139,9 @@ addEventListener('keydown', e => {
   if(e.code==='KeyT'&&mode==='play'){if(!e.repeat)toggleWindSight();e.preventDefault();return;}
   if(e.code==='KeyG'&&mode==='play'){if(!e.repeat)faceMarker();e.preventDefault();return;}
   if(mode==='photo'){if(KEY[e.code])down.add(KEY[e.code]);return;}
+  if(e.code==='KeyB'||e.code==='KeyN'){
+    e.preventDefault();if(!e.repeat)turnFacing(e.code==='KeyN');return;
+  }
   if(touchUI&&!TOUCHY&&store.get('deckle-touch')!==true)setTouch(false);
   if (KEY[e.code]) { down.add(KEY[e.code]); e.preventDefault(); } if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; } if (e.code === 'Space') { IN.jump = 1; e.preventDefault(); } else if (e.code === 'KeyE') IN.grab = 1; else if(e.code==='KeyX')IN.cast=1; else if(e.code==='KeyZ')IN.roll=1; else if(e.code==='KeyR')IN.gust=1; else if(e.code==='KeyJ')IN.slash=1; else if (e.code === 'KeyF') IN.use = 1; else if (e.code === 'KeyQ' || e.code === 'KeyC') IN.drop = 1;
 });
@@ -43075,6 +44177,9 @@ $('stick').addEventListener('pointermove', e => { if (e.pointerId === stick.id) 
 canvas.addEventListener('pointerdown', e => { if(mode==='dispatch'){finishDispatch();e.preventDefault();return;} if(weaving()&&mode==='play')return; if(mode==='duel'&&e.pointerType==='touch'&&!touchUI)setTouch(true);if(e.pointerType==='mouse'||(mode!=='play'&&mode!=='photo'))return; if (!touchUI) setTouch(true); if (look.id === null) { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; } }); canvas.addEventListener('pointermove', e => { if (e.pointerId !== look.id) return; turn(e.clientX - look.x, e.clientY - look.y, .0062); look.x = e.clientX; look.y = e.clientY; }); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => { if (e.pointerId === look.id) look.id = null; });
 for (const [id, k] of [['pJump', 'jump'], ['pUse', 'use'], ['pGrab', 'grab'], ['pDrop', 'drop'],['pCast','cast'],['pRoll','roll']]) { const b = $(id); b.addEventListener('pointerdown', e => { IN[id==='pRoll'&&bellFooting()?'drop':k] = 1; b.classList.add('dn'); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); }
 { const b = $('pRun'); b.addEventListener('pointerdown', e => { runLatch = !runLatch; b.classList.toggle('dn', runLatch); e.preventDefault(); }); }
+$('pPage').addEventListener('pointerdown',e=>{
+ if(mode==='play'){turnFacing(false);e.preventDefault();}
+});
 $('pGift').addEventListener('pointerdown',e=>{if(mode==='play'){IN[P.state==='glide'?'gust':'slash']=1;e.preventDefault();}});
 function readHands(dt) {
   const pad=controller.frame;
@@ -43174,6 +44279,7 @@ function moveCamera(dt) {
   }
   silkComposition();
   frameThrow(dt,camera.position.x,y,z,CAM.tx-Math.sin(CAM.yaw)*.2,CAM.ty,CAM.tz-Math.cos(CAM.yaw)*.2);
+  if(facingPass)frameCrossing();
   if(sink&&Math.abs(CAM.cant)>.0004)camera.rotateZ(CAM.cant);
   TK.root.visible = TK.root.visible && CAM.dist > 1.1;
 }

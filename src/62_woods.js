@@ -84,12 +84,12 @@ function pushTree(mesh,tree){
  mesh.instanceMatrix.array.set(tree.matrix,i*16);
  mesh.fx.array.set(tree.fx,i*4);
 }
-function placeTrees(){
+function placeTrees(lens=camera){
  canopyMotion.value=CALM?.16:1;
  canopyLens.value=mode==='play'||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1+letter.open:0;
- camera.updateMatrixWorld();
- treeClip.setFromProjectionMatrix(treeMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
- const p=camera.position,range=(TOUCHY?42:60)*Q.far;
+ lens.updateMatrixWorld();
+ treeClip.setFromProjectionMatrix(treeMatrix.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse));
+ const p=lens.position,range=(TOUCHY?42:60)*Q.far;
  const sunFocus=sun.target.position;
  for(const {trees,tips,members} of woodland){
    trees.count=tips.count=0;
@@ -113,6 +113,7 @@ function placeTrees(){
 function renderWorld(stormTime=null){
  U.uTideClock.value=(stormTime??(mode==='title'?U.uTime.value:clock))%swellCycle;
  U.uTideScale.value=stormTime==null?tideHeave(SKY.u,SKY.rain):1.24;
+ if(renderPages())return;
  placeTrees();
  placeIsles();
  renderer.render(scene,camera);

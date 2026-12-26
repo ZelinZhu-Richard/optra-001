@@ -22,7 +22,7 @@ addEventListener('keydown', e => {
   }
   if(e.target.matches('textarea,input')&&e.code!=='Escape')return;
   const escKey=e.code==='Escape',journalKey=e.code==='KeyM',ok=e.code==='Space'||e.code==='Enter';
-  if(mode==='dispatch'&&(ok||escKey||KEY[e.code]||['KeyM','KeyV','KeyP','KeyF','KeyE','KeyR','KeyJ','KeyQ','KeyC','KeyX','KeyZ','KeyT'].includes(e.code))){
+  if(mode==='dispatch'&&(ok||escKey||KEY[e.code]||['KeyM','KeyV','KeyP','KeyF','KeyE','KeyR','KeyJ','KeyQ','KeyC','KeyX','KeyZ','KeyT','KeyB','KeyN'].includes(e.code))){
     e.preventDefault();if(e.repeat)return;
     finishDispatch();if(ok||escKey)return;
   }
@@ -47,6 +47,9 @@ addEventListener('keydown', e => {
   if(e.code==='KeyT'&&mode==='play'){if(!e.repeat)toggleWindSight();e.preventDefault();return;}
   if(e.code==='KeyG'&&mode==='play'){if(!e.repeat)faceMarker();e.preventDefault();return;}
   if(mode==='photo'){if(KEY[e.code])down.add(KEY[e.code]);return;}
+  if(e.code==='KeyB'||e.code==='KeyN'){
+    e.preventDefault();if(!e.repeat)turnFacing(e.code==='KeyN');return;
+  }
   if(touchUI&&!TOUCHY&&store.get('deckle-touch')!==true)setTouch(false);
   if (KEY[e.code]) { down.add(KEY[e.code]); e.preventDefault(); } if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; } if (e.code === 'Space') { IN.jump = 1; e.preventDefault(); } else if (e.code === 'KeyE') IN.grab = 1; else if(e.code==='KeyX')IN.cast=1; else if(e.code==='KeyZ')IN.roll=1; else if(e.code==='KeyR')IN.gust=1; else if(e.code==='KeyJ')IN.slash=1; else if (e.code === 'KeyF') IN.use = 1; else if (e.code === 'KeyQ' || e.code === 'KeyC') IN.drop = 1;
 });
@@ -82,6 +85,9 @@ $('stick').addEventListener('pointermove', e => { if (e.pointerId === stick.id) 
 canvas.addEventListener('pointerdown', e => { if(mode==='dispatch'){finishDispatch();e.preventDefault();return;} if(weaving()&&mode==='play')return; if(mode==='duel'&&e.pointerType==='touch'&&!touchUI)setTouch(true);if(e.pointerType==='mouse'||(mode!=='play'&&mode!=='photo'))return; if (!touchUI) setTouch(true); if (look.id === null) { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; } }); canvas.addEventListener('pointermove', e => { if (e.pointerId !== look.id) return; turn(e.clientX - look.x, e.clientY - look.y, .0062); look.x = e.clientX; look.y = e.clientY; }); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => { if (e.pointerId === look.id) look.id = null; });
 for (const [id, k] of [['pJump', 'jump'], ['pUse', 'use'], ['pGrab', 'grab'], ['pDrop', 'drop'],['pCast','cast'],['pRoll','roll']]) { const b = $(id); b.addEventListener('pointerdown', e => { IN[id==='pRoll'&&bellFooting()?'drop':k] = 1; b.classList.add('dn'); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); }
 { const b = $('pRun'); b.addEventListener('pointerdown', e => { runLatch = !runLatch; b.classList.toggle('dn', runLatch); e.preventDefault(); }); }
+$('pPage').addEventListener('pointerdown',e=>{
+ if(mode==='play'){turnFacing(false);e.preventDefault();}
+});
 $('pGift').addEventListener('pointerdown',e=>{if(mode==='play'){IN[P.state==='glide'?'gust':'slash']=1;e.preventDefault();}});
 function readHands(dt) {
   const pad=controller.frame;
@@ -181,6 +187,7 @@ function moveCamera(dt) {
   }
   silkComposition();
   frameThrow(dt,camera.position.x,y,z,CAM.tx-Math.sin(CAM.yaw)*.2,CAM.ty,CAM.tz-Math.cos(CAM.yaw)*.2);
+  if(facingPass)frameCrossing();
   if(sink&&Math.abs(CAM.cant)>.0004)camera.rotateZ(CAM.cant);
   TK.root.visible = TK.root.visible && CAM.dist > 1.1;
 }

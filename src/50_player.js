@@ -155,7 +155,9 @@ function stepPlayer(dt) {
   else if (P.match > 0 && P.state === 'ground' && P.speed < .5) P.yaw += angDiff(IN.cam, P.yaw) * (1 - Math.exp(-dt * 7)); // hold the flame out where you are looking
   P.speed = Math.hypot(P.vx, P.vz); bodyWeather(dt, depth, wLev); carryStep(); if(onSilkLine())checkSilk();
   if(trip.swoop?.fall)aimSwoop(P.air);
-  logStep(dt, x0, y0, z0); IN.jump = IN.drop = IN.grab = IN.use = 0;
+  logStep(dt, x0, y0, z0);
+  if(journal.pages?.far)stepFacing(x0,y0,z0);
+  IN.jump = IN.drop = IN.grab = IN.use = 0;
 }
 function bodyPushSoft() { const k = FEET.gy, a = FEET.gx, b = FEET.gz; bodyPush(); if (k > FEET.gy) { FEET.gy = k; FEET.gx = a; FEET.gz = b; } }
 

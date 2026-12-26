@@ -36,9 +36,26 @@ function swallowSeal(c){
  c.beginPath();c.fillStyle='#204652';c.arc(-24,-3,2.42,0,TAU);c.fill();
  c.restore();
 }
+function archSeal(c){
+ c.save();c.translate(PW-84,416);c.rotate(.143);
+ c.beginPath();c.arc(0,0,47,0,TAU);c.fillStyle='#233956';c.fill();
+ c.lineWidth=2;c.strokeStyle='#db8b1f';c.stroke();
+ for(let j=0;j<24;j++){
+    c.rotate(TAU/24);c.fillStyle=j%2?'#ffe1ac':'#ffe984';c.fillRect(-2,40,4,4);
+ }
+ for(const d of [-1,1]){
+    c.save();c.scale(d,1);c.beginPath();
+    c.moveTo(4,19);c.lineTo(4,-24);c.lineTo(15,-24);
+    c.lineTo(25,-15);c.lineTo(25,19);c.closePath();
+    c.fillStyle=d<0?'#f14a22':'#27a9ae';c.fill();c.lineWidth=2.5;c.strokeStyle='#fff5b8';c.stroke();
+    c.beginPath();c.moveTo(11,16);c.lineTo(11,-15);c.lineTo(18,-10);c.lineTo(18,16);
+    c.stroke();c.restore();
+ }
+ c.restore();
+}
 function printPage() {
   const c = page.getContext('2d'); c.fillStyle = '#fcf7ea'; c.fillRect(0, 0, PW, PH); airmail(c, PW, PH, 21); c.globalAlpha = .927; c.drawImage(islandPrint(PM), (PW - PM) / 2, (PH - PM) / 2); c.globalAlpha = 1; c.strokeStyle = 'rgba(110,80,50,.28)'; c.lineWidth = 2; for (const u of [1, 2, 3]) { c.beginPath(); c.moveTo(PW * u / 4, 18); c.lineTo(PW * u / 4, PH - 18); c.stroke(); } c.beginPath(); c.moveTo(18, PH / 2); c.lineTo(PW - 18, PH / 2); c.stroke();
-  c.fillStyle = '#2f938c'; c.fillRect(PW - 98, 36, 60, 74); c.fillStyle = '#fcf7ea'; c.fillRect(PW - 92, 42, 48, 62); c.fillStyle = '#d8402c'; c.beginPath(); c.moveTo(PW - 88, 96); c.lineTo(PW - 68, 50); c.lineTo(PW - 48, 96); c.fill(); c.fillStyle = 'rgba(35,49,79,.5)'; for (let i = 0; i < 4; i++) c.fillRect(38, 380 + i * 22, i === 3 ? 44 : 76, 4); if((isAdventure()||trip.swallow)&&journal.swoops.best>=3)swallowSeal(c);inked = 0; inkPage();pageTex.needsUpdate=true;
+  c.fillStyle = '#2f938c'; c.fillRect(PW - 98, 36, 60, 74); c.fillStyle = '#fcf7ea'; c.fillRect(PW - 92, 42, 48, 62); c.fillStyle = '#d8402c'; c.beginPath(); c.moveTo(PW - 88, 96); c.lineTo(PW - 68, 50); c.lineTo(PW - 48, 96); c.fill(); c.fillStyle = 'rgba(35,49,79,.5)'; for (let i = 0; i < 4; i++) c.fillRect(38, 380 + i * 22, i === 3 ? 44 : 76, 4); if((isAdventure()||trip.swallow)&&journal.swoops.best>=3)swallowSeal(c);if(isAdventure()&&facingPrize())archSeal(c);inked = 0; inkPage();pageTex.needsUpdate=true;
 }
 function inkPage() { if(inked>STAT.track.length){printPage();return;} const c = page.getContext('2d'); if (STAT.track.length > inked) { c.save(); c.translate((PW - PM) / 2, (PH - PM) / 2); inkRoute(c, PM, STAT.track, inked, STAT.track.length, 12,'#a61520'); c.restore(); inked = STAT.track.length; pageTex.needsUpdate = true; } }
 /* the ending's map, drawn a stretch at a time */

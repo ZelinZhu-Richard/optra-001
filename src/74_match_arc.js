@@ -44,7 +44,7 @@ function drawMatchArc(t){
     a.frame=matchFlight();
     a.since=clock;a.pitch=IN.pitch;a.yaw=IN.cam;a.at.set(P.x,P.y,P.z);
     const {contact,points}=a.frame;
-    const thread=contact==='string',hit=thread||contact==='thorn',wet=contact==='water'||contact==='damp';
+    const thread=contact==='string',hit=thread||contact==='thorn'||contact==='wick',wet=contact==='water'||contact==='damp';
     dots.material.color.setHex(hit?0xffd861:wet?0x9ce5ed:0xfff4c8);
     tip.position.fromArray(points.at(-1));
     a.brass.visible=hit;
@@ -65,10 +65,20 @@ function drawMatchArc(t){
     dots.setMatrixAt(i,matrix);
   }
   dots.instanceMatrix.needsUpdate=true;
-  tip.quaternion.copy(camera.quaternion);
+  // The marker faces the eye that will see it. Looking through an
+  // angled page bends the line of sight, and shortens its apparent length.
+  let eye=camera;
+  if(a.frame.via){
+     a.lenses??=[];
+     for(const [i,[from,to]]of a.frame.via.entries()){
+        const lens=a.lenses[i]??=new THREE.PerspectiveCamera();
+        eye=facingLens(from,to,eye,lens);
+     }
+  }
+  tip.quaternion.copy(eye.quaternion);
   a.timer.geometry.setDrawRange(0,6*Math.ceil(48*sat(P.match/9)));
   a.timer.material.color.setHex(P.match<1.83?0xff682b:0xfff4c0);
-  tip.scale.setScalar(clamp(tip.position.distanceTo(camera.position)*.082,.65,1.46));
+  tip.scale.setScalar(clamp(tip.position.distanceTo(eye.position)*.082,.65,1.46));
   a.brass.rotation.z=CALM?0:t*.9;
 }
 const handCamera={position:new THREE.Vector3(),target:new THREE.Vector3(),forward:new THREE.Vector3(),
@@ -86,7 +96,7 @@ function afterThrow(){
   const h=handCamera;
   if(clock<h.released || P.match>0 || mode!=='play' || P.fade>0 || P.state!=='ground') h.released=-10;
   const t=clock-h.released;
-  if(t>3||h.pitch<=.35||CALM)return;
+  if(t>3||h.pitch<=.35||CALM||facingTrial()==='spark')return;
   // Settle on the falling parcel. Manual camera input takes over immediately.
   const target=h.thread?.083:.205;
   CAM.pitch=lerp(h.pitch,target,ss(h.thread?.8:.61,h.thread?2.87:1.72,t));
@@ -97,8 +107,9 @@ function afterThrow(){
 function frameThrow(dt,x,y,z,tx,ty,tz){
   const a=stitchAim;
   const highLook=mode==='play'?ss(.218,.64,CAM.pitch)*(1-(CAM.cliff||0)*.94):0;
+  const spark=mode==='play'&&facingTrial()==='spark';
   const follow=mode==='play'?1-ss(.16,.71,clock-handCamera.released):0;
-  a.weight=damp(a.weight,wantsAim()?1:Math.max(highLook,follow),CALM?30:9,dt);
+  a.weight=damp(a.weight,wantsAim()?1:spark?Math.max(.86,follow):Math.max(highLook,follow),CALM?30:9,dt);
   if(a.weight<.001){a.weight=0;return;}
   const u=a.weight,sp=Math.sin(CAM.pitch);
   const sy=Math.sin(CAM.yaw),cy=Math.cos(CAM.yaw);
@@ -122,5 +133,23 @@ function frameThrow(dt,x,y,z,tx,ty,tz){
   const reach=Math.cos(angle)*6.7;
   forward.set(hx-sy*reach,hy+Math.sin(angle)*6.7,hz-cy*reach);
   target.set(tx,ty,tz).lerp(forward,u);
+  if(spark)frameWick(target);
   camera.lookAt(target);
+}
+
+/* After a long-distance throw, follow the ember far enough past Tuck's
+   shoulder to see the bowl light. All of the camera motion remains on
+   the near shore. A hand on the camera takes priority over the shot. */
+function frameWick(target){
+ const t=clock-trip.slip.crossed;
+ if(CALM||t<0||t>3.52||clock-handCamera.released>4||P.match>0||P.state!=='ground')return;
+ const q=journal.pages,offset=facingLocal(q.home,P.x,P.y,P.z);
+ if(Math.abs(offset.u)>1.12||offset.d<2.24||offset.d>6.8)return;
+ const lit=!!trip.slip.finish;
+ const f=ss(0,1.33,t)*(1-ss(lit?3:1.73,lit?3.52:2.67,t));
+ if(!f)return;
+ const focus=throughPage(q.far,q.home,LAMP),eye=facingWorld(q.home,1.9-.53*f,2.27+.63*f,1.67);
+ camera.position.lerp(eye,f);
+ focus.y+=.31+ss(.6,1.72,t)*.47;
+ target.lerp(focus,f);
 }

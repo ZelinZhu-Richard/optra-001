@@ -63,7 +63,9 @@ function chart(){
  const places=currentLayer==='places',flights=currentLayer==='air';
  if(flights)chartFlights(pin,path);
  else if(sea)chartStations(pin,path,V,map,c);
- else if(places){
+ else if(currentLayer==='facing'){
+   pin('lamp',LAMP,'✦','#315266',true);
+ }else if(places){
    if(isAdventure())for(const q of silkPoints){
       const r=q.run,pts=silkPaths[r].segments.map(v=>[v.x,v.z]);
       const width=q.id===trip.focus?7:4;
@@ -91,6 +93,7 @@ function chart(){
    pin('lamp',LAMP,'✦',STAT.done?'#ae6720':'#222c49');
    MAIL.forEach((m,i)=>pin(m.id,mapGoal(m.id),completed(m.id)?'✓':String(i+1),completed(m.id)?'#166358':sealColor(m)));
  }
+ if(!flights&&!sea&&facingBook())facingPins(path,pin);
  if(trip.pin&&!flights)pin('mark',trip.pin,'×','#ad2719');
  if(!flights&&!atlasPins.some(e=>e.id===trip.focus)){
    const q=mapGoal();
@@ -155,10 +158,14 @@ function chartLegend(){
  setText('pinHelp',flights?'Choose a lit address for your flight.':pin?pin.title+'  ·  '+pin.detail:padUI?'Y to mark a spot · LT / RT to zoom':'Tap the map to mark a spot. Use + to zoom.');
  if(flights){flightLegend();return;}
  if(currentLayer==='sea'){tideLegend();return;}
+ if(currentLayer==='facing'){facingLegend(icon);return;}
  let heading=niceRegion(),mission='',rows='';
  if(trip.focus==='mark'&&pin){
    heading=pin.title;
    mission='Your pin is '+spotMeters(pin)+' away. The compass will point to it when you resume.';
+ }else if(dest?.type==='facing'){
+   heading=dest.title;
+   mission=pageLead(dest);
  }else if(dest?.type==='rain'){
    heading=dest.title;
    mission=dest.lead;
@@ -176,6 +183,7 @@ function chartLegend(){
    mission=completed(m.id)?m.reply:inBag(m.id)&&!adv?'This letter adds a pleat to your stamina strip.':inBag(m.id)?'Take the letter to the red postbox by the '+m.recipient.toLowerCase()+' at '+m.place+'.':m.clue;
  }else mission=STAT.done?journal.seen?'You brought the light home. The whole island is yours to explore.':'The lamp is lit. Return the remaining letters to fill the lantern hooks.':'Follow the dotted trail, climb the cliffs or ride hot air to the summit. Light the lamp at the top.';
  if(pin)rows+=pinRow('mark',icon('×','#ad2719'),'Your pin',spotMeters(pin));
+ if(places&&facingBook())rows+=facingRow(icon);
  if(places){
    const list=[nearBy(refillPoints),nearBy(balloonPoints),...(adv?[stormBell,diveBell,...silkPoints]:[]),...crossingPoints,...(adv?watchPoints:[])];
    if(place&&!list.includes(place))list.unshift(place);
@@ -187,6 +195,7 @@ function chartLegend(){
  }else{
    rows+=pinRow('lamp','<i class="seal">✦</i>','Summit lamp',STAT.done?'Lit':spotMeters(LAMP));
    if(!STAT.done)rows+=pinRow('road','<i class="seal guideDie"><svg><use href="#iPlane"/></svg></i>','Follow the trail',trip.focus==='road'?'Following':'Guide');
+   if(facingBook())rows+=facingRow(icon);
    if(adv&&canGoBelow())rows+='<button data-dive="yes" class="waterSlip">'+icon('◉','#145d72')+
      '<span>The Underprint</span><b>'+(journal.deep?'Dive again':'Dive')+'</b></button>';
    if(adv&&canGoBelow())rows+='<button data-turn="yes" class="waterSlip">'+icon('∞','#97452c')+
@@ -202,7 +211,8 @@ function chartLegend(){
 }
 function redrawChart(){chart();chartLegend();}
 function selectLayer(k){
- if(!['quest','places','air','sea'].includes(k)||k==='sea'&&!tideOpen())return;
+ if(k==='facing'&&!facingBook())return;
+ if(!['quest','places','air','sea','facing'].includes(k)||k==='sea'&&!tideOpen())return;
  if(k==='air'&&!isAdventure())return;
  mapPress=mapCursor=null;
  if(k==='air')chooseFlight();
@@ -213,7 +223,7 @@ function selectLayer(k){
 }
 function openChart(){
  chartView=mapWindow();mapPress=mapCursor=null;
- selectLayer(tideOpen()&&(offshore()||oceanMark(mapGoal()))?'sea':placeById(trip.focus)?'places':'quest');
+ selectLayer(tideOpen()&&(offshore()||oceanMark(mapGoal()))?'sea':pageAddress()?'facing':placeById(trip.focus)?'places':'quest');
 }
 function setChartZoom(direction,point){
  const levels=[1,1.83,3.5],i=levels.indexOf(chartView.zoom),z=levels[clamp(i+direction,0,2)];

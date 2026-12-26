@@ -27,13 +27,17 @@ const inReachOfWick=()=>!STAT.done&&P.state==='ground'&&horiz(P,LAMP)<=3.3&&Math
 function matchFlight(yaw=IN.cam,pitch=IN.pitch){
   const p={...KIND.match,...matchLaunch(yaw,pitch),wet:0,burning:1};
   const points=[[p.x,p.y,p.z]],r=ROPES[0];
-  const nearString=r && !r.cut && horiz(p,r)<18;
+  const pages=journal.pages;
+  const nearString=r&&!r.cut&&(horiz(p,r)<18||pages?.far&&
+     (horiz(pages.home,r)<18||horiz(pages.far,r)<18));
   // Predict the moving attachment as well as the match. A side wind
   // can swing the bottom of the thread by over a metre in one lob.
   const cord=nearString?{...r,t:{...r.t}}:null;
   let contact='air',steps=0,miss=Infinity;
   for(let i=1;i<=120;i++){
+    if(pages?.far){p.ox=p.x;p.oy=p.y;p.oz=p.z;}
     const collision=stepBall(p,p,1/60);
+    if(pages?.far)facingSpark(p,false);
     steps=i;
     if(p.afloat||p.wet)contact='water';
     if(cord){
@@ -43,6 +47,7 @@ function matchFlight(yaw=IN.cam,pitch=IN.pitch){
     }
     if(collision&&contact==='air'){
       contact='land';
+      if(p.via&&!STAT.done&&horiz(p,LAMP)<2.19&&Math.abs(p.y-LAMP.y)<2.2)contact='wick';
       for(const h of PLANTS)if(!h.gone&&h.kind==='thicket'&&horiz(p,h)<h.r+.48&&Math.abs(p.y-h.y)<h.r+.86){
          contact=h.wet>.47?'damp':'thorn';break;
       }
@@ -50,5 +55,5 @@ function matchFlight(yaw=IN.cam,pitch=IN.pitch){
     if(i%3===0 || contact!=='air')points.push([p.x,p.y,p.z]);
     if(contact!=='air')break;
   }
-  return {points,contact,steps,miss};
+  return {points,contact,steps,miss,via:p.via};
 }

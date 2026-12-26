@@ -18,7 +18,15 @@ const inkMark=(x,z,wide=tideOpen())=>{
  const h=q.y<1?'Sea level':Math.round(q.y)+' m up';
  return {...q,title:name,detail:h+(wet&&sea>0?'  ·  Water':'')};
 };
+const pageAddress=(id=trip.focus)=>{
+ if(id!=='red-page'&&id!=='blue-page')return null;
+ const blue=id==='blue-page',spot=facingBook()?.[blue?'far':'home'];
+ if(!spot)return null;
+ return {...spot,id,type:'facing',icon:blue?'II':'I',title:blue?'Blue page':'Red page',
+   ink:blue?'#205776':'#af3823'};
+};
 function mapGoal(id=trip.focus){
+ if(id==='red-page'||id==='blue-page')return pageAddress(id);
  if(id==='mark')return trip.pin;
  if(tideOpen()&&pilotStop(id))return pilotStop(id);
  if(id==='lamp')return LAMP;

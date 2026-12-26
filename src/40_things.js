@@ -68,7 +68,8 @@ function stepThings(dt) {
     if (t.gone) continue; if (t.grow < 1) t.grow = Math.min(1, t.grow + dt * 2);
     if (t.held) { t.vx = P.vx; t.vy = P.vy; t.vz = P.vz; continue; }
     if (t.asleep) { t.nap = (t.nap || 0) + dt; if (t.nap < .4) continue; t.nap = 0; airAt(t.x, t.y, t.z, AIR); const a = AIR.x * AIR.x + AIR.y * AIR.y + AIR.z * AIR.z; if (a / (t.vt * t.vt) < t.roll * .9 && !t.burning) continue; poke(t); }
-    const px = t.x, pz = t.z; stepBall(t, t, dt);
+    let px=t.x,pz=t.z;stepBall(t,t,dt);
+    if(t.kind==='match'&&journal.pages?.far&&facingSpark(t)){px=t.ox;pz=t.oz;}
     // Check fast sparks at the same frequency as their motion. A burning
     // match could previously cross the string between two fire ticks.
     if (t.kind === 'match' && t.burning > .1 && !t.afloat) {

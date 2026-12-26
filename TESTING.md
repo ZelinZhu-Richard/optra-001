@@ -18,6 +18,7 @@ The last command exits successfully if the rebuilt game and the published file a
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
 | `node --test test/swoop.mjs test/canopy.mjs test/vortex.mjs` | Exercises dive and release, persistence, pins, seam bounds, wet wings, opposed jets and the moving wake. |
+| `npm run test:pages` | Checks swept crossings, camera projection, nested crops, spark trajectories, saves and the unlocked route. Plays all three Facing Pages trials on 365 dates. |
 | `npm run test:swoop` | Tries a fixed bearing at a time, seeking three successive gold catches from the starting beach on 365 dates. |
 | `node --test test/endless.mjs` | Checks the double cover, derivatives, gate intersections, flight recorder, media envelopes, lens path, 39-joint koi and saved rivals. |
 | `npm run test:endless` | Simulates both difficulties on 365 courses. Checks mirrored offsets, airspeed, clearance and the exact final state of 730 recordings. |
@@ -51,6 +52,15 @@ The last command exits successfully if the rebuilt game and the published file a
 The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
 
 ## Browser checks
+
+### Facing Pages
+
+1. Start an adventure. Set red with **B** on the beach. Try blue beside it, then move well away and place blue again. Walk through, reverse and check the route on **M**. Test **N** to close both. Repeat with **Page** on touch and **RT + left stick click** on a controller.
+2. Set blue aloft. Track it, save, reload and compare the height. Walk into red with stamina and check that the wing unfolds. Turn the camera toward the frame before and after crossing. Check a stopped stride, a reverse step and a sideways approach.
+3. From **Facing Pages**, fly **The Sky Post** and keep choosing **Next trial**. Aim the dotted arc at the wick in **A single spark**. Look for the tiny flame first and the bloom of fire afterward. In **The triple fold**, miss the opening, retry and lean into the two crosswinds.
+4. Return to your adventure. Check both saved locations, the original selection and the new seals. Call the Sky Post from the map, step through the red page and look for two arches on the wing. In a daily ascent, verify that the pair stays out of play.
+
+For 2.26, the simulation completed all 1,095 courses from 25 December 2026 through 24 December 2027. The match pilot waited three seconds after a throw and tried a higher arc if necessary. One day took a second throw. The browser run used a local test panel to feed inputs to the game. It completed all three in sequence and returned to within 2 mm of the saved point. Touch layout and controller input were simulated.
 
 ### The Swallow’s Stamp
 

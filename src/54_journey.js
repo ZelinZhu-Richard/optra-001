@@ -22,6 +22,7 @@ function clearJourney(){
  passage=null;resetGifts();resetSkiff();
  for(const m of MAIL)foldProgress(m,0);
  for(const v of currents)if(!v.unlock)v.heat=0;
+ trip.slip=null;
  Object.assign(trip,{kind:'adventure',silk:false,swallow:false,focus:'lamp',pin:null,trial:-1,thermal:0,gate:0,result:null,armed:false,returning:false});
  groupOn[trialDeck]=0;
 }
@@ -59,6 +60,7 @@ function lightGrate(){
  return true;
 }
 function liftByVent(x,y,z,air){
+ if(trip.trial>=3&&foldWind(air))return;
  if(trip.trial===0){air.x=2.7;air.z=0;air.lift=.03;air.hot=0;return;}
  for(const site of currents){
    const strength=currentStrength(site);
@@ -81,6 +83,7 @@ function prepareTrial(index){
  const trial=TRIALS[index];if(!trial)throw new Error('Unknown trial');
  Object.assign(trip,{kind:'trial',trial:index,gate:0,result:null,armed:false,focus:'trial'});
  groupOn[trialDeck]=+(index===1);
+ if(trial.fold){prepareFold(trial);return;}
  [P.x,P.y,P.z]=trial.start;P.y+=.07;P.yaw=IN.cam=trial.yaw;
  if(!index){P.state='glide';P.vx=10;P.vy=-1.5;P.airT=1;}
  if(index===2)currents[4].heat=60;
@@ -93,6 +96,7 @@ function finishTrial(success){
 function runTrial(){
  if(trip.result!==null||!trip.armed)return;
  const n=trip.trial,trial=TRIALS[n],g=trial.gates[trip.gate];
+ if(trial.fold)return runFold(trial,g);
  const error=Math.hypot(P.x-g[0],P.y-g[1],P.z-g[2]);
  if(P.fade>0||P.burning>0||clock>55||P.state==='swim')return finishTrial(false);
  if(n===0&&(P.state==='ground'||P.state==='climb'||P.x>g[0]+6||P.y<g[1]-10))return finishTrial(false);
@@ -114,6 +118,17 @@ function journeyStep(dt){
      const b=a[i-1],c=a[i+1];
      return p[4]||c[4]||(b[3]!==p[3]||p[3]!==c[3]||Math.hypot(b[0]+c[0]-2*p[0],b[2]+c[2]-2*p[2])>2)&&i%4===1;
    });
+   // Repeated crossings can leave a track made almost entirely of
+   // protected breaks. Carry any discarded break to the next retained
+   // sample, keeping both ends and bounding the save even in that case.
+   if(STAT.track.length>10000){
+      let skip=false;
+      STAT.track=STAT.track.filter((point,i,all)=>{
+         if(i%2&&i<all.length-1){skip=!!point[4];return false;}
+         if(skip){point[4]=1;skip=false;}
+         return true;
+      });
+   }
    STAT.trim=(STAT.trim||0)+1;
  }
 }

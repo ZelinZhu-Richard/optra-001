@@ -362,9 +362,9 @@ function bladeTuft(){
     scene.add(near);tufts.push(near);
   });
 }
-function drawMeadow(){
+function drawMeadow(lens=camera){
  const range=(TOUCHY?66:104)*Q.far,near=(TOUCHY?19:31)*Q.far;
- const pos=camera.position;
+ const pos=lens.position;
  for(let j=0;j<grassChunks.length;j++){
    const far=grassChunks[j],close=tufts[j],s=far.geometry.boundingSphere;
    const d=far.userData.sea&&!distantIsles.visible?Infinity:pos.distanceTo(s.center)-s.radius;
