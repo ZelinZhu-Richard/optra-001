@@ -18,6 +18,7 @@ function padMode(on){
  const help=$('duelSheet').querySelector('.fightHow');
  if(help&&duel)help.outerHTML=fightControls();
  if(mode==='postcard')cardInfo();
+ if(mode==='loop')turnBindings(ribbonRide);
  if(mode==='under')rebindDive(diving);
  if(mode==='squall')stormBindings(squallRun);
  if(mode==='ferry')setText('airLeap',key('Space  ·  Open letter','Open letter'));
@@ -28,6 +29,7 @@ function stopController(pauseGame){
  padMode(false);controller.probe=0;
  if(!pauseGame)return;
  if(mode==='play')pause('settings');
+ else if(mode==='loop')pauseTurn();
  else if(mode==='under')pauseWater();
  else if(mode==='cinema')holdCinema();
  else if(mode==='squall')bindStormPause();
@@ -39,6 +41,7 @@ function stopController(pauseGame){
 }
 function controllerMenu(){
  return document.querySelector('dialog[open]')||(
+  mode==='loop'?($('turnPaper').hidden?null:$('turnPaper')):
   mode==='under'?($('bathPanel').hidden?null:$('bathPanel')):
   mode==='cinema'?null:
   mode==='squall'?($('rayPaper').hidden?null:$('rayPaper')):
@@ -61,7 +64,8 @@ function controllerBack(root){
  if(root.tagName==='DIALOG'){
     if(root===$('files')&&filePending)$('fileCancel').click();
     else root.close();
- }else if(mode==='under')diveBack(diving);
+ }else if(mode==='loop')turnBack();
+ else if(mode==='under')diveBack(diving);
  else if(mode==='cinema')cinemaBack();
  else if(mode==='squall')stormEscape(squallRun);
  else if(mode==='talk')endTalk();
@@ -143,6 +147,7 @@ function useController(f,dt,first=false){
  if(mode==='tin'){tinPad(f);return;}
  const panel=controllerMenu();
  if(panel){menuPad(panel,f,dt,first);return;}
+ if(mode==='loop'){turnPad(ribbonRide,f,dt);return;}
  if(mode==='under'){divePad(diving,f,dt);return;}
  if(mode==='cinema'){cinemaPad(f,dt,first);return;}
  if(mode==='squall'){stormPad(squallRun,f,dt);return;}
@@ -244,6 +249,7 @@ for(const event of ['pointerdown','keydown'])addEventListener(event,e=>{
     keyboardHints=true;
  }
  if(touchUI&&old!==keyboardHints){callKey='';showKeys();
+    if(mode==='loop')turnBindings(ribbonRide);
     if(mode==='under'&&diving&&['ready','helm'].includes(diving.part))waterPanels(diving,false);
  }
 },{capture:true});

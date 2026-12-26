@@ -62,8 +62,8 @@ function sfx(n, x, y, z, k = 1) {
   }
 }
 /* the day's tune: sixteen holes punched by the seed, read as a pentatonic line */
-const scaleFor = () => { const root = 196 * Math.pow(2, [0, 2, 3, 5, 7][Math.floor(WX.tune[15] * 5)] / 12), st = [0, 2, 4, 7, 9]; return d => root * Math.pow(2, Math.floor(d / 5) + st[((d % 5) + 5) % 5] / 12); };
-const tuneLine = () => { let d = 5; return WX.tune.slice(0, 14).map((r, i) => { d = clamp(d + Math.round((r - .48) * 5), 1, 12); return r > .86 && i % 4 ? null : d; }); };
+const scaleFor = (weather=WX) => { const root = 196 * Math.pow(2, [0, 2, 3, 5, 7][Math.floor(weather.tune[15] * 5)] / 12), st = [0, 2, 4, 7, 9]; return d => root * Math.pow(2, Math.floor(d / 5) + st[((d % 5) + 5) % 5] / 12); };
+const tuneLine = (weather=WX) => { let d = 5; return weather.tune.slice(0, 14).map((r, i) => { d = clamp(d + Math.round((r - .48) * 5), 1, 12); return r > .86 && i % 4 ? null : d; }); };
 let tuneT = 5, tuneI = 0;
 function playPhrase(full) { if (!AC || muted) return; const s = scaleFor(), L = tuneLine(), hi = P.y > 84 ? 5 : 0, beat = full ? .36 : .42, a = full ? 0 : (tuneI++ % 2) * 7, seg = full ? [...L, ...L.slice(0, 7), 5, 5] : L.slice(a, a + 7); seg.forEach((d, i) => { if (d === null) return; const at = i * beat + (i % 2) * .04; tine(s(d + hi), full ? .13 : .052, at, 2); if (full && i % 2 === 0) tine(s(Math.max(0, d - 7)), .08, at, 2.4); if (!full && i === 0) tine(s(0), .035, at, 2.6); }); return seg.length * beat; }
 let stepAcc = 0;

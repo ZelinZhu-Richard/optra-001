@@ -17,6 +17,8 @@ The last command exits successfully if the rebuilt game and the published file a
 | Command | Coverage |
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
+| `node --test test/endless.mjs` | Checks the double cover, derivatives, gate intersections, flight recorder, media envelopes, lens path, 39-joint koi and saved rivals. |
+| `npm run test:endless` | Simulates both difficulties on 365 courses. Checks mirrored offsets, airspeed, clearance and the exact final state of 730 recordings. |
 | `node --test test/resonance.mjs test/aperture.mjs test/reverse.mjs test/press.mjs test/bellstep.mjs` | Checks arrival times, sound shadows, shoals, depth of field, the cable and guide, camera clearance, arm geometry, attack windows and the return of a wave on land. |
 | `npm run test:deep` | Sends 365 pilots through all three districts and six echoes, rotating the order. Checks clearance, the tow and each objective. |
 | `npm run test:reef` | Tests 1,095 races over 365 currents, the lead-in and splits, and the precision of the fastest lap recording. |
@@ -47,6 +49,16 @@ The last command exits successfully if the rebuilt game and the published file a
 The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
 
 ## Browser checks
+
+### The Endless Letter
+
+1. From the title choose **The Endless Letter** or load `#turn`. Switch to Gale and watch the teaching flight. Check for twelve bullseyes and 5,850 points. Reopen the desk. Any unfinished flight should still be there.
+2. Pause the replay during the second lap and press M. Inspect the route from both sides of the folded world. Return to the same frame. Take over and roll. A practice result must leave the personal record alone.
+3. Fly on Breeze. Pause just after a stamp, reload and resume. The same course, points and time should return. Hit a paired seal. Check that the gold line follows the actual first lap. Winning six pairs should bring Marble to the glider on the island.
+4. After finishing, choose Share. Print a cover. Start an MP4, cancel, then retry. In a browser without WebCodecs the PNG should still work. Open either original on the title. Race the violet glider or take over its replay. A second tab must preserve the newer bookmark.
+5. Repeat with browser storage blocked. Only in-tab progress should be promised. Force a graphics reset in a paused replay and reconnect a controller after a disconnect. Check that neither changes the recorded frame.
+
+The 2.24 in-app check included a 48.79-second Gale lesson offline with a Breeze run still bookmarked. Both the PNG and the full 2,311-frame 1080p movie restored the same 7,695-step reference pilot. The test used local File objects and the title importer. The native file chooser was outside that check. A graphics reset restored frame 4,831. The camera check sampled 61,632 poses across eight aspect ratios. The course sweep checked 4,815,922 steps and 143,937 mirrored offsets. The smallest sampled pilot clearance was 23.58 m.
 
 ### The Underprint
 

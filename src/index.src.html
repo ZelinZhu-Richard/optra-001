@@ -45,6 +45,7 @@
 <symbol viewBox="0 0 24 24" id="iCut"><circle cx="5.2" cy="5.4" r="3.3"/><circle cx="5.2" cy="18.6" r="3.3"/><path d="M7.8 7.5 21 20M7.8 16.5 21 4"/></symbol>
 <symbol viewBox="0 0 24 24" id="iSend"><path d="M12 15V2m-5 5 5-5 5 5M4 12v9h16v-9"/></symbol>
 <symbol viewBox="0 0 24 24" id="iUndo"><path d="M9 4 3 10l6 6M4 10h10a7 7 0 0 1 7 7v2"/></symbol>
+<symbol viewBox="0 0 24 24" id="iLoop"><path d="M12 12c-2.3-3-4-5-6.1-5A4.7 4.7 0 0 0 1 12a4.7 4.7 0 0 0 4.9 5c4.4 0 7.8-10 12.2-10a4.7 4.7 0 0 1 4.9 5 4.7 4.7 0 0 1-4.9 5c-1.7 0-3-1.1-4.4-2.8"/><path d="M18 9.8v4.4M15.8 12h4.4"/></symbol>
 <symbol viewBox="0 0 24 24" id="iSkip"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor"/></symbol>
 <symbol viewBox="0 0 24 24" id="iPlumb"><circle cx="12" cy="12" r="6"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
 <symbol viewBox="0 0 24 24" id="iPlus"><path d="M12 4v16M4 12h16"/></symbol>
@@ -64,6 +65,7 @@
       <p id="slowNote">Still waiting? Open Deckle directly in a browser with JavaScript and WebGL 2 enabled.</p>
       <p hidden class="noGraphics" id="bootMessage" role="alert"></p>
       <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
+      <button class="secondary" id="turnDoor" title="A one-minute flight over both sides of the world"><svg><use href="#iLoop"/></svg>The Endless Letter</button>
       <button class="secondary" id="matinee" title="The Threadstorm · Watch, fly or edit the scene"><svg><use href="#iCinema"/></svg>Playable film</button>
       <button class="secondary" id="openCards" title="Play, rewind and take over four short flights"><svg><use href="#iCard"/></svg>Postcards</button>
       <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
@@ -304,6 +306,7 @@
        <option value="speed">Performance</option>
       </select></label>
       <button id="mute" class="alt">Mute sound</button><button class="alt" id="motion"></button>
+      <button class="alt" id="marbleToggle" hidden>Marble</button>
       <button class="alt" id="aurora" hidden>Northern lights</button>
       <button class="alt" id="touchToggle"></button><button class="alt" id="photo">Photo mode</button>
       <button class="alt" id="saveFiles">Saved journeys</button>
@@ -313,6 +316,59 @@
    </div>
    <div id="pageMark" hidden aria-hidden="true"><i></i></div>
  </div>
+</section>
+<section id="ribbonRide" aria-label="The Endless Letter" hidden>
+  <div id="turnPaper" hidden aria-labelledby="turnName">
+    <div id="turnSet">
+      <div id="turnKicker"></div>
+      <h2 id="turnName">The Endless Letter</h2>
+      <div id="turnRead"></div>
+      <div id="turnKeys"></div>
+      <div id="turnChoices"></div>
+      <div id="turnFine" aria-live="polite"></div>
+    </div>
+  </div>
+  <div id="turnFlight" hidden>
+    <div id="turnDial">
+      <div id="turnRings"></div>
+      <div id="turnCount"></div>
+    </div>
+    <div id="turnTop">
+      <button id="turnAtlas" aria-label="Inspect the folded world" class="round"><svg><use href="#iLoop"/></svg></button>
+      <button id="turnStop" aria-label="Pause flight" class="round"><i></i></button>
+    </div>
+    <div id="turnNext"></div>
+    <canvas id="turnNeedle" aria-hidden="true"></canvas>
+    <div id="turnReading"></div>
+    <div id="turnGun"></div>
+    <div id="turnHint"></div>
+    <div id="turnNews" aria-live="polite"></div>
+    <div id="turnThumb" hidden><i><b></b></i></div>
+    <div id="turnHand" hidden>
+      <button id="turnSlow">Brake</button><button id="turnGo">Roll</button>
+    </div>
+    <div id="turnReview" hidden>
+      <button id="turnRoll">Hold</button>
+      <input type="range" id="turnSeek" aria-label="Replay time" value="0" min="0" max="8000" step="1">
+      <button id="turnTake">Take over</button>
+    </div>
+  </div>
+  <div id="turnScrim" hidden>
+    <div id="turnWords" role="status"></div>
+    <button id="turnSkip">Skip</button>
+  </div>
+  <div id="turnTable" hidden>
+    <div id="turnTitle"></div>
+    <div id="turnScale"></div>
+    <div id="turnTools">
+      <button id="turnOut" aria-label="Zoom out">−</button>
+      <button id="turnIn" aria-label="Zoom in">+</button>
+      <button id="turnPrint">Photo</button>
+      <button id="turnBack">Return</button>
+    </div>
+  </div>
+  <input type="file" id="turnInput" hidden accept=".mp4,.png,video/mp4,image/png">
+  <div id="turnShade"></div>
 </section>
 <section id="underprint" hidden aria-label="The Underprint">
   <canvas id="bathReticle" aria-hidden="true"></canvas>
@@ -533,7 +589,7 @@
   <button id="filmOriginal" class="filmItem"><svg><use href="#iCinema"/></svg><span>The Threadstorm<small>Original film · 18 shots</small></span><svg><use href="#iNext"/></svg></button>
 </dialog>
 <dialog id="filmExchange" class="sheet filmSheet" aria-labelledby="filmShareName">
-  <div class="row spread"><span class="cap">The Cutting Room</span><button id="finishPrint" aria-label="Close print room"><svg><use href="#iX"/></svg></button></div>
+  <div class="row spread"><span class="cap" id="printSource">The Cutting Room</span><button id="finishPrint" aria-label="Close print room"><svg><use href="#iX"/></svg></button></div>
   <h2 id="filmShareName">Share your film</h2>
   <div id="filmProve">
     <img id="filmPoster" alt="Your playable cover" hidden>

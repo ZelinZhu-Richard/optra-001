@@ -1,7 +1,7 @@
 /* All of the aerial tracks, motion lines, sparks and lightning share
    a strip of dynamic paper. No effect depends on the render frame rate
    or an unrecorded random number, so the reel can run backwards. */
-function chaseInk(parent,order,capacity=1536,top=false){
+function chaseInk(parent,order,capacity=1536,top=false,lens=camera){
  const n=capacity*4,g=new THREE.BufferGeometry();
  const a=new THREE.BufferAttribute(new Float32Array(n*3),3);
  const c=new THREE.BufferAttribute(new Float32Array(n*4),4);
@@ -21,7 +21,7 @@ function chaseInk(parent,order,capacity=1536,top=false){
  const palette=new Map(),eye=new THREE.Vector3(),stamp={},last={},p={};
  function clear(){
     size=0;
-    parent.worldToLocal(eye.copy(camera.position));
+    parent.worldToLocal(eye.copy(lens.position));
  }
  function finish(){
     g.setDrawRange(0,size*6);

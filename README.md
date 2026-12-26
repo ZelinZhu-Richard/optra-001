@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how sonar works](TECHNICAL.md) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -25,6 +25,20 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Endless Letter
+
+![A paper glider follows the first lap’s gold thread past a giant koi over the sunken town](turn.jpg)
+
+Open **The Endless Letter** from the title screen or the adventure map. You can also add `#turn` to the game URL. In one continuous shot, a map of Quire curls up around you. Catch the six winged stamps, cross the seam and catch their twins on the back of the paper.
+
+* **Breeze** takes about a minute. Use A and D or the arrow keys to steer. Release to centre the wing. Hold the white plane inside the circle. It predicts where you’ll cross the stamp if you keep steering that way.
+* **Gale** is faster. The gates are smaller and further off the ground. Steer up and down with W and S as well. Shift slows the wing. Each stamp buys a roll. Press Space to spend one for speed.
+* **Against a rival** the violet glider flies the other pilot’s inputs on the same clock. The gold trail under the island is your own first lap, mirrored at the same distance along the fold. Pairs decide a race, then points, then time. Six pairs earn a companion for the island.
+* **Watch** shows an example. Hold with Space, seek with the arrows and take over with F. M opens the whole world for a closer look. Practice leaves your save intact. On a touchscreen, drag to fly and tap the labelled controls. On a controller use the left stick, A to roll and LT to brake.
+* **Share** prints the completed race as a playable PNG. Supported browsers also make a stereo MP4 with a single continuous camera shot. Drag either original onto the title or use **Open flight**. A screenshot or a re-encoded video may drop the controls.
+
+Flights started from the title have their own bookmark. Flights started in the adventure travel with its downloadable journal.
 
 ## The Underprint
 

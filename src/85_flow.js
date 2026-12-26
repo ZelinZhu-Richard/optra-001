@@ -1,7 +1,7 @@
 /* The title, journey, film, trial and pause screens share one renderer.
    Only the play state advances the simulation or the race clock. */
 const show=(id,on)=>{$(id).hidden=!on;};
-const screens={under:'underprint',cinema:'filmRoom',squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
+const screens={loop:'ribbonRide',under:'underprint',cinema:'filmRoom',squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
 let pausedAt=0,filmT=0,filmStart=0,mapT=0,afterDark=0,filmMusic=false,recordMessage='';
 let photoOrigin='play',photoCam;
 const isFilm=()=>mode==='ignite'||mode==='festival'||mode==='delivery';
@@ -48,6 +48,7 @@ function syncOptions(){
  const touchPreference=padUI?controller.touch:touchUI;
  setText('touchToggle',touchPreference?'Touch controls on':'Touch controls off');
  $('touchToggle').setAttribute('aria-pressed',String(touchPreference));$('look').value=lookSpeed;
+ koiOption();
  show('aurora',tideOpen()&&ringing('hush'));
  setText('aurora',journal.sea.aurora?'Northern lights on':'Northern lights off');
  $('aurora').setAttribute('aria-pressed',String(!!journal.sea.aurora));
@@ -69,7 +70,7 @@ function goHome(){
  growth.fill(1);drawPlants(true);printPage();refreshTitle();
 }
 function prepScene(){
- if(isAdventure())openVillages();
+ if(isAdventure()){openVillages();renewMarble();}
  skyPost.reset();skyLook.first=true;skyLook.walkFrom=null;skyLook.whoosh=paperBird.flight?.age>2.85?0:-1;
  clearHands();resetGuidance();handCamera.released=-10;stitchAim.weight=0;BITS.length=smokes.length=0;fallLeaves.clear();
  POSE.ph=POSE.cph=POSE.sq=0;for(const k of jointKeys)POSE.a[k]=0;
@@ -257,6 +258,10 @@ $('cancelNew').onclick=()=>$('restartAsk').close();
 $('confirmNew').onclick=()=>{$('restartAsk').close();begin(false);};
 $('mute').onclick=$('titleSound').onclick=toggleAudio;
 $('look').oninput=e=>{lookSpeed=+e.target.value;store.set('deckle-look',lookSpeed);};
+$('marbleToggle').onclick=()=>{
+ flyMarble=!flyMarble;store.set('deckle-marble',flyMarble);koiOption();
+ if(mode==='pause')draw(0);
+};
 $('aurora').onclick=()=>{
    if(!ringing('hush')||!tideOpen())return;
    journal.sea.aurora=!journal.sea.aurora;syncOptions();saveRun();

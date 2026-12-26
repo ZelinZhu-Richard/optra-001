@@ -107,10 +107,9 @@ async function openDeckleMedia(file){
     const head=new Uint8Array(await file.slice(0,moviePrefix).arrayBuffer());
     if(head[0]===137&&file.size<=cardPngLimit){
        const png=file.size===head.length?head:new Uint8Array(await file.arrayBuffer());
-       return readPaperPng(png,filmTapeLimit,bytes=>bytes[1]===70?
-          {film:unpackFilm(bytes)}:{card:unpackCard(bytes)})||{};
+       return readPaperPng(png,filmTapeLimit,readPressTape)||{};
     }
-    return {film:readMovieNegative(head)};
+    return readMovieNegative(head,readPressTape)||{};
  }catch{return {};}
 }
 let titleDrags=0,titleDropTimer=0,titleRequest=0;
@@ -122,10 +121,11 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card}=await openDeckleMedia(file);
+ const {film,card,turn}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
+ if(turn){openRibbon(turn);return;}
  if(film){openCinema(newCinema(film,'shared'),false);return;}
  if(card){loadCard(card.index,card);return;}
  titlePaper('Drop an original Deckle film or postcard.');

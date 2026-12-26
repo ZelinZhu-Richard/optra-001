@@ -99,5 +99,6 @@ $('pause').addEventListener('click',e=>{
  if(b.dataset.launch)selectTrial(+b.dataset.launch);
  if(b.dataset.contest)inviteGuardian(+b.dataset.contest);
  if(b.dataset.dive)inviteDive();
+ if(b.dataset.turn)openRibbon();
  if(b.dataset.jet==='fly')inviteRavel();
 });

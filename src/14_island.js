@@ -156,6 +156,10 @@ const BOULDERS = [[-14, 158, 1.8], [22, 172, 1.4], [46, 150, 2.1], [-44, 142, 2.
 BOULDERS.forEach(([x, z, r], i) => STATIC.at(x, groundAt(x, z) + r * .35, z, i * 1.7, .2, .1).lump(r, .82, i * 13 + 3, i % 4 ? INK.bone : INK.lilac, i % 4 ? INK.cream : INK.paper));
 STATIC.m = null;
 
+// Keep the exact triangles up through the landmarks. The folding map
+// reprojects these before the village kit is added to the same sheet.
+const townBoundary=STATIC.c.length;
+
 /* ---------- things that burn but do not move ----------
    Parasol trees and shred thickets share the objects' fire and water rules. */
 const PLANTS = [];

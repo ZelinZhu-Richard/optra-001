@@ -120,7 +120,7 @@ $('filePlay').onclick=acceptJourney;
 addEventListener('storage',e=>{
  if(e.key!==BOOK_KEY)return;
  if(mode==='title'&&!$('files').open)refreshTitle();
- else if(isAdventure()&&mode!=='title'&&saveDesk.check()){
+ else if(isAdventure()&&mode!=='title'&&!onLoosePaper()&&saveDesk.check()){
    lastSaved=false;
    setText('storageWarning','Another tab saved. Download this journey in Settings before you leave.');
    show('storageWarning',true);

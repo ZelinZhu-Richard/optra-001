@@ -1,5 +1,28 @@
 # Inside Deckle
 
+## Flying on both sides of one sheet
+
+Choose **The Endless Letter → Watch**. After the first set of stamps, press **M**. Drag to see the route from behind. Two apparently separate worlds are one strip of paper with half a twist.
+
+### Spend speed in three dimensions
+
+The [chart](src/27_endless.js) uses metres along the middle of the sheet, distance across the page and height above it. Call the mapping into 3D space `W(s, x, h)`. One turn is 1,344 m along the middle. The identity `W(s + 1344, -x, -h) = W(s, x, h)` lets opposite sides of a building meet on the same piece of paper. After a second turn the axes face their original directions. The ocean and the ink of the [two faces](src/75_turn_page.js) share that geometry while the page curls.
+
+Flying a metre along the inside of a bend takes less time than covering the same interval on the outside. The [pilot](src/27_turnflight.js) evaluates the three derivatives of the curved chart, adds the sideways and climbing speeds and solves the quadratic for forward speed. It takes the positive root at a half step, 120 times per second. A stamp between steps is judged at the fractional instant the nose crosses its plane. For the final approach the cockpit predicts that same crossing by flying a temporary copy with the current input held.
+
+### Two clocks and a living route
+
+* The [gold thread](src/27_turntrail.js) uses a binary search on distance. The height and bank of Quire change between laps. The thread mirrors the actual steering offsets including missed gates.
+* The [violet wing](src/75_turn_pacer.js) uses elapsed time. It runs a second set of controls from the most recent half-second checkpoint. Players can pass it or watch it disappear ahead. Both wings use the same hinged paper model.
+* [Marble](src/27_waterway.js) needs a third measurement. The koi’s spine is fitted **after** bending the paper, using a chord-length solver on 39 moving joints. This keeps the tail from stretching at a bend. The [camera](src/27_turnlens.js) follows a polar arc through the exposed side of the seam. For the complete reply its focal point moves to the breaching fish while the eye stays on its arc.
+* The [light shafts](src/75_turn_post.js) sample depth and brightness towards the sun. The moving fins block light through this same depth buffer.
+
+### Race a real file
+
+[EL1](src/58_turn_code.js) records the course, difficulty, tick count, runs of identical 16-bit controller words and a checksum. A word has two seven-bit controls plus brake and roll. The importer rejects invalid axes and a mismatched run count before simulation. A shared flight must reach the end on its last tick. A rival’s score comes from simulation and cannot grant a companion.
+
+The [printer](src/86_turn_movie.js) sends that data to the PNG and MP4 writers. It evaluates the same scene at fixed timestamps, with an opening and a closing move. For audio it replays the flight against a 48 kHz offline clock. The concluding bells use the actual seal positions. Dropping the movie on the title reads a bounded 66,560-byte prefix. The game needs no video decoder to fly the route.
+
 ## A ping in the Underprint
 
 From Flyleaf Beach, open **M → The Underprint**. Press **J**. A wave lights the underside of the gate. A school of tiny folded fish turns away. A bell rings. All three respond to one simulated sound.

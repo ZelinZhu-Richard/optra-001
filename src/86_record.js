@@ -26,7 +26,8 @@ async function filmOptions(size){
 }
 function checkPrint(job){
  if(job.error)throw job.error;
- if(job.cancel||noPicture||filmRoom!==job.room||mode!=='cinema')throw Error('Print cancelled');
+ const left=job.turn?ribbonRide!==job.room||mode!=='loop':filmRoom!==job.room||mode!=='cinema';
+ if(job.cancel||noPicture||left)throw Error('Print cancelled');
 }
 function printBreath(job){
  return new Promise(resolve=>setTimeout(resolve,0)).then(()=>checkPrint(job));
@@ -96,23 +97,28 @@ function filmWordmark(g,sample,width,height){
  g.fillText(line,w*.5,h*.918,w*.9);g.restore();
 }
 async function queueFrames(job,d,plan,codec,progress){
+ const keyCuts=d.rack.current.cuts.map(a=>Math.ceil((a.tick-plan.min)*plan.rate/120));
+ d.forecast=null;
+ return queueRenderedFrames(job,plan,codec,progress,keyCuts,(g,t)=>{
+    const snap=exposeFrame(d,t);
+    g.drawImage(canvas,0,0,plan.width,plan.height);
+    filmWordmark(g,snap,plan.width,plan.height);
+ });
+}
+async function queueRenderedFrames(job,plan,codec,progress,keyCuts,paintFrame){
  const {width,height,min,max,rate,frames}=plan;
  const {enc,line}=filmTrack(job,VideoEncoder,codec);
  const work=document.createElement('canvas');
  work.width=width;work.height=height;
  const g=work.getContext('2d',{alpha:false});
- const keyCuts=d.rack.current.cuts.map(a=>Math.ceil((a.tick-min)*rate/120));
  const stride=120/rate;
  let paint=performance.now();
  try{
     filmSizeOn(width,height);
-    d.forecast=null;
     for(let i=0;i<frames;i++){
        checkPrint(job);
        const t=Math.min(max,min+i*stride);
-       const snap=exposeFrame(d,t);
-       g.drawImage(canvas,0,0,width,height);
-       filmWordmark(g,snap,width,height);
+       paintFrame(g,t,i);
        const timestamp=Math.round(i*1e6/rate);
        const vf=new VideoFrame(work,{timestamp,duration:Math.round((i+1)*1e6/rate)-timestamp});
        try{enc.encode(vf,{keyFrame:i%(2*rate)===0||keyCuts.includes(i)});}finally{vf.close();}

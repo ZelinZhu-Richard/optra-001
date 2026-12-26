@@ -30,7 +30,7 @@ function movieLabel(tape){
     isoBox('uuid',negativeID,tape)
  ]);
 }
-function readMovieNegative(b){
+function readMovieNegative(b,decode=unpackFilm){
  if(!(b instanceof Uint8Array)||b.length<91)return null;
  const v=new DataView(b.buffer,b.byteOffset,b.length);
  if(v.getUint32(4)!==0x66747970)return null;
@@ -39,7 +39,7 @@ function readMovieNegative(b){
  const start=head+24,end=head+v.getUint32(head);
  if(end<start+31||end>start+filmTapeLimit||b.length<end+8||
     negativeID.some((n,i)=>b[head+8+i]!==n)||v.getUint32(end+4)!==0x6d6f6f76)return null;
- return unpackFilm(b.subarray(start,end));
+ return decode(b.subarray(start,end));
 }
 function isoDescriptor(type,...data){
  const bytes=isoJoin(data);

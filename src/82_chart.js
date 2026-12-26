@@ -189,6 +189,8 @@ function chartLegend(){
    if(!STAT.done)rows+=pinRow('road','<i class="seal guideDie"><svg><use href="#iPlane"/></svg></i>','Follow the trail',trip.focus==='road'?'Following':'Guide');
    if(adv&&canGoBelow())rows+='<button data-dive="yes" class="waterSlip">'+icon('◉','#145d72')+
      '<span>The Underprint</span><b>'+(journal.deep?'Dive again':'Dive')+'</b></button>';
+   if(adv&&canGoBelow())rows+='<button data-turn="yes" class="waterSlip">'+icon('∞','#97452c')+
+     '<span>The Endless Letter</span><b>'+(journal.turn?.live?'Resume':'Fly')+'</b></button>';
    if(adv)rows+=finchRow();
    if(adv&&dest?.type==='rain')rows+=pinRow(dest.id,icon(dest.icon,'#17616b'),'The Rain Letters',spotMeters(dest));
    rows+=MAIL.map((v,i)=>pinRow(v.id,icon(i+1,sealColor(v)),STAT.found.includes(v.id)&&adv?v.place:v.title,

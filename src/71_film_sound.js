@@ -1,7 +1,7 @@
 /* Render the original in-game voices on a sample clock. Install each
    offline graph only for a synchronous batch, restoring the live rig
    before yielding to the browser. There is no microphone or capture. */
-function printStudio(samples,seed){
+function printStudio(samples,seed,sea=false){
  const hz=48000,rand=rng(seed+919711),ctx=new OfflineAudioContext(2,samples,hz);
  const compressor=ctx.createDynamicsCompressor(),master=ctx.createGain();
  compressor.threshold.value=-19;compressor.knee.value=12;compressor.ratio.value=4;
@@ -43,6 +43,10 @@ function printStudio(samples,seed){
  bed('wind','bandpass',380,.7,900);
  bed('hiss','bandpass',1500,1.4);
  bed('rain','highpass',1500,.2,7500);
+ if(sea){
+    bed('sea','lowpass',520,.3);
+    bed('roar','lowpass',210,.4);
+ }
  return mix;
 }
 function onSoundStage(mix,batch){

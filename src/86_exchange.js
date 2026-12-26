@@ -14,6 +14,9 @@ function closePrint(){
  $('proofPlayer').pause();$('proofPlayer').removeAttribute('src');$('proofPlayer').load();
  $('filmPoster').removeAttribute('src');
  releasePrint(s);printDesk=null;
+ if(s.turn&&ribbonRide===s.d){
+    s.d.dirty=true;pace.mode='';
+ }
 }
 function dismissPrint(){
  const s=printDesk;if(s?.d.job)s.d.job.cancel=true;
@@ -36,10 +39,13 @@ function selectPrint(kind){
  setText('filmVoices',canSound?s.sound?'Stereo on':'Stereo off':'Video only');
  $('printNow').disabled=video?!options:!s.cover;
  setText('printNow',done?'Save MP4':video?'Make MP4':'Save PNG');
- const note=`${s.tape.length.toLocaleString()} bytes hold the flight and ${s.d.rack.current.cuts.length} camera shot${s.d.rack.current.cuts.length===1?'':'s'}.`;
+ const note=s.turn?s.tape.length.toLocaleString()+' bytes carry both laps.':`${s.tape.length.toLocaleString()} bytes hold the flight and ${s.d.rack.current.cuts.length} camera shot${s.d.rack.current.cuts.length===1?'':'s'}.`;
  let detail;
  if(done){
     detail=`${(s.size/1e6).toFixed(1)} MB  ·  ${s.frames} frames  ·  ${s.voice?'Stereo':'Silent'}`;
+ }else if(video&&s.turn){
+    const plan=planTurnPrint(s.d.run,printSizes[index]);
+    detail=filmTime(plan.frames*120/plan.rate,true)+'  ·  One continuous shot · Both laps';
  }else if(video){
     const plan=planPrint(s.d,printSizes[index]);
     const full=plan.min<0;
@@ -47,15 +53,23 @@ function selectPrint(kind){
  }else detail='1920 × 1080   ·   '+note;
  setText('filmDetail',detail);
  setText('printStatus',done?'Drop this MP4 onto the Deckle title screen to play it.':video?
-    'Even a short clip carries the complete playable flight.':
+    (s.turn?'Drop the original film onto the title screen to race this route.':'Even a short clip carries the complete playable flight.'):
     (s.support.some(Boolean)?'':'MP4 encoding unavailable here. ')+'Keep the original PNG. A screenshot loses the flight.');
 }
 async function openPrint(){
- const d=filmRoom;
- if(!d||d.job||printDesk||mode!=='cinema')return;
- holdCinema();finishDraft(d);
- const s=printDesk={d,kind:'mp4',sound:true,movie:null,cover:null,support:[],
-    tape:packFilm(d.book,d.rack.current,filmAt(d))};
+ const turn=mode==='loop',d=turn?ribbonRide:filmRoom;
+ if(!d||d.job||printDesk)return;
+ if(turn){
+    if(!d.run||!twinDone(d.run.q)||d.part!=='end')return;
+    silenceWeather();
+ }else{
+    if(mode!=='cinema')return;
+    holdCinema();finishDraft(d);
+ }
+ setText('printSource',turn?'The Endless Letter':'The Cutting Room');
+ setText('filmShareName',turn?'Share your flight':'Share your film');
+ const s=printDesk={d,turn,kind:'mp4',sound:true,movie:null,cover:null,support:[],
+    tape:turn?sealTurn(d.run):packFilm(d.book,d.rack.current,filmAt(d))};
  for(const k of ['filmPoster','proofPlayer','newPrint','filmFormats','printNow','cancelMovie'])show(k,false);
  $('filmMeter').removeAttribute('value');
  show('filmProgress',true);setText('filmCount','Preparing a cover…');
@@ -66,7 +80,7 @@ async function openPrint(){
  try{
     await document.fonts.ready;
     if(s!==printDesk)return;
-    const [cover,options]=await Promise.all([printNegative(d),Promise.all(printSizes.map(filmOptions))]);
+    const [cover,options]=await Promise.all([turn?turnPoster(d,s.tape):printNegative(d),Promise.all(printSizes.map(filmOptions))]);
     if(s!==printDesk)return;
     s.cover=URL.createObjectURL(cover);s.support=options;
     $('filmPoster').src=s.cover;
@@ -85,14 +99,15 @@ async function openPrint(){
 function savePrint(s){
  const link=document.createElement('a');
  link.href=s.kind==='mp4'?s.movie:s.cover;
- link.download='Deckle-Threadstorm-'+filmAt(s.d)+'.'+s.kind;
+ const file=s.turn?'Endless-Letter-'+s.d.run.q.seed:'Threadstorm-'+filmAt(s.d);
+ link.download='Deckle-'+file+'.'+s.kind;
  document.body.append(link);link.click();link.remove();
  setText('printStatus','Look for '+link.download+' in your downloads.');
 }
 async function startPrint(){
  const s=printDesk;if(!s||s.d.job)return;
  if(s.kind==='png'||s.movie){savePrint(s);return;}
- const d=s.d,job=d.job={room:d,cancel:false};
+ const d=s.d,job=d.job={room:d,cancel:false,turn:!!s.turn};
  for(const k of ['printNow','filmFormats','copyFilm'])show(k,false);
  show('filmProgress',true);$('filmMeter').removeAttribute('value');
  show('cancelMovie',true);$('cancelMovie').disabled=false;
@@ -111,7 +126,7 @@ async function startPrint(){
     setText('filmCount',n?`${n} / ${total} frames${eta}`:'Mixing stereo sound…');
  }
  try{
-    const blob=await recordCinema(d,job,printSizes[index],voice,update);
+    const blob=await (s.turn?recordTurn:recordCinema)(d,job,printSizes[index],voice,update);
     if(s!==printDesk||job.cancel)return;
     s.movie=URL.createObjectURL(blob);s.size=blob.size;s.voice=voice;
     $('proofPlayer').src=s.movie;
@@ -121,7 +136,7 @@ async function startPrint(){
     if(d.job===job)d.job=null;
     if(s===printDesk){
        show('printNow',true);selectPrint('mp4');
-       if(s.failed||job.cancel)setText('printStatus',job.cancel?'Cancelled. Your edit is safe.':
+       if(s.failed||job.cancel)setText('printStatus',job.cancel?(s.turn?'Cancelled. Your flight is safe.':'Cancelled. Your edit is safe.'):
           'This encoder stopped. Try a lower resolution, turn stereo off or save the PNG.');
        s.failed=false;
     }
@@ -155,7 +170,7 @@ $('newPrint').onclick=()=>{
 $('copyFilm').onclick=async()=>{
  const s=printDesk;if(!s)return;
  try{
-    await navigator.clipboard.writeText(location.origin+location.pathname+'#film='+filmCode(s.tape));
+    await navigator.clipboard.writeText(location.origin+location.pathname+(s.turn?'#turn=':'#film=')+filmCode(s.tape));
     if(s===printDesk)setText('printStatus','Playable link copied. Share it with the same game edition.');
  }catch{
     if(s===printDesk)setText('printStatus','Could not copy here. The PNG and MP4 both carry the flight.');
