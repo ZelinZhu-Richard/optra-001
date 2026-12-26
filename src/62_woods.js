@@ -1,9 +1,9 @@
 /* Trees are folded once per species. The little leaves are only placed
    nearby. Keep outside-frame shadow casters in the sunlight volume. */
-const canopyMotion={value:1},canopyLens={value:1};
+const canopyMotion={value:1},canopyLens={value:1},canopyFox={value:new THREE.Vector4()};
 function leafPaper(){
  const mat=LAMB({side:THREE.DoubleSide,shadowSide:THREE.DoubleSide});
- mat.userData.u={uCanopyMotion:canopyMotion,uCanopyLens:canopyLens};
+ mat.userData.u={uCanopyMotion:canopyMotion,uCanopyLens:canopyLens,uCanopyFox:canopyFox};
  const vary='varying vec3 vW,vFold; varying vec4 vTone; varying float vY;';
  return inject(mat,vary+`
   attribute vec3 aDist;
@@ -22,6 +22,7 @@ function leafPaper(){
   vTone=aFx;vY=h;
  `,FOLDS+vary+`
   uniform float uCanopyLens;
+  uniform vec4 uCanopyFox;
   uniform vec3 uMe,uWind;`,`
   vec3 ray=vW-cameraPosition;
   float dist2=dot(ray,ray);
@@ -37,6 +38,17 @@ function leafPaper(){
     float feather=smoothstep(.0,1.,along);
     float span=mix(.37+.56*wing,1.07+wing*1.17,feather)+(n.g-.5)*.54;
     if(across<span||dist2<.42+wing*1.27)discard;
+  }
+  // A second aperture opens to the moving fox. This preserves
+  // the edge trees and the shadows they cast on the clearing.
+  if(uCanopyFox.w>.0 && dist2<2180.){
+    vec3 axis=uCanopyFox.xyz-cameraPosition;
+    float at=clamp(dot(ray,axis)/max(.02,dot(axis,axis)),0.,1.);
+    float radius=mix(2.91,4.43,at)+.53*(n.r-.5);
+    if(length(ray-at*axis)<radius*uCanopyFox.w)discard;
+    vec3 player=uMe+vec3(0.,1.,0.)-cameraPosition;
+    float along=clamp(dot(ray,player)/max(.02,dot(player,player)),0.,1.);
+    if(length(ray-along*player)<(2.71+along*.88)*uCanopyFox.w)discard;
   }
   float px=length(fwidth(vW));
   vec3 leaf=diffuseColor.rgb;
@@ -85,6 +97,10 @@ function pushTree(mesh,tree){
  mesh.fx.array.set(tree.fx,i*4);
 }
 function placeTrees(lens=camera){
+ const fox=trip.wild;
+ if(fox&&(mode==='play'||mode==='photo')&&(wildBusy(fox)||fox.phase==='free'||wildNear(P,fox)<20))
+    canopyFox.value.set(fox.x,fox.y+1.76,fox.z,1);
+ else canopyFox.value.w=0;
  canopyMotion.value=CALM?.16:1;
  canopyLens.value=mode==='play'||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1+letter.open:0;
  lens.updateMatrixWorld();

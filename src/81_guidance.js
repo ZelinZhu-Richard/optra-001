@@ -171,7 +171,7 @@ function guidance(dt){
     show('pPage',!!(facingBook()&&facingTransit()&&P.match<=0));
     $('pPage').classList.toggle('blue',!!journal.pages.home);
  }
- if(passage){$('pRun').classList.remove('swooping','gold');$('taskHint').classList.remove('catching','golden');show('pRoll',false);show('pCast',false);return guideCall(passage,dt,sayKey);}
+ if(passage){hideWildHud();$('pRun').classList.remove('swooping','gold');$('taskHint').classList.remove('catching','golden');show('pRoll',false);show('pCast',false);return guideCall(passage,dt,sayKey);}
  const page=isHeronZone()?pageView(unsent,sayKey):null;
  if(page)({target,obj,cap,call,icon}=page);
  else if(trial){
@@ -194,7 +194,7 @@ function guidance(dt){
   }
   else if(target?.type==='rain'){cap='The Rain Letters  ·  '+rainCount()+'/3';obj=target.title;icon=target.icon;}
   else if(trip.focus==='mark'&&target){cap='Your pin';obj=target.title;icon='×';}
-  else if(target?.type&&placeById(trip.focus)){cap=target.type==='court'?'Guardian post':target.type==='silk'?'Kite run':'Landmark';obj=target.title;icon=target.icon;}
+  else if(target?.type&&placeById(trip.focus)){cap=target.type==='court'?'Guardian post':target.type==='den'?'The Wild Post':target.type==='silk'?'Kite run':'Landmark';obj=target.title;icon=target.icon;}
   else if(m){cap=completed(m.id)?'Delivered':inBag(m.id)?'Deliver the '+m.seal.toLowerCase()+' letter':'Lost letter  ·  '+(MAIL.indexOf(m)+1);obj=STAT.found.includes(m.id)?m.place:m.title;}
   else if(tideOpen()&&target?.type==='station'){cap='The Tide Post';obj=target.title;icon=target.icon;}
   else if(offshore()){
@@ -247,6 +247,11 @@ function guidance(dt){
   else if(atDiveBell()){
     target=null;cap='The Underprint';obj='Minnow, the diving moth';
     call=sayKey('E','Dive',journal.deep?'Return to the Underprint':'Ring the diving bell');
+  }
+  else if(nearWild()){
+    const w=trip.wild;
+    target=null;cap='The Wild Post';obj=w.den.name;
+    call=sayKey('E','Meet',w.left?'Free '+w.den.name+' from the bindings':'Spar with '+w.den.name);
   }
   else if(atStormBell()){
     target=null;cap='The Threadstorm';obj='Ravel, the night ray';
@@ -302,6 +307,8 @@ function guidance(dt){
      P.wet>.38?'Rest here to dry off':
      PLANTS.some(q=>q.kind==='thicket'&&q.burning&&horiz(q,GATE)<4)?'Stand clear while the thorns burn':
      sayKey('F','Match','Light a match to clear the thorns');
+  }else if(target?.type==='den'&&P.state==='ground'&&!P.carry&&P.match<=0){
+   call=horiz(P,target)<34?'Follow the pawprints':target.home+'  ·  '+Math.round(horiz(P,target))+' m';
   }else if(trip.focus==='ravel'&&horiz(P,stormBell)<25&&P.y<stormBell.y+7&&!P.carry&&P.match<=0){
    call='Look for the bell beneath the blue wings';
   }else if(nearLaunch()&&(trip.focus!=='road'||currents[0].heat>0)&&(!said.grate||currents[0].heat>0||distanceTo(P,GRATE)<6.8)&&!P.carry&&P.match<=0){
@@ -339,7 +346,7 @@ function guidance(dt){
  const fish=silkTarget(CAM.yaw),silkHint=silkGuide(fish,sayKey);
  if(silkHint)({target,obj,cap,call,icon}=silkHint);
  const local=streetTalker();
- if(local)call=sayKey('E','Talk','Speak to '+local.who.name);
+ if(local&&!nearWild())call=sayKey('E','Talk','Speak to '+local.who.name);
  else if(!page&&!silkHint&&P.state==='ground'&&target?.type==='rain'&&horiz(P,wards[target.place])<25&&!P.match&&!P.carry&&!activeDelivery()&&nearestGuardian()<0){
     call=!journal.rain.taken?'Ask Kit about the mail':rainKnows(target.place)?'Speak to '+townsfolk[rainNotes[target.place].to].name:rainNotes[target.place].reminder;
     if(journal.rain.taken&&!rainKnows(target.place))target=null;
@@ -354,7 +361,7 @@ function guidance(dt){
    const handsFree=P.state==='ground'||P.state==='air'&&!loftedSkiff();
    show('pUse',!!(handsFree||P.match>0||P.carry||canSkip()));
    show('pGrab',!!(page&&byFold()||handsFree||P.carry||P.state==='swim'||isSailing()||canBeat()||activeDelivery()));
-   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':atDiveBell()?'Dive':atStormBell()?'Ring':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
+   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':atDiveBell()?'Dive':atStormBell()?'Ring':nearWild()?trip.wild.phase==='shy'?'Retry':'Meet':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
    setText('pUse',canSkip()?'Skip':readyGrate()&&(P.match>0||P.burning>0)?'Light':P.carry?.kind==='lantern'&&!P.carry.burning?'Light':P.carry||P.match>0?'Throw':'Match');
    setText('pJump',isSailing()?'Leap':P.state==='glide'?'Shut':P.state==='air'?'Open':P.state==='climb'?'Leap':'Jump');
    const recall=page&&(P.state==='ground'||P.state==='air'||P.state==='glide')&&!P.carry;
@@ -381,6 +388,12 @@ function guidance(dt){
  }
  $('taskHint').classList.toggle('catching',!!catchLine&&!!trip.swoop?.armed);
  $('taskHint').classList.toggle('golden',!!catchLine&&trip.swoop.depth<=swoopLow);
+ const rescue=wildGuide();
+ if(rescue){
+    if(sayT>0){$('say').classList.remove('on');sayT=0;sayLast='';}
+    if(trip.wild?.phase!=='roam'&&trip.wild){target=null;cap=obj='';}
+    call=rescue;
+ }
  if(callKey!==call){callKey=call;$('taskHint').innerHTML=call;}
  if(objectiveKey!==cap+obj){objectiveKey=cap+obj;$('objective').innerHTML=obj?`<small>${cap}</small><strong>${obj}</strong>`:'';}
  if(target===LAMP&&STAT.done&&adv)target=null;

@@ -51,7 +51,7 @@ addEventListener('keydown', e => {
     e.preventDefault();if(!e.repeat)turnFacing(e.code==='KeyN');return;
   }
   if(touchUI&&!TOUCHY&&store.get('deckle-touch')!==true)setTouch(false);
-  if (KEY[e.code]) { down.add(KEY[e.code]); e.preventDefault(); } if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; } if (e.code === 'Space') { IN.jump = 1; e.preventDefault(); } else if (e.code === 'KeyE') IN.grab = 1; else if(e.code==='KeyX')IN.cast=1; else if(e.code==='KeyZ')IN.roll=1; else if(e.code==='KeyR')IN.gust=1; else if(e.code==='KeyJ')IN.slash=1; else if (e.code === 'KeyF') IN.use = 1; else if (e.code === 'KeyQ' || e.code === 'KeyC') IN.drop = 1;
+  if (KEY[e.code]) { down.add(KEY[e.code]); e.preventDefault(); } if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; } if (e.code === 'Space') { IN.jump = 1; e.preventDefault(); } else if (e.code === 'KeyE') IN.grab = 1; else if(e.code==='KeyX')IN.cast=1; else if(e.code==='KeyZ')IN.roll=1; else if(e.code==='KeyR')IN.gust=1; else if(e.code==='KeyJ')IN.slash=1; else if(e.code==='KeyK')IN.wing=1; else if (e.code === 'KeyF') IN.use = 1; else if (e.code === 'KeyQ' || e.code === 'KeyC') IN.drop = 1;
 });
 addEventListener('keyup', e => {
  if(mode==='loop')ribbonRide?.held.delete(e.code);
@@ -65,7 +65,7 @@ addEventListener('blur', () => { down.clear(); if(mode==='loop')pauseTurn(); if(
 /* Esc then a quick click makes browsers refuse for a second: only fall back to dragging if a lock has never worked */
 let locked = false, everLocked = false, dragging = null; const noLock = () => { if (!everLocked) dragLook = true; }, grabMouse = () => { if (padUI || touchUI || dragLook || locked || weaving()) return; try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(noLock); } catch (e) { noLock(); } };
 document.addEventListener('pointerlockchange', () => { const was = locked; locked = document.pointerLockElement === canvas; if (locked) everLocked = true; if (was && !locked && mode === 'play' && !padUI) pause(); }); document.addEventListener('pointerlockerror', noLock);
-const turn = (dx, dy, k) => { if(dx||dy){handCamera.released=-10;CAM.bearing=null;} CAM.yaw -= dx * k * lookSpeed; CAM.pitch = clamp(CAM.pitch - dy * k * lookSpeed, -1.25, 1.15); CAM.idle = 0; };
+const turn = (dx, dy, k) => { if(dx||dy){handCamera.released=-10;CAM.bearing=null;if(wildShot(trip.wild))skipWildShot();} CAM.yaw -= dx * k * lookSpeed; CAM.pitch = clamp(CAM.pitch - dy * k * lookSpeed, -1.25, 1.15); CAM.idle = 0; };
 addEventListener('mousemove', e => { if (mode !== 'play' && mode!=='photo') return; if (locked) { if (Math.abs(e.movementX) < 400) turn(e.movementX, e.movementY, .0023); } else if (dragging) turn(e.movementX, e.movementY, .0042); });
 canvas.addEventListener('mousedown', e => {
     if(weaving()&&mode==='play')return;
@@ -73,7 +73,7 @@ canvas.addEventListener('mousedown', e => {
       if(!touchUI&&(e.button===0||e.button===2)){requestStrike('mouse'+e.button,e.button===0?'cut':'heavy');e.preventDefault();}
       return;
     }
-    if(mode==='delivery'&&locked){finishFilm();return;} if ((mode !== 'play'||touchUI)&&mode!=='photo')return; if (locked) { if (e.button === 0) IN.use = 1; else if (e.button === 2) IN.grab = 1; } else { dragging = { x: e.clientX, y: e.clientY }; if (!dragLook&&mode!=='photo') grabMouse(); } }); $('note').addEventListener('click', () => { noteT = 0; $('note').classList.remove('on'); });
+    if(mode==='delivery'&&locked){finishFilm();return;} if ((mode !== 'play'||touchUI)&&mode!=='photo')return; if (locked) { if (e.button === 0) IN[wildEngaged()&&waxReady()?'wing':'use'] = 1; else if (e.button === 2) IN.grab = 1; } else { dragging = { x: e.clientX, y: e.clientY }; if (!dragLook&&mode!=='photo') grabMouse(); } }); $('note').addEventListener('click', () => { noteT = 0; $('note').classList.remove('on'); });
 addEventListener('mouseup', e => { letStrikeGo('mouse'+e.button);dragging = null; }); canvas.addEventListener('contextmenu', e => e.preventDefault()); canvas.addEventListener('wheel', e => { if(duel||squallRun||diving||mode==='cinema')return; const album=mode==='photo'&&onLibrary();
  CAM.want = clamp(CAM.want * (1 + Math.sign(e.deltaY) * .1),album?42:3,airborneShoal&&mode==='photo'?265:album?187:13); e.preventDefault(); }, { passive: false });
 /* touch: a stick under the left thumb, look on the right, buttons where the right thumb rests */
@@ -83,7 +83,7 @@ const moveStick = e => { const dx = (e.clientX - stick.x) / 56, dy = (e.clientY 
 $('stick').addEventListener('pointerdown', e => { if (stick.id !== null) return; stick.id = e.pointerId; stick.x = e.clientX; stick.y = e.clientY; const i = $('stick').firstElementChild, r = $('stick').getBoundingClientRect(); i.style.left = e.clientX - r.left + 'px'; i.style.top = e.clientY - r.top + 'px'; i.classList.add('on'); try { $('stick').setPointerCapture(e.pointerId); } catch (_) { /* synthetic events have no capture */ } moveStick(e); e.preventDefault(); });
 $('stick').addEventListener('pointermove', e => { if (e.pointerId === stick.id) moveStick(e); }); const endStick = e => { if (e.pointerId !== stick.id) return; stick.id = null; stick.mx = stick.my = 0; stick.far = false; $('stick').firstElementChild.classList.remove('on'); }; for (const n of ['pointerup', 'pointercancel']) $('stick').addEventListener(n, endStick);
 canvas.addEventListener('pointerdown', e => { if(mode==='dispatch'){finishDispatch();e.preventDefault();return;} if(weaving()&&mode==='play')return; if(mode==='duel'&&e.pointerType==='touch'&&!touchUI)setTouch(true);if(e.pointerType==='mouse'||(mode!=='play'&&mode!=='photo'))return; if (!touchUI) setTouch(true); if (look.id === null) { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; } }); canvas.addEventListener('pointermove', e => { if (e.pointerId !== look.id) return; turn(e.clientX - look.x, e.clientY - look.y, .0062); look.x = e.clientX; look.y = e.clientY; }); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => { if (e.pointerId === look.id) look.id = null; });
-for (const [id, k] of [['pJump', 'jump'], ['pUse', 'use'], ['pGrab', 'grab'], ['pDrop', 'drop'],['pCast','cast'],['pRoll','roll']]) { const b = $(id); b.addEventListener('pointerdown', e => { IN[id==='pRoll'&&bellFooting()?'drop':k] = 1; b.classList.add('dn'); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); }
+for (const [id, k] of [['pJump', 'jump'], ['pWing','wing'], ['pUse', 'use'], ['pGrab', 'grab'], ['pDrop', 'drop'],['pCast','cast'],['pRoll','roll']]) { const b = $(id); b.addEventListener('pointerdown', e => { IN[id==='pRoll'&&bellFooting()?'drop':k] = 1; b.classList.add('dn'); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); }
 { const b = $('pRun'); b.addEventListener('pointerdown', e => { runLatch = !runLatch; b.classList.toggle('dn', runLatch); e.preventDefault(); }); }
 $('pPage').addEventListener('pointerdown',e=>{
  if(mode==='play'){turnFacing(false);e.preventDefault();}
@@ -149,7 +149,7 @@ function moveCamera(dt) {
   if(!CALM&&mode==='play'&&trip.thermal>0&&CAM.idle>.7){
     CAM.pitch=damp(CAM.pitch,.08-.19*ss(13,35,P.y),1.27,dt);
   }
-  silkCamera(dt);
+  silkCamera(dt);wildTurn(dt);
   const k = dt > .2 || airborneShoal ? 1 : 1 - Math.exp(-dt * 13); const hy = P.y + (gl ? 1.9 : P.state === 'swim' ? 1.3 : 1.45); CAM.tx += (P.x - CAM.tx) * k; CAM.tz += (P.z - CAM.tz) * k; CAM.ty += (hy - CAM.ty) * (1 - Math.exp(-dt * (P.state === 'ground' ? 9 : 15))); if (Math.hypot(P.x - CAM.tx, hy - CAM.ty, P.z - CAM.tz) > 9) { CAM.tx = P.x; CAM.ty = hy; CAM.tz = P.z; }
   // Keep both boots and the next handhold in view during a climb.
   const onWall=P.state==='climb'||restingOnTab();
@@ -188,6 +188,7 @@ function moveCamera(dt) {
   silkComposition();
   frameThrow(dt,camera.position.x,y,z,CAM.tx-Math.sin(CAM.yaw)*.2,CAM.ty,CAM.tz-Math.cos(CAM.yaw)*.2);
   if(facingPass)frameCrossing();
+  wildFrame(dt);
   if(sink&&Math.abs(CAM.cant)>.0004)camera.rotateZ(CAM.cant);
   TK.root.visible = TK.root.visible && CAM.dist > 1.1;
 }
@@ -248,12 +249,13 @@ function draw(dt) {
   if(skyRibbon)f=.973;
   lightIsland(f,mode==="title"); hemi.intensity *= 1 + U.uDusk.value * .25; filmLighting();if(mode==='dispatch')dispatchLight();if(mode==='route')routeLight();else if(mode==='ferry')skyRideLight();
   if(skyRibbon)polarLight(edda);
+  wildLight();
   if(airborneShoal)aboveTheClouds(paperBird.flight);
   if(mode==='postcard')postcardLight(cardDesk.reel);
   seaMat.uniforms.uPostLight.value=0;
   if(sendingReply())answerLight(paperBird.flight);
   const personDt=mode==='postcard'&&trip.swallow?0:dt;
-  poseTuck(personDt, t); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);monitorGlass(); drawLights(dt, t);
+  poseTuck(personDt, t); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild(); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);monitorGlass(); drawLights(dt, t);
   if(mode==='talk')TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
   aimSun(P.x,P.y,P.z);drawMeadow();fallLeaves.draw(dt,t);drawHalo(t); drawWindSight(dt); rainMesh.visible=!edda&&SKY.rain>.02&&mode!=='title'&&mode!=='route'&&!isFilm()&&mode!=='dispatch'; if (rainMesh.visible) rainMesh.geometry.instanceCount = Math.floor(rainMesh.geometry.attributes.iR.count * Math.min(1, SKY.rain * 1.15)); renderWorld();
 }
@@ -302,6 +304,13 @@ function tickFrame(dt) {
   afterDark=Math.max(0,afterDark-dt);
   readHands(dt);
   if(IN.grab&&!airborneShoal){
+    if(wildShot(trip.wild)||trip.wild?.phase==='meet'){
+       skipWildShot();IN.grab=0;
+    }else if(nearWild()){
+       IN.grab=0;inviteWild(CALM);
+    }
+  }
+  if(IN.grab&&!airborneShoal){
     if(atDiveBell()&&canGoBelow()){
        IN.grab=0;inviteDive();return;
     }
@@ -319,6 +328,7 @@ function tickFrame(dt) {
        say('The dragon sleeps until you free Vesper and Carmine.',3.6);
     }else if(startTalk())return;
   }
+  if(IN.wing&&wildShot(trip.wild)){skipWildShot();IN.wing=0;}
   advance(dt);if(mode!=='play')return;
   if(airborneShoal&&paperBird.flight.age<riseSpan)skyStory(paperBird.flight);
   if(sendingReply())answerCaptions(paperBird.flight);

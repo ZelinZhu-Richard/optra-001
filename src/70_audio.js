@@ -88,6 +88,7 @@ function soundscape(dt) {
   let f = 0; for (const i of active) if (cFire[i] > .1) { const x = cellX(i) - P.x, z = cellZ(i) - P.z; f += cFire[i] / (1 + (x * x + z * z) / 60); } for (const q of FIRES) f += q.k * .8 / (1 + ((q.x - P.x) ** 2 + (q.y - P.y) ** 2 + (q.z - P.z) ** 2) / 24); f = 1 - Math.exp(-f * .55); setLoop('fire', f * .6); setLoop('roar', f * .3 + LAMPWICK.burning * .2 / (1 + ((P.x - LAMP.x) ** 2 + (P.z - LAMP.z) ** 2) / 100));
   setLoop('falls', .34 / (1 + ((P.x - 106) ** 2 + (P.z - POOL.z) ** 2 + (clamp(P.y, 13, 58) - P.y) ** 2) / 320)); const sh = sat(1 - Math.abs(ringAt(COAST, Math.atan2(P.z, P.x)) - Math.hypot(P.x, P.z)) / 40); setLoop('sea', sh * (.07 + .05 * Math.sin(U.uTime.value * .7)));
   if (P.state === 'ground' && P.speed > .8) { stepAcc += P.speed * dt; if (stepAcc > 1.55) { stepAcc = 0; const i = cellOf(P.x, P.z); sfx(cWet[i] > .4 ? 'stepwet' : cMat[i] === M_TURF || cMat[i] === M_STRAW || cMat[i] === M_SAND ? 'stepsoft' : 'step', undefined, 0, 0, .6 + P.speed * .06); if (P.speed > 7) puff(P.x, P.y + .06, P.z, 1, 'dust'); } } else if (P.state === 'climb') { stepAcc += Math.hypot(P.vx, P.vy, P.vz) * dt; if (stepAcc > .85) { stepAcc = 0; sfx('grip'); } } else if (P.state === 'swim') { stepAcc += P.speed * dt; if (stepAcc > 1.7) { stepAcc = 0; sfx('splash', undefined, 0, 0, .16); puff(P.x, P.y + 1, P.z, 2, 'drop'); } }
+  if(wildUnderlay(trip.wild))return;
   whispers(dt);
   tuneT-=dt;if(tuneT<0&&trip.trial<0){
    tuneT=(playPhrase(false)||3)+9+Math.random()*12;ensemble(false);

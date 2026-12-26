@@ -4,7 +4,7 @@ const BOOK_KEY='deckle-adventure-v2';
 const BEST_KEY='deckle-ascents-v1';
 let journal;
 function freshJournal(){
- journal={pages:readFacingPages(),swoops:readSwoopBook(),turn:null,deep:null,ray:null,rain:newRainPost(),silk:0,seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
+ journal={wild:readWildBook(),pages:readFacingPages(),swoops:readSwoopBook(),turn:null,deep:null,ray:null,rain:newRainPost(),silk:0,seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
 }
 freshJournal();
 function restoreDuels(book){
@@ -63,7 +63,7 @@ function snapshot(){
  return {v:2,day:DAY.key,clock,walkers:walkerRecord(),heron:heronRecord(),S:STAT,P:{x,y,z,yaw,stam,max,matches,wet,safe,state:a.state,
      vx:a.vx,vy:a.vy,vz:a.vz,dive:a.dive,free:!a.carry&&!a.burning&&!a.fade&&!a.on},
    currents:currents.map(v=>v.heat||0),thermal:trip.thermal,
-   flight:{swoop:a===P?readSwoop(trip.swoop,journal.swoops):null,chord:a===P?readChord(trip.chord):null,barrel:a===P?readBarrel(trip.barrel):null,silk:a===P?silkRecord(lineRide):null,beat:trip.beat,beaten:trip.beaten,rise:trip.reflection,mirrorWait:trip.mirrorWait,skimming:trip.skimming,spent:trip.spent,left:trip.tailwind,bank:P.bank,flare:P.flare,returnSail:!passage&&skiff.catching,airHull:!passage&&loftedSkiff(),surge:passage?0:skiff.surge,crest:!passage&&skiff.crestFlight},
+   flight:{kitSpent:!!trip.kitSpent,vault:a===P&&!!trip.waxVault,swoop:a===P?readSwoop(trip.swoop,journal.swoops):null,chord:a===P?readChord(trip.chord):null,barrel:a===P?readBarrel(trip.barrel):null,silk:a===P?silkRecord(lineRide):null,beat:trip.beat,beaten:trip.beaten,rise:trip.reflection,mirrorWait:trip.mirrorWait,skimming:trip.skimming,spent:trip.spent,left:trip.tailwind,bank:P.bank,flare:P.flare,returnSail:!passage&&skiff.catching,airHull:!passage&&loftedSkiff(),surge:passage?0:skiff.surge,crest:!passage&&skiff.crestFlight},
    hedge:PLANTS.flatMap((q,i)=>q.kind==='thicket'&&q.gone?[[i,Math.min(200,q.goneT)]]:[]),
    book:journal,focus:trip.focus,pin:trip.pin&&{x:trip.pin.x,z:trip.pin.z},said,parcel:+(!!postBoxFor('parcel').held&&!ROPES[0].cut),burnt:packBits(scorched)};
 }
@@ -136,6 +136,7 @@ function loadRecord(s){
  const {found}=s.S;
  Object.assign(STAT,s.S);
  if(s.v===2&&s.book){
+  journal.wild=s.book.wild;
   journal.pages=s.book.pages;
   journal.swoops=s.book.swoops;
   journal.turn=s.book.turn;
@@ -222,6 +223,8 @@ function loadRecord(s){
     STAT.breakLine=!!s.S.breakLine;STAT.trackT=s.S.trackT||0;
  }
  resumeSilk(s);
+ if(s.flight?.kitSpent&&wildFreed()>=3)trip.kitSpent=1;
+ if(P.state!=='ground'&&s.flight?.vault&&wildFreed()>=2)trip.waxVault=1;
  if(tideOpen()&&ringing('bell')){
     if(isSailing())skiff.surge=clamp(Number(s.flight?.surge)||0,0,2.29);
     if(skiff.catching)skiff.crestFlight=s.flight?.crest===true;

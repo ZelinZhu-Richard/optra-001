@@ -251,6 +251,20 @@ function poseTuck(dt, t) {
   else if (st === 'climb') { const v = P.vy + 0, mv = Math.hypot(P.vx, P.vy, P.vz); POSE.cph += dt * (mv * 2.6); const p = POSE.cph, m = mv > .1 ? 1 : .35, lp = P.leap > 0; w.bx = -clamp(P.wny, -.4, .62) * .9 - .06; w.aLx = lp ? 3 : 2.5 + S(p) * .5 * m; w.aRx = lp ? 3 : 2.5 - S(p) * .5 * m; w.eL = .5 - S(p) * .35 * m; w.eR = .5 + S(p) * .35 * m; w.lLx = lp ? -.2 : 1 - S(p) * .5 * m; w.lRx = lp ? -.2 : 1 + S(p) * .5 * m; w.kL = lp ? -.2 : -1.45 + S(p) * .4 * m; w.kR = lp ? -.2 : -1.45 - S(p) * .4 * m; w.lLz = -.28; w.lRz = .28; w.by = -.06 + Math.abs(S(p)) * .05; w.hx = .35; if (P.mantle) { w.aLx = w.aRx = 1.2; w.eL = w.eR = .9; } if (P.slick > .4) { w.aLz = -.4 + S(t * 20) * .1; w.aRz = .4 - S(t * 20) * .1; } }
   else if (st === 'swim') { POSE.ph += dt * (2.5 + sp * 1.4); const p = POSE.ph; w.bx = -1.12; w.by = .3; w.aLx = 1.6 + S(p) * 1.5; w.aRx = 1.6 - S(p) * 1.5; w.lLx = S(p * 2) * .4; w.lRx = -S(p * 2) * .4; w.kL = w.kR = -.25; w.hx = .9; w.tz = S(p) * .16; if (sp < .6) { w.bx = -.45; w.by = .12; } }
   if (P.carry && st !== 'hang') { const k = P.carry.kind, hi = k === 'tube' || k === 'lantern'; w.aLx = w.aRx = hi ? 2.75 : 1.3; w.aLz = hi ? -.1 : .22; w.aRz = hi ? .1 : -.22; w.eL = w.eR = hi ? .3 : .35; if (k === 'weight') { w.tx = .12; w.by -= .05; } }
+  if((trip.wing||trip.waxPulse>0||wildEngaged())&&st==='ground'&&!P.carry&&!trip.cut){
+    const blade=trip.wing,grip=ss(0,.411,trip.waxPulse),out=blade?1-ss(.052,.426,blade.age):0;
+    const back=blade?.back?ss(5.42,1.62,waxDistance(blade,waxHand())):0;
+    const weight=Math.max(back,out,grip);
+    w.aRx=lerp(w.aRx,1.46+.32*out-.59*grip,weight);w.aRz+=.59*back+.41*out;
+    w.eR+=.76*grip;w.aLz-=.59*weight;
+    w.ty+=.433*out-.355*grip;w.tx+=.17*out;
+    w.by-=.104*grip;
+    if(wildEngaged()){
+       w.hy=clamp(angDiff(wildAim(trip.wild),P.yaw),-.75,.75);
+       w.hx+=.15;w.kL-=.076;w.kR-=.054;
+    }
+    rate=23;
+  }
   if (P.match > 0) { w.aRx = 1.35; w.aRz = -.05; w.eR = .35; }
   if (P.burning > 0) { w.aLz = -1.6 + S(t * 24) * .6; w.aRz = 1.6 - S(t * 24) * .6; }
   if (P.stun > 0) { w.tx = -1.1; w.hx = -.6; w.lLx = w.lRx = 1.4; w.kL = w.kR = -2; w.by = -.42; rate = 26; }

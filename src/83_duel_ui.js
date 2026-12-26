@@ -35,6 +35,7 @@ function openDuels(){
  const wins=GUARDIANS.filter(g=>journal.duels[g.id]).length;
  $('duels').innerHTML=`<div class="row spread"><h3>The storm letters</h3><span class="cap">${wins} of 3 freed</span></div>
    <p>Three storm letters folded themselves into guardians. Free them to learn new skills, or leave them sleeping and find your own way up.</p>
+   ${wildIntro()}
    ${rayInvitation()}
    <div class="courses courtList">${GUARDIANS.map((g,i)=>{
       const can=canChallenge(i),won=journal.duels[g.id];
@@ -45,7 +46,7 @@ function openDuels(){
        ${can?`<button class="alt" data-contest="${i}">${won?'Rematch':'Face'} ${g.name}</button>`:'<span class="quietLock">Two seals needed</span>'}
        </article>`;
    }).join('')}</div>
-   <p class="fine">Your journey pauses while you fight. Earned abilities stay in this adventure and leave races and trials unchanged.</p>`;
+   <p class="fine">The three guardian duels pause the island. Fox rescues happen on the trail. Gifts stay in this adventure.</p>`;
 }
 function fightControls(){
  return `<dl class="fightHow">${(padUI?PAD_COMBAT:touchUI?

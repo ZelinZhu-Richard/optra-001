@@ -119,6 +119,7 @@ function stepPlayer(dt) {
       swoopArc(P,trip.swoop);
       barrelPush(P,trip.barrel,dt);
       spend(3 * dt * (A.y > 1.4 ? .45 : 1));
+      if(P.stam<=0)lendFolds();
       if (P.jbuf > 0 || IN.drop) { P.jbuf = 0; setState('air'); P.airT = .1; } else if (P.stam <= 0 || P.burning > .6) { setState('air'); if (P.burning > 0) hint('burnletter'); }
       break;
     }
@@ -233,7 +234,16 @@ function bodyWeather(dt, depth, wLev) {
   const f = .62; P.hx = P.x - Math.sin(P.yaw) * f + Math.cos(P.yaw) * .25; P.hy = P.y + 1.15; P.hz = P.z - Math.cos(P.yaw) * f - Math.sin(P.yaw) * .25;
   P.safeT -= dt; if (P.state === 'ground' && P.safeT <= 0 && !P.on && !airborneShoal&&!(P.z>330&&stoodOnSheet()) && P.ny > .8 && depth < .4 && P.burning <= 0 && cFire[i] === 0 && cHeat[i] < .1 && P.fade <= 0) { P.safe.push([P.x, P.y, P.z]); if (P.safe.length > 3) P.safe.shift(); P.safeT = 1; }
   for (const [x, z] of MATCHBOOKS) if (P.matches < 5 && Math.abs(P.x - x) < 1.7 && Math.abs(P.z - z) < 1.7 && Math.abs(P.y - groundAt(x, z)) < 3) { P.matches = 5; sfx('pick'); hint('matches'); }
-  for (const L of LETTERS) if (trip.trial<0 && !STAT.found.includes(L.id) && Math.hypot(P.x - L.x, P.y + .8 - L.y, P.z - L.z) < (L.held?1.9:L.id==='loft'?2.32:1.55)) { if (L.held) { const t = THINGS.find(t => t.letter === L.id); if (t) { t.letter = null; } L.held = 0; } STAT.found.push(L.id); P.max += PLEAT; P.stam = P.max; P.tired = false; sfx('letter'); onLetter(L); }
+  for (const L of LETTERS) if (trip.trial<0 && !STAT.found.includes(L.id) && Math.hypot(P.x - L.x, P.y + .8 - L.y, P.z - L.z) < (L.held?1.9:L.id==='loft'?2.32:1.55)) { collectLetter(L); }
+}
+
+function collectLetter(L){
+  if(L.held){
+    const t=THINGS.find(t=>t.letter===L.id);
+    if(t)t.letter=null;
+    L.held=0;
+  }
+  STAT.found.push(L.id);P.max+=PLEAT;P.stam=P.max;P.tired=false;sfx('letter');onLetter(L);
 }
 
 /* hands */

@@ -34,7 +34,7 @@ function flightLegend(){
   <i class="seal" style="--wax:${q.ink||(mailFor(q.id)?sealColor(mailFor(q.id)):'#254354')}">${q.seal}</i><span>${q.title}</span><b>${distanceTo(P,q)<8?'Here':spotMeters(q)}</b></button>`).join(''):'';
  $('boardBox').innerHTML=ready?`<button class="go" id="takeFlight" ${issue?'disabled':''}><svg><use href="#iPlane"/></svg>Fly to ${flightChoice.title}</button>`:
   `<button class="alt" data-layer="quest">Find a lost letter <svg><use href="#iArrow"/></svg></button>`;
- setText('saveStatus',ready?stops.length+' of '+(airStops.length+(tideOpen()?seaLegs.length:0))+' stops lit': 'Flyleaf Beach is the first stop.');
+ setText('saveStatus',ready?stops.length+' of '+(airStops.length+denStops.length+(tideOpen()?seaLegs.length:0))+' stops lit': 'Flyleaf Beach is the first stop.');
 }
 $('atlasSide').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;

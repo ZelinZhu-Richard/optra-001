@@ -1,5 +1,31 @@
 # Inside Deckle
 
+## A returning blade and three wild letters
+
+**Try the rescue.** Follow the orange tracks west from Flyleaf Beach and press **E** near Rust. The important moment comes after the throw. Let the Waxwing get behind Rust. Recall it on gold, then step sideways. Watch the arc bend to find the moving seal before it comes back to your hand. Catch it with the same button.
+
+![Rust carrying the first letter](wild.jpg)
+
+### Planting paws on the island
+
+The [gait solver](src/53_gait.js) leaves each planted paw fixed in world coordinates while the shoulder goes past it. A swing projects the next foothold from forward velocity and turn rate, samples the island triangle there, then sweeps a lifted toe toward it. A pole vector keeps a knee facing the right way. The solver clamps the reach of each two-link chain and chooses a fallback bend plane near a straight leg.
+
+Each [paper pattern](src/73_fox_pattern.js) becomes [one skinned mesh](src/73_fox_rig.js). Rust has 33 joints. An eight-ring brush adds eight joints to Marl and two add sixteen to Sable. Even the ears turn. The seams of each tail share a joint at each fold so adjacent facets stay closed as the brush bends. The winged kit has 36 joints and switches between walking and flying when it loses its foothold.
+
+### Fighting a moving target
+
+The [encounter](src/53_fox.js) runs at 120 steps per second alongside the courier, fire and weather. It commits attack targets before drawing the warning. For the moon attack, intersect each shadow's approach line with the clearing boundary and use the two roots as its endpoints. [The warning strokes](src/74_wild_marks.js) sample the hill along that chord. The shadows follow those same chords at staggered times. Move after the warning and they can miss.
+
+The [Waxwing](src/52_waxwing.js) follows a cubic on the way out. It checks each swept segment against sparks, letters and the moving knot. A gold recall has enough time to turn into the knot, then chases the player's hand. A seal accepts at most one cut per opening. The catch window extends 126 milliseconds past arrival to tolerate a late input.
+
+A throw can pass through a pair of Facing Pages. At a crossing, cut the sweep into two local segments, apply the page transform to the remaining control polygon and keep both intersection points. On recall, pop the crossings in reverse order. This avoids a false hit across hundreds of metres of intervening terrain. The courier receives the item only if the blade makes it all the way back.
+
+### Bringing the reward home
+
+[The camera](src/74_wild_camera.js) keeps both subjects in view and yields to a drag or a stick. To cross from one shoulder to the other it orbits around the fox, lifting over the silhouette. Each encounter [borrows an hour](src/74_wild_light.js) by blending the key light in azimuth and elevation. The original daylight and rain keep advancing. The sky returns to the current time when you leave.
+
+The third rescue brings the letters to a shared point on the fox's shoulder side. [P.S.](src/54_postscript.js) emerges there and checks for an open patch beside the courier every six ticks. A portal crossing breaks the trail. The two spare folds can save a glide only once before a full rest. The save carries that debt across a reload, along with the air step, rescue records and companion preference. Resuming a journey clears a fight in progress.
+
 ## A 250-metre match
 
 **Try the shot.** Open **M → Trials → A single spark**. Stay on the beach. Strike a match with **F**, watch the stitches travel through the arch, then tap **F** again. A little flame lands 250 metres away. Watch how long it takes the lamp to catch. The player, the preview and the burning match all use the same opening.

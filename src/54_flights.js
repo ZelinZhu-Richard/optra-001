@@ -9,10 +9,11 @@ const airStops=[
  }),
  {id:'peak',title:'Summit lamp',seal:'✦',...atLand(0,-34.3),yaw:0}
 ];
-const signedStop=stop=>airStops.includes(stop)||seaLegs.includes(stop);
-const stopOpen=stop=>stop.station?tideOpen()&&knownStop(stop):
+const denStops=wildDens.map(q=>({...atLand(q.x,q.z+9),id:q.id,den:q.index,title:q.name+'’s den',seal:'✧',ink:q.ink,yaw:0}));
+const signedStop=stop=>airStops.includes(stop)||seaLegs.includes(stop)||denStops.includes(stop);
+const stopOpen=stop=>stop.den!==undefined?!!journal.wild.marks[stop.den]:stop.station?tideOpen()&&knownStop(stop):
     stop.id==='shore'||(stop.id==='peak'?!!STAT.done:completed(stop.id));
-const flightStops=()=>isAdventure()&&trip.trial<0?[...airStops,...seaLegs].filter(stopOpen):[];
+const flightStops=()=>isAdventure()&&trip.trial<0?[...airStops,...seaLegs,...denStops].filter(stopOpen):[];
 const airReady=()=>isAdventure()&&trip.trial<0&&(STAT.done>0||STAT.delivered.length>0);
 const skyIsClear=({x,y,z})=>{
    const top=Math.max(y+7,182),h=top-y-.71;
@@ -23,6 +24,7 @@ const skyIsClear=({x,y,z})=>{
 };
 function flightIssue(stop){
  if(!airReady())return 'Deliver your first letter or light the lamp to call the Nightjar.';
+ if(wildEngaged())return 'Finish the rescue or walk away from the clearing first.';
  if(!stop||!signedStop(stop)||!stopOpen(stop))return 'The Nightjar needs a light to find that address.';
  if(isSailing()&&P.speed>=2.1)return 'Stop the skiff to let the Nightjar land.';
  if(P.fade>0||P.stun>0||P.burning>0||P.state!=='ground'&&!(tideOpen()&&isSailing())||P.on||P.ny<.69||trip.cut)return 'Stand on steady ground to call the Nightjar.';
@@ -178,7 +180,7 @@ function endFlight(r,releaseAt=null){
     good:null,good2:null,px:p.x,py:p.y+.057,pz:p.z,burning:0,heat:0,scorch:0,fade:0});
  if(!drop){P.safe=[[p.x,p.y,p.z]];P.safeT=1;}
  P.hx=P.x;P.hy=P.y+1.2;P.hz=P.z;
- stepAccum=0;resetGifts();resetSkiff();trip.thermal=0;P.bank=P.flare=0;P.feathered=false;
+ stepAccum=0;resetGifts();resetSkiff();clearWild();trip.thermal=0;P.bank=P.flare=0;P.feathered=false;
  IN.cam=p.yaw;IN.pitch=drop?-.3:-.15;
  airAt(P.x,P.y+1.4,P.z,P.air);
  journal.rides=(journal.rides||0)+1;

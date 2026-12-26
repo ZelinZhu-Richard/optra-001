@@ -198,7 +198,10 @@ function useController(f,dt,first=false){
     else faceMarker();
  }
  if(ok)IN.jump=1;
- if(tap&PAD.x)IN.use=1;
+ if(tap&PAD.x){
+    const wing=wildShot(trip.wild)||!!trip.wing||waxReady()&&(wildEngaged()||f.run||trip.waxFlash>0);
+    IN[wing?'wing':'use']=1;
+ }
  if(tap&PAD.b){
     if(canBarrel())IN.roll=1;
     else IN.drop=1;

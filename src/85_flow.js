@@ -9,14 +9,14 @@ const releaseMouse=()=>{if(document.pointerLockElement)document.exitPointerLock?
 function clearHands(){
  down.clear();dragging=null;
  trip.queueWind=trip.queueCut=0;
- Object.assign(IN,{x:0,y:0,jump:0,use:0,grab:0,drop:0,cast:0,roll:0,gust:0,slash:0,sprint:false});
+ Object.assign(IN,{x:0,y:0,wing:0,jump:0,use:0,grab:0,drop:0,cast:0,roll:0,gust:0,slash:0,sprint:false});
  Object.assign(stick,{id:null,mx:0,my:0,far:false});look.id=null;runLatch=false;
  $('stick').firstElementChild.classList.remove('on');
  for(const b of document.querySelectorAll('#pads button'))b.classList.remove('dn');
 }
 function switchTo(next){
  if(next!=='photo'&&wingGlass.active)closeWindStudy();
- mode=next;setWingEye();CAM.bearing=null;switchCallView(next);
+ mode=next;if(next!=='play')hideWildHud();setWingEye();CAM.bearing=null;switchCallView(next);
  resetSightView(next);
  if(next!=='play'){
    stitchAim.root.visible=false;stitchAim.weight=0;stitchAim.frame=null;handCamera.released=-10;

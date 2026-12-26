@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -25,6 +25,20 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Wild Post
+
+![Rust on the slope above Flyleaf Beach](wild.jpg)
+
+Follow the orange tracks west of the red flags. Rust has a letter caught under his collar. Stand in the clearing and press **E** to help him. **M → Map → The Wild Post** can point you to all three foxes. You can also find their page in **Duels**.
+
+* **Throw.** Press **K** while the knot is open. Wait for gold, then press **K** to call the Waxwing back through the cord. The outgoing edge can knock sparks aside.
+* **Catch.** Just as the wing reaches your hand, press **K** a third time. Chain two catches or guards to prime a double cut. Catch on the third to mend a damaged coat.
+* **Dodge.** Run clear of the red ink, jump blue rings and keep an eye on the seal when Sable casts shadows. **Use gentle** gives you longer warnings, automatic recalls and seven coat folds. Walk out of a clearing to end a rescue. You keep your mail.
+
+Free the foxes in any order. Your first rescue lets you throw outside a fight to fetch loose letters and matchbooks. Try sending the blade through a pair of Facing Pages. The second teaches **Air step**. A catch in flight lifts you once before landing. The third leaves a tiny signature on your journey. Rest on land with full stamina to replenish its two spare folds.
+
+On touch, tap **Meet** and use **Wing**, **Recall** and **Catch**. On a standard controller, use **Y** to meet and **X** during the rescue. Outside a rescue, hold **RT** and tap **X** to launch, then tap **X** to recall and catch. The guardian duels have their own controls.
 
 ## Facing Pages
 
@@ -227,6 +241,7 @@ Move with **W A S D** or the left stick. Look with the mouse, a drag, arrow keys
 | Sprint, dive, spend stored heat, trim sail or reel in | Shift | RT |
 | Tailwind in flight or Quillcut on foot | R or J | LB |
 | Face your marker | G | Press left stick |
+| Throw, recall or catch the Waxwing | K | X during rescues, RT + X to launch elsewhere |
 | Set a page or move blue | B | Hold RT and click left stick |
 | Fold both pages away | N | Map → Facing Pages |
 | Wind sight | T | LT |
@@ -234,7 +249,7 @@ Move with **W A S D** or the left stick. Look with the mouse, a drag, arrow keys
 | Pause and settings | P or Esc | Menu |
 | Photo mode | V | Press right stick |
 
-In a duel, dodge with **Space**, hold **J** to chain cuts and use **K** for a heavy strike. **R** spends a full gust meter. **E** uses a patch. Controller equivalents are **A**, **X**, **Y**, **LB** and **B**.
+In a guardian duel, dodge with **Space**, hold **J** to chain cuts and use **K** for a heavy strike. **R** spends a full gust meter. **E** uses a patch. Controller equivalents are **A**, **X**, **Y**, **LB** and **B**.
 
 Press a controller button to focus the title, then use the D-pad, **A** and **B** to navigate. Turn journal pages with the bumpers. Scroll with the right stick. On the map, **Y** places the crosshair, **A** sets a pin and the triggers zoom. Controller labels refer to the standard physical layout. Browser support varies. A click or tap may be needed for sound or downloads.
 

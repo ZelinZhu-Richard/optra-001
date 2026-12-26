@@ -182,13 +182,19 @@
   <div id="say" role="status"></div>
   <div id="note" class="sheet" aria-live="polite"></div>
   <button id="menu" aria-label="Pause"><i></i></button>
-  <div id="pads" hidden><button id="pRun">Run</button><button id="pGrab">Grab</button><button id="pUse">Match</button><button id="pDrop" hidden>Let go</button><button id="pCast" aria-keyshortcuts="X" hidden>Cast</button><button id="pRoll" aria-keyshortcuts="Z" hidden>Roll</button><button id="pPage" aria-keyshortcuts="B" hidden>Page</button><button id="pGift" hidden></button><button id="pJump">Jump</button></div>
+  <div id="pads" hidden><button id="pRun">Run</button><button id="pGrab">Grab</button><button id="pUse">Match</button><button id="pDrop" hidden>Let go</button><button id="pCast" aria-keyshortcuts="X" hidden>Cast</button><button id="pRoll" aria-keyshortcuts="Z" hidden>Roll</button><button id="pPage" aria-keyshortcuts="B" hidden>Page</button><button id="pGift" hidden></button><button id="pWing" aria-keyshortcuts="K" hidden>Wing</button><button id="pJump">Jump</button></div>
   <div id="fps" hidden></div>
 </div>
 <div id="fade" aria-hidden="true"></div>
 <div id="helper" hidden>
  <div id="objective"></div><div id="marker"><i></i><button id="faceMarker" tabindex="-1" type="button" aria-keyshortcuts="G" aria-label="Look toward the marker" hidden></button><span></span></div>
  <div id="region"></div><div id="taskHint"></div>
+ <div id="wildHud" hidden>
+   <div id="wildTitle"><small id="wildCaption"></small><strong id="wildName"></strong><span id="wildSubtitle"></span></div>
+   <div id="wildTop"><div><i></i><strong id="wildLabel"></strong><i></i></div><div id="wildKnots"></div><span id="wildMove"></span></div>
+   <div id="wildCoat"><div id="wildStitches"></div><span id="wildCue"></span></div>
+   <div id="wildMeter"><i></i></div>
+ </div>
  <button class="round" id="mapButton" aria-label="Map and mail"><svg><use href="#iMap"/></svg></button>
  <button id="trialStop" hidden>Leave trial</button>
 </div>

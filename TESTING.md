@@ -18,6 +18,8 @@ The last command exits successfully if the rebuilt game and the published file a
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
 | `node --test test/swoop.mjs test/canopy.mjs test/vortex.mjs` | Exercises dive and release, persistence, pins, seam bounds, wet wings, opposed jets and the moving wake. |
+| `npm run test:wild` | Runs 17 focused checks, then attempts all three rescues on 365 dates from the start of the day and again in the first shower. |
+| `npm run test:dens` | Walks from Flyleaf to all three dens on six dates with three save round trips each day. Use `node test/wild-walk.mjs 365` for a full year. |
 | `npm run test:pages` | Checks swept crossings, camera projection, nested crops, spark trajectories, saves and the unlocked route. Plays all three Facing Pages trials on 365 dates. |
 | `npm run test:swoop` | Tries a fixed bearing at a time, seeking three successive gold catches from the starting beach on 365 dates. |
 | `node --test test/endless.mjs` | Checks the double cover, derivatives, gate intersections, flight recorder, media envelopes, lens path, 39-joint koi and saved rivals. |
@@ -52,6 +54,20 @@ The last command exits successfully if the rebuilt game and the published file a
 The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
 
 ## Browser checks
+
+### The Wild Post
+
+1. Start an adventure. On the map choose **The Wild Post → Track Rust**. Walk west along the orange tracks. Check that passing the fox does nothing until you press **E**. Drag during the reveal to regain camera control.
+2. Press **K** to throw and recall immediately. The knot should hold. Wait for the next throw, press on gold and catch at the hand. Watch the coat, knot count and binding move with the fox. Step clear of the red lane before Rust commits.
+3. Try Marl with touch controls, including a jump through a blue wave. Look for Sable's red knot while translucent copies cross through the predicted lanes. Verify that leaving a clearing ends the rescue. Lose a coat, retry with **E** and check that your letters stayed in your bag.
+4. Reopen the journal after each victory. Check the fastest time, catches and no-hit marks. Enable **Gentle**, then turn it off. Finish all three, toggle **Let P.S. rest**, and call the kit back. Drain the glider at altitude. Save and reopen in flight. Expect no second gift until a full grounded rest.
+5. After one rescue, place Facing Pages, aim at an untied letter or a matchbook through an opening and recall the wing. The throw should disappear at the first frame and emerge at the second. Check the return path and the book count. Repeat with a tied letter. Its fastening should hold.
+
+The release check ran the actual island, renderer, journal and input handlers in the in-app browser. Starting in each clearing, keyboard events rescued Rust, simulated touch rescued Marl and the standard controller handler rescued Sable using simulated pad input. The three records survived serialization and reopening. The run measured 12.83, 18.92 and 24.67 seconds of combat respectively. Those are scripted timings. Physical controller response and device thermals need hardware checks.
+
+[The coastal circuit](test/wild-walk.mjs) starts on the beach and walks between all three clearings. It packs the adventure into a file after each win and reopens in a fresh world. It then verifies the kit and fetches a matchbook with the earned Waxwing. The independent [encounter sweep](test/wild-runs.mjs) places the player at a varying approach point for each fight, changes reaction intervals from 9 to 17 ticks and replays the year from the first shower. Both use the actual movement and attack simulation.
+
+On 2.27 the sweep completed 2,190 rescues with no second attempts, covering all eight attacks over 365 dates in each of two weather windows. Across 5,713,025 simulation steps the pilot made 10,010 timed catches. It kept an unbroken coat 485 times in the first window and 484 in rain. A separate check sampled the four paws every fifth tick and found no heel under the safety margin on those approaches.
 
 ### Facing Pages
 

@@ -2546,3 +2546,104 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  #course h2{font-size:32px;margin:8px 0}
  #course p{font-size:15px;margin:8px 0 13px}
 }
+
+/* The Wild Post */
+#helper #wildHud{inset:0;pointer-events:none;color:#fff6d8;text-shadow:0 2px 6px #102138da,0 1px 2px #160c2b}
+#helper #wildTitle{position:absolute;bottom:15.7%;left:7%;max-width:min(450px,79vw);line-height:1.2;text-wrap:balance;filter:drop-shadow(0 2px 13px #1b142995)}
+#wildTitle strong{display:block;font:600 clamp(49px,6vw,98px)/1.04 Book,serif;letter-spacing:-.025em}
+#wildTitle small{display:block;text-transform:uppercase;letter-spacing:.21em;font:700 11px/1.4 Body,sans-serif;color:#ffdf8d}
+#wildTitle span{display:block;font:italic 600 clamp(20px,2vw,30px)/1.13 Book,serif}
+#wildTop,#wildCoat,#wildMeter{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+#wildTop{width:min(40vw,322px);top:max(12px,env(safe-area-inset-top))}
+#wildTop>div{display:flex;align-items:center;justify-content:center;gap:9px}
+#wildTop>div:first-child i{display:block;flex:1;height:1px;background:linear-gradient(90deg,transparent,#fff1c8)}
+#wildTop>div:first-child i:last-child{transform:scaleX(-1)}
+#wildTop strong{font:600 29px/1.1 var(--serif);color:#ffffed}
+#wildTop #wildKnots{gap:3px;margin:5px auto 6px;filter:drop-shadow(0 1px 2px #1e1723)}
+#wildKnots i{height:8px;transform:skew(-29deg);flex:1;background:#dc371c;border:1px solid #ffe3af}
+#wildTop.opened #wildKnots i{background:linear-gradient(#ffe17c,#f5a031);border-color:#ffefb7}
+#helper #wildKnots i.spent,#helper #wildStitches i.spent{background:#24193880;border-color:#f9eee199}
+#wildMove,#wildCue{font:bold 11px/1.3 Body,sans-serif;text-transform:uppercase;letter-spacing:.145em;white-space:nowrap}
+#wildTop.opened #wildMove{color:#ffed9d}
+#wildCoat{left:max(22px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));text-align:left;transform:none}
+#wildStitches{display:flex;align-items:center;gap:8px;margin:0 0 5px 2px;filter:drop-shadow(0 2px 3px #210d25ab)}
+#wildStitches i{width:13px;height:17px;background:linear-gradient(65deg,#eed092 50%,#fff6d3 50%);border:1px solid #fff3d4;transform:skew(-12deg)}
+#wildMeter{width:clamp(107px,24vw,211px);bottom:74px;height:4px;background:#10273c96}
+#wildMeter i{display:block;width:100%;height:100%;background:#a8faef;transform-origin:left;box-shadow:0 0 7px #10273c66}
+.wildGold #wildMeter i,.wildGold #helper #taskHint kbd,.touch #pads #pWing.hot{background:#ffce55;color:#40202c}
+.inWild #hud :is(#bag,#feathers),.inWild #region,.inWild #helper #objective{display:none}
+.inWild #helper #taskHint{min-width:198px}
+.inWild #helper:before{background:linear-gradient(180deg,#10152c66,transparent 17%,transparent 78%,#100d2070)}
+.wildTale #helper:before{background:radial-gradient(ellipse 67% 51% at 8% 93%,#10152ca1,transparent),linear-gradient(180deg,#10152c7d,transparent 12%,transparent 76%,#090c1ea9)}
+.wildShot #helper:before{box-shadow:inset 0 5.8vh #0c1220,inset 0 -5.8vh #0c1220}
+.wildShot #hud :is(#vane,#strip,#menu),.wildShot #helper #mapButton,.wildShot #pads button:not(#pWing){display:none!important}
+.wildShot #helper #taskHint{bottom:7vh;left:auto;right:4vw;transform:none;min-width:0;font-size:12px;padding:6px 10px}
+#pads #pWing{right:172px;bottom:0;width:58px;height:58px;font-size:13px;background:#175d72e8;border:1px solid #bafff1}
+.inWild #pads #pWing{right:97px;bottom:5px;width:67px;height:67px;font-size:15px}
+.inWild #pads #pUse{right:175px;bottom:0;width:55px;height:55px;font-size:12px}
+.touch.wildShot #helper #taskHint{display:none}
+.touch #helper #wildMeter{display:none}
+.touch #helper #wildCoat{bottom:12px;left:13px}
+.touch.inWild #strip{top:80px}
+@media(max-width:650px){
+ .inWild #hud #vane span{display:none}
+ #wildTop{top:max(13px,env(safe-area-inset-top));width:min(39vw,260px)}
+ #wildTop strong{font-size:22px}
+ #wildKnots i{height:6px}
+ #wildMove,#wildCue{font-size:9px;letter-spacing:.085em}
+ #helper #wildTitle{bottom:21%;max-width:88vw}
+ .touch #helper #wildTitle{bottom:34%}
+ #wildTitle small{font-size:10px}
+ #wildStitches i{width:10px;height:14px}
+ #wildStitches{gap:4px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #wildTop{top:6px;width:28vw}
+ #wildTop strong{font-size:19px}
+ #wildTop #wildKnots{margin:3px auto 1px}
+ #wildKnots i{height:5px}
+ #wildMove{font-size:9px}
+ .touch.inWild #strip{top:46px}
+ #wildMeter{bottom:44px}
+ #helper #wildTitle{bottom:19%;max-width:57vw}
+ #wildTitle strong{font-size:43px}
+ #wildTitle span{font-size:18px}
+ .inWild #helper #taskHint{bottom:45px;min-width:0}
+ .inWild.wildShot #helper #taskHint{bottom:8vh}
+}
+
+/* Inside the journal, each mask uses the inks of its paper model. */
+.foxLetter{display:flex;align-items:center;width:100%;text-align:left;margin:0 0 13px;gap:17px;padding:11px 23px 11px 15px;background:#e5bd7238;border-block:1px solid #854e383d}
+.foxLetter:hover{background:#eaa1513b}
+.foxLetter>span{display:grid;gap:3px}
+.foxLetter strong{font:600 28px/1.02 var(--serif)}
+.foxLetter span span{font-size:14px}
+.foxLetter small{color:#9e4022;text-transform:uppercase;font:bold 10px/1.2 Body,sans-serif;letter-spacing:.16em}
+.foxLetter .wildStamp{width:72px;height:65px}
+.foxLetter .toDen{margin-left:auto;width:24px;height:24px}
+.wildStamp{flex:none;transform:rotate(-4deg)}
+.wildList article:nth-child(2) .wildStamp{transform:rotate(6deg)}
+.wildList article:nth-child(3) .wildStamp{transform:rotate(-9deg)}
+.wildList .cap{margin-top:5px;letter-spacing:.124em}
+.wildList .denButtons{margin-top:auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 13px}
+#duels .link{font-weight:bold;color:#98391c;font-size:14px;border-bottom:1px solid #a94c28;padding:4px 0}
+#duels .link:hover{color:var(--ink)}
+.foxRules{padding-block:20px}
+.foxRules p{font-size:15px;margin:7px 0}
+.foxRules .row{border-top:1px solid #83522e3d;margin-top:14px;padding-block:10px}
+.foxRules button{white-space:nowrap}
+.foxRules b{color:var(--teal)}
+@media(max-width:520px){
+ .foxLetter{gap:12px;padding:12px 5px}
+ .foxLetter .wildStamp{width:52px;height:49px}
+ .foxLetter .toDen{width:18px;flex:none}
+ .foxLetter strong{font-size:23px}
+ .foxLetter small{font-size:9px;letter-spacing:.12em}
+}
+
+@media(orientation:portrait){
+ body.touch.inWild:not(.wildShot) #helper #taskHint{top:max(99px,env(safe-area-inset-top));bottom:auto;max-width:85vw;padding:5px 10px;font-size:13px}
+ .touch.inWild #strip{top:auto;bottom:3px;left:74%;width:39vw}
+ .touch.inWild #hud #vane{left:max(10px,env(safe-area-inset-left))}
+ .touch.inWild #pads{bottom:max(24px,env(safe-area-inset-bottom))}
+}
