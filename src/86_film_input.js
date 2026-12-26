@@ -121,14 +121,15 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card,turn}=await openDeckleMedia(file);
+ const {film,card,turn,yesterday}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
+ if(yesterday){openYesterday(yesterday);return;}
  if(turn){openRibbon(turn);return;}
  if(film){openCinema(newCinema(film,'shared'),false);return;}
  if(card){loadCard(card.index,card);return;}
- titlePaper('Drop an original Deckle film or postcard.');
+ titlePaper('Choose an original Deckle PNG or MP4 with the play data intact.');
  titleDropTimer=setTimeout(()=>titlePaper(''),2800);
 }
 $('title').addEventListener('dragenter',e=>{

@@ -129,7 +129,7 @@ function placeTrees(lens=camera){
 function renderWorld(stormTime=null){
  U.uTideClock.value=(stormTime??(mode==='title'?U.uTime.value:clock))%swellCycle;
  U.uTideScale.value=stormTime==null?tideHeave(SKY.u,SKY.rain):1.24;
- if(renderPages())return;
+ if(pastThroughWatch()||renderPages())return;
  placeTrees();
  placeIsles();
  renderer.render(scene,camera);

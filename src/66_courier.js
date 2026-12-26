@@ -145,19 +145,19 @@ const letter = (() => {
 })();
 // The four cords share one mesh. Attach one end in hand space, the
 // other to a vertex of the changing canopy, including during a roll.
-const drawBridle=(()=>{
+function makeBridle(leaf,hands,blue=false){
  const geom=new THREE.BufferGeometry(),attr=new THREE.BufferAttribute(new Float32Array(4*2*5*3),3);
  const index=[],ink=[],pins=[];
  const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
  const u=new THREE.Vector3(),v=new THREE.Vector3(),z=new THREE.Vector3(0,0,1);
- const base=letter.base;
+ const base=leaf.base;
  for(const side of [-1,1])for(const edge of [-1,1]){
-   const x=side*letter.W/3,y=edge*letter.D*3/8;
+   const x=side*leaf.W/3,y=edge*leaf.D*3/8;
    let i=0;for(;i<base.length;i+=3)if(Math.abs(base[i]-x)<.001&&Math.abs(base[i+2]-y)<.001)break;
    const j=pins.length*10;
-   pins.push({hand:side<0?TK.j.eL:TK.j.eR,anchor:i/3});
+   pins.push({hand:side<0?hands.eL:hands.eR,anchor:i/3});
    for(let n=0;n<2;n++)for(let k=0;k<5;k++){
-      ink.push(...new THREE.Color(k===2?0xfcc956:k===3?0xffdd82:0xa96022).toArray());
+      ink.push(...new THREE.Color(blue?(k<3?0xfaffed:0x288dad):k===2?0xfcc956:k===3?0xffdd82:0xa96022).toArray());
       const s=j+k,t=j+(k+1)%5;
       if(!n)index.push(s,s+5,t,t,s+5,t+5);
    }
@@ -166,15 +166,15 @@ const drawBridle=(()=>{
  geom.setIndex(index);geom.setAttribute('position',attr);
  geom.setAttribute('color',new THREE.Float32BufferAttribute(ink,3));
  const mesh=new THREE.Mesh(geom,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
- mesh.frustumCulled=false;letter.grp.add(mesh);
+ mesh.frustumCulled=false;leaf.grp.add(mesh);
  return ()=>{
-   mesh.visible=letter.open>.12;
+   mesh.visible=leaf.open>.12;
    if(!mesh.visible)return;
-   const width=.0151*ss(.12,.67,letter.open);
+   const width=.0151*ss(.12,.67,leaf.open);
    let i=0;
    for(const {hand,anchor} of pins){
-      hand.localToWorld(a.set(0,-.255,0));letter.grp.worldToLocal(a);
-      b.fromBufferAttribute(letter.mesh.geometry.attributes.position,anchor);
+      hand.localToWorld(a.set(0,-.255,0));leaf.grp.worldToLocal(a);
+      b.fromBufferAttribute(leaf.mesh.geometry.attributes.position,anchor);
       c.subVectors(b,a).normalize();u.crossVectors(c,z).normalize();v.crossVectors(c,u);
       for(const point of [a,b])for(let n=0;n<5;n++){
          const p=width*Math.cos(n*TAU/5),q=width*Math.sin(n*TAU/5);
@@ -183,7 +183,8 @@ const drawBridle=(()=>{
    }
    attr.needsUpdate=true;
  };
-})();
+}
+const drawBridle=makeBridle(letter,TK.j);
 function closeFolds(){
  const L=letter;
  drawSlipstream.clear();L.sheet.initialized=false;L.yaw=null;L.roll=L.pitch=L.bank=0;

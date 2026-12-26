@@ -25,6 +25,7 @@ function losePicture(){
     if(diving?.part==='photo')cancelWetPhoto(diving);
     else pauseWater();
  }
+ else if(mode==='yesterday')pauseYesterday();
  else if(mode==='loop')pauseTurn();
  else if(mode==='cinema')holdCinema(true);
  else if(mode==='squall')bindStormPause();
@@ -46,7 +47,7 @@ function restorePicture(){
  for(const t of [pageTex,stateTex,tintTex,noiseTex,depthTex])t.needsUpdate=true;
  if(stormScene)stormScene.sky.volume.needsUpdate=true;
  refreshBath(pressedSea);
- fit();if(!diving&&!ribbonRide&&!squallRun&&mode!=='cinema')renderWorld();
+ fit();if(!diving&&!ribbonRide&&!yesterdayDesk&&!squallRun&&mode!=='cinema')renderWorld();
  if(AC&&!document.hidden&&ribbonRide?.part!=='pause'&&!diving?.paused&&diving?.part!=='photo'&&mode!=='pause'&&mode!=='duelPause'&&squallRun?.part!=='pause'&&passage?.card!=='paused'&&mode!=='photo'&&!voyage?.paused)AC.resume();
 }
 function attachRuntime(){

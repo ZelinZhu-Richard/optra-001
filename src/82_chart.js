@@ -185,7 +185,7 @@ function chartLegend(){
  if(pin)rows+=pinRow('mark',icon('×','#ad2719'),'Your pin',spotMeters(pin));
  if(places&&facingBook())rows+=facingRow(icon);
  if(places){
-   const list=[nearBy(refillPoints),nearBy(balloonPoints),...(adv?[stormBell,diveBell,...wildDens,...silkPoints]:[]),...crossingPoints,...(adv?watchPoints:[])];
+   const list=[nearBy(refillPoints),nearBy(balloonPoints),...(adv?[stormBell,diveBell,yesterdayPoint,...wildDens,...silkPoints]:[]),...crossingPoints,...(adv?watchPoints:[])];
    if(place&&!list.includes(place))list.unshift(place);
    rows+=list.map(q=>{
      const desc=q===nearBy(refillPoints)||q===nearBy(balloonPoints)?'Nearest '+q.title.toLowerCase():q.title;
@@ -197,6 +197,8 @@ function chartLegend(){
    if(!STAT.done)rows+=pinRow('road','<i class="seal guideDie"><svg><use href="#iPlane"/></svg></i>','Follow the trail',trip.focus==='road'?'Following':'Guide');
    if(facingBook())rows+=facingRow(icon);
    if(adv)rows+=wildRow(icon);
+   if(adv&&yesterdayAvailable())rows+='<button data-yesterday="yes" class="waterSlip">'+icon('◷','#8d412b')+
+     '<span>Dear Yesterday</span><b>'+(journal.yesterday.done||journal.yesterday.live.some(Boolean)?'Return':'Open')+'</b></button>';
    if(adv&&canGoBelow())rows+='<button data-dive="yes" class="waterSlip">'+icon('◉','#145d72')+
      '<span>The Underprint</span><b>'+(journal.deep?'Dive again':'Dive')+'</b></button>';
    if(adv&&canGoBelow())rows+='<button data-turn="yes" class="waterSlip">'+icon('∞','#97452c')+

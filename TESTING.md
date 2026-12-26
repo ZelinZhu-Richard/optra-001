@@ -18,6 +18,7 @@ The last command exits successfully if the rebuilt game and the published file a
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
 | `node --test test/swoop.mjs test/canopy.mjs test/vortex.mjs` | Exercises dive and release, persistence, pins, seam bounds, wet wings, opposed jets and the moving wake. |
+| `npm run test:yesterday` | Solves nine clockwork pages alone and in pairs at 66 input cadences per page per mode. Tests the reversible courier across 365 weather forecasts. |
 | `npm run test:wild` | Runs 17 focused checks, then attempts all three rescues on 365 dates from the start of the day and again in the first shower. |
 | `npm run test:dens` | Walks from Flyleaf to all three dens on six dates with three save round trips each day. Use `node test/wild-walk.mjs 365` for a full year. |
 | `npm run test:pages` | Checks swept crossings, camera projection, nested crops, spark trajectories, saves and the unlocked route. Plays all three Facing Pages trials on 365 dates. |
@@ -54,6 +55,16 @@ The last command exits successfully if the rebuilt game and the published file a
 The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
 
 ## Browser checks
+
+### Dear Yesterday
+
+1. Enter from the clock east of the flags. Walk onto the blue key and press **R**. Put the red courier on the stamp while Blue unfolds the bridge. Finish the crossing.
+2. On page 3, make a copy on the low lift. Press the right key too early and watch the copy miss the lift. Hold Q to return to before the press. Let the copy reach the low lift first, then take it to the bell. The bridge should stay open after you leave.
+3. Pause and choose **Play together**. Make the same crossing with two hands on one keyboard. The hint about the bell should disappear after the chime and come back when you rewind.
+4. Open V, move back 30 ticks and press J. Return to the title and open the PNG in Saved journeys. Check the instant, watch from the beginning and change direction with **Play from here**. Confirm your own book and island are unchanged. Repeat with a damaged file.
+5. Bring all eight stamps across, open the hidden page and finish. Replay the scene from the letter. Check skip, loss of focus, reduced motion and the return to the same open page. Back on the island, hold Y in mid-glide. Release, catch your earlier path and check the stamina gain. The letter count and island clock should never roll back.
+
+In 2.28 the timing sweep completed 1,188 stamped runs with no falls. The island sweep checked 730 airborne rewinds, 365 reunions and 365 reloads in 1,038,060 steps. In the built-in browser, 45 walks used the input handlers for keyboard, two players, slow walking, simulated controller and simulated touch. Six generated PNGs reopened and branched with no writes to the adventure. Four packaged PNGs also went through the file input’s change handler with simulated selections. Native picker confirmation was interrupted.
 
 ### The Wild Post
 

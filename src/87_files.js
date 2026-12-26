@@ -44,7 +44,7 @@ function fileList(message=''){
  const distinct=auto&&s&&auto.revision!==s.revision&&Math.abs(auto.clock-s.clock)>1;
  setText('fileTitle','Saved journeys');setText('fileSource',s?(fork?'This tab':'Current adventure'):'The post office');
  describeFile(s);
- show('fileActions',true);show('fileConfirm',false);show('fileExport',!!s);show('fileImport',!fork);
+ show('fileActions',true);show('fileConfirm',false);show('fileExport',!!s);show('fileImport',!fork);show('filePost',mode==='title'&&!fork);
  const notice=fork?'Another tab saved this journey. Download a copy before closing this tab, or choose which version to keep.':
     volatileSave.has(BOOK_KEY)?'Browser storage is unavailable. Download your journey before leaving this tab.':
     s?'Download a copy to play on another device. Choose a Deckle save file to preview it here.':'';
@@ -116,11 +116,17 @@ $('files').addEventListener('cancel',e=>{if(filePending){e.preventDefault();$('f
 $('fileExport').onclick=()=>downloadJourney();
 $('fileImport').onclick=()=>{$('saveInput').value='';$('saveInput').click();};
 $('saveInput').onchange=e=>readJourneyFile(e.target.files?.[0]);
+$('filePost').onclick=()=>{$('filePostInput').value='';$('filePostInput').click();};
+$('filePostInput').onchange=e=>{
+ const file=e.target.files?.[0];
+ if(!file||mode!=='title'||!$('files').open||filePending||saveDesk.conflict)return;
+ $('files').close();openAtTitle(file);
+};
 $('filePlay').onclick=acceptJourney;
 addEventListener('storage',e=>{
  if(e.key!==BOOK_KEY)return;
  if(mode==='title'&&!$('files').open)refreshTitle();
- else if(isAdventure()&&mode!=='title'&&!onLoosePaper()&&saveDesk.check()){
+ else if(isAdventure()&&mode!=='title'&&!onLoosePaper()&&!yesterdayLoose()&&saveDesk.check()){
    lastSaved=false;
    setText('storageWarning','Another tab saved. Download this journey in Settings before you leave.');
    show('storageWarning',true);

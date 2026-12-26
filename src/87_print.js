@@ -94,10 +94,11 @@ async function receiveCard(file){
  if(!file||mode!=='postcard'||shortFilm.job)return;
  const visit=cardDesk.reel;
  holdCard();
- const {film,turn,card:data}=await openDeckleMedia(file);
+ const {film,turn,yesterday,card:data}=await openDeckleMedia(file);
  if(mode!=='postcard'||visit!==cardDesk.reel)return;
- if(turn||film){
+ if(turn||film||yesterday){
     if($('printDesk').open)$('printDesk').close();
+    if(yesterday){returnCard();openYesterday(yesterday);return;}
     if(turn){returnCard();openRibbon(turn);return;}
     returnCard();openCinema(newCinema(film,'shared'),false);return;
  }

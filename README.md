@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [Dear Yesterday](#dear-yesterday), [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -25,6 +25,23 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## Dear Yesterday
+
+![Three couriers in a pop-up city, with the island visible below the clock](yesterday.jpg)
+
+Find the brass clock east of the starting flags. Press **E** or open **M → Map → Journey → Dear Yesterday**. Tuck’s mother left a letter inside a pop-up city. Every page you cross gives you one more line.
+
+On the first page, walk left to the blue key. Stand on it and press **R**. You are back where you started. Your earlier self heads for the key. Pick up the red stamp on the right and follow the unfolding bridge to the letter. Later you can send a copy onto an empty lift, then raise it from across town. The same steps can end in a different place.
+
+* **Walk** with WASD, tiptoe with Shift and jump with Space. Press F to start the clock while standing still. T restarts with your copies. Backspace removes the last copy.
+* **Play together** from the pause menu. Gold uses the arrow keys and Enter. Red makes the copies. Either player can deliver the letter. Your book remembers unfinished walks on each page.
+* **Rewind** by holding Q. Release it to change your mind. V opens the clock. Drag to orbit, press C to follow and use the arrow keys to move one step or Shift with an arrow to move a quarter second. F lets you play from that instant.
+* **Print** with J while the clock is open. The original PNG carries the walk and the step you picked. Drop it on the title screen or open **Saved journeys → Open a playable PNG or MP4**. Watch it or take over. Practice leaves your adventure untouched.
+
+Bring a red stamp to the letter on every page. Something is tucked into the binding.
+
+[How a walk survives a change to the floor](TECHNICAL.md#a-walk-that-can-change-its-mind) · [How to test the clock](TESTING.md#dear-yesterday)
 
 ## The Wild Post
 

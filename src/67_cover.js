@@ -36,6 +36,10 @@
   model(b,{crease:.32},J['k'+i]);
  }
 }
+// Capture the clothes and hair before the courier picks up a letter
+// or a reel. A new paper figure can reuse this pattern at any time.
+TK.pieces=new Set();
+TK.body.traverse(o=>{if(o.isMesh)TK.pieces.add(o);});
 const coverStage=new THREE.Group();scene.add(coverStage);
 const titleEye=new THREE.Vector3(-164,80,270);
 const coverRig=new THREE.Group();coverStage.add(coverRig);

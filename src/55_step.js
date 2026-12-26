@@ -2,6 +2,7 @@
    Fixed steps: the courier 120 times a second, loose things 60, fire and water 10. */
 let clock = 0, simAcc = 0, thingAcc = 0, stepAccum = 0, onLamp = () => {}, onSim = () => {};
 function oneStep() {
+  if(thought.active)return;
   if(IN.roll&&(passage||airborneShoal||isHeronZone()))IN.roll=0;
   if(!airborneShoal&&(passage||IN.grab)&&callBeforeInput())return;
   if(!airborneShoal&&IN.drop&&isHeronZone()&&foldedLetterInput())return;
@@ -13,6 +14,7 @@ function oneStep() {
   if(!onLibrary())stepPlayer(STEP);
   journeyStep(STEP); seaJournalStep(STEP);wildStep(STEP);followPostscript(STEP);
   if(P.z>330||isHeronZone())onHeron(STEP); if(passage)callStep(STEP); if (trip.trial<0 && !STAT.done && LAMPWICK.burning > .5) { if(P.match>0&&inReachOfWick())P.match=0; STAT.done = STAT.t; STAT.track.push([LAMP.x, P.y, LAMP.z, 'r']); onLamp(); }
+  thoughtTick(STEP);
 }
 let haltStep=()=>false;
 function advance(dt) { stepAccum += dt; let n = 0; while (stepAccum >= STEP && n < 16) { stepAccum -= STEP; n++; oneStep(); if(haltStep()){stepAccum=0;break;} } if (n >= 16) stepAccum = 0; }

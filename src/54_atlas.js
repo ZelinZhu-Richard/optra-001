@@ -55,6 +55,11 @@ function atDiveBell(){
     !P.on&&P.burning<=0&&!P.carry&&P.match<=0&&P.fade<=0&&P.stun<=0&&!trip.cut&&
     distanceTo(P,diveBell)<3.63&&!activeDelivery()&&!pickupTarget();
 }
+function atYesterday(){
+ return canUseGifts()&&!passage&&!isHeronZone()&&!airborneShoal&&!wildEngaged()&&P.state==='ground'&&
+    !P.on&&P.burning<=0&&!P.carry&&P.match<=0&&P.fade<=0&&P.stun<=0&&!trip.cut&&
+    distanceTo(P,yesterdayPoint)<4.55&&!activeDelivery()&&!pickupTarget();
+}
 const stormBell={...atLand(-16.6,176.3),id:'ravel',title:'Storm bell',type:'storm',icon:'✦',ink:'#244c76',
  hint:'Ring the bell west of Flyleaf launch to find Ravel. The night ray is caught in three red cords. Free it to learn the barrel roll.'};
 function atStormBell(){
@@ -73,8 +78,8 @@ const crossingPoints=[
 const silkPoints=silkRuns.map(({start:[x,z],ink,name},r)=>({
  ...atLand(x,z),id:'silk'+r,type:'silk',run:r,ink,icon:'◆',title:name+' run'
 }));
-const atlasPlaces=[...crossingPoints,...watchPoints,stormBell,diveBell,...wildDens,...refillPoints,...balloonPoints,...silkPoints];
-const placeById=id=>atlasPlaces.find(q=>q.id===id&&(!['court','silk','storm','basin','den'].includes(q.type)||isAdventure()));
+const atlasPlaces=[...crossingPoints,...watchPoints,stormBell,diveBell,yesterdayPoint,...wildDens,...refillPoints,...balloonPoints,...silkPoints];
+const placeById=id=>atlasPlaces.find(q=>q.id===id&&(!['court','silk','storm','basin','clock','den'].includes(q.type)||isAdventure()));
 const nearBy=(list,p=P)=>list.reduce((a,b)=>distanceTo(p,a)<distanceTo(p,b)?a:b);
 function editMark(q){
  const pin=q&&inkMark(q.x,q.z);if(!pin)return false;

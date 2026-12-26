@@ -1,5 +1,29 @@
 # Inside Deckle
 
+## A walk that can change its mind
+
+Stand on the low lift on page three of **Dear Yesterday**. Press **R**. Now hold the right key before the copy reaches the lift. Watch where it lands. Rewind and press a little later. One identical recording can produce two different journeys.
+
+![The high bell rings above a clockwork city](yesterday.jpg)
+
+### Copy the decision
+
+Every courier on the [stage](src/28_yesterday_walk.js) has a stream of stick and jump decisions at 120 Hz. A copy repeats those decisions in the current simulation, so a partner can change its footing, fall or destination. A shared keyboard adds a second live player. Two earlier walks can join them. All four act on the same keys.
+
+A rider keeps a pair of coordinates on a [moving sheet](src/28_yesterday_floor.js). Rotate a hand, translate a ferry or push a lift and those same coordinates give a new world position. Each face of an accordion of pitch *p* has projected length *p cos θ* and alternating rise *±p sin θ*. Unfolding changes the projection and preserves the paper length. Inverting that transform finds the contact point under a landing boot. [The model](src/75_yesterday_decks.js) uses the angles, offsets and face count from the collision calculation.
+
+### Look ahead without committing
+
+A second instance of the [simulation](src/28_yesterday_write.js) can ask where the couriers will end up in 2½ seconds if the players stop steering. The answer becomes dotted lines. During a rewind, they show the future you are about to replace. A bookmark every 36 steps bounds a seek to 35 replayed ticks. The first new decision discards the superseded future. A seek alone preserves it.
+
+A [playable PNG](src/86_yesterday_press.js) holds the complete input sequence, the page, the starting positions and the selected tick. Repeated values and literal blocks share a [bounded encoding](src/58_yesterday.js). Four thirty-second streams fit in 30 KiB even if the sticks change on every tick. The reader verifies lengths, legal input values and checksum, then rebuilds the walk from tick zero. The visitor gets a separate book.
+
+### Let the player take time home
+
+The final watch [renders a second scene](src/75_memory.js) into the moving glass. The surface samples the other camera in screen coordinates, so passing through the dial leaves the view aligned. Once the glass fills the frame, the harbour renders directly. Two [articulated figures](src/75_memory_pair.js) meet on the pier. Replaying the scene uses the fastest completed crossing of that last page.
+
+On the island, [Second Thought](src/52_yesterday.js) keeps 721 samples of the courier. Hold **Y** to look back up to six seconds. Release to choose a body position that still fits the world. The wind, fire, saved discoveries and inventory belong to the present. The abandoned samples play out as a blue courier. Diverge and meet again with a clear line between you to recover a pleat. The ring gives up ownership of the discarded samples so new steps cannot overwrite the moving figure.
+
 ## A returning blade and three wild letters
 
 **Try the rescue.** Follow the orange tracks west from Flyleaf Beach and press **E** near Rust. The important moment comes after the throw. Let the Waxwing get behind Rust. Recall it on gold, then step sideways. Watch the arc bend to find the moving seal before it comes back to your hand. Catch it with the same button.

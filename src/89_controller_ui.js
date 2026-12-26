@@ -18,6 +18,7 @@ function padMode(on){
  const help=$('duelSheet').querySelector('.fightHow');
  if(help&&duel)help.outerHTML=fightControls();
  if(mode==='postcard')cardInfo();
+ if(mode==='yesterday')yesterdayBindings(yesterdayDesk);
  if(mode==='loop')turnBindings(ribbonRide);
  if(mode==='under')rebindDive(diving);
  if(mode==='squall')stormBindings(squallRun);
@@ -26,9 +27,11 @@ function padMode(on){
 }
 function stopController(pauseGame){
  if(!padUI)return;
+ thoughtEnd('pad',true);
  padMode(false);controller.probe=0;
  if(!pauseGame)return;
  if(mode==='play')pause('settings');
+ else if(mode==='yesterday')pauseYesterday();
  else if(mode==='loop')pauseTurn();
  else if(mode==='under')pauseWater();
  else if(mode==='cinema')holdCinema();
@@ -41,6 +44,7 @@ function stopController(pauseGame){
 }
 function controllerMenu(){
  return document.querySelector('dialog[open]')||(
+  mode==='yesterday'?($('dyScreen').hidden?null:$('dyScreen')):
   mode==='loop'?($('turnPaper').hidden?null:$('turnPaper')):
   mode==='under'?($('bathPanel').hidden?null:$('bathPanel')):
   mode==='cinema'?null:
@@ -65,7 +69,8 @@ function controllerBack(root){
     if(root===$('printDesk'))closeShortFilm();
     else if(root===$('files')&&filePending)$('fileCancel').click();
     else root.close();
- }else if(mode==='loop')turnBack();
+ }else if(mode==='yesterday')yesterdayBack();
+ else if(mode==='loop')turnBack();
  else if(mode==='under')diveBack(diving);
  else if(mode==='cinema')cinemaBack();
  else if(mode==='squall')stormEscape(squallRun);
@@ -148,6 +153,7 @@ function useController(f,dt,first=false){
  if(mode==='tin'){tinPad(f);return;}
  const panel=controllerMenu();
  if(panel){menuPad(panel,f,dt,first);return;}
+ if(mode==='yesterday'){yesterdayPad(yesterdayDesk,f,dt);return;}
  if(mode==='loop'){turnPad(ribbonRide,f,dt);return;}
  if(mode==='under'){divePad(diving,f,dt);return;}
  if(mode==='cinema'){cinemaPad(f,dt,first);return;}
@@ -192,6 +198,12 @@ function useController(f,dt,first=false){
  }
  if(mode!=='play')return;
  if(tap&(PAD.menu|PAD.view)){pause(tap&PAD.view?'atlas':'settings');return;}
+ if(thought.active){
+    if(tap&PAD.b)thoughtCancel();
+    else if(lift&PAD.rs)thoughtEnd('pad');
+    return;
+ }
+ if(f.run&&tap&PAD.rs&&knowsThought()){thoughtBegin('pad');return;}
  if(tap&PAD.rs){enterPhoto();return;}
  if(tap&PAD.ls){
     if(f.run&&facingBook())turnFacing(false);
@@ -262,11 +274,12 @@ function followInput(e){
  const old=keyboardHints;
  if(!keyboard){
     if(e.pointerType==='touch'||e.target.closest?.('#stick,#pads,#mapButton,#touchToggle,#faceMarker,#bathTouch'))keyboardHints=false;
- }else if(!e.ctrlKey&&!e.metaKey&&/^(Key[WASDQEFPRGTVJMXZC]|Space|Arrow.+|Shift.+)$/.test(e.code)){
+ }else if(!e.ctrlKey&&!e.metaKey&&/^(Key[WASDQEFPRGTVJMXZCY]|Space|Arrow.+|Shift.+)$/.test(e.code)){
     keyboardHints=true;
  }
  if(touchUI&&old!==keyboardHints){callKey='';showKeys();
-    if(mode==='loop')turnBindings(ribbonRide);
+    if(mode==='yesterday')yesterdayBindings(yesterdayDesk);
+ if(mode==='loop')turnBindings(ribbonRide);
     if(mode==='under'&&diving&&['ready','helm'].includes(diving.part))waterPanels(diving,false);
  }
 }
