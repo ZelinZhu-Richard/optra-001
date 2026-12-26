@@ -71,7 +71,7 @@
       <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
       <button class="secondary" id="minuteDoor" title="The Minute Mail · Watch or take over in eight scenes"><svg><use href="#iPlay"/></svg><b>Play trailer</b><small>1 MIN</small></button>
       <button class="secondary" id="turnDoor" title="A one-minute flight over both sides of the world"><svg><use href="#iLoop"/></svg>The Endless Letter</button>
-      <button class="secondary" id="matinee" title="The Threadstorm · Watch, fly or edit the scene"><svg><use href="#iCinema"/></svg>Film studio</button>
+      <button class="secondary" id="matinee" title="The Lantern Line, The Minute Mail and The Threadstorm"><svg><use href="#iCinema"/></svg>Film studio</button>
       <button class="secondary" id="openCards" title="Play, rewind and take over five short flights"><svg><use href="#iCard"/></svg>Postcards</button>
       <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
       <button class="secondary" id="guide"><svg><use href="#iBook"/></svg>How to play</button>
@@ -84,6 +84,120 @@
     <div class="utilities"><button class="round" id="titleFiles" title="Saved journeys" aria-label="Saved journeys"><svg><use href="#iFiles"/></svg></button><button class="round" id="titleSound" aria-label="Mute sound"><svg><use href="#iSound"/></svg></button><button class="round" id="fullscreen" aria-label="Toggle fullscreen"><svg><use href="#iSize"/></svg></button></div>
   </div>
 </section>
+<dialog id="programme" aria-labelledby="studioTitle">
+  <header>
+    <h2 id="studioTitle">Film studio</h2>
+    <button id="studioOpen" title="Open a playable PNG or MP4"><svg><use href="#iFiles"/></svg><span>Open <em>PNG or MP4</em></span></button>
+    <input type="file" id="studioFile" accept="image/png,video/mp4,.mp4,.png" hidden>
+    <button id="studioClose" aria-label="Close film studio"><svg><use href="#iX"/></svg></button>
+  </header>
+  <article id="reelOne">
+    <div class="reelNo"><i></i> Now showing &nbsp;·&nbsp; 1:09</div>
+    <h3>The Lantern Line</h3>
+    <p>Ride a paper dragon through the dusk. Pause on any frame to take over from Tuck.</p>
+    <div class="reelActions">
+      <button id="ticketDoor" autofocus><svg><use href="#iPlay"/></svg>Play film</button>
+      <button id="ticketPractice">Try the first parry</button>
+    </div>
+  </article>
+  <button id="studioLatest" hidden><svg><use href="#iBacktime"/></svg><span>Open your last take</span><b></b><svg><use href="#iNext"/></svg></button>
+  <div id="doubleBill">
+    <button id="studioMail">
+      <span class="reelNo">Eight scenes · One key</span>
+      <strong>The Minute Mail</strong>
+      <svg><use href="#iPlay"/></svg>
+    </button>
+    <button id="studioStorm">
+      <span class="reelNo">Fly with Ravel · Edit a film</span>
+      <strong>The Threadstorm</strong>
+      <svg><use href="#iPlay"/></svg>
+    </button>
+  </div>
+</dialog>
+<section id="ticket" aria-label="The Lantern Line" hidden>
+  <canvas id="tkEnd" aria-hidden="true" hidden></canvas>
+  <div id="tkGlass"></div>
+  <header id="tkBar">
+    <button id="tkBack" title="Film studio"><svg class="flip"><use href="#iNext"/></svg><span>Film studio</span></button>
+    <div id="tkLiveScore" hidden><span></span><b></b></div>
+    <div class="tkStretch"></div>
+    <button id="tkRate" aria-label="Playback speed" title="Change speed (X)">1×</button>
+    <button id="tkLens" title="Switch camera (C) or drag to look around"><svg><use href="#iOrbit"/></svg><span>Film</span></button>
+    <button id="tkSound" title="Mute sound (M)" aria-label="Mute sound"><svg><use href="#iSound"/></svg></button>
+    <button id="tkHelp" title="Controls and assistance" aria-label="Controls and assistance"><svg><use href="#iBook"/></svg></button>
+    <button id="tkHold" title="Pause (P)" aria-label="Pause run" hidden><svg><use href="#iHold"/></svg></button>
+    <button id="tkClose" title="Title screen (Esc)" aria-label="Title screen"><svg><use href="#iX"/></svg></button>
+  </header>
+  <div id="tkWatch">
+    <div id="tkHeading"><div class="tkKicker" id="tkCredit"></div><h2 id="tkScene">The Lantern Line</h2></div>
+    <div id="tkRuler">
+      <span id="tkAt"></span>
+      <div id="tkSpan">
+        <canvas id="tkCues" width="1800" height="38" aria-hidden="true"></canvas>
+        <input type="range" id="tkScrub" min="0" max="8280" step="1" value="2" aria-label="Film position">
+      </div>
+      <span id="tkTotal">1:09</span>
+    </div>
+    <div id="tkTransport">
+      <button id="tkPlay" class="tkMedal" title="Watch (Space)" aria-label="Watch"><svg><use href="#iPlay"/></svg></button>
+      <button id="tkPrev" title="Previous scene ([)" aria-label="Previous scene"><svg class="flip"><use href="#iSkip"/></svg></button>
+      <button id="tkNext" title="Next scene (])" aria-label="Next scene"><svg><use href="#iSkip"/></svg></button>
+      <button id="tkCompare" title="Swap with the previous take (Z)" aria-label="Swap takes" hidden><svg><use href="#iUndo"/></svg><span>Swap</span></button>
+      <button id="tkOriginal" aria-label="Return to the original film" title="Return to the original film" hidden><svg><use href="#iCinema"/></svg><span>Original</span></button>
+      <div class="tkStretch"></div>
+      <button id="tkShare" aria-label="Share this frame" title="Share this frame"><svg><use href="#iSend"/></svg><span>Share</span></button>
+      <button id="tkTake" class="tkGold" title="Take control at this frame (F)"><kbd>F</kbd><span>Take over</span></button>
+    </div>
+    <div id="tkFoot"></div>
+  </div>
+  <div id="tkArmed" hidden>
+    <div class="tkKicker" id="tkBriefTag">Your turn</div>
+    <h2 id="tkBrief"></h2>
+    <p id="tkRule"></p>
+    <div><button id="tkStandDown" class="tkMedal">Back</button><button id="tkGo" class="tkGold"><svg><use href="#iPlay"/></svg><span>Start</span></button></div>
+  </div>
+  <div id="tkRide" hidden>
+    <div id="tkTell" role="status"><b id="tkVerb"></b><span id="tkAct"></span></div>
+    <div id="tkTry"><button id="tkRetry" title="Retry this attack (R)"><svg><use href="#iBacktime"/></svg><span>Retry</span></button></div>
+    <div id="tkThumb" hidden>
+      <div id="tkStick" aria-label="Movement stick"><i id="tkKnob"></i></div>
+      <button id="tkLeap">Jump</button>
+      <button id="tkBurst">Fan</button>
+    </div>
+  </div>
+  <div id="tkLesson" hidden>
+    <div class="tkKicker" id="tkTeacher"></div>
+    <h2 id="tkLessonTitle"></h2>
+    <p id="tkLessonText" role="status"></p>
+    <div id="tkBand" aria-hidden="true"><div></div><i id="tkNeedle"></i></div>
+    <div id="tkOptions">
+      <button id="tkAgain" class="tkGold"><kbd>R</kbd>Retry</button>
+      <button id="tkSee" class="tkMedal"><svg><use href="#iPlay"/></svg><span>See it</span></button>
+      <button id="tkFix" class="tkMedal">Use timing</button>
+      <button id="tkSkip">Keep my take</button>
+    </div>
+  </div>
+  <div id="tkNotice" role="status" hidden></div>
+</section>
+<dialog id="tkBook" class="sheet" aria-labelledby="tkBookName">
+  <div class="row spread"><span class="cap">The Lantern Line</span><button id="tkBookBack" aria-label="Close controls"><svg><use href="#iX"/></svg></button></div>
+  <h2 id="tkBookName">Your second ticket</h2>
+  <p>Pause the film and take over at any frame. Light three banks of windows, reach the engine, then open the Firefly Fan.</p>
+  <div id="tkAssist"><button class="alt" id="tkPace">Auto-run on</button><button class="alt" id="tkCoach">Coach on</button></div>
+  <p class="fine" id="tkAssistInfo"></p>
+  <dl id="tkGuide"></dl>
+  <p class="fine">Your latest take stays in Film studio on this device. Earn the fan for your adventure by riding from Flyleaf Halt on the island.</p>
+  <button id="tkUnderstood" class="go">Back to the train</button>
+</dialog>
+<dialog id="tkSend" class="sheet" aria-labelledby="tkSendName">
+  <div class="row spread"><span class="cap">The Lantern Line</span><button id="tkSendBack" aria-label="Close sharing"><svg><use href="#iX"/></svg></button></div>
+  <h2 id="tkSendName">Pass the ticket</h2>
+  <p id="tkSendWhat"></p>
+  <canvas id="tkPrintView" width="640" height="360" aria-label="Selected scene"></canvas>
+  <div class="row"><button id="tkPng" class="go">Playable PNG</button><button id="tkLink" class="alt">Copy link</button></div>
+  <p id="tkSendStatus" role="status" class="fine">Drop the original PNG on the title screen to play from this frame.</p>
+  <textarea id="tkCode" hidden readonly aria-label="Replay code"></textarea>
+</dialog>
 <section id="minute" aria-label="The Minute Mail" hidden>
   <canvas id="minuteVerse" hidden role="img" aria-label="A letter to Tuck"></canvas>
   <div id="minuteScreen">

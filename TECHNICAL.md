@@ -1,5 +1,22 @@
 # Inside Deckle
 
+## Looking for a way around a moving wing
+
+Open **Film studio → Try the first parry**. Leave the fan folded. Try again with **Shift** held for a sprint. Orra's suggested timing changes because the point of contact moves.
+
+### From a frame to a pair of feet
+
+A [ticket](src/58_ticket_code.js) contains the shutter, first changed control, length, camera and a checksum in 18 bytes. At 60 fps the first image closes on tick two. The [driver](src/58_ticket.js) supplies the original controls at 120 Hz. After a cut the ticket adds a run-length encoded stream with two five-bit stick axes and six buttons. A later edit can branch anywhere on that stream.
+
+[Checkpoints](src/58_ticket_memory.js) at half-second intervals retain the two roof phases, local foot contact, weather shadow, courier, attack, rewards and driver. The first seek to a new part of the film builds the missing checkpoints. A revisit costs at most 59 steps. The projector omits distant activities. A test compares all 8,280 steps of the uninterrupted performance against the full island simulation.
+
+### Two ways through the same encounter
+
+1. The [coach](src/58_ticket_lesson.js) finds the start of the incoming attack and keeps a short, unchanged prefix. It tests up to 96 fan timings or 138 jump or dodge timings. If a spark is out of reach, it can try a second set with lateral steering.
+2. A candidate runs the same moving surface, fan, hurt and attack code. Keep disjoint intervals separate. Choose the middle of the longest perfect interval, falling back to an ordinary success. Work in batches while the visible replay runs backwards. Restore its complete physical state after each batch.
+3. The [comparison](src/86_ticket_lesson.js) records the two paths in roof coordinates. The [second actor](src/74_ticket_echo.js) reads the same animated triangle under each step, even after the actual carriage has turned. The [camera](src/74_ticket_camera.js) uses both positions. Accepting a move replaces only the affected controls and leaves an undo record.
+4. The title screen validates the same bounded message in an original PNG, an MP4 header or a URL fragment. A ticket has no authority to write the adventure. The [stress test](test/ticket-timing.mjs) reopens every frame in shuffled order, then reads the branches, corrections and originals into another simulation.
+
 ## Walking on a flying train
 
 ![Nine articulated coaches follow Vermilion around Mount Quire](lantern.jpg)

@@ -13,6 +13,12 @@ function cardCrc(bytes,start=0,end=bytes.length){
 }
 function packCard(index,words,shutter=0){
  const n=words.length,bytes=[68,75,1,index,n&255,n>>8,shutter&255,shutter>>8];
+ writeCardWords(bytes,words);
+ const crc=cardCrc(bytes);
+ return Uint8Array.from([...bytes,crc>>>24,crc>>>16,crc>>>8,crc]);
+}
+function writeCardWords(bytes,words){
+ const n=words.length;
  const emit=v=>bytes.push(v&255,v>>8);
  const hold=i=>i+1<n&&words[i]===words[i+1];
  for(let i=0;i<n;){
@@ -27,8 +33,6 @@ function packCard(index,words,shutter=0){
     }
     i=j;
  }
- const crc=cardCrc(bytes);
- return Uint8Array.from([...bytes,crc>>>24,crc>>>16,crc>>>8,crc]);
 }
 function unpackCard(bytes){
  if(!(bytes instanceof Uint8Array)||bytes.length<15||bytes.length>cardTapeLimit)return null;
@@ -37,20 +41,25 @@ function unpackCard(bytes){
  const index=bytes[3],length=view.getUint16(4,true),shutter=view.getUint16(6,true);
  const end=bytes.length-4;
  if(postcardActs[index]?.length!==length||shutter>length||view.getUint32(end)!==cardCrc(bytes,0,end))return null;
+ const words=readCardWords(bytes,8,end,length,57344);
+ return words?{index,words,shutter}:null;
+}
+function readCardWords(bytes,p,end,length,reserved){
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
  const words=new Uint16Array(length);
- let n=0,p=8;
+ let n=0;
  while(p<end){
     const tag=bytes[p++],repeat=tag>=128,total=(tag&127)+1;
     if(n+total>length||p+(repeat?2:total*2)>end)return null;
     const count=repeat?1:total;
     for(let i=0;i<count;i++){
        const v=view.getUint16(p,true);p+=2;
-       if((v&57344)||(v&31)===16||((v>>>5)&31)===16)return null;
+       if((v&reserved)||(v&31)===16||((v>>>5)&31)===16)return null;
        if(repeat){words.fill(v,n,n+total);n+=total;}
        else words[n++]=v;
     }
  }
- return n===length?{index,words,shutter}:null;
+ return n===length?words:null;
 }
 function cardLinkCode(bytes){
  return btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');

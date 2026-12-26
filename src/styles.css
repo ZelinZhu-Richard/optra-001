@@ -3197,3 +3197,257 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 #legend [data-line] b{color:#842c1d}
 #legend [data-line] small{display:block;margin-top:2px;color:#77361d;font:600 11.5px/1.38 var(--sans);font-variant-numeric:tabular-nums}
 #legend [data-line=orra]{border-left-color:#bf7641}
+
+/* The screening room */
+#programme{
+ --ticketImage:/*PRINT:lantern*/;
+ --gap:clamp(8px,1.4vw,14px);
+ width:min(882px,94vw);max-width:96vw;max-height:94vh;max-height:94dvh;
+ padding:0 var(--gap) var(--gap);border:0;border-radius:5px;
+ box-shadow:0 34px 96px #04111ea6,0 0 0 1px #ffeda854;
+ background:#092333;color:#fff4d5;
+}
+#programme::backdrop{background:#071623bb;backdrop-filter:blur(11px)}
+#programme header{height:clamp(58px,8.7vh,86px);display:flex;gap:14px;align-items:center;padding:1px 4px 0 10px}
+#programme h2{font:600 clamp(26px,4.1vh,39px)/1.05 var(--serif);letter-spacing:-.02em;flex:1}
+#programme header button{display:flex;align-items:center;justify-content:center;gap:9px;height:40px;color:#fff4da}
+#programme header button:hover{color:#ffca81}
+#studioOpen{font-weight:600;font-size:14px}
+#studioOpen em{font-style:normal}
+#studioOpen svg{height:18px;width:18px}
+#studioClose{width:40px}
+#programme button:focus-visible{outline-offset:2px;outline-color:#fdd485}
+#reelOne,#doubleBill button{isolation:isolate;position:relative;overflow:hidden;border-radius:2px;background:#143044;color:#fff4dc}
+#reelOne:before,#doubleBill button:before{content:"";position:absolute;inset:0;z-index:-1;background:center/cover no-repeat}
+#reelOne{padding:clamp(26px,6.8vh,76px) clamp(25px,4.6vw,60px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:clamp(238px,42vh,426px)}
+#reelOne:before{
+ background-image:linear-gradient(90deg,#041624eb 0%,#041426b5 26%,#05172d57 53%,transparent 80%),var(--ticketImage);
+ background-position:65% 43%;
+}
+#programme .reelNo{display:flex;align-items:center;color:#ffdfa4;font:700 11px/1.5 var(--sans);letter-spacing:.142em;text-transform:uppercase}
+#reelOne .reelNo i{width:30px;display:inline-block;height:1px;margin-right:11px;background:#ffd794}
+#reelOne h3{margin:10px 0 7px;font:600 clamp(43px,6.73vw,72px)/.99 var(--serif);letter-spacing:-.04em;text-shadow:0 3px 20px #07111d70}
+#reelOne p{font-size:clamp(14px,1.75vw,17px);font-weight:500;line-height:1.48;color:#fff7e6;max-width:21em;text-shadow:0 1px 6px #050d1f}
+.reelActions{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(18px,3.2vh,35px)}
+.reelActions button{height:46px;padding:0 19px;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:4px;font:700 15px/1.1 var(--sans)}
+#ticketDoor{background:#ffdfa0;color:#142836}
+#ticketDoor svg{width:16px;fill:currentColor;stroke-width:1}
+#ticketPractice{background:#0317266b;border:1px solid #fff0c979}
+#ticketPractice:hover,#ticketDoor:hover{background:#fff5dd;color:#1b2b37}
+#studioLatest{width:100%;padding:13px 16px 1px;display:flex;gap:11px;align-items:center;text-align:left;font-size:14px;font-weight:600}
+#studioLatest:hover{color:#ffcf83}
+#studioLatest b{margin-left:auto;color:#ffdfa4;font-variant-numeric:tabular-nums}
+#studioLatest svg{width:17px}
+#doubleBill{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-top:var(--gap)}
+#doubleBill button{padding:clamp(16px,2.87vw,31px);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:5px;text-align:left;min-height:clamp(126px,23.4vh,225px)}
+#doubleBill button:before{transition:filter .2s}
+#doubleBill button:hover:before{filter:brightness(1.16)}
+#doubleBill #studioMail:before{background-image:linear-gradient(0deg,#05172bf5,#06172e61 62%,#04172110),/*PRINT:minute*/}
+#doubleBill #studioStorm:before{background-image:linear-gradient(0deg,#05172bf5,#06172e61 62%,#04172110),/*PRINT:ravel*/}
+#doubleBill button svg{position:absolute;top:16px;right:16px;background:#06203780;border:1px solid #fae6c794;border-radius:50%;padding:8px 7px 8px 9px;width:34px;height:34px;fill:currentColor}
+#doubleBill button strong{font:600 clamp(25px,4.01vw,43px)/1 var(--serif);letter-spacing:-.035em;text-shadow:0 2px 9px #041422}
+#doubleBill button .reelNo{font-size:clamp(9px,1.17vw,11px);letter-spacing:.107em}
+@media(max-width:610px){
+ #programme{--gap:8px}
+ #reelOne{min-height:clamp(244px,42vh,369px);padding:68px 18px 24px;justify-content:flex-end}
+ #reelOne:before{background-color:#071a2a;background-image:linear-gradient(180deg,#091a2300,#071a2a4d min(19vw,75px),#071a2aef min(46vw,179px),#071a2a min(51vw,198px)),var(--ticketImage);background-size:cover,min(100%,439px) auto;background-position:center,center top}
+ #reelOne h3{font-size:clamp(34px,10.3vw,51px)}
+ #reelOne p{font-size:14px;max-width:20em}
+ #programme header{padding-left:6px;gap:9px}
+ #studioOpen em{display:none}
+ .reelActions{gap:7px;margin-top:18px}
+ .reelActions button{padding:0 clamp(10px,3.4vw,19px);gap:6px;font-size:clamp(12px,3.55vw,15px);height:43px}
+ #doubleBill{grid-template-columns:1fr}
+ #doubleBill button{min-height:clamp(95px,15vh,153px);padding:19px;gap:4px}
+ #doubleBill button strong{font-size:30px}
+ #doubleBill button:before{background-position:center 47%}
+ #doubleBill button svg{top:auto;bottom:17px;right:17px}
+}
+@media(max-width:610px) and (max-height:680px) and (orientation:portrait){
+ #programme{max-height:96dvh}
+ #programme header{height:48px}
+ #reelOne{min-height:244px;padding:83px 13px 15px}
+ #reelOne h3{margin:4px 0 5px}
+ #reelOne .reelNo{font-size:9px}
+ #reelOne p{font-size:13px;line-height:1.32}
+ #reelOne .reelActions{margin-top:13px}
+ #doubleBill button{min-height:87px;padding:14px}
+ #doubleBill button strong{font-size:27px}
+ #doubleBill button svg{right:12px;bottom:13px}
+}
+@media(max-height:501px) and (orientation:landscape){
+ #programme{--gap:6px;width:min(95vw,872px)}
+ #programme header{height:44px}
+ #programme h2{font-size:25px}
+ #reelOne{min-height:157px;padding:15px 22px;justify-content:center}
+ #reelOne h3{font-size:37px;margin:6px 0}
+ #reelOne p{font-size:12px;max-width:24em}
+ .reelActions{margin-top:10px}
+ .reelActions button{height:35px;font-size:12px}
+ #doubleBill{grid-template-columns:1fr 1fr}
+ #doubleBill button{min-height:84px;padding:13px}
+ #doubleBill button svg{display:none}
+ #doubleBill button strong{font-size:25px}
+}
+
+/* The Second Ticket. Keep silhouettes clear through the centre. */
+#ticket{
+ --bronze:#ffdb97;--tan:#ffeed2;--navy:#081922;--inset:clamp(18px,4.1vw,78px);
+ position:fixed;inset:0;color:#fff7e4;overflow:hidden;touch-action:none;
+ font:600 15px/1.3 var(--sans);text-shadow:0 2px 6px #03122988;
+}
+#tkEnd{position:absolute;width:100%;top:0;left:0;pointer-events:none}
+#tkGlass{position:absolute;pointer-events:none;inset:0;background:linear-gradient(180deg,#06172abf,transparent 18%,transparent 65%,#051525c2 91%,#031121ee)}
+#ticket[data-state=ride] #tkGlass{background:linear-gradient(180deg,#08192a94,transparent 14%,transparent 81%,#08182a6e)}
+#ticket[data-state=coach] #tkGlass,#ticket[data-state=ready] #tkGlass{background:linear-gradient(0deg,#051323fa,#06172a9e 22%,transparent 43%,transparent 83%,#06172aaa)}
+#ticket button,#tkBookBack,#tkSendBack{touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;min-width:42px;padding:0 11px;font-weight:650;border-radius:5px;color:#fff6dc;line-height:1.15}
+#ticket button svg{width:19px;height:19px;flex:none}
+#ticket button .flip{transform:rotate(180deg)}
+#ticket button:hover,#ticket button:focus-visible{background-color:#fff3cd29}
+#ticket button:focus-visible{outline-offset:3px;outline-color:#ffca72}
+#ticket button.tkMedal{border:1px solid #ffe6b96b;background:#071b2d5c}
+#ticket button.tkGold{color:var(--navy);background:var(--bronze);text-shadow:none;padding:0 20px}
+#ticket .tkMedal:hover{background:#e8d4af38}
+#ticket .tkGold:hover{background:var(--paper)}
+#ticket kbd{border:1px solid currentColor;box-shadow:0 1px 0 currentColor;padding:0 5px;border-radius:4px;font:700 12px/1.5 var(--sans)}
+#ticket.tkHands kbd{display:none}
+.tkStretch{flex:1;pointer-events:none}
+#tkBar,#tkTransport{display:flex;align-items:center;gap:6px}
+#tkBar,#tkWatch,#tkArmed,#tkLesson,#tkTell,#tkTry,#tkThumb{position:absolute;left:max(var(--inset),env(safe-area-inset-left));right:max(var(--inset),env(safe-area-inset-right))}
+#tkGlass,#tkBar,#tkWatch,#tkRide{transition:opacity .31s}
+#tkBar{top:max(clamp(13px,3.9vh,52px),env(safe-area-inset-top));margin:0 -8px}
+#tkBar button{font-size:14px;color:#fff2d7}
+#tkLiveScore,#tkLiveScore b{display:flex;align-items:center;gap:4px}
+#tkLiveScore{gap:14px;padding:7px 16px 7px 11px;font-variant-numeric:tabular-nums;background:#07132980;box-shadow:0 2px 21px #06162222;border-radius:25px}
+#tkLiveScore i{display:flex}
+#tkLiveScore i svg{fill:none;stroke:#ebca8d;stroke-width:1.2;width:19px;height:24px}
+#tkLiveScore i.lit svg{fill:#ffcb70;stroke:#8f4022}
+#tkWatch{bottom:max(clamp(15px,3.58vh,48px),env(safe-area-inset-bottom));padding-top:10px}
+#tkHeading{margin:0 0 11px}
+.tkKicker{font:700 11px/1.6 var(--sans);letter-spacing:.148em;text-transform:uppercase;color:var(--bronze)}
+#ticket h2{font:600 clamp(38px,5.72vh,74px)/1.05 var(--serif);margin-top:4px;letter-spacing:-.036em;text-wrap:balance}
+#tkRuler{display:flex;align-items:center;gap:17px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+#tkSpan{position:relative;height:36px;flex:1;display:flex;align-items:center}
+#tkCues{width:100%;height:20px;position:absolute;pointer-events:none}
+#tkScrub{position:relative;-webkit-appearance:none;appearance:none;background:transparent;margin:0;width:100%;height:36px;cursor:pointer;touch-action:none}
+#tkScrub::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,#ffe4a7 0 var(--play),transparent var(--play))}
+#tkScrub::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:#fff1cc;border:1px solid #f7cc82;border-radius:50%;margin-top:-5.5px;box-shadow:0 0 0 4px #f7c36f36,0 2px 6px #031525}
+#tkScrub::-moz-range-track{height:3px;background:linear-gradient(90deg,#ffe4a7 0 var(--play),transparent var(--play))}
+#tkScrub::-moz-range-thumb{background:#fff1cc;border-radius:50%;border:0;width:14px;height:14px}
+#tkTransport{margin-top:6px}
+#tkTransport button{height:46px}
+#tkTransport #tkPlay{width:48px;border-radius:50%;height:48px}
+#tkTransport #tkTake{margin-left:13px;min-width:148px}
+#tkFoot{color:#e3dfd1cf;font-size:12px;margin-top:12px}
+#tkFoot:empty{display:none}
+#ticket[data-run=true] #tkWatch{bottom:3.7vh}
+#ticket[data-run=true] #tkHeading{margin-bottom:2px}
+#ticket[data-hide=true]:not(:focus-within) :is(#tkBar,#tkGlass,#tkWatch,#tkRide){opacity:0;pointer-events:none}
+#ticket[data-state=watch][data-run=true] #tkHold{display:none}
+#tkArmed,#tkLesson{text-align:center;bottom:max(clamp(21px,6.1vh,88px),env(safe-area-inset-bottom))}
+#tkArmed>div:last-child,#tkOptions{display:flex;justify-content:center;gap:12px;align-items:center}
+#tkArmed>div:last-child{margin-top:23px}
+#tkArmed p,#tkLesson p{font-size:clamp(14px,2.1vh,18px);color:#fff2dc;font-weight:500;margin:8px auto 0;text-wrap:balance;max-width:40em}
+#tkArmed button,#tkOptions button{min-height:47px;padding:0 23px}
+#tkLesson{bottom:max(4.54vh,env(safe-area-inset-bottom))}
+#tkLesson h2{font-size:clamp(35px,5.44vh,62px)}
+#tkBand{position:relative;width:min(500px,80%);height:4px;margin:22px auto 23px;background:#e6f7fd61;border-radius:2px}
+#tkBand b,#tkNeedle{display:block;position:absolute;background:#78eade;top:-3px;bottom:-3px;border-radius:2px}
+#tkBand .best{background:#ffcb73}
+#tkNeedle{background:#fff;top:-7px;bottom:-7px;width:3px;box-shadow:0 0 0 1px #10233087}
+#tkTell,#tkTry,#tkThumb{bottom:max(clamp(24px,5.2vh,65px),env(safe-area-inset-bottom))}
+#tkTry,#tkThumb{pointer-events:none}
+#tkTry button,#tkThumb>*{pointer-events:auto}
+#tkTell{left:50%;right:auto;transform:translateX(-50%);text-align:center;display:flex;align-items:center;justify-content:center;min-height:50px;gap:13px;padding:12px 21px;background:#061625df;border:1px solid #ffda944b;border-radius:5px;color:var(--tan);font-size:clamp(15px,2.3vh,22px);white-space:nowrap;pointer-events:none;--t:#ffcf7a}
+#tkTell[data-kind=red]{--t:#ff7149}
+#tkTell[data-kind=blue]{--t:#7fceff;color:#a3e5ff}
+#tkTell[data-kind=won]{color:#ffe29e}
+#tkTell:after{content:"";position:absolute;bottom:-1px;height:3px;left:0;width:var(--fill);background:var(--t)}
+#tkTell[data-kind=now]{background:#ffe39d;color:#07192b;text-shadow:none;box-shadow:0 0 30px #feaf418c}
+#tkAct{font-size:.8em;padding:2px 7px;border:1px solid;border-radius:4px}
+#tkTry #tkRetry{font-size:14px;background:#091b2db8}
+#tkStick,#tkThumb button{position:absolute;border-radius:100%;bottom:0;border:2px solid #fff3d8ab;background:#0a273f96;box-shadow:0 3px 16px #031b2896;touch-action:none}
+#tkStick{width:clamp(88px,11vw,144px);aspect-ratio:1;display:grid;place-items:center;left:0}
+#tkKnob{width:39%;aspect-ratio:1;border-radius:50%;background:#ffefd8;pointer-events:none}
+#tkThumb #tkBurst,#tkThumb #tkLeap{font-size:16px;height:74px;width:74px;right:0;bottom:0}
+#tkThumb #tkBurst{background:#ffdd99;color:#071525;text-shadow:none}
+#tkThumb #tkLeap{bottom:60px;right:74px}
+#ticket.tkHands #tkTry{top:max(4vh,env(safe-area-inset-top));bottom:auto;left:50%;transform:translateX(-50%);width:max-content}
+#tkBook,#tkSend{width:min(482px,93vw);max-width:96vw;max-height:94vh;max-height:94dvh;overflow:auto}
+#tkBook h2,#tkSend h2{margin:5px 0 10px;font-size:clamp(35px,5.2vh,48px)}
+#tkBook p,#tkSend p{line-height:1.42;font-size:15px}
+#tkBook #tkBookBack,#tkSend #tkSendBack{color:var(--ink);margin:-6px -9px -6px 0}
+#tkBook .fine,#tkSend .fine{font-size:13px;margin-top:10px}
+#tkUnderstood{width:100%;margin-top:18px}
+#tkAssist,#tkSend .row:last-of-type{display:flex;gap:10px;margin-top:15px}
+#tkAssist button,#tkSend .row:last-of-type button{flex:1;padding-inline:9px;font-size:14px}
+#tkAssist button[aria-pressed=true]{color:#17635d;background:#a8cbbc42;border-color:#2c787469}
+#tkGuide{display:grid;grid-template-columns:minmax(6.7em,.9fr) 1.6fr;font-size:14px;row-gap:6px;padding:13px 0;border-block:1px solid #4a4f3929}
+#tkGuide dt{font-weight:700}#tkGuide dd{margin-left:10px}
+#tkPrintView{max-height:38vh;display:block;max-width:100%;object-fit:contain;margin:15px auto;box-shadow:0 4px 17px #12263416}
+#tkCode{width:100%;margin-top:9px;word-break:break-all;font-size:14px}
+
+
+@media(max-width:680px){
+ #tkBar{gap:0;top:14px}
+ #tkBar button{font-size:13px;min-width:38px;padding:0 8px}
+ #tkBack span,#tkLens span,#tkCompare span,#tkOriginal span,#tkShare span,#tkFoot{display:none}
+ #tkBar #tkBack{margin-right:auto}#tkBar #tkRate{min-width:46px}
+ #tkTransport{gap:0;margin-inline:-6px}
+ #ticket #tkTransport button{min-width:36px;height:42px;padding:0 8px}
+ #tkTransport #tkPlay{width:39px}
+ #tkTransport #tkTake{margin-left:7px}
+ #ticket h2{font-size:36px}
+ #tkArmed p,#tkLesson p{font-size:14px}
+ #tkOptions{flex-wrap:wrap;gap:8px;max-width:350px;margin:auto}
+ #tkOptions button{flex:1 1 43%;min-height:42px;padding:0 9px}
+ #tkLessonTitle{font-size:30px}
+ #tkBand{margin-block:18px}
+ #tkLesson .tkKicker{font-size:10px;letter-spacing:.078em}
+ #tkRuler{gap:11px;font-size:12px}
+ #tkEnd{top:16vh;width:136%;left:-18%}
+ #tkTell{bottom:17.5vh;padding:10px 17px;min-height:42px}
+ #tkTell #tkAct{font-size:13px}
+ #tkTry #tkRetry span{display:none}
+ #tkLiveScore{gap:7px;font-size:13px;padding:5px 8px}
+ #tkLiveScore i svg{width:14px}
+ #ticket.tkHands #tkTry{top:15px}
+ #tkThumb #tkLeap{bottom:54px;right:60px}
+ #tkThumb #tkBurst,#tkThumb #tkLeap{width:66px;height:66px;font-size:14px}
+ #tkBook p,#tkSend p{font-size:14px}
+}
+@media(max-width:380px){
+ #ticket h2{font-size:31px}
+ #tkTransport #tkTake kbd,#tkAct{display:none}
+ #tkTransport #tkTake{font-size:13px}
+ #tkArmed button{padding:0 17px}
+}
+@media(max-height:500px){
+ #tkBar{top:4px}
+ #tkTransport,#tkBar{gap:1px}
+ #tkBar button,#tkTransport button,#tkPlay,#tkOptions button,#tkArmed button{min-height:36px;height:36px;min-width:37px;padding:0 10px;font-size:13px}
+ #tkTransport #tkPlay{width:36px;height:36px}
+ #tkBar button svg,#tkTransport button svg{height:16px;width:16px}
+ #tkWatch,#ticket[data-run=true] #tkWatch{bottom:10px}
+ #tkFoot,#tkShare span,#tkOriginal span,#tkCompare span{display:none}
+ #ticket #tkHeading{margin-bottom:0}
+ #tkHeading .tkKicker{font-size:9px}
+ #ticket h2{font-size:29px;margin-top:1px}
+ #tkArmed,#tkLesson{bottom:11px}
+ #tkArmed p,#tkLesson p{font-size:13px;margin-top:3px}
+ #tkArmed>div:last-child{margin-top:8px}
+ #tkBand{margin-block:13px}
+ #tkOptions{gap:7px;max-width:none}
+ #tkOptions button{padding:0 11px;min-height:36px;flex:none;font-size:13px}
+ #tkLesson .tkKicker{font-size:9px}
+ #tkTell,#tkThumb,#tkTry{bottom:12px}
+ #tkTell{min-height:38px;padding:7px 12px;font-size:14px}
+ #tkTry #tkRetry{min-height:36px;height:36px}
+ #ticket.tkHands #tkTry{top:6px}
+ #tkThumb #tkBurst,#tkThumb #tkLeap{width:61px;height:61px;bottom:6px;font-size:14px}
+ #tkThumb #tkLeap{bottom:42px;right:62px}
+ #tkStick{width:82px;bottom:6px}
+ #tkRuler{font-size:12px;gap:10px}
+ #tkSpan,#tkScrub{height:26px}
+ #tkWatch #tkTransport{margin-top:2px}
+}

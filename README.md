@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [The Lantern Line](#the-lantern-line), [The Minute Mail](#the-minute-mail), [Dear Yesterday](#dear-yesterday), [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how to walk on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [The Second Ticket](#the-second-ticket), [The Lantern Line](#the-lantern-line), [The Minute Mail](#the-minute-mail), [Dear Yesterday](#dear-yesterday), [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how to walk on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -25,6 +25,19 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Second Ticket
+
+Choose **Film studio → Try the first parry**. Let the first spark hit you. Orra winds the train back three seconds and shows you another way through. The pale courier on the roof followed a different set of controls, starting with your feet exactly where you left them.
+
+![Tuck opens the fan on the roof, with the blue moth and the train curling over the sea](ticket.png)
+
+* **Watch the 69-second film.** Choose **Play film**. Press **Space** to pause, use the arrows to step a frame and drag to orbit. The square brackets move between scenes. **X** changes speed. **C** cycles Film, Chase and Orbit.
+* **Take over.** Press **F**, then **Enter**. Fan a spark with **F**, jump a thread with **Space** or step out of blue with **A** or **D**. Tuck runs to each lamp unless you turn off Auto-run in the guide. The last fan opens on **L**.
+* **Change a move.** On a miss, press **Space** to compare, **R** to retry, **F** to keep Orra’s timing or **E** to keep yours. Turn off Coach to keep running. **P** pauses. Press **Z** while paused to swap takes. The studio keeps your last run on this device, separate from your island.
+* **Share a route.** Choose **Share** to make a playable PNG or copy a link. Try [the first spark](ticket.png) with the download button on its GitHub file page. Drop the original PNG onto the title screen. A screenshot loses the playable part. If you host the game, append `#ticket` to open the first frame.
+
+On a controller use **X** to take over or fan, **A** to jump and **Y** to launch. During a comparison use **A** to swap views, **X** to retry, **Y** to keep the new timing or **B** to keep yours. Touch controls appear on screen.
 
 ## The Lantern Line
 
@@ -157,7 +170,7 @@ On touch screens, steer with the stick and drag the scene to look around. In the
 
 One minute above Mount Quire. Five perfect rolls. Take the controls and see how many you can match.
 
-Choose **Film studio** on the title screen. Drag the timeline anywhere. **Space** plays or pauses. **T** shows a new steering plan in mint and the recorded flight in amber. **F** hands you the threadbow. Hold **J** to shoot, use **WASD** to evade, roll with **Space** and spend a star arrow with **K**.
+Choose **Film studio → The Threadstorm** on the title screen. Drag the timeline anywhere. **Space** plays or pauses. **T** shows a new steering plan in mint and the recorded flight in amber. **F** hands you the threadbow. Hold **J** to shoot, use **WASD** to evade, roll with **Space** and spend a star arrow with **K**.
 
 * **Keep your take.** Press **P → Use this take**. Your new flight replaces everything after the takeover. You can return to the original from the player. Practice leaves the adventure, rewards and daily times alone.
 * **Make a cut.** Press **C**. Split on **S**, change cameras with **1–9**, drag to turn and scroll to zoom. Enable **Glide into shot** to move from the previous camera. Use **I** and **O** to trim, **Z** and **Y** to undo and redo. The folder holds up to three recent edits on this device.
@@ -166,7 +179,7 @@ Choose **Film studio** on the title screen. Drag the timeline anywhere. **Space*
 
 An MP4 needs a supported browser encoder. If a device only offers PNG, the picture still contains the full flight. On a static host, add `#film` to the game URL for a direct screening. Use the same game edition to replay or remix a film.
 
-[Download this poster](studio.png) with the download button on the GitHub file page. It opens at the second clasp. Drop it onto the title screen or use **Playable film → folder → Choose a file**.
+[Download this poster](studio.png) with the download button on the GitHub file page. It opens at the second clasp. Drop it onto the title screen or use **Film studio → Open**.
 
 ![Playable poster of Ravel above the lighthouse](studio.png)
 

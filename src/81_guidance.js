@@ -7,7 +7,7 @@ function legacyAdventure(){
  return validRecord(record)&&record.v===1&&!record.S.done?record:null;
 }
 function saveRun(){
- if(!isAdventure()||mode==='title'||mode==='minute'||mode==='cinema'||yesterdayLoose()||mode==='loop'&&ribbonRide?.home||squallRun?.practice)return;
+ if(ticketDesk||mode==='ticket'||!isAdventure()||mode==='title'||mode==='minute'||mode==='cinema'||yesterdayLoose()||mode==='loop'&&ribbonRide?.home||squallRun?.practice)return;
  saveT=0;lastSaved=saveDesk.write(snapshot());
  if(!lastSaved){
    setText('storageWarning',saveDesk.conflict?'Another tab saved. Keep this tab open or download your journey in Settings.':'Progress is in this tab only. Download a copy in Settings.');
@@ -36,6 +36,7 @@ function readNote(m,reply=false){
  $('note').classList.add('on');noteT=reply?6:8.5;
 }
 function onLetter(L){
+ if(ticketDesk)return;
  if(mode==='postcard')return;
  const m=mailFor(L.id);
  if(isAdventure())trip.focus=m.id;

@@ -96,6 +96,7 @@ function readTurnMedia(bytes){
  return run;
 }
 function readPressTape(bytes){
+ if(bytes[0]===68&&bytes[1]===76)return {ticket:ticketUnpack(bytes)};
  if(bytes[0]===68&&bytes[1]===77)return {minute:minuteUnpack(bytes)};
  if(bytes[0]===68&&bytes[1]===89)return {yesterday:yesterdayRestore(yesterdayUnpack(bytes))};
  if(bytes[0]===69&&bytes[1]===76)return {turn:readTurnMedia(bytes)};

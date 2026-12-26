@@ -18,6 +18,7 @@ The last command exits successfully if the rebuilt game and the published file a
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
 | `node --test test/swoop.mjs test/canopy.mjs test/vortex.mjs` | Exercises dive and release, persistence, pins, seam bounds, wet wings, opposed jets and the moving wake. |
+| `npm run test:ticket` | Compares contact against the full island, visits every master frame in shuffled order and solves missed attacks on 104 branches. Checks exact reloads and malformed data. |
 | `npm run test:lantern` | Tests couplings, contact triangles, 749 boarding positions, rescues, the fan, charge windows, ticket rejection and exact reloads. Rides a complete lap on each of 365 forecasts and walks all nine roofs. |
 | `npm run test:night` | Uses ordinary inputs on all 365 dates at both difficulties. Checks every spark, both kinds of lateral attack, the low thread, a save in each run, damage, rescues and both personal bests. |
 | `npm run test:firefly` | Launches from standing, a gliding turn and a moving train. Changes the carriage and position around the circuit. Saves during the opening, reloads, unfolds and measures the resulting climb. |
@@ -59,6 +60,15 @@ The last command exits successfully if the rebuilt game and the published file a
 The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
 
 ## Browser checks
+
+### The Second Ticket
+
+1. Start **Film studio → Play film**. Pause after the first bell. Step a frame, drag the lens, return to Film, then watch the last scene. Check that the letter opens and the film ends at frame 4,140.
+2. Choose **Try the first parry**. Start the run and miss. Watch Orra’s move and your own, use her timing and pause. Press **Z** twice. The hit, health and position should change and come back.
+3. Repeat with the red thread and the blue wing. Rotate to portrait, then try a short landscape viewport. Both couriers and the timing band should remain visible. In the guide, turn Coach off and miss again.
+4. Save a PNG and reopen it from the title. Try the [original ticket](ticket.png) too. Check that the camera, controls and cut survive. Try a torn copy. Compare the adventure save before and after the visit.
+
+In 2.31, 61 missed attacks across 104 branches led to 61 playable corrections. The test tried 6,913 inputs over 405,399 simulated steps. The in-app browser check followed all four lessons, undid changes, landed a manual parry and reopened three PNGs and two MP4 headers through the game’s media reader. It also followed a video link to game frame 558 and returned to the same video frame with captions enabled.
 
 ### The Lantern Line
 
@@ -145,7 +155,7 @@ A 2.23 in-app playthrough with accelerated inputs covered 2.2 km in 20,666 physi
 
 ### The Cutting Room
 
-1. Start **Film studio**. Pause with **P**. Seek to the middle, turn on **Wind Sight**, then step with **Shift + Right**. Check the mint steering plan against the amber recording. Press **F**, hold **J** and roll. Pause and choose **Use this take**. Return with **Watch → Original**. Check the original ending and the adventure save.
+1. Start **Film studio → The Threadstorm**. Pause with **P**. Seek to the middle, turn on **Wind Sight**, then step with **Shift + Right**. Check the mint steering plan against the amber recording. Press **F**, hold **J** and roll. Pause and choose **Use this take**. Return with **Watch → Original**. Check the original ending and the adventure save.
 2. Open **Re-cut**. Change the camera, split a shot, drag the frame and check that undo reverses the entire drag. Set a trim and reload the game. Find the edit under the folder button. Check that three recent edits survive when storage is available.
 3. Save the original cover and a short stereo movie on a browser that offers AVC and AAC. Play the movie in a normal player. Drop each original on the title screen and compare the restored frame, camera edits, trim and controls. Also try a screenshot, an unrelated movie, a cancelled print and a browser without a supported encoder.
 4. Pause a live flight and make a film. Complete a practice branch and go back. Resume the original paused flight. Only a victory in that flight should affect the saved game. Compare all three slots before and after practice.

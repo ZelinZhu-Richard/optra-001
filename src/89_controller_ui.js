@@ -23,6 +23,7 @@ function padMode(on){
  if(mode==='under')rebindDive(diving);
  if(mode==='squall')stormBindings(squallRun);
  if(mode==='ferry')setText('airLeap',key('Space  ·  Open letter','Open letter'));
+ if(mode==='ticket')ticketUI(ticketDesk);
  if(mode==='play')callKey='';
 }
 function stopController(pauseGame){
@@ -31,6 +32,7 @@ function stopController(pauseGame){
  padMode(false);controller.probe=0;
  if(!pauseGame)return;
  if(mode==='play')pause('settings');
+ else if(mode==='ticket')ticketHold();
  else if(mode==='minute')holdMinute();
  else if(mode==='yesterday')pauseYesterday();
  else if(mode==='loop')pauseTurn();
@@ -45,6 +47,7 @@ function stopController(pauseGame){
 }
 function controllerMenu(){
  return document.querySelector('dialog[open]')||(
+  mode==='ticket'?null:
   mode==='minute'?(minuteDesk?.menu?$('minuteBill'):null):
   mode==='yesterday'?($('dyScreen').hidden?null:$('dyScreen')):
   mode==='loop'?($('turnPaper').hidden?null:$('turnPaper')):
@@ -157,6 +160,7 @@ function useController(f,dt,first=false){
  if(mode==='tin'){tinPad(f);return;}
  const panel=controllerMenu();
  if(panel){menuPad(panel,f,dt,first);return;}
+ if(mode==='ticket'){ticketPad(f,dt,first);return;}
  if(mode==='minute'){minutePad(f);return;}
  if(mode==='yesterday'){yesterdayPad(yesterdayDesk,f,dt);return;}
  if(mode==='loop'){turnPad(ribbonRide,f,dt);return;}

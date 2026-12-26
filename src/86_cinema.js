@@ -215,4 +215,4 @@ function cinemaFrame(dt){
  else updateScreening(d,shot);
  d.repaint=false;
 }
-$('matinee').onclick=openMatinee;
+$('matinee').onclick=studioBill;
