@@ -7,6 +7,9 @@ function legacyAdventure(){
  return validRecord(record)&&record.v===1&&!record.S.done?record:null;
 }
 function saveRun(){
+ // The title preview has no active island. Closing a title-launched chapter
+ // must leave both island slots untouched, even after a previous adventure.
+ if(mode==='company'&&companyDesk?.origin!=='pause'&&companyDesk?.origin!=='play')return;
  if(ticketDesk||mode==='ticket'||!isAdventure()||mode==='title'||mode==='minute'||mode==='cinema'||yesterdayLoose()||mode==='loop'&&ribbonRide?.home||squallRun?.practice)return;
  saveT=0;lastSaved=saveDesk.write(snapshot());
  if(!lastSaved){

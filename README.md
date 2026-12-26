@@ -10,6 +10,8 @@ The **next** branch adds [The Drowned Press](#the-drowned-press), [The Second Ti
 
 ## Play
 
+**3.0.1 save fix.** It’s safe to close The Drowned Press when you enter it directly from the title. If you closed version 3.0 there and your island looks reset, check the recovery point in Saved journeys before beginning a new adventure.
+
 Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The downloaded file runs offline. To play from a link, serve the repository root on a static web host. The GitHub file viewer displays the source.
 
 1. Choose **Start adventure**. Moving or pressing **F** takes you straight through the opening.

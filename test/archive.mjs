@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
 import {boot} from './core.mjs';
 
 const W=boot('2026-12-25');
@@ -124,4 +125,49 @@ test('A browser that only supports tab memory can still export and restore',()=>
  const packed=W.packJourney(a.current()),b=W.makeSaveDesk(testStorage());
  b.enter({replace:true,adopt:'import'});assert.ok(b.write(W.unpackJourney(packed)));
  assert.equal(b.current().clock,90);
+});
+
+function hideInPress(storage,origin){
+ const saveDesk=W.makeSaveDesk(storage);
+ if(origin==='pause'||origin==='play')saveDesk.enter();
+ const source=file=>readFileSync(new URL('../src/'+file,import.meta.url),'utf8');
+ const guidance=source('81_guidance.js'),flow=source('85_flow.js');
+ const hide=flow.split('\n').find(line=>line.startsWith("addEventListener('pagehide'"));
+ assert.ok(hide);
+ const save=guidance.slice(guidance.indexOf('function saveRun()'),guidance.indexOf('function loadRun('));
+ assert.match(save,/saveDesk\.write/);
+ const start=new Function('saveDesk','origin','snapshot',`
+   const mode='company',companyDesk=origin?{origin}:null;
+   const isAdventure=()=>true,yesterdayLoose=()=>false,ticketDesk=null,squallRun=null;
+   const volatileSave=new Set(),$=()=>({}),addEventListener=(_,fn)=>fn();
+   let saveT=1,lastSaved=false;
+   ${save}
+   ${hide}
+ `);
+ start(saveDesk,origin,()=>saveWith(1));
+}
+test('Closing The Drowned Press from the title leaves an empty island slot empty',()=>{
+ const storage=testStorage(),desk=W.makeSaveDesk(storage);
+ hideInPress(storage,'title');
+ assert.equal(desk.current(),null);
+ assert.equal(desk.auto(),null);
+});
+test('Closing The Drowned Press from the title preserves the exact island save and its recovery point',()=>{
+ const storage=testStorage(),desk=W.makeSaveDesk(storage);
+ desk.enter({replace:true});assert.ok(desk.write(saveWith(368)));
+ const before=desk.current(),backup=desk.auto();
+ for(const origin of ['title',null]){
+    hideInPress(storage,origin);
+    assert.deepEqual(desk.current(),before);
+    assert.deepEqual(desk.auto(),backup);
+ }
+});
+test('An active island adventure can still save while visiting The Drowned Press',()=>{
+ for(const origin of ['pause','play']){
+    const storage=testStorage(),desk=W.makeSaveDesk(storage);
+    desk.enter({replace:true});assert.ok(desk.write(saveWith(368)));desk.leave();
+    hideInPress(storage,origin);
+    assert.equal(desk.current().clock,1);
+    assert.equal(desk.auto().clock,368);
+ }
 });
