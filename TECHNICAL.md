@@ -1,5 +1,18 @@
 # Inside Deckle
 
+## One edge, two hands
+
+In The Drowned Press a stroke can still land after the player has changed characters. Press **E** in reach of a training post. Press **2** while Tuck is still moving. Look for the two couriers in the same frame.
+
+1. A [120 Hz step](src/47_company_step.js) samples held and tapped inputs, even on an impact freeze. Once a simulation step runs, [the buffer](src/47_company_intent.js) dispatches the order. Each courier retains a separate pose, attack clock, contacts, cooldowns and position.
+2. A [weapon curve](src/46_company_edge.js) gives a grip, heel and tip in the courier’s frame. To test a stroke, interpolate both the blade and the enemy capsule between the last and current poses. Sample up to 24 subdivisions according to relative tip travel. At each sample project the edge onto the vertical segment or its closest end cap. A contact stores a point on the blade. Broad cuts and the anchor add a radius.
+3. The [posing code](src/73_company_pose.js) fits the joints to the weapon. The [trail](src/74_company_trails.js) samples the stroke on simulation ticks. One slow display frame can include several changes of direction. The impact flash retains the contact point even when the camera moves during a hit freeze.
+4. Hero contacts precede enemy hit frames on a tie. A hit can [mix a material](src/47_company_damage.js), place a [persistent field](src/47_company_fields.js) or interrupt a guard. A team attack consumes four distinct marks and a shared meter. The [four poses](src/74_company_assembly.js) stay inside the 3D scene.
+
+Harrow’s second phase brings up [six moving packet boats](src/74_company_fleet.js). When the red pools stop tracking you, the guns have already fired. A shell’s origin comes from the hull’s pitch, roll, heading and scale at the lock tick. Recompute it from that time on every frame. The destination is the marked attack on the floor. The ships can move and the simulation can slow down without pulling a shell off its path.
+
+The scene builds its couriers from [faceted pieces](src/73_company_clay.js) attached to skeletons, renders their menu portraits to a small target and streams combat ink through two batches. The [film pass](src/74_company_film.js) combines full-resolution colour and smaller light buffers. The speed setting can omit it. Leaving the scene disposes the temporary meshes, skeletons, textures and render targets.
+
 ## Looking for a way around a moving wing
 
 Open **Film studio → Try the first parry**. Leave the fan folded. Try again with **Shift** held for a sprint. Orra's suggested timing changes because the point of contact moves.

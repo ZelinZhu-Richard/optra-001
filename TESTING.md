@@ -18,6 +18,7 @@ The last command exits successfully if the rebuilt game and the published file a
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
 | `node --test test/swoop.mjs test/canopy.mjs test/vortex.mjs` | Exercises dive and release, persistence, pins, seam bounds, wet wings, opposed jets and the moving wake. |
+| `npm run test:crew` | Verifies melee contacts, projectile guard timing, poses, switching, all lesson goals and story clears. Runs a further 365 seeded fights. |
 | `npm run test:ticket` | Compares contact against the full island, visits every master frame in shuffled order and solves missed attacks on 104 branches. Checks exact reloads and malformed data. |
 | `npm run test:lantern` | Tests couplings, contact triangles, 749 boarding positions, rescues, the fan, charge windows, ticket rejection and exact reloads. Rides a complete lap on each of 365 forecasts and walks all nine roofs. |
 | `npm run test:night` | Uses ordinary inputs on all 365 dates at both difficulties. Checks every spark, both kinds of lateral attack, the low thread, a save in each run, damage, rescues and both personal bests. |
@@ -58,6 +59,14 @@ The last command exits successfully if the rebuilt game and the published file a
 | `node test/year.mjs 2026-12-25 7 guide,walk` | Runs just the first week on two routes. |
 
 The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
+
+## The Drowned Press
+
+The [series driver](test/crew-series.mjs) clears eight story battles at three difficulties. [Practice](test/crew-lessons.mjs) has eighteen independent goals. [Stage checks](test/crew-stage.mjs) exercise a frozen hit, changing display rates, a sloping floor, the gliders, six hull transforms and the instant a gun fires. The [stress run](test/crew-circuit.mjs) in 3.0 sampled 1,551,250 inputs in 365 seeded trials, with 9,249 switches, 2,354 reactions and 7,821 shots.
+
+For a short manual check, open **The Drowned Press → Practice → Cutting paper**. Cast **E** as Tuck, then **2** and **E** when the strike lands. Pause. Check the Firestorm stitch, finish six hits, then leave and reopen Practice. The two goals should remain. Borrow an unearned weapon, return to **Party & weapons** and check that its story reward is still locked.
+
+The 3.0 in-app check included a full first-letter win, equipping the reward, reloading, practising and inspecting the court on both phone orientations. Screen controls were tested with pointer input. Physical controllers and multi-finger hardware still need a device pass.
 
 ## Browser checks
 

@@ -1,0 +1,47 @@
+/* Hand samples enter at 120 Hz, independent of display refresh.
+   Player weapons resolve before hostile active frames at equal time.
+   A pause, a replay and slow motion all use this ordering. */
+function crewTickDown(q){
+ for(const k of ['tagCool','sealWait','assist','rest','wardLeft','comboClock','react','threat','fury'])if(q[k])q[k]--;
+ if(!q.comboClock)q.combo=0;
+ if(!q.wardLeft)q.ward=0;
+ q.jolt=Math.max(0,q.jolt-.036);
+ if(q.threat)q.peace=0;else q.peace++;
+ for(const a of q.heroes){
+    crewRemember(a);
+    for(const k of ['skill','burstWait','entry','evade','dodgeLock','haste','follow','reprise','timer','tagged','defend'])if(a[k]>0)a[k]--;
+    if(q.peace>270&&!q.lab&&q.t%30===0)crewMend(q,a,Math.ceil(a.max*.012),true);
+ }
+ const a=crewLead(q);
+ if(!q.rest&&a.ground&&!a.swim)q.vigor=Math.min(100,q.vigor+.244);
+}
+function crewStep(q,input={}){
+ if(q.outcome)return false;
+ q.real++;
+ crewHands(q,input);
+ if(q.halt){q.halt--;return false;}
+ if(q.slow>0){
+    q.slow--;
+    q.fraction+=q.slowRate;
+    if(q.fraction<1)return false;
+    q.fraction-=1;
+ }else q.slowRate=1;
+ q.t++;q.clock++;
+ crewBuffer(q);
+ crewTickDown(q);
+ if(q.field.before)q.field.before(q);
+ crewLock(q);crewOrders(q);
+ for(const a of q.heroes)crewHeroStep(q,a);
+ for(const o of q.foes)crewFoeStep(q,o);
+ crewContacts(q);
+ for(const a of q.heroes)crewFinishForm(q,a);
+ crewFieldStep(q);
+ for(const o of q.foes)crewFoeFire(q,o);
+ crewArrows(q);
+ if(q.field.after)q.field.after(q);
+ if(!q.outcome&&q.stage==='fight'&&q.foes.length&&q.foes.every(b=>b.hp<=0||b.statue)){
+    q.outcome='won';crewClear(q);crewEvent(q,'win',crewLead(q));
+ }
+ if(q.onSample)q.onSample(q);
+ return true;
+}

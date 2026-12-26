@@ -23,6 +23,7 @@ function padMode(on){
  if(mode==='under')rebindDive(diving);
  if(mode==='squall')stormBindings(squallRun);
  if(mode==='ferry')setText('airLeap',key('Space  ·  Open letter','Open letter'));
+ if(mode==='company')crewControlStyle();
  if(mode==='ticket')ticketUI(ticketDesk);
  if(mode==='play')callKey='';
 }
@@ -32,6 +33,7 @@ function stopController(pauseGame){
  padMode(false);controller.probe=0;
  if(!pauseGame)return;
  if(mode==='play')pause('settings');
+ else if(mode==='company')crewBackground();
  else if(mode==='ticket')ticketHold();
  else if(mode==='minute')holdMinute();
  else if(mode==='yesterday')pauseYesterday();
@@ -47,6 +49,7 @@ function stopController(pauseGame){
 }
 function controllerMenu(){
  return document.querySelector('dialog[open]')||(
+  mode==='company'?($('crPage').hidden?null:$('crPage')):
   mode==='ticket'?null:
   mode==='minute'?(minuteDesk?.menu?$('minuteBill'):null):
   mode==='yesterday'?($('dyScreen').hidden?null:$('dyScreen')):
@@ -75,7 +78,8 @@ function controllerBack(root){
     else if(root===$('printDesk'))closeShortFilm();
     else if(root===$('files')&&filePending)$('fileCancel').click();
     else root.close();
- }else if(mode==='minute')minuteCloseList(minuteDesk);
+ }else if(mode==='company')crewMenuBack();
+ else if(mode==='minute')minuteCloseList(minuteDesk);
  else if(mode==='yesterday')yesterdayBack();
  else if(mode==='loop')turnBack();
  else if(mode==='under')diveBack(diving);
@@ -160,6 +164,7 @@ function useController(f,dt,first=false){
  if(mode==='tin'){tinPad(f);return;}
  const panel=controllerMenu();
  if(panel){menuPad(panel,f,dt,first);return;}
+ if(mode==='company'){crewPadFrame(f,dt,first);return;}
  if(mode==='ticket'){ticketPad(f,dt,first);return;}
  if(mode==='minute'){minutePad(f);return;}
  if(mode==='yesterday'){yesterdayPad(yesterdayDesk,f,dt);return;}

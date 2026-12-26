@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [The Second Ticket](#the-second-ticket), [The Lantern Line](#the-lantern-line), [The Minute Mail](#the-minute-mail), [Dear Yesterday](#dear-yesterday), [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how to walk on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [The Drowned Press](#the-drowned-press), [The Second Ticket](#the-second-ticket), [The Lantern Line](#the-lantern-line), [The Minute Mail](#the-minute-mail), [Dear Yesterday](#dear-yesterday), [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how to walk on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -25,6 +25,30 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Drowned Press
+
+![Orris, Sen, Tuck and Miri, armed on the dial at dusk](press.jpg)
+
+The dead letter office went under years ago. This morning it sent a reply.
+
+Choose **The Drowned Press** from the title or the adventure’s pause settings. A link ending in `/#press` opens the party directly. All four couriers join at the start. The fight pauses your island journey and keeps its own local record.
+
+| Key | Courier | Weapon | A move to try |
+| --- | --- | --- | --- |
+| 1 | Tuck | Sabre | Raise **Kindle** as a shot reaches you. A parry throws fire back. |
+| 2 | Sen | Bow | **Crosswind** pulls small enemies together while Sen steps out of reach. |
+| 3 | Miri | Twin knives | **Carbon copy** leaves an ink double fighting behind you. Each cut can mend the next courier. |
+| 4 | Orris | Anchor | **Weigh anchor** reels an enemy in. Switch before it reaches you and take the shield with you. |
+
+Start in **Practice → Cutting paper**. Stand close to a post. Use **E** as Tuck, switch to **2** as his sword lands, then use **E** again. The fire travels inside Sen’s wind. Try the same switch with ink for healing rain, or bring in brass to ring a whole group of enemies like a bell. Each of the six pairings has its own effect.
+
+* Move with **WASD**, drag with the middle mouse button to look or use **L** for mouse look. **Tab** locks on and **X** changes targets. **Shift** dodges. Tap **Space** to jump and again to glide.
+* Hold **J** or the left mouse button to chain attacks. Hold **K** or the right button to charge a heavy attack. Release at the flash. Each weapon has its own timing.
+* Use **E** for a skill and **Q** for a charged burst. Land a coloured strike with every courier and fill the team seal to cast **Four Signatures** with **R**. Switch during a swing and the departing courier can still finish it.
+* **P** pauses and **H** opens the move guide. Touch controls and gamepad mappings are available in the game.
+
+Win eight story fights to collect eight more weapons. Switch loadouts in **Party & weapons**. A different bow can keep Sen in the air or add a parting gust to her skill. Try all twelve weapons in practice, earn eighteen stitches, or take the party into **Daily crossing** and **Endless**. For a closer look at the [contact model and moving ships](TECHNICAL.md#one-edge-two-hands), see the engineering notes.
 
 ## The Second Ticket
 

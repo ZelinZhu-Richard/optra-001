@@ -1,0 +1,182 @@
+/* Tap edges survive a frame that does not run an action step. Sources
+   release independently so lifting one finger never drops another. */
+const crewKeys=Object.freeze({
+ KeyJ:'cut',KeyK:'heavy',KeyE:'skill',KeyQ:'burst',KeyR:'chorus',
+ ShiftLeft:'evade',ShiftRight:'evade',Space:'jump',Tab:'lock',KeyX:'aim',KeyF:'use',
+ Digit1:'tuck',Digit2:'sen',Digit3:'miri',Digit4:'orris',
+ Numpad1:'tuck',Numpad2:'sen',Numpad3:'miri',Numpad4:'orris',
+ BracketLeft:'prev',BracketRight:'next'
+});
+const crewPadMap={x:'cut',y:'heavy',rt:'skill',rb:'burst',lb:'chorus',a:'jump',b:'evade',
+ up:'tuck',right:'sen',down:'miri',left:'orris',rs:'lock',lt:'aim',ls:'use'};
+function crewPadMask(held){
+ let n=0;
+ for(const [name,key] of Object.entries(crewPadMap))if(held&PAD[name])n|=CREW_KEY[key];
+ return n;
+}
+function crewHandle(){
+ return {tap:0,keys:new Set(),fingers:new Map(),stick:null,look:null,mouse:0,zoom:1,lock:false,px:0,py:0};
+}
+function crewDropHands(d){
+ if(!d)return;
+ d.controls=crewHandle();d.carry=0;d.spin=null;
+ if(d.q)crewClear(d.q);
+ crewReleaseStick();
+ for(const b of $('crArea').querySelectorAll('.crHeld'))b.classList.remove('crHeld');
+ if(document.pointerLockElement===$('crArea'))document.exitPointerLock?.();
+}
+function crewLockMouse(d){
+ if(document.pointerLockElement===$('crArea')){document.exitPointerLock?.();return;}
+ const no=()=>crewSay(d,'Hold the middle button and drag to look around.',3);
+ try{
+    const promise=$('crArea').requestPointerLock();
+    if(promise?.catch)promise.catch(no);
+ }catch{no();}
+}
+document.addEventListener('pointerlockchange',()=>{
+ const d=companyDesk;
+ if(!d||mode!=='company')return;
+ const c=d.controls,was=c.lock;
+ c.lock=document.pointerLockElement===$('crArea');
+ if(was&&!c.lock&&d.part==='play'&&!padUI)crewRest(d);
+});
+function crewKeyDown(e){
+ const d=companyDesk;
+ if(!d)return;
+ const key=e.code;
+ if(key==='Escape'){
+    e.preventDefault();if(!e.repeat)crewMenuBack(d);return;
+ }
+ if(d.part==='outro'){
+    if(!e.repeat&&(key==='Enter'||key==='Space')){e.preventDefault();crewChange(d,'result');}
+    return;
+ }
+ if(d.part==='intro'){
+    if((key==='Enter'||key==='Space'||key==='KeyJ'||key==='KeyF')&&!e.repeat){
+       e.preventDefault();crewReadNext(d);
+    }
+    return;
+ }
+ if(d.part==='rest'&&key==='KeyP'){e.preventDefault();if(!e.repeat)crewUnpause(d);return;}
+ if(key==='KeyH'&&d.part==='guide'){e.preventDefault();if(!e.repeat)crewMenuBack(d);return;}
+ if(d.part==='wardrobe'){
+    if(key==='ArrowLeft'||key==='ArrowRight'){
+       d.roll+=key==='ArrowLeft'?-.174:.174;e.preventDefault();
+    }
+    if(CREW_TAGS.includes(CREW_KEY[crewKeys[key]])&&!e.repeat)crewCommand('hero-'+CREW_TAGS.indexOf(CREW_KEY[crewKeys[key]]));
+    return;
+ }
+ if(d.part!=='play')return;
+ if(key==='KeyP'||key==='KeyH'||key==='KeyL'){
+    e.preventDefault();
+    if(!e.repeat){
+       if(key==='KeyP')crewRest(d);
+       else if(key==='KeyH')crewCommand('guide');
+       else crewLockMouse(d);
+    }
+    return;
+ }
+ const bit=CREW_KEY[crewKeys[key]];
+ if(!bit&&!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key))return;
+ e.preventDefault();
+ d.controls.keys.add(key);
+ if(!e.repeat&&bit)d.controls.tap|=bit;
+ if(!e.repeat&&muted===false&&AC?.state==='suspended')AC.resume();
+}
+function crewKeyUp(e){companyDesk?.controls?.keys.delete(e.code);}
+function crewPadFrame(f,dt,first){
+ const d=companyDesk;
+ if(!d||d.part!=='play')return;
+ if(f.tap&PAD.menu){crewRest(d);return;}
+ if(f.tap&PAD.view){crewCommand('guide');return;}
+ d.controls.tap|=crewPadMask(f.tap);
+}
+function crewReadInput(d,dt){
+ const c=d.controls,pressed=k=>+c.keys.has(k);
+ const pad=padUI?controller.frame:null;
+ const ax=pressed('KeyD')-pressed('KeyA')+(pad?.sx||0)+c.px;
+ const ay=pressed('KeyW')-pressed('KeyS')+(pad?.sy||0)+c.py;
+ const dx=pressed('ArrowRight')-pressed('ArrowLeft')+padAim(pad?.rx||0);
+ const dy=pressed('ArrowDown')-pressed('ArrowUp')+padAim(pad?.ry||0);
+ const speed=lookSpeed*(crewLead(d.q).aim?.64:1);
+ const eye=d.view.eye;
+ crewPan(eye,dx*dt*2.971*speed,dy*dt*1.89*speed);
+ let held=c.mouse|(pad?crewPadMask(pad.held):0);
+ for(const b of c.keys)held|=CREW_KEY[crewKeys[b]]||0;
+ for(const f of c.fingers.values())held|=f.bit;
+ return {x:clamp(ax,-1,1),y:clamp(ay,-1,1),tap:c.tap,held,yaw:eye.yaw,pitch:eye.pitch};
+}
+function crewReleaseStick(){
+ const el=$('crMove');
+ el.classList.remove('crUsing');
+ el.style.left='';el.style.top='';
+ el.firstElementChild.firstElementChild.style.removeProperty('transform');
+}
+function crewStickMove(d,e){
+ const c=d.controls,s=c.stick;
+ const x=(e.clientX-s.x)/s.radius,y=(e.clientY-s.y)/s.radius;
+ const v=Math.max(.01,Math.hypot(x,y)),u=Math.max(0,Math.min(1,(v-.08)/.92))/v;
+ c.px=x*u;c.py=-y*u;
+ $('crMove').firstElementChild.firstElementChild.style.transform=`translate(${c.px*36}px,${-c.py*36}px)`;
+}
+function crewPointerDown(e){
+ const d=companyDesk;
+ if(!d||d.part!=='play'||mode!=='company')return;
+ if(e.target.closest('#crHelp,#crPause'))return;
+ const c=d.controls,id=e.pointerId,hit=e.target.closest('[data-move]');
+ const mouse=e.pointerType==='mouse';
+ const zone=$('crArea');
+ e.preventDefault();
+ if(hit){
+    const key=hit.dataset.move,bit=CREW_KEY[key];
+    c.fingers.set(id,{bit,el:hit});c.tap|=bit;hit.classList.add('crHeld');
+ }else if(!mouse&&e.clientX<innerWidth*.436&&c.stick===null){
+    const s=c.stick={id,x:e.clientX,y:e.clientY,radius:Math.min(62,innerHeight*.142)};
+    const knob=$('crMove');
+    knob.classList.add('crUsing');
+    knob.style.left=s.x+'px';knob.style.top=s.y+'px';
+    crewStickMove(d,e);
+ }else{
+    if(!mouse&&!touchUI&&!padUI){setTouch(true);crewControlStyle();}
+    if(mouse&&!e.altKey){
+       const bit=e.button===0?CREW_KEY.cut:e.button===2?CREW_KEY.heavy:0;
+       c.tap|=bit;c.mouse|=bit;
+    }
+    if(!c.look)c.look={id,x:e.clientX,y:e.clientY};
+ }
+ try{zone.setPointerCapture(id);}catch{}
+}
+function crewPointerMove(e){
+ const d=companyDesk;if(!d||d.part!=='play')return;
+ const c=d.controls,s=c.look;
+ if(c.stick?.id===e.pointerId){crewStickMove(d,e);return;}
+ if(c.lock||s?.id===e.pointerId){
+    const x=c.lock?e.movementX:e.clientX-s.x,y=c.lock?e.movementY:e.clientY-s.y;
+    if(s){s.x=e.clientX;s.y=e.clientY;}
+    const scale=(e.pointerType==='mouse'?c.lock?.0027:.0051:.0066)*lookSpeed*(crewLead(d.q).aim?.617:1);
+    if(Math.abs(x)+Math.abs(y)<487)crewPan(d.view.eye,x*scale,y*scale);
+ }
+}
+function crewPointerEnd(e){
+ const c=companyDesk?.controls;if(!c)return;
+ const k=e.pointerId;
+ if(c.stick?.id===k){c.px=c.py=0;c.stick=null;crewReleaseStick();}
+ if(c.look?.id===k)c.look=null;
+ if(e.pointerType==='mouse')c.mouse=0;
+ if(c.fingers.has(k)){c.fingers.get(k).el?.classList.remove('crHeld');c.fingers.delete(k);}
+}
+$('crArea').addEventListener('pointerdown',crewPointerDown);
+$('crArea').addEventListener('pointermove',crewPointerMove);
+for(const type of ['pointerup','pointercancel','lostpointercapture'])$('crArea').addEventListener(type,crewPointerEnd);
+$('crArea').addEventListener('contextmenu',e=>e.preventDefault());
+$('crArea').addEventListener('wheel',e=>{
+ if(companyDesk?.part!=='play')return;
+ e.preventDefault();
+ const eye=companyDesk.view.eye;
+ eye.zoom=clamp(eye.zoom*(1+.076*Math.sign(e.deltaY)),.653,1.733);
+},{passive:false});
+$('crArea').addEventListener('click',e=>{
+ if(e.detail||e.pointerType)return;
+ const name=e.target.closest('[data-move]')?.dataset.move;
+ if(name&&companyDesk?.part==='play')companyDesk.controls.tap|=CREW_KEY[name];
+});

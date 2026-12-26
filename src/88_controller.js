@@ -10,7 +10,7 @@ function padVector(x,y,zone){
  return {x:x*k,y:y*k};
 }
 function freshPad(){
- return {held:0,tap:0,lift:0,x:0,y:0,rx:0,ry:0,dir:'',repeat:0,nav:'',used:false,run:false};
+ return {held:0,tap:0,lift:0,x:0,y:0,sx:0,sy:0,rx:0,ry:0,dir:'',repeat:0,nav:'',used:false,run:false};
 }
 function padFrame(last,pad,now){
  if(!pad||!pad.connected||pad.mapping!=='standard'||!pad.buttons||!pad.axes)return null;
@@ -27,7 +27,7 @@ function padFrame(last,pad,now){
  const dir=Math.max(Math.abs(x),Math.abs(y))<.48?'':Math.abs(x)>Math.abs(y)?x>0?'right':'left':y>0?'up':'down';
  const nav=dir&&(dir!==last.dir||now>=last.repeat)?dir:'';
  const repeat=nav?now+(dir===last.dir?142:388):last.repeat;
- return {held,tap,lift,x,y,rx:right.x,ry:right.y,dir,nav,repeat,
+ return {held,tap,lift,x,y,sx:left.x,sy:left.y,rx:right.x,ry:right.y,dir,nav,repeat,
    used:!!(tap||dir||Math.abs(right.x)>.54||Math.abs(right.y)>.54),
    run:!!(held&PAD.rt)};
 }

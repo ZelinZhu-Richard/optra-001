@@ -1,0 +1,164 @@
+/* Once a target is deliberately locked, only the ground bearing is
+   shared with movement. Tilt, collision, shake and close-ups are lens
+   operations and never feed back into the movement stick. */
+function crewLens(a){
+ return {yaw:a.yaw,pitch:.193,zoom:1,manual:0,bearing:0,start:true,angle:0,
+    at:crewV(a.x,a.y+1.14,a.z),range:6.7,shake:0,cut:0,hero:0,
+    converge:6.8,curl:0,cinema:1,soft:0,steady:0,tilt:0};
+}
+function crewPan(e,dx,dy){
+ if(!(dx||dy))return;
+ e.yaw=angDiff(e.yaw-dx,0);e.pitch=clamp(e.pitch+dy,-.556,1.216);
+ e.manual=1.51;
+}
+function crewViewTrim(q,from,to){
+ if(q.field.key==='court')return;
+ const delta=to.clone().sub(from),d=delta.length(),n=Math.ceil(d/.4);
+ if(!n)return;
+ let i=1;
+ for(;i<=n;i++){
+    const t=i/n,x=from.x+delta.x*t,z=from.z+delta.z*t,y=from.y+delta.y*t;
+    if(y<q.field.floor(x,z)+.316)break;
+    let block=false;
+    for(const w of crewWalls(q,x,z,.273)){
+       if(w.broken||w.passCamera||y>w.top+.216||y<w.y||w.r<.42)continue;
+       if((x-w.x)**2+(z-w.z)**2<(w.r+.162)**2){block=true;break;}
+    }
+    if(block)break;
+ }
+ if(i<=n)to.lerpVectors(from,to,Math.max(.29,(i-.829)/n));
+ to.y=Math.max(to.y,q.field.sea+.332,q.field.floor(to.x,to.z)+.323);
+}
+function crewCutView(v,q,a,lens,aspect,m,u){
+ const k=a.slot,hero=v.heroes[k],film=u.key==='chorus';
+ const progress=sat(u.age/m.cinema),fall=ss(m.cinema-13,m.cinema+12,u.age);
+ const twist=ss(0,.78,progress),unity=ss(0,7,u.age)*(1-fall);
+ const dolly=lerp(2.597,1.781,twist)+ss(.73,1,progress)*1.736;
+ const y=a.height*(.739+.021*Math.sin(progress*5));
+ const d=dolly*Math.max(1,1.067/aspect)*(k===3?1.244:1);
+ const side=k===1||k===3?-1:1;
+ const angle=side*lerp(-.704,.553,twist);
+ const eye=crewPoint(a,Math.sin(angle)*d,y+lerp(.21,-.436,twist),Math.cos(angle)*d);
+ const camera=v.cam;
+ const focus=crewV(a.x,y+a.y,a.z);
+ if(hero?.mesh.visible){
+    hero.mesh.updateMatrixWorld();
+    focus.lerp(hero.j.head.getWorldPosition(crewV()),.523);
+ }
+ const t=crewPoint(a,side*.243,0,0);focus.x+=t.x-a.x;focus.z+=t.z-a.z;
+ const p=crewVec(eye);
+ crewViewTrim(q,focus,p);
+ if(u.age<m.cinema){
+    if(film){
+       // Reveal the crew with a single continuing move. They stand
+       // half a pace behind the caster and close both wings of a V.
+       const reveal=ss(.189,.633,progress),rise=ss(.859,1,progress);
+       const range=Math.max(5.57,8.16/Math.max(.52,aspect));
+       const bearing=lerp(-.283,.124,progress);
+       p.lerp(crewPoint(a,.85+Math.sin(bearing)*range,1.214+.27*Math.sin(progress*6)+2.59*rise,
+          Math.cos(bearing)*range),reveal);
+       focus.lerp(crewPoint(a,.85,1.29+.165*rise,-.461),reveal);
+    }
+    camera.position.copy(p);camera.lookAt(focus);
+    camera.rotateZ(side*(film?.071-.127*twist:.121-.21*twist));
+    camera.fov=film?47:38+4*(1-twist);
+    lens.converge=p.distanceTo(focus);
+ }
+ lens.cut=unity;
+}
+function crewFollow(v,q,dt,aspect,opt={}){
+ const a=crewLead(q),camera=v.cam,e=v.eye||(v.eye=crewLens(a));
+ const m=crewFormOf(a),u=a.action;
+ const lock=crewFind(q,q.focus),soft=crewFind(q,q.soft);
+ const busy=crewBusy(a)&&u.key!=='dodge';
+ const crossing=q.threat&&q.foes.find(o=>o.hp>0&&!o.asleep&&!o.gone&&
+    (o.boss||o.after==='pounce'||o.after==='soar')&&crewGap(o,a)<(o.boss?14:5.4)&&
+    (o.plan?.dash||o.age<131));
+ const target=lock||(busy||a.aim?soft:null)||crossing||null;
+ const gap=target?crewGap(a,target):0,aim=a.aim&&a.slot===1,small=aspect<1;
+ const boss=!!target?.boss,dash=u?.key==='dodge';
+ const calm=opt.calm??CALM;
+ const w=clamp(aspect,.524,2.436);
+ const hit=q.jolt*(calm?0:1),speed=ss(.7,7,Math.hypot(a.vx,a.vz));
+ const h=q.real,force=opt.snap||e.start;
+ e.manual=Math.max(0,e.manual-dt);
+ const active=target&&!e.manual||lock&&e.manual<.893;
+ if(active&&gap>.64){
+    const face=crewYaw(a,target);
+    const d=angDiff(face,e.yaw);
+    e.yaw+=Math.sign(d)*Math.min(Math.abs(d)*(1-Math.exp(-dt*(lock?8.546:4.271))),dt*(lock?4.724:3.163));
+ }
+ if(!e.manual&&!opt.still){
+    const delta=target?clamp(((target.y-a.y)*.693+(target.height-2)*.244)/(gap+5),-.36,.36):0;
+    const pitch=(a.glide?.221:lock?.353:aim?.163:q.threat?.279:.193)-delta;
+    e.pitch=damp(e.pitch,pitch,aim?4.83:2.06,dt);
+ }
+ e.yaw=angDiff(e.yaw,0);
+ const lead=target?Math.min((lock?.263:.179)*gap,1.873):0;
+ const offset=aim?.617:.283;
+ const c=Math.cos(e.yaw),s=Math.sin(e.yaw);
+ const x=a.x+c*offset-s*lead,z=a.z-s*offset-c*lead;
+ const y=a.y+a.height*(aim?.739:.798)+Math.min(.611,boss?.31:.067*lead);
+ const spring=force?999:(a.glide?12:22)*dt;
+ e.at.x=damp(e.at.x,x,1,spring);e.at.z=damp(e.at.z,z,1,spring);
+ e.at.y=damp(e.at.y,y,force?1:a.ground?.839:.546,spring);
+ const framing=Math.max(1,1.011/Math.pow(w,.581));
+ const behind=(aim?3.774:6.187+(a.slot===3?.553:0)+(boss?1.592:0)+.124*lead+speed*.326+(a.glide?.76:0));
+ e.range=damp(e.range,behind*framing*e.zoom,8.41,force?1:dt);
+ const p=e.pitch,flat=Math.cos(p)*e.range;
+ camera.position.set(e.at.x+s*flat,e.at.y+Math.sin(p)*e.range,e.at.z+c*flat);
+ const limit=q.field.key==='court'?.422:q.field.sea+.314;
+ camera.position.y=Math.max(limit,camera.position.y);
+ crewViewTrim(q,e.at,camera.position);
+ camera.position.y+=Math.sin(h*1.13)*.129*hit;
+ camera.position.x+=Math.cos(h*.867)*.096*hit;
+ camera.lookAt(e.at);
+ e.tilt=damp(e.tilt,(dash?.031*Math.sin(u.heading-e.yaw):0)+hit*Math.cos(h*.516)*.018,18.71,dt);
+ camera.rotateZ(calm?0:e.tilt);
+ e.converge=camera.position.distanceTo(e.at);
+ camera.aspect=aspect;
+ camera.fov=51.641+(speed*3.746+(dash?4.22:0)+hit*3.018)*(1-calm)-(aim?6.22:0)+(small?2.76:0);
+ e.cut=0;
+ if(m?.cinema&&u.age<m.cinema+13&&!calm&&opt.cinema!==false&&e.cinema)crewCutView(v,q,a,e,aspect,m,u);
+ else if(!calm&&!e.manual&&!opt.still&&opt.cinema!==false&&q.field.key==='court'&&e.cinema){
+    const leader=q.foes.find(o=>o.angry>0&&o.boss&&o.second&&o.hp>0);
+    if(leader)crewFleetReveal(v,q,a,leader,e,aspect);
+ }
+ e.start=false;
+ camera.updateProjectionMatrix();camera.updateMatrixWorld();
+ crewSightline(v,q,a);
+ return e;
+}
+function crewSightline(v,q,a=crewLead(q)){
+ const center=crewV(a.x,a.y+a.height*.518,a.z).applyMatrix4(v.cam.matrixWorldInverse);
+ const z=Math.max(.1,-center.z);
+ for(const [o,r] of v.foes){
+    const portrait=v.eye?.cut||0,wide=a.action?.key==='chorus';
+    r.aperture.set(center.x/z,center.y/z,z+portrait*.84,a.height*.644+portrait*(wide?7:1.16));
+ }
+ for(const r of v.heroes){
+    if(!r)continue;
+    if(r.i===q.front)r.aperture.w=0;
+    else r.aperture.set(center.x/z,center.y/z,z,.836);
+ }
+}
+
+/* The change of watch is the one rest in the duel. Keep the lead in
+   the foreground and open up to the line of hulls. The camera is back
+   over their shoulder before Harrow can commit to his next stroke. */
+function crewFleetReveal(v,q,a,o,e,w){
+ const t=1-o.angry/160;
+ const see=ss(0,.332,t)*ss(.989,.692,t);
+ const c=v.cam;
+ const gap=crewGap(a,o),mid=crewV(a.x,a.y+2.35,a.z).lerp(crewV(o.x,o.y+2.6,o.z),.526);
+ const dir=gap>1.78?crewYaw(a,o):e.yaw;
+ const reach=(8.291+Math.min(17,gap)*.52)*Math.max(1,Math.min(1.49,.816/w));
+ const arc=dir+.588-.397*ss(.122,.9,t);
+ const shoulder=mid.clone().add(crewV(Math.sin(arc)*reach,-1.519,Math.cos(arc)*reach));
+ const focus=e.at.clone().lerp(mid,see);
+ c.position.lerp(shoulder,see);c.lookAt(focus);
+ c.rotateZ((t-.62)*.138*see);
+ c.fov=lerp(c.fov,67.4,see);
+ e.converge=c.position.distanceTo(focus);
+ e.cut=see*.712;
+}

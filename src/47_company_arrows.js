@@ -1,0 +1,92 @@
+/* A shot flies through the world. We measure motion relative to each
+   moving capsule over a substep, then order the contacts from tail to
+   head. A projectile deflected by a parry begins a fresh trajectory. */
+function crewShot(q,a,target,hit,opts){
+ const foe=!!a.foe,side=opts.side||0;
+ const p=opts.origin||crewPoint(a,side*.22+(a.slot===1?.15:0),a.height*(foe?.58:.702),a.slot===1?.714:Math.min(a.r+.28,.83));
+ const travel=crewGap(p,target)/opts.speed;
+ const assist=foe?Math.min(.19,travel*.35):Math.min(.37,travel*.71);
+ const x=target.x+(target.vx||0)*assist-p.x,z=target.z+(target.vz||0)*assist-p.z;
+ const y=target.y+(target.height||0)*.51+clamp((target.vy||0)*assist,-.56,.56)-p.y;
+ const yaw=Math.atan2(-x,-z)+(opts.offset||0)+side*.11;
+ const pitch=Math.atan2(y,Math.max(.067,Math.hypot(x,z)))+side*.031;
+ const b={...p,ox:p.x,oy:p.y,oz:p.z,yaw,pitch,id:++q.next,age:0,born:q.t,
+    kind:hit.kind,foe,owner:a.id,slot:foe?-1:a.slot,target:target.id||0,r:opts.r,
+    life:opts.life||340,speed:opts.speed,steer:opts.steer||0,pierce:opts.pierce||1,
+    hit,crossed:new Set(),side,dead:false};
+ q.shots.push(b);
+ if(!foe)q.stats.shots++;
+ crewEvent(q,'shot',b,{slot:b.slot,dir:yaw,shot:b.id,foe,kind:hit.kind});
+ return b;
+}
+function crewBoltWall(q,b){
+ if(b.y<q.field.sea-.12||b.y<crewFloor(q,b.x,b.z)+b.r*.35)return true;
+ for(const w of crewWalls(q,b.x,b.z,b.r)){
+    if(w.broken||b.y>w.top+b.r||b.y<w.y-b.r)continue;
+    if((b.x-w.x)**2+(b.z-w.z)**2<(w.r+b.r)**2)return true;
+ }
+ return false;
+}
+function crewBoltHit(b,o){
+ const dx=b.ox-o.ox,dz=b.oz-o.oz;
+ const x=b.x-o.x,z=b.z-o.z,r=b.r+o.r;
+ if(Math.min(dx,x)>r||Math.max(dx,x)<-r||Math.min(dz,z)>r||Math.max(dz,z)<-r)return false;
+ return crewBladeDistance(dx,b.oy-o.oy,dz,x,b.y-o.y,z,0,0,0,o.r,Math.max(o.r,o.height-o.r))<=r*r;
+}
+function crewFlight(q,b){
+ const a=crewLead(q);
+ const o=b.foe?a:crewFind(q,b.target);
+ if(o&&b.steer&&b.age>0&&!b.crossed.has(o.id)){
+    const turn=crewYaw(b,o),r=angDiff(turn,b.yaw);
+    // Defeating a homing arrow by passing it remains possible.
+    if(Math.abs(r)<1.422){
+       const k=b.steer*CREW_DT,pitch=Math.atan2(o.y+o.height*.51-b.y,Math.max(.1,crewGap(o,b)));
+       b.yaw+=clamp(r,-k,k);b.pitch+=clamp(pitch-b.pitch,-k,k);
+    }
+ }
+ b.ox=b.x;b.oy=b.y;b.oz=b.z;
+ const span=b.speed*CREW_DT,h=Math.cos(b.pitch)*span;
+ b.x-=Math.sin(b.yaw)*h;b.z-=Math.cos(b.yaw)*h;b.y+=Math.sin(b.pitch)*span;
+ b.age++;
+ if(crewBoltWall(q,b)||b.age>=b.life){b.dead=true;return;}
+ if(b.foe){
+    const act=a.action,origin=act?.origin;
+    const evaded=act?.key==='dodge'&&act.age<=q.rules.window&&
+       crewBoltHit(b,{...origin,ox:origin.x,oy:origin.y,oz:origin.z});
+    if(crewBoltHit(b,a)||evaded){
+       const archer=q.foes.find(v=>v.id===b.owner)||{...b,id:b.owner,height:1,hp:0};
+       crewHurt(q,a,archer,{...b.hit,kind:'shot',dir:b.yaw});
+       b.dead=true;
+    }
+    return;
+ }
+ const hits=[];
+ for(const e of q.foes){
+    if(e.asleep||e.gone||e.hp<=0||b.crossed.has(e.id))continue;
+    if(crewBoltHit(b,e))hits.push(e);
+ }
+ if(!hits.length)return;
+ if(hits.length>1)hits.sort((l,r)=>(l.x-r.x)*(b.x-b.ox)+(l.z-r.z)*(b.z-b.oz));
+ const owner=q.heroes[b.slot];
+ for(const e of hits){
+    b.crossed.add(e.id);
+    const hit=crewDeal(q,owner,e,{...b.hit,yaw:b.yaw,contact:{x:b.x,y:b.y,z:b.z},push:b.hit.kind==='pierce'?6:2.2});
+    if(hit){
+       if(owner.slot===1)q.stats.ranged++;
+       owner.lastHit=q.t;
+       if(owner.action&&owner.action.born<=b.born)owner.action.hits++;
+       q.assist=Math.max(q.assist,34);
+    }
+    if(--b.pierce<=0){b.dead=true;return;}
+ }
+}
+function crewArrows(q){
+ for(let i=q.shots.length-1;i>=0;i--){
+    const b=q.shots[i];
+    if(!b.dead)crewFlight(q,b);
+    if(b.dead){
+       crewEvent(q,'spent',b,{slot:b.slot,shot:b.id,foe:b.foe});
+       q.shots.splice(i,1);
+    }
+ }
+}

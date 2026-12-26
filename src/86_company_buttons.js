@@ -1,0 +1,101 @@
+function crewSelectHero(d,i){
+ d.card=i;d.roll=0;
+ d.chosen=(d.trial?d.trialArms:d.book.arms)[i];
+}
+function crewCommand(action){
+ const d=companyDesk;
+ if(!d||mode!=='company')return;
+ const [word,arg]=action.split('-'),n=Number(arg),b=d.book;
+ const card=d.part,refresh=(target=action)=>crewChange(d,card,target);
+ switch(word){
+    case 'back':crewMenuBack(d);return;
+    case 'skip':crewReadNext(d,true);return;
+    case 'read':crewReadNext(d);return;
+    case 'continue':crewEnterFight(d,'page',Math.min(7,crewReachPage(b)));return;
+    case 'retry':crewEnterFight(d,d.q.playlist.type,d.q.playlist.id,true);return;
+    case 'daily':case 'endless':crewEnterFight(d,word,0);return;
+    case 'party':case 'borrow':
+       d.moves=false;d.trial=word==='borrow';crewSelectHero(d,d.trial?n:b.front);
+       crewChange(d,'wardrobe');return;
+    case 'turn':d.roll+=Math.PI/3;return;
+    case 'hero':crewSelectHero(d,n);refresh();return;
+    case 'arm':d.chosen=n;refresh();return;
+    case 'weapons':case 'moves':d.moves=word==='moves';refresh();return;
+    case 'wear':
+       if(d.trial)d.trialArms[d.card]=d.chosen;
+       else if(crewArmOwned(b,d.card,d.chosen)){
+          b.arms[d.card]=d.chosen;d.trialArms[d.card]=d.chosen;crewStore(d);
+       }else return;
+       refresh('arm-'+d.chosen);crewChime('wear',d.card);return;
+    case 'claim':{
+       const prize=d.q?.recorded?.prize;
+       if(!prize)return;
+       const [i,k]=prize;
+       b.arms[i]=k;d.trialArms[i]=k;
+       crewStore(d);refresh('');crewChime('wear',i);return;
+    }
+    case 'lead':
+       b.front=d.card;crewStore(d);refresh('hero-'+d.card);return;
+    case 'select':d.page=n;refresh();return;
+    case 'page':case 'lab':crewEnterFight(d,word,n);return;
+    case 'pages':case 'practice':
+       if(d.q)crewExitBout(d,word);
+       else crewChange(d,word);
+       return;
+    case 'guide':
+       if(arg!==undefined){d.manual=n;refresh();return;}
+       if(d.part==='play')crewRest(d);
+       d.prev=d.part;d.manual=0;crewChange(d,'guide');return;
+    case 'options':
+       if(card==='options'){crewMenuBack(d);return;}
+       if(card!=='guide')d.prev=card;
+       crewChange(d,'options');return;
+    case 'level':
+       if(arg===undefined){d.prev=card;crewChange(d,'options');return;}
+       b.level=n;break;
+    case 'films':b.cinema=!b.cinema;break;
+    case 'hints':b.cues=!b.cues;break;
+    case 'numbers':b.numbers=!b.numbers;break;
+    case 'motion':$('motion').click();break;
+    case 'touch':$('touchToggle').click();crewControlStyle();break;
+    case 'quality':
+       chooseClarity(clarityModes[(clarityModes.indexOf(Q.preferred)+1)%3]);
+       $('quality').value=Q.preferred;
+       d.view.level=crewQuality();d.view.sun.castShadow=d.view.level>0;d.dirty=true;
+       break;
+    case 'sensitivity':
+       lookSpeed=lookSpeed>=1.79?.4:Math.round((lookSpeed+.2)*10)/10;
+       store.set('deckle-look',lookSpeed);syncOptions();break;
+    case 'mute':
+       toggleAudio();if(!muted){startSound();crewChime('port');}
+       break;
+    case 'resume':crewUnpause(d);return;
+    case 'retire':crewExitBout(d);return;
+    default:return;
+ }
+ crewStore(d);refresh();
+}
+$('crPage').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-cr]');
+ if(!b||b.disabled)return;
+ if(b.dataset.cr!=='mute'&&!muted){
+    if(!AC)startSound();
+    if(AC)tone(1211,814,.079,.034,'triangle');
+ }
+ crewCommand(b.dataset.cr);
+});
+$('crPause').onclick=()=>crewRest();
+$('crHelp').onclick=()=>crewCommand('guide');
+for(const e of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']){
+ $('crPage').addEventListener(e,evt=>{
+    const d=companyDesk;
+    if(!d||d.part!=='wardrobe')return;
+    if(e==='pointerdown'&&evt.target.closest('.crTurner')){
+       d.spin={id:evt.pointerId,x:evt.clientX};evt.preventDefault();
+       try{$('crPage').setPointerCapture(evt.pointerId);}catch{}
+    }else if(d.spin?.id===evt.pointerId){
+       if(e==='pointermove'){d.roll+=(evt.clientX-d.spin.x)*.012;d.spin.x=evt.clientX;}
+       else d.spin=null;
+    }
+ });
+}

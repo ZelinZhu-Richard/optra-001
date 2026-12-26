@@ -1,0 +1,204 @@
+/* The same tines as the last light, now above a struck ship's hull.
+   All voices are generated locally. Pan incoming cues by the bearing
+   of the source in the player's control frame. A single output gate
+   can stop even the tail of a delayed hit when leaving the court. */
+function crewSoundGate(d){
+ const bus=AC.createGain(),wet=AC.createGain();
+ bus.gain.value=.731;wet.gain.value=.246;bus.connect(OUT);bus.connect(wet);wet.connect(WET);
+ return d.audio={bus,wet,tick:AC.currentTime+.037,bar:0,foot:0,
+    last:0,cursors:{},sides:new Map(),count:0,heard:new Set()};
+}
+function crewSilence(d){
+ const audio=d?.audio;
+ if(!audio||!AC)return;
+ audio.bus.gain.setTargetAtTime(0,AC.currentTime,.023);
+ d.audio=null;
+}
+function crewVoice(m,pan=0){
+ if(!AC.createStereoPanner||Math.abs(pan)<.12)return m.bus;
+ const k=clamp(Math.round(pan*5),-5,5);
+ let node=m.sides.get(k);
+ if(!node){
+    node=AC.createStereoPanner();node.pan.value=k*.18;node.connect(m.bus);m.sides.set(k,node);
+ }
+ return node;
+}
+function crewPitch(m,p,vol,span,t,shape='sine',to=p,pan=0,attack=.007){
+ if(vol<.001||m.count>44)return;
+ m.count++;
+ const o=AC.createOscillator(),g=AC.createGain(),v=g.gain;
+ o.type=shape;o.frequency.setValueAtTime(Math.max(22,p),t);
+ if(to!==p)o.frequency.exponentialRampToValueAtTime(Math.max(22,to),t+span*.863);
+ v.setValueAtTime(0,t);v.linearRampToValueAtTime(vol,t+attack);v.exponentialRampToValueAtTime(.0002,t+span);
+ o.connect(g);g.connect(crewVoice(m,pan));
+ o.start(t);o.stop(t+span+.026);
+}
+function crewHiss(m,frequency,to,vol,length,t,pan=0,resonance=1.3){
+ if(m.count>45||vol<.001)return;
+ m.count++;
+ const o=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();
+ o.buffer=noiseBuf;f.type='bandpass';f.Q.value=resonance;
+ f.frequency.setValueAtTime(frequency,t);f.frequency.exponentialRampToValueAtTime(to,t+length);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.011);
+ g.gain.exponentialRampToValueAtTime(.00031,t+length);
+ o.connect(f);f.connect(g);g.connect(crewVoice(m,pan));o.start(t,soundScatter()*1.35,length+.03);
+}
+function crewPeal(m,f,vol,time,pan=0,span=1){
+ for(const [k,w,d] of [[1,1,1],[1.496,.41,.72],[2.027,.38,.682],[3.273,.117,.31],[5.412,.073,.172]]){
+    crewPitch(m,f*k,vol*w,d*span,time,'sine',f*k*.999,pan);
+ }
+}
+function crewChime(word,slot=0){
+ if(!AC||muted)return;
+ const port=word==='port',start=word==='start',up=word==='victory',wear=word==='wear';
+ if(up||start){
+    noise(.51,.176,'lowpass',2331,127);
+    tone(149,42,.61,.234);
+ }
+ const chimes=port?[349.23,392,587.33,523.25]:start?[196,293.66,392]:up?[293.66,440,523.25,659.25,880,1174.66]:
+    wear?[[392,587.33],[523.25,783.99],[293.66,440],[220,329.63]][slot]:[392,293.66,233.08,146.83];
+ for(const [i,p] of chimes.entries())tine(p,up?.079:.044,i*(up?.113:.089),up?1.86:.957);
+}
+function crewImpactSound(m,q,e,pan,k,t){
+ const strong=e.hard||e.kind==='counter';
+ const slot=e.slot,n=.917+hash2(e.id,0)*.166;
+ const block=e.type==='block',factor=block?.71:e.passive?.537:strong?1.338:1;
+ const c=k*factor;
+ const f=[527,924,771,193][slot]*n;
+ crewPitch(m,block?317:158,c*.229,.276,t,'sine',block?83:39,pan);
+ crewHiss(m,1553,236,c*.392,.186,t,pan,.53);
+ crewHiss(m,7214,1147,.164*c,.214,t+.013,pan,1.6);
+ if(!e.passive||e.value>135){
+    crewPitch(m,f,.071*c,.427,t+.002,'triangle',f*.848,pan);
+    crewPitch(m,f*2.213,.041*c,.181,t+.019,'sine',f*2.046,pan);
+ }
+ if(block||slot===3&&strong)crewPeal(m,block?512:168,.085*c,t+.016,pan,.59);
+}
+function crewCue(m,v,q,e){
+ const hero=crewLead(q),dir=crewYaw(hero,e),distance=crewGap(hero,e);
+ const k=1/(1+.0037*distance*distance),pan=Math.sin(v.eye.yaw-dir)*sat(distance/2),now=AC.currentTime+.004;
+ const s=e.slot??0,p=[440,586,659,293.66][s]||276;
+ const id=e.type;
+ const lapse=(kind,duration)=>{
+    if(now-(m.cursors[kind]??-1e3)<duration)return false;
+    m.cursors[kind]=now;return true;
+ };
+ switch(id){
+    case 'swing':{
+       const strike=CREW_MOVES[s]?.[e.key]?.strikes[0];
+       if(!strike||e.key==='burst'||e.key==='skill')return;
+       const delta=Math.max(0,strike.at/120-.051);
+       const n=hash2(e.id,1);
+       crewHiss(m,[968,4152,2163,467][s],p*2.9,.181+.114*n,s===3?.369:.22,now+delta,pan);
+       crewPitch(m,p*.287,.129,.224,now+delta,'triangle',p*(s===1?1.33:.138),pan);
+       if(e.key==='heavy')crewPeal(m,p*.5,.097,now+delta,pan,.671);
+       break;
+    }
+    case 'draw':crewPitch(m,94,.051,.551,now,'triangle',421,pan,.115);break;
+    case 'release':crewPeal(m,1282,.058,now,pan,.312);break;
+    case 'strike':case 'block':
+       if(lapse('contact',e.passive?.077:.026))crewImpactSound(m,q,e,pan,k,now);
+       break;
+    case 'tell':
+       crewPitch(m,154,.064*k,.24,now,'triangle',266,pan);
+       crewHiss(m,876,362,.194*k,.236,now,pan);
+       break;
+    case 'change':{
+       for(let i=0;i<5;i++){
+          const t=now+.249*i;
+          const side=Math.sin(i*2.32);
+          crewPeal(m,i%2?110:82.406,.136,t,side,3.48);
+          crewHiss(m,84,668,.317,1.51,t,side,.68);
+          crewPitch(m,137,.172,2.036,t,'triangle',39,side,.267);
+       }
+       break;
+    }
+    case 'lock':{
+       if(e.kind==='fall'&&q.foes.find(o=>o.id===e.foe)?.second){
+          for(let i=0;i<3;i++){
+             const t=now+.038*i;
+             crewPitch(m,153,.235,1.267,t,'sine',34,i-1);
+             crewHiss(m,1709,56,.551,1.21,t,i-1,.53);
+          }
+       }
+       const f=CREW_PLANS[e.kind]?.low?734.16:569.4;
+       if(!lapse('alarm',.076))break;
+       crewPitch(m,f,.093*k,.239,now,'sine',f*1.166,pan);
+       crewPitch(m,f*.75,.071*k,.22,now+.072,'triangle',f*1.201,pan);
+       break;
+    }
+    case 'releaseFoe':
+       crewHiss(m,1808,146,.442*k,.421,now,pan,.49);
+       crewPitch(m,136,.233*k,.261,now,'triangle',42,pan);
+       break;
+    case 'tag':
+       crewPitch(m,p*.73,.079,.124,now,'sine',p*1.34,pan);
+       if(e.timed)crewPeal(m,p,.087,now+.046,pan,.871);
+       break;
+    case 'shot':
+       if(lapse('arrow',.041)){
+          crewPitch(m,e.foe?319:711,.097*k,.212,now,'triangle',e.foe?271:448,pan);
+          crewHiss(m,5002,861,.324*k,.219,now+.018,pan);
+       }
+       break;
+    case 'skill':
+       crewHiss(m,385,3681,.317,.461,now,pan);
+       crewPitch(m,p*.179,.126,.482,now,'triangle',p*.932,pan);
+       crewPeal(m,p,.071,now+.115,pan,.943);
+       break;
+    case 'parry':case 'cross':case 'perfect':
+       crewHiss(m,6429,816,.243,.393,now);
+       crewPeal(m,987.76,.132,now,.293,1.312);
+       crewPitch(m,662,.107,.441,now,'sine',1318.51,-.43);
+       break;
+    case 'dodge':case 'jump':case 'letter':
+       crewHiss(m,id==='jump'?379:1627,212,.33,.311,now,pan,.671);break;
+    case 'land':
+       crewHiss(m,811,176,.242,.288,now,pan,.471);
+       crewPitch(m,96,.09,.186,now,'triangle',56,pan);
+       break;
+    case 'burst':case 'chorus':case 'change':{
+       const t=e.focus/120||.71;
+       crewPitch(m,81,.221,.746,now,'triangle',192);
+       crewHiss(m,199,2416,.349,t+.61,now);
+       crewPeal(m,p*.5,.168,now,pan,2.269);
+       crewPeal(m,p*.75,.087,now+.126,-pan,1.694);
+       if(id==='chorus'){
+          for(const [j,f] of [293.66,349.23,440,587.33].entries())crewPeal(m,f,.078,now+.39+j*.093,(j-1.52)*.41,1.071);
+       }
+       break;
+    }
+    case 'field':
+       if(e.kind==='bell'||e.kind==='seal'){
+          crewPeal(m,98,.251,now,pan,2.901);
+          crewPitch(m,219,.347,.81,now,'sine',32,pan);
+          crewHiss(m,756,89,.586,.722,now,pan,.511);
+       }else if(e.kind==='funnel'||e.kind==='storm'||e.kind==='water'){
+          crewHiss(m,711,3581,.33,1.14,now,pan,2.44);
+          crewPitch(m,349,.043,.981,now,'sine',741,pan,.326);
+       }else crewHiss(m,3218,124,.389,.41,now,pan,.731);
+       break;
+    case 'absorb':case 'shield':crewPeal(m,681,.056,now,pan,.491);break;
+    case 'mend':
+       if(lapse('heal',.592))crewPitch(m,566,.069,.391,now,'sine',978);
+       break;
+    case 'hurt':
+       crewHiss(m,902,134,.61,.271,now,0,.316);
+       crewPitch(m,121,.294,.411,now,'triangle',28);
+       break;
+    case 'defeat':case 'break':
+       if(lapse('break',.08)){
+          crewHiss(m,5114,124,.43*k,.586,now,pan,.431);
+          crewPitch(m,233,.141*k,.406,now,'triangle',32,pan);
+          for(const n of [0,1,2])crewPitch(m,719+n*138,.041*k,.319,now+n*.038,'sine',236+n*36,pan);
+       }
+       break;
+    case 'mix':{
+       if(!lapse('mix',.129))break;
+       const root=[392,349.23,220,587.33,293.66,440][e.pair];
+       crewPeal(m,root,.124,now,pan,1.47);
+       crewPitch(m,root*1.501,.081,1.144,now+.041,'sine',root*1.499,-pan);
+       break;
+    }
+ }
+}

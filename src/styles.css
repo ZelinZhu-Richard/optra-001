@@ -3451,3 +3451,542 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  #tkSpan,#tkScrub{height:26px}
  #tkWatch #tkTransport{margin-top:2px}
 }
+/* The Drowned Press */
+#companyDoor{color:#ffe4ad}
+#companyDoor b{font-weight:700}
+#companyDoor small{font-size:.623em;font-weight:700;color:#172b39;background:#ffdc90;letter-spacing:.084em;padding:3px 6px;border-radius:2px}
+#companyGate{gap:9px;grid-column:1/-1}
+@media(min-aspect-ratio:901/1000) and (min-height:551px){
+ .cover .secondary{height:clamp(30px,4.43vh,49px)}
+ .cover #companyDoor{height:clamp(38px,5.47vh,56px)}
+}
+@media(max-aspect-ratio:9/10) and (min-height:375px){
+ .cover #companyDoor{grid-column:span 2;flex-direction:row;height:39px;gap:8px;font-size:clamp(13px,3.4vw,16px)}
+}
+@media(max-aspect-ratio:9/10) and (max-height:580px){.cover #companyDoor{height:29px}}
+@media(min-aspect-ratio:901/1000) and (max-height:452px),(max-height:374px){
+ .cover #companyDoor{grid-column:1/-1;justify-content:center;gap:6px;font-size:13px}
+}
+#company{position:fixed;inset:0;z-index:16;isolation:isolate;touch-action:none;color:#fff6dc;--crGold:#ffda87;--crInk:#132537;--crLow:#b4cadd;--crDim:#122431dd;--crRule:1px solid #ffecbf40;--crL:max(env(safe-area-inset-left),3.63vw,16px);--crT:max(env(safe-area-inset-top),3.58vh,14px);--crB:max(env(safe-area-inset-bottom),3.58vh,14px);--cut:0}
+#company button{font:700 15px/1.24 var(--sans);padding:0;min-height:0;gap:9px}
+#company button:disabled{opacity:.623}
+#company button:focus-visible{outline:2px solid #ffe6a4;outline-offset:3px}
+#company button svg,#company .crTone svg,#company .crBoon svg,#company .crPrize svg,#company .crAbilities svg,#company .crTurner svg{flex:none;width:21px;height:21px;stroke:currentColor;stroke-width:1.63;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#company button svg{pointer-events:none}
+.crHidden{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+#crArea,#crInk,#crShade,#crPage{position:absolute;inset:0;width:100%;height:100%}
+#crInk,#crShade{pointer-events:none}
+#crInk{z-index:2}
+#crPage{z-index:4;display:flex;flex-direction:column;align-items:stretch;padding:var(--crT) var(--crL) var(--crB);gap:clamp(13px,3.45vh,32px);text-shadow:0 2px 12px #08122167}
+#crArea{z-index:3}
+#crShade{z-index:1;background:linear-gradient(90deg,#081527ef,#0e2439de 22%,#10273f9d 42%,#10233c16 69%,transparent),linear-gradient(#0c1b33a1,transparent 21%,transparent 61%,#0c1c32cb)}
+#company:is([data-part=pages],[data-part=practice],[data-part=guide],[data-part=options],[data-part=result],[data-part=rest]) #crShade{background:linear-gradient(118deg,#0c1a2df2,#132f40e6 60%,#0b1c2def);backdrop-filter:blur(11px)}
+#company[data-part=play] #crShade,#company[data-part=outro] #crShade{background:linear-gradient(#08102191,transparent 21%,transparent 71%,#10142697)}
+#company[data-part=play] #crShade:before,#company[data-part=play] #crShade:after{content:"";pointer-events:none;position:absolute;inset:0 0 auto;height:calc(8vh * var(--cut));background:#0c1524}
+#company[data-part=play] #crShade:after{top:auto;bottom:0}
+.crHeader,.crBottom{display:flex;justify-content:space-between;align-items:center;gap:clamp(10px,1.36vw,24px);isolation:isolate;position:relative;z-index:2;flex-shrink:0}
+#company .crRound,#company #crPause,#company #crHelp{width:40px;height:40px;border:1px solid #f8e7bd66;background:#111e31a3;border-radius:50%}
+#company .crRound:hover,#company #crPause:hover,#company #crHelp:hover,#company .crBack:hover{color:var(--crGold);border-color:var(--crGold)}
+#company .crBack{justify-content:flex-start;font-weight:500;color:#fff2d4;min-height:39px;text-shadow:0 1px 4px #132738cc}
+.crLine{height:1px;flex:1;background:linear-gradient(90deg,#ffe8b533,#ffe8b509 72%,#ffe8b533)}
+.crBottom{margin-top:auto;padding-top:1.313vh;border-top:var(--crRule);color:#ffe3aa}
+.crBottom>span{flex:1}
+#company .crBottom button{min-height:39px;font-size:14px;gap:8px}
+#company .crBottom button:hover{color:#fffef2}
+#company .crBottom small{color:#f6e3beab;margin-left:.4em;font-variant-numeric:tabular-nums}
+.crLeaf{width:clamp(318px,39.3vw,528px);position:relative;margin:auto 0;padding:6px max(1.86vw,5px) 11px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#f4d1896b transparent;touch-action:pan-y;align-self:flex-start}
+.crLogo{display:flex;align-items:center;gap:12px;margin:0 0 clamp(11px,1.78vh,24px)}
+.crLogo>span{display:inline-flex;align-items:center}
+.crLogo .crCrest{width:39px;height:39px}
+.crLogo p,.crCap{display:flex;align-items:center;gap:12px;font-size:clamp(10px,1.04vw,13px);font-weight:700;letter-spacing:.207em;text-transform:uppercase;color:var(--crGold)}
+.crLogo i{width:27px;height:1px;background:#ffdb87ac}
+.crHome h1{font:600 clamp(40px,min(5.59vw,8.38vh),89px)/.971 Deck,Georgia,serif;letter-spacing:-.058em;text-shadow:0 3px 1px #8e5b3b8c,0 9px 42px #05122185;color:#fff6df}
+.crHome h1 em{font:inherit;font-size:1.31em;display:block;line-height:1.063;color:#ffdf98}
+.crSummary{margin:clamp(13px,2.29vh,24px) 0 clamp(18px,3.42vh,42px);max-width:388px;font-size:clamp(14px,1.283vw,17px);font-weight:500;line-height:1.51;color:#f4e9d9}
+.crNext{display:flex;gap:11px;align-items:center;font-size:13.5px;margin-bottom:11px;color:#fff1d8}
+.crNext b{color:var(--crGold);font-size:11px;text-transform:uppercase;letter-spacing:.123em}
+.crNext span{padding-left:12px;border-left:var(--crRule);line-height:1.19}
+#company .crMain{position:relative;overflow:hidden;color:#2f241f;width:min(100%,362px);justify-content:space-between;gap:18px;text-align:left;font-size:clamp(16px,1.387vw,20px);background:linear-gradient(114deg,#ffe4a4,#f9c763 73%,#eba649);height:clamp(49px,7.326vh,69px);padding:0 25px;border-radius:6px;box-shadow:inset 0 -3px #ae6933,0 7px 22px #0411224f;flex:none}
+#company .crMain:after{content:"";position:absolute;inset:4px 4px 7px;border:1px solid #71371f3f;border-radius:3px}
+#company .crMain:hover{filter:brightness(1.073);transform:translateY(-2px)}
+#company .crMain svg{width:23px;height:23px;transition:transform .26s}
+#company .crMain:hover svg{transform:translateX(5px)}
+.crWays{display:grid;margin-top:clamp(11px,2vh,24px);gap:2px;width:min(100%,362px)}
+#company .crWays button,#company .crAway button{justify-content:flex-start;padding:0 8px;gap:13px;height:clamp(34px,5.063vh,49px);border-radius:5px;color:#fff0d4;font-size:clamp(14px,1.265vw,17px);font-weight:500}
+.crWays button small{margin-left:auto;font-size:12.5px;color:var(--crGold);font-variant-numeric:tabular-nums}
+#company .crWays svg,#company .crAway svg{width:20px;color:var(--crGold)}
+#company .crWays button:hover,#company .crAway button:hover{background:#ffe4ae14;transform:translateX(3px)}
+.crFace{width:46px;height:46px;flex:none;display:block;position:relative;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 60% 29%,var(--shine),var(--cloth) 92%);box-shadow:inset 0 0 0 1px var(--tone)}
+.crFace img{height:100%;width:100%;display:block;pointer-events:none}
+.crLeaf h2,.crFolio h2{font:600 clamp(38px,min(5.314vw,7.54vh),75px)/1.06 var(--serif);letter-spacing:-.032em}
+.crLeaf h3,.crFolio h3{font-size:clamp(26px,3vw,43px);line-height:1.075}
+#company .crCap{margin-bottom:7px}
+.crFolio{position:relative;z-index:1;overflow:auto;scrollbar-color:#f4d1896b transparent;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-y;margin:auto;width:min(91vw,924px);padding:11px clamp(11px,2.37vw,37px) 24px;min-height:0}
+.crFolio p{color:#eee9dd;font-size:15px;line-height:1.491;margin:1em 0}
+.crFolio>h2{margin-bottom:clamp(14px,2.77vh,28px)}
+.crBook{display:grid;grid-template-columns:1.01fr 1.19fr;align-items:start;gap:clamp(22px,4vw,63px)}
+.crList{display:grid;gap:1px}
+#company .crList button,#company .crArmList button{display:flex;width:100%;justify-content:flex-start;gap:13px;padding:11px 14px;min-height:clamp(42px,6.776vh,62px);border-bottom:var(--crRule);border-radius:2px;text-align:left;font-size:clamp(13px,1.29vw,16px)}
+.crList button>span:first-child{color:var(--crGold);font-size:12px;font-weight:500}
+.crList button>span:last-child,.crList button>svg,.crArmList button>svg:last-child{margin-left:auto}
+.crList .crSeals,.crObjectives{display:flex;gap:6px}
+.crList i,.crObjectives i{width:8px;height:8px;flex:none;transform:rotate(45deg);border:1px solid #f5deb694;background:#193245}
+.crSeals i.gold,.crObjectives .won i{background:#ffd76e;box-shadow:0 0 7px #eee89466}
+#company .crList button.crSelected,#company .crArmList button.crSelected{background:linear-gradient(103deg,#ffdf922f,#ffe09b0a);color:#ffde8c;box-shadow:inset 3px 0 var(--crGold)}
+#company .crList button:enabled:hover,#company .crTraining button:hover,#company .crArmList button:hover{background:#eddab914}
+.crDetail{border-left:var(--crRule);padding:5px 0 0 clamp(20px,3.82vw,52px)}
+.crInside{font:700 12px var(--sans);color:var(--crGold);letter-spacing:.073em;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;gap:7px}
+.crObjectives{flex-direction:column;gap:9px;margin:18px 0 20px}
+.crFolio .crObjectives p{display:flex;align-items:center;gap:11px;margin:0;font-size:14px;color:#c5d4df;padding-left:3px}
+.crFolio .crObjectives .won{color:#ffe095}
+.crPrize,.crBoon{display:flex;align-items:center;gap:16px;padding:15px 0;border-top:var(--crRule);margin-bottom:8px}
+#company .crPrize svg,#company .crBoon>svg{width:37px;height:37px;color:var(--tone)}
+.crPrize small,.crBoon small,.crScores small{font:700 10.8px var(--sans);color:var(--crGold);text-transform:uppercase;letter-spacing:.136em;display:block;margin-bottom:2px}
+.crTraining,.crSwitches,.crGuide,.crKeys,.crAway,.crRestSquad{display:grid;grid-template-columns:1fr 1fr;column-gap:26px}
+#company .crTraining>button{padding:16px 4px;text-align:left;justify-content:flex-start;min-height:100px;align-items:flex-start;gap:14px;border-top:var(--crRule);font-size:17px}
+#company .crTraining>button>span{font:600 27px/1 var(--serif);color:var(--crGold)}
+.crTraining small{display:block;color:#d7dee1;font:500 13px/1.4 var(--sans);margin-top:6px}
+#company .crTraining svg{color:#ffdca6;margin-left:auto;align-self:center}
+.crLoan,.crCast{display:flex;align-items:center;gap:5px;justify-content:space-between;margin:18px 0}
+#company .crLoan>button{padding:10px;justify-content:flex-start;flex:1;text-align:left;line-height:1.35;gap:12px}
+.crLoan>button small,.crRestOne small{display:block;color:#f2d8a7;font:500 12px var(--sans)}
+.crLoan>button:hover{background:#e9ad6821}
+.crManual,.crPreferences{width:min(92vw,880px)}
+.crMiniTabs{display:flex;align-items:center;border-bottom:var(--crRule);gap:clamp(11px,3.227vw,43px)}
+#company .crMiniTabs button{padding:11px 3px;color:#e1e1da;font-size:14px}
+#company .crMiniTabs button:hover{color:#ffdd98}
+#company .crMiniTabs .crSelected{color:var(--crGold);box-shadow:0 2px var(--crGold)}
+.crKeys{margin:23px 0}
+.crKeys>div{display:grid;grid-template-columns:1fr 1.41fr;gap:12px;align-items:center;padding:13px 0;font-size:14px;color:#eff3f6;border-bottom:var(--crRule)}
+.crKeys b{color:#ffdc8f}
+.crGuide{margin-top:8px;row-gap:4px}
+.crGuide article{padding:14px 0;border-bottom:var(--crRule)}
+.crGuide b{font-size:16.8px;color:#fff1c6}
+.crGuide p{font-size:14px;margin:6px 0 0;color:#e8e8df}
+.crPair,.crTone{display:flex;align-items:center;gap:7px}
+.crPair{margin-bottom:8px}
+.crPair i{font-style:normal;color:#eda}
+.crTone{color:var(--tone);font-size:13px;font-weight:700;letter-spacing:.06em}
+#company .crTone svg{width:18px;height:18px}
+.crLevels{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:22px 0}
+#company .crLevels button{border:1px solid #e3d6c15e;padding:22px 18px;border-radius:4px;display:flex;flex-direction:column;text-align:left;align-items:flex-start;justify-content:flex-start}
+.crLevels b{font:600 24px/1.1 var(--serif)}
+.crLevels small{font-size:13px;color:#e1e2da;font-weight:500}
+#company .crLevels button.crSelected{background:#fbd27921;border-color:var(--crGold);color:var(--crGold)}
+#company .crLevels button:hover{border-color:var(--crGold)}
+#company .crSwitches>button{justify-content:space-between;padding:16px 0;border-bottom:var(--crRule);font-size:15px;font-weight:500}
+#company .crSwitches button span{color:var(--crGold);font-weight:700}
+#company .crSwitches button:hover{color:var(--crGold)}
+#company .crSwitches button[aria-pressed=false] span{color:var(--crLow)}
+.crWard{width:clamp(352px,43vw,536px)}
+.crWard .crCast{margin:0 0 22px}
+#company .crWard .crCast button{flex-direction:column;padding:5px 5px 0;gap:7px;color:#f6eddb}
+#company .crWard .crCast button small{font-size:12px}
+#company .crWard .crCast .crCurrent{color:var(--crGold)}
+.crWard .crFace{height:clamp(42px,6.97vh,63px);width:auto;aspect-ratio:1}
+.crWard .crCurrent .crFace{outline:2px solid #ffdb85;outline-offset:3px}
+.crWard .crPerson{display:flex;gap:17px;align-items:center}
+.crWard .crPerson h2{line-height:.892}
+.crWard .crPerson .crTone{align-self:flex-end;margin-bottom:2px}
+.crWard .crJob{margin:9px 0 5px;font-size:14px;letter-spacing:.076em;color:var(--shine)}
+.crWard .crBio,.crWard .crBenefit,.crAbilities p{color:#f6ead4;font-size:clamp(13px,1.25vw,15px);line-height:1.421;margin:9px 0}
+.crWard .crBenefit{min-height:2.841em;margin:15px 0 4px}
+#company .crWard .crArmList button{min-height:clamp(36px,5.69vh,54px);padding:7px 12px;font-weight:500}
+.crArmList svg{color:var(--shine)}
+.crUnlock{font-size:14px;color:#ffdc91}
+.crEquip,.crSlotRow{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:51px}
+#company .crWear{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:11px 23px;color:#17273b;background:var(--crGold);border-radius:4px;font-size:14px}
+#company .crWear:disabled{background:#ffecc21a;color:#ffebbe;opacity:1}
+#company .crWear svg,#company .crLeader svg{width:17px;height:17px}
+#company .crWear:enabled:hover{filter:brightness(1.15)}
+.crSlotRow{margin-top:11px;border-top:var(--crRule);padding-top:9px}
+#company .crSlotRow button{color:#ffe2a0;font-size:14px;font-weight:500}
+#company .crSlotRow button:enabled:hover{color:white}
+.crTurner{position:absolute;right:0;top:15%;bottom:3%;width:52%;cursor:grab;touch-action:none}
+.crTurner:active{cursor:grabbing}
+.crTurner span{position:absolute;display:flex;gap:8px;align-items:center;bottom:6%;right:14%;font-size:13px;color:#ffeabb}
+.crAbilities article{display:flex;gap:12px;align-items:flex-start;margin-top:18px}
+.crAbilities article>svg{color:var(--tone)}
+.crAbilities article p{margin:4px 0 0}
+.crAbilities b{color:var(--shine)}
+.crBreak,.crResult{width:min(89vw,663px)}
+.crBreak .crRestSquad{margin:clamp(19px,4vh,34px) 0 26px}
+.crRestOne{display:flex;gap:12px;padding:11px 0;border-bottom:var(--crRule);align-items:center}
+.crRestOne b{display:block;font-size:15px}
+.crRestOne>span:last-child{margin-left:auto;font-size:12px;color:#9beac3}
+#company .crBreak .crMain{width:100%;margin-bottom:24px}
+#company .crBreak .crAway button{font-size:14px}
+#company[data-part=intro] #crShade{background:linear-gradient(#0b192776,transparent 13%,transparent 48%,#0a1c2be3)}
+#company[data-part=intro] #crPage{align-items:center;justify-content:center;overflow:hidden}
+.crIntro{position:absolute;inset:0;color:#fff6e1;text-align:center}
+.crIntro>.crCap{position:absolute;top:var(--crT);left:var(--crL);right:19vw;text-align:left;min-height:38px}
+#company .crSkip{position:absolute;top:var(--crT);right:var(--crL);color:#fff0d0;font-size:14px;font-weight:500;min-height:40px}
+.crIntro>div:last-child{position:absolute;bottom:var(--crB);left:50%;transform:translateX(-50%);width:min(724px,89%)}
+.crIntro b{display:block;color:var(--crGold);font-size:clamp(15px,2.2vh,21px);letter-spacing:.13em}
+.crIntro p{font:600 clamp(21px,3.293vh,34px)/1.19 var(--serif);margin:.42em 0;text-align:center;text-wrap:balance}
+#company .crRead{flex-direction:row-reverse;min-width:128px;padding:12px 20px;color:#ffe6a9;border:1px solid #ffd4798a;border-radius:4px;background:#1e293a6e}
+#company .crRead:hover{background:#20496194}
+.crResult .crStoryText{font:600 clamp(20px,2.83vh,27px)/1.32 var(--serif);color:#f2e3c7;margin:0 0 1.32em}
+.crScores{display:flex;justify-content:space-between;gap:14px;border-block:var(--crRule);padding:14px 0}
+.crScores b{font:600 clamp(19px,2.3vw,29px)/1.24 Deck,Georgia,serif;font-variant-numeric:tabular-nums}
+.crScores small{margin-top:5px}
+.crBoon p{margin:5px 0 0;color:#e9ece3;font-size:14px}
+.crBoon .crWear{margin-left:auto;flex:none}
+.crBoon small{color:var(--tone)}
+.crResult .crObjectives{gap:7px;margin:21px 0}
+.crFinally{display:flex;align-items:center;gap:16px;margin-top:21px;flex-wrap:wrap}
+#company .crFinally .crMain{width:min(226px,100%)}
+#company .crFinally button:not(.crMain){min-height:41px;color:#ffe8b8;font-size:14px;padding:7px}
+.crFinally button svg{width:16px}
+#crArea{touch-action:none;--cs:clamp(42px,min(6.26vw,6.14vh),64px);--ab:clamp(47px,min(6.256vw,7.71vh),73px);--padX:max(16px,2.14vw,env(safe-area-inset-right));--padY:max(14px,2.36vh,env(safe-area-inset-top))}
+#crSquad,#crActions,#crSub,#crPause,#crHelp,#crPrompt{position:absolute;opacity:calc(1 - var(--cut))}
+#company.crCinema #crArea>*{pointer-events:none}
+#company #crPause,#company #crHelp{top:var(--padY);right:var(--padX);width:39px;height:39px;border-color:#fff1c481}
+#company #crHelp{right:calc(var(--padX) + 48px)}
+#crSquad{display:flex;flex-direction:column;align-items:flex-end;top:clamp(76px,18.36vh,260px);right:var(--padX);gap:clamp(9px,2.05vh,22px);text-shadow:0 1px 6px #081619c9}
+#crArea kbd{border:1px solid #fff1cb91;border-radius:3px;background:#101e2bd9;color:#fff2ce;min-width:21px;height:21px;padding:0 4px;display:inline-grid;place-items:center;font:700 12px/1 var(--sans);font-variant-numeric:tabular-nums}
+#company #crSquad>button{gap:8px;color:white;position:relative;touch-action:none;padding:2px;min-height:0;isolation:isolate}
+#crSquad>button:before{content:"";inset:3% 8% 3% 5%;position:absolute;z-index:-1;background:linear-gradient(90deg,transparent,#13273d99);border-radius:0 8px 8px 0}
+#crSquad>button.crLead:before{background:linear-gradient(90deg,transparent,#152336d3 29%,#172e41d9);border-bottom:1px solid var(--shine)}
+#crSquad>button.crLead kbd{background:var(--shine);color:#1b2737;border-color:var(--shine)}
+#crSquad .crInfo{text-align:right;min-width:61px;padding:3px 0}
+#crSquad .crInfo b{display:block;font-size:14px;text-shadow:0 1px 5px #010b1bee}
+#crSquad .crInfo i{display:block;margin-top:4px;height:4.6px;background:#041823a3;border-radius:2px;overflow:hidden}
+#crSquad .crInfo em{display:block;height:100%;background:#77dfa1}
+#crSquad .crHalo{position:relative;border-radius:50%;padding:3px;background:conic-gradient(var(--tone) 0deg var(--arc,0deg),#0f1d31ac var(--arc,0deg) 360deg);box-shadow:0 2px 7px #05182c8c,inset 0 0 0 1px #fff1c74d}
+#crSquad .crFace{width:var(--cs);height:var(--cs);box-shadow:inset 0 0 0 1px #fff0df}
+#crSquad .crHalo>i{position:absolute;bottom:-4px;right:-4px;background:#101e2bee;border:1px solid #ffc26d66;color:var(--tone);border-radius:50%;display:grid;place-items:center;height:22px;width:22px}
+#company #crSquad .crHalo>i svg{width:14px;height:14px}
+#crSquad .crReady .crHalo{box-shadow:0 0 8px var(--tone),inset 0 0 0 1px var(--shine)}
+#crSquad .crHasMark .crHalo>i{background:var(--tone);color:#23263d;border-color:white}
+#crSquad .crAssist .crFace{outline:2px solid #fffed0;outline-offset:2px}
+#crSquad .crAssist .crHalo{box-shadow:0 0 16px #ffef7c}
+#crSquad .crFallen .crFace{filter:saturate(0);opacity:.497}
+#crSquad .crCold:not(.crFallen) .crFace{filter:brightness(.713)}
+#crActions{right:var(--padX);bottom:max(env(safe-area-inset-bottom),3.377vh,23px);display:flex;gap:clamp(9px,1.62vw,25px);align-items:center}
+#company #crActions button{display:none;position:relative;isolation:isolate;touch-action:none;width:var(--ab);height:var(--ab);background:#112337a3;border-radius:50%;box-shadow:0 2px 10px #060f2063;color:white;--hue:var(--tone)}
+#company #crActions :is([data-move=skill],[data-move=burst],[data-move=chorus]){display:grid;place-items:center}
+#company #crActions [data-move=chorus]{--hue:#ffcf56}
+#company #crActions button>i{position:absolute;inset:0;background:conic-gradient(var(--hue) var(--arc,0deg),#fff5d855 var(--arc,0deg) 360deg);border-radius:50%;z-index:-1}
+#company #crActions button>i:after{position:absolute;content:"";inset:3px;background:#17293b;border-radius:50%;box-shadow:inset 0 0 0 2px #07152c66}
+#company #crActions .crReady>i:after{background:radial-gradient(ellipse at 50% 160%,var(--hue),#13263e 98%)}
+#company #crActions button svg{width:calc(var(--ab)*.492);height:calc(var(--ab)*.492)}
+#crActions button span{display:flex;pointer-events:none}
+#crActions button:not(.crReady) span{opacity:.57}
+#crActions button.crCold span{opacity:.18}
+#company #crActions button.crReady{box-shadow:0 0 14px color-mix(in srgb,var(--hue) 41%,transparent)}
+#company #crActions button.crHeld,#company #crActions button.crDown{transform:scale(.907);color:var(--shine)}
+#crActions button kbd{position:absolute;bottom:-6px;right:-4px}
+#crActions button b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(15px,1.84vw,24px);color:#fff4cf}
+#crActions button small{display:none}
+#crSub{left:var(--padX);bottom:var(--padY);display:grid;grid-template-columns:1fr 1fr;gap:5px 15px;pointer-events:none;color:#fff8de;font-size:12px}
+#crSub span{display:flex;align-items:center;gap:6px;text-shadow:0 1px 4px #09121d,0 0 4px #192232}
+#crSub span:last-child{grid-column:2;grid-row:1}
+#crSub span:first-child{grid-row:1}
+#crSub span:nth-child(2){grid-row:2}
+#crPrompt{left:50%;bottom:clamp(87px,12vh,135px);transform:translateX(-50%);max-width:min(51vw,540px);width:max-content;padding:7px 18px;pointer-events:none;background:linear-gradient(90deg,transparent,#0c1d32d6 6%,#0c1d32d6 94%,transparent);font:500 clamp(13px,1.191vw,16px)/1.323 var(--sans);text-align:center;letter-spacing:.006em;text-shadow:0 1px 2px #0b1422;text-wrap:balance}
+#crMove{position:absolute;display:none;width:102px;height:102px;left:19%;top:74%;transform:translate(-50%,-50%);border:1.5px solid #ffedc954;border-radius:50%;background:#10202c2e;pointer-events:none}
+#crMove i{position:absolute;inset:15px;border:2px solid #ffedc933;border-radius:50%}
+#crMove b{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;background:#fff8e52e;border:1px solid #fff4cfb3;border-radius:50%}
+#crMove.crUsing b{background:#ffe9bca3}
+#company.crTouch #crArea{--ab:clamp(43px,6.96vw,62px);--cs:clamp(34px,5.28vw,51px)}
+#company.crTouch #crMove{display:block}
+#company.crTouch #crSub,#company.crTouch #crArea kbd{display:none}
+#company.crTouch #crActions{width:calc(3.97*var(--ab));height:calc(3.497*var(--ab));right:max(13px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));pointer-events:none}
+#company.crTouch #crActions button{display:grid;position:absolute;place-items:center;pointer-events:auto}
+#company.crTouch #crActions [data-move=cut]{right:0;bottom:4%;height:calc(1.428*var(--ab));width:calc(1.428*var(--ab))}
+#company.crTouch #crActions [data-move=cut] svg{width:calc(var(--ab)*.714);height:calc(var(--ab)*.714)}
+#company.crTouch #crActions [data-move=heavy]{right:39%;bottom:0}
+#company.crTouch #crActions [data-move=evade]{right:37%;bottom:32%}
+#company.crTouch #crActions [data-move=jump]{right:0;bottom:49%}
+#company.crTouch #crActions [data-move=skill]{right:69%;bottom:12%}
+#company.crTouch #crActions [data-move=burst]{right:63%;bottom:46%}
+#company.crTouch #crActions [data-move=chorus]{right:31%;bottom:65%}
+#company.crTouch #crActions [data-move=lock]{position:fixed;right:112px;top:var(--padY);width:39px;height:39px}
+#company.crTouch #crActions [data-move=aim]{position:fixed;right:160px;top:var(--padY);width:39px;height:39px}
+#company.crTouch #crActions [data-move=use]{right:92%;bottom:34%}
+#company.crTouch #crActions button small{display:block;position:absolute;bottom:-1px;background:#0f2238e3;color:#fff1ce;padding:1px 4px;border-radius:3px;font-size:10px;font-weight:500;max-width:115%;white-space:nowrap;overflow:hidden}
+#company.crTouch #crSquad{top:clamp(66px,12.66vh,120px);gap:9px}
+#company.crTouch #crPrompt{bottom:14.6vh;max-width:36.7vw;font-size:13px}
+/* Keep the set in shot above the scrollable sheet on a portrait phone.
+   On a short, wide screen give it the right half of the stage. */
+.crLeaf{min-height:0;box-sizing:border-box}
+#company .crMiniTabs button{min-height:42px}
+#company .crFolio{max-width:100%;box-sizing:border-box}
+#company #crArea [hidden]{display:none!important}
+#company.crVertical :is(.crWard,.crHome){position:absolute;top:39.7%;bottom:max(3px,env(safe-area-inset-bottom));left:50%;width:min(100%,520px);transform:translateX(-50%);margin:0;padding:13px 6vw 19px}
+#company.crVertical[data-part=hub] #crShade,#company.crVertical[data-part=wardrobe] #crShade{background:linear-gradient(#0b152ac4,transparent 12%,transparent 29%,#0c2132eb 41%,#0d2033ee 66%,#0b1a2dfc)}
+#company.crVertical .crHome{bottom:calc(53px + var(--crB))}
+#company.crVertical .crHome .crLogo{display:none}
+#company.crVertical .crHome h1{font-size:clamp(29px,min(8.44vw,5vh),48px);letter-spacing:-.049em}
+#company.crVertical .crHome h1 br{display:none}
+#company.crVertical .crHome h1 em{display:inline;font-size:1em;margin-left:.21em}
+#company.crVertical .crSummary{margin:12px 0 clamp(15px,2.38vh,32px);font-size:14px;line-height:1.42;max-width:100%}
+#company.crVertical .crHome .crMain,#company.crVertical .crHome .crWays{width:100%}
+#company.crVertical .crHome .crWays{margin-top:8px}
+#company.crVertical .crHome .crMain{height:clamp(47px,6.29vh,59px)}
+#company.crVertical .crWays button{height:clamp(34px,4.85vh,56px)}
+#company.crVertical .crHome .crNext{font-size:13px;margin-bottom:9px}
+#company.crVertical .crBottom{gap:8px;justify-content:space-between;align-items:center;padding-top:6px;min-height:46px}
+#company.crVertical .crBottom small,#company.crVertical .crBottom>span{display:none}
+#company.crVertical .crBottom button{font-size:clamp(12px,3.43vw,16px);gap:6px}
+#company.crVertical .crBottom button svg{width:17px}
+#company.crVertical .crWard .crFace{height:clamp(41px,5.69vh,56px)}
+#company.crVertical .crWard .crCast{margin-bottom:14px}
+#company.crVertical .crWard h2{font-size:clamp(28px,4vh,36px)}
+#company.crVertical .crWard .crJob{font-size:12px}
+#company.crVertical .crWard .crBenefit{margin-top:9px;min-height:2.4em;font-size:13.5px}
+#company.crVertical .crWard .crSlotRow{margin-top:7px;padding-top:6px;min-height:38px}
+#company.crVertical .crWard .crArmList button{min-height:40px;font-size:14px}
+#company.crVertical .crTurner{inset:7% 0 auto;width:100%;height:33%}
+#company.crVertical .crTurner span{right:5%;bottom:0;font-size:12px;text-shadow:0 1px 5px #13203e}
+#company.crVertical .crHeader .crRound{height:37px;width:37px}
+#company.crVertical .crAbilities article{margin-top:12px}
+#company.crVertical .crAbilities p{font-size:13px}
+#company.crVertical .crWard .crBio{display:none}
+@media(max-width:865px){
+ #company .crRestOne{gap:8px}
+ #company .crLoan>button{gap:6px;padding:6px}
+ #company .crLoan>button small{font-size:11px}
+ #company .crLoan .crFace{height:39px;width:39px}
+ #company .crList button{gap:7px;padding:10px}
+ #company .crList .crSeals{gap:5px}
+ #company .crSwitches button{gap:7px;font-size:14px}
+ #company .crLevels button{padding:16px 12px}
+ #company .crLevels{gap:9px}
+ #company .crWard{max-width:46vw}
+ #company.crVertical .crWard{max-width:100%}
+ #company .crBook{gap:18px}
+ #company .crTraining>button{gap:8px}
+}
+@media(max-width:700px){
+ #company{--crT:max(10px,env(safe-area-inset-top));--crL:max(14px,env(safe-area-inset-left),env(safe-area-inset-right));--crB:max(10px,env(safe-area-inset-bottom))}
+ #crPage{gap:12px}
+ #company .crFolio{width:100%;padding:12px 7px 20px}
+ #company .crFolio h2{font-size:clamp(32px,6vw,39px)}
+ #company .crFolio h3{font-size:27px}
+ #company .crList button{gap:7px;min-height:36px;padding:8px;font-size:12.5px}
+ .crDetail{padding-left:14px}
+ #company .crKeys,#company .crGuide{column-gap:18px}
+ #company .crSwitches>button,#company .crKeys>div,#company .crGuide p{font-size:13.5px}
+ #company .crLoan>button{flex-direction:column;text-align:center}
+ #company .crLoan>button small{font-size:12px}
+ #company .crLevels b{font-size:22px}
+ #company .crLevels button{padding:15px 10px}
+ #company .crLevels small{font-size:12px}
+ #company .crIntro .crCap{right:92px;font-size:10px;letter-spacing:.13em;text-shadow:0 1px 8px #0b1e33}
+ #company .crIntro p{font-size:clamp(19px,2.78vh,24px)}
+ #company .crIntro>div:last-child{bottom:max(24px,env(safe-area-inset-bottom))}
+ #company .crIntro b{font-size:17px}
+ #company .crHome{max-width:50vw}
+ #company.crVertical .crHome{max-width:100%}
+ #company .crRestSquad{gap:7px 16px}
+ #company .crRestOne{flex-wrap:wrap;align-items:center}
+ #company .crRestOne .crFace{width:35px;height:35px}
+ #company .crRestOne>span:last-child{margin-left:auto}
+}
+@media(max-width:601px){
+ #company .crBook{display:flex;flex-direction:column;gap:14px}
+ #company .crList{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%}
+ #company .crList button{flex-direction:column;padding:8px 3px;min-height:49px;justify-content:space-between;align-items:center;text-align:center}
+ #company .crList button b{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ #company .crList .crSeals{margin:auto 0 3px;gap:4px}
+ #company .crSeals i{width:6px;height:6px}
+ #company .crList button>svg{width:16px;height:16px;margin:0 auto}
+ #company .crDetail{padding:0;width:100%;border:0}
+ #company .crDetail .crMain{width:100%}
+ #company .crManual .crMiniTabs{gap:23px}
+ #company .crKeys,#company .crGuide,#company .crSwitches,#company .crTraining,#company .crLevels{display:block}
+ #company .crTraining>button{min-height:68px;gap:13px;padding:15px 0;width:100%}
+ #company .crKeys>div{padding:9px 0}
+ #company .crLevels button{flex-direction:row;align-items:center;justify-content:flex-start;padding:12px;gap:14px;margin-top:6px;width:100%}
+ #company .crLevels b{min-width:82px}
+ #company .crLevels small{font-size:13px}
+ #company .crSwitches>button{width:100%;font-size:15px;padding:13px 0}
+ #company .crLoan{gap:2px;align-items:flex-start;margin:13px 0}
+ #company .crLoan>button{padding:4px}
+ #company .crLoan>button small{font-size:11px}
+ #company .crLoan>button span{font-size:14px}
+ #company .crScores{gap:8px}
+ #company .crScores small{font-size:10px;letter-spacing:.04em}
+ #company .crBoon{gap:10px}
+ #company .crBoon .crWear{padding:10px 12px}
+ #company .crFinally .crMain{width:100%}
+ #company .crBoon p{font-size:13px}
+ #company .crFinally{justify-content:space-between;gap:7px}
+ #company .crFinally button:not(.crMain){gap:8px}
+ #company .crAway{column-gap:9px}
+ #company .crAway button{font-size:13px;gap:7px;padding:0}
+ #company .crAway svg{width:17px}
+ #company .crRestOne{display:grid;grid-template-columns:37px 1fr;gap:3px 9px}
+ #company .crRestOne>span:first-child{grid-row:1/3}
+ #company .crRestOne>span:last-child{grid-column:2;margin:0}
+ #company .crRestOne small{font-size:11px}
+}
+@media(max-height:718px){
+ #company{--crT:max(9px,env(safe-area-inset-top));--crB:max(8px,env(safe-area-inset-bottom))}
+ #crPage{gap:10px}
+ .crLogo{margin-bottom:8px}
+ .crSummary{margin:10px 0 16px;line-height:1.4}
+ .crHome h1{font-size:clamp(36px,min(5.586vw,7.381vh),57px)}
+ .crWard .crCast{margin-bottom:14px}
+ .crWard .crFace{height:42px}
+ #company .crWard .crCast button{gap:5px}
+ #company .crWard .crBenefit{margin-top:11px}
+ .crSlotRow{margin-top:6px;min-height:39px;padding-top:8px}
+ .crWard .crPerson h2{font-size:39px}
+ .crWard .crJob{font-size:12px}
+ .crWard .crBio,.crWard .crBenefit{margin:5px 0}
+ .crWard .crEquip{min-height:38px;margin:3px 0}
+ .crWard .crAbilities article{margin-top:11px}
+ #company .crHome .crWays button{height:36px}
+ #company .crHome .crWays{margin-top:7px}
+ #company .crFolio .crObjectives{margin:13px 0}
+ #company.crVertical .crSummary{display:none}
+}
+@media(max-height:579px){
+ #crPage{gap:5px}
+ #company .crHeader,#company .crBottom{min-height:33px}
+ #company .crHeader .crRound{height:33px;width:33px}
+ #company .crHeader button,#company .crBottom button{min-height:33px;font-size:13px}
+ .crBottom{padding-top:3px}
+ #company .crLeaf{padding-top:6px;padding-bottom:5px}
+ #company .crHome{width:min(48vw,421px)}
+ #company .crHome h1{font-size:clamp(26px,min(4.414vw,7.93vh),42px)}
+ #company .crHome h1 br{display:none}
+ #company .crHome h1 em{display:inline;font-size:1em;margin-left:.2em}
+ .crSummary{font-size:13px}
+ #company .crHome .crLogo,#company .crWard .crBio{display:none}
+ #company .crHome .crNext{font-size:13px;margin:8px 0 7px}
+ #company .crHome .crMain{height:42px;font-size:15px;padding:0 17px}
+ #company .crHome .crWays{gap:0}
+ #company .crHome .crWays button{font-size:13.5px;height:32px}
+ .crWard .crJob{display:none}
+ #company .crWard .crPerson h2{font-size:29px}
+ #company .crWard .crCast{margin:0 0 9px}
+ #company .crWard .crCast .crFace{height:36px}
+ #company .crWard .crCast button small{display:none}
+ #company .crWard .crMiniTabs button{min-height:33px;font-size:13px;padding:6px 0}
+ #company .crWard .crArmList button{min-height:32px;padding:4px 9px}
+ #company .crWard .crBenefit{margin:6px 0;min-height:0}
+ #company .crWard .crWear{min-height:31px;font-size:13px;padding:7px 14px}
+ #company .crWard .crSlotRow{margin-top:2px;padding:4px 0;min-height:30px}
+ .crTurner span{bottom:5%;right:6%}
+ #company .crIntro p{font-size:19px;margin:6px 0 10px}
+ #company .crIntro b{font-size:14px}
+ #company .crIntro .crRead{min-width:110px;padding:7px 15px}
+ #company .crIntro>div:last-child{bottom:var(--crB)}
+}
+@media(max-height:450px){
+ #company .crHome .crSummary{display:none}
+ .crTurner span{font-size:11px;bottom:2%}
+ #company .crBottom button{font-size:12px;gap:5px}
+}
+@media(max-width:381px){
+ #company.crVertical .crBottom button{gap:5px;font-size:11.5px}
+ #company.crVertical .crBottom button svg{width:15px}
+ #company .crScores small{font-size:9px}
+ #company .crManual .crMiniTabs{gap:13px}
+ #company .crBack{font-size:13px}
+ #company .crWard .crPerson h2{font-size:31px}
+ #company .crRoster{padding-inline:4px}
+}
+/* Keep the action fan below the portraits in landscape. The bar on
+   phone screens runs under both thumbs instead of between them. */
+#company.crTouch #crActions [data-move=lock]{right:calc(var(--padX) + 95px)}
+#company.crTouch #crActions [data-move=aim]{right:calc(var(--padX) + 141px)}
+#company.crTouch #crActions [data-move=aim] small,#company.crTouch #crActions [data-move=lock] small{display:none}
+#company.crTouch #crActions button small{left:50%;transform:translateX(-50%);white-space:nowrap;width:max-content;max-width:153%;pointer-events:none}
+#company.crTouch #crMove{opacity:calc(1 - var(--cut))}
+@media(max-width:860px),(max-height:610px){
+ #company #crArea{--cs:clamp(32px,min(5.46vw,7.54vh),43px);--ab:clamp(39px,6.04vw,53px);--padX:max(12px,env(safe-area-inset-right));--padY:max(10px,env(safe-area-inset-top))}
+ #company.crTouch #crArea{--ab:clamp(41px,min(6.49vw,12.85vh),55px)}
+ #company #crHelp,#company #crPause,#company.crTouch #crActions [data-move=lock],#company.crTouch #crActions [data-move=aim]{width:36px;height:36px}
+ #company #crSquad{top:max(61px,13vh);gap:7px}
+ #company #crSquad .crInfo{min-width:44px}
+ #company #crSquad .crInfo b{font-size:12px}
+ #company #crSquad .crHalo>i{height:18px;width:18px}
+ #company #crSquad .crHalo>i svg{height:12px;width:12px}
+ #company #crSquad>button{gap:5px}
+ #company #crSub{gap:4px 9px;font-size:11px}
+ #company #crArea kbd{font-size:10.5px;height:18px;min-width:18px}
+ #company #crArea kbd+span{font-size:12px}
+ #company #crActions{gap:9px}
+ #company #crPrompt{font-size:12px;bottom:84px;max-width:62vw}
+ #company.crTouch #crPrompt{max-width:40vw;bottom:14.6vh}
+ #company #crActions button small{font-size:9.5px}
+}
+@media(max-width:731px),(max-height:537px){
+ #company #crSub{grid-template-columns:1fr;gap:4px}
+ #company #crSub>span:last-child,#company #crSub>span:nth-child(4){display:none}
+ #company #crSquad .crInfo{position:absolute;bottom:-1px;left:25%;right:14%;min-width:0;padding:0}
+ #company #crSquad .crInfo b{display:none}
+ #company #crSquad .crInfo i{border:1px solid #0f1c34;height:5px;position:relative;z-index:4;overflow:hidden}
+ #company #crSquad .crHalo>i{right:-6px;bottom:0}
+ #company #crSquad .crLead .crHalo{outline:1.5px solid #fff8bf;outline-offset:1px}
+ #company #crSquad>button:before{display:none}
+ #company.crTouch #crSquad .crInfo{left:15%;right:15%}
+ #company.crTouch #crPrompt{max-width:32vw;bottom:16vh}
+}
+@media(max-height:528px) and (min-width:519px){
+ #company.crTouch #crSquad{top:calc(var(--padY) + 45px);right:calc(5px + var(--padX));display:grid;grid-template-columns:1fr 1fr;gap:8px 15px}
+ #company.crTouch #crArea{--cs:clamp(33px,8.99vh,46px)}
+ #company.crTouch #crActions{bottom:max(8px,env(safe-area-inset-bottom))}
+ #company #crArea #crPrompt{bottom:14vh;max-width:34.6vw}
+ #company.crTouch #crMove{height:89px;width:89px;left:15%;top:73%}
+}
+@media(max-height:390px) and (min-width:519px){
+ #company.crTouch #crSquad{grid-template-columns:repeat(4,1fr);gap:9px}
+ #company.crTouch #crArea{--cs:32px}
+ #company #crSquad{top:calc(var(--padY) + 47px);gap:5px}
+ #company #crArea #crPrompt{font-size:11.5px}
+}
+@media(max-width:590px){
+ #company #crSquad{top:132px;gap:10px}
+ #company #crArea{--cs:38px;--ab:41px}
+ #company #crPrompt{bottom:108px;max-width:88vw}
+ #company #crSub{display:none}
+ #company #crActions{bottom:67px}
+ #company.crTouch #crPrompt{max-width:70vw;left:38%;bottom:calc(max(64px,env(safe-area-inset-bottom)) + 162px);font-size:12.5px}
+ #company.crTouch #crMove{left:21%;top:76%}
+ #company.crTouch #crActions{bottom:max(66px,calc(env(safe-area-inset-bottom) + 44px))}
+ #company.crTouch #crArea{--ab:clamp(40px,11.88vw,56px)}
+ #company #crHelp{right:calc(var(--padX) + 43px)}
+ #company.crTouch #crActions [data-move=lock]{right:calc(var(--padX) + 86px)}
+ #company.crTouch #crActions [data-move=aim]{right:calc(var(--padX) + 129px)}
+ #company #crSquad .crInfo{left:auto;width:calc(var(--cs)*.87)}
+}
+@media(max-width:590px) and (max-height:720px){
+ #company #crSquad{top:100px;gap:7px}
+ #company.crTouch #crArea{--cs:32px;--ab:41px}
+ #company.crTouch #crActions{bottom:max(53px,env(safe-area-inset-bottom))}
+ #company.crTouch #crPrompt{bottom:31vh;max-width:66vw;font-size:11.5px;left:36%}
+}
+.crTraining>button>span{flex:none;min-width:1.03em}
+@media(max-height:480px) and (min-width:603px){
+ #company .crBreak .crRestSquad{margin:6px 0 12px;gap:0 25px}
+ .crBreak .crRestOne{gap:8px;padding:7px 0}
+ .crBreak .crRestOne .crFace{width:34px;height:34px}
+ .crBreak .crRestOne b{font-size:14px}
+ .crBreak .crRestOne small{font-size:11.5px}
+ #company .crBreak>h2{margin-bottom:3px;font-size:32px}
+ .crBreak>p{margin:8px 0;font-size:13px}
+ #company .crBreak .crCap{margin-bottom:4px}
+ #company .crBreak .crMain{height:40px;margin-bottom:9px}
+ #company .crBreak .crAway button{height:32px}
+ #company .crFolio.crBreak{padding-block:8px}
+}
+.crTraining .crSeals{display:flex;gap:8px;margin:11px 3px 4px}
+.crTraining .crSeals i,.crStep i{display:inline-block;flex:none;width:8px;height:8px;border:1px solid #ffdf99aa;transform:rotate(45deg);background:#121f31}
+.crTraining .crSeals .gold,.crStep i.won{background:#ffd575;box-shadow:0 0 6px #ffcf6666}
+.crSteps{margin:17px 0 23px}
+.crSteps article{padding:14px 0;border-top:var(--crRule)}
+.crStep{display:flex;align-items:center;gap:12px;color:var(--crGold);padding-left:3px}
+.crStep small{margin-left:auto;font-size:13px}
+.crSteps article p{font-size:14.5px;margin:5px 0 0 22px}
+@media(max-height:600px){
+ .crBreak .crSteps{margin:7px 0 9px}
+ .crSteps article{padding:7px 0}
+ .crSteps article p{font-size:13px;margin:2px 0 0 22px}
+ #company .crStep{font-size:14px}
+}

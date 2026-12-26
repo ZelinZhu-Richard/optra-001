@@ -1,0 +1,238 @@
+/* This scene never resets the island simulation. Opening it from the
+   journal parks the walk, including a skiff or a flight, at that tick. */
+let companyDesk=null;
+const crewQuality=()=>Q.preferred==='speed'||Q.far<.66?0:Q.small||Q.far<.847?1:2;
+function crewStore(d){
+ store.set(CREW_BOOK_KEY,d.book);
+}
+function openCompany(deep=false){
+ if(!['title','pause'].includes(mode)||companyDesk||mode==='pause'&&!isAdventure())return;
+ const b=crewReadRecord(store.get(CREW_BOOK_KEY));
+ const field=crewCourt(23.7),view=crewStage(field,crewQuality()),origin=mode;
+ if(!deep)startSound();
+ const d=companyDesk={book:b,view,origin,field,cover:crewNew({field,book:b}),q:null,part:'',age:0,
+    page:Math.min(crewReachPage(b),7),card:b.front,trialArms:b.arms.slice(),chosen:b.arms[b.front],
+    trial:false,moves:false,roll:0,manual:0,prev:'',suspended:false,reading:0,introTime:0,
+    controls:crewHandle(),dirty:true,carry:0,cut:0,deep,rumble:0,overlay:null,audio:null};
+ switchTo('company');
+ view.eye=crewLens(crewLead(d.cover));
+ crewPortraitSheet();
+ crewInstallHUD(d);
+ crewChange(d,'hub');
+ if(!deep)crewChime('port');
+}
+function leaveCompany(){
+ const d=companyDesk;
+ if(!d||mode!=='company')return;
+ crewSilence(d);
+ crewDropHands(d);
+ crewCloseStage(d.view);
+ $('crPage').replaceChildren();$('crSquad').replaceChildren();$('crActions').replaceChildren();
+ $('crInk').width=1;$('crInk').height=1;
+ document.body.classList.remove('crBattle');
+ if(location.hash==='#press'){
+    try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+ }
+ companyDesk=null;switchTo(d.origin);
+ if(d.origin==='pause'){
+    draw(0);AC?.suspend();$('companyGate').focus({preventScroll:true});
+ }else{
+    coverCamera(titleT);draw(0);refreshTitle();
+    if(padUI)$('companyDoor').focus({preventScroll:true});
+ }
+}
+function crewChange(d,part,focus=''){
+ if(d.part!==part){
+    crewDropHands(d);
+    d.part=part;d.dirty=true;
+ }
+ const play=part==='play',menu=$('crPage'),root=$('company');
+ const view={hub:crewHubCard,wardrobe:crewRosterCard,pages:crewPagesCard,guide:crewGuideCard,
+    practice:crewPracticeCard,options:crewSettingsCard,intro:crewIntroCard,rest:crewRestCard,result:crewResultCard};
+ root.dataset.part=part;
+ root.classList.toggle('crOnHold',!!d.suspended);
+ root.classList.toggle('crTouch',touchUI&&!padUI);
+ root.classList.toggle('crPad',padUI);
+ root.style.setProperty('--cut','0');
+ const old=menu.scrollTop;
+ const previous=menu.querySelector('.crFolio')?.scrollTop||0;
+ const frame=menu.querySelector('.crLeaf')?.scrollTop||0;
+ show('crPage',!!view[part]);show('crArea',play);show('crInk',play||part==='outro');
+ if(play){
+    menu.replaceChildren();
+    d.carry=0;
+    crewControlStyle();
+    canvas.focus({preventScroll:true});
+    return;
+ }
+ if(!view[part])return;
+ menu.innerHTML=view[part](d);
+ if(part!=='rest')$('crLive').textContent='';
+ if(focus){
+    menu.scrollTop=old;
+    if(menu.querySelector('.crFolio'))menu.querySelector('.crFolio').scrollTop=previous;
+    if(menu.querySelector('.crLeaf'))menu.querySelector('.crLeaf').scrollTop=frame;
+ }
+ const select=focus||({hub:'continue',rest:'resume',intro:'read'})[part]||'';
+ const focusable=select?menu.querySelector('[data-cr="'+select+'"]:enabled'):null;
+ const node=focusable||menu.querySelector('.crMain:enabled,.crSelected:enabled')||menu.querySelector('button:enabled');
+ if(node){
+    node.focus({preventScroll:true});
+    if(padUI)padFocus(node);
+ }
+}
+function crewExitBout(d,dest='hub'){
+ if(d.q?.playlist?.type==='endless'&&!d.q.outcome){
+    d.q.outcome='retired';crewScoreBook(d.book,d.q);
+ }
+ crewStore(d);crewSilence(d);
+ d.suspended=false;d.q=null;d.reading=0;
+ d.view.cam.clearViewOffset();
+ d.view.eye=crewLens(crewLead(d.cover));
+ d.page=Math.min(7,crewReachPage(d.book));
+ d.last=0;d.trial=false;
+ crewChange(d,dest);
+}
+function crewEnterFight(d,type,id,again=false){
+ const info=crewBoutInfo(type,id,today().key);
+ if(type==='page'&&id>crewReachPage(d.book))return;
+ startSound();crewSilence(d);
+ d.suspended=false;d.trial=type==='lab';
+ d.last=0;d.finished=0;d.audio=null;d.soundSerial=0;d.carry=0;d.reading=0;d.introTime=0;
+ d.view.level=crewQuality();d.view.sun.castShadow=d.view.level>0;
+ const q=d.q=crewSeries(d.book,info,{field:d.field,arms:d.trialArms});
+ crewReadyPortrait(d);
+ crewResetHUD(d);
+ const read=type==='page'&&!again&&!CALM&&!(d.book.seen&1<<id);
+ crewChange(d,read?'intro':'play');
+ crewChime('start');
+}
+function crewReadNext(d,skip=false){
+ if(!d||d.part!=='intro')return;
+ d.introTime=0;
+ if(!skip&&d.reading++===0){crewChange(d,'intro');return;}
+ crewReadyPortrait(d);
+ crewChange(d,'play');
+}
+function crewRest(d=companyDesk){
+ if(!d||d.part!=='play'||!d.q||d.q.outcome)return;
+ d.suspended=true;
+ crewSilence(d);
+ crewChange(d,'rest');
+}
+function crewUnpause(d){
+ if(!d.q||!d.suspended)return;
+ d.suspended=false;
+ if(!muted)startSound();
+ d.view.level=crewQuality();d.view.sun.castShadow=d.view.level>0;
+ crewChange(d,'play');
+}
+function crewBackground(){
+ const d=companyDesk;
+ if(!d)return;
+ crewDropHands(d);
+ if(d.part==='play')crewRest(d);
+ crewSilence(d);
+}
+function crewRestore(){
+ const d=companyDesk;
+ if(!d)return;
+ d.dirty=true;
+}
+function crewMenuBack(d=companyDesk){
+ if(!d)return;
+ switch(d.part){
+    case 'hub':leaveCompany();return;
+    case 'intro':crewReadNext(d,true);return;
+    case 'play':crewRest(d);return;
+    case 'rest':crewUnpause(d);return;
+    case 'result':crewExitBout(d);return;
+    case 'guide':
+    case 'options':crewChange(d,d.suspended?'rest':d.prev||'hub');return;
+    case 'wardrobe':crewChange(d,d.trial?'practice':'hub');return;
+    case 'pages':
+    case 'practice':crewChange(d,'hub');return;
+ }
+}
+function crewControlStyle(){
+ const d=companyDesk;if(!d||mode!=='company')return;
+ $('company').classList.toggle('crTouch',touchUI&&!padUI);
+ $('company').classList.toggle('crPad',padUI);
+ if(d.overlay)d.overlay.hand='';
+ if(d.part==='guide')crewChange(d,d.part,'guide-'+d.manual);
+}
+function crewFinish(d){
+ const q=d.q;
+ if(q.recorded)return;
+ crewScoreBook(d.book,q);
+ crewStore(d);d.finished=0;d.suspended=false;
+ crewChange(d,'outro');
+ crewSilence(d);
+ crewChime(q.outcome==='won'?'victory':'fall');
+}
+function crewFXTick(d,q,dt,aspect){
+ const v=d.view;
+ crewShowActors(v,q);
+ if(d.part==='intro')crewIntroView(d,v,q,aspect);
+ else{
+    crewFollow(v,q,dt,aspect,{cinema:d.book.cinema});
+    if(d.part==='outro'){
+       const t=ss(0,1.313,d.finished),a=crewLead(q);
+       v.eye.cut=t*.651;
+       if(!CALM){
+          const focus=crewV(a.x,a.y+a.height*.707,a.z);
+          v.cam.position.lerp(crewPoint(a,-1.686,1.014,2.61),t);
+          v.cam.lookAt(focus);
+          v.eye.converge=v.cam.position.distanceTo(focus);
+          v.cam.updateMatrixWorld();
+          crewSightline(v,q,a);
+       }
+    }
+ }
+ crewFX(v,q);
+ crewExpose(v,q,{fade:d.part==='outro'?ss(.796,1.55,d.finished)*.44:0});
+}
+function crewFrame(dt){
+ const d=companyDesk;if(!d)return;
+ const v=d.view,q=d.q,part=d.part;
+ const w=Math.max(1,$('view').clientWidth),h=Math.max(1,$('view').clientHeight),aspect=w/h;
+ const vertical=aspect<.813||w<664&&aspect<1.18||w<518;
+ if(vertical!==d.vertical){d.vertical=vertical;$('company').classList.toggle('crVertical',vertical);d.dirty=true;}
+ if(d.pw!==w||d.ph!==h){d.pw=w;d.ph=h;d.dirty=true;}
+ d.age+=dt;
+ if(part==='play'){
+    const src=crewReadInput(d,dt);
+    d.carry=Math.min(13,d.carry+dt*120);
+    while(d.carry>=1&&!q.outcome){
+       d.carry--;
+       crewSeriesStep(q,src);
+       src.tap=0;d.controls.tap=0;
+    }
+    crewAudioFrame(d,q);
+    crewFXTick(d,q,dt,aspect);
+    crewHUD(d,q,dt,aspect);
+    if(q.outcome)crewFinish(d);
+ }else if(part==='intro'){
+    d.introTime+=dt;
+    q.clock+=dt*120;
+    crewFXTick(d,q,dt,aspect);
+ }else if(part==='outro'){
+    d.finished+=dt;
+    crewFXTick(d,q,dt,aspect);
+    if(d.finished>=(CALM?.256:1.216))crewChange(d,'result');
+ }else if(d.suspended||part==='result'){
+    if(d.dirty){
+       crewFXTick(d,q,0,aspect);
+       d.dirty=false;
+    }
+ }else{
+    if(!d.dirty&&d.age-(d.last||0)<(CALM?.09:.025))return;
+    d.dirty=false;d.last=d.age;
+    crewLobbyParty(d,v,aspect);
+ }
+}
+function followCompanyLink(){
+ if(mode==='title'&&location.hash==='#press')openCompany(true);
+}
+$('companyDoor').onclick=()=>openCompany();
+$('companyGate').onclick=()=>openCompany();
