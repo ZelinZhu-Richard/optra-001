@@ -1,0 +1,42 @@
+# Testing Deckle
+
+## Reproduce the playable file
+
+Use Node.js 20 or newer. All dependencies used by the game are in this repository. A clean checkout needs no package install.
+
+```sh
+node build.mjs
+node test/offline.mjs
+node --input-type=module -e "import fs from 'node:fs'; if (!fs.readFileSync('index.html').equals(fs.readFileSync('dist/index.html'))) process.exit(1)"
+```
+
+The last command exits successfully if the rebuilt game and the published file agree byte for byte. The offline test checks the inline scripts, element IDs, two loading views, font faces and license notices. A social card in the head of the page gives link crawlers an image address. Playing the game requires no network calls.
+
+## Automated play
+
+| Command | Coverage |
+| --- | --- |
+| `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
+| `npm run test:weather` | Compares four ascent strategies and a fifth guided by the swallow across eleven forecasts. |
+| `npm run test:flight` | Repeats the launch-grate tutorial with 365 daily winds. Checks that the camera keeps its bearing, the wing rises and forward input gains ground. |
+| `npm run test:odyssey` | Plays the six orders of the three sea challenges. Delivers all six letters, lights the summit, sails the route, unlocks the northern story and restores a save five times in each run. |
+| `npm run test:year` | Exercises five ways up the mountain over a year of weather. This is a long test. |
+| `node test/year.mjs 2026-12-25 7 guide,walk` | Runs just the first week on two routes. |
+
+The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
+
+## Browser checks
+
+Run `npm start` after a build. Open the address printed by the server. Use a separate profile or local port for testing to keep your own adventure intact.
+
+1. Start an adventure in a fresh tab. Skip the opening, light the grate with **F**, jump and press **Space** again to glide. Let go of movement, then hold **W**. The camera should keep the same heading in crosswind. Look away and press **G** to turn back to the marker.
+2. Press **M**, follow the trail and open **Letters**. Track a letter. Place a pin, zoom and clear the pin. At a short window height, scroll the bookmark to the last action and check that the tabs and **Resume** stay visible.
+3. Pause, download a journey and reopen it. Verify the route preview before accepting the file. Cancel a second import. Check that the open journey is unchanged. Start a daily ascent and leave it. Check that the adventure is still available.
+4. Choose **Duels** and face Vesper on Story. Stand clear of the gold tell, dodge the strike and move in during recovery. Check the slow replay on a loss and the new ability after a win. Leave the duel. Time on the island should have stood still.
+5. Use Settings to change graphics quality, toggle reduced motion and switch to touch controls. Test portrait and landscape. Rotate the camera, launch a trial, return to the journal and save a photo.
+6. When a standard controller is available, press a button to focus the title. Test the sticks, triggers, map pins, journal navigation, a charged attack and disconnection during play. Use a keyboard or touch to return to play.
+7. Confirm that the game loads from a single file with the network unavailable. A host that blocks inline scripts, CSS or WebGL can prevent play. File downloads and persistent storage depend on browser permissions.
+
+### Scope of the release checks
+
+The in-app browser was used for visual and interactive checks. Controller input was simulated using the standard mapping. Phone-sized layouts and touch controls were checked in browser previews. Physical controller feel, real phone performance and the configuration of a particular hosting provider still require testing on that hardware or host.

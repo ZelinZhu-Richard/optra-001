@@ -15,13 +15,16 @@ function readCalls(old,log){
    const r=old[id];if(!r||!Number.isSafeInteger(r.wins)||r.wins<1||!Number.isFinite(r.time)||r.time<=0)continue;
    const n=q=>Number.isInteger(q)?clamp(q,0,7):0;
    log.chimes[id]={wins:Math.min(999999,r.wins),time:Math.min(1e9,r.time),seals:n(r.seals),stars:Math.min(3,n(r.stars))};
+   if(id==='hush')log.chimes.hush.lights=Number.isInteger(r.lights)?clamp(r.lights,0,nightStars.length):0;
    if(id==='glass'&&Number.isSafeInteger(r.turns)&&r.turns>=9)log.chimes[id].turns=Math.min(999999,r.turns);
  }
+ if(!['bell','glass','rook'].every(id=>log.chimes[id]))delete log.chimes.hush;
 }
 function callAtPost(){
  if(passage||!tideOpen()||P.state!=='ground'||P.fade>0||P.stun>0||P.match>0||
     P.burning>0||P.carry||P.on||Math.hypot(P.x,P.z)<256)return null;
  for(const [id,call] of seaCalls){
+   if(call.available&&!call.available())continue;
    const q=call.post;
    if(horiz(P,q)<12.7&&P.y>q.h-.86&&P.y<q.h+2.27&&journal.sea.stations.includes(id))return call;
  }
@@ -43,7 +46,7 @@ function restAtPost(q){
  IN.x=IN.y=0;IN.sprint=false;clearHandPress();
 }
 function beginCall(){
- const p=passage;if(!p)return false;
+ const p=passage;if(!p||p.call.available&&!p.call.available())return false;
  restAtPost(p);p.round++;
  Object.assign(p,{stage:'run',result:null,elapsed:0,marks:0,started:false,stamp:0,flash:0,
     resets:0,timeout:0,still:0});
@@ -59,6 +62,11 @@ function finishCall(){
  const result=p.result={time,stars,newTime:!r||time<r.time,first:!r,added:p.marks&~(r?.seals||0)};
  journal.sea.chimes[p.id]={wins:Math.min(999999,(r?.wins||0)+1),time:result.newTime?time:r.time,
    seals:p.marks|(r?.seals||0),stars:Math.max(stars,r?.stars||0)};
+ if(p.id==='hush'){
+   result.newTime=false;result.newBest=!!r&&p.caught>(r.lights||0);
+   journal.sea.chimes.hush.lights=Math.max(r?.lights||0,p.caught);
+   if(result.first)journal.sea.aurora=true;
+ }
  if(p.id==='glass'){
     result.newBest=!r?.turns||p.turns<r.turns;
     journal.sea.chimes.glass.turns=Math.min(r?.turns||999999,p.turns);

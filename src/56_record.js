@@ -165,6 +165,11 @@ function loadRecord(s){
  for(const [i,v] of currents.entries())if(!v.unlock&&Number.isFinite(s.currents?.[i]))v.heat=clamp(s.currents[i],0,36);
  // A glider well clear of obstacles is itself a safe place to resume.
  const a=s.P;
+ // A save on Flyleaf Beach may be opened before the first simulation tick.
+ // The sand supports a standing match strike from the instant of arrival.
+ if(a.state==='ground'&&a.free&&horiz(P,GRATE)<7&&Math.abs(y-groundAt(x,z))<.23){
+   P.y=groundAt(x,z);P.state='ground';bodyPush();P.airT=.16;
+ }
  readWeather(clock);
  const aboard=tideOpen()&&a.free&&validOutpost([a.x,a.y,a.z])&&s.flight?.returnSail;
  if(tideOpen()&&a.free&&(a.state==='sail'||aboard&&a.state==='air')&&validOutpost([a.x,a.y,a.z])&&

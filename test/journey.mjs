@@ -214,3 +214,17 @@ test('A host extinguishes a burning courier and gives them safe footing on arriv
     b.idle(3.5);assert.equal(S.falls,0);
  }
 });
+
+test('Lighting Flyleaf works at every simulation step in the first quarter second of a new or resumed journey',()=>{
+ const b=new Bot(),{P,IN,W}=b,beach=record(W);
+ for(const resume of [false,true])for(let start=0;start<=30;start++){
+   if(resume)assert.equal(W.loadRecord(copy(beach)),true);
+   else W.resetRun();
+   for(let j=0;j<start;j++)W.step();
+   IN.use=1;W.step();
+   assert.ok(W.currents[0].heat>35,'vent cold on step '+start+' · resumed '+resume);
+   assert.equal(P.match,0);assert.equal(P.matches,2);
+   IN.jump=1;W.step();b.tick(16);IN.jump=1;W.step();b.tick(118);
+   assert.equal(P.state,'glide');assert.ok(P.y>11);
+ }
+});

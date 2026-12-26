@@ -28,8 +28,43 @@ function openJournal(name){
  if(name==='trials')openTrials();
  if(name==='duels')openDuels();
  if(name==='settings')syncOptions();
- $('pause').scrollTop=0;
+ $('pause').scrollTop=$('pages').scrollTop=0;
+ refreshPageMark();
 }
+// The bookmark also shows the scroll position on touch screens that
+// do not draw a scrollbar. A resize can turn a short page into a long one.
+function refreshPageMark(){
+ const box=$('pages'),mark=$('pageMark'),h=box.clientHeight,d=box.scrollHeight;
+ if(!h||d-h<4){mark.hidden=true;return;}
+ mark.hidden=false;
+ mark.style.top=box.offsetTop+'px';mark.style.height=h+'px';
+ const l=Math.max(24,Math.min(86,h*.27,h*h/d)),y=(h-l)*sat(box.scrollTop/(d-h));
+ const ink=mark.firstElementChild;
+ ink.style.height=l+'px';ink.style.transform='translateY('+y+'px)';
+}
+$('pages').addEventListener('scroll',refreshPageMark,{passive:true});
+{
+ const mark=$('pageMark'),box=$('pages');
+ let inside=0;
+ function slideBookmark(e){
+   const h=mark.getBoundingClientRect(),l=mark.firstElementChild.getBoundingClientRect().height;
+   box.scrollTop=(box.scrollHeight-box.clientHeight)*sat((e.clientY-h.top-inside)/Math.max(1,h.height-l));
+ }
+ mark.addEventListener('pointerdown',e=>{
+   if(e.button!==0||!e.isPrimary)return;
+   const r=mark.firstElementChild.getBoundingClientRect(),offset=e.clientY-r.top;
+   inside=offset>=0&&offset<=r.height?offset:r.height*.5;
+   mark.setPointerCapture(e.pointerId);slideBookmark(e);e.preventDefault();
+ });
+ mark.addEventListener('pointermove',e=>{
+   if(mark.hasPointerCapture(e.pointerId))slideBookmark(e);
+ });
+}
+if(typeof ResizeObserver==='function'){
+ const pageSize=new ResizeObserver(refreshPageMark);
+ pageSize.observe($('pages'));
+ for(const el of $('pages').children)pageSize.observe(el);
+}else addEventListener('resize',refreshPageMark);
 function track(id){
  if(trip.trial>=0)return;
  if(!mapGoal(id))return;

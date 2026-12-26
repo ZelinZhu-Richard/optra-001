@@ -139,9 +139,12 @@ function tideLegend(){
    const tale=seaCalls.get(which.station);
    if(tale){
      const best=bestCall(which.station);
-     advice=best?tale.name+'  ·  '+lapTime(best.time)+'  ·  '+best.stars+' of 3 seals. Follow the path up to play again.':tale.hint;
+     if(which.station==='hush')advice=best?'The Night Library  ·  '+best.lights+' of 15 stars. Visit the lighthouse to ride again.':
+       libraryReady()?'All three notes are ringing. Meet the night ferry at the lighthouse.':callCount()+' of 3 posts awake. '+tale.hint;
+     else advice=best?tale.name+'  ·  '+lapTime(best.time)+'  ·  '+best.stars+' of 3 seals. Follow the path up to play again.':tale.hint;
    }else advice='The Nightjar can find this station. Choose Flights to travel here again.';
  }
+ else if(!which&&!pinned&&libraryReady()&&!ringing('hush'))advice='Three calls ring out. Follow them north to the Hushlight tower.';
  else if(!which&&!pinned&&log.stations.some(id=>seaCalls.has(id)&&!ringing(id))){
     const c=seaCalls.get(log.stations.find(id=>seaCalls.has(id)&&!ringing(id)));
     advice=c.post.name+' · '+c.hint;
@@ -155,7 +158,7 @@ function tideLegend(){
  for(const s of seaLegs){
    const found=knownStop(s);
    const lit=ringing(s.station);
-   rows.push(pinRow(s.id,seal(lit?'✦':found?'✓':s.icon,s.ink),s.title,lit?'Ringing':distanceTo(P,s)<12?'Here':spotMeters(s)));
+   rows.push(pinRow(s.id,seal(lit?'✦':found?'✓':s.icon,s.ink),s.title,s.station==='hush'&&lit?'Home':s.station==='hush'&&libraryReady()?'Awake':lit?'Ringing':distanceTo(P,s)<12?'Here':spotMeters(s)));
  }
  $('legend').innerHTML=rows.join('');
  setText('saveStatus',log.charted.length+' of '+ISLES.length+' shores  ·  '+tideDistance(log.distance)+' sailed  ·  '+log.crests+(log.crests===1?' crest leap':' crest leaps'));

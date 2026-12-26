@@ -5,11 +5,7 @@ try{
   renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   if(!renderer.capabilities.isWebGL2)throw new Error('WebGL 2 unavailable');
 }catch{
-  dead('WebGL 2 is required');
-  const msg=document.createElement('p');msg.className='noGraphics';
-  msg.textContent='This browser could not start the 3D island. Try a browser with WebGL 2 and hardware acceleration enabled.';
-  document.getElementById('begin').after(msg);
-  for(const b of document.querySelectorAll('#title button'))b.hidden=true;
+  dead('Deckle needs WebGL 2. Check that hardware acceleration is on, then reload in a WebGL 2 browser.');
   return;
 }
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping;

@@ -2,7 +2,7 @@
    the original letter at ignition and is never appended to by the boat. */
 const SEA_INK=2048;
 function emptyLog(){
- return {distance:0,crests:0,charted:[],stations:[],trail:[],launches:0,chimes:{}};
+ return {distance:0,crests:0,charted:[],stations:[],trail:[],launches:0,chimes:{},aurora:false};
 }
 function copySeaLog(data,lit){
  const clean=emptyLog();if(!lit||!data)return clean;
@@ -12,6 +12,7 @@ function copySeaLog(data,lit){
  if(Array.isArray(data.charted))clean.charted=ISLES.map(q=>q.name).filter(name=>data.charted.includes(name));
  if(Array.isArray(data.stations))clean.stations=SEA_STOPS.filter(q=>clean.charted.includes(q.name)&&data.stations.includes(q.id)).map(q=>q.id);
  readCalls(data.chimes,clean);
+ clean.aurora=!!clean.chimes.hush&&data.aurora===true;
  if(Array.isArray(data.trail))for(const v of data.trail.slice(-SEA_INK)){
    if(!Array.isArray(v)||v.length>3||![v[0],v[1]].every(Number.isFinite)||Math.hypot(v[0],v[1])>TIDE_LIMIT)continue;
    clean.trail.push(v[2]?[v[0],v[1],1]:[v[0],v[1]]);

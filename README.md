@@ -1,58 +1,66 @@
 # Deckle · The Last Light
 
-An island folded from a single sheet of paper. A courier with a box of matches. One lamp to light, high above the weather.
+![Tuck looks out over the folded island toward the summit lamp](cover.jpg)
 
-Climb the cliffs, take the footpath or set the grass on fire and ride the rising air. Your glider is a letter. It inks your route as you fly. Take it back to the sea after lighting the summit and it folds into a skiff.
+The wind has torn six letters from the keeper’s bag. You have three matches and an entire paper mountain to cross.
+
+**Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
 ## Play
-Open [index.html](index.html) locally in a browser with WebGL, or serve it on any static host. The game, typefaces, graphics and audio run offline in one file. Nothing needs installing to play.
 
-**Deploy** by serving the root of `main` as a static site. For a minimal upload copy just `index.html`. There is no server code, dependency install, API key or build step required to host the checked-in game. For a build from source use `node build.mjs` with `dist` as the publish directory.
+Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The downloaded file runs offline. To play from a link, serve the repository root on a static web host. The GitHub file viewer displays the source.
 
-## Your first crossing
-Choose **Start adventure** on the shore. Find the sheltered grate, strike a match and open the letter above the fire. If you would like a guide, open the map and follow the swallow. The summit can be reached before or after finding the six lost letters.
+1. Choose **Start adventure**. Moving or pressing **F** takes you straight through the opening.
+2. At the red flags, press **F** to light the grate. Press **Space** to jump, then **Space** again to open the letter. Let the hot air lift you, then steer.
+3. Press **G** to look toward your marker. If you prefer to hike, open **M → Map → Follow the trail** and look for a gold swallow.
+4. At the summit, save a postcard or watch your flight. Choose **Keep exploring** to sail, deliver the mail or return to a challenge.
 
-| Key | Action |
-| --- | --- |
-| W A S D | Walk, steer in flight or push against a wall to climb |
-| Mouse, drag or arrows | Turn the camera |
-| Space | Jump, then unfold or close the glider |
-| Shift | Sprint, dive or use heat stored in the gold wingtips |
-| E | Carry, put down, deliver, challenge or visit |
-| F | Strike a match, light a grate or throw |
-| Q | Let go when climbing, or roll to put a fire out |
-| M or P | Map and journal, settings, trials and duels |
-| V | Pause for a photo |
-| R or J | Earn Tailwind for flight or Quillcut for the trail |
-| E at sea | Fold a skiff once you have lit the summit |
-| W A D, S and Space at sea | Sail and turn, brake, leap |
+### Explore on your own terms
 
-Touch controls, a reduced motion setting and adjustable rendering quality are available.
+* **Six addresses.** Find lost mail for extra stamina. Each letter has a destination, and each house you visit changes the music. Keep going after the lamp is lit.
+* **Three guardians.** Open **M → Duels** or find their posts. Pick Story, Duellist or Tempest. Vesper teaches Tailwind, Carmine teaches Quillcut, and the watch dragon offers a second wind. All three fights are optional.
+* **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
+* **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
+* **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
 
-## The Tide Post
-The lamp opens the ocean. The island map has a sea chart on its reverse. Choose a station, sail to it, then climb to the instrument to unlock return flights and a new story.
+## Controls
 
-* At South Bell, race through twelve pairs of lanterns. Leap from a crest in the open sea for a burst of speed once you earn the pennant.
-* At Glasswake, turn mirrors on the Sun Loom to thread three paths to the moon. You can click the plates or walk to them. Afterward press **F** while gliding low over water for a Mirror Skip.
-* At the Rookery, jump from drum to drum to play the wind organ. Release the controls to brake and press **Space** to tuck and drop. The rook teaches you Upstroke. **E** while gliding gains altitude once per landing.
+Move with **W A S D** or the left stick. Look with the mouse, a drag, arrow keys or the right stick. Touch players can move with a thumb on the left, drag on the right and use the actions that appear as they play.
 
-Each story has three optional seals. You can return to improve your marks.
+| Action | Keyboard | Standard controller |
+| --- | --- | --- |
+| Jump, open or fold the letter, leap at sea | Space | A |
+| Strike a match, throw, Mirror Skip | F | X |
+| Pick up, deliver, board the skiff, Upstroke | E | Y |
+| Let go or roll out a fire | Q | B |
+| Sprint, dive, spend stored heat, trim sail | Shift | RT |
+| Tailwind in flight or Quillcut on foot | R or J | LB |
+| Face your marker | G | Press left stick |
+| Map and journal | M | View |
+| Pause and settings | P or Esc | Menu |
+| Photo mode | V | Press right stick |
 
-## Keep the map
-Adventure progress is local to this browser and site. Use the save controls to download a journey before changing devices or hosts, then load that file in the new game. The daily ascent uses a separate forecast and records. Opening a local file may limit persistent storage in some browsers.
+In a duel, dodge with **Space**, hold **J** to chain cuts and use **K** for a heavy strike. **R** spends a full gust meter. **E** uses a patch. Controller equivalents are **A**, **X**, **Y**, **LB** and **B**.
 
-## Build and test
-Node.js 20 or later is sufficient. The JavaScript modules in `src` are joined in numeric order. The renderer and font files in `vendor` are embedded with their notices.
+Press a controller button to focus the title, then use the D-pad, **A** and **B** to navigate. Turn journal pages with the bumpers. Scroll with the right stick. On the map, **Y** places the crosshair, **A** sets a pin and the triggers zoom. Controller labels refer to the standard physical layout. Browser support varies. A click or tap may be needed for sound or downloads.
 
-```sh
-node build.mjs
-npm start
-npm test
-npm run test:weather
-```
+## Save a journey
 
-The local server serves `dist/index.html` on port 8788 by default. When contributing, copy the rebuilt `dist/index.html` to the repository root so a static deployment includes your changes. Tests drive the same 120 Hz simulation as the game. They also check the self-contained page, saved journeys, combat, flight and several independent routes up the mountain.
+The adventure autosaves to this browser on this site. Open **Saved journeys** on the title or in Settings to preview, download or restore a trip. Export before changing hosts, browsers or devices. Local files and private windows can have limited storage. Daily records and preferences stay in the current browser.
+
+Settings also offers a reduced-motion option, sound, look sensitivity, graphics quality and touch controls.
+
+## Deploy Version 1
+
+The competition edition is pinned at [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0). The package version tracks the underlying game build separately.
+
+* **Static hosting** can serve the root of that tag or a folder with just `index.html`. Choose no framework and leave the build command empty. Use HTTPS for the best browser support. The only playable file is `index.html`.
+* **Building from source** uses Node.js 20 or newer. Run `node build.mjs` and publish `dist`. The local server uses `npm start` at `http://127.0.0.1:8788/` by default. No package installation is required.
+* **Embedding** needs WebGL 2 and inline JavaScript and styles. A sandboxed embed can restrict storage, fullscreen, pointer lock, controllers and file downloads. The full-page link gives the game room to run.
+* **Link previews** use [cover.jpg](cover.jpg). The preview address appears only in page metadata. Gameplay uses no network requests.
+
+The source is in [src](src). The build embeds the renderer, five font faces, two in-engine loading views and the game code. See [Testing](TESTING.md) for the simulation suites and a short browser checklist. After changing the game, rebuild and copy `dist/index.html` to `index.html` before deploying the repository root.
 
 ## Credits
-Developed with Codex from the supplied [Deckle project](https://claude.ai/artifact/MaB2Y6zfeVYRTAcFHHLSRZ). The extended adventure, story, artwork and sound are built in code. Three.js r160 is distributed under its [MIT license](vendor/three-0.160.0/LICENSE). DM Sans, Cormorant Garamond and Fraunces carry the SIL Open Font License in their respective folders under `vendor`.
 
+Expanded in Codex from the supplied [Deckle game](https://claude.ai/artifact/MaB2Y6zfeVYRTAcFHHLSRZ). The island, characters, paper construction, weather, score and sound effects are generated in code. The game uses Three.js r160 under its [MIT license](vendor/three-0.160.0/LICENSE). [DM Sans](vendor/dm-sans/LICENSE), [Cormorant Garamond](vendor/cormorant-garamond/LICENSE) and [Fraunces](vendor/fraunces/LICENSE) use the SIL Open Font License. Distribution notices are embedded in the standalone page.

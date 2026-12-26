@@ -76,11 +76,6 @@ for(const v of currents){
   hearth.at(x,y,z).ring(12,1.54,-.58,1.4,.18,0x754032,0xaa4b24,.04).disc(12,1.41,.18,0x332b2b);
   hearth.ring(12,1.46,.16,1.46,.3,0xe59b3a,0xac5729);
   for(let k=-5;k<=5;k++)hearth.box(k*.25,.24,0,.12,.12,2*Math.sqrt(1.82-(k*.25)**2),0x342c2e,0x965632);
-  for(const sign of [-1,1]){
-   hearth.at(x+sign*2.15,y,z).box(0,1.18,0,.15,3.35,.16,0x5c352a);
-   hearth.ring(6,.16,2.78,.025,3.3,0xffb13b);
-   hearth.tri([.04,2.62,0],[sign*1.12,2.33,.12],[.04,1.75,0],0xe24121);
-  }
  }
  v.glow=gleam(0xff7716,7,0);v.glow.position.set(x,y+.78,z);
  const limit=88,p=new THREE.BufferGeometry(),pos=new Float32Array(limit*3);
@@ -101,6 +96,7 @@ const breezes=(()=>{
 })();
 const ventLamp=new THREE.PointLight(0xff6b17,0,13,1.7);scene.add(ventLamp);
 function drawCurrents(t){
+ drawFlyleaf(t);
  let flames=0,scraps=0,light=0;
  for(const v of currents){
   const {x,y,z}=v.site,k=currentStrength(v),idle=v.site===GRATE&&!k,visible=mode!=='title'&&(idle||k);

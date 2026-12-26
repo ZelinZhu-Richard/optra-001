@@ -105,6 +105,10 @@ function stepPlayer(dt) {
       if(trip.thermal>0){
         const warmth=ss(0,2.7,trip.thermal)*(1-ss(40,57,P.y-GRATE.y));
         A.hot=Math.max(A.hot,13*warmth);A.y=Math.max(A.hot+A.lift,A.y);
+        // At Flyleaf the rising air shelters the wing inside the plume.
+        // The full crosswind returns progressively as the column thins.
+        const gust=1-.74*warmth;
+        A.x*=gust;A.z*=gust;
       }
       windForce(dt,A);catchReflection(A);beatLift(A);
       if(inChoir())choirLift(dt,A,wl);

@@ -134,7 +134,7 @@ function chartLegend(){
  atlasCanvas.setAttribute('aria-label',chartView.limit===CHARTX?'Sea chart of the Tide Post':'Map of Mount Quire');
  show('clearPin',!flights&&!!pin);
  show('boardBox',flights);
- setText('pinHelp',flights?'Choose a lit address for your flight.':pin?pin.title+'  ·  '+pin.detail:'Tap the map to mark a spot. Use + to zoom.');
+ setText('pinHelp',flights?'Choose a lit address for your flight.':pin?pin.title+'  ·  '+pin.detail:padUI?'Y to mark a spot · LT / RT to zoom':'Tap the map to mark a spot. Use + to zoom.');
  if(flights){flightLegend();return;}
  if(currentLayer==='sea'){tideLegend();return;}
  let heading=niceRegion(),mission='',rows='';
@@ -234,17 +234,19 @@ atlasCanvas.addEventListener('pointerup',e=>{
  tapChart((e.clientX-r.x)/r.width,(e.clientY-r.y)/r.height,e.shiftKey);
 });
 atlasCanvas.addEventListener('lostpointercapture',()=>{mapPress=null;});
+function moveChartCross(direction,precise){
+ const [dx,dz]=({up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]})[direction]||[0,0];
+ const q=mapCursor||chartView,k=(precise?2:12)/chartView.zoom;
+ const bound=currentLayer==='sea'?TIDE_LIMIT-2:226;
+ mapCursor={x:clamp(q.x+k*dx,-bound,bound),z:clamp(q.z+k*dz,-bound,bound)};
+ const p=chartView.toPaper(mapCursor.x,mapCursor.z);
+ if(p.some(u=>u<.05||u>.95))chartView=frameMap(chartView.zoom,mapCursor.x,mapCursor.z);
+ chart();setText('pinHelp',padUI?'D-pad to move · RB for fine steps · A to pin · B to cancel':'Arrows move the cross. Enter pins it.');
+}
 atlasCanvas.addEventListener('keydown',e=>{
  const code=e.code;if(e.ctrlKey||e.altKey||e.metaKey||currentLayer==='air')return;
- const go={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[code];
- if(go){
-   const q=mapCursor||chartView,k=(e.shiftKey?2:12)/chartView.zoom;
-   const bound=currentLayer==='sea'?TIDE_LIMIT-2:226;
-   mapCursor={x:clamp(q.x+k*go[0],-bound,bound),z:clamp(q.z+k*go[1],-bound,bound)};
-   const p=chartView.toPaper(mapCursor.x,mapCursor.z);
-   if(p.some(u=>u<.05||u>.95))chartView=frameMap(chartView.zoom,mapCursor.x,mapCursor.z);
-   chart();setText('pinHelp','Arrows move the cross. Enter pins it.');
- }else if(code==='Enter'||code==='Space'){
+ const go={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[code];
+ if(go)moveChartCross(go,e.shiftKey);else if(code==='Enter'||code==='Space'){
     const q=mapCursor||chartView;mapCursor=null;
     tapChart(...chartView.toPaper(q.x,q.z),true);
  }else if(code==='Equal'||code==='Minus')setChartZoom(code==='Equal'?1:-1);

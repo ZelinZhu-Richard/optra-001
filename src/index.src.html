@@ -6,11 +6,20 @@
 <meta name="description" content="Fly a letter across a handmade island of paper. Carry the light to Mount Quire. Every journey draws its own map.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#142b37">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Deckle · The Last Light">
+<meta property="og:description" content="Light a match and fly a letter. Carry the last light to the summit of an island folded from paper.">
+<meta property="og:image" content="https://raw.githubusercontent.com/ZelinZhu-Richard/optra-001/v1.0.0/cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="Tuck, a paper courier in a red scarf, looks toward the lamp on Mount Quire.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c74428'/%3E%3Cpath d='M3 17L29 6 18 27 14 19 24 10 11 18Z' fill='%23fff6d7'/%3E%3C/svg%3E">
 <style>/*STYLES*/</style>
 </head>
-<body>
-<div id="view" role="img" aria-label="A folded paper island with a lamp above the clouds"></div>
+<body class="folding">
+<div id="view" role="img" aria-label="A folded paper island with a lamp above the clouds"><div id="firstPrint"></div></div>
 <div id="lens"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol viewBox="0 0 24 24" id="iPlane"><path fill="currentColor" stroke="none" d="M1 11 23 2l-8 20-4-8 8-8-10 7zM9.8 15.5l1.8 3.2-2.3 2z"/></symbol>
@@ -36,6 +45,9 @@
     <h1>Deckle</h1>
     <div class="sub"><i></i>THE LAST LIGHT<i></i></div>
     <div class="menuChoices">
+      <noscript><style>.menuChoices button,#slowNote{display:none!important}</style><p class="noGraphics">Enable JavaScript to play Deckle.</p></noscript>
+      <p id="slowNote">Still waiting? Open Deckle directly in a browser with JavaScript and WebGL 2 enabled.</p>
+      <p hidden class="noGraphics" id="bootMessage" role="alert"></p>
       <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
       <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
       <button class="secondary" id="guide"><svg><use href="#iBook"/></svg>How to play</button>
@@ -43,16 +55,75 @@
   </div>
   <div class="foot">
     <div id="weather"><svg><use href="#iWind"/></svg><div><b id="weatherPlace">Flyleaf Beach</b><small id="weatherWord"></small></div></div>
+    <div id="padLegend"><b>A</b> Choose &nbsp; <b>B</b> Back &nbsp; <b>✛</b> Move</div>
     <div class="utilities"><button class="round" id="titleFiles" title="Saved journeys" aria-label="Saved journeys"><svg><use href="#iFiles"/></svg></button><button class="round" id="titleSound" aria-label="Mute sound"><svg><use href="#iSound"/></svg></button><button class="round" id="fullscreen" aria-label="Toggle fullscreen"><svg><use href="#iSize"/></svg></button></div>
   </div>
 </section>
-<dialog id="info" class="sheet">
+<dialog id="info" class="sheet" aria-label="Field guide">
   <button id="closeInfo" class="round" aria-label="Close"><svg><use href="#iX"/></svg></button>
   <div id="how">
-    <div class="cap">Field guide</div><h2>How to play</h2>
-    <p>You’re Tuck, the island courier. Light the lamp atop Mount Quire. Any way up will do.</p>
-    <dl class="keys" id="keysA"></dl>
-    <p class="fine">Climb by pushing against a wall. Rest to refill your stamina. Fire lifts a glider, but scorches paper. Take shelter in rain to strike a match. Open the map to find lost mail or challenge the three guardians in Duels.</p>
+    <div class="primer">
+      <figure class="firstPrint">
+       <svg viewBox="0 0 300 408" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Tuck flies the red scarf over the firs of Mount Quire">
+        <defs>
+          <linearGradient id="dawnWash" x1="0" y1="1" x2=".24" y2="0"><stop stop-color="#ffc066"/><stop offset=".52" stop-color="#ffdda0"/><stop offset="1" stop-color="#e58b57"/></linearGradient>
+          <path id="guideFir" d="M0 0h2L1-21l9 5-5-12 4 3-6-16 5 4-7-22-5 20 2-2-7 16 5-3-7 14 10-8Z"/>
+          <path id="foldBird" d="M-16 0 0 4 14-4 4 7 1 12-3 7Z"/>
+          <g id="guideHome"><path fill="#ffe7a4" d="M-7 0v-12l7-7 7 7V0Z"/><path d="M7 0v-12l8-1v12Z" fill="#a64325"/><path d="m-10-10 9-12 9 11-7-3-2-4-6 7ZM-1-22h10l9 11-10 1Z" fill="#783926"/><path d="M-4-3v-6h3v6Zm7-1v-6h2v6Z" fill="#b25727"/></g>
+        </defs>
+        <path d="M0 0H300V408H0Z" fill="url(#dawnWash)"/>
+        <circle cx="213" cy="87" r="62" fill="#fff6c3"/>
+        <path fill="#ffe9b4" d="M0 91h49l10 3h16l15 3H0Zm171-33 18-4h27l14-3h70v7Zm34 8 12-2h52l13 2Zm-171 62 42-4h47l18 4Zm-54 6 20-4h53l17 4Z"/>
+        <path d="m0 145 45-26 24 7 31-6 33 22 14-9 18 4 74-36 37 17 25-11v110H0" fill="#e39a58"/>
+        <path d="m0 147 32-4 43 18 36-17 59-5 36 13 46-15 48-14v166H0Z" fill="#b67554"/>
+        <path fill="#985c47" d="m29 255 10-45 17-4 8-48 34-2 6-36h21l8-32h40l9 33h16l12 41h29l3 20 35 6 28 92H12Z"/>
+        <path fill="#703d37" d="m143 87 24 8-10 23 23 5-3 15 18 16-6 30 21 26h-96l23-44-11-20 18-28-6-15Z"/>
+        <path fill="#f5cf86" d="m133 88 18-3 22 3-6 6-12-4-8 4-5-3-6 4Zm-30 32 21-3 45 6-34-.3-7 4-9-4-16 3Zm-39 38 94-5 49 6-88-1-18 4-8-2-29 2Z"/>
+        <path fill="#693334" d="M139 87V69h3v18Zm22 0V69h3v18Zm-11-31V29h2v28Z"/>
+        <path fill="#c5391f" d="M128 72l14-9 9-12 7 11 18 10Zm24-41h18l8 5-10 1 4 5-20-5Z"/>
+        <path fill="#f8b24c" d="m130 71 44 1-5 3h-35Z"/>
+        <path fill="#fffbd4" d="m151 66 2 10 8 2-8 2-2 10-3-10-8-2 8-2Z"/>
+        <path fill="#fee4a5" d="m93 111 60 1-40 4H53Zm70 25 47-3 16 2 56 1-106 3Zm-46 34 80-4 27 6h-98Z"/>
+        <path d="m0 186 64-21 36 12 39 35 38-15 47 4 76-45v199H0Z" fill="#697052"/>
+        <path fill="#3c5546" d="m0 171 34 15 39 40 64 11 71 10 39-46 54-25v152H0Z"/>
+        <g fill="#375448"><use href="#guideFir" transform="translate(11 182) scale(.87)"/><use href="#guideFir" transform="translate(34 190) scale(1.17)"/><use href="#guideFir" transform="translate(53 207) scale(.75)"/><use href="#guideFir" transform="translate(258 217) scale(.67)"/><use href="#guideFir" transform="translate(293 188) scale(.8)"/></g>
+        <path fill="#528375" d="m0 231 78-18 35 17 47-12 39-1 35-17 54-6 23 22v112L0 344Z"/>
+        <path fill="#e6a854" d="m52 320 49-46 92-29-17-15 49-13-10-5 28-4-18 5 7 5-43 12 24 17-94 36-29 41Z"/>
+        <use href="#guideHome" transform="translate(237 219) scale(.94)"/><use href="#guideHome" transform="translate(267 213) scale(1.24)"/><use href="#guideHome" transform="translate(208 234) scale(1.42)"/>
+        <path fill="#264640" d="m0 222 56 30 53-16 10 10 30 2 20 31 49-22 38 23 44 3v127H0Z"/>
+        <g fill="#152f34"><use href="#guideFir" transform="translate(21 329) scale(1.9)"/><use href="#guideFir" transform="translate(47 342) scale(1.73)"/><use href="#guideFir" transform="translate(275 351) scale(1.62)"/><use href="#guideFir" transform="translate(257 341) scale(1.2)"/><use href="#guideFir" transform="translate(288 294) scale(1.04)"/><use href="#guideFir" transform="translate(81 364) scale(1.22)"/><path d="m0 295 91 33 56 9 63-8 47-25 43-7v111H0Z"/></g>
+        <g fill="#fff6bf"><use href="#foldBird" transform="translate(244 128) scale(.56) rotate(-18)"/><use href="#foldBird" transform="translate(267 114) scale(.32) rotate(-27)"/><use href="#foldBird" transform="translate(63 91) scale(.41) rotate(15)"/></g>
+        <path d="M51 347q98-2 123-37c31-45-31-32-44-13s20 23 26-17" fill="none" stroke="#ffcb6b" stroke-width="2.3" stroke-dasharray="6 6"/>
+        <g transform="translate(141 213) rotate(-13)">
+         <path d="m-64-8 46 43M63-6 17 34M-29-13-13 38m49-44-22 43" stroke="#ffe9b0" stroke-width="2.4" fill="none"/>
+         <path fill="#ffefb4" d="m-84 4 19-45 43-22 39 3 45 14 29 46-50-14-62-1Z"/>
+         <path fill="#eac479" d="m-85 3 44-51-17 36ZM-61-10l38-53-13 43ZM-21-15l38-45-8 44ZM28-16l6-38 22 43ZM63-10 62-46 91 0Z"/>
+         <path fill="none" stroke="#c73c21" stroke-width="4.8" stroke-dasharray="9 9" d="m-80 0 59-17 64 1 42 12"/>
+         <path d="M-10 55 2 73l4-16 6 26 8-3-4-38Z" fill="#302739"/>
+         <path fill="#e4491d" d="M9 78h13l4 7-12 1Zm-14-8h12v8H-8Z"/>
+         <path fill="#1c3954" d="M-18 31 0 11l19 22 9 26-42 2Z"/>
+         <path fill="#a7341e" d="M-10 19-7-1 8-3l8 20Z"/>
+         <path fill="#fff2c9" d="M-20 2 1-23 21 3Z"/>
+         <path fill="#f35a1b" d="m-9 18 35-9L49 30l46 5-34 13-46-23-23 4Z"/>
+         <path fill="#af2919" d="m21 19 36 18 39-2-36 14Z"/>
+         <path fill="#f5db9a" d="M-13 26H9v17h-22Z"/><path fill="#fffcd1" d="M-13 26H9L-2 36Z"/><circle cx="-2" cy="34" r="3.6" fill="#d1391a"/>
+        </g>
+        <path stroke="#f9d89c" stroke-width="1.5" fill="none" d="M9 9h282v390H9Z"/>
+       </svg>
+       <figcaption>Flyleaf Beach</figcaption>
+      </figure>
+      <div class="primerText">
+        <div class="cap">Field guide</div><h2 id="primerTitle">How to play</h2>
+        <div id="steps">
+          <p>You’re Tuck, the island courier. Light the lamp on Mount Quire. Any way up will do.</p>
+          <h3>Your first flight</h3>
+          <dl class="keys" id="takeoff"></dl>
+          <p class="fine">Push against a wall to climb. Rest to refill your stamina. Shelter under a roof to strike a match in the rain.</p>
+        </div>
+        <div id="fieldControls" hidden><dl class="keys" id="keysA"></dl></div>
+        <button id="turnGuide" type="button" aria-controls="fieldControls" aria-expanded="false">All controls</button>
+      </div>
+    </div>
   </div>
   <div id="racing">
     <div class="cap" id="fDay"></div><h2>Daily ascent</h2>
@@ -92,7 +163,7 @@
 </div>
 <div id="fade" aria-hidden="true"></div>
 <div id="helper" hidden>
- <div id="objective"></div><div id="marker"><i></i><span></span></div>
+ <div id="objective"></div><div id="marker"><i></i><button id="faceMarker" tabindex="-1" type="button" aria-keyshortcuts="G" aria-label="Look toward the marker" hidden></button><span></span></div>
  <div id="region"></div><div id="taskHint"></div>
  <button class="round" id="mapButton" aria-label="Map and mail"><svg><use href="#iMap"/></svg></button>
  <button id="trialStop" hidden>Leave trial</button>
@@ -131,8 +202,11 @@
 </section>
 <section id="pause" class="over" hidden role="dialog" aria-label="Paused">
  <div class="sheet journal">
+   <div class="journalHead">
    <div class="row spread"><div class="cap" id="pauseTitle">Adventure</div><button class="go" id="resume">Resume <svg><use href="#iArrow"/></svg></button></div>
    <nav aria-label="Journal"><button data-tab="atlas">Map</button><button data-tab="mail">Letters</button><button data-tab="trials">Trials</button><button data-tab="duels">Duels</button><button data-tab="settings">Settings</button></nav>
+   </div>
+   <div id="pages" tabindex="0" role="region" aria-label="Journal page">
    <div id="atlas" class="tab">
     <div class="mapCol">
      <div class="mapWrap">
@@ -171,11 +245,14 @@
        <option value="speed">Performance</option>
       </select></label>
       <button id="mute" class="alt">Mute sound</button><button class="alt" id="motion"></button>
+      <button class="alt" id="aurora" hidden>Northern lights</button>
       <button class="alt" id="touchToggle"></button><button class="alt" id="photo">Photo mode</button>
       <button class="alt" id="saveFiles">Saved journeys</button>
      </div>
     </div></div>
    <div class="row spread bottom"><button id="home" class="alt">Save &amp; quit</button><button id="again" class="alt" hidden>My postcard</button><button id="replay" class="alt" hidden>Replay festival</button><button id="restart" class="alt">Start over</button></div>
+   </div>
+   <div id="pageMark" hidden aria-hidden="true"><i></i></div>
  </div>
 </section>
 <section hidden id="duelPanel" role="dialog" aria-label="The storm letters">
@@ -297,9 +374,25 @@
 <script>
 (() => {
 'use strict';
-const dead = m => {const b=document.getElementById('beginText');b.textContent=m;};
-if (!window.THREE) { dead('Unable to load 3D graphics'); return; }
+const dead = message => {
+ const note=document.getElementById('bootMessage');
+ note.textContent=message;note.hidden=false;
+ document.body.classList.add('noRenderer');
+};
+function startIsland(){
+ if(!window.THREE){dead('The renderer could not start. Please reload Deckle.');return;}
 /*SOURCE*/
+}
+// Give the browser a chance to paint the cover before compiling shaders.
+let started=false;
+function unfold(){
+ if(started)return;
+ started=true;
+ try{startIsland();}
+ catch(error){dead('The island could not open. Try reloading Deckle in a browser with WebGL 2.');console.error(error);}
+}
+requestAnimationFrame(()=>setTimeout(unfold,0));
+setTimeout(unfold,330);
 })();
 </script>
 </body>

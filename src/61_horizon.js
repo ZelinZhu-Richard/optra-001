@@ -1,10 +1,12 @@
 /* The cloud bank is drawn in the sky dome. Each layer has a sharp lit lip and a wash of shadow beneath. */
+const polarInk=skyDome.material.uniforms.uPolar={value:0};
+ const polarClock=skyDome.material.uniforms.uPolarTime={value:0};
 skyDome.material.uniforms.uHaze={value:scene.fog.color};
 skyDome.material.fragmentShader = `
 varying vec3 v;
 uniform vec3 uSky0,uSky1,uSky2,uSun,uSunCol,uHaze;
 uniform sampler2D uNoise;
-uniform float uTime,uDusk;
+uniform float uTime,uDusk,uPolar,uPolarTime;
 float grain(vec2 p){return texture2D(uNoise,p).g;}
 void main(){
  vec3 d=normalize(v);float a=atan(d.z,d.x),y=d.y;
@@ -42,6 +44,35 @@ void main(){
  }
  vec2 g=vec2(a*65.,y*78.);vec2 id=floor(g),f=fract(g)-.5;float h=fract(sin(dot(id,vec2(41.3,289.1)))*43758.5);
  c+=step(.958,h)*(1.-smoothstep(.025,.107,length(f)))*dusk*smoothstep(.05,.3,y)*(.7+.3*sin(uTime+86.*h));
+ if(uPolar>.001 && y>.013){
+    // Two curtains share the pole but not a frequency. Coordinates wrap at
+    // the longitude seam, with thin rays above an unbroken wet-ink edge.
+    float az=a*.159154943+.5;
+    float phase=uPolarTime*.064;
+    vec3 lightInk=vec3(0.);
+    for(int n=0;n<2;n++){
+       float j=float(n),b=az+.0016*phase*(1.-j*1.69)+j*.317;
+       float bend=sin(6.2831853*b*4.+phase*.42)+.676*sin(6.2831853*b*7.+phase*.792);
+       float line=.174+j*.127+.051*bend+.043*sin(6.2831853*b*10.+bend+phase*.321);
+       float fluted=b+(y-line)*.017*sin(a*8.+j*7.)+.0038*bend;
+       float z=y-line;
+       float fibre=grain(vec2(fluted*14.,j*.593+.31+.0052*phase));
+       float dye=grain(vec2(fluted*5.,j*.239+.161+.017*phase));
+       float gauze=grain(vec2(fluted*44.,j*.481+.73+.004*phase));
+       float r=smoothstep(-.016,.018,z)*exp(-max(0.,z)*(7.11+4.*fibre));
+       float falloff=exp(-abs(z)*28.9)+.28*exp(-abs(z)*7.);
+       float arc=r*(.286+fibre*.831+gauze*.481)+.216*falloff;
+       vec3 ink=mix(vec3(.018,.84,.651),vec3(.092,.236,.916),smoothstep(.012,.251,z));
+       ink=mix(ink,vec3(.714,.121,.411),clamp(j*.235+z*1.79,0.,.73));
+       lightInk+=ink*arc*smoothstep(.08,.842,dye)*(.77-.12*j);
+    }
+    vec2 cell=vec2(az*418.,y*71.);vec2 km=floor(cell);
+    float star=fract(sin(dot(km,vec2(137.17,53.98)))*7313.953);
+    vec2 spark=fract(cell)-.5;
+    float shimmer=smoothstep(.972,1.,star)*(.714+.27*cos(uPolarTime*1.82+star*436.));
+    vec3 extra=vec3(1.28,1.41,2.13)*shimmer*(1.-smoothstep(.015,.112,length(spark)));
+    c+=uPolar*(lightInk+extra)*smoothstep(.029,.13,y)*(1.-smoothstep(.73,.94,y));
+ }
  c+=(texture2D(uNoise,vec2(a*6.047887837,y*9.)).r-.5)*.015;
  // Match the sea's far colour. From high up the edge of the water
  // mesh drops below the horizon, so let the haze follow the eye height.

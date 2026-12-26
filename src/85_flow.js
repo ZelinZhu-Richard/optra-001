@@ -15,7 +15,7 @@ function clearHands(){
  for(const b of document.querySelectorAll('#pads button'))b.classList.remove('dn');
 }
 function switchTo(next){
- mode=next;switchCallView(next);
+ mode=next;CAM.bearing=null;switchCallView(next);
  if(next!=='play'){
    stitchAim.root.visible=false;stitchAim.weight=0;stitchAim.frame=null;handCamera.released=-10;
  }
@@ -24,7 +24,7 @@ function switchTo(next){
  show('duelPanel',['duelReady','duelPause','duelResult'].includes(next));
  for(const [name,element] of Object.entries(screens))show(element,name===next);
  show('capturePhoto',next==='photo');show('hud',next==='play'||next==='duel');show('helper',next==='play');
- for(const e of ['bars','captions','skipScene'])show(e,isFilm());
+ for(const e of ['bars','captions','skipScene'])show(e,isFilm()||next==='dispatch');
  show('trialStop',trip.trial>=0);show('mapButton',trip.trial<0);
  if(next!=='play'){clearHands();if(next!=='delivery')releaseMouse();}
  if(next!=='play'&&next!=='photo')silenceWeather();
@@ -43,8 +43,12 @@ function syncOptions(){
  setText('mute',muted?'Sound off':'Sound on');$('mute').setAttribute('aria-pressed',String(!muted));
  setText('motion',CALM?'Reduced motion on':'Reduced motion off');
  $('motion').setAttribute('aria-pressed',String(CALM));document.body.classList.toggle('calm',CALM);
- setText('touchToggle',touchUI?'Touch controls on':'Touch controls off');
- $('touchToggle').setAttribute('aria-pressed',String(touchUI));$('look').value=lookSpeed;
+ const touchPreference=padUI?controller.touch:touchUI;
+ setText('touchToggle',touchPreference?'Touch controls on':'Touch controls off');
+ $('touchToggle').setAttribute('aria-pressed',String(touchPreference));$('look').value=lookSpeed;
+ show('aurora',tideOpen()&&ringing('hush'));
+ setText('aurora',journal.sea.aurora?'Northern lights on':'Northern lights off');
+ $('aurora').setAttribute('aria-pressed',String(!!journal.sea.aurora));
  show('photo',isAdventure());show('saveFiles',isAdventure());
 }
 function toggleAudio(){setMuted(!muted);store.set('deckle-muted',muted);syncOptions();if(!muted&&mode==='title'){startSound();sfx('pick');}}
@@ -63,10 +67,11 @@ function goHome(){
  growth.fill(1);drawPlants(true);printPage();refreshTitle();
 }
 function prepScene(){
+ skyPost.reset();
  clearHands();resetGuidance();handCamera.released=-10;stitchAim.weight=0;BITS.length=smokes.length=0;fallLeaves.clear();
  POSE.ph=POSE.cph=POSE.sq=0;for(const k of jointKeys)POSE.a[k]=0;
  letter.roll=letter.pitch=0;scarf.dir=.41;scarf.fall=-.27;
- Object.assign(CAM,{cliff:0,tx:P.x,ty:P.y+1.4,tz:P.z,yaw:P.yaw,pitch:trip.trial===1?-.43:trip.trial<0&&horiz(P,GRATE)<14?.125:-.16,dist:6.6,want:6.6,idle:0,fov:58});
+ Object.assign(CAM,{cliff:0,silver:0,flyleaf:trip.trial<0&&horiz(P,GRATE)<7&&P.z>185?1:0,tx:P.x,ty:P.y+1.4,tz:P.z,yaw:P.yaw,pitch:trip.trial===1?-.43:trip.trial<0&&horiz(P,GRATE)<14?.125:-.16,dist:6.6,want:6.6,idle:0,fov:58});
  if(trip.trial===2){CAM.pitch=.53;CAM.want=3.25;CAM.dist=3.25;}
  camera.clearViewOffset();camera.fov=58;camera.updateProjectionMatrix();
  IN.cam=CAM.yaw;letter.open=+(P.state==='glide');growth.fill(1);printPage();drawPlants(true);paintState(1);
@@ -83,7 +88,9 @@ function begin(cont=false,kind='adventure',legacy=false){
  arriveOnIsland(kind,s);
 }
 function arriveOnIsland(kind,s){
- trip.kind=kind;prepScene();switchTo('play');saveRun();grabMouse();
+ trip.kind=kind;prepScene();switchTo('play');saveRun();
+ if(!s&&isAdventure()&&!CALM&&trip.trial<0)startDispatch();
+ grabMouse();
  if(isAdventure()&&festivalReady()&&!journal.seen)pendingFestival=1.2;
  else if(isAdventure()&&saveDesk.recovered)say('Your last safe copy was restored.',5);
  else if(s&&!nearLaunch())say((s.day===DAY.key?'Welcome back to ':'A new wind at ')+niceRegion()+'.',3);
@@ -165,6 +172,7 @@ function filmBeat(dt){
  cinemaCamera();draw(dt);
 }
 function finishFilm(){
+ if(mode==='dispatch'){finishDispatch();return;}
  if(mode==='delivery'){
    foldProgress(waking,1);waking=null;saveRun();
    if(festivalReady()&&!journal.seen){startFilm('festival');return;}
@@ -203,6 +211,10 @@ function backToIsland(){
 function enterPhoto(){
  if(!isAdventure()||!['play','pause'].includes(mode))return;
  photoOrigin=mode;photoCam={...CAM};
+ if(onLibrary()){
+   const yaw=passage.body.yaw;
+   Object.assign(CAM,{yaw:yaw+1.892,pitch:-.21,want:107,dist:107});
+ }
  switchTo('photo');if(AC)AC.suspend();
 }
 function exitPhoto(){
@@ -232,8 +244,16 @@ $('cancelNew').onclick=()=>$('restartAsk').close();
 $('confirmNew').onclick=()=>{$('restartAsk').close();begin(false);};
 $('mute').onclick=$('titleSound').onclick=toggleAudio;
 $('look').oninput=e=>{lookSpeed=+e.target.value;store.set('deckle-look',lookSpeed);};
+$('aurora').onclick=()=>{
+   if(!ringing('hush')||!tideOpen())return;
+   journal.sea.aurora=!journal.sea.aurora;syncOptions();saveRun();
+   if(mode==='pause')draw(0);
+};
 $('motion').onclick=()=>{CALM=!CALM;store.set('deckle-calm',CALM);syncOptions();};
-$('touchToggle').onclick=()=>{setTouch(!touchUI);store.set('deckle-touch',touchUI);syncOptions();};
+$('touchToggle').onclick=()=>{
+ if(padUI)controller.touch=!controller.touch;else setTouch(!touchUI);
+ store.set('deckle-touch',padUI?controller.touch:touchUI);syncOptions();
+};
 $('photo').onclick=enterPhoto;$('exitPhoto').onclick=exitPhoto;$('capturePhoto').onclick=savePhoto;
 $('skipScene').onclick=finishFilm;$('savemap').onclick=exportCard;$('copy').onclick=copySummary;
 $('watchRoute').onclick=beginRouteFilm;$('postReturn').onclick=endRouteFilm;
@@ -244,11 +264,17 @@ $('raceOn').onclick=()=>{
  trip.armed=true;resume();
 };
 $('backFromRace').onclick=$('trialStop').onclick=leaveTrial;
-$('guide').onclick=()=>{show('how',true);show('racing',false);show('importOld',!saved()&&!!legacyAdventure());setText('goInfo','Got it');$('info').showModal();};
-$('daily').onclick=()=>{refreshTitle();show('how',false);show('importOld',false);show('racing',true);setText('goInfo','Start race');$('info').showModal();};
+function turnGuide(open){
+ show('steps',!open);show('fieldControls',open);setText('turnGuide',open?'Back to first flight':'All controls');
+ $('turnGuide').setAttribute('aria-expanded',String(open));
+ $('info').scrollTop=0;setText('primerTitle',open?'Controls':'How to play');
+}
+$('turnGuide').onclick=()=>turnGuide($('fieldControls').hidden);
+$('guide').onclick=()=>{$('info').classList.add('illustrated');$('info').setAttribute('aria-label','Field guide');turnGuide(false);show('how',true);show('racing',false);show('importOld',!saved()&&!!legacyAdventure());setText('goInfo',saved()?'Continue adventure':'Start adventure');$('info').showModal();$('info').scrollTop=0;};
+$('daily').onclick=()=>{$('info').classList.remove('illustrated');$('info').setAttribute('aria-label','Daily ascent');refreshTitle();show('how',false);show('importOld',false);show('racing',true);setText('goInfo','Start race');$('info').showModal();};
 $('importOld').onclick=()=>{$('info').close();begin(true,'adventure',true);};
 $('closeInfo').onclick=()=>$('info').close();
-$('goInfo').onclick=()=>{$('info').close();if(!$('racing').hidden)begin(false,'daily');};
+$('goInfo').onclick=()=>{$('info').close();if(!$('racing').hidden)begin(false,'daily');else begin(!!saved());};
 $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{show('fullscreen',false);}};
 if(!document.fullscreenEnabled)show('fullscreen',false);
 setInterval(()=>{if(mode==='title'&&DAY.key!==today().key)refreshTitle();},15000);

@@ -1,0 +1,213 @@
+/* The same buttons, dialogs and save confirmations work with three kinds of
+   input. Never send synthesized keyboard events, or bypass a confirmation. */
+const controller={index:-1,frame:freshPad(),last:0,probe:0,touch:false,blocked:false,quiet:false,aim:false};
+function padMode(on){
+ if(padUI===on)return;
+ padUI=on;
+ document.body.classList.toggle('pad-ui',on);
+ if(on){
+    controller.touch=touchUI;setTouch(false);releaseMouse();
+ }else{
+    controller.aim=false;controller.index=-1;controller.frame=freshPad();
+    for(const tag of ['cut','heavy'])letStrikeGo('pad-'+tag);
+    setTouch(controller.touch);
+ }
+ syncOptions();
+ const words=on?['Stick','A','X','Y','LB','B']:['WASD','Space','J','K','R','E'];
+ $('fenceKeys').querySelectorAll('kbd').forEach((k,i)=>k.textContent=words[i]);
+ const help=$('duelSheet').querySelector('.fightHow');
+ if(help&&duel)help.outerHTML=fightControls();
+ if(mode==='ferry')setText('airLeap',key('Space  ·  Open letter','Open letter'));
+ if(mode==='play')callKey='';
+}
+function stopController(pauseGame){
+ if(!padUI)return;
+ padMode(false);controller.probe=0;
+ if(!pauseGame)return;
+ if(mode==='play')pause('settings');
+ else if(mode==='duel')pauseDuel();
+ else if(mode==='ferry')holdFlight(true);
+ else if(mode==='duelReel')lostContestFocus();
+}
+function controllerMenu(){
+ return document.querySelector('dialog[open]')||(
+  mode==='callCard'?$('callCard'):
+  ['duelReady','duelPause','duelResult'].includes(mode)?$('duelPanel'):
+  mode==='photo'||mode==='route'||mode==='ferry'?null:
+  screens[mode]?$(screens[mode]):null);
+}
+function padFocus(node){
+ if(!node)return;
+ node.focus({preventScroll:true});
+ node.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+}
+function padTab(sign){
+ const tabs=[...$('pause').querySelectorAll('nav button:not([hidden])')];
+ const i=tabs.findIndex(b=>b.dataset.tab===openPage),next=tabs[(i+tabs.length+sign)%tabs.length];
+ if(next){next.click();padFocus(next);}
+}
+function controllerBack(root){
+ if(root.tagName==='DIALOG'){
+    if(root===$('files')&&filePending)$('fileCancel').click();
+    else root.close();
+ }else if(mode==='pause')resume();
+ else if(mode==='duelReady'||mode==='duelResult')leaveDuel(false);
+ else if(mode==='duelPause')resumeDuel();
+ else if(mode==='course')leaveTrial();
+ else if(mode==='callCard'){if(passage.card==='paused')playCall();else leaveCall();}
+ else if(mode==='end'||mode==='lastNote')backToIsland();
+}
+function scrollFromPad(el,h){
+ for(let box=el;box&&box!==document.body;box=box.parentElement){
+   if(box.scrollHeight<=box.clientHeight+2||!/auto|scroll/.test(getComputedStyle(box).overflowY))continue;
+   const y=box.scrollTop;box.scrollTop+=h;
+   if(y!==box.scrollTop)return;
+ }
+}
+function menuPad(root,f,dt,first){
+ const {tap,nav}=f,dialog=root.tagName==='DIALOG';
+ const focus=root.contains(document.activeElement)?document.activeElement:null;
+ const journalPage=!dialog&&mode==='pause';
+ const chartPage=journalPage&&openPage==='atlas';
+ if(!chartPage)controller.aim=false;
+ if(first&&!focus){
+   padFocus(mode==='title'&&!dialog?$('begin'):root.querySelector('button:not([disabled]):not([hidden])'));
+   return;
+ }
+ if(chartPage){
+   if(tap&(PAD.lt|PAD.rt)){setChartZoom(tap&PAD.rt?1:-1);return;}
+   if(currentLayer!=='air'&&(tap&PAD.y||controller.aim)){
+     if(tap&(PAD.b|PAD.menu|PAD.view)||tap&PAD.y&&controller.aim){
+        controller.aim=false;mapCursor=null;redrawChart();
+        padFocus($('pause').querySelector('[data-tab="atlas"]'));return;
+     }
+     if(!controller.aim){controller.aim=true;mapCursor={x:chartView.x,z:chartView.z};padFocus(atlasCanvas);}
+     if(tap&PAD.a){
+        const cursor=mapCursor;controller.aim=false;mapCursor=null;
+        if(cursor)tapChart(...chartView.toPaper(cursor.x,cursor.z),true);
+        padFocus($('pause').querySelector('[data-tab="atlas"]'));return;
+     }
+     if(tap&PAD.y||nav)moveChartCross(nav||'',!!(f.held&PAD.rb));
+     return;
+   }
+ }
+ if(tap&PAD.b||!dialog&&(tap&PAD.menu||journalPage&&tap&PAD.view)){
+    controllerBack(root);return;
+ }
+ if(journalPage&&tap&(PAD.lb|PAD.rb)){padTab(tap&PAD.rb?1:-1);return;}
+ if(f.ry){
+   const src=focus?.closest('#legend')|| (journalPage?$('pages'):focus||root);
+   scrollFromPad(src,padAim(f.ry)*Math.min(1150,innerHeight*1.45)*dt);
+ }
+ if(!nav&&!(tap&PAD.a))return;
+ const nodes=[...root.querySelectorAll('button:enabled,input[type=range]:enabled,select:enabled,summary')].filter(b=>b.getClientRects().length);
+ if(!nodes.length)return;
+ const from=nodes.indexOf(focus);
+ if(from<0){padFocus(nodes[0]);return;}
+ if(tap&PAD.a){
+   // Bring a scrolled-away selection back before acting on it.
+   const r=focus.getBoundingClientRect(),box=focus.closest('#legend')||(journalPage?$('pages'):root),area=box.getBoundingClientRect();
+   if(r.top>=area.bottom||r.bottom<=area.top||r.bottom<0||r.top>innerHeight){padFocus(focus);return;}
+   if(focus.tagName==='BUTTON'||focus.tagName==='SUMMARY')focus.click();
+   return;
+ }
+ if((nav==='left'||nav==='right')&&focus.matches('select,input[type=range]')){
+   const by=nav==='left'?-1:1;
+   if(focus.tagName==='SELECT')focus.selectedIndex=clamp(focus.selectedIndex+by,0,focus.options.length-1);
+   else focus.stepUp(by);
+   focus.dispatchEvent(new Event('input',{bubbles:true}));focus.dispatchEvent(new Event('change',{bubbles:true}));return;
+ }
+ const rects=nodes.map(b=>b.getBoundingClientRect());
+ const dest=padTarget(rects,from,nav);
+ if(dest!==from)padFocus(nodes[dest]);
+ else if(nav==='down'||nav==='up')scrollFromPad(focus,(nav==='down'?1:-1)*125);
+}
+const FENCE_PAD=[['cut',PAD.x|PAD.rb],['heavy',PAD.y|PAD.rt],['gale',PAD.lb|PAD.lt],['roll',PAD.a],['mend',PAD.b]];
+function useController(f,dt,first=false){
+ const {tap,held,lift}=f,close=tap&(PAD.menu|PAD.b),ok=tap&PAD.a;
+ const panel=controllerMenu();
+ if(panel){menuPad(panel,f,dt,first);return;}
+ if(mode==='dispatch'){if(close||ok||tap&PAD.view)finishDispatch();return;}
+ if(mode==='duelReel'){if(close||ok)finishCourtReel();return;}
+ if(mode==='tideCut'){if(close||ok)finishCut();return;}
+ if(isFilm()){if(close||ok)finishFilm();return;}
+ if(mode==='photo'){
+   if(close||tap&PAD.rs){exitPhoto();return;}
+   if(ok)savePhoto();
+   const album=onLibrary();
+   CAM.want=clamp(CAM.want*Math.exp(-f.y*dt*1.6),album?42:3,album?187:13);return;
+ }
+ if(mode==='route'){
+   if(close)endRouteFilm();
+   else if(ok)toggleReel();
+   else if(f.x)seekRoute(routeFilm.u+f.x*dt*.16);
+   return;
+ }
+ if(mode==='ferry'){
+   if(tap&PAD.b){finishFlight(false);return;}
+   if(ok&&!$('airLeap').hidden){finishFlight(true);return;}
+   if(tap&PAD.menu||ok)holdFlight(!voyage.paused);
+   if(tap&(PAD.x|PAD.rs))changeFlightView();
+   if(f.rx||f.ry){
+      voyage.pan-=padAim(f.rx)*dt*2.6;
+      voyage.lift=clamp(voyage.lift+padAim(f.ry)*dt*1.45,-.27,.89);
+      if(voyage.paused){voyage.snap=true;flyFrame(0);}
+   }
+   return;
+ }
+ if(mode==='duel'){
+    if(tap&(PAD.menu|PAD.view)){pauseDuel();return;}
+    for(const [name,mask] of FENCE_PAD){
+      if(tap&mask)requestStrike('pad-'+name,name);
+      if((lift&mask)&&!(held&mask))letStrikeGo('pad-'+name);
+    }
+    return;
+ }
+ if(mode!=='play')return;
+ if(tap&(PAD.menu|PAD.view)){pause(tap&PAD.view?'atlas':'settings');return;}
+ if(tap&PAD.rs){enterPhoto();return;}
+ if(tap&PAD.ls)faceMarker();
+ if(ok)IN.jump=1;
+ if(tap&PAD.x)IN.use=1;
+ if(tap&PAD.b)IN.drop=1;
+ if(tap&PAD.y)IN.grab=1;
+ if(tap&(PAD.lb|PAD.lt))IN[P.state==='glide'?'gust':'slash']=1;
+}
+function senseController(devices,now){
+ const dt=clamp((now-controller.last)*.001,0,.085);controller.last=now;
+ if(padUI){
+    const f=padFrame(controller.frame,devices[controller.index],now);
+    if(!f){stopController(true);return;}
+    if(controller.quiet){
+      if(f.held||f.used)return;
+      controller.quiet=false;
+    }
+    controller.frame=f;
+    useController(f,dt);return;
+ }
+ for(let i=0;i<devices.length;i++){
+   const f=padFrame(freshPad(),devices[i],now);
+   if(!f||!f.used)continue;
+   controller.frame=f;controller.index=i;controller.quiet=false;
+   padMode(true);
+   if(controllerMenu()){
+      // The first button on a newly connected pad only activates focus.
+      useController({...f,tap:0,nav:''},0,true);
+   }else useController(f,dt);
+   return;
+ }
+}
+function readController(now){
+ if(controller.blocked||now<controller.probe||!document.hasFocus())return;
+ if(typeof navigator.getGamepads!=='function'){controller.blocked=true;return;}
+ let devices;
+ try{devices=navigator.getGamepads();}catch{controller.blocked=true;return;}
+ controller.probe=padUI||devices.some(d=>d?.mapping==='standard')?0:now+640;
+ senseController(devices,now);
+}
+addEventListener('gamepadconnected',()=>{controller.probe=0;});
+addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===controller.index)stopController(true);});
+addEventListener('blur',()=>{controller.quiet=true;controller.frame=freshPad();});
+for(const event of ['pointerdown','keydown'])addEventListener(event,()=>{
+ if(padUI)stopController(false);
+},{capture:true});

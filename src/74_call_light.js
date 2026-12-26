@@ -23,7 +23,7 @@ const returningLight=(()=>{
  const bright=gleam(0xffb75d,12,.59);
  return t=>{
    const p=passage;
-   const show=p&&p.stage==='won'&&(mode==='tideCut'||mode==='callCard');
+   const show=p&&p.id!=='hush'&&p.stage==='won'&&(mode==='tideCut'||mode==='callCard');
    const dt=show?p.filmT:0;
    const q=show?p.post:null,a=q?.chimePivot||q?.optic||q?.roost||q;
    const valid=!!(show&&a&&dt>.27&&dt<6.21&&!CALM);

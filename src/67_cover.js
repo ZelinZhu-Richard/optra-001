@@ -83,7 +83,7 @@ const titleDust=(()=>{
 const keyLight=new THREE.DirectionalLight(0xffd196,0);keyLight.position.set(-2.5,4,3);scene.add(keyLight);
 const coverVector=new THREE.Vector3();
 function coverCamera(t){
- const a=camera.aspect,narrow=a<=.9&&innerHeight>=520;
+ const a=camera.aspect,narrow=a<=.9&&innerHeight>=375;
  const phase=CALM?0:t*.095;
  const yaw=-.48+Math.atan((narrow?.04:.31)*.4*a)+Math.sin(phase)*.018;
  camera.position.copy(titleEye);

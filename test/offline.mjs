@@ -5,10 +5,11 @@ const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(match=>ma
 assert.equal(scripts.length,2,'Three.js and Deckle must be inline');
 for(const s of scripts)new Function(s);
 const markup=html.split('<script>')[0],game=scripts.at(-1);
-assert.ok(!/\/\*(SOURCE|STYLES|THREE)\*\//.test(html));
+assert.ok(!/\/\*(SOURCE|STYLES|THREE|WIDE|TALL)\*\//.test(html));
+assert.equal((markup.match(/data:image\/jpeg;base64,/g)||[]).length,2);
 assert.ok(!/<(?:script|img|iframe|source|link)\b[^>]*(?:src|href)=["'](?!data:|#)/i.test(markup));
 assert.ok(!/url\(\s*['"]?(?!['"]|data:|#)/i.test(markup));
-assert.ok(!/(fetch\s*\(|XMLHttpRequest|WebSocket|import\s*\(|captureDesk|RECORDWALK|\.dev\/|Meet tarn)/.test(game));
+assert.ok(!/(fetch\s*\(|XMLHttpRequest|WebSocket|import\s*\(|captureDesk|window\.DECKLE|RECORDWALK|\.dev\/|Meet tarn)/.test(game));
 assert.ok(html.includes('The MIT License')&&html.includes('SIL OPEN FONT LICENSE'));
 assert.equal((markup.match(/data:font\/woff2;base64/g)||[]).length,5);
 const ids=[...markup.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);

@@ -74,7 +74,27 @@ function showRegion(dt){
  }
  $('region').classList.toggle('on',regionTime>1.55&&!isSailing());
 }
+let markerPoint=null;
+function faceMarker(){
+ const q=markerPoint;
+ if(!q||mode!=='play'||passage||trip.trial>=0||$('marker').hidden||insidePost()||wantsAim())return;
+ const d=Math.hypot(P.x-q.x,P.z-q.z);
+ if(d<.78)return;
+ const aim=Math.atan2(P.x-q.x,P.z-q.z),yaw=angDiff(aim,CAM.yaw);
+ const pitch=clamp(Math.atan2(q.y-P.y,d)-.12,-.68,.17);
+ CAM.bearing={yaw:CAM.yaw,pitch:CAM.pitch,dYaw:yaw,dPitch:pitch-CAM.pitch,t:0,span:CALM?.001:.33+Math.abs(yaw)*.139};
+ CAM.idle=0;
+}
+$('faceMarker').onclick=()=>{faceMarker();canvas.focus({preventScroll:true});};
+function easeBearing(dt){
+ const b=CAM.bearing;if(!b)return;
+ if(mode!=='play'||passage||wantsAim()||insidePost()){CAM.bearing=null;return;}
+ b.t+=dt;const u=ss(0,b.span,b.t);
+ CAM.yaw=b.yaw+b.dYaw*u;CAM.pitch=b.pitch+b.dPitch*u;CAM.idle=0;
+ if(b.t>=b.span)CAM.bearing=null;
+}
 function updateMarker(target,icon,dist){
+ markerPoint=target;
  const el=$('marker');el.hidden=!target||!Number.isFinite(dist)||dist<4||wantsAim();
  if(el.hidden)return;
  const w=innerWidth,h=innerHeight;
@@ -95,6 +115,12 @@ function updateMarker(target,icon,dist){
  else if(y<my||y>h-my)dir=y<my?0:180;
  else dir=null;
  x=clamp(x,mx,w-mx);y=clamp(y,my,h-(touchUI?Math.min(309,h*.52):176));
+ const side=(dir===-90||dir===90)&&!passage&&trip.trial<0&&!insidePost();
+ const face=$('faceMarker');face.hidden=!side;
+ if(side){
+   setText('faceMarker',padUI?'LS · Look':touchUI?'Look':'G · Look');
+   y=clamp(y,Math.min(105,h*.34),Math.max(96,h-(touchUI?Math.min(320,h*.55):185)));
+ }
  if(y<91&&Math.abs(x-w*.5)<133)y=91;
  el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
  if(guide&&dir===null&&dist<12){
@@ -156,6 +182,10 @@ function guidance(dt){
   if(station){
     target=null;cap=station.post.name;obj=station.name;
     call=sayKey('E','Visit',ringing(station.post.id)?'Play again':station.call);
+  }
+  else if(tideOpen()&&P.state==='ground'&&!libraryReady()&&horiz(P,northPost)<13&&P.y>northPost.h-1){
+    target=null;cap='Hushlight';obj=callCount()+' of 3 notes';
+    call=sayKey('M','Map','Find South Bell, Glasswake and the Rookery');
   }
   else if(isSailing()){
     cap=obj='';
@@ -295,14 +325,14 @@ let gustKey='';
 function drawFeathers(){
  const flying=P.state==='glide',n=maxGusts(),left=feathersLeft();
  const ready=left>0&&trip.tailwind<.11;
- const next=[n,left,+ready,+flying,+touchUI,+hasGift('seal'),P.state,+!!P.carry,+(P.match>0),+!!trip.cut].join('|');
+ const next=[n,left,+ready,+flying,+touchUI,+padUI,+hasGift('seal'),P.state,+!!P.carry,+(P.match>0),+!!trip.cut].join('|');
  if(gustKey===next)return;
  gustKey=next;
  const badge=$('feathers');
  show('feathers',n>0&&flying);
  if(n>0&&flying){
    const row=Array.from({length:n},(_,i)=>'<i class="'+(left>i?'charged':'spent')+'">'+sealDrawing(GUARDIANS[0])+'</i>').join('');
-   badge.innerHTML=row+(touchUI?'':`<b>${ready?'R · Tailwind':left?'Catching wind':'Land to refill'}</b>`);
+   badge.innerHTML=row+(touchUI?'':`<b>${ready?(padUI?'LB · Tailwind':'R · Tailwind'):left?'Catching wind':'Land to refill'}</b>`);
    badge.setAttribute('aria-label',left+' of '+n+' gusts left');
  }
  const ground=hasGift('seal')&&P.state==='ground'&&!P.carry&&P.match<=0;

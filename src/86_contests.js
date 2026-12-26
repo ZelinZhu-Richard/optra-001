@@ -116,7 +116,7 @@ function frameReel(dt){
    if(fold){
       const delta=at-fold.when;
       text=delta<-1.04?'Watch the ink.':delta<-.15?'Get ready to dodge '+fold.move.name+'.':
-          delta<.28?(touchUI?'Dodge '+fold.move.name+' now':fold.move.key+' + Space   ·   Dodge now'):hint;
+          delta<.28?(padUI?'A  ·  Dodge '+fold.move.name+' now':touchUI?'Dodge '+fold.move.name+' now':fold.move.key+' + Space   ·   Dodge now'):hint;
    }
    setText('duelReelLine',text);
    $('duelReelScrub').firstElementChild.style.transform='scaleX('+u+')';
@@ -135,8 +135,8 @@ function fightFrame(dt){
  if(mode!=='duel')return;
  const {d,tape}=duel;
  duel.accum+=dt;
- d.input.x=clamp((+down.has('r'))-(+down.has('l'))+stick.mx,-1,1);
- d.input.y=clamp((+down.has('f'))-(+down.has('b'))+stick.my,-1,1);
+ d.input.x=clamp((+down.has('r'))-(+down.has('l'))+stick.mx+controller.frame.x,-1,1);
+ d.input.y=clamp((+down.has('f'))-(+down.has('b'))+stick.my+controller.frame.y,-1,1);
  while(duel.accum>=DUEL_DT&&!d.outcome){
     duel.accum-=DUEL_DT;duelStep(d);takePicture(tape,d);
  }

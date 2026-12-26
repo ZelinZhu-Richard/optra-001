@@ -47,7 +47,7 @@ function openDuels(){
    <p class="fine">Your journey pauses while you fight. Earned abilities stay in this adventure and leave races and trials unchanged.</p>`;
 }
 function fightControls(){
- return `<dl class="fightHow">${(touchUI?
+ return `<dl class="fightHow">${(padUI?PAD_COMBAT:touchUI?
   [['Left stick','Move and circle'],['Dodge','Roll through a hit'],['Cut','Hold for a combo'],['Heavy','Crack the seal'],['Gust','Spend the blue bar'],['Mend','Use a patch']]:
   [['WASD','Move and circle'],['Space','Dodge through a hit'],['J / left click','Hold for a combo'],['K / right click','Heavy cut'],['R','Gust at full blue bar'],['E','Use a patch']])
   .map(([control,action])=>`<div><dt>${control}</dt><dd>${action}</dd></div>`).join('')}</dl>`;
@@ -65,7 +65,8 @@ function duelPaper(next){
  const first=duel.score?.first;
  const active=info||paused;
  const lore=info?card.intro:paused?'The island is waiting exactly where you left it.':won?(first?card.reply:'The guardian folds back into a letter. Your seal shines a little brighter.'):INK_MOVES[record.lastMove]?.advice||card.tip;
- const details=active?card.tip:won?card.power:record.punished&&SWORD_MOVES[record.punished]?
+ const instructions=key(card.power,card.power.replace('Press R','Tap Gust').replace('Press J','Tap Cut'));
+ const details=active?card.tip:won?instructions:record.punished&&SWORD_MOVES[record.punished]?
    'A committed move can’t be cancelled. Wait for the opening, then strike.':'Keep a patch for when the guardian is recovering. You can retry immediately.';
  const time=fmtRace(d.real);
  $('duelSheet').innerHTML=`<div class="row spread"><span class="cap">${top}</span>${info?'':`<span class="fightClock">${time}</span>`}</div>
@@ -87,7 +88,7 @@ function duelPaper(next){
 function firstFightHint(d){
  const {p,b}=d;
  const close=betweenDuelists(d)-d.card.radius<3.14;
- const roll=touchUI?'Dodge':'Space';
+ const roll=padUI?'A':touchUI?'Dodge':'Space';
  if(d.seals.some(q=>q.kind==='wave'&&!q.hit))
     return roll+'  ·  Roll through the moving ring';
  if(d.shots.length)return 'Move between the flying quills';
@@ -101,9 +102,9 @@ function firstFightHint(d){
    return roll+'  ·  Dodge as the bar fills';
  }
  if(b.state==='strike')return '';
- if(b.state==='change')return p.hp<69&&p.heals?(touchUI?'Mend now':'E  ·  Mend now'):'';
- if(!close)return touchUI?'Move toward the guardian':'W  ·  Move toward the guardian';
- if(!p.action&&b.state==='recover')return touchUI?'Hold Cut for a combo':'Hold J for a combo';
+ if(b.state==='change')return p.hp<69&&p.heals?(padUI?'B  ·  Mend now':touchUI?'Mend now':'E  ·  Mend now'):'';
+ if(!close)return padUI?'Stick  ·  Move toward the guardian':touchUI?'Move toward the guardian':'W  ·  Move toward the guardian';
+ if(!p.action&&b.state==='recover')return padUI?'Hold X for a combo':touchUI?'Hold Cut for a combo':'Hold J for a combo';
  return '';
 }
 function cutHud(d,t){
@@ -126,7 +127,7 @@ function cutHud(d,t){
  $('duelLens').classList.toggle('lowLife',p.hp<=30);
  $('duelBorder').style.opacity=CALM?0:sat(p.hurt*2.92);
  setText('blotCount',p.heals===1?'1 patch':p.heals+' patches');
- setText('gustText',p.ink>=100?(touchUI?'Gust ready':'R · Gust ready'):'Gust '+Math.floor(p.ink)+'%');
+ setText('gustText',p.ink>=100?(padUI?'LB · Gust ready':touchUI?'Gust ready':'R · Gust ready'):'Gust '+Math.floor(p.ink)+'%');
  setText('combatClock',fmtTime(d.real));
  const hasWind=b.state==='wind',open=b.state==='stagger',turning=b.state==='change';
  const active=hasWind||open||turning||b.state==='strike';
@@ -138,9 +139,9 @@ function cutHud(d,t){
    $('windRead').classList.toggle('fixed',hasWind&&b.duration-b.age<=Math.min(.53,b.duration*.5));
  }
  let hint=d.answerUntil>d.real?d.answer:'';
- if(open)hint=betweenDuelists(d)-card.radius<3.8?(touchUI?'Cut now':'J  ·  Finishing cut'):'Move close and cut';
+ if(open)hint=betweenDuelists(d)-card.radius<3.8?(padUI?'X  ·  Finishing cut':touchUI?'Cut now':'J  ·  Finishing cut'):'Move close and cut';
  else if(!hint&&d.real<8.62&&!journal.duels[card.id])hint=firstFightHint(d);
- else if(!hint&&!hasWind&&p.ink===100&&d.record.gales===0&&d.real<50)hint=touchUI?'Gust clears flying ink':'R  ·  Gust clears flying ink';
+ else if(!hint&&!hasWind&&p.ink===100&&d.record.gales===0&&d.real<50)hint=padUI?'LB  ·  Gust clears flying ink':touchUI?'Gust clears flying ink':'R  ·  Gust clears flying ink';
  setText('fenceTip',hint);show('fenceTip',!!hint);
  const event=d.events.findLast(e=>['block','hit','hurt','sealbreak','mend'].includes(e.type)&&t-e.t<.62);
  const popup=$('strokeNum');show('strokeNum',!!event&&!CALM);

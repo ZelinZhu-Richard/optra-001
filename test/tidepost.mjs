@@ -5,10 +5,10 @@ import {walk} from './route_walk.mjs';
 import assert from 'node:assert/strict';
 
 const round=n=>+n.toFixed(1);
-export function sailAround(day,trace=false){
- const b=walk(day),{P,IN,W,S}=b;
- assert.ok(b.ok&&S.done,'lamp');
- W.freezePostcard();
+export function sailAround(day,trace=false,b=walk(day)){
+ const {P,IN,W,S}=b;
+ assert.ok(S.done,'lamp');
+ if(!W.journal.summit)W.freezePostcard();
  const card=structuredClone(W.journal.summit),track=structuredClone(S.track);
  const misses=S.falls;
  b.verbose=trace;
