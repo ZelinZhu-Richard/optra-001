@@ -1,5 +1,20 @@
 # Inside Deckle
 
+## One thread, two paths
+
+Open **Postcards** and go back one card to **The Saffron run**. Pause near 7.1 seconds and press **T**. Two lines grow out of the courier. The white dots assume you keep the cable. The gold line assumes you open your glider. Step towards 7.7 seconds and watch the exit angle change. Press **Space** to test it.
+
+The [sample picture](saffron.png) opens on tick 856. A replay of its 66 bytes of controls reaches the third ring at tick 890, releases on the upswing at 943 and passes over the Dog-Ear. The compass on the [binding](src/61_gilding.js) points downwind.
+
+### How the line works
+
+* Every 1/120 s, the [cable solver](src/52_silk.js) moves the eye on the kite, winds the spool and computes the courier’s next free position. A slack cable cannot push. When the distance exceeds the new radius, the correction removes outward movement while keeping the tangential component. If this correction would exceed 38 m/s, the solver uses the intersection of the speed limit sphere and the cable sphere.
+* The [thread](src/74_silk.js) reaches from a bobbin on the wrist to the same moving pin. With slack, a bounded search fits the arc length of a parabola. The line turns gold while the courier is rising fast enough for a longer glide.
+* The two estimates use the same movement functions with no more steering. They advance the kite while holding the weather still. Across [32 comparisons](test/postcards.mjs) on this flight, the largest gap in 1.25 s was 6.25 cm rounded up. Changing controls or colliding can change the result.
+* Completing a route changes the [air field](src/52_slipstream.js). A cubic through five points gives direction. Distance to a nearby segment gives the strength and the correction back toward the centre. Wind sight, flight and loose paper read that field. A save keeps the restored routes and rechecks the moving anchor before resuming a swing.
+
+Run `npm run test:silk`. The pilot starts at each diamond on 365 forecasts and sends ordinary controls. In 2.19 it completed 1,095 chains, then flew 1,095 restored winds without steering. Each glide passed within a metre of the exit. The check covers travel from the marks. It does not test finding them.
+
 ## The picture you can play
 
 Open [the sample postcard](postcard.png) as an ordinary image. It shows a courier with a letter for a wing. Now download the original PNG, open **Postcards** in the game and drop the file on the scene. It's paused at tick 1,347, with a rise of 48 m. Rewind to the beginning. Take over before the match, leave it in the box and try the same jump.
@@ -14,11 +29,11 @@ The reader checks the edition, scene duration, packet bounds, checksum, stick ra
 
 Each [short flight](src/58_postcards.js) starts from the same staging and forecast in every copy of this edition. The ordinary [world tick](src/55_step.js) runs the courier at 120 Hz, loose paper at 60 Hz and the fire grid at 10 Hz. At each half second a [local rewind point](src/58_impression.js) keeps the mutable world. It preserves object identity on ropes and parcels, shares unchanged wind shadows, records altered fire cells and rebuilds the hot-air index without adding a tick of buoyancy.
 
-Revisiting a played interval requires at most 59 new steps after restoring a frame. Entering an unplayed interval simulates the missing stretch. Taking over saves the old path for comparison, cuts later snapshots and records the new controls. The camera follows the current geometry. Press **T** for [an ink layer](src/76_card_lens.js) projected through that same lens. It marks the nearest point on a moving trapezoid, samples the local airflow or traces the wave surface. Scenery effects such as individual falling leaves can vary. The simulation owns the score.
+Revisiting a played interval requires at most 59 new steps after restoring a frame. Entering an unplayed interval simulates the missing stretch. Taking over saves the old path for comparison, cuts later snapshots and records the new controls. The camera follows the current geometry. Press **T** for [an ink layer](src/76_card_lens.js) projected through that same lens. It marks the nearest point on a moving trapezoid, samples local airflow, traces the wave surface or compares two swing outcomes. Scenery effects such as individual falling leaves can vary. The simulation owns the score.
 
 ### Reproduce the difference
 
-Run `npm run test:cards` and `npm run test:rewind`. The latter makes 120 flights, changes direction or timing at 360 forks, then plays the new tapes linearly in a second copy of the island. The test compares 1,680 states, including fire fuel, heat, plume reach, the folded skiff and which wing caught a flock. The three built-in demonstrations occupy 60, 84 and 78 bytes respectively.
+Run `npm run test:cards` and `npm run test:rewind`. The latter makes 160 flights, changes direction or timing at 480 forks, then plays the new tapes linearly in a second copy of the island. The test compares 2,240 states, including fire fuel, heat, plume reach, the folded skiff, cable length and which wing caught a flock. The four built-in demonstrations occupy 60, 84, 78 and 66 bytes respectively.
 
 ## The Unsent
 

@@ -17,7 +17,7 @@ function frame(a){
     heron:f&&[scalars(f),f.meet,f.leads.map(q=>[q.page?.name,scalars(q)]),w.returnPost],
     plants:w.PLANTS.map(scalars),things:w.THINGS.map(v=>[scalars(v),v.b&&scalars(v)]),
     ropes:w.ROPES.map(scalars),letters:w.LETTERS,plumes:w.PL,cells:w.active(),
-    skiff:w.skiff,wick:w.LAMPWICK,
+    skiff:w.skiff,wick:w.LAMPWICK,line:w.lineRide,
     ...Object.fromEntries(['cHeat','cWet','cFire','cChar','cRest','cHot','cFuel','cReach','flag','LEE','scorched','groupOn'].map(k=>[k,hash(w[k])]))
  };
  return Object.fromEntries(Object.entries(picture).map(([k,v])=>[k,JSON.stringify(v)]));
@@ -30,15 +30,20 @@ function compare(a,expected){
     assert.fail(a.act.id+' frame '+a.tick+' '+key+' '+actual[key].slice(s,s+120)+' expected '+value.slice(s,s+120));
  }
 }
-test('The three pilots fly with real inputs on a fixed forecast and each earns three stamps',()=>{
- const [a,b,c]=acts.map((act,i)=>{
+test('All four pilots fly with real inputs on a fixed forecast and each earns three stamps',()=>{
+ const [a,b,c,d]=acts.map((act,i)=>{
     const v=w.makePostcard(i);assert.equal(w.trip.kind,'postcard');
     assert.equal(w.canChallenge(0),false);play(v);
-    assert.equal(v.score.stamps,3);return v.score;
+    assert.equal(v.score.stamps,3);
+    if(i===2)assert(w.isSailing());
+    assert.equal(w.journal.silk,0);
+    return v.score;
  });
  assert.equal(a.side,1);assert(a.contact>32&&a.contact<w.wingCall);
  assert(b.lift>12&&b.high>82&&b.high<84&&b.spark>142);
- assert(c.air>120&&c.air<125);assert(w.isSailing());
+ assert(c.air>120&&c.air<125);
+ assert(d.gold&&d.linked===3&&d.high>45&&d.speed>34);assert.equal(P.state,'glide');
+ w.makePostcard(0);assert.equal(w.canUseSilk(),false);assert.equal(w.trip.silk,false);
 });
 for(const [i,act] of acts.entries()){
  test(act.id+' seeks match linear simulation, including grid, parcels, log, bird and hull',()=>{
@@ -53,7 +58,7 @@ for(const [i,act] of acts.entries()){
  });
  test(act.id+' takeovers cut the future and recover the exact alternate route from controls alone',()=>{
     const a=w.makePostcard(i);play(a);
-    const t=[664,90,120][i];
+    const t=[664,90,120,123][i];
     a.seek(t);a.branch();
     assert.equal(a.ghost.start,t);assert.equal(a.ghost.end,act.length);assert.equal(a.farthest,t);
     assert(a.words.subarray(t).every(v=>v===0));
@@ -75,7 +80,7 @@ test('Signed analogue sticks and button edges survive single samples, 128 holds 
     const word=w.cardWord(x/15,y/15,true,true,true);
     assert.equal(w.cardAxis(word),x/15);assert.equal(w.cardAxis(word>>>5),y/15);assert.equal(word>>>10,7);
  }
- for(let i=0;i<3;i++){
+ for(let i=0;i<acts.length;i++){
     const a=w.makePostcard(i),n=a.act.length;
     const dense=Uint16Array.from({length:n},(_,k)=>w.cardWord(Math.sin(k*.6),Math.cos(k*1.53),k%2,k%3,k%5));
     const holds=Uint16Array.from({length:n},(_,k)=>k<256?12:k<384?1:k<395?34:k===395?18:k%2);
@@ -115,10 +120,47 @@ test('Bad lengths, unknown editions, bad checksums and forbidden controls fail c
     assert.equal(w.unpackCard(t.slice(0,i)),null);
  }
  const validCrc=bad=>{new DataView(bad.buffer).setUint32(bad.length-4,crc32(bad.slice(0,-4)));return bad;};
- for(const [i,v] of [[0,0],[2,33],[3,3],[4,1],[6,250],[7,255],[8,0],[8,255],[9,16],[10,2],[10,128]]){
+ for(const [i,v] of [[0,0],[2,33],[3,4],[4,1],[6,250],[7,255],[8,0],[8,255],[9,16],[10,2],[10,128]]){
     const bad=t.slice();bad[i]=v;
     if(i===6)bad[7]=9;
     assert.equal(w.unpackCard(validCrc(bad)),null);
  }
  for(const s of [null,'',';','a+','aa/','<script>','%2f','AAAA','a'.repeat(7000)])assert.equal(w.readCardCode(s),null);
+});
+
+test('A Saffron flight needs an unbroken chain, then a glide. Gold rewards the upswing',()=>{
+ const a=w.makePostcard(3);
+ a.seek(890);assert.equal(w.lineRide.mask,7);assert.equal(a.score.stamps,2);
+ a.drive(w.cardWord(0,0,true));
+ assert.equal(a.score.stamps,3);assert.equal(a.score.gold,undefined);
+ a.seek(130);assert.equal(w.lineRide.mask,0);assert.equal(STAT.silk,undefined);
+ assert.equal(a.score.linked,0);
+ const b=w.makePostcard(3);
+ b.seek(942);assert(w.sweetArc());b.advance();assert(b.score.gold);
+ b.seek(740);assert.equal(b.score.gold,undefined);
+ b.branch();while(b.tick<b.act.length)b.drive(w.cardWord(0,0,b.tick===942));
+ assert.equal(b.score.stamps,2);assert.equal(b.score.linked,2);
+ assert(!w.journal.silk);
+});
+test('Both projected arcs match an actual hands-off swing or glide to 10 cm at 1.25 s on Saffron',()=>{
+ const a=w.makePostcard(3),hold=new Float64Array(93),free=hold.slice();
+ const {IN}=w;
+ for(const t of [238,296,375,403,457,551,566,583,663,709,757,836,859,912,921,942]){
+    for(const open of [false,true]){
+       a.seek(t);
+       const old=frame(a),out=open?free:hold;
+       const lengths=w.silkForecast(hold,free);
+       assert.deepEqual(lengths,[93,93]);compare(a,old);
+       const q=w.cardImpression();
+       for(let k=1;k<=150;k++){
+          IN.x=IN.y=0;IN.jump=+(open&&k===1);IN.sprint=false;w.step();
+          if(k%5===0){
+             const j=k/5*3;
+             const d=Math.hypot(P.x-out[j],P.y+.86-out[j+1],P.z-out[j+2]);
+             assert(d<.1,'at '+t+' +'+k+' '+d+' m');
+          }
+       }
+       q.restore();compare(a,old);
+    }
+ }
 });

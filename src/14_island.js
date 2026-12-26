@@ -15,10 +15,11 @@ const under = (x, y, z) => { for (const s of SHELTER) if (y < s.y && groupOn[s.g
 }
 
 /* the Dog-Ear: a page the size of a cliff, one corner turned down */
-const DOGEAR = { x: 128, z: 86, yaw: -.75 };
+const DOGEAR = { x: 128, z: 86, yaw: -.75,
+  outline:[[-11.5,-1],[-10.4,19],[-5,27],[4,28],[10.8,17],[11.6,-1],[5.8,-1],[5,11.5],[0,17],[-4.8,12],[-6,-1]] };
 {
   const g = groundAt(DOGEAR.x, DOGEAR.z) - 1, S = STATIC.at(DOGEAR.x, g, DOGEAR.z, DOGEAR.yaw);
-  S.slab([[-11.5, -1], [-10.4, 19], [-5, 27], [4, 28], [10.8, 17], [11.6, -1], [5.8, -1], [5, 11.5], [0, 17], [-4.8, 12], [-6, -1]], 4.6, INK.rose, INK.plum);
+  S.slab(DOGEAR.outline, 4.6, 0xbd3534, INK.plum);
   S.plate([4, 28, 2.35], [10.8, 17, 2.35], [2.6, 17.4, 4.1], .25, INK.paper, INK.cream);
   DOGEAR.tabs = [[-9.6, 13, INK.gold], [-7.4, 21, INK.teal]].map(([u, v, c]) => [...S.T([u, v, 3]), c]);
   DOGEAR.hang = S.T([0, 16.9, 0]); DOGEAR.y = g; DOGEAR.top = S.T([0, 27.6, 0]); shelter(DOGEAR.x, DOGEAR.z, 4, g + 12);

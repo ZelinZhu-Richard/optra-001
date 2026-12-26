@@ -47,8 +47,11 @@ const crossingPoints=[
  {id:'briar',...atLand(GATE.x,GATE.z),icon:'✣',title:'The thorn gate',hint:'Strike a match under the striped awning and throw it at the thorns. Or find another way up.'},
  {id:'spine',...atLand(-3,36),icon:'≋',title:'The Spine',hint:'The steep southern wall leads straight up Mount Quire. Extra letters lengthen the strip you can spend climbing.'}
 ].map(q=>({...q,type:'crossing'}));
-const atlasPlaces=[...crossingPoints,...watchPoints,...refillPoints,...balloonPoints];
-const placeById=id=>atlasPlaces.find(q=>q.id===id&&(q.type!=='court'||isAdventure()));
+const silkPoints=silkRuns.map(({start:[x,z],ink,name},r)=>({
+ ...atLand(x,z),id:'silk'+r,type:'silk',run:r,ink,icon:'◆',title:name+' run'
+}));
+const atlasPlaces=[...crossingPoints,...watchPoints,...refillPoints,...balloonPoints,...silkPoints];
+const placeById=id=>atlasPlaces.find(q=>q.id===id&&(!['court','silk'].includes(q.type)||isAdventure()));
 const nearBy=(list,p=P)=>list.reduce((a,b)=>distanceTo(p,a)<distanceTo(p,b)?a:b);
 function editMark(q){
  const pin=q&&inkMark(q.x,q.z);if(!pin)return false;

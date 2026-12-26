@@ -1,5 +1,5 @@
 /* ---------- the map: the page Tuck flies on, and the one you get at the end ---------- */
-const MODE = { a: { n: 'by Nightjar', c:'#763568' }, r: { n: 'on foot', c: '#23375f' }, c: { n: 'climbing', c: '#d8402c' }, g: { n: 'gliding', c: '#2489a8' }, h: { n: 'on hot air', c: '#ee7a18' }, l: { n: 'by lantern', c: '#c79300' }, s: { n: 'swimming', c: '#3fa79a' } };
+const MODE = { k: { n: 'by kite', c:'#a33371' }, a: { n: 'by Nightjar', c:'#763568' }, r: { n: 'on foot', c: '#23375f' }, c: { n: 'climbing', c: '#d8402c' }, g: { n: 'gliding', c: '#2489a8' }, h: { n: 'on hot air', c: '#ee7a18' }, l: { n: 'by lantern', c: '#c79300' }, s: { n: 'swimming', c: '#3fa79a' } };
 const mapCache = {};
 function islandPrint(S) {
   if (mapCache[S]) return mapCache[S]; const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), d = im.data, H = new Float32Array(S * S), k = 2 * MAPX / S; for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) H[j * S + i] = groundAt((i + .5) * k - MAPX, (j + .5) * k - MAPX);

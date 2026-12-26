@@ -17,6 +17,14 @@ function sfx(n, x, y, z, k = 1) {
   if(mode==='postcard'&&cardDesk.seeking)return;
   if (!AC || muted || AC.state !== 'running') return; let v = k; if (x !== undefined) { const d = Math.hypot(x - P.x, y - P.y, z - P.z); v *= 1 / (1 + d * d / 90); if (v < .015) return; } const r = .92 + Math.random() * .16;
   switch (n) {
+    case 'spool':
+      noise(.269,.17,'bandpass',410,3861,.98);tone(164,891,.136,.049,'sine');
+      for(let i=0;i<7;i++)noise(.038,.12,'highpass',754+191*i,2971,1.2,i*.025);
+      tone(982,672,.117,.05,'triangle',.136);break;
+    case 'ringKite':
+      noise(.119,.083,'highpass',4164,1481);
+      tine(scaleFor()(6+k*2),.115,0,1.31);
+      tone(443,891,.245,.032,'sine',.05,1);break;
     case 'sail':
       noise(.29,.23,'bandpass',550,2050,.83);
       noise(.45,v*.21,'highpass',2742,682,.28,.071);

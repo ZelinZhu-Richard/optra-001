@@ -91,3 +91,20 @@ test('Fire landing to the upper wall follows a walkable lane through the western
     assert.equal(b.S.falls,0);assert.ok(W.clock<13);
  }
 });
+
+test('Dog-Ear binding follows the arch, has nondegenerate facets and leaves the solid sheet intact',()=>{
+ const s=new W.Sheet().at(7,2,8,1.5),m=s.m;
+ W.bindDogEar(s);
+ assert.equal(s.m,m);assert(s.solid);
+ assert(s.c.length>300&&s.c.length<2300);
+ assert.equal(s.c.length*9,s.p.length);
+ const {x:X,y:Y,z:Z,yaw}=W.DOGEAR,co=Math.cos(yaw),si=Math.sin(yaw);
+ for(let i=0;i<s.p.length;i+=9){
+    const [x,y,z,a,b,c,d,e,f]=s.p.slice(i,i+9);
+    const area=Math.hypot((b-y)*(f-z)-(c-z)*(e-y),(c-z)*(d-x)-(a-x)*(f-z),(a-x)*(e-y)-(b-y)*(d-x));
+    assert(Number.isFinite(area)&&area>.00001,'fold '+i);
+    assert(Math.abs((x-X)*co-(z-Z)*si)<12);
+    assert(y-Y>=-1.3&&y-Y<=28.3);
+    assert(Math.abs((x-X)*si+(z-Z)*co)<4.4);
+ }
+});

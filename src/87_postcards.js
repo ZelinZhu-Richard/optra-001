@@ -141,7 +141,7 @@ function cardKey(e){
  const d=cardDesk,a=d.reel,k=e.code;
  if(e.altKey||!a)return;
  if(k==='Escape'){e.preventDefault();if(!e.repeat)returnCard();return;}
- if(!['Space','KeyR','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyF','KeyP','KeyT','KeyV','ArrowLeft','ArrowRight','BracketLeft','BracketRight'].includes(k))return;
+ if(!['Space','KeyR','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyF','KeyX','KeyP','KeyT','KeyV','ArrowLeft','ArrowRight','BracketLeft','BracketRight'].includes(k))return;
  if(k==='Space'&&e.target.matches('button:focus-visible')&&!d.manual&&!d.armed)return;
  e.preventDefault();
  if(k==='ArrowLeft'||k==='ArrowRight'){
@@ -157,10 +157,10 @@ function cardKey(e){
  if(k==='KeyR'){
     seekCard(a.tick-12);d.rewind=true;return;
  }
- if(k==='KeyF'&&a.index!==1||d.rewind)return;
+ if(k==='KeyF'&&a.index!==1||k==='KeyX'&&a.index!==3||d.rewind)return;
  startSound();takeCard();d.held.add(k);
  if(k==='Space')d.jump=true;
- if(k==='KeyF')d.use=true;
+ if(k==='KeyF'||k==='KeyX')d.use=true;
 }
 function cardPad(f){
  const d=cardDesk,{tap,held}=f;
@@ -237,7 +237,7 @@ function cardFrame(elapsed){
     }
     if(stamp<a.score.stamps){
        if(a.index===0)pipChirp();
-       sfx(a.score.stamps===3?'letter':'pick');
+       if(a.index!==3||a.score.stamps===3)sfx(a.score.stamps===3?'letter':'pick');
        puff(P.x,P.y+1,P.z,13,'star');
     }
     if(a.tick===a.act.length){

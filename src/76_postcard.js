@@ -27,7 +27,11 @@ function postcard(){
    c.fillStyle=MODE.a.c;c.fillRect(0,755,23,6);
    c.fillStyle='#18384b';c.fillText('Nightjar',35,768);
  }
- c.translate(190,STAT.track.some(p=>p[3]==='a')?844:823);c.rotate(-.063);c.strokeStyle=c.fillStyle='#a33a26';
+ if(STAT.track.some(p=>p[3]==='k')){
+   c.fillStyle=MODE.k.c;c.fillRect(191,755,23,6);
+   c.fillStyle='#18384b';c.fillText('Kite',226,768);
+ }
+ c.translate(190,STAT.track.some(p=>p[3]==='a'||p[3]==='k')?844:823);c.rotate(-.063);c.strokeStyle=c.fillStyle='#a33a26';
  c.lineWidth=3;c.strokeRect(-182,-39,364,78);c.strokeRect(-175,-32,350,64);
  c.textAlign='center';c.font='700 23px Body,sans-serif';c.fillText('MOUNT QUIRE   •   No. '+card.day.n,0,9);
  c.restore();return cv;

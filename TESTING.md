@@ -17,8 +17,9 @@ The last command exits successfully if the rebuilt game and the published file a
 | Command | Coverage |
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
-| `npm run test:cards` | Plays all three postcards, compares scrubbed and straight-line states, checks a deliberately failed route and rejects malformed or damaged input tapes. |
-| `npm run test:rewind` | Changes direction or timing three times on each of 120 flights and checks the resulting tape against a second simulation. |
+| `npm run test:silk` | Tests all three launches on 365 dates. Checks the cable length and speed cap, saves, then glides each restored route without steering. |
+| `npm run test:cards` | Plays all four postcards, checks swing estimates at 16 moments and control hints at every tick, compares scrubbed and straight-line states, checks a deliberately failed route and rejects malformed or damaged input tapes. |
+| `npm run test:rewind` | Changes direction or timing three times on each of 160 flights and checks the resulting tape against a second simulation. |
 | `npm run test:reply` | Starts with the heron solved. Tests the three moving flock encounters in all six orders across 365 forecasts. Checks flight, walking, the reply, mid-scene reloads and the return home. |
 | `node --test test/reply.mjs` | Checks the wingtip, manual override, companion search and saving. Compares a spatial hash with exhaustive pair counts and a 15 Hz formation with 60 Hz. |
 | `npm run test:heron` | Reaches Pale Finch from the beach by map. Solves the three seals in rotating orders over 365 consecutive days. Checks saves on moving paper and during takeoff, then returns to the starting point. |
@@ -54,7 +55,10 @@ Run `npm start` after a build. Open the address printed by the server. Use a sep
 12. Open Postcards at the title. Scrub to 8.5 seconds, tap **T** and check the gold line to the outside right fold. Take over, press **Space** and look for a wingtip catch. Rewind and turn away. Confirm that the old path appears. Test one-tick seeking with **Shift** and the arrows.
 13. Open the camera, save an image and load the original PNG. Verify its paused frame and replay from the beginning. Try an ordinary image. It should leave the current flight intact. Repeat with the [sample from the Flue](postcard.png) and check the rise of 48 m at 11.2 seconds. Exit and confirm the same adventure and daily record.
 
-The 2.18 checks ran the actual file reader on exported PNGs in the in-app browser. The browser’s automated file chooser timed out, so the file objects were supplied directly for the import test. The shared URL was opened separately with a policy blocking network fetches.
+14. Start Adventure and find the Saffron run just beyond the grate. Cast to each fish on **X**. Quit on the second kite and continue. Finish without landing. Pin Jade on the chart and confirm the Saffron line stays solid. Return to the launch diamond and let the wind take you.
+15. Open [Saffron](saffron.png) in Postcards. The third cast should be in progress. Press **T**. Look for a white dotted swing and a gold glide. Step to tick 923 (about 7.7 seconds) and press **Space**. Check for a golden release. Return to the title and make sure the adventure is unchanged.
+
+The 2.18 and 2.19 checks ran the actual file reader on exported PNGs in the in-app browser. The browser’s automated file chooser timed out, so the file objects were supplied directly for the import test. The shared URL was opened separately with a policy blocking network fetches.
 
 ### Scope of the release checks
 

@@ -1,6 +1,6 @@
 /* Pocket-sized input tape. Small packets interleave verbatim stick
    samples and long holds. Each control word has two signed 5-bit axes,
-   jump, match and run. Five-bit -16 and the top three bits are reserved.
+   jump, action (match or cast) and run. Five-bit -16 and the top three bits are reserved.
    No object deserialisation. Max allocation is one known scene duration. */
 const cardTapeLimit=4608,cardPngLimit=16*1024*1024;
 function cardCrc(bytes,start=0,end=bytes.length){

@@ -1,5 +1,5 @@
 /* what you can paste to a friend */
-const upWords = { foot: 'on foot', climb: 'by hand', hot: 'on hot air', wind: 'on the wind', lantern: 'by lantern' };
+const upWords = { silk: 'by kite', foot: 'on foot', climb: 'by hand', hot: 'on hot air', wind: 'on the wind', lantern: 'by lantern' };
 const bestWay = () => Object.entries(STAT.up).sort((a, b) => b[1] - a[1])[0][0];
 function profile(n) { const tr = STAT.track, out = []; for (let i = 0; i < n; i++) { let m = 0; for (let k = Math.floor(i / n * tr.length); k < Math.max(Math.floor(i / n * tr.length) + 1, (i + 1) / n * tr.length) && k < tr.length; k++) m = Math.max(m, tr[k][1]); out.push(m); } return out; }
 const burntShare = () => { let a = 0, b = 0; for (let i = 0; i < NC; i++) if (MATS[cMat[i]][0]) { b++; if (scorched[i]) a++; } return a ? Math.max(1, Math.round(a / b * 100)) : 0; };

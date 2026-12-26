@@ -59,7 +59,7 @@ function douseCoat(){
   puff(P.x,P.y+.55,P.z,10,'scrap');sfx('douse');
 }
 function stepPlayer(dt) {
-  useGifts(dt);rookBeat(dt);mirrorStep(dt);
+  silkHands(dt);useGifts(dt);rookBeat(dt);mirrorStep(dt);
   if(takeHelm(dt))return;
   if (P.fade > 0) { const was = P.fade; P.fade -= dt; if (was > .75 && P.fade <= .75) { const s = P.safe[0] || [0, groundAt(0, 187), 187]; P.good = P.good2 = null; STAT.breakLine=true; Object.assign(P, { x: s[0], y: s[1] + .05, z: s[2], vx: 0, vy: 0, vz: 0, burning: 0, heat: 0, scorch: 0, stam: P.max * .6, tired: false, stun: 0, on: null, match: 0 }); if (P.fadeWhy !== 'sea') P.wet = 0; setState('ground'); STAT.falls++; } IN.jump = IN.drop = IN.grab = IN.use = 0; if (P.fade > .75) { P.vx *= .97; P.vz *= .97; } else return; }
   const c = Math.cos(IN.cam), s = Math.sin(IN.cam); let mx = IN.x, my = IN.y, wl = Math.hypot(mx, my); if (wl > 1) { mx /= wl; my /= wl; wl = 1; } if (P.stun > 0 || P.fade > 0) { P.stun -= dt; mx = my = wl = 0; IN.jump = IN.grab = IN.use = 0; }
@@ -89,6 +89,7 @@ function stepPlayer(dt) {
       break;
     }
     case 'air': {
+      if(onSilkLine()){rideSilk(dt,wx,wz,A);break;}
       const cap = Math.max(5.4, Math.hypot(P.vx, P.vz)); P.vx += wx * 15 * dt; P.vz += wz * 15 * dt; const h = Math.hypot(P.vx, P.vz); if (h > cap) { P.vx *= cap / h; P.vz *= cap / h; }
       P.vy -= G * dt; const rx = A.x - P.vx, ry = A.y - P.vy, rz = A.z - P.vz, k = G * Math.hypot(rx, ry, rz) / (25 * 25) * (wet && depth > 0 ? 6 : 1); P.vx += rx * k * dt * .5; P.vy += ry * k * dt; P.vz += rz * k * dt * .5;
       if (heavy && depth > .6) { P.vy = Math.max(P.vy, -4); }
@@ -113,9 +114,8 @@ function stepPlayer(dt) {
       windForce(dt,A);catchReflection(A);beatLift(A);
       if(inChoir())choirLift(dt,A,wl);
       const flare=rideEmbers(dt,A,wl);
-      P.dive = damp(P.dive, IN.sprint && !P.feathered ? 1 : 0, 6, dt); const soak = P.wet, fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), sp = (8.6 + P.dive * 6.5 + 17.62 * flare) * (1 - .22 * soak);
-      P.vx = damp(P.vx, wx * sp + fx * (1 - wl) * 1.6 + A.x * .96, 1.9, dt); P.vz = damp(P.vz, wz * sp + fz * (1 - wl) * 1.6 + A.z * .96, 1.9, dt);
-      P.vy = damp(P.vy, A.y * (1 - P.dive * .6) - (1.55 + 2 * soak + P.dive * 6.5), A.y > 4 ? 3.4 : 2.6, dt); spend(3 * dt * (A.y > 1.4 ? .45 : 1));
+      glideVelocity(P,A,dt,wx,wz,wl,flare,IN.sprint,lineRide.carry);
+      spend(3 * dt * (A.y > 1.4 ? .45 : 1));
       if (P.jbuf > 0 || IN.drop) { P.jbuf = 0; setState('air'); P.airT = .1; } else if (P.stam <= 0 || P.burning > .6) { setState('air'); if (P.burning > 0) hint('burnletter'); }
       break;
     }
@@ -150,7 +150,7 @@ function stepPlayer(dt) {
 
   if (wl > .15 && P.state !== 'climb') { const want = Math.atan2(-wx, -wz); P.yaw += angDiff(want, P.yaw) * (1 - Math.exp(-dt * (P.state === 'glide' ? 3.2 : 13))); }
   else if (P.match > 0 && P.state === 'ground' && P.speed < .5) P.yaw += angDiff(IN.cam, P.yaw) * (1 - Math.exp(-dt * 7)); // hold the flame out where you are looking
-  P.speed = Math.hypot(P.vx, P.vz); bodyWeather(dt, depth, wLev); carryStep(); logStep(dt, x0, y0, z0); IN.jump = IN.drop = IN.grab = IN.use = 0;
+  P.speed = Math.hypot(P.vx, P.vz); bodyWeather(dt, depth, wLev); carryStep(); if(onSilkLine())checkSilk(); logStep(dt, x0, y0, z0); IN.jump = IN.drop = IN.grab = IN.use = 0;
 }
 function bodyPushSoft() { const k = FEET.gy, a = FEET.gx, b = FEET.gz; bodyPush(); if (k > FEET.gy) { FEET.gy = k; FEET.gx = a; FEET.gz = b; } }
 
@@ -264,9 +264,9 @@ function carryStep() {
 const inkMetre=n=>Number(n.toFixed(1))||0;
 function logStep(dt, x0, y0, z0) {
   if (STAT.done || paperBird.borrowed) return; STAT.t += dt; const d = Math.hypot(P.x - x0, P.y - y0, P.z - z0), dy = P.y - y0; if (d > 3) return; const st = P.state, U = STAT.up;
-  if (st === 'climb') { STAT.climb += d; if (dy > 0) U.climb += dy; } else if (st === 'glide') { STAT.glide += d; if (dy > 0) { const h = P.air.hot, l = Math.max(0, P.air.lift), s = h + l || 1; U.hot += dy * h / s; U.wind += dy * l / s; } } else if (st === 'hang') { STAT.lantern += d; if (dy > 0) U.lantern += dy; } else if (st === 'swim') STAT.swim += d; else { STAT.foot += st === 'ground' ? d : 0; if (dy > 0) U.foot += dy; }
+  if(onSilkLine()){STAT.silk=(STAT.silk||0)+d;U.silk=(U.silk||0)+Math.max(0,dy);}else if (st === 'climb') { STAT.climb += d; if (dy > 0) U.climb += dy; } else if (st === 'glide') { STAT.glide += d; if (dy > 0) { const h = P.air.hot, l = Math.max(0, P.air.lift), s = h + l || 1; U.hot += dy * h / s; U.wind += dy * l / s; } } else if (st === 'hang') { STAT.lantern += d; if (dy > 0) U.lantern += dy; } else if (st === 'swim') STAT.swim += d; else { STAT.foot += st === 'ground' ? d : 0; if (dy > 0) U.foot += dy; }
   STAT.trackT -= dt; if (STAT.trackT <= 0) {
-    STAT.trackT = .5; const m = { ground: 'r', air: 'r', climb: 'c', glide: P.air.hot > 2.5 ? 'h' : 'g', swim: 's', hang: 'l' }[st]; STAT.track.push([inkMetre(P.x), inkMetre(P.y), inkMetre(P.z), m,...(STAT.breakLine?[1]:[])]);STAT.breakLine=false;
+    STAT.trackT = .5; const m = onSilkLine()?'k':{ ground: 'r', air: 'r', climb: 'c', glide: P.air.hot > 2.5 ? 'h' : 'g', swim: 's', hang: 'l' }[st]; STAT.track.push([inkMetre(P.x), inkMetre(P.y), inkMetre(P.z), m,...(STAT.breakLine?[1]:[])]);STAT.breakLine=false;
     const r = REGION(P.x, P.y, P.z), L = STAT.regions; if (r === STAT.regNow) STAT.regT = (STAT.regT || 0) + .5; else { STAT.regNow = r; STAT.regT = 0; } if (STAT.regT >= 3 && L[L.length - 1] !== r) L.push(r);
   }
 }

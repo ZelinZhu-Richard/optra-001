@@ -4,7 +4,7 @@ const BOOK_KEY='deckle-adventure-v2';
 const BEST_KEY='deckle-ascents-v1';
 let journal;
 function freshJournal(){
- journal={seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
+ journal={silk:0,seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
 }
 freshJournal();
 function restoreDuels(book){
@@ -63,7 +63,7 @@ function snapshot(){
  return {v:2,day:DAY.key,clock,heron:heronRecord(),S:STAT,P:{x,y,z,yaw,stam,max,matches,wet,safe,state:a.state,
      vx:a.vx,vy:a.vy,vz:a.vz,dive:a.dive,free:!a.carry&&!a.burning&&!a.fade&&!a.on},
    currents:currents.map(v=>v.heat||0),thermal:trip.thermal,
-   flight:{beat:trip.beat,beaten:trip.beaten,rise:trip.reflection,mirrorWait:trip.mirrorWait,skimming:trip.skimming,spent:trip.spent,left:trip.tailwind,bank:P.bank,flare:P.flare,returnSail:!passage&&skiff.catching,airHull:!passage&&loftedSkiff(),surge:passage?0:skiff.surge,crest:!passage&&skiff.crestFlight},
+   flight:{silk:a===P?silkRecord(lineRide):null,beat:trip.beat,beaten:trip.beaten,rise:trip.reflection,mirrorWait:trip.mirrorWait,skimming:trip.skimming,spent:trip.spent,left:trip.tailwind,bank:P.bank,flare:P.flare,returnSail:!passage&&skiff.catching,airHull:!passage&&loftedSkiff(),surge:passage?0:skiff.surge,crest:!passage&&skiff.crestFlight},
    hedge:PLANTS.flatMap((q,i)=>q.kind==='thicket'&&q.gone?[[i,Math.min(200,q.goneT)]]:[]),
    book:journal,focus:trip.focus,pin:trip.pin&&{x:trip.pin.x,z:trip.pin.z},said,parcel:+(!!postBoxFor('parcel').held&&!ROPES[0].cut),burnt:packBits(scorched)};
 }
@@ -79,8 +79,8 @@ function validRecord(s){
  if(!fine([p.x,p.y,p.z])&&!(Array.isArray(p.safe)&&p.safe.some(fine)))return false;
  if(![p.yaw,p.stam,p.matches,p.wet,stats.t,stats.done,stats.trackT].every(Number.isFinite))return false;
  if(!Array.isArray(stats.track)||!validList(stats.found)||!validList(stats.regions)||!stats.up)return false;
- if(!['foot','hot','wind','climb','lantern'].every(k=>Number.isFinite(stats.up[k]))||Object.keys(stats.up).length!==5)return false;
- if(stats.track.length>75000||stats.track.some(t=>!Array.isArray(t)||t.length<4||!t.slice(0,3).every(Number.isFinite)||!['r','c','g','s','h','l','a'].includes(t[3])))return false;
+ if(!['foot','hot','wind','climb','lantern'].every(k=>Number.isFinite(stats.up[k]))||Object.keys(stats.up).length!==(Number.isFinite(stats.up.silk)?6:5))return false;
+ if(stats.track.length>75000||stats.track.some(t=>!Array.isArray(t)||t.length<4||!t.slice(0,3).every(Number.isFinite)||!['r','c','g','s','h','l','a','k'].includes(t[3])))return false;
  if(s.v===2&&(!s.book||!Array.isArray(s.book.stamps)||!validList(stats.delivered)))return false;
  const card=s.book?.summit;
  if(stats.done){
@@ -136,6 +136,7 @@ function loadRecord(s){
  const {found}=s.S;
  Object.assign(STAT,s.S);
  if(s.v===2&&s.book){
+  journal.silk=s.book.silk;
   journal.seen=!!s.book.seen&&festivalReady();
   journal.rides=Number.isSafeInteger(s.book.rides)?clamp(s.book.rides,0,999999):0;
   journal.stamps=TRIALS.map((_,i)=>i).filter(i=>s.book.stamps?.includes(i));
@@ -201,6 +202,7 @@ function loadRecord(s){
    if(trip.spent)trip.tailwind=clamp(Number(s.flight?.left)||0,0,windSpan);
    STAT.breakLine=!!s.S.breakLine;STAT.trackT=s.S.trackT||0;
  }
+ resumeSilk(s);
  if(tideOpen()&&ringing('bell')){
     if(isSailing())skiff.surge=clamp(Number(s.flight?.surge)||0,0,2.29);
     if(skiff.catching)skiff.crestFlight=s.flight?.crest===true;

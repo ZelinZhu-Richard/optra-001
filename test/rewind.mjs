@@ -15,6 +15,7 @@ function sample(w,a){
  const k=w.active();
  states.add(P.state);
  return {frame:a.tick,person:[P.state,P.x,P.y,P.z,P.vx,P.vy,P.vz,P.stam,P.burning,P.match,P.matches,P.yaw,P.heat,P.fade,STAT.falls],
+    cable:{...w.lineRide},travel:[STAT.silk||0,STAT.up.silk||0],
     waves:[skiff.crest,skiff.speed,skiff.folding,skiff.impact,skiff.course,w.journal.sea.distance],
     island:[SKY.a,SKY.u,w.clock,w.THINGS.length,w.PL.length,k.map(i=>[i,w.cFuel[i],w.cHeat[i],w.cHot[i],w.cFire[i],w.cReach[i]])],
     bird:b&&[b.x,b.y,b.z,b.cycle,b.beats,b.distance,b.heading,w.returnPost.mask,w.returnPost.tips],
@@ -32,7 +33,7 @@ function driveTo(a,n){
  }
 }
 for(let n=0;n<total;n++){
- const index=n%3,a=live.makePostcard(index),end=a.act.length;
+ const index=n%live.postcardActs.length,a=live.makePostcard(index),end=a.act.length;
  a.seek(end);
  // Cross arbitrary keyframes and frequently land exactly on one.
  const point=()=>Math.floor(rand()*(end-3));

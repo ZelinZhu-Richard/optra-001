@@ -12,6 +12,7 @@
   S.at(0, 0, 199, .1); for (let k = 0; k < 5; k++) S.box((k % 2) * .06, .55 - k * .03, k * 1.15 - 2.6, 2.6, .14, 1, k % 2 ? INK.kraft : INK.card);
   S.m = null; S.solid = true;
 }
+bindDogEar(STATIC);
 const staticMesh = new THREE.Mesh(sheetGeo(STATIC), paper({ crease: .55 })); staticMesh.castShadow = staticMesh.receiveShadow = true; scene.add(staticMesh);
 
 /* parasol trees */

@@ -17,6 +17,24 @@ function cardShot(a){
     eye={x:aim.x+Math.sin(yaw)*radius*Math.cos(tilt),
          y:aim.y+Math.sin(tilt)*radius,z:aim.z+Math.cos(yaw)*radius*Math.cos(tilt)};
     roll=-b.roll*.14*motion;fov=56+3*out+6*narrow;
+ }else if(id==='silk'){
+    const launch=ss(.41,3.52,t),over=ss(3.38,6.41,t),arc=ss(6.61,8.85,t);
+    const coast=ss(8.17,12.81,t),zoom=ss(1.4,7.38,t)*(1-ss(7.29,11.43,t));
+    const course=-.58-.55*ss(3.3,5.67,t);
+    const yaw=course+motion*(.36*(1-launch)-.39*launch+.76*over-.52*arc+1.34*coast)*(1-.57*narrow);
+    const rise=ss(1.9,13,P.y-a.score.base);
+    const frame=ss(1.69,2.99,t)*(1-ss(7.91,9.57,t));
+    const tilt=-.318*(1-rise)+rise*(-.002-.142*zoom+.35*arc-.21*coast-.16*frame);
+    const radius=(6.31+rise*3.5+frame*4.17+motion*(zoom*2.88+coast*3.92))*(1+.57*narrow);
+    const lead=1.13+rise*(1.61-.87*coast);
+    const height=2.18+rise*(1.13+zoom*1.18-2.06*arc);
+    aim={x:P.x-Math.sin(course)*lead,y:P.y+height,z:P.z-Math.cos(course)*lead};
+    const x=Math.sin(yaw)*Math.cos(tilt),y=Math.sin(tilt),z=Math.cos(yaw)*Math.cos(tilt);
+    const d=Math.max(1.72,rayHit(aim.x,aim.y,aim.z,x,y,z,radius+.33)-.33);
+    eye={x:aim.x+x*d,y:aim.y+y*d,z:aim.z+z*d};
+    eye.y=Math.max(.68,groundAt(eye.x,eye.z)+.53,eye.y);
+    fov=69+6*narrow+6.68*zoom-9*arc;
+    roll=motion*(.047*launch-.09*over+.063*arc-.02*coast);
  }else{
     const sea=id==='sea',high=ss(2,33,P.y-a.score.base),inAir=sea?ss(.6,5.6,P.y):high;
     const open=sea?ss(.1,3.7,t):ss(0,5.5,t);
@@ -45,13 +63,13 @@ function cardShot(a){
 }
 function postcardLight(a){
  const t=a.tick*STEP;
- const sea=a.act.id==='sea',wing=a.act.id==='wing';
- const glow=sea?.61:wing?.67:.35+.29*ss(5,14,t);
+ const sea=a.act.id==='sea',wing=a.act.id==='wing',silk=a.act.id==='silk';
+ const glow=silk?.54:sea?.61:wing?.67:.35+.29*ss(5,14,t);
  U.uSky0.value.lerp(tmpA.setHex(0xffdfa0),glow);
  U.uSky1.value.lerp(tmpA.setHex(wing?0xffa581:sea?0xffbb88:0xffad75),glow*.65);
  U.uSky2.value.lerp(tmpA.setHex(0x377fa4),.59);
  scene.fog.color.copy(U.uSky0.value).lerp(U.uSky1.value,.21);
- U.uSun.value.copy(wing?tmpSaffron.set(.36,.24,-.92):sea?tmpSaffron.set(.63,.24,-.79):tmpSaffron.set(.14,.56,.88)).normalize();
+ U.uSun.value.copy(silk?tmpSaffron.set(.89,.36,-.51):wing?tmpSaffron.set(.36,.24,-.92):sea?tmpSaffron.set(.63,.24,-.79):tmpSaffron.set(.14,.56,.88)).normalize();
  hemi.intensity=Math.max(1.24,hemi.intensity);
  sun.intensity=Math.max(.846,sun.intensity);
  if(sea)scene.fog.far=Math.max(scene.fog.far,492);
@@ -60,7 +78,7 @@ function postcardLight(a){
 // This ink lives on a separate sheet so it never obscures an exported photo.
 const cardPen=(()=>{
  const cv=document.getElementById('cardInk'),g=cv.getContext('2d'),vec=new THREE.Vector3();
- const flow=new Float32Array(6*32);
+ const flow=new Float32Array(6*32),heldArc=new Float64Array(31*3),freeArc=heldArc.slice();
  let width=0,height=0,dpr=0,dirty=false;
  function dot(x,y,z){
     vec.set(x,y,z).project(camera);
@@ -139,6 +157,27 @@ const cardPen=(()=>{
     const q=dot(P.x,P.y+.18,P.z),w=dot(P.x,seaLevel(P.x,P.z)+.06,P.z);
     rule([q,w],'#fff2ae',1.7,[2,4]);ring(w,5,'#ffe19d');
  }
+ function threads(){
+    const f=silkTarget(),q=lineRide;
+    if(f){
+       const p=point(eyeAt(f));
+       ring(p,14,'#11284092');ring(p,12,'#ffe29b');ring(p,2.81,'#fff1c5',true);
+    }
+    if(q.id<0)return;
+    const end=point(eyeAt(skyfish[q.id]));
+    ring(end,7,'#723823bf');ring(end,5,'#fffde9');
+    const [n,m]=silkForecast(heldArc,freeArc);
+    const draw=(path,size,ink,dash)=>{
+       if(size<6)return;
+       const points=[];
+       for(let j=0;j<size;j+=3)points.push(dot(path[j],path[j+1],path[j+2]));
+       rule(points,'#103449b2',4,dash);rule(points,ink,2.28,dash);
+       const q=points.at(-1);
+       ring(q,5.6,'#132e4bbb',true);ring(q,4.4,ink);
+    };
+    draw(heldArc,n,'#f6feff',[3,5]);
+    draw(freeArc,m,'#ffce55',[]);
+ }
  function drawCardInk(a,glass){
     if(!glass&&!a.ghost&&!dirty)return;
     const scale=Math.min(2,devicePixelRatio||1);
@@ -154,6 +193,7 @@ const cardPen=(()=>{
     if(glass){
        if(a.index===0)feathers();
        else if(a.index===1)lift(CALM?0:a.tick*STEP);
+       else if(a.index===3)threads();
        else waves();
     }
     echo(a);

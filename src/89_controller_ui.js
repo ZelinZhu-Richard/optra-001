@@ -175,6 +175,7 @@ function useController(f,dt,first=false){
  if(tap&PAD.b)IN.drop=1;
  if(tap&PAD.y)IN.grab=1;
  if(tap&PAD.lt)toggleWindSight();
+ if(tap&PAD.rb)IN.cast=1;
  if(tap&PAD.lb)IN[P.state==='glide'?'gust':'slash']=1;
 }
 function senseController(devices,now){

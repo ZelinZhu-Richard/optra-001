@@ -3,7 +3,7 @@
    closures on the lamps, ropes and parcels and their object identities.
    Only the input tape leaves this browser. */
 function cardImpression(last){
- const objects=[P,IN,P.air,skiff,skiff.wave,LAMPWICK,FEET,AIR,FLOW,...THINGS,...ROPES,...LETTERS];
+ const objects=[P,IN,P.air,lineRide,skiff,skiff.wave,LAMPWICK,FEET,AIR,FLOW,...THINGS,...ROPES,...LETTERS];
  for(const t of THINGS)if(t.b)objects.push(t.b);
  const bodies=objects.map(q=>[q,{...q}]);
  const plants=PLANTS.map(t=>[t.heat,t.wet,t.burning,t.hot,t.gone,t.goneT,t.grow,t.fuel,t.live,groupOn[t.group]]);
@@ -37,7 +37,12 @@ function cardImpression(last){
    }
    const data=structuredClone(trail);
    P.safe=data.safe;
-   Object.assign(trip,data.trip);Object.assign(STAT,data.STAT);journal=data.journal;
+   for(const dst of [trip,STAT]){
+      const source=dst===trip?data.trip:data.STAT;
+      for(const k in dst)if(!Object.hasOwn(source,k))delete dst[k];
+      Object.assign(dst,source);
+   }
+   journal=data.journal;
    ({clock,simClock,simAcc,thingAcc,lastLit,firesLit,burntCells}=time);
    readWeather(clock);leeAngle=angle;LEE.set(shadow);
    flag.fill(0);scorched.fill(0);cWet.set(cWetMin);

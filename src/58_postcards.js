@@ -9,7 +9,10 @@ const postcardActs=[
   pilot:t=>cardWord(0,0,t===720||t===746,t===119||t===142)},
  {id:'sea',place:'Glasswake Sound',name:'Three skips',goal:'Jump three crests and glide back to sea.',
   length:1680,cue:136,
-  pilot:t=>cardWord(0,0,[320,396,746,822,1110,1186].includes(t))}
+  pilot:t=>cardWord(0,0,[320,396,746,822,1110,1186].includes(t))},
+ {id:'silk',place:'Flyleaf Beach',name:'The Saffron run',goal:'Link three kites, then glide away.',
+  length:1560,cue:836,
+  pilot:t=>cardWord(0,t>=942?1:0,t===942,t===236||t===565||t===755)}
 ];
 function cardWord(x=0,y=0,jump=false,use=false,run=false){
  const axis=v=>Math.round(clamp(v,-1,1)*15)&31;
@@ -26,6 +29,12 @@ function stagePostcard(id){
     Object.assign(P,{x,y:groundAt(x,z)+.002,z,yaw:-2.54});
     for(let i=0;i<12;i++)oneStep();
     IN.cam=-3.11;IN.pitch=.05;
+ }else if(id==='silk'){
+    trip.silk=true;
+    const [x,z]=silkRuns[0].start;
+    Object.assign(P,{x,z,y:groundAt(x,z),yaw:-.58});
+    IN.cam=-.58;IN.pitch=.07;
+    for(let i=0;i<9;i++)oneStep();
  }else if(id==='sea'){
     const yaw=-.35;
     STAT.done=1;IN.cam=yaw;
@@ -42,13 +51,16 @@ function stagePostcard(id){
 function drivePostcard(id,t,word){
  IN.x=cardAxis(word);IN.y=cardAxis(word>>>5);
  IN.jump=(word>>10)&1;IN.use=0;IN.sprint=false;
- IN.gust=IN.slash=IN.drop=IN.grab=0;
+ IN.cast=IN.gust=IN.slash=IN.drop=IN.grab=0;
  if(id==='sea'){
     // Race trim. The sail stays full unless you brake. Once airborne
     // Tuck leans into the dive to meet the next crest.
     IN.cam=skiff.course;IN.pitch=.04;
     if(IN.y>=0)IN.y=1;
     IN.sprint=true;
+ }else if(id==='silk'){
+    IN.cam=-.58-.55*ss(396,680,t);IN.pitch=.07;
+    IN.sprint=!!(word&4096);IN.cast=(word>>11)&1;
  }else if(id==='fire'){
     IN.cam=t<265?-3.11:-2.54;IN.pitch=.05;
     IN.sprint=!!(word&4096);IN.use=(word>>11)&1;
@@ -70,6 +82,17 @@ function scorePostcard(id,n,s){
     s.lift=Math.max(s.lift,P.air.fire||0);
     s.stamps=s.high>=70?3:s.high>=36?2:s.high>=10?1:0;
     if(!s.spark&&burntCells)s.spark=n;
+ }else if(id==='silk'){
+    const q=lineRide,m=q.mask,count=(m&1)+(m>>1&1)+(m>>2&1);
+    s.linked=Math.max(s.linked||0,count);
+    // Keep the best continuous chain. The third stamp comes from
+    // unfurling after the last chime. Gold is a timing bonus.
+    if(m===7&&P.state==='glide'){
+       s.stamps=3;
+       if(q.perfect>0)s.gold=true;
+    }else s.stamps=Math.max(s.stamps,Math.min(2,count));
+    s.speed=Math.max(s.speed,Math.hypot(P.vx,P.vy,P.vz));
+    s.high=Math.max(s.high,P.y-s.base);
  }else{
     if(skiff.catching){
        if(!s.off)s.off=n;

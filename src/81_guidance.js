@@ -74,7 +74,7 @@ function showRegion(dt){
   prevRegion=loc;regionClock=0;
   if(!regionTime&&trip.trial<0&&!CALM){$('region').textContent=loc;regionTime=4.6;}
  }
- $('region').classList.toggle('on',regionTime>1.55&&!isSailing());
+ $('region').classList.toggle('on',regionTime>1.55&&!onSilkLine()&&!isSailing());
 }
 let markerPoint=null;
 function faceMarker(){
@@ -99,7 +99,7 @@ function easeBearing(dt){
 function updateMarker(target,icon,dist){
  markerPoint=target;
  const el=$('marker');el.hidden=!target||!Number.isFinite(dist)||dist<4||wantsAim();
- if(el.hidden)return;
+ if(el.hidden){$('faceMarker').hidden=true;return;}
  const w=innerWidth,h=innerHeight;
  const guide=target===swallow.target, bird=swallow.root.position;
  const loc=guide?compassPoint.copy(bird):compassPoint.set(target.x,target.y+(target===LAMP?4.2:1.65),target.z);
@@ -167,7 +167,7 @@ function guidance(dt){
  let target=trackedPoint(),obj='',cap='',call='',icon=m?String(MAIL.indexOf(m)+1):'✦';
  const sayKey=(k,t,action)=>`<kbd>${key(k,t)}</kbd> ${action}`;
  const jump=()=>sayKey('Space','Jump','Jump');
- if(passage)return guideCall(passage,dt,sayKey);
+ if(passage){show('pCast',false);return guideCall(passage,dt,sayKey);}
  const page=isHeronZone()?pageView(unsent,sayKey):null;
  if(page)({target,obj,cap,call,icon}=page);
  else if(trial){
@@ -185,7 +185,7 @@ function guidance(dt){
   if(!adv){cap='Daily ascent';obj=fmtTime(STAT.t);}
   else if(trip.focus==='road'){cap='The Long Fold';obj='Follow the gold swallow';}
   else if(trip.focus==='mark'&&target){cap='Your pin';obj=target.title;icon='×';}
-  else if(target?.type&&placeById(trip.focus)){cap=target.type==='court'?'Guardian post':'Landmark';obj=target.title;icon=target.icon;}
+  else if(target?.type&&placeById(trip.focus)){cap=target.type==='court'?'Guardian post':target.type==='silk'?'Kite run':'Landmark';obj=target.title;icon=target.icon;}
   else if(m){cap=completed(m.id)?'Delivered':inBag(m.id)?'Deliver the '+m.seal.toLowerCase()+' letter':'Lost letter  ·  '+(MAIL.indexOf(m)+1);obj=STAT.found.includes(m.id)?m.place:m.title;}
   else if(tideOpen()&&target?.type==='station'){cap='The Tide Post';obj=target.title;icon=target.icon;}
   else if(offshore()){
@@ -310,6 +310,8 @@ function guidance(dt){
   else if(adv&&!STAT.done&&clock>23&&clock<33&&!said.map&&sayT<=0){said.map=1;say(key('M opens your map. Six lost letters are waiting.','Tap the map to find the six lost letters.'),5);}
 
  }
+ const fish=silkTarget(CAM.yaw),silkHint=silkGuide(fish,sayKey);
+ if(silkHint)({target,obj,cap,call,icon}=silkHint);
  if(touchUI){
    show('pRun',!loftedSkiff());show('pJump',true);
    setText('pRun',isSailing()?'Trim':P.state==='glide'?hasEmbers()?'Boost':'Dive':'Run');
@@ -325,16 +327,17 @@ function guidance(dt){
    $('pDrop').classList.toggle('hot',canDouse());
  }
  drawFeathers();
+ if(touchUI)silkPads(fish);
  if(airborneShoal&&touchUI)wingPads();
- if((sayLast==='onfire'&&!P.burning)||canDouse()||(atReed()||overRoost()||canSetSail()||isSailing()||hasEmbers())&&['swim','open','hotair','lift','climb'].includes(sayLast)){
+ if((sayLast==='open'&&P.state==='glide')||(sayLast==='onfire'&&!P.burning)||canDouse()||(atReed()||overRoost()||canSetSail()||isSailing()||hasEmbers())&&['swim','open','hotair','lift','climb'].includes(sayLast)){
     $('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';
  }
  if(sayT>0&&call){if((nearLaunch()&&!['nomatch','damp','rainmatch','fizzle','windSight'].includes(sayLast))||activeDelivery()||sayLast==='lit'&&P.match>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;}else call='';}
  if(callKey!==call){callKey=call;$('taskHint').innerHTML=call;}
  if(objectiveKey!==cap+obj){objectiveKey=cap+obj;$('objective').innerHTML=obj?`<small>${cap}</small><strong>${obj}</strong>`:'';}
  if(target===LAMP&&STAT.done&&adv)target=null;
- if(!page&&trip.focus==='mark')icon='×';else if(target?.icon)icon=target.icon;
- if(!page&&trip.focus==='road'&&target){icon='✦';if(target.behind<11&&target.total-target.at<10)target=LAMP;}
+ if(!silkHint&&!page&&trip.focus==='mark')icon='×';else if(target?.icon)icon=target.icon;
+ if(!silkHint&&!page&&trip.focus==='road'&&target){icon='✦';if(target.behind<11&&target.total-target.at<10)target=LAMP;}
  updateMarker(target,icon,target?distanceTo(P,target):Infinity);
 }
 

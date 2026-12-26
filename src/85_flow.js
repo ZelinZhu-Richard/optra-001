@@ -9,7 +9,7 @@ const releaseMouse=()=>{if(document.pointerLockElement)document.exitPointerLock?
 function clearHands(){
  down.clear();dragging=null;
  trip.queueWind=trip.queueCut=0;
- Object.assign(IN,{x:0,y:0,jump:0,use:0,grab:0,drop:0,gust:0,slash:0,sprint:false});
+ Object.assign(IN,{x:0,y:0,jump:0,use:0,grab:0,drop:0,cast:0,gust:0,slash:0,sprint:false});
  Object.assign(stick,{id:null,mx:0,my:0,far:false});look.id=null;runLatch=false;
  $('stick').firstElementChild.classList.remove('on');
  for(const b of document.querySelectorAll('#pads button'))b.classList.remove('dn');
@@ -73,7 +73,7 @@ function prepScene(){
  clearHands();resetGuidance();handCamera.released=-10;stitchAim.weight=0;BITS.length=smokes.length=0;fallLeaves.clear();
  POSE.ph=POSE.cph=POSE.sq=0;for(const k of jointKeys)POSE.a[k]=0;
  letter.roll=letter.pitch=0;scarf.dir=.41;scarf.fall=-.27;
- Object.assign(CAM,{cliff:0,silver:0,flyleaf:trip.trial<0&&horiz(P,GRATE)<7&&P.z>185?1:0,tx:P.x,ty:P.y+1.4,tz:P.z,yaw:P.yaw,pitch:trip.trial===1?-.43:trip.trial<0&&horiz(P,GRATE)<14?.125:-.16,dist:6.6,want:6.6,idle:0,fov:58});
+ Object.assign(CAM,{silk:0,castAim:0,cliff:0,silver:0,flyleaf:trip.trial<0&&horiz(P,GRATE)<7&&P.z>185?1:0,tx:P.x,ty:P.y+1.4,tz:P.z,yaw:P.yaw,pitch:trip.trial===1?-.43:trip.trial<0&&horiz(P,GRATE)<14?.125:-.16,dist:6.6,want:6.6,idle:0,fov:58});
  if(trip.trial===2){CAM.pitch=.53;CAM.want=3.25;CAM.dist=3.25;}
  camera.clearViewOffset();camera.fov=58;camera.updateProjectionMatrix();
  IN.cam=CAM.yaw;letter.open=+(P.state==='glide');growth.fill(1);printPage();drawPlants(true);paintState(1);
@@ -198,8 +198,8 @@ function showEnd(instant=false){
  const card=journal.summit,adv=isAdventure();
  $('end').scrollTop=0;show('watchRoute',STAT.track.length>1&&!!readTrace(STAT.track));mapT=instant===true||CALM?1:0;drawBigMap($('big'),mapT);
  const ways=Object.entries(STAT.up).sort((a,b)=>b[1]-a[1]),top=Math.max(1,ways[0][1]);
- const col={foot:MODE.r.c,climb:MODE.c.c,hot:MODE.h.c,wind:MODE.g.c,lantern:MODE.l.c};
- const nm={foot:'On foot',climb:'Climbing',hot:'Hot air',wind:'Wind',lantern:'Lantern'};
+ const col={silk:MODE.k.c,foot:MODE.r.c,climb:MODE.c.c,hot:MODE.h.c,wind:MODE.g.c,lantern:MODE.l.c};
+ const nm={silk:'Kite',foot:'On foot',climb:'Climbing',hot:'Hot air',wind:'Wind',lantern:'Lantern'};
  setText('stamp',(adv?'Mount Quire':'Daily ascent')+'  ·  '+card.day.label);
  setText('took',`${fmtTime(card.time)}   ·   ${Math.round(ways.reduce((s,e)=>s+e[1],0))} m gained   ·   ${card.found.length}/6 letters`);
  setText('endNote',adv?'Your letter was blank when you set out. This is what it says now.':recordMessage);

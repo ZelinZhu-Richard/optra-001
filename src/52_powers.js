@@ -13,7 +13,7 @@ const nearestGuardian=()=>{
 };
 let onGift=()=>{};
 function resetGifts(){
- clearMirror();trip.beat=trip.roost=0;trip.beaten=false;
+ clearSilk();clearMirror();trip.beat=trip.roost=0;trip.beaten=false;
  Object.assign(trip,{spent:0,tailwind:0,resting:0,cut:null,queueWind:0,queueCut:0});
  IN.gust=IN.slash=0;
 }

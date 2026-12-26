@@ -131,6 +131,13 @@ function poseTuck(dt, t) {
   if (st === 'ground') {
     if (sp > .4) { POSE.ph += dt * (3.6 + sp * 1.45); const p = POSE.ph, m = clamp(sp / 6, .35, 1.35); w.lLx = S(p) * .85 * m; w.lRx = -S(p) * .85 * m; w.kL = -(.25 + .95 * Math.max(0, C(p))) * m; w.kR = -(.25 + .95 * Math.max(0, -C(p))) * m; w.aLx = -S(p) * .8 * m; w.aRx = S(p) * .8 * m; w.eL = w.eR = .5 + .7 * sat(m - .5); w.tx = -.1 - .2 * m; w.ty = S(p) * .12 * m; w.by = Math.abs(C(p)) * .06 * m - .03; w.hx = .1 * m; } else { w.by = S(t * 1.8) * .012 - .012; w.tx = -.02; w.aLx = S(t * 1.8) * .05; w.aRx = -S(t * 1.8) * .05; w.hy = S(t * .6) * .3 * (S(t * .23) > .3 ? 1 : 0); w.kL = w.kR = -.06; }
     if (P.tired) { w.tx -= .4; w.hx -= .2; w.aLx += .4; w.aRx += .4; }
+  } else if (st==='air'&&onSilkLine()){
+    rate=18;
+    const lean=clamp(sp/26,0,1),flex=S(t*4.1)*.18;
+    w.aRx=2.74;w.aRz=.41;w.eR=.16;w.aLx=-.3-flex;w.aLz=-.93-.43*lean;
+    w.bx=-.29*lean;w.bz=.12+flex*.334;w.hx=.38+lean*.145;
+    w.lLx=.586-lean*.47+flex;w.lRx=-.441+flex*.47;
+    w.kL=-.68;w.kR=-1.19;
   } else if (st === 'air') { const up = P.vy > 0; w.lLx = up ? .9 : .5 + S(t * 9) * .3; w.lRx = up ? -.1 : .1 - S(t * 9) * .3; w.kL = -1; w.kR = -.7; w.aLz = up ? -.7 : -1.7 + S(t * 12) * .2; w.aRz = up ? .7 : 1.7 - S(t * 12) * .2; w.tx = up ? -.12 : .05; }
   else if (st === 'glide') { rate = 10; w.aLx = w.aRx = 3.094; w.aLz = -.451; w.aRz = .451; w.eL = w.eR = .26; const b = clamp(sp / 12, 0, 1); w.bx = -.16 - .5 * b - P.dive * .5 - P.flare*.43; w.lLx = -.2 - .3 * b + S(t * 2.4) * .12; w.lRx = -.2 - .3 * b - S(t * 2.4) * .12; w.kL = -.35 - .2 * S(t * 2); w.kR = -.3; w.hx = .35 * b; w.bz = letter.roll * .8; }
   else if (st === 'hang') { w.aLx = w.aRx = 3.05; w.aLz = .14; w.aRz = -.14; w.eL = w.eR = .05; w.bx = S(t * 1.7) * .1; w.bz = S(t * 1.3) * .1; w.lLx = S(t * 1.7) * .2; w.lRx = S(t * 1.7 + .5) * .2; w.kL = w.kR = -.25; w.hx = .3; }

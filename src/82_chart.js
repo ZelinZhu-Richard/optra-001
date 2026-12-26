@@ -64,10 +64,21 @@ function chart(){
  if(flights)chartFlights(pin,path);
  else if(sea)chartStations(pin,path,V,map,c);
  else if(places){
+   if(isAdventure())for(const q of silkPoints){
+      const r=q.run,pts=silkPaths[r].segments.map(v=>[v.x,v.z]);
+      const width=q.id===trip.focus?7:4;
+      path(pts,'#fffbdfc7',width+4);
+      path(pts,q.ink,width,journal.silk&1<<r?[]:[9,9]);
+      for(let k=1;k<3;k++){
+         const v=skyfish[r*3+k];
+         dot(...map(v.x,v.z),7,q.ink,'#fff0bf');
+      }
+   }
    for(const q of atlasPlaces){
      if(!placeById(q.id))continue;
      const minor=q.type==='match'||q.type==='rack';
-     pin(q.id,q,q.icon,spotInk(q.type),minor);
+     if(q.type==='silk')pin(q.id,skyfish[q.run*3],q.icon,q.ink);
+     else pin(q.id,q,q.icon,spotInk(q.type),minor);
    }
  }else{
    pin('lamp',LAMP,'✦',STAT.done?'#ae6720':'#222c49');
@@ -143,10 +154,10 @@ function chartLegend(){
    mission='Your pin is '+spotMeters(pin)+' away. The compass will point to it when you resume.';
  }else if(places&&!place){
    heading='Island landmarks';
-   mission='Red crosses mark matchbooks. Gold diamonds mark lanterns. Pick a symbol for directions.';
+   mission=adv?'Colored diamonds mark kite runs. Link all three kites to restore a wind current.':'Red crosses mark matchbooks. Gold diamonds mark lanterns. Pick a symbol for directions.';
  }else if(place){
    heading=place.title;
-   mission=place.hint;
+   mission=place.type==='silk'?silkInstructions(place.run):place.hint;
  }else if(trip.focus==='road'){
    mission='Follow the gold swallow along the dotted trail. Save a match for the thorn gate and one for the lamp.';
  }else if(m){
@@ -155,11 +166,12 @@ function chartLegend(){
  }else mission=STAT.done?journal.seen?'You brought the light home. The whole island is yours to explore.':'The lamp is lit. Return the remaining letters to fill the lantern hooks.':'Follow the dotted trail, climb the cliffs or ride hot air to the summit. Light the lamp at the top.';
  if(pin)rows+=pinRow('mark',icon('×','#ad2719'),'Your pin',spotMeters(pin));
  if(places){
-   const list=[nearBy(refillPoints),nearBy(balloonPoints),...crossingPoints,...(adv?watchPoints:[])];
+   const list=[nearBy(refillPoints),nearBy(balloonPoints),...(adv?silkPoints:[]),...crossingPoints,...(adv?watchPoints:[])];
    if(place&&!list.includes(place))list.unshift(place);
    rows+=list.map(q=>{
      const desc=q===nearBy(refillPoints)||q===nearBy(balloonPoints)?'Nearest '+q.title.toLowerCase():q.title;
-     return pinRow(q.id,icon(q.icon,spotInk(q.type)),desc,spotMeters(q));
+     const silk=q.type==='silk',done=silk&&(journal.silk&1<<q.run);
+     return pinRow(q.id,icon(q.icon,q.ink||spotInk(q.type)),desc,done?'Restored':spotMeters(q));
    }).join('');
  }else{
    rows+=pinRow('lamp','<i class="seal">✦</i>','Summit lamp',STAT.done?'Lit':spotMeters(LAMP));

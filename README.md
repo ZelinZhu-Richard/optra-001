@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. Read [how a PNG can carry a flight](TECHNICAL.md) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. Read [how a PNG can carry a flight](TECHNICAL.md) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -26,6 +26,20 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
 
+## The Silk Runs
+
+Follow the orange carp inland from Flyleaf Beach, past the grate. Press **X** when a brass ring comes into reach. You can cast on the ground, on a wall or in midair. Listen for the chime, then press **X** again. You can steer as you swing. Hold **Shift** to reel in. Press **Space** to fly away. When the line turns gold, you’ll carry more speed into the glide.
+
+Link all three kites in one flight and the dotted route turns solid on your chart. Come back to the diamond on the ground. Jump and unfold your letter, then release the controls. The restored wind takes you along the route.
+
+| Find it under Map → Places | Start | Ride the wind to |
+| --- | --- | --- |
+| Saffron | Flyleaf Beach | The Dog-Ear |
+| Jade | Blotter Fen | The Spindle |
+| Indigo | Sitting Crane | The summit |
+
+In Adventure the right bumper casts, the right trigger reels in and **A** opens the glider. On a touchscreen use **Cast**, **Next**, **Reel** and **Open**. A save can pick up in mid-swing. Daily ascents and timed trials use their own routes.
+
 ## Living postcards
 
 **Try this in 15 seconds.** Choose **Postcards** on the title. Watch the right wing brush a flock. Press **Try it** at the end. When the distance reads **In reach**, press **Space**. The outer fold earns three stamps. Hold **R** to rewind for another try.
@@ -35,14 +49,19 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 | A brush of wings | Bank and climb with **WASD**. Beat once at the edge of the flock. |
 | One match | Strike and throw with **F** twice. Stand still while the paper catches. Press **Space** to jump, then again to glide. Try taking off before the heat builds. |
 | Three skips | The sail stays trimmed for speed. Steer with **A** and **D**. Jump off a crest and open the letter before you land. Do it three times. |
+| The Saffron run | Press **X** to catch each kite. Open the letter after the third chime. Press **T** to compare staying on the line with opening the glider. |
 
 Drag the playhead to any moment. Choose **Take over**, or move or jump to fly immediately. The dotted turquoise line shows the earlier route. Press **T** to see the forces or wing contact, **P** to pause and **V** for the camera. The arrows move a quarter second. Hold **Shift** with an arrow to step a single tick.
 
-On a controller, try **Y** to take over, **A** to jump or beat, **X** for the match and **LT** to rewind. Click the right stick for physics. Use the bumpers to turn the page, **Menu** to pause and **View** for the camera. On touchscreens, tap **Take over** for steering and action buttons.
+On a controller, try **Y** to take over, **A** to jump or beat, **X** for the match or a cast and **LT** to rewind. Click the right stick for physics. Use the bumpers to turn the page, **Menu** to pause and **View** for the camera. On touchscreens, tap **Take over** for steering and action buttons.
 
 Save a PNG with the camera. Open the original file with **Postcards → camera → Open PNG** or drop it on a flight. The card opens at the photographed moment. Rewind and make your own version. Services that recompress images may discard the controls. A hosted game can also copy a link. Postcards leave adventure saves and daily times alone.
 
-**A card to try.** Download the original [One match PNG](postcard.png) using GitHub’s **Download raw file**. It holds a jump made 53 ticks earlier than the title demonstration. Can you climb even higher?
+![A courier swings past the Dog-Ear on a red thread at sunset](saffron.png)
+
+**Two cards to try.** Download the original [Saffron PNG](saffron.png), then drop it on any open postcard. Press **T**. Take over and glide when the line turns gold.
+
+Download the original [One match PNG](postcard.png) using GitHub’s **Download raw file**. It holds a jump made 53 ticks earlier than the title demonstration. Can you climb even higher?
 
 ## The Unsent
 
@@ -95,7 +114,8 @@ Move with **W A S D** or the left stick. Look with the mouse, a drag, arrow keys
 | Strike a match, throw, Mirror Skip | F | X |
 | Pick up, deliver, board the skiff, Upstroke | E | Y |
 | Let go or roll out a fire | Q | B |
-| Sprint, dive, spend stored heat, trim sail | Shift | RT |
+| Catch a kite | X | RB |
+| Sprint, dive, spend stored heat, trim sail or reel in | Shift | RT |
 | Tailwind in flight or Quillcut on foot | R or J | LB |
 | Face your marker | G | Press left stick |
 | Wind sight | T | LT |

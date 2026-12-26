@@ -157,6 +157,8 @@ function airAt(x, y, z, o) {
   }
   liftByVent(x,y,z,o);if(x<-285)rookWind(x,y,z,o);
   if((z>330||airborneShoal)&&nearFinch(x,z)){paperWind(x,y,z,o);if(!airborneShoal)bowWind(x,y,z,o);}
+  o.silk=0;o.run=-1;
+  if(journal.silk&&isAdventure()&&trip.trial<0)silkCurrent(x,y,z,o,journal.silk);
   o.y = o.lift + o.hot; return o;
 }
 function wetAt(x,z,contactY){

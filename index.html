@@ -1248,6 +1248,7 @@ body.atHelm.touch #taskHint,body.atHelm.touch #say{max-width:46vw}
 #cardFacts strong{font-size:10px}
 #cardFacts div{display:flex;gap:19px;justify-content:space-between;margin-top:3px;font-variant-numeric:tabular-nums}
 #cardFacts b{font-weight:700}
+#cardFacts.arcs div:last-child span{background:linear-gradient(90deg,#f6feff 0 46%,#ffce55 47%);-webkit-background-clip:text;background-clip:text;color:transparent}
 #cardPlayfield{position:absolute;bottom:calc(max(var(--inset),env(safe-area-inset-bottom)) + 118px);left:var(--edge);right:var(--edge);pointer-events:none}
 #cardPlayfield>*{pointer-events:auto;position:absolute;bottom:0;touch-action:none}
 #cardStick{left:0;width:90px;height:90px;border:2px solid #fff3d9ae;border-radius:50%;background:#172b433b}
@@ -1317,6 +1318,12 @@ body.atHelm.touch #taskHint,body.atHelm.touch #say{max-width:46vw}
 #cardSeek:focus-visible{outline-offset:-5px;outline-width:2px;border-radius:8px}
 #cardSeek:hover::-webkit-slider-thumb{background:#ffd088}
 #cardJump:active,#cardFire:active{filter:brightness(1.3)}
+
+/* Leave a thumb's width between Cast and both Let go and the gift. */
+#pCast{right:161px;bottom:135px}
+.touch #pads #pCast.lit{background:#f5c056ed;border-color:#fff4bb;color:#302036;box-shadow:0 1px 14px #fcad3b4d}
+.touch #pads #pCast:not(.lit){opacity:.58}
+.touch #pads #pCast.dn{background:#fff0ac;color:#342831}
 </style>
 </head>
 <body class="folding">
@@ -1357,7 +1364,7 @@ body.atHelm.touch #taskHint,body.atHelm.touch #say{max-width:46vw}
       <p id="slowNote">Still waiting? Open Deckle directly in a browser with JavaScript and WebGL 2 enabled.</p>
       <p hidden class="noGraphics" id="bootMessage" role="alert"></p>
       <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
-      <button class="secondary" id="openCards" title="Play, rewind and take over three short flights"><svg><use href="#iCard"/></svg>Postcards</button>
+      <button class="secondary" id="openCards" title="Play, rewind and take over four short flights"><svg><use href="#iCard"/></svg>Postcards</button>
       <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
       <button class="secondary" id="guide"><svg><use href="#iBook"/></svg>How to play</button>
     </div>
@@ -1467,7 +1474,7 @@ body.atHelm.touch #taskHint,body.atHelm.touch #say{max-width:46vw}
   <div id="say" role="status"></div>
   <div id="note" class="sheet" aria-live="polite"></div>
   <button id="menu" aria-label="Pause"><i></i></button>
-  <div id="pads" hidden><button id="pRun">Run</button><button id="pGrab">Grab</button><button id="pUse">Match</button><button id="pDrop" hidden>Let go</button><button id="pGift" hidden></button><button id="pJump">Jump</button></div>
+  <div id="pads" hidden><button id="pRun">Run</button><button id="pGrab">Grab</button><button id="pUse">Match</button><button id="pDrop" hidden>Let go</button><button id="pCast" aria-keyshortcuts="X" hidden>Cast</button><button id="pGift" hidden></button><button id="pJump">Jump</button></div>
   <div id="fps" hidden></div>
 </div>
 <div id="fade" aria-hidden="true"></div>
@@ -2694,10 +2701,11 @@ const under = (x, y, z) => { for (const s of SHELTER) if (y < s.y && groupOn[s.g
 }
 
 /* the Dog-Ear: a page the size of a cliff, one corner turned down */
-const DOGEAR = { x: 128, z: 86, yaw: -.75 };
+const DOGEAR = { x: 128, z: 86, yaw: -.75,
+  outline:[[-11.5,-1],[-10.4,19],[-5,27],[4,28],[10.8,17],[11.6,-1],[5.8,-1],[5,11.5],[0,17],[-4.8,12],[-6,-1]] };
 {
   const g = groundAt(DOGEAR.x, DOGEAR.z) - 1, S = STATIC.at(DOGEAR.x, g, DOGEAR.z, DOGEAR.yaw);
-  S.slab([[-11.5, -1], [-10.4, 19], [-5, 27], [4, 28], [10.8, 17], [11.6, -1], [5.8, -1], [5, 11.5], [0, 17], [-4.8, 12], [-6, -1]], 4.6, INK.rose, INK.plum);
+  S.slab(DOGEAR.outline, 4.6, 0xbd3534, INK.plum);
   S.plate([4, 28, 2.35], [10.8, 17, 2.35], [2.6, 17.4, 4.1], .25, INK.paper, INK.cream);
   DOGEAR.tabs = [[-9.6, 13, INK.gold], [-7.4, 21, INK.teal]].map(([u, v, c]) => [...S.T([u, v, 3]), c]);
   DOGEAR.hang = S.T([0, 16.9, 0]); DOGEAR.y = g; DOGEAR.top = S.T([0, 27.6, 0]); shelter(DOGEAR.x, DOGEAR.z, 4, g + 12);
@@ -4048,6 +4056,8 @@ function airAt(x, y, z, o) {
   }
   liftByVent(x,y,z,o);if(x<-285)rookWind(x,y,z,o);
   if((z>330||airborneShoal)&&nearFinch(x,z)){paperWind(x,y,z,o);if(!airborneShoal)bowWind(x,y,z,o);}
+  o.silk=0;o.run=-1;
+  if(journal.silk&&isAdventure()&&trip.trial<0)silkCurrent(x,y,z,o,journal.silk);
   o.y = o.lift + o.hot; return o;
 }
 function wetAt(x,z,contactY){
@@ -4867,7 +4877,7 @@ function douseCoat(){
   puff(P.x,P.y+.55,P.z,10,'scrap');sfx('douse');
 }
 function stepPlayer(dt) {
-  useGifts(dt);rookBeat(dt);mirrorStep(dt);
+  silkHands(dt);useGifts(dt);rookBeat(dt);mirrorStep(dt);
   if(takeHelm(dt))return;
   if (P.fade > 0) { const was = P.fade; P.fade -= dt; if (was > .75 && P.fade <= .75) { const s = P.safe[0] || [0, groundAt(0, 187), 187]; P.good = P.good2 = null; STAT.breakLine=true; Object.assign(P, { x: s[0], y: s[1] + .05, z: s[2], vx: 0, vy: 0, vz: 0, burning: 0, heat: 0, scorch: 0, stam: P.max * .6, tired: false, stun: 0, on: null, match: 0 }); if (P.fadeWhy !== 'sea') P.wet = 0; setState('ground'); STAT.falls++; } IN.jump = IN.drop = IN.grab = IN.use = 0; if (P.fade > .75) { P.vx *= .97; P.vz *= .97; } else return; }
   const c = Math.cos(IN.cam), s = Math.sin(IN.cam); let mx = IN.x, my = IN.y, wl = Math.hypot(mx, my); if (wl > 1) { mx /= wl; my /= wl; wl = 1; } if (P.stun > 0 || P.fade > 0) { P.stun -= dt; mx = my = wl = 0; IN.jump = IN.grab = IN.use = 0; }
@@ -4897,6 +4907,7 @@ function stepPlayer(dt) {
       break;
     }
     case 'air': {
+      if(onSilkLine()){rideSilk(dt,wx,wz,A);break;}
       const cap = Math.max(5.4, Math.hypot(P.vx, P.vz)); P.vx += wx * 15 * dt; P.vz += wz * 15 * dt; const h = Math.hypot(P.vx, P.vz); if (h > cap) { P.vx *= cap / h; P.vz *= cap / h; }
       P.vy -= G * dt; const rx = A.x - P.vx, ry = A.y - P.vy, rz = A.z - P.vz, k = G * Math.hypot(rx, ry, rz) / (25 * 25) * (wet && depth > 0 ? 6 : 1); P.vx += rx * k * dt * .5; P.vy += ry * k * dt; P.vz += rz * k * dt * .5;
       if (heavy && depth > .6) { P.vy = Math.max(P.vy, -4); }
@@ -4921,9 +4932,8 @@ function stepPlayer(dt) {
       windForce(dt,A);catchReflection(A);beatLift(A);
       if(inChoir())choirLift(dt,A,wl);
       const flare=rideEmbers(dt,A,wl);
-      P.dive = damp(P.dive, IN.sprint && !P.feathered ? 1 : 0, 6, dt); const soak = P.wet, fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), sp = (8.6 + P.dive * 6.5 + 17.62 * flare) * (1 - .22 * soak);
-      P.vx = damp(P.vx, wx * sp + fx * (1 - wl) * 1.6 + A.x * .96, 1.9, dt); P.vz = damp(P.vz, wz * sp + fz * (1 - wl) * 1.6 + A.z * .96, 1.9, dt);
-      P.vy = damp(P.vy, A.y * (1 - P.dive * .6) - (1.55 + 2 * soak + P.dive * 6.5), A.y > 4 ? 3.4 : 2.6, dt); spend(3 * dt * (A.y > 1.4 ? .45 : 1));
+      glideVelocity(P,A,dt,wx,wz,wl,flare,IN.sprint,lineRide.carry);
+      spend(3 * dt * (A.y > 1.4 ? .45 : 1));
       if (P.jbuf > 0 || IN.drop) { P.jbuf = 0; setState('air'); P.airT = .1; } else if (P.stam <= 0 || P.burning > .6) { setState('air'); if (P.burning > 0) hint('burnletter'); }
       break;
     }
@@ -4958,7 +4968,7 @@ function stepPlayer(dt) {
 
   if (wl > .15 && P.state !== 'climb') { const want = Math.atan2(-wx, -wz); P.yaw += angDiff(want, P.yaw) * (1 - Math.exp(-dt * (P.state === 'glide' ? 3.2 : 13))); }
   else if (P.match > 0 && P.state === 'ground' && P.speed < .5) P.yaw += angDiff(IN.cam, P.yaw) * (1 - Math.exp(-dt * 7)); // hold the flame out where you are looking
-  P.speed = Math.hypot(P.vx, P.vz); bodyWeather(dt, depth, wLev); carryStep(); logStep(dt, x0, y0, z0); IN.jump = IN.drop = IN.grab = IN.use = 0;
+  P.speed = Math.hypot(P.vx, P.vz); bodyWeather(dt, depth, wLev); carryStep(); if(onSilkLine())checkSilk(); logStep(dt, x0, y0, z0); IN.jump = IN.drop = IN.grab = IN.use = 0;
 }
 function bodyPushSoft() { const k = FEET.gy, a = FEET.gx, b = FEET.gz; bodyPush(); if (k > FEET.gy) { FEET.gy = k; FEET.gx = a; FEET.gz = b; } }
 
@@ -5072,9 +5082,9 @@ function carryStep() {
 const inkMetre=n=>Number(n.toFixed(1))||0;
 function logStep(dt, x0, y0, z0) {
   if (STAT.done || paperBird.borrowed) return; STAT.t += dt; const d = Math.hypot(P.x - x0, P.y - y0, P.z - z0), dy = P.y - y0; if (d > 3) return; const st = P.state, U = STAT.up;
-  if (st === 'climb') { STAT.climb += d; if (dy > 0) U.climb += dy; } else if (st === 'glide') { STAT.glide += d; if (dy > 0) { const h = P.air.hot, l = Math.max(0, P.air.lift), s = h + l || 1; U.hot += dy * h / s; U.wind += dy * l / s; } } else if (st === 'hang') { STAT.lantern += d; if (dy > 0) U.lantern += dy; } else if (st === 'swim') STAT.swim += d; else { STAT.foot += st === 'ground' ? d : 0; if (dy > 0) U.foot += dy; }
+  if(onSilkLine()){STAT.silk=(STAT.silk||0)+d;U.silk=(U.silk||0)+Math.max(0,dy);}else if (st === 'climb') { STAT.climb += d; if (dy > 0) U.climb += dy; } else if (st === 'glide') { STAT.glide += d; if (dy > 0) { const h = P.air.hot, l = Math.max(0, P.air.lift), s = h + l || 1; U.hot += dy * h / s; U.wind += dy * l / s; } } else if (st === 'hang') { STAT.lantern += d; if (dy > 0) U.lantern += dy; } else if (st === 'swim') STAT.swim += d; else { STAT.foot += st === 'ground' ? d : 0; if (dy > 0) U.foot += dy; }
   STAT.trackT -= dt; if (STAT.trackT <= 0) {
-    STAT.trackT = .5; const m = { ground: 'r', air: 'r', climb: 'c', glide: P.air.hot > 2.5 ? 'h' : 'g', swim: 's', hang: 'l' }[st]; STAT.track.push([inkMetre(P.x), inkMetre(P.y), inkMetre(P.z), m,...(STAT.breakLine?[1]:[])]);STAT.breakLine=false;
+    STAT.trackT = .5; const m = onSilkLine()?'k':{ ground: 'r', air: 'r', climb: 'c', glide: P.air.hot > 2.5 ? 'h' : 'g', swim: 's', hang: 'l' }[st]; STAT.track.push([inkMetre(P.x), inkMetre(P.y), inkMetre(P.z), m,...(STAT.breakLine?[1]:[])]);STAT.breakLine=false;
     const r = REGION(P.x, P.y, P.z), L = STAT.regions; if (r === STAT.regNow) STAT.regT = (STAT.regT || 0) + .5; else { STAT.regNow = r; STAT.regT = 0; } if (STAT.regT >= 3 && L[L.length - 1] !== r) L.push(r);
   }
 }
@@ -5150,7 +5160,7 @@ const nearestGuardian=()=>{
 };
 let onGift=()=>{};
 function resetGifts(){
- clearMirror();trip.beat=trip.roost=0;trip.beaten=false;
+ clearSilk();clearMirror();trip.beat=trip.roost=0;trip.beaten=false;
  Object.assign(trip,{spent:0,tailwind:0,resting:0,cut:null,queueWind:0,queueCut:0});
  IN.gust=IN.slash=0;
 }
@@ -5338,6 +5348,273 @@ function catchReflection(air){
  air.y+=support;air.lift+=support;
  const across=(trip.skimming?8.25:5.18)*k;
  air.x-=Math.sin(IN.cam)*across;air.z-=Math.cos(IN.cam)*across;
+}
+
+/* Silk runs. Three families of carp kites hang above the coast. The brass
+   eye is a moving endpoint of a unilateral rope constraint. Both the line
+   drawn on screen and its physical endpoint use this clock and no frame time. */
+const silkRuns=[
+ {name:'Saffron',ink:'#ba501a',rim:'#ffc354',start:[2,171],where:'Flyleaf Beach',
+  path:[[17,37,148],[48,49,119],[84,48,104]]},
+ {name:'Jade',ink:'#146954',rim:'#78e9ad',start:[-47,97],where:'Blotter Fen',
+  path:[[-70,40,88],[-108,50,67],[-146,62,46]]},
+ {name:'Indigo',ink:'#48428e',rim:'#c4bbff',start:[97,-137],where:'Sitting Crane',
+  path:[[80,48.5,-125],[55,84,-103],[29,116,-82]]}
+];
+const skyfish=silkRuns.flatMap((run,r)=>run.path.map(([x,y,z],i)=>{
+ const a=run.path[Math.max(0,i-1)],b=run.path[Math.min(2,i+1)];
+ return {x,y,z,r,i,key:r*3+i,heading:Math.atan2(a[0]-b[0],a[2]-b[2])};
+}));
+const silkHeight=1.14,silkRange=46,silkReach=60,silkMin=7.4;
+const lineRide={};
+let onSilk=()=>{};
+function clearSilk(){
+ Object.assign(lineRide,{id:-1,age:0,radius:0,tension:0,rate:0,queue:0,group:-1,
+  mask:0,lit:false,last:-1,lock:0,carry:0,flash:0,perfect:0,since:0});
+ IN.cast=0;
+}
+const onSilkLine=()=>lineRide.id>=0;
+const canUseSilk=()=>trip.trial<0&&!passage&&!airborneShoal&&!paperBird.borrowed&&
+ (isAdventure()||trip.kind==='postcard'&&trip.silk);
+function eyeAt(f,time=clock,v={}){
+ const a=time*.76+f.key*2.33,b=time*1.04+f.key*4.91;
+ v.x=f.x+Math.sin(a)*1.42+Math.sin(b)*.45;
+ v.y=f.y+Math.cos(b)*.86+Math.sin(2*a)*.37;
+ v.z=f.z+Math.cos(a)*1.35-Math.sin(b)*.68;
+ return v;
+}
+const silkDist=(p,q)=>Math.hypot(q.x-p.x,q.y-p.y-silkHeight,q.z-p.z);
+const silkClear=(p,q)=>clearLine(p.x,p.y+silkHeight,p.z,q.x,q.y,q.z);
+const silkScratch={},silkEye={};
+function silkTarget(yaw=IN.cam){
+ if(!canUseSilk()||P.stam<8||P.tired||P.burning>0||P.fade>0||P.stun>0||
+    P.match>0||P.carry||P.tumble>0||P.on||trip.cut||skiff.catching||
+    !['ground','air','glide','climb'].includes(P.state))return null;
+ const q=lineRide,linked=onSilkLine();
+ if(linked&&!q.lit)return null;
+ const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
+ let best=null,score=-Infinity;
+ for(const f of skyfish){
+   if(f.key===q.id||f.key===q.last&&q.lock>0)continue;
+   const next=q.group===f.r&&q.mask&&!(q.mask&1<<f.i);
+   if(linked&&!next)continue;
+   const reach=next?silkReach:silkRange;
+   if(Math.abs(f.x-P.x)>reach+2||Math.abs(f.z-P.z)>reach+2)continue;
+   const v=eyeAt(f,clock,silkScratch);
+   const dx=v.x-P.x,dy=v.y-P.y-silkHeight,dz=v.z-P.z;
+   const d=Math.hypot(dx,dy,dz);
+   if(d>reach||dy<(next?-17:2.5)||d<silkMin)continue;
+   const facing=(dx*fx+dz*fz)/Math.max(8,Math.hypot(dx,dz));
+   if(!next&&facing<-.14&&Math.hypot(dx,dz)>8.5)continue;
+   const merit=(next?100:0)+facing*20-d;
+   if(merit<=score||!silkClear(P,v))continue;
+   best=f;score=merit;
+ }
+ return best;
+}
+function castSilk(f){
+ const q=lineRide,e=eyeAt(f,clock,silkEye),length=silkDist(P,e);
+ if(q.group!==f.r){q.group=f.r;q.mask=0;q.since=0;}
+ q.last=q.id;q.id=f.key;q.age=q.rate=q.tension=q.carry=q.queue=q.lock=0;
+ q.radius=length;q.lit=false;
+ const boots=P.state==='ground'||P.state==='climb';
+ setState('air');
+ if(boots){
+   P.vy=Math.max(8.2,P.vy);
+   P.nx=P.nz=0;P.ny=1;
+ }
+ P.jumped=1;P.cool=.24;P.jbuf=P.coy=P.dive=0;P.on=null;
+ trip.tailwind=trip.thermal=0;
+ spend(5.25);
+ onSilk('cast',f);
+}
+function sweetArc(p=P,q=lineRide){
+ return q.id>=0&&q.lit&&p.vy>1.1&&Math.hypot(p.vx,p.vz)>12;
+}
+function unhookSilk(glide=false){
+ const q=lineRide;
+ if(q.id<0)return;
+ const f=skyfish[q.id],perfect=sweetArc();
+ q.last=q.id;q.lock=.6;q.id=-1;q.queue=q.rate=q.tension=0;
+ if(P.state==='air'){
+    P.cool=.12;P.airT=.19;P.jumped=1;P.jbuf=0;
+    q.carry=perfect?2.25:1.42;
+    if(glide&&P.stam>2&&!P.tired&&P.burning<=0){
+       setState('glide');P.vy=Math.max(P.vy,-9);
+       if(perfect)q.perfect=1.14;
+    }
+ }
+ onSilk(glide&&perfect?'arc':'release',f);
+}
+/* The reel motors remove slack. Only outward velocity is clipped at
+   full extension. A fast inbound body is free to coast inside the sphere.
+   The velocity correction includes the displacement of the eye this tick. */
+function silkVelocity(p,q,e,dt,wx,wz,air,reel){
+ const floor=reel?silkMin:Math.min(12.6,q.radius);
+ const gap=Math.max(0,q.radius-floor);
+ const rate=Math.min((reel?29:23)*ss(0,.18,q.age+.052),Math.sqrt(80*gap));
+ q.rate=Math.min(gap/dt,rate);q.radius-=q.rate*dt;
+ const power=1-ss(20,32,Math.hypot(p.vx,p.vz));
+ const force=7.8+power*6.6;
+ p.vx+=(force*wx+.135*(air.x-p.vx))*dt;
+ p.vz+=(force*wz+.135*(air.z-p.vz))*dt;
+ p.vy+=(-G+.21*air.y-.055*p.vy)*dt;
+ const dx=p.x+p.vx*dt-e.x,dy=p.y+silkHeight+p.vy*dt-e.y,dz=p.z+p.vz*dt-e.z;
+ const d=Math.hypot(dx,dy,dz);
+ q.tension=0;
+ if(d>q.radius){
+    const v=Math.min((d-q.radius)/dt,65);
+    p.vx-=dx/d*v;p.vy-=dy/d*v;p.vz-=dz/d*v;
+    q.tension=v/dt;
+ }
+ const speed=Math.hypot(p.vx,p.vy,p.vz);
+ if(speed>38){
+    const k=38/speed;p.vx*=k;p.vy*=k;p.vz*=k;
+    // A speed cap alone can lengthen a winding line. Intersect the
+    // sphere of admissible displacements with the cable sphere, retaining
+    // as much tangential speed in the direction of travel as possible.
+    const a=e.x-p.x,b=e.y-p.y-silkHeight,c=e.z-p.z,l=Math.hypot(a,b,c);
+    if(l<.01)return;
+    const radial=(p.vx*a+p.vy*b+p.vz*c)/l;
+    const need=Math.min(38,(l*l+38*38*dt*dt-q.radius*q.radius)/(2*l*dt));
+    if(radial<need){
+       const scale=Math.sqrt(Math.max(0,(38*38-need*need)/Math.max(1e-8,38*38-radial*radial)));
+       const gain=(need-radial*scale)/l;
+       p.vx=p.vx*scale+a*gain;p.vy=p.vy*scale+b*gain;p.vz=p.vz*scale+c*gain;
+    }
+ }
+}
+function rideSilk(dt,wx,wz,air){
+ const q=lineRide,f=skyfish[q.id],e=eyeAt(f,clock,silkEye);
+ q.age+=dt;
+ silkVelocity(P,q,e,dt,wx,wz,air,IN.sprint);
+ spend(dt*(IN.sprint&&q.rate>0?7.2:2.86));
+ if(P.tired)unhookSilk();
+}
+function markEye(f){
+ const q=lineRide;
+ q.lit=true;q.flash=.61;
+ q.mask|=1<<f.i;
+ if(q.mask===7){
+   const gained=!(journal.silk&1<<f.r);
+   if(isAdventure())journal.silk|=1<<f.r;
+   onSilk(gained?'mend':'school',f);
+ }else onSilk('chime',f);
+}
+function checkSilk(){
+ const q=lineRide,f=skyfish[q.id];
+ if(!f)return;
+ const e=eyeAt(f,clock,silkEye),d=silkDist(P,e);
+ if(P.state!=='air'||P.fade>0||P.burning>0||d>q.radius+.94||!silkClear(P,e)){
+    unhookSilk();return;
+ }
+ if(!q.lit&&q.age>.19&&d<=14.25)markEye(f);
+}
+function silkHands(dt){
+ const q=lineRide,pressed=IN.cast;
+ IN.cast=0;
+ if(!canUseSilk()){
+    if(q.id>=0||q.group>=0)clearSilk();
+    return;
+ }
+ for(const k of ['carry','perfect','lock','flash','queue'])q[k]=Math.max(0,q[k]-dt);
+ if(q.group>=0)q.since+=dt;
+ if(P.state==='ground'||P.state==='swim'||P.state==='climb'||P.fade>0){
+   if(q.group>=0)clearSilk();
+ }
+ if(onSilkLine()){
+    IN.use=IN.grab=0;
+    if(IN.jump||IN.drop){
+      unhookSilk(IN.jump&&!IN.drop);
+      IN.jump=IN.drop=0;
+      return;
+    }
+ }
+ if(pressed)q.queue=.32;
+ if(q.queue>0){
+    const f=silkTarget();
+    if(f){
+       castSilk(f);IN.jump=IN.drop=IN.use=IN.grab=0;
+    }else if(q.queue<=dt)onSilk('miss');
+ }
+}
+/* Keep the actual velocity through the first fold. A strong sideways
+   input can still steer it. Opening late costs both height and speed. */
+function glideVelocity(p,air,dt,wx,wz,wl,flare,sprint,carry){
+ p.dive=damp(p.dive,sprint&&!p.feathered?1:0,6,dt);
+ const soak=p.wet,fx=-Math.sin(p.yaw),fz=-Math.cos(p.yaw);
+ const sp=(8.6+p.dive*6.5+17.62*flare)*(1-.22*soak);
+ const hold=carry>0?.31+.69*(1-ss(0,1.37,carry)):1;
+ p.vx=damp(p.vx,wx*sp+fx*(1-wl)*1.6+air.x*.96,1.9*hold,dt);
+ p.vz=damp(p.vz,wz*sp+fz*(1-wl)*1.6+air.z*.96,1.9*hold,dt);
+ p.vy=damp(p.vy,air.y*(1-p.dive*.6)-(1.55+2*soak+p.dive*6.5),air.y>4?3.4:2.6*hold,dt);
+}
+
+/* Two short estimates at the eye. The moving socket advances normally.
+   Weather and distant fires stay frozen. No further inputs, no steering,
+   and stop at the first solid. Reuse the two real velocity solvers. */
+function silkForecast(hold,open){
+ const kite=skyfish[lineRide.id];
+ if(!kite)return [0,0];
+ const q={...lineRide},air={},v={};
+ const cast=sweetArc()?2.25:1.42;
+ function trace(path,tied){
+    const p={...P};
+    if(!tied)p.vy=Math.max(-9,p.vy);
+    let n=0;
+    function plot(){
+       path[n++]=p.x;path[n++]=p.y+.86;path[n++]=p.z;
+    }
+    plot();
+    let t=clock;
+    for(let i=0;i<150;i++){
+       t+=STEP;airAt(p.x,p.y+1.4,p.z,air);
+       if(tied){
+          q.age+=STEP;
+          silkVelocity(p,q,eyeAt(kite,t,v),STEP,0,0,air,false);
+       }else glideVelocity(p,air,STEP,0,0,0,0,false,cast-i*STEP);
+       p.x+=p.vx*STEP;p.y+=p.vy*STEP;p.z+=p.vz*STEP;
+       if(i%5===4){
+          if(p.y<groundAt(p.x,p.z)||nearSurface(p.x,p.y+.5,p.z,.42))break;
+          plot();
+       }
+    }
+    return n;
+ }
+ return [trace(hold,true),trace(open,false)];
+}
+
+const silkMask=n=>Number.isInteger(n)&&n>=0&&n<=7?n:0;
+function silkRecord(q){
+ if(!q||!Number.isInteger(q.group)||!silkRuns[q.group]||
+    !Number.isInteger(q.id)||q.id!==-1&&skyfish[q.id]?.r!==q.group||
+    !Number.isFinite(q.radius)||q.radius<silkMin-.001||q.radius>silkReach+.02)return null;
+ const last=Number.isInteger(q.last)&&skyfish[q.last]?.r===q.group?q.last:-1;
+ const bounded=(v,max)=>Number.isFinite(v)?clamp(v,0,max):0;
+ const mask=silkMask(q.mask);
+ return {group:q.group,id:q.id,radius:q.radius,last,mask,
+   age:bounded(q.age,120),lock:bounded(q.lock,.6),since:bounded(q.since,1e5),
+   carry:bounded(q.carry,2.25),flash:bounded(q.flash,.61),perfect:bounded(q.perfect,1.14),
+   lit:q.id>=0&&q.lit===true&&!!(mask&1<<skyfish[q.id].i)};
+}
+/* No imported object references. Rebuild the world-space socket and
+   check line of sight again before resuming a swing in new weather. */
+function resumeSilk(s){
+ const q=s.flight?.silk,a=s.P;
+ if(!q||!a.free||a.stam<1||!allowedSpot(STAT.done)([a.x,a.y,a.z])||
+    ![a.vx,a.vy,a.vz].every(Number.isFinite)||Math.hypot(a.vx,a.vy,a.vz)>40||
+    a.y-Math.max(groundAt(a.x,a.z),waterAt(a.x,a.z))<.32||
+    enclosedByHome(a.x,a.y,a.z)||nearSurface(a.x,a.y+.9,a.z,.6))return;
+ if(q.id>=0){
+   const e=eyeAt(skyfish[q.id]);
+   if(a.state!=='air'||silkDist(a,e)>q.radius+.18||!silkClear(a,e))return;
+ }else if(a.state!=='glide'&&!(a.state==='air'&&q.carry>0))return;
+ if(a.state==='air'){
+   Object.assign(P,{x:a.x,y:a.y,z:a.z,state:'air',vx:a.vx,vy:a.vy,vz:a.vz,
+     speed:Math.hypot(a.vx,a.vz),airT:q.id>=0?q.age:.19,jumped:1,cool:Math.max(0,.24-q.age)});
+   STAT.breakLine=!!s.S.breakLine;STAT.trackT=s.S.trackT||0;
+ }else if(P.state!=='glide')return;
+ Object.assign(lineRide,q);
 }
 
 /* The skiff is the other fold of the same sheet. E launches or steps off.
@@ -5530,6 +5807,58 @@ function takeHelm(dt){
  else return false;
  clearHandPress();
  return true;
+}
+
+/* Completing a run closes a seam. In its wake a stream of air follows a
+   cubic through the three kite stations and on toward a real destination.
+   The same field moves the glider, particles, loose paper and wind sight. */
+const silkPaths=silkRuns.map(({start:[x,z],path},r)=>{
+ const out=[[115,36,88],[-186,78,34],[4,132,-51]][r];
+ const points=[[x,groundAt(x,z)+2.3,z],...path.map(([a,b,c])=>[a,b-9.5,c]),out];
+ const segments=[],bbox=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
+ const at=(s)=>{
+    const i=Math.min(3,Math.floor(s)),t=s-i;
+    const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],d=points[Math.min(4,i+2)];
+    return a.map((v,j)=>b[j]+.5*t*(c[j]-v+t*(2*v-5*b[j]+4*c[j]-d[j]+t*(3*(b[j]-c[j])+d[j]-v))));
+ };
+ const n=32;
+ let length=0;
+ for(let i=0;i<n;i++){
+    const a=at(4*i/n),b=at(4*(i+1)/n);
+    for(let j=0;j<3;j++){
+       bbox[j]=Math.min(bbox[j],a[j]-11,b[j]-11);
+       bbox[j+3]=Math.max(bbox[j+3],a[j]+11,b[j]+11);
+    }
+    const u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2],d=Math.hypot(u,v,w);
+    segments.push({x:a[0],y:a[1],z:a[2],tx:u/d,ty:v/d,tz:w/d,d,start:length});
+    length+=d;
+ }
+ return {at,segments,bbox,length};
+});
+function silkCurrent(x,y,z,o,mask){
+ for(let r=0;r<silkPaths.length;r++){
+   if(!(mask&1<<r))continue;
+   const {bbox:b,segments,length}=silkPaths[r];
+   if(x<b[0]||y<b[1]||z<b[2]||x>b[3]||y>b[4]||z>b[5])continue;
+   let l=100,t=null,u=0,rx=0,ry=0,rz=0;
+   for(const s of segments){
+     const dx=s.x-x,dy=s.y-y,dz=s.z-z;
+     if(Math.abs(dx)>17||Math.abs(dz)>17)continue;
+     const f=clamp(-dx*s.tx-dy*s.ty-dz*s.tz,0,s.d);
+     const a=dx+s.tx*f,b=dy+s.ty*f,c=dz+s.tz*f;
+     const d=a*a+b*b+c*c;
+     if(d>=l)continue;
+     l=d;t=s;u=s.start+f;rx=a;ry=b;rz=c;
+   }
+   if(!t)continue;
+   const k=(1-ss(16,100,l))*(1-ss(length-7,length+2,u));
+   const speed=21-9*ss(length-16,length,u);
+   o.x=lerp(o.x,t.tx*speed+rx*2.25,k);
+   o.z=lerp(o.z,t.tz*speed+rz*2.25,k);
+   o.lift=lerp(o.lift,t.ty*speed+ry*2.03+1.91,k);
+   o.silk=k;o.run=r;
+   return;
+ }
 }
 
 
@@ -6385,8 +6714,11 @@ const crossingPoints=[
  {id:'briar',...atLand(GATE.x,GATE.z),icon:'✣',title:'The thorn gate',hint:'Strike a match under the striped awning and throw it at the thorns. Or find another way up.'},
  {id:'spine',...atLand(-3,36),icon:'≋',title:'The Spine',hint:'The steep southern wall leads straight up Mount Quire. Extra letters lengthen the strip you can spend climbing.'}
 ].map(q=>({...q,type:'crossing'}));
-const atlasPlaces=[...crossingPoints,...watchPoints,...refillPoints,...balloonPoints];
-const placeById=id=>atlasPlaces.find(q=>q.id===id&&(q.type!=='court'||isAdventure()));
+const silkPoints=silkRuns.map(({start:[x,z],ink,name},r)=>({
+ ...atLand(x,z),id:'silk'+r,type:'silk',run:r,ink,icon:'◆',title:name+' run'
+}));
+const atlasPlaces=[...crossingPoints,...watchPoints,...refillPoints,...balloonPoints,...silkPoints];
+const placeById=id=>atlasPlaces.find(q=>q.id===id&&(!['court','silk'].includes(q.type)||isAdventure()));
 const nearBy=(list,p=P)=>list.reduce((a,b)=>distanceTo(p,a)<distanceTo(p,b)?a:b);
 function editMark(q){
  const pin=q&&inkMark(q.x,q.z);if(!pin)return false;
@@ -7335,7 +7667,7 @@ seaCalls.set('hush',{
 });
 
 /* These state changes run in the simulation, independent of any display or sound. */
-const trip={kind:'adventure',focus:'lamp',pin:null,trial:-1,thermal:0,gate:0,result:null,armed:false,returning:false};
+const trip={kind:'adventure',silk:false,focus:'lamp',pin:null,trial:-1,thermal:0,gate:0,result:null,armed:false,returning:false};
 const currents=[
  {site:GRATE,heat:0,high:61,width:7.1,strength:15},
  {site:UPDRAFT,unlock:'spindle',high:65,width:7.6,strength:14},
@@ -7358,7 +7690,7 @@ function clearJourney(){
  passage=null;resetGifts();resetSkiff();
  for(const m of MAIL)foldProgress(m,0);
  for(const v of currents)if(!v.unlock)v.heat=0;
- Object.assign(trip,{kind:'adventure',focus:'lamp',pin:null,trial:-1,thermal:0,gate:0,result:null,armed:false,returning:false});
+ Object.assign(trip,{kind:'adventure',silk:false,focus:'lamp',pin:null,trial:-1,thermal:0,gate:0,result:null,armed:false,returning:false});
  groupOn[trialDeck]=0;
 }
 function deliver(m){
@@ -7830,7 +8162,7 @@ const BOOK_KEY='deckle-adventure-v2';
 const BEST_KEY='deckle-ascents-v1';
 let journal;
 function freshJournal(){
- journal={seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
+ journal={silk:0,seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
 }
 freshJournal();
 function restoreDuels(book){
@@ -7889,7 +8221,7 @@ function snapshot(){
  return {v:2,day:DAY.key,clock,heron:heronRecord(),S:STAT,P:{x,y,z,yaw,stam,max,matches,wet,safe,state:a.state,
      vx:a.vx,vy:a.vy,vz:a.vz,dive:a.dive,free:!a.carry&&!a.burning&&!a.fade&&!a.on},
    currents:currents.map(v=>v.heat||0),thermal:trip.thermal,
-   flight:{beat:trip.beat,beaten:trip.beaten,rise:trip.reflection,mirrorWait:trip.mirrorWait,skimming:trip.skimming,spent:trip.spent,left:trip.tailwind,bank:P.bank,flare:P.flare,returnSail:!passage&&skiff.catching,airHull:!passage&&loftedSkiff(),surge:passage?0:skiff.surge,crest:!passage&&skiff.crestFlight},
+   flight:{silk:a===P?silkRecord(lineRide):null,beat:trip.beat,beaten:trip.beaten,rise:trip.reflection,mirrorWait:trip.mirrorWait,skimming:trip.skimming,spent:trip.spent,left:trip.tailwind,bank:P.bank,flare:P.flare,returnSail:!passage&&skiff.catching,airHull:!passage&&loftedSkiff(),surge:passage?0:skiff.surge,crest:!passage&&skiff.crestFlight},
    hedge:PLANTS.flatMap((q,i)=>q.kind==='thicket'&&q.gone?[[i,Math.min(200,q.goneT)]]:[]),
    book:journal,focus:trip.focus,pin:trip.pin&&{x:trip.pin.x,z:trip.pin.z},said,parcel:+(!!postBoxFor('parcel').held&&!ROPES[0].cut),burnt:packBits(scorched)};
 }
@@ -7905,8 +8237,8 @@ function validRecord(s){
  if(!fine([p.x,p.y,p.z])&&!(Array.isArray(p.safe)&&p.safe.some(fine)))return false;
  if(![p.yaw,p.stam,p.matches,p.wet,stats.t,stats.done,stats.trackT].every(Number.isFinite))return false;
  if(!Array.isArray(stats.track)||!validList(stats.found)||!validList(stats.regions)||!stats.up)return false;
- if(!['foot','hot','wind','climb','lantern'].every(k=>Number.isFinite(stats.up[k]))||Object.keys(stats.up).length!==5)return false;
- if(stats.track.length>75000||stats.track.some(t=>!Array.isArray(t)||t.length<4||!t.slice(0,3).every(Number.isFinite)||!['r','c','g','s','h','l','a'].includes(t[3])))return false;
+ if(!['foot','hot','wind','climb','lantern'].every(k=>Number.isFinite(stats.up[k]))||Object.keys(stats.up).length!==(Number.isFinite(stats.up.silk)?6:5))return false;
+ if(stats.track.length>75000||stats.track.some(t=>!Array.isArray(t)||t.length<4||!t.slice(0,3).every(Number.isFinite)||!['r','c','g','s','h','l','a','k'].includes(t[3])))return false;
  if(s.v===2&&(!s.book||!Array.isArray(s.book.stamps)||!validList(stats.delivered)))return false;
  const card=s.book?.summit;
  if(stats.done){
@@ -7962,6 +8294,7 @@ function loadRecord(s){
  const {found}=s.S;
  Object.assign(STAT,s.S);
  if(s.v===2&&s.book){
+  journal.silk=s.book.silk;
   journal.seen=!!s.book.seen&&festivalReady();
   journal.rides=Number.isSafeInteger(s.book.rides)?clamp(s.book.rides,0,999999):0;
   journal.stamps=TRIALS.map((_,i)=>i).filter(i=>s.book.stamps?.includes(i));
@@ -8027,6 +8360,7 @@ function loadRecord(s){
    if(trip.spent)trip.tailwind=clamp(Number(s.flight?.left)||0,0,windSpan);
    STAT.breakLine=!!s.S.breakLine;STAT.trackT=s.S.trackT||0;
  }
+ resumeSilk(s);
  if(tideOpen()&&ringing('bell')){
     if(isSailing())skiff.surge=clamp(Number(s.flight?.surge)||0,0,2.29);
     if(skiff.catching)skiff.crestFlight=s.flight?.crest===true;
@@ -8040,7 +8374,7 @@ function loadRecord(s){
 }
 
 /* what you can paste to a friend */
-const upWords = { foot: 'on foot', climb: 'by hand', hot: 'on hot air', wind: 'on the wind', lantern: 'by lantern' };
+const upWords = { silk: 'by kite', foot: 'on foot', climb: 'by hand', hot: 'on hot air', wind: 'on the wind', lantern: 'by lantern' };
 const bestWay = () => Object.entries(STAT.up).sort((a, b) => b[1] - a[1])[0][0];
 function profile(n) { const tr = STAT.track, out = []; for (let i = 0; i < n; i++) { let m = 0; for (let k = Math.floor(i / n * tr.length); k < Math.max(Math.floor(i / n * tr.length) + 1, (i + 1) / n * tr.length) && k < tr.length; k++) m = Math.max(m, tr[k][1]); out.push(m); } return out; }
 const burntShare = () => { let a = 0, b = 0; for (let i = 0; i < NC; i++) if (MATS[cMat[i]][0]) { b++; if (scorched[i]) a++; } return a ? Math.max(1, Math.round(a / b * 100)) : 0; };
@@ -8054,7 +8388,7 @@ function summary() {
    closures on the lamps, ropes and parcels and their object identities.
    Only the input tape leaves this browser. */
 function cardImpression(last){
- const objects=[P,IN,P.air,skiff,skiff.wave,LAMPWICK,FEET,AIR,FLOW,...THINGS,...ROPES,...LETTERS];
+ const objects=[P,IN,P.air,lineRide,skiff,skiff.wave,LAMPWICK,FEET,AIR,FLOW,...THINGS,...ROPES,...LETTERS];
  for(const t of THINGS)if(t.b)objects.push(t.b);
  const bodies=objects.map(q=>[q,{...q}]);
  const plants=PLANTS.map(t=>[t.heat,t.wet,t.burning,t.hot,t.gone,t.goneT,t.grow,t.fuel,t.live,groupOn[t.group]]);
@@ -8088,7 +8422,12 @@ function cardImpression(last){
    }
    const data=structuredClone(trail);
    P.safe=data.safe;
-   Object.assign(trip,data.trip);Object.assign(STAT,data.STAT);journal=data.journal;
+   for(const dst of [trip,STAT]){
+      const source=dst===trip?data.trip:data.STAT;
+      for(const k in dst)if(!Object.hasOwn(source,k))delete dst[k];
+      Object.assign(dst,source);
+   }
+   journal=data.journal;
    ({clock,simClock,simAcc,thingAcc,lastLit,firesLit,burntCells}=time);
    readWeather(clock);leeAngle=angle;LEE.set(shadow);
    flag.fill(0);scorched.fill(0);cWet.set(cWetMin);
@@ -8124,7 +8463,10 @@ const postcardActs=[
   pilot:t=>cardWord(0,0,t===720||t===746,t===119||t===142)},
  {id:'sea',place:'Glasswake Sound',name:'Three skips',goal:'Jump three crests and glide back to sea.',
   length:1680,cue:136,
-  pilot:t=>cardWord(0,0,[320,396,746,822,1110,1186].includes(t))}
+  pilot:t=>cardWord(0,0,[320,396,746,822,1110,1186].includes(t))},
+ {id:'silk',place:'Flyleaf Beach',name:'The Saffron run',goal:'Link three kites, then glide away.',
+  length:1560,cue:836,
+  pilot:t=>cardWord(0,t>=942?1:0,t===942,t===236||t===565||t===755)}
 ];
 function cardWord(x=0,y=0,jump=false,use=false,run=false){
  const axis=v=>Math.round(clamp(v,-1,1)*15)&31;
@@ -8141,6 +8483,12 @@ function stagePostcard(id){
     Object.assign(P,{x,y:groundAt(x,z)+.002,z,yaw:-2.54});
     for(let i=0;i<12;i++)oneStep();
     IN.cam=-3.11;IN.pitch=.05;
+ }else if(id==='silk'){
+    trip.silk=true;
+    const [x,z]=silkRuns[0].start;
+    Object.assign(P,{x,z,y:groundAt(x,z),yaw:-.58});
+    IN.cam=-.58;IN.pitch=.07;
+    for(let i=0;i<9;i++)oneStep();
  }else if(id==='sea'){
     const yaw=-.35;
     STAT.done=1;IN.cam=yaw;
@@ -8157,13 +8505,16 @@ function stagePostcard(id){
 function drivePostcard(id,t,word){
  IN.x=cardAxis(word);IN.y=cardAxis(word>>>5);
  IN.jump=(word>>10)&1;IN.use=0;IN.sprint=false;
- IN.gust=IN.slash=IN.drop=IN.grab=0;
+ IN.cast=IN.gust=IN.slash=IN.drop=IN.grab=0;
  if(id==='sea'){
     // Race trim. The sail stays full unless you brake. Once airborne
     // Tuck leans into the dive to meet the next crest.
     IN.cam=skiff.course;IN.pitch=.04;
     if(IN.y>=0)IN.y=1;
     IN.sprint=true;
+ }else if(id==='silk'){
+    IN.cam=-.58-.55*ss(396,680,t);IN.pitch=.07;
+    IN.sprint=!!(word&4096);IN.cast=(word>>11)&1;
  }else if(id==='fire'){
     IN.cam=t<265?-3.11:-2.54;IN.pitch=.05;
     IN.sprint=!!(word&4096);IN.use=(word>>11)&1;
@@ -8185,6 +8536,17 @@ function scorePostcard(id,n,s){
     s.lift=Math.max(s.lift,P.air.fire||0);
     s.stamps=s.high>=70?3:s.high>=36?2:s.high>=10?1:0;
     if(!s.spark&&burntCells)s.spark=n;
+ }else if(id==='silk'){
+    const q=lineRide,m=q.mask,count=(m&1)+(m>>1&1)+(m>>2&1);
+    s.linked=Math.max(s.linked||0,count);
+    // Keep the best continuous chain. The third stamp comes from
+    // unfurling after the last chime. Gold is a timing bonus.
+    if(m===7&&P.state==='glide'){
+       s.stamps=3;
+       if(q.perfect>0)s.gold=true;
+    }else s.stamps=Math.max(s.stamps,Math.min(2,count));
+    s.speed=Math.max(s.speed,Math.hypot(P.vx,P.vy,P.vz));
+    s.high=Math.max(s.high,P.y-s.base);
  }else{
     if(skiff.catching){
        if(!s.off)s.off=n;
@@ -8250,7 +8612,7 @@ function makePostcard(index=0,recording){
 
 /* Pocket-sized input tape. Small packets interleave verbatim stick
    samples and long holds. Each control word has two signed 5-bit axes,
-   jump, match and run. Five-bit -16 and the top three bits are reserved.
+   jump, action (match or cast) and run. Five-bit -16 and the top three bits are reserved.
    No object deserialisation. Max allocation is one known scene duration. */
 const cardTapeLimit=4608,cardPngLimit=16*1024*1024;
 function cardCrc(bytes,start=0,end=bytes.length){
@@ -8448,7 +8810,8 @@ function recordCopy(s){
   regions:a.regions.slice(),regNow:plainLine(a.regNow,64)?a.regNow:'',
   up:{foot:a.up.foot,climb:a.up.climb,wind:a.up.wind,hot:a.up.hot,lantern:a.up.lantern}
  };
- for(const k of ['foot','climb','glide','swim','lantern','struck','singed','soaked','falls','airmail','trim'])S[k]=usableNumber(a[k],0,1e11);
+ if(a.up.silk!=null)S.up.silk=a.up.silk;
+ for(const k of ['silk','foot','climb','glide','swim','lantern','struck','singed','soaked','falls','airmail','trim'])S[k]=usableNumber(a[k],0,1e11);
  const fine=allowedSpot(a.done);
  const safe=Array.isArray(p.safe)?p.safe.filter(fine).slice(-3).map(v=>v.slice()):[];
  const pos=fine([p.x,p.y,p.z])?[p.x,p.y,p.z]:safe.at(-1);
@@ -8466,7 +8829,7 @@ function recordCopy(s){
    duels[id]={wins:usableNumber(d.wins,0,999999),clean:d.clean===true,perfect:usableNumber(d.perfect,0,999999),
      best:DUEL_RULES.map((_,i)=>finiteRange(d.best[i],86400)&&d.best[i]>0?d.best[i]:null)};
  }
- const book={seen:s.book?.seen===true,stamps:TRIALS.map((_,i)=>i).filter(i=>s.v===2&&s.book.stamps.includes(i)),
+ const book={silk:silkMask(s.book?.silk),seen:s.book?.seen===true,stamps:TRIALS.map((_,i)=>i).filter(i=>s.v===2&&s.book.stamps.includes(i)),
     rides:usableNumber(s.book?.rides,0,999999),duels,summit:null,sea:copySeaLog(s.book?.sea,a.done)};
  if(a.done){
    book.summit={day:{key:c.day.key,n:c.day.n,label:c.day.label},wind:c.wind,
@@ -8477,7 +8840,7 @@ function recordCopy(s){
  const mark=s.pin&&inkMark(s.pin.x,s.pin.z,!!a.done);
  const hedge=Array.isArray(s.hedge)?s.hedge.slice(0,32).filter(q=>Array.isArray(q)&&Number.isInteger(q[0])&&Number.isFinite(q[1])).map(q=>[q[0],q[1]]):[];
  return {v:s.v,day:s.day||DAY.key,clock:s.clock,S,P,book,heron:readHeronRecord(s.heron,a.done),
-    flight:{airHull:!!a.done&&s.flight?.airHull===true,returnSail:!!a.done&&s.flight?.returnSail===true,spent:usableNumber(s.flight?.spent,0,2),left:usableNumber(s.flight?.left,0,windSpan),
+    flight:{silk:speedOK?silkRecord(s.flight?.silk):null,airHull:!!a.done&&s.flight?.airHull===true,returnSail:!!a.done&&s.flight?.returnSail===true,spent:usableNumber(s.flight?.spent,0,2),left:usableNumber(s.flight?.left,0,windSpan),
        beat:usableNumber(s.flight?.beat,0,beatSpan),beaten:s.flight?.beaten===true,
        rise:usableNumber(s.flight?.rise,0,mirrorLift),mirrorWait:usableNumber(s.flight?.mirrorWait,0,mirrorRest),skimming:s.flight?.skimming===true,
        surge:usableNumber(s.flight?.surge,0,2.29),crest:s.flight?.crest===true,
@@ -9258,6 +9621,116 @@ function moveFolioLeaf(b,dt,t){
  return b.age<b.life&&Math.abs(b.x)<HALF&&Math.abs(b.z)<HALF;
 }
 
+/* Hand binding on the Dog-Ear. The front and back share the climbable
+   outline, including the concave lintel. Each margin is a parallel offset
+   of that edge so it stays crisp at both the top and inside corners. */
+function bindDogEar(s){
+ const {x,y,z,yaw,outline:page}=DOGEAR;
+ const n=page.length,sepia=0x632332,leaf=0xffc154,honey=0xc37b33,bone=0xffefbf,blue=0x163f57;
+ const prev=s.solid,base=s.m;
+ s.solid=false;s.at(x,y,z,yaw);
+ const normals=page.map(([u,v],i)=>{
+    const [a,b]=page[(i+1)%n],length=Math.hypot(a-u,b-v);
+    return [(b-v)/length,(u-a)/length];
+ });
+ const inset=page.map((pt,i)=>{
+    const [a,b]=normals[(n+i-1)%n],[c,d]=normals[i];
+    const k=1/(1+a*c+b*d);
+    return [(a+c)*k,(b+d)*k];
+ });
+ function border(i,w,depth){
+    return [page[i][0]+inset[i][0]*w,page[i][1]+inset[i][1]*w,depth];
+ }
+ // Parchment, spine bands and folded shadows along the cut.
+ for(let i=0;i<n;i++){
+    const j=(i+1)%n;
+    if(i===5||i===10)continue;
+    for(let l=0;l<15;l++){
+       const a=(l-7.5)*.26,b=a+.26;
+       const col=[0x9c5038,0xd89d58,0xeec484,0xfbe1a3,0xe7ae6d][l%5];
+       s.quad(border(i,-.064,a),border(j,-.064,a),border(j,-.072,b),border(i,-.072,b),col);
+    }
+    for(const side of [-1,1]){
+       for(const [w,h,c]of [[-.132,.263,sepia],[.26,.357,leaf],[.347,.48,honey],[.477,.62,0x8b272e],[.86,.919,0xf79041]]){
+          s.quad(border(i,w,side*2.342),border(j,w,side*2.342),border(j,h,side*2.342),border(i,h,side*2.342),c);
+       }
+       for(const [d,e,c] of [[1.85,2.043,leaf],[2.042,2.344,sepia]]){
+          s.quad(border(i,-.13,side*d),border(j,-.13,side*d),border(j,-.13,side*e),border(i,-.13,side*e),c);
+       }
+    }
+ }
+ for(const face of [1,-1]){
+    const wall=(u,h,k=.08)=>[u,h,face*(2.3+k)];
+    const triangle=(a,b,c,tone,d=.088)=>s.tri(wall(...a,d),wall(...b,d),wall(...c,d),tone);
+    function stroke(a,b,w,col,d=.081){
+       const [u,h]=a,[v,k]=b,length=Math.hypot(u-v,h-k);
+       const i=(h-k)*w*.5/length,j=(v-u)*w*.5/length;
+       s.quad(wall(u+i,h+j,d),wall(v+i,k+j,d),wall(v-i,k-j,d),wall(u-i,h-j,d),col);
+    }
+    function leafMark(a,b,w,dark,bright){
+       const [u,h]=a,[v,k]=b,length=Math.hypot(u-v,h-k);
+       const i=(h-k)*w/length,j=(v-u)*w/length;
+       triangle(a,b,[(u+v)*.5+i,(h+k)*.5+j],dark,.133);
+       triangle(a,b,[(u+v)*.5-i,(h+k)*.5-j],bright,.133);
+    }
+    // Gold and vermilion wheat in the margins. The two existing
+    // footholds interrupt the binding on the uphill side.
+    for(const sign of [-1,1]){
+       const stem=t=>[sign*(8.8-t*.11+.29*Math.sin(t*.33)),t];
+       for(let i=0;i<14;i++){
+          const t=2+i*1.12,a=stem(t),b=stem(t+1.12);
+          stroke(a,b,.099,0xffab44);
+          const u=i%2?1:-1,h=i>10?.91:1;
+          leafMark(a,[b[0]+u*h*1.37,b[1]+h*.77],.32,i%3?0xec8b3a:0xd26929,i%3?leaf:0xffdc74);
+       }
+       leafMark(stem(17.68),[sign*5.39,19.83],.44,honey,leaf);
+       for(const v of [2.75,3.03]){
+          stroke([6.31*sign,v],[10.64*sign,v],.153,0x632432,.163);
+       }
+       const x=sign*8.08;
+       for(const v of [18.34,18.72])triangle([x-.29,v],[x+.29,v],[x,v-(v<18.6?.56:-.56)],bone);
+       for(let i=0;i<3;i++){
+          const h=4.11+4.36*i;
+          leafMark([sign*9.88,h-.31],[sign*9.88,h+.31],.176,leaf,bone);
+       }
+    }
+    // A brass wind dial stamped into marbled blue paper.
+    const cx=-1.08,cy=21.89;
+    const polar=(i,r,offset=0)=>[cx+r*Math.sin(i*TAU/48+offset),cy+r*Math.cos(i*TAU/48+offset)];
+    const p=(i,r,k)=>wall(...polar(i,r),k);
+    for(let i=0;i<48;i++){
+       const j=i+1;
+       for(const [lo,hi,za,zb,col] of [
+          [0,2.65,.161,.157,i%4===0?0x224c6a:blue],[2.65,2.83,.153,.219,0xf0ad4e],
+          [2.83,3.21,.219,.221,0x5a1924],[3.21,3.46,.221,.262,i%3?leaf:bone],
+          [3.46,3.69,.262,.073,i%2?0x753533:0x95382a]
+       ]){
+          if(!lo)s.tri(p(i,hi,zb),p(j,hi,zb),wall(cx,cy,za),col);
+          else s.quad(p(i,hi,zb),p(j,hi,zb),p(j,lo,za),p(i,lo,za),col);
+       }
+       if(i%2===0)stroke(polar(i,3.17),polar(i,i%6?3.01:2.87),i%6?.061:.128,bone,.249);
+       if(i%6===0){
+          const peak=polar(i,i%12===0?2.47:1.79);
+          triangle([cx,cy],polar(i-3,.92),peak,honey,.193);
+          triangle([cx,cy],polar(i+3,.92),peak,bone,.193);
+       }
+    }
+    for(const side of [-1,1]){
+       const a=[cx+.76*side,25.44],b=[cx+side*2.47,25.37];
+       stroke(a,b,.097,honey,.176);
+       leafMark([cx+side*1.57,25.89],[cx+side*3.5,25.57],.16,honey,leaf);
+    }
+ }
+ // A thin gold rule is printed on the turned corner itself.
+ const fold=(u,v)=>[4+u*6.8-v*1.4,28-u*11-v*10.6,2.523+v*1.75];
+ for(const [k,col] of [[.068,0xbc6129],[.131,0xedac43]]){
+    s.quad(fold(k,k),fold(1-k*2,k),fold(1-k*2,k+.023),fold(k,k+.023),col);
+    s.quad(fold(k,k),fold(k,1-k*2),fold(k+.02,1-k*2),fold(k+.02,k),col);
+    s.quad(fold(1-k*2,k),fold(k,1-k*2),fold(k,1-k*2-.021),fold(1-k*2-.021,k),col);
+ }
+ s.solid=prev;s.m=base;
+}
+
 /* The cloud bank is drawn in the sky dome. Each layer has a sharp lit lip and a wash of shadow beneath. */
 const polarInk=skyDome.material.uniforms.uPolar={value:0};
  const polarClock=skyDome.material.uniforms.uPolarTime={value:0};
@@ -9837,6 +10310,7 @@ const drawReeds=(()=>{
   S.at(0, 0, 199, .1); for (let k = 0; k < 5; k++) S.box((k % 2) * .06, .55 - k * .03, k * 1.15 - 2.6, 2.6, .14, 1, k % 2 ? INK.kraft : INK.card);
   S.m = null; S.solid = true;
 }
+bindDogEar(STATIC);
 const staticMesh = new THREE.Mesh(sheetGeo(STATIC), paper({ crease: .55 })); staticMesh.castShadow = staticMesh.receiveShadow = true; scene.add(staticMesh);
 
 /* parasol trees */
@@ -10344,6 +10818,33 @@ function edgeOfHeron(sheet,p){
  }
 }
 
+/* A two-sided compass. North is the top of each dial, just like the
+   island chart. Its arrow points downwind at the surface forecast. */
+const windDial=(()=>{
+ const s=new Sheet(false),spine=[0,0,.064];
+ for(const sign of [1,-1]){
+    const tip=[0,sign*(sign===1?2.51:1.49),.032];
+    s.tri([-sign*.363,-sign*.28,0],tip,spine,sign>0?0xfd7841:0x96c4bb);
+    s.tri(spine,tip,[sign*.363,-sign*.28,0],sign>0?0xffc979:0xf5f4d4);
+ }
+ s.at(0,0,.072,0,Math.PI*.5).ring(12,.419,0,.278,.101,0xbc5926,0xffd475,.067)
+  .disc(12,.278,.101,0xffde77);
+ const needle=flock(s,2,{crease:.24,shadow:false});
+ const at=new Sheet(false).at(DOGEAR.x,DOGEAR.y,DOGEAR.z,DOGEAR.yaw);
+ const centers=[1,-1].map(side=>at.T([-1.08,21.89,2.576*side]));
+ return function(){
+    needle.visible=Math.hypot(camera.position.x-DOGEAR.x,camera.position.z-DOGEAR.z)<233;
+    if(!needle.visible)return;
+    const turn=-Math.atan2(SKY.dx,-SKY.dz);
+    for(const [i,b]of centers.entries()){
+       Q4.setFromEuler(E3.set(0,DOGEAR.yaw+Math.PI*i,turn,'YXZ'));
+       setInst(needle,i,b[0],b[1],b[2],Q4,1);
+       needle.fx.setXYZW(i,0,0,.19+((journal.silk&1)?.43:0),0);
+    }
+    needle.instanceMatrix.needsUpdate=needle.fx.needsUpdate=true;
+ };
+})();
+
 /* The kite-maker's print. A different woodblock on each facet. A border
    and a continuous vein make a seam readable even when a page is vertical. */
 const heronPrint=(()=>{
@@ -10504,6 +11005,146 @@ const heronPrint=(()=>{
     }
  }
  return {root,pieces,draw};
+})();
+
+/* Windsocks sewn from paper scales. The mouth is open, with a dark throat
+   and two rolled edges. Each gill, fin, pupil and gold border is cut from
+   the same sheet. The lower ring at (0,0,0) is the physical cable socket. */
+function fishPaper(r){
+ const S=new Sheet(false);
+ const [deep,ink,mid,sun]=[
+   [0x761f2b,0xd83519,0xff7024,0xffbf48],
+   [0x073455,0x017872,0x19c2a4,0xb1e36f],
+   [0x211e4a,0x51389d,0x687be2,0x85e6ff]
+ ][r];
+ const rice=0xffefd1,gold=0xffbf42,light=0xffed92,shadow=0x944220,black=0x181a30;
+ const H=2.65;
+ const at=(x,y,z)=>[x,y+H,z];
+ const ribs=[[-2.65,.31,.12],[-2.29,.42,.07],[-1.78,.63,0],[-1.17,.81,-.01],
+   [-.54,.94,0],[.09,1.02,0],[.74,1.04,.01],[1,.98,.02],[1.53,.89,.09],
+   [2.03,.75,.09],[2.33,.575,.047],[2.42,.6,.047]];
+ const rib=(j,k,s=0)=>{
+    const i=Math.floor(j),a=k*TAU/12;
+    const [x,h,y]=i===j?ribs[i]:ribs[i].map((v,k)=>lerp(v,ribs[i+1][k],j-i));
+    return at(x,y+(h+s)*Math.cos(a),(.79*h+s)*Math.sin(a));
+ };
+ for(let j=1;j<ribs.length;j++)for(let k=0;k<12;k++){
+    const a=rib(j,k),b=rib(j,k+1),c=rib(j-1,k+1),d=rib(j-1,k);
+    const m=Math.min(k,11-k);
+    const base=m===5?rice:m===4?sun:m===0?deep:m===1?ink:mid;
+    if(j<7){
+       const fold=rib(j-1,k+.5,.045);
+       S.tri(a,b,fold,m===0?ink:m>=4?rice:(j+k)%2?mid:sun);
+       S.tri(b,c,fold,m<3?ink:base);
+       S.tri(a,fold,d,base).tri(c,d,fold,ink);
+       // Shingles catch a slim gold rim along the back of every other scale.
+       const lip=rib(j-1,k+.5,.069),u=rib(j-1,k+.04,.033),v=rib(j-1,k+.96,.033);
+       const tip=rib(j-.8,k+.5,.08);
+       S.tri(lip,u,tip,m===5?sun:gold).tri(v,lip,tip,m===5?sun:light);
+    }else S.quad(a,b,c,d,j===7||j===11?gold:j===8?m>3?rice:ink:m>3?rice:mid);
+ }
+ for(let i=0;i<12;i++){
+    const throat=at(1.71,.047,0);
+    S.tri(throat,rib(11,i),rib(11,i+1),i%2?deep:black);
+ }
+ for(const side of [-1,1]){
+   // The disks conform to the taper of the cheek.
+   function eye(x,y,z,w,col,n=14){
+      const p=a=>at(x+w*Math.cos(a),y+w*Math.sin(a),side*(z-w*Math.cos(a)*.21-w*Math.sin(a)*.16));
+      for(let i=0;i<n;i++)S.tri(at(x,y,side*(z+.004)),p(i*TAU/n),p((i+1)*TAU/n),col);
+   }
+   eye(1.575,.21,.724,.417,deep);eye(1.575,.21,.738,.365,rice);
+   eye(1.6,.21,.75,.262,gold);eye(1.65,.21,.77,.209,black);
+   eye(1.72,.283,.792,.073,0xfffff4,8);
+   const a=at(.5,.05,side*.72),b=at(-.21,-.42,side*.61),tip=at(-1.67,-.91,side*2.13);
+   const peak=at(-.44,-.26,side*1.97),bend=at(-.78,-.62,side*1.52);
+   S.tri(a,peak,bend,sun).tri(peak,tip,bend,ink).tri(bend,tip,b,mid).tri(a,b,bend,deep);
+   S.tri(a,peak,at(-.68,-.37,side*2.034),light);
+   const jaw=at(2.4,-.21,side*.403),whisk=at(2.82,-.49,side*.942);
+   S.tri(jaw,at(2.31,-.28,side*.41),whisk,light);
+   S.tri(whisk,at(2.76,-.58,side*.911),at(1.61,-.97,side*1.411),gold);
+   // Split tail, accordion folds and two long silk streamers.
+   const root=at(-2.3,.01,.04*side),crimp=at(-3.63,.41*side,-.135);
+   const point=at(-5.14,1.53*side,.31),notch=at(-4.09,.02,.03);
+   S.tri(root,at(-2.49,.36*side,.038),point,ink);
+   S.tri(root,point,crimp,mid).tri(root,crimp,notch,sun).tri(crimp,notch,point,rice);
+   S.tri(at(-2.49,.36*side,.038),at(-3.93,1.22*side,.19),point,light);
+   for(let i=0;i<14;i++){
+      const tail=(j,k)=>at(-3.5-j*.377,side*(.26+.056*j)+k*(.12-.006*j),side*.15+.036*j);
+      S.quad(tail(i,1),tail(i,-1),tail(i+1,-1),tail(i+1,1),i===10||i===12?light:side>0?ink:sun);
+   }
+ }
+ for(let i=0;i<4;i++){
+    const a=at(.87-i*.61,.81-i*.069,0),b=at(-.19-i*.64,1.64-i*.125,0);
+    const c=at(-.04-i*.63,.79-i*.07,.171),d=at(-.66-i*.62,1.3-i*.149,-.098);
+    S.tri(a,b,c,ink).tri(c,b,d,mid).tri(a,c,d,deep);
+ }
+ // Brass fittings. Thick facets distinguish the hoop even at low resolution.
+ const ring=(i,h,z)=>[Math.cos(TAU*i/20)*h,Math.sin(TAU*i/20)*h,z];
+ for(let i=0;i<20;i++){
+    for(const s of [-1,1]){
+       S.quad(ring(i,.69,.09*s),ring(i+1,.69,.09*s),ring(i+1,.526,.102*s),ring(i,.526,.102*s),i%4===0?light:gold);
+       S.quad(ring(i,.75,0),ring(i+1,.75,0),ring(i+1,.69,.09*s),ring(i,.69,.09*s),i%3?shadow:gold);
+    }
+    S.quad(ring(i,.526,.102),ring(i,.526,-.102),ring(i+1,.526,-.102),ring(i+1,.526,.102),shadow);
+ }
+ // The central catch is a brass toggle through the eye. The line
+ // terminates on its pin, which remains fixed when the cloth flexes.
+ S.box(0,0,0,.061,1.16,.061,0xd78e25).box(0,0,0,.19,.19,.18,0xb73214,light);
+ S.box(0,.782,0,.31,.26,.295,shadow,gold).box(0,1.03,0,.137,.46,.145,gold);
+ for(const s of [-1,1])S.quad([-.033,1.08,0],[.033,1.08,0],at(s*1.49+.041,-.62,0),at(s*1.49-.041,-.62,0),s>0?light:gold);
+ return S;
+}
+
+const fishArt=(()=>{
+ const shoals=silkRuns.map((run,r)=>flock(fishPaper(r),3,{
+   shadow:false,crease:.29,scale:1.8,
+   wave:`
+     float strand=max(0.,-position.x+.76);
+     float bend=smoothstep(0.,3.61,strand);
+     float fin=smoothstep(.79,2.08,abs(position.z));
+     float phase=position.x*1.26+uTime*(2.43+uWind.z*.083)+vFx.w*4.22;
+     float tail=max(0.,strand-2.);
+     float sail=(.13*bend+.178*tail)*sin(phase);
+     transformed.z+=sail+sin(phase*.73+1.)*.24*tail;
+     transformed.y+=.068*tail*sin(phase*1.61+position.y)+fin*sin(phase)*.469;
+     transformed.x+=.112*tail*(.95+sin(phase*.83));
+   `,
+   extra:`
+     float sunEdge=max(0.,c.r*1.08-c.b)*smoothstep(.2,.65,c.g);
+     float gild=sunEdge*pow(.51+.49*sin(5.*vL.x+1.29*vL.y+uTime*3.+vFx.w),5.);
+     glow+=vec3(1.2,.73,.29)*(gild*.9+(.041+.12*uDusk)*sunEdge);
+     if(vL.y<1.37)glow+=vec3(1.,.48,.05)*(.13+1.4*vFx.z);
+   `
+ }));
+ const eye={};
+ return function(target){
+   const show=mode!=='title'&&mode!=='dispatch'&&mode!=='route'&&mode!=='ferry'&&!isFilm()&&canUseSilk();
+   const q=lineRide,t=clock;
+   for(let r=0;r<3;r++){
+      const m=shoals[r];m.visible=false;
+      if(!show)continue;
+      const done=!!(journal.silk&1<<r);
+      let n=0;
+      for(let i=0;i<3;i++){
+         const f=skyfish[3*r+i];
+         const e=eyeAt(f,t,eye),range=camera.position.distanceTo(e);
+         if(range>217||range<1.68)continue;
+         const active=f.key===q.id,ring=q.group===r&&q.mask&1<<i;
+         const key=t*.71+f.key*2.11;
+         const sway=Math.sin(key)*.233+.207*Math.sin(key*1.7);
+         const roll=.128*Math.sin(key*1.5+2)*(!CALM?1:.3);
+         const fall=active?ss(0,.2,q.age)*(1-ss(.2,.69,q.age))*.273:0;
+         const yaw=f.heading+sway+.11*Math.sin(SKY.a);
+         const size=1.18*(1-ss(163,217,range))*ss(1.68,4.47,range);
+         setInst(m,n,e.x,e.y,e.z,Q4.setFromEuler(E3.set(roll,yaw,.09+roll*.69-fall,'YXZ')),size);
+         const glow=ring?.157:done?.088:.018;
+         m.fx.setXYZW(n,0,0,active?.315+q.flash*.691:f===target?.182+.09*Math.cos(t*5):glow,f.key+.79);
+         n++;
+      }
+      if(n){m.visible=true;m.count=n;m.instanceMatrix.needsUpdate=m.fx.needsUpdate=true;}
+   }
+ };
 })();
 
 /* The Reply. One folded swift and one instanced draw for the whole sky.
@@ -11825,6 +12466,98 @@ const shutterMesh=model(shutter);
  shutterMesh.add(decoration);
 }
 
+/* At each launch the binding is a printed cloth diamond laid over the
+   real folds of the ground. Wind fish follow arc length along the field
+   so their separation stays constant on the climb above the north inlet. */
+function printSilkStart(sheet,r){
+ const {x,z,ink}=silkPoints[r],f=skyfish[3*r];
+ const heading=Math.atan2(f.x-x,f.z-z),a=Math.cos(heading),b=Math.sin(heading);
+ const point=(u,v,h)=>{
+    const sx=x+a*u+b*v,sz=z-b*u+a*v;
+    return [sx,groundAt(sx,sz)+.081+h,sz];
+ };
+ const diamond=(u,v,w,h)=>{
+    const k=Math.abs(v)*w;
+    return point(u*(w-k),v*w,h);
+ };
+ const strips=7;
+ for(let j=-strips;j<strips;j++){
+   const u=j/strips,v=(j+1)/strips;
+   for(let i=-3;i<3;i++){
+      const d=i/3,e=(i+1)/3;
+      sheet.quad(diamond(d,u,1.73,0),diamond(d,v,1.73,0),diamond(e,v,1.73,0),diamond(e,u,1.73,0),parseInt(ink.slice(1),16));
+   }
+   for(const s of [-1,1]){
+      sheet.quad(diamond(s,u,1.74,.045),diamond(s,v,1.74,.045),diamond(s,v,1.56,.045),diamond(s,u,1.56,.045),j%4?0xffc658:0xffecb9);
+   }
+ }
+ for(const s of [-1,1]){
+    sheet.tri(point(0,1.04,.154),point(.61*s,-.28,.154),point(0,-.08,.182),s<0?0xfff4ca:0xffc247);
+    sheet.tri(point(.54*s,-.82,.131),point(.086*s,-.13,.142),point(0,-.6,.128),s<0?0xffefa0:0xffb310);
+ }
+}
+function minnowSheet(){
+ const s=new Sheet(false);
+ const nose=[.73,0,0],tail=[-.336,0,0],base=[-.864,.25,0];
+ for(const sign of [-1,1]){
+   const mid=[.11,.008,.144*sign],top=[0,.213,0];
+   s.tri(nose,mid,top,0xffbc36).tri(mid,top,tail,0xff924e).tri(tail,nose,mid,0xffebac);
+   s.tri(tail,mid,[-.186,-.111,.51*sign],0xfff4c0);
+   s.tri([-.117,0,.003],[-.75,-.22,0],[-.61,.01,.03*sign],0xffc451);
+   s.tri([-.183,0,0],base,[-.61,.01,.03*sign],0xffe5ab);
+ }
+ return s;
+}
+const drawSilkStreams=(()=>{
+ const a=new Sheet(false);
+ for(let i=0;i<3;i++)printSilkStart(a,i);
+ const foot=model(a,{crease:.33});foot.castShadow=false;
+ const count=56,m=flock(minnowSheet(),count*3,{
+    shadow:false,crease:.18,
+    wave:`transformed.z+=smoothstep(.09,.89,-position.x)*.219*sin(uTime*7.28+vFx.w+position.x*2.);`,
+    extra:`glow+=vec3(.326,.146,.037);`
+ });
+ const turn=new THREE.Quaternion(),long=new THREE.Vector3(1,0,0),forward=new THREE.Vector3();
+ const pos=new THREE.Vector3(),col=silkRuns.map(r=>new THREE.Color(r.rim));
+ return function(){
+    const open=mode!=='title'&&mode!=='dispatch'&&mode!=='route'&&mode!=='ferry'&&!isFilm()&&canUseSilk();
+    foot.visible=!!open;
+    m.visible=false;
+    if(!open||!journal.silk)return;
+    const t=clock;
+    let n=0;
+    for(let r=0;r<3;r++){
+       if(!(journal.silk&1<<r))continue;
+       const {segments,length}=silkPaths[r];
+       const speed=CALM?7.1:18.6;
+       for(let i=0;i<count;i++){
+          const h=hash2(i,1),phase=i*2.38+r*1.48;
+          const d=(length*(i+.47*h)/count+speed*t)%length;
+          let k=Math.min(31,Math.floor(d/length*32));
+          while(k>0&&segments[k].start>d)k--;
+          while(k<31&&segments[k].start+segments[k].d<d)k++;
+          const s=segments[k],u=d-s.start;
+          const a=phase+t*1.03+d*.027,w=1.4+h*2.45;
+          const side=Math.sin(a)*w;
+          pos.set(s.x+s.tx*u+s.tz*side,s.y+s.ty*u+Math.cos(a)*w*.46,s.z+s.tz*u-s.tx*side);
+          const far=pos.distanceToSquared(camera.position);
+          if(far>144*144||far<5)continue;
+          const size=(.254+.355*hash2(i,r*81))*ss(0,9,d)*ss(0,9,length-d)*ss(5,26,far)*(1-ss(11664,20736,far));
+          if(size<.023)continue;
+          forward.set(s.tx+.154*s.tz*Math.cos(a),s.ty-.101*Math.sin(a),s.tz-.154*s.tx*Math.cos(a)).normalize();
+          turn.setFromUnitVectors(long,forward);
+          setInst(m,n,pos.x,pos.y,pos.z,turn,size);
+          m.fx.setXYZW(n,0,0,i%4?.189:.617,phase);
+          m.setColorAt(n,col[r]);n++;
+       }
+    }
+    if(n){
+       m.count=n;m.visible=true;
+       m.instanceMatrix.needsUpdate=m.fx.needsUpdate=m.instanceColor.needsUpdate=true;
+    }
+ };
+})();
+
 /* A folded guide skims along the trail only when asked. The wingtips hinge on
    the spine. Small flecks of gilt mark the direction of travel at blind bends. */
 const swallow=(()=>{
@@ -12037,6 +12770,13 @@ function poseTuck(dt, t) {
   if (st === 'ground') {
     if (sp > .4) { POSE.ph += dt * (3.6 + sp * 1.45); const p = POSE.ph, m = clamp(sp / 6, .35, 1.35); w.lLx = S(p) * .85 * m; w.lRx = -S(p) * .85 * m; w.kL = -(.25 + .95 * Math.max(0, C(p))) * m; w.kR = -(.25 + .95 * Math.max(0, -C(p))) * m; w.aLx = -S(p) * .8 * m; w.aRx = S(p) * .8 * m; w.eL = w.eR = .5 + .7 * sat(m - .5); w.tx = -.1 - .2 * m; w.ty = S(p) * .12 * m; w.by = Math.abs(C(p)) * .06 * m - .03; w.hx = .1 * m; } else { w.by = S(t * 1.8) * .012 - .012; w.tx = -.02; w.aLx = S(t * 1.8) * .05; w.aRx = -S(t * 1.8) * .05; w.hy = S(t * .6) * .3 * (S(t * .23) > .3 ? 1 : 0); w.kL = w.kR = -.06; }
     if (P.tired) { w.tx -= .4; w.hx -= .2; w.aLx += .4; w.aRx += .4; }
+  } else if (st==='air'&&onSilkLine()){
+    rate=18;
+    const lean=clamp(sp/26,0,1),flex=S(t*4.1)*.18;
+    w.aRx=2.74;w.aRz=.41;w.eR=.16;w.aLx=-.3-flex;w.aLz=-.93-.43*lean;
+    w.bx=-.29*lean;w.bz=.12+flex*.334;w.hx=.38+lean*.145;
+    w.lLx=.586-lean*.47+flex;w.lRx=-.441+flex*.47;
+    w.kL=-.68;w.kR=-1.19;
   } else if (st === 'air') { const up = P.vy > 0; w.lLx = up ? .9 : .5 + S(t * 9) * .3; w.lRx = up ? -.1 : .1 - S(t * 9) * .3; w.kL = -1; w.kR = -.7; w.aLz = up ? -.7 : -1.7 + S(t * 12) * .2; w.aRz = up ? .7 : 1.7 - S(t * 12) * .2; w.tx = up ? -.12 : .05; }
   else if (st === 'glide') { rate = 10; w.aLx = w.aRx = 3.094; w.aLz = -.451; w.aRz = .451; w.eL = w.eR = .26; const b = clamp(sp / 12, 0, 1); w.bx = -.16 - .5 * b - P.dive * .5 - P.flare*.43; w.lLx = -.2 - .3 * b + S(t * 2.4) * .12; w.lRx = -.2 - .3 * b - S(t * 2.4) * .12; w.kL = -.35 - .2 * S(t * 2); w.kR = -.3; w.hx = .35 * b; w.bz = letter.roll * .8; }
   else if (st === 'hang') { w.aLx = w.aRx = 3.05; w.aLz = .14; w.aRz = -.14; w.eL = w.eR = .05; w.bx = S(t * 1.7) * .1; w.bz = S(t * 1.3) * .1; w.lLx = S(t * 1.7) * .2; w.lRx = S(t * 1.7 + .5) * .2; w.kL = w.kR = -.25; w.hx = .3; }
@@ -13014,6 +13754,14 @@ function sfx(n, x, y, z, k = 1) {
   if(mode==='postcard'&&cardDesk.seeking)return;
   if (!AC || muted || AC.state !== 'running') return; let v = k; if (x !== undefined) { const d = Math.hypot(x - P.x, y - P.y, z - P.z); v *= 1 / (1 + d * d / 90); if (v < .015) return; } const r = .92 + Math.random() * .16;
   switch (n) {
+    case 'spool':
+      noise(.269,.17,'bandpass',410,3861,.98);tone(164,891,.136,.049,'sine');
+      for(let i=0;i<7;i++)noise(.038,.12,'highpass',754+191*i,2971,1.2,i*.025);
+      tone(982,672,.117,.05,'triangle',.136);break;
+    case 'ringKite':
+      noise(.119,.083,'highpass',4164,1481);
+      tine(scaleFor()(6+k*2),.115,0,1.31);
+      tone(443,891,.245,.032,'sine',.05,1);break;
     case 'sail':
       noise(.29,.23,'bandpass',550,2050,.83);
       noise(.45,v*.21,'highpass',2742,682,.28,.071);
@@ -16980,6 +17728,127 @@ const poseAnswer=(()=>{
  };
 })();
 
+/* The right arm reaches for the actual socket. A shallow parabola stores
+   a slack line. Fit its arc length to the slack with bounded bisection,
+   then weave two alternating edge colours into a camera-facing ribbon. */
+const silkCord=(()=>{
+ const count=36,geo=new THREE.BufferGeometry(),vertices=(count+1)*4;
+ const p=new THREE.BufferAttribute(new Float32Array(vertices*3),3);
+ const c=new THREE.BufferAttribute(new Float32Array(vertices*3),3);
+ p.setUsage(THREE.DynamicDrawUsage);c.setUsage(THREE.DynamicDrawUsage);
+ const ids=[];
+ for(let i=0;i<count;i++)for(let j=0;j<3;j++){
+    const k=4*i+j;ids.push(k,k+1,k+4,k+1,k+5,k+4);
+ }
+ geo.setAttribute('position',p);geo.setAttribute('color',c);geo.setIndex(ids);
+ const cord=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
+ scene.add(cord);cord.frustumCulled=cord.visible=false;
+ const roll=new Sheet(false);
+ roll.ring(12,.14,-.113,.14,-.072,0xffc435,0xaa451b).ring(12,.095,-.072,.095,.074,0xd11812)
+     .ring(12,.14,.074,.14,.114,0xffc435,0xaa451b).disc(12,.14,.114,0xffcc51).disc(12,.14,-.113,0xa63714,-1);
+ roll.ring(8,.046,.113,.046,.139,0x932316).disc(8,.046,.14,0xffefa8);
+ const bobbin=new THREE.Mesh(sheetGeo(roll),paper({crease:.27}));
+ TK.j.eR.add(bobbin);bobbin.position.set(.047,-.268,-.022);bobbin.visible=false;bobbin.rotation.z=Math.PI/2;
+ const wrist=new THREE.Vector3(),e=wrist.clone(),u=wrist.clone(),d=wrist.clone(),down=new THREE.Vector3(0,-1,0);
+ const t=wrist.clone(),s=wrist.clone(),point=wrist.clone(),cam=wrist.clone(),goal=new THREE.Quaternion();
+ const red=new THREE.Color(0xee2117),gold=new THREE.Color(0xffca51),rim=new THREE.Color(0x83242b);
+ const light=new THREE.Color(0xffedae),ink=new THREE.Color();
+ return function(){
+   const q=lineRide,held=onSilkLine(),i=held?q.id:q.last;
+   const show=i>=0&&(held||q.lock>.419)&&canUseSilk()&&TK.root.visible&&
+      (mode==='play'||mode==='photo'||mode==='postcard'||mode==='pause');
+   cord.visible=bobbin.visible=!!show;
+   if(!show)return;
+   const target=eyeAt(skyfish[i]);
+   e.set(target.x,target.y,target.z);
+   const joint=TK.j.aR;
+   if(held){
+      const direction=TK.j.torso.worldToLocal(d.copy(e)).sub(joint.position).normalize();
+      direction.x=Math.max(.193,direction.x);
+      goal.setFromUnitVectors(down,direction.normalize());
+      joint.quaternion.slerp(goal,ss(0,.153,q.age));
+      TK.j.eR.rotation.x=.18;
+   }
+   bobbin.rotation.y=q.age*15+q.radius;
+   joint.updateMatrixWorld(true);bobbin.getWorldPosition(wrist);
+   u.copy(e).sub(wrist);const length=u.length();
+   if(length<.12){cord.visible=false;return;}
+   u.divideScalar(length);
+   const slip=Math.max(0,q.radius-length);
+   let sag=0;
+   if(slip>.032&&held){
+     let lo=0,hi=q.radius*.601;
+     for(let j=0;j<9;j++){
+        const a=(lo+hi)*.5,r=4*a/length;
+        const total=length*.5*(Math.sqrt(1+r*r)+Math.asinh(r)/r);
+        if(total>q.radius)hi=a;else lo=a;
+     }
+     sag=(lo+hi)*.5;
+   }
+   const share=held?ss(-.052,.109,q.age):ss(.419,.6,q.lock);
+   d.set(SKY.dx*.21,-1,SKY.dz*.21);
+   d.addScaledVector(u,-u.dot(d)).normalize();
+   const sweet=sweetArc(),base=sweet?gold:red,edge=sweet?light:rim;
+   const camRange=camera.position.distanceTo(wrist);
+   for(let j=0;j<=count;j++){
+      const r=j/count,h=r*share;
+      point.copy(wrist).addScaledVector(u,length*h).addScaledVector(d,4*h*(1-h)*sag);
+      t.copy(u).multiplyScalar(length).addScaledVector(d,4*(1-2*h)*sag);
+      cam.copy(camera.position).sub(point);s.crossVectors(t,cam).normalize();
+      const width=Math.max(.037,Math.min(.116,(camRange+h*length)*.00341));
+      const glint=(r+clock*.62)%1;
+      ink.copy(base).lerp(light,1-ss(0,.086,Math.abs(glint-.59)));
+      for(let k=0;k<4;k++){
+         const sign=k<2?-1:1,inner=k===1||k===2,w=width*sign*(inner?.68:1);
+         const col=inner?ink:(j+Math.floor(clock*20))%9<2?light:edge;
+         p.setXYZ(j*4+k,point.x+s.x*w,point.y+s.y*w,point.z+s.z*w);
+         c.setXYZ(j*4+k,col.r,col.g,col.b);
+      }
+   }
+   p.needsUpdate=c.needsUpdate=true;
+ };
+})();
+
+/* Keep the next cast in the upper half of the frame. Follow the route's
+   bearing, never the vector to a socket that is passing over the lens. */
+function silkCamera(dt){
+ const q=lineRide,linked=onSilkLine(),glide=P.state==='glide';
+ const show=mode==='play'&&canUseSilk()&&!wantsAim();
+ const frame=show&&P.state==='ground'&&!CALM&&CAM.idle>.6&&CAM.pitch>-.42&&
+      !readyGrate()&&silkTarget(CAM.yaw);
+ const lift=frame&&!(journal.silk&1<<frame.r)&&
+    (trip.focus==='silk'+frame.r||['lamp','none'].includes(trip.focus)&&!said.firstKite)&&
+    Math.abs(angDiff(Math.atan2(P.x-frame.x,P.z-frame.z),CAM.yaw))<.79&&horiz(P,frame)>13;
+ CAM.castAim=damp(CAM.castAim||0,lift?1:0,lift?3.06:4.31,dt);
+ const wake=show&&glide&&P.air.silk>.22&&Math.hypot(IN.x,IN.y)<.23;
+ CAM.silk=damp(CAM.silk||0,show&&linked?1:0,linked?6.3:3.54,dt);
+ if(!show||CALM||CAM.idle<.58||CAM.bearing)return;
+ if(wake){
+    const heading=Math.atan2(-P.air.x,-P.air.z);
+    CAM.yaw+=angDiff(heading,CAM.yaw)*(1-Math.exp(-dt*2.66));
+    CAM.pitch=damp(CAM.pitch,clamp(P.air.lift*.02-.222,-.28,.131),2.7,dt);
+ }else if(linked){
+    const f=skyfish[q.id];
+    const backwards=q.last>=0&&skyfish[q.last]?.r===f.r?q.last>q.id:
+       q.mask?!!(q.mask&1<<(f.i+1)):Math.abs(angDiff(f.heading,CAM.yaw))>Math.PI*.58;
+    const yaw=f.heading+(backwards?Math.PI:0);
+    CAM.yaw+=angDiff(yaw,CAM.yaw)*(1-Math.exp(-dt*2.69));
+    const up=clamp((f.y-P.y-9)/27,-.6,1);
+    CAM.pitch=damp(CAM.pitch,.22*up-.026,3.46,dt);
+ }
+}
+function silkComposition(){
+ if(mode==='play'&&CAM.castAim>.003&&!CALM&&!wantsAim()){
+    camera.lookAt(CAM.tx,CAM.ty+CAM.dist*CAM.castAim*.126,CAM.tz);
+ }
+ if(mode!=='play'||CAM.silk<.004||CALM||CAM.idle<.5||wantsAim())return;
+ const lift=CAM.silk*CAM.dist*ss(.5,.84,CAM.idle);
+ const h=onSilkLine()?clamp((skyfish[lineRide.id].y-P.y)/22,0,1):0;
+ const bank=clamp((P.vx*Math.cos(CAM.yaw)-P.vz*Math.sin(CAM.yaw))*.00277,-.057,.057);
+ camera.lookAt(CAM.tx,CAM.ty+lift*(.099+.151*h),CAM.tz);
+ camera.rotateZ(bank*CAM.silk);
+}
+
 /* Wingtip vortices. Lay the ink down at the moving corner, let it drift
    in the ocean breeze, then roll it off the edge into two lighter threads.
    A tapped wingbeat is visible behind the whole 140 metre span. */
@@ -17586,7 +18455,7 @@ const drawWash=(()=>{
 })();
 
 /* ---------- the map: the page Tuck flies on, and the one you get at the end ---------- */
-const MODE = { a: { n: 'by Nightjar', c:'#763568' }, r: { n: 'on foot', c: '#23375f' }, c: { n: 'climbing', c: '#d8402c' }, g: { n: 'gliding', c: '#2489a8' }, h: { n: 'on hot air', c: '#ee7a18' }, l: { n: 'by lantern', c: '#c79300' }, s: { n: 'swimming', c: '#3fa79a' } };
+const MODE = { k: { n: 'by kite', c:'#a33371' }, a: { n: 'by Nightjar', c:'#763568' }, r: { n: 'on foot', c: '#23375f' }, c: { n: 'climbing', c: '#d8402c' }, g: { n: 'gliding', c: '#2489a8' }, h: { n: 'on hot air', c: '#ee7a18' }, l: { n: 'by lantern', c: '#c79300' }, s: { n: 'swimming', c: '#3fa79a' } };
 const mapCache = {};
 function islandPrint(S) {
   if (mapCache[S]) return mapCache[S]; const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), d = im.data, H = new Float32Array(S * S), k = 2 * MAPX / S; for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) H[j * S + i] = groundAt((i + .5) * k - MAPX, (j + .5) * k - MAPX);
@@ -17649,6 +18518,24 @@ function cardShot(a){
     eye={x:aim.x+Math.sin(yaw)*radius*Math.cos(tilt),
          y:aim.y+Math.sin(tilt)*radius,z:aim.z+Math.cos(yaw)*radius*Math.cos(tilt)};
     roll=-b.roll*.14*motion;fov=56+3*out+6*narrow;
+ }else if(id==='silk'){
+    const launch=ss(.41,3.52,t),over=ss(3.38,6.41,t),arc=ss(6.61,8.85,t);
+    const coast=ss(8.17,12.81,t),zoom=ss(1.4,7.38,t)*(1-ss(7.29,11.43,t));
+    const course=-.58-.55*ss(3.3,5.67,t);
+    const yaw=course+motion*(.36*(1-launch)-.39*launch+.76*over-.52*arc+1.34*coast)*(1-.57*narrow);
+    const rise=ss(1.9,13,P.y-a.score.base);
+    const frame=ss(1.69,2.99,t)*(1-ss(7.91,9.57,t));
+    const tilt=-.318*(1-rise)+rise*(-.002-.142*zoom+.35*arc-.21*coast-.16*frame);
+    const radius=(6.31+rise*3.5+frame*4.17+motion*(zoom*2.88+coast*3.92))*(1+.57*narrow);
+    const lead=1.13+rise*(1.61-.87*coast);
+    const height=2.18+rise*(1.13+zoom*1.18-2.06*arc);
+    aim={x:P.x-Math.sin(course)*lead,y:P.y+height,z:P.z-Math.cos(course)*lead};
+    const x=Math.sin(yaw)*Math.cos(tilt),y=Math.sin(tilt),z=Math.cos(yaw)*Math.cos(tilt);
+    const d=Math.max(1.72,rayHit(aim.x,aim.y,aim.z,x,y,z,radius+.33)-.33);
+    eye={x:aim.x+x*d,y:aim.y+y*d,z:aim.z+z*d};
+    eye.y=Math.max(.68,groundAt(eye.x,eye.z)+.53,eye.y);
+    fov=69+6*narrow+6.68*zoom-9*arc;
+    roll=motion*(.047*launch-.09*over+.063*arc-.02*coast);
  }else{
     const sea=id==='sea',high=ss(2,33,P.y-a.score.base),inAir=sea?ss(.6,5.6,P.y):high;
     const open=sea?ss(.1,3.7,t):ss(0,5.5,t);
@@ -17677,13 +18564,13 @@ function cardShot(a){
 }
 function postcardLight(a){
  const t=a.tick*STEP;
- const sea=a.act.id==='sea',wing=a.act.id==='wing';
- const glow=sea?.61:wing?.67:.35+.29*ss(5,14,t);
+ const sea=a.act.id==='sea',wing=a.act.id==='wing',silk=a.act.id==='silk';
+ const glow=silk?.54:sea?.61:wing?.67:.35+.29*ss(5,14,t);
  U.uSky0.value.lerp(tmpA.setHex(0xffdfa0),glow);
  U.uSky1.value.lerp(tmpA.setHex(wing?0xffa581:sea?0xffbb88:0xffad75),glow*.65);
  U.uSky2.value.lerp(tmpA.setHex(0x377fa4),.59);
  scene.fog.color.copy(U.uSky0.value).lerp(U.uSky1.value,.21);
- U.uSun.value.copy(wing?tmpSaffron.set(.36,.24,-.92):sea?tmpSaffron.set(.63,.24,-.79):tmpSaffron.set(.14,.56,.88)).normalize();
+ U.uSun.value.copy(silk?tmpSaffron.set(.89,.36,-.51):wing?tmpSaffron.set(.36,.24,-.92):sea?tmpSaffron.set(.63,.24,-.79):tmpSaffron.set(.14,.56,.88)).normalize();
  hemi.intensity=Math.max(1.24,hemi.intensity);
  sun.intensity=Math.max(.846,sun.intensity);
  if(sea)scene.fog.far=Math.max(scene.fog.far,492);
@@ -17692,7 +18579,7 @@ function postcardLight(a){
 // This ink lives on a separate sheet so it never obscures an exported photo.
 const cardPen=(()=>{
  const cv=document.getElementById('cardInk'),g=cv.getContext('2d'),vec=new THREE.Vector3();
- const flow=new Float32Array(6*32);
+ const flow=new Float32Array(6*32),heldArc=new Float64Array(31*3),freeArc=heldArc.slice();
  let width=0,height=0,dpr=0,dirty=false;
  function dot(x,y,z){
     vec.set(x,y,z).project(camera);
@@ -17771,6 +18658,27 @@ const cardPen=(()=>{
     const q=dot(P.x,P.y+.18,P.z),w=dot(P.x,seaLevel(P.x,P.z)+.06,P.z);
     rule([q,w],'#fff2ae',1.7,[2,4]);ring(w,5,'#ffe19d');
  }
+ function threads(){
+    const f=silkTarget(),q=lineRide;
+    if(f){
+       const p=point(eyeAt(f));
+       ring(p,14,'#11284092');ring(p,12,'#ffe29b');ring(p,2.81,'#fff1c5',true);
+    }
+    if(q.id<0)return;
+    const end=point(eyeAt(skyfish[q.id]));
+    ring(end,7,'#723823bf');ring(end,5,'#fffde9');
+    const [n,m]=silkForecast(heldArc,freeArc);
+    const draw=(path,size,ink,dash)=>{
+       if(size<6)return;
+       const points=[];
+       for(let j=0;j<size;j+=3)points.push(dot(path[j],path[j+1],path[j+2]));
+       rule(points,'#103449b2',4,dash);rule(points,ink,2.28,dash);
+       const q=points.at(-1);
+       ring(q,5.6,'#132e4bbb',true);ring(q,4.4,ink);
+    };
+    draw(heldArc,n,'#f6feff',[3,5]);
+    draw(freeArc,m,'#ffce55',[]);
+ }
  function drawCardInk(a,glass){
     if(!glass&&!a.ghost&&!dirty)return;
     const scale=Math.min(2,devicePixelRatio||1);
@@ -17786,6 +18694,7 @@ const cardPen=(()=>{
     if(glass){
        if(a.index===0)feathers();
        else if(a.index===1)lift(CALM?0:a.tick*STEP);
+       else if(a.index===3)threads();
        else waves();
     }
     echo(a);
@@ -17822,7 +18731,11 @@ function postcard(){
    c.fillStyle=MODE.a.c;c.fillRect(0,755,23,6);
    c.fillStyle='#18384b';c.fillText('Nightjar',35,768);
  }
- c.translate(190,STAT.track.some(p=>p[3]==='a')?844:823);c.rotate(-.063);c.strokeStyle=c.fillStyle='#a33a26';
+ if(STAT.track.some(p=>p[3]==='k')){
+   c.fillStyle=MODE.k.c;c.fillRect(191,755,23,6);
+   c.fillStyle='#18384b';c.fillText('Kite',226,768);
+ }
+ c.translate(190,STAT.track.some(p=>p[3]==='a'||p[3]==='k')?844:823);c.rotate(-.063);c.strokeStyle=c.fillStyle='#a33a26';
  c.lineWidth=3;c.strokeRect(-182,-39,364,78);c.strokeRect(-175,-32,350,64);
  c.textAlign='center';c.font='700 23px Body,sans-serif';c.fillText('MOUNT QUIRE   •   No. '+card.day.n,0,9);
  c.restore();return cv;
@@ -17862,7 +18775,7 @@ const store={
 let padUI=false,keyboardHints=false;
 const touchHints=()=>touchUI&&!padUI&&!keyboardHints;
 let mode = 'title', touchUI = TOUCHY, lookSpeed = clamp(Number(store.get('deckle-look')) || 1,.3,2.5), dragLook = false;
-const KEYLIST = [['W A S D', 'move'], ['Mouse', 'look or drag to look · arrows also work'], ['Space', 'jump, then open or shut the letter'], ['Shift', 'sprint, dive or spend stored heat in flight'], ['F or click', 'strike a match, throw'], ['E', 'pick up, put down or deliver'], ['Q', 'let go of a wall or roll to put out fire'], ['T', 'wind sight · trace the breeze and find lift'], ['G', 'look toward the marker'], ['M / P', 'map, trail guide and journal'], ['V', 'photo mode'], ['E at sea', 'after the lamp, launch a skiff or swim'], ['W A D / S', 'sail and steer / brake · Space to leap'], ['R / J', 'Tailwind in flight / Quillcut on foot, earned in Duels']], TOUCHLIST = [['Left thumb', 'move and push far to sprint'], ['Right side', 'drag to look'], ['Jump', 'again in the air opens the letter'], ['Match', 'strike it, then throw it'], ['Grab', 'pick up, put down or deliver'], ['Walls', 'push against one to climb'], ['Roll', 'put out your burning coat'], ['Wind sight', 'tap the compass to trace currents'], ['Look', 'tap the gold edge arrow to face a marker'], ['Map', 'track letters, follow the trail or open trials'], ['Sail', 'after the lamp, fold a skiff in salt water']];
+const KEYLIST = [['W A S D', 'move'], ['Mouse', 'look or drag to look · arrows also work'], ['Space', 'jump, then open or shut the letter'], ['Shift', 'sprint, dive or spend stored heat in flight'], ['F or click', 'strike a match, throw'], ['E', 'pick up, put down or deliver'], ['Q', 'let go of a wall or roll to put out fire'], ['X', 'catch a kite · Shift reels in, Space glides away'], ['T', 'wind sight · trace the breeze and find lift'], ['G', 'look toward the marker'], ['M / P', 'map, trail guide and journal'], ['V', 'photo mode'], ['E at sea', 'after the lamp, launch a skiff or swim'], ['W A D / S', 'sail and steer / brake · Space to leap'], ['R / J', 'Tailwind in flight / Quillcut on foot, earned in Duels']], TOUCHLIST = [['Left thumb', 'move and push far to sprint'], ['Right side', 'drag to look'], ['Jump', 'again in the air opens the letter'], ['Match', 'strike it, then throw it'], ['Grab', 'pick up, put down or deliver'], ['Walls', 'push against one to climb'], ['Roll', 'put out your burning coat'], ['Cast', 'swing from a kite · Reel pulls you closer, Open lets go'], ['Wind sight', 'tap the compass to trace currents'], ['Look', 'tap the gold edge arrow to face a marker'], ['Map', 'track letters, follow the trail or open trials'], ['Sail', 'after the lamp, fold a skiff in salt water']];
 const keyHTML = L => L.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
 const showKeys = () => {
  const tap=touchHints();
@@ -17919,7 +18832,7 @@ function say(t, s = 3) { $('say').textContent = t; $('say').classList.add('on');
 let promptObj = null, promptT = 0;
 function hintsTick(dt) {
   sayGap -= dt; if (sayT > 0) { sayT -= dt; if (sayT <= 0) { $('say').classList.remove('on'); sayLast = ''; } }
-  if(trip.trial>=0||isHeronZone()||nearLaunch()||isSailing()||skiff.catching||canSetSail()||atReed()||overRoost())return; if (P.state === 'climb') hint('climb'); if(!trip.thermal&&P.state === 'air' && P.vy < -6 && P.y - groundAt(P.x, P.z) > 4 && STAT.glide < 5) hint('open'); if (P.state !== 'glide' && P.air.hot > 4 && STAT.up.hot < 12 && P.burning <= 0) hint('hotair'); if (P.state === 'glide' && !hasEmbers() && P.air.lift > 1.7 && P.air.hot < 1) hint('lift');
+  if(onSilkLine()||lineRide.carry>.1||trip.trial>=0||isHeronZone()||nearLaunch()||isSailing()||skiff.catching||canSetSail()||atReed()||overRoost())return; if (P.state === 'climb') hint('climb'); if(!trip.thermal&&P.state === 'air' && P.vy < -6 && P.y - groundAt(P.x, P.z) > 4 && STAT.glide < 5) hint('open'); if (P.state !== 'glide' && P.air.hot > 4 && STAT.up.hot < 12 && P.burning <= 0) hint('hotair'); if (P.state === 'glide' && !hasEmbers() && P.air.lift > 1.7 && P.air.hot < 1) hint('lift');
   promptT -= dt; if (promptT <= 0) { promptT = .15; let near = null; if (!P.carry && P.state === 'ground') { const fx = P.x - Math.sin(P.yaw) * .7, fz = P.z - Math.cos(P.yaw) * .7; for (const q of THINGS) if (!q.gone && !q.fixed && q.kind !== 'match' && !(q.rope && !q.rope.cut) && Math.hypot(q.x - fx, (q.y - P.y - .6) * .8, q.z - fz) - q.r * .6 < 1.7) near = q; } if (near !== promptObj) { promptObj = near; if (near && sayT <= 0 && (said['near' + near.kind] || 0) < 3) { said['near' + near.kind] = (said['near' + near.kind] || 0) + 1; say(key('E to pick up the ', 'Grab the ') + { crumple: 'crumpled ball', tube: 'card tube', parcel: 'parcel', weight: 'glass paperweight', lantern: 'lantern' }[near.kind], 2); } } }
 }
 let noteT = 0;
@@ -18003,7 +18916,7 @@ function showRegion(dt){
   prevRegion=loc;regionClock=0;
   if(!regionTime&&trip.trial<0&&!CALM){$('region').textContent=loc;regionTime=4.6;}
  }
- $('region').classList.toggle('on',regionTime>1.55&&!isSailing());
+ $('region').classList.toggle('on',regionTime>1.55&&!onSilkLine()&&!isSailing());
 }
 let markerPoint=null;
 function faceMarker(){
@@ -18028,7 +18941,7 @@ function easeBearing(dt){
 function updateMarker(target,icon,dist){
  markerPoint=target;
  const el=$('marker');el.hidden=!target||!Number.isFinite(dist)||dist<4||wantsAim();
- if(el.hidden)return;
+ if(el.hidden){$('faceMarker').hidden=true;return;}
  const w=innerWidth,h=innerHeight;
  const guide=target===swallow.target, bird=swallow.root.position;
  const loc=guide?compassPoint.copy(bird):compassPoint.set(target.x,target.y+(target===LAMP?4.2:1.65),target.z);
@@ -18096,7 +19009,7 @@ function guidance(dt){
  let target=trackedPoint(),obj='',cap='',call='',icon=m?String(MAIL.indexOf(m)+1):'✦';
  const sayKey=(k,t,action)=>`<kbd>${key(k,t)}</kbd> ${action}`;
  const jump=()=>sayKey('Space','Jump','Jump');
- if(passage)return guideCall(passage,dt,sayKey);
+ if(passage){show('pCast',false);return guideCall(passage,dt,sayKey);}
  const page=isHeronZone()?pageView(unsent,sayKey):null;
  if(page)({target,obj,cap,call,icon}=page);
  else if(trial){
@@ -18114,7 +19027,7 @@ function guidance(dt){
   if(!adv){cap='Daily ascent';obj=fmtTime(STAT.t);}
   else if(trip.focus==='road'){cap='The Long Fold';obj='Follow the gold swallow';}
   else if(trip.focus==='mark'&&target){cap='Your pin';obj=target.title;icon='×';}
-  else if(target?.type&&placeById(trip.focus)){cap=target.type==='court'?'Guardian post':'Landmark';obj=target.title;icon=target.icon;}
+  else if(target?.type&&placeById(trip.focus)){cap=target.type==='court'?'Guardian post':target.type==='silk'?'Kite run':'Landmark';obj=target.title;icon=target.icon;}
   else if(m){cap=completed(m.id)?'Delivered':inBag(m.id)?'Deliver the '+m.seal.toLowerCase()+' letter':'Lost letter  ·  '+(MAIL.indexOf(m)+1);obj=STAT.found.includes(m.id)?m.place:m.title;}
   else if(tideOpen()&&target?.type==='station'){cap='The Tide Post';obj=target.title;icon=target.icon;}
   else if(offshore()){
@@ -18239,6 +19152,8 @@ function guidance(dt){
   else if(adv&&!STAT.done&&clock>23&&clock<33&&!said.map&&sayT<=0){said.map=1;say(key('M opens your map. Six lost letters are waiting.','Tap the map to find the six lost letters.'),5);}
 
  }
+ const fish=silkTarget(CAM.yaw),silkHint=silkGuide(fish,sayKey);
+ if(silkHint)({target,obj,cap,call,icon}=silkHint);
  if(touchUI){
    show('pRun',!loftedSkiff());show('pJump',true);
    setText('pRun',isSailing()?'Trim':P.state==='glide'?hasEmbers()?'Boost':'Dive':'Run');
@@ -18254,16 +19169,17 @@ function guidance(dt){
    $('pDrop').classList.toggle('hot',canDouse());
  }
  drawFeathers();
+ if(touchUI)silkPads(fish);
  if(airborneShoal&&touchUI)wingPads();
- if((sayLast==='onfire'&&!P.burning)||canDouse()||(atReed()||overRoost()||canSetSail()||isSailing()||hasEmbers())&&['swim','open','hotair','lift','climb'].includes(sayLast)){
+ if((sayLast==='open'&&P.state==='glide')||(sayLast==='onfire'&&!P.burning)||canDouse()||(atReed()||overRoost()||canSetSail()||isSailing()||hasEmbers())&&['swim','open','hotair','lift','climb'].includes(sayLast)){
     $('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';
  }
  if(sayT>0&&call){if((nearLaunch()&&!['nomatch','damp','rainmatch','fizzle','windSight'].includes(sayLast))||activeDelivery()||sayLast==='lit'&&P.match>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;}else call='';}
  if(callKey!==call){callKey=call;$('taskHint').innerHTML=call;}
  if(objectiveKey!==cap+obj){objectiveKey=cap+obj;$('objective').innerHTML=obj?`<small>${cap}</small><strong>${obj}</strong>`:'';}
  if(target===LAMP&&STAT.done&&adv)target=null;
- if(!page&&trip.focus==='mark')icon='×';else if(target?.icon)icon=target.icon;
- if(!page&&trip.focus==='road'&&target){icon='✦';if(target.behind<11&&target.total-target.at<10)target=LAMP;}
+ if(!silkHint&&!page&&trip.focus==='mark')icon='×';else if(target?.icon)icon=target.icon;
+ if(!silkHint&&!page&&trip.focus==='road'&&target){icon='✦';if(target.behind<11&&target.total-target.at<10)target=LAMP;}
  updateMarker(target,icon,target?distanceTo(P,target):Infinity);
 }
 
@@ -18540,6 +19456,85 @@ onReturnPost=(type,k,tip)=>{
  }
  saveRun();
 };
+
+/* The next fish is a suggestion while exploring and the only marker
+   during a swing. The pinned destination remains exactly as it was. */
+function silkGuide(f,bind){
+ const q=lineRide,held=skyfish[q.id],wake=P.air.silk>.23&&P.state==='glide'&&P.air.run>=0;
+ const n=held?.r??f?.r??(wake?P.air.run:q.group),run=silkRuns[n];
+ const pinned=trip.focus==='silk'+n;
+ if(!canUseSilk())return;
+ const at=P.state==='ground'&&silkPoints.find(p=>distanceTo(P,p)<4.5&&journal.silk&1<<p.run);
+ if(at&&!held&&!P.carry&&!P.match&&!activeDelivery())return {cap:at.title,obj:'Wind restored',target:null,icon:'◆',call:bind('Space','Jump','Jump, then glide into the current')};
+ if(!run)return;
+ if(held){
+   const count=(q.mask&1)+(q.mask>>1&1)+(q.mask>>2&1);
+   const cap=run.name+' run   ·   '+count+' / 3';
+   const obj=q.mask===7?'Wind restored':Math.round(Math.hypot(P.vx,P.vy,P.vz))+' m/s';
+   const call=f?bind('X','Next','Catch the next kite'):!q.lit?bind('Shift','Reel','Pull closer'):
+     bind('Space','Open',sweetArc()?'Glide now for speed':'Release and glide');
+   return {cap,obj,call,target:f?fishPin(f):null,icon:'◇'};
+ }
+ if(q.group===n&&q.carry>0&&P.state==='air')
+   return {cap:run.name+' run',obj:'',call:bind('Space','Open','Unfold your letter'),target:null,icon:'◇'};
+ if(wake&&!(q.mask&&q.mask!==7&&f)){
+   return {cap:'Silk current',obj:run.name+' run',call:Math.hypot(IN.x,IN.y)>.15?
+     key('Let go of the keys to ride the wind','Release the stick to ride the wind'):'',
+     target:null,icon:'◇'};
+ }
+ if(f&&(pinned||q.mask!==0||P.state==='ground'&&!readyGrate()&&!activeDelivery()&&nearestGuardian()<0&&
+     trip.focus!=='road'&&!(journal.silk&1<<n)&&!nearGate()&&(!said.firstKite||P.y<20)&&['lamp','none'].includes(trip.focus))){
+   if(!pinned&&q.mask===0&&P.state==='ground'&&said.firstKite&&horiz(P,silkPoints[n])>10)return;
+   return {cap:run.name+' run',obj:'Catch three kites',target:fishPin(f),
+     icon:'◇',call:bind('X','Cast',q.mask?'Catch the next kite':touchHints()?'Catch a kite':'Cast your line')};
+ }
+}
+function fishPin(f){
+ const e=eyeAt(f);e.y-=4.63;e.socket=true;
+ return e;
+}
+function silkPads(f){
+ const held=onSilkLine(),showCast=!!f||held&&lineRide.mask!==7;
+ show('pCast',showCast);
+ if(showCast){
+    setText('pCast',held?'Next':'Cast');
+    $('pCast').classList.toggle('lit',!!f);
+ }
+ if(held){
+    show('pUse',false);show('pGrab',false);show('pDrop',true);show('pGift',false);
+    setText('pDrop','Let go');setText('pRun','Reel');setText('pJump','Open');
+ }
+}
+onSilk=(e,f)=>{
+ if(mode==='postcard'&&cardDesk.seeking)return;
+ if(e==='cast'){
+    sfx('spool');
+    if(mode==='play'){
+       said.firstKite=1;CAM.bearing=null;
+       $('say').classList.remove('on');sayT=0;sayLast='';
+    }
+ }else if(e==='chime'||e==='mend'||e==='school'){
+    sfx('ringKite',undefined,0,0,f.i);
+    const p=eyeAt(f);puff(p.x,p.y,p.z,9,'star');
+    puff(P.x,P.y+.66,P.z,e==='mend'?25:10,'star');
+    if(e==='mend'&&mode==='play'){
+       if(trip.focus==='silk'+f.r)trip.focus=STAT.done?'none':'lamp';
+       saveRun();
+    }
+ }else if(e==='arc')sfx('flare');
+ else if(e==='release')sfx('snap');
+ else if(e==='miss'&&mode==='play'&&!onSilkLine()&&P.fade<=0&&sayT<=0){
+   const message=P.carry||P.match>0?'Free your hands to cast':P.tired||P.stam<8?'Rest before casting again':
+      P.burning>0?'Put out the fire first':'Face a kite and get within 46 m';
+   say(message,2.21);
+ }
+};
+
+function silkInstructions(r){
+ const start=silkRuns[r].where,end=['the Dog-Ear','the Spindle','the summit'][r];
+ if(journal.silk&1<<r)return 'A wind current now runs from '+start+' to '+end+'. At the diamond, jump and glide. Let go of the controls to ride the current.';
+ return 'From '+start+', follow the carp toward '+end+'. '+key('Press X','Tap Cast')+' for each kite. Link all three without landing to restore the wind.';
+}
 
 /* Wind sight only reads the simulation. The ribbon paths follow the field
    measured at a single time, not a forecast of where a parcel must land. */
@@ -18832,10 +19827,21 @@ function chart(){
  if(flights)chartFlights(pin,path);
  else if(sea)chartStations(pin,path,V,map,c);
  else if(places){
+   if(isAdventure())for(const q of silkPoints){
+      const r=q.run,pts=silkPaths[r].segments.map(v=>[v.x,v.z]);
+      const width=q.id===trip.focus?7:4;
+      path(pts,'#fffbdfc7',width+4);
+      path(pts,q.ink,width,journal.silk&1<<r?[]:[9,9]);
+      for(let k=1;k<3;k++){
+         const v=skyfish[r*3+k];
+         dot(...map(v.x,v.z),7,q.ink,'#fff0bf');
+      }
+   }
    for(const q of atlasPlaces){
      if(!placeById(q.id))continue;
      const minor=q.type==='match'||q.type==='rack';
-     pin(q.id,q,q.icon,spotInk(q.type),minor);
+     if(q.type==='silk')pin(q.id,skyfish[q.run*3],q.icon,q.ink);
+     else pin(q.id,q,q.icon,spotInk(q.type),minor);
    }
  }else{
    pin('lamp',LAMP,'✦',STAT.done?'#ae6720':'#222c49');
@@ -18911,10 +19917,10 @@ function chartLegend(){
    mission='Your pin is '+spotMeters(pin)+' away. The compass will point to it when you resume.';
  }else if(places&&!place){
    heading='Island landmarks';
-   mission='Red crosses mark matchbooks. Gold diamonds mark lanterns. Pick a symbol for directions.';
+   mission=adv?'Colored diamonds mark kite runs. Link all three kites to restore a wind current.':'Red crosses mark matchbooks. Gold diamonds mark lanterns. Pick a symbol for directions.';
  }else if(place){
    heading=place.title;
-   mission=place.hint;
+   mission=place.type==='silk'?silkInstructions(place.run):place.hint;
  }else if(trip.focus==='road'){
    mission='Follow the gold swallow along the dotted trail. Save a match for the thorn gate and one for the lamp.';
  }else if(m){
@@ -18923,11 +19929,12 @@ function chartLegend(){
  }else mission=STAT.done?journal.seen?'You brought the light home. The whole island is yours to explore.':'The lamp is lit. Return the remaining letters to fill the lantern hooks.':'Follow the dotted trail, climb the cliffs or ride hot air to the summit. Light the lamp at the top.';
  if(pin)rows+=pinRow('mark',icon('×','#ad2719'),'Your pin',spotMeters(pin));
  if(places){
-   const list=[nearBy(refillPoints),nearBy(balloonPoints),...crossingPoints,...(adv?watchPoints:[])];
+   const list=[nearBy(refillPoints),nearBy(balloonPoints),...(adv?silkPoints:[]),...crossingPoints,...(adv?watchPoints:[])];
    if(place&&!list.includes(place))list.unshift(place);
    rows+=list.map(q=>{
      const desc=q===nearBy(refillPoints)||q===nearBy(balloonPoints)?'Nearest '+q.title.toLowerCase():q.title;
-     return pinRow(q.id,icon(q.icon,spotInk(q.type)),desc,spotMeters(q));
+     const silk=q.type==='silk',done=silk&&(journal.silk&1<<q.run);
+     return pinRow(q.id,icon(q.icon,q.ink||spotInk(q.type)),desc,done?'Restored':spotMeters(q));
    }).join('');
  }else{
    rows+=pinRow('lamp','<i class="seal">✦</i>','Summit lamp',STAT.done?'Lit':spotMeters(LAMP));
@@ -19870,7 +20877,7 @@ const releaseMouse=()=>{if(document.pointerLockElement)document.exitPointerLock?
 function clearHands(){
  down.clear();dragging=null;
  trip.queueWind=trip.queueCut=0;
- Object.assign(IN,{x:0,y:0,jump:0,use:0,grab:0,drop:0,gust:0,slash:0,sprint:false});
+ Object.assign(IN,{x:0,y:0,jump:0,use:0,grab:0,drop:0,cast:0,gust:0,slash:0,sprint:false});
  Object.assign(stick,{id:null,mx:0,my:0,far:false});look.id=null;runLatch=false;
  $('stick').firstElementChild.classList.remove('on');
  for(const b of document.querySelectorAll('#pads button'))b.classList.remove('dn');
@@ -19934,7 +20941,7 @@ function prepScene(){
  clearHands();resetGuidance();handCamera.released=-10;stitchAim.weight=0;BITS.length=smokes.length=0;fallLeaves.clear();
  POSE.ph=POSE.cph=POSE.sq=0;for(const k of jointKeys)POSE.a[k]=0;
  letter.roll=letter.pitch=0;scarf.dir=.41;scarf.fall=-.27;
- Object.assign(CAM,{cliff:0,silver:0,flyleaf:trip.trial<0&&horiz(P,GRATE)<7&&P.z>185?1:0,tx:P.x,ty:P.y+1.4,tz:P.z,yaw:P.yaw,pitch:trip.trial===1?-.43:trip.trial<0&&horiz(P,GRATE)<14?.125:-.16,dist:6.6,want:6.6,idle:0,fov:58});
+ Object.assign(CAM,{silk:0,castAim:0,cliff:0,silver:0,flyleaf:trip.trial<0&&horiz(P,GRATE)<7&&P.z>185?1:0,tx:P.x,ty:P.y+1.4,tz:P.z,yaw:P.yaw,pitch:trip.trial===1?-.43:trip.trial<0&&horiz(P,GRATE)<14?.125:-.16,dist:6.6,want:6.6,idle:0,fov:58});
  if(trip.trial===2){CAM.pitch=.53;CAM.want=3.25;CAM.dist=3.25;}
  camera.clearViewOffset();camera.fov=58;camera.updateProjectionMatrix();
  IN.cam=CAM.yaw;letter.open=+(P.state==='glide');growth.fill(1);printPage();drawPlants(true);paintState(1);
@@ -20059,8 +21066,8 @@ function showEnd(instant=false){
  const card=journal.summit,adv=isAdventure();
  $('end').scrollTop=0;show('watchRoute',STAT.track.length>1&&!!readTrace(STAT.track));mapT=instant===true||CALM?1:0;drawBigMap($('big'),mapT);
  const ways=Object.entries(STAT.up).sort((a,b)=>b[1]-a[1]),top=Math.max(1,ways[0][1]);
- const col={foot:MODE.r.c,climb:MODE.c.c,hot:MODE.h.c,wind:MODE.g.c,lantern:MODE.l.c};
- const nm={foot:'On foot',climb:'Climbing',hot:'Hot air',wind:'Wind',lantern:'Lantern'};
+ const col={silk:MODE.k.c,foot:MODE.r.c,climb:MODE.c.c,hot:MODE.h.c,wind:MODE.g.c,lantern:MODE.l.c};
+ const nm={silk:'Kite',foot:'On foot',climb:'Climbing',hot:'Hot air',wind:'Wind',lantern:'Lantern'};
  setText('stamp',(adv?'Mount Quire':'Daily ascent')+'  ·  '+card.day.label);
  setText('took',`${fmtTime(card.time)}   ·   ${Math.round(ways.reduce((s,e)=>s+e[1],0))} m gained   ·   ${card.found.length}/6 letters`);
  setText('endNote',adv?'Your letter was blank when you set out. This is what it says now.':recordMessage);
@@ -20958,15 +21965,15 @@ $('callSkip').onclick=finishCut;
 /* Prompts follow the simulation. A shared or re-flown tape may have
    different opportunities, including no fire or no flock within reach. */
 function cardCue(a){
- const s=a.score,sea=a.index===2,d=cardDesk;
+ const s=a.score,sea=a.index===2,silk=a.index===3,d=cardDesk;
  const live=d.armed||d.manual,buttons=touchUI&&!padUI;
  const jump=padUI?'A':'Space',use=padUI?'X':'F',key=(button,verb)=>buttons?verb:'<b>'+button+'</b> '+verb;
  const now=a.tick,done=now===a.act.length;
- let value,prompt,hot=false,verb='Jump',facts;
- const result=a.index===0?s.stamps===3?'Wingtip catch':'Swift caught':sea?
+ let value,prompt,hot=false,verb='Jump',facts,gap=0;
+ const result=silk?(s.gold?'Golden release':s.stamps===3?'Silk flight':''):a.index===0?s.stamps===3?'Wingtip catch':'Swift caught':sea?
     ['','First skip','Second skip','Three skips'][s.stamps]:s.stamps===3?'Above the Flue':s.stamps===2?'Halfway up':'Lift off';
  if(a.index===0){
-    const b=paperBird.flight,k=b.leads[0],gap=Math.max(0,k.dist-wingCall);
+    const b=paperBird.flight,k=b.leads[0];gap=Math.max(0,k.dist-wingCall);
     hot=!s.stamps&&gap===0&&b.rest<=0;verb='Beat';
     value=s.stamps?Math.round(s.contact)+' m catch':gap===0?'In reach':Math.ceil(gap)+' m to reach';
     prompt=s.stamps?s.stamps===3?'Caught on the outer fold':'Try the outer fold for three stamps':
@@ -20975,6 +21982,24 @@ function cardCue(a){
     const sheet=+k.page?.name.at(-1);
     facts=['Wing contact',['Speed',b.speed.toFixed(1)+' m/s'],['Reach',wingCall+' m'],
        [s.stamps?'At contact':'Separation',k.dist.toFixed(1)+' m'],['Closest fold',sheet?(k.page.side<0?'L':'R')+' '+sheet:'Far away']];
+ }else if(silk){
+    const q=lineRide,held=onSilkLine(),target=silkTarget(),ready=q.mask===7;
+    const speed=Math.hypot(P.vx,P.vy,P.vz);
+    const arc=sweetArc(),linked=s.linked||0,flight=P.state==='glide';
+    const count=(q.mask&1)+(q.mask>>1&1)+(q.mask>>2&1);
+    const reach=held?silkDist(P,eyeAt(skyfish[q.id])):0;
+    hot=s.stamps<3&&(!!target||ready&&arc);
+    value=s.stamps===3?Math.round(s.speed)+' m/s peak':count+' / 3 kites';
+    verb=held||P.state==='air'?'Glide':flight?'Fold':'Jump';
+    prompt=s.stamps===3?s.gold?'You opened on the upswing':'Open on gold for a speed boost':
+       held&&ready?key(jump,arc?'Glide now for speed':'Glide on the upswing'):
+       target?(buttons?(held?'Tap Next':'Tap Cast'):key('X',held?'Catch the next kite':'Cast your line')):
+       held?buttons?'Listen for the chime':key(padUI?'RT':'Shift','Reel in'):
+       ready&&P.state==='air'?key(jump,'Open your letter'):'Rewind to catch a kite';
+    facts=[held?'Estimated paths':'Silk line',['Speed',speed.toFixed(1)+' m/s'],
+       held?['Line',q.radius.toFixed(1)+' m']:['Peak speed',s.speed.toFixed(1)+' m/s'],
+       held?['Slack',Math.max(0,q.radius-reach).toFixed(1)+' m']:['Linked',linked+' of 3'],
+       held?['Hold · Glide','1.25 s']:['Rise',s.high.toFixed(1)+' m']];
  }else if(sea){
     const sail=isSailing(),air=loftedSkiff(),wing=P.state==='glide';
     hot=sail&&skiff.crest>0||air;
@@ -21001,7 +22026,7 @@ function cardCue(a){
     prompt=s.stamps===3?(d.own?'Save this flight as a postcard':'Try the crucial moment in slow motion'):'Rewind to try a different line';
     hot=false;
  }else if(d.armed){
-    prompt=buttons?'Steer, tap or press play':padUI?'Steer with the stick  ·  A to '+verb.toLowerCase():
+    prompt=buttons?(silk?(lineRide.mask===7?'Tap '+verb:onSilkLine()?'Tap Next or Glide':'Tap Cast'):'Steer, tap or press play'):silk?(padUI?'X cast  ·  A glide':'X cast  ·  Space glide  ·  P resume'):padUI?'Steer with the stick  ·  A to '+verb.toLowerCase():
        a.index===1?'F match  ·  Space jump or glide  ·  P resume':'WASD steer  ·  Space '+verb.toLowerCase()+'  ·  P resume';
  }else if(d.manual&&now-a.score.hit>177&&s.stamps===3)prompt=buttons?'Rewind to try again':padUI?'Hold LT to rewind':'Hold R to rewind';
  else if(!live&&!d.running)prompt=d.foreign?'Play their route or take over':'Drag the timeline or take over';
@@ -21013,8 +22038,8 @@ function cardInfo(){
  const end=a.tick===a.act.length;
  const {facts,prompt,hot,verb,value,result}=cardCue(a);
  const touch=touchUI&&!padUI&&(d.manual||d.armed),watch=d.running;
- show('cardStick',touch);show('cardJump',touch);show('cardFire',touch&&a.index===1);
- setText('cardJump',verb);setText('cardFire',P.match>0?'Throw':'Strike');
+ show('cardStick',touch);show('cardJump',touch);show('cardFire',touch&&(a.index===1||a.index===3&&lineRide.mask!==7));
+ setText('cardJump',verb);setText('cardFire',a.index===3?(onSilkLine()?'Next':'Cast'):P.match>0?'Throw':'Strike');
  setText('cardResult',result);setText('cardReading',value);
  $('cardPrompt').classList.toggle('hot',hot);
  if(d.latest!==prompt){d.latest=prompt;$('cardPrompt').innerHTML=prompt;}
@@ -21040,6 +22065,7 @@ function cardInfo(){
  const use=$('cardSound').querySelector('use'),href=muted?'#iMute':'#iSound';if(use.getAttribute('href')!==href)use.setAttribute('href',href);
  if(d.glass){
     const box=$('cardFacts');
+    box.classList.toggle('arcs',a.index===3&&onSilkLine());
     if(!box.children.length)box.innerHTML='<strong></strong>'+'<div><span></span><b></b></div>'.repeat(4);
     if(box.firstElementChild.textContent!==facts[0])box.firstElementChild.textContent=facts[0];
     for(let i=1;i<facts.length;i++){
@@ -21322,7 +22348,7 @@ function cardKey(e){
  const d=cardDesk,a=d.reel,k=e.code;
  if(e.altKey||!a)return;
  if(k==='Escape'){e.preventDefault();if(!e.repeat)returnCard();return;}
- if(!['Space','KeyR','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyF','KeyP','KeyT','KeyV','ArrowLeft','ArrowRight','BracketLeft','BracketRight'].includes(k))return;
+ if(!['Space','KeyR','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyF','KeyX','KeyP','KeyT','KeyV','ArrowLeft','ArrowRight','BracketLeft','BracketRight'].includes(k))return;
  if(k==='Space'&&e.target.matches('button:focus-visible')&&!d.manual&&!d.armed)return;
  e.preventDefault();
  if(k==='ArrowLeft'||k==='ArrowRight'){
@@ -21338,10 +22364,10 @@ function cardKey(e){
  if(k==='KeyR'){
     seekCard(a.tick-12);d.rewind=true;return;
  }
- if(k==='KeyF'&&a.index!==1||d.rewind)return;
+ if(k==='KeyF'&&a.index!==1||k==='KeyX'&&a.index!==3||d.rewind)return;
  startSound();takeCard();d.held.add(k);
  if(k==='Space')d.jump=true;
- if(k==='KeyF')d.use=true;
+ if(k==='KeyF'||k==='KeyX')d.use=true;
 }
 function cardPad(f){
  const d=cardDesk,{tap,held}=f;
@@ -21418,7 +22444,7 @@ function cardFrame(elapsed){
     }
     if(stamp<a.score.stamps){
        if(a.index===0)pipChirp();
-       sfx(a.score.stamps===3?'letter':'pick');
+       if(a.index!==3||a.score.stamps===3)sfx(a.score.stamps===3?'letter':'pick');
        puff(P.x,P.y+1,P.z,13,'star');
     }
     if(a.tick===a.act.length){
@@ -21601,7 +22627,7 @@ function padFrame(last,pad,now){
  const repeat=nav?now+(dir===last.dir?142:388):last.repeat;
  return {held,tap,lift,x,y,rx:right.x,ry:right.y,dir,nav,repeat,
    used:!!(tap||dir||Math.abs(right.x)>.54||Math.abs(right.y)>.54),
-   run:!!(held&(PAD.rb|PAD.rt))};
+   run:!!(held&PAD.rt)};
 }
 function padAim(value){
  return value*(.54+.46*Math.abs(value));
@@ -21629,19 +22655,19 @@ function padTarget(rects,index,dir){
  return choice;
 }
 const PAD_WORDS={'W A S D':'Left stick','WASD':'Left stick','W A D':'Left stick','A D':'Steer',
- 'A and D':'Left and right','W and S':'Up and down',W:'Up',S:'Down',E:'Y',F:'X',Q:'B',G:'LS',J:'LB',R:'LB',
+ 'A and D':'Left and right','W and S':'Up and down',W:'Up',S:'Down',E:'Y',F:'X',Q:'B',G:'LS',J:'LB',R:'LB',X:'RB',
  Shift:'RT',Space:'A',M:'View',V:'RS',mouse:'right stick'};
 function padPrompt(s){
  if(PAD_WORDS[s])return PAD_WORDS[s];
  if(s==='Let go of the keys to ride the wind')return 'Release the stick to ride the wind';
  if(s.startsWith('Click a mirror   '))return 'Walk to a mirror and press Y';
  return s.replace('Click a mirror or walk over with WASD and turn it with E.','Walk to a mirror with the left stick. Turn it with Y.').replace('Click a mirror or walk to it','Walk to a mirror').replace('mouse or arrows','right stick')
-  .replace(/\b(?:W A S D|WASD|W A D|A D|A and D|W and S|W|S|E|F|Q|J|R|Shift|Space|M|V|mouse)\b/g,w=>PAD_WORDS[w]);
+  .replace(/\b(?:W A S D|WASD|W A D|A D|A and D|W and S|W|S|E|F|Q|J|R|X|Shift|Space|M|V|mouse)\b/g,w=>PAD_WORDS[w]);
 }
 const PAD_LIST=[
  ['Left stick','move, sail or climb'],['Right stick','turn the camera'],['A','jump, then open or fold the letter'],
  ['X','strike a match, throw'],['Y','pick up, deliver or launch the skiff'],['B','let go or roll to put out fire'],
- ['RT','sprint, dive or spend heat'],['LB','earned gift · Tailwind or Quillcut'],
+ ['RT','sprint, dive or reel in'],['RB','catch a kite · A releases into a glide'],['LB','earned gift · Tailwind or Quillcut'],
  ['LT','wind sight'],['Press LS','look toward the marker'],['View','map, flights and trials'],['Menu','pause or resume'],['Press RS','photo mode'],
  ['Menus','D-pad to move, A to choose, B to return. LB / RB turn pages. Right stick scrolls.']
 ];
@@ -21914,6 +22940,7 @@ function useController(f,dt,first=false){
  if(tap&PAD.b)IN.drop=1;
  if(tap&PAD.y)IN.grab=1;
  if(tap&PAD.lt)toggleWindSight();
+ if(tap&PAD.rb)IN.cast=1;
  if(tap&PAD.lb)IN[P.state==='glide'?'gust':'slash']=1;
 }
 function senseController(devices,now){
@@ -22035,7 +23062,7 @@ addEventListener('keydown', e => {
   }
   if(e.target.matches('textarea,input')&&e.code!=='Escape')return;
   const escKey=e.code==='Escape',journalKey=e.code==='KeyM',ok=e.code==='Space'||e.code==='Enter';
-  if(mode==='dispatch'&&(ok||escKey||KEY[e.code]||['KeyM','KeyV','KeyP','KeyF','KeyE','KeyR','KeyJ','KeyQ','KeyC','KeyT'].includes(e.code))){
+  if(mode==='dispatch'&&(ok||escKey||KEY[e.code]||['KeyM','KeyV','KeyP','KeyF','KeyE','KeyR','KeyJ','KeyQ','KeyC','KeyX','KeyT'].includes(e.code))){
     e.preventDefault();if(e.repeat)return;
     finishDispatch();if(ok||escKey)return;
   }
@@ -22060,7 +23087,7 @@ addEventListener('keydown', e => {
   if(e.code==='KeyG'&&mode==='play'){if(!e.repeat)faceMarker();e.preventDefault();return;}
   if(mode==='photo'){if(KEY[e.code])down.add(KEY[e.code]);return;}
   if(touchUI&&!TOUCHY&&store.get('deckle-touch')!==true)setTouch(false);
-  if (KEY[e.code]) { down.add(KEY[e.code]); e.preventDefault(); } if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; } if (e.code === 'Space') { IN.jump = 1; e.preventDefault(); } else if (e.code === 'KeyE') IN.grab = 1; else if(e.code==='KeyR')IN.gust=1; else if(e.code==='KeyJ')IN.slash=1; else if (e.code === 'KeyF') IN.use = 1; else if (e.code === 'KeyQ' || e.code === 'KeyC') IN.drop = 1;
+  if (KEY[e.code]) { down.add(KEY[e.code]); e.preventDefault(); } if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; } if (e.code === 'Space') { IN.jump = 1; e.preventDefault(); } else if (e.code === 'KeyE') IN.grab = 1; else if(e.code==='KeyX')IN.cast=1; else if(e.code==='KeyR')IN.gust=1; else if(e.code==='KeyJ')IN.slash=1; else if (e.code === 'KeyF') IN.use = 1; else if (e.code === 'KeyQ' || e.code === 'KeyC') IN.drop = 1;
 });
 addEventListener('keyup', e => {
  if(mode==='postcard'){cardDesk.held.delete(e.code);if(e.code==='KeyR'){cardDesk.rewind=false;cardInfo();}}
@@ -22088,7 +23115,7 @@ const moveStick = e => { const dx = (e.clientX - stick.x) / 56, dy = (e.clientY 
 $('stick').addEventListener('pointerdown', e => { if (stick.id !== null) return; stick.id = e.pointerId; stick.x = e.clientX; stick.y = e.clientY; const i = $('stick').firstElementChild, r = $('stick').getBoundingClientRect(); i.style.left = e.clientX - r.left + 'px'; i.style.top = e.clientY - r.top + 'px'; i.classList.add('on'); try { $('stick').setPointerCapture(e.pointerId); } catch (_) { /* synthetic events have no capture */ } moveStick(e); e.preventDefault(); });
 $('stick').addEventListener('pointermove', e => { if (e.pointerId === stick.id) moveStick(e); }); const endStick = e => { if (e.pointerId !== stick.id) return; stick.id = null; stick.mx = stick.my = 0; stick.far = false; $('stick').firstElementChild.classList.remove('on'); }; for (const n of ['pointerup', 'pointercancel']) $('stick').addEventListener(n, endStick);
 canvas.addEventListener('pointerdown', e => { if(mode==='dispatch'){finishDispatch();e.preventDefault();return;} if(weaving()&&mode==='play')return; if(mode==='duel'&&e.pointerType==='touch'&&!touchUI)setTouch(true);if(e.pointerType==='mouse'||(mode!=='play'&&mode!=='photo'))return; if (!touchUI) setTouch(true); if (look.id === null) { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; } }); canvas.addEventListener('pointermove', e => { if (e.pointerId !== look.id) return; turn(e.clientX - look.x, e.clientY - look.y, .0062); look.x = e.clientX; look.y = e.clientY; }); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => { if (e.pointerId === look.id) look.id = null; });
-for (const [id, k] of [['pJump', 'jump'], ['pUse', 'use'], ['pGrab', 'grab'], ['pDrop', 'drop']]) { const b = $(id); b.addEventListener('pointerdown', e => { IN[k] = 1; b.classList.add('dn'); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); }
+for (const [id, k] of [['pJump', 'jump'], ['pUse', 'use'], ['pGrab', 'grab'], ['pDrop', 'drop'],['pCast','cast']]) { const b = $(id); b.addEventListener('pointerdown', e => { IN[k] = 1; b.classList.add('dn'); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); }
 { const b = $('pRun'); b.addEventListener('pointerdown', e => { runLatch = !runLatch; b.classList.toggle('dn', runLatch); e.preventDefault(); }); }
 $('pGift').addEventListener('pointerdown',e=>{if(mode==='play'){IN[P.state==='glide'?'gust':'slash']=1;e.preventDefault();}});
 function readHands(dt) {
@@ -22098,7 +23125,7 @@ function readHands(dt) {
     IN.x=clamp(has('r','cr')-has('l','cl')+pad.x,-1,1);IN.y=clamp(has('f','cu')-has('b','cd')+pad.y,-1,1);
     IN.sprint=down.has('run')||pad.run;IN.cam=glassPost.yaw;return;
   }
-  const soaring=P.state==='glide';
+  const soaring=P.state==='glide'||onSilkLine();
   if(flightLatch!==soaring){
     // Running off a ledge should never latch the touch controls into a dive.
     flightLatch=soaring;runLatch=false;$('pRun').classList.remove('dn');
@@ -22107,7 +23134,7 @@ function readHands(dt) {
     runLatch=false;$('pRun').classList.remove('dn');
   }
   if(pad.rx||pad.ry)turn(padAim(pad.rx)*dt*2.98,padAim(pad.ry)*dt*1.97,1);
-  const f = n => down.has(n) ? 1 : 0; IN.x = clamp(f('r') - f('l') + stick.mx + pad.x, -1, 1); IN.y = clamp(f('f') - f('b') + stick.my + pad.y, -1, 1); IN.sprint = pad.run || down.has('run') || (stick.far&&!soaring) || (runLatch && Math.hypot(stick.mx, stick.my) > .3); const u = f('cr') - f('cl'), v = f('cu') - f('cd'); if (u || v) turn(u * dt * 780, -v * dt * 520, .0031); IN.cam = CAM.yaw; IN.pitch = CAM.pitch; IN.lookAtSail=isSailing()&&CAM.idle<.42; }
+  const f = n => down.has(n) ? 1 : 0; IN.x = clamp(f('r') - f('l') + stick.mx + pad.x, -1, 1); IN.y = clamp(f('f') - f('b') + stick.my + pad.y, -1, 1); IN.sprint = pad.run || down.has('run') || (stick.far&&!soaring) || (runLatch && (onSilkLine()||Math.hypot(stick.mx, stick.my) > .3)); const u = f('cr') - f('cl'), v = f('cu') - f('cd'); if (u || v) turn(u * dt * 780, -v * dt * 520, .0031); IN.cam = CAM.yaw; IN.pitch = CAM.pitch; IN.lookAtSail=isSailing()&&CAM.idle<.42; }
 
 /* ---------- the camera ---------- */
 function moveCamera(dt) {
@@ -22150,6 +23177,7 @@ function moveCamera(dt) {
   if(!CALM&&mode==='play'&&trip.thermal>0&&CAM.idle>.7){
     CAM.pitch=damp(CAM.pitch,.08-.19*ss(13,35,P.y),1.27,dt);
   }
+  silkCamera(dt);
   const k = dt > .2 || airborneShoal ? 1 : 1 - Math.exp(-dt * 13); const hy = P.y + (gl ? 1.9 : P.state === 'swim' ? 1.3 : 1.45); CAM.tx += (P.x - CAM.tx) * k; CAM.tz += (P.z - CAM.tz) * k; CAM.ty += (hy - CAM.ty) * (1 - Math.exp(-dt * (P.state === 'ground' ? 9 : 15))); if (Math.hypot(P.x - CAM.tx, hy - CAM.ty, P.z - CAM.tz) > 9) { CAM.tx = P.x; CAM.ty = hy; CAM.tz = P.z; }
   // Keep both boots and the next handhold in view during a climb.
   const onWall=P.state==='climb'||restingOnTab();
@@ -22161,12 +23189,12 @@ function moveCamera(dt) {
   const lowPitch=lerp(CAM.pitch,Math.min(CAM.pitch,-.478),CAM.silver);
   frameHeron(dt);
   const orbitYaw=CAM.yaw+wingLens.arc;
-  const orbitPitch=mode==='play'?Math.max(-1.32,Math.min(lowPitch-wingLens.high,.221)):CAM.pitch;
+  const orbitPitch=mode==='play'?Math.max(-1.32,Math.min(lerp(lowPitch-wingLens.high,Math.max(.215,lowPitch-wingLens.high),CAM.castAim),.221)):CAM.pitch;
   // On a narrow screen both wing tips and the destination must fit.
   // Do not override a player's deliberate close-up with the photo camera.
   const paperWidth=gl&&mode==='play'?(1+.32*(1-ss(.365,.788,camera.aspect))):1;
-  const cp = Math.cos(orbitPitch), dx = Math.sin(orbitYaw) * cp, dy = -Math.sin(orbitPitch), dz = Math.cos(orbitYaw) * cp, want = CAM.want*paperWidth*(1+wingLens.wide)*(1+.19*CAM.cliff)*(gl?(trip.thermal>0&&!CALM?1.94:1.42+.336*CAM.silver):1); let d = want; const h = rayHit(CAM.tx, CAM.ty, CAM.tz, dx, dy, dz, want + .4); if (h < want + .4) d = Math.max(.7, h - .35); CAM.dist = d < CAM.dist ? damp(CAM.dist, d, 26, dt) : damp(CAM.dist, d, 3.2, dt);
-  let x = CAM.tx + dx * CAM.dist, y = CAM.ty + dy * CAM.dist, z = CAM.tz + dz * CAM.dist; const g = Math.max(groundAt(x, z) + .28, 0 + .22); if (y < g) y = g; camera.position.set(x, y, z); camera.lookAt(CAM.tx + -Math.sin(CAM.yaw) * .2, CAM.ty + (y > CAM.ty + dy * CAM.dist + .01 ? .1 : 0), CAM.tz - Math.cos(CAM.yaw) * .2); const fv = 58 + wingLens.follow*6+ (!CALM&&trip.thermal>0?14:0)+(CALM ? 0 : ss(0,.88,trip.tailwind)*8+clamp((Math.hypot(P.vx, P.vy, P.vz) - 9) * .7, 0, 10)); CAM.fov = damp(CAM.fov, fv, 3, dt); if (Math.abs(camera.fov - CAM.fov) > .05) { camera.fov = CAM.fov; camera.updateProjectionMatrix(); }
+  const cp = Math.cos(orbitPitch), dx = Math.sin(orbitYaw) * cp, dy = -Math.sin(orbitPitch), dz = Math.cos(orbitYaw) * cp, want = CAM.want*paperWidth*(1+.18*CAM.castAim)*(1+CAM.silk*(gl?.26:.96))*(1+wingLens.wide)*(1+.19*CAM.cliff)*(gl?(trip.thermal>0&&!CALM?1.94:1.42+.336*CAM.silver):1); let d = want; const h = rayHit(CAM.tx, CAM.ty, CAM.tz, dx, dy, dz, want + .4); if (h < want + .4) d = Math.max(.7, h - .35); CAM.dist = d < CAM.dist ? damp(CAM.dist, d, 26, dt) : damp(CAM.dist, d, 3.2, dt);
+  let x = CAM.tx + dx * CAM.dist, y = CAM.ty + dy * CAM.dist, z = CAM.tz + dz * CAM.dist; const g = Math.max(groundAt(x, z) + .28, 0 + .22); if (y < g) y = g; camera.position.set(x, y, z); camera.lookAt(CAM.tx + -Math.sin(CAM.yaw) * .2, CAM.ty + (y > CAM.ty + dy * CAM.dist + .01 ? .1 : 0), CAM.tz - Math.cos(CAM.yaw) * .2); const fv = 58 + wingLens.follow*6+ (CALM?0:CAM.silk*10+CAM.castAim*15)+ (!CALM&&trip.thermal>0?14:0)+(CALM ? 0 : ss(0,.88,trip.tailwind)*8+clamp((Math.hypot(P.vx, P.vy, P.vz) - 9) * .7, 0, 10)); CAM.fov = damp(CAM.fov, fv, 3, dt); if (Math.abs(camera.fov - CAM.fov) > .05) { camera.fov = CAM.fov; camera.updateProjectionMatrix(); }
   if(CAM.cliff>.002&&mode==='play')camera.lookAt(CAM.tx,CAM.ty+CAM.cliff*.91,CAM.tz);
   if(mode==='play'&&CAM.flyleaf>0){
     const shoulder=(P.state==='ground'&&P.z>185&&Math.abs(P.x)<2&&Math.abs(angDiff(CAM.yaw,0))<.32&&CAM.pitch<.27&&CAM.pitch>-.14);
@@ -22176,6 +23204,7 @@ function moveCamera(dt) {
     camera.position.x-=side*2.74;
     camera.lookAt(CAM.tx-Math.sin(CAM.yaw)*.2-side*1.02,CAM.ty,CAM.tz-Math.cos(CAM.yaw)*.2);
   }
+  silkComposition();
   frameThrow(dt,camera.position.x,y,z,CAM.tx-Math.sin(CAM.yaw)*.2,CAM.ty,CAM.tz-Math.cos(CAM.yaw)*.2);
   TK.root.visible = TK.root.visible && CAM.dist > 1.1;
 }
@@ -22231,7 +23260,7 @@ function draw(dt) {
   if(mode==='postcard')postcardLight(cardDesk.reel);
   seaMat.uniforms.uPostLight.value=0;
   if(sendingReply())answerLight(paperBird.flight);
-  poseTuck(dt, t); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(dt, t);drawEmbers(dt,t);drawPinions(t);skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(dt); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);monitorGlass(); drawLights(dt, t);
+  poseTuck(dt, t); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(dt, t);drawEmbers(dt,t);drawPinions(t);skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);silkCord();drawSilkStreams();windDial();fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(dt); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);monitorGlass(); drawLights(dt, t);
   aimSun(P.x,P.y,P.z);drawMeadow();fallLeaves.draw(dt,t);drawHalo(t); drawWindSight(dt); rainMesh.visible=!edda&&SKY.rain>.02&&mode!=='title'&&mode!=='route'&&!isFilm()&&mode!=='dispatch'; if (rainMesh.visible) rainMesh.geometry.instanceCount = Math.floor(rainMesh.geometry.attributes.iR.count * Math.min(1, SKY.rain * 1.15)); renderWorld();
 }
 function frame(now) {
