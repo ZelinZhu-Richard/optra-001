@@ -52,10 +52,21 @@ function stormGuide(parent){
  }
  return (q,t,lens)=>{
     s.clear();
-    if(!lens.eye&&lens.combat!==false&&!q.between&&!q.outcome){
+    if((!lens.eye||lens.plane)&&lens.combat!==false&&!q.between&&!q.outcome){
        const p=q.p,x=p.x,y=p.y;
        const k=lerp(1.54,1,ss(320,786,Math.min(innerWidth,innerHeight)));
        const fore=lens.sight;
+       if(lens.ghost){
+          let a=p;
+          for(const b of lens.ghost){
+             if(b.tick<=q.tick)continue;
+             const hue=b.hit?0xff8974:b.turn?0xfffbef:0xffba51;
+             s.line(a.x,a.y,0,b.x,b.y,0,.069,.066,0x5f2916,.69);
+             s.line(a.x,a.y,0,b.x,b.y,0,.037,.037,hue,.92);
+             s.star(b.x,b.y,0,.036*k,.136*k,hue,.92);
+             a=b;
+          }
+       }
        if(fore)onCourse(p,t,fore,k);
        edgeLine(Math.sign(x)*(STORM_X+.376),y,0,1,ss(STORM_X-3,STORM_X,Math.abs(x)));
        edgeLine(x,Math.sign(y)*(STORM_Y+.376),1,0,ss(STORM_Y-2.1,STORM_Y,Math.abs(y)));

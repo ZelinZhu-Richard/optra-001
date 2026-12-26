@@ -33,14 +33,14 @@ function rayInstructions(){
  return `<p class="rayBrief">${padUI?'':touchUI?'Drag to steer. ':'Arrows also steer. '}Dodge red marks. Catch a star or roll at the last moment. Fire a star arrow to clear incoming attacks.</p>`;
 }
 function stampFlight(s){
- const {score:o,level}=s.q,rewound=s.book.cuts>0;
- const old=journal.ray?.best[level];
+ const {score:o,level}=s.q,rewound=!s.practice&&s.book.cuts>0;
+ const old=!s.practice&&journal.ray?.best[level];
  const speed=s.score?.faster?(s.score.old?'New best':'Best time'):rewound?'Rewound':'Flight time';
  return `<div class="rayResult">
     <div><b>${fmtRace(s.q.real)}</b><span>${speed}</span></div>
     <div><b>${o.perfect}</b><span>Perfect rolls</span></div>
     <div><b>${o.specials}</b><span>Star arrows</span></div>
-    </div><p class="raySmall">${s.q.rules.name}${old?' · Best '+fmtRace(old):''}${s.q.won&&!o.harm&&!rewound?' · Untouched':''}${rewound?' · Practice time':''}</p>`;
+    </div><p class="raySmall">${s.q.rules.name}${s.practice?' · Film take':''}${old?' · Best '+fmtRace(old):''}${s.q.won&&!o.harm&&!rewound?' · Untouched':''}${rewound?' · Practice time':''}</p>`;
 }
 function rayDifficulty(s){
  return `<div class="raySettings">
@@ -70,10 +70,12 @@ function rayPaper(s,focus=true){
  const q=s.q,ready=s.part==='ready',won=s.part==='result',lost=s.part==='loss',paused=s.part==='pause';
  const title=ready?'Ravel':won?'Unbound':lost?'Torn wing':'Flight paused';
  const top=ready?'The Threadstorm':won?'Ravel is free':lost?squallCalls[q.score.last]?.[0]||'The Threadstorm':q.rules.name+' · '+fmtRace(q.real);
- const button=ready?'Take flight':paused?'Resume':won?'Back to the island':'Rewind 4 seconds';
+ const screen=!!s.practice,cuttable=!!s.book.end&&!s.book.start;
+ const button=ready?'Take flight':paused?'Resume':won?(screen?'Back to film':'Back to the island'):'Rewind 4 seconds';
  const verb=ready?'start':paused?'resume':won?'leave':'rewind';
  const gift=`${padUI?'Press B':touchUI?'Tap Roll':'Press Z'} while gliding to roll into a burst of speed.`;
  const copy=ready?'Cut the three red cords with your threadbow. Set the night ray free.':
+    won&&screen?'You changed the ending. Use this take to edit your flight, or return to the original.':
     won?(s.score?.first?'Barrel roll learned. ':'')+gift:
     lost?(squallCalls[q.score.last]?.[1]||'Watch the red marks')+'. Rewind to keep going. Only uninterrupted flights set a best time.':
     'Keep the seal on your bag clear of red marks. Wind Sight can show a safe turn.';
@@ -86,9 +88,10 @@ function rayPaper(s,focus=true){
     ${extra}
     <button class="rayStart" data-ray="${verb}">${button}<span aria-hidden="true">→</span></button>
     <div class="rayFoot">${(lost||won||paused&&s.book.end)?'<button data-ray="review">Review flight</button>':''}
-     ${!ready?'<button data-ray="retry">'+(won?'Rematch':'Restart')+'</button>':''}
-     ${!won?'<button data-ray="leave">Back to island</button>':''}
-     ${ready||won?'<button data-ray="list">All duels</button>':''}
+     ${cuttable?'<button data-ray="camera">'+(screen?'Use this take':'Make film')+'</button>':''}
+     ${!ready?'<button data-ray="retry">'+(screen?'Retake':won?'Rematch':'Restart')+'</button>':''}
+     ${!won?'<button data-ray="leave">'+(screen?'Back to film':'Back to island')+'</button>':''}
+     ${(ready||won)&&!screen?'<button data-ray="list">All duels</button>':''}
     </div>`;
  showRayLevel();
  if(focus){

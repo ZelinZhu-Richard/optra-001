@@ -12,8 +12,13 @@ function inviteRavel(){
  const chosen=store.get(RAVEL_LEVEL),sight=store.get(RAVEL_SIGHT);
  const level=Number.isInteger(chosen)&&stormRules[chosen]?chosen:0;
  const seed=Number(DAY.key.replaceAll('-',''))&65535;
+ const s=squallRun=flightSession(level,seed,sight);
+ camera.clearViewOffset();
+ stormLayer(s,'ready');squallFrame(0,true);
+}
+function flightSession(level,seed,sight){
  const q=beginSquall(level,seed);
- const s=squallRun={
+ return {
     q,level,seed,book:ringArchive(q),part:'',origin:mode,
     angle:0,speed:1,rewatch:false,head:0,from:'',returnAt:0,
     held:new Set(),shots:new Set(),axis:null,finger:null,edge:0,boost:0,
@@ -21,8 +26,6 @@ function inviteRavel(){
     score:null,sight:typeof sight==='boolean'?sight:level===0,
     nextForecast:0,forecast:null,charges:-1
  };
- camera.clearViewOffset();
- stormLayer(s,'ready');squallFrame(0,true);
 }
 function emptyJet(s){
  s.held.clear();s.shots.clear();s.axis=s.finger=null;s.edge=s.boost=0;
@@ -60,6 +63,7 @@ function forecastSwitch(){
 }
 function launchSquall(again=false){
  const s=squallRun;
+ if(s.practice){takeCinema(s.practice.pivot);return;}
  startSound();
  s.q=beginSquall(s.level,s.seed);s.book=ringArchive(s.q);
  s.score=null;s.mark=s.soundAt=s.bar=s.beat=s.head=s.lead=0;s.angle=0;
@@ -69,6 +73,7 @@ function launchSquall(again=false){
 }
 function backFromStorm(list=false){
  const s=squallRun;if(!s)return;
+ if(s.practice){returnToCinema(s);return;}
  emptyJet(s);clearHands();silenceWeather();
  if(stormScene)stormScene.group.visible=false;
  camera.clearViewOffset();
@@ -141,7 +146,7 @@ function advanceChase(s,dt){
  }
  if(q.outcome){
     if(q.won){
-       s.score=recordSquall(q,s.book.cuts);saveRun();
+       if(!s.practice){s.score=recordSquall(q,s.book.cuts);saveRun();}
        stormLayer(s,'free');s.finale=copyChase(q);
     }else{
        stormLayer(s,'loss');
@@ -175,7 +180,7 @@ function squallFrame(dt,force=false){
     if(part==='chase'){
        rayStatus(s,q);
        if(s.lead>.085&&s.book.cuts){
-          setText('rayNotice','Four seconds earlier');show('rayNotice',true);show('rayControls',false);
+          setText('rayNotice',s.practice&&s.book.cuts===s.practice.firstCut?'Your turn  ·  '+(touchUI?'Drag to steer':padUI?'Hold RT to fire':'Hold J to fire'):'Four seconds earlier');show('rayNotice',true);show('rayControls',false);
        }
     }
     stormPicture(q,lens);return;

@@ -141,6 +141,7 @@ $('rayMenu').addEventListener('click',e=>{
     case 'retry':launchSquall(true);break;
     case 'resume':resumeStorm();break;
     case 'rewind':unwindStorm();break;
+    case 'camera':editMyFlight(s);break;
     case 'review':openStormReview();break;
     case 'sight':forecastSwitch();break;
     case 'calm':

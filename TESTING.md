@@ -17,6 +17,8 @@ The last command exits successfully if the rebuilt game and the published file a
 | Command | Coverage |
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
+| `node --test test/cinema.mjs test/film-print.mjs` | Regenerates the original flight. Checks every byte against the title film, nine camera rigs, undo and redo, invalid inputs, a full 21,600-tick movie, MP4 offsets, audio alignment and stereo levels. |
+| `npm run test:cinema` | Simulates 365 wins, 365 losses and 365 branches, plus 365 short clips. Re-encodes and seeks the films and compares control words, cameras and state. |
 | `npm run test:storm` | Flies 365 fights using only the planner and ordinary controls. Replays every result, then checks steering and collisions for ten patterns from 365 starting states. |
 | `npm run test:ray` | Samples the freed ray over twelve laps, testing the body, wingtips and every tail ribbon against the island. |
 | `npm run test:villages` | Simulates 365 days of weather samples, 25 fires per forecast and repeated mid-stride saves. Checks 24,090,000 positions against terrain, surfaces, water and other residents. |
@@ -40,6 +42,15 @@ The last command exits successfully if the rebuilt game and the published file a
 The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
 
 ## Browser checks
+
+### The Cutting Room
+
+1. Start **Playable film**. Pause with **P**. Seek to the middle, turn on **Wind Sight**, then step with **Shift + Right**. Check the mint steering plan against the amber recording. Press **F**, hold **J** and roll. Pause and choose **Use this take**. Return with **Watch → Original**. Check the original ending and the adventure save.
+2. Open **Re-cut**. Change the camera, split a shot, drag the frame and check that undo reverses the entire drag. Set a trim and reload the game. Find the edit under the folder button. Check that three recent edits survive when storage is available.
+3. Save the original cover and a short stereo movie on a browser that offers AVC and AAC. Play the movie in a normal player. Drop each original on the title screen and compare the restored frame, camera edits, trim and controls. Also try a screenshot, an unrelated movie, a cancelled print and a browser without a supported encoder.
+4. Pause a live flight and make a film. Complete a practice branch and go back. Resume the original paused flight. Only a victory in that flight should affect the saved game. Compare all three slots before and after practice.
+
+The 2.22 in-app checks covered loss of the WebGL context in the editor, disabled storage, simulated gamepad commands and pointer gestures, cancellation and the PNG fallback. The movie pass covered 480p, 720p and 1080p, with a silent export and stereo clips. A clean 1080p example ran to the end in the player. Its 1,897 frames and stereo stream decoded without errors. The game reopened that 100,808,127-byte print and the matching [poster](studio.png) on tick 2,840. A test harness passed the files directly to the game’s File handlers. An operating system file picker and physical devices remain unverified.
 
 ### The Threadstorm
 

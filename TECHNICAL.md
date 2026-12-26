@@ -1,5 +1,37 @@
 # Inside Deckle
 
+## The movie carries the controls
+
+Download [the sample poster](studio.png) and open it in the game. You are beside the lighthouse at simulation tick 2,840. Press **T** to compare the courier’s recorded movement with a fresh forecast. Press **F** to play the next few seconds yourself. The next arrow, roll and hit all belong to you.
+
+The original was a [planner-guided flight](test/storm-route.mjs) against Ravel on Tempest difficulty, seed 1225. It made five perfect rolls, used 14 star arrows and landed 188 hits out of 191 shots. You can reproduce the 47.34-second fight with 707 bytes, including all 18 camera choices. The game adds the opening and the flying lesson when playing a full, victorious take.
+
+### Recover a flight
+
+The threadbow records one 19-bit word per 120 Hz tick. Two signed stick coordinates use eight bits each. Three flags hold the fire, star and roll actions. [The recorder](src/43_undertow.js) quantizes input once and feeds those words back into the live simulation. Every second it clones a restart point, so a seek needs at most 120 steps.
+
+A [film](src/58_film.js) contains a version, difficulty, seed, count, shutter, two trim points, up to 96 shots, runs of repeated or literal controls and a CRC-32. File readers check the sizes, order, flags, axis lengths, counts and checksum. They simulate from the first tick, rejecting any command after the end of play. The checksum detects accidental damage. It does not establish authorship. Shared media never supplies a world save, executable code, or a state snapshot.
+
+On takeover, [the editor](src/43_cut.js) copies the prefix of the flight. Its anchors, input arrays and future are independent. The original remains available. In the player, the amber line advances an independent copy by 216 recorded inputs or to the end. The mint line comes from the same branching search used in the normal encounter. It cannot see the future inputs. The paths can disagree.
+
+### Move a camera without moving time
+
+A cut stores a tick, one of nine lenses, heading, tilt, zoom, bank and a transition flag. [Camera moves](src/43_crane.js) interpolate the point of interest, the boom length in log space and the shortest change in heading. The camera clears the real island surface. An automatic edit finds rolls, impacts, star arrows and broken clasps in a replay and places cuts with room on either side. You can edit these shots without changing a single input.
+
+### Print a playable movie
+
+The PNG carries the recording in a private ancillary chunk. The [MP4 writer](src/58_movie.js) puts the same bytes in a private UUID box between the file type and the movie header. Video players can skip this box. Deckle needs at most the first 66,560 bytes of an MP4 to rebuild the flight. Opening the movie in Deckle never decodes the compressed images or audio.
+
+[The recorder](src/86_record.js) advances four ticks per 30 fps frame or five at 24 fps. Waiting for the GPU or the video encoder affects how long export takes. It leaves the frame times alone. WebCodecs provides length-prefixed AVC and, where available, AAC. The local writer interleaves the packets, writes keyframe and sample tables and adds an audio edit list.
+
+[An offline audio graph](src/71_film_sound.js) schedules the game’s instruments, wind and impact cues against the same ticks. A stereo [level pass](src/71_master.js) gates quiet sections and looks ahead for peaks. Where a decoder is available, the printer compares the beginning of the encoded track with the mix. This finds encoder padding even when the first packet is stamped zero. The test device needed a 2,112-sample adjustment. The corrected five-second clip aligned at zero samples near its start, middle and end.
+
+The game can always save a playable cover when PNG export works. Movie export depends on the browser, available memory and hardware codecs. A protected connection or a local origin may be required. If a service recompresses a file, share the untouched original separately. A short clip still includes control inputs for the entire editable take.
+
+### Reproduce the recording
+
+Run `node --test test/cinema.mjs test/film-print.mjs` for byte comparisons, a three-minute recording, damage and length checks, camera motion, sample offsets and signal tests. Run `npm run test:cinema` for the longer set. The 2.22 pass rebuilt 1,460 films over 3,909,259 ticks, including 365 takeovers. It checked 6,205 random and boundary seeks, plus both ends of the size range. See [the test plan](TESTING.md) for the browser checks.
+
 ## A flying lesson from Ravel
 
 Open **M → Duels → Find Ravel**. Hold **J**, let the first wave approach and tap **T**. Watch the mint arrows move. Steer against them for a moment and see where the next gap is. Pause, choose **Review flight** and use **C** to see the same dodge from a wingtip.

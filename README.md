@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how Wind Sight finds a path](TECHNICAL.md) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how a movie becomes a playable level](TECHNICAL.md) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -25,6 +25,23 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Cutting Room
+
+One minute above Mount Quire. Five perfect rolls. Take the controls and see how many you can match.
+
+Choose **Playable film** on the title screen. Drag the timeline anywhere. **Space** plays or pauses. **T** shows a new steering plan in mint and the recorded flight in amber. **F** hands you the threadbow. Hold **J** to shoot, use **WASD** to evade, roll with **Space** and spend a star arrow with **K**.
+
+* **Keep your take.** Press **P → Use this take**. Your new flight replaces everything after the takeover. You can return to the original from the player. Practice leaves the adventure, rewards and daily times alone.
+* **Make a cut.** Press **C**. Split on **S**, change cameras with **1–9**, drag to turn and scroll to zoom. Enable **Glide into shot** to move from the previous camera. Use **I** and **O** to trim, **Z** and **Y** to undo and redo. The folder holds up to three recent edits on this device.
+* **Send a playable film.** Choose **Share**. The PNG cover and MP4 both carry the entire recording, including material outside the trim. Send the original file. Dropping it on the title screen restores the flight. Screenshots and recompressed videos lose the controls.
+* **Use your own flight.** Pause a fight with Ravel and choose **Make film**, or use the film button after a victory or defeat. The editor can rebuild up to three minutes from the start of a flight.
+
+An MP4 needs a supported browser encoder. If a device only offers PNG, the picture still contains the full flight. On a static host, add `#film` to the game URL for a direct screening. Use the same game edition to replay or remix a film.
+
+[Download this poster](studio.png) with the download button on the GitHub file page. It opens at the second clasp. Drop it onto the title screen or use **Playable film → folder → Choose a file**.
+
+![Playable poster of Ravel above the lighthouse](studio.png)
 
 ## The Threadstorm
 

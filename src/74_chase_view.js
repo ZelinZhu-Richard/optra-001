@@ -70,7 +70,7 @@ function stormPicture(q,lens={}){
  ray.arrange(q,r,t,free);
  stormScene.pilot(q,t,lens);
  stormScene.wind(q,t,lens);
- stormScene.warning(q,lens.combat!==false&&!lens.eye);
+ stormScene.warning(q,lens.combat!==false&&(!lens.eye||lens.plane));
  stormScene.stays(q,r,t,lens.clearT||0);
  stormScene.fx(q,r,t,lens);
  stormScene.guide(q,t,lens);

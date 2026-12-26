@@ -16,7 +16,8 @@
 <meta property="og:image:alt" content="Tuck, a paper courier in a red scarf, looks toward the lamp on Mount Quire.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c74428'/%3E%3Cpath d='M3 17L29 6 18 27 14 19 24 10 11 18Z' fill='%23fff6d7'/%3E%3C/svg%3E">
-<style>/*STYLES*/</style>
+<style>/*STYLES*/
+</style>
 </head>
 <body class="folding">
 <div id="view" role="img" aria-label="A folded paper island with a lamp above the clouds"><div id="firstPrint"></div></div>
@@ -40,6 +41,13 @@
 <symbol viewBox="0 0 24 24" id="iHold"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></symbol>
 <symbol viewBox="0 0 24 24" id="iBacktime"><path d="m3 4 .2 6 5-2M3.5 10A9 9 0 1 1 5 17M12 7v5l3 2"/></symbol>
 <symbol viewBox="0 0 24 24" id="iNext"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol viewBox="0 0 24 24" id="iCinema"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6.5 4v16M17.5 4v16M2 9h4m-4 6h4m12 0h4m-4-6h4"/><path d="M10 9.5 14 12l-4 2.5z" fill="currentColor"/></symbol>
+<symbol viewBox="0 0 24 24" id="iCut"><circle cx="5.2" cy="5.4" r="3.3"/><circle cx="5.2" cy="18.6" r="3.3"/><path d="M7.8 7.5 21 20M7.8 16.5 21 4"/></symbol>
+<symbol viewBox="0 0 24 24" id="iSend"><path d="M12 15V2m-5 5 5-5 5 5M4 12v9h16v-9"/></symbol>
+<symbol viewBox="0 0 24 24" id="iUndo"><path d="M9 4 3 10l6 6M4 10h10a7 7 0 0 1 7 7v2"/></symbol>
+<symbol viewBox="0 0 24 24" id="iSkip"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor"/></symbol>
+<symbol viewBox="0 0 24 24" id="iPlumb"><circle cx="12" cy="12" r="6"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
+<symbol viewBox="0 0 24 24" id="iPlus"><path d="M12 4v16M4 12h16"/></symbol>
 </defs></svg>
 <section id="title">
   <div class="cover">
@@ -56,11 +64,13 @@
       <p id="slowNote">Still waiting? Open Deckle directly in a browser with JavaScript and WebGL 2 enabled.</p>
       <p hidden class="noGraphics" id="bootMessage" role="alert"></p>
       <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
+      <button class="secondary" id="matinee" title="The Threadstorm · Watch, fly or edit the scene"><svg><use href="#iCinema"/></svg>Playable film</button>
       <button class="secondary" id="openCards" title="Play, rewind and take over four short flights"><svg><use href="#iCard"/></svg>Postcards</button>
       <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
       <button class="secondary" id="guide"><svg><use href="#iBook"/></svg>How to play</button>
     </div>
   </div>
+  <div id="titleDrop" role="status" hidden></div>
   <div class="foot">
     <div id="weather"><svg><use href="#iWind"/></svg><div><b id="weatherPlace">Flyleaf Beach</b><small id="weatherWord"></small></div></div>
     <div id="padLegend"><b>A</b> Choose &nbsp; <b>B</b> Back &nbsp; <b>✛</b> Move</div>
@@ -385,6 +395,122 @@
     </div>
  </div>
 </section>
+<section id="filmRoom" hidden aria-label="Playable film">
+  <div id="screening">
+    <div id="showGlass" aria-hidden="true"></div>
+    <header id="showTop">
+      <button id="showBack" title="Go back (Esc)"><svg class="flip"><use href="#iNext"/></svg><span>Back</span></button>
+      <div class="showLine"></div>
+      <button id="showSound" aria-label="Mute film"><svg><use href="#iSound"/></svg></button>
+      <button id="showFollow" title="Play from this moment" hidden><svg><use href="#iPlane"/></svg>Take over</button>
+      <button id="showStudio" title="Edit camera angles and trim the film (C)"><svg><use href="#iCut"/></svg>Re-cut</button>
+      <button id="showPack"><svg><use href="#iSend"/></svg>Share</button>
+    </header>
+    <div id="filmSpeech"></div>
+    <button id="filmCue" hidden><svg><use href="#iPlane"/></svg><span>Take over</span><kbd>F</kbd></button>
+    <div id="showBottom">
+      <div class="showHero">
+        <div><p id="showLabel"></p><h2 id="showName">The Threadstorm</h2></div>
+        <button id="showTake" class="go" title="Practice this moment (F)"><svg><use href="#iPlane"/></svg><span id="showTakeLabel">Take over</span></button>
+      </div>
+      <div class="showRibbon">
+        <input id="showScrub" type="range" aria-label="Film time" min="0" max="1" step="1" value="0">
+        <div id="showStars" aria-hidden="true"></div>
+      </div>
+      <div class="showDeck">
+        <button id="showPlay" title="Play or pause (Space)" aria-label="Pause film"><svg><use href="#iHold"/></svg></button>
+        <button id="showAhead" aria-label="Next scene" title="Next scene"><svg><use href="#iSkip"/></svg></button>
+        <output id="showTime"></output>
+        <div class="showLine"></div>
+        <button id="showSpeed" title="Playback speed (X)">1×</button>
+        <button id="showTrace" aria-label="Wind Sight" aria-pressed="false" title="See steering decisions with Wind Sight (T)"><svg><use href="#iWind"/></svg><span>Wind Sight</span></button>
+        <button id="showOpen" title="Open a playable MP4 or PNG" aria-label="Open a film"><svg><use href="#iFiles"/></svg></button>
+      </div>
+    </div>
+    <aside id="showTip" hidden><span id="showMoment"></span><small><b>Mint</b> forecast &nbsp; <b>Amber</b> recording</small></aside>
+  </div>
+  <div id="cutting" hidden>
+    <header id="cutTop">
+      <button id="cutBack" title="Back to film (Esc)"><svg class="flip"><use href="#iNext"/></svg>Watch</button>
+      <h2>The Cutting Room</h2><span id="savedCut" hidden></span>
+      <div class="showLine"></div>
+      <button id="cutUndo" title="Undo (Z)" aria-label="Undo"><svg><use href="#iUndo"/></svg></button>
+      <button id="cutRedo" title="Redo (Y)" aria-label="Redo"><svg class="flip"><use href="#iUndo"/></svg></button>
+      <button id="cutFiles" title="Open a film" aria-label="Open a film"><svg><use href="#iFiles"/></svg></button>
+      <button id="cutPack" class="goldBtn"><svg><use href="#iSend"/></svg>Share</button>
+    </header>
+    <div id="cutStage"><div id="cutGlass"><i></i><i></i><i></i><i></i></div><div id="frameToast" role="status"></div></div>
+    <aside id="filmTools">
+      <div class="slateHead"><b id="shotLabel"></b><button id="shotReset" title="Reset camera" aria-label="Reset camera"><svg><use href="#iBacktime"/></svg></button></div>
+      <div class="chooseLens">
+        <button id="lensPrev" aria-label="Previous camera"><svg class="flip"><use href="#iNext"/></svg></button>
+        <select id="shotLens" aria-label="Camera angle"></select>
+        <button id="lensNext" aria-label="Next camera"><svg><use href="#iNext"/></svg></button>
+      </div>
+      <button id="shotMove" aria-pressed="false" title="Move from the preceding camera into this one"><i></i><span>Glide into shot</span></button>
+      <div id="shotKnobs"></div>
+      <p id="shotHint">Drag the picture to turn the camera. Scroll to zoom.</p>
+    </aside>
+    <section id="cutTable" aria-label="Edit timeline">
+      <div class="markerLine">
+        <button id="cutPrev" title="Previous shot ([)" aria-label="Previous shot"><svg class="flip"><use href="#iSkip"/></svg></button>
+        <button id="cutPlay" title="Play or pause (Space)" aria-label="Play film"><svg><use href="#iPlay"/></svg></button>
+        <button id="cutNext" title="Next shot (])" aria-label="Next shot"><svg><use href="#iSkip"/></svg></button>
+        <output id="frameLabel"></output>
+        <div class="showLine"></div>
+        <button id="cutSplit" class="goldBtn" title="Start a new shot (S)"><svg><use href="#iCut"/></svg><span>Split</span></button>
+        <button id="cutRemove" title="Remove this cut" aria-label="Remove cut"><svg><use href="#iX"/></svg><span>Remove</span></button>
+      </div>
+      <div id="cutLine"><canvas id="cutPaper" aria-hidden="true"></canvas>
+        <div id="cutNeedle"></div><input id="cutScrub" type="range" aria-label="Flight frame" min="0" max="1" step="1" value="0">
+      </div>
+      <div class="markerLine" id="cutTrims">
+        <button id="markStart" title="Mark clip start (I)">In</button>
+        <output id="trimSpan"></output>
+        <button id="markEnd" title="Mark clip end (O)">Out</button>
+        <button id="clearTrim" title="Remove trim">Full</button>
+        <div class="showLine"></div>
+        <button id="cutAuto" title="Choose shots from this flight’s highlights">Auto edit</button>
+        <button id="cutTake" title="Play from this frame"><svg><use href="#iPlane"/></svg><span>Take over</span></button>
+      </div>
+    </section>
+  </div>
+  <div id="filmNote" role="status" hidden></div>
+  <div id="filmDrop" hidden>Open a playable film</div>
+  <input type="file" accept="image/png,.png,video/mp4,.mp4" id="readFilm" hidden>
+</section>
+<dialog id="filmLibrary" class="sheet filmSheet" aria-labelledby="filmLibraryName">
+  <div class="row spread"><span class="cap">Private screenings</span><button id="filmLibraryClose" aria-label="Close library"><svg><use href="#iX"/></svg></button></div>
+  <h2 id="filmLibraryName">Open a film</h2>
+  <p>Choose an original MP4 or PNG from Deckle. Each print holds a flight you can watch, fly and edit.</p>
+  <button id="filmBrowse" class="go"><svg><use href="#iFiles"/></svg>Choose a file</button>
+  <div id="filmDrafts"></div>
+  <button id="filmOriginal" class="filmItem"><svg><use href="#iCinema"/></svg><span>The Threadstorm<small>Original film · 18 shots</small></span><svg><use href="#iNext"/></svg></button>
+</dialog>
+<dialog id="filmExchange" class="sheet filmSheet" aria-labelledby="filmShareName">
+  <div class="row spread"><span class="cap">The Cutting Room</span><button id="finishPrint" aria-label="Close print room"><svg><use href="#iX"/></svg></button></div>
+  <h2 id="filmShareName">Share your film</h2>
+  <div id="filmProve">
+    <img id="filmPoster" alt="Your playable cover" hidden>
+    <video id="proofPlayer" aria-label="Exported film preview" controls playsinline preload="metadata" hidden></video>
+    <div id="filmProgress" hidden><progress id="filmMeter" max="100" value="0"></progress><b id="filmCount"></b></div>
+  </div>
+  <div id="filmFormats">
+    <div class="row" id="printKinds"><button id="asMovie" aria-pressed="true">MP4 film</button><button id="asCover" aria-pressed="false">PNG cover</button></div>
+    <div class="row spread" id="movieOptions">
+      <select id="filmPreset" aria-label="Film resolution"><option value="0">480p · 24 fps</option><option value="1" selected>720p · 30 fps</option><option value="2">1080p · 30 fps</option></select>
+      <button id="filmVoices" aria-pressed="true">Stereo on</button>
+    </div>
+  </div>
+  <p id="filmDetail"></p>
+  <p id="printStatus" role="status"></p>
+  <div class="row" id="filmActions">
+    <button class="go" id="printNow">Make MP4</button>
+    <button class="alt" id="cancelMovie" hidden>Cancel export</button>
+    <button class="alt" id="newPrint" hidden>Another format</button>
+    <button class="alt" id="copyFilm" hidden>Copy link</button>
+  </div>
+</dialog>
 <section id="postcards" aria-label="Living postcards" hidden>
  <canvas id="cardInk" aria-hidden="true"></canvas>
  <div class="cardHeader">

@@ -20,6 +20,10 @@ function chaseHand(n){
  return {x:((n&255)-127)/127,y:(((n>>>8)&255)-127)/127,fire:n&65536,star:n&131072,roll:n&262144};
 }
 function writeChase(book,q,h){
+ writeStormWord(book,q,chaseWord(q.p,h));
+}
+// Replays enter here. Never project an already rounded stick twice.
+function writeStormWord(book,q,n){
  if(q.outcome)return;
  if(book.end!==q.tick)throw Error('Return to the live frame before recording');
  let row=book.entries.at(-1);
@@ -30,7 +34,6 @@ function writeChase(book,q,h){
        book.entries.shift();book.start=book.entries[0].at;
     }
  }
- const n=chaseWord(q.p,h);
  row.hands[q.tick-row.at]=n;
  squallStep(q,chaseHand(n));
  book.end=q.tick;

@@ -21,7 +21,8 @@ let noPicture=false;
 function losePicture(){
  if(noPicture)return;
  noPicture=true;
- if(mode==='squall')bindStormPause();
+ if(mode==='cinema')holdCinema(true);
+ else if(mode==='squall')bindStormPause();
  else if(mode==='play')pause('settings');
  else if(mode==='postcard')holdCard();
  else if(mode==='ferry')holdFlight(true);
@@ -39,7 +40,7 @@ function restorePicture(){
  // from the current journey must still refer to its latest pixels.
  for(const t of [pageTex,stateTex,tintTex,noiseTex,depthTex])t.needsUpdate=true;
  if(stormScene)stormScene.sky.volume.needsUpdate=true;
- fit();if(!squallRun)renderWorld();
+ fit();if(!squallRun&&mode!=='cinema')renderWorld();
  if(AC&&!document.hidden&&mode!=='pause'&&mode!=='duelPause'&&squallRun?.part!=='pause'&&passage?.card!=='paused'&&mode!=='photo'&&!voyage?.paused)AC.resume();
 }
 function attachRuntime(){

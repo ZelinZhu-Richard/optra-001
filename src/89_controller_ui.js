@@ -27,6 +27,7 @@ function stopController(pauseGame){
  padMode(false);controller.probe=0;
  if(!pauseGame)return;
  if(mode==='play')pause('settings');
+ else if(mode==='cinema')holdCinema();
  else if(mode==='squall')bindStormPause();
  else if(mode==='tin')holdTin();
  else if(mode==='duel')pauseDuel();
@@ -36,6 +37,7 @@ function stopController(pauseGame){
 }
 function controllerMenu(){
  return document.querySelector('dialog[open]')||(
+  mode==='cinema'?null:
   mode==='squall'?($('rayPaper').hidden?null:$('rayPaper')):
   mode==='callCard'?$('callCard'):
   ['duelReady','duelPause','duelResult'].includes(mode)?$('duelPanel'):
@@ -56,7 +58,8 @@ function controllerBack(root){
  if(root.tagName==='DIALOG'){
     if(root===$('files')&&filePending)$('fileCancel').click();
     else root.close();
- }else if(mode==='squall')stormEscape(squallRun);
+ }else if(mode==='cinema')cinemaBack();
+ else if(mode==='squall')stormEscape(squallRun);
  else if(mode==='talk')endTalk();
  else if(mode==='pause')resume();
  else if(mode==='duelReady'||mode==='duelResult')leaveDuel(false);
@@ -136,6 +139,7 @@ function useController(f,dt,first=false){
  if(mode==='tin'){tinPad(f);return;}
  const panel=controllerMenu();
  if(panel){menuPad(panel,f,dt,first);return;}
+ if(mode==='cinema'){cinemaPad(f,dt,first);return;}
  if(mode==='squall'){stormPad(squallRun,f,dt);return;}
  if(mode==='postcard'){cardPad(f);return;}
  if(mode==='dispatch'){if(close||ok||tap&PAD.view)finishDispatch();return;}

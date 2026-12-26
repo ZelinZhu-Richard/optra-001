@@ -85,11 +85,12 @@ async function receiveCard(file){
  if(!file||mode!=='postcard')return;
  const visit=cardDesk.reel;
  holdCard();
- let data=null;
- if(file.size>0&&file.size<=cardPngLimit){
-    try{data=readCardPng(new Uint8Array(await file.arrayBuffer()));}catch{}
- }
+ const {film,card:data}=await openDeckleMedia(file);
  if(mode!=='postcard'||visit!==cardDesk.reel)return;
+ if(film){
+    if($('printDesk').open)$('printDesk').close();
+    returnCard();openCinema(newCinema(film,'shared'),false);return;
+ }
  if(!data){
     if(!$('printDesk').open){
        clearPrint();show('printPhoto',false);show('printShare',false);

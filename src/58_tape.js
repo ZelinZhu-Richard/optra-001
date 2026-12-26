@@ -72,7 +72,8 @@ function stampPng(png,tape){
  out.set(png.subarray(0,-12),0);out.set(chunk,png.length-12);out.set(png.subarray(-12),out.length-12);
  return out;
 }
-function readCardPng(png){
+function readCardPng(png){return readPaperPng(png,cardTapeLimit,unpackCard);}
+function readPaperPng(png,limit,decode){
  if(!(png instanceof Uint8Array)||png.length<57||png.length>cardPngLimit||
     postcardPngHeader.some((b,i)=>png[i]!==b))return null;
  const view=new DataView(png.buffer,png.byteOffset,png.byteLength);
@@ -84,10 +85,10 @@ function readCardPng(png){
     if(p===8&&(kind!==0x49484452||size!==13))return null; // IHDR
     if(kind===0x49444154)image=true; // IDAT
     if(kind===0x6465436b){
-       if(tape||size>cardTapeLimit||view.getUint32(end)!==cardCrc(png,p+4,end))return null;
+       if(tape||size>limit||view.getUint32(end)!==cardCrc(png,p+4,end))return null;
        tape=png.subarray(p+8,end);
     }
-    if(kind===0x49454e44)return image&&size===0&&end+4===png.length&&tape?unpackCard(tape):null;
+    if(kind===0x49454e44)return image&&size===0&&end+4===png.length&&tape?decode(tape):null;
     p=end+4;
  }
  return null;

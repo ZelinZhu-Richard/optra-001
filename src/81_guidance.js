@@ -7,7 +7,7 @@ function legacyAdventure(){
  return validRecord(record)&&record.v===1&&!record.S.done?record:null;
 }
 function saveRun(){
- if(!isAdventure()||mode==='title')return;
+ if(!isAdventure()||mode==='title'||mode==='cinema'||squallRun?.practice)return;
  saveT=0;lastSaved=saveDesk.write(snapshot());
  if(!lastSaved){
    setText('storageWarning',saveDesk.conflict?'Another tab saved. Keep this tab open or download your journey in Settings.':'Progress is in this tab only. Download a copy in Settings.');

@@ -1,5 +1,6 @@
 /* ---------- sound: noise, tines and a punched-paper tune, all synthesised ---------- */
 let AC = null, OUT = null, WET = null, noiseBuf = null, muted = false; const LOOP = {};
+let soundScatter=Math.random;
 function startSound() {
   if (AC) { AC.resume(); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } AC.resume();
   const comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; OUT = AC.createGain(); OUT.gain.value = muted ? 0 : .85; OUT.connect(comp); comp.connect(AC.destination);
@@ -10,7 +11,7 @@ function startSound() {
   loop('wind', noiseBuf, [['bandpass', 380, .7], ['lowpass', 900, .3]]); loop('hiss', noiseBuf, [['bandpass', 1500, 1.4]]); loop('rain', noiseBuf, [['highpass', 1500, .2], ['lowpass', 7500, .2]]); loop('fire', crack, [['highpass', 500, .2], ['peaking', 2600, .8]]); loop('roar', noiseBuf, [['lowpass', 210, .4]]); loop('falls', noiseBuf, [['lowpass', 1100, .2], ['highpass', 120, .2]]); loop('sea', noiseBuf, [['lowpass', 520, .3]]);
 }
 const setLoop = (n, v, f) => { const L = LOOP[n]; if (!L) return; L.g.setTargetAtTime(v, AC.currentTime, .12); if (f) L.f[0].frequency.setTargetAtTime(f, AC.currentTime, .15); };
-function noise(dur, vol, type, f0, f1, q = 1, at = 0) { const t = AC.currentTime + at, s = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseBuf; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.012, dur * .2)); g.gain.exponentialRampToValueAtTime(.0005, t + dur); s.connect(b); b.connect(g); g.connect(OUT); s.start(t, Math.random() * 2.4, dur + .05); }
+function noise(dur, vol, type, f0, f1, q = 1, at = 0) { const t = AC.currentTime + at, s = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseBuf; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.012, dur * .2)); g.gain.exponentialRampToValueAtTime(.0005, t + dur); s.connect(b); b.connect(g); g.connect(OUT); s.start(t, soundScatter() * 2.4, dur + .05); }
 function tone(f0, f1, dur, vol, type = 'sine', at = 0, wet = 0) { const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0004, t + dur); o.connect(g); g.connect(OUT); if (wet) g.connect(WET); o.start(t); o.stop(t + dur + .05); }
 const tine = (f, vol, at = 0, len = 1.5) => { tone(f, f, len, vol, 'sine', at, 1); tone(f * 2.005, f * 2.005, len * .5, vol * .22, 'sine', at, 1); tone(f * 6.27, f * 6.27, .09, vol * .26, 'sine', at); };
 function sfx(n, x, y, z, k = 1) {

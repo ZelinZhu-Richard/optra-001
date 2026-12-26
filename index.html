@@ -1708,6 +1708,324 @@ body.atHelm.touch #taskHint,body.atHelm.touch #say{max-width:46vw}
  .rayIntro{font-size:15px}
  .rayFoot button{padding-block:3px}
 }
+
+/* The cinema shares the island's WebGL canvas. Only the editor moves
+   the canvas into a smaller aperture. */
+@media(max-aspect-ratio:9/10) and (min-height:375px){
+ .menuChoices{grid-template-columns:repeat(4,1fr);width:min(96vw,408px)}
+ .menuChoices .secondary{font-size:clamp(11px,3.15vw,14px);white-space:nowrap}
+}
+@media(max-height:383px) and (min-aspect-ratio:9/10){
+ .cover .secondary{height:27px;font-size:13px}
+ .cover{top:42%}
+ .foot{bottom:1.85%}
+}
+@media(max-height:343px) and (min-aspect-ratio:9/10){
+ .cover .menuChoices{grid-template-columns:1fr 1fr;row-gap:3px;width:232px}
+ .cover .secondary{padding-left:7px;gap:6px;font-size:12px}
+ .cover .start{grid-column:1/-1}
+}
+body.cutting{background:radial-gradient(ellipse 88% 70% at 45% 10%,#233844,#0e1921)}
+body.cutting #view,body.cutting #view canvas,body.cutting #lens{
+ inset:var(--frameY) auto auto var(--frameX);width:var(--frameW);height:var(--frameH)
+}
+body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
+#filmRoom{--line:#e3dab731;--edge:clamp(21px,4.7vw,88px);--cutGold:#ffdc95;
+ position:fixed;inset:0;color:var(--paper);font:600 15px/1.35 var(--sans);
+ overflow:hidden;touch-action:none}
+#filmRoom .flip{transform:scaleX(-1)}
+#filmRoom button{min-height:40px;padding:7px 13px;border-radius:4px;gap:8px}
+#filmRoom button:hover:enabled{background-color:#ffefd323}
+#filmRoom button:disabled{opacity:.39}
+#filmRoom button[aria-pressed=true]{color:var(--cutGold)}
+#filmRoom button svg{width:19px;height:19px}
+.showLine{flex:1}
+#screening,#showGlass{position:absolute;inset:0}
+#showGlass{cursor:pointer}
+#showTop,#showBottom{position:absolute;left:0;right:0;z-index:2;padding-inline:var(--edge);
+ transition:opacity .43s;text-shadow:0 1px 6px #10172477}
+#showTop{display:flex;align-items:center;gap:9px;
+ padding-block:max(3.7vh,env(safe-area-inset-top)) 60px;background:linear-gradient(#051321b3,transparent)}
+#showTop button{border:1px solid #f7eec746;background:#11253570;backdrop-filter:blur(8px)}
+#showTop #showSound{padding:7px;width:40px;border-radius:50%;margin-right:5px}
+#showTop #showBack{padding-left:7px}
+#showBottom{bottom:0;padding-block:clamp(68px,14vh,180px) max(3.85vh,env(safe-area-inset-bottom));
+ background:linear-gradient(transparent,#0412246b 28%,#081625df 82%,#071322e6)}
+#screening.fellAsleep{cursor:none}
+#screening.fellAsleep #showGlass{cursor:none}
+#screening.fellAsleep #showBottom,#screening.fellAsleep #showTop{opacity:0;pointer-events:none}
+.showHero,.showDeck{display:flex;gap:14px;align-items:center}
+.showHero{justify-content:space-between;align-items:flex-end}
+#showLabel{font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:.195em;color:var(--cutGold);margin-bottom:5px}
+#showName{font:600 clamp(32px,min(4.82vw,7.4vh),78px)/.99 Deck,Georgia,serif;letter-spacing:-.044em}
+#showBottom #showTake{gap:11px;padding:12px clamp(15px,2.1vw,32px);font-size:clamp(15px,1.24vw,21px);
+ min-height:48px;white-space:nowrap;box-shadow:inset 0 1px #ffe0a969,0 3px 0 #742620,0 4px 14px #111d2c4a}
+#showTake svg{stroke:none}
+.showRibbon{position:relative;margin:clamp(8px,2vh,24px) 0 3px;display:grid;align-items:center}
+#showScrub{width:100%;height:36px;margin:0;position:relative;cursor:pointer;appearance:none;-webkit-appearance:none;
+ background:linear-gradient(90deg,var(--cutGold) var(--head,0%),#f3eee45e var(--head,0%)) no-repeat center / 100% 3px}
+#showScrub::-webkit-slider-thumb{border-radius:50%;appearance:none;width:14px;height:14px;background:#fff7da;box-shadow:0 0 0 4px #ffd58742}
+#showScrub::-moz-range-thumb{border-radius:50%;width:14px;height:14px;background:#fff7da;border:0;box-shadow:0 0 0 4px #ffd58742}
+#showStars{pointer-events:none;position:absolute;inset:0}
+#showStars i{position:absolute;transform:translate(-50%,-50%) rotate(45deg);top:50%;background:var(--cutGold);box-shadow:0 0 0 2px #0e2333ae;width:7px;height:7px}
+.showDeck{gap:8px;margin-inline:-10px}
+#showBottom .showDeck button{padding:8px 10px;min-width:40px;min-height:40px}
+#showBottom .showDeck #showSpeed{min-width:53px}
+.showDeck #showPlay svg{width:25px;height:25px}
+#showTime,#frameLabel,#trimSpan{font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+#showTime{color:#f4ebd6;letter-spacing:.05em;margin-left:8px}
+#filmSpeech{position:absolute;left:0;right:0;bottom:0;z-index:1;text-align:center;text-shadow:0 2px 8px #081225;
+ background:linear-gradient(transparent,#0719289c);font:italic 600 clamp(22px,3.24vw,54px)/1.06 var(--serif);
+ padding:10vh 6% 7vh;transition:opacity .24s;pointer-events:none}
+#screening:not(.fellAsleep) #filmSpeech,#filmSpeech:empty{opacity:0}
+#showTip{position:absolute;left:50%;top:max(9.65vh,78px);transform:translateX(-50%);max-width:91vw;
+ text-align:center;border-radius:3px;padding:7px 17px;text-shadow:0 1px 5px #0c162d;background:#07182abd;color:#d7fdf2}
+#filmRoom button.goldBtn{color:#1c3040;background:var(--cutGold);font-weight:700}
+#filmRoom button.goldBtn:hover{background:#ffedba}
+#cutting{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ grid-template-columns:1fr clamp(246px,23vw,348px);grid-template-areas:"head head" "glass tray" "timeline timeline";font-size:14px}
+#cutting button{min-height:36px;min-width:36px;padding:6px 11px}
+#cutting button svg{width:17px;height:17px}
+#cutTop,.markerLine,.slateHead,.chooseLens{display:flex;align-items:center}
+#cutTop{grid-area:head;padding:10px clamp(14px,2vw,40px);padding-top:max(10px,env(safe-area-inset-top));gap:5px;
+ background:#12232d;border-bottom:1px solid var(--line)}
+#cutTop h2{font:600 27px/1 var(--serif);letter-spacing:-.025em;padding-left:21px;margin-left:12px;border-left:1px solid var(--line)}
+#cutTop #cutBack{padding-left:0;gap:4px;color:var(--cutGold)}
+#cutTop #cutPack{padding-inline:19px;margin-left:12px}
+#cutStage{grid-area:glass;position:relative;overflow:hidden;cursor:grab;touch-action:none}
+#cutStage:active{cursor:grabbing}
+#cutGlass{position:fixed;top:var(--frameY);left:var(--frameX);width:var(--frameW);height:var(--frameH);pointer-events:none}
+#cutGlass i{position:absolute;width:17px;height:17px;border:solid #ffe2a978;border-width:1px 0 0 1px;left:-5px;top:-5px}
+#cutGlass i:nth-child(2){left:auto;right:-5px;transform:rotate(90deg)}
+#cutGlass i:nth-child(3){left:auto;right:-5px;top:auto;bottom:-5px;transform:rotate(180deg)}
+#cutGlass i:nth-child(4){top:auto;bottom:-5px;transform:rotate(270deg)}
+#frameToast{position:absolute;bottom:9%;left:50%;transform:translateX(-50%);background:#0b1c2cba;border-radius:4px;
+ padding:7px 14px;color:var(--cutGold);pointer-events:none;white-space:nowrap}
+#frameToast:empty{display:none}
+#filmTools{grid-area:tray;display:flex;flex-direction:column;background:#182b37;
+ border-left:1px solid var(--line);padding:clamp(12px,1.55vw,29px);overflow:auto;touch-action:pan-y}
+.slateHead{justify-content:space-between;margin:-5px -8px 10px 0}
+#shotLabel{text-transform:uppercase;letter-spacing:.16em;color:var(--cutGold);font-size:11px}
+.chooseLens{border:1px solid #f4d79d52;border-radius:4px;background:#1e3645}
+#shotLens{appearance:none;-webkit-appearance:none;text-align:center;font:600 16px/1.3 var(--sans);color:var(--paper);
+ border:none;background:transparent;flex:1;cursor:pointer;height:40px;text-align-last:center}
+#shotLens option{background:#152839}
+#filmTools #shotMove{justify-content:flex-start;padding-inline:0;margin-block:9px;border-bottom:1px solid var(--line);
+ border-radius:0;min-height:50px;font-weight:500}
+#shotMove i{width:28px;height:16px;border-radius:11px;background:#445866;position:relative}
+#shotMove i:before{content:"";position:absolute;width:10px;height:10px;left:3px;top:3px;border-radius:50%;background:#ffefd1}
+#shotMove[aria-pressed=true] i{background:#dea051}
+#shotMove[aria-pressed=true] i:before{left:15px}
+#shotKnobs{display:grid;gap:clamp(8px,1.3vh,20px)}
+#shotKnobs label{display:grid;grid-template-columns:1fr auto;align-items:center;cursor:pointer;font-weight:500}
+#shotKnobs input{grid-column:1/-1;width:100%;height:24px;margin:0;accent-color:var(--cutGold);cursor:ew-resize}
+#shotKnobs output{color:var(--cutGold);font-weight:600;font-variant-numeric:tabular-nums}
+#shotHint{margin-top:17px;font-size:13px;color:#ecdcc6ad;font-weight:500}
+#cutTable{grid-area:timeline;padding:10px clamp(17px,2.4vw,44px) max(12px,env(safe-area-inset-bottom));
+ background:#11212c;border-top:1px solid var(--line)}
+.markerLine{gap:4px}
+#frameLabel{margin-left:13px;letter-spacing:.035em}
+#trimSpan{color:#f8dca4;margin:0 6px;font-size:13px}
+#cutLine{position:relative;display:grid;margin:8px 6px;height:clamp(44px,7.41vh,86px)}
+#cutPaper,#cutNeedle,#cutScrub{position:absolute;inset:0;width:100%;height:100%}
+#cutScrub{appearance:none;-webkit-appearance:none;opacity:0;cursor:ew-resize;margin:0}
+#cutScrub::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:1px;height:100%}
+#cutScrub::-moz-range-thumb{width:1px;height:100%;border:none}
+#cutLine:focus-within{outline:2px solid var(--cutGold);outline-offset:3px}
+#cutNeedle{width:2px;background:#fff2d1;left:0;inset-block:-5px;height:calc(100% + 10px);box-shadow:1px 1px 2px #15263866}
+#cutNeedle:before{content:"";position:absolute;top:-2px;left:-5px;width:12px;height:10px;background:#fff2d1;clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+#cutTrims{gap:5px}
+#cutTrims button{border:1px solid var(--line);min-height:32px}
+#cutTrims #cutTake{color:var(--cutGold);border-color:#ffdc9585}
+#filmNote,#filmDrop{position:absolute;z-index:5;inset:50% auto auto 50%;transform:translate(-50%,-50%);
+ padding:17px 24px;background:#0d2133f0;color:var(--paper);text-align:center;border-radius:5px;pointer-events:none;
+ box-shadow:0 6px 27px #0819234a;width:max-content;max-width:85vw}
+#filmDrop{width:100%;height:100%;font:600 clamp(25px,5vw,64px)/1.1 var(--serif);display:grid;place-items:center}
+
+
+@media(max-width:790px) and (min-height:541px){
+ #cutting{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "glass" "tray" "timeline"}
+ #filmTools{border-top:1px solid var(--line);border-left:0;display:grid;grid-template-columns:minmax(0,1fr) auto;
+ align-items:center;column-gap:10px;row-gap:9px;padding:10px 16px}
+ #shotKnobs{grid-column:1/-1;grid-template-columns:1fr 1fr;gap:6px 14px}
+ #filmTools #shotMove{margin:0;border:0;min-height:36px;font-size:13px}
+ #shotHint{display:none}
+ #shotLens{height:34px;font-size:14px}
+ .slateHead{display:none}
+}
+@media(max-width:700px),(max-height:540px){
+ #filmRoom{font-size:13px;--edge:clamp(14px,4vw,27px)}
+ #filmRoom button{gap:5px;min-height:34px;padding:7px 9px}
+ #filmRoom button svg{width:17px;height:17px}
+ #showTop{padding-top:max(13px,env(safe-area-inset-top));gap:6px}
+ #showTop #showSound{width:35px;margin:0}
+ #showLabel{font-size:10px;letter-spacing:.12em;margin-bottom:3px}
+ #showBottom #showTake{padding:10px 15px;min-height:42px;gap:7px;font-size:14px}
+ #showBottom{padding-block:65px max(13px,env(safe-area-inset-bottom))}
+ #showBottom .showDeck button{padding:5px;min-width:35px;min-height:36px}
+ .showDeck{gap:3px;margin-inline:-5px}
+ .showRibbon{margin:3px 0 -2px}
+ #showTime{margin-left:4px}
+ #showTip{top:67px;font-size:12px;padding:5px 10px}
+ #cutting{font-size:13px}
+ #cutTop{padding:6px 12px;gap:1px}
+ #cutTop h2{font-size:23px;padding-left:14px;margin-left:8px}
+ #cutTop #cutPack{padding-inline:11px;margin-left:5px}
+ #cutting button{min-width:33px;min-height:33px;padding:6px;gap:5px}
+ #cutTable{padding:6px 11px max(7px,env(safe-area-inset-bottom))}
+ #cutLine{margin:7px;height:42px}
+ #cutTrims,#cutTable .markerLine{gap:2px}
+ #frameLabel{margin-left:4px;font-size:12px;letter-spacing:0}
+ #trimSpan{margin:0 3px;font-size:12px}
+ #cutTrims button{min-height:30px}
+}
+@media(max-height:540px){
+ #cutting{grid-template-columns:1fr clamp(177px,28vw,226px)}
+ #filmTools{padding:8px 11px}
+ .slateHead{margin:-4px -7px 1px 0}
+ #filmTools #shotMove{min-height:29px;margin:2px 0 5px;padding-block:2px}
+ #shotLens{font-size:14px;height:32px}
+ #shotKnobs{gap:4px;font-size:12px}
+ #shotKnobs label{grid-template-columns:34px 1fr 36px;gap:5px}
+ #shotKnobs input{grid-area:1/2}
+ #shotKnobs output{text-align:right;grid-area:1/3}
+ #shotHint{display:none}
+ #cutTop{padding-block:4px}
+ #cutTable{padding-block:4px}
+ #cutLine{height:clamp(21px,7.2vh,39px);margin:6px}
+ #cutTrims button,#cutting button{min-height:28px;padding-block:4px}
+ #cutTrims button{font-size:12px}
+ #showTop{padding-bottom:14px}
+ #showName{font-size:30px}
+ #showBottom{padding-block:38px 8px}
+ #showTip{top:56px}
+}
+@media(max-width:510px){
+ #cutTop h2,#cutRemove span,#showTrace span{display:none}
+ #cutting #cutTake{font-size:12px}
+ .showHero{display:grid;justify-items:start;gap:11px}
+ #showName{font-size:clamp(28px,8.5vw,42px)}
+ #showBottom #showTake{min-height:38px;padding:8px 13px}
+ #showBottom .showDeck #showSpeed{min-width:39px;font-size:12px}
+ #showTime{font-size:12px;letter-spacing:.01em}
+ #cutTable .markerLine{gap:0}
+ #showTip{width:86%}
+ #filmRoom #cutSplit{padding-inline:6px}
+ #cutTrims #cutTake svg{display:none}
+}
+@media(max-width:393px){
+ #filmRoom #cutTake,#filmRoom #cutTrims button{font-size:11px;padding-inline:5px}
+ #cutTable #trimSpan{font-size:11px;margin:0 3px}
+ #filmRoom #cutSplit svg{display:none}
+ #filmTools{padding-inline:10px;column-gap:8px}
+ #filmTools #shotMove{font-size:12px}
+ #filmTools select,#filmRoom #cutting #shotLens{font-size:13px}
+ #filmTools button{min-width:28px}
+ #shotLabel{font-size:9px}
+ #showTop #showBack{padding-inline:5px}
+}
+@media(max-height:355px){
+ .slateHead{display:none}
+ #shotKnobs input{height:21px}
+}
+
+
+.rayFoot{flex-wrap:wrap}
+#showTip small{display:block;font-size:12px;font-weight:500;color:#fbeed9}
+#showTip small b:first-child{color:#74fddd}
+#showTip small b:last-child{color:#ffca6c}
+#screening.sighting .showHero{display:none}
+#screening.sighting #showBottom{padding-top:20px;background:linear-gradient(transparent,#08192ced)}
+#screening.sighting #showTop{padding-bottom:5px}
+@media(min-height:640px){#showTip{top:14%}}
+@media(max-height:460px){
+ #showTip{top:8px;max-width:44vw;transform:translateX(-72%);padding-inline:5px}
+ #showTip small{font-size:11px}
+ #screening.sighting #showBottom{padding-top:3px}
+}
+
+#savedCut{font-size:12px;font-weight:500;color:#a6e0cc;margin-left:13px}
+#savedCut:before{content:"";width:6px;height:6px;background:currentColor;display:inline-block;transform:rotate(45deg);margin:0 8px 2px 0}
+#filmRoom #filmCue{
+ position:absolute;z-index:3;right:var(--edge);bottom:7%;border-radius:4px;border:1px solid #ffdf9188;
+ background:#091b3091;backdrop-filter:blur(8px);padding:5px 10px 5px 13px;color:var(--paper);
+ text-shadow:0 1px 6px #0e1a30;cursor:pointer
+}
+#filmCue kbd{border:1px solid #fff1c36b;padding:1px 7px;border-radius:4px;font:600 13px var(--sans);margin-left:4px}
+#filmCue svg,#showFollow svg{stroke:none;color:var(--cutGold)}
+.touch #filmCue kbd,.pad-ui #filmCue kbd{display:none}
+#screening:not(.fellAsleep) #filmSpeech{opacity:1;bottom:clamp(165px,29vh,350px);padding-block:3% 1.3%;background:none}
+#showTop #showFollow{color:var(--cutGold)}
+#screening.sighting #showTip{max-width:min(85vw,431px);top:max(67px,12.4vh)}
+.filmSheet{width:min(94vw,509px);max-height:94vh;overflow:auto;padding:25px clamp(20px,4.5vw,35px) 30px}
+.filmSheet h2{font-size:clamp(33px,4vw,44px);margin:3px 0 17px}
+.filmSheet p{font-size:15px;line-height:1.46}
+.filmSheet .cap{letter-spacing:.18em}
+.filmSheet>.row:first-child button{width:36px;height:36px;margin:-6px -8px 0 0;border-radius:50%}
+.filmSheet>.row:first-child button:hover{background:#deb57a43}
+#filmBrowse{margin:18px 0 24px;width:100%}
+.filmItem{width:100%;display:flex;gap:16px;align-items:center;justify-content:flex-start;text-align:left;padding:12px 5px;
+ border-top:1px solid #ba9e7052;color:var(--ink);font-weight:700}
+.filmItem:hover{background:#f1d49d52}
+.filmItem svg:first-child{color:var(--red);width:24px;height:24px}
+.filmItem span{flex:1}
+.filmItem small{display:block;font-size:13px;font-weight:500;color:var(--soft);margin-top:2px}
+.filmItem svg:last-child{height:15px;width:15px}
+#filmDrafts p{font-size:13px;margin-bottom:6px;color:var(--teal);font-weight:700}
+#filmProve{margin:0 auto 16px;position:relative;background:#112432;aspect-ratio:16/9;max-height:34vh;
+ display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 3px 6px #2032402b}
+#filmPoster,#proofPlayer{display:block;width:100%;height:100%;object-fit:contain;user-select:auto;-webkit-user-select:auto}
+#proofPlayer{background:#111d24}
+#filmProgress{position:absolute;inset:0;display:flex;gap:8px;align-items:center;justify-content:center;flex-direction:column;
+ background:#0d1a2dc9;color:#ffe8b8;font-size:13px;text-align:center;padding:12px}
+#filmMeter{width:80%;max-width:270px;height:10px;accent-color:var(--red)}
+#printKinds{border-bottom:1px solid #80532d36;gap:24px;margin-bottom:12px}
+#printKinds button{border-bottom:2px solid transparent;color:#617078;padding:5px 1px 7px;font-size:15px;font-weight:700}
+#printKinds button[aria-pressed=true]{color:var(--red);border-bottom-color:var(--red)}
+#movieOptions{margin-bottom:12px}
+#movieOptions select,#movieOptions button{min-height:36px;padding:5px 9px;background:#fff4df;color:var(--ink);border:1px solid #77512d44;border-radius:4px;font:600 14px var(--sans)}
+#movieOptions button[aria-pressed=true]{background:#206a63;color:#fffbe3}
+#movieOptions select:focus-visible{outline:3px solid #eca858}
+#filmDetail,#printStatus{font-size:14px}
+#printStatus{color:var(--teal);margin-top:6px;font-weight:700}
+#filmActions{margin-top:17px}
+#filmActions button{flex:1;white-space:nowrap}
+#filmActions:has(#newPrint:not([hidden])) #copyFilm{display:none}
+#filmActions .alt{font-size:14px}
+@media(max-width:646px){
+ #savedCut{display:none}
+ #showTop #showFollow svg{display:none}
+ #screening.sighting #showBack span{display:none}
+ #screening.sighting #showTop #showBack{width:32px;padding:5px}
+ #screening.sighting #showTop{gap:3px}
+ #screening.sighting #showTop button{padding-inline:8px}
+ #screening.sighting #showSound{margin:0}
+ .filmSheet{padding:20px}
+ #filmActions button{padding-inline:12px}
+}
+@media(max-width:385px){
+ #screening.sighting #showStudio svg,#screening.sighting #showPack svg{display:none}
+ #showTip{font-size:11px}
+}
+@media(max-height:530px){
+ .filmSheet{padding-block:14px 17px}
+ .filmSheet h2{font-size:30px;margin-bottom:11px}
+ .filmSheet p{font-size:13px}
+ #screening:not(.fellAsleep) #filmSpeech{bottom:42%;font-size:20px}
+ #filmExchange{width:min(94vw,795px);max-height:94vh}
+ #filmExchange[open]{display:grid;grid-template-columns:39% 1fr;column-gap:16px}
+ #filmExchange>.row:first-child,#filmExchange h2{grid-column:1/-1}
+ #filmProve{grid-column:1;grid-row:3/span 4;max-height:40vh;width:100%}
+ #filmFormats,#filmDetail,#printStatus,#filmActions{grid-column:2}
+ #filmActions{margin-top:8px}
+ #filmActions button{min-height:34px;padding:8px 12px;font-size:13px}
+ #printKinds,#movieOptions{margin-bottom:6px}
+ #screening.sighting #showTip{top:52px;transform:translateX(-50%);width:auto;min-width:min(62vw,300px);font-size:11px}
+}
+
+#titleDrop{pointer-events:none;position:absolute;z-index:4;inset:0;display:grid;place-items:center;
+ background:#102337ed;text-align:center;padding:24px;font:600 clamp(28px,5vw,75px)/1.15 var(--serif)}
+
 </style>
 </head>
 <body class="folding">
@@ -1732,6 +2050,13 @@ body.atHelm.touch #taskHint,body.atHelm.touch #say{max-width:46vw}
 <symbol viewBox="0 0 24 24" id="iHold"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></symbol>
 <symbol viewBox="0 0 24 24" id="iBacktime"><path d="m3 4 .2 6 5-2M3.5 10A9 9 0 1 1 5 17M12 7v5l3 2"/></symbol>
 <symbol viewBox="0 0 24 24" id="iNext"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol viewBox="0 0 24 24" id="iCinema"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6.5 4v16M17.5 4v16M2 9h4m-4 6h4m12 0h4m-4-6h4"/><path d="M10 9.5 14 12l-4 2.5z" fill="currentColor"/></symbol>
+<symbol viewBox="0 0 24 24" id="iCut"><circle cx="5.2" cy="5.4" r="3.3"/><circle cx="5.2" cy="18.6" r="3.3"/><path d="M7.8 7.5 21 20M7.8 16.5 21 4"/></symbol>
+<symbol viewBox="0 0 24 24" id="iSend"><path d="M12 15V2m-5 5 5-5 5 5M4 12v9h16v-9"/></symbol>
+<symbol viewBox="0 0 24 24" id="iUndo"><path d="M9 4 3 10l6 6M4 10h10a7 7 0 0 1 7 7v2"/></symbol>
+<symbol viewBox="0 0 24 24" id="iSkip"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor"/></symbol>
+<symbol viewBox="0 0 24 24" id="iPlumb"><circle cx="12" cy="12" r="6"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
+<symbol viewBox="0 0 24 24" id="iPlus"><path d="M12 4v16M4 12h16"/></symbol>
 </defs></svg>
 <section id="title">
   <div class="cover">
@@ -1748,11 +2073,13 @@ body.atHelm.touch #taskHint,body.atHelm.touch #say{max-width:46vw}
       <p id="slowNote">Still waiting? Open Deckle directly in a browser with JavaScript and WebGL 2 enabled.</p>
       <p hidden class="noGraphics" id="bootMessage" role="alert"></p>
       <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
+      <button class="secondary" id="matinee" title="The Threadstorm · Watch, fly or edit the scene"><svg><use href="#iCinema"/></svg>Playable film</button>
       <button class="secondary" id="openCards" title="Play, rewind and take over four short flights"><svg><use href="#iCard"/></svg>Postcards</button>
       <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
       <button class="secondary" id="guide"><svg><use href="#iBook"/></svg>How to play</button>
     </div>
   </div>
+  <div id="titleDrop" role="status" hidden></div>
   <div class="foot">
     <div id="weather"><svg><use href="#iWind"/></svg><div><b id="weatherPlace">Flyleaf Beach</b><small id="weatherWord"></small></div></div>
     <div id="padLegend"><b>A</b> Choose &nbsp; <b>B</b> Back &nbsp; <b>✛</b> Move</div>
@@ -2077,6 +2404,122 @@ body.atHelm.touch #taskHint,body.atHelm.touch #say{max-width:46vw}
     </div>
  </div>
 </section>
+<section id="filmRoom" hidden aria-label="Playable film">
+  <div id="screening">
+    <div id="showGlass" aria-hidden="true"></div>
+    <header id="showTop">
+      <button id="showBack" title="Go back (Esc)"><svg class="flip"><use href="#iNext"/></svg><span>Back</span></button>
+      <div class="showLine"></div>
+      <button id="showSound" aria-label="Mute film"><svg><use href="#iSound"/></svg></button>
+      <button id="showFollow" title="Play from this moment" hidden><svg><use href="#iPlane"/></svg>Take over</button>
+      <button id="showStudio" title="Edit camera angles and trim the film (C)"><svg><use href="#iCut"/></svg>Re-cut</button>
+      <button id="showPack"><svg><use href="#iSend"/></svg>Share</button>
+    </header>
+    <div id="filmSpeech"></div>
+    <button id="filmCue" hidden><svg><use href="#iPlane"/></svg><span>Take over</span><kbd>F</kbd></button>
+    <div id="showBottom">
+      <div class="showHero">
+        <div><p id="showLabel"></p><h2 id="showName">The Threadstorm</h2></div>
+        <button id="showTake" class="go" title="Practice this moment (F)"><svg><use href="#iPlane"/></svg><span id="showTakeLabel">Take over</span></button>
+      </div>
+      <div class="showRibbon">
+        <input id="showScrub" type="range" aria-label="Film time" min="0" max="1" step="1" value="0">
+        <div id="showStars" aria-hidden="true"></div>
+      </div>
+      <div class="showDeck">
+        <button id="showPlay" title="Play or pause (Space)" aria-label="Pause film"><svg><use href="#iHold"/></svg></button>
+        <button id="showAhead" aria-label="Next scene" title="Next scene"><svg><use href="#iSkip"/></svg></button>
+        <output id="showTime"></output>
+        <div class="showLine"></div>
+        <button id="showSpeed" title="Playback speed (X)">1×</button>
+        <button id="showTrace" aria-label="Wind Sight" aria-pressed="false" title="See steering decisions with Wind Sight (T)"><svg><use href="#iWind"/></svg><span>Wind Sight</span></button>
+        <button id="showOpen" title="Open a playable MP4 or PNG" aria-label="Open a film"><svg><use href="#iFiles"/></svg></button>
+      </div>
+    </div>
+    <aside id="showTip" hidden><span id="showMoment"></span><small><b>Mint</b> forecast &nbsp; <b>Amber</b> recording</small></aside>
+  </div>
+  <div id="cutting" hidden>
+    <header id="cutTop">
+      <button id="cutBack" title="Back to film (Esc)"><svg class="flip"><use href="#iNext"/></svg>Watch</button>
+      <h2>The Cutting Room</h2><span id="savedCut" hidden></span>
+      <div class="showLine"></div>
+      <button id="cutUndo" title="Undo (Z)" aria-label="Undo"><svg><use href="#iUndo"/></svg></button>
+      <button id="cutRedo" title="Redo (Y)" aria-label="Redo"><svg class="flip"><use href="#iUndo"/></svg></button>
+      <button id="cutFiles" title="Open a film" aria-label="Open a film"><svg><use href="#iFiles"/></svg></button>
+      <button id="cutPack" class="goldBtn"><svg><use href="#iSend"/></svg>Share</button>
+    </header>
+    <div id="cutStage"><div id="cutGlass"><i></i><i></i><i></i><i></i></div><div id="frameToast" role="status"></div></div>
+    <aside id="filmTools">
+      <div class="slateHead"><b id="shotLabel"></b><button id="shotReset" title="Reset camera" aria-label="Reset camera"><svg><use href="#iBacktime"/></svg></button></div>
+      <div class="chooseLens">
+        <button id="lensPrev" aria-label="Previous camera"><svg class="flip"><use href="#iNext"/></svg></button>
+        <select id="shotLens" aria-label="Camera angle"></select>
+        <button id="lensNext" aria-label="Next camera"><svg><use href="#iNext"/></svg></button>
+      </div>
+      <button id="shotMove" aria-pressed="false" title="Move from the preceding camera into this one"><i></i><span>Glide into shot</span></button>
+      <div id="shotKnobs"></div>
+      <p id="shotHint">Drag the picture to turn the camera. Scroll to zoom.</p>
+    </aside>
+    <section id="cutTable" aria-label="Edit timeline">
+      <div class="markerLine">
+        <button id="cutPrev" title="Previous shot ([)" aria-label="Previous shot"><svg class="flip"><use href="#iSkip"/></svg></button>
+        <button id="cutPlay" title="Play or pause (Space)" aria-label="Play film"><svg><use href="#iPlay"/></svg></button>
+        <button id="cutNext" title="Next shot (])" aria-label="Next shot"><svg><use href="#iSkip"/></svg></button>
+        <output id="frameLabel"></output>
+        <div class="showLine"></div>
+        <button id="cutSplit" class="goldBtn" title="Start a new shot (S)"><svg><use href="#iCut"/></svg><span>Split</span></button>
+        <button id="cutRemove" title="Remove this cut" aria-label="Remove cut"><svg><use href="#iX"/></svg><span>Remove</span></button>
+      </div>
+      <div id="cutLine"><canvas id="cutPaper" aria-hidden="true"></canvas>
+        <div id="cutNeedle"></div><input id="cutScrub" type="range" aria-label="Flight frame" min="0" max="1" step="1" value="0">
+      </div>
+      <div class="markerLine" id="cutTrims">
+        <button id="markStart" title="Mark clip start (I)">In</button>
+        <output id="trimSpan"></output>
+        <button id="markEnd" title="Mark clip end (O)">Out</button>
+        <button id="clearTrim" title="Remove trim">Full</button>
+        <div class="showLine"></div>
+        <button id="cutAuto" title="Choose shots from this flight’s highlights">Auto edit</button>
+        <button id="cutTake" title="Play from this frame"><svg><use href="#iPlane"/></svg><span>Take over</span></button>
+      </div>
+    </section>
+  </div>
+  <div id="filmNote" role="status" hidden></div>
+  <div id="filmDrop" hidden>Open a playable film</div>
+  <input type="file" accept="image/png,.png,video/mp4,.mp4" id="readFilm" hidden>
+</section>
+<dialog id="filmLibrary" class="sheet filmSheet" aria-labelledby="filmLibraryName">
+  <div class="row spread"><span class="cap">Private screenings</span><button id="filmLibraryClose" aria-label="Close library"><svg><use href="#iX"/></svg></button></div>
+  <h2 id="filmLibraryName">Open a film</h2>
+  <p>Choose an original MP4 or PNG from Deckle. Each print holds a flight you can watch, fly and edit.</p>
+  <button id="filmBrowse" class="go"><svg><use href="#iFiles"/></svg>Choose a file</button>
+  <div id="filmDrafts"></div>
+  <button id="filmOriginal" class="filmItem"><svg><use href="#iCinema"/></svg><span>The Threadstorm<small>Original film · 18 shots</small></span><svg><use href="#iNext"/></svg></button>
+</dialog>
+<dialog id="filmExchange" class="sheet filmSheet" aria-labelledby="filmShareName">
+  <div class="row spread"><span class="cap">The Cutting Room</span><button id="finishPrint" aria-label="Close print room"><svg><use href="#iX"/></svg></button></div>
+  <h2 id="filmShareName">Share your film</h2>
+  <div id="filmProve">
+    <img id="filmPoster" alt="Your playable cover" hidden>
+    <video id="proofPlayer" aria-label="Exported film preview" controls playsinline preload="metadata" hidden></video>
+    <div id="filmProgress" hidden><progress id="filmMeter" max="100" value="0"></progress><b id="filmCount"></b></div>
+  </div>
+  <div id="filmFormats">
+    <div class="row" id="printKinds"><button id="asMovie" aria-pressed="true">MP4 film</button><button id="asCover" aria-pressed="false">PNG cover</button></div>
+    <div class="row spread" id="movieOptions">
+      <select id="filmPreset" aria-label="Film resolution"><option value="0">480p · 24 fps</option><option value="1" selected>720p · 30 fps</option><option value="2">1080p · 30 fps</option></select>
+      <button id="filmVoices" aria-pressed="true">Stereo on</button>
+    </div>
+  </div>
+  <p id="filmDetail"></p>
+  <p id="printStatus" role="status"></p>
+  <div class="row" id="filmActions">
+    <button class="go" id="printNow">Make MP4</button>
+    <button class="alt" id="cancelMovie" hidden>Cancel export</button>
+    <button class="alt" id="newPrint" hidden>Another format</button>
+    <button class="alt" id="copyFilm" hidden>Copy link</button>
+  </div>
+</dialog>
 <section id="postcards" aria-label="Living postcards" hidden>
  <canvas id="cardInk" aria-hidden="true"></canvas>
  <div class="cardHeader">
@@ -5197,6 +5640,256 @@ function stepThreads(q){
  q.bolts.length=w;
 }
 
+/* Programmed camera moves follow both subjects. Interpolate the focus,
+   the logarithm of the boom length and the two angles separately. A
+   straight interpolation between the camera positions could cut right
+   through the subject halfway around a turn. */
+function takeFocus(q,r,id,aspect,calm){
+ const p=q.p;
+ const frame=(a,fov,span)=>{
+    const d=Math.hypot(...a.eye.map((v,i)=>v-a.at[i]));
+    a.fov=clamp(Math.max(fov,2*Math.atan2(.5*span,d*aspect)/DEG),15,111);
+    return a;
+ };
+ const rocking=calm?0:Math.sin(q.t*.536);
+ if(id===1||id===2)return reviewPair(q,r,id,aspect,0,calm);
+ if(id===3){
+    return frame({eye:[r.x+5.17,r.y-1.83,r.z+33.63],
+       at:[r.x,r.y,r.z+2],roll:calm?0:-.104},39,20);
+ }
+ if(id===4){
+    const pin=cordAt(r,q.section);
+    return frame({eye:[pin.x+8.86,pin.y+3.22,pin.z+26.42],
+       at:[pin.x,pin.y,pin.z],roll:calm?0:.04},38,14.5);
+ }
+ if(id===5)return frame({eye:[p.x+3.64,p.y-1.61,-4.68],at:[p.x,p.y-.095,0],
+    roll:calm?0:-.052},33.72,3.96);
+ if(id===6||id===7){
+    const dx=p.x-r.x,dz=-r.z;
+    const d=Math.hypot(dx,dz),dx1=dx/d,dz1=dz/d;
+    const at=[(p.x+r.x)*.5,(p.y+r.y)*.5,r.z*.5];
+    const a=id===6?d*.316:d*.385,b=id===6?-d*1.398:-d*.123;
+    const eye=[at[0]+a*dx1+b*dz1,at[1]+(id===6?1.57+rocking*1.72:d*1.481),at[2]+a*dz1-b*dx1];
+    return frame({eye,at,roll:calm?0:(id===6?.04:-.124)*rocking},
+       id===6?35.44:55.79,id===6?d*1.38:55);
+ }
+ return chaseFraming(q,r,aspect,calm);
+}
+function frameRig(q,r,cut,aspect,calm){
+ const lens=takeFocus(q,r,cut.lens,aspect,calm);
+ const {eye,at}=lens;
+ const [x,y,z]=eye.map((v,i)=>v-at[i]);
+ return {at,yaw:Math.atan2(x,z)+cut.pan*DEG,
+    pitch:clamp(Math.atan2(y,Math.hypot(x,z))+cut.tilt*DEG,-1.429,1.49),
+    log:Math.log(Math.hypot(x,y,z)),roll:(lens.roll||0)+cut.roll*DEG,
+    aperture:Math.log(Math.tan(lens.fov*DEG*.5)*100/cut.zoom)};
+}
+function sweepRig(a,b,u){
+ const turn=b.yaw-a.yaw;
+ const mix=k=>lerp(a[k],b[k],u);
+ return {at:a.at.map((v,i)=>lerp(v,b.at[i],u)),
+    yaw:a.yaw+Math.atan2(Math.sin(turn),Math.cos(turn))*u,
+    pitch:mix('pitch'),log:mix('log'),roll:mix('roll'),aperture:mix('aperture')};
+}
+function filmLens(q,cuts,aspect,calm=false){
+ const r=currentRay(q);
+ const idx=shotIndex(cuts,q.tick),a=cuts[idx],b=cuts[idx+1];
+ let rig=frameRig(q,r,a,aspect,calm);
+ const sweeping=b?.move&&!calm;
+ if(sweeping){
+    const u=ss(a.tick,b.tick,q.tick);
+    rig=sweepRig(rig,frameRig(q,r,b,aspect,false),u);
+ }
+ const {at,yaw,pitch,log,roll,aperture}=rig;
+ const d=Math.exp(log),arm=Math.cos(pitch)*d;
+ const eye=[at[0]+arm*Math.sin(yaw),at[1]+d*Math.sin(pitch),at[2]+arm*Math.cos(yaw)];
+ if(eye[1]<-8||a.tilt||a.pan||sweeping){
+    const o=stormOrbit(q.t);
+    // Lift a deliberately low orbit over roof peaks and tree crowns.
+    for(let i=0;i<3;i++){
+       const pos=carrierPoint(o,...eye);
+       const y=skyHeight(pos.x,pos.z)+3.8;
+       if(pos.y>=y)break;
+       eye[1]+=(y-pos.y+.74)/Math.cos(o.pitch);
+    }
+ }
+ const plane=a.lens===0||a.lens===8;
+ return {eye,at,roll,fov:clamp(2*Math.atan(Math.exp(aperture))/DEG,11,117),
+    plane,hero:a.lens!==3||!!sweeping,route:a.lens===8};
+}
+
+/* A cut refers to an instant of the simulation. Independent shots can
+   share the same flight. Only whole numbers go on the negative. */
+const rushLimit=21600,cutLimit=96;
+const lensNames=['Pilot','Wingtip','Chase','Ravel','Brass lock','Tuck','Horizon','Above','Wind Sight'];
+const frameKnobs={
+ pan:{min:-180,max:180,value:0},tilt:{min:-68,max:68,value:0},
+ zoom:{min:50,max:210,value:100},roll:{min:-42,max:42,value:0}
+};
+function shotAt(tick,lens=0,extra={}){
+ return {tick,lens,pan:0,tilt:0,zoom:100,roll:0,move:false,...extra};
+}
+function shotIndex(cuts,tick){
+ let a=0,b=cuts.length;
+ while(a+1<b){
+    const m=(a+b)>>1;
+    if(cuts[m].tick<=tick)a=m;
+    else b=m;
+ }
+ return a;
+}
+function validShots(edit,end){
+ if(!edit||!Number.isInteger(edit.start)||!Number.isInteger(edit.stop)||
+    edit.start<0||edit.stop>end||edit.start>=edit.stop)return false;
+ const {cuts}=edit;
+ return Array.isArray(cuts)&&cuts.length>0&&cuts.length<=cutLimit&&cuts[0]?.tick===0&&
+    cuts.every((a,i)=>a&&Number.isInteger(a.tick)&&a.tick<=end&&(!i||cuts[i-1].tick<a.tick)&&
+      Number.isInteger(a.lens)&&a.lens>=0&&a.lens<lensNames.length&&typeof a.move==='boolean'&&
+      (!a.move||i>0)&&Object.entries(frameKnobs).every(([key,r])=>
+         Number.isInteger(a[key])&&a[key]>=r.min&&a[key]<=r.max));
+}
+function rawFilm(book){
+ if(!book||book.start!==0||!book.end||book.end>rushLimit)return null;
+ const words=new Uint32Array(book.end);
+ for(const row of book.entries){
+    if(row.at>=book.end)break;
+    words.set(row.hands.subarray(0,Math.min(book.end-row.at,stormTake)),row.at);
+ }
+ return words;
+}
+function clipFlight(book,to=book.end){
+ const tick=clamp(Math.floor(to),0,book.end);
+ if(book.start||!Number.isFinite(tick))return null;
+ const q=seekChase(book,tick);
+ const entries=[];
+ for(const e of book.entries){
+    if(e.at>=tick&&e.at>0)break;
+    const hands=e.hands.slice();
+    hands.fill(0,Math.min(tick-e.at,stormTake));
+    entries.push({at:e.at,anchor:copyChase(e.anchor),hands});
+ }
+ return {q,book:{entries,start:0,end:tick,cuts:book.cuts+1}};
+}
+function readClips(book){
+ const q=copyChase(book.entries[0].anchor),beats=[];
+ let seen=q.id;
+ for(const row of book.entries){
+    const last=Math.min(book.end-row.at,stormTake);
+    for(let i=0;i<last;i++){
+       squallStep(q,chaseHand(row.hands[i]));
+       if(q.id===seen)continue;
+       for(let j=q.marks.length-1;j>=0;j--){
+          const a=q.marks[j];if(a.id<=seen)break;
+          if(['perfect','part','tear','caught','latch','release','roll'].includes(a.what)){
+             beats.push({what:a.what,tick:q.tick,section:q.section});
+          }
+       }
+       seen=q.id;
+    }
+ }
+ return {beats,q};
+}
+function storyCut(end){
+ const track=[
+   [0,1],[1.41,0],[4.43,5],[6.21,0],[9.76,4],[11.77,2],[13.86,8],[18.51,1],
+   [21.26,0],[24.01,2],[26.82,0],[30.88,3],[33.01,8],[36.07,1],[38.19,0],
+   [41.82,5],[43.49,1],[45.88,0]
+ ];
+ return {start:0,stop:end,cuts:track.map(([time,lens])=>shotAt(Math.round(time*120),lens)).filter(a=>a.tick<end)};
+}
+// Build a new edit from the actual times of rolls, cuts and impacts.
+// Reserve space around the strongest moments first, then fill the gaps.
+function flightEdit(beats,end){
+ const cuts=[shotAt(0,1)];
+ const put=(tick,lens,pan,move=false,gap=197)=>{
+    if(tick<gap||end-tick<118||cuts.length>=cutLimit||cuts.some(a=>Math.abs(a.tick-tick)<gap))return;
+    cuts.push(shotAt(tick,lens,{pan,move}));
+ };
+ for(const b of beats){
+    if(b.what==='part'){
+       put(b.tick-172,4,0);
+       put(b.tick+92,3,b.section%2?-14:12);
+    }else if(b.what==='latch')put(b.tick-44,2,0);
+ }
+ for(const b of beats){
+    if(b.what==='perfect')put(b.tick-146,8,0);
+    if(b.what==='tear')put(b.tick-112,5,4);
+ }
+ for(const b of beats){
+    if(b.what==='release')put(b.tick-87,0,0,false,320);
+    if(b.what==='caught')put(b.tick-86,1,0,false,309);
+ }
+ const other=[0,2,1,6,0,5,7,8];
+ cuts.sort((a,b)=>a.tick-b.tick);
+ const boundaries=cuts.map(a=>a.tick).concat(end);
+ for(let i=1,n=0;i<boundaries.length;i++){
+    const left=boundaries[i-1],d=boundaries[i]-left;
+    const k=Math.ceil(d/592);
+    for(let j=1;j<k;j++)put(left+Math.round(j*d/k),other[n++%other.length],0);
+ }
+ cuts.sort((a,b)=>a.tick-b.tick);
+ return {start:0,stop:end,cuts};
+}
+function joinEdit(edit,pivot,beats,end){
+ // Keep the old framing right up to the takeover.
+ const cuts=edit.cuts.filter(c=>c.tick<=pivot&&c.tick<end);
+ const tail=flightEdit(beats,end);
+ for(const c of tail.cuts){
+    if(c.tick>pivot+95&&cuts.length<cutLimit)cuts.push(c);
+ }
+ return {start:Math.min(edit.start,Math.max(0,end-120)),stop:end,cuts};
+}
+function changeCut(edit,tick,patch,insert=false){
+ const cuts=edit.cuts.slice(),i=shotIndex(cuts,tick),old=cuts[i];
+ if(insert&&old.tick!==tick){
+    if(cuts.length>=cutLimit)return edit;
+    cuts.splice(i+1,0,{...old,tick,move:false,...patch});
+ }else cuts[i]={...old,...patch};
+ return {...edit,cuts};
+}
+function trimCut(edit,tick){
+ const cuts=edit.cuts.slice(),i=shotIndex(cuts,tick);
+ if(i===0)return edit;
+ cuts.splice(i,1);
+ return {...edit,cuts};
+}
+function filmRack(edit,end){
+ if(!validShots(edit,end))throw Error('Incomplete film');
+ const rack={current:edit,undo:[],redo:[]};
+ rack.set=(next,carry=false)=>{
+    if(!validShots(next,end)||next===rack.current)return false;
+    if(!carry){
+       rack.undo.push(rack.current);if(rack.undo.length>96)rack.undo.shift();
+    }
+    rack.current=next;rack.redo.length=0;
+    return true;
+ };
+ rack.back=(again=false)=>{
+    const [before,after]=again?[rack.redo,rack.undo]:[rack.undo,rack.redo];
+    if(!before.length)return false;
+    after.push(rack.current);
+    rack.current=before.pop();
+    return true;
+ };
+ return rack;
+}
+
+// Amber is the recording's actual future. Mint is a fresh forecast from
+// the current pose. It never reads the samples in the amber trail.
+function filmPath(book,q,length=216){
+ const clone=copyChase(q);
+ const path=[];
+ const end=Math.min(book.end,q.tick+length);
+ for(let i=q.tick;i<end;i++){
+    const row=book.entries[Math.floor(i/stormTake)];
+    squallStep(clone,chaseHand(row.hands[i%stormTake]));
+    if((i-q.tick+1)%12===0||i+1===end){
+       path.push({tick:i+1,x:clone.p.x,y:clone.p.y,hit:clone.score.harm>q.score.harm,turn:clone.p.guard>0});
+    }
+ }
+ return path;
+}
+
 /* Ravel returns to the same air as the courier. A closed cubic B-spline
    keeps the bank continuous across the end of a lap. Sample its length
    once and invert that table to give the ray a constant ground speed. */
@@ -5479,6 +6172,20 @@ function squallStep(q,h){
  stepThreads(q);
  if(!q.outcome&&!q.between)rideFront(q);
 }
+
+/* The Threadstorm, a single Tempest flight. The negative records
+   controls and camera cuts. Reproduce it in test/cinema.mjs. */
+const firstMatinee=
+ 'REYBAskEMRYAAAAAMRYSAAABtABEZCqpAAC0AERkKhQCBbQARGQq6QIAtABEZCqTBAS0AERkKoQFArQARGQqfwYItABEZCqt'+
+ 'CAG0AERkKvcJALQARGQqQQsCtABEZCqSDAC0AERkKnoOA7QARGQqeQ8ItABEZCroEAG0AERkKucRALQARGQqmhMFtABEZCpj'+
+ 'FAG0AERkKoIVALQARGQq_39_Aad_fwGXAH8BiCXZAY4l2QOvf38DlyUlA6h_fwOSf38H2H9_A_9_fwH_f38Byn9_AZcAfwGK'+
+ 'JdkBjCXZA_J_fwOOf38H3H9_A7F_fwGOf38DryUlA_9_fwP_f38D_39_A_9_fwOxf38D7X9_AZT-fwGa_n8D339_A4T-fwOS'+
+ '_n8HAAB_B5YAfwOXJdkDlwB_A4N_fwOTf38HqX9_A7V_fwGrJdkBmyXZA-N_fwOUf38HqX9_A5x_fwGS_n8BhP5_A6_ZJQOX'+
+ '_n8Dl39_A5fZ2QOC2SUDlNklB5d_AAOXAH8DlH9_B5p_fwOVAH8DgQB_B5B__geef_4Dr9nZA4l_fwOlf38BhCXZAaol2QPU'+
+ 'f38Din9_B5cAfweXJdkHiyUlB4slJQOdf38Di39_AbV_fwPf_n8Dl9klA4x_fwOKf38HiQB_B40AfwOCJdkDlCXZB5B_fwOU'+
+ 'f38H_39_A_9_fwP_f38DwH9_A-l_fwGGf38Dl3_-A5fZ2QPIf38DlH9_B-B_fwPgf38Bj9klAZ_ZJQOX_n8Dr9klA5Z_fwMA'+
+ 'f38Hk9klB5DZJQOK2SUHiX9_B5B_fwOUf38HqX9_A51_fwGuJdkBsCXZA69_fwOXfwADhn9_A5t_fwfPf38DnH9_AY4AfwGF'+
+ 'AH8DggB_AZclJQH_f38B_39_Ac9_fwGz2dkBk9nZA55_fwP_f38BsH9_AYd_fwOv2SUDkH9_A0Ei3E0';
 
 /* A cross section is [span, nose, trailing edge, arch, camber].
    The spar passes through the arch and carries the ribs on either side.
@@ -5778,6 +6485,10 @@ function chaseHand(n){
  return {x:((n&255)-127)/127,y:(((n>>>8)&255)-127)/127,fire:n&65536,star:n&131072,roll:n&262144};
 }
 function writeChase(book,q,h){
+ writeStormWord(book,q,chaseWord(q.p,h));
+}
+// Replays enter here. Never project an already rounded stick twice.
+function writeStormWord(book,q,n){
  if(q.outcome)return;
  if(book.end!==q.tick)throw Error('Return to the live frame before recording');
  let row=book.entries.at(-1);
@@ -5788,7 +6499,6 @@ function writeChase(book,q,h){
        book.entries.shift();book.start=book.entries[0].at;
     }
  }
- const n=chaseWord(q.p,h);
  row.hands[q.tick-row.at]=n;
  squallStep(q,chaseHand(n));
  book.end=q.tick;
@@ -10398,6 +11108,99 @@ function summary() {
   return `Deckle no. ${DAY.n}, ${DAY.label}\n${f.wind}. ${f.rain}.\nLamp lit in ${fmtTime(STAT.done)}, mostly ${upWords[bestWay()]}\n${bars}\nAscent · ${ways}\nLetters ${STAT.found.length}/${LETTERS.length}, matches struck ${STAT.struck}, grass burnt ${burntShare()}%\n${reg.map((s, i) => i ? s.replace(/^the /, '') : s).join(' > ')}`;
 }
 
+/* A film can replay the courier's actions but cannot load a save.
+   DF1 carries a seed, difficulty, in/out points, shutter, at most 96
+   shots and exactly one bounded run of the same 19-bit controls. */
+const filmTapeLimit=66304;
+function legalFrame(n){
+ if(!Number.isInteger(n)||n<0||n>524287)return false;
+ const x=(n&255)-127,y=((n>>>8)&255)-127;
+ return x<128&&y<128&&x*x+y*y<=127.71**2;
+}
+function packFilm(book,edit,shutter){
+ const words=rawFilm(book);
+ if(!words||!validShots(edit,book.end)||!Number.isInteger(shutter)||shutter<0||shutter>book.end)return null;
+ const q=book.entries[0].anchor;
+ const b=[68,70,1,q.level];
+ const short=a=>b.push(a&255,a>>>8&255);
+ short(q.seed);short(book.end);short(shutter);
+ short(edit.start);short(edit.stop);b.push(edit.cuts.length);
+ for(const c of edit.cuts){
+    short(c.tick);b.push(c.lens+(c.move?128:0));short(c.pan+180);
+    b.push(c.tilt+68,c.zoom,c.roll+42);
+ }
+ const run=i=>i+1<words.length&&words[i]===words[i+1];
+ const put=w=>b.push(w&255,(w>>8)&255,w>>>16);
+ for(let i=0;i<words.length;){
+    let j=i+1;
+    if(run(i)){
+       while(j<words.length&&j-i<128&&words[i]===words[j])j++;
+       b.push(j-i+127);put(words[i]);
+    }else{
+       while(j<words.length&&j-i<128&&!run(j))j++;
+       b.push(j-i-1);
+       for(let k=i;k<j;k++)put(words[k]);
+    }
+    i=j;
+ }
+ const crc=cardCrc(b);
+ b.push(crc>>>24,crc>>>16,crc>>>8,crc);
+ return Uint8Array.from(b);
+}
+function unpackFilm(b){
+ if(!(b instanceof Uint8Array)||b.length<31||b.length>filmTapeLimit||
+    b[0]!==68||b[1]!==70||b[2]!==1||b[3]>=stormRules.length)return null;
+ const v=new DataView(b.buffer,b.byteOffset,b.byteLength);
+ const last=b.length-4;
+ if(v.getUint32(last)!==cardCrc(b,0,last))return null;
+ const level=b[3],seed=v.getUint16(4,true),n=v.getUint16(6,true),shutter=v.getUint16(8,true);
+ const count=b[14],cuts=[],start=v.getUint16(10,true),stop=v.getUint16(12,true);
+ if(!n||n>rushLimit||shutter>n||count<1||count>cutLimit||15+8*count+4>last)return null;
+ let p=15;
+ for(let i=0;i<count;i++,p+=8){
+    const tick=v.getUint16(p,true),kind=b[p+2];
+    cuts.push({tick,lens:kind&127,move:!!(kind&128),pan:v.getUint16(p+3,true)-180,
+       tilt:b[p+5]-68,zoom:b[p+6],roll:b[p+7]-42});
+ }
+ const edit={start,stop,cuts};
+ if(!validShots(edit,n))return null;
+ const words=new Uint32Array(n);
+ let j=0;
+ while(p<last){
+    const tag=b[p++],repeat=tag&128,k=(tag&127)+1;
+    const size=repeat?1:k;
+    if(j+k>n||p+3*size>last)return null;
+    for(let i=0;i<size;i++){
+       const w=b[p]|(b[p+1]<<8)|(b[p+2]<<16);
+       if(!legalFrame(w))return null;
+       p+=3;
+       if(repeat){words.fill(w,j,j+k);j+=k;}
+       else words[j++]=w;
+    }
+ }
+ if(j!==n)return null;
+ const q=beginSquall(level,seed),book=ringArchive(q);
+ for(const w of words){
+    if(q.outcome)return null;
+    writeStormWord(book,q,w);
+ }
+ return {book,edit,shutter};
+}
+function readFilmPng(bytes){return readPaperPng(bytes,filmTapeLimit,unpackFilm);}
+function filmCode(bytes){
+ // Several browsers cap the number of call arguments below 65536.
+ let line='';
+ for(let i=0;i<bytes.length;i+=8192)line+=String.fromCharCode(...bytes.subarray(i,i+8192));
+ return btoa(line).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+}
+function unrollFilm(code){
+ if(typeof code!=='string'||code.length>Math.ceil(filmTapeLimit*4/3)||!/^[A-Za-z0-9_-]+$/.test(code))return null;
+ try{
+    const bytes=Uint8Array.from(atob(code.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+    return unpackFilm(bytes);
+ }catch{return null;}
+}
+
 /* Rewind points for the short, playable postcards. These are local
    objects, never imported or serialised. Restoring one keeps the original
    closures on the lamps, ropes and parcels and their object identities.
@@ -10465,6 +11268,145 @@ function cardImpression(last){
       spreadWings(b);
    }
  }};
+}
+
+/* A local MP4 writer for the fixed-rate recorder. WebCodecs supplies
+   length-prefixed AVC and raw AAC. A small private UUID box holds the
+   playable original, outside the media samples. A normal video player
+   can skip the box. The game reads at most the first 67 KB of a movie. */
+const negativeID=Uint8Array.of(191,232,220,96,87,61,75,35,135,49,216,246,61,26,99,113);
+const moviePrefix=filmTapeLimit+256;
+const isoText=s=>Uint8Array.from(s,c=>c.charCodeAt(0));
+function isoJoin(blocks){
+ const size=blocks.reduce((n,b)=>n+b.length,0);
+ const bytes=new Uint8Array(size);
+ let n=0;
+ for(const b of blocks){bytes.set(b,n);n+=b.length;}
+ return bytes;
+}
+function isoWords(...values){
+ const bytes=new Uint8Array(4*values.length),v=new DataView(bytes.buffer);
+ for(let i=0;i<values.length;i++)v.setUint32(i*4,values[i]);
+ return bytes;
+}
+function isoHeader(kind,n){
+ return isoJoin([isoWords(n+8),isoText(kind)]);
+}
+function isoBox(kind,...body){
+ const head=isoHeader(kind,body.reduce((n,b)=>n+b.length,0));
+ return isoJoin([head,...body]);
+}
+function movieLabel(tape){
+ return isoJoin([
+    isoBox('ftyp',isoText('isom'),isoWords(512),isoText('isomiso2avc1mp41')),
+    isoBox('uuid',negativeID,tape)
+ ]);
+}
+function readMovieNegative(b){
+ if(!(b instanceof Uint8Array)||b.length<91)return null;
+ const v=new DataView(b.buffer,b.byteOffset,b.length);
+ if(v.getUint32(4)!==0x66747970)return null;
+ const head=v.getUint32(0);
+ if(head!==32||v.getUint32(head+4)!==0x75756964)return null;
+ const start=head+24,end=head+v.getUint32(head);
+ if(end<start+31||end>start+filmTapeLimit||b.length<end+8||
+    negativeID.some((n,i)=>b[head+8+i]!==n)||v.getUint32(end+4)!==0x6d6f6f76)return null;
+ return unpackFilm(b.subarray(start,end));
+}
+function isoDescriptor(type,...data){
+ const bytes=isoJoin(data);
+ let n=bytes.length;
+ const sizes=[n&127];
+ while(n>127){n>>>=7;sizes.unshift(128|(n&127));}
+ return isoJoin([Uint8Array.of(type,...sizes),bytes]);
+}
+function isoSound(config){
+ const aac=config?.length?config:Uint8Array.of(0x11,0x90);
+ const desc=isoDescriptor(4,Uint8Array.of(0x40,0x15,0,6,0),isoWords(192000,160000),isoDescriptor(5,aac));
+ const es=isoDescriptor(3,Uint8Array.of(0,2,0),desc,isoDescriptor(6,[2]));
+ return isoBox('mp4a',isoWords(0,1,0,0,0x00020010,0,48000*65536),isoBox('esds',isoWords(0),es));
+}
+function isoImage(width,height,config){
+ if(!config||config.length<7||config[0]!==1)throw Error('Missing AVC description');
+ const name=isoText('Deckle'),title=new Uint8Array(32);
+ title[0]=name.length;title.set(name,1);
+ return isoBox('avc1',isoWords(0,1,0,0,0,0,width*65536+height,0x480000,0x480000,0),
+    [0,1],title,isoWords(0x0018ffff),isoBox('avcC',config));
+}
+function movieBlob(video,audio,options){
+ const {width,height,rate,tape}=options;
+ const timescale=60000,vStep=timescale/rate;
+ if(!Number.isInteger(vStep)||!video.frames.length||!video.frames[0].key)throw Error('Invalid start frame');
+ const duration=video.frames.length*vStep;
+ const count=audio?.frames.length||0;
+ const prime=count?(audio.delay??Math.max(0,Math.round(-audio.frames[0].stamp*.048))):0;
+ if(audio&&(!count||Math.abs((count*1024-prime)/48000-duration/timescale)>.128)){
+    throw Error('Unequal picture and sound lengths');
+ }
+ for(const track of [video,audio]){
+    if(!track)continue;
+    let stamp=-Infinity;
+    for(const f of track.frames){
+       if(!Number.isFinite(f.stamp)||f.stamp<=stamp||!f.bytes?.length)throw Error('Encoder reordered frames');
+       stamp=f.stamp;
+    }
+ }
+ const prefix=movieLabel(tape),ordered=[...video.frames,...(audio?.frames||[])].sort((a,b)=>a.stamp-b.stamp);
+ const cursor=new Map();let span=0;
+ for(const frame of ordered){cursor.set(frame,span);span+=frame.bytes.length;}
+ if(span>0x7fffffff)throw Error('Clip too large');
+ const matrix=isoWords(65536,0,0,0,65536,0,0,0,0x40000000);
+ const mvhd=isoBox('mvhd',isoWords(0,0,0,timescale,duration,65536,0x01000000,0,0),
+    matrix,isoWords(0,0,0,0,0,0,count?3:2));
+ function track(sound,offset){
+    const src=sound?audio:video,list=src.frames,n=list.length;
+    const tkhd=isoBox('tkhd',isoWords(7,0,0,sound?2:1,0,duration,0,0,0,sound?0x01000000:0),
+       matrix,isoWords(sound?0:width*65536,sound?0:height*65536));
+    const step=sound?1024:vStep,units=sound?48000:timescale;
+    const mdhd=isoBox('mdhd',isoWords(0,0,0,units,n*step,0x55c40000));
+    const hdlr=isoBox('hdlr',isoWords(0,0),isoText(sound?'soun':'vide'),isoWords(0,0,0),isoText(sound?'Deckle audio\0':'Deckle picture\0'));
+    const mh=sound?isoBox('smhd',isoWords(0,0)):isoBox('vmhd',isoWords(1,0,0));
+    const dinf=isoBox('dinf',isoBox('dref',isoWords(0,1),isoBox('url ',isoWords(1))));
+    const sample=sound?isoSound(src.desc):isoImage(width,height,src.desc);
+    const tables=[isoBox('stsd',isoWords(0,1),sample),isoBox('stts',isoWords(0,1,n,step)),
+       isoBox('stsc',isoWords(0,1,1,1,1)),
+       isoBox('stsz',isoWords(0,0,n,...list.map(f=>f.bytes.length))),
+       isoBox('stco',isoWords(0,n,...list.map(f=>offset+cursor.get(f))))];
+    if(!sound){
+       const key=[];list.forEach((f,i)=>{if(f.key)key.push(i+1);});
+       tables.push(isoBox('stss',isoWords(0,key.length,...key)));
+    }
+    const minf=isoBox('minf',mh,dinf,isoBox('stbl',...tables));
+    const edts=sound?isoBox('edts',isoBox('elst',isoWords(0,1,duration,prime,65536))):[];
+    return isoBox('trak',tkhd,edts,isoBox('mdia',mdhd,hdlr,minf));
+ }
+ const header=offset=>isoBox('moov',mvhd,track(false,offset),count?track(true,offset):[]);
+ const reserve=header(0).length;
+ const moov=header(prefix.length+reserve+8);
+ return new Blob([prefix,moov,isoHeader('mdat',span),...ordered.map(e=>e.bytes)],{type:'video/mp4'});
+}
+
+// Match the decoded attack against the original mix. Some AAC encoders
+// begin at timestamp zero but prepend more than two frames of priming.
+// Correlation lets us find it at sample precision without a platform test.
+function primingDelay(source,decoded,room){
+ const top=clamp(Math.floor(room),0,4096);
+ const n=Math.min(source.length,decoded.length-top,12672);
+ if(n<640)return null;
+ function similarity(shift,by){
+    let dot=0,mag=0,ref=0;
+    for(let i=0;i<n;i+=by){
+       const a=source[i],b=decoded[i+shift];
+       dot+=a*b;ref+=a*a;mag+=b*b;
+    }
+    return dot/Math.sqrt(Math.max(1e-15,ref*mag));
+ }
+ let best=-1,chosen=-1;
+ for(let j=0;j<=top;j++){
+    const test=similarity(j,9);
+    if(test>best){best=test;chosen=j;}
+ }
+ return best>.73&&similarity(chosen,1)>.71?chosen:null;
 }
 
 /* A living postcard plays the actual island at 120 Hz. The tape contains
@@ -10699,7 +11641,8 @@ function stampPng(png,tape){
  out.set(png.subarray(0,-12),0);out.set(chunk,png.length-12);out.set(png.subarray(-12),out.length-12);
  return out;
 }
-function readCardPng(png){
+function readCardPng(png){return readPaperPng(png,cardTapeLimit,unpackCard);}
+function readPaperPng(png,limit,decode){
  if(!(png instanceof Uint8Array)||png.length<57||png.length>cardPngLimit||
     postcardPngHeader.some((b,i)=>png[i]!==b))return null;
  const view=new DataView(png.buffer,png.byteOffset,png.byteLength);
@@ -10711,10 +11654,10 @@ function readCardPng(png){
     if(p===8&&(kind!==0x49484452||size!==13))return null; // IHDR
     if(kind===0x49444154)image=true; // IDAT
     if(kind===0x6465436b){
-       if(tape||size>cardTapeLimit||view.getUint32(end)!==cardCrc(png,p+4,end))return null;
+       if(tape||size>limit||view.getUint32(end)!==cardCrc(png,p+4,end))return null;
        tape=png.subarray(p+8,end);
     }
-    if(kind===0x49454e44)return image&&size===0&&end+4===png.length&&tape?unpackCard(tape):null;
+    if(kind===0x49454e44)return image&&size===0&&end+4===png.length&&tape?decode(tape):null;
     p=end+4;
  }
  return null;
@@ -16915,6 +17858,7 @@ function paintTin(q){
 
 /* ---------- sound: noise, tines and a punched-paper tune, all synthesised ---------- */
 let AC = null, OUT = null, WET = null, noiseBuf = null, muted = false; const LOOP = {};
+let soundScatter=Math.random;
 function startSound() {
   if (AC) { AC.resume(); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } AC.resume();
   const comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; OUT = AC.createGain(); OUT.gain.value = muted ? 0 : .85; OUT.connect(comp); comp.connect(AC.destination);
@@ -16925,7 +17869,7 @@ function startSound() {
   loop('wind', noiseBuf, [['bandpass', 380, .7], ['lowpass', 900, .3]]); loop('hiss', noiseBuf, [['bandpass', 1500, 1.4]]); loop('rain', noiseBuf, [['highpass', 1500, .2], ['lowpass', 7500, .2]]); loop('fire', crack, [['highpass', 500, .2], ['peaking', 2600, .8]]); loop('roar', noiseBuf, [['lowpass', 210, .4]]); loop('falls', noiseBuf, [['lowpass', 1100, .2], ['highpass', 120, .2]]); loop('sea', noiseBuf, [['lowpass', 520, .3]]);
 }
 const setLoop = (n, v, f) => { const L = LOOP[n]; if (!L) return; L.g.setTargetAtTime(v, AC.currentTime, .12); if (f) L.f[0].frequency.setTargetAtTime(f, AC.currentTime, .15); };
-function noise(dur, vol, type, f0, f1, q = 1, at = 0) { const t = AC.currentTime + at, s = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseBuf; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.012, dur * .2)); g.gain.exponentialRampToValueAtTime(.0005, t + dur); s.connect(b); b.connect(g); g.connect(OUT); s.start(t, Math.random() * 2.4, dur + .05); }
+function noise(dur, vol, type, f0, f1, q = 1, at = 0) { const t = AC.currentTime + at, s = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseBuf; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.012, dur * .2)); g.gain.exponentialRampToValueAtTime(.0005, t + dur); s.connect(b); b.connect(g); g.connect(OUT); s.start(t, soundScatter() * 2.4, dur + .05); }
 function tone(f0, f1, dur, vol, type = 'sine', at = 0, wet = 0) { const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0004, t + dur); o.connect(g); g.connect(OUT); if (wet) g.connect(WET); o.start(t); o.stop(t + dur + .05); }
 const tine = (f, vol, at = 0, len = 1.5) => { tone(f, f, len, vol, 'sine', at, 1); tone(f * 2.005, f * 2.005, len * .5, vol * .22, 'sine', at, 1); tone(f * 6.27, f * 6.27, .09, vol * .26, 'sine', at); };
 function sfx(n, x, y, z, k = 1) {
@@ -17012,6 +17956,100 @@ function gateVoice(n,sealed){
  tine(pitch,.09,0,1.53);
  if(sealed){tine(pitch*1.5,.068,.093,2.04);tine(pitch*2,.047,.174,1.74);}
  else tone(pitch*.5,pitch*.51,.462,.037,'triangle',.025,1);
+}
+
+/* Render the original in-game voices on a sample clock. Install each
+   offline graph only for a synchronous batch, restoring the live rig
+   before yielding to the browser. There is no microphone or capture. */
+function printStudio(samples,seed){
+ const hz=48000,rand=rng(seed+919711),ctx=new OfflineAudioContext(2,samples,hz);
+ const compressor=ctx.createDynamicsCompressor(),master=ctx.createGain();
+ compressor.threshold.value=-19;compressor.knee.value=12;compressor.ratio.value=4;
+ compressor.attack.value=.006;compressor.release.value=.252;
+ compressor.connect(master);master.connect(ctx.destination);
+ const duration=samples/hz;
+ master.gain.setValueAtTime(0,0);
+ master.gain.linearRampToValueAtTime(1,Math.min(.035,duration*.17));
+ master.gain.setValueAtTime(1,duration-Math.min(.43,duration*.33));
+ master.gain.linearRampToValueAtTime(.0001,duration);
+ const mix={now:0,ctx,rand,loops:{},out:ctx.createGain(),wet:ctx.createGain(),
+    texture:ctx.createBuffer(1,hz*3,hz),weather:makeWeather(seed===1225?'2026-12-25':'flight/'+seed)};
+ mix.output=new Proxy(ctx,{get(host,k){
+    if(k==='currentTime')return mix.now;
+    if(k==='state')return 'running';
+    const v=Reflect.get(host,k,host);
+    return typeof v==='function'?v.bind(host):v;
+ }});
+ mix.out.gain.value=.98;mix.out.connect(compressor);
+ const ir=ctx.createBuffer(2,Math.round(hz*2.6),hz),cv=ctx.createConvolver();
+ for(let c=0;c<2;c++){
+    const a=ir.getChannelData(c);
+    for(let i=0;i<a.length;i++)a[i]=(rand()*2-1)*(1-i/a.length)**3.2*Math.min(1,i/980);
+ }
+ cv.buffer=ir;cv.connect(compressor);mix.wet.gain.value=.48;mix.wet.connect(cv);
+ const data=mix.texture.getChannelData(0);
+ for(let i=0;i<data.length;i++)data[i]=rand()*2-1;
+ function bed(name,type,hz,q,high){
+    const s=ctx.createBufferSource(),g=ctx.createGain();
+    s.buffer=mix.texture;s.loop=true;g.gain.value=0;
+    const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=hz;f.Q.value=q;s.connect(f);
+    if(high){
+       const h=ctx.createBiquadFilter();h.type='lowpass';h.frequency.value=high;h.Q.value=.2;
+       f.connect(h);h.connect(g);
+    }else f.connect(g);
+    g.connect(mix.out);s.start(0,rand()*1.87);
+    mix.loops[name]={s,g:g.gain,f:[f]};
+ }
+ bed('wind','bandpass',380,.7,900);
+ bed('hiss','bandpass',1500,1.4);
+ bed('rain','highpass',1500,.2,7500);
+ return mix;
+}
+function onSoundStage(mix,batch){
+ const previous={AC,OUT,WET,noiseBuf,muted,WX,soundScatter},loops={...LOOP};
+ try{
+    AC=mix.output;OUT=mix.out;WET=mix.wet;noiseBuf=mix.texture;
+    muted=false;WX=mix.weather;soundScatter=mix.rand;
+    for(const k in LOOP)delete LOOP[k];
+    Object.assign(LOOP,mix.loops);
+    batch();
+ }finally{
+    ({AC,OUT,WET,noiseBuf,muted,WX,soundScatter}=previous);
+    for(const k in LOOP)delete LOOP[k];
+    Object.assign(LOOP,loops);
+ }
+}
+async function filmMix(job,d,min,max,samples){
+ const mix=printStudio(samples,d.last.seed);
+ const book=d.book;
+ const q=seekChase(book,Math.max(0,min)),s={q,bar:0,beat:0,mark:q.id,soundAt:0};
+ for(let tick=min;tick<=max;){
+    checkPrint(job);
+    const end=Math.min(tick+840,max+1);
+    onSoundStage(mix,()=>{
+       while(tick<end){
+          mix.now=(tick-min)/120;
+          if(tick===FILM_FIRST)ravelCall(.86);
+          if(tick>=0&&tick<=book.end&&tick>q.tick){
+             const k=q.tick;
+             squallStep(q,chaseHand(book.entries[Math.floor(k/stormTake)].hands[k%stormTake]));
+          }
+          const part=tick<0?'arrival':tick<=book.end?'chase':'free';
+          if(s.part!==part){s.beat=0;s.soundAt=0;s.part=part;}
+          s.time=part==='arrival'?(tick-FILM_FIRST)/120:part==='chase'?tick/120:(tick-book.end)/120;
+          if(part==='chase')squallSound(s);
+          else stormMusic(s);
+          tick++;
+       }
+    });
+    if(tick<=max)await printBreath(job);
+ }
+ checkPrint(job);
+ const sound=await mix.ctx.startRendering();
+ checkPrint(job);
+ const a=sound.getChannelData(0),b=sound.getChannelData(1);
+ masterFilm(a,b);
+ return sound;
 }
 
 
@@ -17124,6 +18162,79 @@ function duelSound(state,dt){
    paperVoice([1,5,2][d.index],degree,at,pace*3.1,.038,.27);
    if(d.b.phase)paperVoice(4,degree-3,at+.045,pace*3,.028,-.23);
  }
+}
+
+/* Stereo master for the game's own offline 48 kHz mix. Measure every
+   tenth of a second after a K-weighting shelf and rumble filter. Pool
+   overlapping windows, ignoring background silence. Keep the same gain
+   on both sides of the image, even during a loud pan. */
+function filmEnergy(left,right){
+ const hop=4800,n=left.length,blocks=new Float64Array(Math.ceil(n/hop));
+ for(const data of [left,right]){
+    let a=0,b=0,c=0,d=0;
+    for(let j=0;j<blocks.length;j++){
+       const stop=Math.min((j+1)*hop,n);
+       let sum=0;
+       for(let i=j*hop;i<stop;i++){
+          const v=data[i]-(-1.69065929318241*a+.73248077421585*b);
+          const x=1.53512485958697*v-2.69169618940638*a+1.19839281085285*b;
+          b=a;a=v;
+          const y=x+1.99004745483398*c-.99007225036621*d;
+          const sample=y-2*c+d;
+          d=c;c=y;
+          sum+=sample*sample;
+       }
+       blocks[j]+=sum;
+    }
+ }
+ const windows=[];
+ if(n<4*hop){
+    windows.push(blocks.reduce((sum,v)=>sum+v,0)/Math.max(1,n));
+ }else{
+    for(let i=3;i<Math.floor(n/hop);i++){
+       windows.push((blocks[i-3]+blocks[i-2]+blocks[i-1]+blocks[i])/(hop*4));
+    }
+ }
+ function mean(floor){
+    let sum=0,count=0;
+    for(const e of windows)if(e>floor){sum+=e;count++;}
+    return count?sum/count:0;
+ }
+ const minimum=1.1725e-7;
+ const energy=mean(Math.max(minimum,mean(minimum)*.1));
+ return energy>0?10*Math.log10(energy)-.691:-Infinity;
+}
+function masterFilm(left,right,target=-17.8){
+ const level=filmEnergy(left,right);
+ const gain=Number.isFinite(level)?clamp(10**((target-level)/20),.1,12):1;
+ // Two-millisecond blocks. Look ahead ten milliseconds for an attack,
+ // then release over the next fraction of a second. Both edges of each
+ // interpolation stay under the block ceiling.
+ const hop=96,n=left.length,m=Math.ceil(n/hop),need=new Float64Array(m+1);
+ for(let j=0;j<m;j++){
+    const stop=Math.min((j+1)*hop,n);
+    let peak=0;
+    for(let i=j*hop;i<stop;i++)peak=Math.max(peak,Math.abs(left[i]),Math.abs(right[i]));
+    need[j]=Math.min(gain,.785/Math.max(peak,1e-7));
+ }
+ need[m]=gain;
+ for(let j=0;j<m;j++){
+    const g=need[j];
+    if(g>=gain)continue;
+    for(let k=1;k<=5&&j>=k;k++)need[j-k]=Math.min(need[j-k],g+(gain-g)*k/6);
+ }
+ const release=1-Math.exp(-.002/.084);
+ let a=need[0];
+ for(let j=0;j<m;j++){
+    const b=Math.min(need[j],need[j+1],a+(gain-a)*release);
+    const stop=Math.min((j+1)*hop,n);
+    for(let i=j*hop;i<stop;i++){
+       const g=a+(b-a)*(i-j*hop)/hop;
+       left[i]*=g;right[i]*=g;
+    }
+    a=b;
+ }
+ return level;
 }
 
 /* The ray sings through the island's existing reed and glass voices.
@@ -19688,7 +20799,7 @@ function stormPicture(q,lens={}){
  ray.arrange(q,r,t,free);
  stormScene.pilot(q,t,lens);
  stormScene.wind(q,t,lens);
- stormScene.warning(q,lens.combat!==false&&!lens.eye);
+ stormScene.warning(q,lens.combat!==false&&(!lens.eye||lens.plane));
  stormScene.stays(q,r,t,lens.clearT||0);
  stormScene.fx(q,r,t,lens);
  stormScene.guide(q,t,lens);
@@ -23086,10 +24197,21 @@ function stormGuide(parent){
  }
  return (q,t,lens)=>{
     s.clear();
-    if(!lens.eye&&lens.combat!==false&&!q.between&&!q.outcome){
+    if((!lens.eye||lens.plane)&&lens.combat!==false&&!q.between&&!q.outcome){
        const p=q.p,x=p.x,y=p.y;
        const k=lerp(1.54,1,ss(320,786,Math.min(innerWidth,innerHeight)));
        const fore=lens.sight;
+       if(lens.ghost){
+          let a=p;
+          for(const b of lens.ghost){
+             if(b.tick<=q.tick)continue;
+             const hue=b.hit?0xff8974:b.turn?0xfffbef:0xffba51;
+             s.line(a.x,a.y,0,b.x,b.y,0,.069,.066,0x5f2916,.69);
+             s.line(a.x,a.y,0,b.x,b.y,0,.037,.037,hue,.92);
+             s.star(b.x,b.y,0,.036*k,.136*k,hue,.92);
+             a=b;
+          }
+       }
        if(fore)onCourse(p,t,fore,k);
        edgeLine(Math.sign(x)*(STORM_X+.376),y,0,1,ss(STORM_X-3,STORM_X,Math.abs(x)));
        edgeLine(x,Math.sign(y)*(STORM_Y+.376),1,0,ss(STORM_Y-2.1,STORM_Y,Math.abs(y)));
@@ -23894,7 +25016,7 @@ function legacyAdventure(){
  return validRecord(record)&&record.v===1&&!record.S.done?record:null;
 }
 function saveRun(){
- if(!isAdventure()||mode==='title')return;
+ if(!isAdventure()||mode==='title'||mode==='cinema'||squallRun?.practice)return;
  saveT=0;lastSaved=saveDesk.write(snapshot());
  if(!lastSaved){
    setText('storageWarning',saveDesk.conflict?'Another tab saved. Keep this tab open or download your journey in Settings.':'Progress is in this tab only. Download a copy in Settings.');
@@ -25699,14 +26821,14 @@ function rayInstructions(){
  return `<p class="rayBrief">${padUI?'':touchUI?'Drag to steer. ':'Arrows also steer. '}Dodge red marks. Catch a star or roll at the last moment. Fire a star arrow to clear incoming attacks.</p>`;
 }
 function stampFlight(s){
- const {score:o,level}=s.q,rewound=s.book.cuts>0;
- const old=journal.ray?.best[level];
+ const {score:o,level}=s.q,rewound=!s.practice&&s.book.cuts>0;
+ const old=!s.practice&&journal.ray?.best[level];
  const speed=s.score?.faster?(s.score.old?'New best':'Best time'):rewound?'Rewound':'Flight time';
  return `<div class="rayResult">
     <div><b>${fmtRace(s.q.real)}</b><span>${speed}</span></div>
     <div><b>${o.perfect}</b><span>Perfect rolls</span></div>
     <div><b>${o.specials}</b><span>Star arrows</span></div>
-    </div><p class="raySmall">${s.q.rules.name}${old?' · Best '+fmtRace(old):''}${s.q.won&&!o.harm&&!rewound?' · Untouched':''}${rewound?' · Practice time':''}</p>`;
+    </div><p class="raySmall">${s.q.rules.name}${s.practice?' · Film take':''}${old?' · Best '+fmtRace(old):''}${s.q.won&&!o.harm&&!rewound?' · Untouched':''}${rewound?' · Practice time':''}</p>`;
 }
 function rayDifficulty(s){
  return `<div class="raySettings">
@@ -25736,10 +26858,12 @@ function rayPaper(s,focus=true){
  const q=s.q,ready=s.part==='ready',won=s.part==='result',lost=s.part==='loss',paused=s.part==='pause';
  const title=ready?'Ravel':won?'Unbound':lost?'Torn wing':'Flight paused';
  const top=ready?'The Threadstorm':won?'Ravel is free':lost?squallCalls[q.score.last]?.[0]||'The Threadstorm':q.rules.name+' · '+fmtRace(q.real);
- const button=ready?'Take flight':paused?'Resume':won?'Back to the island':'Rewind 4 seconds';
+ const screen=!!s.practice,cuttable=!!s.book.end&&!s.book.start;
+ const button=ready?'Take flight':paused?'Resume':won?(screen?'Back to film':'Back to the island'):'Rewind 4 seconds';
  const verb=ready?'start':paused?'resume':won?'leave':'rewind';
  const gift=`${padUI?'Press B':touchUI?'Tap Roll':'Press Z'} while gliding to roll into a burst of speed.`;
  const copy=ready?'Cut the three red cords with your threadbow. Set the night ray free.':
+    won&&screen?'You changed the ending. Use this take to edit your flight, or return to the original.':
     won?(s.score?.first?'Barrel roll learned. ':'')+gift:
     lost?(squallCalls[q.score.last]?.[1]||'Watch the red marks')+'. Rewind to keep going. Only uninterrupted flights set a best time.':
     'Keep the seal on your bag clear of red marks. Wind Sight can show a safe turn.';
@@ -25752,9 +26876,10 @@ function rayPaper(s,focus=true){
     ${extra}
     <button class="rayStart" data-ray="${verb}">${button}<span aria-hidden="true">→</span></button>
     <div class="rayFoot">${(lost||won||paused&&s.book.end)?'<button data-ray="review">Review flight</button>':''}
-     ${!ready?'<button data-ray="retry">'+(won?'Rematch':'Restart')+'</button>':''}
-     ${!won?'<button data-ray="leave">Back to island</button>':''}
-     ${ready||won?'<button data-ray="list">All duels</button>':''}
+     ${cuttable?'<button data-ray="camera">'+(screen?'Use this take':'Make film')+'</button>':''}
+     ${!ready?'<button data-ray="retry">'+(screen?'Retake':won?'Rematch':'Restart')+'</button>':''}
+     ${!won?'<button data-ray="leave">'+(screen?'Back to film':'Back to island')+'</button>':''}
+     ${(ready||won)&&!screen?'<button data-ray="list">All duels</button>':''}
     </div>`;
  showRayLevel();
  if(focus){
@@ -26564,7 +27689,7 @@ bindFlightLook(renderer.domElement);
 /* The title, journey, film, trial and pause screens share one renderer.
    Only the play state advances the simulation or the race clock. */
 const show=(id,on)=>{$(id).hidden=!on;};
-const screens={squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
+const screens={cinema:'filmRoom',squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
 let pausedAt=0,filmT=0,filmStart=0,mapT=0,afterDark=0,filmMusic=false,recordMessage='';
 let photoOrigin='play',photoCam;
 const isFilm=()=>mode==='ignite'||mode==='festival'||mode==='delivery';
@@ -26982,6 +28107,225 @@ callPrints.set('rook',{
  introTime:4.61,outroTime:5.83
 });
 
+/* The cinema only borrows the renderer. The film, any practice attempt
+   and the original adventure flight have independent clocks. */
+let filmRoom=null;
+const FILM_FIRST=-Math.round(120*stormFilmIn),FILM_TAIL=Math.round(120*stormFilmOut);
+const cinemaSpeeds=[1,.5,.25,1.5];
+function newCinema(piece,source,previous=null,host=null){
+ const {book,edit,shutter}=piece;
+ const {beats,q}=readClips(book);
+ const d={
+   book,beats,last:q,rack:filmRack(edit,book.end),source,previous,host,
+   head:shutter,carry:0,play:false,editing:false,dirty:true,repaint:true,
+   trace:false,speed:0,nav:0,shot:-1,awake:0,hover:false,drag:null,
+   sound:null,future:null,info:0,notice:null,printing:false,stamp:null,
+   sight:true,forecast:null,nextForecast:0
+ };
+ return d;
+}
+function filmRange(d){
+ const e=d.rack.current;
+ const full=!e.start&&e.stop===d.book.end;
+ return {min:full?FILM_FIRST:e.start,max:full&&d.last.won?d.book.end+FILM_TAIL:e.stop};
+}
+function filmAt(d){return clamp(Math.round(d.head),0,d.book.end);}
+function filmTime(tick,precise=false){
+ const t=Math.max(0,Math.floor(tick));
+ const row=n=>String(n).padStart(2,'0');
+ return Math.floor(t/7200)+':'+row(Math.floor(t/120)%60)+(precise?'.'+row(Math.floor(t*5/6)%100):'');
+}
+function filmNote(message){
+ const d=filmRoom;if(!d)return;
+ clearTimeout(d.notice);
+ setText('filmNote',message);show('filmNote',true);
+ d.notice=setTimeout(()=>{if(d===filmRoom)show('filmNote',false);},2860);
+}
+function openMatinee(){
+ if(mode!=='title')return;
+ startSound();
+ const d=newCinema(unrollFilm(firstMatinee),'matinee');
+ d.head=FILM_FIRST;d.play=true;
+ openCinema(d,false);
+ ravelCall(.86);
+}
+function openCinema(d,editing){
+ filmRoom=d;
+ silenceWeather();clearHands();squallRun=null;camera.clearViewOffset();
+ switchTo('cinema');
+ show('filmNote',false);show('filmDrop',false);
+ const {start,stop}=d.rack.current;
+ const cover=d.source==='shared'&&!d.opened&&(d.head<start||d.head>stop);
+ d.opened=true;
+ filmDisplay(editing||cover);
+ if(cover)filmNote('This frame is outside the trim. Play to see the cut.');
+ if(AC&&!document.hidden)AC.resume();
+}
+function editMyFlight(s){
+ if(!s||s.book.start||!s.book.end||s!==squallRun)return;
+ const fork=s.practice&&filmRoom;
+ const host=fork?fork.host:s;
+ const {beats}=readClips(s.book);
+ const edit=fork?joinEdit(fork.rack.current,s.practice.pivot,beats,s.book.end):flightEdit(beats,s.book.end);
+ const shutter=fork?Math.min(s.book.end,s.practice.pivot):Math.max(0,s.book.end-320);
+ const d=newCinema({book:s.book,edit,shutter},'own',fork||null,host);
+ if(fork)limitTakes(d);
+ openCinema(d,true);saveCutSoon(d);
+}
+function limitTakes(d){
+ // Retain the three prior drafts plus the return to the source fight.
+ if(d.previous?.previous?.previous)d.previous.previous.previous.previous=null;
+}
+function holdCinema(damage=false){
+ const d=filmRoom;if(!d||mode!=='cinema')return;
+ if(damage&&d.job)d.job.cancel=true;
+ if(d.play)silenceWeather();
+ d.play=false;d.carry=0;d.dirty=true;d.drag=null;
+ filmAwake(d);
+}
+function filmDisplay(editing){
+ const d=filmRoom;if(!d)return;
+ const {min,max}=filmRange(d);
+ if(editing){
+    d.trace=false;d.speed=0;
+    holdCinema();
+    d.head=filmAt(d);
+ }else d.head=clamp(d.head,min,max);
+ d.editing=editing;d.drag=null;d.hover=false;d.follow=null;
+ $('showTrace').setAttribute('aria-pressed',String(d.trace));
+ setText('showSpeed',cinemaSpeeds[d.speed]+'×');setText('frameToast','');
+ d.repaint=d.dirty=true;d.shot=-1;d.sound=null;d.future=null;
+ show('cutting',editing);show('screening',!editing);
+ show('savedCut',!!d.saved);
+ if(d.saved)setText('savedCut',d.saved);
+ document.body.classList.toggle('cutting',editing);
+ $('showScrub').min=min;$('showScrub').max=max;$('cutScrub').max=d.book.end;
+ const points=[0,...d.beats.filter(a=>a.what==='part').map(a=>a.tick)];
+ $('showStars').innerHTML=points.filter(t=>t>min&&t<max).map(t=>
+    `<i style="left:${100*(t-min)/(max-min)}%"></i>`).join('');
+ $('screening').classList.toggle('fromFile',d.source==='shared');
+ $('showBack').querySelector('span').textContent=d.previous?'Original':d.host?'Flight':'Back';
+ filmAwake(d,d.play&&d.head<0?0:3.12);
+ filmLayout();fit();
+ canvas.focus({preventScroll:true});pace.mode='';
+ cinemaFrame(0);
+}
+function cinemaBack(){
+ const d=filmRoom;if(!d||d.job)return;
+ holdCinema();silenceWeather();
+ if(d.editing){filmDisplay(false);return;}
+ clearTimeout(d.notice);finishDraft(d);
+ if(d.previous){openCinema(d.previous,d.previous.editing);return;}
+ camera.clearViewOffset();clearHands();
+ if(location.hash==='#film'||location.hash.startsWith('#film=')){
+    try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+ }
+ if(stormScene)stormScene.group.visible=false;
+ filmRoom=null;
+ if(d.host){
+    const s=squallRun=d.host;
+    switchTo('squall');rayPanels(s);s.dirty=true;
+    if(AC&&s.part==='pause')AC.suspend();
+    squallFrame(0,true);
+ }else{
+    switchTo('title');refreshTitle();
+    coverCamera(titleT);draw(0);
+    if(padUI)padFocus($('matinee'));
+ }
+}
+function takeCinema(at){
+ const d=filmRoom;if(!d||d.printing)return;
+ let tick=Number.isFinite(at)?at:filmAt(d);
+ if(tick===d.book.end&&d.last.outcome)tick=Math.max(0,tick-600);
+ const cut=clipFlight(d.book,tick);
+ if(!cut||cut.q.outcome)return;
+ holdCinema();startSound();clearHands();
+ document.body.classList.remove('cutting');
+ const q=cut.q,s=squallRun=flightSession(q.level,q.seed,d.trace||q.level===0);
+ s.q=q;s.book=cut.book;
+ s.mark=q.id;s.bar=Math.floor(q.real*2.9);
+ s.practice={pivot:q.tick,firstCut:s.book.cuts};s.lead=1.61;
+ stormLayer(s,'chase');fit();squallFrame(0,true);
+}
+function returnToCinema(s){
+ if(!s?.practice||!filmRoom)return;
+ emptyJet(s);clearHands();
+ openCinema(filmRoom,filmRoom.editing);
+}
+function playCinema(){
+ const d=filmRoom;if(!d||d.printing)return;
+ if(d.play){holdCinema();cinemaFrame(0);return;}
+ startSound();
+ const {start,stop}=d.rack.current;
+ const {min,max}=d.editing?{min:start,max:stop}:filmRange(d);
+ if(d.head>=max||d.head<min)d.head=min;
+ d.play=true;d.sound=null;d.carry=0;d.dirty=true;
+ filmAwake(d,1.65);
+ cinemaFrame(0);
+}
+function filmSeek(n){
+ const d=filmRoom;if(!d||d.printing||!Number.isFinite(n))return;
+ const {min,max}=d.editing?{min:0,max:d.book.end}:filmRange(d);
+ holdCinema();
+ d.head=clamp(Math.round(n),min,max);
+ d.carry=0;d.future=d.sound=d.forecast=null;
+ d.dirty=true;
+ cinemaFrame(0);
+}
+function nextMoment(d){
+ const list=[0,...d.beats.filter(a=>a.what==='part').map(b=>b.tick+65),d.book.end];
+ filmSeek(list.find(t=>t>d.head+35)??filmRange(d).max);
+}
+function filmSample(d,at,trace=false){
+ const end=d.book.end,n=clamp(Math.round(at),0,end);
+ const q=seekChase(d.book,n);
+ let lens,part='chase',time=n/120;
+ if(at<0){
+    part='arrival';time=(at-FILM_FIRST)/120;
+    lens=enterTempest(q,time);
+ }else if(at>end){
+    part='free';time=(at-end)/120;
+    const fade=sat(1-time*1.92);
+    q.shine*=fade;q.fierce*=fade;q.hit*=fade;
+    lens=leaveTempest(q,time);
+ }else{
+    lens=trace?{plane:true,route:true}:filmLens(q,d.rack.current.cuts,camera.aspect,CALM);
+    if(lens.route)lens.sight=stormForecast(d,q,true);
+    if(trace)lens.ghost=cinemaGhost(d,q);
+ }
+ return {q,lens,part,time};
+}
+function cinemaSound(d,frame){
+ const {q,part,time}=frame;
+ if(!d.sound||d.sound.part!==part){
+    d.sound={q,part,time,bar:0,beat:0,soundAt:0,mark:q.id,alarm:-1};
+ }
+ const s=d.sound;s.q=q;s.time=time;
+ if(part==='chase')squallSound(s);
+ else stormMusic(s);
+}
+function cinemaFrame(dt){
+ const d=filmRoom;
+ if(!d||d.printing||noPicture||mode!=='cinema')return;
+ if(!d.play&&!d.dirty&&!d.repaint)return;
+ if(d.play){
+    const stop=d.editing?d.rack.current.stop:filmRange(d).max;
+    d.carry+=dt*120*(d.editing?1:cinemaSpeeds[d.speed]);
+    const more=Math.floor(d.carry);d.carry-=more;
+    d.head=Math.min(stop,d.head+more);
+    if(d.head>=stop)holdCinema();
+ }
+ d.dirty=false;
+ const shot=filmSample(d,d.head,!d.editing&&d.trace);
+ d.stamp=shot;
+ if(d.play)cinemaSound(d,shot);
+ stormPicture(shot.q,shot.lens);
+ if(d.editing)updateCut(d);
+ else updateScreening(d,shot);
+ d.repaint=false;
+}
+$('matinee').onclick=openMatinee;
+
 
 /* A duel borrows the stage and the controls. The island, its inventory,
    weather, camera and ascent clock remain intact until the courier returns. */
@@ -27203,6 +28547,567 @@ for(const button of strikeButtons){
    letStrikeGo(e.pointerId);button.classList.remove('dn');
  });
 }
+
+/* A cinema print is still a normal PNG. The small stamp identifies
+   files that carry a playable cut when the original file is preserved. */
+function labelNegative(g,d,tick){
+ const {cuts,start,stop}=d.rack.current;
+ const w=g.canvas.width,h=g.canvas.height;
+ g.save();g.scale(w/1920,h/1080);
+ const shade=g.createLinearGradient(0,679,0,1080);
+ shade.addColorStop(0,'#09172a00');shade.addColorStop(.56,'#091b3689');shade.addColorStop(1,'#041828ed');
+ g.fillStyle=shade;g.fillRect(0,676,1920,404);
+ g.shadowColor='#0917249d';g.shadowBlur=8;
+ g.fillStyle='#ffe398';g.font='700 23px Body,system-ui';g.letterSpacing='5px';
+ g.fillText('D E C K L E     /     THE LAST LIGHT',85,837);
+ g.font='600 100px Deck,Georgia,serif';g.letterSpacing='-4px';g.fillStyle='#fff8df';
+ g.fillText('The Threadstorm',80,938);
+ const i=shotIndex(cuts,tick);
+ g.font='500 26px Body,system-ui';g.letterSpacing='.6px';g.fillStyle='#ffe6ad';
+ g.fillText(d.last.rules.name+'    /    '+filmTime(stop-start,true)+'    /    Shot '+(i+1)+' of '+cuts.length,86,997);
+ g.translate(1725,891);g.rotate(-.132);
+ g.strokeStyle='#fff3d6';g.fillStyle='#fff3d6';
+ for(const r of [97,89,59]){
+    g.beginPath();g.arc(0,0,r,0,TAU);g.lineWidth=r===97?3:1.4;g.stroke();
+ }
+ g.font='700 18px Body,system-ui';g.textAlign='center';g.letterSpacing='0px';
+ function around(line,sign,arc){
+    for(const [j,letter] of [...line].entries()){
+       g.save();
+       g.rotate(sign*arc*(j/(line.length-1)-.5)+(sign===1?0:Math.PI));
+       g.translate(0,-74);if(sign===-1)g.rotate(Math.PI);
+       g.fillText(letter,0,6);g.restore();
+    }
+ }
+ around('PLAYABLE',1,1.808);around('FILM',-1,.84);
+ for(const x of [-74,74]){
+    g.save();g.translate(x,0);g.rotate(.7854);g.fillRect(-5,-5,10,10);g.restore();
+ }
+ g.beginPath();g.moveTo(-13,-30);g.lineTo(34,0);g.lineTo(-13,30);g.closePath();g.fill();g.restore();
+}
+async function printNegative(d){
+ const tick=filmAt(d),tape=packFilm(d.book,d.rack.current,tick);
+ const work=document.createElement('canvas');
+ work.width=1920;work.height=1080;
+ const g=work.getContext('2d',{alpha:false});
+ try{
+    d.printing=true;filmSizeOn(1920,1080);
+    exposeFrame({...d,nextForecast:0,forecast:null,future:null},tick);
+    g.drawImage(canvas,0,0,1920,1080);
+    labelNegative(g,d,tick);
+ }finally{filmSizeOff(d);}
+ const image=await new Promise(resolve=>work.toBlob(resolve,'image/png'));
+ work.width=work.height=1;
+ if(!image||image.size+tape.length+12>cardPngLimit)throw Error('Cover too large');
+ const signed=stampPng(new Uint8Array(await image.arrayBuffer()),tape);
+ if(!readFilmPng(signed))throw Error('Could not check the cover');
+ return new Blob([signed],{type:'image/png'});
+}
+
+/* Keep the editor in 120 Hz time. Draw only what changes. The print
+   itself always uses the full selected frame, without these controls. */
+const shotColors=['#327875','#416280','#8f574f','#786593','#95652f','#93614b','#427083','#36636b','#357d68'];
+const knobLabels={pan:'Turn',tilt:'Tilt',zoom:'Zoom',roll:'Bank'};
+function drawCutLine(d){
+ const paper=$('cutPaper'),g=paper.getContext('2d');
+ const width=paper.clientWidth,height=paper.clientHeight;
+ if(width<12||height<12)return;
+ const ratio=Math.min(2.25,devicePixelRatio||1);
+ paper.width=Math.round(width*ratio);paper.height=Math.round(height*ratio);
+ g.scale(ratio,ratio);
+ const x=t=>t*width/d.book.end;
+ const {cuts,start,stop}=d.rack.current;
+ const wide=width>600&&height>35;
+ g.font='600 '+(wide?12:11)+'px Body, system-ui';
+ g.textAlign='center';g.textBaseline='middle';
+ g.fillStyle='#081721';g.fillRect(0,0,width,height);
+ const bars=height>35?6:3,band=height-bars*2;
+ for(let i=0;i<cuts.length;i++){
+    const a=cuts[i],left=x(a.tick),right=x(cuts[i+1]?.tick??d.book.end);
+    const w=right-left;
+    if(w<=.25)continue;
+    g.save();g.beginPath();g.rect(left,0,Math.max(.25,w-1.4),height);g.clip();
+    g.fillStyle=shotColors[a.lens];g.fillRect(left,0,w,height);
+    if(a.move){
+       g.fillStyle='#ffe6a929';g.beginPath();
+       g.moveTo(left-w*.42,0);g.lineTo(left+w*.21,height);g.lineTo(left+w*.44,height);g.lineTo(left-w*.19,0);g.fill();
+    }
+    const k=i===d.shot;
+    const text=lensNames[a.lens];
+    g.fillStyle=k?'#ffdf99':'#fff3de';
+    if(w>17)g.fillText(g.measureText(text).width+13<w?text:i+1,left+w*.5,bars+band*.5);
+    if(k){
+       g.strokeStyle='#ffdb90';g.lineWidth=2;g.strokeRect(left+1,1,w-3,height-2);
+    }
+    g.restore();
+ }
+ if(height>31){
+    g.fillStyle='#10222ec7';
+    for(let i=2;i<width-3;i+=10){
+       g.fillRect(i,2,5,2.1);g.fillRect(i,height-4.1,5,2.1);
+    }
+ }
+ for(const b of d.beats){
+    if(!['part','perfect','tear'].includes(b.what))continue;
+    g.fillStyle=b.what==='part'?'#ffdc89':b.what==='perfect'?'#83f8e1':'#ff6850';
+    g.save();g.translate(x(b.tick),height-4);g.rotate(Math.PI*.25);g.fillRect(-3,-3,6,6);g.restore();
+ }
+ g.fillStyle='#07131cd9';
+ if(start>0)g.fillRect(0,0,x(start),height);
+ if(stop<d.book.end)g.fillRect(x(stop),0,width-x(stop),height);
+ g.fillStyle='#ffdc8c';g.fillRect(x(start),0,2,height);g.fillRect(x(stop)-2,0,2,height);
+}
+function flashCut(s){
+ const d=filmRoom;
+ clearTimeout(d.flash);setText('frameToast',s);
+ d.flash=setTimeout(()=>{if(filmRoom===d)setText('frameToast','');},1350);
+}
+function updateCut(d){
+ const t=filmAt(d),r=d.rack,e=r.current;
+ const index=shotIndex(e.cuts,t),a=e.cuts[index],b=e.cuts[index+1];
+ const time=filmTime(t,true);
+ setText('frameLabel',time+' / '+filmTime(d.book.end,true));
+ $('cutScrub').value=t;
+ $('cutScrub').setAttribute('aria-valuetext',time+' · tick '+t);
+ $('cutNeedle').style.left='calc('+100*t/d.book.end+'% - 1px)';
+ setReelIcon('cutPlay',d.play?'iHold':'iPlay',d.play?'Pause film':'Play film');
+ $('cutPrev').disabled=t===0;$('cutNext').disabled=t===d.book.end;
+ $('cutSplit').disabled=t===a.tick||t===d.book.end||e.cuts.length>=cutLimit;
+ $('markStart').disabled=t>=e.stop||t===e.start;
+ $('markEnd').disabled=t<=e.start||t===e.stop;
+ if(!d.repaint&&index===d.shot)return;
+ d.shot=index;
+ setText('shotLabel','Shot '+(index+1)+' / '+e.cuts.length);
+ setText('trimSpan',filmTime(e.stop-e.start,true));
+ $('trimSpan').title=filmTime(e.start,true)+' – '+filmTime(e.stop,true);
+ $('clearTrim').disabled=e.start===0&&e.stop===d.book.end;
+ $('shotLens').value=a.lens;
+ $('shotMove').disabled=!index;
+ $('shotMove').setAttribute('aria-pressed',String(a.move));
+ $('cutRemove').disabled=!index;
+ $('cutUndo').disabled=!r.undo.length;$('cutRedo').disabled=!r.redo.length;
+ for(const k in frameKnobs){
+    $('knob-'+k).value=a[k];
+    setText('number-'+k,a[k]+(k==='zoom'?'%':'°'));
+ }
+ setText('shotHint',b?.move?'This camera glides into the next shot.':a.move?'Ease in from the previous angle. Use the timeline to see the move.':'Drag the picture to turn the camera. Scroll to zoom.');
+ drawCutLine(d);
+}
+function cutCommand(after,carry=false){
+ const d=filmRoom;if(!d||d.printing)return false;
+ holdCinema();const r=d.rack;
+ const changed=typeof after==='string'?r.back(after==='redo'):r.set(after,carry);
+ if(!changed)return false;
+ d.repaint=d.dirty=true;d.forecast=null;
+ saveCutSoon(d);cinemaFrame(0);return true;
+}
+function cutFocus(){
+ const d=filmRoom,e=d.rack.current,t=filmAt(d),i=shotIndex(e.cuts,t);
+ return {d,e,t,i,c:e.cuts[i]};
+}
+function setCameraKnobs(patch,carry=false){
+ const {e,t}=cutFocus();
+ return cutCommand(changeCut(e,t,patch),carry);
+}
+function selectCamera(lens){
+ const {i}=cutFocus();
+ setCameraKnobs({...shotAt(0,lens),tick:filmRoom.rack.current.cuts[i].tick,move:filmRoom.rack.current.cuts[i].move});
+}
+function cycleCamera(by){
+ const {c}=cutFocus();
+ selectCamera((c.lens+by+lensNames.length)%lensNames.length);
+}
+function stepCamera(by){
+ const {d,e,t,i,c}=cutFocus();
+ filmSeek(by>0?e.cuts[i+1]?.tick??d.book.end:t-c.tick>8?c.tick:e.cuts[i-1]?.tick??0);
+}
+function splitShot(){
+ const {d,e,t,c}=cutFocus();
+ if(t===d.book.end||t===c.tick||!cutCommand(changeCut(e,t,{},true)))return;
+ flashCut('Shot '+(d.shot+1)+'  ·  Choose an angle');
+}
+function mergeShot(){
+ const {e,t}=cutFocus();cutCommand(trimCut(e,t));
+}
+function markCinema(key){
+ const {e,t,d}=cutFocus();
+ const all=key==='clear';
+ if(cutCommand({...e,...(all?{start:0,stop:d.book.end}:{[key]:t})})){
+    flashCut(all?'Full flight':(key==='start'?'In  ·  ':'Out  ·  ')+filmTime(t,true));
+ }
+}
+function autoCinema(){
+ const {d,e}=cutFocus();
+ cutCommand({...e,cuts:flightEdit(d.beats,d.book.end).cuts});
+ flashCut('Cut to the action');
+}
+function dragLens(e){
+ const d=filmRoom;if(!d?.drag||d.drag.id!==e.pointerId)return;
+ const b=d.drag,turn=Math.round((b.x-e.clientX)*b.factor);
+ const up=Math.round((e.clientY-b.y)*b.factor);
+ if(!turn&&!up&&!b.moved)return;
+ const pan=clamp(b.pan+turn,-180,180),tilt=clamp(b.tilt+up,-68,68);
+ if(setCameraKnobs({pan,tilt},b.moved))b.moved=true;
+ d.drag=b;
+}
+$('cutStage').addEventListener('pointerdown',e=>{
+ if(e.button!==0||filmRoom.drag)return;
+ holdCinema();
+ const {d,c}=cutFocus();
+ const factor=Math.min(.84,175/Math.max(97,$('cutGlass').clientWidth));
+ d.drag={x:e.clientX,y:e.clientY,pan:c.pan,tilt:c.tilt,factor,id:e.pointerId,moved:false};
+ try{$('cutStage').setPointerCapture(e.pointerId);}catch{}
+});
+$('cutStage').addEventListener('pointermove',dragLens);
+for(const key of ['pointerup','pointercancel','lostpointercapture']){
+ $('cutStage').addEventListener(key,e=>{if(filmRoom?.drag?.id===e.pointerId)filmRoom.drag=null;});
+}
+$('cutStage').addEventListener('wheel',e=>{
+ e.preventDefault();
+ const {d,c}=cutFocus(),now=performance.now();
+ setCameraKnobs({zoom:clamp(c.zoom-Math.sign(e.deltaY)*4,50,210)},d.scrollAt>now&&d.scrollShot===c.tick);
+ d.scrollAt=now+220;d.scrollShot=c.tick;
+},{passive:false});
+$('shotKnobs').innerHTML=Object.keys(frameKnobs).map(k=>{
+ const {min,max}=frameKnobs[k];
+ return `<label>${knobLabels[k]}<output id="number-${k}"></output>
+    <input aria-label="${knobLabels[k]}" type="range" min="${min}" max="${max}" step="1" id="knob-${k}"></label>`;
+}).join('');
+for(const k in frameKnobs){
+ const node=$('knob-'+k);
+ let rolling=false;
+ node.oninput=()=>{setCameraKnobs({[k]:+node.value},rolling);rolling=true;};
+ node.onchange=node.onblur=node.onpointerdown=node.onpointercancel=()=>{rolling=false;};
+}
+$('shotLens').innerHTML=lensNames.map((name,i)=>`<option value="${i}">${name}</option>`).join('');
+$('shotLens').onchange=e=>selectCamera(+e.target.value);
+$('lensPrev').onclick=()=>cycleCamera(-1);
+$('lensNext').onclick=()=>cycleCamera(1);
+$('shotMove').onclick=()=>setCameraKnobs({move:!cutFocus().c.move});
+$('shotReset').onclick=()=>selectCamera(cutFocus().c.lens);
+$('cutScrub').oninput=e=>filmSeek(+e.target.value);
+$('cutUndo').onclick=()=>cutCommand('undo');
+$('cutRedo').onclick=()=>cutCommand('redo');
+$('cutSplit').onclick=splitShot;
+$('cutRemove').onclick=mergeShot;
+$('cutPrev').onclick=()=>stepCamera(-1);
+$('cutNext').onclick=()=>stepCamera(1);
+$('cutBack').onclick=cinemaBack;
+$('cutPlay').onclick=playCinema;
+$('cutTake').onclick=()=>takeCinema();
+$('cutAuto').onclick=autoCinema;
+$('markStart').onclick=()=>markCinema('start');
+$('markEnd').onclick=()=>markCinema('stop');
+$('clearTrim').onclick=()=>markCinema('clear');
+
+/* Export happens entirely on the device. Keep the original editing
+   decision list with both the movie and its cover. */
+let printDesk=null;
+function releasePrint(s){
+ if(!s)return;
+ for(const url of [s.movie,s.cover]){
+    if(url)setTimeout(()=>URL.revokeObjectURL(url),24000);
+ }
+}
+function closePrint(){
+ const s=printDesk;
+ if(!s)return;
+ if(s.d.job)s.d.job.cancel=true;
+ $('proofPlayer').pause();$('proofPlayer').removeAttribute('src');$('proofPlayer').load();
+ $('filmPoster').removeAttribute('src');
+ releasePrint(s);printDesk=null;
+}
+function dismissPrint(){
+ const s=printDesk;if(s?.d.job)s.d.job.cancel=true;
+ $('filmExchange').close();
+}
+function selectPrint(kind){
+ const s=printDesk;if(!s||s.d.job)return;
+ const video=kind==='mp4',index=+$('filmPreset').value;
+ const options=s.support[index],canSound=!!options?.audio;
+ const done=video&&s.movie;
+ s.kind=kind;
+ $('asMovie').setAttribute('aria-pressed',String(video));
+ $('asCover').setAttribute('aria-pressed',String(!video));
+ show('movieOptions',video);show('cancelMovie',false);
+ show('filmFormats',!done);show('newPrint',!!done);
+ show('filmProgress',false);
+ show('filmPoster',!done&&!!s.cover);show('proofPlayer',!!done&&!s.broken);
+ $('filmVoices').disabled=!canSound;
+ $('filmVoices').setAttribute('aria-pressed',String(canSound&&s.sound));
+ setText('filmVoices',canSound?s.sound?'Stereo on':'Stereo off':'Video only');
+ $('printNow').disabled=video?!options:!s.cover;
+ setText('printNow',done?'Save MP4':video?'Make MP4':'Save PNG');
+ const note=`${s.tape.length.toLocaleString()} bytes hold the flight and ${s.d.rack.current.cuts.length} camera shot${s.d.rack.current.cuts.length===1?'':'s'}.`;
+ let detail;
+ if(done){
+    detail=`${(s.size/1e6).toFixed(1)} MB  ·  ${s.frames} frames  ·  ${s.voice?'Stereo':'Silent'}`;
+ }else if(video){
+    const plan=planPrint(s.d,printSizes[index]);
+    const full=plan.min<0;
+    detail=`${filmTime(plan.frames*120/plan.rate,true)}  ·  ${full?'Includes the opening'+(s.d.last.won?' and ending':''):'Selected clip'}`;
+ }else detail='1920 × 1080   ·   '+note;
+ setText('filmDetail',detail);
+ setText('printStatus',done?'Drop this MP4 onto the Deckle title screen to play it.':video?
+    'Even a short clip carries the complete playable flight.':
+    (s.support.some(Boolean)?'':'MP4 encoding unavailable here. ')+'Keep the original PNG. A screenshot loses the flight.');
+}
+async function openPrint(){
+ const d=filmRoom;
+ if(!d||d.job||printDesk||mode!=='cinema')return;
+ holdCinema();finishDraft(d);
+ const s=printDesk={d,kind:'mp4',sound:true,movie:null,cover:null,support:[],
+    tape:packFilm(d.book,d.rack.current,filmAt(d))};
+ for(const k of ['filmPoster','proofPlayer','newPrint','filmFormats','printNow','cancelMovie'])show(k,false);
+ $('filmMeter').removeAttribute('value');
+ show('filmProgress',true);setText('filmCount','Preparing a cover…');
+ const hosted=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|\[::1\])/.test(location.hostname);
+ show('copyFilm',hosted&&s.tape.length<4350);
+ setText('printStatus','');setText('filmDetail','');
+ $('filmExchange').showModal();
+ try{
+    await document.fonts.ready;
+    if(s!==printDesk)return;
+    const [cover,options]=await Promise.all([printNegative(d),Promise.all(printSizes.map(filmOptions))]);
+    if(s!==printDesk)return;
+    s.cover=URL.createObjectURL(cover);s.support=options;
+    $('filmPoster').src=s.cover;
+    const menu=$('filmPreset');
+    for(let i=0;i<options.length;i++)menu.options[i].disabled=!options[i];
+    if(!options[+menu.value])menu.selectedIndex=Math.max(0,options.findIndex(Boolean));
+    $('asMovie').disabled=!options.some(Boolean);
+    show('printNow',true);
+    selectPrint(options.some(Boolean)?'mp4':'png');
+ }catch{
+    if(s!==printDesk)return;
+    show('filmProgress',false);
+    setText('printStatus','The cover could not be printed. Close this window and try another frame.');
+ }
+}
+function savePrint(s){
+ const link=document.createElement('a');
+ link.href=s.kind==='mp4'?s.movie:s.cover;
+ link.download='Deckle-Threadstorm-'+filmAt(s.d)+'.'+s.kind;
+ document.body.append(link);link.click();link.remove();
+ setText('printStatus','Look for '+link.download+' in your downloads.');
+}
+async function startPrint(){
+ const s=printDesk;if(!s||s.d.job)return;
+ if(s.kind==='png'||s.movie){savePrint(s);return;}
+ const d=s.d,job=d.job={room:d,cancel:false};
+ for(const k of ['printNow','filmFormats','copyFilm'])show(k,false);
+ show('filmProgress',true);$('filmMeter').removeAttribute('value');
+ show('cancelMovie',true);$('cancelMovie').disabled=false;
+ setText('filmCount','Preparing frames…');setText('printStatus','Keep this tab open. You can cancel at any time.');
+ const index=+$('filmPreset').value;
+ const voice=s.sound&&!!s.support[index]?.audio;
+ let last=-1,began=0,base=0;
+ function update(n,total){
+    if(printDesk!==s||job.cancel||n===last)return;
+    s.frames=total;last=n;
+    if(n>0)$('filmMeter').value=n*100/total;
+    if(!began&&n>=8){began=performance.now();base=n;}
+    const elapsed=(performance.now()-began)/1000;
+    const left=elapsed*(total-n)/Math.max(1,n-base);
+    const eta=began&&elapsed>2&&n>base+35&&n<total&&left<900?' · '+filmTime(Math.ceil(left)*120)+' left':'';
+    setText('filmCount',n?`${n} / ${total} frames${eta}`:'Mixing stereo sound…');
+ }
+ try{
+    const blob=await recordCinema(d,job,printSizes[index],voice,update);
+    if(s!==printDesk||job.cancel)return;
+    s.movie=URL.createObjectURL(blob);s.size=blob.size;s.voice=voice;
+    $('proofPlayer').src=s.movie;
+ }catch(e){
+    if(s===printDesk&&!job.cancel)s.failed=true;
+ }finally{
+    if(d.job===job)d.job=null;
+    if(s===printDesk){
+       show('printNow',true);selectPrint('mp4');
+       if(s.failed||job.cancel)setText('printStatus',job.cancel?'Cancelled. Your edit is safe.':
+          'This encoder stopped. Try a lower resolution, turn stereo off or save the PNG.');
+       s.failed=false;
+    }
+ }
+}
+$('proofPlayer').addEventListener('error',()=>{
+ const s=printDesk;if(!s?.movie||!$('proofPlayer').hasAttribute('src'))return;
+ s.broken=true;show('proofPlayer',false);show('filmPoster',true);
+ setText('printStatus','The browser cannot preview this MP4. You can still save it.');
+});
+$('filmExchange').addEventListener('close',closePrint);
+$('finishPrint').onclick=dismissPrint;
+$('cancelMovie').onclick=()=>{
+ const job=printDesk?.d.job;
+ if(!job)return;
+ job.cancel=true;$('cancelMovie').disabled=true;
+ setText('filmCount','Closing the encoder…');
+};
+$('showPack').onclick=$('cutPack').onclick=openPrint;
+$('printNow').onclick=startPrint;
+$('asMovie').onclick=()=>selectPrint('mp4');
+$('asCover').onclick=()=>selectPrint('png');
+$('filmPreset').onchange=()=>selectPrint('mp4');
+$('filmVoices').onclick=()=>{if(printDesk){printDesk.sound=!printDesk.sound;selectPrint('mp4');}};
+$('newPrint').onclick=()=>{
+ const s=printDesk;if(!s)return;
+ $('proofPlayer').pause();$('proofPlayer').removeAttribute('src');$('proofPlayer').load();
+ releasePrint({movie:s.movie});s.movie=null;s.broken=false;
+ selectPrint('png');
+};
+$('copyFilm').onclick=async()=>{
+ const s=printDesk;if(!s)return;
+ try{
+    await navigator.clipboard.writeText(location.origin+location.pathname+'#film='+filmCode(s.tape));
+    if(s===printDesk)setText('printStatus','Playable link copied. Share it with the same game edition.');
+ }catch{
+    if(s===printDesk)setText('printStatus','Could not copy here. The PNG and MP4 both carry the flight.');
+ }
+};
+
+function filmTransport(e){
+ const k=e.code,d=filmRoom,key=e.target;
+ if(k==='Escape'){cinemaBack();return true;}
+ if(key.tagName==='SELECT')return false;
+ if(['Enter','Space'].includes(k)&&key.tagName==='BUTTON'&&key.matches(':focus-visible'))return false;
+ if(key.tagName==='INPUT'&&!['cutScrub','showScrub'].includes(key.id)&&
+    ['Home','End','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k))return false;
+ const clip=d.editing?{min:0,max:d.book.end}:filmRange(d);
+ if(k==='Home')filmSeek(clip.min);
+ else if(k==='End')filmSeek(clip.max);
+ else if(k==='ArrowLeft'||k==='ArrowRight'){
+    filmSeek(d.head+(k==='ArrowLeft'?-1:1)*(e.shiftKey?1:30));
+ }else if(e.repeat)return ['Space','KeyP','KeyC','KeyS','KeyT','KeyX','KeyF','KeyJ'].includes(k);
+ else if(k==='Space'||k==='KeyP')playCinema();
+ else if(k==='KeyF'||k==='KeyJ')takeCinema();
+ else if(k==='KeyC')filmDisplay(!d.editing);
+ else if(k==='KeyM'){toggleAudio();d.dirty=true;}
+ else if(d.editing){
+    if(k==='KeyZ')cutCommand(e.shiftKey?'redo':'undo');
+    else if(k==='KeyY')cutCommand('redo');
+    else if(k==='KeyS')splitShot();
+    else if(k==='Backspace'||k==='Delete')mergeShot();
+    else if(k==='KeyI')markCinema('start');
+    else if(k==='KeyO')markCinema('stop');
+    else if(k==='BracketLeft'||k==='BracketRight')stepCamera(k==='BracketLeft'?-1:1);
+    else if(/^Digit[1-9]$/.test(k))selectCamera(Number(k.at(-1))-1);
+    else return false;
+ }else if(k==='KeyT')traceCinema();
+ else if(k==='KeyX')speedCinema();
+ else if(k==='ArrowUp'||k==='BracketRight')nextMoment(d);
+ else return false;
+ return true;
+}
+function cinemaKey(e){
+ const d=filmRoom;if(!d||d.printing)return;
+ const acted=filmTransport(e);
+ if(acted)e.preventDefault();
+ if(d===filmRoom&&mode==='cinema')filmAwake(d);
+}
+function cinemaPad(f,dt,first){
+ const d=filmRoom;if(!d||d.printing)return;
+ filmAwake(d);
+ const {tap}=f;
+ if(tap&PAD.x){takeCinema();return;}
+ if(tap&PAD.y){filmDisplay(!d.editing);return;}
+ if(tap&PAD.menu){playCinema();return;}
+ if(tap&(PAD.lb|PAD.rb)){
+    const by=tap&PAD.lb?-1:1;
+    if(d.editing)stepCamera(by);else filmSeek(d.head+by*240);
+    return;
+ }
+ if(Math.abs(f.rx)>.28){
+    filmSeek(d.head+f.rx*dt*450);return;
+ }
+ const root=d.editing?$('cutting'):$('screening');
+ if(tap&PAD.a&&!root.contains(document.activeElement)){playCinema();return;}
+ menuPad(root,f,dt,first);
+}
+function followFilmLink(){
+ if(mode!=='title'||document.querySelector('dialog[open]'))return;
+ const hash=location.hash;
+ if(hash!=='#film'&&!hash.startsWith('#film='))return;
+ const demo=hash==='#film';
+ const piece=unrollFilm(demo?firstMatinee:hash.slice(6));
+ if(!piece)return;
+ const d=newCinema(piece,demo?'matinee':'shared');
+ if(demo)d.head=FILM_FIRST;
+ openCinema(d,false);
+}
+addEventListener('hashchange',followFilmLink);
+function filmRequest(){
+ holdCinema();finishDraft(filmRoom);showFilmShelf();$('filmLibrary').showModal();
+}
+async function receiveFilm(file){
+ const d=filmRoom;
+ if(!d||mode!=='cinema'||!file||d.printing)return false;
+ holdCinema();
+ const {film:piece}=await openDeckleMedia(file);
+ if(filmRoom!==d||mode!=='cinema'||d.job)return false;
+ if(!piece){
+    filmNote('No flight found. Use the original Cutting Room MP4 or PNG. Some sites remove the controls.');return false;
+ }
+ finishDraft(d);
+ const next=newCinema(piece,'shared',d,d.host);limitTakes(next);
+ openCinema(next,false);return true;
+}
+$('readFilm').onchange=e=>receiveFilm(e.target.files?.[0]);
+$('showOpen').onclick=$('cutFiles').onclick=filmRequest;
+let filmDrags=0;
+$('filmRoom').addEventListener('dragenter',e=>{
+ if(!e.dataTransfer?.types.includes('Files'))return;
+ e.preventDefault();filmDrags++;show('filmDrop',true);holdCinema();
+});
+$('filmRoom').addEventListener('dragover',e=>e.preventDefault());
+$('filmRoom').addEventListener('dragleave',()=>{
+ if(--filmDrags<1){filmDrags=0;show('filmDrop',false);}
+});
+$('filmRoom').addEventListener('drop',e=>{
+ e.preventDefault();filmDrags=0;show('filmDrop',false);receiveFilm(e.dataTransfer?.files?.[0]);
+});
+
+// Inspect a bounded prefix first. A movie's video data is never needed.
+// Decoding the controls does not draw pixels supplied by another user.
+async function openDeckleMedia(file){
+ if(!file||file.size<1)return {};
+ try{
+    const head=new Uint8Array(await file.slice(0,moviePrefix).arrayBuffer());
+    if(head[0]===137&&file.size<=cardPngLimit){
+       const png=file.size===head.length?head:new Uint8Array(await file.arrayBuffer());
+       return readPaperPng(png,filmTapeLimit,bytes=>bytes[1]===70?
+          {film:unpackFilm(bytes)}:{card:unpackCard(bytes)})||{};
+    }
+    return {film:readMovieNegative(head)};
+ }catch{return {};}
+}
+let titleDrags=0,titleDropTimer=0,titleRequest=0;
+function titlePaper(text){
+ clearTimeout(titleDropTimer);
+ show('titleDrop',!!text);
+ setText('titleDrop',text||'');
+}
+async function openAtTitle(file){
+ const req=++titleRequest;
+ titlePaper('Opening…');
+ const {film,card}=await openDeckleMedia(file);
+ if(req!==titleRequest)return;
+ titlePaper('');
+ if(mode!=='title'||document.querySelector('dialog[open]'))return;
+ if(film){openCinema(newCinema(film,'shared'),false);return;}
+ if(card){loadCard(card.index,card);return;}
+ titlePaper('Drop an original Deckle film or postcard.');
+ titleDropTimer=setTimeout(()=>titlePaper(''),2800);
+}
+$('title').addEventListener('dragenter',e=>{
+ if(!e.dataTransfer?.types.includes('Files'))return;
+ e.preventDefault();titleDrags++;titlePaper('Drop a Deckle MP4 or PNG');
+});
+$('title').addEventListener('dragleave',()=>{
+ if(--titleDrags<1){titleDrags=0;titlePaper('');}
+});
+$('title').addEventListener('dragover',e=>e.preventDefault());
+$('title').addEventListener('drop',e=>{
+ e.preventDefault();titleDrags=0;openAtTitle(e.dataTransfer?.files?.[0]);
+});
 
 /* Keep the sun on the left and the moon on the right, with the same
    geometry underneath for shot, touch, arrow keys and WASD. */
@@ -27500,6 +29405,385 @@ function libraryPortrait(dt,p){
  storyLens(eye,[q.x,q.y+6.7,q.z],47.5+17*narrow);
 }
 
+/* The viewer is also an instrument. Compare what the recording actually
+   did with the movements the planner suggests from this frame. */
+function cinemaGhost(d,q){
+ if(!d.future||d.future.start>q.tick||q.tick-d.future.start>=12){
+    d.future={start:q.tick,path:filmPath(d.book,q)};
+ }
+ return d.future.path;
+}
+function filmAwake(d,seconds=3.32){
+ d.awake=performance.now()+seconds*1000;
+ $('screening').classList.toggle('fellAsleep',d.play&&!seconds);
+}
+function setReelIcon(id,icon,word){
+ const b=$(id);
+ const el=b.querySelector('use');
+ if(el.getAttribute('href')!=='#'+icon)el.setAttribute('href','#'+icon);
+ if(b.getAttribute('aria-label')!==word)b.setAttribute('aria-label',word);
+}
+function filmMoment(d,q){
+ const k=q.marks.findLast(e=>['part','perfect','tear'].includes(e.what));
+ if(k&&q.t-k.t<=.875)return {part:'Cord cut',perfect:'Perfect roll',tear:'Torn wing'}[k.what];
+ const a=q.incoming.find(a=>a.at>q.t&&!a.clear&&!a.touched);
+ if(a)return squallCalls[a.move][0]+' in '+(a.at-q.t).toFixed(2)+' s';
+ return q.between?'Clasp released':stormNames[q.section];
+}
+function updateScreening(d,sample){
+ const {q,part,lens,time}=sample;
+ const intro=part==='arrival',out=part==='free';
+ const {min,max}=filmRange(d);
+ const total=max-min,n=d.head-min,percent=sat(n/total)*100;
+ const done=d.head>=max;
+ const hide=d.play&&!d.trace&&!d.hover&&performance.now()>=d.awake&&!padUI;
+ show('showFollow',d.trace);
+ show('filmCue',hide&&!intro&&!out&&(time<4.96||q.between>.35&&q.between<2.88));
+ $('screening').classList.toggle('fellAsleep',hide);
+ $('screening').classList.toggle('sighting',d.trace);
+ const scene=intro?'Three cords':out?'A flying lesson':stormNames[q.section];
+ const who=d.source==='own'?'Your take':d.source==='shared'?'Shared film':q.rules.name;
+ const report=q.score.perfect+' perfect roll'+(q.score.perfect===1?'':'s');
+ setText('showLabel',done?(q.won?'Ravel is free':max<d.book.end?'End of clip':'End of take')+'   ·   '+report:
+    who+'   /   '+scene);
+ setText('showName','The Threadstorm');
+ setText('filmSpeech',squallCaption(part,time));
+ const t=filmTime(n)+'  /  '+filmTime(total);
+ setText('showTime',t);
+ const slider=$('showScrub');slider.value=d.head;slider.style.setProperty('--head',percent+'%');
+ slider.setAttribute('aria-valuetext',t);
+ setReelIcon('showPlay',d.play?'iHold':done?'iBacktime':'iPlay',d.play?'Pause film':done?'Replay film':'Play film');
+ setReelIcon('showSound',muted?'iMute':'iSound',muted?'Sound on':'Mute film');
+ setText('showTakeLabel',done&&q.outcome?'Fly the ending':'Take over');
+ $('showAhead').disabled=done;
+ show('showTip',d.trace&&!intro&&!out);
+ if(d.trace&&!intro&&!out){
+    const read=lens.sight?.count?lens.sight.count.toLocaleString()+' turns tested':'Watching the wind';
+    setText('showMoment',filmMoment(d,q)+'  ·  '+read);
+ }
+}
+function traceCinema(){
+ const d=filmRoom;d.trace=!d.trace;
+ $('showTrace').setAttribute('aria-pressed',String(d.trace));
+ if(d.trace&&(d.head<0||d.head>=d.book.end))d.head=d.rack.current.start;
+ d.speed=d.trace?1:0;
+ setText('showSpeed',cinemaSpeeds[d.speed]+'×');
+ d.dirty=true;d.future=d.forecast=null;
+ filmAwake(d);cinemaFrame(0);
+}
+function speedCinema(){
+ const d=filmRoom;d.speed=(d.speed+1)%cinemaSpeeds.length;
+ setText('showSpeed',cinemaSpeeds[d.speed]+'×');filmAwake(d);
+}
+function filmLayout(){
+ const d=filmRoom;
+ if(!d?.editing||mode!=='cinema'||d.printing)return;
+ const box=$('cutStage').getBoundingClientRect();
+ const pad=box.width<640||box.height<320?9:19;
+ const w=Math.max(32,Math.min(box.width-2*pad,(box.height-2*pad)*16/9));
+ const h=w*9/16;
+ const layout={W:Math.round(w),H:Math.round(h),X:Math.round(box.left+(box.width-w)*.5),Y:Math.round(box.top+(box.height-h)*.5)};
+ for(const [k,v] of Object.entries(layout))document.body.style.setProperty('--frame'+k,v+'px');
+ d.dirty=d.repaint=true;
+}
+new ResizeObserver(()=>filmLayout()).observe($('cutStage'));
+const wakeScreen=()=>{
+ const d=filmRoom;
+ if(mode==='cinema'&&d&&!d.editing)filmAwake(d);
+};
+for(const key of ['pointermove','pointerdown','focusin'])$('screening').addEventListener(key,e=>{
+ if(!e.target.closest('#filmCue'))wakeScreen();
+});
+for(const bar of [$('showTop'),$('showBottom')]){
+ bar.addEventListener('pointerenter',e=>{if(filmRoom&&e.pointerType==='mouse')filmRoom.hover=true;});
+ bar.addEventListener('pointerleave',()=>{if(filmRoom)filmRoom.hover=false;});
+}
+$('showGlass').addEventListener('pointerdown',()=>{
+ if(!filmRoom)return;
+ filmRoom.asleep=$('screening').classList.contains('fellAsleep');
+});
+$('showGlass').onclick=()=>{if(!filmRoom.asleep)playCinema();};
+$('showScrub').oninput=e=>filmSeek(+e.target.value);
+$('showSpeed').onclick=speedCinema;
+$('showTrace').onclick=traceCinema;
+$('showSound').onclick=()=>{startSound();toggleAudio();filmRoom.dirty=true;};
+$('showPlay').onclick=playCinema;
+$('showBack').onclick=cinemaBack;
+$('showTake').onclick=$('showFollow').onclick=$('filmCue').onclick=()=>takeCinema();
+$('showStudio').onclick=()=>filmDisplay(true);
+$('showAhead').onclick=()=>nextMoment(filmRoom);
+
+/* The recorder advances the simulation clock by a fixed number of ticks
+   per frame. A busy GPU changes how long a print takes, never its speed. */
+const printSizes=[
+ {width:854,height:480,rate:24,bitrate:3300000},
+ {width:1280,height:720,rate:30,bitrate:6900000},
+ {width:1920,height:1080,rate:30,bitrate:12700000}
+];
+const printAudio={codec:'mp4a.40.2',numberOfChannels:2,sampleRate:48000,bitrate:160000};
+async function filmOptions(size){
+ if(!window.VideoEncoder||!window.VideoFrame)return null;
+ const {width,height,rate,bitrate}=size;
+ const level=height>720?'28':'1f';
+ for(const profile of ['4200','42e0','4d40','6400']){
+    const video={codec:'avc1.'+profile+level,width,height,framerate:rate,bitrate,
+       latencyMode:'realtime',avc:{format:'avc'}};
+    try{
+       if(!(await VideoEncoder.isConfigSupported(video)).supported)continue;
+       let audio=null;
+       if(window.AudioEncoder&&window.AudioData&&window.OfflineAudioContext){
+          try{if((await AudioEncoder.isConfigSupported(printAudio)).supported)audio=printAudio;}catch{}
+       }
+       return {video,audio};
+    }catch{}
+ }
+ return null;
+}
+function checkPrint(job){
+ if(job.error)throw job.error;
+ if(job.cancel||noPicture||filmRoom!==job.room||mode!=='cinema')throw Error('Print cancelled');
+}
+function printBreath(job){
+ return new Promise(resolve=>setTimeout(resolve,0)).then(()=>checkPrint(job));
+}
+function filmTrack(job,codec,options){
+ const line={frames:[],desc:null};
+ const enc=new codec({
+    output(chunk,meta){
+       if(job.cancel)return;
+       const bytes=new Uint8Array(chunk.byteLength);chunk.copyTo(bytes);
+       const desc=meta?.decoderConfig?.description;
+       if(desc){
+          const raw=ArrayBuffer.isView(desc)?new Uint8Array(desc.buffer,desc.byteOffset,desc.byteLength):new Uint8Array(desc);
+          if(line.desc&&(raw.length!==line.desc.length||raw.some((b,i)=>b!==line.desc[i]))){
+             job.error=Error('The system changed codec during export');return;
+          }
+          line.desc=raw.slice();
+       }
+       line.frames.push({bytes,stamp:chunk.timestamp,key:chunk.type==='key'});
+    },error(e){job.error=e;}
+ });
+ try{enc.configure(options);}catch(e){if(enc.state!=='closed')enc.close();throw e;}
+ return {enc,line};
+}
+async function queueSound(job,buffer,codec){
+ const {enc,line}=filmTrack(job,AudioEncoder,codec);
+ try{
+    const l=buffer.getChannelData(0),r=buffer.getChannelData(1);
+    for(let i=0;i<buffer.length;i+=8192){
+       checkPrint(job);
+       const len=Math.min(8192,buffer.length-i),data=new Float32Array(2*len);
+       data.set(l.subarray(i,i+len));data.set(r.subarray(i,i+len),len);
+       const a=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:len,numberOfChannels:2,
+          data,timestamp:Math.round(i*1e6/48000)});
+       try{enc.encode(a);}finally{a.close();}
+       if(enc.encodeQueueSize>11||i%131072===0)await printBreath(job);
+    }
+    await enc.flush();
+    checkPrint(job);
+    line.delay=await findSoundDelay(line,buffer,codec);
+    return line;
+ }finally{if(enc.state!=='closed')enc.close();}
+}
+function exposeFrame(d,t){
+ const snap=filmSample(d,t,false);
+ stormPicture(snap.q,snap.lens);
+ return snap;
+}
+function filmSizeOn(width,height){
+ renderer.setPixelRatio(1);renderer.setSize(width,height,false);
+ camera.clearViewOffset();camera.aspect=width/height;camera.updateProjectionMatrix();
+}
+function filmSizeOff(d){
+ d.printing=false;d.repaint=d.dirty=true;d.forecast=null;d.future=null;
+ if(mode!=='cinema'||d!==filmRoom)return;
+ filmLayout();fit();cinemaFrame(0);Q.skip=25;
+}
+function filmWordmark(g,sample,width,height){
+ const line=squallCaption(sample.part,sample.time);
+ if(!line)return;
+ g.save();
+ const h=height,w=width,fade=g.createLinearGradient(0,h*.77,0,h);
+ fade.addColorStop(0,'#07152600');fade.addColorStop(.75,'#091a2d9c');fade.addColorStop(1,'#0a132aaf');
+ g.fillStyle=fade;g.fillRect(0,h*.77,w,h*.23);
+ g.font='italic 600 '+Math.round(h*.057)+'px Book,Georgia,serif';
+ g.textAlign='center';g.shadowColor='#102030';g.shadowBlur=h*.012;g.fillStyle='#fff6de';
+ g.fillText(line,w*.5,h*.918,w*.9);g.restore();
+}
+async function queueFrames(job,d,plan,codec,progress){
+ const {width,height,min,max,rate,frames}=plan;
+ const {enc,line}=filmTrack(job,VideoEncoder,codec);
+ const work=document.createElement('canvas');
+ work.width=width;work.height=height;
+ const g=work.getContext('2d',{alpha:false});
+ const keyCuts=d.rack.current.cuts.map(a=>Math.ceil((a.tick-min)*rate/120));
+ const stride=120/rate;
+ let paint=performance.now();
+ try{
+    filmSizeOn(width,height);
+    d.forecast=null;
+    for(let i=0;i<frames;i++){
+       checkPrint(job);
+       const t=Math.min(max,min+i*stride);
+       const snap=exposeFrame(d,t);
+       g.drawImage(canvas,0,0,width,height);
+       filmWordmark(g,snap,width,height);
+       const timestamp=Math.round(i*1e6/rate);
+       const vf=new VideoFrame(work,{timestamp,duration:Math.round((i+1)*1e6/rate)-timestamp});
+       try{enc.encode(vf,{keyFrame:i%(2*rate)===0||keyCuts.includes(i)});}finally{vf.close();}
+       if(performance.now()-paint>72||enc.encodeQueueSize>5||i+1===frames){
+          progress(i+1,frames);
+          await printBreath(job);
+          while(enc.encodeQueueSize>7)await printBreath(job);
+          paint=performance.now();
+       }
+    }
+    await enc.flush();
+    checkPrint(job);
+    if(line.frames.length!==frames)throw Error('A frame was dropped');
+    return line;
+ }finally{
+    work.width=work.height=1;
+    if(enc.state!=='closed')enc.close();
+ }
+}
+function planPrint(d,size){
+ const {min,max}=filmRange(d);
+ const frames=Math.max(1,Math.ceil((max-min)*size.rate/120));
+ const tape=packFilm(d.book,d.rack.current,filmAt(d));
+ return {...size,min,max,frames,tape,samples:Math.round(frames*48000/size.rate)};
+}
+async function recordCinema(d,job,size,voice,progress){
+ const plan=planPrint(d,size);
+ const options=await filmOptions(size);
+ if(!options?.video||voice&&!options.audio)throw Error('Encoder unavailable');
+ checkPrint(job);
+ await document.fonts.ready;
+ checkPrint(job);
+ const frameRoom={...d,nextForecast:0,forecast:null,future:null};
+ let audio=null;
+ try{
+    if(voice){
+       progress(0,plan.frames);
+       const mix=await filmMix(job,d,plan.min,plan.max,plan.samples);
+       audio=await queueSound(job,mix,options.audio);
+    }
+    checkPrint(job);
+    d.printing=true;
+    const video=await queueFrames(job,frameRoom,plan,options.video,progress);
+    checkPrint(job);
+    const blob=movieBlob(video,audio,plan);
+    if(!readMovieNegative(new Uint8Array(await blob.slice(0,moviePrefix).arrayBuffer())))throw Error('Missing playable cut');
+    return blob;
+ }finally{filmSizeOff(d);}
+}
+
+async function findSoundDelay(sound,buffer,codec){
+ const frames=sound.frames;
+ if(!frames.length)return 0;
+ const room=frames.length*1024-buffer.length;
+ const stamp=clamp(Math.round(-frames[0].stamp*.048),0,Math.max(0,room));
+ const surplus=frames.length-Math.ceil(buffer.length/1024);
+ const usual=stamp||(surplus>=3?2112:surplus>=1?1024:0);
+ if(!window.AudioDecoder||!window.EncodedAudioChunk||room<1)return usual;
+ const pieces=[];
+ let decoder,failed=false;
+ try{
+    decoder=new AudioDecoder({
+       output(a){
+          try{
+             const data=new Float32Array(a.numberOfFrames);
+             a.copyTo(data,{planeIndex:0,format:'f32-planar'});
+             pieces.push(data);
+          }catch{failed=true;}finally{a.close();}
+       },error(){failed=true;}
+    });
+    decoder.configure({codec:codec.codec,numberOfChannels:2,sampleRate:48000,
+       description:sound.desc?.length?sound.desc:Uint8Array.of(0x11,0x90)});
+    for(const f of frames.slice(0,17))decoder.decode(new EncodedAudioChunk({type:'key',timestamp:f.stamp,data:f.bytes}));
+    await decoder.flush();
+    if(failed||!pieces.length)return usual;
+    const decoded=new Float32Array(pieces.reduce((n,a)=>n+a.length,0));
+    let at=0;
+    for(const a of pieces){decoded.set(a,at);at+=a.length;}
+    const measured=primingDelay(buffer.getChannelData(0),decoded,room);
+    return measured??usual;
+ }catch{return usual;}
+ finally{if(decoder&&decoder.state!=='closed')decoder.close();}
+}
+
+/* Three recent edits have their own small local shelf. No imported title,
+   picture or saved game state is displayed on the shelf. */
+const cutKey='deckle-cuts-1';
+let tabDrafts=null,cutSerial=0;
+function recentCuts(){
+ const list=tabDrafts||store.get(cutKey);
+ return Array.isArray(list)?list.slice(0,3).filter(row=>row&&typeof row.key==='string'&&
+    row.key.length<=64&&typeof row.tape==='string'&&row.tape.length<=88406):[];
+}
+function saveCutSoon(d){
+ if(!d||d!==filmRoom)return;
+ clearTimeout(d.due);
+ d.changed=true;
+ d.due=setTimeout(()=>finishDraft(d),310);
+}
+function finishDraft(d){
+ if(!d?.changed)return;
+ clearTimeout(d.due);d.changed=false;
+ const bytes=packFilm(d.book,d.rack.current,filmAt(d));
+ if(!bytes)return;
+ const now=Date.now();
+ d.draft=d.draft||now.toString(36)+'-'+(cutSerial++);
+ const fresh={key:d.draft,when:now,tape:filmCode(bytes)};
+ const copy=[fresh,...recentCuts().filter(row=>row.key!==d.draft)].slice(0,3);
+ try{
+    localStorage.setItem(cutKey,JSON.stringify(copy));tabDrafts=null;d.saved='Saved';
+ }catch{tabDrafts=copy;d.saved='In this tab';}
+ if(d===filmRoom&&d.editing){
+    show('savedCut',true);setText('savedCut',d.saved);
+ }
+}
+function loadDraft(piece,code=null){
+ const d=filmRoom;
+ $('filmLibrary').close();
+ if(!piece||!d)return;
+ finishDraft(d);
+ const next=newCinema(piece,code?'own':'matinee',d,d.host);
+ if(code){next.draft=code;next.saved=tabDrafts?'In this tab':'Saved';}
+ else next.head=FILM_FIRST;
+ limitTakes(next);openCinema(next,!!code);
+}
+function showFilmShelf(){
+ const box=$('filmDrafts');box.replaceChildren();
+ const drafts=[];
+ for(const row of recentCuts()){
+    const reel=unrollFilm(row.tape);
+    if(reel)drafts.push({row,reel});
+ }
+ if(!drafts.length)return;
+ const head=document.createElement('p');
+ head.textContent=tabDrafts?'Recent cuts in this tab':'Recent cuts on this device';
+ box.append(head);
+ drafts.forEach(({row,reel},i)=>{
+    const item=document.createElement('button');
+    item.className='filmItem';item.type='button';
+    const date=new Date(Number.isSafeInteger(row.when)?row.when:0);
+    const tag=stormRules[reel.book.entries[0].anchor.level].name;
+    const stamp=filmTime(reel.edit.stop-reel.edit.start,true);
+    item.innerHTML=`<svg><use href="#iCut"/></svg><span>${tag} · ${stamp}<small></small></span><svg><use href="#iNext"/></svg>`;
+    const day=Number.isFinite(date.valueOf())?date.toLocaleString(undefined,{dateStyle:'short',timeStyle:'short'}):'Draft '+(i+1);
+    item.querySelector('small').textContent=reel.edit.cuts.length+' shots  ·  '+day;
+    item.onclick=()=>loadDraft(reel,row.key);box.append(item);
+ });
+}
+$('filmOriginal').onclick=()=>loadDraft(unrollFilm(firstMatinee));
+$('filmLibraryClose').onclick=()=>$('filmLibrary').close();
+$('filmBrowse').onclick=()=>{
+ $('filmLibrary').close();
+ const file=$('readFilm');file.value='';file.click();
+};
+addEventListener('pagehide',()=>finishDraft(filmRoom));
+
 /* Ravel borrows the scene and the controls. Only the adventure journal
    crosses this boundary, and only on a completed rescue. */
 let squallRun=null;
@@ -27514,8 +29798,13 @@ function inviteRavel(){
  const chosen=store.get(RAVEL_LEVEL),sight=store.get(RAVEL_SIGHT);
  const level=Number.isInteger(chosen)&&stormRules[chosen]?chosen:0;
  const seed=Number(DAY.key.replaceAll('-',''))&65535;
+ const s=squallRun=flightSession(level,seed,sight);
+ camera.clearViewOffset();
+ stormLayer(s,'ready');squallFrame(0,true);
+}
+function flightSession(level,seed,sight){
  const q=beginSquall(level,seed);
- const s=squallRun={
+ return {
     q,level,seed,book:ringArchive(q),part:'',origin:mode,
     angle:0,speed:1,rewatch:false,head:0,from:'',returnAt:0,
     held:new Set(),shots:new Set(),axis:null,finger:null,edge:0,boost:0,
@@ -27523,8 +29812,6 @@ function inviteRavel(){
     score:null,sight:typeof sight==='boolean'?sight:level===0,
     nextForecast:0,forecast:null,charges:-1
  };
- camera.clearViewOffset();
- stormLayer(s,'ready');squallFrame(0,true);
 }
 function emptyJet(s){
  s.held.clear();s.shots.clear();s.axis=s.finger=null;s.edge=s.boost=0;
@@ -27562,6 +29849,7 @@ function forecastSwitch(){
 }
 function launchSquall(again=false){
  const s=squallRun;
+ if(s.practice){takeCinema(s.practice.pivot);return;}
  startSound();
  s.q=beginSquall(s.level,s.seed);s.book=ringArchive(s.q);
  s.score=null;s.mark=s.soundAt=s.bar=s.beat=s.head=s.lead=0;s.angle=0;
@@ -27571,6 +29859,7 @@ function launchSquall(again=false){
 }
 function backFromStorm(list=false){
  const s=squallRun;if(!s)return;
+ if(s.practice){returnToCinema(s);return;}
  emptyJet(s);clearHands();silenceWeather();
  if(stormScene)stormScene.group.visible=false;
  camera.clearViewOffset();
@@ -27643,7 +29932,7 @@ function advanceChase(s,dt){
  }
  if(q.outcome){
     if(q.won){
-       s.score=recordSquall(q,s.book.cuts);saveRun();
+       if(!s.practice){s.score=recordSquall(q,s.book.cuts);saveRun();}
        stormLayer(s,'free');s.finale=copyChase(q);
     }else{
        stormLayer(s,'loss');
@@ -27677,7 +29966,7 @@ function squallFrame(dt,force=false){
     if(part==='chase'){
        rayStatus(s,q);
        if(s.lead>.085&&s.book.cuts){
-          setText('rayNotice','Four seconds earlier');show('rayNotice',true);show('rayControls',false);
+          setText('rayNotice',s.practice&&s.book.cuts===s.practice.firstCut?'Your turn  ·  '+(touchUI?'Drag to steer':padUI?'Hold RT to fire':'Hold J to fire'):'Four seconds earlier');show('rayNotice',true);show('rayControls',false);
        }
     }
     stormPicture(q,lens);return;
@@ -27828,6 +30117,7 @@ $('rayMenu').addEventListener('click',e=>{
     case 'retry':launchSquall(true);break;
     case 'resume':resumeStorm();break;
     case 'rewind':unwindStorm();break;
+    case 'camera':editMyFlight(s);break;
     case 'review':openStormReview();break;
     case 'sight':forecastSwitch();break;
     case 'calm':
@@ -28646,11 +30936,12 @@ async function receiveCard(file){
  if(!file||mode!=='postcard')return;
  const visit=cardDesk.reel;
  holdCard();
- let data=null;
- if(file.size>0&&file.size<=cardPngLimit){
-    try{data=readCardPng(new Uint8Array(await file.arrayBuffer()));}catch{}
- }
+ const {film,card:data}=await openDeckleMedia(file);
  if(mode!=='postcard'||visit!==cardDesk.reel)return;
+ if(film){
+    if($('printDesk').open)$('printDesk').close();
+    returnCard();openCinema(newCinema(film,'shared'),false);return;
+ }
  if(!data){
     if(!$('printDesk').open){
        clearPrint();show('printPhoto',false);show('printShare',false);
@@ -28897,6 +31188,7 @@ function stopController(pauseGame){
  padMode(false);controller.probe=0;
  if(!pauseGame)return;
  if(mode==='play')pause('settings');
+ else if(mode==='cinema')holdCinema();
  else if(mode==='squall')bindStormPause();
  else if(mode==='tin')holdTin();
  else if(mode==='duel')pauseDuel();
@@ -28906,6 +31198,7 @@ function stopController(pauseGame){
 }
 function controllerMenu(){
  return document.querySelector('dialog[open]')||(
+  mode==='cinema'?null:
   mode==='squall'?($('rayPaper').hidden?null:$('rayPaper')):
   mode==='callCard'?$('callCard'):
   ['duelReady','duelPause','duelResult'].includes(mode)?$('duelPanel'):
@@ -28926,7 +31219,8 @@ function controllerBack(root){
  if(root.tagName==='DIALOG'){
     if(root===$('files')&&filePending)$('fileCancel').click();
     else root.close();
- }else if(mode==='squall')stormEscape(squallRun);
+ }else if(mode==='cinema')cinemaBack();
+ else if(mode==='squall')stormEscape(squallRun);
  else if(mode==='talk')endTalk();
  else if(mode==='pause')resume();
  else if(mode==='duelReady'||mode==='duelResult')leaveDuel(false);
@@ -29006,6 +31300,7 @@ function useController(f,dt,first=false){
  if(mode==='tin'){tinPad(f);return;}
  const panel=controllerMenu();
  if(panel){menuPad(panel,f,dt,first);return;}
+ if(mode==='cinema'){cinemaPad(f,dt,first);return;}
  if(mode==='squall'){stormPad(squallRun,f,dt);return;}
  if(mode==='postcard'){cardPad(f);return;}
  if(mode==='dispatch'){if(close||ok||tap&PAD.view)finishDispatch();return;}
@@ -29130,7 +31425,8 @@ let noPicture=false;
 function losePicture(){
  if(noPicture)return;
  noPicture=true;
- if(mode==='squall')bindStormPause();
+ if(mode==='cinema')holdCinema(true);
+ else if(mode==='squall')bindStormPause();
  else if(mode==='play')pause('settings');
  else if(mode==='postcard')holdCard();
  else if(mode==='ferry')holdFlight(true);
@@ -29148,7 +31444,7 @@ function restorePicture(){
  // from the current journey must still refer to its latest pixels.
  for(const t of [pageTex,stateTex,tintTex,noiseTex,depthTex])t.needsUpdate=true;
  if(stormScene)stormScene.sky.volume.needsUpdate=true;
- fit();if(!squallRun)renderWorld();
+ fit();if(!squallRun&&mode!=='cinema')renderWorld();
  if(AC&&!document.hidden&&mode!=='pause'&&mode!=='duelPause'&&squallRun?.part!=='pause'&&passage?.card!=='paused'&&mode!=='photo'&&!voyage?.paused)AC.resume();
 }
 function attachRuntime(){
@@ -29167,6 +31463,7 @@ const canvas = renderer.domElement; canvas.tabIndex = 0; const down = new Set(),
 const KEY = { KeyW: 'f', ArrowUp: 'cu', KeyS: 'b', ArrowDown: 'cd', KeyA: 'l', ArrowLeft: 'cl', KeyD: 'r', ArrowRight: 'cr', ShiftLeft: 'run', ShiftRight: 'run' };
 addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey)return;
+  if(mode==='cinema'){cinemaKey(e);return;}
   if(mode==='squall'){stormKey(e);return;}
   if(mode==='tin'){tinKey(e);return;}
   if(mode==='talk'){streetKey(e);return;}
@@ -29215,7 +31512,7 @@ addEventListener('keyup', e => {
  if(mode==='tin')tinDesk.held.delete(e.code);
  if(mode==='postcard'){cardDesk.held.delete(e.code);if(e.code==='KeyR'){cardDesk.rewind=false;cardInfo();}}
  if(duel){letStrikeGo(e.code);if(duelWalk[e.code])down.delete(duelWalk[e.code]);} if (KEY[e.code]) down.delete(KEY[e.code]); });
-addEventListener('blur', () => { down.clear(); if(mode==='squall')bindStormPause(); if(mode==='tin')holdTin(); if (mode === 'play') pause();else if(mode==='postcard')holdCard();else if(duel)lostContestFocus();else if(mode==='ferry')holdFlight(true); }); document.addEventListener('visibilitychange', () => { if(document.hidden&&mode==='squall')bindStormPause();else if (document.hidden && mode === 'play') pause();else if(document.hidden&&mode==='postcard')holdCard();else if(document.hidden&&duel)lostContestFocus();else if(document.hidden&&mode==='ferry')holdFlight(true); });
+addEventListener('blur', () => { down.clear(); if(mode==='cinema')holdCinema(); if(mode==='squall')bindStormPause(); if(mode==='tin')holdTin(); if (mode === 'play') pause();else if(mode==='postcard')holdCard();else if(duel)lostContestFocus();else if(mode==='ferry')holdFlight(true); }); document.addEventListener('visibilitychange', () => { if(document.hidden&&mode==='cinema')holdCinema();else if(document.hidden&&mode==='squall')bindStormPause();else if (document.hidden && mode === 'play') pause();else if(document.hidden&&mode==='postcard')holdCard();else if(document.hidden&&duel)lostContestFocus();else if(document.hidden&&mode==='ferry')holdFlight(true); });
 /* mouse: pointer lock where allowed, otherwise hold and drag */
 /* Esc then a quick click makes browsers refuse for a second: only fall back to dragging if a lock has never worked */
 let locked = false, everLocked = false, dragging = null; const noLock = () => { if (!everLocked) dragLook = true; }, grabMouse = () => { if (padUI || touchUI || dragLook || locked || weaving()) return; try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(noLock); } catch (e) { noLock(); } };
@@ -29229,7 +31526,7 @@ canvas.addEventListener('mousedown', e => {
       return;
     }
     if(mode==='delivery'&&locked){finishFilm();return;} if ((mode !== 'play'||touchUI)&&mode!=='photo')return; if (locked) { if (e.button === 0) IN.use = 1; else if (e.button === 2) IN.grab = 1; } else { dragging = { x: e.clientX, y: e.clientY }; if (!dragLook&&mode!=='photo') grabMouse(); } }); $('note').addEventListener('click', () => { noteT = 0; $('note').classList.remove('on'); });
-addEventListener('mouseup', e => { letStrikeGo('mouse'+e.button);dragging = null; }); canvas.addEventListener('contextmenu', e => e.preventDefault()); canvas.addEventListener('wheel', e => { if(duel||squallRun)return; const album=mode==='photo'&&onLibrary();
+addEventListener('mouseup', e => { letStrikeGo('mouse'+e.button);dragging = null; }); canvas.addEventListener('contextmenu', e => e.preventDefault()); canvas.addEventListener('wheel', e => { if(duel||squallRun||mode==='cinema')return; const album=mode==='photo'&&onLibrary();
  CAM.want = clamp(CAM.want * (1 + Math.sign(e.deltaY) * .1),album?42:3,airborneShoal&&mode==='photo'?265:album?187:13); e.preventDefault(); }, { passive: false });
 /* touch: a stick under the left thumb, look on the right, buttons where the right thumb rests */
 const stick = { id: null, x: 0, y: 0, mx: 0, my: 0 }, look = { id: null, x: 0, y: 0 }; let runLatch = false,flightLatch = false;
@@ -29336,6 +31633,7 @@ function moveCamera(dt) {
 let frameNo=0;
 const Q=qualityState(TOUCHY,devicePixelRatio||1,store.get('deckle-quality'));
 function fit(){
+  if(mode==='cinema'&&filmRoom?.printing)return;
   const w=$('view').clientWidth||innerWidth,h=$('view').clientHeight||innerHeight;
   const ratio=outputRatio(Q,w,h);
   if(Math.abs(renderer.getPixelRatio()-ratio)>.001)renderer.setPixelRatio(ratio);
@@ -29348,6 +31646,7 @@ function fit(){
   if(['title','pause','duelPause','duelReady','duelResult','callCard','course','lastNote','end'].includes(mode)&&frameNo)renderWorld();
   if(mode==='route')routeFrame(0);
   if(mode==='tin')tinFrame(0);
+  if(mode==='cinema'&&filmRoom)filmRoom.dirty=filmRoom.repaint=true;
   if(mode==='squall')squallFrame(0,true);
   if(mode==='postcard'){cardDesk.dirty=true;}
   if(mode==='ferry'&&voyage?.paused){voyage.snap=true;flyFrame(0);}
@@ -29395,13 +31694,14 @@ function frame(now) {
   readController(now);
   const sample=samplePaint(pace,now,mode,CALM,mode==='title'&&($('files').open||$('info').open));
   if(!sample)return;
-  if(mode==='play'||mode==='duel'||squallRun?.part==='chase'||mode==='ferry'&&!voyage?.paused||mode==='postcard'&&cardDesk.running)keepQuick(sample.ms);
+  if(mode==='play'||mode==='duel'||squallRun?.part==='chase'||mode==='cinema'&&filmRoom?.play||mode==='ferry'&&!voyage?.paused||mode==='postcard'&&cardDesk.running)keepQuick(sample.ms);
   tickFrame(sample.dt);
   if (DEV && frameNo % 15 === 0) $('fps').textContent = `${(1000 / Q.ms).toFixed(0)} fps  x${Q.ratio.toFixed(2)}  ${renderer.info.render.calls} calls  ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris`;
 }
 haltStep=()=>mode!=='play';
 let inkT=0;
 function tickFrame(dt) {
+  if(mode==='cinema'){cinemaFrame(dt);return;}
   if(mode==='squall'){squallFrame(dt);return;}
   if(mode==='tin'){tinFrame(dt);return;}
   if(mode==='talk'){talkFrame(dt);return;}
@@ -29467,7 +31767,7 @@ drawPlants(true);paintState(1);onSim(.1);refreshTitle();
 attachRuntime();
 requestAnimationFrame(now=>{
   frame(now);
-  followCardLink();
+  followCardLink();followFilmLink();
   document.body.classList.remove('folding');
   setTimeout(()=>$('firstPrint')?.remove(),650);
 });
