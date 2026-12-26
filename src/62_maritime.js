@@ -58,7 +58,13 @@ function placeIsles(){
  for(const {q,objects} of cliffFaces){
     if(q.rook){
       const phase=U.uTime.value*.62;
-      for(const {mesh,d} of q.flightWings)mesh.rotation.z=d*(CALM?-.114:-.11+.102*Math.sin(phase)+.073*Math.sin(phase*1.35));
+      const finale=isPassage('rook')&&passage.stage==='won'&&mode==='tideCut';
+      const t=finale?passage.filmT:0;
+      const joy=finale?ss(.63,2.47,t)*(1-ss(3.1,5.42,t)):0;
+      const awake=ringing('rook')&&(!finale||t>2.25);
+      const angle=lerp(awake?-.119:-.402,.314,joy);
+      const sway=CALM?0:(awake?.115:.047)*(Math.sin(phase)+.63*Math.sin(phase*1.35))*(1-joy);
+      for(const {mesh,d} of q.flightWings)mesh.rotation.z=d*(angle+sway);
     }
     if(q.wheelModel){
        q.wheelModel.rotation.z=CALM?0:U.uTime.value*.066;

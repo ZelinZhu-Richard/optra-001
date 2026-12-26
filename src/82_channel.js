@@ -142,7 +142,10 @@ function tideLegend(){
      advice=best?tale.name+'  ·  '+lapTime(best.time)+'  ·  '+best.stars+' of 3 seals. Follow the path up to play again.':tale.hint;
    }else advice='The Nightjar can find this station. Choose Flights to travel here again.';
  }
- else if(!which&&!pinned&&log.stations.includes('bell')&&!ringing('bell'))advice='The Bronze Run awaits at South Bell. Follow the path to the belfry to start.';
+ else if(!which&&!pinned&&log.stations.some(id=>seaCalls.has(id)&&!ringing(id))){
+    const c=seaCalls.get(log.stations.find(id=>seaCalls.has(id)&&!ringing(id)));
+    advice=c.post.name+' · '+c.hint;
+ }
  else if(!which&&!pinned)advice=isSailing()?control+' Leap from the crest of a wave.':
   (canSetSail()?sail+' ':'')+'Walk up to a station to open a flight home.';
  setText('where',head);setText('mission',advice);

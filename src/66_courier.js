@@ -69,12 +69,57 @@ function groundShadow(){
 const page = document.createElement('canvas'); page.width = page.height = 512; const pageTex = new THREE.CanvasTexture(page); pageTex.colorSpace = THREE.SRGBColorSpace; pageTex.anisotropy = 4;
 const letter = (() => {
   const nx = 12, nz = 8, W = 3.3, D = 2.35, g = new THREE.PlaneGeometry(W, D, nx, nz).rotateX(-Math.PI / 2).toNonIndexed(), base = g.attributes.position.array.slice(), m = new THREE.MeshLambertMaterial({ map: pageTex, side: THREE.DoubleSide, flatShading: true, emissive: 0xffffff, emissiveMap: pageTex, emissiveIntensity: .14 }), mesh = new THREE.Mesh(g, m); mesh.castShadow = true; mesh.frustumCulled = false; const grp = new THREE.Group(); grp.add(mesh); grp.position.y = 1.98; TK.root.add(grp);
-  const lines = new THREE.BufferGeometry(); lines.setAttribute('position', new THREE.Float32BufferAttribute([-.42, -.62, 0, -1.1, .02, -.75, .42, -.62, 0, 1.1, .02, -.75, -.42, -.62, 0, -1.1, .02, .7, .42, -.62, 0, 1.1, .02, .7], 3)); const ln = new THREE.LineSegments(lines, new THREE.LineBasicMaterial({ color: 0xb98a58 })); grp.add(ln); return { grp, mesh, base, W, D, open: 0, roll: 0, pitch: 0 };
+  return { grp, mesh, base, W, D, open: 0, roll: 0, pitch: 0 };
+})();
+// The four cords share one mesh. Attach one end in hand space, the
+// other to a vertex of the changing canopy, including during a roll.
+const drawBridle=(()=>{
+ const geom=new THREE.BufferGeometry(),attr=new THREE.BufferAttribute(new Float32Array(4*2*5*3),3);
+ const index=[],ink=[],pins=[];
+ const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
+ const u=new THREE.Vector3(),v=new THREE.Vector3(),z=new THREE.Vector3(0,0,1);
+ const base=letter.base;
+ for(const side of [-1,1])for(const edge of [-1,1]){
+   const x=side*letter.W/3,y=edge*letter.D*3/8;
+   let i=0;for(;i<base.length;i+=3)if(Math.abs(base[i]-x)<.001&&Math.abs(base[i+2]-y)<.001)break;
+   const j=pins.length*10;
+   pins.push({hand:side<0?TK.j.eL:TK.j.eR,anchor:i/3});
+   for(let n=0;n<2;n++)for(let k=0;k<5;k++){
+      ink.push(...new THREE.Color(k===2?0xfcc956:k===3?0xffdd82:0xa96022).toArray());
+      const s=j+k,t=j+(k+1)%5;
+      if(!n)index.push(s,s+5,t,t,s+5,t+5);
+   }
+ }
+ attr.setUsage(THREE.DynamicDrawUsage);
+ geom.setIndex(index);geom.setAttribute('position',attr);
+ geom.setAttribute('color',new THREE.Float32BufferAttribute(ink,3));
+ const mesh=new THREE.Mesh(geom,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
+ mesh.frustumCulled=false;letter.grp.add(mesh);
+ return ()=>{
+   mesh.visible=letter.open>.12;
+   if(!mesh.visible)return;
+   const width=.0151*ss(.12,.67,letter.open);
+   let i=0;
+   for(const {hand,anchor} of pins){
+      hand.localToWorld(a.set(0,-.255,0));letter.grp.worldToLocal(a);
+      b.fromBufferAttribute(letter.mesh.geometry.attributes.position,anchor);
+      c.subVectors(b,a).normalize();u.crossVectors(c,z).normalize();v.crossVectors(c,u);
+      for(const point of [a,b])for(let n=0;n<5;n++){
+         const p=width*Math.cos(n*TAU/5),q=width*Math.sin(n*TAU/5);
+         attr.setXYZ(i++,point.x+p*u.x+q*v.x,point.y+p*u.y+q*v.y,point.z+p*u.z+q*v.z);
+      }
+   }
+   attr.needsUpdate=true;
+ };
 })();
 function foldLetter(dt, t) {
   const L = letter, want = P.state === 'glide' ? 1 : 0; L.open = want ? Math.min(1, L.open + dt * 5.2) : Math.max(0, L.open - dt * 6.5); L.grp.visible = L.open > .01; if (!L.grp.visible) return; const o = L.open, e = o < 1 ? 1 - Math.pow(1 - o, 3) * Math.cos(o * 5) : 1, a = L.mesh.geometry.attributes.position, b = L.base, sp = Math.hypot(P.vx - P.air.x, P.vz - P.air.z), lift = clamp(P.air.y * .05, 0, .5), soak = P.wet;
-  for (let i = 0; i < b.length; i += 3) { const u = b[i] / L.W * 2, v = b[i + 2] / L.D * 2; let y = (1 - u * u) * (.26 + lift) * (1 - soak * .4) + Math.cos(v * 1.4) * .1 - Math.abs(u) * Math.abs(u) * .1; y += Math.sin(t * 14 + v * 3 + u * 2) * .022 * (1 + sp * .12) * (.4 + Math.max(0, v)); y += (1 - e) * .5 * Math.abs(Math.sin((u + 1) * 3.14 * 2)); y -= soak * .2 * Math.abs(u); a.array[i] = b[i] * lerp(.12, 1, e); a.array[i + 1] = y; a.array[i + 2] = b[i + 2] * lerp(.45, 1, e); } a.needsUpdate = true;
-  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), side = (P.vx * -fz + P.vz * fx); L.roll = damp(L.roll, clamp(-side * .055, -.45, .45), 5, dt); L.pitch = damp(L.pitch, clamp(.24 - P.dive * .75 - P.flare*.298 + P.vy * .012, -.6, .42), 5, dt); L.grp.rotation.set(L.pitch, 0, L.roll);
+  const beat=beatPose()*(CALM?.36:1);
+  for (let i = 0; i < b.length; i += 3) { const u = b[i] / L.W * 2, v = b[i + 2] / L.D * 2; let y = (1 - u * u) * (.26 + lift) * (1 - soak * .4) + Math.cos(v * 1.4) * .1 - Math.abs(u) * Math.abs(u) * .1; y += Math.sin(t * 14 + v * 3 + u * 2) * .022 * (1 + sp * .12) * (.4 + Math.max(0, v)); y += (1 - e) * .5 * Math.abs(Math.sin((u + 1) * 3.14 * 2)); y -= soak * .2 * Math.abs(u); const foldK=inChoir()?passage.swoop*ss(.4,1,Math.abs(u)):0;
+    const feather=ss(.32,1,Math.abs(u));
+    a.array[i] = b[i] * lerp(.12, 1, e)*(1-.348*foldK-.194*feather*beat*beat);
+    a.array[i + 1] = y+.704*foldK+1.174*beat*feather; a.array[i + 2] = b[i + 2] * lerp(.45, 1, e); } a.needsUpdate = true;
+  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), side = (P.vx * -fz + P.vz * fx); L.roll = damp(L.roll, clamp(-side * .055, -.45, .45), 5, dt); L.pitch = damp(L.pitch, clamp(.24 - P.dive * .75 - P.flare*.298 + P.vy * .012, -.6, .42), 5, dt); L.grp.rotation.set(L.pitch, 0, L.roll); drawBridle();
 }
 
 /* ---------- posing ---------- */
@@ -87,7 +132,7 @@ function poseTuck(dt, t) {
     if (sp > .4) { POSE.ph += dt * (3.6 + sp * 1.45); const p = POSE.ph, m = clamp(sp / 6, .35, 1.35); w.lLx = S(p) * .85 * m; w.lRx = -S(p) * .85 * m; w.kL = -(.25 + .95 * Math.max(0, C(p))) * m; w.kR = -(.25 + .95 * Math.max(0, -C(p))) * m; w.aLx = -S(p) * .8 * m; w.aRx = S(p) * .8 * m; w.eL = w.eR = .5 + .7 * sat(m - .5); w.tx = -.1 - .2 * m; w.ty = S(p) * .12 * m; w.by = Math.abs(C(p)) * .06 * m - .03; w.hx = .1 * m; } else { w.by = S(t * 1.8) * .012 - .012; w.tx = -.02; w.aLx = S(t * 1.8) * .05; w.aRx = -S(t * 1.8) * .05; w.hy = S(t * .6) * .3 * (S(t * .23) > .3 ? 1 : 0); w.kL = w.kR = -.06; }
     if (P.tired) { w.tx -= .4; w.hx -= .2; w.aLx += .4; w.aRx += .4; }
   } else if (st === 'air') { const up = P.vy > 0; w.lLx = up ? .9 : .5 + S(t * 9) * .3; w.lRx = up ? -.1 : .1 - S(t * 9) * .3; w.kL = -1; w.kR = -.7; w.aLz = up ? -.7 : -1.7 + S(t * 12) * .2; w.aRz = up ? .7 : 1.7 - S(t * 12) * .2; w.tx = up ? -.12 : .05; }
-  else if (st === 'glide') { rate = 10; w.aLx = 2.95; w.aRx = 2.95; w.aLz = .2; w.aRz = -.2; w.eL = w.eR = .15; const b = clamp(sp / 12, 0, 1); w.bx = -.16 - .5 * b - P.dive * .5 - P.flare*.43; w.lLx = -.2 - .3 * b + S(t * 2.4) * .12; w.lRx = -.2 - .3 * b - S(t * 2.4) * .12; w.kL = -.35 - .2 * S(t * 2); w.kR = -.3; w.hx = .35 * b; w.bz = letter.roll * .8; }
+  else if (st === 'glide') { rate = 10; w.aLx = w.aRx = 3.094; w.aLz = -.451; w.aRz = .451; w.eL = w.eR = .26; const b = clamp(sp / 12, 0, 1); w.bx = -.16 - .5 * b - P.dive * .5 - P.flare*.43; w.lLx = -.2 - .3 * b + S(t * 2.4) * .12; w.lRx = -.2 - .3 * b - S(t * 2.4) * .12; w.kL = -.35 - .2 * S(t * 2); w.kR = -.3; w.hx = .35 * b; w.bz = letter.roll * .8; }
   else if (st === 'hang') { w.aLx = w.aRx = 3.05; w.aLz = .14; w.aRz = -.14; w.eL = w.eR = .05; w.bx = S(t * 1.7) * .1; w.bz = S(t * 1.3) * .1; w.lLx = S(t * 1.7) * .2; w.lRx = S(t * 1.7 + .5) * .2; w.kL = w.kR = -.25; w.hx = .3; }
   else if (st === 'climb') { const v = P.vy + 0, mv = Math.hypot(P.vx, P.vy, P.vz); POSE.cph += dt * (mv * 2.6); const p = POSE.cph, m = mv > .1 ? 1 : .35, lp = P.leap > 0; w.bx = -clamp(P.wny, -.4, .62) * .9 - .06; w.aLx = lp ? 3 : 2.5 + S(p) * .5 * m; w.aRx = lp ? 3 : 2.5 - S(p) * .5 * m; w.eL = .5 - S(p) * .35 * m; w.eR = .5 + S(p) * .35 * m; w.lLx = lp ? -.2 : 1 - S(p) * .5 * m; w.lRx = lp ? -.2 : 1 + S(p) * .5 * m; w.kL = lp ? -.2 : -1.45 + S(p) * .4 * m; w.kR = lp ? -.2 : -1.45 - S(p) * .4 * m; w.lLz = -.28; w.lRz = .28; w.by = -.06 + Math.abs(S(p)) * .05; w.hx = .35; if (P.mantle) { w.aLx = w.aRx = 1.2; w.eL = w.eR = .9; } if (P.slick > .4) { w.aLz = -.4 + S(t * 20) * .1; w.aRz = .4 - S(t * 20) * .1; } }
   else if (st === 'swim') { POSE.ph += dt * (2.5 + sp * 1.4); const p = POSE.ph; w.bx = -1.12; w.by = .3; w.aLx = 1.6 + S(p) * 1.5; w.aRx = 1.6 - S(p) * 1.5; w.lLx = S(p * 2) * .4; w.lRx = -S(p * 2) * .4; w.kL = w.kR = -.25; w.hx = .9; w.tz = S(p) * .16; if (sp < .6) { w.bx = -.45; w.by = .12; } }

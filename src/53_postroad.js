@@ -31,3 +31,19 @@ function roadGuide(p){
  return point;
 }
 const nearGate=()=>distanceTo(P,GATE)<12&&PLANTS.some(q=>q.kind==='thicket'&&!q.gone&&horiz(q,GATE)<4);
+
+/* The western chimneys have no waymarks on the main road. Small gilt
+   stepping stones show the safe inside lane by the cottages, from the
+   fire landing to the wall below the high path. */
+function westLane(phi){
+ const knots=[[154,63.9],[161,65.31],[164,66.7],[170,69.85],[173,70.69],[175.5,72.85],
+    [184,72.88],[191,73.18],[196,71.72],[207,71.4],[210,70.52]];
+ let k=1;while(k<knots.length-1&&phi>knots[k][0])k++;
+ const a=knots[k-1],b=knots[k];
+ return pol(phi,lerp(a[1],b[1],sat((phi-a[0])/(b[0]-a[0]))));
+}
+const westernStones=Array.from({length:36},(_,i)=>{
+ const angle=162+i*48/35;
+ const [x,z]=westLane(angle),[u,v]=westLane(angle+.2);
+ return {x,z,y:groundAt(x,z),yaw:i===35?Math.atan2(x,z+45):Math.atan2(x-u,z-v)};
+});

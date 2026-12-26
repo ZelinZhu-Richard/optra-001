@@ -85,6 +85,8 @@ function recordCopy(s){
  const hedge=Array.isArray(s.hedge)?s.hedge.slice(0,32).filter(q=>Array.isArray(q)&&Number.isInteger(q[0])&&Number.isFinite(q[1])).map(q=>[q[0],q[1]]):[];
  return {v:s.v,day:s.day||DAY.key,clock:s.clock,S,P,book,
     flight:{airHull:!!a.done&&s.flight?.airHull===true,returnSail:!!a.done&&s.flight?.returnSail===true,spent:usableNumber(s.flight?.spent,0,2),left:usableNumber(s.flight?.left,0,windSpan),
+       beat:usableNumber(s.flight?.beat,0,beatSpan),beaten:s.flight?.beaten===true,
+       rise:usableNumber(s.flight?.rise,0,mirrorLift),mirrorWait:usableNumber(s.flight?.mirrorWait,0,mirrorRest),skimming:s.flight?.skimming===true,
        surge:usableNumber(s.flight?.surge,0,2.29),crest:s.flight?.crest===true,
        bank:usableNumber(s.flight?.bank,0,bankSeconds),flare:usableNumber(s.flight?.flare,0,1)},
     currents:currents.map((_,i)=>usableNumber(s.currents?.[i],0,36)),thermal:usableNumber(s.thermal,0,3.6),

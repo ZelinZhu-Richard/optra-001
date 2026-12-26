@@ -34,10 +34,11 @@ function callPage(type){
  $('callCrest').innerHTML=story.crest;
  setText('callPlace',story.headline+'  ·  '+(pause?'Paused':won?'The Tide Post':'A tide post'));
  setText('callTitle',won?story.ending:p.call.name);
- setText('callLine',pause?story.pause():won?story.prize:r?story.return:story.offer);
+ const line=pause?story.pause:won?story.prize:r?story.return:story.offer;
+ setText('callLine',typeof line==='function'?line(p):line);
  show('callFacts',!pause);
  setText('callGoal',won?story.summary(p):story.goal);
- setText('callHow',won?(p.result.first?'This post is awake.':p.result.newTime?'You beat your best time.':'Another mark in the register.'):story.how());
+ setText('callHow',won?(p.result.first?'This post is awake.':p.result.newBest?'You set a new best in fewer turns.':p.result.newTime?'You beat your best time.':'Another mark in the register.'):story.how());
  const record=story.record?story.record(r,p):r?'Best '+lapTime(r.time)+'   ·   '+sealCount(seals)+'   ·   '+r.wins+(r.wins===1?' lap':' laps'):'';
  setText('callRecord',pause?story.cue(p)+'   ·   '+lapTime(p.elapsed):record);
  setText('callAction',pause?'Resume':won?'Return to shore':r?story.retry:story.play);
@@ -95,5 +96,8 @@ function switchCallView(next){
  const play=next==='play'&&!!passage;
  show('callWatch',play);show('callFilm',next==='tideCut');show('callCard',next==='callCard');
  document.body.classList.toggle('inPassage',play);
+ const field=play&&weaving();
+ document.body.classList.toggle('atLoom',field);
+ show('illumination',field);
  if(!play)courseFace='';
 }

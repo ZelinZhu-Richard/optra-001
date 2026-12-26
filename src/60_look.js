@@ -320,6 +320,10 @@ function bladeTuft(){
     b.isle=isle;buckets.push(b);
   }
   buckets.forEach((b, i) => {
+    // Keep the gold inlay visible without perturbing seeded grass elsewhere.
+    if(!b.isle&&i%CH>=3&&i%CH<=4&&(i/CH|0)>=3&&(i/CH|0)<=5){
+       b=b.filter(([x,y,z])=>y<58||y>61||!westernStones.some(a=>(a.x-x)**2+(a.z-z)**2<1.07));
+    }
     if (!b.length) return; const g = new THREE.InstancedBufferGeometry(); g.attributes = { position: base.attributes.position, normal: base.attributes.normal }; g.instanceCount = b.length; const p = new Float32Array(b.length * 3), a = new Float32Array(b.length * 4), c = new Float32Array(b.length * 3); let y0 = 1e9, y1 = -1e9;
     b.forEach((q, k) => { p.set(q.slice(0, 3), k * 3); a.set(q.slice(3, 7), k * 4); c.set(q[7], k * 3); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); g.setAttribute('iPos', new THREE.InstancedBufferAttribute(p, 3)); g.setAttribute('iA', new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute('iCol', new THREE.InstancedBufferAttribute(c, 3));
     const cx=b.isle?.x??(i%CH+.5)*W-HALF,cz=b.isle?.z??((i/CH|0)+.5)*W-HALF; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, (y0 + y1) / 2, cz), Math.hypot(b.isle?.extent??W*.72, (y1 - y0) / 2) + 2); const mesh = new THREE.Mesh(g, mat); mesh.receiveShadow = true; mesh.userData = { cx, cz, n: b.length,sea:!!b.isle }; scene.add(mesh);grassChunks.push(mesh);

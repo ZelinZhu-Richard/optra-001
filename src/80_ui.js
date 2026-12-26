@@ -15,7 +15,12 @@ const store={
 let mode = 'title', touchUI = TOUCHY, lookSpeed = clamp(Number(store.get('deckle-look')) || 1,.3,2.5), dragLook = false;
 const KEYLIST = [['W A S D', 'move'], ['Mouse', 'look or drag to look · arrows also work'], ['Space', 'jump, then open or shut the letter'], ['Shift', 'sprint, dive or spend stored heat in flight'], ['F or click', 'strike a match, throw'], ['E', 'pick up, put down or deliver'], ['Q', 'let go of a wall or roll to put out fire'], ['M / P', 'map, trail guide and journal'], ['V', 'photo mode'], ['E at sea', 'after the lamp, launch a skiff or swim'], ['W A D / S', 'sail and steer / brake · Space to leap'], ['R / J', 'Tailwind in flight / Quillcut on foot, earned in Duels']], TOUCHLIST = [['Left thumb', 'move and push far to sprint'], ['Right side', 'drag to look'], ['Jump', 'again in the air opens the letter'], ['Match', 'strike it, then throw it'], ['Grab', 'pick up, put down or deliver'], ['Walls', 'push against one to climb'], ['Roll', 'put out your burning coat'], ['Map', 'track letters, follow the trail or open trials'], ['Sail', 'after the lamp, fold a skiff in salt water']];
 const keyHTML = L => L.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
-const showKeys = () => { for (const k of ['keysA', 'keysB']) $(k).innerHTML = keyHTML(touchUI ? TOUCHLIST : KEYLIST); };
+const showKeys = () => {
+ const common=touchUI ? TOUCHLIST : KEYLIST;
+ const extra=ringing('glass')?[touchUI?['Skip','bounce your glider off open water']:['F over water','Mirror Skip · use it while gliding low']]:[];
+ if(ringing('rook'))extra.push(touchUI?['Beat','lift your letter once per flight']:['E in flight','Upstroke · beat your wings once per flight']);
+ for(const k of ['keysA','keysB'])$(k).innerHTML=keyHTML([...common,...extra]);
+};
 const printDay = () => { const f = forecast(); $('fDay').textContent = `No. ${DAY.n}, ${DAY.label}`; $('fWind').textContent = f.wind; $('fRain').textContent = f.rain; }; printDay();
 /* a tab left open past midnight UTC: the next run gets the new day */
 const turnPage = () => { const d = today(); if (d.key === DAY.key) return; DAY = d; WX = makeWeather(d.key); printDay(); };

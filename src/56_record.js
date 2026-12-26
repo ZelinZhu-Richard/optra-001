@@ -63,7 +63,7 @@ function snapshot(){
  return {v:2,day:DAY.key,clock,S:STAT,P:{x,y,z,yaw,stam,max,matches,wet,safe,state:a.state,
      vx:a.vx,vy:a.vy,vz:a.vz,dive:a.dive,free:!a.carry&&!a.burning&&!a.fade&&!a.on},
    currents:currents.map(v=>v.heat||0),thermal:trip.thermal,
-   flight:{spent:trip.spent,left:trip.tailwind,bank:P.bank,flare:P.flare,returnSail:!passage&&skiff.catching,airHull:!passage&&loftedSkiff(),surge:passage?0:skiff.surge,crest:!passage&&skiff.crestFlight},
+   flight:{beat:trip.beat,beaten:trip.beaten,rise:trip.reflection,mirrorWait:trip.mirrorWait,skimming:trip.skimming,spent:trip.spent,left:trip.tailwind,bank:P.bank,flare:P.flare,returnSail:!passage&&skiff.catching,airHull:!passage&&loftedSkiff(),surge:passage?0:skiff.surge,crest:!passage&&skiff.crestFlight},
    hedge:PLANTS.flatMap((q,i)=>q.kind==='thicket'&&q.gone?[[i,Math.min(200,q.goneT)]]:[]),
    book:journal,focus:trip.focus,pin:trip.pin&&{x:trip.pin.x,z:trip.pin.z},said,parcel:+(!!postBoxFor('parcel').held&&!ROPES[0].cut),burnt:packBits(scorched)};
 }
@@ -180,6 +180,15 @@ function loadRecord(s){
     &&a.y-Math.max(groundAt(a.x,a.z),waterAt(a.x,a.z))>1&&!nearSurface(a.x,a.y+1,a.z,.75)){
    Object.assign(P,{x:a.x,y:a.y,z:a.z,state:'glide',vx:a.vx,vy:a.vy,vz:a.vz,dive:a.dive,airT:1});
    skiff.catching=!!aboard;
+   if(knowsBeat()){
+      trip.beaten=s.flight?.beaten===true;
+      trip.beat=trip.beaten?clamp(Number(s.flight?.beat)||0,0,beatSpan):0;
+   }
+   if(knowsSkip()){
+      trip.reflection=clamp(Number(s.flight?.rise)||0,0,mirrorLift);
+      trip.mirrorWait=clamp(Number(s.flight?.mirrorWait)||0,trip.reflection,mirrorRest);
+      trip.skimming=s.flight?.skimming===true;
+   }
    trip.thermal=clamp(Number(s.thermal)||0,0,3.6);
    P.bank=clamp(Number(s.flight?.bank)||0,0,bankSeconds);
    P.flare=clamp(Number(s.flight?.flare)||0,0,1);

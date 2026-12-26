@@ -73,7 +73,7 @@ const finish=b=>{const {W,P}=b;b.IN.x=b.IN.y=0;for(let i=0;i<20&&P.state!=='grou
       if(!b.path([W.pol(183,82.9),W.pol(188.7,82.1),W.pol(189.5,74)],{tol:.56}))return b;
       a=189.5;
     }
-    const rr=q=>q<147?57:q<156?59:q<161?61.7:q<165?64.7:q<171?67.7:q<177?69.5:q<184?71.7:q<193?73.2:71;
+    const rr=q=>q<147?57:q<156?59:q<161?61.7:q<165?64.7:q<170?67.7:q<173?69.91:q<175?70.74+(q-173)*1.03:q<184?72.88:q<193?73.2:71;
     const n=Math.ceil(Math.abs(209-a)/3.6);
     for(let i=1;i<=n;i++){
       const q=a+(209-a)*i/n;

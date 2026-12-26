@@ -166,6 +166,9 @@ function guidance(dt){
       journal.sea.distance<53?sayKey('A D','Stick','Steer')+'  ·  '+sayKey('Shift','Trim','Catch the wind'):
       journal.sea.crests?'':sayKey('Space','Leap','Jump as the wave rises');
   }
+  else if(canSkip())call=sayKey('F','Skip',mirrorHeight()<=1.86?'Skip now for a high bounce':'Skip off the water');
+  else if(canBeat()&&!overRoost()&&P.airT>1.43&&P.vy<.65&&!hasEmbers()&&(P.airT<4.76||!said.beat))
+    call=sayKey('E','Beat','Beat your wings to rise');
   else if(hasEmbers()){
     if(P.flare>.15){said.flare=1;call='';}
     else if(P.air.fire>4&&P.vy>4&&P.bank<bankSeconds-.1)call='Gold feathers store heat from the fire';
@@ -266,10 +269,10 @@ function guidance(dt){
    show('pRun',!loftedSkiff());show('pJump',true);
    setText('pRun',isSailing()?'Trim':P.state==='glide'?hasEmbers()?'Boost':'Dive':'Run');
    const handsFree=P.state==='ground'||P.state==='air'&&!loftedSkiff();
-   show('pUse',!!(handsFree||P.match>0||P.carry));
-   show('pGrab',!!(handsFree||P.carry||P.state==='swim'||isSailing()||activeDelivery()));
-   setText('pGrab',callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':nearestGuardian()>=0?'Duel':P.carry?'Put down':'Grab');
-   setText('pUse',readyGrate()&&(P.match>0||P.burning>0)?'Light':P.carry?.kind==='lantern'&&!P.carry.burning?'Light':P.carry||P.match>0?'Throw':'Match');
+   show('pUse',!!(handsFree||P.match>0||P.carry||canSkip()));
+   show('pGrab',!!(handsFree||P.carry||P.state==='swim'||isSailing()||canBeat()||activeDelivery()));
+   setText('pGrab',canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':nearestGuardian()>=0?'Duel':P.carry?'Put down':'Grab');
+   setText('pUse',canSkip()?'Skip':readyGrate()&&(P.match>0||P.burning>0)?'Light':P.carry?.kind==='lantern'&&!P.carry.burning?'Light':P.carry||P.match>0?'Throw':'Match');
    setText('pJump',isSailing()?'Leap':P.state==='glide'?'Shut':P.state==='air'?'Open':P.state==='climb'?'Leap':'Jump');
    $('pDrop').hidden=P.state!=='climb'&&P.state!=='hang'&&!canDouse();
    setText('pDrop',canDouse()?'Roll':'Let go');
@@ -312,6 +315,14 @@ onGift=type=>{
  if(type==='blade')sweepQuill(.87,.097);
  if(type==='rope'||type==='thorns'){
    noiseOfCut();saveRun();
+ }
+ if(type==='upstroke'){
+   said.beat=1;sfx('open');
+   puff(P.x,P.y+1.961,P.z,CALM?5:16,'star');
+   if(AC&&!muted){
+      noise(.62,.16,'bandpass',318,3986,.69,.038);
+      tine(329.63,.071,.081,1.82);tine(493.88,.057,.191,1.62);
+   }
  }
  if(type==='wind'){
    sfx('open');puff(P.x,P.y+1.24,P.z,CALM?6:19,'star');

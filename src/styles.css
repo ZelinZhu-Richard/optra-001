@@ -756,3 +756,36 @@ body.inPassage #bag,body.inPassage #mapButton,body.inPassage #vane,body.inPassag
  #callPlace{font-size:10px}
 }
 
+
+/* Buttons follow the nine brass dials in the lens. */
+#illumination{inset:0;pointer-events:none}
+#illumination button{pointer-events:auto;touch-action:manipulation}
+#loomTip{
+ position:absolute;left:max(17px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));padding:10px 15px;
+ border-radius:6px;border:1px solid #ffdfa170;background:#0b2139dc;box-shadow:0 2px 14px #071d3866;
+ min-height:42px;color:#ffefcd;font-size:15px;font-weight:650
+}
+#loomTip span{
+ padding:1px 6px;border-radius:3px;background:#fff2ca;color:#0d2941;font-size:13px;font-weight:bold
+}
+.touch #loomTip span{display:none}
+.loomPalm{
+ position:absolute;left:0;top:0;display:block;border:2px solid transparent!important;box-shadow:none!important;
+ padding:0!important;background:transparent!important;border-radius:50%;cursor:pointer;transition:border-color .16s;
+ -webkit-tap-highlight-color:transparent
+}
+.loomPalm:focus-visible,.loomPalm.lit{outline:2px solid #ffe655;outline-offset:1px}
+@media(hover:hover){
+ #illumination button.loomPalm:hover{border-color:#f5ffefba!important;box-shadow:inset 0 0 17px #4ee4f468,0 0 21px #64e8fa52!important}
+ #loomTip:hover{background:#14395a}
+}
+body.atLoom #hud #stick,body.atLoom #hud #pads,body.atLoom #hud #strip{display:none!important}
+body.atLoom #helper #taskHint{top:auto;bottom:max(16px,env(safe-area-inset-bottom));text-wrap:balance;max-width:min(91vw,550px)}
+body.atLoom #callWatch{width:clamp(166px,47vw,296px)}
+@media(max-width:580px),(max-height:480px){
+ #loomTip{left:max(10px,env(safe-area-inset-left));top:max(11px,env(safe-area-inset-top));padding:8px 11px;font-size:13px;min-height:37px}
+ #loomTip span{display:none}
+ body.atLoom #helper #taskHint{bottom:max(9px,env(safe-area-inset-bottom));font-size:13px;padding:6px 10px}
+}
+@media(max-width:385px){body.atLoom #watchCount{font-size:11px}}
+

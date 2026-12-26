@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {boot} from './core.mjs';
+import {Bot} from './bot.mjs';
 const W=boot();
 test('Woodland boughs, leaves and branches use valid folds at both levels of detail',()=>{
  const kinds=new Set(W.COPSES.map(W.groveSpecies));
@@ -73,5 +74,20 @@ test('Cottage thresholds follow their local slopes. All lamps, windows and tiles
    const [x,y,z,a,b,c,d,e,f]=sheet.p.slice(i,i+9);
    const area=Math.hypot((b-y)*(f-z)-(c-z)*(e-y),(c-z)*(d-x)-(a-x)*(f-z),(a-x)*(e-y)-(b-y)*(d-x));
    assert.ok(Number.isFinite(area)&&area>.000001,'triangle '+i/9);
+ }
+});
+
+test('Fire landing to the upper wall follows a walkable lane through the western village',()=>{
+ for(const sprint of [false,true]){
+    const b=new Bot('2027-08-27'),{W,P}=b,stones=W.westernStones;
+    assert.equal(stones.length,36);
+    for(const {x,y,z} of stones){
+       assert.ok(!W.nearSurface(x,y+1.14,z,1.01));
+       assert.ok(!W.enclosedByHome(x,y,z));
+       assert.ok(y>59.5&&y<60.6);
+    }
+    Object.assign(P,stones[0],{state:'ground'});b.idle(.44);
+    assert.ok(b.path(stones.slice(1).map(q=>[q.x,q.z]),{tol:.67,sprint}));
+    assert.equal(b.S.falls,0);assert.ok(W.clock<13);
  }
 });

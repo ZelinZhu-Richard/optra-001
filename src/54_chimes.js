@@ -15,6 +15,7 @@ function readCalls(old,log){
    const r=old[id];if(!r||!Number.isSafeInteger(r.wins)||r.wins<1||!Number.isFinite(r.time)||r.time<=0)continue;
    const n=q=>Number.isInteger(q)?clamp(q,0,7):0;
    log.chimes[id]={wins:Math.min(999999,r.wins),time:Math.min(1e9,r.time),seals:n(r.seals),stars:Math.min(3,n(r.stars))};
+   if(id==='glass'&&Number.isSafeInteger(r.turns)&&r.turns>=9)log.chimes[id].turns=Math.min(999999,r.turns);
  }
 }
 function callAtPost(){
@@ -58,6 +59,10 @@ function finishCall(){
  const result=p.result={time,stars,newTime:!r||time<r.time,first:!r,added:p.marks&~(r?.seals||0)};
  journal.sea.chimes[p.id]={wins:Math.min(999999,(r?.wins||0)+1),time:result.newTime?time:r.time,
    seals:p.marks|(r?.seals||0),stars:Math.max(stars,r?.stars||0)};
+ if(p.id==='glass'){
+    result.newBest=!r?.turns||p.turns<r.turns;
+    journal.sea.chimes.glass.turns=Math.min(r?.turns||999999,p.turns);
+ }
  p.stage='won';
  clearHandPress();onChime('win',p);
  return true;

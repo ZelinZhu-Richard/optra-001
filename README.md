@@ -27,7 +27,16 @@ Choose **Start adventure** on the shore. Find the sheltered grate, strike a matc
 | E at sea | Fold a skiff once you have lit the summit |
 | W A D, S and Space at sea | Sail and turn, brake, leap |
 
-Touch controls, a reduced motion setting and adjustable rendering quality are available. At South Bell, visit the belfry to sail between twelve pairs of lanterns.
+Touch controls, a reduced motion setting and adjustable rendering quality are available.
+
+## The Tide Post
+The lamp opens the ocean. The island map has a sea chart on its reverse. Choose a station, sail to it, then climb to the instrument to unlock return flights and a new story.
+
+* At South Bell, race through twelve pairs of lanterns. Leap from a crest in the open sea for a burst of speed once you earn the pennant.
+* At Glasswake, turn mirrors on the Sun Loom to thread three paths to the moon. You can click the plates or walk to them. Afterward press **F** while gliding low over water for a Mirror Skip.
+* At the Rookery, jump from drum to drum to play the wind organ. Release the controls to brake and press **Space** to tuck and drop. The rook teaches you Upstroke. **E** while gliding gains altitude once per landing.
+
+Each story has three optional seals. You can return to improve your marks.
 
 ## Keep the map
 Adventure progress is local to this browser and site. Use the save controls to download a journey before changing devices or hosts, then load that file in the new game. The daily ascent uses a separate forecast and records. Opening a local file may limit persistent storage in some browsers.

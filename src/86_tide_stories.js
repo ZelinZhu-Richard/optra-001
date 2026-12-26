@@ -68,7 +68,7 @@ function beginCut(p){
  const text=won?story.outro:story.intro;
  setText('callLyric',typeof text==='function'?text(p):text);
  $('callSkip').focus({preventScroll:true});
- if(!won)bronzeNote(195,.41);
+ if(!won)bronzeNote(p.id==='glass'?369.99:195,.41);
  callFrame(.001);
 }
 function frameAtLaunch(p){
@@ -136,7 +136,7 @@ onChime=(event,p)=>{
       if(AC)AC.resume();clearHands();resetGuidance();BITS.length=0;
       beginCut(p);return;
    case 'relaunch':
-      frameAtLaunch(p);sfx('sail');return;
+      frameAtLaunch(p);sfx(p.id==='bell'?'sail':'open');return;
    case 'gate':
       gateVoice(p.stamp-1,p.last.seal);
       puff(P.x,P.y+1.2,P.z,p.last.seal?22:8,'star');return;

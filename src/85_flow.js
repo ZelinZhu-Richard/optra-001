@@ -91,6 +91,7 @@ function arriveOnIsland(kind,s){
 function pause(name='atlas'){
  if(mode!=='play')return;
  if(passage){pauseCall();return;}
+ showKeys();
  pausedAt=performance.now();saveRun();switchTo('pause');if(AC)AC.suspend();
  const trial=trip.trial>=0,adv=isAdventure();
  setText('pauseTitle',adv?'Courier’s journal':trial?'Trial paused':'Daily ascent  ·  '+fmtTime(clock));

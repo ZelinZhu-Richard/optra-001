@@ -18,9 +18,7 @@ function seaGeometry(){
  g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
  g.setIndex(indices);g.computeBoundingSphere();return g;
 }
-const tideShader=`
- varying vec3 vW;
- varying vec4 vSwell;
+const glslSwell=`
  uniform float uTideClock,uTideScale;
  uniform sampler2D uDepth,uReef;
  float sounding(vec2 p){
@@ -29,6 +27,15 @@ const tideShader=`
    float local=texture2D(uDepth,uv).r;
    return mix(ocean,local,step(abs(p.x),${HALF.toFixed(1)})*step(abs(p.y),${HALF.toFixed(1)}));
  }
+ vec3 swellAt(vec2 p){
+   vec3 sum=vec3(0.);
+   ${oceanSwell.map(([x,z,f,a,b])=>'{'+'vec2 q=vec2('+x.toFixed(4)+','+z.toFixed(4)+'); float angle=dot(q,p)-'+f.toFixed(4)+'*uTideClock+'+b.toFixed(3)+'; sum+=vec3(q*cos(angle),sin(angle))*'+a.toFixed(4)+';}').join('\n   ')}
+   return sum;
+ }`;
+const tideShader=`
+ varying vec3 vW;
+ varying vec4 vSwell;
+ ${glslSwell}
  void main(){
    vec4 w=modelMatrix*vec4(position,1.);
    vec2 p=w.xz+cameraPosition.xz;
@@ -36,9 +43,7 @@ const tideShader=`
    float depth=-sounding(p);
    float k=smoothstep(166.,214.,length(p))*smoothstep(.16,5.3,depth)*uTideScale;
    k*=1.-smoothstep(64.,172.,range);
-   vec3 sum=vec3(0.);
-   ${oceanSwell.map(([x,z,f,a,b])=>'{'+'vec2 q=vec2('+x.toFixed(4)+','+z.toFixed(4)+'); float angle=dot(q,p)-'+f.toFixed(4)+'*uTideClock+'+b.toFixed(3)+'; sum+=vec3(q*cos(angle),sin(angle))*'+a.toFixed(4)+';}').join('\n   ')}
-   vSwell=vec4(sum*k,k);
+   vSwell=vec4(swellAt(p)*k,k);
    w.xz=p;w.y+=vSwell.z;
    vW=w.xyz;
    gl_Position=projectionMatrix*viewMatrix*w;
