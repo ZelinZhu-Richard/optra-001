@@ -1,7 +1,7 @@
 /* The skiff is the other fold of the same sheet. E launches or steps off.
    A second jump folds the hull into the glider until it meets the sea. */
 const skiff={wave:{}};
-const tideOpen=()=>isAdventure()&&trip.trial<0&&STAT.done>0;
+const tideOpen=()=>!paperBird.borrowed&&isAdventure()&&trip.trial<0&&STAT.done>0;
 const isSailing=()=>P.state==='sail';
 const loftedSkiff=()=>skiff.airHull&&skiff.catching&&P.state==='air';
 const saltWater=(x,z)=>x*x+z*z>160*160&&waterAt(x,z)===0&&groundAt(x,z)<-.32;

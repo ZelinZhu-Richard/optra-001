@@ -164,6 +164,7 @@ function chartLegend(){
  }else{
    rows+=pinRow('lamp','<i class="seal">✦</i>','Summit lamp',STAT.done?'Lit':spotMeters(LAMP));
    if(!STAT.done)rows+=pinRow('road','<i class="seal guideDie"><svg><use href="#iPlane"/></svg></i>','Follow the trail',trip.focus==='road'?'Following':'Guide');
+   if(adv)rows+=finchRow();
    rows+=MAIL.map((v,i)=>pinRow(v.id,icon(i+1,sealColor(v)),STAT.found.includes(v.id)&&adv?v.place:v.title,
      completed(v.id)?'Delivered':inBag(v.id)&&adv?'Deliver':STAT.found.includes(v.id)?'Found':spotMeters(postBoxFor(v.id)))).join('');
  }

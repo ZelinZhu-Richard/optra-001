@@ -155,11 +155,14 @@ function airAt(x, y, z, o) {
     o.x=lerp(o.x,clamp((FLUE.x-x)*1.51,-9.42,9.42),strength);
     o.z=lerp(o.z,clamp((-101.16-z)*3.07,-13.6,3.16),strength);
   }
-  liftByVent(x,y,z,o);if(x<-285)rookWind(x,y,z,o); o.y = o.lift + o.hot; return o;
+  liftByVent(x,y,z,o);if(x<-285)rookWind(x,y,z,o);
+  if((z>330||airborneShoal)&&nearFinch(x,z)){paperWind(x,y,z,o);if(!airborneShoal)bowWind(x,y,z,o);}
+  o.y = o.lift + o.hot; return o;
 }
-function wetAt(x,z){
+function wetAt(x,z,contactY){
   if(Math.max(Math.abs(x),Math.abs(z))<=HALF)return cWet[cellOf(x,z)];
-  const surf=1-ss(0,1.53,groundAt(x,z));
+  // Spray follows the actual handhold. The bed can be open water below a bridge.
+  const surf=1-ss(0,1.53,contactY??groundAt(x,z));
   return Math.max(surf,.063+.574*SKY.rain);
 }
 const inFalls = (x, y, z) => x > 101.2 && x < 107 && Math.abs(z - POOL.z) < 3.1 && y > 13.6 && y < 57.5;

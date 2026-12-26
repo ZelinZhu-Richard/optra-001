@@ -85,7 +85,7 @@ function stepPlayer(dt) {
       const up = -(wx * P.nx + wz * P.nz) / Math.max(.5, P.ny); if (up > 0) sp *= 1 - .38 * Math.min(1, up);
       P.vx = damp(P.vx, wx * sp, wl > .1 ? 11 : 14, dt); P.vz = damp(P.vz, wz * sp, wl > .1 ? 11 : 14, dt); P.vy = -(P.vx * P.nx + P.vz * P.nz) / Math.max(.5, P.ny) - .6; if (wl < .05 && Math.hypot(P.vx, P.vz) < .06) P.vx = P.vy = P.vz = 0; // stand still on a slope
       if (!run && P.rest > .3) { P.stam = Math.min(P.max, P.stam + (P.tired ? 24 : 34) * dt); if (P.tired && P.stam > P.max * .42) P.tired = false; }
-      if (P.jbuf > 0 && (P.coy > 0 || P.airT > 0)) { P.vy = 7.1; P.jbuf = 0; P.coy = 0; P.nx = P.nz = 0; P.ny = 1; setState('air'); P.airT = 0; P.jumped = 1; sfx('jump'); }
+      if (P.jbuf > 0 && (P.coy > 0 || P.airT > 0)) { P.vy = 7.1; if(paperBird.launch)inheritStroke(); P.jbuf = 0; P.coy = 0; P.nx = P.nz = 0; P.ny = 1; setState('air'); P.airT = 0; P.jumped = 1; sfx('jump'); }
       break;
     }
     case 'air': {
@@ -142,7 +142,7 @@ function stepPlayer(dt) {
   /* never below the sheet: put back where it was if a corner ever wins */
   const gg = groundAt(P.x, P.z); if (P.y < gg - .3 || !(P.y > -50)) { if (P.y > gg - 1 && gg - y0 < 1.2) P.y = gg; else { P.x = x0; P.z = z0; P.y = Math.max(y0, groundAt(x0, z0)); P.vx = P.vy = P.vz = 0; } }
   /* past the page's margin the air and water lean back toward the island */
-  const lim=Math.hypot(P.x,P.z),edge=tideOpen()?TIDE_LIMIT:239;
+  const lim=Math.hypot(P.x,P.z),edge=(tideOpen()||paperBird.borrowed)?TIDE_LIMIT:239;
   if(lim>edge-28){
     const k=(lim-(edge-28))*.75*dt/lim;P.vx-=P.x*k;P.vz-=P.z*k;
   }
@@ -187,7 +187,7 @@ function climbStep(dt, mx, my, wl, c, s) {
   let nx = NEAR.nx, ny = NEAR.ny, nz = NEAR.nz; if (ny > .66) { setState('ground'); P.coy = .12; P.nx = nx; P.ny = ny; P.nz = nz; P.rest = 0; leanOnTab(); return; } if (ny < -.6) { P.cool = .3; setState('air'); return; }
   P.wnx = damp(P.wnx, nx, 14, dt); P.wny = damp(P.wny, ny, 14, dt); P.wnz = damp(P.wnz, nz, 14, dt);
   const hl = Math.hypot(nx, nz) || 1, ul = Math.sqrt(Math.max(1e-6, 1 - ny * ny)), ux = -nx * ny / ul, uy = (1 - ny * ny) / ul, uz = -nz * ny / ul, rx = nz / hl, rz = -nx / hl, dot = rx * c - rz * s; if (Math.abs(dot) > .3) P.side = Math.sign(dot);
-  const ix = mx * P.side, iy = my; P.slick = under(P.x, P.y + 1, P.z) && !inFalls(P.x + 3, P.y, P.z) && wetAt(P.x, P.z) < .9 ? 0 : ss(.32, .55, wetAt(NEAR.x - nx * .5, NEAR.z - nz * .5)); const k = 1 - P.slick;
+  const ix = mx * P.side, iy = my; P.slick = under(P.x, P.y + 1, P.z) && !inFalls(P.x + 3, P.y, P.z) && wetAt(P.x, P.z) < .9 ? 0 : ss(.32, .55, wetAt(NEAR.x - nx * .5, NEAR.z - nz * .5, NEAR.y)); const k = 1 - P.slick;
   if (P.jbuf > 0) {
     P.jbuf = 0; if (iy < -.35 || (wl < .1 && k < .5)) { P.vx = nx / hl * 5.2; P.vz = nz / hl * 5.2; P.vy = 5.4; P.cool = .3; P.yaw = Math.atan2(-nx, -nz); setState('air'); P.airT = .06; sfx('jump'); return; }
     if (P.leap <= 0 && P.stam > 6 && k > .5) { const q = wl > .2 ? Math.hypot(ix, iy) : 1; P.leap = .3; P.lx = wl > .2 ? ix / q : 0; P.ly = wl > .2 ? iy / q : 1; spend(11); sfx('leap'); }
@@ -221,7 +221,7 @@ function bodyWeather(dt, depth, wLev) {
     LAMPWICK.heat+=dt*1.42;
   }
   const f = .62; P.hx = P.x - Math.sin(P.yaw) * f + Math.cos(P.yaw) * .25; P.hy = P.y + 1.15; P.hz = P.z - Math.cos(P.yaw) * f - Math.sin(P.yaw) * .25;
-  P.safeT -= dt; if (P.state === 'ground' && P.safeT <= 0 && !P.on && P.ny > .8 && depth < .4 && P.burning <= 0 && cFire[i] === 0 && cHeat[i] < .1 && P.fade <= 0) { P.safe.push([P.x, P.y, P.z]); if (P.safe.length > 3) P.safe.shift(); P.safeT = 1; }
+  P.safeT -= dt; if (P.state === 'ground' && P.safeT <= 0 && !P.on && !airborneShoal&&!(P.z>330&&stoodOnSheet()) && P.ny > .8 && depth < .4 && P.burning <= 0 && cFire[i] === 0 && cHeat[i] < .1 && P.fade <= 0) { P.safe.push([P.x, P.y, P.z]); if (P.safe.length > 3) P.safe.shift(); P.safeT = 1; }
   for (const [x, z] of MATCHBOOKS) if (P.matches < 5 && Math.abs(P.x - x) < 1.7 && Math.abs(P.z - z) < 1.7 && Math.abs(P.y - groundAt(x, z)) < 3) { P.matches = 5; sfx('pick'); hint('matches'); }
   for (const L of LETTERS) if (trip.trial<0 && !STAT.found.includes(L.id) && Math.hypot(P.x - L.x, P.y + .8 - L.y, P.z - L.z) < (L.held?1.9:L.id==='loft'?2.32:1.55)) { if (L.held) { const t = THINGS.find(t => t.letter === L.id); if (t) { t.letter = null; } L.held = 0; } STAT.found.push(L.id); P.max += PLEAT; P.stam = P.max; P.tired = false; sfx('letter'); onLetter(L); }
 }
@@ -263,7 +263,7 @@ function carryStep() {
 // JSON writes both signs of zero as 0.
 const inkMetre=n=>Number(n.toFixed(1))||0;
 function logStep(dt, x0, y0, z0) {
-  if (STAT.done) return; STAT.t += dt; const d = Math.hypot(P.x - x0, P.y - y0, P.z - z0), dy = P.y - y0; if (d > 3) return; const st = P.state, U = STAT.up;
+  if (STAT.done || paperBird.borrowed) return; STAT.t += dt; const d = Math.hypot(P.x - x0, P.y - y0, P.z - z0), dy = P.y - y0; if (d > 3) return; const st = P.state, U = STAT.up;
   if (st === 'climb') { STAT.climb += d; if (dy > 0) U.climb += dy; } else if (st === 'glide') { STAT.glide += d; if (dy > 0) { const h = P.air.hot, l = Math.max(0, P.air.lift), s = h + l || 1; U.hot += dy * h / s; U.wind += dy * l / s; } } else if (st === 'hang') { STAT.lantern += d; if (dy > 0) U.lantern += dy; } else if (st === 'swim') STAT.swim += d; else { STAT.foot += st === 'ground' ? d : 0; if (dy > 0) U.foot += dy; }
   STAT.trackT -= dt; if (STAT.trackT <= 0) {
     STAT.trackT = .5; const m = { ground: 'r', air: 'r', climb: 'c', glide: P.air.hot > 2.5 ? 'h' : 'g', swim: 's', hang: 'l' }[st]; STAT.track.push([inkMetre(P.x), inkMetre(P.y), inkMetre(P.z), m,...(STAT.breakLine?[1]:[])]);STAT.breakLine=false;

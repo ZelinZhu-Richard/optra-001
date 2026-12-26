@@ -160,7 +160,7 @@ function tideLegend(){
    const lit=ringing(s.station);
    rows.push(pinRow(s.id,seal(lit?'✦':found?'✓':s.icon,s.ink),s.title,s.station==='hush'&&lit?'Home':s.station==='hush'&&libraryReady()?'Awake':lit?'Ringing':distanceTo(P,s)<12?'Here':spotMeters(s)));
  }
- $('legend').innerHTML=rows.join('');
+ $('legend').innerHTML=rows.join('')+finchRow();
  setText('saveStatus',log.charted.length+' of '+ISLES.length+' shores  ·  '+tideDistance(log.distance)+' sailed  ·  '+log.crests+(log.crests===1?' crest leap':' crest leaps'));
  setText('pinHelp',pinned?q.detail+'  ·  '+spotMeters(q):'Tap to set a course. Blue ink traces your wake.');
 }

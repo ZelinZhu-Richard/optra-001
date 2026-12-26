@@ -17,6 +17,9 @@ The last command exits successfully if the rebuilt game and the published file a
 | Command | Coverage |
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
+| `npm run test:heron` | Reaches Pale Finch from the beach by map. Solves the three seals in rotating orders over 365 consecutive days. Checks saves on moving paper and during takeoff, then returns to the starting point. |
+| `npm run test:sky` | Stress tests three minutes of free flight on 12 dates, measuring wing clearance and position across 18 save round trips per run. `node test/air-range.mjs 365` covers a year. |
+| `node --test test/heron.mjs test/migration.mjs` | Tests individual creases, moving surfaces, footwork, controls, saves and recovery. |
 | `npm run test:match` | Replays one ascent twice. Compares the same jump with and without fire, then checks the recorded path to the lamp. Read [One Match](TECHNICAL.md). |
 | `npm run test:weather` | Compares four ascent strategies and a fifth guided by the swallow across eleven forecasts. |
 | `npm run test:flight` | Repeats the launch-grate tutorial with 365 daily winds. Checks that the camera keeps its bearing, the wing rises and forward input gains ground. |
@@ -39,6 +42,9 @@ Run `npm start` after a build. Open the address printed by the server. Use a sep
 5. Use Settings to change graphics quality, toggle reduced motion and switch to touch controls. Test portrait and landscape. Rotate the camera, launch a trial, return to the journal and save a photo.
 6. When a standard controller is available, press a button to focus the title. Test the sticks, triggers, map pins, journal navigation, a charged attack and disconnection during play. Use a keyboard or touch to return to play.
 7. Confirm that the game loads from a single file with the network unavailable. A host that blocks inline scripts, CSS or WebGL can prevent play. File downloads and persistent storage depend on browser permissions.
+
+8. In Adventure on solid ground, open **Map → Pale Finch**. Try all three seals. Step onto the jade mark, press **E** and ride it up. On the red side, jump as the tip rises. At the neck, climb the fold, jump and glide through the ring. Check the help in the map and use **Q** after a miss.
+9. Let the launch play, dive, bank, press **Space** and watch the wingtips. Press **E** and walk to the tail while the bird circles. Reload there. Verify that **Q** returns you to the helm and another **Q** lands. Take off again from the journal. **Fly back** should restore your starting point and original trail.
 
 ### Scope of the release checks
 

@@ -83,7 +83,7 @@ function recordCopy(s){
  }
  const mark=s.pin&&inkMark(s.pin.x,s.pin.z,!!a.done);
  const hedge=Array.isArray(s.hedge)?s.hedge.slice(0,32).filter(q=>Array.isArray(q)&&Number.isInteger(q[0])&&Number.isFinite(q[1])).map(q=>[q[0],q[1]]):[];
- return {v:s.v,day:s.day||DAY.key,clock:s.clock,S,P,book,
+ return {v:s.v,day:s.day||DAY.key,clock:s.clock,S,P,book,heron:readHeronRecord(s.heron,a.done),
     flight:{airHull:!!a.done&&s.flight?.airHull===true,returnSail:!!a.done&&s.flight?.returnSail===true,spent:usableNumber(s.flight?.spent,0,2),left:usableNumber(s.flight?.left,0,windSpan),
        beat:usableNumber(s.flight?.beat,0,beatSpan),beaten:s.flight?.beaten===true,
        rise:usableNumber(s.flight?.rise,0,mirrorLift),mirrorWait:usableNumber(s.flight?.mirrorWait,0,mirrorRest),skimming:s.flight?.skimming===true,
@@ -176,6 +176,6 @@ function fileSummary(record){
  const letterCount=record.S.found.length,posts=record.S.delivered.length;
  const lit=record.S.done>0,gifts=GUARDIANS.filter(g=>record.book.duels?.[g.id]?.wins).length;
  const status=lit?'Lamp lit in '+fmtTime(record.S.done):'Lamp unlit';
- return {place:point?.title||'Flyleaf Beach',lit,status,posts,gifts,
+ return {place:record.heron?.fly?'Above Mount Quire':record.heron?.aboard?'Pale Finch':point?.title||'Flyleaf Beach',lit,status,posts,gifts,
   tally:letterCount+' of 6 letters · '+posts+' delivered · '+gifts+' of 3 guardians'};
 }

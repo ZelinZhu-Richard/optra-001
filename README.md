@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-This is the **next** branch. It includes wind sight and a [replay experiment](TECHNICAL.md). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [The Unsent](#the-unsent) and wind sight. See [how the island flies and a match changes your route](TECHNICAL.md). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -25,6 +25,32 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Unsent
+
+![The paper heron crosses the strait on its first flight toward Mount Quire](heron.jpg)
+
+Open **M → Map → Pale Finch** on steady ground. The flight to the southern strait is available from the beach. You can also sail there after lighting the lamp.
+
+Find a route over a giant paper heron and bring together the three pieces of a letter. Use **E** on the round marks to move the paper underfoot. **G** faces the next mark. **Q** returns you to the last one. If you arrived from the map, **Fly back** in the journal takes you to your original spot, even after a reload.
+
+<details>
+<summary>Flight controls after the third seal</summary>
+
+| In the sky | Keyboard | Standard controller |
+| --- | --- | --- |
+| Steer left and right | A and D | Left stick |
+| Climb or dive | W and S | Up or down |
+| Beat the wings | Space | A |
+| Explore on foot | E | Y |
+| Take the helm again while on foot | Q | B |
+| Land at Pale Finch while steering | Q | B |
+| See the flight chart | M | View |
+| Frame a photo | V | Press right stick |
+
+Touch the left side to steer, drag the right side to look around and use the labelled actions. The bird circles while you walk. A fall brings you back to the helm. After landing, use **Take flight** in the journal to return to the sky.
+
+</details>
 
 ## Controls
 

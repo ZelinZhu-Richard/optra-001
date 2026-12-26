@@ -12,18 +12,20 @@ const store={
     catch{volatileSave.set(k,data);$('storageWarning').hidden=false;return false;}
  }
 };
-let padUI=false;
+let padUI=false,keyboardHints=false;
+const touchHints=()=>touchUI&&!padUI&&!keyboardHints;
 let mode = 'title', touchUI = TOUCHY, lookSpeed = clamp(Number(store.get('deckle-look')) || 1,.3,2.5), dragLook = false;
 const KEYLIST = [['W A S D', 'move'], ['Mouse', 'look or drag to look · arrows also work'], ['Space', 'jump, then open or shut the letter'], ['Shift', 'sprint, dive or spend stored heat in flight'], ['F or click', 'strike a match, throw'], ['E', 'pick up, put down or deliver'], ['Q', 'let go of a wall or roll to put out fire'], ['T', 'wind sight · trace the breeze and find lift'], ['G', 'look toward the marker'], ['M / P', 'map, trail guide and journal'], ['V', 'photo mode'], ['E at sea', 'after the lamp, launch a skiff or swim'], ['W A D / S', 'sail and steer / brake · Space to leap'], ['R / J', 'Tailwind in flight / Quillcut on foot, earned in Duels']], TOUCHLIST = [['Left thumb', 'move and push far to sprint'], ['Right side', 'drag to look'], ['Jump', 'again in the air opens the letter'], ['Match', 'strike it, then throw it'], ['Grab', 'pick up, put down or deliver'], ['Walls', 'push against one to climb'], ['Roll', 'put out your burning coat'], ['Wind sight', 'tap the compass to trace currents'], ['Look', 'tap the gold edge arrow to face a marker'], ['Map', 'track letters, follow the trail or open trials'], ['Sail', 'after the lamp, fold a skiff in salt water']];
 const keyHTML = L => L.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
 const showKeys = () => {
- const common=padUI?PAD_LIST:touchUI?TOUCHLIST:KEYLIST;
+ const tap=touchHints();
+ const common=padUI?PAD_LIST:tap?TOUCHLIST:KEYLIST;
  $('takeoff').innerHTML=keyHTML(padUI?[
    ['X','Light the grate between the flags.'],
    ['A','Jump, then press again to glide.'],
    ['Left stick','Steer. Right stick turns the camera.'],
    ['View','Follow the trail, find mail or face a guardian.']
- ]:touchUI?[
+ ]:tap?[
    ['Match','Light the grate between the flags.'],
    ['Jump','Jump, then tap Open in the air.'],
    ['Stick','Steer. Drag on the right to look.'],
@@ -34,8 +36,8 @@ const showKeys = () => {
    ['W A S D','Steer. Use the mouse or arrows to look.'],
    ['M','Follow the trail, find mail or face a guardian.']
  ]);
- const extra=ringing('glass')?[padUI?['X over water','Mirror Skip · use it while gliding low']:touchUI?['Skip','bounce your glider off open water']:['F over water','Mirror Skip · use it while gliding low']]:[];
- if(ringing('rook'))extra.push(padUI?['Y in flight','Upstroke · beat your wings once per flight']:touchUI?['Beat','lift your letter once per flight']:['E in flight','Upstroke · beat your wings once per flight']);
+ const extra=ringing('glass')?[padUI?['X over water','Mirror Skip · use it while gliding low']:tap?['Skip','bounce your glider off open water']:['F over water','Mirror Skip · use it while gliding low']]:[];
+ if(ringing('rook'))extra.push(padUI?['Y in flight','Upstroke · beat your wings once per flight']:tap?['Beat','lift your letter once per flight']:['E in flight','Upstroke · beat your wings once per flight']);
  for(const k of ['keysA','keysB'])$(k).innerHTML=keyHTML([...common,...extra]);
 };
 const printDay = () => { const f = forecast(); $('fDay').textContent = `No. ${DAY.n}, ${DAY.label}`; $('fWind').textContent = f.wind; $('fRain').textContent = f.rain; }; printDay();
@@ -58,7 +60,7 @@ $('vane').innerHTML = '<svg viewBox="-30 -30 60 60"><circle r="27" fill="#fcf7ea
 let vaneT = 0; function drawVane(dt) { vaneT -= dt; if (vaneT > 0) return; vaneT = .08; const u = SKY.dx * Math.cos(IN.cam) - SKY.dz * Math.sin(IN.cam), v = -SKY.dx * Math.sin(IN.cam) - SKY.dz * Math.cos(IN.cam); $('vA').setAttribute('transform', `rotate(${(Math.atan2(u, v) / DEG).toFixed(0)}) scale(1 ${(.62 + SKY.u * .05).toFixed(2)})`); const t = SKY.rain > .05 ? 'Rain' : SKY.cloud > .12 ? 'Rain coming' : `${WIND_WORD(SKY.u)[0].toUpperCase() + WIND_WORD(SKY.u).slice(1)} wind`; showWindReading(t); }
 
 /* ---------- a few words, only when they are useful ---------- */
-const key = (k, t) => padUI ? padPrompt(k) : touchUI ? t : k;
+const key = (k, t) => padUI ? padPrompt(k) : touchHints() ? t : k;
 const HINTS = {
   go: [() => 'The lamp is at the very top. The way up is yours to choose.', 1], move: [() => key('W A S D to run, mouse to look around.', 'Left thumb runs, right side looks around.'), 1], climb: [() => 'Push against a wall and Tuck will climb it. Pleats fold flat as you tire.', 1], open: [() => key('Space in mid-air opens your letter.', 'Jump again in mid-air to open your letter.'), 2], hotair: [() => 'Hot air rises. Jump into it and open your letter.', 3], lift: [() => 'Wind has nowhere to go but up here. It will carry you.', 1],
   matches: [() => key('Five matches. F strikes one.', 'Five matches. Match strikes one.'), 2], lit: [() => key('Hold it to something dry, or F again to throw it.', 'Hold it to something dry, or press again to throw it.'), 3], nomatch: [() => 'No matches left. Look for a red matchbook.', 3], damp: [() => 'Too damp to strike a match. Dry off first.', 3], rainmatch: [() => 'Not in the rain. Find a roof or a parasol.', 3], fizzle: [() => 'The match went out.', 3], slick: [() => 'Wet paper is too slick to hold.', 3],
@@ -70,7 +72,7 @@ function say(t, s = 3) { $('say').textContent = t; $('say').classList.add('on');
 let promptObj = null, promptT = 0;
 function hintsTick(dt) {
   sayGap -= dt; if (sayT > 0) { sayT -= dt; if (sayT <= 0) { $('say').classList.remove('on'); sayLast = ''; } }
-  if(trip.trial>=0||nearLaunch()||isSailing()||skiff.catching||canSetSail()||atReed()||overRoost())return; if (P.state === 'climb') hint('climb'); if(!trip.thermal&&P.state === 'air' && P.vy < -6 && P.y - groundAt(P.x, P.z) > 4 && STAT.glide < 5) hint('open'); if (P.state !== 'glide' && P.air.hot > 4 && STAT.up.hot < 12 && P.burning <= 0) hint('hotair'); if (P.state === 'glide' && !hasEmbers() && P.air.lift > 1.7 && P.air.hot < 1) hint('lift');
+  if(trip.trial>=0||isHeronZone()||nearLaunch()||isSailing()||skiff.catching||canSetSail()||atReed()||overRoost())return; if (P.state === 'climb') hint('climb'); if(!trip.thermal&&P.state === 'air' && P.vy < -6 && P.y - groundAt(P.x, P.z) > 4 && STAT.glide < 5) hint('open'); if (P.state !== 'glide' && P.air.hot > 4 && STAT.up.hot < 12 && P.burning <= 0) hint('hotair'); if (P.state === 'glide' && !hasEmbers() && P.air.lift > 1.7 && P.air.hot < 1) hint('lift');
   promptT -= dt; if (promptT <= 0) { promptT = .15; let near = null; if (!P.carry && P.state === 'ground') { const fx = P.x - Math.sin(P.yaw) * .7, fz = P.z - Math.cos(P.yaw) * .7; for (const q of THINGS) if (!q.gone && !q.fixed && q.kind !== 'match' && !(q.rope && !q.rope.cut) && Math.hypot(q.x - fx, (q.y - P.y - .6) * .8, q.z - fz) - q.r * .6 < 1.7) near = q; } if (near !== promptObj) { promptObj = near; if (near && sayT <= 0 && (said['near' + near.kind] || 0) < 3) { said['near' + near.kind] = (said['near' + near.kind] || 0) + 1; say(key('E to pick up the ', 'Grab the ') + { crumple: 'crumpled ball', tube: 'card tube', parcel: 'parcel', weight: 'glass paperweight', lantern: 'lantern' }[near.kind], 2); } } }
 }
 let noteT = 0;

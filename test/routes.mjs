@@ -80,6 +80,12 @@ const finish=b=>{const {W,P}=b;b.IN.x=b.IN.y=0;for(let i=0;i<20&&P.state!=='grou
       if(!b.go(...W.pol(q,rr(q)),{tol:.75}))return b;
     } } b.go(...W.pol(210,70.5));if(!climbDry(b,67,{x:0,z:-45,time:25}))return b;b.say('on the ramp');if(!b.path(W.HIGHPATH.slice(22,27)))return b;b.say('margin'); }
   if(P.y>80&&P.y<100){const a0=ang(P); if(a0>118){if(!ring(b,40.5,a0,112))return b;} }
+  // An offshore gust can deposit the courier on the west lip of the
+  // fourth terrace. The nearest hairpin is across open air. Climb the
+  // short radial face instead of walking off this narrow ledge.
+  if(P.y>101&&P.y<107&&P.x<-19&&P.z<-46&&hyp(P.x,P.z+45)<31){
+    if(climbDry(b,117,{x:0,z:-45,time:21}))b.say('from west lip');
+  }
   let best=0,bd=1e9;W.HIGHPATH.forEach((p,i)=>{if(i>=27){const d=hyp(p[0]-P.x,p[1]-P.z)+Math.abs(p[2]-P.y)*2;if(d<bd){bd=d;best=i;}}});b.path(W.HIGHPATH.slice(best));b.say('summit');if(P.matches<1){b.go(21,-61.5);}b.ok=light(b);b.say('LAMP '+b.ok);return b;};
 R.flue=day=>{const b=new Bot(day),{W,P}=b;b.name='flue';b.go(7,172);b.path([[-30,150],[-64,140],[-128,70],[-140,10],[-138,-60],[-112,-116],[-60,-122],[-12,-138],[-8,-128]]);b.say('flue matchbook '+P.matches);
   if(!burnAndRide(b,{fire:[-4,-104],stand:[-4,-115],target:[-4,-82],up:95}))return b;b.say('after flue');if(P.y<80)return b;return finish(b);};

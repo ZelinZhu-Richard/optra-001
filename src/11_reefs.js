@@ -3,6 +3,9 @@
    All terrain faces have positive y normals and meet edge to edge. */
 const TIDE_LIMIT=562,SEA_CELL=5;
 const reefCells=new Map();
+// Moving sheets keep their own small broad phase. A sounding still measures
+// the sea bed, so a boat can pass underneath a wing.
+let movingShoal=null,airborneShoal=false;
 const reefKey=(i,j)=>i*512+j;
 function indexReef(s,xmin,xmax,zmin,zmax,bed){
  for(let j=Math.floor(zmin/SEA_CELL);j<=Math.floor(zmax/SEA_CELL);j++){

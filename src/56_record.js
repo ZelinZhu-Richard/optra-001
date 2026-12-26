@@ -58,9 +58,9 @@ function recordBest(list,date,time){
  return next;
 }
 function snapshot(){
- const a=passage?.anchor||P;
+ const a=unsent.returnTo||skyAnchor()||passage?.anchor||P;
  const {x,y,z,yaw,stam,max,matches,wet,safe}=a;
- return {v:2,day:DAY.key,clock,S:STAT,P:{x,y,z,yaw,stam,max,matches,wet,safe,state:a.state,
+ return {v:2,day:DAY.key,clock,heron:heronRecord(),S:STAT,P:{x,y,z,yaw,stam,max,matches,wet,safe,state:a.state,
      vx:a.vx,vy:a.vy,vz:a.vz,dive:a.dive,free:!a.carry&&!a.burning&&!a.fade&&!a.on},
    currents:currents.map(v=>v.heat||0),thermal:trip.thermal,
    flight:{beat:trip.beat,beaten:trip.beaten,rise:trip.reflection,mirrorWait:trip.mirrorWait,skimming:trip.skimming,spent:trip.spent,left:trip.tailwind,bank:P.bank,flare:P.flare,returnSail:!passage&&skiff.catching,airHull:!passage&&loftedSkiff(),surge:passage?0:skiff.surge,crest:!passage&&skiff.crestFlight},
@@ -141,6 +141,7 @@ function loadRecord(s){
   journal.stamps=TRIALS.map((_,i)=>i).filter(i=>s.book.stamps?.includes(i));
   journal.summit=s.book.summit;restoreDuels(s.book);journal.sea=copySeaLog(s.book.sea,STAT.done);
  }
+ restoreBirdShape(s.heron);
  restoreAtlas(s);
  restorePaths();
  if(STAT.done)Object.assign(LAMPWICK,{heat:1,hot:1,burning:1});
@@ -207,6 +208,7 @@ function loadRecord(s){
  for(const t of PLANTS)if(t.kind==='thicket'&&Math.hypot(t.x-P.x,t.z-P.z)<8){
    t.gone=1;t.goneT=0;t.grow=0;t.fuel=0;groupOn[t.group]=0;
  }
+ restoreVisit(s.heron,x,y,z);
  castLee(true);
  return true;
 }

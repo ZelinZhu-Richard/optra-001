@@ -204,7 +204,7 @@
  <div class="sheet journal">
    <div class="journalHead">
    <div class="row spread"><div class="cap" id="pauseTitle">Adventure</div><button class="go" id="resume">Resume <svg><use href="#iArrow"/></svg></button></div>
-   <nav aria-label="Journal"><button data-tab="atlas">Map</button><button data-tab="mail">Letters</button><button data-tab="trials">Trials</button><button data-tab="duels">Duels</button><button data-tab="settings">Settings</button></nav>
+   <nav aria-label="Journal"><button data-tab="atlas">Map</button><button data-tab="mail">Letters</button><button data-tab="trials">Trials</button><button data-tab="duels">Duels</button><button data-tab="wingPage" hidden>Pale Finch</button><button data-tab="settings">Settings</button></nav>
    </div>
    <div id="pages" tabindex="0" role="region" aria-label="Journal page">
    <div id="atlas" class="tab">
@@ -235,6 +235,10 @@
     <div id="found"></div></div>
    <div id="trials" class="tab" hidden></div>
    <div id="duels" class="tab" hidden></div>
+   <div id="wingPage" class="tab" hidden>
+     <div id="finchPaper"><canvas width="940" height="888" id="wingPlan" role="img" aria-label="The heron above Pale Finch, with one seal on each wing and one at the crown"></canvas></div>
+     <div id="wingLetter"></div>
+   </div>
    <div id="settings" class="tab" hidden><div class="two">
      <div><h3>Controls</h3><dl class="keys" id="keysB"></dl></div>
      <div class="options"><h3>Preferences</h3>
@@ -250,7 +254,7 @@
       <button class="alt" id="saveFiles">Saved journeys</button>
      </div>
     </div></div>
-   <div class="row spread bottom"><button id="home" class="alt">Save &amp; quit</button><button id="again" class="alt" hidden>My postcard</button><button id="replay" class="alt" hidden>Replay festival</button><button id="restart" class="alt">Start over</button></div>
+   <div class="row spread bottom"><button id="home" class="alt">Save &amp; quit</button><button id="endVisit" class="alt" hidden>Fly back</button><button id="again" class="alt" hidden>My postcard</button><button id="replay" class="alt" hidden>Replay festival</button><button id="restart" class="alt">Start over</button></div>
    </div>
    <div id="pageMark" hidden aria-hidden="true"><i></i></div>
  </div>

@@ -1,10 +1,32 @@
-# One Match
+# Inside Deckle
+
+## The Unsent
+
+**The floor you walk on takes flight.** Try **M → Map → Pale Finch** from steady ground in Adventure. Raise the jade wing while standing on its seal. On the red wing, time your jump to leave the paper at its fastest. Once the three letters come together, let the bird take you up. Press **E** in flight and walk out over the ocean on those same wings.
+
+### How to fly a piece of terrain
+
+The [body](src/19_heron.js) consists of fourteen rigid trapezoids. Each has an origin, a span direction, a normal and a crease direction. The renderer puts [the print and feathers](src/63_heron_art.js) in this frame. Two collision triangles per sheet use the same corners. At the pier, the tail supports the body. At takeoff, the breast becomes the root and the tail solver runs backwards to keep the seams closed. The collision surfaces retain their identities.
+
+At each 1/120 s step the game [finds a rider’s coordinates](src/53_heron_motion.js) on the old sheet. It advances the hinge, then evaluates the same point on the new sheet. The displacement divided by the step gives the local velocity. The outer edge moves faster than the shoulder. Jumping picks up motion from the contact point, and the velocity normal to the sheet also pushes air into the letter glider. The airflow is a local approximation that fades with height and distance from the edge.
+
+In [free flight](src/53_migration.js), banking turns the bird. Dives build speed. Strokes travel from shoulder to wrist to tip, with extra amplitude after a boost. A look ahead over the ridges gives the bird room to pull out of a dive. An outward speed estimate, including wind, starts a [turn](src/53_migration.js) before a fast bird reaches the map edge. The [helm](src/54_migration.js) hands steering to a circling pilot when you go for a walk. Reload during the lift and the game rebuilds that exact stage of the stroke. Once aloft it restores the flight state.
+
+### Try to break it
+
+- `npm run test:heron` plays [the seal puzzle](test/wing-course.mjs) from the beach using movement and action inputs, rotating through the six possible orders over 365 days. It reloads at intermediate stages and checks the original route on return.
+- `node --test test/heron.mjs test/migration.mjs` checks contact, jump timing, takeoff, walking on a moving bird and save recovery.
+- `node test/air-range.mjs 365` starts [a separate stress test](test/air-range.mjs) directly in flight after setting up a solved bird. The pilot uses fixed random seeds, changes course, boosts and saves then reloads eighteen times per run. It samples the corners of every sheet against terrain or sea level every nine steps.
+
+In the 2.16 flight test, 365 three-minute flights ran for 7,884,000 steps. The smallest sampled clearance was 62.73 m. No run reached the 456 m limit at the centre of the bird. The largest change in helm position across a save and reload was 0 m. These results describe the tested inputs and sampled points. They do not bound every possible manoeuvre.
+
+## One Match
 
 **A short experiment in Deckle · The Last Light**
 
 Run `npm run test:match` in this checkout with Node.js 20 or newer. The [replay test](test/one-match.mjs) needs no network connection or third-party packages. It records a set of control inputs and replays them from a fresh beach with the same forecast. The table below shows the results recorded for the short film.
 
-## What to look for
+### What to look for
 
 There is no launch pad in the north ravine. The courier throws a burning match onto a patch of loose paper. A few seconds later the same flight controls that barely lift a glider from the ground carry it above the cliffs.
 
@@ -18,20 +40,20 @@ Both runs begin on Flyleaf Beach under the December 25 forecast. A navigation te
 
 The takeoff height was 13.4064 m in both runs. The table uses unrounded heights to calculate each difference. This measures one route in one forecast. Steering, timing, rain or another day’s wind can change the outcome.
 
-## Inside the game
+### Inside the game
 
 1. **Throw.** The match is a loose object with drag and a burn time. The dotted aim guide projects a flight without steering the throw. See [match projection](https://github.com/ZelinZhu-Richard/optra-001/blob/v1.0.0/src/51_match.js) and [loose objects](https://github.com/ZelinZhu-Richard/optra-001/blob/v1.0.0/src/40_things.js).
 2. **Spread.** The island has a 150 × 150 grid. Every tenth of a second, burning paper passes heat to its neighbours. Rain soaks exposed cells. Moisture, fuel, wind, slope and terrain shelter all affect ignition. Nearby flames contribute to the height of a plume. The narrow ravine helps hold it together. See [weather](https://github.com/ZelinZhu-Richard/optra-001/blob/v1.0.0/src/20_weather.js) and [fire and airflow](https://github.com/ZelinZhu-Richard/optra-001/blob/v1.0.0/src/30_sim.js).
 3. **Fly.** At 120 physics steps per second, the letter samples air at the courier. Hills redirect the wind. Hot air lifts the wing and charges its edges. Holding Shift spends that charge to cross the gap. See [the glider](https://github.com/ZelinZhu-Richard/optra-001/blob/v1.0.0/src/50_player.js) and [simulation clocks](https://github.com/ZelinZhu-Richard/optra-001/blob/v1.0.0/src/55_step.js).
 4. **Remember.** Positions from the journey become ink on the wing, a postcard and a moving route across the 3D island. The route skips gaps caused by a rescue. See [the map](https://github.com/ZelinZhu-Richard/optra-001/blob/v1.0.0/src/75_map.js) and [the route film](https://github.com/ZelinZhu-Richard/optra-001/blob/v1.0.0/src/69_route_film.js).
 
-## How the film was made
+### How the film was made
 
 The shots use Deckle’s WebGL renderer, a recorded control sequence, directed cameras, slow motion and time cuts. The two jumps are shown together, followed by a replay of the rising air. The colour overlay on the ground samples the heat grid. Each gold thread follows the local air velocity around the wing, using a midpoint integration step. The spark close-up previews the next build’s animated matchstick. The grid, air threads, labels and split screen are explanatory additions to this film. Version 1 has the underlying flight, fire and wind simulation. The audio uses Deckle’s synthesized instruments and effects.
 
 The test recorded 31,495 steps including the last few ticks after ignition. The summit lamp lit at 262.408 seconds. In one browser run the greatest position difference from the reference at 524 half-second samples was under half a millimetre. Exact rounding can vary across machines.
 
-## Try the current version
+### Try the current version
 
 While playing, press **T**, use **LT** or tap the compass. In [wind sight](src/81_wind_sight.js), the wing and the visible ribbons sample the same function. A fixed lattice follows the player and adds samples around narrow chimneys and active fires. Each [streamline](src/32_streamlines.js) follows the local velocity field at one instant. Changes in the forecast, your steering and the inertia of the wing will alter your flight.
 

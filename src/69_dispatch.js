@@ -16,6 +16,7 @@ const roundFilm=(()=>{
 })();
 function finishDispatch(){
  if(mode!=='dispatch')return;
+ if(finchCut.active){endFinchApproach();return;}
  switchTo('play');
  if(everLocked&&!locked)dragLook=true;
  camera.position.copy(roundFilm.home);camera.quaternion.copy(roundFilm.back);
@@ -32,6 +33,7 @@ function startDispatch(){
  dispatchFrame(0);
 }
 function dispatchFrame(dt){
+ if(finchCut.active){approachFrame(dt);return;}
  filmT+=dt;
  if(filmT>=dispatchEnd){finishDispatch();return;}
  const t=filmT,cut=t<dispatchCut?0:t<dispatchBeach?1:2,r=roundFilm;
@@ -141,6 +143,7 @@ function dispatchFrame(dt){
  draw(dt);
 }
 function dispatchLight(){
+ if(finchCut.active){approachLight();return;}
  const u=1-ss(dispatchBeach-.4,dispatchBeach+.55,filmT);
  if(!u)return;
  const az=filmT<dispatchCut?-.033:.874;

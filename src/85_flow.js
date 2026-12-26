@@ -27,6 +27,7 @@ function switchTo(next){
  show('capturePhoto',next==='photo');show('hud',next==='play'||next==='duel');show('helper',next==='play');
  for(const e of ['bars','captions','skipScene'])show(e,isFilm()||next==='dispatch');
  show('trialStop',trip.trial>=0);show('mapButton',trip.trial<0);
+ skyClothes();
  if(next!=='play'){clearHands();if(next!=='delivery')releaseMouse();}
  if(next!=='play'&&next!=='photo')silenceWeather();
  if(next==='play'||next==='photo')canvas.focus({preventScroll:true});
@@ -68,7 +69,7 @@ function goHome(){
  growth.fill(1);drawPlants(true);printPage();refreshTitle();
 }
 function prepScene(){
- skyPost.reset();
+ skyPost.reset();skyLook.first=true;skyLook.whoosh=paperBird.flight?.age>2.85?0:-1;
  clearHands();resetGuidance();handCamera.released=-10;stitchAim.weight=0;BITS.length=smokes.length=0;fallLeaves.clear();
  POSE.ph=POSE.cph=POSE.sq=0;for(const k of jointKeys)POSE.a[k]=0;
  letter.roll=letter.pitch=0;scarf.dir=.41;scarf.fall=-.27;
@@ -92,9 +93,11 @@ function arriveOnIsland(kind,s){
  trip.kind=kind;prepScene();switchTo('play');saveRun();
  if(!s&&isAdventure()&&!CALM&&trip.trial<0)startDispatch();
  grabMouse();
- if(isAdventure()&&festivalReady()&&!journal.seen)pendingFestival=1.2;
+ if(isAdventure()&&!isHeronZone()&&festivalReady()&&!journal.seen)pendingFestival=1.2;
  else if(isAdventure()&&saveDesk.recovered)say('Your last safe copy was restored.',5);
- else if(s&&!nearLaunch())say((s.day===DAY.key?'Welcome back to ':'A new wind at ')+niceRegion()+'.',3);
+ else if(s&&airborneShoal){
+    if(paperBird.flight.age>=riseSpan)say(paperBird.flight.walk?'Back on the wing.':'Back at the helm.',2.46);
+ }else if(s&&!nearLaunch())say((s.day===DAY.key?'Welcome back to ':'A new wind at ')+niceRegion()+'.',3);
 }
 function pause(name='atlas'){
  if(mode!=='play')return;
@@ -105,8 +108,10 @@ function pause(name='atlas'){
  setText('pauseTitle',adv?'Courier’s journal':trial?'Trial paused':'Daily ascent  ·  '+fmtTime(clock));
  setText('home',adv?(lastSaved?'Save & quit':'Return to title'):trial?'Leave trial':'Leave race');
  setText('restart',adv?'Start over':trial?'Retry trial':'Restart race');
- show('again',adv&&!!STAT.done);show('replay',adv&&festivalReady());
- openJournal(trial?'settings':name);$('resume').focus({preventScroll:true});
+ if(isHeronZone())setText('pauseTitle',airborneShoal?'Over Mount Quire':'The Unsent');
+ show('endVisit',paperBird.borrowed);show('restart',!paperBird.borrowed&&!airborneShoal);
+ show('again',adv&&!!STAT.done&&!paperBird.borrowed&&!airborneShoal);show('replay',adv&&festivalReady()&&!paperBird.borrowed&&!airborneShoal);
+ openJournal(trial?'settings':isHeronZone()&&name==='atlas'?'wingPage':name);$('resume').focus({preventScroll:true});
 }
 function resume(){
  if(!['pause','course','lastNote','end','photo'].includes(mode))return;
@@ -212,6 +217,10 @@ function backToIsland(){
 function enterPhoto(){
  if(!isAdventure()||!['play','pause'].includes(mode))return;
  photoOrigin=mode;photoCam={...CAM};
+ if(airborneShoal){
+   const yaw=birdYaw(paperBird.flight);
+   Object.assign(CAM,{yaw:yaw+2.39,pitch:-.312,want:153,dist:153});
+ }
  if(onLibrary()){
    const yaw=passage.body.yaw;
    Object.assign(CAM,{yaw:yaw+1.892,pitch:-.21,want:107,dist:107});
@@ -252,11 +261,12 @@ $('aurora').onclick=()=>{
 };
 $('motion').onclick=()=>{CALM=!CALM;store.set('deckle-calm',CALM);syncOptions();};
 $('touchToggle').onclick=()=>{
+ keyboardHints=false;
  if(padUI)controller.touch=!controller.touch;else setTouch(!touchUI);
  store.set('deckle-touch',padUI?controller.touch:touchUI);syncOptions();
 };
 $('photo').onclick=enterPhoto;$('exitPhoto').onclick=exitPhoto;$('capturePhoto').onclick=savePhoto;
-$('skipScene').onclick=finishFilm;$('savemap').onclick=exportCard;$('copy').onclick=copySummary;
+$('skipScene').onclick=()=>airborneShoal?skipWingRise():finishFilm();$('savemap').onclick=exportCard;$('copy').onclick=copySummary;
 $('watchRoute').onclick=beginRouteFilm;$('postReturn').onclick=endRouteFilm;
 $('roll').onclick=toggleReel;$('seek').oninput=e=>seekRoute(+e.target.value/1000);
 $('imageClose').onclick=()=>$('imageView').close();
@@ -280,4 +290,3 @@ $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await docume
 if(!document.fullscreenEnabled)show('fullscreen',false);
 setInterval(()=>{if(mode==='title'&&DAY.key!==today().key)refreshTitle();},15000);
 addEventListener('pagehide',()=>{if(isAdventure()&&mode!=='title')saveRun();});
-

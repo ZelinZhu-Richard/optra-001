@@ -45,6 +45,9 @@ function skyHeight(x,z){
       const bin=reefCells.get(reefKey(i,j));
       if(bin)for(const idx of bin.faces)if(groupOn[SG[idx]])top=Math.max(top,SHI[idx]);
     }
+   if(z>310)for(const p of paperBird.pages){
+      if(p.x1+14>=x&&p.x0-14<=x&&p.z1+14>=z&&p.z0-14<=z)top=Math.max(top,p.y1);
+   }
    // The treetops are visible from a distance on the last approach.
    for(const [tx,ty,tz,h] of seaTrees)if(Math.abs(tx-x)<17&&Math.abs(tz-z)<17)top=Math.max(top,ty+h);
  }

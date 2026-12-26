@@ -135,7 +135,7 @@ function useController(f,dt,first=false){
    if(close||tap&PAD.rs){exitPhoto();return;}
    if(ok)savePhoto();
    const album=onLibrary();
-   CAM.want=clamp(CAM.want*Math.exp(-f.y*dt*1.6),album?42:3,album?187:13);return;
+   CAM.want=clamp(CAM.want*Math.exp(-f.y*dt*1.6),album?42:3,airborneShoal?265:album?187:13);return;
  }
  if(mode==='route'){
    if(close)endRouteFilm();
@@ -209,6 +209,15 @@ function readController(now){
 addEventListener('gamepadconnected',()=>{controller.probe=0;});
 addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===controller.index)stopController(true);});
 addEventListener('blur',()=>{controller.quiet=true;controller.frame=freshPad();});
-for(const event of ['pointerdown','keydown'])addEventListener(event,()=>{
+// A docked tablet may keep its virtual controls on while the courier
+// uses a keyboard. Change the verbs without changing the saved preference.
+for(const event of ['pointerdown','keydown'])addEventListener(event,e=>{
  if(padUI)stopController(false);
+ const old=keyboardHints;
+ if(event==='pointerdown'){
+    if(e.pointerType==='touch'||e.target.closest?.('#stick,#pads,#mapButton,#touchToggle,#faceMarker'))keyboardHints=false;
+ }else if(!e.ctrlKey&&!e.metaKey&&/^(Key[WASDQEFPRGTVJM]|Space|Arrow.+|Shift.+)$/.test(e.code)){
+    keyboardHints=true;
+ }
+ if(touchUI&&old!==keyboardHints){callKey='';showKeys();}
 },{capture:true});

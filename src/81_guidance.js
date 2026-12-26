@@ -24,7 +24,7 @@ function saveStamp(n){
  if(!s.book.stamps.includes(n)){s.book.stamps.push(n);saveDesk.write(s);}
 }
 function setText(id,t){const e=$(id);if(e.textContent!==t)e.textContent=t;}
-const niceRegion=()=>REGION(P.x,P.y,P.z).replace(/^the /,'The ');
+const niceRegion=()=>airborneShoal?'Above the island':isHeronZone()?'Pale Finch':REGION(P.x,P.y,P.z).replace(/^the /,'The ');
 const nearLaunch=()=>trip.trial<0&&horiz(P,GRATE)<15&&P.y<GRATE.y+7;
 const sealColor=m=>'#'+m.color.toString(16).padStart(6,'0');
 const wax=m=>`<i class="seal" aria-label="${m.seal} seal" style="--wax:${sealColor(m)}">${sealDrawing(m)}</i>`;
@@ -155,7 +155,9 @@ function guidance(dt){
  const sayKey=(k,t,action)=>`<kbd>${key(k,t)}</kbd> ${action}`;
  const jump=()=>sayKey('Space','Jump','Jump');
  if(passage)return guideCall(passage,dt,sayKey);
- if(trial){
+ const page=isHeronZone()?pageView(unsent,sayKey):null;
+ if(page)({target,obj,cap,call,icon}=page);
+ else if(trial){
   target=null;
   cap=trial.name;obj=`${trip.gate} / ${trial.gates.length}   ·   ${fmtTime(clock)}`;
   if(trip.trial===1)call=sayKey('W + Space','Move + Jump','Jump to the gold seal');
@@ -300,15 +302,17 @@ function guidance(dt){
    setText('pRun',isSailing()?'Trim':P.state==='glide'?hasEmbers()?'Boost':'Dive':'Run');
    const handsFree=P.state==='ground'||P.state==='air'&&!loftedSkiff();
    show('pUse',!!(handsFree||P.match>0||P.carry||canSkip()));
-   show('pGrab',!!(handsFree||P.carry||P.state==='swim'||isSailing()||canBeat()||activeDelivery()));
-   setText('pGrab',canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':nearestGuardian()>=0?'Duel':P.carry?'Put down':'Grab');
+   show('pGrab',!!(page&&byFold()||handsFree||P.carry||P.state==='swim'||isSailing()||canBeat()||activeDelivery()));
+   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':nearestGuardian()>=0?'Duel':P.carry?'Put down':'Grab');
    setText('pUse',canSkip()?'Skip':readyGrate()&&(P.match>0||P.burning>0)?'Light':P.carry?.kind==='lantern'&&!P.carry.burning?'Light':P.carry||P.match>0?'Throw':'Match');
    setText('pJump',isSailing()?'Leap':P.state==='glide'?'Shut':P.state==='air'?'Open':P.state==='climb'?'Leap':'Jump');
-   $('pDrop').hidden=P.state!=='climb'&&P.state!=='hang'&&!canDouse();
-   setText('pDrop',canDouse()?'Roll':'Let go');
+   const recall=page&&(P.state==='ground'||P.state==='air'||P.state==='glide')&&!P.carry;
+   $('pDrop').hidden=!recall&&P.state!=='climb'&&P.state!=='hang'&&!canDouse();
+   setText('pDrop',canDouse()?'Roll':recall?'Recall':'Let go');
    $('pDrop').classList.toggle('hot',canDouse());
  }
  drawFeathers();
+ if(airborneShoal&&touchUI)wingPads();
  if((sayLast==='onfire'&&!P.burning)||canDouse()||(atReed()||overRoost()||canSetSail()||isSailing()||hasEmbers())&&['swim','open','hotair','lift','climb'].includes(sayLast)){
     $('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';
  }
@@ -316,8 +320,8 @@ function guidance(dt){
  if(callKey!==call){callKey=call;$('taskHint').innerHTML=call;}
  if(objectiveKey!==cap+obj){objectiveKey=cap+obj;$('objective').innerHTML=obj?`<small>${cap}</small><strong>${obj}</strong>`:'';}
  if(target===LAMP&&STAT.done&&adv)target=null;
- if(trip.focus==='mark')icon='×';else if(target?.icon)icon=target.icon;
- if(trip.focus==='road'&&target){icon='✦';if(target.behind<11&&target.total-target.at<10)target=LAMP;}
+ if(!page&&trip.focus==='mark')icon='×';else if(target?.icon)icon=target.icon;
+ if(!page&&trip.focus==='road'&&target){icon='✦';if(target.behind<11&&target.total-target.at<10)target=LAMP;}
  updateMarker(target,icon,target?distanceTo(P,target):Infinity);
 }
 

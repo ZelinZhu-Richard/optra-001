@@ -53,7 +53,7 @@ const cliffFaces=ISLES.map((q,i)=>{
 });
 function placeIsles(){
  if(!distantIsles.visible)return;
- drawReeds(U.uTime.value);
+ drawReeds(U.uTime.value);heronPrint.draw();
  const eye=camera.position;
  for(const {q,objects} of cliffFaces){
     if(q.rook){

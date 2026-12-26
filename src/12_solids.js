@@ -9,11 +9,12 @@ const SX = [], SG = [], SFlag = [], SNX = [], SNY = [], SNZ = [], SLO = [], SHI 
 const solidCells = Array.from({ length: N * N }, () => null);
 const groupOn = [1];
 const newGroup = () => { groupOn.push(1); return groupOn.length - 1; };
-function addSolid(a, b, c, group = 0, oneWay = 0, bed = false) {
+function addSolid(a, b, c, group = 0, oneWay = 0, bed = false, dynamic = false) {
   const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
   const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz); if (l < 1e-7) return;
   const s = SG.length; SX.push(...a, ...b, ...c); SG.push(group); SFlag.push(oneWay); SNX.push(nx / l); SNY.push(ny / l); SNZ.push(nz / l);
   SLO.push(Math.min(a[1], b[1], c[1])); SHI.push(Math.max(a[1], b[1], c[1]));
+  if(dynamic)return s;
   if(Math.min(a[0],b[0],c[0])>HALF||Math.max(a[0],b[0],c[0])<-HALF||
      Math.min(a[2],b[2],c[2])>HALF||Math.max(a[2],b[2],c[2])<-HALF){
     indexReef(s,Math.min(a[0],b[0],c[0]),Math.max(a[0],b[0],c[0]),Math.min(a[2],b[2],c[2]),Math.max(a[2],b[2],c[2]),bed);
@@ -47,6 +48,7 @@ const cand = new Int32Array(4096); let nCand = 0, skipOneWay = false;
 function gather(x, y, z, r) {
   nCand = 0; const m = r + CELL * .45;
   const edge=Math.max(Math.abs(x),Math.abs(z));
+  if(movingShoal&&(airborneShoal||z+r>331&&x-r<18))movingShoal(x,y,z,r);
   if(edge+r>=HALF)gatherReef(x,y,z,r);
   if(edge-m>HALF)return;
   const i0 = clamp(Math.floor((x - m + HALF) / CELL), 0, N - 1), i1 = clamp(Math.floor((x + m + HALF) / CELL), 0, N - 1);

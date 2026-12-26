@@ -143,6 +143,7 @@ for(const [i,q] of ISLES.entries()){
     const {x,y,z,u,v,t,ny}=onStrand(q,rngCoast);
     if(y<1.38||ny<.837||t<q.r*(q.id?.324:.22))continue;
     if(q.id&&u>0&&Math.abs(v)<8.32)continue;
+    if(q.name==='Pale Finch'&&x>q.x-1.8&&Math.abs((z-q.z)*.887-(x-q.x)*.462)<6.3)continue;
     if(local.some(([a,,b,h])=>(x-a)**2+(z-b)**2<(h*.38+1.06)**2))continue;
     const h=3.4+7.74*rngCoast()**2;
     const kind=[[1,5,5,2],[2,2,3,5],[0,0,0,1],[4,4,4,4]][q.aspect][rngCoast()*4|0];
@@ -150,4 +151,3 @@ for(const [i,q] of ISLES.entries()){
  }
  seaTrees.push(...local);
 }
-

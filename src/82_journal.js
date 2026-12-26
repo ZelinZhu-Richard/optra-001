@@ -18,12 +18,16 @@ function openTrials(){
  <button class="alt" data-launch="${i}">${journal.stamps.includes(i)?'Try again':'Enter trial'}</button></article>`).join('')}</div>`;
 }
 function openJournal(name){
+ if((paperBird.borrowed||airborneShoal)&&name!=='settings')name='wingPage';
  openPage=name;
  for(const e of document.querySelectorAll('.journal nav button')){
    const n=e.dataset.tab;e.hidden=(!isAdventure()||trip.trial>=0)&&(n==='trials'||n==='duels')||trip.trial>=0&&(n==='mail'||n==='atlas');
+   if(n==='wingPage')e.hidden=!(isHeronZone()||name==='wingPage');
+   if(paperBird.borrowed||airborneShoal)e.hidden=n!=='wingPage'&&n!=='settings';
    e.setAttribute('aria-pressed',name===n);show(n,name===n);
  }
  if(name==='atlas')openChart();
+ if(name==='wingPage')openWingPage();
  if(name==='mail')openMail();
  if(name==='trials')openTrials();
  if(name==='duels')openDuels();
@@ -75,6 +79,7 @@ function track(id){
 $('pause').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab)openJournal(b.dataset.tab);
+ if(b.hasAttribute('data-finch'))useWingJournal(b);
  if(b.dataset.layer)selectLayer(b.dataset.layer);
  if(b.dataset.pin){
     const at=document.activeElement===b;

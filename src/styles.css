@@ -1081,3 +1081,58 @@ body.onLibrary #taskHint{max-width:min(84vw,540px)}
  #hud #vane[aria-pressed=true] span{position:absolute;left:0;top:100%;font-size:10.5px;padding:3px 5px}
  #windKey{display:none}
 }
+
+/* Pale Finch correspondence */
+#wingPage{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:24px}
+#wingPlan{display:block;width:100%;aspect-ratio:940/888;box-shadow:0 4px 13px #46311c29}
+#wingLetter{align-self:start}
+#wingLetter h3{font-size:clamp(30px,4vw,43px);line-height:1.05;margin:7px 0}
+#wingLetter p{font:500 14px/1.42 var(--sans);margin:4px 0 13px}
+#wingLetter .wingSteps{padding:2px 0 7px}
+.sealStep{display:flex;align-items:flex-start;gap:13px;border-top:1px solid #67472445;padding:9px 0}
+.sealStep .seal{flex:none;margin-top:2px}
+.sealStep b{font-size:15px}
+#wingLetter .sealStep p{margin:1px 0 0;line-height:1.35}
+#wingLetter .row{flex-wrap:wrap;gap:9px}
+#wingLetter .alt{font-size:13px;padding:10px}
+#wingLetter .wingReason{color:#903c29;margin-top:9px}
+#legend [data-finch]{color:#134e57}
+#legend [data-finch] b{color:#166066}
+#endVisit.alt{background:#194952;color:#ffedc8}
+@media(max-width:710px){
+ #wingPage{display:flex;flex-direction:column;gap:18px}
+ #finchPaper{width:min(380px,100%);margin:auto;order:1}
+ #wingLetter{width:100%}
+}
+#pages .bottom:has(#endVisit:not([hidden])){
+ position:sticky;bottom:-4px;z-index:1;background:#faf1d9;padding:9px 0 3px;
+ box-shadow:0 -5px 9px #faf1d9;
+}
+#pages:has(#endVisit:not([hidden])){scroll-padding-bottom:67px}
+@media(max-height:630px) and (min-width:711px){
+ #wingPage{gap:20px}
+ #wingLetter .sealStep{padding:7px 0}
+ #wingLetter p{margin-bottom:10px}
+ #wingLetter .alt{padding:8px 10px}
+}
+.aloft #bag,.aloft #feathers,.aloft #pGift,.aloft #pUse,.atHelm #strip{display:none!important}
+.aloft #objective small{font-variant-numeric:tabular-nums}
+.aloft #captions{text-wrap:balance}
+.aloft #taskHint{font-variant-numeric:tabular-nums}
+.airKey{display:flex;align-items:center;gap:15px;border-top:1px solid #67472445;padding:9px 0;font:500 14px/1.25 var(--sans)}
+.airKey b{color:#a03928;width:91px}
+#wingLetter .go+.row{margin-top:12px}
+#wingPlan[aria-label*="heading"]{background:#b7d1c9}
+body.atHelm #taskHint,body.atHelm #say{
+ top:auto;bottom:max(4.3vh,env(safe-area-inset-bottom));text-wrap:balance;
+ max-width:min(90vw,495px)
+}
+body.atHelm.touch #taskHint,body.atHelm.touch #say{max-width:46vw}
+@media(max-width:650px) and (orientation:portrait){
+ body.atHelm.touch #taskHint,body.atHelm.touch #say{bottom:auto;top:83px;max-width:88vw;width:max-content}
+}
+@media(max-height:500px){
+ body.atHelm #taskHint,body.atHelm #say{font-size:12px;padding:6px 10px}
+}
+.finchArrival #captions{font-size:clamp(37px,5.4vw,71px);line-height:1;color:#ffefc5;bottom:13vh}
+.finchArrival #captions small{display:block;text-transform:uppercase;letter-spacing:.37em;font:700 clamp(10px,1.2vw,14px)/1.2 var(--sans);padding:0 0 .87em .37em}
