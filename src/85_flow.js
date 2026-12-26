@@ -16,6 +16,7 @@ function clearHands(){
 }
 function switchTo(next){
  mode=next;CAM.bearing=null;switchCallView(next);
+ resetSightView(next);
  if(next!=='play'){
    stitchAim.root.visible=false;stitchAim.weight=0;stitchAim.frame=null;handCamera.released=-10;
  }

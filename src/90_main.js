@@ -15,7 +15,7 @@ addEventListener('keydown', e => {
   }
   if(e.target.matches('textarea,input')&&e.code!=='Escape')return;
   const escKey=e.code==='Escape',journalKey=e.code==='KeyM',ok=e.code==='Space'||e.code==='Enter';
-  if(mode==='dispatch'&&(ok||escKey||KEY[e.code]||['KeyM','KeyV','KeyP','KeyF','KeyE','KeyR','KeyJ','KeyQ','KeyC'].includes(e.code))){
+  if(mode==='dispatch'&&(ok||escKey||KEY[e.code]||['KeyM','KeyV','KeyP','KeyF','KeyE','KeyR','KeyJ','KeyQ','KeyC','KeyT'].includes(e.code))){
     e.preventDefault();if(e.repeat)return;
     finishDispatch();if(ok||escKey)return;
   }
@@ -36,6 +36,7 @@ addEventListener('keydown', e => {
     if(!e.repeat)pause(journalKey?'atlas':'settings');e.preventDefault();return;
   }
   if(e.code==='KeyV'&&!e.repeat){enterPhoto();return;}
+  if(e.code==='KeyT'&&mode==='play'){if(!e.repeat)toggleWindSight();e.preventDefault();return;}
   if(e.code==='KeyG'&&mode==='play'){if(!e.repeat)faceMarker();e.preventDefault();return;}
   if(mode==='photo'){if(KEY[e.code])down.add(KEY[e.code]);return;}
   if(touchUI&&!TOUCHY&&store.get('deckle-touch')!==true)setTouch(false);
@@ -189,8 +190,8 @@ function draw(dt) {
   if(skyRibbon)f=.973;
   lightIsland(f,mode==="title"); hemi.intensity *= 1 + U.uDusk.value * .25; filmLighting();if(mode==='dispatch')dispatchLight();if(mode==='route')routeLight();else if(mode==='ferry')skyRideLight();
   if(skyRibbon)polarLight(edda);
-  poseTuck(dt, t); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(dt, t);drawEmbers(dt,t);drawPinions(t);skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt); TK.root.updateMatrixWorld(true); moveScarf(dt); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);monitorGlass(); drawLights(dt, t);
-  aimSun(P.x,P.y,P.z);drawMeadow();fallLeaves.draw(dt,t);drawHalo(t); rainMesh.visible=!edda&&SKY.rain>.02&&mode!=='title'&&mode!=='route'&&!isFilm()&&mode!=='dispatch'; if (rainMesh.visible) rainMesh.geometry.instanceCount = Math.floor(rainMesh.geometry.attributes.iR.count * Math.min(1, SKY.rain * 1.15)); renderWorld();
+  poseTuck(dt, t); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(dt, t);drawEmbers(dt,t);drawPinions(t);skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt); TK.root.updateMatrixWorld(true); struckMatch.draw(t); moveScarf(dt); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);monitorGlass(); drawLights(dt, t);
+  aimSun(P.x,P.y,P.z);drawMeadow();fallLeaves.draw(dt,t);drawHalo(t); drawWindSight(dt); rainMesh.visible=!edda&&SKY.rain>.02&&mode!=='title'&&mode!=='route'&&!isFilm()&&mode!=='dispatch'; if (rainMesh.visible) rainMesh.geometry.instanceCount = Math.floor(rainMesh.geometry.attributes.iR.count * Math.min(1, SKY.rain * 1.15)); renderWorld();
 }
 function frame(now) {
   requestAnimationFrame(frame);

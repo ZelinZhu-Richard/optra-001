@@ -70,7 +70,7 @@ const PAD_LIST=[
  ['Left stick','move, sail or climb'],['Right stick','turn the camera'],['A','jump, then open or fold the letter'],
  ['X','strike a match, throw'],['Y','pick up, deliver or launch the skiff'],['B','let go or roll to put out fire'],
  ['RT','sprint, dive or spend heat'],['LB','earned gift · Tailwind or Quillcut'],
- ['Press LS','look toward the marker'],['View','map, flights and trials'],['Menu','pause or resume'],['Press RS','photo mode'],
+ ['LT','wind sight'],['Press LS','look toward the marker'],['View','map, flights and trials'],['Menu','pause or resume'],['Press RS','photo mode'],
  ['Menus','D-pad to move, A to choose, B to return. LB / RB turn pages. Right stick scrolls.']
 ];
 const PAD_COMBAT=[['Left stick','Move and circle'],['A','Roll through a hit'],['X','Hold for a combo'],['Y','Heavy cut'],['LB','Gust at full blue bar'],['B','Use a patch']];

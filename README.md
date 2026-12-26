@@ -6,6 +6,8 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
+This is the **next** branch. It includes wind sight and a [replay experiment](TECHNICAL.md). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+
 ## Play
 
 Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The downloaded file runs offline. To play from a link, serve the repository root on a static web host. The GitHub file viewer displays the source.
@@ -17,6 +19,7 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 
 ### Explore on your own terms
 
+* **Wind sight.** Press **T**, squeeze **LT** or tap the compass. Gold threads rise from fires, green shows ridge lift and blue follows the wind. Read the local speed at the compass. Open the wing in a rising column, then dive to carry your speed across a gap.
 * **Six addresses.** Find lost mail for extra stamina. Each letter has a destination, and each house you visit changes the music. Keep going after the lamp is lit.
 * **Three guardians.** Open **M → Duels** or find their posts. Pick Story, Duellist or Tempest. Vesper teaches Tailwind, Carmine teaches Quillcut, and the watch dragon offers a second wind. All three fights are optional.
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
@@ -36,6 +39,7 @@ Move with **W A S D** or the left stick. Look with the mouse, a drag, arrow keys
 | Sprint, dive, spend stored heat, trim sail | Shift | RT |
 | Tailwind in flight or Quillcut on foot | R or J | LB |
 | Face your marker | G | Press left stick |
+| Wind sight | T | LT |
 | Map and journal | M | View |
 | Pause and settings | P or Esc | Menu |
 | Photo mode | V | Press right stick |
@@ -50,11 +54,11 @@ The adventure autosaves to this browser on this site. Open **Saved journeys** on
 
 Settings also offers a reduced-motion option, sound, look sensitivity, graphics quality and touch controls.
 
-## Deploy Version 1
+## Deploy
 
 The competition edition is pinned at [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0). The package version tracks the underlying game build separately.
 
-* **Static hosting** can serve the root of that tag or a folder with just `index.html`. Choose no framework and leave the build command empty. Use HTTPS for the best browser support. The only playable file is `index.html`.
+* **Static hosting** can serve the root of this branch, the release tag or a folder with just `index.html`. Choose no framework and leave the build command empty. Use HTTPS for the best browser support. The only playable file is `index.html`.
 * **Building from source** uses Node.js 20 or newer. Run `node build.mjs` and publish `dist`. The local server uses `npm start` at `http://127.0.0.1:8788/` by default. No package installation is required.
 * **Embedding** needs WebGL 2 and inline JavaScript and styles. A sandboxed embed can restrict storage, fullscreen, pointer lock, controllers and file downloads. The full-page link gives the game room to run.
 * **Link previews** use [cover.jpg](cover.jpg). The preview address appears only in page metadata. Gameplay uses no network requests.

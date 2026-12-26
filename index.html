@@ -1086,6 +1086,24 @@ body.onLibrary #taskHint{max-width:min(84vw,540px)}
  #bootMessage,.menuChoices noscript p{font-size:13px;padding:9px 13px}
  .folding:not(.noRenderer) #slowNote{top:49px;padding:6px 8px;font-size:12px}
 }
+
+/* Wind sight takes the place of the weather vane. */
+#hud button#vane,.touch #hud button#vane{margin:0;padding:0;pointer-events:auto;gap:6px;min-height:40px;min-width:40px;touch-action:manipulation}
+#vane svg{flex:none;overflow:visible}
+#vane circle{transition:stroke .2s,stroke-width .2s}
+#vane:hover circle,#vane:focus-visible circle{stroke:#ffbd65;stroke-width:3px}
+#vane span{line-height:1.28;white-space:nowrap;letter-spacing:0;background:#102b3dd9}
+#windKey{font-style:normal;font-size:10.5px;padding:1px 4px;margin-left:7px;border:1px solid #ffe8bc7a;border-radius:3px;vertical-align:1px}
+.touch #windKey{display:none}
+#vane[aria-pressed=true]{--current:#9efff6}
+#vane[data-air=hot]{--current:#ffca69}
+#vane[data-air=lift]{--current:#b9ffb4}
+#vane[aria-pressed=true] circle{stroke:var(--current);stroke-width:4.6px}
+#vane[aria-pressed=true] span{display:block;color:var(--current);font-variant-numeric:tabular-nums}
+@media(max-width:750px),(max-height:500px){
+ #hud #vane[aria-pressed=true] span{position:absolute;left:0;top:100%;font-size:10.5px;padding:3px 5px}
+ #windKey{display:none}
+}
 </style>
 </head>
 <body class="folding">
@@ -1206,7 +1224,7 @@ body.onLibrary #taskHint{max-width:min(84vw,540px)}
 </dialog>
 <div id="hud" hidden>
   <div id="stick" hidden><i><b></b></i></div>
-  <div id="vane" aria-hidden="true"></div>
+  <button id="vane" type="button" aria-label="Wind sight" aria-describedby="vT" aria-pressed="false" aria-keyshortcuts="T" title="Trace the wind (T)"></button>
   <div id="decklog" hidden>
     <svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><circle cx="24" cy="24" r="22" stroke="currentColor" opacity=".45"/>
       <path d="M24 3v4M3 24h4M24 45v-4M45 24h-4M9 9l2 2M39 9l-2 2M39 39l-2-2M9 39l2-2" stroke="currentColor"/>
@@ -2447,9 +2465,59 @@ tab(SPINDLE.x, SPINDLE.z, -20, 12, 27, 14, INK.gold); tab(SPINDLE.x, SPINDLE.z, 
 /* roofs over the damp places, and the lip of the falls */
 {
   STATIC.at(POOL.x, 0, POOL.z).box(-16, 21.4, 0, 12.5, .5, 11, INK.slate, INK.moss).box(-17.2, 56.9, 0, 6, .5, 5.6, INK.slate, INK.slate); shelter(POOL.x - 16.5, POOL.z, 4.4, 21);
-  const p = pol(336.8, 93.5), g = groundAt(p[0], p[1]); STATIC.at(p[0] - 5.6, g + 1.2, p[1], .4).lump(2.5, 1.7, 7, INK.coral, INK.brick);
 }
-const GATE = (() => { const p = pol(336.8, 93.5), g = groundAt(p[0], p[1]); STATIC.at(p[0] + 5.2, g + .6, p[1] + .3, .9).lump(2.3, 1.9, 11, INK.coral, INK.brick); STATIC.at(p[0] - .2, g + 4.5, p[1], .1).box(0, 0, 0, 13, .5, 5.4, INK.brick, INK.moss); shelter(p[0], p[1], 5.6, g + 4.4); return { x: p[0], y: g, z: p[1] }; })();
+/* The thorn gate stands on a hill on one side and over a cliff on the
+   other. Sink the long masonry pier into the actual rock at its footing.
+   Keep the lane clear for a throw from beneath the striped awning. */
+const GATE=(()=>{
+  const [x,z]=pol(336.8,93.5),g=groundAt(x,z);
+  const slate=0x38465a,blue=0x5d7280,stone=0x99755c,cream=0xffdf99;
+  const red=0xa33a26,copper=0xd35b31,brass=0xe49d40,oak=0x522f30;
+  const S=STATIC,yaw=.1;
+  for(const sign of [-1,1]){
+    const dx=sign*5.03-.21;
+    const px=x+Math.cos(yaw)*dx,pz=z-Math.sin(yaw)*dx;
+    const low=Math.min(-2,groundAt(px,pz)-g-4);
+    S.at(px,g,pz,yaw);
+    S.ring(6,1.18,low,.978,.58,slate,blue);
+    S.ring(6,.978,.58,.704,.96,stone,cream).ring(6,.704,.96,.565,3.41,red,copper,.17);
+    S.ring(6,.565,3.41,.816,3.84,oak,brass).ring(6,.816,3.84,.962,4.29,slate,blue);
+    S.solid=false;
+    for(const y of [.33,.53,1.09,3.29,3.41]){
+      const r=y<.8?1.04:y<2?.733:.61;
+      S.ring(6,r,y,r,y+.081,brass,cream);
+    }
+    for(let y=-1;y>low+.65;y-=2.52){
+      const r=lerp(1.244,1.03,(y-low)/(.58-low));
+      S.ring(6,r,y,r,y+.158,stone,slate);
+    }
+    for(const d of [-1,1]){
+      S.box(0,3.87,1.36*d,.266,.31,3.03,oak,red);
+      S.box(0,3.81,2.837*d,.31,.394,.155,brass,cream);
+      S.box(0,3.24,2.39*d,.026,1.097,.036,oak);
+      S.box(0,2.66,2.39*d,.372,.527,.351,copper);
+      S.box(0,2.64,2.39*d,.387,.342,.373,cream);
+      S.box(0,2.18,2.39*d,.041,.57,.042,red);
+    }
+    S.solid=true;
+  }
+  S.at(x-.2,g+4.5,z,yaw);
+  S.box(0,0,0,12.58,.5,5.4,0xa84c37,INK.moss);
+  S.solid=false;
+  for(const d of [-1,1]){
+    S.box(0,-.214,2.614*d,13.01,.17,.281,oak,brass);
+    S.box(0,.148,2.697*d,13.08,.083,.104,brass);
+    for(let j=-4;j<=4;j++)S.box(j,-.302,2.57*d,.14,.173,.487,j%2?red:brass);
+    for(const side of [-1,1]){
+      const a=2.49*d;
+      S.plate([side*4.76,-1.61,a],[side*4.76,-.229,a],[side*2.38,-.229,a],.191,oak,copper);
+      S.tri([side*4.62,-1.36,a+d*.105],[side*4.62,-.434,a+d*.105],[side*2.98,-.434,a+d*.105],brass);
+    }
+  }
+  for(let i=-9;i<=9;i++)S.box(i*.641,-.249,0,.057,.034,5.06,i%3?red:oak);
+  S.solid=true;shelter(x,z,5.2,g+4.41);
+  return {x,y:g,z};
+})();
 /* two planks left of the ledge bridge across the Flue */
 STATIC.at(FLUE.x, 61.9, -94.7).box(5.6, 0, 0, 6.2, .3, 2.6, INK.kraft, INK.card).box(-6.1, 0, 0, 6.4, .3, 2.6, INK.kraft, INK.card);
 
@@ -3542,6 +3610,82 @@ function wetAt(x,z){
   return Math.max(surf,.063+.574*SKY.rain);
 }
 const inFalls = (x, y, z) => x > 101.2 && x < 107 && Math.abs(z - POOL.z) < 3.1 && y > 13.6 && y < 57.5;
+
+/* Instantaneous streamlines of the glider's air field.
+   The weather clock is held fixed along one curve. Its parameter is travel
+   time in that field, so a flash takes longer to cross a sheltered hollow. */
+function sampleStream(out,index,x,y,z,seconds,limit,spacing,wind,bed){
+  const u={},mid={};
+  let n=0;
+  for(;n<=limit;n++){
+    const floor=bed(x,z);
+    if(!Number.isFinite(floor)||y<floor+.08)break;
+    wind(x,y,z,u);
+    const speed=Math.hypot(u.x,u.y,u.z);
+    if(!(speed>.13)||!Number.isFinite(speed))break;
+    out[index++]=x;out[index++]=y;out[index++]=z;
+    out[index++]=n*spacing+seconds;out[index++]=u.hot;out[index++]=u.lift;
+    wind(x+u.x*spacing*.5,y+u.y*spacing*.5,z+u.z*spacing*.5,mid);
+    x+=mid.x*spacing;y+=mid.y*spacing;z+=mid.z*spacing;
+  }
+  return n;
+}
+function brushWind(out,index,x,y,z,offset,segments,step){
+  return sampleStream(out,index,x,y,z,offset,segments,step,airAt,groundAt);
+}
+
+/* Seed on a stationary lattice. The stencil moves in whole tiles, fading
+   its outer ring. Extra traces start near live fire and paper organ pipes,
+   so a narrow plume can never fall between two rows of seeds. */
+function windSeeds(brush,who,level=1){
+  const reach=level===0?30:41,base=level===0?8.35:7.9;
+  const cx=Math.round(who.x/base),cz=Math.round(who.z/base);
+  const radius=Math.ceil(reach/base);
+  const height=who.y+1.4;
+  for(let i=-radius;i<=radius;i++)for(let j=-radius;j<=radius;j++){
+    const u=cx+i,v=cz+j,phase=((u*157+v*27371)&1023)/1024;
+    const x=(u+.55*(phase-.5))*base,z=(v+.51*(Math.sin(phase*47.4)))*base;
+    const lng=Math.hypot(x-who.x,z-who.z),strength=1-ss(reach*.56,reach,lng);
+    if(strength<.05)continue;
+    const land=Math.max(.05,groundAt(x,z));
+    const y=Math.max(land+1.94+Math.abs(Math.sin(u*86.1+v*2.9))*5.41,height+Math.sin(phase*21.57)*6.7);
+    if(y-height>30)continue;
+    brush.stream(x,y,z,phase*1.84,.129,strength*.91);
+  }
+  for(const v of currents){
+    const a=currentStrength(v);
+    if(a<=0||Math.hypot(v.site.x-who.x,v.site.z-who.z)>reach+v.width)continue;
+    const count=level===0?10:17;
+    for(let j=0;j<count;j++){
+      const k=j*2.4,r=v.width*(.28+.51*Math.sqrt(j/count));
+      const y=Math.max(1.2,height-v.site.y-18)+j%4;
+      brush.stream(v.site.x+r*Math.cos(k),v.site.y+y,v.site.z+r*Math.sin(k),j*.739,.157,a*.79);
+    }
+  }
+  // Use a bounded sample on broad fires. Heat can coexist with a slope
+  // updraft, which is already included in the integrated direction.
+  if(!PL.length)return;
+  let budget=level===0?11:28;
+  const stride=Math.max(1,Math.floor(PL.length/130));
+  for(let i=0;i<PL.length&&budget>0;i+=stride){
+    const q=PL[i];if(q[3]<.13||Math.abs(q[0]-who.x)>reach||Math.abs(q[2]-who.z)>reach)continue;
+    const h=Math.max(1.34,height-q[1]-19);
+    if(h>q[4])continue;
+    const d=q[5]*h*SKY.u;
+    for(let k=0;k<(PL.length<8?4:1)&&budget>0;k++,budget--){
+      const a=(i+3*k)*2.39;
+      brush.stream(q[0]+SKY.dx*d+Math.cos(a),q[1]+h,q[2]+SKY.dz*d+Math.sin(a),a,.145,.91);
+    }
+  }
+}
+function windReading(air){
+  const vertical=air.y,speed=Math.hypot(air.x,air.z);
+  if(air.hot>1.2&&vertical>.84)return ['Heat',vertical,'↑','hot'];
+  if(vertical>.79)return ['Lift',vertical,'↑','lift'];
+  if(vertical<-.76)return ['Downdraft',-vertical,'↓','sink'];
+  if(air.expo<.45)return ['Shelter',speed,'','lee'];
+  return ['Wind',speed,'','wind'];
+}
 
 /* ---------- things that move ----------
    Each kind is only numbers: size, weight, how fast it falls, how well it floats, how
@@ -7499,6 +7643,22 @@ function dressHome(s,q){
  for(const door of q.doors)dressDoor(s,q,door,style);
 }
 
+/* A matchbook has a raised base. Its two triangles belong in the simulation
+   even when there is no renderer. A few centimetres at the beach can change
+   where a replay ends up on the north face, minutes later. */
+function placeBook(sheet,i,x,z){
+  return sheet.at(x,groundAt(x,z)-.05,z,i*1.3+.4);
+}
+{
+  const pose=new Sheet(false);
+  for(const [i,[x,z]] of MATCHBOOKS.entries()){
+    const m=placeBook(pose,i,x,z);
+    const a=m.T([-.7,.2,-.45]),b=m.T([.7,.2,.45]);
+    addSolid(a,b,m.T([-.7,.2,.45]));
+    addSolid(a,b,m.T([.7,.2,-.45]));
+  }
+}
+
 /* A single die for each home, pressed into both paper meshes and the journal.
    Shapes use the same 24-unit coordinate system as the little ink drawings. */
 const dies={
@@ -7772,9 +7932,8 @@ const drawReeds=(()=>{
   /* small fixed things that need no collision of their own */
   const S = STATIC; S.solid = false;
   for (const [i, [x, z]] of MATCHBOOKS.entries()) {
-    const g = groundAt(x, z); S.at(x, g - .05, z, i * 1.3 + .4); S.box(0, .1, 0, 1.5, .2, 1, INK.red, INK.kraft); S.quad([-.75, .2, -.5], [.75, .2, -.5], [.75, 1.5, -.95], [-.75, 1.5, -.95], INK.red); S.quad([-.55, .75, -.665], [.55, .75, -.665], [.55, 1.15, -.8], [-.55, 1.15, -.8], INK.paper);
+    placeBook(S,i,x,z); S.box(0, .1, 0, 1.5, .2, 1, INK.red, INK.kraft); S.quad([-.75, .2, -.5], [.75, .2, -.5], [.75, 1.5, -.95], [-.75, 1.5, -.95], INK.red); S.quad([-.55, .75, -.665], [.55, .75, -.665], [.55, 1.15, -.8], [-.55, 1.15, -.8], INK.paper);
     for (let r = 0; r < 2; r++) for (let k = 0; k < 6; k++) { const u = -.55 + k * .22, v = -.2 + r * .3; S.box(u, .55, v, .07, .8, .07, INK.cream); S.box(u, 1, v, .12, .18, .12, INK.red); }
-    for (let k = 0; k < 2; k++) { const q = k ? 1 : -1; addSolid(S.T([-.7, .2, -.45]), S.T([.7, .2, .45]), S.T([.7 * q, .2, -.45 * q])); }
   }
   for (const [i, [x, z]] of RACKS.entries()) { const g = groundAt(x, z); S.at(x, g, z, i * 1.1 + .5); for (const u of [-1.7, 1.7]) { S.box(u, 1.8, 0, .16, 3.8, .16, INK.plum); S.box(u, 3.75, 0, .5, .12, .5, INK.gold); } S.box(0, 3.4, 0, 3.8, .12, .12, INK.plum); for (let k = 0; k < 6; k++) { const u = -1.35 + k * .54; S.tri([u - .2, 3.34, .02], [u + .2, 3.34, .02], [u + (k % 2 ? .1 : -.1), 2.85, .05], k % 2 ? INK.rose : INK.gold); } }
   for (const [x, z] of PINWHEELS) { const g = groundAt(x, z); S.at(x, g, z); S.box(0, 1.7, 0, .11, 3.8, .11, INK.paper); }
@@ -8157,6 +8316,99 @@ const atticSmoke=(()=>{
  };
 })();
 
+/* A single draw for an atlas of wind threads. Each edge is extruded in
+   pixels, with soft nibs and a travelling highlight measured in seconds.
+   Heat and lift are sampled from the same volume used at the letter. */
+function makeWindAtlas(capacity=160,segments=19){
+ const floats=6,columns=segments+1,total=capacity*columns;
+ const samples=new Float32Array(columns*floats);
+ const geom=new THREE.BufferGeometry(),idx=new Uint16Array(capacity*segments*6);
+ const attr=(k,n)=>{
+   const b=new THREE.BufferAttribute(new Float32Array(total*2*n),n);
+   b.setUsage(THREE.DynamicDrawUsage);geom.setAttribute(k,b);return b;
+ };
+ const p=attr('position',3),dir=attr('slope',3),uv=attr('swatch',4);
+ let h=0;
+ for(let l=0;l<capacity;l++){
+   for(let i=0;i<segments;i++){
+     const j=(l*columns+i)*2;
+     idx[h++]=j;idx[h++]=j+1;idx[h++]=j+2;idx[h++]=j+1;idx[h++]=j+2;idx[h++]=j+3;
+   }
+ }
+ geom.setIndex(new THREE.BufferAttribute(idx,1));
+ const u={
+   uClock:{value:0},uAlpha:{value:1},uInk:{value:1},uView:{value:new THREE.Vector2(960,540)}
+ };
+ const material=new THREE.ShaderMaterial({
+  uniforms:u,transparent:true,depthTest:true,depthWrite:false,side:THREE.DoubleSide,
+  vertexShader:`
+    attribute vec3 slope;
+    attribute vec4 swatch;
+    uniform vec2 uView;
+    uniform float uInk;
+    varying vec4 vStroke;
+    void main(){
+      vec4 here=modelViewMatrix*vec4(position,1.);
+      vec4 next=modelViewMatrix*vec4(position+slope*.05,1.);
+      vec4 a=projectionMatrix*here,b=projectionMatrix*next;
+      vec2 edge=(b.xy*a.w-a.xy*b.w)*uView;
+      vec2 crosswind=vec2(-edge.y,edge.x)/max(length(edge),.00001);
+      // Narrow filaments of ambient breeze and wider ribbons of buoyancy.
+      float w=mix(2.31,3.56,abs(swatch.z))*uInk;
+      a.xy+=crosswind*swatch.x*w*a.w*2./uView;
+      vStroke=vec4(swatch.xyz,swatch.w*smoothstep(1.85,6.1,-here.z));
+      gl_Position=a;
+    }`,
+  fragmentShader:`
+    uniform float uClock,uAlpha;
+    varying vec4 vStroke;
+    void main(){
+      float a=abs(vStroke.x);
+      float heat=max(0.,vStroke.z),ridge=max(0.,-vStroke.z)*1.88;
+      float phase=fract((vStroke.y-uClock)/1.84);
+      float wave=smoothstep(.39,.925,phase)*(1.-smoothstep(.926,.976,phase));
+      float flash=smoothstep(.862,.946,phase)*(1.-smoothstep(.95,.995,phase));
+      float width=.159+.31*wave+.47*flash;
+      float core=1.-smoothstep(width-.21,width+.16,a);
+      float edge=(1.-a)*(1.-a);
+      float opacity=(core*(.36+.57*wave)+edge*.36)*vStroke.w*uAlpha;
+      vec3 gold=mix(vec3(.99,.411,.064),vec3(1.,.864,.418),wave);
+      vec3 cloud=mix(vec3(.203,.866,.926),vec3(.619,1.,.95),wave);
+      vec3 col=mix(mix(cloud,vec3(.46,1.,.639),ridge),gold,heat);
+      col=mix(col,vec3(1.,.995,.864),flash*.92);
+      gl_FragColor=vec4(col,opacity*mix(.739,1.,max(heat,ridge)));
+    }`
+ });
+ const brush=new THREE.Mesh(geom,material);brush.frustumCulled=false;brush.visible=false;brush.renderOrder=17;scene.add(brush);
+ let used=0;
+ function stream(x,y,z,phase,delta=.131,strength=1){
+    if(used===capacity)return;
+    const n=brushWind(samples,0,x,y,z,phase,segments,delta);
+    if(n<3)return;
+    let j=(used++)*columns*2;
+    for(let i=0;i<columns;i++,j+=2){
+       const ix=Math.min(i,n-1),k=ix*floats,prev=Math.max(0,k-floats),after=Math.min((n-1)*floats,k+floats);
+       const X=samples[k],Y=samples[k+1],Z=samples[k+2];
+       const dx=samples[after]-samples[prev],dy=samples[after+1]-samples[prev+1],dz=samples[after+2]-samples[prev+2];
+       const ink=ss(.34,3.3,samples[k+4])-.53*ss(.7,3.4,samples[k+5])*(1-ss(.12,.38,samples[k+4]));
+       const margin=sat(Math.min(i,n-1-ix)/3.1)*strength;
+       p.setXYZ(j,X,Y,Z);p.setXYZ(j+1,X,Y,Z);
+       dir.setXYZ(j,dx,dy,dz);dir.setXYZ(j+1,dx,dy,dz);
+       uv.setXYZW(j,-1,samples[k+3],ink,margin);uv.setXYZW(j+1,1,samples[k+3],ink,margin);
+    }
+ }
+ function flush(){
+   geom.setDrawRange(0,used*segments*6);
+   for(const a of [p,dir,uv]){a.clearUpdateRanges();a.addUpdateRange(0,used*columns*2*a.itemSize);a.needsUpdate=true;}
+ }
+ function style(t,alpha,width=1){
+    u.uView.value.set(canvas.width,canvas.height);u.uClock.value=t;u.uAlpha.value=alpha;
+    u.uInk.value=clamp(canvas.height/810,.72,3.5)*width;
+    brush.visible=used>0&&alpha>.002;
+ }
+ return {start(){used=0;},stream,flush,style,hide(){brush.visible=false;},get count(){return used;}};
+}
+
 /* ---------- flame, smoke, scraps, rain and visible wind ---------- */
 const flames = (() => {
   const g = new THREE.InstancedBufferGeometry(), p = [], c = [], L = [[.44, 1.3, 0, 0xc92f22, 0xf04a2a], [.3, .92, .06, 0xf2701f, 0xff9433], [.16, .55, .12, 0xffc23f, 0xffe58a]];
@@ -8173,7 +8425,7 @@ function layFlames() {
   for (const i of active) { const f = cFire[i]; if (f < .04) continue; const x = cellX(i), z = cellZ(i), far = Math.hypot(x - cx, z - cz), m = far > 130 ? 2 : cMat[i] === M_TURF ? 3 : 5; for (let k = 0; k < m; k++) { const a = hash2(i, k * 7 + 1), b = hash2(i, k * 11 + 3), u = x + (a - .5) * 3, v = z + (b - .5) * 3; put(u, groundAt(u, v) - .08, v, f * (.75 + a * .85) * (m === 2 ? 1.7 : 1), i * .37 + k * 1.7); } }
   for (const t of PLANTS) if (t.burning > .05) { const m = t.kind === 'tree' ? 9 : 6; for (let k = 0; k < m; k++) { const a = k * 2.4 + t.i, r = Math.sqrt((k + .5) / m) * t.r * .85; put(t.x + Math.cos(a) * r, t.base + (t.kind === 'tree' ? t.h + .3 - r * .24 : .3 + hash2(t.i, k) * 1.1), t.z + Math.sin(a) * r, t.burning * (1.1 + hash2(k, t.i) * .9), t.i + k * 1.3); } }
   for (const t of THINGS) if (t.burning > .05 && !t.gone) { const m = t.kind === 'match' ? 1 : t.b ? 6 : 3; for (let k = 0; k < m; k++) { const u = t.b ? k / (m - 1) : 0, a = k * 2.1 + t.id; if (t.kind === 'lantern') { put(t.x, t.y - .75, t.z, .5, t.id); break; } put(t.x + (t.b ? (t.b.x - t.x) * u : Math.cos(a) * t.r * .4), t.y + (t.b ? (t.b.y - t.y) * u : 0) + (t.kind === 'match' ? 0 : t.r * .2), t.z + (t.b ? (t.b.z - t.z) * u : Math.sin(a) * t.r * .4), t.burning * (t.kind === 'match' ? .38 : .55 + t.r * .9), t.id + k * 1.9); } }
-  if (P.match > 0) put(P.hx, P.hy + .12, P.hz, .34 * Math.min(1, P.match), 3.3); if (P.burning > 0) for (let k = 0; k < 4; k++) put(P.x + Math.cos(k * 1.6) * .2, P.y + .35 + k * .28, P.z + Math.sin(k * 1.6) * .2, .75, k * 2.2); for (const r of ROPES) if (r.lit > 0 && !r.cut) for (let k = 0; k < 3; k++) put(r.x, lerp(r.t.y + .6, r.y, .1 + k * .25), r.z, .5, k * 3.1);
+  if (P.burning > 0) for (let k = 0; k < 4; k++) put(P.x + Math.cos(k * 1.6) * .2, P.y + .35 + k * .28, P.z + Math.sin(k * 1.6) * .2, .75, k * 2.2); for (const r of ROPES) if (r.lit > 0 && !r.cut) for (let k = 0; k < 3; k++) put(r.x, lerp(r.t.y + .6, r.y, .1 + k * .25), r.z, .5, k * 3.1);
   if (LAMPWICK.burning > .03) for (let k = 0; k < 9; k++) { const a = k * 2.4, r = Math.sqrt(k / 9) * .85; put(LAMP.x + Math.cos(a) * r, LAMP.y - .35, LAMP.z + Math.sin(a) * r, LAMPWICK.burning * (2.7 - r * 1.3), k * 1.7); }
   flames.geometry.instanceCount = n; P0.needsUpdate = S0.needsUpdate = true;
 }
@@ -9146,6 +9398,64 @@ function poseTuck(dt, t) {
   }
   TK.root.visible = !(P.fade > 0 && P.fade < .9 && P.fadeWhy === 'fire');
 }
+
+/* A match is carried in the right palm. The wrist moves every frame, faster
+   than terrain fire. Attach its stem and flame to the posed hand together. */
+const struckMatch=(()=>{
+ const group=new THREE.Group(),grip=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
+ const shaft=new Sheet(false);
+ shaft.box(0,.079,0,.024,.319,.024,0x9c491b,0xffd385)
+      .box(0,.061,-.011,.019,.276,.004,0xf6c074)
+      .box(0,.227,0,.029,.043,.029,0x581d29)
+      .box(0,.264,0,.057,.068,.057,0xcc2a1e,0xffda51);
+ const wood=new THREE.Mesh(sheetGeo(shaft),paper({crease:.14}));
+ const flame=new THREE.Group();
+ const leaves=[
+   [0xf03815,.105,.315,0],[0xff8b16,.083,.245,.009],
+   [0xffdf4d,.057,.181,.022],[0xfff5cc,.033,.109,.031]
+ ].map(([color,r,h,z],i)=>{
+    const g=new THREE.BufferGeometry(),a=new THREE.BufferAttribute(new Float32Array(12),3);
+    g.setAttribute('position',a);g.setIndex([0,1,2,2,3,0]);
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,depthWrite:true}));
+    m.frustumCulled=false;m.position.z=z;flame.add(m);return {a,r,h,z,i};
+ });
+ const glow=gleam(0xff8521,.94,.68,flame);
+ glow.position.y=.076;
+ const flecks=new THREE.InstancedMesh(new THREE.OctahedronGeometry(1),new THREE.MeshBasicMaterial({color:0xffda76}),7);
+ flecks.frustumCulled=false;flame.add(flecks);
+ const spark=new THREE.Object3D(),from=new THREE.Vector3(),axis=new THREE.Vector3();
+ group.add(wood,flame);group.visible=false;scene.add(group);
+ function draw(t){
+   group.visible=!!(P.match>0&&TK.root.visible&&mode!=='route'&&mode!=='title'&&!duel);
+   if(!group.visible)return;
+   const hand=TK.j.eR.localToWorld(grip.set(0,-.255,0));
+   axis.set(-.49*Math.sin(P.yaw),1,-.49*Math.cos(P.yaw)).normalize();
+   wood.position.copy(hand);wood.quaternion.setFromUnitVectors(up,axis);
+   flame.position.copy(hand).addScaledVector(axis,.284);
+   from.copy(camera.position).sub(flame.position);
+   const angle=Math.atan2(from.x,from.z),wt=CALM?1:t;
+   flame.rotation.y=angle;
+   const cross=clamp((SKY.dx*Math.cos(angle)-SKY.dz*Math.sin(angle))*SKY.u*.04,-.447,.447);
+   const size=ss(0,.21,P.match),flutter=.93+.118*Math.sin(wt*15)+.045*Math.sin(wt*43);
+   flame.scale.setScalar(size);glow.material.opacity=.739*flutter;
+   for(const {a,r,h,i} of leaves){
+     const lean=(cross+Math.sin(wt*12+i*.36)*.093)*h;
+     const y=h*.34,shake=.782+Math.sin(wt*24+i)*.067;
+     a.setXYZ(0,0,-.012,0);a.setXYZ(1,r*shake+lean*.22,y,0);
+     a.setXYZ(2,lean,h*flutter,0);a.setXYZ(3,-r*shake+lean*.22,y*.812,0);
+     a.needsUpdate=true;
+   }
+   flecks.visible=!CALM;
+   for(let i=0;i<7;i++){
+     const a=(wt*(1.4+i*.108)+i*.316)%1;
+     spark.position.set(cross*a*.364+Math.sin(i*17+wt*3)*(.042+.087*a),.06+a*.44,Math.cos(21*i)*.05);
+     spark.rotation.z=-.57*a;const r=.012*Math.sin(a*Math.PI);spark.scale.set(r,r*1.9,r);
+     spark.updateMatrix();flecks.setMatrixAt(i,spark.matrix);
+   }
+   flecks.instanceMatrix.needsUpdate=true;
+ }
+ return {draw,hide(){group.visible=false;}};
+})();
 
 /* Tuck wears a pleated coat and a wax-sealed satchel, readable even in silhouette. */
 {
@@ -14047,7 +14357,7 @@ const store={
 };
 let padUI=false;
 let mode = 'title', touchUI = TOUCHY, lookSpeed = clamp(Number(store.get('deckle-look')) || 1,.3,2.5), dragLook = false;
-const KEYLIST = [['W A S D', 'move'], ['Mouse', 'look or drag to look · arrows also work'], ['Space', 'jump, then open or shut the letter'], ['Shift', 'sprint, dive or spend stored heat in flight'], ['F or click', 'strike a match, throw'], ['E', 'pick up, put down or deliver'], ['Q', 'let go of a wall or roll to put out fire'], ['G', 'look toward the marker'], ['M / P', 'map, trail guide and journal'], ['V', 'photo mode'], ['E at sea', 'after the lamp, launch a skiff or swim'], ['W A D / S', 'sail and steer / brake · Space to leap'], ['R / J', 'Tailwind in flight / Quillcut on foot, earned in Duels']], TOUCHLIST = [['Left thumb', 'move and push far to sprint'], ['Right side', 'drag to look'], ['Jump', 'again in the air opens the letter'], ['Match', 'strike it, then throw it'], ['Grab', 'pick up, put down or deliver'], ['Walls', 'push against one to climb'], ['Roll', 'put out your burning coat'], ['Look', 'tap the gold edge arrow to face a marker'], ['Map', 'track letters, follow the trail or open trials'], ['Sail', 'after the lamp, fold a skiff in salt water']];
+const KEYLIST = [['W A S D', 'move'], ['Mouse', 'look or drag to look · arrows also work'], ['Space', 'jump, then open or shut the letter'], ['Shift', 'sprint, dive or spend stored heat in flight'], ['F or click', 'strike a match, throw'], ['E', 'pick up, put down or deliver'], ['Q', 'let go of a wall or roll to put out fire'], ['T', 'wind sight · trace the breeze and find lift'], ['G', 'look toward the marker'], ['M / P', 'map, trail guide and journal'], ['V', 'photo mode'], ['E at sea', 'after the lamp, launch a skiff or swim'], ['W A D / S', 'sail and steer / brake · Space to leap'], ['R / J', 'Tailwind in flight / Quillcut on foot, earned in Duels']], TOUCHLIST = [['Left thumb', 'move and push far to sprint'], ['Right side', 'drag to look'], ['Jump', 'again in the air opens the letter'], ['Match', 'strike it, then throw it'], ['Grab', 'pick up, put down or deliver'], ['Walls', 'push against one to climb'], ['Roll', 'put out your burning coat'], ['Wind sight', 'tap the compass to trace currents'], ['Look', 'tap the gold edge arrow to face a marker'], ['Map', 'track letters, follow the trail or open trials'], ['Sail', 'after the lamp, fold a skiff in salt water']];
 const keyHTML = L => L.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
 const showKeys = () => {
  const common=padUI?PAD_LIST:touchUI?TOUCHLIST:KEYLIST;
@@ -14087,8 +14397,8 @@ let bagKey = '';
 function drawBag() {
   const k = STAT.delivered.length+'|'+P.matches + '|' + STAT.found.length + '|' + (P.match > 0); if (k === bagKey) return; bagKey = k; let s = '<svg viewBox="0 0 120 34" role="img" aria-label="' + P.matches + ' matches">'; for (let i = 0; i < 5; i++) { const x = 6 + i * 15, on = i < P.matches; s += `<g transform="translate(${x} 0) rotate(${i % 2 ? 4 : -3} 4 17)" opacity="${on ? 1 : .32}"><rect x="1.5" y="9" width="5" height="23" fill="${on ? '#fcf7ea' : 'none'}" stroke="#23314f" stroke-width="1.2"/><ellipse cx="4" cy="7" rx="4.4" ry="5.6" fill="${on ? '#cf3a27' : 'none'}" stroke="#23314f" stroke-width="1.2"/></g>`; } s += '</svg><svg viewBox="0 0 176 34" role="img" aria-label="' + STAT.found.length + ' of 6 lost letters">'; for (let i = 0; i < 6; i++) { const on = i < STAT.found.length, x = 3 + i * 29; s += `<g transform="translate(${x} 8)" opacity="${on ? 1 : .42}"><rect width="24" height="17" fill="${on ? '#fcf7ea' : 'none'}" stroke="#23314f" stroke-width="1.6"/><path d="M0 0L12 10L24 0" fill="none" stroke="#23314f" stroke-width="1.6"/>${i<STAT.delivered.length?'<circle cx="12" cy="10" r="6" fill="#207467"/><path d="m9 10 2 2 4-5" fill="none" stroke="#fff" stroke-width="2"/>':on ? '<circle cx="12" cy="10" r="3.3" fill="#cf3a27"/>' : ''}</g>`; } $('bag').innerHTML = s + '</svg>';
 }
-$('vane').innerHTML = '<svg viewBox="-30 -30 60 60"><circle r="27" fill="#fcf7ea" stroke="#23314f" stroke-width="2"/><g id="vA"><path d="M0-20L8 2L0-3Z" fill="#cf3a27"/><path d="M0-20L-8 2L0-3Z" fill="#a92a1c"/><path d="M0-3L5 18L0 14L-5 18Z" fill="#2a4b8d"/></g></svg><span id="vT"></span>';
-let vaneT = 0; function drawVane(dt) { vaneT -= dt; if (vaneT > 0) return; vaneT = .08; const u = SKY.dx * Math.cos(IN.cam) - SKY.dz * Math.sin(IN.cam), v = -SKY.dx * Math.sin(IN.cam) - SKY.dz * Math.cos(IN.cam); $('vA').setAttribute('transform', `rotate(${(Math.atan2(u, v) / DEG).toFixed(0)}) scale(1 ${(.62 + SKY.u * .05).toFixed(2)})`); const t = SKY.rain > .05 ? 'Rain' : SKY.cloud > .12 ? 'Rain coming' : `${WIND_WORD(SKY.u)[0].toUpperCase() + WIND_WORD(SKY.u).slice(1)} wind`; if ($('vT').textContent !== t) $('vT').textContent = t; }
+$('vane').innerHTML = '<svg viewBox="-30 -30 60 60"><circle r="27" fill="#fcf7ea" stroke="#23314f" stroke-width="2"/><g id="vA"><path d="M0-20L8 2L0-3Z" fill="#cf3a27"/><path d="M0-20L-8 2L0-3Z" fill="#a92a1c"/><path d="M0-3L5 18L0 14L-5 18Z" fill="#2a4b8d"/></g></svg><span><b id="vT"></b><i id="windKey">T</i></span>';
+let vaneT = 0; function drawVane(dt) { vaneT -= dt; if (vaneT > 0) return; vaneT = .08; const u = SKY.dx * Math.cos(IN.cam) - SKY.dz * Math.sin(IN.cam), v = -SKY.dx * Math.sin(IN.cam) - SKY.dz * Math.cos(IN.cam); $('vA').setAttribute('transform', `rotate(${(Math.atan2(u, v) / DEG).toFixed(0)}) scale(1 ${(.62 + SKY.u * .05).toFixed(2)})`); const t = SKY.rain > .05 ? 'Rain' : SKY.cloud > .12 ? 'Rain coming' : `${WIND_WORD(SKY.u)[0].toUpperCase() + WIND_WORD(SKY.u).slice(1)} wind`; showWindReading(t); }
 
 /* ---------- a few words, only when they are useful ---------- */
 const key = (k, t) => padUI ? padPrompt(k) : touchUI ? t : k;
@@ -14425,7 +14735,7 @@ function guidance(dt){
  if((sayLast==='onfire'&&!P.burning)||canDouse()||(atReed()||overRoost()||canSetSail()||isSailing()||hasEmbers())&&['swim','open','hotair','lift','climb'].includes(sayLast)){
     $('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';
  }
- if(sayT>0&&call){if((nearLaunch()&&!['nomatch','damp','rainmatch','fizzle'].includes(sayLast))||activeDelivery()||sayLast==='lit'&&P.match>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;}else call='';}
+ if(sayT>0&&call){if((nearLaunch()&&!['nomatch','damp','rainmatch','fizzle','windSight'].includes(sayLast))||activeDelivery()||sayLast==='lit'&&P.match>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;}else call='';}
  if(callKey!==call){callKey=call;$('taskHint').innerHTML=call;}
  if(objectiveKey!==cap+obj){objectiveKey=cap+obj;$('objective').innerHTML=obj?`<small>${cap}</small><strong>${obj}</strong>`:'';}
  if(target===LAMP&&STAT.done&&adv)target=null;
@@ -14497,6 +14807,64 @@ onStation=q=>{
  saveRun();sfx('pick');puff(P.x,P.y+.96,P.z,14,'star');
  say('The Nightjar can now fly to '+q.name+'.',seaCalls.has(q.id)?2.32:4);
 };
+
+/* Wind sight only reads the simulation. The ribbon paths follow the field
+   measured at a single time, not a forecast of where a parcel must land. */
+const windSight={on:false,atlas:null,redraw:0,alpha:0,tip:'',t:0,reading:{}};
+function resetSightView(next){
+ const w=windSight;
+ if(next!=='play'){
+   w.atlas?.hide();w.redraw=w.alpha=0;
+   if(next==='title'||next==='course'||next==='dispatch'){
+     w.on=false;w.t=0;$('vane').setAttribute('aria-pressed','false');
+   }
+ }
+ vaneT=0;
+}
+function toggleWindSight(){
+ if(mode!=='play'||passage)return;
+ const w=windSight;
+ w.on=!w.on;w.redraw=0;vaneT=0;
+ $('vane').setAttribute('aria-pressed',String(w.on));
+ if(w.on){
+   if(!w.atlas)w.atlas=makeWindAtlas(156,17);
+   w.tip='Gold marks heat. Green marks lift. Blue traces the wind.';
+   sayLast='windSight';say(w.tip,3.36);
+   if(AC&&!muted)paperVoice(1,7,0,1.02,.048,.24);
+ }else{
+   if($('say').textContent===w.tip){sayGap=sayT=0;sayLast='';$('say').classList.remove('on');}
+   if(AC&&!muted)paperVoice(1,4,0,.74,.039,-.14);
+ }
+}
+$('vane').addEventListener('click',()=>{toggleWindSight();canvas.focus({preventScroll:true});});
+function showWindReading(normal){
+ const w=windSight,b=$('vane'),key=padUI?'LT':'T';
+ setText('windKey',key);
+ let label=normal,hint='Trace the wind',kind='';
+ if(w.on){
+   const [tag,m,arrow,field]=windReading(airAt(P.x,P.y+1.4,P.z,w.reading));
+   const r=m.toFixed(1)+' m/s';
+   label=(innerWidth<751||innerHeight<501?'':tag+'  ')+arrow+r;
+   hint=tag+' · '+r+' · Hide wind sight';kind=field;
+ }
+ setText('vT',label);
+ if(b.dataset.air!==kind)b.dataset.air=kind;
+ const title=hint+(touchUI?'':' ('+key+')');
+ if(b.title!==title)b.title=title;
+}
+function drawWindSight(dt){
+ const w=windSight;
+ if(!w.atlas)return;
+ if(mode!=='play'||passage){w.atlas.hide();return;}
+ w.alpha=CALM?+w.on:damp(w.alpha,+w.on,9,dt);
+ if(w.alpha<.012&&!w.on){w.alpha=0;w.atlas.hide();return;}
+ const small=Q.small||Q.far<.84||Q.lastMedian>36;
+ if((w.redraw-=dt)<=0){
+   w.atlas.start();windSeeds(w.atlas,P,small?0:1);w.atlas.flush();w.redraw=small?.149:.104;
+ }
+ if(!CALM)w.t+=dt;
+ w.atlas.style(CALM?0:w.t,w.alpha,small?1.27:1.06);
+}
 
 /* The reverse of the ascent map. A compass rose, soundings and four colour
    plates taken from the exact edges that Tuck can walk on. */
@@ -15479,6 +15847,7 @@ function clearHands(){
 }
 function switchTo(next){
  mode=next;CAM.bearing=null;switchCallView(next);
+ resetSightView(next);
  if(next!=='play'){
    stitchAim.root.visible=false;stitchAim.weight=0;stitchAim.frame=null;handCamera.released=-10;
  }
@@ -16747,7 +17116,7 @@ const PAD_LIST=[
  ['Left stick','move, sail or climb'],['Right stick','turn the camera'],['A','jump, then open or fold the letter'],
  ['X','strike a match, throw'],['Y','pick up, deliver or launch the skiff'],['B','let go or roll to put out fire'],
  ['RT','sprint, dive or spend heat'],['LB','earned gift · Tailwind or Quillcut'],
- ['Press LS','look toward the marker'],['View','map, flights and trials'],['Menu','pause or resume'],['Press RS','photo mode'],
+ ['LT','wind sight'],['Press LS','look toward the marker'],['View','map, flights and trials'],['Menu','pause or resume'],['Press RS','photo mode'],
  ['Menus','D-pad to move, A to choose, B to return. LB / RB turn pages. Right stick scrolls.']
 ];
 const PAD_COMBAT=[['Left stick','Move and circle'],['A','Roll through a hit'],['X','Hold for a combo'],['Y','Heavy cut'],['LB','Gust at full blue bar'],['B','Use a patch']];
@@ -17015,7 +17384,8 @@ function useController(f,dt,first=false){
  if(tap&PAD.x)IN.use=1;
  if(tap&PAD.b)IN.drop=1;
  if(tap&PAD.y)IN.grab=1;
- if(tap&(PAD.lb|PAD.lt))IN[P.state==='glide'?'gust':'slash']=1;
+ if(tap&PAD.lt)toggleWindSight();
+ if(tap&PAD.lb)IN[P.state==='glide'?'gust':'slash']=1;
 }
 function senseController(devices,now){
  const dt=clamp((now-controller.last)*.001,0,.085);controller.last=now;
@@ -17125,7 +17495,7 @@ addEventListener('keydown', e => {
   }
   if(e.target.matches('textarea,input')&&e.code!=='Escape')return;
   const escKey=e.code==='Escape',journalKey=e.code==='KeyM',ok=e.code==='Space'||e.code==='Enter';
-  if(mode==='dispatch'&&(ok||escKey||KEY[e.code]||['KeyM','KeyV','KeyP','KeyF','KeyE','KeyR','KeyJ','KeyQ','KeyC'].includes(e.code))){
+  if(mode==='dispatch'&&(ok||escKey||KEY[e.code]||['KeyM','KeyV','KeyP','KeyF','KeyE','KeyR','KeyJ','KeyQ','KeyC','KeyT'].includes(e.code))){
     e.preventDefault();if(e.repeat)return;
     finishDispatch();if(ok||escKey)return;
   }
@@ -17146,6 +17516,7 @@ addEventListener('keydown', e => {
     if(!e.repeat)pause(journalKey?'atlas':'settings');e.preventDefault();return;
   }
   if(e.code==='KeyV'&&!e.repeat){enterPhoto();return;}
+  if(e.code==='KeyT'&&mode==='play'){if(!e.repeat)toggleWindSight();e.preventDefault();return;}
   if(e.code==='KeyG'&&mode==='play'){if(!e.repeat)faceMarker();e.preventDefault();return;}
   if(mode==='photo'){if(KEY[e.code])down.add(KEY[e.code]);return;}
   if(touchUI&&!TOUCHY&&store.get('deckle-touch')!==true)setTouch(false);
@@ -17299,8 +17670,8 @@ function draw(dt) {
   if(skyRibbon)f=.973;
   lightIsland(f,mode==="title"); hemi.intensity *= 1 + U.uDusk.value * .25; filmLighting();if(mode==='dispatch')dispatchLight();if(mode==='route')routeLight();else if(mode==='ferry')skyRideLight();
   if(skyRibbon)polarLight(edda);
-  poseTuck(dt, t); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(dt, t);drawEmbers(dt,t);drawPinions(t);skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt); TK.root.updateMatrixWorld(true); moveScarf(dt); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);monitorGlass(); drawLights(dt, t);
-  aimSun(P.x,P.y,P.z);drawMeadow();fallLeaves.draw(dt,t);drawHalo(t); rainMesh.visible=!edda&&SKY.rain>.02&&mode!=='title'&&mode!=='route'&&!isFilm()&&mode!=='dispatch'; if (rainMesh.visible) rainMesh.geometry.instanceCount = Math.floor(rainMesh.geometry.attributes.iR.count * Math.min(1, SKY.rain * 1.15)); renderWorld();
+  poseTuck(dt, t); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(dt, t);drawEmbers(dt,t);drawPinions(t);skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt); TK.root.updateMatrixWorld(true); struckMatch.draw(t); moveScarf(dt); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);monitorGlass(); drawLights(dt, t);
+  aimSun(P.x,P.y,P.z);drawMeadow();fallLeaves.draw(dt,t);drawHalo(t); drawWindSight(dt); rainMesh.visible=!edda&&SKY.rain>.02&&mode!=='title'&&mode!=='route'&&!isFilm()&&mode!=='dispatch'; if (rainMesh.visible) rainMesh.geometry.instanceCount = Math.floor(rainMesh.geometry.attributes.iR.count * Math.min(1, SKY.rain * 1.15)); renderWorld();
 }
 function frame(now) {
   requestAnimationFrame(frame);

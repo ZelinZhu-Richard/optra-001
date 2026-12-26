@@ -71,9 +71,59 @@ tab(SPINDLE.x, SPINDLE.z, -20, 12, 27, 14, INK.gold); tab(SPINDLE.x, SPINDLE.z, 
 /* roofs over the damp places, and the lip of the falls */
 {
   STATIC.at(POOL.x, 0, POOL.z).box(-16, 21.4, 0, 12.5, .5, 11, INK.slate, INK.moss).box(-17.2, 56.9, 0, 6, .5, 5.6, INK.slate, INK.slate); shelter(POOL.x - 16.5, POOL.z, 4.4, 21);
-  const p = pol(336.8, 93.5), g = groundAt(p[0], p[1]); STATIC.at(p[0] - 5.6, g + 1.2, p[1], .4).lump(2.5, 1.7, 7, INK.coral, INK.brick);
 }
-const GATE = (() => { const p = pol(336.8, 93.5), g = groundAt(p[0], p[1]); STATIC.at(p[0] + 5.2, g + .6, p[1] + .3, .9).lump(2.3, 1.9, 11, INK.coral, INK.brick); STATIC.at(p[0] - .2, g + 4.5, p[1], .1).box(0, 0, 0, 13, .5, 5.4, INK.brick, INK.moss); shelter(p[0], p[1], 5.6, g + 4.4); return { x: p[0], y: g, z: p[1] }; })();
+/* The thorn gate stands on a hill on one side and over a cliff on the
+   other. Sink the long masonry pier into the actual rock at its footing.
+   Keep the lane clear for a throw from beneath the striped awning. */
+const GATE=(()=>{
+  const [x,z]=pol(336.8,93.5),g=groundAt(x,z);
+  const slate=0x38465a,blue=0x5d7280,stone=0x99755c,cream=0xffdf99;
+  const red=0xa33a26,copper=0xd35b31,brass=0xe49d40,oak=0x522f30;
+  const S=STATIC,yaw=.1;
+  for(const sign of [-1,1]){
+    const dx=sign*5.03-.21;
+    const px=x+Math.cos(yaw)*dx,pz=z-Math.sin(yaw)*dx;
+    const low=Math.min(-2,groundAt(px,pz)-g-4);
+    S.at(px,g,pz,yaw);
+    S.ring(6,1.18,low,.978,.58,slate,blue);
+    S.ring(6,.978,.58,.704,.96,stone,cream).ring(6,.704,.96,.565,3.41,red,copper,.17);
+    S.ring(6,.565,3.41,.816,3.84,oak,brass).ring(6,.816,3.84,.962,4.29,slate,blue);
+    S.solid=false;
+    for(const y of [.33,.53,1.09,3.29,3.41]){
+      const r=y<.8?1.04:y<2?.733:.61;
+      S.ring(6,r,y,r,y+.081,brass,cream);
+    }
+    for(let y=-1;y>low+.65;y-=2.52){
+      const r=lerp(1.244,1.03,(y-low)/(.58-low));
+      S.ring(6,r,y,r,y+.158,stone,slate);
+    }
+    for(const d of [-1,1]){
+      S.box(0,3.87,1.36*d,.266,.31,3.03,oak,red);
+      S.box(0,3.81,2.837*d,.31,.394,.155,brass,cream);
+      S.box(0,3.24,2.39*d,.026,1.097,.036,oak);
+      S.box(0,2.66,2.39*d,.372,.527,.351,copper);
+      S.box(0,2.64,2.39*d,.387,.342,.373,cream);
+      S.box(0,2.18,2.39*d,.041,.57,.042,red);
+    }
+    S.solid=true;
+  }
+  S.at(x-.2,g+4.5,z,yaw);
+  S.box(0,0,0,12.58,.5,5.4,0xa84c37,INK.moss);
+  S.solid=false;
+  for(const d of [-1,1]){
+    S.box(0,-.214,2.614*d,13.01,.17,.281,oak,brass);
+    S.box(0,.148,2.697*d,13.08,.083,.104,brass);
+    for(let j=-4;j<=4;j++)S.box(j,-.302,2.57*d,.14,.173,.487,j%2?red:brass);
+    for(const side of [-1,1]){
+      const a=2.49*d;
+      S.plate([side*4.76,-1.61,a],[side*4.76,-.229,a],[side*2.38,-.229,a],.191,oak,copper);
+      S.tri([side*4.62,-1.36,a+d*.105],[side*4.62,-.434,a+d*.105],[side*2.98,-.434,a+d*.105],brass);
+    }
+  }
+  for(let i=-9;i<=9;i++)S.box(i*.641,-.249,0,.057,.034,5.06,i%3?red:oak);
+  S.solid=true;shelter(x,z,5.2,g+4.41);
+  return {x,y:g,z};
+})();
 /* two planks left of the ledge bridge across the Flue */
 STATIC.at(FLUE.x, 61.9, -94.7).box(5.6, 0, 0, 6.2, .3, 2.6, INK.kraft, INK.card).box(-6.1, 0, 0, 6.4, .3, 2.6, INK.kraft, INK.card);
 

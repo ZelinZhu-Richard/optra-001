@@ -3,9 +3,8 @@
   /* small fixed things that need no collision of their own */
   const S = STATIC; S.solid = false;
   for (const [i, [x, z]] of MATCHBOOKS.entries()) {
-    const g = groundAt(x, z); S.at(x, g - .05, z, i * 1.3 + .4); S.box(0, .1, 0, 1.5, .2, 1, INK.red, INK.kraft); S.quad([-.75, .2, -.5], [.75, .2, -.5], [.75, 1.5, -.95], [-.75, 1.5, -.95], INK.red); S.quad([-.55, .75, -.665], [.55, .75, -.665], [.55, 1.15, -.8], [-.55, 1.15, -.8], INK.paper);
+    placeBook(S,i,x,z); S.box(0, .1, 0, 1.5, .2, 1, INK.red, INK.kraft); S.quad([-.75, .2, -.5], [.75, .2, -.5], [.75, 1.5, -.95], [-.75, 1.5, -.95], INK.red); S.quad([-.55, .75, -.665], [.55, .75, -.665], [.55, 1.15, -.8], [-.55, 1.15, -.8], INK.paper);
     for (let r = 0; r < 2; r++) for (let k = 0; k < 6; k++) { const u = -.55 + k * .22, v = -.2 + r * .3; S.box(u, .55, v, .07, .8, .07, INK.cream); S.box(u, 1, v, .12, .18, .12, INK.red); }
-    for (let k = 0; k < 2; k++) { const q = k ? 1 : -1; addSolid(S.T([-.7, .2, -.45]), S.T([.7, .2, .45]), S.T([.7 * q, .2, -.45 * q])); }
   }
   for (const [i, [x, z]] of RACKS.entries()) { const g = groundAt(x, z); S.at(x, g, z, i * 1.1 + .5); for (const u of [-1.7, 1.7]) { S.box(u, 1.8, 0, .16, 3.8, .16, INK.plum); S.box(u, 3.75, 0, .5, .12, .5, INK.gold); } S.box(0, 3.4, 0, 3.8, .12, .12, INK.plum); for (let k = 0; k < 6; k++) { const u = -1.35 + k * .54; S.tri([u - .2, 3.34, .02], [u + .2, 3.34, .02], [u + (k % 2 ? .1 : -.1), 2.85, .05], k % 2 ? INK.rose : INK.gold); } }
   for (const [x, z] of PINWHEELS) { const g = groundAt(x, z); S.at(x, g, z); S.box(0, 1.7, 0, .11, 3.8, .11, INK.paper); }

@@ -17,6 +17,7 @@ The last command exits successfully if the rebuilt game and the published file a
 | Command | Coverage |
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
+| `npm run test:match` | Replays one ascent twice. Compares the same jump with and without fire, then checks the recorded path to the lamp. Read [One Match](TECHNICAL.md). |
 | `npm run test:weather` | Compares four ascent strategies and a fifth guided by the swallow across eleven forecasts. |
 | `npm run test:flight` | Repeats the launch-grate tutorial with 365 daily winds. Checks that the camera keeps its bearing, the wing rises and forward input gains ground. |
 | `npm run test:odyssey` | Plays the six orders of the three sea challenges. Delivers all six letters, lights the summit, sails the route, unlocks the northern story and restores a save five times in each run. |
@@ -26,6 +27,8 @@ The last command exits successfully if the rebuilt game and the published file a
 The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
 
 ## Browser checks
+
+Check wind sight beside the beach grate. Before lighting it, tap **T** or the compass. Ignite the grate and watch the threads bend upward and turn gold. Open photo mode to clear the overlay. Return to the adventure and check that it comes back. On a controller, hold **LT** for several seconds and check that the view changes just once.
 
 Run `npm start` after a build. Open the address printed by the server. Use a separate profile or local port for testing to keep your own adventure intact.
 
