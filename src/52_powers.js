@@ -15,7 +15,7 @@ let onGift=()=>{};
 function resetGifts(){
  clearSilk();clearMirror();trip.beat=trip.roost=0;trip.beaten=false;
  Object.assign(trip,{spent:0,tailwind:0,resting:0,cut:null,queueWind:0,queueCut:0});
- IN.gust=IN.slash=0;
+ trip.barrel=null;IN.roll=IN.gust=IN.slash=0;
 }
 function callTailwind(){
  if(P.state!=='glide'||P.stam<=0||P.burning>.3||trip.tailwind>.11||!feathersLeft())return false;

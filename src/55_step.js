@@ -2,6 +2,7 @@
    Fixed steps: the courier 120 times a second, loose things 60, fire and water 10. */
 let clock = 0, simAcc = 0, thingAcc = 0, stepAccum = 0, onLamp = () => {}, onSim = () => {};
 function oneStep() {
+  if(IN.roll&&(passage||airborneShoal||isHeronZone()))IN.roll=0;
   if(!airborneShoal&&(passage||IN.grab)&&callBeforeInput())return;
   if(!airborneShoal&&IN.drop&&isHeronZone()&&foldedLetterInput())return;
   clock += STEP; readWeather(clock); castLee();

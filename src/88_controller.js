@@ -57,18 +57,18 @@ function padTarget(rects,index,dir){
  return choice;
 }
 const PAD_WORDS={'W A S D':'Left stick','WASD':'Left stick','W A D':'Left stick','A D':'Steer',
- 'A and D':'Left and right','W and S':'Up and down',W:'Up',S:'Down',E:'Y',F:'X',Q:'B',G:'LS',J:'LB',R:'LB',X:'RB',
+ 'A and D':'Left and right','W and S':'Up and down',W:'Up',S:'Down',E:'Y',F:'X',Q:'B',G:'LS',Z:'B',J:'LB',R:'LB',X:'RB',
  Shift:'RT',Space:'A',M:'View',V:'RS',mouse:'right stick'};
 function padPrompt(s){
  if(PAD_WORDS[s])return PAD_WORDS[s];
  if(s==='Let go of the keys to ride the wind')return 'Release the stick to ride the wind';
  if(s.startsWith('Click a mirror   '))return 'Walk to a mirror and press Y';
  return s.replace('Click a mirror or walk over with WASD and turn it with E.','Walk to a mirror with the left stick. Turn it with Y.').replace('Click a mirror or walk to it','Walk to a mirror').replace('mouse or arrows','right stick')
-  .replace(/\b(?:W A S D|WASD|W A D|A D|A and D|W and S|W|S|E|F|Q|J|R|X|Shift|Space|M|V|mouse)\b/g,w=>PAD_WORDS[w]);
+  .replace(/\b(?:W A S D|WASD|W A D|A D|A and D|W and S|W|S|E|F|Q|J|R|X|Z|Shift|Space|M|V|mouse)\b/g,w=>PAD_WORDS[w]);
 }
 const PAD_LIST=[
  ['Left stick','move, sail or climb'],['Right stick','turn the camera'],['A','jump, then open or fold the letter'],
- ['X','strike a match, throw'],['Y','pick up, deliver or launch the skiff'],['B','let go or roll to put out fire'],
+ ['X','strike a match, throw'],['Y','pick up, deliver or launch the skiff'],['B','let go, put out fire or barrel roll after freeing Ravel'],
  ['RT','sprint, dive or reel in'],['RB','catch a kite · A releases into a glide'],['LB','earned gift · Tailwind or Quillcut'],
  ['LT','wind sight'],['Press LS','look toward the marker'],['View','map, flights and trials'],['Menu','pause or resume'],['Press RS','photo mode'],
  ['Menus','D-pad to move, A to choose, B to return. LB / RB turn pages. Right stick scrolls.']

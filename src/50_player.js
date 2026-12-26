@@ -1,7 +1,7 @@
 /* ---------- Tuck, courier ----------
    One strip of pleats pays for climbing, gliding, sprinting and swimming. Tuck soaks,
    dries, catches fire and rides warm air by the same numbers as everything else. */
-const IN = { x: 0, y: 0, sprint: false, jump: 0, drop: 0, grab: 0, use: 0, cam: 0, pitch: -.1 };
+const IN = { roll: 0, x: 0, y: 0, sprint: false, jump: 0, drop: 0, grab: 0, use: 0, cam: 0, pitch: -.1 };
 const PLEAT = 12.5;
 const P = {
   x: 0, y: 0, z: 187, vx: 0, vy: 0, vz: 0, r: .42, yaw: 0, state: 'ground', stam: 8 * PLEAT, max: 8 * PLEAT, tired: false, wet: 0, heat: 0, burning: 0, scorch: 0, tumble: 0,
@@ -59,7 +59,7 @@ function douseCoat(){
   puff(P.x,P.y+.55,P.z,10,'scrap');sfx('douse');
 }
 function stepPlayer(dt) {
-  silkHands(dt);useGifts(dt);rookBeat(dt);mirrorStep(dt);
+  silkHands(dt);useGifts(dt);rookBeat(dt);mirrorStep(dt);barrelHands();
   if(takeHelm(dt))return;
   if (P.fade > 0) { const was = P.fade; P.fade -= dt; if (was > .75 && P.fade <= .75) { const s = P.safe[0] || [0, groundAt(0, 187), 187]; P.good = P.good2 = null; STAT.breakLine=true; Object.assign(P, { x: s[0], y: s[1] + .05, z: s[2], vx: 0, vy: 0, vz: 0, burning: 0, heat: 0, scorch: 0, stam: P.max * .6, tired: false, stun: 0, on: null, match: 0 }); if (P.fadeWhy !== 'sea') P.wet = 0; setState('ground'); STAT.falls++; } IN.jump = IN.drop = IN.grab = IN.use = 0; if (P.fade > .75) { P.vx *= .97; P.vz *= .97; } else return; }
   const c = Math.cos(IN.cam), s = Math.sin(IN.cam); let mx = IN.x, my = IN.y, wl = Math.hypot(mx, my); if (wl > 1) { mx /= wl; my /= wl; wl = 1; } if (P.stun > 0 || P.fade > 0) { P.stun -= dt; mx = my = wl = 0; IN.jump = IN.grab = IN.use = 0; }
@@ -115,6 +115,7 @@ function stepPlayer(dt) {
       if(inChoir())choirLift(dt,A,wl);
       const flare=rideEmbers(dt,A,wl);
       glideVelocity(P,A,dt,wx,wz,wl,flare,IN.sprint,lineRide.carry);
+      barrelPush(P,trip.barrel,dt);
       spend(3 * dt * (A.y > 1.4 ? .45 : 1));
       if (P.jbuf > 0 || IN.drop) { P.jbuf = 0; setState('air'); P.airT = .1; } else if (P.stam <= 0 || P.burning > .6) { setState('air'); if (P.burning > 0) hint('burnletter'); }
       break;

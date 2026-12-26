@@ -21,7 +21,8 @@ let noPicture=false;
 function losePicture(){
  if(noPicture)return;
  noPicture=true;
- if(mode==='play')pause('settings');
+ if(mode==='squall')bindStormPause();
+ else if(mode==='play')pause('settings');
  else if(mode==='postcard')holdCard();
  else if(mode==='ferry')holdFlight(true);
  else if(duel)lostContestFocus();
@@ -37,8 +38,9 @@ function restorePicture(){
  // Three recreates its caches before this listener. Textures constructed
  // from the current journey must still refer to its latest pixels.
  for(const t of [pageTex,stateTex,tintTex,noiseTex,depthTex])t.needsUpdate=true;
- fit();renderWorld();
- if(AC&&!document.hidden&&mode!=='pause'&&mode!=='duelPause'&&passage?.card!=='paused'&&mode!=='photo'&&!voyage?.paused)AC.resume();
+ if(stormScene)stormScene.sky.volume.needsUpdate=true;
+ fit();if(!squallRun)renderWorld();
+ if(AC&&!document.hidden&&mode!=='pause'&&mode!=='duelPause'&&squallRun?.part!=='pause'&&passage?.card!=='paused'&&mode!=='photo'&&!voyage?.paused)AC.resume();
 }
 function attachRuntime(){
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();losePicture();});

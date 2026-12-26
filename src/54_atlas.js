@@ -40,6 +40,13 @@ const watchPoints=guardiansHome.map((p,i)=>({
  ...p,id:'court'+i,title:GUARDIANS[i].name,type:'court',icon:'✧',duel:i,
  hint:GUARDIANS[i].title+' watches over '+GUARDIANS[i].home+'. Challenge the guardian at the seal or in Duels.'
 }));
+const stormBell={...atLand(-16.6,176.3),id:'ravel',title:'Storm bell',type:'storm',icon:'✦',ink:'#244c76',
+ hint:'Ring the bell west of Flyleaf launch to find Ravel. The night ray is caught in three red cords. Free it to learn the barrel roll.'};
+function atStormBell(){
+ return canUseGifts()&&!passage&&!isHeronZone()&&!airborneShoal&&P.state==='ground'&&
+    !P.on&&P.burning<=0&&!P.carry&&P.match<=0&&P.fade<=0&&P.stun<=0&&!trip.cut&&
+    distanceTo(P,stormBell)<3.28&&!activeDelivery()&&!pickupTarget();
+}
 const crossingPoints=[
  {id:'grate',...GRATE,icon:'↑',title:'Flyleaf launch',hint:'The sheltered grate stays dry in a storm. Light it, jump and open your letter in the rising air.'},
  {id:'kiln',...atLand(-4,-115),icon:'↑',title:'The Flue',hint:'Burn dry scraps. Glide in the updraft until your edges turn gold. Spend that heat to race across the gap.'},
@@ -51,8 +58,8 @@ const crossingPoints=[
 const silkPoints=silkRuns.map(({start:[x,z],ink,name},r)=>({
  ...atLand(x,z),id:'silk'+r,type:'silk',run:r,ink,icon:'◆',title:name+' run'
 }));
-const atlasPlaces=[...crossingPoints,...watchPoints,...refillPoints,...balloonPoints,...silkPoints];
-const placeById=id=>atlasPlaces.find(q=>q.id===id&&(!['court','silk'].includes(q.type)||isAdventure()));
+const atlasPlaces=[...crossingPoints,...watchPoints,stormBell,...refillPoints,...balloonPoints,...silkPoints];
+const placeById=id=>atlasPlaces.find(q=>q.id===id&&(!['court','silk','storm'].includes(q.type)||isAdventure()));
 const nearBy=(list,p=P)=>list.reduce((a,b)=>distanceTo(p,a)<distanceTo(p,b)?a:b);
 function editMark(q){
  const pin=q&&inkMark(q.x,q.z);if(!pin)return false;

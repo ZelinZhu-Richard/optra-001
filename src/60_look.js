@@ -207,7 +207,16 @@ const WATERF = `
  uniform float uPostLight;
  #endif
  varying vec3 vW;uniform vec3 uSky0,uSky1,fogColor;uniform sampler2D uDepth,uReef;uniform float fogNear,fogFar,uRain;uniform vec4 uInk;
- void main(){vec2 uv=(vW.xz+${HF}+${(CELL / 2).toFixed(2)})/${(NV * CELL).toFixed(2)};float inside=step(abs(vW.x),${HF})*step(abs(vW.z),${HF});float seabed=texture2D(uReef,vW.xz/1024.+.5).r*17.-13.5;float bed=mix(seabed,texture2D(uDepth,uv).r,inside),dep=vW.y-bed;
+ void main(){vec2 uv=(vW.xz+${HF}+${(CELL / 2).toFixed(2)})/${(NV * CELL).toFixed(2)};
+// Feather the last few cells of ocean colour into the deep soundings.
+// Keep the physical sampling of the shore and wave height unchanged.
+ float shelf=texture2D(uDepth,uv).r;
+ float seabed=texture2D(uReef,vW.xz/1024.+.5).r*17.-13.5;
+ float strand=texture2D(uNoise,vW.xz*.004).a-.5;
+ float coastEdge=max(abs(vW.x),abs(vW.z))+strand*12.;
+ float blend=smoothstep(${HF}-7.,${HF}+15.,coastEdge)*smoothstep(1.2,3.78,-shelf);
+ blend=max(blend,smoothstep(${HF}+.5,${HF}+11.,max(abs(vW.x),abs(vW.z))));
+ float bed=mix(shelf,seabed,blend),dep=vW.y-bed;
  float n1=texture2D(uNoise,vW.xz*.013+uTime*vec2(.003,.002)).g,n2=texture2D(uNoise,vW.xz*.035-uTime*vec2(.004,.001)).a,px=length(fwidth(vW.xz));
  float D=dep+(n1-.5)*3.2*smoothstep(0.,3.,dep)+(n2-.5)*1.1+sin(uTime*.5+n2*7.)*.16;float s=clamp(D*uInk.w,0.,6.99),id=floor(s),f=fract(s);
  vec3 c=mix(vec3(.16,.68,.59),vec3(.008,.115,.18),smoothstep(0.,5.6,id));c=mix(c,uInk.rgb*(1.-id*.1),step(.001,uInk.r+uInk.g));

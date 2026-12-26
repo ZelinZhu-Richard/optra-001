@@ -3,6 +3,7 @@ const canvas = renderer.domElement; canvas.tabIndex = 0; const down = new Set(),
 const KEY = { KeyW: 'f', ArrowUp: 'cu', KeyS: 'b', ArrowDown: 'cd', KeyA: 'l', ArrowLeft: 'cl', KeyD: 'r', ArrowRight: 'cr', ShiftLeft: 'run', ShiftRight: 'run' };
 addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey)return;
+  if(mode==='squall'){stormKey(e);return;}
   if(mode==='tin'){tinKey(e);return;}
   if(mode==='talk'){streetKey(e);return;}
   if(mode==='postcard'){cardKey(e);return;}
@@ -18,7 +19,7 @@ addEventListener('keydown', e => {
   }
   if(e.target.matches('textarea,input')&&e.code!=='Escape')return;
   const escKey=e.code==='Escape',journalKey=e.code==='KeyM',ok=e.code==='Space'||e.code==='Enter';
-  if(mode==='dispatch'&&(ok||escKey||KEY[e.code]||['KeyM','KeyV','KeyP','KeyF','KeyE','KeyR','KeyJ','KeyQ','KeyC','KeyX','KeyT'].includes(e.code))){
+  if(mode==='dispatch'&&(ok||escKey||KEY[e.code]||['KeyM','KeyV','KeyP','KeyF','KeyE','KeyR','KeyJ','KeyQ','KeyC','KeyX','KeyZ','KeyT'].includes(e.code))){
     e.preventDefault();if(e.repeat)return;
     finishDispatch();if(ok||escKey)return;
   }
@@ -43,13 +44,14 @@ addEventListener('keydown', e => {
   if(e.code==='KeyG'&&mode==='play'){if(!e.repeat)faceMarker();e.preventDefault();return;}
   if(mode==='photo'){if(KEY[e.code])down.add(KEY[e.code]);return;}
   if(touchUI&&!TOUCHY&&store.get('deckle-touch')!==true)setTouch(false);
-  if (KEY[e.code]) { down.add(KEY[e.code]); e.preventDefault(); } if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; } if (e.code === 'Space') { IN.jump = 1; e.preventDefault(); } else if (e.code === 'KeyE') IN.grab = 1; else if(e.code==='KeyX')IN.cast=1; else if(e.code==='KeyR')IN.gust=1; else if(e.code==='KeyJ')IN.slash=1; else if (e.code === 'KeyF') IN.use = 1; else if (e.code === 'KeyQ' || e.code === 'KeyC') IN.drop = 1;
+  if (KEY[e.code]) { down.add(KEY[e.code]); e.preventDefault(); } if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; } if (e.code === 'Space') { IN.jump = 1; e.preventDefault(); } else if (e.code === 'KeyE') IN.grab = 1; else if(e.code==='KeyX')IN.cast=1; else if(e.code==='KeyZ')IN.roll=1; else if(e.code==='KeyR')IN.gust=1; else if(e.code==='KeyJ')IN.slash=1; else if (e.code === 'KeyF') IN.use = 1; else if (e.code === 'KeyQ' || e.code === 'KeyC') IN.drop = 1;
 });
 addEventListener('keyup', e => {
+ if(mode==='squall')squallRun?.held.delete(e.code);
  if(mode==='tin')tinDesk.held.delete(e.code);
  if(mode==='postcard'){cardDesk.held.delete(e.code);if(e.code==='KeyR'){cardDesk.rewind=false;cardInfo();}}
  if(duel){letStrikeGo(e.code);if(duelWalk[e.code])down.delete(duelWalk[e.code]);} if (KEY[e.code]) down.delete(KEY[e.code]); });
-addEventListener('blur', () => { down.clear(); if(mode==='tin')holdTin(); if (mode === 'play') pause();else if(mode==='postcard')holdCard();else if(duel)lostContestFocus();else if(mode==='ferry')holdFlight(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') pause();else if(document.hidden&&mode==='postcard')holdCard();else if(document.hidden&&duel)lostContestFocus();else if(document.hidden&&mode==='ferry')holdFlight(true); });
+addEventListener('blur', () => { down.clear(); if(mode==='squall')bindStormPause(); if(mode==='tin')holdTin(); if (mode === 'play') pause();else if(mode==='postcard')holdCard();else if(duel)lostContestFocus();else if(mode==='ferry')holdFlight(true); }); document.addEventListener('visibilitychange', () => { if(document.hidden&&mode==='squall')bindStormPause();else if (document.hidden && mode === 'play') pause();else if(document.hidden&&mode==='postcard')holdCard();else if(document.hidden&&duel)lostContestFocus();else if(document.hidden&&mode==='ferry')holdFlight(true); });
 /* mouse: pointer lock where allowed, otherwise hold and drag */
 /* Esc then a quick click makes browsers refuse for a second: only fall back to dragging if a lock has never worked */
 let locked = false, everLocked = false, dragging = null; const noLock = () => { if (!everLocked) dragLook = true; }, grabMouse = () => { if (padUI || touchUI || dragLook || locked || weaving()) return; try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(noLock); } catch (e) { noLock(); } };
@@ -63,7 +65,7 @@ canvas.addEventListener('mousedown', e => {
       return;
     }
     if(mode==='delivery'&&locked){finishFilm();return;} if ((mode !== 'play'||touchUI)&&mode!=='photo')return; if (locked) { if (e.button === 0) IN.use = 1; else if (e.button === 2) IN.grab = 1; } else { dragging = { x: e.clientX, y: e.clientY }; if (!dragLook&&mode!=='photo') grabMouse(); } }); $('note').addEventListener('click', () => { noteT = 0; $('note').classList.remove('on'); });
-addEventListener('mouseup', e => { letStrikeGo('mouse'+e.button);dragging = null; }); canvas.addEventListener('contextmenu', e => e.preventDefault()); canvas.addEventListener('wheel', e => { if(duel)return; const album=mode==='photo'&&onLibrary();
+addEventListener('mouseup', e => { letStrikeGo('mouse'+e.button);dragging = null; }); canvas.addEventListener('contextmenu', e => e.preventDefault()); canvas.addEventListener('wheel', e => { if(duel||squallRun)return; const album=mode==='photo'&&onLibrary();
  CAM.want = clamp(CAM.want * (1 + Math.sign(e.deltaY) * .1),album?42:3,airborneShoal&&mode==='photo'?265:album?187:13); e.preventDefault(); }, { passive: false });
 /* touch: a stick under the left thumb, look on the right, buttons where the right thumb rests */
 const stick = { id: null, x: 0, y: 0, mx: 0, my: 0 }, look = { id: null, x: 0, y: 0 }; let runLatch = false,flightLatch = false;
@@ -72,7 +74,7 @@ const moveStick = e => { const dx = (e.clientX - stick.x) / 56, dy = (e.clientY 
 $('stick').addEventListener('pointerdown', e => { if (stick.id !== null) return; stick.id = e.pointerId; stick.x = e.clientX; stick.y = e.clientY; const i = $('stick').firstElementChild, r = $('stick').getBoundingClientRect(); i.style.left = e.clientX - r.left + 'px'; i.style.top = e.clientY - r.top + 'px'; i.classList.add('on'); try { $('stick').setPointerCapture(e.pointerId); } catch (_) { /* synthetic events have no capture */ } moveStick(e); e.preventDefault(); });
 $('stick').addEventListener('pointermove', e => { if (e.pointerId === stick.id) moveStick(e); }); const endStick = e => { if (e.pointerId !== stick.id) return; stick.id = null; stick.mx = stick.my = 0; stick.far = false; $('stick').firstElementChild.classList.remove('on'); }; for (const n of ['pointerup', 'pointercancel']) $('stick').addEventListener(n, endStick);
 canvas.addEventListener('pointerdown', e => { if(mode==='dispatch'){finishDispatch();e.preventDefault();return;} if(weaving()&&mode==='play')return; if(mode==='duel'&&e.pointerType==='touch'&&!touchUI)setTouch(true);if(e.pointerType==='mouse'||(mode!=='play'&&mode!=='photo'))return; if (!touchUI) setTouch(true); if (look.id === null) { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; } }); canvas.addEventListener('pointermove', e => { if (e.pointerId !== look.id) return; turn(e.clientX - look.x, e.clientY - look.y, .0062); look.x = e.clientX; look.y = e.clientY; }); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => { if (e.pointerId === look.id) look.id = null; });
-for (const [id, k] of [['pJump', 'jump'], ['pUse', 'use'], ['pGrab', 'grab'], ['pDrop', 'drop'],['pCast','cast']]) { const b = $(id); b.addEventListener('pointerdown', e => { IN[k] = 1; b.classList.add('dn'); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); }
+for (const [id, k] of [['pJump', 'jump'], ['pUse', 'use'], ['pGrab', 'grab'], ['pDrop', 'drop'],['pCast','cast'],['pRoll','roll']]) { const b = $(id); b.addEventListener('pointerdown', e => { IN[k] = 1; b.classList.add('dn'); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); }
 { const b = $('pRun'); b.addEventListener('pointerdown', e => { runLatch = !runLatch; b.classList.toggle('dn', runLatch); e.preventDefault(); }); }
 $('pGift').addEventListener('pointerdown',e=>{if(mode==='play'){IN[P.state==='glide'?'gust':'slash']=1;e.preventDefault();}});
 function readHands(dt) {
@@ -151,7 +153,7 @@ function moveCamera(dt) {
   // Do not override a player's deliberate close-up with the photo camera.
   const paperWidth=gl&&mode==='play'?(1+.32*(1-ss(.365,.788,camera.aspect))):1;
   const cp = Math.cos(orbitPitch), dx = Math.sin(orbitYaw) * cp, dy = -Math.sin(orbitPitch), dz = Math.cos(orbitYaw) * cp, want = CAM.want*paperWidth*(1+.18*CAM.castAim)*(1+CAM.silk*(gl?.26:.96))*(1+wingLens.wide)*(1+.19*CAM.cliff)*(gl?(trip.thermal>0&&!CALM?1.94:1.42+.336*CAM.silver):1); let d = want; const h = rayHit(CAM.tx, CAM.ty, CAM.tz, dx, dy, dz, want + .4); if (h < want + .4) d = Math.max(.7, h - .35); CAM.dist = d < CAM.dist ? damp(CAM.dist, d, 26, dt) : damp(CAM.dist, d, 3.2, dt);
-  let x = CAM.tx + dx * CAM.dist, y = CAM.ty + dy * CAM.dist, z = CAM.tz + dz * CAM.dist; const g = Math.max(groundAt(x, z) + .28, 0 + .22); if (y < g) y = g; camera.position.set(x, y, z); camera.lookAt(CAM.tx + -Math.sin(CAM.yaw) * .2, CAM.ty + (y > CAM.ty + dy * CAM.dist + .01 ? .1 : 0), CAM.tz - Math.cos(CAM.yaw) * .2); const fv = 58 + wingLens.follow*6+ (CALM?0:CAM.silk*10+CAM.castAim*15)+ (!CALM&&trip.thermal>0?14:0)+(CALM ? 0 : ss(0,.88,trip.tailwind)*8+clamp((Math.hypot(P.vx, P.vy, P.vz) - 9) * .7, 0, 10)); CAM.fov = damp(CAM.fov, fv, 3, dt); if (Math.abs(camera.fov - CAM.fov) > .05) { camera.fov = CAM.fov; camera.updateProjectionMatrix(); }
+  let x = CAM.tx + dx * CAM.dist, y = CAM.ty + dy * CAM.dist, z = CAM.tz + dz * CAM.dist; const g = Math.max(groundAt(x, z) + .28, 0 + .22); if (y < g) y = g; camera.position.set(x, y, z); camera.lookAt(CAM.tx + -Math.sin(CAM.yaw) * .2, CAM.ty + (y > CAM.ty + dy * CAM.dist + .01 ? .1 : 0), CAM.tz - Math.cos(CAM.yaw) * .2); const fv = 58 + wingLens.follow*6+ (CALM?0:CAM.silk*10+CAM.castAim*15+rollSwell()*5)+ (!CALM&&trip.thermal>0?14:0)+(CALM ? 0 : ss(0,.88,trip.tailwind)*8+clamp((Math.hypot(P.vx, P.vy, P.vz) - 9) * .7, 0, 10)); CAM.fov = damp(CAM.fov, fv, 3, dt); if (Math.abs(camera.fov - CAM.fov) > .05) { camera.fov = CAM.fov; camera.updateProjectionMatrix(); }
   if(CAM.cliff>.002&&mode==='play')camera.lookAt(CAM.tx,CAM.ty+CAM.cliff*.91,CAM.tz);
   if(mode==='play'&&CAM.flyleaf>0){
     const shoulder=(P.state==='ground'&&P.z>185&&Math.abs(P.x)<2&&Math.abs(angDiff(CAM.yaw,0))<.32&&CAM.pitch<.27&&CAM.pitch>-.14);
@@ -182,6 +184,7 @@ function fit(){
   if(['title','pause','duelPause','duelReady','duelResult','callCard','course','lastNote','end'].includes(mode)&&frameNo)renderWorld();
   if(mode==='route')routeFrame(0);
   if(mode==='tin')tinFrame(0);
+  if(mode==='squall')squallFrame(0,true);
   if(mode==='postcard'){cardDesk.dirty=true;}
   if(mode==='ferry'&&voyage?.paused){voyage.snap=true;flyFrame(0);}
 }
@@ -218,7 +221,7 @@ function draw(dt) {
   if(mode==='postcard')postcardLight(cardDesk.reel);
   seaMat.uniforms.uPostLight.value=0;
   if(sendingReply())answerLight(paperBird.flight);
-  poseTuck(dt, t); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(dt, t);drawEmbers(dt,t);drawPinions(t);skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(dt); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);monitorGlass(); drawLights(dt, t);
+  poseTuck(dt, t); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(dt, t);drawEmbers(dt,t);drawPinions(t);skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(dt); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);monitorGlass(); drawLights(dt, t);
   if(mode==='talk')TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
   aimSun(P.x,P.y,P.z);drawMeadow();fallLeaves.draw(dt,t);drawHalo(t); drawWindSight(dt); rainMesh.visible=!edda&&SKY.rain>.02&&mode!=='title'&&mode!=='route'&&!isFilm()&&mode!=='dispatch'; if (rainMesh.visible) rainMesh.geometry.instanceCount = Math.floor(rainMesh.geometry.attributes.iR.count * Math.min(1, SKY.rain * 1.15)); renderWorld();
 }
@@ -228,13 +231,14 @@ function frame(now) {
   readController(now);
   const sample=samplePaint(pace,now,mode,CALM,mode==='title'&&($('files').open||$('info').open));
   if(!sample)return;
-  if(mode==='play'||mode==='duel'||mode==='ferry'&&!voyage?.paused||mode==='postcard'&&cardDesk.running)keepQuick(sample.ms);
+  if(mode==='play'||mode==='duel'||squallRun?.part==='chase'||mode==='ferry'&&!voyage?.paused||mode==='postcard'&&cardDesk.running)keepQuick(sample.ms);
   tickFrame(sample.dt);
   if (DEV && frameNo % 15 === 0) $('fps').textContent = `${(1000 / Q.ms).toFixed(0)} fps  x${Q.ratio.toFixed(2)}  ${renderer.info.render.calls} calls  ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris`;
 }
 haltStep=()=>mode!=='play';
 let inkT=0;
 function tickFrame(dt) {
+  if(mode==='squall'){squallFrame(dt);return;}
   if(mode==='tin'){tinFrame(dt);return;}
   if(mode==='talk'){talkFrame(dt);return;}
   if(mode==='postcard'){cardFrame(dt);return;}
@@ -263,6 +267,9 @@ function tickFrame(dt) {
   afterDark=Math.max(0,afterDark-dt);
   readHands(dt);
   if(IN.grab&&!airborneShoal){
+    if(atStormBell()&&availableStorm()){
+       IN.grab=0;inviteRavel();ringStorm();return;
+    }
     const n=nearestGuardian();
     if(n>=0){
        IN.grab=0;

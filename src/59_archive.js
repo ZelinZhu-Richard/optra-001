@@ -74,7 +74,7 @@ function recordCopy(s){
    duels[id]={wins:usableNumber(d.wins,0,999999),clean:d.clean===true,perfect:usableNumber(d.perfect,0,999999),
      best:DUEL_RULES.map((_,i)=>finiteRange(d.best[i],86400)&&d.best[i]>0?d.best[i]:null)};
  }
- const book={rain:readRainPost(s.book?.rain),silk:silkMask(s.book?.silk),seen:s.book?.seen===true,stamps:TRIALS.map((_,i)=>i).filter(i=>s.v===2&&s.book.stamps.includes(i)),
+ const book={ray:savedRay(s.book?.ray),rain:readRainPost(s.book?.rain),silk:silkMask(s.book?.silk),seen:s.book?.seen===true,stamps:TRIALS.map((_,i)=>i).filter(i=>s.v===2&&s.book.stamps.includes(i)),
     rides:usableNumber(s.book?.rides,0,999999),duels,summit:null,sea:copySeaLog(s.book?.sea,a.done)};
  if(a.done){
    book.summit={day:{key:c.day.key,n:c.day.n,label:c.day.label},wind:c.wind,
@@ -85,7 +85,7 @@ function recordCopy(s){
  const mark=s.pin&&inkMark(s.pin.x,s.pin.z,!!a.done);
  const hedge=Array.isArray(s.hedge)?s.hedge.slice(0,32).filter(q=>Array.isArray(q)&&Number.isInteger(q[0])&&Number.isFinite(q[1])).map(q=>[q[0],q[1]]):[];
  return {v:s.v,day:s.day||DAY.key,clock:s.clock,S,P,book,walkers:readWalkers(s.walkers),heron:readHeronRecord(s.heron,a.done),
-    flight:{silk:speedOK?silkRecord(s.flight?.silk):null,airHull:!!a.done&&s.flight?.airHull===true,returnSail:!!a.done&&s.flight?.returnSail===true,spent:usableNumber(s.flight?.spent,0,2),left:usableNumber(s.flight?.left,0,windSpan),
+    flight:{barrel:book.ray&&speedOK?readBarrel(s.flight?.barrel):null,silk:speedOK?silkRecord(s.flight?.silk):null,airHull:!!a.done&&s.flight?.airHull===true,returnSail:!!a.done&&s.flight?.returnSail===true,spent:usableNumber(s.flight?.spent,0,2),left:usableNumber(s.flight?.left,0,windSpan),
        beat:usableNumber(s.flight?.beat,0,beatSpan),beaten:s.flight?.beaten===true,
        rise:usableNumber(s.flight?.rise,0,mirrorLift),mirrorWait:usableNumber(s.flight?.mirrorWait,0,mirrorRest),skimming:s.flight?.skimming===true,
        surge:usableNumber(s.flight?.surge,0,2.29),crest:s.flight?.crest===true,

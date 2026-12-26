@@ -167,7 +167,7 @@ function guidance(dt){
  let target=trackedPoint(),obj='',cap='',call='',icon=m?String(MAIL.indexOf(m)+1):'✦';
  const sayKey=(k,t,action)=>`<kbd>${key(k,t)}</kbd> ${action}`;
  const jump=()=>sayKey('Space','Jump','Jump');
- if(passage){show('pCast',false);return guideCall(passage,dt,sayKey);}
+ if(passage){show('pRoll',false);show('pCast',false);return guideCall(passage,dt,sayKey);}
  const page=isHeronZone()?pageView(unsent,sayKey):null;
  if(page)({target,obj,cap,call,icon}=page);
  else if(trial){
@@ -236,6 +236,10 @@ function guidance(dt){
     call=sayKey('Space','Open','Open your letter');cap=obj='';
   }
   else if(active)call=sayKey('E','Deliver','Deliver to the '+active.recipient.toLowerCase());
+  else if(atStormBell()){
+    target=null;cap='The Threadstorm';obj='Ravel, the night ray';
+    call=sayKey('E','Ring',journal.ray?'Fly with Ravel again':'Ring the storm bell');
+  }
   else if(shrine>=0)call=sayKey('E','Duel',canChallenge(shrine)?'Challenge '+GUARDIANS[shrine].name:'Read the dragon’s seal');
   else if(canDouse()&&!readyGrate())call=sayKey('Q','Roll',touchUI?'Put out the fire':'Roll to put out the fire');
   else if(edge&&!trip.cut)call=sayKey('J','Cut',edge.rope?'Cut the string':'Slice the thorns');
@@ -283,6 +287,8 @@ function guidance(dt){
      P.wet>.38?'Rest here to dry off':
      PLANTS.some(q=>q.kind==='thicket'&&q.burning&&horiz(q,GATE)<4)?'Stand clear while the thorns burn':
      sayKey('F','Match','Light a match to clear the thorns');
+  }else if(trip.focus==='ravel'&&horiz(P,stormBell)<25&&P.y<stormBell.y+7&&!P.carry&&P.match<=0){
+   call='Look for the bell beneath the blue wings';
   }else if(nearLaunch()&&(trip.focus!=='road'||currents[0].heat>0)&&(!said.grate||currents[0].heat>0||distanceTo(P,GRATE)<6.8)&&!P.carry&&P.match<=0){
    if(currents[0].heat<=0)call=!P.matches?'Walk over a red matchbook to refill':distanceTo(P,GRATE)<6.8?sayKey('F','Match','Light the launch grate'):sayKey('W A S D','Move','Approach the brass grate');
    else if(P.state==='ground')call=sayKey('Space','Jump','Jump into the rising air');
@@ -295,6 +301,7 @@ function guidance(dt){
   }else if(readyGrate()?.site===LOFT_HEAT)call=P.matches?sayKey('F','Match','Light the chimney'):'Find a red matchbook or climb the chimney';
   else if(P.state==='glide'&&trip.thermal>0&&!said.flying)call=sayKey('W A S D','Move','Steer your letter');
   else if(P.state==='glide'&&STAT.glide>28&&!said.flying){said.flying=1;say(key('Shift to dive. Space folds the letter.','Tap Dive to descend. Shut folds the letter.'),4);}
+  else if(canBarrel()&&rollReady()&&!said.airRoll){said.airRoll=1;say(key('Steer and press Z for a burst of speed.','Steer and tap Roll for a burst of speed.'),4);}
   else if(feathersLeft()&&P.state==='glide'&&!said.feather&&trip.tailwind<=0){said.feather=1;say(key('R calls a Tailwind.','Tap Gust to call a Tailwind.'),4);}
   else if(tideOpen()&&!said.skiff&&!journal.sea.launches&&P.state==='ground'&&!P.carry&&sayT<=0&&noteT<=0&&pendingFestival<=0){
     said.skiff=1;say(key('M  ·  Sea chart. Your letter folds into a skiff at sea.','Open the sea chart. Your letter folds into a skiff at sea.'),5.4);
@@ -326,7 +333,7 @@ function guidance(dt){
    const handsFree=P.state==='ground'||P.state==='air'&&!loftedSkiff();
    show('pUse',!!(handsFree||P.match>0||P.carry||canSkip()));
    show('pGrab',!!(page&&byFold()||handsFree||P.carry||P.state==='swim'||isSailing()||canBeat()||activeDelivery()));
-   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
+   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':atStormBell()?'Ring':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
    setText('pUse',canSkip()?'Skip':readyGrate()&&(P.match>0||P.burning>0)?'Light':P.carry?.kind==='lantern'&&!P.carry.burning?'Light':P.carry||P.match>0?'Throw':'Match');
    setText('pJump',isSailing()?'Leap':P.state==='glide'?'Shut':P.state==='air'?'Open':P.state==='climb'?'Leap':'Jump');
    const recall=page&&(P.state==='ground'||P.state==='air'||P.state==='glide')&&!P.carry;
@@ -340,7 +347,7 @@ function guidance(dt){
  if((sayLast==='open'&&P.state==='glide')||(sayLast==='onfire'&&!P.burning)||canDouse()||(atReed()||overRoost()||canSetSail()||isSailing()||hasEmbers())&&['swim','open','hotair','lift','climb'].includes(sayLast)){
     $('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';
  }
- if(sayT>0&&call){if(local||(nearLaunch()&&!['nomatch','damp','rainmatch','fizzle','windSight'].includes(sayLast))||activeDelivery()||sayLast==='lit'&&P.match>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;}else call='';}
+ if(sayT>0&&call){if(local||atStormBell()||(nearLaunch()&&!['nomatch','damp','rainmatch','fizzle','windSight'].includes(sayLast))||activeDelivery()||sayLast==='lit'&&P.match>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;}else call='';}
  if(callKey!==call){callKey=call;$('taskHint').innerHTML=call;}
  if(objectiveKey!==cap+obj){objectiveKey=cap+obj;$('objective').innerHTML=obj?`<small>${cap}</small><strong>${obj}</strong>`:'';}
  if(target===LAMP&&STAT.done&&adv)target=null;
@@ -353,15 +360,20 @@ let gustKey='';
 function drawFeathers(){
  const flying=P.state==='glide',n=maxGusts(),left=feathersLeft();
  const ready=left>0&&trip.tailwind<.11;
- const next=[n,left,+ready,+flying,+touchUI,+padUI,+hasGift('seal'),P.state,+!!P.carry,+(P.match>0),+!!trip.cut].join('|');
+ const roll=canBarrel(),available=roll&&rollReady();
+ const next=[+roll,+available,n,left,+ready,+flying,+touchUI,+padUI,+hasGift('seal'),P.state,+!!P.carry,+(P.match>0),+!!trip.cut].join('|');
  if(gustKey===next)return;
  gustKey=next;
  const badge=$('feathers');
- show('feathers',n>0&&flying);
- if(n>0&&flying){
+ show('feathers',(n>0&&flying)||roll);
+ show('pRoll',touchUI&&roll);
+ $('pRoll').disabled=!available;
+ if(n>0&&flying||roll){
    const row=Array.from({length:n},(_,i)=>'<i class="'+(left>i?'charged':'spent')+'">'+sealDrawing(GUARDIANS[0])+'</i>').join('');
-   badge.innerHTML=row+(touchUI?'':`<b>${ready?(padUI?'LB · Tailwind':'R · Tailwind'):left?'Catching wind':'Land to refill'}</b>`);
-   badge.setAttribute('aria-label',left+' of '+n+' gusts left');
+   const rollHint=roll&&!touchUI?'<b class="airRoll '+(available?'':'spent')+'">'+(padUI?'B':'Z')+' · Roll</b>':'';
+   badge.innerHTML=row+(touchUI||!n?'':`<b>${ready?(padUI?'LB · Tailwind':'R · Tailwind'):left?'Catching wind':'Land to refill'}</b>`)+rollHint;
+   badge.setAttribute('aria-label',left+' of '+n+' gusts left'+(roll?(available?', barrel roll ready':', barrel roll recovering'):''));
+   if(!n&&touchUI)show('feathers',false);
  }
  const ground=hasGift('seal')&&P.state==='ground'&&!P.carry&&P.match<=0;
  show('pGift',touchUI&&!canDouse()&&(ground||flying&&n>0));
@@ -370,6 +382,11 @@ function drawFeathers(){
 }
 onGift=type=>{
  if(mode!=='play')return;
+ if(type==='barrel'){
+   sweepQuill(.87);
+   if(AC&&!muted)noise(.465,.118,'bandpass',214,1736,.8,.089);
+   puff(P.x,P.y+1.324,P.z,CALM?3:9,'star');
+ }
  if(type==='blade')sweepQuill(.87,.097);
  if(type==='rope'||type==='thorns'){
    noiseOfCut();saveRun();

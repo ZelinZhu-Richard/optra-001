@@ -81,23 +81,25 @@ function ribbonTrail(parent,count,color){
 }
 /* Same clothes, paper folds and joint lengths as the exploring Tuck. Clone
    the joint tree so falling in a duel can never move the real save position. */
-function courtCourier(parent){
- const root=TK.root.clone(true),pairs=new Map();
+function courierDoll(parent,source=TK){
+ const root=branch(parent),body=source.body.clone(true),pairs=new Map();
+ root.add(body);
  const pair=(a,b)=>{pairs.set(a,b);for(let i=0;i<a.children.length;i++)pair(a.children[i],b.children[i]);};
- pair(TK.root,root);
- // The glider belongs to the explorer only. It shares TK.root with the
- // skeleton, and an open wing would cover the duellist and the hazard ink.
- pairs.get(letter.grp)?.removeFromParent();
- const body=pairs.get(TK.body),j=Object.fromEntries(Object.entries(TK.j).map(([name,obj])=>[name,pairs.get(obj)]));
+ pair(source.body,body);
+ const j=Object.fromEntries(Object.entries(source.j).map(([name,obj])=>[name,pairs.get(obj)]));
  const cloth=paper({crease:.75});
- root.traverse(m=>{if(m.material===tuckMat)m.material=cloth;});
- const foot=contact(parent,2.34,1.76,.89);
+ root.traverse(m=>{if(m.material===(source.cloth||tuckMat))m.material=cloth;});
  const scarf=new THREE.Mesh(new THREE.PlaneGeometry(1,1,22,1),ribbonMat());
  scarf.frustumCulled=false;scarf.castShadow=true;root.add(scarf);
+ return {root,body,j,scarf,cloth};
+}
+function courtCourier(parent){
+ const doll=courierDoll(parent);
+ const {root}=doll;
+ const foot=contact(parent,2.34,1.76,.89);
  const blade=makeQuill(root),arc=ribbonTrail(parent,30,0xffc733);
  const light=gleam(0xffbd36,2.68,.7,root);light.position.y=1.16;
- parent.add(root);
- return {root,body,j,foot,scarf,cloth,blade,arc,light};
+ return {...doll,foot,blade,arc,light};
 }
 const fightingTuck=courtCourier(court.root);
 function liftHem(actor,flow,t){

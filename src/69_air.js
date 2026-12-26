@@ -24,7 +24,7 @@ const gauze=(()=>{
  const mat=new THREE.ShaderMaterial({
   uniforms:{...U,uRoll:{value:0}},depthWrite:false,transparent:true,side:THREE.FrontSide,
   vertexShader:`attribute vec4 sheet0,sheet1;
-    varying vec2 coord;varying vec4 v;varying float noon;
+    varying vec2 coord;varying vec4 v;varying float noon,heightAt;
     uniform float uTime,uRoll;uniform vec3 uSun,uWind;
     void main(){
       coord=uv;
@@ -36,10 +36,14 @@ const gauze=(()=>{
       vec3 ray=normalize(base-cameraPosition);
       noon=pow(max(0.,dot(normalize(ray.xz),normalize(uSun.xz))),4.);
       v=vec4(sheet1.yzw,smoothstep(15.,84.,-q.z));
-      q.xy+=position.xy*vec2(sheet0.w,sheet1.x);
+      // A view-facing slip can extend below sea level, especially
+      // when the horizon tilts. Fade its base before it cuts the water.
+      vec2 stretch=position.xy*vec2(sheet0.w,sheet1.x);
+      heightAt=base.y+dot(stretch,viewMatrix[1].xy);
+      q.xy+=stretch;
       gl_Position=projectionMatrix*q;
     }`,
-  fragmentShader:`varying vec2 coord;varying vec4 v;varying float noon;
+  fragmentShader:`varying vec2 coord;varying vec4 v;varying float noon,heightAt;
     uniform vec3 uSky0,uSky1,uSunCol;uniform float uDusk,uRoll;uniform sampler2D uNoise;
     void main(){
      vec2 p=coord*2.-1.;
@@ -47,7 +51,7 @@ const gauze=(()=>{
      vec2 uv=vec2(coord.x*.39,coord.y*.098)+v.yz+vec2(uRoll*.00065,0.);
      float n=texture2D(uNoise,uv).a*.39+texture2D(uNoise,uv*vec2(2.7,2.)).g*.4+texture2D(uNoise,uv*5.).g*.21;
      float field=dome+(n-.49)*1.94-.28;
-     float alpha=smoothstep(-.25,.45,field)*smoothstep(0.,.28,dome)*v.x*v.w;
+     float alpha=smoothstep(-.25,.45,field)*smoothstep(0.,.28,dome)*v.x*v.w*smoothstep(.97,8.46,heightAt);
      vec3 shadow=mix(vec3(.34,.4,.52),vec3(.056,.074,.16),uDusk);
      vec3 light=mix(vec3(.95,.95,1.),vec3(1.,.57,.25),noon*.89);
      light=mix(light,vec3(.26,.25,.55),uDusk);

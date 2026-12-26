@@ -17,6 +17,8 @@ The last command exits successfully if the rebuilt game and the published file a
 | Command | Coverage |
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
+| `npm run test:storm` | Flies 365 fights using only the planner and ordinary controls. Replays every result, then checks steering and collisions for ten patterns from 365 starting states. |
+| `npm run test:ray` | Samples the freed ray over twelve laps, testing the body, wingtips and every tail ribbon against the island. |
 | `npm run test:villages` | Simulates 365 days of weather samples, 25 fires per forecast and repeated mid-stride saves. Checks 24,090,000 positions against terrain, surfaces, water and other residents. |
 | `npm run test:rain` | Travels on foot from the beach to Kit and the three recipients over 12 forecasts. Reloads after each conversation. Use `node test/rain-round.mjs 365` for a year. |
 | `node --test test/villages.mjs test/rainmail.mjs test/tinboat.mjs` | Exercises 300 routes, reversed edges, corrupted saves, all six delivery orders, scarf grip in a storm and the light, kite and bells in the tin. |
@@ -38,6 +40,14 @@ The last command exits successfully if the rebuilt game and the published file a
 The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
 
 ## Browser checks
+
+### The Threadstorm
+
+* Try **M → Duels → Find Ravel**, then approach the brass bell on Flyleaf on foot and press **E**. Both should offer the same three levels. Start a daily race and make sure the reward does not follow you there.
+* Press **P**, review the flight and switch camera and speed. Check the first and last ticks. Go back, lose a feather and check that the live state survived. On defeat, look for a way out using Wind Sight. Rewind and finish. Look for a practice result and try **Z** in a glide.
+* The 2.21 browser pass covered the bell, Duellist launch, steering, roll, loss, review, rewind, assisted victory and a real WebGL context loss and restoration. Portrait and landscape checks included 320 × 568 and 568 × 320. Touch and controller checks used simulated inputs. Physical devices still need a pass.
+
+### The island
 
 Check wind sight beside the beach grate. Before lighting it, tap **T** or the compass. Ignite the grate and watch the threads bend upward and turn gold. Open photo mode to clear the overlay. Return to the adventure and check that it comes back. On a controller, hold **LT** for several seconds and check that the view changes just once.
 

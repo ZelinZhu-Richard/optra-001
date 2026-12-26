@@ -166,7 +166,7 @@
   <div id="say" role="status"></div>
   <div id="note" class="sheet" aria-live="polite"></div>
   <button id="menu" aria-label="Pause"><i></i></button>
-  <div id="pads" hidden><button id="pRun">Run</button><button id="pGrab">Grab</button><button id="pUse">Match</button><button id="pDrop" hidden>Let go</button><button id="pCast" aria-keyshortcuts="X" hidden>Cast</button><button id="pGift" hidden></button><button id="pJump">Jump</button></div>
+  <div id="pads" hidden><button id="pRun">Run</button><button id="pGrab">Grab</button><button id="pUse">Match</button><button id="pDrop" hidden>Let go</button><button id="pCast" aria-keyshortcuts="X" hidden>Cast</button><button id="pRoll" aria-keyshortcuts="Z" hidden>Roll</button><button id="pGift" hidden></button><button id="pJump">Jump</button></div>
   <div id="fps" hidden></div>
 </div>
 <div id="fade" aria-hidden="true"></div>
@@ -303,6 +303,38 @@
    </div>
    <div id="pageMark" hidden aria-hidden="true"><i></i></div>
  </div>
+</section>
+<section hidden id="squall" aria-label="Ravel and the Threadstorm">
+  <div id="rayPaper" role="dialog" aria-modal="true" aria-labelledby="rayTitle" hidden>
+    <div id="rayMenu"></div>
+  </div>
+  <div id="rayScope" hidden>
+    <div id="rayLife" aria-label="Tuck’s flight"></div>
+    <div id="raySeal"><div class="raySmall" id="rayLabel"></div>
+      <div id="rayMeter" role="meter" aria-label="Cord strength" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    </div>
+    <div id="rayDeck"><button id="raySight" aria-pressed="false" aria-label="Wind Sight">Sight</button>
+      <button id="rayPause" aria-label="Pause flight"><i></i></button>
+    </div>
+    <div id="rayAlert"><span id="rayThreat"></span><i id="rayBeat"></i></div>
+    <div id="rayNotice" aria-live="polite" role="status"></div>
+    <div id="rayControls"></div>
+    <div id="rayPad">
+      <button data-jet="star" aria-label="Fire star arrow">Star</button>
+      <button data-jet="roll" aria-label="Barrel roll">Roll</button>
+    </div>
+  </div>
+  <div id="rayFilm" hidden><div id="rayCaption" role="status"></div>
+    <button id="raySkip">Skip</button>
+  </div>
+  <div id="rayReel" hidden>
+    <div><span id="rayReelTitle" class="raySmall">Flight review</span><output id="rayClock"></output></div>
+    <input type="range" id="raySlider" aria-label="Flight timeline" min="0" max="1" step="1" value="0">
+    <div id="rayTransport">
+      <button id="rayRolling">Play</button><button id="raySpeed">½ speed</button>
+      <button id="rayAngle">Pilot view</button><button id="rayReturn">Back</button>
+    </div>
+  </div>
 </section>
 <section hidden id="duelPanel" role="dialog" aria-label="The storm letters">
   <div class="sheet" id="duelSheet"></div>

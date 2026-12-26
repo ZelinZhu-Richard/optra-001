@@ -1,7 +1,7 @@
 /* The title, journey, film, trial and pause screens share one renderer.
    Only the play state advances the simulation or the race clock. */
 const show=(id,on)=>{$(id).hidden=!on;};
-const screens={tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
+const screens={squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
 let pausedAt=0,filmT=0,filmStart=0,mapT=0,afterDark=0,filmMusic=false,recordMessage='';
 let photoOrigin='play',photoCam;
 const isFilm=()=>mode==='ignite'||mode==='festival'||mode==='delivery';
@@ -9,7 +9,7 @@ const releaseMouse=()=>{if(document.pointerLockElement)document.exitPointerLock?
 function clearHands(){
  down.clear();dragging=null;
  trip.queueWind=trip.queueCut=0;
- Object.assign(IN,{x:0,y:0,jump:0,use:0,grab:0,drop:0,cast:0,gust:0,slash:0,sprint:false});
+ Object.assign(IN,{x:0,y:0,jump:0,use:0,grab:0,drop:0,cast:0,roll:0,gust:0,slash:0,sprint:false});
  Object.assign(stick,{id:null,mx:0,my:0,far:false});look.id=null;runLatch=false;
  $('stick').firstElementChild.classList.remove('on');
  for(const b of document.querySelectorAll('#pads button'))b.classList.remove('dn');

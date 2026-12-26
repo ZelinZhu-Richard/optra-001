@@ -126,6 +126,6 @@ function streetTalker(){
     best=distance;near=p;
  }
  // Stage actions and loose objects always take precedence over conversation.
- if(!near||activeDelivery()||nearestGuardian()>=0||canSetSail()||pickupTarget())return null;
+ if(!near||activeDelivery()||nearestGuardian()>=0||atStormBell()||canSetSail()||pickupTarget())return null;
  return near;
 }

@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. Read [how a PNG can carry a flight](TECHNICAL.md) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how Wind Sight finds a path](TECHNICAL.md) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -25,6 +25,19 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Threadstorm
+
+Three red cords hold a night ray over the sea. Ring the brass bell on Flyleaf, or open **M → Duels → Find Ravel** from an adventure. You can fly as soon as you land on the beach.
+
+![Tuck flies an unfolded letter toward Ravel above the island](ravel.jpg)
+
+Hold **J** to fire the threadbow. It follows the brass clasp as the wing flexes. Steer with **WASD** or the arrows. Keep the little seal on your bag clear of red marks. Press **Space** to roll through an attack. A last-second dodge earns a star arrow, and so does catching a gold star. Press **K** to break an incoming wave. **T** shows a way through.
+
+On a controller, steer with the left stick, hold **RT** to fire, roll with **A**, fire a star arrow with **X** and press **LT** for Wind Sight. On a touch screen, drag to steer and the bow will fire for you.
+
+* **P → Review flight** lets you watch the last three minutes. Change the camera with **C**, slow time with **X** and step one tick with **Shift + ← / →**. After a loss, try the last four seconds again. A rewind counts as practice, so you can still earn the move and keep your best time.
+* Free Ravel and look up from the island. Press **Z**, **B** on a controller or **Roll** while gliding in the open world to burst forward. Keep six stamina for the roll and two in reserve.
 
 ## The Rain Letters
 

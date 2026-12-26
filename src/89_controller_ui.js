@@ -18,6 +18,7 @@ function padMode(on){
  const help=$('duelSheet').querySelector('.fightHow');
  if(help&&duel)help.outerHTML=fightControls();
  if(mode==='postcard')cardInfo();
+ if(mode==='squall')stormBindings(squallRun);
  if(mode==='ferry')setText('airLeap',key('Space  ·  Open letter','Open letter'));
  if(mode==='play')callKey='';
 }
@@ -26,6 +27,7 @@ function stopController(pauseGame){
  padMode(false);controller.probe=0;
  if(!pauseGame)return;
  if(mode==='play')pause('settings');
+ else if(mode==='squall')bindStormPause();
  else if(mode==='tin')holdTin();
  else if(mode==='duel')pauseDuel();
  else if(mode==='postcard')holdCard();
@@ -34,6 +36,7 @@ function stopController(pauseGame){
 }
 function controllerMenu(){
  return document.querySelector('dialog[open]')||(
+  mode==='squall'?($('rayPaper').hidden?null:$('rayPaper')):
   mode==='callCard'?$('callCard'):
   ['duelReady','duelPause','duelResult'].includes(mode)?$('duelPanel'):
   mode==='photo'||mode==='postcard'||mode==='route'||mode==='ferry'?null:
@@ -53,7 +56,8 @@ function controllerBack(root){
  if(root.tagName==='DIALOG'){
     if(root===$('files')&&filePending)$('fileCancel').click();
     else root.close();
- }else if(mode==='talk')endTalk();
+ }else if(mode==='squall')stormEscape(squallRun);
+ else if(mode==='talk')endTalk();
  else if(mode==='pause')resume();
  else if(mode==='duelReady'||mode==='duelResult')leaveDuel(false);
  else if(mode==='duelPause')resumeDuel();
@@ -132,6 +136,7 @@ function useController(f,dt,first=false){
  if(mode==='tin'){tinPad(f);return;}
  const panel=controllerMenu();
  if(panel){menuPad(panel,f,dt,first);return;}
+ if(mode==='squall'){stormPad(squallRun,f,dt);return;}
  if(mode==='postcard'){cardPad(f);return;}
  if(mode==='dispatch'){if(close||ok||tap&PAD.view)finishDispatch();return;}
  if(mode==='duelReel'){if(close||ok)finishCourtReel();return;}
@@ -175,7 +180,10 @@ function useController(f,dt,first=false){
  if(tap&PAD.ls)faceMarker();
  if(ok)IN.jump=1;
  if(tap&PAD.x)IN.use=1;
- if(tap&PAD.b)IN.drop=1;
+ if(tap&PAD.b){
+    if(canBarrel())IN.roll=1;
+    else IN.drop=1;
+ }
  if(tap&PAD.y)IN.grab=1;
  if(tap&PAD.lt)toggleWindSight();
  if(tap&PAD.rb)IN.cast=1;

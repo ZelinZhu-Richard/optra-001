@@ -220,6 +220,20 @@ function poseTuck(dt, t) {
   /* crumpling on a hard landing, and springing back */
   if (P.squash) { POSE.sq = 1; P.squash = 0; } POSE.sq = P.stun > .3 ? damp(POSE.sq, .8, 8, dt) : damp(POSE.sq, 0, 7, dt); const q = POSE.sq; TK.body.scale.set(1 + q * .4, 1 - q * .5, 1 + q * .4);
   TK.body.rotation.set(A.bx, 0, A.bz); TK.body.position.y = .76 + A.by - q * .2; TK.root.position.set(P.x, P.y - (st === 'ground' ? .02 : 0), P.z); TK.root.rotation.set(0,P.yaw,0,'XYZ'); const u = tuckMat.userData.u.uFx.value; u.y = damp(u.y, P.wet, 6, dt); u.z = P.burning > 0 ? .35 : 0; u.x = P.burning > 0 ? .13 : damp(u.x, 0, 1, dt);
+  if(rollPose()>0){
+    const b=trip.barrel,h=rollSwell(),phase=ss(0,1,rollPose());
+    const angle=-b.side*(CALM?.34*h:TAU*phase);
+    // Rotate about the suspension point, half-way from boots to paper.
+    // Only the doll and its glider turn. Leave the actual camera level.
+    const offset=Math.sin(angle)*1.16;
+    TK.root.position.x+=Math.cos(P.yaw)*offset;
+    TK.root.position.z-=Math.sin(P.yaw)*offset;
+    TK.root.position.y+=(1-Math.cos(angle))*1.16;
+    TK.root.rotation.set(0,P.yaw,angle,'YXZ');
+    J.lL.rotation.x+=.63*h;J.lR.rotation.x+=.72*h;
+    J.kL.rotation.x-=1.15*h;J.kR.rotation.x-=1.12*h;
+    TK.body.position.y+=.17*h;
+  }
   if(P.tumble>0&&st==='ground'&&!P.carry){
     const t=1-P.tumble/rollTime,h=Math.sin(Math.PI*t);
     const curve=ss(0,1,t);

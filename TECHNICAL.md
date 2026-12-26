@@ -1,5 +1,29 @@
 # Inside Deckle
 
+## A flying lesson from Ravel
+
+Open **M → Duels → Find Ravel**. Hold **J**, let the first wave approach and tap **T**. Watch the mint arrows move. Steer against them for a moment and see where the next gap is. Pause, choose **Review flight** and use **C** to see the same dodge from a wingtip.
+
+### How does the game know where to turn?
+
+[Wind Sight](src/43_storm_sight.js) checks the threats that have already been launched. At every fork it tries nine choices, including coasting. Each choice holds the stick still for 24 steps of the [120 Hz pilot model](src/43_chase.js). A path can go up to eighteen forks ahead. The search keeps ten distinct positions per fork and favors a wide opening over grazing an edge for a star.
+
+Each red front has a [signed distance function](src/43_front.js). The actual hit test and the search both check that distance against the seal on the courier’s bag. A separate [shader](src/74_storm_fronts.js) draws those shapes on the plane the player crosses. Breathing room depends on how fast the pilot is already moving, whether a roll is still protecting them and how far the front will rotate before contact. New waves and your next input can change the advice.
+
+Run `npm run test:storm`. In a 2.21 test the [test pilot](test/storm-route.mjs) flew 365 complete fights across all three levels without losing a feather. In another 3,650 isolated volleys, it flew every predicted route, checked the predicted coordinates and caught 2,791 of 2,920 stars. These are automated results. To try a failure case yourself, hold fire on Duellist without moving. After a loss, look at the gap in the half-speed replay and rewind four seconds.
+
+### Paper that holds together
+
+The flat pattern for the [night ray](src/43_rayflight.js) spans 60.16 metres. Seventeen sections shape each half. Each of 24 moving spars adds a turn to the path of the wing without stretching the paper. The [star chart](src/73_ravel_shell.js) shares a 25-joint skeleton with the body. A brass clasp uses the matching hinge transform, so an arrow can leave the bow while the wing is down and meet the lock at the top of the stroke.
+
+The motion lives in a local frame carried around the actual island. [Projection in both directions](src/43_squall_lens.js) keeps a finger and the seal in agreement while the camera banks. The [cloud pass](src/74_storm_light.js) samples a repeating 64 × 64 × 64 volume. Lowering the resolution of the clouds leaves the edges of the paper and danger marks intact.
+
+### What happens when time goes backwards?
+
+Every tick stores two quantized axes and three buttons in [one 32-bit word](src/43_undertow.js). The pilot uses that word immediately. Review loads an independent state from the start of a second and runs at most 120 steps. A three-minute ring bounds memory. A rewind discards the abandoned controls, keeps the original seed and marks the attempt as practice. Only the active fight can award a win.
+
+Free the ray, return to the beach and look for the same wings over the sea. A [closed cubic spline](src/43_freeflight.js) and an arc length table give her a steady pace of 15.4 m/s. The [clearance test](test/ray-round.mjs) sampled the body, wings and ribbons 1,209,600 times across twelve laps. The closest sampled point to the island cleared it by 8.08 metres. A [barrel roll](src/52_barrel.js) is a real impulse on the glider. The adventure save keeps its tick, heading and side.
+
 ## Thirty people, three letters
 
 Try **M → Letters → The Rain Letters → Find Kit**. Follow Kit for a minute. If it rains, watch the umbrella fold up under a roof. Light the grass in the street and see which path Kit takes back. Save while Kit is still crossing the path, then continue.

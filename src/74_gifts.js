@@ -51,6 +51,7 @@ function guardianPost(index){
 }
 const duelPosts=GUARDIANS.map((_,i)=>guardianPost(i));
 function drawGuardianPosts(t,visible){
+ wakeBell(t,visible);ravelVisitor(visible);
  for(const [i,post] of duelPosts.entries()){
    const {p,base,top,coin,wings,aura,stem,gilt,stone}=post;
    const k=horiz(p,P);

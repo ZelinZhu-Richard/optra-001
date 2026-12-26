@@ -98,4 +98,5 @@ $('pause').addEventListener('click',e=>{
  }
  if(b.dataset.launch)selectTrial(+b.dataset.launch);
  if(b.dataset.contest)inviteGuardian(+b.dataset.contest);
+ if(b.dataset.jet==='fly')inviteRavel();
 });

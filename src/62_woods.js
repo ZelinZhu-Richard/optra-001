@@ -109,9 +109,9 @@ function placeTrees(){
    }
  }
 }
-function renderWorld(){
- U.uTideClock.value=(mode==='title'?U.uTime.value:clock)%swellCycle;
- U.uTideScale.value=tideHeave(SKY.u,SKY.rain);
+function renderWorld(stormTime=null){
+ U.uTideClock.value=(stormTime??(mode==='title'?U.uTime.value:clock))%swellCycle;
+ U.uTideScale.value=stormTime==null?tideHeave(SKY.u,SKY.rain):1.24;
  placeTrees();
  placeIsles();
  renderer.render(scene,camera);

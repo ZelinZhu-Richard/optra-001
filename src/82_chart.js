@@ -78,7 +78,7 @@ function chart(){
      if(!placeById(q.id))continue;
      const minor=q.type==='match'||q.type==='rack';
      if(q.type==='silk')pin(q.id,skyfish[q.run*3],q.icon,q.ink);
-     else pin(q.id,q,q.icon,spotInk(q.type),minor);
+     else pin(q.id,q,q.icon,q.ink||spotInk(q.type),minor);
    }
  }else{
    if(isAdventure())for(const n of rainNotes){
@@ -167,7 +167,8 @@ function chartLegend(){
    mission=adv?'Colored diamonds mark kite runs. Link all three kites to restore a wind current.':'Red crosses mark matchbooks. Gold diamonds mark lanterns. Pick a symbol for directions.';
  }else if(place){
    heading=place.title;
-   mission=place.type==='silk'?silkInstructions(place.run):place.hint;
+   mission=place.type==='silk'?silkInstructions(place.run):place===stormBell&&journal.ray?
+    'Ravel circles the island now. Ring the storm bell to fly together again.':place.hint;
  }else if(trip.focus==='road'){
    mission='Follow the gold swallow along the dotted trail. Save a match for the thorn gate and one for the lamp.';
  }else if(m){
@@ -176,7 +177,7 @@ function chartLegend(){
  }else mission=STAT.done?journal.seen?'You brought the light home. The whole island is yours to explore.':'The lamp is lit. Return the remaining letters to fill the lantern hooks.':'Follow the dotted trail, climb the cliffs or ride hot air to the summit. Light the lamp at the top.';
  if(pin)rows+=pinRow('mark',icon('×','#ad2719'),'Your pin',spotMeters(pin));
  if(places){
-   const list=[nearBy(refillPoints),nearBy(balloonPoints),...(adv?silkPoints:[]),...crossingPoints,...(adv?watchPoints:[])];
+   const list=[nearBy(refillPoints),nearBy(balloonPoints),...(adv?[stormBell,...silkPoints]:[]),...crossingPoints,...(adv?watchPoints:[])];
    if(place&&!list.includes(place))list.unshift(place);
    rows+=list.map(q=>{
      const desc=q===nearBy(refillPoints)||q===nearBy(balloonPoints)?'Nearest '+q.title.toLowerCase():q.title;
