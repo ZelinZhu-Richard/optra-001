@@ -57,6 +57,6 @@ function crewKeepsakes(fx,q,v){
     }
  }
  add.card(p,.796,.622,0x39ffb7,f*.69);
- const hand=crewHandPoint(a,v.heroes[a.slot],'hand-1');
+ const hand=crewHandPoint(a,crewRole(a)===8?v.keeper:v.heroes[a.slot],'hand-1');
  paint.dash(p,hand,.009,crewBlank,.726*f,.351*f);
 }

@@ -5,7 +5,7 @@ const CREW_HZ=120;
 const CREW_DT=1/CREW_HZ;
 const CREW_KEY=Object.freeze({
  cut:1,heavy:2,skill:4,burst:8,evade:16,jump:32,chorus:64,lock:128,
- tuck:256,sen:512,miri:1024,orris:2048,use:4096,aim:8192,next:16384,prev:32768,ride:65536,copy:131072,handoff:262144,mount:524288,fly:1048576
+ tuck:256,sen:512,miri:1024,orris:2048,use:4096,aim:8192,next:16384,prev:32768,ride:65536,copy:131072,handoff:262144,mount:524288,fly:1048576,keeper:2097152
 });
 const CREW_TAGS=[256,512,1024,2048];
 const CREW_ALL=15;
@@ -114,6 +114,7 @@ function crewRandom(q){
 function crewEvent(q,type,o,details={}){
  const e={id:++q.serial,t:q.t,at:q.real,type,...(Number.isInteger(o.role)?{role:o.role}:{}),x:o.x,y:o.y,z:o.z,yaw:o.yaw||0,...details};
  q.events.push(e);
+ if(q.watchTape)crewWatchMark(q,e);
  if(q.events.length>400)q.events.splice(0,64);
  return e;
 }

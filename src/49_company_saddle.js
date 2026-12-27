@@ -43,6 +43,7 @@ function crewMount(q,a,quiet=false){
     if(!quiet)crewDeny(q,a.slot,'Find open sky for Aster');
     return false;
  }
+ if(q.ember)return crewKeeperRetire(q)&&crewMount(q,crewLead(q),quiet);
  const o=s.o;
  s.on=true;s.call=q.t;s.fresh=false;s.leaps=0;s.show=quiet?1:.09;
  s.lift=quiet?1:0;s.rest=23;s.dash=0;s.water=0;s.stuck=0;s.run=0;s.cast=-1000;

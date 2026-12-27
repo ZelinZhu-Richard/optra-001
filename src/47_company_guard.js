@@ -43,6 +43,7 @@ function crewHurt(q,a,o,source){
  if(q.thread&&a!==crewLead(q))return crewThreadHurt(q,a,o,source);
  if(a.hp<=0||a!==crewLead(q)||q.outcome)return false;
  const u=a.action,m=crewFormOf(a);
+ if(crewRole(a)===8&&crewKeeperCatch(q,a,o,source))return false;
  if(crewRole(a)===7&&crewCatchBell(q,a,o,source))return false;
  const parry=m?.parry;
  if(parry&&u.age>=parry[0]&&u.age<=parry[1]&&!u.retaliate&&source.allow!==false){
@@ -95,6 +96,7 @@ function crewHurt(q,a,o,source){
 }
 function crewFall(q,a){
  q.stats.falls++;
+ if(a.slot===0&&q.keeper)crewKeeperFall(q,a);
  const other=q.reserve[a.slot];
  other.action=null;other.stay=other.entry=other.fade=other.pips=0;
  a.fallen=0;a.action=null;a.aim=false;a.stun=0;a.glide=false;

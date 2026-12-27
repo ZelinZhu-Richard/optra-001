@@ -30,8 +30,8 @@ function crewBuffer(q){
     !(b&(0xf00|k.next|k.prev|k.handoff|k.evade))&&!Q.some(v=>v.tag||v.key===k.handoff);
  const remain=follow?crewFormOf(a).open-u.age:0;
  if(remain>0)for(let i=Q.length-1;i>=0;i--)if(Q[i].after)Q.splice(i,1);
- for(let n=1;n<=CREW_KEY.fly;n*=2)if(n&b){
-    const tag=(n&0xf00)||n===CREW_KEY.next||n===CREW_KEY.prev;
+ for(let n=1;n<=CREW_KEY.keeper;n*=2)if(n&b){
+    const tag=(n&0xf00)||n===CREW_KEY.next||n===CREW_KEY.prev||n===CREW_KEY.keeper;
     for(let i=Q.length-1;i>=0;i--)if(Q[i].key===n||tag&&Q[i].tag)Q.splice(i,1);
     const v={key:n,tag:!!tag,at:q.t,expires:q.t+(tag?28:n===k.evade?18:n===k.cut?24:29)};
     if(remain>0&&n&special){
@@ -47,6 +47,7 @@ function crewConsume(q,key){
  return i>=0;
 }
 function crewClear(q){
+ if(q.watchTape)q.watchTape.clear=true;
  q.queue.length=0;
  Object.assign(q.controls,{x:0,y:0,dx:0,dz:0,amount:0,tap:0,held:0});
 }
@@ -118,7 +119,7 @@ function crewDeny(q,id,tip){
 }
 function crewReadyTag(q){
  const k=q.queue.find(b=>b.tag);
- if(!k)return -1;
+ if(!k||k.key===CREW_KEY.keeper||q.ember&&k.key===CREW_KEY.tuck)return -1;
  let slot=CREW_TAGS.indexOf(k.key);
  if(slot===-1){
     const dir=k.key===CREW_KEY.next?1:-1;

@@ -118,7 +118,7 @@ function crewVoyageInk(fx,q,v){
     }
  }
  if(t?.kind===0){
-    const p=crewHandPoint(a,v.heroes[0],'weapon1',0,crewRole(a)===4?.493:1.174,0);
+    const p=crewHandPoint(a,crewRole(a)===8?v.keeper:v.heroes[0],'weapon1',0,crewRole(a)===4?.493:1.174,0);
     fx.add.card(p,.789,.947,0xff5717,.717,2);
     fx.add.card(p,.363,.771,crewFoil,.713,5,-.277);
  }

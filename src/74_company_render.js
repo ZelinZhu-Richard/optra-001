@@ -20,7 +20,7 @@ function crewFX(v,q){
     if(q.plane.race)crewRaceInk(fx,v,q);
     crewAeroInk(fx,v,q);
  }
- else for(const a of q.roster)if(a.fade)crewFootInk(fx,q,a);
+ else for(const a of q.people||q.roster)if(a.fade)crewFootInk(fx,q,a);
  for(const [o] of v.foes)crewFootInk(fx,q,o);
  for(const r of fx.spirits)if(r)r.mesh.visible=false;
  const flock=q.beasts?.length||0,parade=flock&&q.beasts.find(b=>b.dive);
@@ -44,6 +44,8 @@ function crewFX(v,q){
  if(q.port||q.carbon)crewAntlerInk(fx,v,q);
  if(q.port||q.carbon)crewRelayInk(fx,v,q);
  if(q.rainward&&!q.plane)crewRainInk(fx,q);
+ if(q.keeper&&!q.plane)crewKeeperInk(fx,q);
+ if(q.vigil)crewVigilInk(fx,q);
  if(q.spring)crewSpringInk(fx,v,q);
  if(q.glider||fx.sailWake.length)crewGliderInk(fx,q);
  if(fx.swim.length)crewSwimInk(fx,q);

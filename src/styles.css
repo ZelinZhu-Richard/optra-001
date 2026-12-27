@@ -5723,3 +5723,82 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  #company .crRainRow button{font-size:14px}
  #company .crRainFaces button{min-width:0;flex-shrink:1}
 }
+
+/* A borrowed Ember seat. The portrait is the same 3D figure as the
+   keeper on the wing. The four original positions keep their keys. */
+.crFace.crIroPrint::after{background:/*PRINT:iro*/ center / cover no-repeat}
+#company #crSquad .crVisitor[hidden]{display:none}
+#company #crSquad .crVisitor .crInfo{color:#fff3de}
+#company #crSquad .crVisitor .crFace{outline:1px solid #ffeedd;outline-offset:2px}
+@media (max-height:710px),(max-width:800px){
+ #company #crSquad .crVisitor{position:absolute;right:calc(100% + 13px);top:0}
+ #company #crSquad .crVisitor .crInfo{display:none}
+}
+@media (max-height:480px){
+ #company.crTouch #crSquad .crVisitor{right:calc(100% + 11px);top:0}
+}
+
+
+.crCanopies{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:none}
+#company .crCanopies button{height:44px;background:#111e34a6;border-radius:5px;border:1px solid #fff4d34d;color:#f7e9d8;font-size:clamp(13px,1.23vw,17px)}
+#company .crCanopies button:first-child svg{color:#ff7961}
+#company .crCanopies button+button svg{color:#7ffaff}
+#company .crCanopies .chosen{border-color:#ffda88;background:#ffce7821;color:#ffdd95}
+#company .crCanopyNote{font-size:clamp(13px,1.073vw,16px);color:#fff1d2;min-height:2.76em;margin:8px 0 12px}
+#company .crVigilRoute{border:0;margin:6px 0 0;padding:0}
+.crVigilGuide .crCap svg{width:1.2em;height:1.2em}
+.crVigilGuide p{line-height:1.48}
+#company .crVigilGuide .crKeys{display:grid;grid-template-columns:1fr;gap:8px}
+#company .crVigilGuide .crKeys>div{align-items:start;grid-template-columns:minmax(58px,15%) 1fr}
+#company .crVigilGuide .crKeys b{overflow-wrap:anywhere}
+#company .crVigilGuide .crKeys span{line-height:1.5}
+@media(max-height:540px){
+ #company .crCanopyNote{margin:4px 0 5px;font-size:12px;line-height:1.26;min-height:2.54em}
+ #company .crCanopies button{height:32px}
+ #company .crVigilLeaf p{margin-top:5px;margin-bottom:6px}
+ #company .crVigilLeaf .crRainRow button{font-size:12px;min-height:32px}
+}
+@media(max-width:860px),(max-height:548px){
+ #company .crCircleLeaf .crRainRow{gap:6px}
+ #company .crAlbaScore .crRainRow button{font-size:12px}
+ #company.crTouch #crSquad .crVisitor{right:calc(100% + 23px)}
+}
+
+
+#company .crAlbaScore .crFilmOpen{align-self:flex-start;color:#ffe0a3;min-height:35px;margin:-3px 0 9px;gap:9px}
+#company .crFilmOpen svg{height:13px;width:13px}
+#company[data-part=vigilfilm] #crShade{backdrop-filter:none;background:linear-gradient(#051a2eb8,transparent 23%,transparent 64%,#060d23ee)}
+#company[data-part=vigilfilm] #crPage{display:flex;justify-content:space-between;overflow:hidden;padding:clamp(12px,3.16vh,33px) max(14px,3vw);gap:6px}
+#crOrbit{position:absolute;inset:0;touch-action:none;cursor:grab}
+#crOrbit:active{cursor:grabbing}
+#company .crWatchFilm{align-self:center;width:min(820px,91vw);position:relative;display:grid;gap:8px;color:#fff1cb;text-align:center;text-shadow:0 1px 3px #071226}
+.crWatchCredit{display:flex;flex-direction:column;text-align:right;color:#ffdb89}
+.crWatchCredit small{font:700 clamp(10px,1.4vw,13px) Body;text-transform:uppercase;letter-spacing:.113em}
+.crWatchCredit b{font:600 clamp(22px,2.37vw,38px) Deck;color:#fffae4}
+.crFilmRun,.crWatchKeys{display:flex;align-items:center;gap:clamp(5px,1vw,12px);justify-content:center}
+.crFilmRun>time{display:block;min-width:56px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.crFilmRun>div{flex:auto;position:relative;min-width:0}
+.crFilmRun>div>span{display:block;position:absolute;inset:0 8px;pointer-events:none}
+.crFilmRun i{position:absolute;width:1.5px;height:6px;background:#ffecb3;top:0}
+#crScrub{position:relative;display:block;accent-color:#ffbd56;width:100%;height:35px;padding:0;margin:0;cursor:pointer}
+#company .crWatchKeys button{height:41px;min-height:40px;min-width:76px;border:1px solid #ffedac66;border-radius:6px;background:#071631b0;color:#fff0d2;padding:0 11px}
+#company .crWatchKeys .crMain{width:auto;background:#ffd582;color:#30203a;box-shadow:none;border-color:#ffe8b5}
+#company .crWatchKeys button:hover{border-color:#ffe99a}
+#company .crWatchKeys button[data-cr=watchlens]{width:107px}
+.crWatchFilm small{opacity:.87;line-height:1.39}
+@media(max-width:652px){
+ #company .crWatchKeys button{font-size:12px;padding:0 5px;min-width:0;flex:1}
+ #company .crWatchKeys button[data-cr=watchlens]{flex:1.2}
+ #company .crWatchKeys button svg{display:none}
+ .crFilmRun>time{font-size:12px;min-width:49px}
+ .crWatchCredit b{font-size:18px}
+ .crWatchCredit small{font-size:9px}
+ #company .crVigilLeaf{overflow-x:hidden}
+ #company .crVigilLeaf h1{font-size:clamp(30px,min(10.5vw,6.92vh),52px)}
+}
+@media(max-height:486px){
+ #company .crWatchFilm{gap:3px}
+ .crWatchFilm small,.crWatchCredit small{display:none}
+ #company .crWatchKeys button{min-height:36px;height:36px}
+ #company .crAlbaScore .crFilmOpen{min-height:29px;margin:0 0 4px}
+}

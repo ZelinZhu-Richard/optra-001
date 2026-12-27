@@ -132,7 +132,7 @@ function crewPortCommand(d,word,n){
     case 'reequip':
        if(d.part==='rest'&&!p.threat){
           d.trial=false;d.moves=false;d.returnCity=true;
-          crewSelectHero(d,crewRole(crewLead(d.q)));
+          crewSelectHero(d,crewRole(d.q.ember||crewLead(d.q)));
           crewChange(d,'wardrobe');
        }
        return true;

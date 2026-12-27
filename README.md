@@ -6,10 +6,11 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-**On this branch** you can also take the ferry to Bellwater, switch between eight couriers, take [the Skylark](#the-skylark) over Mount Quire, chase a post office that walks on the sea and bring a friend to [The Red Thread](#the-red-thread). Open [The Living Atlas](#the-living-atlas) for a moving map and a quick way into each part of the journey. The original competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+**On this branch** you can also take the ferry to Bellwater, switch between eight couriers and [Iro](#borrowed-thunder), take [the Skylark](#the-skylark) over Mount Quire, chase a post office that walks on the sea and bring a friend to [The Red Thread](#the-red-thread). Open [The Living Atlas](#the-living-atlas) for a moving map and a quick way into each part of the journey. The original competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 | I want to… | Start here |
 | --- | --- |
+| Reverse the clock with Iro | [Borrowed Thunder](#borrowed-thunder) · Catch a blow, turn back the hand and replay the fight in 3D |
 | Fight on a giant paper crane | [One More Circle](#one-more-circle) · Eight couriers, one umbrella and a letter in the rain |
 | Catch a moving train | [From the Hill](#from-the-hill) · Two ways to fly one letter |
 | Fold a harbour | [Pleat](#the-folding-harbour) · Four moving streets, four gliders and the Last Mooring |
@@ -49,6 +50,21 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## Borrowed Thunder
+
+![Iro catches a spear on the ribs of Rain glass](borrowed-impact.jpg)
+
+Iro can catch the minute hand of Bellwater’s clock. Stand still for the first two seconds. When the red hand is about to touch your boots, tap **K**. The blue hand races back through the crowd.
+
+Open **The Drowned Press → One More Circle → Try Iro** or add `#iro` to the address. Play the three rounds with either parasol on a fresh save. Each parasol has separate records on Lantern, Courier and Tempest.
+
+* **Hibiscus** heals the party on a catch. Face a blow and hold **K** just before it lands. Release to spend your rain on lightning. Hold **J** for a four-hit combination.
+* **Rain glass** strikes for each new colour that takes the wire. Press **E** to plant a lantern. Run around enemies or switch with **2**, **3** or **4** to drag the wire through them. Return with **5**. Press **Q** to close the three sides of a storm around your target.
+* **Harrow** wears a crown of gears. Turn the clock back through him, catch a pulse at your feet or trigger two reactions to break a gear.
+* **Watch replay** after a win or a loss. Drag to orbit. **V** changes the lens, **S** changes speed and **Space** pauses. Step a tick with the arrow keys or hold **Shift** with an arrow to jump between highlights. The rolling replay stays in memory until you leave the result.
+
+Win [One More Circle](#one-more-circle) to bring Iro to the island and Bellwater. In party play, call her on foot with **5**, **LT + LB** or her portrait. She shares Ember’s health. **1** or **Z** brings your courier back. Deliver *Wing* and win the fourth Carbon Fleet patrol before beating Iro to keep Rain glass on both shores.
 
 ## One More Circle
 

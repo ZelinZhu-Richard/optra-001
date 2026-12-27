@@ -3,7 +3,7 @@
 const crewKeys=Object.freeze({
  KeyJ:'cut',KeyK:'heavy',KeyE:'skill',KeyQ:'burst',KeyR:'chorus',
  ShiftLeft:'evade',ShiftRight:'evade',Space:'jump',Tab:'lock',KeyX:'aim',KeyF:'use',KeyC:'ride',KeyV:'copy',KeyZ:'handoff',KeyB:'mount',KeyG:'fly',
- Digit1:'tuck',Digit2:'sen',Digit3:'miri',Digit4:'orris',
+ Digit5:'keeper',Numpad5:'keeper',Digit1:'tuck',Digit2:'sen',Digit3:'miri',Digit4:'orris',
  Numpad1:'tuck',Numpad2:'sen',Numpad3:'miri',Numpad4:'orris',
  BracketLeft:'prev',BracketRight:'next'
 });
@@ -165,7 +165,9 @@ function crewPadFrame(f,dt,first){
     if(taps&CREW_KEY.cut)taps=taps&~CREW_KEY.cut|CREW_KEY.aim;
     if(taps&CREW_KEY.burst)taps=taps&~CREW_KEY.burst|CREW_KEY.fly;
  }
- if(d.crane)d.controls.tap|=taps;
+ if(d.crane&&!d.q.vigil)d.controls.tap|=taps;
+ else if(crewRainStreet(d.q)&&taps&CREW_KEY.chorus&&f.held&PAD.lt)
+    d.controls.tap|=(taps&~(CREW_KEY.chorus|CREW_KEY.aim))|CREW_KEY.keeper;
  else if((d.q?.port||shore||d.q?.pleat)&&taps&CREW_KEY.burst&&f.held&PAD.lt)
     d.controls.tap|=(taps&~(CREW_KEY.burst|CREW_KEY.aim))|CREW_KEY.fly;
  else if(d.q?.plane&&taps&CREW_KEY.use&&f.held&PAD.lt)
@@ -221,7 +223,7 @@ function crewPointerDown(e){
  const mouse=e.pointerType==='mouse';
  const zone=$('crArea');
  if(d.entrance)d.entrance.skip=true;
- if(d.crane&&d.q.alba.mode==='lift'){
+ if(d.crane&&d.q.alba?.mode==='lift'){
     if(!mouse||e.button===0)crewInputStamp(c,CREW_KEY.cut,e.timeStamp);
     e.preventDefault();return;
  }

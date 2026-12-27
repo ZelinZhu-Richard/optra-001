@@ -141,7 +141,7 @@ function crewSealInk(fx,e){
  crewSplinters(fx,mid,e.id,sat(t/117),66,0xffc33b,0xfff8d5,e.r*.82,.097,.231);
 }
 function crewAssembly(fx,q,v){
- for(const a of q.roster){
+ for(const a of q.people||q.roster){
     if(!a.fade||!a.action||a.hp<=0)continue;
     const u=a.action;
     if(u.eight)crewEightfold(fx,q,v,a,u);

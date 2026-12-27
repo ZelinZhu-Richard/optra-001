@@ -7,7 +7,12 @@ for(const s of scripts)new Function(s);
 const markup=html.split('<script>')[0],game=scripts.at(-1);
 assert.ok(!/\/\*(SOURCE|STYLES|THREE|WIDE|TALL)\*\//.test(html));
 assert.equal((markup.match(/data:image\/jpeg;base64,/g)||[]).length,2);
-assert.equal((markup.match(/data:image\/webp;base64,/g)||[]).length,4);
+const prints=['lantern','minute','ravel','crew','iro'];
+assert.equal((markup.match(/data:image\/webp;base64,/g)||[]).length,prints.length);
+for(const id of prints){
+ const data=fs.readFileSync(new URL('../src/art/'+id+'.webp',import.meta.url),'base64');
+ assert.ok(markup.includes('data:image/webp;base64,'+data),'Missing print '+id);
+}
 assert.ok(!markup.includes('/*PRINT:'));
 assert.ok(!/<(?:script|img|iframe|source|link)\b[^>]*(?:src|href)=["'](?!data:|#)/i.test(markup));
 assert.ok(!/url\(\s*['"]?(?!['"]|data:|#)/i.test(markup));

@@ -53,6 +53,11 @@ function crewSetRig(r){
  }));
 }
 function crewRig(i,arm=0,ghost=false){
+ if(i===8){
+    const r=crewIroRig(ghost);
+    r.role=8;r.i=0;r.arm=arm;r.j.weapon1=r.j.haft;
+    return r;
+ }
  if(i>=4)return crewOtherRig(i,arm,ghost);
  const r=crewTailor('company-'+i+'-'+arm,g=>{
     g.joint(null,'root');
@@ -219,6 +224,7 @@ function crewPlant(r,a,v,d){
     S.thigh,S.shin,S.leg,-d*(.121+.264*v.action));
 }
 function crewPose(r,a,time,options={}){
+ if(r.role===8)return crewKeeperPose(r,a,time,options);
  const {j,i}=r,role=r.role??i,S=crewCuttings[role],old=i===3;
  const b=role!==1?crewBlade(a):null,l=crewTwoHands(a)?crewBlade(a,-1):null;
  const lead=b?.arc?.alpha>=(l?.arc?.alpha||0)?b:l;

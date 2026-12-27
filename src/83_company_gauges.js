@@ -2,14 +2,15 @@
    The four seal diamonds remain independent of the current weapon. */
 function crewResourceBar(q,u,a,cx,ty,width){
  const {c,scale:s}=u;
- const i=a.slot,count=CREW_PIP_MAX[i],lit=a.pips,full=lit===count;
+ const guest=crewRole(a)===8;
+ const i=a.slot,count=guest?3:CREW_PIP_MAX[i],lit=guest?a.rain:a.pips,full=lit===count;
  const worn=crewCountBits((q.port||q.carbon)?.log.worn||0);
  const offset=worn?(worn*32+9)*Math.max(s,.88):0;
  const span=Math.max(68*s,Math.min(width-offset,220*s));
  const left=cx-(offset+span)*.5,mid=ty-23.36*s;
- const label=span>132*s?['Heat','Plumes','Stars','Notes'][i]:'';
+ const label=span>132*s?guest?'Rain':['Heat','Plumes','Stars','Notes'][i]:'';
  const size=label?55*s:0,dx=(span-size-10*s)/count;
- const dye=crewColorHex(crewBio(a).color);
+ const dye=guest&&a.arm?'#76f5ff':crewColorHex(crewBio(a).color);
  c.save();
  c.fillStyle='#0e1c2bd9';c.beginPath();c.roundRect(left,mid-9*s,span,18*s,6*s);c.fill();
  if(label)crewLabel(c,label,left+size*.5+3*s,mid+.8*s,Math.max(10,12.1*s),full?'#fff1ab':'#fff5e5','center','Body',700,0);
@@ -65,7 +66,7 @@ function crewTrainingHint(q,step,touch){
 }
 function crewDrawHUD(d,q,u){
  const {w,h,x,y,compact,portrait,c,scale:s,cut,time,touch}=u;
- if(d.crane&&q.alba.mode==='lift'){crewAlbaCatchHUD(d,q,u);return;}
+ if(q.alba?.mode==='lift'){crewAlbaCatchHUD(d,q,u);return;}
  if(q.pleat?.active&&crewPleatCutHUD(d,q,u))return;
  if(q.pleat?.arrival){crewPleatCaption(d,q,u);return;}
  if(q.thread){crewThreadHUD(d,q,u);return;}
@@ -82,7 +83,8 @@ function crewDrawHUD(d,q,u){
     const title=info.type==='page'?'LETTER '+crewIndex(info.id):info.type==='lab'?'PRACTICE':info.type==='daily'?'DAILY CROSSING':'MIDNIGHT WATCH';
     const top=margin+(slim?6:1);
     const label=q.lab?info.title:info.waves?.length===1?'Final battle':'Wave '+(1+q.wave)+(info.waves?' / '+info.waves.length:'');
-    if(d.crane)crewAlbaHUD(d,q,u,margin,top);
+    if(q.vigil)crewVigilHUD(d,q,u,margin,top);
+    else if(d.crane)crewAlbaHUD(d,q,u,margin,top);
     else if(q.hart)crewHartHUD(d,q,u,margin,top);
     else if(q.foldTrial)crewFoldHUD(d,q,u,margin,top);
     else if(q.carbon)crewCarbonHUD(d,q,u,margin,top,o);
@@ -94,7 +96,7 @@ function crewDrawHUD(d,q,u){
     if(q.lesson)crewTrainingHUD(d,q,u,margin,top);
     else if(!compact)crewLabel(c,crewTime(q.real,true),margin,top+46*s,13.73*s,crewHUDPaper,'left');
     }
-    if(o&&!q.hart&&!d.crane){
+    if(o&&!q.hart&&!q.alba){
        const mid=slim||touch&&w<893?73:top+6;
        const length=Math.min(touch&&w<370?w-135:Infinity,w*(slim?.675:touch&&w<800?.357:.401),469*s),left=x-length/2;
        const pos=mid+19*s;
@@ -121,7 +123,9 @@ function crewDrawHUD(d,q,u){
     const dim=d.overlay;
     if(dim.sizeW!==w||dim.sizeH!==h||dim.sizeHand!==dim.hand){
        dim.sizeHand=dim.hand;dim.sizeW=w;dim.sizeH=h;
-       dim.available=$('crActions').getBoundingClientRect().left-(touch?12:18)*s;
+       const right=$('crActions').getBoundingClientRect().left;
+       if(!right)dim.sizeW=0;
+       dim.available=(right||w*(touch?.68:.74))-(touch?12:18)*s;
        dim.notes=$('crSub').getBoundingClientRect().right+12*s;
     }
     const preferred=Math.min(slim?w*.78:touch?w*.282:w*.381,424*s);
@@ -145,10 +149,10 @@ function crewDrawHUD(d,q,u){
     // In a thin window even a physical controller uses the raised
     // action cluster. Give all the auxiliary meters its left bank.
     const bank=slim?w*.268:cx,allow=slim?w*.457:pwidth;
-    if(crewPartner(a))crewResourceBar(q,u,a,bank,ty,allow);
+    if(crewPartner(a)||crewRole(a)===8)crewResourceBar(q,u,a,bank,ty,allow);
     else if(q.port||q.carbon)crewStampRow(q,u,bank,ty);
     if(q.beasts?.length||q.ninth&&crewNinthOpen(q.ninth)){
-       const high=crewPartner(a)||(q.port||q.carbon)?.log?.worn;
+       const high=crewRole(a)===8||crewPartner(a)||(q.port||q.carbon)?.log?.worn;
        crewBeastGauge(d,q,u,bank,ty-(high?52:26)*s,
           slim?allow:Math.min(w*.83,Math.max(pwidth,195*s)));
     }
@@ -181,7 +185,7 @@ function crewDrawHUD(d,q,u){
  const gift=d.overlay.gift;
  if(gift&&d.book.cinema){
     const cer=gift.type==='chorus',skill=gift.type==='skill',end=gift.focus||53,
-       t=q.t-gift.t,hero=CREW_ROSTER[gift.role??gift.slot];
+       t=q.t-gift.t,hero=crewCharacter(gift.role??gift.slot);
     if(t<=end+16&&(!skill||!u.compact&&!q.lab)){
        const full=!skill,word=cer?(gift.eight?'Eightfold':'Four Signatures'):skill?hero.skill:hero.burst;
        const pos=gift.eight?h*(portrait?.938:.876):touch&&w<591?Math.min(h*.514,h-286):full?h*(u.compact?.777:.799):h*.714;

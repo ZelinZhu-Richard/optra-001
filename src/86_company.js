@@ -98,7 +98,8 @@ function crewChange(d,part,focus=''){
  if(d.q?.pleat)view.rest=crewPleatPause;
  root.classList.toggle('crPleat',!!d.q?.pleat);
  if(shore)Object.assign(view,{rest:crewCarbonRest,mail:crewCarbonCard,atlas:crewCarbonChart});
- if(d.crane)Object.assign(view,{crane:crewAlbaCard,rainhelp:crewAlbaHelpCard,rest:crewAlbaRest,result:crewAlbaResult});
+ if(d.q?.vigil)Object.assign(view,{vigilfilm:crewWatchCard,crane:crewVigilCard,rainhelp:crewVigilGuide,rest:crewVigilRest,result:crewVigilResult});
+ else if(d.crane)Object.assign(view,{crane:crewAlbaCard,rainhelp:crewAlbaHelpCard,rest:crewAlbaRest,result:crewAlbaResult});
  root.classList.toggle('crCity',!!d.q?.port||shore||!!d.q?.pleat);
  root.classList.toggle('crOversea',!!d.q?.pod);
  root.classList.toggle('crIsland',shore);
@@ -377,9 +378,9 @@ function crewFrame(dt){
  }
 }
 function followCompanyLink(){
- if(mode==='title'&&location.hash==='#crane'){
+ if(mode==='title'&&(location.hash==='#crane'||location.hash==='#iro')){
     const d=openCompany(true,'island');
-    if(d)crewAlbaOpen(d,'direct');return;
+    if(d)crewAlbaOpen(d,'direct',location.hash==='#iro');return;
  }
  if(mode==='title'&&(location.hash==='#press'||location.hash==='#folds'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#pleat'||location.hash==='#skylark'||location.hash==='#sound')){
     const town=location.hash==='#bellwater';

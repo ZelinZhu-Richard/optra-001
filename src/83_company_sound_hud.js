@@ -25,7 +25,7 @@ function crewSoundTell(d,q,e){
        const detail=l?.home?'Home again':l?.express?'From Pleat':crewTime(l?.time||0,true);
        say('Welcome to '+coast);
        const gift=l?.reward;
-       if(gift)crewSay(d,(gift.gilt?'Piper’s golden wings':'Piper unlocked')+'   ·   '+(padUI?'LT+LS':touch?'Flight plan':'C')+'   ·   Hangar',7.25,8);
+       if(gift)crewSay(d,(gift.gilt?'Piper’s golden wings':'Piper unlocked')+'   ·   '+(padUI?'LT+LS':touchUI?'Flight plan':'C')+'   ·   Hangar',7.25,8);
        else crewSay(d,coast+'   ·   '+detail+(n?'   ·   '+n+' / 9 replies':''),4.77,8);
        break;
     }

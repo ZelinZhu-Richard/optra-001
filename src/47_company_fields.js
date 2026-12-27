@@ -132,6 +132,7 @@ function crewCastMove(q,a,e){
  const foot=crewOnSoil(q,a),at=crewClearCast(q,a,o),inFront=d=>crewClearCast(q,a,crewPoint(a,0,0,d));
  const range=crewGap(a,o);
  const under=range>5?inFront(5):at;
+ if(crewRole(a)===8&&k!=='land'&&k!=='seal')return crewKeeperCast(q,a,u,hit,at);
  if(crewPartner(a)&&k!=='land'&&k!=='seal')return crewOtherCast(q,a,u,hit,o,foot,at,inFront);
  switch(k){
     case 'arrow':

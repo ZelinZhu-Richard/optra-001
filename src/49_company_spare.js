@@ -59,7 +59,7 @@ function crewSpareTick(q){
  u.pos={x,y,z,yaw};u.place={x:o.x,y:o.y+o.height*.562,z:o.z};
  if(t<u.delay||u.landed)return;
  u.landed=true;
- const a=q.roster[u.hit.role];
+ const a=crewOwner(q,u.hit);
  const n=crewDeal(q,a,o,{kind:'echo',key:'spare',fromEcho:true,passive:true,element:+u.hit.element,
     yaw,guard:u.hit.guard,power:u.hit.power,contact:u.place});
  if(n>0){s.count++;crewFreeze(q,2);}

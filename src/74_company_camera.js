@@ -37,7 +37,7 @@ function crewViewTrim(q,from,to,lens=false){
  to.y=Math.max(to.y,q.field.sea+.332,q.field.floor(to.x,to.z)+.323);
 }
 function crewCutView(v,q,a,lens,aspect,m,u){
- const k=a.slot,hero=v.heroes[k],film=u.key==='chorus';
+ const k=a.slot,hero=crewRole(a)===8?v.keeper:v.heroes[k],film=u.key==='chorus';
  const progress=sat(u.age/m.cinema),fall=ss(m.cinema-13,m.cinema+12,u.age);
  const twist=ss(0,.78,progress),unity=ss(0,7,u.age)*(1-fall);
  const dolly=lerp(2.597,1.781,twist)+ss(.73,1,progress)*1.736;

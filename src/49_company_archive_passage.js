@@ -138,6 +138,7 @@ function crewArchiveStart(q,race=false){
  const onDeck=crewArchiveHere(q);
  const close=crewGap(h,w.pose)<52.5&&h.y<w.pose.y-4;
  if(race&&!p.clears)return false;
+ if(q.ember)return crewKeeperRetire(q)&&crewArchiveStart(q,race);
  const open=!race&&p.seal===15;
  if(!(open&&onDeck)&&!crewArchiveRide(q))return false;
  w.mode=open?'open':'hunt';

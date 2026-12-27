@@ -11,8 +11,8 @@ function crewReadFace(bytes,rgba,side,columns,column){
     rgba.set(bytes.subarray(j,j+n),y*n);
  }
 }
-function crewPortraitSheet(side=192){
- const columns=CREW_ROSTER.length,width=side*columns;
+function crewPortraitSheet(side=192,visitor=false){
+ const columns=CREW_ROSTER.length+Number(visitor),width=side*columns;
  const vp=new THREE.Vector4(),scis=new THREE.Vector4(),color=new THREE.Color();
  const old=renderer.getRenderTarget(),enabled=renderer.getScissorTest(),alpha=renderer.getClearAlpha();
  renderer.getClearColor(color);renderer.getViewport(vp);renderer.getScissor(scis);
@@ -31,14 +31,15 @@ function crewPortraitSheet(side=192){
     const q=crewNew({pos:{z:0,yaw:Math.PI-.379}});
     target.scissorTest=true;
     renderer.setClearColor(0,0);
-    for(const a of q.roster){
+    if(visitor)crewKeeper(q);
+    for(const a of q.people||q.roster){
        const i=a.role;
        const rig=crewRig(i);rigs.push(rig);a.fade=1;
        scene.add(rig.mesh);crewPose(rig,a,.91,{relax:1});
        rig.mesh.updateMatrixWorld(true);
        const focus=rig.j.head.getWorldPosition(crewV());
-       focus.y+=[.06,.049,.076,.046,.078,.071,.09,.056][i];
-       const diag=[.813,.811,.781,.946,.878,.813,.899,.884][i];
+       focus.y+=[.06,.049,.076,.046,.078,.071,.09,.056,.076][i];
+       const diag=[.813,.811,.781,.946,.878,.813,.899,.884,.842][i];
        camera.position.set(0,focus.y+.067,3.78);
        camera.lookAt(focus);
        camera.zoom=1/diag;camera.updateProjectionMatrix();

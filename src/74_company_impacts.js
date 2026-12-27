@@ -116,7 +116,7 @@ function crewHits(fx,q){
     if(age<69&&(type==='foldCall'||type==='foldStrike'||type==='foldEcho'||type==='catchStar')){
        crewBeastBurst(fx,e,age);continue;
     }
-    if(age<81&&e.role>=4)crewSecondImpact(fx,e,age);
+    if(age<81&&e.role>=4&&e.role<8)crewSecondImpact(fx,e,age);
     if(age<54&&(type==='strike'||type==='block'||type==='hurt')){
        crewHitMark(fx,q,e,age);continue;
     }

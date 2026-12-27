@@ -232,6 +232,7 @@ function crewCue(m,v,q,e){
     if(now-(m.cursors[kind]??-1e3)<duration)return false;
     m.cursors[kind]=now;return true;
  };
+ if((q.vigil||q.keeper)&&crewKeeperCue(m,e,pan,k,now,lapse))return;
  if(id==='rainReady'||id==='rainFork'||id==='rainVault'){
     if(id==='rainReady'){
        crewLyre(m,26,now,.067,-.34);crewLyre(m,31,now+.063,.051,.36);

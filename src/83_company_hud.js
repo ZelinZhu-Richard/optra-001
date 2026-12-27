@@ -20,6 +20,8 @@ function crewInstallHUD(d){
     ui.controls[b.dataset.move]={b,key:b.querySelector('kbd'),type:b.querySelector('span'),name:b.querySelector('small'),clock:b.querySelector('b')};
  }
  ui.controls.fly.b.hidden=ui.controls.mount.b.hidden=ui.controls.copy.b.hidden=ui.controls.use.b.hidden=ui.controls.ride.b.hidden=true;
+ $('crSquad').insertAdjacentHTML('beforeend','<button type="button" hidden class="crVisitor" data-move="keeper"></button>');
+ ui.visitor=$('crSquad').lastElementChild;
  ui.c=$('crInk').getContext('2d');
 }
 function crewResetHUD(d){
@@ -37,15 +39,25 @@ function crewLabelPad(d,q){
  const secondPad=t?.person&&(d.dual?.indices[1]??-1)>=0;
  const pattern=actor.glide&&q.book?.pleat?.wing&&crewGliderReady(q,actor)?q.book.pleat.wing:0;
  const move=pattern?CREW_GLIDERS[pattern].art:'';
- const next=[pattern,no,q.hand,eight,padUI,touch,secondPad,!!q.port,!!q.carbon,!!q.book?.pleat?.clear,!!q.stag,riding,flight,!!q.pod,!!q.pod?.town,!!q.pleat,firstPad,!!t,t?.person,t?.other.front].join('-');
+ const guest=crewRainStreet(q);
+ const next=[pattern,no,actor.role,guest,q.hand,eight,padUI,touch,secondPad,!!q.port,!!q.carbon,!!q.book?.pleat?.clear,!!q.stag,riding,flight,!!q.pod,!!q.pod?.town,!!q.pleat,firstPad,!!t,t?.person,t?.other.front].join('-');
  if(next===u.hand)return;
  u.hand=next;
  const active=$('crArea');
+ u.visitor.hidden=!guest||!!q.ember;
+ if(guest&&!q.ember){
+    const key=padUI?'LT+LB':'5';
+    u.visitor.style.cssText=crewStyle(8);
+    u.visitor.innerHTML='<kbd>'+key+'</kbd><span class="crInfo"><b>Iro</b></span><span class="crHalo">'+crewFaceArt(8)+'<i>'+crewIcon('canopy')+'</i></span>';
+    u.visitor.title='Call Iro · Shares Ember health'+(touch?'':' ('+key+')');
+    u.visitor.setAttribute('aria-label',u.visitor.title);
+ }
  active.style.cssText=crewStyle(actor.role);
  active.classList.toggle('crFoldClass',!!q.playlist?.foldsmith);
  $('company').classList.toggle('crFlying',flight);
  const icon={fly:'lark',cut:crewArmID[actor.role],heavy:crewPartner(actor)?crewArmID[actor.role]:'sword',jump:'jump',evade:'dash',lock:'lock',aim:'Orbit',
     skill:crewToneID[no],burst:'sigil',chorus:eight?'eight':'seal',use:'bell',copy:'print',ride:['dash','wind','ink','anchor'][no]};
+ if(q.ember)icon.heavy=icon.skill='canopy';
  if(pattern)icon.cut=['fold','wind','knives','ink','orrery'][pattern];
  if(flight)Object.assign(icon,{fly:'fold',ride:'chart',jump:'climb',heavy:'dive',evade:'roll',use:'mirror'});
  if(q.pod)Object.assign(icon,{skill:q.pod.town?'lark':'fold',fly:'Orbit',ride:'chart',aim:'Loop',use:'bell'});
@@ -65,7 +77,7 @@ function crewLabelPad(d,q){
     node.b.title=title+(touch?'':' ('+keys[name]+')');
  }
  for(const [i,s] of u.roster.entries()){
-    const a=q.heroes[i],b=q.reserve[i],peer=t&&crewThreadSeat(q,i)===1;
+    const a=q.heroes[i],b=i===0&&q.ember||q.reserve[i],peer=t&&crewThreadSeat(q,i)===1;
     const lead=i===(peer?t.other.front:no);
     const name=crewBio(a).name,other=crewBio(b).name;
     const label=(t?.person?(peer?'P2 · ':'P1 · '):'')+(lead?name+' · Hand off to '+other:'Switch to '+name);
@@ -93,6 +105,10 @@ function crewLabelPad(d,q){
 function crewControlsUI(d,q){
  const u=d.overlay,h=crewLead(q),m=h.action;
  crewLabelPad(d,q);
+ if(!u.visitor.hidden){
+    u.visitor.classList.toggle('crCold',!!(q.tagCool||q.keeper?.entry||q.keeper?.stay));
+    u.visitor.classList.toggle('crFallen',q.heroes[0].hp<=0);
+ }
  const queued=q.queue.find(x=>x.after&&x.after===m?.num)?.key;
  const mark=(name,value,on,cool=0,used=false)=>{
     const {b,clock}=u.controls[name];
@@ -168,7 +184,7 @@ function crewControlsUI(d,q){
        pips.dataset.value=a.pips;
        for(let j=0;j<pips.children.length;j++)pips.children[j].classList.toggle('lit',j<a.pips);
     }
-    const other=q.reserve[i],ready=active&&!seat.tagCool&&!other.stay&&!other.entry&&!other.action;
+    const other=i===0&&q.ember||q.reserve[i],ready=active&&!seat.tagCool&&!other.stay&&!other.entry&&!other.action;
     b.classList.toggle('crHandoff',ready&&linked);
     b.classList.toggle('crWait',active&&!ready);
     const w=Math.round(sat(a.hp/a.max)*100);
@@ -196,7 +212,8 @@ function crewLiveWords(d,what){
  $('crLive').textContent=what;
 }
 function crewTell(d,q,e){
- if(d.crane&&crewAlbaNotice(d,q,e))return;
+ if(q.alba&&crewAlbaNotice(d,q,e))return;
+ if(q.vigil&&crewVigilNotice(d,q,e))return;
  if(e.type==='rainReady'||e.type==='rainVault'||e.type==='rainFork'){
     const jump=padUI?'A':touchUI?'Jump':'Space';
     const text=e.type==='rainReady'?jump+'   ·   Vault from Iro’s umbrella':
@@ -213,7 +230,7 @@ function crewTell(d,q,e){
  if((q.pleat||q.pod)&&crewPleatTell(d,q,e))return;
  if((q.plane||e.type==='skyExit')&&crewFlightTell(d,q,e))return;
  if(q.hart&&crewHartTell(d,q,e))return;
- const u=d.overlay,h=CREW_ROSTER[e.role??e.slot],hero=crewLead(q);
+ const u=d.overlay,h=crewCharacter(e.role??e.slot),hero=crewLead(q);
  switch(e.type){
     case 'springOpen':crewLiveWords(d,'Springfold. Fly back before you land.');break;
     case 'springBacktrack':crewLiveWords(d,'Retracing your flight.');break;
@@ -269,7 +286,9 @@ function crewTell(d,q,e){
        const msg=e.seals===4?'All four clasps broken':e.seals+' / 4  ·  Wax clasp broken';
        crewSay(d,msg,1.57,5);crewLiveWords(d,msg);break;
     }
-    case 'raceOn':crewLiveWords(d,'Midnight Run started. Beat two minutes to win the Wings of Dawn.');break;
+    case 'raceOn':
+       crewSay(d,'Midnight Run  ·  Beat 2:00',2,6);
+       crewLiveWords(d,'Midnight Run started. Beat two minutes to win the Wings of Dawn.');break;
     case 'catch':if(!q.archive?.line)crewSay(d,'Caught the updraft',1.17,5);break;
     case 'duet':{
        const title=CREW_DUETS[e.slot];
@@ -279,7 +298,13 @@ function crewTell(d,q,e){
     case 'brace':if(!e.perfect)crewSay(d,'Gong guard',.86,3);break;
     case 'next':
        crewSay(d,'Next wave  ·  '+(e.wave+1),1.22,4);break;
+    case 'canopy':
+       crewSay(d,'Caught  ·  Release heavy for lightning',1.38,5);
+       crewLiveWords(d,'Caught. Three drops of rain. Release heavy.');break;
+    case 'wirePlant':
+       crewLiveWords(d,'Live wire. Drag the line through enemies.');break;
     case 'tag':
+       if(e.role===8&&!e.timed&&!e.rescue)crewSay(d,'Iro   ·   '+crewBio(hero).arms[hero.arm][0],1.57,3);
        if(e.rescue)crewSay(d,h.name+' takes the lead',1.67,4);
        if(e.timed)u.results.push({...e,label:e.handoff?'Hand in hand':'Timed switch',big:true});
        if(e.handoff&&!e.timed&&d.book.cues)crewSay(d,h.name+'  ·  '+h.class,1.12,2);
@@ -316,7 +341,6 @@ function crewTell(d,q,e){
        }
        break;
     case 'hint':crewSay(d,e.text,1.44,3);break;
-    case 'raceOn':crewSay(d,'Midnight Run  ·  Beat 2:00',2,6);break;
     case 'borrow':{
        const key=padUI?'your D-pad direction':touchUI?'your portrait':'Z';
        if(d.book.cues&&!q.archive?.echo)crewSay(d,'Tap '+key+'  ·  Spare second',1.28,5);

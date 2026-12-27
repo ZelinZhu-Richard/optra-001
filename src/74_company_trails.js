@@ -19,7 +19,7 @@ function crewSamplePaint(fx,q){
  if(fx.sailWake?.length||crewLead(q).sail&&q.book?.pleat?.wing)crewGliderMark(fx,q);
  if(q.field.arts)crewTravelMark(fx,q);
  while(fx.swipes.length&&fx.swipes[0].t<now-32)fx.swipes.shift();
- for(const a of q.roster){
+ for(const a of q.people||q.roster){
     if(!a.fade||a.hp<=0||!a.action)continue;
     const u=a.action,m=crewFormOf(a);
     const age=u.age;

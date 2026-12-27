@@ -15,7 +15,7 @@ function crewAirRouteChoice(d,q,i){
 }
 function crewAirSheet(d){
  const q=d.airShow||d.q,touch=touchUI&&!padUI;
- const who=crewBio(crewLead(q)).name;
+ const who=crewBio(q.ember||crewLead(q)).name;
  const held=!d.airShow,flying=held&&q.plane;
  const lock=held&&!flying?crewFlightBlock(q):'';
  const k=padUI?crewPrompts:touch?CREW_FLIGHT_NAMES:crewLetters;
@@ -50,7 +50,7 @@ function crewAirSheet(d){
     ${crewNightTabs(d)}
     <h1><i>The</i> Skylark</h1>
     <p>${line}</p>
-    <div class="crAirPilot">${crewFaceArt(crewRole(crewLead(q)))}<div><small>At the controls</small><b>${who}</b></div>
+    <div class="crAirPilot">${crewFaceArt(crewRole(q.ember||crewLead(q)))}<div><small>At the controls</small><b>${who}</b></div>
        <div><small>Flight plan</small><b>${route?'Time trial':'Free flight'}</b></div>
     </div>
     <div class="crAirRoutes">${[0,1,2].map(i=>crewAirRouteChoice(d,q,i)).join('')}</div>

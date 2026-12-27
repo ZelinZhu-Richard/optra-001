@@ -32,11 +32,15 @@ const crewIroVarnish=`
     float lum=dot(outgoingLight,vec3(.231,.654,.115));
     float dark=1.-smoothstep(.297,.916,lum);
     if(vEnamel>2.5){
+       if(uCanopy.z>1.5){
+          float paper=smoothstep(.02,.19,diffuseColor.r-diffuseColor.g);
+          outgoingLight=mix(outgoingLight,outgoingLight.bgr*vec3(.23,.64,1.34)+vec3(.008,.037,.089),paper);
+       }
        float radius=length(vPlace.xz);
        float t=radius-uCanopy.w*.93;
        float wave=pow(.5+.5*cos(t*8.),7.);
        float tip=smoothstep(.217,1.313,radius);
-       vec3 color=mix(vec3(1.,.466,.204),vec3(.141,.569,1.),.81*uCanopy.z);
+       vec3 color=mix(vec3(1.,.466,.204),vec3(.141,.569,1.),.81*min(1.,uCanopy.z));
        float sheen=smoothstep(.523,1.,vTrim.x);
        float wet=wave*tip*(.116+.426*uCanopy.z+.419*uCanopy.y);
        vec3 warmth=diffuseColor.rgb*vec3(.681,.443,.192);
@@ -47,7 +51,7 @@ const crewIroVarnish=`
        float wash=(.139+.176*inside+.211*face)*dark;
        wash*=.917+.187*normalize(vNormal).x+.151*normalize(vNormal).y;
        outgoingLight+=diffuseColor.rgb*wash*vec3(1.097,.852,.621);
-       vec3 edge=mix(vec3(1.,.672,.268),vec3(.071,.741,1.14),uCanopy.z);
+       vec3 edge=mix(vec3(1.,.672,.268),vec3(.071,.741,1.14),min(1.,uCanopy.z));
        outgoingLight+=edge*pow(1.-front,3.)*(.112+.374*uCanopy.z);
     }
  }

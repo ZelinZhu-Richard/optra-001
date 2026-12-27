@@ -22,7 +22,7 @@ function crewAlbaCard(d){
     <div class="crRainCrew"><b>${person.name}</b><i></i>${arm}</div>
     <div class="crRainFaces" aria-label="Choose the first courier">${faces}</div>
     <div class="crRainRow">${crewButton('rainlevel',CREW_STORY[a.level].name,'guard','','title="Change difficulty"')}
-        ${crewButton('rainhelp','How to fight','Book')}</div>
+        ${crewButton('rainhelp','How to fight','Book')}${crewButton('vigil','Try Iro','canopy')}</div>
     ${crewPrime('rainstart',log.clear?'Take the watch':'Meet Iro','right')}
     <div class="crRainInfo"><span>${entries}</span><span>${log.home?'Delivered':a.mail.home?'Letter aboard':'Sitting Crane'}</span></div>
  </div>`;
@@ -93,12 +93,12 @@ function crewAlbaResult(d){
  <div class="crCircleLeaf crLeaf crAlbaScore">
     <div class="crWatchMark"><span>${crewIcon('crane')}</span>${q.rules.name} <i></i> ${win?w.record?'Best time':'Watch kept':'Night watch'}</div>
     <h2>${win?w.home?'Before us':'First light':'One more try'}</h2>
-    <p>${win?w.first?'Storm relay learned. On either shore, jump after a perfect dodge. Switch midair to call lightning.':epilogue:tip}</p>
+    <p>${win?w.first?'Iro joins you. Call her on either shore, or jump after a perfect dodge to strike from her parasol.':epilogue:tip}</p>
     <div class="crAlbaRecord"><span>${crewTime(w.duration)}</span>${win?w.record?'New best':row.best?'Best &nbsp; '+crewTime(row.best):'':'Phase '+w.round}</div>
     ${win?`<ul>${stamps}</ul>`:`<p>${q.stats.perfect} perfect dodges &nbsp; · &nbsp; ${w.breaks} guard breaks</p>`}
     ${!d.crane.saved?'<p role="status">Record held in this tab. Storage is unavailable.</p>':''}
-    ${crewPrime(win?'rainquit':'rainagain',win?'Return':'Try again',win?'right':'Loop')}
+    ${win?crewVigilReturn(d):crewPrime('rainagain','Try again','Loop')}
     <div class="crRainRow">${crewButton('raindesk','Change party','Company')}
-    ${crewButton(win?'rainagain':'rainquit',win?'Rematch':'Leave',win?'Loop':'back')}</div>
+    ${crewButton(win?'rainagain':'rainquit',win?'Rematch':'Leave',win?'Loop':'back')}${win?crewButton('rainquit','Return','right'):''}</div>
  </div>`;
 }

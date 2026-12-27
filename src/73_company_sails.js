@@ -142,7 +142,7 @@ function crewShowWings(v,q){
  if(second)crewSailCourier(v,q,second);
 }
 function crewSailCourier(v,q,a){
- if(a.hp<=0||!a.sail)return;
+ if(a.hp<=0||!a.sail||crewRole(a)===8)return;
  const i=a.slot;
  const wing=crewGliderAccess(q)&&q.book.pleat?.wing||0;
  let w=v.sails[i];

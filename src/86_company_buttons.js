@@ -73,7 +73,7 @@ function crewCommand(action){
        }
        return;
     case 'flightguide':
-       if(card==='airmail'){d.airManual=crewRole(crewLead(d.airShow||d.q));refresh('pilotread-'+d.airManual);}
+       if(card==='airmail'){d.airManual=crewRole(d.airShow?crewLead(d.airShow):d.q.ember||crewLead(d.q));refresh('pilotread-'+d.airManual);}
        return;
     case 'pilotread':
        if(card==='airmail'&&CREW_AIR_GUNS[n]){d.airManual=n;crewInspectPilot(d,n);refresh();}

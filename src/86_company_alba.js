@@ -1,7 +1,7 @@
 /* The watch borrows the live island, never its save slot. The held
    party keeps its enemies, location, stamina and clocks. Only one
    renderer and set of shadow maps are resident at a time. */
-function crewAlbaOpen(d,from=''){
+function crewAlbaOpen(d,from='',borrow=false){
  if(!d||d.crane||d.post||d.foldTrip||d.q&&!d.q.carbon&&!d.q.port)return false;
  const local=d.origin==='play'||d.origin==='pause';
  const anchor=local?{S:STAT,book:journal}:saved();
@@ -18,10 +18,12 @@ function crewAlbaOpen(d,from=''){
  root.setAttribute('aria-label','One More Circle');
  $('crHelp').setAttribute('aria-label','Duel controls');
  $('crHelp').title='Duel controls (H)';
- crewAlbaPrepare(d,true);
+ if(borrow)crewVigilSetup(d);
+ else crewAlbaPrepare(d,true);
  return true;
 }
 function crewAlbaPrepare(d,menu=false,again=false){
+ $('company').setAttribute('aria-label','One More Circle');
  const a=d.crane,b=crewReadRecord(d.book);
  b.front=a.lead;b.level=a.level;b.hand=a.hand;
  // The expedition's plate and gear are available. No charges,
@@ -70,7 +72,7 @@ function crewAlbaExit(d){
  show('crRain',false);
  Object.assign(camera,{near:park.near,far:park.far,zoom:park.zoom,fov:park.fov});
  camera.clearViewOffset();camera.updateProjectionMatrix();
- if(location.hash==='#crane'){
+ if(location.hash==='#crane'||location.hash==='#iro'){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  d.q=park.q;d.crane=null;d.retreat=false;d.suspended=false;
@@ -99,6 +101,7 @@ function crewAlbaSkip(d){
  return false;
 }
 function crewAlbaBack(d){
+ if(d.watch){crewWatchCommand(d,'watchquit');return;}
  if(d.part==='play'){crewRest(d);return;}
  if(d.part==='rest'){crewUnpause(d);return;}
  if(d.part==='rainhelp'){
@@ -107,11 +110,17 @@ function crewAlbaBack(d){
  crewAlbaExit(d);
 }
 function crewAlbaCommand(d,action){
+ if(d.watch){crewWatchCommand(d,action);return;}
  const a=d.crane,[word,arg]=action.split('-'),n=Number(arg);
  switch(word){
     case 'back':crewAlbaBack(d);return;
     case 'resume':crewUnpause(d);return;
     case 'rainquit':crewAlbaExit(d);return;
+    case 'watch':crewWatchOpen(d);return;
+    case 'vigil':crewVigilSetup(d);return;
+    case 'vigilgo':if(d.q?.vigil)crewVigilSetup(d,false);return;
+    case 'canopy':crewVigilChoose(d,n);return;
+    case 'calliro':crewTakeIro(d);return;
     case 'raindesk':crewAlbaPrepare(d,true);return;
     case 'rainstart':if(d.part==='crane')crewAlbaPrepare(d);return;
     case 'rainagain':crewAlbaPrepare(d,false,true);return;
@@ -133,6 +142,7 @@ function crewAlbaCommand(d,action){
  crewChange(d,d.part,action);
 }
 function crewAlbaKey(d,e){
+ if(d.watch)return crewWatchKey(d,e);
  const key=e.code;
  if(d.part==='play'){
     if(['Enter','Space','KeyF'].includes(key)&&!e.repeat&&crewAlbaSkip(d)){
@@ -142,6 +152,12 @@ function crewAlbaKey(d,e){
        e.preventDefault();if(!e.repeat)crewAlbaCommand(d,'guide');return true;
     }
  }
+ if(d.part==='crane'&&d.q?.vigil){
+    if(key==='Digit1'||key==='Digit2'){
+       e.preventDefault();if(!e.repeat)crewVigilChoose(d,key==='Digit2'?1:0);return true;
+    }
+    return false;
+ }
  if(d.part==='crane'&&['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8'].includes(key)){
     e.preventDefault();
     if(!e.repeat)crewAlbaCommand(d,'rainlead-'+(Number(key.slice(5))-1));
@@ -150,6 +166,7 @@ function crewAlbaKey(d,e){
  return false;
 }
 function crewAlbaChapter(d,dt,aspect){
+ if(d.q?.vigil)return crewVigilFrame(d,dt,aspect);
  const a=d.crane,q=d.q,w=q.alba,v=d.view;
  const play=d.part==='play',cover=d.part==='crane',score=d.part==='result';
  if(!play&&!d.dirty&&(!score&&!cover||CALM||d.age-a.sample<.033))return;

@@ -6,7 +6,7 @@ const crewAirDeck=(q,x,z)=>Math.max(crewWaterline(q,x,z),q.field.floor(x,z));
 function crewFlightBlock(q,a=crewLead(q)){
  const c=q.port||q.carbon||q.pleat;
  if(!c||c.dialog||c.reward||q.outcome||q.archive&&q.archive.mode!=='idle')return 'Finish the current journey';
- if(c.threat||a.stun||!a.hp||a.action||q.stag?.drop||q.stag?.dash||q.roster.some(h=>h!==a&&h.stay))return 'Take off after the fight';
+ if(c.threat||a.stun||!a.hp||a.action||q.stag?.drop||q.stag?.dash||(q.people||q.roster).some(h=>h!==a&&h.stay))return 'Take off after the fight';
  if(q.planeReady>q.t)return 'Unfolding the wings';
  if(a.swim||a.climb||a.travel||!a.ground&&!a.glide)return 'Stand on dry ground or glide first';
  if(a.y>CREW_WING_TOP-2)return 'Glide below the cloud line';
@@ -35,6 +35,7 @@ function crewFlightBegin(q){
  if(!c||q.plane||q.foldTrial)return false;
  const reason=crewFlightBlock(q,a);
  if(reason){crewDeny(q,a.slot,reason);return false;}
+ if(q.ember)return crewKeeperRetire(q)&&crewFlightBegin(q);
  const air=a.glide,face=q.controls.yaw;
  if(q.stag?.on)crewDismount(q,a);
  if(q.stag)q.stag.fresh=true;
@@ -50,6 +51,7 @@ function crewFlightBegin(q){
  // ground combat. A late arrow must never resume under a landing pilot.
  c.focus=null;c.save=true;q.relay=q.kite=null;
  q.spring=q.glider=null;
+ q.rainward=q.weatherwire=null;
  if(q.stars)crewPips(q,crewOwner(q,q.stars),-3);
  q.stars=null;
  q.shots.length=q.effects.length=0;

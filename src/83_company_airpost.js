@@ -16,7 +16,7 @@ function crewNightRow(d,q,i){
     ${crewPlate(row.flags,'stamps')}`,'','crAirRoute'+(selected?' crSelected':''),`aria-pressed="${selected}" aria-label="${job.name}"`);
 }
 function crewPatrolCard(d,q,held,lock,header){
- const id=d.airPlan-CREW_NIGHT_INDEX,job=CREW_NIGHT_JOBS[id],a=crewLead(q),touch=touchUI&&!padUI;
+ const id=d.airPlan-CREW_NIGHT_INDEX,job=CREW_NIGHT_JOBS[id],a=q.ember||crewLead(q),touch=touchUI&&!padUI;
  const gun=CREW_AIR_GUNS[crewRole(a)],row=d.book.air.night[id][q.level];
  const current=held&&q.plane?.sky.mission;
  const same=current&&current.id===id&&!current.finish;

@@ -65,7 +65,7 @@ function crewWaveIn(q){
 function crewSeriesStep(q,input){
  if(q.transfer||q.port?.dialog||q.carbon?.dialog||!crewStep(q,input))return false;
  const info=q.playlist;
- if(!info||q.outcome||q.port||q.carbon||q.pleat)return true;
+ if(!info||q.outcome||q.vigil||q.port||q.carbon||q.pleat)return true;
  if(q.hart){crewHartTick(q);return true;}
  if(q.thread){crewThreadAdvance(q);return true;}
  if(q.lab){

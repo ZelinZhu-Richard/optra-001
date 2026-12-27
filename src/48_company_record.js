@@ -11,7 +11,7 @@ function crewEntry(x){
 function crewReadRecord(raw={}){
  const bestRows=x=>crewArray(x,3,crewEntry);
  const pages=crewArray(raw?.pages,CREW_PAGE.length,bestRows);
- const book={edition:1,crane:crewAlbaBook(raw?.crane),pleat:crewPleatBook(raw?.pleat),air:crewAirBook(raw?.air),thread:crewThreadBook(raw?.thread),hart:crewHartBook(raw?.hart),port:crewPortRead(raw?.port),pages,practice:crewArray(raw?.practice,CREW_LABS.length,n=>crewNat(n,7)),front:crewNat(raw?.front,3),arms:[0,0,0,0],
+ const book={edition:1,vigil:crewVigilBook(raw?.vigil),crane:crewAlbaBook(raw?.crane),pleat:crewPleatBook(raw?.pleat),air:crewAirBook(raw?.air),thread:crewThreadBook(raw?.thread),hart:crewHartBook(raw?.hart),port:crewPortRead(raw?.port),pages,practice:crewArray(raw?.practice,CREW_LABS.length,n=>crewNat(n,7)),front:crewNat(raw?.front,3),arms:[0,0,0,0],
     folds:crewBeastMask(raw?.folds),foldPin:Number.isInteger(raw?.foldPin)&&raw.foldPin>=0&&raw.foldPin<8?raw.foldPin:-1,
     foldBest:crewArray(raw?.foldBest,8,(v,i)=>crewBit(crewBeastMask(raw?.folds),i)?crewNat(v):0),hand:crewNat(raw?.hand,15),otherArms:[0,0,0,0],
     level:raw?.level===0?0:raw?.level===2?2:1,
@@ -136,6 +136,7 @@ function crewJoinBooks(local,traveller){
  a.foldBest=a.foldBest.map((n,i)=>b.foldBest[i]?n?Math.min(n,b.foldBest[i]):b.foldBest[i]:n);
  crewAirJoin(a.air,b.air);
  crewAlbaJoin(a.crane,b.crane);
+ combine(a.vigil,b.vigil);
  crewPleatJoin(a.pleat,b.pleat,combine);
  for(let i=0;i<2;i++){
     combine(a.hart.rows[i],b.hart.rows[i]);

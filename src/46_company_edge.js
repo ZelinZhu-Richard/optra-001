@@ -1,7 +1,7 @@
 /* One set of paths drives the wrist, the leading edge, the paint trail
    and the hit test. Coordinates are local right, up and forward until
    the last transform. Blades sweep between consecutive 120 Hz poses. */
-const crewBladeRadius=[.153,0,.122,.398,.262,.178,.081,.26];
+const crewBladeRadius=[.153,0,.122,.398,.262,.178,.081,.26,.198];
 function crewPath(strike,u){
  const [a,b,h,k]=strike.arc;
  u=clamp(u,-.33,1.33);
@@ -69,6 +69,7 @@ function crewBlade(a,side=1,age=a.action?.age||0){
     swing+=angDiff(t,swing)*w;pitch=lerp(pitch,p,w);
     flat=lerp(flat,(arc.e.arc[1]>arc.e.arc[0]?1:-1)*1.38*(1-Math.abs(Math.sin(p))),w);
  }
+ if(crewRole(a)===8)({r,h,f,swing,pitch}=crewKeeperGrip(a,m,age,arc,{r,h,f,swing,pitch}));
  if(crewPartner(a))({r,h,f,swing,pitch,flat}=crewOtherGrip(a,m,key,side,age,arc,{r,h,f,swing,pitch,flat}));
  if(state?.eight){
     const role=crewRole(a),pose=role===7&&side<0?[-.399,1.027,.312,-.369,.171]:[

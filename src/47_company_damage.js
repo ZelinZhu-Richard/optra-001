@@ -84,6 +84,7 @@ function crewDeal(q,a,o,h){
     o.shield-=armour;
     n=Math.max(1,n-Math.floor(armour*.76));
  }
+ if(q.vigil&&o.boss)n=crewVigilWound(q,o,h,n);
  if(o.spool)n=crewThreadWound(q,o,n);
  if(o.iro){
     n=crewIroWound(q,a,o,h,n,f);
@@ -156,6 +157,7 @@ function crewStrike(q,a,o,e){
  if(!amount)return;
  const first=!u.hits;
  u.hits++;a.lastHit=q.t;
+ if(first&&crewRole(a)===8&&final)crewKeeperCharge(q,a,1);
  if(crewPartner(a))crewPartnerHit(q,a,o,e);
  else crewStoreEmber(q,a);
  if(back&&!u.trace){

@@ -354,3 +354,29 @@ test('All eight pilots can sign the Crossing log, fly out of the city and take t
     assert.equal(C.crewRole(H(t.d.q)),role);
  }
 });
+
+test('Piper on landing and the start of Midnight Run reach both the prompt and live text on every control scheme',()=>{
+ const hud=readMenu('83_company_hud'),sound=readMenu('83_company_sound_hud');
+ for(const [pad,touch,hint] of [[false,false,'C'],[false,true,'Flight plan'],[true,true,'LT+LS']]){
+    const boxes={crLive:{},crPrompt:{}},d={age:12,overlay:{}};
+    const tell=new Function('C','padUI','touchUI','$',`"use strict";
+       const {crewLead,crewCharacter,crewCount,CREW_SOUND_SHORES}=C;
+       const crewThreadTell=()=>false,crewTime=()=>'',crewFlightTell=(...args)=>crewSoundTell(...args);
+       ${hud.slice(hud.indexOf('function crewSay('),hud.indexOf('function crewHUD('))}
+       ${sound.slice(0,sound.indexOf('function crewSoundRibbon('))}
+       return crewTell;
+    `)(C,pad,touch,id=>boxes[id]);
+    const q=coast(false);
+    for(const gilt of [false,true]){
+       q.plane={landfall:{notes:511,reward:{gilt}}};
+       tell(d,q,{type:'landfall',city:true});
+       assert.ok(boxes.crPrompt.textContent.includes(gilt?'golden wings':'Piper unlocked'));
+       assert.equal(boxes.crPrompt.textContent.split('·')[1].trim(),hint);
+       assert.match(boxes.crLive.textContent,/Welcome to/);
+    }
+    d.age+=10;q.plane=null;
+    tell(d,q,{type:'raceOn'});
+    assert.match(boxes.crPrompt.textContent,/Beat 2:00/);
+    assert.match(boxes.crLive.textContent,/Wings of Dawn/);
+ }
+});

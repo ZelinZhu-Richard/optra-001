@@ -41,7 +41,8 @@ function ticketStudy(d,s){
 function ticketSwapLesson(d,after){
  const s=d.lesson;if(!s||!s.alt)return;
  const t=d.q.tick;
- d.q=(s.after=after)?s.alt:s.bad;
+ s.after=after;
+ d.q=after?s.alt:s.bad;
  // The two heads can have identical tick numbers and different poses.
  // Force the correct checkpoint even when the requested time is current.
  const a=d.q.anchors[Math.floor(Math.min(t,d.q.end)/TICKET_STEP)];

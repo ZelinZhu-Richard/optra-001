@@ -8,6 +8,13 @@ A still from the engine holds the place of the live scene during startup. The fi
 * [Surface sizing](src/88_quality.js) compares physical pixels, scale and logical size before changing the drawing buffer. Updating all three together avoids clearing and reallocating an intermediate surface on each resize.
 * [Portraits](src/74_company_portraits.js) use the same rigs as the battles. The renderer lays out four views in a single strip and reads it back once. The packer reverses the row order for each individual print. [The finished strip](src/art/crew.webp) ships inside the CSS. Opening the party uses a crop of the strip without pausing for a graphics readback.
 
+## Borrowed Thunder
+
+* [The ninth fighter](src/46_company_visitor.js) takes the Ember position. Tuck, Calder and Iro share the same health, energy and recovery values. A courier can finish an attack after leaving the field. [Iro’s rig](src/73_company_visitor.js) places the shaft at the same two points the combat system tests, then opens the folding ribs on a catch or a glide.
+* [Live wire](src/47_company_weatherwire.js) tests the closest point on the finite segment against an enemy capsule, then tests height and line of sight. The storm uses three rotating segments. The game draws the actual intersections and the same triangle that deals damage. A scheduled bolt checks cover again when it arrives.
+* [The clock](src/49_company_vigil.js) tracks the hand against each body. A successful catch reverses its motion for a full turn. The other party, with its equipment and enemies, waits at its own tick. The loan and six trial records use different fields from the two crane endings.
+* [Replay](src/49_company_watch_tape.js) keeps up to forty 300-tick blocks at 120 Hz. Each holds a snapshot and runs of identical inputs including camera direction and pause clears. Seeking restores a copy, reconnects shared health and advances the same simulator through hit stops. [Three camera positions](src/74_company_watch.js) can inspect a strike from any angle. The result remains available without a second save or a stored video. A browser without structured cloning still runs the fight.
+
 ## One More Circle
 
 The paper crane is an 84-metre moving floor. An asymmetric stroke rolls down twenty hinged panels. Its full orbit around the existing island takes eighty seconds. A coordinate on the paper stays the same distance from the spine even when the wing stands almost upright. [The flight model](src/49_company_alba.js) drives both [the skinned mesh](src/73_company_alba.js) and its surface.

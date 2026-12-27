@@ -15,8 +15,8 @@ function crewIroPattern(g){
  g.joint(root,'haft',0,0,0,crewIroHandle);
  crewIroUmbrella(g);
 }
-function crewIroRig(){
- const r=crewTailor('Iro of the east',crewIroPattern,0x8ffcff);
+function crewIroRig(ghost=false){
+ const r=crewTailor('Iro of the east',crewIroPattern,0x8ffcff,ghost);
  crewIroLacquer(r);
  r.kind='iro';return r;
 }

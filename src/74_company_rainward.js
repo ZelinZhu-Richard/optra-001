@@ -2,7 +2,7 @@
    The canopy meets the ascending heel then falls away on landing. */
 function crewRainShow(v,q){
  const z=q.rainward,t=z?.start?q.t-z.start:-1;
- if(t<3||t>136||q.plane){
+ if(t<3||t>136||q.plane||q.keeper?.fade||z.bolts[0]?.role===8){
     if(v.rainGuest)v.rainGuest.mesh.visible=false;
     return;
  }
@@ -47,7 +47,7 @@ function crewRainInk(fx,q){
  for(const b of z.bolts){
     const u=q.t-b.impact,age=q.t-b.t;
     if(u>72)continue;
-    const c=CREW_ROSTER[b.role],hot=b.last?crewFoil:c.bright;
+    const c=crewCharacter(b.role),hot=b.last?crewFoil:c.bright;
     const cold=b.last?0xff8e32:c.color,seed=b.t+b.role*63;
     const d=crewV(b.point.x,b.point.y+.116,b.point.z);
     const from=crewVec(b.from);

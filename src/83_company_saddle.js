@@ -15,10 +15,10 @@ function crewSaddleTips(rank){
 }
 function crewStagHint(q,touch){
  const action=padUI?'X':touch?'Volley':'J';
- return action+'  ·  '+CREW_MOUNTED[crewRole(crewLead(q))].name;
+ return action+'  ·  '+CREW_MOUNTED[crewRole(q.ember||crewLead(q))].name;
 }
 function crewSaddleArsenal(d){
- const role=crewRole(crewLead(d.q));
+ const role=crewRole(d.q.ember||crewLead(d.q));
  const tip=padUI?'tap your current D-pad direction':touchUI?'tap your active portrait':'press Z';
  return `<div class="crFolio crManual crStagArms">
    <div class="crCap">Aster &nbsp; / &nbsp; Mounted combat</div><h2>Eight riding arts</h2>
@@ -34,7 +34,7 @@ function crewSaddleCard(d){
  const next=rank?'The last crossing':'The eighth bell';
  const go=rank?'Four-duet rematch':'Answer the bell';
  const place=q.port?'Flyleaf Beach on Mount Quire':'First Ferry in Bellwater';
- const art=CREW_MOUNTED[crewRole(crewLead(q))];
+ const art=CREW_MOUNTED[crewRole(q.ember||crewLead(q))];
  const progress=rank===1?'Free all four bells in the rematch to earn the brass saddle and one more bound.':
     rank===2?'Hand off on a hit to have your partner return fire.':'';
  const keys=padUI?'the D-pad':touchUI?'the portraits':'1–4 and Z';

@@ -1,6 +1,7 @@
 /* Shapes from the courier's die set. The same element marks appear
    in the gear list, the chemistry guide and the combat gauges. */
 const CREW_DIES={
+ canopy:'M2 13a10 10 0 0 1 20 0l-3-1-3 1-4-1-4 1-3-1-3 1M12 2v2m0 0q-4 3-4 9m4-9q4 3 4 9m-4-1v7a2 2 0 0 1-4 0',
  crane:'M3 7l5 2 3 4 1-10 4 7 6-2-4 6 3 4-11-2-5-5H1l2-4M11 13l5-3m-4 4 6 .2-5 5',
  lark:'M12 2Q14 2 14 7L22 10V13L14 12 13 18 17 20V22L12 21 7 22V20L11 18 10 12 2 13V10L10 7Q10 2 12 2ZM7 2H17',
  fold:'M3 15 12 4 21 15 12 12Z M12 12V20M6 11l6 9 6-9',
@@ -40,19 +41,20 @@ const CREW_DIES={
  guard:'M12 2 3 6c0 7 1.1 11.5 9 16 7.9-4.5 9-9 9-16ZM12 6v12'
 };
 const crewToneID=['ember','wind','ink','brass'];
-const crewArmID=['sword','bow','knives','anchor','piston','lance','orrery','gong'];
+const crewArmID=['sword','bow','knives','anchor','piston','lance','orrery','gong','canopy'];
 function crewIcon(name){
  const content=CREW_DIES[name]?`<path d="${CREW_DIES[name]}"/>`:`<use href="#i${name}"/>`;
  return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${content}</svg>`;
 }
 const crewColorHex=n=>'#'+n.toString(16).padStart(6,'0');
-const crewStyle=i=>`--tone:${crewColorHex(CREW_ROSTER[i].color)};--cloth:${crewColorHex(CREW_ROSTER[i].cloth)};--shine:${crewColorHex(CREW_ROSTER[i].bright)}`;
+const crewStyle=i=>`--tone:${crewColorHex(crewCharacter(i).color)};--cloth:${crewColorHex(crewCharacter(i).cloth)};--shine:${crewColorHex(crewCharacter(i).bright)}`;
 const crewIndex=i=>String(i+1).padStart(2,'0');
 function crewTime(ticks,small=false){
  const s=ticks/120,n=Math.floor(s/60);
  return n+':'+String(Math.floor(s%60)).padStart(2,'0')+(small?'':'.'+String(Math.floor((ticks%120)/1.2)).padStart(2,'0'));
 }
 function crewFaceArt(i){
+ if(i===8)return '<span class="crFace crIroPrint" aria-hidden="true" style="'+crewStyle(8)+'"></span>';
  return `<span class="crFace" aria-hidden="true" style="${crewStyle(i)};--cell:${i*100/(CREW_ROSTER.length-1)}%;--spread:${CREW_ROSTER.length*100}%"></span>`;
 }
 function crewPlate(flags,label='ribbons'){

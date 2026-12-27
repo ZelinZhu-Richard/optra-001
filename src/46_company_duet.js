@@ -73,16 +73,22 @@ const CREW_PARTNERS=[
 ];
 const CREW_ROSTER=[...CREW_CAST,...CREW_PARTNERS];
 const crewRole=a=>a.role??a.slot;
-const crewPartner=a=>crewRole(a)>=4;
-const crewBio=a=>CREW_ROSTER[crewRole(a)];
+const crewPartner=a=>crewRole(a)>=4&&crewRole(a)<8;
+const crewCharacter=i=>i===8?CREW_KEEPER:CREW_ROSTER[i];
+const crewBio=a=>crewCharacter(crewRole(a));
 const crewActorRole=(hand,i)=>i+((hand>>i)&1)*4;
 const crewHandArms=(book,role)=>role>=4?book?.otherArms:book?.arms;
-const crewRoleArm=(book,role)=>crewHandArms(book,role)?.[role%4]||0;
-const crewOwner=(q,e)=>q.roster[e.ownerRole??e.role??e.slot];
+const crewRoleArm=(book,role)=>role===8?+(!!book?.crane?.home&&!!book.crane.guest):crewHandArms(book,role)?.[role%4]||0;
+const crewOwner=(q,e)=>(q.people||q.roster)[e.ownerRole??e.role??e.slot];
 const crewRanged=a=>crewRole(a)===1||crewRole(a)===6;
 const crewTwoHands=a=>[2,4,7].includes(crewRole(a));
-const crewMoveTable=a=>crewPartner(a)?CREW_OTHER_MOVES[a.slot]:CREW_MOVES[a.slot];
+const crewMoveTable=a=>crewRole(a)===8?CREW_KEEPER_MOVES:crewPartner(a)?CREW_OTHER_MOVES[a.slot]:CREW_MOVES[a.slot];
 
+function crewBindVitals(other,lead){
+ for(const key of ['hp','max','energy','burstWait','rushWait','dodgeLock','evade']){
+    Object.defineProperty(other,key,{enumerable:true,get(){return lead[key];},set(n){lead[key]=n;}});
+ }
+}
 function crewRoster(q,pos,hand){
  q.hand=0;
  q.roster=q.heroes.slice();
@@ -90,10 +96,7 @@ function crewRoster(q,pos,hand){
     const other=crewActor(i,pos,q.book,q.level,i+4);
     // Avoid a per-step sync race if the reserve lands a blow or
     // drinks a potion in the same tick as the new lead.
-    for(const key of ['hp','max','energy','burstWait','rushWait','dodgeLock','evade']){
-       Object.defineProperty(other,key,{enumerable:true,
-          get(){return lead[key];},set(n){lead[key]=n;}});
-    }
+    crewBindVitals(other,lead);
     q.roster.push(other);
     return other;
  });
@@ -105,6 +108,7 @@ function crewFlipHand(q,i){
  q.hand^=1<<i;
 }
 function crewHandoff(q){
+ if(q.ember)return false;
  const i=q.front,b=q.reserve[i];
  if(q.tagCool||b.entry||b.stay||b.action||b.hp<=0)return false;
  return crewTag(q,i,false,true);

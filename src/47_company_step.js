@@ -7,7 +7,7 @@ function crewTickDown(q){
  if(!q.wardLeft)q.ward=0;
  q.jolt=Math.max(0,q.jolt-.036);
  if(q.threat)q.peace=0;else q.peace++;
- for(const a of q.roster){
+ for(const a of q.people||q.roster){
     if(a.fade||a.entry||a.flash||a.safety||a.stun||a.hp<=0)crewRemember(a);
     for(const k of ['skill','entry','haste','follow','reprise','timer','tagged','defend'])if(a[k]>0)a[k]--;
  }
@@ -20,6 +20,7 @@ function crewTickDown(q){
 }
 function crewStep(q,input={}){
  if(q.outcome)return false;
+ if(q.watchTape)crewWatchCapture(q,input);
  q.real++;
  if(q.alba?.keeper&&(q.alba.mode==='duel'||q.alba.mode==='lift')){
     q.alba.duration++;
@@ -46,7 +47,7 @@ function crewStep(q,input={}){
  if(q.thread)crewThreadTurnBoth(q);
  else{
     crewLock(q);crewOrders(q);
-    for(const a of q.roster)if(a.fade||a.stay||a===crewLead(q))crewHeroStep(q,a);
+    for(const a of q.people||q.roster)if(a.fade||a.stay||a===crewLead(q))crewHeroStep(q,a);
  }
  for(const o of q.foes)crewFoeStep(q,o);
  if(q.alba)for(const o of q.foes){
@@ -58,12 +59,13 @@ function crewStep(q,input={}){
  if(q.pleat?.active?.i===4)crewLumiSim(q,q.pleat.active);
  crewContacts(q);
  if(q.thread)crewThreadSolid(q);
- for(const a of q.roster)if(a.action&&a.fade){
+ for(const a of q.people||q.roster)if(a.action&&a.fade){
     if(q.thread)crewThreadSide(q,crewThreadSeat(q,a.slot),crewFinishForm,a);
     else crewFinishForm(q,a);
  }
  if(q.relay)crewRelayStep(q);
  if(q.rainward)crewRainTick(q);
+ if(q.weatherwire)crewKeeperTick(q);
 
  if(q.kite)crewKiteBeat(q);
  if(q.beasts?.length)crewBeastTick(q);

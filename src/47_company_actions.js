@@ -74,9 +74,10 @@ function crewBegin(q,a,key,opts={}){
     }
  }
  if(crewPartner(a))crewPrepareOther(q,a,u);
+ if(crewRole(a)===8)crewKeeperPrepare(q,a,u);
  let d=move.travel;
  if(d>0&&o&&!move.through&&!dodge){
-    const keep=[1.12,6,.83,1.61,.69,1.27,5.5,1.1][crewRole(a)];
+    const keep=[1.12,6,.83,1.61,.69,1.27,5.5,1.1,1.23][crewRole(a)];
     d=Math.min(d,Math.max(0,distance-o.r-keep));
  }
  if(move.through&&o)d=Math.min(d,Math.max(1.9,distance+o.r+1.01));
@@ -86,8 +87,8 @@ function crewBegin(q,a,key,opts={}){
  if(!dodge&&!free)crewEvent(q,'swing',a,{slot:a.slot,key,num:u.num,power});
  return true;
 }
-function crewTag(q,slot,rescue=false,handoff=false){
- const current=crewLead(q),a=(handoff?q.reserve:q.heroes)[slot];
+function crewTag(q,slot,rescue=false,handoff=false,guest=false){
+ const current=crewLead(q),a=guest?q.keeper:slot===0&&q.ember?q.ember:(handoff?q.reserve:q.heroes)[slot];
  if(!a||a===current||a.hp<=0||q.thread&&crewThreadSeat(q,slot)!==q.thread.side)return false;
  if(current.action?.key==='draw'){
     if(!rescue&&current.action.age>=26)crewReleaseDraw(q,current);
@@ -103,6 +104,7 @@ function crewTag(q,slot,rescue=false,handoff=false){
  if(!live)current.action=null;
  current.stay=rescue?12:live?Math.max(22,crewFormOf(current).total-act.age+17):19;
  if(!live){current.vx=current.vz=0;}
+ if(guest||q.ember)crewKeeperSeat(q,guest);
  if(handoff){
     crewFlipHand(q,slot);
     q.stats.handoffs++;
@@ -195,6 +197,7 @@ function crewOrders(q){
  const u=a.action,m=crewFormOf(a);
  if(q.hart?.ready&&q.stats.eightfold||q.archive?.line||q.pleat?.active?.spring?.dash||q.spring?.back)return;
  if(m?.cinema&&u.age<m.cinema+5||a.hp<=0)return;
+ if((q.ember||q.queue.some(x=>x.key===k.keeper))&&crewKeeperOrders(q))a=crewLead(q);
  const slot=crewReadyTag(q);
  if(slot>=0){
     crewTag(q,slot);a=crewLead(q);

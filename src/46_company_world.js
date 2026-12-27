@@ -135,7 +135,7 @@ function crewBody(id,x,y,z,yaw,r,height,weight){
     hp:1,max:1,fallen:0,pose:'idle',action:null};
 }
 function crewActor(slot,pos,book,level,role=slot){
- const data=CREW_ROSTER[role];
+ const data=crewCharacter(role);
  const a=crewBody(-role-1,pos.x,pos.y,pos.z,pos.yaw,data.radius,data.height,data.weight);
  const health=Math.round(data.hp*CREW_STORY[level].health);
  Object.assign(a,{slot,role,max:health,hp:health,arm:crewRoleArm(book,role),pips:0,chargeUntil:0,rushWait:0,

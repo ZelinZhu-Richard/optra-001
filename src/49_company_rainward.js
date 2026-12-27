@@ -2,6 +2,7 @@
    Each ink colour can answer once before touchdown. Resolve each
    discharge with the incoming courier, even on a one-frame switch. */
 function crewRainStreet(q){
+ if(q.vigil)return !q.outcome;
  return !!q.book?.crane?.clear&&!q.alba&&!q.thread&&!q.plane&&!q.stag?.on&&
     !q.hart&&!q.pod&&!q.pleat&&!q.foldTrial&&!q.outcome&&
     (q.carbon&&q.playlist?.type==='carbon'||q.port&&q.playlist?.type==='city'&&q.archive?.mode==='idle');
@@ -70,7 +71,7 @@ function crewRainTick(q){
     b.struck=true;
     // Never detonate through the intervening wall. If the foe
     // disappears, the last visible point gets a harmless spark.
-    const a=q.roster[b.role],last=z.marks===15&&b===z.bolts[z.bolts.length-1];
+    const a=crewOwner(q,b),last=z.marks===15&&b===z.bolts[z.bolts.length-1];
     const power=b.first?196:last?279:131;
     b.last=last;
     if(clear&&a?.hp>0){

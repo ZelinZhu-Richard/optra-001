@@ -16,7 +16,7 @@ function stage(pad=null,duet=false,flight=false){
  const d={q,part:'play',carry:0,view:{eye:{yaw:0,pitch:0}}};
  const deps={mode:'company',companyDesk:d,CREW_KEY:K,CREW_TAGS:C.CREW_TAGS,
     crewSeriesStep:(state,control)=>{tape.push({...control});C.crewSeriesStep(state,control);},
-    crewClear:C.crewClear,crewLead:C.crewLead,$:()=>node,document:{addEventListener(){}},performance:{now:()=>now},
+    crewRainStreet:C.crewRainStreet,crewClear:C.crewClear,crewLead:C.crewLead,$:()=>node,document:{addEventListener(){}},performance:{now:()=>now},
     muted:true,AC:null,padUI:!!pad,touchUI:true,lookSpeed:1,controller:{frame:pad},PAD:{x:1,a:2,up:4,right:8},
     padAim:x=>x,crewPan(){},innerWidth:960,innerHeight:540,clamp:(x,a,b)=>Math.max(a,Math.min(x,b))};
  const padSource=fs.readFileSync(new URL('../src/88_controller.js',import.meta.url),'utf8');
@@ -238,5 +238,23 @@ test('Skylark has equivalent keyboard, touch and controller entries and preserve
     move(360,'fly','KeyG',PAD.rb);
     frame(389);
     assert.ok(!q.plane&&C.crewLead(q).glide);
+ }
+});
+
+test('Iro has a shared seat on keyboard, touch and controller without spending the team seal',()=>{
+ for(const source of ['keyboard','touch','pad']){
+    const {q,tape,frame,key,pointer,pad,PAD}=stage(source==='pad'?{sx:0,sy:0,held:0}:null,false,true);
+    const who=q.heroes[0];
+    q.book.crane=C.crewAlbaBook({rows:[{wins:1}]});
+    q.port.dialog=null;q.team=100;q.signs=15;
+    if(source==='keyboard'){key(1,'Digit5');key(3,'Digit5',false);}
+    else if(source==='touch'){pointer(1,'pointerdown',1,'keeper');pointer(4,'pointerup',1,'keeper');}
+    else pad({tap:PAD.lb,held:PAD.lt|PAD.lb});
+    frame(34);
+    assert.equal(tape.reduce((v,b)=>v|b.tap,0),K.keeper,source);
+    assert.equal(C.crewLead(q).role,8);
+    assert.equal(q.ember,who);
+    assert.equal(q.stats.chorus,0);
+    assert.equal(q.signs,15);
  }
 });

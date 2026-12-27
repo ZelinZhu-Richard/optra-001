@@ -17,9 +17,9 @@ function crewSpareInk(fx,v,q){
  if(!u||!u.pos)return;
  const t=u.age,k=ss(0,14,t)*ss(u.life,u.life-27,t);
  if(!k)return;
- const hit=u.hit,info=CREW_ROSTER[hit.role];
+ const hit=u.hit,info=crewCharacter(hit.role);
  const {x,y,z,yaw}=u.pos;
- const a={...q.roster[hit.role],x,y,z,yaw,arm:hit.arm,vx:0,vy:0,vz:0,stun:0,travel:null,climb:null,
+ const a={...crewOwner(q,hit),x,y,z,yaw,arm:hit.arm,vx:0,vy:0,vz:0,stun:0,travel:null,climb:null,
     fade:k*.879,follow:0,glide:false,flight:0,hp:1,ground:true,stride:0,flash:0,pips:hit.pips,
     action:{key:hit.key,age:Math.max(0,hit.at+t-u.delay),heading:yaw,aim:u.place,spent:hit.spent,prior:0}};
  const r=crewSpirit(fx,v,hit.role,hit.arm,22+hit.role);

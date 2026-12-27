@@ -39,12 +39,18 @@ function crewHideParty(v){
  if(v.alba)v.alba.mesh.visible=false;
  if(v.kinCrane)v.kinCrane.mesh.visible=false;
  if(v.dawn)v.dawn.mesh.visible=false;
+ if(v.keeper)v.keeper.mesh.visible=false;
  for(const seats of [v.heroes,v.reserve||[]])for(const r of seats)if(r)r.mesh.visible=false;
 }
 /* These are seats in the scene, not save slots. A reverse shot can
    borrow the original actor for a story line while both meshes remain
    bound. Switching back costs no geometry upload. */
 function crewSeat(v,a,arm=a.arm,back=false){
+ if(crewRole(a)===8){
+    if(!v.keeper){v.keeper=crewRig(8,arm);v.sc.add(v.keeper.mesh);}
+    v.keeper.arm=arm;
+    return v.keeper;
+ }
  const list=back?v.reserve:v.heroes,other=back?v.heroes:v.reserve;
  const slot=a.slot,role=crewRole(a);
  let r=list[slot];
@@ -64,8 +70,9 @@ function crewShowActors(v,q,options={}){
  crewHideParty(v);
  crewRaiseLibrary(v,q);
  if(q.alba||v.alba)crewAlbaShow(v,q);
+ if(q.vigil)crewVigilShow(v,q);
  crewRaiseIndex(v,q);
- for(const a of q.roster){
+ for(const a of q.people||q.roster){
     if(!a.fade)continue;
     const r=crewSeat(v,a,a.arm,a!==q.heroes[a.slot]);
     r.mesh.visible=true;
@@ -109,6 +116,7 @@ function crewCloseStage(v){
  if(v.stag)crewDropRig(v.stag);
  if(v.alba)crewDropRig(v.alba);
  if(v.rainGuest)crewDropRig(v.rainGuest);
+ if(v.keeper)crewDropRig(v.keeper);
  if(v.sails)for(const r of v.sails)crewDropRig(r);
  for(const r of v.heroes)crewDropRig(r);
  for(const r of v.reserve)crewDropRig(r);
