@@ -121,11 +121,12 @@ function crewTag(q,slot,rescue=false,handoff=false){
  if(handoff&&crewArchiveWindow(q))crewArchiveCatch(q,q.archive,'handoff');
  q.tagCool=rescue?12:ranked?timed?62:82:timed?34:46;
  q.assist=0;
- if(riding){
+ if(riding||q.plane){
     current.stay=current.fade=0;
     a.safety=0;a.tagged=0;
     q.tagCool=37;
-    crewStagRelay(q,current,a);
+    if(riding)crewStagRelay(q,current,a);
+    else crewWingRelay(q,current,a,timed);
     q.stats.switches++;
     crewEvent(q,'tag',a,{from:current.slot,fromRole:crewRole(current),slot,timed:false,rescue:false,handoff});
     return true;

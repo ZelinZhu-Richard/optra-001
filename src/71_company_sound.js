@@ -11,6 +11,7 @@ function crewSoundGate(d){
 function crewSilence(d){
  const audio=d?.audio;
  if(!audio||!AC)return;
+ if(audio.engine)crewStopEngine(audio,AC.currentTime);
  audio.bus.gain.setTargetAtTime(0,AC.currentTime,.023);
  d.audio=null;
 }
@@ -188,6 +189,7 @@ function crewCue(m,v,q,e){
     if(now-(m.cursors[kind]??-1e3)<duration)return false;
     m.cursors[kind]=now;return true;
  };
+ if((q.plane||id==='skyExit')&&crewAirFoley(m,v,q,e,pan,distance,now,lapse))return;
  if((q.thread||id==='tow'||id==='kitefall')&&crewThreadCueSound(m,e,pan,now,lapse))return;
  if((q.hart||id==='hoof'||q.stag&&['mount','dismount','bellDrop','gather','alight','rush','saddleShot'].includes(id))&&crewHartCueSound(m,v,q,e,pan,k,now,lapse))return;
  if((q.archive||id==='borrow'||id==='borrowed')&&crewArchiveCue(m,e,pan,k,now))return;

@@ -76,6 +76,19 @@ Run `node --test test/quality.mjs test/sightlines.mjs test/crew-clock.mjs`.
 
 In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf Beach view fell from about 922,000 submitted triangles in 3.3.0 to 682,000 in 3.3.1, including shadows. The display stayed near 4 fps during that comparison. These figures describe the measured scene and browser. Check frame delivery on the target device separately.
 
+## The Skylark
+
+`node --test test/crew-skylark.mjs test/crew-airmail.mjs test/crew-night-mail.mjs test/crew-wardrobe.mjs test/crew-carboncue.mjs` runs the flight checks, air desk commands, party controls and sound scheduling. The launch tests use both shore surfaces. The race and Night Mail tests feed the movement and combat simulation at 120 Hz. The Index runs include a pilot who acts 200 ms after a return cue.
+
+1. Start at `#skylark`. In Hangar switch to a locked design and inspect nose, wings and tail. Return to the flight plan. The equipped paint should be unchanged.
+2. Start The Lantern Run. Cross the opening, then miss a gate. The pointer should lead back to the same one. Finish and fly again to see the ghost. A gold gate counts a roll at the crossing.
+3. Open Night Mail and choose Edda’s Library. Follow the red lines to the book thieves. Try an early button press and a return on gold. The reading room count should follow the actual lights.
+4. Fight The Index. Break the first wing and watch the sight move to the second. Roll or reflect a beam. Climb through a ring. At the final eye, switch pilots and use a burst as the spine breaks. Confirm the result and earned paint in the hangar.
+5. Open the letter and land. Leave the party on solid ground. Confirm that the original island, marker, letters and lamp still have their current state.
+6. With the camera films option disabled, repeat the third job. Combat and defensive cues should continue through each change of target. Test with post-processing off and verify that the marks on the beam and ring remain visible.
+
+Device checks in the simulation cover input mappings. Physical controllers, touchscreens and sustained frame rates on each target device require separate checks.
+
 ## The Red Thread
 
 Run `node --test test/crew-thread.mjs test/crew-clock.mjs test/crew-loom.mjs test/crew-saddle.mjs` for the ribbon, two input streams, camera, flight and travel checks. Run `npm run test:folio` for page VII and the six earlier prints.

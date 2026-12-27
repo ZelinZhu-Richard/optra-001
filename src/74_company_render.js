@@ -11,7 +11,12 @@ function crewFX(v,q){
     paint.end();add.end();return fx;
  }
  if(v.folk)crewCivilShade(fx,v);
- for(const a of q.roster)if(a.fade)crewFootInk(fx,q,a);
+ if(q.plane){
+    crewSkyWake(fx,v,q);
+    if(q.plane.race)crewRaceInk(fx,v,q);
+    crewAeroInk(fx,v,q);
+ }
+ else for(const a of q.roster)if(a.fade)crewFootInk(fx,q,a);
  for(const [o] of v.foes)crewFootInk(fx,q,o);
  for(const r of fx.spirits)if(r)r.mesh.visible=false;
  const strength=1/Math.sqrt(Math.max(1,q.effects.length*.831));

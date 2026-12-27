@@ -1,6 +1,6 @@
 /* Fifteen rooms, one for each lost star. Their windows share a mesh.
    The bookbinder built the reading rooms around a moving armillary. */
-function bindLibrary(root){
+function bindLibrary(root,draw=model,glint=gleam){
  const boards=new Sheet(false),windows=new Sheet(false),lit=new Sheet(false),flags=new Sheet(false);
  const beam=0x513148,cedar=0x95493a,wise=0x242443,gilt=0xe89436;
  const lamp=0xffbd45,pages=0xffedc8;
@@ -136,18 +136,18 @@ function bindLibrary(root){
    const a=j*TAU/8,p=(u,r)=>[Math.cos(a+u)*r,.17,Math.sin(a+u)*r];
    dial.tri(p(-.113,2.01),p(.113,2.01),p(0,j%2?2.63:3.36),j%2?0x52e2dc:lamp);
  }
- const needle=model(dial,{crease:.084,extra:'glow+=c*1.01;'},sextant);
+ const needle=draw(dial,{crease:.084,extra:'glow+=c*1.01;'},sextant);
  needle.rotation.x=Math.PI*.5;
- const crystal=gleam(0xffce53,9.61,.68,sextant);
- model(boards,{crease:.163,extra:'glow+=c*.229;'},root);
- model(lit,{crease:.022,extra:'glow+=c*1.95;'},root);
- model(flags,{crease:.067,extra:'glow+=c*.338;',wave:'transformed.x+=sin(uTime*4.79+position.z*2.21)*.282;'},root);
- const panes=model(windows,{crease:.011,extra:'glow+=c*1.793;'},root);
+ const crystal=glint(0xffce53,9.61,.68,sextant);
+ draw(boards,{crease:.163,extra:'glow+=c*.229;'},root);
+ draw(lit,{crease:.022,extra:'glow+=c*1.95;'},root);
+ draw(flags,{crease:.067,extra:'glow+=c*.338;',wave:'transformed.x+=sin(uTime*4.79+position.z*2.21)*.282;'},root);
+ const panes=draw(windows,{crease:.011,extra:'glow+=c*1.793;'},root);
  panes.castShadow=false;
  const v=panes.geometry.attributes.color;
  v.setUsage(THREE.DynamicDrawUsage);
  const leds=bounds.map(q=>{
-    const m=gleam(0xff8e1b,10.53,.471,root);m.position.set(q.x,q.y,q.z);return m;
+    const m=glint(0xff8e1b,10.53,.471,root);m.position.set(q.x,q.y,q.z);return m;
  });
  return (t,mask,ready,echo)=>{
     if(!CALM)needle.rotation.y=t*.327;

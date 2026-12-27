@@ -25,6 +25,12 @@ function crewFoeCache(v,q){
  }
 }
 function crewHideParty(v){
+ if(v.moths)for(const r of v.moths)r.mesh.visible=false;
+ if(v.library)v.library.root.visible=false;
+ if(v.index)v.index.mesh.visible=false;
+ if(v.lark)v.lark.mesh.visible=false;
+ if(v.runner)v.runner.mesh.visible=false;
+ if(v.airHoops)for(const gate of v.airHoops)gate.visible=false;
  if(v.stag)v.stag.mesh.visible=false;
  if(v.dawn)v.dawn.mesh.visible=false;
  for(const seats of [v.heroes,v.reserve||[]])for(const r of seats)if(r)r.mesh.visible=false;
@@ -50,13 +56,17 @@ function crewShowActors(v,q,options={}){
  if(v.kin)for(const r of Object.values(v.kin))r.mesh.visible=false;
  if(v.script)v.script.root.visible=false;
  crewHideParty(v);
+ crewRaiseLibrary(v,q);
+ crewRaiseIndex(v,q);
  for(const a of q.roster){
     if(!a.fade)continue;
     const r=crewSeat(v,a,a.arm,a!==q.heroes[a.slot]);
     r.mesh.visible=true;
-    crewPose(r,a,time,{floor:q.field.floor,wind:q.climate.windX,relax:options.relax,display:options.display});
+    if(!q.plane||a!==crewLead(q))crewPose(r,a,time,{floor:q.field.floor,wind:q.climate.windX,relax:options.relax,display:options.display});
  }
  if(q.stag&&!q.port?.dialog&&!q.carbon?.dialog)crewSaddleView(v,q,time);
+ if(q.plane||q.glideExit)crewSkylarkPose(v,q,time);
+ if(q.plane?.sky.foes.length)crewMothFlight(v,q);
  crewShowWings(v,q);crewFleet(v,q);
  crewFoeCache(v,q);
  for(const [o,r] of v.foes)crewEnemyPose(r,o,time);
@@ -64,11 +74,16 @@ function crewShowActors(v,q,options={}){
  if(v.bell)v.bell.rotation.z=.067*Math.sin(time*.91);
  if(v.blocks){crewTownTick(v,q);crewSkating(v,q);crewCivilians(v,q);crewTraders(v,q);}
  if(v.coast){crewSkating(v,q);crewMorningTick(v,q);}
+ else if(q.plane?.sky.mission?.index)crewIndexLight(v,q,q.plane.sky.mission.index);
  else crewTone(v,crewLead(q),time,q.climate);
 }
 function crewCloseStage(v){
  if(v.cameo)crewDropRig(v.cameo.r);
 
+ if(v.moths)for(const r of v.moths)crewDropRig(r);
+ if(v.lark)crewDropRig(v.lark);
+ if(v.index)crewDropRig(v.index);
+ if(v.runner)crewDropRig(v.runner);
  if(v.stag)crewDropRig(v.stag);
  if(v.sails)for(const r of v.sails)crewDropRig(r);
  for(const r of v.heroes)crewDropRig(r);

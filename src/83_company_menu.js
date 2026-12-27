@@ -2,7 +2,7 @@
    owns its four-courier roster and the local book of trial records. */
 function crewBackHead(d,label){
  return `<div class="crHeader">${crewButton('back',label,'back','crBack')}
-    <span class="crLine"></span>${d.part==='hub'?crewThreadDoor()+crewHartDoor(d.book):''}
+    <span class="crLine"></span>${d.part==='hub'?crewAirDoor()+crewThreadDoor()+crewHartDoor(d.book):''}
     ${crewRound('mute',muted?'Mute':'Sound',muted?'Turn sound on':'Mute sound')}
     ${crewRound('options','pawl','Battle settings')}</div>`;
 }

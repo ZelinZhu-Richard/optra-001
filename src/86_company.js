@@ -49,7 +49,7 @@ function leaveCompany(){
  $('crPage').replaceChildren();$('crSquad').replaceChildren();$('crActions').replaceChildren();
  $('crInk').width=1;$('crInk').height=1;
  document.body.classList.remove('crBattle');
- if(location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread'){
+ if(location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#skylark'){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  companyDesk=null;switchTo(d.origin);
@@ -72,7 +72,7 @@ function crewChange(d,part,focus=''){
     d.entrance=null;d.part=part;d.dirty=true;
  }
  const play=part==='play',menu=$('crPage'),root=$('company');
- const view={thread:crewThreadCard,threadkeys:crewThreadKeys,antlers:crewSaddleCard,ridingarts:crewSaddleArsenal,hub:crewHubCard,wardrobe:crewRosterCard,pages:crewPagesCard,guide:crewGuideCard,
+ const view={airmail:crewAirSheet,thread:crewThreadCard,threadkeys:crewThreadKeys,antlers:crewSaddleCard,ridingarts:crewSaddleArsenal,hub:crewHubCard,wardrobe:crewRosterCard,pages:crewPagesCard,guide:crewGuideCard,
     practice:crewPracticeCard,options:crewSettingsCard,intro:crewIntroCard,rest:crewRestCard,result:crewResultCard,mail:crewMailCard,voyage:crewVoyageCard,atlas:crewAtlasCard};
  root.dataset.part=part;
  const thread=!!d.q?.thread;
@@ -193,6 +193,7 @@ function crewMenuBack(d=companyDesk){
  if(!d)return;
  switch(d.part){
     case 'hub':leaveCompany();return;
+    case 'airmail':crewAirClose(d);return;
     case 'thread':crewThreadLeave(d);return;
     case 'threadkeys':crewChange(d,d.threadBack==='rest'?'rest':'thread','threadkeys');return;
     case 'outro':if(d.q?.thread)crewChange(d,'result');return;
@@ -284,11 +285,16 @@ function crewFrame(dt){
     crewFXTick(d,q,dt,aspect);
     crewHUD(d,q,dt,aspect);
     if(q.port?.save||q.carbon?.save)crewStore(d);
-    if((q.carbon||q.port)?.dialog?.kind==='thread')crewOpenThread(d,true);
+    if(q.airOrders&&q.plane){q.airOrders=false;crewAirDesk(d,true);}
+    else if((q.carbon||q.port)?.dialog?.kind==='thread')crewOpenThread(d,true);
     else if((q.carbon||q.port)?.dialog?.kind==='antlers')crewOpenAntlers(d,true);
     else if(q.carbon?.dialog)crewCarbonRead(d);
     else if(q.port?.dialog)crewReadPort(d);
     else if(q.outcome)crewFinish(d);
+ }else if(d.airShow&&part==='airmail'){
+    if(d.dirty||!CALM&&d.age-(d.last||0)>.034){
+       crewLarkCover(d,aspect);d.dirty=false;d.last=d.age;
+    }
  }else if(part==='voyage'){
     crewVoyageFrame(d,dt,aspect);
  }else if(part==='intro'){
@@ -322,10 +328,11 @@ function crewFrame(dt){
  }
 }
 function followCompanyLink(){
- if(mode==='title'&&(location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread')){
+ if(mode==='title'&&(location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#skylark')){
     const town=location.hash==='#bellwater';
     openCompany(true);
     if(town&&companyDesk)crewEnterPort(companyDesk);
+    else if(location.hash==='#skylark'&&companyDesk)crewAirDesk(companyDesk);
     else if(location.hash==='#thread'&&companyDesk)crewOpenThread(companyDesk);
  }
 }

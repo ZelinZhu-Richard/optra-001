@@ -17,13 +17,13 @@ function crewCarbonRest(d){
    <p>${at?.name||'Free exploration'} &nbsp; · &nbsp; ${crewCarbonSeals(p)} of 6 colours</p>
    ${c.threat?'<small class="crCheckpoint">Reloading returns you to dry ground. Both sides start at full health.</small>':''}
    <div class="crRestSquad">${rows}</div>
-   ${crewPrime('resume','Return to the party','Play')}
+   ${crewPrime('resume',q.plane?'Resume flight':'Return to the party','Play')}
    <div class="crAway">
      ${crewButton('atlas','Island map','chart')}
      ${crewButton('reequip',c.threat?'In combat':'Change weapons','sword','',c.threat?'disabled':'')}
      ${crewButton('guide','Combat guide','Book')}
      ${crewButton('options','Settings','pawl')}
-     ${crewSaddleDoor(q)}${crewThreadDoor(q)}
+     ${crewAirDoor(q)}${crewSaddleDoor(q)}${crewThreadDoor(q)}
      ${crewButton('island','Go solo','back')}
    </div>
  </div>`;

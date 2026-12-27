@@ -94,12 +94,12 @@ function crewRestCard(d){
    <h2>${info.title}</h2>
    ${q.port?`<p>${crewPortAim(q)?.label||'Free exploration'} &nbsp; · &nbsp; ${crewCountBits(q.port.log.sent)} / 4 names restored</p>`:q.lab?'':`<p>${q.hart?crewHartControls(q.hart):info.note}</p>`}
    ${q.lesson?crewTrainingSteps(d,q):`<div class="crRestSquad">${rows}</div>`}
-   ${crewPrime('resume',q.port?'Return to the city':q.lab?'Keep practising':'Resume battle','Play')}
+   ${crewPrime('resume',q.plane?'Resume flight':q.port?'Return to the city':q.lab?'Keep practising':'Resume battle','Play')}
    <div class="crAway">
     ${crewButton('guide','Combat guide','Book')}
     ${crewButton('options','Settings','pawl')}
     ${q.port?crewButton('atlas','Bellwater atlas','chart')+crewButton('reequip',q.port.threat?'Equipment locked':'Change weapons','sword','',q.port.threat?'disabled':''):q.lab?crewButton('lab-'+((info.id+1)%CREW_LABS.length),'Next practice','right'):crewButton('retry','Restart','Backtime')}
-    ${q.port?crewArchiveDoor(q)+(q.stag?.borrowed?'':crewSaddleDoor(q)+crewThreadDoor(q)):''}
+    ${q.port?crewAirDoor(q)+crewArchiveDoor(q)+(q.stag?.borrowed?'':crewSaddleDoor(q)+crewThreadDoor(q)):''}
     ${q.port?crewButton('sail','Mount Quire','back'):''}
     ${crewButton(q.lab?'practice':'retire',q.port?'The Drowned Press':q.lab?'Practice room':info.type==='endless'?'Bank waves & leave':d.hartTrip?'Back to the trail':'Leave battle','back')}
    </div>

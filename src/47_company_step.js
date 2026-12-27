@@ -34,6 +34,7 @@ function crewStep(q,input={}){
  crewBuffer(q);
  crewTickDown(q);
  if(q.field.before)q.field.before(q);
+ if(crewAirborne(q))return true;
  if(q.thread)crewThreadTurnBoth(q);
  else{
     crewLock(q);crewOrders(q);

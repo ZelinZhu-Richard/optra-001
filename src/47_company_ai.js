@@ -51,7 +51,7 @@ function crewFoeOrders(q,a){
  if(a.statue||a.anchored)return;
  if(a.home)return crewRetire(q,a);
  if(!a.aware){
-    if(!a.agro&&(d>watch||Math.abs(h.y-a.y)>10||a.ignore&&d>3.13||!crewSight(q,a,h))){
+    if(q.plane||!a.agro&&(d>watch||Math.abs(h.y-a.y)>10||a.ignore&&d>3.13||!crewSight(q,a,h))){
        if(a.patrol)crewPatrol(q,a);else a.vx=a.vz=0;
        return;
     }
@@ -62,7 +62,7 @@ function crewFoeOrders(q,a){
        if(b.nest===a.nest&&b.hp>0)b.agro=720;
     }
  }
- if(!a.agro&&q.field.key!=='court'&&(d>44||crewGap(a,a.from)>52||Math.abs(h.y-a.y)>26)){
+ if(q.plane||!a.agro&&q.field.key!=='court'&&(d>44||crewGap(a,a.from)>52||Math.abs(h.y-a.y)>26)){
     // Re-arm only after a genuine retreat. A search behind a wall keeps
     // damage. The post's difficulty multiplier already lives in poise.
     a.home=1;a.hp=a.max;a.shield=a.initialShield;

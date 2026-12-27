@@ -68,6 +68,9 @@ function crewMeetWard(q,id){
  return crewPortTalk(q,'return',ward);
 }
 function crewPortVisit(q){
+ if(q.port.afterFlight&&!q.plane&&!q.port.threat&&crewLead(q).ground&&!crewLead(q).swim){
+    q.port.dialog=q.port.afterFlight;q.port.afterFlight=null;crewClear(q);return;
+ }
  const c=q.port,p=c.log,h=crewLead(q);
  const on=g=>Math.abs(h.y-g.y)<2.931&&crewGap(h,g)<g.r&&h.ground&&!h.swim;
  if(q.t%24===1){

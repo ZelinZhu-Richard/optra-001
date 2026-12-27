@@ -65,13 +65,58 @@ function quireRoof(x,y,z,max){
  skipOneWay=prior;
  return d;
 }
+/* Bound the highest sheet under a horizontal disc. A ray through the
+   middle misses narrow chimneys and vertical folds. Each plane rises
+   by at most radius times its slope, capped at the highest corner.
+   A steep wall uses the top of its face. Includes the outer islands. */
+function quireSkyline(x,z,r){
+ let top=waterAt(x,z);
+ const plane=(ax,ay,az,nx,ny,nz,high)=>{
+    if(high<=top)return;
+    if(Math.abs(ny)<.014){top=high;return;}
+    const h=ay-(nx*(x-ax)+nz*(z-az))/ny;
+    top=Math.max(top,Math.min(high,h+r*Math.sqrt(nx*nx+nz*nz)/Math.abs(ny)));
+ };
+ const faces=list=>{
+    if(!list)return;
+    for(const i of list){
+       if(!groupOn[SG[i]]||SHI[i]<=top)continue;
+       const k=i*9;
+       if(Math.min(SX[k],SX[k+3],SX[k+6])>x+r||Math.max(SX[k],SX[k+3],SX[k+6])<x-r||
+          Math.min(SX[k+2],SX[k+5],SX[k+8])>z+r||Math.max(SX[k+2],SX[k+5],SX[k+8])<z-r)continue;
+       plane(SX[k],SX[k+1],SX[k+2],SNX[i],SNY[i],SNZ[i],SHI[i]);
+    }
+ };
+ const edge=(v,min)=>clamp(Math.floor((v+HALF)/CELL),0,N-1)+(min?-1:1);
+ const x0=Math.max(0,edge(x-r,true)),x1=Math.min(N-1,edge(x+r,false));
+ const z0=Math.max(0,edge(z-r,true)),z1=Math.min(N-1,edge(z+r,false));
+ if(Math.max(Math.abs(x),Math.abs(z))<HALF+r+CELL){
+    for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++){
+       const n=j*N+i;
+       for(let t=n*2;t<=n*2+1;t++){
+          const a=T_A[t],b=T_B[t],c=T_C[t];
+          const h=Math.max(VY[a],VY[b],VY[c]);
+          if(h<=top||Math.min(VX[a],VX[b],VX[c])>x+r||Math.max(VX[a],VX[b],VX[c])<x-r||
+             Math.min(VZ[a],VZ[b],VZ[c])>z+r||Math.max(VZ[a],VZ[b],VZ[c])<z-r)continue;
+          plane(VX[a],VY[a],VZ[a],T_NX[t],T_NY[t],T_NZ[t],h);
+       }
+       faces(solidCells[n]);
+    }
+ }
+ if(Math.max(Math.abs(x),Math.abs(z))>=HALF-r){
+    const highX=Math.floor((x+r)/SEA_CELL),highZ=Math.floor((z+r)/SEA_CELL);
+    for(let j=Math.floor((z-r)/SEA_CELL);j<=highZ;j++)for(let i=Math.floor((x-r)/SEA_CELL);i<=highX;i++)
+       faces(reefCells.get(reefKey(i,j))?.faces);
+ }
+ return top;
+}
 function quirePaper(link=false){
  const puff={};
  return {
    post:LAMP,ready:()=>!!STAT.done&&MAIL.every(m=>STAT.found.includes(m.id)),
    advance:link?quireAdvance:null,follow:link?quireFollow:null,
    radius:tideOpen()?TIDE_LIMIT:239,bed:groundAt,floor:quireFloor,water:waterAt,slope:slopeAt,clip:quireCast,
-   grip:hasRainGrip(),reserve:Math.max(1,P.max/100),
+   grip:hasRainGrip(),reserve:Math.max(1,P.max/100),skyline:quireSkyline,
    hand:quireHand,push:quireShoulder,roof:quireRoof,blocks:nearSurface,
    lift(x,y,z){return airAt(x,y,z,puff).y;},
    weather(at,out){

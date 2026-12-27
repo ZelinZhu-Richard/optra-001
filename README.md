@@ -6,10 +6,11 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-**On this branch** you can also take the ferry to Bellwater, switch between eight couriers, chase a post office that walks on the sea and bring a friend to [The Red Thread](#the-red-thread). Open [The Living Atlas](#the-living-atlas) for a moving map and a quick way into each part of the journey. The original competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+**On this branch** you can also take the ferry to Bellwater, switch between eight couriers, take [the Skylark](#the-skylark) over Mount Quire, chase a post office that walks on the sea and bring a friend to [The Red Thread](#the-red-thread). Open [The Living Atlas](#the-living-atlas) for a moving map and a quick way into each part of the journey. The original competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 | I want to… | Start here |
 | --- | --- |
+| Pilot a biplane | [The Skylark](#the-skylark) · Free flight, four races and three Night Mail jobs |
 | Play with a friend | [The Red Thread](#the-red-thread) · One screen, one or two players |
 | See the world in miniature | [The Living Atlas](#the-living-atlas) |
 | Cross the island | [Mount Quire](#play) · [The Reply](#the-reply) · [The Unsent](#the-unsent) |
@@ -21,7 +22,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Race a storm | [The Threadstorm](#the-threadstorm) · [The Rain Letters](#the-rain-letters) · [The Silk Runs](#the-silk-runs) |
 | Make something playable | [Living postcards](#living-postcards) · [The Cutting Room](#the-cutting-room) · [The Minute Mail](#the-minute-mail) · [Sample card](postcard.png) |
 
-The engineering notes cover [a ribbon that cuts in three dimensions](TECHNICAL.md#the-red-thread), [folding a scene into a book](TECHNICAL.md#the-living-atlas), [moving combat](TECHNICAL.md#the-walking-archive), [walking on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [sonar](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls).
+The engineering notes cover [air battles around a moving clockwork owl](TECHNICAL.md#the-skylark), [a ribbon that cuts in three dimensions](TECHNICAL.md#the-red-thread), [folding a scene into a book](TECHNICAL.md#the-living-atlas), [moving combat](TECHNICAL.md#the-walking-archive), [walking on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [sonar](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls).
 
 ## Play
 
@@ -42,6 +43,37 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Skylark
+
+![The Index opens four brass seals above the face of the Grand Press](flight.jpg)
+
+The last book in the post office has written an ending for everybody. Its pages unfold into a mechanical owl. Fly into the clockwork, tear off both clasps and take tomorrow back.
+
+**Start at the pier.** Choose **The Drowned Press → Skylark**, or load the game with `#skylark`. Pick **Night Mail → The Index** for the boss. You can take any of the eight couriers from the pilot guide. For a gentler start, try **The Pinwing Patrol**.
+
+**Start on foot.** From the main adventure, call the party with **H** on Mount Quire. In party play on either shore, press **G** on open ground or while gliding. The wing folds back into the letter when you press G again. Land on the roof you just flew over. On the main solo walk G still points at your marker.
+
+| In flight | Keyboard | Controller |
+| --- | --- | --- |
+| Unfold the plane or glide away | G | LT + RB |
+| Throttle and steer | W A S D | Left stick |
+| Climb, dive, roll | Space, K, Shift | A, Y, B |
+| Flight plan, toggle Follow | C, Tab | LT + LS, RS |
+| Hold fire, change target | J, X | X, LT |
+| Reflect an attack or return a page | F | LS |
+| Skill, burst, team seal | E, Q, R | RT, RB, LB |
+| Switch courier, call a partner | 1–4, Z | D-pad, current direction |
+
+**A first combination.** Hold J as Tuck to mark a moth with Ember. Change to Sen with 2 and use E to draw the flight together. When a hit lands, press Z to hand the controls to Tavi. Her dive can carry you through an attack. Set all four colours to charge the team seal. Pair the two couriers in each colour to make it Eightfold.
+
+**A library after dark.** Edda carries fifteen reading rooms past the city. Shoot the book thieves, then press F when a floating page turns gold. A perfect return repairs two dark rooms. Bring at least twelve lights home to earn the third stamp.
+
+**The last book.** The Index has two wing clasps, four rotating seals and a wax eye. Cross the beam before it fires, climb over the ring or roll. Reflected shots and changes of pilot strain the spine. Use your burst while it is broken.
+
+**Race your own ghost.** Choose **Fly & race**. Bellwater has The Lantern Run and The Thirteenth Hour. The Sea Wall and Roof of the World start on Mount Quire. The first gate starts the clock. Roll at the gold gates. Stamps stay earned across attempts, even when a later run is slower.
+
+**Hangar.** Three race stamps earn Kingfisher. Finish Edda’s escort for Lanternfish and defeat the owl for Midnight. Collect all nine Night Mail stamps across the three difficulties for Aurora. Try the nose, wing and tail views before choosing. All five designs fly the same way.
 
 ## The Red Thread
 

@@ -4726,3 +4726,215 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  #foNav{grid-template-columns:.87fr 1.34fr 1.16fr .97fr .97fr 1fr .77fr;grid-auto-flow:row}
  #foNav button{min-width:0;padding:0 1px;font-size:clamp(9px,2.91vw,13px);line-height:1.12;white-space:normal}
 }
+
+/* Skylark. Leave the central approach and both hands free. */
+#company.crCity #crActions [data-move=fly]{display:grid;place-items:center;position:fixed;inset:var(--padY) calc(var(--padX) + 144px) auto auto;--ab:39px;--hue:#8eeced;width:39px;height:39px;pointer-events:auto;background:#0c2035a6}
+#company.crCity #crActions [data-move=mount]:not([hidden])~[data-move=fly]{right:calc(var(--padX) + 192px)}
+#company.crCity #crActions [data-move=fly] svg{height:25px;width:25px;stroke-width:1.6;color:#d8fff8}
+#company.crCity #crActions [data-move=fly] kbd{bottom:-7px;right:-5px;height:16px;min-width:16px;padding:0 3px;font-size:10px}
+#company.crCity.crPad #crActions [data-move=fly] kbd{right:0;bottom:-10px;font-size:9px}
+#company.crCity #crActions [data-move=fly] small{display:none}
+#company.crCity.crTouch #crActions [data-move=mount]{right:calc(var(--padX) + 235px)}
+#company.crCity.crTouch #crActions [data-move=fly]{right:calc(var(--padX) + 235px)}
+#company.crCity.crTouch #crActions [data-move=mount]:not([hidden])~[data-move=fly]{right:calc(var(--padX) + 281px)}
+#company.crFlying #crActions [data-move=fly]{--hue:#ffe0a2}
+#company.crFlying #crActions [data-move=fly] svg{color:#ffe0a2}
+#company.crCity.crFlying #crActions [data-move=use]:not([hidden]){position:relative;display:grid;place-items:center;order:-1;inset:auto;width:var(--ab);height:var(--ab);padding:0;border-radius:50%;transform:none;--hue:#78ffff;border:none;gap:0}
+#company.crCity.crFlying #crActions [data-move=use] i{display:block}
+#company.crCity.crFlying #crActions [data-move=use] kbd{position:absolute;order:0;bottom:-7px;right:-5px}
+#company.crCity.crFlying #crActions [data-move=use] small{display:none}
+#company.crCity.crFlying #crActions [data-move=use] svg{width:calc(var(--ab)*.535);height:calc(var(--ab)*.535)}
+#company.crTouch.crCity.crFlying #crActions [data-move=use]:not([hidden]){position:absolute;right:94%;bottom:46%}
+#company.crTouch.crCity.crFlying #crActions [data-move=use] small{display:block;position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);color:#fff1ce;font-size:10px;padding:1px 4px;font-weight:500;background:#0f2238e3}
+#company.crFlying #crPrompt{max-width:70vw;bottom:19%;pointer-events:none}
+#company.crFlying.crTouch #crPrompt{max-width:51%;bottom:auto;top:23%;font-size:12px}
+@media(max-width:720px){
+ #company.crCity.crTouch #crActions [data-move=mount],
+ #company.crCity.crTouch #crActions [data-move=fly]{inset:calc(50% - 24px) auto auto var(--padX)}
+ #company.crCity.crTouch #crActions [data-move=mount]:not([hidden])~[data-move=fly]{inset:calc(50% - 71px) auto auto var(--padX)}
+}
+@media(max-width:540px){
+ #company.crCity:not(.crTouch) #crActions [data-move=mount],
+ #company.crCity:not(.crTouch) #crActions [data-move=fly]{inset:calc(50% - 24px) auto auto var(--padX)}
+ #company.crCity:not(.crTouch) #crActions [data-move=mount]:not([hidden])~[data-move=fly]{inset:calc(50% - 71px) auto auto var(--padX)}
+ #company.crFlying #crPrompt{max-width:66%;top:24%;bottom:auto}
+}
+
+#company .crFlyDoor{display:flex;align-items:center;justify-content:center;gap:8px;height:41px;padding:0 16px;border-radius:30px;background:#103140d9;color:#bff8ef;border:1px solid #9addd778;font-size:14px;font-weight:600}
+#company .crFlyDoor:hover{background:#225574}
+#company .crFlyDoor svg,#company .crFlyIn svg{height:21px;width:21px}
+#company .crAway .crFlyIn{color:#a9fff2}
+#company[data-part=airmail] #crShade{background:linear-gradient(91deg,#0a1b30fc,#0d2139e6 23%,#12314dad 39%,transparent 60%),linear-gradient(#06112469,transparent 23%,transparent 65%,#0b223358)}
+#company[data-part=airmail] #crPage{gap:clamp(6px,1.68vh,22px)}
+#company .crFlyName{display:flex;align-items:center;gap:8px;color:#ffedc1;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+#company .crAirLetter{width:clamp(311px,41vw,559px);padding-left:2.1vw;text-align:left}
+#company .crAirLetter h1{font:600 clamp(51px,min(6.87vw,11vh),108px)/1.04 var(--serif);letter-spacing:-.049em;margin:2.5vh 0 .25em}
+#company .crAirLetter h1 i{color:#ffdc91;font-size:.643em;font-weight:500;letter-spacing:-.04em}
+#company .crAirLetter>p{font:italic 500 clamp(17px,min(1.773vw,3.15vh),28px)/1.39 var(--serif);max-width:25em;color:#fff3d8;margin:0}
+#company .crAirPilot{display:flex;align-items:center;gap:12px;margin:3.213vh auto 2vh;border-block:var(--crRule);padding:1.787vh 0}
+#company .crAirPilot>div:last-child{margin-left:auto;text-align:right}
+#company .crAirPilot small,#company .crAirPilot b{display:block}
+#company .crAirPilot small{font-size:11px;letter-spacing:.09em;color:#9ee4de;text-transform:uppercase;margin-bottom:4px}
+#company .crAirPilot b{font:600 clamp(17px,2.7vh,24px)/1.05 var(--serif);color:#fff6de}
+#company .crAirKeys{margin:0 0 3vh;display:grid;gap:1.1vh}
+#company .crAirKeys div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:clamp(13px,1.944vh,17px)}
+#company .crAirKeys dt{color:#ffdb9a;min-width:42px;font-weight:700}
+#company .crAirKeys dd{margin:0}
+#company .crAirNote{display:block;margin-top:14px;font-size:13px;font-weight:500;line-height:1.49;color:#d7e6ed}
+#company .crAirLetter .crMain{width:100%}
+#company .crAirLock{display:flex;gap:10px;align-items:center;padding:12px 18px;font-weight:600;border:1px solid #f8de9a80;border-radius:5px}
+#company.crVertical[data-part=airmail] #crShade{background:linear-gradient(#092237a1,transparent 14%,transparent 26%,#0a22399e 35%,#0b2036f7 45%,#0c2034 81%)}
+#company.crVertical .crAirLetter{position:absolute;inset:35% var(--crL) var(--crB);width:auto;display:block;margin:0;padding:2vh 4vw}
+#company.crVertical .crAirLetter h1{font-size:clamp(37px,min(11vw,6.612vh),72px);margin:1.387vh 0 .163em}
+#company.crVertical .crAirLetter>p{font-size:clamp(15px,2.172vh,22px)}
+#company.crVertical .crAirPilot{margin:1.53vh 0;padding:1.11vh 0}
+#company.crVertical .crAirKeys{margin-bottom:2vh;gap:.61vh}
+#company.crVertical .crAirLetter .crMain{max-width:420px}
+@media(max-width:802px){
+ #company .crFlyDoor{width:41px;padding:0}
+ #company .crFlyDoor span{display:none}
+}
+@media(max-height:520px){
+ #company .crAirLetter{margin-top:0}
+ #company .crAirLetter h1{font-size:40px}
+ #company .crAirLetter>p,#company .crAirNote{display:none}
+ #company .crAirPilot{padding:4px 0}
+ #company .crAirPilot .crFace{height:31px;width:31px}
+ #company .crAirLetter .crMain{height:40px}
+}
+
+#company.crFlying #crActions [data-move=ride]{display:grid;place-items:center;position:fixed;inset:var(--padY) calc(var(--padX) + 192px) auto auto;--ab:39px;width:39px;height:39px;--hue:#91e9dc;pointer-events:auto;background:#0c2035a6}
+#company.crFlying #crActions [data-move=ride] svg{width:21px;height:21px}
+#company.crFlying #crActions [data-move=ride] small{display:none}
+#company.crFlying #crActions [data-move=ride] kbd{bottom:-7px;right:-5px;height:16px;min-width:16px;padding:0 3px;font-size:10px}
+#company.crFlying.crPad #crActions [data-move=ride] kbd{right:0;bottom:-10px;font-size:9px}
+#company.crFlying.crTouch #crActions [data-move=ride]{inset:var(--padY) calc(var(--padX) + 281px) auto auto}
+@media(max-width:720px){
+ #company.crFlying.crTouch #crActions [data-move=ride]{inset:calc(50% - 71px) auto auto var(--padX)}
+}
+@media(max-width:540px){
+ #company.crFlying #crActions [data-move=ride]{inset:calc(50% - 71px) auto auto var(--padX)}
+}
+
+#company .crAirLetter h1{font-size:clamp(47px,min(6.75vw,9vh),108px);margin:1.5vh 0 .166em}
+#company .crAirLetter>p{font-size:clamp(16px,min(1.725vw,2.876vh),27px)}
+#company .crAirPilot{padding:1.17vh 0;margin:1.87vh 0}
+#company .crAirKeys{grid-template-columns:1fr 1fr;gap:8px 18px;margin:0 0 2.378vh}
+#company .crAirKeys div{display:grid;gap:1px;grid-template-columns:1fr;font-size:clamp(12px,1.736vh,16px)}
+#company .crAirRoutes{display:grid;gap:5px;margin:0 0 1.83vh}
+#company .crAirRoute{display:flex;width:100%;justify-content:flex-start;gap:9px;min-height:clamp(32px,5.1vh,51px);font-size:clamp(13px,min(1.554vw,2.38vh),18px);text-align:left;padding:6px 13px;border-radius:4px;background:#11293e8a;border:1px solid #cfedf625}
+#company .crAirRoute b{font-weight:600}
+#company .crAirRoute small{display:inline;margin-left:auto;white-space:nowrap;font:500 clamp(11px,1.55vh,14px)/1 Body;color:#afe8f0}
+#company .crAirRoute .crSeals{display:flex;gap:4px;margin:0}
+#company .crAirRoute .crSeals i{width:7px;height:7px}
+#company .crAirRoute svg{height:17px;width:17px}
+#company .crAirRoute.crSelected{color:#ffe8b6;border-color:#fcd988bc;background:#294454bd}
+#company .crAirRoute:hover{background:#395f71cb}
+#company .crAirGoals{display:grid;align-items:center;grid-template-columns:auto 1fr;gap:5px 9px;font-size:clamp(12px,1.836vh,16px)}
+#company .crAirGoals small{color:#ffdb91}
+#company .crAirTune{display:flex;align-items:center;gap:15px;margin:1.231vh 0 1.874vh}
+#company .crAirTune button{display:flex;gap:6px;color:#a9f9f0;font-size:clamp(12px,1.731vh,16px);font-weight:600;min-height:26px}
+#company .crAirTune svg{width:15px;height:15px}
+#company .crAirTune button[aria-pressed=false]{color:#d7d7cb}
+#company .crAirTune button:hover{text-decoration:underline}
+#company .crAirLetter .crMain{height:clamp(44px,6.8vh,67px)}
+@media(max-width:880px){
+ #company:not(.crVertical) .crAirRoute{padding-inline:9px}
+ #company .crAirRoute .crSeals{display:none}
+}
+#company.crVertical .crAirLetter h1{font-size:clamp(35px,min(11vw,5.27vh),66px);margin:.657vh 0}
+#company.crVertical .crAirPilot{border:0;padding:0;margin:1.29vh 0}
+#company.crVertical .crAirPilot .crFace{width:34px;height:34px}
+#company.crVertical .crAirPilot b{font-size:17px}
+#company.crVertical .crAirKeys{gap:4px 16px;margin-bottom:1.688vh}
+#company.crVertical .crAirRoutes{gap:5px;margin:0 0 1.471vh}
+#company.crVertical .crAirRoute{height:clamp(35px,4.641vh,47px);min-height:35px;padding:5px 11px;font-size:14px}
+#company.crVertical .crAirLetter .crMain{height:clamp(43px,5.71vh,61px)}
+@media(max-height:731px){
+ #company .crAirLetter>p,#company .crAirNote{display:none}
+ #company .crAirPilot small{display:none}
+ #company .crAirPilot .crFace{height:32px;width:32px}
+ #company .crAirPilot{margin:1.338vh auto;padding:1.121vh 0}
+}
+@media(max-height:540px){
+ #company .crAirLetter .crCap,#company .crAirPilot{display:none}
+ #company .crAirLetter h1{font-size:34px}
+ #company .crAirRoutes{gap:3px}
+ #company .crAirRoute{min-height:29px;padding-block:3px}
+}
+
+#company .crAirTabs{display:flex;align-items:center;gap:20px}
+#company .crAirTabs button{display:flex;gap:7px;align-items:center;padding:7px 1px;font-size:clamp(13px,1.81vh,18px);font-weight:600;color:#bbe1e7;border-bottom:2px solid transparent}
+#company .crAirTabs button svg{height:17px;width:17px}
+#company .crAirTabs button[aria-pressed=true]{color:#ffdf9c;border-color:currentColor}
+#company .crAirTabs button:hover{color:#fff4d6}
+#company .crAirRoute .crSkyOrder{color:#f9d797;font:600 12px Body}
+#company .crFlightBrief .crAirGoals small{font-size:.93em;font-weight:600}
+#company .crFlightBrief .crAirTune{gap:clamp(10px,1.351vw,17px);flex-wrap:wrap;row-gap:5px}
+#company .crAirSeats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#company .crAirWho{display:flex;justify-content:center;align-items:center;gap:6px;flex-direction:column;color:#fff9dc;border-radius:5px;padding:7px 2px;background:#08213988;font:600 clamp(12px,1.71vh,16px) Body}
+#company .crAirWho .crFace{width:clamp(31px,5.38vh,62px);height:clamp(31px,5.38vh,62px)}
+#company .crAirWho:hover{background-color:#3c6974}
+#company .crAirWho[aria-pressed=true]{box-shadow:inset 0 0 0 1px #fcdc97;background:#335066;color:#ffdc91}
+#company .crAirCodex h1{font-size:clamp(35px,min(4.633vw,6.344vh),79px)}
+#company .crAirCodex>p{display:block;font-size:clamp(16px,min(1.651vw,2.246vh),22px)}
+#company .crAirCodex .crAirKeys{margin:1.597vh 0}
+#company .crAirCodex p.crAirTip{font:500 clamp(13px,1.711vh,17px)/1.42 Body;color:#dfebf5;margin-bottom:8px}
+#company .crAirCodex .crAirTip b{color:#ffce88}
+#company .crAirCodex .crCap{display:block;color:#ffe5ab;line-height:1.376;margin:2.113vh 0 1vh}
+#company .crAirCodex .crMain{margin-top:1.691vh}
+#company.crVertical .crAirCodex{top:19%}
+#company.crVertical .crAirCodex:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0c2336ef 51%,transparent)}
+@media(max-height:650px),(max-width:530px){
+ #company .crAirTabs{gap:15px}
+ #company .crAirTabs button{font-size:13px;padding:5px 1px}
+ #company .crAirTune button{font-size:12px}
+ #company .crAirWho{padding:4px 2px}
+ #company .crAirCodex p.crAirTip{font-size:13px}
+}
+
+#company .crFlyName svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6}
+#company .crAirRoute .crSeals i{box-sizing:border-box;border:1px solid #ffe09585;transform:rotate(45deg)}
+#company .crAirRoute .crSeals i.gold{border-color:#ffedb4}
+#company .crFlightBrief .crAirGoals{column-gap:15px}
+
+/* The plane has one hull. Its four seats show pilot, key and energy. */
+#company.crFlying #crSquad .crInfo i{display:none}
+@media(min-width:732px) and (min-height:538px) and (max-width:1220px){
+ #company.crFlying #crSquad{--cs:clamp(37px,4.63vw,49px);gap:clamp(14px,3.3vh,30px)}
+ #company.crFlying #crSquad>button{gap:3px}
+ #company.crFlying #crSquad>button:before{display:none}
+ #company.crFlying #crSquad .crInfo{position:absolute;bottom:-14px;right:0;width:calc(var(--cs) + 6px);min-width:0;text-align:center;padding:0;line-height:12px}
+ #company.crFlying #crSquad .crInfo b{font-size:12px}
+ #company.crFlying #crSquad .crHalo>i{width:17px;height:17px}
+ #company.crFlying #crSquad .crHalo>i svg{width:11px;height:11px}
+}
+
+#company .crAirTabs{gap:clamp(10px,1.751vw,26px);white-space:nowrap}
+#company .crAirTabs button{gap:5px}
+#company .crHangar h1{font-size:clamp(43px,min(6.13vw,8.451vh),96px);margin:1vh 0 1.591vh}
+#company .crHangar>p{max-width:420px;font-size:clamp(17px,min(1.832vw,2.772vh),26px)}
+#company .crDyes{display:grid;gap:5px;margin:clamp(9px,2.131vh,20px) 0}
+#company .crAirPaint{border:1px solid #d5f3ff38;border-radius:5px;background:#0d263ca3;display:flex;align-items:center;gap:13px;padding:clamp(7px,1.307vh,16px) 14px;justify-content:flex-start;min-height:40px;color:#fffbea}
+#company .crAirPaint>span{display:flex;overflow:hidden;border:1px solid #ffebcead;border-radius:2px;width:43px;height:20px;transform:skew(-17deg);box-shadow:0 1px 6px #0307173d}
+#company .crAirPaint i{width:23%}
+#company .crAirPaint i:first-child{width:54%}
+#company .crAirPaint small{margin-left:auto;font-size:13px;font-weight:550;opacity:.86}
+#company .crAirPaint[aria-pressed=true]{background:linear-gradient(95deg,#ffe098,#fff3ca);color:#21223b;border-color:#fff3ca}
+#company .crAirPaint[aria-pressed=true] span{border-color:#57332651}
+#company .crAirPaint:not([aria-pressed=true]):hover{background:#1c4358a8;border-color:#b4edea9c}
+#company .crAirViews{display:flex;gap:14px;justify-content:flex-start;align-items:center}
+#company .crAirViews button{padding:7px 14px;font-size:14px;color:#f8fffe;border:1px solid #f9eff831;border-radius:30px;font-weight:550}
+#company .crAirViews button[aria-pressed=true]{border-color:#ffe5a1;color:#ffd681;background:#ffdfa81f}
+#company .crDyeCaption{font-size:clamp(13px,1.892vh,18px);line-height:1.34;color:#ddf6f6;margin:1.773vh 0}
+@media(max-width:1048px){
+ #company .crAirTabs button{font-size:13px}
+}
+@media(max-width:868px),(max-height:620px){
+ #company .crAirTabs button svg{display:none}
+ #company .crAirTabs{gap:clamp(12px,4.871vw,22px)}
+ #company .crHangar .crCap{font-size:12px}
+ #company .crAirPaint{font-size:14px;min-height:36px;padding:6px 10px}
+ #company .crAirViews button{font-size:13px;padding:6px 10px}
+ #company .crDyeCaption{margin:9px 0;color:#ffe6bb}
+}

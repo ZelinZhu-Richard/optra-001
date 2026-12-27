@@ -11,7 +11,7 @@ function crewEntry(x){
 function crewReadRecord(raw={}){
  const bestRows=x=>crewArray(x,3,crewEntry);
  const pages=crewArray(raw?.pages,CREW_PAGE.length,bestRows);
- const book={edition:1,thread:crewThreadBook(raw?.thread),hart:crewHartBook(raw?.hart),port:crewPortRead(raw?.port),pages,practice:crewArray(raw?.practice,CREW_LABS.length,n=>crewNat(n,7)),front:crewNat(raw?.front,3),arms:[0,0,0,0],
+ const book={edition:1,air:crewAirBook(raw?.air),thread:crewThreadBook(raw?.thread),hart:crewHartBook(raw?.hart),port:crewPortRead(raw?.port),pages,practice:crewArray(raw?.practice,CREW_LABS.length,n=>crewNat(n,7)),front:crewNat(raw?.front,3),arms:[0,0,0,0],
     hand:crewNat(raw?.hand,15),otherArms:[0,0,0,0],
     level:raw?.level===0?0:raw?.level===2?2:1,
     endless:crewArray(raw?.endless,3,x=>crewNat(x)),daily:[],seen:crewNat(raw?.seen,255),
@@ -131,6 +131,7 @@ function crewJoinBooks(local,traveller){
     }
  };
  a.seen|=b.seen;
+ crewAirJoin(a.air,b.air);
  for(let i=0;i<2;i++){
     combine(a.hart.rows[i],b.hart.rows[i]);
     combine(a.thread.rows[i],b.thread.rows[i]);

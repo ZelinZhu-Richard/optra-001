@@ -83,6 +83,7 @@ function crewCutView(v,q,a,lens,aspect,m,u){
 }
 function crewFollow(v,q,dt,aspect,opt={}){
  const a=crewLead(q),camera=v.cam,e=v.eye||(v.eye=crewLens(a));
+ if(q.plane)return crewWingLens(v,q,dt,aspect,opt);
  if(q.thread)return crewPairLens(v,q,dt,aspect,opt);
  if(q.archive){
     const turn=q.archive.bearing;
@@ -194,6 +195,7 @@ function crewSightline(v,q,a=crewLead(q)){
  if(v.dawn)v.dawn.aperture.w=0;
  const center=crewV(a.x,a.y+a.height*.518+(q.stag?.on?1.894:0),a.z).applyMatrix4(v.cam.matrixWorldInverse);
  const z=Math.max(.1,-center.z);
+ if(v.index?.mesh.visible)v.index.aperture.set(center.x/z,center.y/z,z,v.eye.indexCut?0:3.612);
  if(v.stone?.userData.u.sight){
     v.stone.userData.u.sight.value.set(center.x/z,center.y/z,z,Math.min(1.167,a.height*.583));
     for(const r of v.folk||[])if(r?.mesh.visible)r.aperture.set(center.x/z,center.y/z,z,.849);

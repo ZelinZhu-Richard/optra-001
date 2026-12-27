@@ -12,6 +12,67 @@ function crewCommand(action){
  if(d.q?.carbon&&crewCarbonCommand(d,word,n))return;
  if(crewPortCommand(d,word,n))return;
  switch(word){
+    case 'airmail':crewAirDesk(d);return;
+    case 'route':
+       if(card!=='airmail'||n<0||n>2)return;
+       d.airPlan=n?(d.q?.carbon?2:0)+n-1:-1;refresh();return;
+    case 'night':
+       if(card!=='airmail')return;
+       if(CREW_NIGHT_JOBS[n])d.airPlan=CREW_NIGHT_INDEX+n;
+       else d.airPlan=d.q?.plane?.sky.mission?CREW_NIGHT_INDEX+d.q.plane.sky.mission.id:crewFirstNight(b);
+       refresh();return;
+    case 'logbook':
+       if(card==='airmail'){d.airPlan=d.q?.plane?.race?.id??-1;refresh();}
+       return;
+    case 'hangar':
+       if(card==='airmail'){
+          d.airDye=b.air.paint;d.airLens=0;d.dirty=true;
+          refresh('dye-'+d.airDye);
+       }
+       return;
+    case 'dye':
+       if(card==='airmail'&&d.airDye!=null&&CREW_LIVERIES[n]){
+          d.view.samplePaint=d.airDye=n;d.dirty=true;refresh();
+       }
+       return;
+    case 'lookair':
+       if(card==='airmail'&&d.airDye!=null&&d.airShow&&[0,1,2].includes(n)){
+          d.airLens=n;d.dirty=true;refresh();
+       }
+       return;
+    case 'wearair':
+       if(card==='airmail'&&d.airDye!=null&&crewLiveryApply(b,d.airDye)){
+          if(d.airShow)d.airShow.book.air.paint=d.airDye;
+          if(d.q?.book?.air)d.q.book.air.paint=d.airDye;
+          crewStore(d);crewAirClose(d);
+       }
+       return;
+    case 'flightguide':
+       if(card==='airmail'){d.airManual=crewRole(crewLead(d.airShow||d.q));refresh('pilotread-'+d.airManual);}
+       return;
+    case 'pilotread':
+       if(card==='airmail'&&CREW_AIR_GUNS[n]){d.airManual=n;crewInspectPilot(d,n);refresh();}
+       return;
+    case 'flywith':
+       if(card==='airmail'&&d.airShow&&d.airManual!=null){
+          d.airChosen=d.airManual;d.airManual=null;refresh('depart');
+       }
+       return;
+    case 'restartair':crewAirDepart(d,true);return;
+    case 'airguide':
+       if(card==='airmail'){d.airGuide=!d.airGuide;refresh();}
+       return;
+    case 'echoair':
+       if(card==='airmail'){
+          b.air.show=!b.air.show;
+          if(d.q?.plane?.race){
+             const r=d.q.plane.race,old=b.air.roads[r.id];
+             r.reel=b.air.show&&!r.done?crewWingDecode(old.strip,old.best):null;
+          }
+          crewStore(d);refresh();
+       }
+       return;
+    case 'depart':crewAirDepart(d);return;
     case 'back':crewMenuBack(d);return;
     case 'skip':crewReadNext(d,true);return;
     case 'read':crewReadNext(d);return;

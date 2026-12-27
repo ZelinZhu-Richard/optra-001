@@ -5,13 +5,13 @@ import {crewBoot} from './crew-core.mjs';
 const C=crewBoot(),K=C.CREW_KEY;
 const code=['86_company_clock','86_company_input','86_company_pads'].map(f=>fs.readFileSync(new URL('../src/'+f+'.js',import.meta.url),'utf8')).join('\n');
 
-function stage(pad=null,duet=false){
+function stage(pad=null,duet=false,flight=false){
  let now=0,previous=0;
  const tape=[],handlers={};
  const node={classList:{add(){},remove(){}},style:{},querySelectorAll(){return [];},
     firstElementChild:{firstElementChild:{style:{removeProperty(){}}}},
     setPointerCapture(){},addEventListener:(id,f)=>{handlers[id]=f;}};
- const q=C.crewNew({hand:15,pos:{z:2.35},foes:[['dummy',0,0]]});
+ const q=flight?C.crewPortBegin(C.crewReadRecord({port:{visited:true}})):C.crewNew({hand:15,pos:{z:2.35},foes:[['dummy',0,0]]});
  if(duet)C.crewThreadJoin(q,1,true);
  const d={q,part:'play',carry:0,view:{eye:{yaw:0,pitch:0}}};
  const deps={mode:'company',companyDesk:d,CREW_KEY:K,CREW_TAGS:C.CREW_TAGS,
@@ -21,6 +21,7 @@ function stage(pad=null,duet=false){
     padAim:x=>x,crewPan(){},innerWidth:960,innerHeight:540,clamp:(x,a,b)=>Math.max(a,Math.min(x,b))};
  const padSource=fs.readFileSync(new URL('../src/88_controller.js',import.meta.url),'utf8');
  const base=new Function(padSource+'\nreturn {freshPad,padFrame,PAD}')();
+ if(flight)Object.assign(deps,base,{crewEntrance:()=>false});
  if(duet)Object.assign(deps,base,{crewRest:d=>{d.part='rest';a.crewDropHands(d);},crewSay:()=>{}});
  const a=new Function(...Object.keys(deps),code+'\nreturn {crewHandle,crewKeyDown,crewKeyUp,crewPadFrame,crewDriveClock,crewDropHands,crewDuoPads}')(...Object.values(deps));
  d.controls=a.crewHandle();
@@ -38,7 +39,7 @@ function stage(pad=null,duet=false){
  function frame(end){
     now=end;a.crewDriveClock(d,q,Math.min(.1,(now-previous)*.001));previous=now;
  }
- return {q,d,tape,key,pointer,frame,reset:()=>a.crewDropHands(d),
+ return {q,d,tape,key,pointer,frame,PAD:base.PAD,reset:()=>a.crewDropHands(d),
     pad:f=>a.crewPadFrame(f,.01,false),pads:(t,devices)=>{now=t;a.crewDuoPads(d,devices,t);}};
 }
 test('a punch and a handoff 75 ms apart earn the same duet at 10, 20, 30, 60 and 120 fps',()=>{
@@ -215,4 +216,27 @@ test('touching both portrait columns trades partners independently, with no stal
  assert.equal(s.d.controls.fingers.size,0);
  assert.equal(C.crewRole(C.crewThreadPlayer(q,0)),0);
  assert.equal(C.crewRole(C.crewThreadPlayer(q,1)),1);
+});
+
+test('Skylark has equivalent keyboard, touch and controller entries and preserves the other chords',()=>{
+ for(const scheme of ['keyboard','touch','pad']){
+    const {q,tape,frame,key,pointer,pad,PAD}=stage(scheme==='pad'?{sx:0,sy:0,held:0}:null,false,true);
+    function move(t,name,code,button){
+       if(scheme==='keyboard'){key(t,code);key(t+4,code,false);}
+       else if(scheme==='touch'){pointer(t,'pointerdown',3,name);pointer(t+4,'pointerup',3,name);}
+       else pad({tap:button,held:PAD.lt|button});
+    }
+    move(1,'fly','KeyG',PAD.rb);
+    frame(30);
+    assert.ok(q.plane,scheme);
+    assert.equal(tape.reduce((a,b)=>a|b.tap,0),K.fly);
+    frame(130);frame(230);frame(330);
+    move(335,'ride','KeyC',PAD.ls);
+    frame(354);
+    assert.ok(q.airOrders);
+    assert.ok(tape.some(r=>r.tap===K.ride));
+    move(360,'fly','KeyG',PAD.rb);
+    frame(389);
+    assert.ok(!q.plane&&C.crewLead(q).glide);
+ }
 });

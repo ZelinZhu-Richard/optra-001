@@ -229,7 +229,7 @@ function crewPose(r,a,time,options={}){
  const pace=Math.sin(a.stride),breath=Math.sin(time*2.674+i);
  const impact=ss(0,9,a.flash),fallen=a.hp<=0?ss(0,24,a.fallen):0;
  const v={size:S,breath,pace,run,dirx,dirz,impact,avoid,action,leap,time,relax,floor:options.floor};
- r.mesh.position.set(a.x,a.y,a.z);r.root.rotation.y=a.yaw;
+ r.mesh.position.set(a.x,a.y,a.z);r.root.rotation.set(0,a.yaw,0,'YXZ');
  const rw=b?.arc?.alpha||0,lw=l?.arc?.alpha||0,both=Math.min(rw,lw);
  const pivot=(rw*Math.sin(b?.swing||0)+lw*Math.sin(l?.swing||0))/Math.max(1,rw+lw);
  const twist=lead?.arc?-pivot*(old?.83:.874):role===1?-1.032:old?-.417:-.302;

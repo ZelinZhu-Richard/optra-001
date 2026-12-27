@@ -94,7 +94,7 @@ function crewFloaters(d,q,u){
  if(cut>.911)return;
  c.save();c.globalAlpha=1-cut;
  const nearby=[];
- for(const o of q.foes)if(o.hp>0&&!o.gone&&!o.asleep&&crewGap(o,crewLead(q))<45)crewFoeUI(d.view,q,u,o);
+ if(!q.plane)for(const o of q.foes)if(o.hp>0&&!o.gone&&!o.asleep&&crewGap(o,crewLead(q))<45)crewFoeUI(d.view,q,u,o);
  for(let i=feed.length-1;i>=Math.max(0,feed.length-48);i--){
     const e=feed[i],name=e.type,big=!!e.big;
     const t=(q.real-e.at)/(big?113:e.hard?89:e.passive?61:73);

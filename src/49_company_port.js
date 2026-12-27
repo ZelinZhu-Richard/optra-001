@@ -42,14 +42,14 @@ function crewPortResume(f,p){
  }
  return crewHarborPlace(p.home);
 }
-function crewPortBegin(book=crewReadRecord(),land=-1){
+function crewPortBegin(book=crewReadRecord(),land=-1,ferry=false){
  const p=book.port;
  const qClock=p.clock;
  const f=crewBellwater({clock:qClock});
  if(Number.isInteger(land)&&land>=0&&land<f.stops.length&&crewBit(p.bells,land)){
     p.home=land;p.mark=null;
  }
- const pos=crewPortResume(f,p);
+ const pos=ferry?crewHarborPlace(0):crewPortResume(f,p);
  const q=crewNew({field:f,clock:qClock,book,pos,stage:'field',level:book.level,front:p.visited?p.lead:book.front});
  q.weather=37984;
  q.playlist={type:'city',title:'Bellwater',id:0};

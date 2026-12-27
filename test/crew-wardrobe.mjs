@@ -15,12 +15,12 @@ function menu(book,device=0){
     crewChange:(d,part)=>{d.part=part;}};
  const city=src('86_company_city'),buttons=src('86_company_buttons');
  const keys=src('83_company_hud');
- const code=['83_company_art','83_company_aster','83_company_archive','83_company_saddle','83_company_thread','86_company_thread','83_company_menu','83_company_guide','83_company_mail'].map(src)
+ const code=['83_company_art','83_company_airmail','83_company_airpost','86_company_air','83_company_skylark','83_company_aster','83_company_archive','83_company_saddle','83_company_thread','86_company_thread','83_company_menu','83_company_guide','83_company_mail'].map(src)
     .concat(keys.slice(0,keys.indexOf('function crewInstallHUD(')),city.slice(city.indexOf('function crewPortCommand('),city.indexOf('addEventListener(')),
        city.slice(city.indexOf('function crewRefit('),city.indexOf('function crewPortLaundry(')),
        buttons.slice(0,buttons.indexOf("$('crPage').addEventListener("))).join('\n');
  const api=new Function(...Object.keys(deps),'"use strict";\n'+code+
-    '\nreturn {do:crewCommand,pair:crewThreadCard,start:crewThreadCast,read:crewThreadKeys,finish:crewThreadResult,ride:crewSaddleCard,arts:crewSaddleArsenal,hub:crewHubCard,intro:crewIntroCard,rest:crewRestCard,ward:crewRosterCard,guide:crewGuideCard,book:crewPagesCard,result:crewResultCard,mail:crewMailCard,practice:crewPracticeCard};')(...Object.values(deps));
+    '\nreturn {air:crewAirSheet,airClose:crewAirClose,do:crewCommand,pair:crewThreadCard,start:crewThreadCast,read:crewThreadKeys,finish:crewThreadResult,ride:crewSaddleCard,arts:crewSaddleArsenal,hub:crewHubCard,intro:crewIntroCard,rest:crewRestCard,ward:crewRosterCard,guide:crewGuideCard,book:crewPagesCard,result:crewResultCard,mail:crewMailCard,practice:crewPracticeCard};')(...Object.values(deps));
  return {d,api};
 }
 test('the wardrobe, move guide and partner page name all eight couriers on each control scheme',()=>{
@@ -178,4 +178,79 @@ test('Needle Point choices dispatch the right couriers, control guide, difficult
     assert.match(api.pair(d),/0:40/);
     assert.deepEqual([book.level,book.front,book.hand],before);
  }
+});
+
+test('the same air desk explains takeoff and flight for each control scheme on the city pause screen',()=>{
+ for(const [i,guide] of ['Space / K','A / Y','Climb / Dive'].entries()){
+    const {d,api}=menu(C.crewReadRecord({port:{visited:true}}),i);
+    assert.match(api.hub(d),/Fly the Skylark/);
+    d.q=C.crewPortBegin(d.book);d.part='rest';
+    assert.ok(api.rest(d).includes('Fly the Skylark'));
+    d.part='airmail';
+    assert.ok(api.air(d).includes(guide)&&api.air(d).includes('Take off'));
+    assert.ok(C.crewFlightBegin(d.q));
+    assert.ok(api.air(d).includes('Resume flight'));
+    assert.match(api.rest(d),/Flight plan/);
+    api.do('night');assert.match(api.air(d),/Start patrol/);
+    api.do('night-1');assert.match(api.air(d),/Fly escort/);
+    api.do('flightguide');
+    const role=C.crewRole(C.crewLead(d.q));
+    for(const [i,gun] of C.CREW_AIR_GUNS.entries()){
+       api.do('pilotread-'+i);
+       const guide=api.air(d);
+       for(const key of ['name','action','finale'])assert.ok(guide.includes(gun[key]));
+       assert.equal(C.crewRole(C.crewLead(d.q)),role);
+       assert.ok(guide.includes('Return to flight plan'));
+    }
+ }
+});
+
+test('hangar previews respect lock conditions and preserve a held flight and pilot',()=>{
+ for(const mode of [0,1,2]){
+    const book=C.crewReadRecord({port:{visited:true}});
+    const {d,api}=menu(book,mode);
+    d.part='airmail';d.q=C.crewPortBegin(book);
+    C.crewFlightBegin(d.q);C.crewNightBegin(d.q,2);
+    const f=d.q.plane;
+    api.do('night-2');assert.match(api.air(d),/Challenge the Index|Resume fight/);
+    const text=api.air(d),lead=C.crewLead(d.q);
+    assert.ok(text.includes('Hangar'));
+    const before=JSON.stringify(d.q.book),age=f.age;
+    api.do('hangar');
+    for(let i=1;i<5;i++){
+       api.do('dye-'+i);api.do('wearair');
+       assert.equal(d.view.samplePaint,i);
+       assert.equal(d.airDye,i);
+       assert.match(api.air(d),new RegExp(C.CREW_LIVERIES[i].title));
+       assert.ok(api.air(d).includes(C.CREW_LIVERIES[i].goal));
+       assert.equal(d.saved,undefined);
+    }
+    api.airClose(d);
+    assert.equal(d.view.samplePaint,null);
+    assert.equal(api.air(d),text);
+    assert.equal(JSON.stringify(d.q.book),before);
+    const record={clears:1,flags:1,best:2902};
+    Object.assign(book.air.night[2][1],record);
+    api.do('hangar');api.do('dye-3');
+    assert.ok(api.air(d).includes('Fit Midnight'));
+    api.do('wearair');
+    assert.equal(d.saved.air.paint,3);
+    assert.equal(d.q.book.air.paint,3);
+    assert.equal(d.q.plane,f);assert.equal(f.age,age);
+    assert.equal(C.crewLead(d.q),lead);
+    assert.equal(d.airDye,null);assert.equal(d.view.samplePaint,null);
+    assert.equal(d.airPlan,C.CREW_NIGHT_INDEX+2);
+ }
+});
+test('a preview at the pier can be rotated and discarded without painting the stored plane',()=>{
+ const book=C.crewReadRecord({});
+ const {d,api}=menu(book);
+ d.part='airmail';d.airShow=C.crewAirArrival(C.crewReadRecord(book));
+ api.do('hangar');api.do('dye-4');api.do('lookair-2');
+ assert.equal(d.airLens,2);
+ assert.equal(d.view.samplePaint,4);
+ api.airClose(d);
+ assert.equal(d.view.samplePaint,null);
+ assert.equal(d.airShow.book.air.paint,0);
+ assert.equal(d.book.air.paint,0);
 });

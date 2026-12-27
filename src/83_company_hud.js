@@ -1,10 +1,10 @@
 /* Vital information remains in real controls. Ink in world space
    can slide behind them and disappear without moving a button. */
-const crewActions=['cut','heavy','jump','evade','lock','skill','burst','chorus','aim','use','ride','copy','mount'];
+const crewActions=['cut','heavy','jump','evade','lock','skill','burst','chorus','aim','use','ride','copy','mount','fly'];
 const crewNames={cut:'Attack',heavy:'Heavy',jump:'Jump',evade:'Dodge',lock:'Lock',skill:'Skill',burst:'Burst',
- chorus:'Seal',aim:'Target',use:'Use',ride:'Art',copy:'Overprint',mount:'Call Aster'};
-const crewLetters={cut:'J',heavy:'K',jump:'Space',evade:'Shift',lock:'Tab',skill:'E',burst:'Q',chorus:'R',aim:'X',use:'F',ride:'C',copy:'V',mount:'B'};
-const crewPrompts={cut:'X',heavy:'Y',jump:'A',evade:'B',lock:'RS',skill:'RT',burst:'RB',chorus:'LB',aim:'LT',use:'LS',ride:'LS',copy:'LT+LS',mount:'LT+RS'};
+ chorus:'Seal',aim:'Target',use:'Use',ride:'Art',copy:'Overprint',mount:'Call Aster',fly:'Fly the Skylark'};
+const crewLetters={cut:'J',heavy:'K',jump:'Space',evade:'Shift',lock:'Tab',skill:'E',burst:'Q',chorus:'R',aim:'X',use:'F',ride:'C',copy:'V',mount:'B',fly:'G'};
+const crewPrompts={cut:'X',heavy:'Y',jump:'A',evade:'B',lock:'RS',skill:'RT',burst:'RB',chorus:'LB',aim:'LT',use:'LS',ride:'LS',copy:'LT+LS',mount:'LT+RS',fly:'LT+RB'};
 function crewInstallHUD(d){
  const ui=d.overlay={hand:'',cursor:0,last:'',end:0,hero:-1,near:false,gesture:false,indicator:0};
  const face=CREW_CAST.map((a,i)=>`<button type="button" data-move="${a.id}" aria-label="Switch to ${a.name}" style="${crewStyle(i)}">
@@ -19,7 +19,7 @@ function crewInstallHUD(d){
  for(const b of $('crActions').children){
     ui.controls[b.dataset.move]={b,key:b.querySelector('kbd'),type:b.querySelector('span'),name:b.querySelector('small'),clock:b.querySelector('b')};
  }
- ui.controls.mount.b.hidden=ui.controls.copy.b.hidden=ui.controls.use.b.hidden=ui.controls.ride.b.hidden=true;
+ ui.controls.fly.b.hidden=ui.controls.mount.b.hidden=ui.controls.copy.b.hidden=ui.controls.use.b.hidden=ui.controls.ride.b.hidden=true;
  ui.c=$('crInk').getContext('2d');
 }
 function crewResetHUD(d){
@@ -27,28 +27,31 @@ function crewResetHUD(d){
  u.hand='';u.cursor=0;u.indicator=0;u.hero=-1;u.last='';u.end=u.priority=0;u.lastSpeak=-400;
  u.results=[];u.messages=[];u.timing=null;u.combo=0;u.gift=0;u.seal=false;
  $('crPrompt').hidden=true;$('crLive').textContent='';
- $('company').classList.remove('crCinema');
+ $('company').classList.remove('crCinema','crFlying');
 }
 function crewLabelPad(d,q){
  const u=d.overlay,no=q.front,actor=crewLead(q),form=crewBio(actor),touch=touchUI&&!padUI;
  const eight=crewEightReady(q),t=q.thread;
  const firstPad=t?.person?(d.dual?.indices[0]??-1)>=0:padUI;
- const riding=!!q.stag?.on;
+ const riding=!!q.stag?.on,flight=!!q.plane;
  const secondPad=t?.person&&(d.dual?.indices[1]??-1)>=0;
- const next=[no,q.hand,eight,padUI,touch,secondPad,!!q.port,!!q.carbon,!!q.stag,riding,firstPad,!!t,t?.person,t?.other.front].join('-');
+ const next=[no,q.hand,eight,padUI,touch,secondPad,!!q.port,!!q.carbon,!!q.stag,riding,flight,firstPad,!!t,t?.person,t?.other.front].join('-');
  if(next===u.hand)return;
  u.hand=next;
  const active=$('crArea');
  active.style.cssText=crewStyle(actor.role);
- const icon={cut:crewArmID[actor.role],heavy:crewPartner(actor)?crewArmID[actor.role]:'sword',jump:'jump',evade:'dash',lock:'lock',aim:'Orbit',
+ $('company').classList.toggle('crFlying',flight);
+ const icon={fly:'lark',cut:crewArmID[actor.role],heavy:crewPartner(actor)?crewArmID[actor.role]:'sword',jump:'jump',evade:'dash',lock:'lock',aim:'Orbit',
     skill:crewToneID[no],burst:'sigil',chorus:eight?'eight':'seal',use:'bell',copy:'print',ride:['dash','wind','ink','anchor'][no]};
- const keys=firstPad?crewPrompts:crewLetters;
+ if(flight)Object.assign(icon,{fly:'fold',ride:'chart',jump:'climb',heavy:'dive',evade:'roll',use:'mirror'});
+ const keys=firstPad?flight?{...crewPrompts,ride:'LT+LS'}:crewPrompts:crewLetters;
  for(const [name,node] of Object.entries(u.controls)){
     const horse=riding?({mount:'Dismount',cut:'Volley',heavy:'Bell drop',jump:'Bound',evade:'Charge'})[name]:null;
     const stitch=t&&name==='use'?'Cross-stitch':'';
-    const title=stitch||horse||(name==='ride'?CREW_PASS[no].name:name==='skill'?form.skill:name==='burst'?form.burst:name==='chorus'?crewTeamName(q):name==='heavy'?form.heavy:crewNames[name]);
+    const air=flight?crewFlightLabels(q,name):'';
+    const title=air||stitch||horse||(name==='ride'?CREW_PASS[no].name:name==='skill'?form.skill:name==='burst'?form.burst:name==='chorus'?crewTeamName(q):name==='heavy'?form.heavy:crewNames[name]);
     node.key.textContent=keys[name];node.type.innerHTML=stitch?crewThreadCrest():name==='mount'?crewHartCrest():crewIcon(icon[name]);
-    node.name.textContent=stitch?'Stitch':horse||(name==='skill'?form.skill:name==='chorus'&&eight?'Eightfold':crewNames[name]);
+    node.name.textContent=air||(stitch?'Stitch':horse||(name==='skill'?form.skill:name==='chorus'&&eight?'Eightfold':crewNames[name]));
     if(name==='chorus')node.b.classList.toggle('crEightSeal',eight);
     node.b.setAttribute('aria-label',title);
     node.b.title=title+(touch?'':' ('+keys[name]+')');
@@ -68,11 +71,11 @@ function crewLabelPad(d,q){
     s.b.querySelector('.crHalo>.crFace').outerHTML=crewFaceArt(a.role);
     s.b.querySelector('.crRelief').innerHTML=lead?crewFaceArt(b.role):'';
     s.pips.innerHTML=crewPartner(a)?'<span></span>'.repeat(CREW_PIP_MAX[i]):'';
-    s.pips.hidden=lead||!crewPartner(a);
+    s.pips.hidden=flight||lead||!crewPartner(a);
     s.pips.dataset.value='';
  }
  const help=padUI?['X','Y','B','A','RS']:['J','K','Shift','Space','Tab'];
- $('crSub').innerHTML=help.map((key,i)=>`<span><kbd>${key}</kbd>${(riding?['Volley','Bell drop','Charge','Bound','Lock']:['Attack','Heavy','Dodge','Jump','Lock'])[i]}</span>`).join('');
+ $('crSub').innerHTML=help.map((key,i)=>`<span><kbd>${key}</kbd>${(flight?['Fire','Dive','Roll','Climb','Follow']:riding?['Volley','Bell drop','Charge','Bound','Lock']:['Attack','Heavy','Dodge','Jump','Lock'])[i]}</span>`).join('');
 }
 function crewControlsUI(d,q){
  const u=d.overlay,h=crewLead(q),m=h.action;
@@ -102,7 +105,12 @@ function crewControlsUI(d,q){
  mark('lock',q.focus?1:0,q.focus>0);
  mark('aim',1,q.focus>0);
  const camp=q.port||q.carbon,focus=camp?.focus;
- u.controls.mount.b.hidden=!q.stag;
+ u.controls.mount.b.hidden=!q.stag||!!q.plane;
+ u.controls.fly.b.hidden=!camp||!!(q.archive&&q.archive.mode!=='idle');
+ if(camp){
+    const rest=Math.max(0,(q.planeReady||0)-q.t);
+    mark('fly',1-rest/156,!rest&&!camp.threat,rest,!!q.plane);
+ }
  if(q.stag){
     const s=q.stag;
     mark('mount',1-s.rest/191,!s.rest,0,s.on);
@@ -136,6 +144,7 @@ function crewControlsUI(d,q){
     mark('ride',1-r/CREW_PASS[h.slot].wait,!r,r,!!h.travel);
     $('crMap').querySelector('kbd').textContent=padUI?'View':'M';
  }
+ if(q.plane)crewWingControls(q,u,mark);
  const now=q.stag?.on?crewStagLink(q,h):!!q.assist||!!crewArchiveWindow(q);
  for(const [i,a] of q.heroes.entries()){
     const {b,bar,pips}=u.roster[i],seat=q.thread&&crewThreadSeat(q,i)===1?q.thread.other:q;
@@ -173,6 +182,7 @@ function crewLiveWords(d,what){
 }
 function crewTell(d,q,e){
  if(crewThreadTell(d,q,e))return;
+ if((q.plane||e.type==='skyExit')&&crewFlightTell(d,q,e))return;
  if(q.hart&&crewHartTell(d,q,e))return;
  const u=d.overlay,h=CREW_ROSTER[e.role??e.slot],hero=crewLead(q);
  switch(e.type){
@@ -320,7 +330,7 @@ function crewHUD(d,q,dt,aspect){
     break;
  }
  u.cursor=q.serial;
- if((!q.lab||crewEightReady(q))&&q.team>=100&&q.signs===15&&!q.sealWait){
+ if((!q.plane||q.plane.sky.target)&&(!q.lab||crewEightReady(q))&&q.team>=100&&q.signs===15&&!q.sealWait){
     const title=crewTeamName(q);
     if(u.seal!==title&&d.book.cues){
        crewSay(d,title+' ready  ·  '+(padUI?'LB':touchUI?'Tap the seal':'Press R'),2.57,5);
@@ -329,7 +339,7 @@ function crewHUD(d,q,dt,aspect){
     u.seal=title;
  }else u.seal=false;
  if(d.age>=u.end)$('crPrompt').hidden=true;
- const cut=v.eye.cut||0;
+ const cut=q.plane?.sky.mission?.index&&v.eye.indexCut?1:v.eye.cut||0;
  $('company').classList.toggle('crCinema',cut>.283);
  $('company').style.setProperty('--cut',cut.toFixed(3));
  const width=$('view').clientWidth||innerWidth,height=$('view').clientHeight||innerHeight;

@@ -24,10 +24,10 @@ function bench(muted=false){
  const deps={AC,muted,touchUI:false,padUI:false,STAT:W.STAT,OUT:node(),WET:node(),noiseBuf:{},
     soundScatter:()=>.5,tine:arg,noise:()=>{},tone:arg,
     $:()=>({querySelector:()=>null}),crewChange:(d,p,focus)=>{d.part=p;d.lastFocus=focus;},crewUnpause:d=>{d.part='play';d.suspended=false;},crewCarbonCloseFilm:()=>{},...C};
- const script=src('00_util')+'\n'+src('71_company_sound')+'\n'+src('71_company_thread')+'\n'+src('71_company_archive')+'\n'+src('71_company_carbon')+'\n'+
+ const script=src('00_util')+'\n'+src('71_company_skylark')+'\n'+src('71_company_sound')+'\n'+src('71_company_thread')+'\n'+src('71_company_archive')+'\n'+src('71_company_carbon')+'\n'+
     src('83_company_carbon')+'\n'+source.slice(source.indexOf('function crewCarbonRead('),source.indexOf("$('carbonGate').onclick"));
  const api=new Function(...Object.keys(deps),'"use strict";\n'+script+
-    '\nreturn {cmd:crewCarbonCommand,read:crewCarbonRead,next:crewCarbonNext,lines:crewCarbonLines,warn:crewPrintWarning,cue:crewCue,listen:crewArchiveHear,gate:crewSoundGate,rescue:crewThreadFoley,silence:crewSilence};')(...Object.values(deps));
+    '\nreturn {cmd:crewCarbonCommand,read:crewCarbonRead,next:crewCarbonNext,lines:crewCarbonLines,warn:crewPrintWarning,cue:crewCue,listen:crewArchiveHear,gate:crewSoundGate,rescue:crewThreadFoley,silence:crewSilence,motor:crewPropeller};')(...Object.values(deps));
  return {d,q,AC,api,starts,side,gates};
 }
 test('The final shutter can open with sound on, muted or skipped, with no city loaded',()=>{
@@ -184,4 +184,37 @@ test('red thread effects use opposite speakers and the flight follows scene time
  api.silence(d);assert.equal(d.audio,null);assert.ok(gates.length>=4);
  const quiet=bench(true);quiet.d.part='outro';quiet.d.finished=1.72;
  quiet.api.rescue(quiet.d);assert.equal(quiet.starts.length,0);
+});
+
+test('airmail gates the two screws and wind together and pans its live return cues',()=>{
+ const {api,d,AC,starts,side,gates}=bench(),m=api.gate(d);
+ const q=C.crewAirArrival(d.book),f=q.plane,k=C.CREW_KEY;
+ C.crewNightBegin(q,1);
+ for(let i=0;i<648;i++){
+    AC.currentTime+=1/120;
+    C.crewSeriesStep(q,{tap:i===347?k.evade:i===531?k.skill:0,held:k.cut});
+    if(i%4===0){
+       m.count=0;api.motor(m,q,AC.currentTime+.006);
+       for(const e of q.events)if(e.t>q.t-4)api.cue(m,d.view,q,e);
+    }
+ }
+ assert.equal(m.engine.sources.length,3);
+ assert.equal(m.engine.wind.loop,true);
+ assert.ok(starts.length>35&&side.length>0);
+ assert.ok(gates.length>300);
+ const u=C.crewLead(q);
+ for(const id of ['airArt','airFinale','skyMix','wingHit','skyCatch','skyMiss','skyDefeat','reading','pageSent','finishLine']){
+    AC.currentTime+=1;m.count=0;
+    const n=starts.length;
+    api.cue(m,d.view,q,{...u,type:id,x:u.x+4,z:u.z-3,perfect:true});
+    assert.ok(starts.length>n,id);
+ }
+ const first=m.engine;
+ C.crewFlightOut(q);api.motor(m,q,AC.currentTime);
+ assert.equal(m.engine,null);
+ api.motor(m,C.crewAirArrival(d.book),AC.currentTime);
+ assert.notEqual(m.engine,first);
+ api.silence(d);
+ assert.equal(m.engine,null);
+ assert.equal(d.audio,null);
 });

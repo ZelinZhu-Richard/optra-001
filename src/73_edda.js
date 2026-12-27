@@ -1,7 +1,7 @@
 /* Edda, the book whale. The planes of the rostrum meet in a smile.
    Throat pleats, flukes and the chart in gold on her back use the same
    sections, so the whole spine can undulate with no cracks in the ink. */
-function bindEdda(root){
+function bindEdda(root,draw=model){
  const lapis=0x254889,abyss=0x131d46,ink=0x192953,light=0x398aaa;
  const sea=0x3fc2cb,gold=0xffc741,cream=0xffedbe,leaf=0x68eae7;
  const body=new Sheet(false),etch=new Sheet(false);
@@ -73,7 +73,7 @@ function bindEdda(root){
        eye.tri(oval(a,.591,.591,.548),oval(b,.591,.591,.548),[0,0,.619],0x050b20);
     }
     eye.box(-d*.308,.302,.622,.264,.263,.1,0xfffefb);
-    model(eye,{crease:.038,extra:'glow+=c*.717;'},socket);
+    draw(eye,{crease:.038,extra:'glow+=c*.717;'},socket);
     eyes.push(socket);
     for(let k=0;k<7;k++){
        const j=Math.floor(k/4)+4,l=(k%4)/4;
@@ -117,8 +117,8 @@ function bindEdda(root){
  const wave=`float tail=smoothstep(17.,51.,-position.z);
     transformed.y+=tail*(7.22*sin(1.43*uTime+.067*position.z)+2.62*sin(.81*uTime+.087*position.x));
     transformed.x+=tail*1.45*sin(uTime*1.29+.045*position.z);`;
- model(body,{crease:.236,wave,extra:'glow+=c*.142;'},root);
- model(etch,{crease:.047,wave,extra:'glow+=c*1.315;'},root);
+ draw(body,{crease:.236,wave,extra:'glow+=c*.142;'},root);
+ draw(etch,{crease:.047,wave,extra:'glow+=c*1.315;'},root);
  const fins=[];
  for(const d of [-1,1]){
     const fin=branch(root,d*10.63,-1.52,10.392);
@@ -135,7 +135,7 @@ function bindEdda(root){
        f.quad(g(a,.04),g(a,.123),g(b,.123),g(b,.04),j===3?leaf:gold);
        if(j>=1&&j<=5)f.tri(g(mixPt(a,b,.17),.226),g(mixPt(a,b,.47),.678),g(mixPt(a,b,.722),.226),0x9ee5e2);
     }
-    model(f,{crease:.159,extra:'glow+=c*.285;'},fin);
+    draw(f,{crease:.159,extra:'glow+=c*.285;'},fin);
     fins.push({fin,d});
  }
  return t=>{

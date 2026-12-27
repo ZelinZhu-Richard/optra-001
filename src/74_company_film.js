@@ -23,7 +23,7 @@ const crewKawase=`varying vec2 uv0;
 const crewGrade=`varying vec2 uv0;
  uniform sampler2D image,depth,soft,foggy;
  uniform vec2 pixel,clipPlane;
- uniform vec4 lens,flare,sun;
+ uniform vec4 lens,flare,sun,eclipse,corona;
  uniform vec3 pigment;
  uniform float quiet,tick;
  float eyeDepth(float d){
@@ -83,6 +83,33 @@ const crewGrade=`varying vec2 uv0;
     color*=1.-(.118*ink+.071*nearShade)*(1.-min(blur,.93))*(1.-smoothstep(14.,44.,z));
     vec3 bloom=texture2D(foggy,uv).rgb;
     bloom+=texture2D(soft,uv).rgb*.437;
+    if(eclipse.w>.001){
+       // The projected lamp is behind the register. March twelve
+       // taps towards it, giving full shadow to hard silhouettes.
+       // Depth falloff leaves the near airframe and rock intact.
+       float back=smoothstep(eclipse.z+9.,eclipse.z+46.,z);
+       vec2 beam=eclipse.xy-uv;
+       float reach=length(beam*vec2(aspect,1.))/max(.096,corona.x);
+       float light=eclipse.w*back;
+       vec3 blue=vec3(.131,.175,.391);
+       color=mix(color,color*blue+vec3(.012,.009,.042),light*.774);
+       if(light>.002 && reach<2.36){
+          float rays=0.;
+          float jitter=hash(floor(gl_FragCoord.xy))*.971;
+          for(int j=0;j<12;j++){
+             float f=(float(j)+jitter)/12.;
+             float occluder=eyeDepth(texture2D(depth,uv+beam*(f*.782)).x);
+             rays+=smoothstep(eclipse.z-6.,eclipse.z+16.,occluder)*(1.-.61*f);
+          }
+          rays=clamp(rays*.118,0.,1.);
+          vec3 gold=mix(vec3(1.,.429,.127),vec3(.981,.176,.086),corona.y);
+          gold=mix(gold,vec3(.372,.883,1.),corona.z);
+          float ring=exp(-abs(reach-.786)*26.);
+          float glow=exp(-reach*1.637);
+          float rim=1.-smoothstep(1.716,2.36,reach);
+          color+=light*gold*rim*(glow*(.437+1.221*rays)+.109*ring*rays);
+       }
+    }
     color+=bloom*lens.w;
     vec2 toSun=(uv-sun.xy)*vec2(aspect,1.);
     float halo=length(toSun);
@@ -124,6 +151,7 @@ function crewFilmLayer(v){
     depth:{value:main.depthTexture},pixel:{value:new THREE.Vector2()},
     clipPlane:{value:new THREE.Vector2()},lens:{value:new THREE.Vector4()},
     flare:{value:new THREE.Vector4()},sun:{value:new THREE.Vector4()},pigment:{value:new THREE.Color()},
+    eclipse:{value:new THREE.Vector4(0,0,0,0)},corona:{value:new THREE.Vector4()},
     quiet:{value:0},tick:v.sky.tick});
  const tile=new THREE.Mesh(sheet,grade);tile.frustumCulled=false;pass.add(tile);
  const taps=(src,dst,px,first=0)=>{
@@ -148,6 +176,7 @@ function crewFilmLayer(v){
     const farFocus=settings.focus??e.converge??7;
     u.lens.value.set(farFocus,settings.blur??(.394+.873*burst),.5,bloom);
     u.clipPlane.value.set(camera.near,camera.far);
+    crewIndexSun(u,camera,q.plane?.sky.mission?.index);
     const action=crewLead(q).action;
     const group=action?.eight?ss(76,124,action.age)*ss(224,182,action.age):0;
     u.flare.value.set(calm?0:q.jolt,burst*(1-.94*group),settings.fade||0,settings.flash||0);

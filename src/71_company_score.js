@@ -71,6 +71,7 @@ function crewAudioFrame(d,q){
  const m=d.audio||crewSoundGate(d),now=AC.currentTime;
  m.count=0;
  const h=crewLead(q);
+ if(q.plane||m.engine)crewPropeller(m,q,now+.006);
  if(q.carbon)crewPrintWarning(m,q,now+.006);
  if(q.archive)crewArchiveHear(m,d.view,q,now+.006);
  for(let i=q.events.length-1;i>=0;i--){
