@@ -27,12 +27,13 @@ function crewMend(q,a,amount,quiet=false){
  if(!quiet)crewEvent(q,'mend',a===crewLead(q)?a:crewLead(q),{slot:a.slot,value:gain});
  return gain;
 }
-function crewHealParty(q,amount,revive=false){
+function crewHealParty(q,amount,revive=false,first=null){
+ const target=revive&&(first?.hp===0?first:q.heroes.find(a=>!a.hp));
  let total=0;
  for(const a of q.heroes){
-    if(!a.hp&&revive){
+    if(a===target){
        a.hp=Math.ceil(a.max*.32);a.fallen=a.stun=a.entry=a.stay=a.fade=0;
-       a.action=null;a.energy=25;revive=false;q.stats.rescues++;
+       a.action=null;a.energy=25;q.stats.rescues++;
        crewEvent(q,'revive',crewLead(q),{slot:a.slot});continue;
     }
     total+=crewMend(q,a,amount,true);
@@ -126,6 +127,8 @@ function crewDeal(q,a,o,h){
  if(q.stars)crewChartAssist(q,a,o,h);
  if(q.hart)crewHartImpact(q,a,o,h,n);
  if(h.key==='tag'&&!h.passive&&!h.reaction)crewDuet(q,a,o,h.duet);
+ if(q.ninth&&n)crewNinthSend(q,a,o,h);
+ if(q.beasts?.length&&(n||o.spool))crewBeastWatch(q,a,o,h);
  return n||+!!o.spool;
 }
 function crewStrike(q,a,o,e){

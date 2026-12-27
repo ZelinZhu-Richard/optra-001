@@ -84,7 +84,7 @@ function crewFlight(q,b){
     }
     if(hit){
        const archer=q.foes.find(v=>v.id===b.owner)||{...b,id:b.owner,height:1,hp:0};
-       crewHurt(q,a,archer,{...b.hit,kind:'shot',dir:b.yaw});
+       if(!q.beasts?.length||!crewBeastCatch(q,a,b))crewHurt(q,a,archer,{...b.hit,kind:'shot',dir:b.yaw});
        b.dead=true;
     }
     return;
@@ -103,8 +103,9 @@ function crewFlight(q,b){
     if(hit){
        if(crewRanged(owner)||b.hit.cast)q.stats.ranged++;
        if(b.hit.cast)crewStagImpact(q,owner,e,b);
+       if(b.hit.deliver&&q.foldTrial&&e===q.foldTrial.foe)crewFoldLand(q,{id:b.hit.deliver,role:b.ownerRole});
        owner.lastHit=q.t;
-       if(owner.action&&owner.action.born<=b.born)owner.action.hits++;
+       if(!b.hit.paper&&owner.action&&owner.action.born<=b.born)owner.action.hits++;
        q.assist=Math.max(q.assist,34);
     }
     if(--b.pierce<=0){b.dead=true;return;}

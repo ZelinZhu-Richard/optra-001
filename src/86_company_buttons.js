@@ -8,6 +8,8 @@ function crewCommand(action){
  if(d.post){crewLastPause(d);return;}
  const [word,arg]=action.split('-'),n=Number(arg),b=d.book;
  const card=d.part,refresh=(target=action)=>crewChange(d,card,target);
+ if(d.foldTrip&&crewBenchCommand(d,word))return;
+ if(word==='foldpin'){crewBenchSelect(d,n);return;}
  if(crewThreadCommand(d,word,n))return;
 
  if(d.q?.carbon&&crewCarbonCommand(d,word,n))return;

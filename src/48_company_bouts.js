@@ -94,8 +94,10 @@ const CREW_LABS=[
  {title:'Redline',enemy:'dummy',player:4,note:'Calder · Punch to build pressure, vent it all, then hand the opening to Tuck.'},
  {title:'Upstroke',enemy:'dummy',player:5,note:'Tavi · Vault above the posts, strike in midair and drive the lance back down.'},
  {title:'Three fixed stars',enemy:'dummy',player:6,note:'Vale · Draw a constellation, change hands, then aim through all three stars.'},
- {title:'Sounding brass',enemy:'quill',player:7,note:'Fenna · Use the face of the gong to send a red arrow home. Strike back with the stored note.'}
+ {title:'Sounding brass',enemy:'quill',player:7,note:'Fenna · Use the face of the gong to send a red arrow home. Strike back with the stored note.'},
+ {title:'The Foldsmith',enemy:'dummy',player:0,foldsmith:true,note:'Borrow all eight living weapons. Gather companions and send them into battle together.'}
 ];
+const CREW_FOLD_LESSON=CREW_LABS.findIndex(l=>l.foldsmith);
 const CREW_SQUADS=[
  ['snip','lance','hound'],['quill','kite','hound'],['snip','binder','lance'],['wall','quill','kite'],
  ['lance','snip','wall','snip'],['kite','quill','kite','binder'],['hound','stamp','hound'],
@@ -124,9 +126,9 @@ function crewBoutInfo(type,id,day=''){
  if(type==='lab'){
     const lesson=CREW_LABS[id];
     const act=lesson.enemy;
-    const foes=act==='dummy'?[['dummy',1.62,2],['dummy',-1.62,2],['dummy',0,-1.16]]:
+    const foes=lesson.foldsmith?[['dummy',0,4.36],['dummy',-4.96,1.61],['dummy',4.96,1.61]]:act==='dummy'?[['dummy',1.62,2],['dummy',-1.62,2],['dummy',0,-1.16]]:
        [[act,0,act==='quill'?-7:act==='harrow'?-3:1.6,{hp:999999,wait:78}]];
-    const forecast=[[.34,0,2.1],[.04,.17,4.63],[.91,0,1.3],[.41,.31,1.8]][lesson.player-4]||[.03,0,1.26];
+    const forecast=lesson.foldsmith?[.639,0,4.912]:[[.34,0,2.1],[.04,.17,4.63],[.91,0,1.3],[.41,.31,1.8]][lesson.player-4]||[.03,0,1.26];
     return {...lesson,type,id,seed:139+id,forecast,goals:[],waves:[foes]};
  }
  const forever=type==='endless';

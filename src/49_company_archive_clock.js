@@ -31,7 +31,7 @@ function crewArchiveWind(q){
  if(!w||!crewArchiveHere(q)||w.mode!=='open'||w.line||c.threat||q.outcome||!h.hp||h.stun||h.action)return false;
  if(q.stag?.on)crewDismount(q,h,'clock');
  crewClear(q);
- q.shots.length=0;q.effects.length=0;
+ q.shots.length=0;q.effects.length=0;if(q.beasts)q.beasts.length=0;q.ninth=null;
  c.log.archive.wake=true;c.dialog=c.focus=null;c.save=true;
  for(const a of q.roster){
     a.action=null;a.fade=a===h?1:0;a.stay=a.entry=a.flash=0;
@@ -107,7 +107,7 @@ function crewArchiveWin(q,w){
  if(!p.best||p.best>time)p.best=time;
  if(clear&&(!p.clean||p.clean>time))p.clean=time;
  p.chain=Math.max(p.chain,w.saved);
- c.save=true;q.shots.length=0;q.effects.length=0;
+ c.save=true;q.shots.length=0;q.effects.length=0;if(q.beasts)q.beasts.length=0;q.ninth=null;
  q.focus=q.soft=0;
  q.wardLeft=q.ward=0;crewHealParty(q,380,true);
  crewEvent(q,'stroke',w.pose,{slot:q.front,time,flags});

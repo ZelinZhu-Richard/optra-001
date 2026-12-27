@@ -22,6 +22,18 @@ On a slow display, [Auto graphics](src/88_quality.js) can check [GPU and CPU tim
 
 [The battle queue](src/47_company_intent.js) ties a buffered special move to the serial number of the current basic attack. A long recovery can outlast a normal tap. A new command replaces the buffered one. Switching, staggering or dodging breaks the link, so the incoming character cannot inherit a surprise attack.
 
+## The Foldsmith
+
+A player can summon a fox, swap the person holding its sword, tag in a third courier and still get the right attack from the fox. The same rule lets two people gather a single flock in local co-op.
+
+[The companion simulation](src/47_company_beasts.js) gives every animal a maker, a pair slot and a serial number. Its element and damage belong to the maker. The animal follows whoever leads its side. Skill commitment adds it to a six-second list on the 120 Hz battle clock. A heavy contact gathers the animals that have a clear path to the target. They dive in entry order, 17 ticks apart. A dead target leaves a point in the world for each dive to finish. Reflected shots, copied attacks and the dive itself cannot start the chain again.
+
+[The eight benches](src/49_company_foldsmith.js) reuse the local ground, walls, weather and sight lines. A fitting runs its own encounter while the expedition is parked. One specific animal must land its counter to win. The settlement code checks the original terrain and bench, writes the ownership bit and personal best, then closes the reward exactly once. The [save reader](src/48_company_record.js) checks the bit before accepting a weapon choice. Practice can lend every pattern without writing those bits.
+
+[The animal rigs](src/73_company_beasts.js) each use one skinned mesh. The companions in battle, in the wardrobe and at the lantern share the same joint animation. The [last envelope](src/73_company_letterwing.js) unfolds from paper into a crane on a single skeleton. The [five shots](src/74_company_ninth.js) follow the final bench and sample the same terrain as the player. Pausing, stepping through the stills or replaying the letter leaves the expedition clock alone.
+
+In a fight, [the crane](src/47_company_ninth.js) starts its three-second clock when it opens. A second heavy contact spends the choice. A miss preserves the rescue. When a co-op player and a reserve are both down, the co-op player comes home first.
+
 ## The Last Post
 
 The trailer runs the game. The camera has 90 seconds to tell a story. A player taking over that same scene may need much longer. Two clocks make that possible.

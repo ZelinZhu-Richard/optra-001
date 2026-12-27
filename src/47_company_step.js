@@ -50,6 +50,8 @@ function crewStep(q,input={}){
  if(q.relay)crewRelayStep(q);
 
  if(q.kite)crewKiteBeat(q);
+ if(q.beasts?.length)crewBeastTick(q);
+ if(q.ninth)crewNinthTick(q);
  crewFieldStep(q);
  if(q.thread)crewThreadBeat(q);
  for(const o of q.foes)crewFoeFire(q,o);

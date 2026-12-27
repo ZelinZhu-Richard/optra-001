@@ -1,6 +1,6 @@
 function crewMapOverlay(d,q,u,x,y,boss){
  const {c,w,h,scale:s,compact,touch}=u;
- const a=crewLead(q),p=q.port.log,target=crewPortAim(q);
+ const a=crewLead(q),p=q.port.log,target=crewFoldTrack(q)||crewPortAim(q);
  const tiny=w<591,narrow=w<796,close=q.port.threat;
  const place=CREW_QUARTERS[q.port.ward>=0?q.port.ward:crewTownID(a.x,a.z)];
  const label=target&&!boss?target.label:place.name;

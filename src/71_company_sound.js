@@ -179,6 +179,48 @@ function crewOtherCue(m,e,pan,k,t,lapse){
  }
  return false;
 }
+// The first crease is a paper snap. The following flight has an
+// animal's contour, panned from the real source of the event.
+function crewBeastSound(m,e,pan,k,t){
+ const i=e.role,weight=k/(1+.296*Math.max(0,(e.count||1)-1));
+ if(e.type==='ninthOpen'||e.type==='ninthMend'){
+    const heal=e.type==='ninthMend';
+    const root=heal?469:627;
+    crewHiss(m,1713,6081,.087*k,.431,t,pan,.728);
+    for(const [i,f] of [root*.5,root,root*1.499].entries())
+       crewPitch(m,f,.108*k,heal?1.283:.758,t+.076*i,'sine',f*(heal?1.001:1.008),pan+(i-1)*.263,.024);
+ }else if(e.type==='ninthDive'){
+    crewHiss(m,713,6549,.129*k,.318,t,pan,2.1);
+    crewPitch(m,843,.118*k,.247,t+.031,'triangle',319,pan);
+ }else if(e.type==='ninthSeal'){
+    crewHiss(m,4321,411,.153*k,.461,t,pan,1);
+    crewPitch(m,203,.201*k,.43,t,'sine',43,pan);
+    for(let i=0;i<3;i++)crewHiss(m,8741,3644,.079*k,.19,t+.023*i,pan*(i-1),.517);
+ }else if(e.type==='foldCall'){
+    const f=[467,1588,863,171,713,1065,322,252][i];
+    crewHiss(m,7321,951,.103*k,.081,t,pan,.933);
+    crewHiss(m,2224,5612,.067*k,.114,t+.047,pan,2.7);
+    if(i===3||i===7){
+       crewPitch(m,f*1.24,.142*k,.39,t+.051,'triangle',f*.44,pan);
+       crewPitch(m,f*2.79,.082*k,.612,t+.072,'sine',f*2.69,pan);
+    }else if(i===2||i===6){
+       for(let j=0;j<3;j++)crewPitch(m,f*(1+j*.18),k*.07,.168,t+.039+j*.042,'sine',f*(1.969-j*.237),pan);
+    }else{
+       const n=i===5?4:2;
+       for(let j=0;j<n;j++)crewPitch(m,f*(.91+j*.303),.054*k,i===5?.075:.124,
+          t+.041+j*(i===5?.049:.071),'sine',f*(j%2?.837:1.69),pan,.016);
+    }
+ }else if(e.type==='catchStar'){
+    crewHiss(m,671,5089,.1*k,.23,t,pan,5.3);
+    crewPitch(m,447,.096*k,.514,t+.046,'sine',1792,pan);
+ }else if(e.type==='parade'){
+    crewHiss(m,314,4687,.106*k,.317,t,pan,.87);
+    if(e.count>1)crewPitch(m,53,k*.121,.437,t,'sine',133,pan);
+ }else if(e.type==='foldStrike'){
+    crewHiss(m,2319,312,.119*weight,.149,t,pan,2.38);
+    crewPitch(m,[819,1142,599,224,927,1221,724,286][i],weight*.067,.207,t,'triangle',i%4===3?59:157,pan);
+ }else if(e.type==='foldEcho')crewHiss(m,3814,1182,.067*k,.16,t,pan,1.78);
+}
 function crewCue(m,v,q,e){
  const a=crewLead(q),b=q.thread?crewThreadPlayer(q,1):a;
  const hero=q.thread?{x:(a.x+b.x)*.5,z:(a.z+b.z)*.5}:a;
@@ -194,6 +236,10 @@ function crewCue(m,v,q,e){
  if((q.thread||id==='tow'||id==='kitefall')&&crewThreadCueSound(m,e,pan,now,lapse))return;
  if((q.hart||id==='hoof'||q.stag&&['mount','dismount','bellDrop','gather','alight','rush','saddleShot'].includes(id))&&crewHartCueSound(m,v,q,e,pan,k,now,lapse))return;
  if((q.archive||id==='borrow'||id==='borrowed')&&crewArchiveCue(m,e,pan,k,now))return;
+ if(id==='ninthOpen'||id==='ninthMend'||id==='ninthDive'||id==='ninthSeal'||
+    id==='foldCall'||id==='catchStar'||id==='parade'||id==='foldStrike'||id==='foldEcho'){
+    crewBeastSound(m,e,pan,k,now);return;
+ }
  if(crewOtherCue(m,e,pan,k,now,lapse))return;
  switch(id){
     case 'fleet':case 'shell':case 'carbon':case 'battery':
@@ -367,5 +413,64 @@ function crewLetterFoley(d){
     crewHiss(m,1198,641,.013,.46,t+.83,.144,.92);
     crewHiss(m,617,1591,.018,.252,t+2.029,.003,.76);
     crewPeal(m,261.626,.032,t+2.343,-.19,3.117);
+ }
+}
+
+/* A short reply from the island's own tines. Each cue reads the
+   projection clock. The envelope tear and flap land on their cuts,
+   and no delayed cue can ring after leaving Ida's letter. */
+const CREW_NINTH_MIX=[
+ [0,'hush',0,.027,3.741,0],[.149,'bell',325.74,.062,3.41,-.283],
+ [1.24,'tone',163.12,.036,3.811,.471],[1.764,'paper',0,.076,.649,-.37],
+ [2.183,'bell',815.24,.058,2.15,.382],[3.06,'wind',0,.074,2.191,-.316],
+ [4.39,'tone',122.37,.071,5.417,.17],[4.63,'tone',244.74,.041,4.673,-.631],
+ [4.881,'bell',653,.041,1.84,.471],[5.107,'bell',876,.033,1.76,-.318],
+ [5.492,'bell',984.31,.039,1.914,.54],[5.678,'bell',1101,.041,1.733,-.587],
+ [6.09,'bell',1224,.045,1.898,.163],[6.257,'bell',1467,.032,1.927,-.236],
+ [6.693,'bell',1632,.034,2.214,.683],[6.946,'bell',1955,.034,2.291,-.673],
+ [7.34,'tone',367,.056,2.327,.318],[7.729,'hush',0,.048,1.872,-.317],
+ [9.49,'paper',0,.088,.478,.066],[9.636,'bell',408,.064,2.019,.514],
+ [10.853,'paper',0,.118,.538,-.421],[11.108,'paper',0,.104,.424,.527],
+ [11.46,'wind',0,.107,2.218,-.26],[11.816,'tone',81.56,.142,2.612,.16],
+ [12.05,'bell',653.473,.083,3.189,.231],[12.281,'tone',391.2,.054,2.81,-.66],
+ [13.474,'wing',0,.078,.512,.518],[14.116,'tone',130.76,.069,5.832,-.382],
+ [14.18,'wind',0,.079,5.611,.61],[14.474,'bell',588.47,.049,3.041,.68],
+ [14.763,'wing',0,.076,.517,.513],[15.81,'wing',0,.052,.569,.272],
+ [16.158,'tone',523.41,.043,3.613,.6],[16.887,'wing',0,.063,.538,-.16],
+ [17.241,'bell',392,.057,3.717,-.476],[17.889,'wing',0,.071,.517,-.471],
+ [18.82,'wing',0,.066,.577,-.614],[19.563,'wind',0,.068,3.817,.04],
+ [19.932,'bell',245.14,.079,4.798,-.11],[20.203,'tone',122.57,.041,4.748,.316],
+ [20.873,'tone',367.71,.039,4.049,-.494],[21.852,'bell',489.39,.053,3.267,.461],
+ [22.227,'bell',613.77,.044,2.411,-.527],[23.009,'bell',979.67,.036,2.161,.032]
+];
+function crewNinthSound(d,m,clock){
+ if(!AC||muted||m.done||m.paused)return;
+ const out=d.audio||crewSoundGate(d),now=AC.currentTime+.014;
+ out.count=0;
+ if(m.quiet){
+    if(m.heard===clock.index)return;
+    m.heard=clock.index;
+    crewHiss(out,5027,877,.071,.338,now);
+    crewPeal(out,[325.74,489.83,408,653.473,245.14][clock.index],.058,now+.031,0,2.716);
+    return;
+ }
+ const end=m.time+.114;
+ for(let i=m.heard+1;i<CREW_NINTH_MIX.length;i++){
+    const [t,voice,f,volume,span,pan]=CREW_NINTH_MIX[i];
+    if(t>end)break;
+    m.heard=i;
+    if(t<m.time-.18)continue;
+    const at=now+Math.max(0,t-m.time);
+    if(voice==='bell')crewPeal(out,f,volume,at,pan,span);
+    if(voice==='tone')crewPitch(out,f,volume,span,at,'sine',f*.997,pan,.553);
+    if(voice==='wind'||voice==='hush'){
+       const wind=voice==='wind';
+       crewHiss(out,wind?241:845,wind?2667:317,volume,span,at,pan,.664);
+    }
+    if(voice==='wing'||voice==='paper'){
+       const wing=voice==='wing';
+       crewHiss(out,wing?843:6172,wing?322:1261,volume,span*.58,at,pan,.931);
+       crewHiss(out,wing?1675:1831,wing?4982:7452,volume*.47,span*.64,at+.128,-pan,.824);
+    }
  }
 }

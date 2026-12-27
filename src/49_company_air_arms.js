@@ -5,7 +5,7 @@ function crewGunPoint(a,f,side,y=.09,d=1.131){
 }
 function crewShotOptions(a,gun){
  const role=crewRole(a),arm=a.arm;
- return {arm,role,kind:gun.kind,turn:gun.turn,r:gun.r*(arm===2?1.351:1),
+ return {arm,role,kind:gun.kind,turn:gun.turn*(arm===4?1.49:1),r:gun.r*(arm===2?1.351:1),
     speed:gun.speed*(arm===3?1.197:1),splash:gun.splash,pierce:gun.pierce,
     power:gun.damage,life:arm===3?369:242};
 }
@@ -35,6 +35,11 @@ function crewAirVolley(q,f,a,o){
     }
     const target=alternate[i%alternate.length]||o||free;
     crewAirBolt(s,from,target,burst);
+    if(f.roll&&a.arm===4&&o){
+       const wing=crewGunPoint(a,f,-3.7*d,.96,.72);
+       crewAirBolt(s,wing,target,{...burst,kind:'copy',power:burst.power*.56,
+          splash:0,turn:7.42,passive:true,pierce:1,sx:0,sz:0,sy:0,warm:0});
+    }
     if(s.echo){
        const twin=crewGunPoint(a,f,7.779,1.447,.872);
        crewAirBolt(s,twin,target,{...burst,role:2,kind:'copy',power:burst.power*.49,

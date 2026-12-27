@@ -2,7 +2,7 @@
    brass shield. The gauges, vanes, rings and clapper have individual
    pivots in their owner's skin. */
 function crewFitBoxer(g,arm){
- const c=[0xd33c1c,0x16738a,0x252537,0x74353b][arm],glow=[0xff7029,0x69fff1,0xff4a12,0xffcf37][arm];
+ const c=[0xd33c1c,0x16738a,0x252537,0x74353b,0x891326][arm],glow=[0xff7029,0x69fff1,0xff4a12,0xffcf37,0xffab26][arm];
  for(const d of [-1,1]){
     const part='weapon'+d;
     g.joint('root',part,0,0,0,S=>{
@@ -27,6 +27,7 @@ function crewFitBoxer(g,arm){
           S.line([[.049*Math.sin(a),.049*Math.cos(a),-.019],[.06*Math.sin(a),.06*Math.cos(a),-.016]],.003,k>4?glow:crewPaper,4);
        }
        S.reset();
+       if(arm===4)crewPhoenixCuff(S,d);
        if(arm===1)for(const sign of [-1,1])S.rod([sign*.109,.058,.048],[sign*.204,-.213,.077],.024,.05,crewOld,8);
        if(arm===3)for(const sign of [-1,1])S.plate([.148*sign,.027,.095],[.233*sign,.011,.043],
           [.196*sign,-.209,.133],.034,crewGold,c);
@@ -62,8 +63,8 @@ function crewFitBoxer(g,arm){
  }
 }
 function crewFitLance(g,arm){
- const colors=[0x42e8a7,0xebfff8,0x64c8fd,0xffad63],tone=colors[arm];
- const edge=[0x128478,0x154e82,0x123752,0x86293c][arm];
+ const colors=[0x42e8a7,0xebfff8,0x64c8fd,0xffad63,0x50ffd4],tone=colors[arm];
+ const edge=[0x128478,0x154e82,0x123752,0x86293c,0x08446e][arm];
  g.joint('root','weapon1',0,0,0,S=>{
     S.satin(.273).rod([0,-.629,0],[0,1.76,0],.029,.034,edge,11);
     crewGrip(S,5,-.218,.294,.031);
@@ -76,7 +77,7 @@ function crewFitLance(g,arm){
        [0,2.03,v,v*.897,.053],[arm===1?.045:0,2.228,v*.672,v*.59,.042],
        [0,tip,0,0,0]],tone,crewFoil,crewShine,1.73);
     for(const d of [-1,1]){
-       const n=arm===0?2:arm===1?3:arm===2?1:4;
+       const n=arm===0?2:arm===1?3:arm===2?1:arm===4?0:4;
        for(let k=0;k<n;k++){
           const x=d*(.226-.028*k),z=.021*d,y=1.658+.094*k;
           const apex=[x,y+(arm===2?.491:.223+k*.026),z];
@@ -84,6 +85,7 @@ function crewFitLance(g,arm){
              [.037,.042,.051,0],[.024,.021,.019,0],[0,0,-1],k%2?tone:crewGold,edge,crewShine);
        }
     }
+    if(arm===4)crewSkimmerBlade(S);
     crewGem(S,0,1.816,-.047,.071,edge,tone);
     S.gilt(1.56).rod([0,.312,-.029],[0,1.541,-.031],.004,.009,tone,6);
  });
@@ -98,14 +100,15 @@ function crewFitLance(g,arm){
  });
 }
 function crewFitOrrery(g,arm){
- const accent=[0x71cdff,0xff756d,0x89ffcc,0xfff1ad][arm];
- const deep=[0x333886,0x651947,0x0f4968,0x18365d][arm];
+ const accent=[0x71cdff,0xff756d,0x89ffcc,0xfff1ad,0x82aaff][arm];
+ const deep=[0x333886,0x651947,0x0f4968,0x18365d,0x372168][arm];
  g.joint('root','weapon1',0,0,0,S=>{
     crewGrip(S,6,-.162,.127,.026);
     S.lathe([[-.263,0],[-.205,.056,.056,0,0,crewGold],[-.154,.024]],8,deep);
     S.gilt(.92).lathe([[.124,.027],[.199,.077,undefined,0,0,crewGold],[.221,.117,undefined,0,0,deep],
        [.244,.121,undefined,0,0,crewGold],[.263,.064]],10,crewOld);
     for(const d of [-1,1]){
+       if(arm===4)crewMantaArm(S,d);
        const k=d>0||arm!==3?1:.64;
        S.strip([[d*.082,.232,0],[d*.231,.298,.018],[d*.312,.529,.011],[d*.291,.711*k,.016],[d*.19,.828*k,0]],
           [.043,.053,.03,.047,0],[.021,.02,.02,.013,0],[0,0,-1],crewGold,deep,crewFoil);
@@ -130,7 +133,7 @@ function crewFitOrrery(g,arm){
     if(arm===2)for(const d of [-1,1])S.rod([0,d*.123,0],[0,d*.298,0],.033,0,accent,7);
  });
  g.joint('weapon1','moons',0,.54,0,S=>{
-    const n=arm===1?5:arm===3?1:3;
+    const n=arm===1?5:arm===3?1:arm===4?2:3;
     S.gilt(1.36).hoop([0,0,0],[0,1,0],.337,.005,accent,26,4);
     for(let k=0;k<n;k++){
        const t=k*TAU/n;
@@ -142,7 +145,7 @@ function crewFitOrrery(g,arm){
  });
 }
 function crewFitGong(g,arm){
- const surface=[0xea7734,0x3ea89b,0x38465a,0xaa2947][arm],rim=arm===2?crewMetal[7]:crewGold;
+ const surface=[0xea7734,0x3ea89b,0x38465a,0xaa2947,0x135352][arm],rim=arm===2?crewMetal[7]:crewGold;
  const bronze=arm===2?crewMetal[10]:crewBronze;
  g.joint('root','weapon1',0,0,0,S=>{
     S.rod([0,-.222,0],[0,.984,0],.037,.049,surface,10);
@@ -177,6 +180,7 @@ function crewFitGong(g,arm){
     }
  });
  g.joint('weapon-1','gongFace',0,.384,0,S=>{
+    if(arm===4)return crewShellFace(S,surface,rim);
     S.satin(.189).lathe([[-.038,.421],[.023,.42,undefined,0,0,rim],[.033,.387,undefined,0,0,bronze],
        [.051,.244],[.076,.152],[.106,.061],[.108,0]],24,rim);
     const n=arm===0?8:arm===1?6:arm===2?4:12;

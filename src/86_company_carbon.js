@@ -1,7 +1,25 @@
 /* Combat on this shore is another way to move through Mount Quire.
    Only the group holding the party is disposable. Keep the island
    scene, save slot, compass, weather and camera ownership intact. */
-function crewCarbonView(v,q,dt){
+// The island's tree shader has separate sight lines to the player and
+// a subject. During a duel they follow the active lead and their target.
+// The original courier remains at the checkpoint during a fitting.
+function crewCarbonClearing(q,portrait){
+ const a=crewLead(q);
+ if(portrait)return {x:portrait.x,y:portrait.y+1.79,z:portrait.z,w:1.198};
+ const foe=q.foldTrial?.foe||crewFind(q,q.focus||q.soft);
+ if(foe&&(q.foldTrial||q.focus||q.carbon?.threat)){
+    const w=q.foldTrial?1.012:.73;
+    return {x:foe.x,y:foe.y+foe.height*.61,z:foe.z,w};
+ }
+ for(const p of crewBenches(q)){
+    const gap=crewGap(a,p);
+    if(gap<12&&Math.abs(a.y-p.y)<6)
+       return {x:p.x,y:p.y+1.69,z:p.z,w:.856*ss(12,5,gap)};
+ }
+ return null;
+}
+function crewCarbonView(v,q,dt,portrait=null,fold=null){
  const sc=v.sc,cam=v.cam;
  if(sc.parent!==scene)scene.add(sc);
  if(cam.view?.enabled){
@@ -12,13 +30,17 @@ function crewCarbonView(v,q,dt){
  camera.aspect=cam.aspect;camera.fov=cam.fov;camera.near=cam.near;camera.far=cam.far;
  camera.updateProjectionMatrix();camera.updateMatrixWorld();
  frameNo++;
- draw(dt,true);
+ draw(dt,true,fold?.night);
+ const a=crewLead(q);
+ U.uMe.value.set(a.x,a.y,a.z);
  TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
  v.sky.tick.value=q.clock*CREW_DT;
  v.sky.direction.value.copy(U.uSun.value);v.sky.storm.value=SKY.rain;v.sky.night.value=U.uDusk.value;
- if(v.chapter)crewCarbonLights(v,q);
+ if(fold)crewNinthLight(v,q,fold);
+ else if(v.chapter)crewCarbonLights(v,q);
  else crewFX(v,q);
- crewExpose(v,q,{bloom:.231,blur:.183+.64*(v.eye.cut||0),fade:v.coastFade||0});
+ crewExpose(v,q,{bloom:fold?.265:.231,blur:fold?.326:.183+.64*(v.eye.cut||0),fade:fold?fold.fade:v.coastFade||0,
+    clearing:crewCarbonClearing(q,portrait)});
 }
 function callIslandCompany(continuing=false){
  if(companyDesk||!['play','pause'].includes(mode)||!isAdventure())return;
@@ -155,6 +177,7 @@ function crewCarbonCommand(d,word,n){
        d.focusPoint=n;d.travelTab=0;crewChange(d,'atlas','station-'+n);return true;
     case 'aim':
        if(d.part==='atlas'&&(n===15||crewCarbonAvailable(p,n))){
+          d.book.foldPin=d.q.book.foldPin=-1;
           p.path=n===15?-1:n;
           crewStore(d);
           if(d.backAtlas==='mail'){

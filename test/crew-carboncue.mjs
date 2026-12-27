@@ -27,7 +27,7 @@ function bench(muted=false){
  const script=src('00_util')+'\n'+src('71_company_skylark')+'\n'+src('71_company_sound')+'\n'+src('71_company_thread')+'\n'+src('71_company_archive')+'\n'+src('71_company_carbon')+'\n'+
     src('83_company_carbon')+'\n'+source.slice(source.indexOf('function crewCarbonRead('),source.indexOf("$('carbonGate').onclick"));
  const api=new Function(...Object.keys(deps),'"use strict";\n'+script+
-    '\nreturn {cmd:crewCarbonCommand,read:crewCarbonRead,next:crewCarbonNext,lines:crewCarbonLines,warn:crewPrintWarning,cue:crewCue,listen:crewArchiveHear,gate:crewSoundGate,rescue:crewThreadFoley,silence:crewSilence,motor:crewPropeller};')(...Object.values(deps));
+    '\nreturn {cmd:crewCarbonCommand,read:crewCarbonRead,next:crewCarbonNext,lines:crewCarbonLines,warn:crewPrintWarning,cue:crewCue,listen:crewArchiveHear,gate:crewSoundGate,rescue:crewThreadFoley,silence:crewSilence,motor:crewPropeller,ninth:crewNinthSound,mix:CREW_NINTH_MIX};')(...Object.values(deps));
  return {d,q,AC,api,starts,side,gates};
 }
 test('The final shutter can open with sound on, muted or skipped, with no city loaded',()=>{
@@ -217,4 +217,41 @@ test('airmail gates the two screws and wind together and pans its live return cu
  api.silence(d);
  assert.equal(m.engine,null);
  assert.equal(d.audio,null);
+});
+
+test('all living folds and their counters share the spatial battle mix and the voice ceiling',()=>{
+ const {q,d,api,starts,AC,side}=bench();
+ q.carbon.dialog={kind:'first',id:1};api.read(d);
+ for(let role=0;role<8;role++)for(const type of ['foldCall','parade','foldStrike','foldEcho','catchStar','ninthOpen','ninthDive','ninthMend','ninthSeal']){
+    const h=C.crewLead(q);
+    const n=starts.length;
+    d.audio.count=0;AC.currentTime++;
+    api.cue(d.audio,d.view,q,{...h,x:h.x+(role%2?-3:3),type,role,slot:role%4,count:4});
+    assert.ok(starts.length>n);
+    assert.ok(d.audio.count<=6);
+ }
+ assert.ok(side.length>=2);
+});
+
+test('Letterwing scores the full flight or one cue per still. Pausing never replays a bell',()=>{
+ for(const quiet of [true,false]){
+    const {d,AC,api,starts,side,gates}=bench(),m={time:0,heard:-1,quiet,done:false};
+    for(let j=0;j<25.303*30;j++){
+       AC.currentTime+=1/30;m.time=j/30;
+       const clock={index:Math.min(4,Math.floor(m.time/5))};
+       api.ninth(d,m,clock);
+       const calls=starts.length;
+       api.ninth(d,m,clock);
+       assert.equal(starts.length,calls);
+       if(j===461){
+          api.silence(d);
+          assert.ok(gates.length);
+          m.paused=true;api.ninth(d,m,clock);m.paused=false;
+          assert.equal(starts.length,calls);
+       }
+    }
+    assert.equal(m.heard,quiet?4:api.mix.length-1);
+    assert.ok(quiet?starts.length===30:starts.length>89&&side.length>2);
+    api.silence(d);assert.equal(d.audio,null);
+ }
 });

@@ -20,13 +20,18 @@ function crewFX(v,q){
  else for(const a of q.roster)if(a.fade)crewFootInk(fx,q,a);
  for(const [o] of v.foes)crewFootInk(fx,q,o);
  for(const r of fx.spirits)if(r)r.mesh.visible=false;
- const strength=1/Math.sqrt(Math.max(1,q.effects.length*.831));
+ const flock=q.beasts?.length||0,parade=flock&&q.beasts.find(b=>b.dive);
+ const tint=parade?.dive?.count>1?.523:flock>1?.777:1;
+ const strength=tint/Math.sqrt(Math.max(1,q.effects.length*.831));
  add.factor=strength;paint.factor=Math.sqrt(strength);
  for(const e of q.effects)crewFieldInk(fx,q,v,e);
  add.factor=paint.factor=1;
  if(v.packets)crewFleetLight(fx,v,q);
  crewAssembly(fx,q,v);
  crewHandSky(fx,q,v);
+ if(v.beasts?.size)crewBeastInk(fx,v,q);
+ if(q.ninth)crewNinthInk(fx,v,q);
+ if(v.benches?.size)crewBenchInk(fx,v,q);
  if(q.spare)crewSpareInk(fx,v,q);
  for(const [o] of v.foes){
     crewWarning(fx,q,o);
@@ -47,7 +52,9 @@ function crewFX(v,q){
  if(!q.outcome&&(q.kite||q.roster[3].coins||q.roster[0].crumbs))crewKeepsakes(fx,q,v);
  crewBladeInk(fx,q);
  crewArrowsInk(fx,q);
+ add.factor=parade?.dive?.count>1?.642:flock>1?.859:1;
  crewHits(fx,q);
+ add.factor=1;
  if(v.blocks){crewVoyageInk(fx,q,v);crewTownAir(fx,v,q);}
  if(v.coast)crewVoyageInk(fx,q,v);
  else crewBreeze(fx,v,q);

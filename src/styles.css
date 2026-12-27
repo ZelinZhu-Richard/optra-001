@@ -5191,3 +5191,153 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  #company .postPaper .postModes svg{display:none}
  #company .postPaper .postModes button{padding:0 4px}
 }
+
+/* The atlas keeps the four field pins separate from delivery marks. */
+#company .crMapPin.crFoldPin{border:2px solid var(--fold);background:#162638;color:var(--fold);box-shadow:0 2px 6px #0912238c;width:clamp(28px,3.37vw,46px)}
+#company .crMapPin.crFoldPin svg{width:77%;height:77%}
+#company .crMapPin.crFoldPin:is(:focus-visible,:hover,.crFollow){color:#192538;background:#ffdc8d;border-color:#fff2c3;box-shadow:0 0 0 5px #ffc85e63}
+#company .crBenchRow{display:flex;gap:13px;align-items:center;width:100%;padding:13px 11px;border-bottom:var(--crRule);text-align:left;min-height:64px;line-height:1.25}
+#company .crBenchRow:is(:focus-visible,:hover,.crFollow){background:#ffc65c1b;box-shadow:inset 3px 0 var(--fold)}
+#company .crBenchRow>svg{width:33px;height:33px;color:var(--fold);flex:none}
+.crBenchRow span:last-child{margin-left:auto;text-align:right;color:var(--crGold)}
+.crBenchRow span:last-child small{font-variant-numeric:tabular-nums}
+.crBenchRow small{display:block;margin-top:4px;font-size:.829em;color:#bfd4dc}
+.crBenches h3 small{font:600 .56em Body,sans-serif;margin-left:9px;color:#91ebd5}
+#company .crPortLog .crBenches h3{margin:.51em 0 .21em}
+#company .crPortLog .crBenches p{font-size:14px}
+#company .crArmList button:nth-child(5){grid-column:1 / -1}
+#company .crArmList button:nth-child(5) span{color:var(--shine)}
+@media(max-width:760px),(max-height:530px){
+ #company .crBenchRow{padding:9px 5px;gap:8px;font-size:13px;min-height:54px}
+ #company .crBenchRow>svg{width:26px;height:26px}
+ #company .crPortLog .crMiniTabs{gap:5px}
+ #company .crPortLog .crMiniTabs button{padding-inline:1px;font-size:clamp(11px,3.62vw,13px)}
+}
+
+/* The Foldsmith's specimen page shares the field camera. */
+#company.crAtBench [data-move=copy],#company.crAtBench [data-move=mount],
+#company.crAtBench [data-move=fly],#company.crAtBench [data-move=ride],#company.crAtBench #crMap{display:none!important}
+#company[data-part=fold] #crShade{background:linear-gradient(90deg,#061222f7,#10253bf5 29%,#0f223cc2 44%,#0f223c08 64%,#101f340f),linear-gradient(#111b3281,transparent 23%,transparent 85%,#0e1d37a3)}
+#company[data-part=fold] #crPage{overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.crBenchCard{display:flex;flex-direction:column;align-items:stretch;width:min(46vw,591px);gap:clamp(14px,3.21vh,38px);min-height:100%;margin-right:auto;padding-bottom:min(1.8vh,18px);color:var(--crPaper,#fff5da)}
+.crBenchTop{display:flex;align-items:center;gap:16px;justify-content:space-between;flex:none}
+.crBenchTop span{font:600 clamp(14px,1.33vw,19px) Deck,serif;color:#ffda92;text-align:right}
+.crBenchBody{margin:auto 0;display:flex;align-items:stretch;flex-direction:column;gap:clamp(8px,1.687vh,19px)}
+.crBenchTitle{display:flex;gap:clamp(12px,1.6vw,27px);align-items:center}
+.crBenchTitle>span{flex:none;width:clamp(46px,5.2vw,76px);height:auto;color:var(--shine)}
+#company .crBenchTitle>span svg{width:100%;height:auto;aspect-ratio:1;stroke-width:1.323}
+.crBenchTitle h2{font:600 clamp(39px,min(4.533vw,7.745vh),73px)/1.071 Deck,serif;letter-spacing:-.051em;margin:4px 0;color:#fff1ce}
+.crBenchTitle small{font:700 clamp(11px,1vw,15px) Body,sans-serif;letter-spacing:.171em;text-transform:uppercase;color:var(--shine)}
+.crBenchOwner,.crBenchTime{display:flex;align-items:center;gap:11px;font:600 clamp(13px,1.199vw,17px) Body,sans-serif}
+.crBenchOwner .crFace{display:block;width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--shine);overflow:hidden}
+.crBenchOwner>span:last-child,.crBenchTime span{margin-left:auto;opacity:.86}
+.crBenchBody blockquote{font:italic 600 clamp(19px,min(2.326vw,3.44vh),29px)/1.139 Book,serif;margin:0 0 .32em;padding:.56em .48em .59em 0;border-block:1px solid #f5d4944a;color:#ffebc4}
+.crBenchBody blockquote i{font:600 .6em Body,sans-serif;letter-spacing:.14em;color:var(--shine);text-transform:uppercase;padding-left:9px}
+.crBenchBody p{font:500 clamp(15px,1.382vw,19px)/1.428 Body,sans-serif;margin:0;color:#f2f7fb}
+#company .crBenchTime svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.73;stroke-linecap:round;stroke-linejoin:round}
+.crBenchTime{color:#ffe0a1;font-size:clamp(12px,1.08vw,15px);font-variant-numeric:tabular-nums;gap:7px}
+.crBenchSteps{display:flex;align-items:center;gap:10px;color:#ffdfa1;font:700 clamp(14px,1.32vw,19px) Body,sans-serif}
+.crBenchSteps kbd{font:inherit;letter-spacing:.023em;line-height:1.1;border:1px solid #ffeed078;border-bottom-width:2px;border-radius:6px;padding:6px 11px;background:#172946b3;color:#fff7dd}
+.crBenchSteps strong{font:600 clamp(27px,2.6vw,36px) Deck,serif;color:var(--shine)}
+.crBenchActions{display:flex;align-items:center;gap:12px;flex:none}
+#company .crBenchActions button{display:flex;align-items:center;justify-content:center;gap:11px;min-height:49px;font-size:clamp(13px,1.389vw,18px);padding:12px 21px;border-radius:7px}
+#company .crBenchActions button:not(.crMain){border:1px solid #fdf6da5c;background:#10263c8f}
+#company .crBenchActions button:not(.crMain):hover{background:#1d4b68ab}
+#company .crBenchActions .crMain{flex:1 1 auto;width:auto;min-width:0;max-width:354px}
+#company .crBenchActions button:not(.crMain){flex:none}
+#company.crTouch.crCity #crArea:has([data-move=use]:not([hidden])) #crPrompt{left:50%;top:max(89px,18vh);bottom:auto;max-width:67vw}
+@media(max-width:363px){#company .crBenchActions button:not(.crMain) svg{display:none}}
+.crBenchSeals{display:flex;justify-content:space-between;flex:none;align-items:center;gap:7px}
+#company .crBenchSeals svg{height:clamp(19px,3.74vh,33px);width:auto;aspect-ratio:1}
+.crBenchSeals i{display:flex;justify-content:center;color:#b2c6d46b;padding-block:6px;border-bottom:2px solid transparent;flex:1}
+.crBenchSeals .earned{color:#93eed9}
+.crBenchSeals .gold{color:#ffd77e}
+.crBenchSeals .current{border-color:var(--shine);color:var(--shine)}
+#company.crVertical[data-part=fold] #crShade{background:linear-gradient(#0b1b310f 3%,#0e223421 21%,#09182de8 37%,#0b1c32fa 57%)}
+#company.crVertical .crBenchCard{width:100%;min-height:auto;margin-top:clamp(118px,27vh,290px);gap:12px}
+#company.crVertical .crBenchBody{gap:10px}
+#company.crVertical .crBenchTop span{font-size:14px}
+#company.crVertical .crBenchTitle h2{font-size:clamp(31px,8.6vw,44px)}
+#company.crVertical .crBenchTitle>span{width:43px}
+#company.crVertical .crBenchBody blockquote{font-size:20px;margin:0}
+#company.crVertical .crBenchActions button{padding:9px 11px;font-size:14px;gap:7px;min-height:44px}
+@media(max-height:604px) and (orientation:landscape){
+ .crBenchCard{gap:10px;width:min(49vw,516px)}
+ .crBenchBody{gap:7px}
+ .crBenchTitle h2{font-size:clamp(29px,4.25vw,41px)}
+ .crBenchBody p{font-size:14px}
+ .crBenchTitle>span{width:37px}
+ .crBenchBody blockquote{font-size:18px;padding-block:6px}
+ .crBenchOwner .crFace{width:27px;height:27px}
+ #company .crBenchActions button{min-height:36px;padding:8px 11px;font-size:14px}
+ .crBenchSteps kbd{padding:3px 8px}
+}
+@media(max-height:464px) and (orientation:landscape){
+ .crBenchBody blockquote,.crBenchSeals{display:none}
+ .crBenchCard{gap:7px;padding:0}
+ .crBenchBody{gap:6px}
+ .crBenchOwner .crFace{width:23px;height:23px}
+ .crBenchBody p{font-size:13.4px}
+ .crBenchTitle h2{font-size:29px}
+}
+
+/* Ida's last letter. The camera owns the full screen between the
+   mattes, even on a portrait phone with an inset sensor. */
+#company .crBenchTop .crMailReplay{display:flex;align-items:center;gap:9px;padding:8px 13px;color:#ffdfa1;border:1px solid #ffdfa150;border-radius:7px;background:#10223896;font:650 15px Body,sans-serif}
+#company .crBenchTop .crMailReplay svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+#company[data-part=ninth] #crShade{background:linear-gradient(#060e1beb 0 5%,#0d132865 12%,transparent 28% 66%,#0715288c 86%,#060e1bf7 95%)}
+#company[data-part=ninth] #crPage{overflow:hidden}
+#crNinthFilm{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:var(--crT) var(--crL) var(--crB);color:#fff3d6}
+#company .crNinthBar,#company .crNinthBar>div,#company .crNinthBar>span{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.crNinthBar b{font:600 clamp(17px,1.736vw,29px) Deck,serif;text-shadow:0 2px 7px #0008}
+#company .crNinthBar svg{width:clamp(32px,3.537vw,62px);height:auto;color:#ffda95}
+#company .crNinthBar button{background:#09182b79;border-radius:6px;padding:9px 17px;min-height:39px;color:#fff4df;border:1px solid #fceaaf69;font:600 clamp(13px,1.264vw,17px) Body,sans-serif}
+#company .crNinthBar button:hover,#company .crMailReplay:hover{background:#1e3452}
+.crNinthCopy{position:absolute;bottom:max(7.624%,var(--crB));left:6%;right:6%;text-align:center;color:#fff7e6;text-shadow:0 2px 7px #000,0 2px 16px #011733f5;text-wrap:balance;font:italic 600 clamp(24px,min(2.547vw,4.71vh),49px)/1.196 Book,serif}
+#crNinthSign{display:none}
+.crNinthCopy.crNinthHome{font-size:clamp(54px,min(6.035vw,9.8vh),104px);bottom:max(10%,var(--crB))}
+.crNinthCopy.crNinthHome #crNinthSign{display:block;font:700 clamp(14px,1.23vw,24px) Body,sans-serif;letter-spacing:.28em;color:#ffdb9a;text-transform:uppercase;margin:.453em 0 0 .244em}
+.crNinthTrack{position:absolute;left:0;right:0;bottom:max(4px,env(safe-area-inset-bottom));height:3px;background:#1819296e}
+.crNinthTrack i{display:block;height:100%;background:linear-gradient(90deg,#b5663c,#ffdc90);transform:scaleX(0);transform-origin:left}
+#company.crNinthAfter[data-part=ninth] #crShade{background:linear-gradient(91deg,#061323ff,#0e2036eb 33%,#0c1b337a 54%,transparent 77%),linear-gradient(0deg,#0b142799,transparent 26%)}
+#company.crNinthAfter[data-part=ninth] #crPage{overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.crNinthReward{color:#fff0d5;display:flex;flex-direction:column;gap:clamp(17px,3.623vh,46px);margin:auto auto auto 0;width:min(46.336vw,649px);flex:none}
+.crNinthTitle,.crNinthMerit{display:flex;align-items:center;gap:15px;color:#ffda88;font:700 clamp(12px,1.06vw,18px) Body,sans-serif}
+.crNinthTitle span{letter-spacing:.201em;text-transform:uppercase}
+#company .crNinthTitle svg{width:clamp(51px,5.73vw,75px);height:auto}
+.crNinthReward h2{margin:0;color:#ffedc6;font:600 clamp(58px,6.213vw,111px)/.94 Deck,serif;letter-spacing:-.064em}
+.crNinthReward p{margin:0;color:#fff5e5;font:italic 600 clamp(23px,2.07vw,34px)/1.17 Book,serif;text-wrap:balance}
+.crNinthRoutes{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-block:1px solid #f6c28763;padding:clamp(16px,2.336vh,33px) 0}
+.crNinthRoutes section{color:#fcf8e9;font:500 clamp(14px,1.243vw,19px)/1.451 Body,sans-serif}
+.crNinthRoutes b{display:block;font:600 clamp(20px,1.96vw,31px) Deck,serif;color:#ffce72;margin-bottom:5px}
+.crNinthRoutes section+section b{color:#8eeddb}
+#company .crNinthMerit svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#company.crVertical.crNinthAfter[data-part=ninth] #crShade{background:linear-gradient(transparent 18%,#091528e8 36%,#09192ffe 52%)}
+#company.crVertical .crNinthReward{width:100%;margin-top:clamp(136px,29vh,340px);gap:clamp(11px,1.727vh,22px)}
+#company.crVertical .crNinthReward h2{font-size:clamp(47px,12.3vw,68px)}
+#company.crVertical .crNinthReward p{font-size:clamp(20px,5vw,30px)}
+#company.crVertical .crNinthRoutes{gap:12px;padding:10px 0}
+@media(max-width:560px){
+ #company .crNinthBar,#company .crNinthBar>div,#company .crNinthBar>span{gap:7px}
+ #company .crNinthBar button{padding:8px 12px}
+ .crNinthBar b{font-size:16px}
+}
+@media(max-height:573px) and (orientation:landscape){
+ .crNinthReward{width:51vw;gap:10px}
+ #company .crNinthTitle svg{width:37px}
+ .crNinthReward h2{font-size:42px}
+ .crNinthReward p{font-size:20px}
+ .crNinthRoutes{padding:8px 0}
+ .crNinthRoutes section{font-size:13px}
+ .crNinthRoutes b{font-size:18px}
+ .crNinthCopy{font-size:20px}
+}
+
+/* Keep the lesson receipt clear of the companion clocks, including
+   on a narrow controller screen where both sit above health. */
+#company .crLessons button.crTryFolds{display:inline-flex;color:var(--crGold);font-size:inherit;gap:6px;min-height:30px;margin:0 2px;padding:2px 5px}
+#company .crLessons button.crTryFolds:hover{background:#edcc8515}
+#company .crLessons .crTryFolds svg{width:18px;height:18px}
+@media (min-width:591px){
+ #company #crArea.crFoldClass #crPrompt{bottom:auto;top:clamp(15px,3.8vh,55px);max-width:40vw}
+}

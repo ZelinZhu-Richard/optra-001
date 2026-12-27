@@ -101,14 +101,15 @@ function crewLobbyParty(d,v,aspect){
  const home=d.part==='hub'||d.part==='pages';
  const y=wardrobe?[1.103,1.077,.99,1.322,1.113,1.607,1.198,1.176][d.card]:info?1.31:1.091;
  const aim=crewV(0,y,wardrobe?0:.31);
- const range=wardrobe?(d.chosen===3?[4.29,4.561,4.49,5.163,4.47,5.516,4.614,5.091]:[4.223,4.063,4.34,4.978,4.434,5.461,4.607,5.031])[d.card]:info?2.982:5.633;
+ const range=wardrobe?(d.chosen===4?[4.69,4.81,4.92,5.49,4.93,5.81,5.12,5.18]:d.chosen===3?[4.29,4.561,4.49,5.163,4.47,5.516,4.614,5.091]:[4.223,4.063,4.34,4.978,4.434,5.461,4.607,5.031])[d.card]:info?2.982:5.633;
  const fit=portrait?Math.max(wardrobe?2.234:2.046,(wardrobe?.891:1.051)/aspect):
     wardrobe?Math.max(.954,[.988,.939,1.183,1.229][lead]/aspect):Math.max(.977,1.657/aspect);
  const eye=crewV(sway*1.89,wardrobe?1.207:1.018+sway*.391,range*fit);
- const pos=wardrobe?(d.chosen===3?[.737,.637,.72,.753,.748,.753,.723,.742]:[.753,.675,.733,.793,.749,.753,.724,.743])[d.card]:home?.706:.714;
+ const pos=wardrobe?(d.chosen===4?[.741,.742,.754,.761,.752,.754,.762,.759]:d.chosen===3?[.737,.637,.72,.753,.748,.753,.723,.742]:[.753,.675,.733,.793,.749,.753,.724,.743])[d.card]:home?.706:.714;
  const tilt=portrait?(wardrobe?-.257:-.264):.011;
  crewViewSet(v,aim,eye,aspect,wardrobe?41.38:43.291,portrait?0:pos-.5,tilt);
  crewShowActors(v,q,wardrobe?{display:true}:{relax:.946});
+ if(wardrobe&&d.chosen===4)crewBeastPortrait(d,v);
  for(const r of v.heroes)if(r)r.aperture.w=0;
  crewFX(v,q);
  crewExpose(v,q,{blur:wardrobe?.374:.443,bloom:.267});

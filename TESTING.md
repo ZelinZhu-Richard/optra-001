@@ -18,6 +18,7 @@ The last command exits successfully if the rebuilt game and the published file a
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
 | `node --test test/swoop.mjs test/canopy.mjs test/vortex.mjs` | Exercises dive and release, persistence, pins, seam bounds, wet wings, opposed jets and the moving wake. |
+| `node --test test/crew-beasts.mjs test/crew-foldsmith.mjs test/crew-ninth.mjs test/crew-lessons.mjs` | Checks the eight weapons, both skies, all benches, co-op attacks, earned abilities, finale cameras and practice. |
 | `npm run test:post` | Plays all eight film challenges and verifies handoffs, cameras, score and movie timing. |
 | `npm run test:sound` | Flies the sea passage both ways, changes pilots and checks the camera against the live skeleton. |
 | `npm run test:folio` | Checks page motion, redirects, print data, save isolation and all eight miniature scenes on a real terrain grid. |
@@ -76,6 +77,13 @@ Run `node --test test/quality.mjs test/sightlines.mjs test/crew-clock.mjs`.
 * Simulate absent, late and invalid GPU samples. Check recovery under load and guard against repeated changes in resolution.
 
 In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf Beach view fell from about 922,000 submitted triangles in 3.3.0 to 682,000 in 3.3.1, including shadows. The display stayed near 4 fps during that comparison. These figures describe the measured scene and browser. Check frame delivery on the target device separately.
+
+## The Foldsmith
+
+1. Start at `#folds` with a fresh book. Check that the party starts with Tuck holding Foxfire. At the nearest post, press E, wait for the fox, then 2, E, 3, E, K. Leave enough time for each switch and skill. Expect all three stitches and a dive by each companion. Return to the wardrobe and check the old kit.
+2. Call the party on Mount Quire and use M → Folds to pin a bench. Leave an attempt early and compare the party, surroundings and map with the approach. Win, reload, and check that only the earned fifth pattern is available. Repeat in Bellwater.
+3. Finish the last bench. Check pause, skip, replay, sound off and the stills in reduced motion. Read Ida’s letter again from a different bench. On the same local save, return to `#folds`. Run the same combo, then try a second heavy contact. On another attempt, wait for the rescue.
+4. The automated camera pass samples 65 positions in each of five shots, at four aspect ratios, from eight possible last benches. It checks 10,400 views for collisions, then measures projected animals and selected joints during their shots.
 
 ## The Last Post
 

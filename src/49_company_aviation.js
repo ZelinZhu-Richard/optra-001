@@ -25,7 +25,8 @@ const CREW_LINERS=[
  ['Lacquer','A clean hit charges the burst faster.'],
  ['Flint','Shoot faster and get extra power from a roll.'],
  ['Copper','Larger shots cut deeper into armour.'],
- ['Gilt','Longer traces. A reaction repairs the airframe.']
+ ['Gilt','Longer traces. A reaction repairs the airframe.'],
+ ['Feather','Tighter turns. Roll as you fire to send a smaller volley after the target.']
 ];
 const crewAirDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 function crewCloudDeck(q){

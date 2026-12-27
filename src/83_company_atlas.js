@@ -191,7 +191,7 @@ function crewAtlasCard(d){
    <div class="crMapPaper">
     <div class="crMapPane">
      <canvas id="crWaterMap" width="960" height="960" role="img" aria-label="Bellwater, with your bearing, route, bridges and nearby islands"></canvas>
-     ${crewAtlasPins(q)}
+     ${n===4?crewBenchPins(q):crewAtlasPins(q)}
      <svg class="crBearing" aria-hidden="true" viewBox="-13 -13 26 26" style="left:${crewAtlasX(clamp(crewLead(q).x,-344,344))}%;top:${crewAtlasY(clamp(crewLead(q).z,-344,344))}%;transform:translate(-50%,-50%) rotate(${-d.view.eye.yaw}rad)">
        <path d="M0-10 8 9 0 5-8 9Z" fill="#fff5da" stroke="#0c223d" stroke-width="2"/><path d="M0-6V4L5 6Z" fill="#2fa89b"/>
      </svg>
@@ -199,8 +199,8 @@ function crewAtlasCard(d){
    </div>
    <div class="crPortLog">
     <h2>Bellwater</h2>
-    <div class="crMiniTabs">${['Letters','Bells','Stamps','Field guide'].map((s,i)=>crewButton('chart-'+i,s,'',i===n?'crSelected':'',`aria-pressed="${i===n}"`)).join('')}</div>
-    <div class="crScroll">${n===0?crewMapLetters(q):n===1?crewMapBells(d,q):n===2?crewMapStamps(d,q):crewMapField(q)}</div>
+    <div class="crMiniTabs">${['Letters','Bells','Stamps','Guide','Folds'].map((s,i)=>crewButton('chart-'+i,s,'',i===n?'crSelected':'',`aria-pressed="${i===n}"`)).join('')}</div>
+    <div class="crScroll">${n===0?crewMapLetters(q):n===1?crewMapBells(d,q):n===2?crewMapStamps(d,q):n===4?crewBenchList(q):crewMapField(q)}</div>
    </div>
  </div>`;
 }

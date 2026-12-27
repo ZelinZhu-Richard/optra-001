@@ -277,7 +277,7 @@ let titleT = 0, liveT = 0;
 onSim = dt => { if(mode==='postcard'&&cardDesk.seeking)return;paintState(dt); layFlames(); pickLights(); };
 /* draw between the last two fixed steps, so motion is even whatever the screen's rate */
 const between = f => { const a = sat(stepAccum / STEP), x = P.x, y = P.y, z = P.z; if (P.px !== undefined && Math.hypot(x - P.px, y - P.py, z - P.pz) < 1) { P.x = lerp(P.px, x, a); P.y = lerp(P.py, y, a); P.z = lerp(P.pz, z, a); } SHIFT.x = P.x - x; SHIFT.y = P.y - y; SHIFT.z = P.z - z; f(); P.x = x; P.y = y; P.z = z; }, SHIFT = { x: 0, y: 0, z: 0 };
-function draw(dt,priming=false) {
+function draw(dt,priming=false,letterNight=0) {
   if(!priming)frameNo++;
   liveT += dt; const t = U.uTime.value = liveT; U.uWind.value.set(SKY.dx, SKY.dz, SKY.u); U.uMe.value.set(P.x, P.y, P.z); U.uRain.value = SKY.rain; let f = mode === 'title' ? .37 : .38*(1-ss(0,100,clock))+.67*ss(180,950,clock); if(isFilm()&&mode!=='delivery'||mode==='lastNote')f=lerp(filmStart,1,ss(0,mode==='ignite'?5:2,filmT));
   else if(afterDark>0)f=lerp(f,.99,ss(0,12,afterDark));
@@ -289,6 +289,7 @@ function draw(dt,priming=false) {
   if(airborneShoal)f=lerp(f,.481,ss(0,3,paperBird.flight.age));
   if(skyRibbon)f=.973;
   f=lanternHour(f,dt);
+  if(letterNight)f=lerp(f,.983,letterNight);
   lightIsland(f,mode==="title"); hemi.intensity *= 1 + U.uDusk.value * .25; filmLighting();if(mode==='dispatch')dispatchLight();if(mode==='route')routeLight();else if(mode==='ferry')skyRideLight();
   if(skyRibbon)polarLight(edda);
   wildLight();yesterdayLight();lanternLight();

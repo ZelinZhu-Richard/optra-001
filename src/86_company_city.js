@@ -121,6 +121,7 @@ function crewPortCommand(d,word,n){
     case 'chart':d.travelTab=n;crewChange(d,'atlas','chart-'+n);return true;
     case 'locate':d.atlasStop=n;d.travelTab=1;crewChange(d,'atlas','locate-'+n);return true;
     case 'track':
+       d.book.foldPin=d.q.book.foldPin=-1;
        crewSetCourse(d.q,n===8?-1:n);
        crewStore(d);
        if(d.backAtlas==='mail'){p.dialog=null;d.view.cam.clearViewOffset();d.view.eye.start=true;}
@@ -145,6 +146,7 @@ addEventListener('pagehide',()=>{
 function crewRefit(q,i,n){
  const h=q.roster[i];
  if(h.arm===n)return;
+ if(q.beasts?.length)q.beasts=q.beasts.filter(b=>b.role!==i);
  h.crumbs=h.coins=h.pips=0;
  if(i===1)q.kite=null;
  if(i===6&&q.stars)q.stars.age=q.stars.life;

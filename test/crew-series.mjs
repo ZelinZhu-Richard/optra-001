@@ -80,7 +80,7 @@ test('the practice room can lend every arm and cannot give it to the player',()=
  const before=JSON.stringify(b);
  for(let i=0;i<c.CREW_LABS.length;i++){
     const q=c.crewSeries(b,c.crewBoutInfo('lab',i),{arms:[1,2,1,2],otherArms:[3,2,3,2]});
-    assert.deepEqual(q.roster.map(a=>a.arm),[1,2,1,2,3,2,3,2]);
+    assert.deepEqual(q.roster.map(a=>a.arm),i===c.CREW_FOLD_LESSON?Array(8).fill(4):[1,2,1,2,3,2,3,2]);
     if(i>=6)assert.equal(c.crewLead(q).role,c.CREW_LABS[i].player);
     for(let j=0;j<3152;j++)c.crewSeriesStep(q,{});
     assert(!q.outcome);assert(c.crewLead(q).hp>0);

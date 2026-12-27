@@ -26,6 +26,9 @@ function crewFoeCache(v,q){
  }
 }
 function crewHideParty(v){
+ if(v.benches)crewBenchHide(v);
+ if(v.letterwing)v.letterwing.mesh.visible=false;
+ if(v.beasts)for(const r of v.beasts.values())r.mesh.visible=false;
  if(v.moths)for(const r of v.moths)r.mesh.visible=false;
  if(v.library)v.library.root.visible=false;
  if(v.index)v.index.mesh.visible=false;
@@ -65,6 +68,9 @@ function crewShowActors(v,q,options={}){
     r.mesh.visible=true;
     if(!q.plane||a!==crewLead(q))crewPose(r,a,time,{floor:q.field.floor,wind:q.climate.windX,relax:options.relax,display:options.display});
  }
+ if(q.beasts?.length)crewBeastShow(v,q);
+ if(q.ninth)crewNinthShow(v,q);
+ if(q.port||q.carbon)crewBenchShow(v,q);
  if(q.stag&&!q.port?.dialog&&!q.carbon?.dialog)crewSaddleView(v,q,time);
  if(q.plane||q.glideExit)crewSkylarkPose(v,q,time);
  if(q.plane?.sky.foes.length)crewMothFlight(v,q);
@@ -81,6 +87,9 @@ function crewShowActors(v,q,options={}){
  if(q.plane?.runway||v.skyBell)crewShowBeacon(v,q);
 }
 function crewCloseStage(v){
+ if(v.benches)crewBenchHide(v,true);
+ if(v.letterwing)crewDropRig(v.letterwing);
+ if(v.beasts)for(const r of v.beasts.values())crewDropRig(r);
  if(v.cameo)crewDropRig(v.cameo.r);
 
  if(v.moths)for(const r of v.moths)crewDropRig(r);

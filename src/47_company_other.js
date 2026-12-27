@@ -12,6 +12,7 @@ function crewOtherCast(q,a,u,h,o,foot,at,inFront){
  switch(h.kind){
     case 'vent':{
        const n=crewSpendPips(q,a,u),full=n===6,heavy=u.key==='heavy';
+       if(u.unfolded){const b=crewBeastGet(q,4);if(b)b.heat=n;}
        const p=ahead(1.731),radius=2.017+n*.32;
        const landed=emit(p,radius,{...h,power:h.power+n*24,guard:h.guard+n*7,lift:heavy?4:10.2,push:heavy?6:.67});
        if(n)crewField(q,a,'piston',p,radius,13*n+15,13,{...h,power:22,force:1,guard:4},{delay:16,life:13*n+3,count:n});

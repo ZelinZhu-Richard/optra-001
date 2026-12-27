@@ -20,10 +20,10 @@ function show(v,q,ratio=1.43){
     }
  }
 }
-test('all sixteen partner outfits fit in one mesh per actor, with independently hinged gear and faces',()=>{
+test('all twenty partner outfits fit in one mesh per actor, with independently hinged gear and faces',()=>{
  for(const a of C.crewNew().reserve){
     const set=new Set();
-    for(let k=0;k<4;k++){
+    for(let k=0;k<5;k++){
        const r=C.crewRig(a.role,k),g=r.mesh.geometry;
        set.add(g);assert.ok(r.mesh.isSkinnedMesh&&r.j.weapon1&&r.j.head&&r.j.mouth);
        assert.ok(g.attributes.position.count<66000);
@@ -37,7 +37,7 @@ test('all sixteen partner outfits fit in one mesh per actor, with independently 
        assert.notEqual(r.mesh.skeleton,ghost.mesh.skeleton);
        C.crewDropRig(ghost);C.crewDropRig(r);
     }
-    assert.equal(set.size,4);
+    assert.equal(set.size,5);
  }
 });
 test('every tick of both gauntlets, lance, orrery, gong and mallet stays within joint limits and agrees with combat',()=>{
@@ -127,4 +127,51 @@ test('the camera separates hero from target until the hit reads, without steerin
     C.crewFollow(v,q,1/60,aspect,{calm:true});
     assert.equal(v.eye.shoulder,0);
  }
+});
+
+test('all eight living weapons and paper companions remain finite at rest, on a relay and in reverse',()=>{
+ const instances=new Set();
+ for(let role=0;role<8;role++){
+    const hero=C.crewRig(role,4),rig=C.crewBeastRig(role);
+    for(const r of [hero,rig]){
+       const g=r.mesh.geometry;
+       assert.ok(r.mesh.isSkinnedMesh);
+       assert.equal(g.groups.length,0);
+       assert.ok(g.attributes.position.count<(r===rig?7400:66000));
+       for(const attr of Object.values(g.attributes))assert.ok(attr.array.every(Number.isFinite));
+       assert.ok(g.attributes.skinIndex.array.every(i=>i<r.spec.length));
+       instances.add(g);
+    }
+    const poses=[0,22,61,304,708,319,22,0];
+    let visit=null;
+    for(const t of poses){
+       C.crewBeastPose(rig,{age:t,x:0,y:1,z:0,yaw:0,dive:t===319?{age:34,at:27}:null},t/120);
+       rig.mesh.updateMatrixWorld(true);
+       const frame=Object.values(rig.j).flatMap(b=>b.matrixWorld.elements);
+       assert.ok(frame.every(Number.isFinite));
+       if(t===22){
+          if(visit)assert.deepEqual(frame,visit);
+          visit=frame;
+       }
+    }
+    C.crewDropRig(rig);C.crewDropRig(hero);
+ }
+ assert.equal(instances.size,16);
+});
+test('the four-fold relay obeys both camera settings and the battle paint pool',()=>{
+ const q=C.crewNew({book:{arms:[4,4,4,4]},pos:{z:1.58},foes:[['dummy',0,0]]});
+ const v=stage(q),keys={0:K.skill,78:K.sen,142:K.skill,220:K.miri,284:K.skill,362:K.orris,426:K.skill,504:K.heavy};
+ for(let j=0;j<802;j++){
+    C.crewStep(q,{tap:keys[j]||0,held:j>=504&&j<549?K.heavy:0});
+    if(j%13===0)show(v,q,j%2?.62:1.79);
+    if(j===657){
+       assert.ok(C.crewBeastArc(q,C.crewLead(q),v.eye,false)>0);
+       assert.equal(C.crewBeastArc(q,C.crewLead(q),v.eye,true),0);
+    }
+ }
+ assert.equal(q.bestParade,4);
+ assert.equal(v.beasts.size,4);
+ for(const r of v.beasts.values())assert.equal(r.mesh.visible,false);
+ C.crewCloseStage(v);
+ for(const r of v.beasts.values())assert.ok(!r.mesh.parent);
 });

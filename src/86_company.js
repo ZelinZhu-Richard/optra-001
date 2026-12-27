@@ -16,6 +16,7 @@ function crewMatchQuality(v,level){
 }
 function crewStore(d,passive=false){
  if(d.post)return false;
+ if(d.q?.foldTrial)return crewBenchBank(d,passive)||crewKeepRecord(d,store,passive);
  if(d.q?.pod)d.q.pod.save=false;
  if(d.q?.port)crewPortSave(d.q);
  if(d.q?.carbon){crewCarbonSave(d.q);saveRun();}
@@ -52,7 +53,7 @@ function leaveCompany(){
  $('crPage').replaceChildren();$('crSquad').replaceChildren();$('crActions').replaceChildren();
  $('crInk').width=1;$('crInk').height=1;
  document.body.classList.remove('crBattle');
- if(location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#skylark'||location.hash==='#sound'){
+ if(location.hash==='#press'||location.hash==='#folds'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#skylark'||location.hash==='#sound'){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  companyDesk=null;switchTo(d.origin);
@@ -77,7 +78,10 @@ function crewChange(d,part,focus=''){
  const play=part==='play',menu=$('crPage'),root=$('company');
  const view={airmail:crewAirSheet,thread:crewThreadCard,threadkeys:crewThreadKeys,antlers:crewSaddleCard,ridingarts:crewSaddleArsenal,hub:crewHubCard,wardrobe:crewRosterCard,pages:crewPagesCard,guide:crewGuideCard,
     practice:crewPracticeCard,options:crewSettingsCard,intro:crewIntroCard,rest:crewRestCard,result:crewResultCard,mail:crewMailCard,voyage:crewVoyageCard,atlas:crewAtlasCard};
+ if(part==='fold')view.fold=crewFoldCard;
+ if(part==='ninth')view.ninth=crewNinthCard;
  root.dataset.part=part;
+ root.classList.toggle('crAtBench',!!d.q?.foldTrial);
  const thread=!!d.q?.thread;
  root.classList.toggle('crThread',thread);
  root.classList.toggle('crLocal',!!d.q?.thread?.person);
@@ -171,10 +175,14 @@ function crewReadNext(d,skip=false){
 function crewRest(d=companyDesk,passive=false){
  if(d?.post)return crewLastPause(d);
  if(!d||d.part!=='play'||!d.q||d.q.outcome)return;
+ if(d.q.foldTrial?.done){
+    d.q.outcome='won';
+    crewBenchFinish(d);return;
+ }
  d.suspended=true;
  if(d.q.port||d.q.carbon||d.q.pod)crewStore(d,passive);
  crewSilence(d);
- crewChange(d,'rest');
+ crewChange(d,d.q.foldTrial?'fold':'rest');
 }
 function crewUnpause(d){
  if(!d.q||!d.suspended)return;
@@ -189,6 +197,7 @@ function crewBackground(){
  if(d.post){crewLastPause(d,true);return;}
  crewDropHands(d);
  if(d.part==='play')crewRest(d,true);
+ if(d.part==='ninth')crewNinthHold(d,true);
  crewSilence(d);
 }
 function crewRestore(){
@@ -207,6 +216,8 @@ function crewMenuBack(d=companyDesk){
     case 'outro':if(d.q?.thread)crewChange(d,'result');return;
     case 'intro':crewReadNext(d,true);return;
     case 'play':crewRest(d);return;
+    case 'ninth':crewNinthCommand(d,'back');return;
+    case 'fold':if(d.q?.foldTrial)crewUnpause(d);else crewBenchLeave(d);return;
     case 'rest':crewUnpause(d);return;
     case 'ridingarts':crewChange(d,'antlers','ridingarts');return;
     case 'antlers':
@@ -295,13 +306,23 @@ function crewFrame(dt){
     crewAudioFrame(d,q);
     crewFXTick(d,q,dt,aspect);
     crewHUD(d,q,dt,aspect);
+    if(q.foldTrial){
+       if(q.foldTrial.done&&!q.foldTrial.settled)crewBenchBank(d);
+       if(q.outcome)crewBenchFinish(d);
+       return;
+    }
     if(q.port?.save||q.carbon?.save||q.pod?.save)crewStore(d);
     if(q.airOrders&&q.plane){q.airOrders=false;if(q.pod)crewRest(d);else crewAirDesk(d,true);}
+    else if((q.carbon||q.port)?.dialog?.kind==='fold')crewBenchOpen(d,(q.carbon||q.port).dialog.id);
     else if((q.carbon||q.port)?.dialog?.kind==='thread')crewOpenThread(d,true);
     else if((q.carbon||q.port)?.dialog?.kind==='antlers')crewOpenAntlers(d,true);
     else if(q.carbon?.dialog)crewCarbonRead(d);
     else if(q.port?.dialog)crewReadPort(d);
     else if(q.outcome)crewFinish(d);
+ }else if(part==='ninth'){
+    crewNinthFrame(d,dt,aspect);
+ }else if(part==='fold'){
+    crewBenchFrame(d,aspect);
  }else if(d.airShow&&part==='airmail'){
     if(d.dirty||!CALM&&d.age-(d.last||0)>.034){
        crewLarkCover(d,aspect);d.dirty=false;d.last=d.age;
@@ -339,10 +360,11 @@ function crewFrame(dt){
  }
 }
 function followCompanyLink(){
- if(mode==='title'&&(location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#skylark'||location.hash==='#sound')){
+ if(mode==='title'&&(location.hash==='#press'||location.hash==='#folds'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#skylark'||location.hash==='#sound')){
     const town=location.hash==='#bellwater';
     openCompany(true);
-    if(town&&companyDesk)crewEnterPort(companyDesk);
+    if(location.hash==='#folds'&&companyDesk)crewEnterFight(companyDesk,'lab',CREW_FOLD_LESSON);
+    else if(town&&companyDesk)crewEnterPort(companyDesk);
     else if((location.hash==='#skylark'||location.hash==='#sound')&&companyDesk)crewAirDesk(companyDesk,false,location.hash==='#sound');
     else if(location.hash==='#thread'&&companyDesk)crewOpenThread(companyDesk);
  }

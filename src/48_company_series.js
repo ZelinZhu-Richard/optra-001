@@ -4,12 +4,16 @@
 function crewSeries(book,info,opt={}){
  const [night,rain,windX]=info.forecast;
  const lab=info.type==='lab',tutor=lab&&info.player>=4;
- const front=tutor?info.player%4:opt.front??book.front;
- const hand=(opt.hand??(lab?0:book.hand))|(tutor?1<<front:0);
+ const loan=lab&&info.foldsmith;
+ const front=loan?0:tutor?info.player%4:opt.front??book.front;
+ const hand=loan?0:(opt.hand??(lab?0:book.hand))|(tutor?1<<front:0);
  const q=crewNew({pos:{x:0,z:6,yaw:0},field:opt.field||crewCourt(23.7),
     front,lab,level:opt.level??book.level,stage:'series',
-    book:{arms:lab&&opt.arms?opt.arms.slice():book.arms.slice(),hand,
-       otherArms:(lab&&opt.otherArms||book.otherArms||[0,0,0,0]).slice()},
+    // Loan weapons can use a living pattern, but the final ability
+    // comes from the player's earned stamps, even in the practice hall.
+    book:{arms:loan?[4,4,4,4]:lab&&opt.arms?opt.arms.slice():book.arms.slice(),hand,
+       folds:crewBeastMask(book.folds),foldBest:(book.foldBest||[]).slice(),
+       otherArms:loan?[4,4,4,4]:(lab&&opt.otherArms||book.otherArms||[0,0,0,0]).slice()},
     seed:info.seed,climate:{windX,windZ:Math.sin(windX)*2.1,night,rain}});
  q.immortal=lab;q.playlist=info;q.wave=-1;q.following=0;q.awake=0;
  if(info.type==='thread')return crewThreadStart(q,opt);

@@ -72,6 +72,20 @@ function crewKeyDown(e){
  if((d.q?.port||d.q?.carbon)&&key==='KeyM'&&['atlas','mail','play','rest'].includes(d.part)){
     e.preventDefault();if(!e.repeat)crewCommand('atlas');return;
  }
+ if(d.part==='ninth'){
+    if(key==='KeyF'||key==='Space'||key==='KeyP'){
+       e.preventDefault();
+       if(!e.repeat)crewCommand(d.foldTrip.letter.done?'foldcontinue':'foldhold');
+    }
+    return;
+ }
+ if(d.part==='fold'){
+    if(key==='KeyL'){e.preventDefault();if(!e.repeat)crewCommand('foldletter');return;}
+    if(key==='KeyF'||key==='KeyP'&&d.q?.foldTrial){
+       e.preventDefault();if(!e.repeat)crewCommand(d.q?.foldTrial?'resume':d.foldTrip.mode==='won'?'foldwear':'foldtry');
+    }
+    return;
+ }
  if(d.part==='voyage'){
     if(['Space','KeyJ','Enter','KeyF'].includes(key)){
        e.preventDefault();if(!e.repeat)crewVoyageEnd(d);

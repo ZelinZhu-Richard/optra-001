@@ -160,9 +160,13 @@ function crewFollow(v,q,dt,aspect,opt={}){
  const framing=Math.max(1,1.011/Math.pow(w,.581));
  const behind=(aim?3.774:6.187+(a.slot===3?.553:0)+Math.max(space,boss?1.592:0)+crown*(.4161+.887*clash)+.124*lead+speed*.326+seat*2.38+(a.glide?.76:0));
  e.range=damp(e.range,behind*framing*e.zoom,keeper?3.821:8.41,force?1:dt);
- const p=e.pitch+.129*e.shoulder,flat=Math.cos(p)*e.range;
- const view=e.yaw+(e.wing||1)*(small?.428:.494)*e.shoulder+seat*(small?.128:.189);
- camera.position.set(e.at.x+Math.sin(view)*flat,e.at.y+Math.sin(p)*e.range,e.at.z+Math.cos(view)*flat);
+ const cascade=crewBeastArc(q,a,e,calm||!!e.manual||opt.still||opt.cinema===false||!e.cinema||
+    wideTell||!!plan||!!q.archive?.line||dash||!!m?.cinema||!!q.hart);
+ const pressedIn=cascade*(small?.67:1);
+ const p=e.pitch+.129*e.shoulder-.271*pressedIn,orbit=e.range*(1-.166*pressedIn);
+ const flat=Math.cos(p)*orbit;
+ const view=e.yaw+(e.wing||1)*((small?.428:.494)*e.shoulder+pressedIn*.461)+seat*(small?.128:.189);
+ camera.position.set(e.at.x+Math.sin(view)*flat,e.at.y+Math.sin(p)*orbit,e.at.z+Math.cos(view)*flat);
  const limit=q.field.key==='court'?.422:crewWaterline(q,camera.position.x,camera.position.z)+.314;
  camera.position.y=Math.max(limit,camera.position.y);
  if(q.archive)crewArchiveClearLens(q,e.at,camera.position);
@@ -171,7 +175,7 @@ function crewFollow(v,q,dt,aspect,opt={}){
  camera.position.x+=Math.cos(h*.867)*.096*hit;
  camera.lookAt(e.at);
  e.tilt=damp(e.tilt,(dash?.031*Math.sin(u.heading-e.yaw):0)+hit*Math.cos(h*.516)*.018,18.71,dt);
- camera.rotateZ(calm?0:e.tilt);
+ camera.rotateZ(calm?0:e.tilt+.034*pressedIn*(e.wing||1));
  e.converge=camera.position.distanceTo(e.at);
  camera.aspect=aspect;
  camera.fov=51.641+3.951*tall+3.056*crown+3.126*seat+(6.685*rush+speed*3.746+(dash?4.22:0)+hit*3.018)*(1-calm)-(aim?6.22:0)+(small?2.76:0);
@@ -195,6 +199,8 @@ function crewSightline(v,q,a=crewLead(q)){
  if(v.dawn)v.dawn.aperture.w=0;
  const center=crewV(a.x,a.y+a.height*.518+(q.stag?.on?1.894:0),a.z).applyMatrix4(v.cam.matrixWorldInverse);
  const z=Math.max(.1,-center.z);
+ if(v.letterwing?.mesh.visible)v.letterwing.aperture.set(center.x/z,center.y/z,z,1.111);
+ if(v.beasts)for(const r of v.beasts.values())if(r.mesh.visible)r.aperture.set(center.x/z,center.y/z,z,.856);
  if(v.soundSea)for(const r of v.soundSea.rays)if(r?.mesh.visible)r.aperture.set(center.x/z,center.y/z,z,v.eye.soundCut?0:4.91);
  if(v.index?.mesh.visible)v.index.aperture.set(center.x/z,center.y/z,z,v.eye.indexCut?0:3.612);
  if(v.stone?.userData.u.sight){
@@ -207,6 +213,11 @@ function crewSightline(v,q,a=crewLead(q)){
  }
  const peer=q.thread?crewThreadPlayer(q,1):null;
  const other=peer?crewV(peer.x,peer.y+peer.height*.518,peer.z).applyMatrix4(v.cam.matrixWorldInverse):null;
+ if(other){
+    const d=Math.max(.1,-other.z);
+    if(v.letterwing?.mesh.visible)v.letterwing.secondAperture.set(other.x/d,other.y/d,d,peer.height*.644);
+    if(v.beasts)for(const r of v.beasts.values())if(r.mesh.visible)r.secondAperture.set(other.x/d,other.y/d,d,.856);
+ }
  for(const [o,r] of v.foes){
     if(other){
        const d=Math.max(.1,-other.z);

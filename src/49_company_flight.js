@@ -32,7 +32,7 @@ function crewAirArrival(book){
 }
 function crewFlightBegin(q){
  const c=q.port||q.carbon,a=crewLead(q);
- if(!c||q.plane)return false;
+ if(!c||q.plane||q.foldTrial)return false;
  const reason=crewFlightBlock(q,a);
  if(reason){crewDeny(q,a.slot,reason);return false;}
  const air=a.glide,face=q.controls.yaw;
@@ -52,6 +52,8 @@ function crewFlightBegin(q){
  if(q.stars)crewPips(q,crewOwner(q,q.stars),-3);
  q.stars=null;
  q.shots.length=q.effects.length=0;
+ if(q.beasts)q.beasts.length=0;
+ q.ninth=null;
  if(q.carbon){
     c.trace=crewTraceDesk();
     crewCannonTick(q,null);

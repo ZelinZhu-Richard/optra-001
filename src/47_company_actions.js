@@ -197,7 +197,7 @@ function crewOrders(q){
  }
  if(q.stag&&crewStagOrders(q,a))return;
  if(a.stun>0)return;
- if(q.field.arts&&crewTravelOrders(q,a))return;
+ if(q.field.arts&&!q.foldTrial&&crewTravelOrders(q,a))return;
  if(q.field.solids&&crewWallInput(q,a))return;
  const d=a.action,f=crewFormOf(a),busy=crewBusy(a);
  const drawing=d?.key==='draw';
@@ -345,6 +345,7 @@ function crewFinishForm(q,a){
  for(let i=0;i<form.strikes.length;i++){
     const e=form.strikes[i];
     if(state.age<e.at||state.age>e.end)continue;
+    if(state.key==='skill'&&a.arm===4&&!state.unfolded)crewBeastCall(q,a,state);
     if(e.kind==='edge')crewCutTest(q,a,e,i);
     else crewCastMove(q,a,e);
  }

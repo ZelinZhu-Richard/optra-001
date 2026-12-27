@@ -10,6 +10,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 | I want to… | Start here |
 | --- | --- |
+| Try the living weapons | [The Foldsmith](#the-foldsmith) · Eight companions, eight benches and a letter from Ida |
 | Jump into the trailer | [The Last Post](#the-last-post) · Take control of any of eight scenes |
 | Fly between the two shores | [Starling Sound](#starling-sound) · Nine calls, an eclipse and a ride on Piper |
 | Pilot a biplane | [The Skylark](#the-skylark) · Free flight, four races and three Night Mail jobs |
@@ -45,6 +46,36 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Foldsmith
+
+![Eight couriers with Ida’s paper companions in the clock court](foldsmith.jpg)
+
+*I folded a thief to steal back my matches. He brought me a live coal.* — Ida
+
+**Try it in six seconds.** Open **The Drowned Press → Practice → Borrow eight living weapons** or put `#folds` at the end of the game URL. Stand by the post. Press **E** to unfold Tuck’s fox. Once it appears, switch to Sen with **2** and press **E** for the kestrel. Switch to Miri with **3**, press **E** for her carp, then land a heavy hit with **K**. The companions dive in the order you called them. Each stays for six seconds, even when its courier leaves. Use **Z** to try a partner’s skill.
+
+**Keep a weapon.** Press **H** on dry ground on Mount Quire to call the party. Or take the ferry to Bellwater. In either place, open **M → Folds** and pick an animal. Walk up to its lantern and press **F**. The bench lends you the gear for a short fight, then returns your party to that spot. You can equip the prize or go straight back to exploring. Beat the clock for gold if you like.
+
+| Courier | Pattern | Where to find it | What to try |
+| --- | --- | --- | --- |
+| Tuck | Foxfire | South beach | Follow Kindle with two quick cuts. The fox copies them. |
+| Sen | High Perch | Eastern shelf | Release a charged arrow to send the kestrel’s three homing feathers. |
+| Miri | Twinned Tides | Western terrace | Pass the lead and let the carp trace a healing figure eight. |
+| Orris | Brass Horn | High ridge | Use a light strike to crack a guard, then send in the ram. |
+| Calder | Second Dawn | Cinder Ward | Feed Heat to Flashpoint for a larger firebird crater. |
+| Tavi | Skimmer | The Kiteworks | Keep an opponent aloft with the dragonfly. |
+| Vale | Night Ferry | The Ink Gardens | Let the manta catch an arrow before you drop its star. |
+| Fenna | Bellback | Brass Basin | Take a hit on the tortoise’s shield and return the force. |
+
+Try rolling while you fire in **Night Mail**. A living lining sends a second guided shot from the far wing. Two pilots in **The Red Thread** can also gather their companions into a single attack.
+
+<details>
+<summary>When all eight benches are lit</summary>
+
+Watch **The Ninth Fold** over the shore where you found the last weapon. You can read Ida’s letter again at any bench. Bring three companions to the same heavy hit and watch for the envelope. When Letterwing opens, land another heavy hit within three seconds to break guards. Wait instead to heal your party and bring a fallen courier back. Eight gold times gild the crane’s wings.
+
+</details>
 
 ## The Last Post
 
@@ -288,7 +319,7 @@ Start in **Practice → Cutting paper**. Stand close to a post. Use **E** as Tuc
 * Use **E** for a skill and **Q** for a charged burst. Land a coloured strike with every element and fill the team seal to cast **Four Signatures** with **R**. Switch during a swing and the departing courier can still finish it.
 * **P** pauses and **H** opens the move guide. Touch controls and gamepad mappings are available in the game.
 
-Start with twelve weapons. Win eight story fights to collect twelve more and return four names in Bellwater for eight heirlooms. Switch loadouts in **Party & weapons**. A different bow can keep Sen in the air or add a parting gust to her skill. Try all 32 weapons in ten practice rooms, earn thirty stitches, or take the party into **Daily crossing** and **Endless**. For a closer look at the [contact model and moving ships](TECHNICAL.md#one-edge-two-hands), see the engineering notes.
+Start with twelve weapons. Win eight story fights to collect twelve more and return four names in Bellwater for eight heirlooms. Switch loadouts in **Party & weapons**. A different bow can keep Sen in the air or add a parting gust to her skill. Visit [the eight folding benches](#the-foldsmith) to bring home a living weapon for every courier. Try all 40 weapons in eleven practice rooms, earn thirty-three stitches, or take the party into **Daily crossing** and **Endless**. For a closer look at the [contact model and moving ships](TECHNICAL.md#one-edge-two-hands), see the engineering notes.
 
 ## The Second Ticket
 

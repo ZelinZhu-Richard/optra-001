@@ -104,13 +104,14 @@ function pushTree(mesh,tree){
  mesh.instanceMatrix.array.set(tree.matrix,i*16);
  mesh.fx.array.set(tree.fx,i*4);
 }
-function placeTrees(lens=camera){
+function placeTrees(lens=camera,clear=null){
  const fox=trip.wild;
- if(fox&&(mode==='play'||mode==='photo')&&(wildBusy(fox)||fox.phase==='free'||wildNear(P,fox)<20))
+ if(clear)canopyFox.value.set(clear.x,clear.y,clear.z,clear.w);
+ else if(fox&&(mode==='play'||mode==='photo')&&(wildBusy(fox)||fox.phase==='free'||wildNear(P,fox)<20))
     canopyFox.value.set(fox.x,fox.y+1.76,fox.z,1);
  else canopyFox.value.w=0;
  canopyMotion.value=CALM?.16:1;
- canopyLens.value=mode==='play'||mode==='company'&&!!islandCompany||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1+letter.open:0;
+ canopyLens.value=clear||mode==='play'||mode==='company'&&!!islandCompany||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1+letter.open:0;
  lens.updateMatrixWorld();
  treeClip.setFromProjectionMatrix(treeMatrix.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse));
  const p=lens.position,range=(TOUCHY?42:60)*Q.far;
@@ -136,11 +137,11 @@ function placeTrees(lens=camera){
    }
  }
 }
-function renderWorld(stormTime=null){
+function renderWorld(stormTime=null,clear=null){
  U.uTideClock.value=(stormTime??(mode==='title'?U.uTime.value:clock))%swellCycle;
  U.uTideScale.value=stormTime==null?tideHeave(SKY.u,SKY.rain):1.24;
  if(pastThroughWatch()||renderPages())return;
- placeTrees();
+ placeTrees(camera,clear);
  placeIsles();
  renderer.render(scene,camera);
 }

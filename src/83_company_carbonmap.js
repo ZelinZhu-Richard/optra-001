@@ -102,15 +102,15 @@ function crewCarbonChart(d){
  <div class="crChart">
    <div class="crMapPaper"><div class="crMapPane">
     <canvas id="crWaterMap" width="960" height="960" role="img" aria-label="Mount Quire, your trail and fleet patrols"></canvas>
-    ${pins}
+    ${n===4?crewBenchPins(q,percent):pins}
     <svg class="crBearing" aria-hidden="true" viewBox="-13 -13 26 26" style="left:${percent(h.x)}%;top:${percent(h.z)}%;transform:translate(-50%,-50%) rotate(${-d.view.eye.yaw}rad)">
       <path d="M0-10 8 9 0 5-8 9Z" fill="#fff5da" stroke="#0c223d" stroke-width="2"/><path d="M0-6V4L5 6Z" fill="#2fa89b"/>
     </svg>
    </div></div>
    <div class="crPortLog">
     <h2>Mount Quire</h2>
-    <div class="crMiniTabs">${['Fleet','Colours','Stamps','Guide'].map((s,i)=>crewButton('chart-'+i,s,'',i===n?'crSelected':'',`aria-pressed="${i===n}"`)).join('')}</div>
-    <div class="crScroll">${n===0?crewCarbonLog(d,q):n===1?crewCarbonColours(q):n===2?crewMapStamps(d,q):crewCarbonHelp(q)}</div>
+    <div class="crMiniTabs">${['Fleet','Colours','Stamps','Guide','Folds'].map((s,i)=>crewButton('chart-'+i,s,'',i===n?'crSelected':'',`aria-pressed="${i===n}"`)).join('')}</div>
+    <div class="crScroll">${n===0?crewCarbonLog(d,q):n===1?crewCarbonColours(q):n===2?crewMapStamps(d,q):n===4?crewBenchList(q):crewCarbonHelp(q)}</div>
    </div>
  </div>`;
 }

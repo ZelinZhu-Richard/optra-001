@@ -81,11 +81,15 @@ const trial=(i,level)=>{
           if(q.shots.some(b=>b.foe&&C.crewGap(b,a)<1.91)){tap=K.skill;}
        }else if(!a.action&&d<3.69)tap=K.heavy;
     }
+    if(i===C.CREW_FOLD_LESSON){
+       y=0;held=0;
+       tap=({0:K.skill,78:K.sen,142:K.skill,220:K.miri,284:K.skill,362:K.heavy})[j]||0;
+    }
     C.crewSeriesStep(q,{tap,held,y,yaw});
  }
  return q;
 };
-test('ten practice rooms teach thirty reachable techniques at every difficulty',()=>{
+test('eleven practice rooms teach thirty-three reachable techniques at every difficulty',()=>{
  for(const level of [0,1,2]){
     let b=C.crewReadRecord({level});
     for(let i=0;i<C.CREW_LABS.length;i++){
@@ -102,18 +106,18 @@ test('ten practice rooms teach thirty reachable techniques at every difficulty',
        assert.equal(C.crewReachPage(b),0);
        assert.equal(q.outcome,null);
     }
-    assert.equal(C.crewStitches(b),30);
+    assert.equal(C.crewStitches(b),33);
  }
 });
 test('a room records personal progress without borrowing another room’s stitches',()=>{
  const b=C.crewReadRecord({practice:[2,7,0,0,-3,'no']});
  const q=C.crewSeries(b,C.crewBoutInfo('lab',0));
- assert.deepEqual(b.practice,[2,7,0,0,0,0,0,0,0,0]);
+ assert.deepEqual(b.practice,[2,7,0,0,0,0,0,0,0,0,0]);
  for(let i=0;i<510;i++)C.crewSeriesStep(q,{y:1,held:K.cut,yaw:C.crewYaw(C.crewLead(q),q.foes[0])});
  assert.equal(q.lesson.flags,1);
  assert.equal(C.crewLessonNext(q).key,'links');
  C.crewLessonSave(b,q);
- assert.deepEqual(b.practice,[3,7,0,0,0,0,0,0,0,0]);
+ assert.deepEqual(b.practice,[3,7,0,0,0,0,0,0,0,0,0]);
  const story=C.crewSeries(b,C.crewBoutInfo('page',0));
  assert.equal(C.crewLessonSave(b,story),false);
  assert.equal(C.crewStitches(b),5);

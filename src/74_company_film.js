@@ -208,7 +208,7 @@ function crewExpose(v,q,settings={}){
     renderer.setRenderTarget(layer.main);
  }
  try{
-    if(v.coast)renderWorld();
+    if(v.coast)renderWorld(null,settings.clearing);
     else renderer.render(v.sc,v.cam);
     v.cost={draws:renderer.info.render.calls,tris:renderer.info.render.triangles};
     if(layer)layer.finish(q,target,settings);

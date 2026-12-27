@@ -42,6 +42,10 @@ const CREW_LESSONS=[
    ['brace',1,'Catch a quill','Face the archer as Fenna. Hold Heavy as a red arrow comes close.'],
    ['reflect',1,'Return the arrow','Raise Heavy at the last instant, or use Skill just before the arrow hits. The returned arrow must connect.'],
    ['answer',1,'Answer with the gong','Close the gap with a lit bar. Release Heavy beside the archer. A block or Skill gives you a bar.']
+ ],[
+   ['living',1,'Call a companion','Use Skill. Each companion stays for six seconds, even when you switch.'],
+   ['living',2,'Gather two','Switch to another courier and use Skill before the first companion leaves.'],
+   ['gathered',3,'Send three together','Call a third companion. Land a heavy hit near a post to send them in the order you called them.']
  ]
 ];
 function crewLessonCard(id){
@@ -49,6 +53,8 @@ function crewLessonCard(id){
 }
 function crewLessonValue(q,key){
  const s=q.stats;
+ if(key==='living')return q.beasts?.filter(b=>!b.dive).length||0;
+ if(key==='gathered')return q.bestParade||0;
  if(key==='pairs')return s.react.filter(n=>n>0).length;
  if(key==='casts')return s.casts.filter(n=>n>0).length;
  if(key==='fire')return s.react[0];

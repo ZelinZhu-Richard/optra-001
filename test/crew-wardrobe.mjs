@@ -43,7 +43,7 @@ test('the wardrobe, move guide and partner page name all eight couriers on each 
     for(const s of C.CREW_DUETS)assert.ok(guide.includes(s));
     const page=api.practice(d);
     for(const l of C.CREW_LABS)assert.ok(page.includes(l.title));
-    assert.ok(page.includes('30 stitches'));
+    assert.ok(page.includes('33 stitches'));
  }
 });
 test('the campaign preview, unlock, paired equip buttons and reload agree on all twelve court prizes',()=>{

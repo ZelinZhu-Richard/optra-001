@@ -4,8 +4,8 @@ const CREW_LOOM_INK=['#ffda85','#8bf6e8'];
 function crewThreadPromptKey(d,q,i,name,touch){
  const pad=q.thread.person?(d.dual?.indices[i]??-1)>=0:padUI;
  if(pad)return crewPrompts[name];
- if(!i&&touch)return {cut:'Attack',use:'Stitch',jump:'Jump',evade:'Dodge',skill:'Skill',burst:'Burst'}[name];
- return i?{cut:'N',use:'Enter',jump:'R Shift',evade:'/',skill:',',burst:'.'}[name]:crewLetters[name];
+ if(!i&&touch)return {cut:'Attack',heavy:'Heavy',use:'Stitch',jump:'Jump',evade:'Dodge',skill:'Skill',burst:'Burst'}[name];
+ return i?{cut:'N',heavy:'M',use:'Enter',jump:'R Shift',evade:'/',skill:',',burst:'.'}[name]:crewLetters[name];
 }
 function crewThreadCue(d,q,u){
  const t=q.thread,o=crewThreadTarget(q),b=t.bird,w=t.waves;
@@ -190,6 +190,7 @@ function crewThreadHUD(d,q,u){
  const tiny=w<550;
  const ty=h-(tiny?touch?Math.min(h*.393,249):154:touch?Math.min(h*.222,147):compact?105:137*s);
  const [words,tone,value]=crewThreadCue(d,q,u);
+ if(q.beasts?.length||q.ninth&&crewNinthOpen(q.ninth))crewBeastGauge(d,q,u,x,ty-35*s,w*(tiny?.741:.434));
  const maxW=tiny?w*.796:w*.45;
  const size=(compact?17.23:15.91)*s;
  c.font='700 '+size+'px Body, sans-serif';

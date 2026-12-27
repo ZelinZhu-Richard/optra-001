@@ -40,6 +40,7 @@ function crewLabelPad(d,q){
  u.hand=next;
  const active=$('crArea');
  active.style.cssText=crewStyle(actor.role);
+ active.classList.toggle('crFoldClass',!!q.playlist?.foldsmith);
  $('company').classList.toggle('crFlying',flight);
  const icon={fly:'lark',cut:crewArmID[actor.role],heavy:crewPartner(actor)?crewArmID[actor.role]:'sword',jump:'jump',evade:'dash',lock:'lock',aim:'Orbit',
     skill:crewToneID[no],burst:'sigil',chorus:eight?'eight':'seal',use:'bell',copy:'print',ride:['dash','wind','ink','anchor'][no]};
@@ -193,6 +194,26 @@ function crewTell(d,q,e){
  if(q.hart&&crewHartTell(d,q,e))return;
  const u=d.overlay,h=CREW_ROSTER[e.role??e.slot],hero=crewLead(q);
  switch(e.type){
+    case 'madeFold':crewLiveWords(d,'Pattern recovered. '+CREW_BEASTS[e.role].name);break;
+    case 'foldCall':{
+       const animal=CREW_BEASTS[e.role].animal;
+       crewLiveWords(d,animal+' unfolded. Land a heavy hit within six seconds.');
+       break;
+    }
+    case 'ninthOpen':
+       crewLiveWords(d,'Letterwing. Land another heavy in three seconds to strike, or wait to heal the party.');break;
+    case 'ninthSeal':
+       crewSay(d,'Letterwing  ·  The Ninth Fold',1.623,4);break;
+    case 'ninthMend':
+       crewSay(d,e.rescue?'Letterwing  ·  Courier revived':'Letterwing  ·  Party healed',1.71,4);break;
+    case 'parade':{
+       const text=e.count>1?'Parade  ×  '+e.count:'Living fold';
+       if(e.count>1)crewSay(d,text,1.123,3);
+       crewLiveWords(d,text);break;
+    }
+    case 'catchStar':
+       if(!q.foldTrial)crewSay(d,'Night Ferry  ·  Star caught',1.24,2);
+       crewLiveWords(d,'Star caught');break;
     case 'mount':{
        const k=padUI?crewPrompts:touchUI?crewNames:crewLetters;
        crewSay(d,touchUI&&!padUI?'Bound twice  ·  Charge through foes  ·  Bell drop to land':k.jump+'  ·  Bound     '+k.evade+'  ·  Charge     '+k.heavy+'  ·  Bell drop',3.1,5);
@@ -236,12 +257,14 @@ function crewTell(d,q,e){
     case 'stitch':{
        if(crewLessonSave(d.book,q))crewStore(d);
        const title=CREW_LESSONS[e.lesson][e.skill][2];
-       const stamp=e.flags===7?'All three stitches  ·  Pause for the next room':'Stitch earned  ·  '+title;
+       const stamp=q.playlist.foldsmith&&e.flags===7?'Three together  ·  Room mastered':
+          e.flags===7?'All three stitches  ·  Pause for the next room':'Stitch earned  ·  '+title;
        crewSay(d,stamp,2.11,6);crewLiveWords(d,stamp);
        if(!muted&&AC)crewChime('wear',q.front);
        break;
     }
     case 'chargeTiming':{
+       if(q.playlist?.foldsmith&&!e.perfect)break;
        const late=e.delta>32,early=e.delta<0;
        const ms=Math.round((early?-e.delta:late?e.delta-32:e.delta)*1000/120);
        const words=e.perfect?'Perfect charge':ms+' ms '+(late?'late':'early');
@@ -254,7 +277,8 @@ function crewTell(d,q,e){
     case 'wave':
        crewLiveWords(d,q.playlist.title+' · Wave '+(e.wave+1));
        if(!e.wave&&d.book.cues){
-          const tip=q.playlist.id===0&&q.playlist.type==='page'?
+          const tip=q.playlist.foldsmith?'Call three companions in six seconds. Switch after each skill.':
+             q.playlist.id===0&&q.playlist.type==='page'?
              padUI?'Move LS   ·   Hold X to attack   ·   B to dodge':touchUI?'Move on the left   ·   Hold Attack   ·   Swipe to turn':
              'WASD to move   ·   Hold J to attack   ·   Shift to dodge':q.playlist.note;
           crewSay(d,tip,6.3,1);

@@ -33,6 +33,7 @@ function crewResourceBar(q,u,a,cx,ty,width){
 }
 function crewTrainingHint(q,step,touch){
  const who=q.playlist.player,a=crewLead(q);
+ if(q.playlist.foldsmith)return crewFoldTutor(q,a,step,touch);
  if(who==null||!step)return '';
  const hand=padUI?'D-pad':touch?'Portrait':'Z';
  const k=padUI?crewPrompts:touch?crewNames:crewLetters;
@@ -79,6 +80,7 @@ function crewDrawHUD(d,q,u){
     const top=margin+(slim?6:1);
     const label=q.lab?info.title:info.waves?.length===1?'Final battle':'Wave '+(1+q.wave)+(info.waves?' / '+info.waves.length:'');
     if(q.hart)crewHartHUD(d,q,u,margin,top);
+    else if(q.foldTrial)crewFoldHUD(d,q,u,margin,top);
     else if(q.carbon)crewCarbonHUD(d,q,u,margin,top,o);
     else if(q.port)crewMapOverlay(d,q,u,margin,top,o);
     else{
@@ -135,8 +137,16 @@ function crewDrawHUD(d,q,u){
        if(q.duetMask&1<<i)crewLozenge(c,x,ty,7.411*s,10.52*s,'#372a0394','#ffea72');
        crewLozenge(c,x,ty,4.961*s,7.358*s,fill?crewColorHex(crewDyeFor(i)):'#102433c4',fill?'#ffecad':'#e6d5b08c');
     }
-    if(crewPartner(a))crewResourceBar(q,u,a,cx,ty,pwidth);
-    else if(q.port||q.carbon)crewStampRow(q,u,cx,ty);
+    // In a thin window even a physical controller uses the raised
+    // action cluster. Give all the auxiliary meters its left bank.
+    const bank=slim?w*.268:cx,allow=slim?w*.457:pwidth;
+    if(crewPartner(a))crewResourceBar(q,u,a,bank,ty,allow);
+    else if(q.port||q.carbon)crewStampRow(q,u,bank,ty);
+    if(q.beasts?.length||q.ninth&&crewNinthOpen(q.ninth)){
+       const high=crewPartner(a)||(q.port||q.carbon)?.log?.worn;
+       crewBeastGauge(d,q,u,bank,ty-(high?52:26)*s,
+          slim?allow:Math.min(w*.83,Math.max(pwidth,195*s)));
+    }
     if(q.combo>1){
        const hi=q.combo>12,l=q.comboClock;
        const tx=margin+2,ey=(slim?o?149:101:compact?q.lab?104:92:(q.lab?155:133)*s)+(q.lesson?.id>=6&&compact?20:0);
@@ -187,7 +197,7 @@ function crewTrainingHUD(d,q,u,margin,top){
     crewLozenge(c,margin+5*s+n*16*s,top+45*s,4*s,5.333*s,won?'#ffcf65':'#112230aa');
  }
  if(!slim||!q.foes.some(o=>o.boss)){
-    const message=step?step.title+(step.total>1?'  '+step.value+'/'+step.total:''):'Room mastered';
+    const message=step?step.title+(step.total>1&&step.key!=='gathered'?'  '+step.value+'/'+step.total:''):'Room mastered';
     crewLabel(c,message,margin,top+66*s,Math.max(11.6,14*s),crewHUDGold,'left','Body',700,1.21,room);
     const hint=crewTrainingHint(q,step,u.touch);
     if(hint)crewLabel(c,hint,margin,top+86*s,Math.max(11,13.51*s),crewHUDPaper,'left','Body',600,1.19,room);

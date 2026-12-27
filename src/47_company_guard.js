@@ -70,6 +70,7 @@ function crewHurt(q,a,o,source){
  const guard=Math.min(q.ward,incoming),n=Math.round(incoming-guard);
  if(guard){
     crewCoinIn(q,guard);
+    if(q.beasts?.length)crewBeastAbsorb(q,guard);
     if(q.answer)crewBelltoll(q,a,o);
     q.stats.guards++;q.ward=Math.max(0,q.ward-guard);
     crewEvent(q,'absorb',a,{slot:a.slot,value:Math.round(guard)});
