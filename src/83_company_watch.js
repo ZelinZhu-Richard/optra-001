@@ -22,9 +22,9 @@ function crewWatchCard(d){
        ${crewButton('watchplay','Pause','','crMain','title="Play or pause (Space)"')}
        ${crewButton('watchnext','Next','right','','title="Next highlight (Shift + right)"')}
        ${crewButton('watchspeed','0.5×','','','title="Playback speed (S)"')}
-       ${crewButton('watchlens','Orbit','Orbit','','title="Change camera (V)"')}
+       ${crewButton('watchlens',CREW_WATCH_LENS[d.watch.lens],'Orbit','','title="Change camera (V). Director cuts between angles."')}
      </div>
-     <small>${padUI?'Stick to orbit   ·   X to take over   ·   Y for photo   ·   LB and RB for highlights':touchUI?'Drag the picture to orbit':'Drag to orbit   ·   Arrow keys step   ·   Shift jumps between highlights   ·   T to take over'}</small>
+     <small>${padUI?'Stick to orbit   ·   X to take over   ·   Y for photo   ·   LB and RB for highlights':touchUI?'Tap to hide controls   ·   Drag to orbit':'V changes camera   ·   C hides controls   ·   Drag to orbit   ·   Shift + arrows jump to highlights   ·   T takes over'}</small>
    </div>`;
 }
 function crewWatchLabels(w,b){

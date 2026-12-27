@@ -5933,3 +5933,8 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  #company .crVigilLeaf .crMain{min-height:34px;height:35px}
  #company .crVigilLeaf .crAfterGate,#company .crVigilLeaf .crRainRow button{min-height:27px}
 }
+
+/* Clear only the playback surface. A tap or C brings the controls back. */
+#company[data-part=vigilfilm] #crOrbit.crClean{cursor:none}
+#company[data-part=vigilfilm] #crOrbit.crClean~*{opacity:0;pointer-events:none}
+#company[data-part=vigilfilm]:has(#crOrbit.crClean) #crShade{background:none}

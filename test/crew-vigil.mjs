@@ -129,5 +129,11 @@ test('a loss also replays and a long idle session retains a bounded window with 
  assert.equal(b.pages.length,40);assert.ok(b.start>0);
  assert.equal(C.crewWatchSeek(p,null,-1).real,b.start);
  assert.equal(C.crewWatchSeek(p,null,p.real).real,p.real);
- assert.ok(b.pages.every(x=>x.frames.length===1));
+ assert.ok(b.pages.every(x=>x.frames.length===1&&x.track.length<=25));
+ const samples=b.pages.flatMap(x=>x.track),shots=C.crewShotPlan(b);
+ assert.ok(samples.length<=1000);
+ assert.equal(samples[0].tick,b.start);
+ assert.equal(shots[0].at,b.start);
+ assert.equal(shots.at(-1).end,b.end);
+ assert.ok(shots.every(s=>[s.tilt,s.zoom,s.heading,s.arc].every(Number.isFinite)));
 });

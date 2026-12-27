@@ -39,7 +39,7 @@ function crewMomentPlay(d){
  const i=d.watch.moment;
  d.watch.moment=null;
  d.watch.at=Math.max(0,CREW_MOMENTS[i].at-51);d.watch.play=true;
- d.watch.lens=0;d.watch.angle=-.978;d.watch.tilt=.317;d.watch.zoom=1;
+ d.watch.lens=crewWatchDefault(d);d.watch.angle=-.978;d.watch.tilt=.317;d.watch.zoom=1;
  crewWatchMount(d,'watchplay');
 }
 function crewMomentAction(d,word){

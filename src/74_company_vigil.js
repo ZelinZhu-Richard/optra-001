@@ -144,6 +144,10 @@ function crewVigilGears(v,q,r){
  let gear=v.vigil.gear;
  if(!gear){
     const root=new THREE.Group();v.sc.add(root);
+    // The back plate belongs to the same silhouette as the marshal.
+    // Share a view-space cutaway across the teeth, spokes and rubies.
+    const mat=crewActorMat(crewGold);
+    const aperture=mat.userData.u.uGuard.value;
     const wheel=(radius,count,shade)=>{
        const S=new CrewClay();
        S.gilt(.779).hoop([0,0,0],[0,0,1],radius,.106,shade,48,6);
@@ -158,7 +162,7 @@ function crewVigilGears(v,q,r){
              S.gilt(1.46).hoop(at(radius,.054),[0,0,1],.114,.036,crewFoil,8,4);
           }
        }
-       return crewStack(v,S,{parent:root,shadows:false});
+       return crewStack(v,S,{parent:root,shadows:false,mat});
     };
     const outer=wheel(1.856,36,0xe5972c),inner=wheel(1.306,24,0x71548a);
     const jewels=[];
@@ -173,9 +177,9 @@ function crewVigilGears(v,q,r){
        }
        S.gilt(.941).rod([0,0,-.258],[0,0,.01],.013,.243,0x962084,7);
        S.gilt(1.086).rod([0,0,.01],[0,0,.258],.243,.013,0xec214b,7);
-       jewels.push(crewStack(v,S,{parent:root,shadows:false}));
+       jewels.push(crewStack(v,S,{parent:root,shadows:false,mat}));
     }
-    gear=v.vigil.gear={root,outer,inner,jewels};
+    gear=v.vigil.gear={root,outer,inner,jewels,aperture,show:mat.userData.u.uShow.value};
  }
  const {root,outer,inner,jewels}=gear;
  const fade=ss(0,68,p.age||0),show=p.hp?1:ss(113,5,p.fallen||0);

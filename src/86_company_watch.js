@@ -1,17 +1,34 @@
 /* The result remains in d.q. Scrubbing owns a separate simulation
    and uses the existing scene cache, with no awards or saved state. */
-const CREW_WATCH_LENS=['Orbit','Overhead','Close'];
+const CREW_WATCH_LENS=['Orbit','Overhead','Close','Director'];
+// The director is an edit over the ordinary lenses. Resolve a shot
+// before a manual adjustment or print, so no new file format is needed.
+function crewWatchFilm(d,w){
+ w.edit??=crewShotPlan(d.q.watchTape);
+ return crewShotPose(w.edit,w.q?.real??Math.round(w.at),CALM);
+}
+function crewWatchFree(d,w){
+ if(w.lens===3)Object.assign(w,crewWatchFilm(d,w));
+}
+function crewWatchDefault(d){return CALM||d.book.cinema===false?0:3;}
 const CREW_WATCH_SPEED=[.25,.5,1];
 function crewWatchOpen(d,preset={},restore=false){
  const q=d.q,b=q.watchTape;
  if(!q.vigil||!q.outcome||!b?.pages.length||!restore&&d.part!=='result')return;
  const at=Math.max(b.start,b.end-724);
- d.watch={q:null,at,lens:0,rate:1,play:!CALM,angle:-.978,tilt:.291,drag:null,zoom:1,tall:false,plain:false,...preset};
+ d.watch={q:null,at,lens:crewWatchDefault(d),rate:1,play:!CALM,angle:-.978,tilt:.291,drag:null,zoom:1,tall:false,plain:false,...preset};
  crewWatchMount(d,d.watch.moment==null?'watchplay':'watchtake');
+}
+function crewWatchClean(w,hide){
+ if(w.print||w.moment!=null)return;
+ w.clean=!!hide;
+ $('crOrbit')?.classList.toggle('crClean',w.clean);
 }
 function crewWatchMount(d,focus){
  const state=d.watch,b=d.q.watchTape;
- state.drag=null;d.dirty=true;
+ state.drag=null;state.clean=false;d.dirty=true;
+ if(state.play&&!muted)startSound();
+ if(!state.play&&d.audio)crewSilence(d);
  crewChange(d,'vigilfilm',focus);
  const bar=$('crScrub'),zoom=$('crAfterZoom');
  if(zoom)zoom.oninput=()=>{state.zoom=Number(zoom.value)/100;d.dirty=true;};
@@ -23,6 +40,7 @@ function crewWatchMount(d,focus){
  orbit.onwheel=e=>{
     if(!d.watch||e.ctrlKey)return;
     e.preventDefault();
+    crewWatchFree(d,state);
     state.zoom=clamp(state.zoom*Math.exp(-clamp(e.deltaY,-100,100)*.002),.65,1.65);
     if(zoom)zoom.value=Math.round(state.zoom*100);
     d.dirty=true;
@@ -31,25 +49,42 @@ function crewWatchMount(d,focus){
     if(e.button!==0)return;
     orbit.setPointerCapture(e.pointerId);
     const w=d.watch;
-    w.drag={id:e.pointerId,x:e.clientX,y:e.clientY,tilt:w.tilt,angle:w.angle};
+    w.drag={id:e.pointerId,x:e.clientX,y:e.clientY};
  };
  orbit.onpointermove=e=>{
     const w=d.watch,r=w?.drag;
     if(!r||r.id!==e.pointerId)return;
+    if(!r.moved){
+       if(Math.hypot(e.clientX-r.x,e.clientY-r.y)<5)return;
+       crewWatchFree(d,w);
+       r.tilt=w.tilt;r.angle=w.angle;r.moved=true;
+    }
     w.angle=r.angle+(e.clientX-r.x)*.009;
     w.tilt=clamp(r.tilt+(e.clientY-r.y)*.006,.031,1.241);
     d.dirty=true;
  };
- orbit.onlostpointercapture=()=>{if(d.watch)d.watch.drag=null;};
+ orbit.onpointerup=e=>{
+    const r=state.drag;
+    if(!r||r.id!==e.pointerId)return;
+    if(!r.moved)crewWatchClean(state,!state.clean);
+    state.drag=null;d.dirty=true;
+ };
+ orbit.onlostpointercapture=()=>{state.drag=null;d.dirty=true;};
 }
 function crewWatchCommand(d,word){
  const w=d.watch,b=d.q.watchTape;if(!w)return;
+ if(w.clean&&word!=='watchclean'){
+    crewWatchClean(w,false);
+    if(word==='watchquit')return;
+ }
  if(crewMomentAction(d,word))return;
  switch(word){
+    case 'watchclean':crewWatchClean(w,!w.clean);return;
     case 'watchtake':if(!w.print)crewAfterStart(d);return;
     case 'watchphoto':
        if(w.print)return;
        if(!w.q)return;
+       crewWatchFree(d,w);
        w.play=false;w.print=true;w.at=w.q.real;w.status='';
        crewWatchMount(d,'watchsave');return;
     case 'watchsave':if(w.print)crewAfterSave(d);return;
@@ -68,8 +103,10 @@ function crewWatchCommand(d,word){
        if(w.print)return;
        if(w.at>=b.end){w.at=b.start;w.play=true;}
        else w.play=!w.play;
+       if(w.play&&!muted)startSound();
        break;
-    case 'watchlens':w.lens=(w.lens+1)%3;break;
+    case 'watchlens':
+       w.lens=(w.lens+1)%(w.print||w.moment!=null?3:4);break;
     case 'watchspeed':w.rate=(w.rate+1)%3;break;
     case 'watchprev':case 'watchnext':{
        if(w.moment!=null)return;
@@ -100,13 +137,14 @@ function crewWatchPad(d,f,dt){
  }
  const x=padAim(f.rx||0),y=padAim(f.ry||0);
  if(x||y){
+    if(w.lens===3)crewWatchFree(d,w);
     w.angle+=x*dt*3.43;w.tilt=clamp(w.tilt+y*dt*2.41,.031,1.241);
     d.dirty=true;
  }
  return false;
 }
 function crewWatchKey(d,e){
- const word={Space:'watchplay',KeyV:'watchlens',KeyP:'watchphoto',KeyT:'watchtake',KeyS:'watchspeed',Escape:'watchquit',
+ const word={KeyC:'watchclean',Space:'watchplay',KeyV:'watchlens',KeyP:'watchphoto',KeyT:'watchtake',KeyS:'watchspeed',Escape:'watchquit',
     ArrowLeft:e.shiftKey?'watchprev':'watchprior',ArrowRight:e.shiftKey?'watchnext':'watchstep'}[e.code];
  if(!word||d.watch.print&&e.target?.id==='crAfterZoom'&&e.code.startsWith('Arrow'))return false;
  e.preventDefault();
@@ -123,11 +161,25 @@ function crewWatchFrame(d,dt,aspect){
  }else if(!gallery)w.sway=0;
  w.painted=d.age;
  if(w.play&&!w.drag)w.at=Math.min(b.end,w.at+Math.min(dt,.124)*120*CREW_WATCH_SPEED[w.rate]);
- if(w.at>=b.end)w.play=false;
+ if(w.at>=b.end&&w.play){w.play=false;crewWatchClean(w,false);}
  const v=d.view;
  w.q=crewWatchSeek(d.q,w.q,w.at,q=>crewBindFX(v,q));
+ // Strike sounds follow recorded event IDs, not the slider. Dropping
+ // the output gate on a seek also cancels scheduled hits and tails.
+ if(w.play&&!w.drag&&!w.print){
+    if(w.heard==null||w.q.real<w.heard||w.q.real>w.heard+18){
+       if(d.audio)crewSilence(d);
+       d.soundSerial=w.q.serial;
+    }
+    crewAudioFrame(d,w.q);
+    w.heard=w.q.real;
+ }else{
+    if(d.audio)crewSilence(d);
+    w.heard=null;
+ }
  if(w.print){crewAfterPreview(d,w);d.dirty=false;return;}
- crewWatchCamera(v,w.q,w,aspect);
+ const shot=w.lens===3?{...crewWatchFilm(d,w),play:w.play}:w;
+ crewWatchCamera(v,w.q,shot,aspect);
  if(w.moment==null)crewWatchLabels(w,b);
  d.dirty=false;
 }

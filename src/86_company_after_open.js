@@ -28,7 +28,7 @@ async function crewAfterVisit(data,from=null,valid=()=>true){
 function crewAfterPick(d){
  if(d.part!=='crane'||!d.q?.vigil||d.openingPrint)return;
  const f=document.createElement('input'),source=d.q;
- f.type='file';f.accept='.png,image/png';
+ f.type='file';f.accept='.png,.mp4,image/png,video/mp4';
  f.onchange=async()=>{
     if(!f.files?.length||d.openingPrint)return;
     const valid=()=>companyDesk===d&&source===d.q&&d.part==='crane';
@@ -41,7 +41,7 @@ function crewAfterPick(d){
        if(after&&await crewAfterVisit(after,d,valid))return;
     }catch{}
     finally{d.openingPrint=false;}
-    hint('Choose an original Afterimage PNG.');
+    hint('Choose an original Afterimage PNG or MP4.');
  };
  f.click();
 }

@@ -235,6 +235,16 @@ function crewSightline(v,q,a=crewLead(q)){
  if(v.dawn)v.dawn.aperture.w=0;
  const center=crewV(a.x,a.y+a.height*.518+(q.stag?.on?1.894:0),a.z).applyMatrix4(v.cam.matrixWorldInverse);
  const z=Math.max(.1,-center.z);
+ const carriage=v.vigil?.gear;
+ if(carriage?.root.visible){
+    carriage.aperture.set(center.x/z,center.y/z,z+.38,a.height*.91);
+    // At macro distance, the rim alone can cover the full image.
+    // Fade it only when its hub passes across the near sightline.
+    const hub=carriage.root.position.clone().applyMatrix4(v.cam.matrixWorldInverse);
+    const edge=Math.hypot(hub.x+center.x*hub.z/z,hub.y+center.y*hub.z/z);
+    const screen=ss(3.16,1.85,-hub.z)*ss(.32,1.18,hub.z-center.z)*ss(2.86,1.64,edge);
+    carriage.show.x=1-screen;
+ }
  if(v.letterwing?.mesh.visible)v.letterwing.aperture.set(center.x/z,center.y/z,z,1.111);
  if(v.beasts)for(const r of v.beasts.values())if(r.mesh.visible)r.aperture.set(center.x/z,center.y/z,z,.856);
  if(v.soundSea)for(const r of v.soundSea.rays)if(r?.mesh.visible)r.aperture.set(center.x/z,center.y/z,z,v.eye.soundCut?0:4.91);

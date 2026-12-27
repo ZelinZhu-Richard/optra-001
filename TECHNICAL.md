@@ -8,6 +8,14 @@ A still from the engine holds the place of the live scene during startup. The fi
 * [Surface sizing](src/88_quality.js) compares physical pixels, scale and logical size before changing the drawing buffer. Updating all three together avoids clearing and reallocating an intermediate surface on each resize.
 * [Portraits](src/74_company_portraits.js) use the same rigs as the battles. The renderer lays out four views in a single strip and reads it back once. The packer reverses the row order for each individual print. [The finished strip](src/art/crew.webp) ships inside the CSS. Opening the party uses a crop of the strip without pausing for a graphics readback.
 
+## Countershot
+
+The Director chooses a sequence of moving shots for each completed Bellwater trial. A rolling input page also retains up to 25 spatial samples. Across 40 pages that gives at most 1,000 views of the formation over 100 seconds. The samples borrow no live objects. A takeover shares sealed pages and splits the camera track at the same tick as the held command. A playable file contains controls and a shutter pose. On import the local simulation rebuilds the camera track.
+
+The editor first places cuts around parries, exchanges, stage changes and the finishing blow. For each interval it evaluates camera arcs from 16 bearings, a range of distances and an overhead view. It projects every nearby foe onto the line between the camera and the lead. Both the worst obstruction and its duration matter. A dynamic program minimizes that cost across the sequence with penalties for repeat views, nearly identical cuts and abrupt screen-direction reversals. This keeps a camera clear of Harrow’s wheel before it reaches the player. A view-space cutaway handles the foreground gear in manual shots.
+
+The selected shot is a function of the recorded tick. Moving backwards, playing at quarter speed and printing a still give the same orientation. Dragging or printing resolves the active shot into an ordinary lens and compensates for its default orbit. Existing readers still get a standard DI1 pose. Sound effects follow advancing event IDs. Seeking drops the output gate and reanchors the event cursor.
+
 ## Afterimage
 
 [Three timed handoffs](src/49_company_moments.js) use one recorded performance. At 120 Hz the first handoff leaves 36 ticks until impact. The second counts switches and hits after control changes. The last checks the exact tick at which Harrow falls. [Practice](src/49_company_afterimage.js) splits a held input at the selected tick, restores a new set of combatants, clears pending buttons and keeps the original result. An independent copy drives the [blue figure](src/74_company_afterimage.js). It never enters the player’s collision list.

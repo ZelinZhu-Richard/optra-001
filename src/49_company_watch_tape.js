@@ -22,7 +22,7 @@ function crewWatchCapture(q,input){
        // Replays are optional. The live game must remain playable.
        q.watchTape=null;return;
     }
-    b.pages.push({tick:q.real,state:snap,frames:[]});
+    b.pages.push({tick:q.real,state:snap,frames:[],track:[]});
     if(b.pages.length>CREW_WATCH_PAGES){
        // Discard the heavy snapshot. Retain only original inputs for
        // mailing a complete, bounded performance on a photograph.
@@ -33,7 +33,8 @@ function crewWatchCapture(q,input){
     b.start=b.pages[0].tick;
     while(b.marks.length&&b.marks[0].t<b.start)b.marks.shift();
  }
- const frames=b.pages[b.pages.length-1].frames;
+ const {frames,track}=b.pages[b.pages.length-1];
+ if(q.real%CREW_SHOT_SAMPLE===0)track.push(crewShotSample(q));
  const key=input.tap||0,held=input.held||0,x=input.x||0,y=input.y||0;
  const yaw=input.yaw??q.controls.yaw,pitch=input.pitch??q.controls.pitch;
  const last=frames[frames.length-1];
@@ -56,7 +57,7 @@ function crewWatchMark(q,e){
     if(['fall','turnBack','gearFall','vigilChange','bellRound'].includes(e.type))b.marks.pop();
     else return;
  }
- b.marks.push({t:e.at,label});
+ b.marks.push({t:e.at,label,kind:e.type});
 }
 function crewWatchRestore(result,page){
  const q=structuredClone(page.state);

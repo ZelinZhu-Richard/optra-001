@@ -25,7 +25,7 @@ function crewAfterFork(base,tick){
        frames.push({...f,until:Math.min(t,f.until)});
        if(f.until>=t)break;
     }
-    pages.push({tick:page.tick,state:page.state,frames});
+    pages.push({tick:page.tick,state:page.state,frames,track:page.track.filter(s=>s.tick<t)});
  }
  q.watchTape={pages,older:b.older?.slice()||null,marks:b.marks.filter(m=>m.t<=t),
     start:b.start,end:t,clear:true};

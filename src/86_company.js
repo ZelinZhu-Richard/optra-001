@@ -77,6 +77,7 @@ function crewChange(d,part,focus=''){
  if(d.q?.thread&&d.part!==part&&d.audio?.take!==undefined)crewSilence(d);
  if(d.part!==part){
     if(d.part==='gliders')crewGliderLeave(d);
+    if(d.part==='vigilfilm'&&d.audio)crewSilence(d);
     crewDropHands(d);
     d.entrance=null;d.part=part;d.dirty=true;
  }

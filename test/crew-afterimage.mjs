@@ -181,3 +181,46 @@ test('the gamepad has camera controls and shortcuts while returning D-pad and co
  for(const tap of [1,2,4,8])pad(d,{tap},.016);
  assert.equal(messages.length,5);
 });
+
+test('the director rebuilds the same edit from inputs alone on either parasol, without touching the result',()=>{
+ for(let glass=0;glass<2;glass++){
+    const q=run(1,glass),before=state(q),b=q.watchTape;
+    const shots=C.crewShotPlan(b);
+    assert.equal(shots[0].at,b.start);
+    assert.equal(shots.at(-1).end,b.end);
+    assert.ok(shots.length>4);
+    assert.ok(new Set(shots.map(s=>s.lens)).size>1);
+    assert.notEqual(shots.at(-1).lens,1);
+    for(let i=0;i<shots.length;i++){
+       const s=shots[i];
+       assert.equal(s.at,shots[i-1]?.end??b.start);
+       assert.ok(s.end-s.at>=111&&s.end-s.at<=374,'short or long cut '+(s.end-s.at));
+       for(const t of [s.at,s.at+31,s.end-1]){
+          const pose=C.crewShotPose(shots,t);
+          assert.equal(pose.lens,s.lens);
+          assert.ok(Math.abs(pose.angle)<=2*Math.PI&&pose.zoom<=1.65&&pose.zoom>=.65&&pose.tilt>=.031&&pose.tilt<=1.241);
+          assert.deepEqual(C.crewShotPose(shots,t,true),C.crewShotPose(shots,s.at,true));
+       }
+    }
+    const at=shots[3].at+42,view=C.crewShotPose(shots,at);
+    const bytes=pack(q,{at,...view}),data=unpack(bytes);
+    for(const k of ['lens','tilt','zoom','angle'])assert.equal(data[k],view[k]);
+    assert.equal(data.at,at);
+    const fresh=load(data);
+    assert.deepEqual(C.crewShotPlan(fresh.watchTape),shots);
+    assert.equal(state(q),before);
+ }
+});
+
+test('a second take on either side of a block boundary owns its future camera track',()=>{
+ const q=run(),tape=q.watchTape,home=JSON.stringify(tape.pages.map(p=>p.track));
+ for(const t of [299,300,301,784,948]){
+    const fork=C.crewAfterFork(q,t),b=fork.watchTape;
+    assert.ok(b.pages.flatMap(p=>p.track).every(s=>s.tick<t));
+    for(let i=0;i<119;i++)C.crewSeriesStep(fork,{x:-1,yaw:1.82});
+    const samples=b.pages.flatMap(p=>p.track);
+    assert.deepEqual(samples.map(s=>s.tick),Array.from({length:Math.ceil(fork.real/12)},(_,i)=>12*i));
+    assert.equal(C.crewShotPlan(b).at(-1).end,fork.real);
+    assert.equal(home,JSON.stringify(tape.pages.map(p=>p.track)));
+ }
+});

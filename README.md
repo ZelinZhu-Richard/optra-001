@@ -10,6 +10,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 | I want to… | Start here |
 | --- | --- |
+| Watch your own fight | [Countershot](#countershot) · Cut a film, drag to orbit and take over at any instant. |
 | Play a photograph | [Afterimage](#afterimage) · Enter the exact frame, practise three handoffs and change the outcome |
 | Reverse the clock with Iro | [Borrowed Thunder](#borrowed-thunder) · Catch a blow, turn back the hand and replay the fight in 3D |
 | Fight on a giant paper crane | [One More Circle](#one-more-circle) · Eight couriers, one umbrella and a letter in the rain |
@@ -52,6 +53,16 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
 
+## Countershot
+
+[![Iro answers Harrow’s last swing](countershot.jpg)](05-reply.png)
+
+**Watch first** in [Afterimage](#afterimage) opens a cut of a real fight. Pause it at the instant the red hand touches the parasol. Press **T** and hold **K** to catch it yourself. Or [save the original final frame](05-reply.png) and drop it on the title screen to orbit the last half second.
+
+Fight your own three rounds in **Try Iro**, then choose **Watch replay**. **Director** picks new angles from your movement, the space between fighters and the timing of reversals. **V** cycles through the cameras. **C** or a tap hides the controls. Dragging lets you continue from the current angle. **P** freezes that angle in a playable photograph. With reduced motion, the replay starts paused in Orbit.
+
+Open original playable files in **Saved journeys → Open a playable PNG or MP4**. The clock trial also accepts its own PNGs and MP4s through **Open replay**. Keep the originals when sharing. Video sites can strip out the controls.
+
 ## Afterimage
 
 ![Iro stops the hand on Bellwater’s clock](afterimage.jpg)
@@ -64,7 +75,7 @@ One fight, three chances to intervene. Open **The Drowned Press → One More Cir
 | Chain reaction | Land 30 hits and switch inside five seconds. Press **Q**, switch to Miri with **3**, press **E** and hold **J**. |
 | Last strike | Take Harrow down in 5.55 seconds. Plant a lantern with **E** and cast **Q** while he is close. |
 
-**[Download a playable photograph](01-split.png)** and drop the original PNG onto the game’s title screen. You can also choose **Open PNG** under **Try Iro**. The camera opens on the exact frame. The blue figure follows the first performance when you take over. Pause to hide it, retry the moment or return to the original. Practice leaves your record intact. Challenge marks last for this visit.
+**[Download a playable photograph](01-split.png)** and drop the original PNG onto the game’s title screen. You can also choose **Open replay** under **Try Iro**. The camera opens on the exact frame. The blue figure follows the first performance when you take over. Pause to hide it, retry the moment or return to the original. Practice leaves your record intact. Challenge marks last for this visit.
 
 After your own full trial, choose **Watch replay**. Press **T** to take control, or **P** to print the current frame. Drag to orbit and scroll to zoom. On a controller, the right stick orbits, **X** takes over, **Y** opens the camera and the shoulder buttons select highlights. The 1920 × 1080 and 1080 × 1920 PNGs can both carry a fight up to three minutes long. Longer fights produce a still. Share the original file to keep it playable.
 

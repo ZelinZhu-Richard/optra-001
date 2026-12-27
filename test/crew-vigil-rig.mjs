@@ -65,6 +65,10 @@ test('the trial, reversals, crown and replay cameras share geometry on portrait,
     if(q.vigil.crown){
        crowns++;
        assert.equal(v.vigil.gear.jewels.length,3);
+       const gear=v.vigil.gear;
+       for(const part of [gear.outer,gear.inner,...gear.jewels]){
+          assert.equal(part.material.userData.u.uGuard.value,gear.aperture);
+       }
        if(q.vigil.crown.peals.some(b=>!!b.p))peals++;
     }
     for(const r of [...v.foes.values(),v.keeper,...v.heroes,...v.reserve])if(r?.mesh.visible){
@@ -73,6 +77,12 @@ test('the trial, reversals, crown and replay cameras share geometry on portrait,
     }
     for(const aspect of [.423,1,1.786,2.387])for(const lens of [0,1,2]){
        const a=C.crewWatchFrameView(v,q,{lens,angle:i*.037,tilt:.331},aspect);
+       if(q.vigil.crown&&v.vigil.gear.root.visible){
+          C.crewSightline(v,q,a);
+          const g=v.vigil.gear;
+          assert.ok(g.aperture.w>1&&g.aperture.toArray().every(Number.isFinite));
+          assert.ok(g.show.x>=0&&g.show.x<=1);
+       }
        const mid=C.crewV(a.x,a.y+1.219,a.z).project(v.cam);
        assert.ok(Math.abs(mid.x)<.94&&Math.abs(mid.y)<.91,'lost actor '+i+' '+aspect+' '+lens);
        max=Math.max(max,Math.abs(mid.x));

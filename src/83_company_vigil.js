@@ -22,7 +22,7 @@ function crewVigilCard(d){
     <div class="crRainInfo"><span>${row.best?'Best &nbsp; '+crewTime(row.best):'Three rounds'}</span><span>${!a.saved?'Held in this tab':borrowed||!p.clear?'On loan':p.home?'Equipped on both shores':'Unlocked'}</span></div>
     ${typeof structuredClone==='function'?crewButton('aftershow','Afterimage <small>3 challenges</small>','Backtime','crAfterGate'):''}
     <div class="crRainRow crVigilRoute">${crewButton('raindesk','One More Circle','crane')}
-       ${ready?crewButton('calliro','Return as Iro','right'):crewButton('afteropen','Open PNG','Files')}</div>
+       ${ready?crewButton('calliro','Return as Iro','right'):crewButton('afteropen','Open replay','Files','','title="Open a playable PNG or MP4"')}</div>
  </div>`;
 }
 function crewVigilGuide(d){

@@ -5957,6 +5957,11 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  #company .crVigilLeaf .crAfterGate,#company .crVigilLeaf .crRainRow button{min-height:27px}
 }
 
+/* Clear only the playback surface. A tap or C brings the controls back. */
+#company[data-part=vigilfilm] #crOrbit.crClean{cursor:none}
+#company[data-part=vigilfilm] #crOrbit.crClean~*{opacity:0;pointer-events:none}
+#company[data-part=vigilfilm]:has(#crOrbit.crClean) #crShade{background:none}
+
 
 </style>
 </head>
@@ -20445,7 +20450,7 @@ function crewAfterFork(base,tick){
        frames.push({...f,until:Math.min(t,f.until)});
        if(f.until>=t)break;
     }
-    pages.push({tick:page.tick,state:page.state,frames});
+    pages.push({tick:page.tick,state:page.state,frames,track:page.track.filter(s=>s.tick<t)});
  }
  q.watchTape={pages,older:b.older?.slice()||null,marks:b.marks.filter(m=>m.t<=t),
     start:b.start,end:t,clear:true};
@@ -23952,6 +23957,158 @@ function crewWallPose(q,a){
     if(next&&next.id!==s.id&&crewStratum(next,a.x,a.z)>from)g.side=next.id;
     g.nx=a.wallX;g.nz=a.wallZ;
  }else if(!crewWithin(s,a.x,a.z,a.r+.113))crewDropWall(q,a);
+}
+
+/* Scout the fight in world coordinates at ten samples per second.
+   These values live on the same rolling pages as input. In particular,
+   prints and movies bring no trusted camera or target tracks. */
+const CREW_SHOT_SAMPLE=12;
+function crewShotSample(q){
+ const a=crewLead(q),foes=[];
+ let distance=Infinity,subject;
+ for(const o of q.foes){
+    if(o.asleep||o.gone||!o.hp&&o.fallen>72)continue;
+    const x=o.x-a.x,z=o.z-a.z,r=o.kind==='harrow'?1.94:Math.min(1.411,o.height*.374);
+    const d=Math.hypot(x,z);
+    if(d>17)continue;
+    const row={x,z,r,d};
+    foes.push(row);
+    const rank=d*(q.focus===o.id?.61:1)*(o.hp?1:1.91);
+    if(rank<distance){subject=row;distance=rank;}
+ }
+ return {tick:q.real,yaw:a.yaw,foes,subject};
+}
+
+// Let reversals land just after a cut. The third wave and its
+// change of stance outrank a string of lightning and switch marks.
+function crewShotList(tape){
+ const cuts=[{at:tape.start,kind:'start'}];
+ const weights={bellRound:9,vigilChange:9,turnBack:8,gearFall:7,perfect:6,fall:5,canopy:5,chorus:4,burst:3,tag:2};
+ let prev=tape.start;
+ while(tape.end-prev>374){
+    let at=prev+258,kind='',price=0;
+    for(const mark of tape.marks){
+       const target=mark.t-(mark.kind==='bellRound'?13:49);
+       if(target<prev+144)continue;
+       if(target>prev+329||tape.end-target<127)break;
+       const value=(weights[mark.kind]||1)-Math.abs(target-prev-231)*.021;
+       if(value>price){price=value;at=target;kind=mark.kind;}
+    }
+    prev=at;cuts.push({at,kind});
+ }
+ // Save a reaction shot for the last blow instead of leaving both
+ // actors at the edge of a distant, overhead image of the clock.
+ const last=cuts[cuts.length-1];
+ if(tape.end-last.at>=264)cuts.push({at:tape.end-129,kind:'finish'});
+ else if(cuts.length>1)last.kind='finish';
+ return cuts;
+}
+
+// Evaluate a short dolly and arc, not a single still. The camera sits
+// at -sin(theta), -cos(theta) relative to the courier. Negative depth
+// means the foe is between us and the action.
+function crewShotCost(row,samples){
+ let loss=0,peak=0,side=0;
+ for(const f of samples){
+    const u=(f.tick-row.at)/(row.end-row.at)-.5;
+    const angle=row.heading+row.arc*u;
+    const nx=Math.sin(angle),nz=Math.cos(angle);
+    let cost=0;
+    for(const o of f.foes){
+       const z=nx*o.x+nz*o.z,x=nz*o.x-nx*o.z;
+       if(z<-.136){
+          const width=Math.abs(x)/(o.r+.489);
+          const fog=ss(1.74,.44,width)*ss(-.136,-1.163,z);
+          const limit=row.lens===2?5.53:9.891;
+          cost+=fog*(o.r>1.5?17:9)*ss(limit+o.r,limit-o.r,-z);
+       }
+       if(o===f.subject){
+          const dx=x/Math.max(.01,o.d);
+          side+=dx;
+          cost+=1.723*Math.abs(Math.abs(dx)-.893);
+          // Keep the opponent in the shot without pushing into a crowd.
+          cost+=ss(row.lens===2?2.611:5.82,row.lens===2?5.372:11.41,o.d)*2;
+       }
+    }
+    if(!f.subject)cost+=.645*(1-Math.cos(f.yaw-angle));
+    peak=Math.max(peak,cost);loss+=cost;
+ }
+ row.side=side/Math.max(1,samples.length);
+ return loss/Math.max(1,samples.length)+.481*peak;
+}
+function crewShotAngles(cut,end,samples,index){
+ const {kind,at}=cut;
+ const close=kind==='canopy'||kind==='perfect'||kind==='tag'||kind==='burst'||kind==='gearFall';
+ const high=kind==='bellRound'||kind==='vigilChange'||index===0&&at===0;
+ const finish=kind==='finish',turn=kind==='turnBack',sign=index%2===0?1:-1;
+ const boss=samples.some(s=>s.subject?.r>1.5);
+ const rows=[];
+ for(let k=0;k<16;k++){
+    const heading=k*TAU/16;
+    for(let lens=0;lens<=2;lens+=2){
+       if(lens===2&&boss)continue;
+       const near=lens===2,arc=(near?.319:.514)*sign;
+       const zoom=finish?1.101:near?.847:boss?.905:turn?1.179:1.068;
+       const tilt=near?.394:finish?.244:turn?.229:high?.584:boss?.346:.397;
+       const row={at,end,heading,lens,tilt,arc,zoom,drift:finish?.211:sign*(near?.102:.183)};
+       row.cost=crewShotCost(row,samples)+(near?(close?-.591:turn?-.371:.456):0);
+       rows.push(row);
+    }
+ }
+ rows.push({at,end,lens:1,heading:.626*sign,arc:sign*.264,zoom:1.02,drift:.262,tilt:.31,
+    side:0,cost:finish?40:high?.038:turn?1.081:4.543});
+ return rows;
+}
+
+
+// Minimize total shot cost across the cut, including the transition
+// from each possible previous angle. A very safe angle may otherwise
+// appear on both sides of a cut or reverse screen direction on impact.
+function crewShotJoin(a,b){
+ if(a.lens===1||b.lens===1)return a.lens===b.lens?12:0;
+ const flip=a.side*b.side<-.21;
+ const turn=Math.cos(a.heading+.5*a.arc-b.heading+.5*b.arc);
+ return (a.lens===b.lens?.64:0)+(flip?1.81:0)+
+    (a.lens===b.lens?3.104:.188)*ss(.664,.931,turn);
+}
+function crewShotPlan(tape){
+ const samples=tape.pages.flatMap(p=>p.track),cuts=crewShotList(tape);
+ let j=0,pool=[];
+ for(let i=0;i<cuts.length;i++){
+    const row=cuts[i],end=cuts[i+1]?.at??tape.end;
+    const first=j;
+    while(j<samples.length&&samples[j].tick<end)j++;
+    const options=crewShotAngles(row,end,samples.slice(first,j),i);
+    for(const opt of options){
+       if(!pool.length)continue;
+       let best=Infinity;
+       for(const a of pool){
+          const price=a.cost+crewShotJoin(a,opt);
+          if(price<best){best=price;opt.before=a;}
+       }
+       opt.cost+=best;
+    }
+    pool=options;
+ }
+ let last=pool.reduce((a,b)=>a.cost<b.cost?a:b);
+ const lines=[];
+ while(last){
+    const {before,cost,side,...take}=last;
+    lines.push(take);
+    last=before;
+ }
+ return lines.reverse();
+}
+function crewShotPose(plan,tick,calm=false){
+ let i=plan.length-1;
+ while(i>0&&plan[i].at>tick)i--;
+ const {at,end,lens,heading,arc,tilt,zoom,drift}=plan[i];
+ const t=sat((tick-at)/Math.max(1,end-at));
+ const p=calm?0:.37*t+.63*t*t*(3-2*t)-.5;
+ // Cancel the free camera's automatic orbit. A still can therefore
+ // be printed in DI1 and opened at this exact same orientation.
+ const sweep=calm?0:(lens===1?.017:lens===2?.06:.18)*tick*CREW_DT;
+ return {lens,angle:(heading+arc*p-sweep)%TAU,tilt:tilt+.047*p,zoom:zoom+drift*p};
 }
 
 function crewBellwater(options={}){
@@ -31165,7 +31322,7 @@ function crewWatchCapture(q,input){
        // Replays are optional. The live game must remain playable.
        q.watchTape=null;return;
     }
-    b.pages.push({tick:q.real,state:snap,frames:[]});
+    b.pages.push({tick:q.real,state:snap,frames:[],track:[]});
     if(b.pages.length>CREW_WATCH_PAGES){
        // Discard the heavy snapshot. Retain only original inputs for
        // mailing a complete, bounded performance on a photograph.
@@ -31176,7 +31333,8 @@ function crewWatchCapture(q,input){
     b.start=b.pages[0].tick;
     while(b.marks.length&&b.marks[0].t<b.start)b.marks.shift();
  }
- const frames=b.pages[b.pages.length-1].frames;
+ const {frames,track}=b.pages[b.pages.length-1];
+ if(q.real%CREW_SHOT_SAMPLE===0)track.push(crewShotSample(q));
  const key=input.tap||0,held=input.held||0,x=input.x||0,y=input.y||0;
  const yaw=input.yaw??q.controls.yaw,pitch=input.pitch??q.controls.pitch;
  const last=frames[frames.length-1];
@@ -31199,7 +31357,7 @@ function crewWatchMark(q,e){
     if(['fall','turnBack','gearFall','vigilChange','bellRound'].includes(e.type))b.marks.pop();
     else return;
  }
- b.marks.push({t:e.at,label});
+ b.marks.push({t:e.at,label,kind:e.type});
 }
 function crewWatchRestore(result,page){
  const q=structuredClone(page.state);
@@ -74806,6 +74964,16 @@ function crewSightline(v,q,a=crewLead(q)){
  if(v.dawn)v.dawn.aperture.w=0;
  const center=crewV(a.x,a.y+a.height*.518+(q.stag?.on?1.894:0),a.z).applyMatrix4(v.cam.matrixWorldInverse);
  const z=Math.max(.1,-center.z);
+ const carriage=v.vigil?.gear;
+ if(carriage?.root.visible){
+    carriage.aperture.set(center.x/z,center.y/z,z+.38,a.height*.91);
+    // At macro distance, the rim alone can cover the full image.
+    // Fade it only when its hub passes across the near sightline.
+    const hub=carriage.root.position.clone().applyMatrix4(v.cam.matrixWorldInverse);
+    const edge=Math.hypot(hub.x+center.x*hub.z/z,hub.y+center.y*hub.z/z);
+    const screen=ss(3.16,1.85,-hub.z)*ss(.32,1.18,hub.z-center.z)*ss(2.86,1.64,edge);
+    carriage.show.x=1-screen;
+ }
  if(v.letterwing?.mesh.visible)v.letterwing.aperture.set(center.x/z,center.y/z,z,1.111);
  if(v.beasts)for(const r of v.beasts.values())if(r.mesh.visible)r.aperture.set(center.x/z,center.y/z,z,.856);
  if(v.soundSea)for(const r of v.soundSea.rays)if(r?.mesh.visible)r.aperture.set(center.x/z,center.y/z,z,v.eye.soundCut?0:4.91);
@@ -88097,6 +88265,10 @@ function crewVigilGears(v,q,r){
  let gear=v.vigil.gear;
  if(!gear){
     const root=new THREE.Group();v.sc.add(root);
+    // The back plate belongs to the same silhouette as the marshal.
+    // Share a view-space cutaway across the teeth, spokes and rubies.
+    const mat=crewActorMat(crewGold);
+    const aperture=mat.userData.u.uGuard.value;
     const wheel=(radius,count,shade)=>{
        const S=new CrewClay();
        S.gilt(.779).hoop([0,0,0],[0,0,1],radius,.106,shade,48,6);
@@ -88111,7 +88283,7 @@ function crewVigilGears(v,q,r){
              S.gilt(1.46).hoop(at(radius,.054),[0,0,1],.114,.036,crewFoil,8,4);
           }
        }
-       return crewStack(v,S,{parent:root,shadows:false});
+       return crewStack(v,S,{parent:root,shadows:false,mat});
     };
     const outer=wheel(1.856,36,0xe5972c),inner=wheel(1.306,24,0x71548a);
     const jewels=[];
@@ -88126,9 +88298,9 @@ function crewVigilGears(v,q,r){
        }
        S.gilt(.941).rod([0,0,-.258],[0,0,.01],.013,.243,0x962084,7);
        S.gilt(1.086).rod([0,0,.01],[0,0,.258],.243,.013,0xec214b,7);
-       jewels.push(crewStack(v,S,{parent:root,shadows:false}));
+       jewels.push(crewStack(v,S,{parent:root,shadows:false,mat}));
     }
-    gear=v.vigil.gear={root,outer,inner,jewels};
+    gear=v.vigil.gear={root,outer,inner,jewels,aperture,show:mat.userData.u.uShow.value};
  }
  const {root,outer,inner,jewels}=gear;
  const fade=ss(0,68,p.age||0),show=p.hp?1:ss(113,5,p.fallen||0);
@@ -109147,7 +109319,7 @@ function crewVigilCard(d){
     <div class="crRainInfo"><span>${row.best?'Best &nbsp; '+crewTime(row.best):'Three rounds'}</span><span>${!a.saved?'Held in this tab':borrowed||!p.clear?'On loan':p.home?'Equipped on both shores':'Unlocked'}</span></div>
     ${typeof structuredClone==='function'?crewButton('aftershow','Afterimage <small>3 challenges</small>','Backtime','crAfterGate'):''}
     <div class="crRainRow crVigilRoute">${crewButton('raindesk','One More Circle','crane')}
-       ${ready?crewButton('calliro','Return as Iro','right'):crewButton('afteropen','Open PNG','Files')}</div>
+       ${ready?crewButton('calliro','Return as Iro','right'):crewButton('afteropen','Open replay','Files','','title="Open a playable PNG or MP4"')}</div>
  </div>`;
 }
 function crewVigilGuide(d){
@@ -109267,9 +109439,9 @@ function crewWatchCard(d){
        ${crewButton('watchplay','Pause','','crMain','title="Play or pause (Space)"')}
        ${crewButton('watchnext','Next','right','','title="Next highlight (Shift + right)"')}
        ${crewButton('watchspeed','0.5×','','','title="Playback speed (S)"')}
-       ${crewButton('watchlens','Orbit','Orbit','','title="Change camera (V)"')}
+       ${crewButton('watchlens',CREW_WATCH_LENS[d.watch.lens],'Orbit','','title="Change camera (V). Director cuts between angles."')}
      </div>
-     <small>${padUI?'Stick to orbit   ·   X to take over   ·   Y for photo   ·   LB and RB for highlights':touchUI?'Drag the picture to orbit':'Drag to orbit   ·   Arrow keys step   ·   Shift jumps between highlights   ·   T to take over'}</small>
+     <small>${padUI?'Stick to orbit   ·   X to take over   ·   Y for photo   ·   LB and RB for highlights':touchUI?'Tap to hide controls   ·   Drag to orbit':'V changes camera   ·   C hides controls   ·   Drag to orbit   ·   Shift + arrows jump to highlights   ·   T takes over'}</small>
    </div>`;
 }
 function crewWatchLabels(w,b){
@@ -112355,6 +112527,7 @@ function crewChange(d,part,focus=''){
  if(d.q?.thread&&d.part!==part&&d.audio?.take!==undefined)crewSilence(d);
  if(d.part!==part){
     if(d.part==='gliders')crewGliderLeave(d);
+    if(d.part==='vigilfilm'&&d.audio)crewSilence(d);
     crewDropHands(d);
     d.entrance=null;d.part=part;d.dirty=true;
  }
@@ -112708,7 +112881,7 @@ async function crewAfterVisit(data,from=null,valid=()=>true){
 function crewAfterPick(d){
  if(d.part!=='crane'||!d.q?.vigil||d.openingPrint)return;
  const f=document.createElement('input'),source=d.q;
- f.type='file';f.accept='.png,image/png';
+ f.type='file';f.accept='.png,.mp4,image/png,video/mp4';
  f.onchange=async()=>{
     if(!f.files?.length||d.openingPrint)return;
     const valid=()=>companyDesk===d&&source===d.q&&d.part==='crane';
@@ -112721,7 +112894,7 @@ function crewAfterPick(d){
        if(after&&await crewAfterVisit(after,d,valid))return;
     }catch{}
     finally{d.openingPrint=false;}
-    hint('Choose an original Afterimage PNG.');
+    hint('Choose an original Afterimage PNG or MP4.');
  };
  f.click();
 }
@@ -114684,7 +114857,7 @@ function crewMomentPlay(d){
  const i=d.watch.moment;
  d.watch.moment=null;
  d.watch.at=Math.max(0,CREW_MOMENTS[i].at-51);d.watch.play=true;
- d.watch.lens=0;d.watch.angle=-.978;d.watch.tilt=.317;d.watch.zoom=1;
+ d.watch.lens=crewWatchDefault(d);d.watch.angle=-.978;d.watch.tilt=.317;d.watch.zoom=1;
  crewWatchMount(d,'watchplay');
 }
 function crewMomentAction(d,word){
@@ -115846,18 +116019,35 @@ function crewTakeIro(d){
 
 /* The result remains in d.q. Scrubbing owns a separate simulation
    and uses the existing scene cache, with no awards or saved state. */
-const CREW_WATCH_LENS=['Orbit','Overhead','Close'];
+const CREW_WATCH_LENS=['Orbit','Overhead','Close','Director'];
+// The director is an edit over the ordinary lenses. Resolve a shot
+// before a manual adjustment or print, so no new file format is needed.
+function crewWatchFilm(d,w){
+ w.edit??=crewShotPlan(d.q.watchTape);
+ return crewShotPose(w.edit,w.q?.real??Math.round(w.at),CALM);
+}
+function crewWatchFree(d,w){
+ if(w.lens===3)Object.assign(w,crewWatchFilm(d,w));
+}
+function crewWatchDefault(d){return CALM||d.book.cinema===false?0:3;}
 const CREW_WATCH_SPEED=[.25,.5,1];
 function crewWatchOpen(d,preset={},restore=false){
  const q=d.q,b=q.watchTape;
  if(!q.vigil||!q.outcome||!b?.pages.length||!restore&&d.part!=='result')return;
  const at=Math.max(b.start,b.end-724);
- d.watch={q:null,at,lens:0,rate:1,play:!CALM,angle:-.978,tilt:.291,drag:null,zoom:1,tall:false,plain:false,...preset};
+ d.watch={q:null,at,lens:crewWatchDefault(d),rate:1,play:!CALM,angle:-.978,tilt:.291,drag:null,zoom:1,tall:false,plain:false,...preset};
  crewWatchMount(d,d.watch.moment==null?'watchplay':'watchtake');
+}
+function crewWatchClean(w,hide){
+ if(w.print||w.moment!=null)return;
+ w.clean=!!hide;
+ $('crOrbit')?.classList.toggle('crClean',w.clean);
 }
 function crewWatchMount(d,focus){
  const state=d.watch,b=d.q.watchTape;
- state.drag=null;d.dirty=true;
+ state.drag=null;state.clean=false;d.dirty=true;
+ if(state.play&&!muted)startSound();
+ if(!state.play&&d.audio)crewSilence(d);
  crewChange(d,'vigilfilm',focus);
  const bar=$('crScrub'),zoom=$('crAfterZoom');
  if(zoom)zoom.oninput=()=>{state.zoom=Number(zoom.value)/100;d.dirty=true;};
@@ -115869,6 +116059,7 @@ function crewWatchMount(d,focus){
  orbit.onwheel=e=>{
     if(!d.watch||e.ctrlKey)return;
     e.preventDefault();
+    crewWatchFree(d,state);
     state.zoom=clamp(state.zoom*Math.exp(-clamp(e.deltaY,-100,100)*.002),.65,1.65);
     if(zoom)zoom.value=Math.round(state.zoom*100);
     d.dirty=true;
@@ -115877,25 +116068,42 @@ function crewWatchMount(d,focus){
     if(e.button!==0)return;
     orbit.setPointerCapture(e.pointerId);
     const w=d.watch;
-    w.drag={id:e.pointerId,x:e.clientX,y:e.clientY,tilt:w.tilt,angle:w.angle};
+    w.drag={id:e.pointerId,x:e.clientX,y:e.clientY};
  };
  orbit.onpointermove=e=>{
     const w=d.watch,r=w?.drag;
     if(!r||r.id!==e.pointerId)return;
+    if(!r.moved){
+       if(Math.hypot(e.clientX-r.x,e.clientY-r.y)<5)return;
+       crewWatchFree(d,w);
+       r.tilt=w.tilt;r.angle=w.angle;r.moved=true;
+    }
     w.angle=r.angle+(e.clientX-r.x)*.009;
     w.tilt=clamp(r.tilt+(e.clientY-r.y)*.006,.031,1.241);
     d.dirty=true;
  };
- orbit.onlostpointercapture=()=>{if(d.watch)d.watch.drag=null;};
+ orbit.onpointerup=e=>{
+    const r=state.drag;
+    if(!r||r.id!==e.pointerId)return;
+    if(!r.moved)crewWatchClean(state,!state.clean);
+    state.drag=null;d.dirty=true;
+ };
+ orbit.onlostpointercapture=()=>{state.drag=null;d.dirty=true;};
 }
 function crewWatchCommand(d,word){
  const w=d.watch,b=d.q.watchTape;if(!w)return;
+ if(w.clean&&word!=='watchclean'){
+    crewWatchClean(w,false);
+    if(word==='watchquit')return;
+ }
  if(crewMomentAction(d,word))return;
  switch(word){
+    case 'watchclean':crewWatchClean(w,!w.clean);return;
     case 'watchtake':if(!w.print)crewAfterStart(d);return;
     case 'watchphoto':
        if(w.print)return;
        if(!w.q)return;
+       crewWatchFree(d,w);
        w.play=false;w.print=true;w.at=w.q.real;w.status='';
        crewWatchMount(d,'watchsave');return;
     case 'watchsave':if(w.print)crewAfterSave(d);return;
@@ -115914,8 +116122,10 @@ function crewWatchCommand(d,word){
        if(w.print)return;
        if(w.at>=b.end){w.at=b.start;w.play=true;}
        else w.play=!w.play;
+       if(w.play&&!muted)startSound();
        break;
-    case 'watchlens':w.lens=(w.lens+1)%3;break;
+    case 'watchlens':
+       w.lens=(w.lens+1)%(w.print||w.moment!=null?3:4);break;
     case 'watchspeed':w.rate=(w.rate+1)%3;break;
     case 'watchprev':case 'watchnext':{
        if(w.moment!=null)return;
@@ -115946,13 +116156,14 @@ function crewWatchPad(d,f,dt){
  }
  const x=padAim(f.rx||0),y=padAim(f.ry||0);
  if(x||y){
+    if(w.lens===3)crewWatchFree(d,w);
     w.angle+=x*dt*3.43;w.tilt=clamp(w.tilt+y*dt*2.41,.031,1.241);
     d.dirty=true;
  }
  return false;
 }
 function crewWatchKey(d,e){
- const word={Space:'watchplay',KeyV:'watchlens',KeyP:'watchphoto',KeyT:'watchtake',KeyS:'watchspeed',Escape:'watchquit',
+ const word={KeyC:'watchclean',Space:'watchplay',KeyV:'watchlens',KeyP:'watchphoto',KeyT:'watchtake',KeyS:'watchspeed',Escape:'watchquit',
     ArrowLeft:e.shiftKey?'watchprev':'watchprior',ArrowRight:e.shiftKey?'watchnext':'watchstep'}[e.code];
  if(!word||d.watch.print&&e.target?.id==='crAfterZoom'&&e.code.startsWith('Arrow'))return false;
  e.preventDefault();
@@ -115969,11 +116180,25 @@ function crewWatchFrame(d,dt,aspect){
  }else if(!gallery)w.sway=0;
  w.painted=d.age;
  if(w.play&&!w.drag)w.at=Math.min(b.end,w.at+Math.min(dt,.124)*120*CREW_WATCH_SPEED[w.rate]);
- if(w.at>=b.end)w.play=false;
+ if(w.at>=b.end&&w.play){w.play=false;crewWatchClean(w,false);}
  const v=d.view;
  w.q=crewWatchSeek(d.q,w.q,w.at,q=>crewBindFX(v,q));
+ // Strike sounds follow recorded event IDs, not the slider. Dropping
+ // the output gate on a seek also cancels scheduled hits and tails.
+ if(w.play&&!w.drag&&!w.print){
+    if(w.heard==null||w.q.real<w.heard||w.q.real>w.heard+18){
+       if(d.audio)crewSilence(d);
+       d.soundSerial=w.q.serial;
+    }
+    crewAudioFrame(d,w.q);
+    w.heard=w.q.real;
+ }else{
+    if(d.audio)crewSilence(d);
+    w.heard=null;
+ }
  if(w.print){crewAfterPreview(d,w);d.dirty=false;return;}
- crewWatchCamera(v,w.q,w,aspect);
+ const shot=w.lens===3?{...crewWatchFilm(d,w),play:w.play}:w;
+ crewWatchCamera(v,w.q,shot,aspect);
  if(w.moment==null)crewWatchLabels(w,b);
  d.dirty=false;
 }
