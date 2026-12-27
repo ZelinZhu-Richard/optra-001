@@ -48,6 +48,7 @@ function crewTownCloth(v){
     return blocks.get(k);
  };
  for(const s of f.solids){
+    if(s.archive)continue;
     const t=patch(s.x,s.z,s.town);
     t.slabs.push(s.id);
     if(s.kind==='plaza')t.main=true;
@@ -60,6 +61,7 @@ function crewTownCloth(v){
  v.blocks=[...blocks.values()];v.shuttles=[];
  for(const b of v.blocks)b.building=crewTownPaint(v,b,false);
  for(const s of f.dynamic){
+    if(s.archive)continue;
     const S=new CrewMason();
     crewQuayBase(S,{...s,x:0,y:0,z:0},false);
     const tray=s.kind==='tray';

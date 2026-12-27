@@ -5,6 +5,8 @@ function crewPortLines(q,scene){
  const names=crewCountBits(p.sent),ward=CREW_ADDRESSES[id],hero=CREW_CAST[id];
  const go=padUI?'LS':touchUI?'the lit button':'F',ride=padUI?'LS':touchUI?'the field icon':'C';
  const map=padUI?'View':touchUI?'the map':'M';
+ if(kind==='rescue'&&crewArchiveRetry(q))return crewArchiveAdvice(q);
+ if(['archive','clock','birthday'].includes(kind))return crewArchiveStory(q,kind);
  const entries={
     sail:()=>[['Marigold','One bell for Flyleaf Beach. We’ll hold your place in Bellwater until you come back.','ship']],
     arrival:()=>[
@@ -66,9 +68,15 @@ function crewMailCard(d){
  const last=pages.length-1===d.reading,arrival=t.kind==='arrival',claim=frame==='gift';
  const ward=t.kind==='return'?CREW_ADDRESSES[t.id]:null;
  const mark=t.kind==='stamp';
- const cap=mark?CREW_STAMPS[t.id].shop+'  /  Guild stamp':arrival?'The far shore':claim?'Two heirlooms recovered':t.kind==='read'?'A light left on':
+ const archive=t.kind==='archive',clock=t.kind==='clock',birthday=t.kind==='birthday';
+ if(archive&&q.port.log.archive.clears)return crewArchiveTicket(q);
+ const result=birthday?q.archive.result:null,retry=crewArchiveRetry(q);
+ const review=frame==='archiveReview';
+ const cap=review?'Last hit    /    '+CREW_ROSTER[q.archive.review.role].name+'    /    '+q.archive.review.damage+' damage':birthday&&result?.run?'Midnight Run   /   '+CREW_STORY[q.level].name+'   /   '+crewTime(result.run):birthday?(last&&result?
+    'Orla    /    '+crewTime(result.time)+'    /    '+(result.clear?'Untouched':result.time<result.old||!result.old?'Best time':'Best '+crewTime(result.old)):
+    'Octavo   /   The first minute'):archive?'First Ferry   /   The Walking Archive':clock?'The sorting floor   /   Midnight':mark?CREW_STAMPS[t.id].shop+'  /  Guild stamp':arrival?'The far shore':claim?'Two heirlooms recovered':t.kind==='read'?'A light left on':
     t.kind==='inked'?'Bellwater  /  After the flood':t.kind==='request'?CREW_QUARTERS[CREW_ADDRESSES[t.id].ward].name:'Bellwater';
- const done=t.kind==='sail'?'Stay here':t.kind==='rescue'?'Return to the bell':arrival?'Set out':t.kind==='letter'?'Carry the letter':t.kind==='read'||t.kind==='inked'?'Keep exploring':'Continue';
+ const done=retry?(retry==='race'?'Retry Midnight Run':retry==='duel'?'Retry Orla':'Resume the chase'):birthday?'First Ferry':archive?q.port.log.archive.seal===15?'Board Octavo':'Start the chase':clock?'Wind the clock':t.kind==='sail'?'Stay here':t.kind==='rescue'?'Return to the bell':arrival?'Set out':t.kind==='letter'?'Carry the letter':t.kind==='read'||t.kind==='inked'?'Keep exploring':'Continue';
  const style=ward?crewStyle(ward.hero):'';
  const gifts=claim?crewArmGifts(ward.hero,3).map(([role,k],j)=>{
     const hero=CREW_ROSTER[role],worn=crewRoleArm(d.book,role)===k;
@@ -79,11 +87,14 @@ function crewMailCard(d){
   <div class="crStoryCap"><div class="crCap">${crewIcon('seal')} ${cap}</div>
     ${!last?crewButton('dismiss','Skip','Skip','crSkip'):''}</div>
   <div class="crStoryWords">
-    <div class="crPages" aria-label="Page ${d.reading+1} of ${pages.length}">${pages.map((_,i)=>`<i class="${i===d.reading?'on':''}"></i>`).join('')}</div>
+    ${review?crewArchiveTimeline(q):`<div class="crPages" aria-label="Page ${d.reading+1} of ${pages.length}">${pages.map((_,i)=>`<i class="${i===d.reading?'on':''}"></i>`).join('')}</div>`}
     <div class="crStoryLine" aria-live="polite"><h2>${mark?crewPrintStamp(t.id):''}${claim?'A pair of heirlooms':speaker}</h2>
     <p>${body}</p></div>
     ${claim?`<div class="crRewards">${gifts}</div>`:''}
     <div class="crResponse">
+      ${last&&retry?crewButton('dismiss','Return to the bell','back','crTake'):''}
+      ${last&&birthday?crewButton('dismiss','Stay aboard','octavo','crTake'):''}
+      ${last&&(archive||clock)?crewButton('dismiss','Later','back','crTake'):''}
       ${t.kind==='sail'?crewButton('sail','Mount Quire','back','crTake'):''}
       ${last&&['dock','letter','request','after','inked','fifth','stamp'].includes(t.kind)?crewButton('atlas','Atlas','chart','crTake'):''}
       ${crewButton('forward',last?done:'Next','right','crRead')}

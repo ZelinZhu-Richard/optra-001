@@ -126,7 +126,7 @@ function crewControlsUI(d,q){
     mark('ride',1-r/CREW_PASS[h.slot].wait,!r,r,!!h.travel);
     $('crMap').querySelector('kbd').textContent=padUI?'View':'M';
  }
- const now=q.stag?.on?crewStagLink(q,h):!!q.assist;
+ const now=q.stag?.on?crewStagLink(q,h):!!q.assist||!!crewArchiveWindow(q);
  for(const [i,a] of q.heroes.entries()){
     const {b,bar,pips}=u.roster[i],active=i===q.front;
     if(crewPartner(a)&&pips.dataset.value!==String(a.pips)){
@@ -184,7 +184,12 @@ function crewTell(d,q,e){
     case 'city':crewPortTell(d,q,e);break;
     case 'postmark':crewSay(d,CREW_STAMPS[e.index].name,1.18,2);crewChime('wear',e.slot);break;
     case 'saved':crewSay(d,h.name+'  ·  Seal broken',1.37,5);break;
-    case 'catch':crewSay(d,'Caught the updraft',1.17,5);break;
+    case 'clasp':{
+       const msg=e.seals===4?'All four clasps broken':e.seals+' / 4  ·  Wax clasp broken';
+       crewSay(d,msg,1.57,5);crewLiveWords(d,msg);break;
+    }
+    case 'raceOn':crewLiveWords(d,'Midnight Run started. Beat two minutes to win the Wings of Dawn.');break;
+    case 'catch':if(!q.archive?.line)crewSay(d,'Caught the updraft',1.17,5);break;
     case 'duet':{
        const title=CREW_DUETS[e.slot];
        const extra=e.added?(crewCount(e.mask)===1?'  ·  1 of 2 pairs':crewCount(e.mask)===2?'  ·  Eightfold unlocked':''):'';
@@ -227,7 +232,38 @@ function crewTell(d,q,e){
        }
        break;
     case 'hint':crewSay(d,e.text,1.44,3);break;
+    case 'raceOn':crewSay(d,'Midnight Run  ·  Beat 2:00',2,6);break;
+    case 'borrow':{
+       const key=padUI?'your D-pad direction':touchUI?'your portrait':'Z';
+       if(d.book.cues&&!q.archive?.echo)crewSay(d,'Tap '+key+'  ·  Spare second',1.28,5);
+       break;
+    }
+    case 'borrowed':
+       u.results.push({...e,label:'Spare second',big:true});
+       crewLiveWords(d,'Spare second, '+h.name);break;
+    case 'midnight':
+       crewLiveWords(d,'Orla, Keeper of the lost minute');break;
+    case 'reprise':{
+       if(!e.count)break;
+       const key=padUI?'your D-pad direction':touchUI?'your portrait':'Z';
+       const tip='Your echo is attacking  ·  Tap '+key+' on gold';
+       crewSay(d,tip,2.41,7);crewLiveWords(d,tip);
+       break;
+    }
+    case 'learned':
+       crewSay(d,'Orla learned '+CREW_DUETS[e.slot]+'  ·  Change pairs or hit heavy',2.39,6);
+       crewLiveWords(d,'Orla learned your duet. Switch pair or use a heavy attack.');break;
+    case 'answer':
+       u.results.push({...e,label:'New refrain',big:true});break;
+    case 'reclaimed':
+       crewSay(d,'Time returned  ·  Your echo fights for you',1.96,8);
+       crewLiveWords(d,'You caught your echo');break;
+    case 'stroke':
+       crewLiveWords(d,'Midnight. Orla has opened the mail.');break;
     case 'change':
+       if(e.kind==='orla'){
+          crewLiveWords(d,'Orla, the missing minute');break;
+       }
        if(q.carbon){crewSay(d,'Captain Rusk  ·  All guns',1.86,6);crewLiveWords(d,'Captain Rusk, second phase');break;}
        if(q.port){crewSay(d,CREW_FOES[e.kind].name+'  ·  Second seal',1.63,6);break;}
        crewSay(d,'Harrow  ·  Starboard',2.66,6);

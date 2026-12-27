@@ -9,11 +9,18 @@ function crewPortFrame(d,q,dt,aspect){
  const speaker=shot==='speaker'&&q.field.keepers[q.port.onBell];
  crewShowActors(v,q);
  v.stone.userData.u.sight.value.w=0;
+ if(shot==='archiveReview'){
+    const u=crewArchiveReview(v,q,t,aspect);
+    crewArchiveScrub(d,u);
+    crewExpose(v,q,{fade:u.fade,focus:v.eye.converge,blur:.08,bloom:.244});
+    return;
+ }
+ if(shot.startsWith('archive'))return crewArchiveFilm(d,v,q,shot,t,aspect);
  if(end)crewEveningView(v,q,shot,d.reading,t);
  for(const r of v.folk||[])if(r)r.aperture.w=0;
  let at,from,fov=45,dx=0,dy=low?-.179:-.086;
  if(face){
-    const i=scene.kind==='read'?3:scene.kind==='inked'?0:n%4;
+    const i=scene.kind==='read'?3:scene.kind==='inked'?0:scene.kind==='clock'?crewRole(h):n%4;
     const role=q.roster[i],gift=shot==='gift',arm=gift?3:role.arm;
     crewHideParty(v);
     // Reverse shot. Keep the listener and the party out of the lens.

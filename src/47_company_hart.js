@@ -13,7 +13,7 @@ function crewHartGround(q,a,k=1){
  const legs=[];
  for(let i=0;i<4;i++){
     const p=crewHartPrint(q,a,i,k);
-    legs.push({...p,lx:p.x,lz:p.z,dx:0,dz:0,sx:p.x,sy:p.y,sz:p.z,lift:0,phase:0});
+    legs.push({...p,lx:p.x,ly:p.y,lz:p.z,dx:0,dz:0,sx:p.x,sy:p.y,sz:p.z,lift:0,phase:0});
  }
  return a.track={legs,age:0,span:0,pair:0,k,rest:0,x:a.x,y:a.y,z:a.z,yaw:a.yaw,
     fast:false,phase:0,blend:0,wx:0,wz:0,vx:0,vz:0,beats:0,roll:0,tilt:0,heave:0,pace:0,air:!a.ground};
@@ -82,7 +82,7 @@ function crewHartMotion(q,a,k=1){
  for(let i=0;i<4;i++){
     const p=crewHartPrint(q,a,i,k),b=m.legs[i];
     b.dx=lerp(b.dx,p.x-b.lx,.16);b.dz=lerp(b.dz,p.z-b.lz,.16);
-    b.lx=p.x;b.lz=p.z;target.push(p);
+    b.lx=p.x;b.ly=p.y;b.lz=p.z;target.push(p);
     const pair=i===0||i===3?0:1;
     error[pair]=Math.max(error[pair],Math.hypot(p.x-b.x,p.z-b.z)/k);
  }

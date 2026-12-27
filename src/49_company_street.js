@@ -4,6 +4,11 @@
 function crewStreetMove(f,q,a,x,z){
  const r=a.r,limit=f.radius-r,len=Math.hypot(x,z);
  if(len>limit){x*=limit/len;z*=limit/len;}
+ const archive=q.archive;
+ if((archive?.mode==='duel'||archive?.mode==='last')&&!archive.line&&(a.archiveGuard||!a.foe)){
+    const rail=crewArchiveRail(archive,a,x,z);
+    if(rail){x=rail.x;z=rail.z;}
+ }
  const foothold=a.ground&&!a.swim;
  const step=foothold?.323:a.vy<=0?.107:.021;
  const head=a.y+a.height-.022;
@@ -80,9 +85,11 @@ function crewStreetGround(f,q,a,rising){
  a.wet=y<sea+.024&&a.y<sea+.047;
 }
 function crewCarryDeck(q,a){
+ if(a.rideWind)crewArchiveAir(q,a);
  if(!a.ground||a.deck==null||a.deck<0||a.hp<=0)return;
  const s=q.field.solids[a.deck];
  if(!s||s.off||s.static)return;
+ if(s.archive)return crewArchiveCarry(q,a,s);
  a.y+=s.dy;
  if(s.dx||s.dz)crewDisplace(q,a,s.dx,s.dz);
 }

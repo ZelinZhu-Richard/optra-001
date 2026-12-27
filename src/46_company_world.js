@@ -110,6 +110,7 @@ function crewContacts(q){
  const skip=a.hp<=0||a.travel&&[0,2,3].includes(a.travel.kind)||crewBlocks(a,'dodge')||crewFormOf(a)?.through;
  for(let i=0;i<list.length;i++){
     const o=list[i];if(o.hp<=0||o.asleep||o.gone)continue;
+    if(o.archiveSeal){if(!skip&&!q.archive?.line)crewSeparate(q,a,o);continue;}
     if(!skip)crewSeparate(q,a,o);
     for(let j=0;j<i;j++){
        const b=list[j];if(b.hp>0&&!b.asleep&&!b.gone)crewSeparate(q,o,b);

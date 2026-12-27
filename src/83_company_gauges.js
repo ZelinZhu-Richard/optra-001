@@ -91,14 +91,14 @@ function crewDrawHUD(d,q,u){
        const rage=o.second?'  ·  II':'  ·  I';
        const danger=o.plan&&o.phase==='wind',k=o.open?o.open/(q.port?[181,127,98][q.level]:268):o.fracture/o.poise;
        const body=CREW_FOES[o.kind];
-       const title=o.statue?body.name:body.name+rage;
+       const title=o.name||(o.statue?body.name:body.name+rage);
        crewLabel(c,title,x,mid,Math.max(15,22*s),crewHUDPaper,'center','Deck',600);
        crewGauge(c,left,pos,length,9.87*s,o.hp/o.max,o.second?'#ff5932':'#de4332','#391626d9',true);
        if(o.shield)crewGauge(c,left,pos-4.11*s,length,5*s,o.shield/(o.max*.076),'#a7defb');
        crewGauge(c,left+length*.052,pos+11*s,length*.896,4.66*s,k,o.open?'#fff5c9':'#ffbd46');
        if(o.coat>=0)crewLozenge(c,left-12*s,pos+4*s,6*s,10*s,crewColorHex(crewDyeFor(o.coat)));
        if(o.open||danger||o.angry){
-          const wind=o.angry?(q.port?'Second seal':q.carbon?'Broadside':'The lost fleet'):o.open?'Guard broken':o.plan.name+(o.plan.low?'  ·  Jump':'');
+          const wind=o.angry?(o.archiveGuard?'The missing minute':q.port?'Second seal':q.carbon?'Broadside':'The lost fleet'):o.open?'Guard broken':o.plan.name+(o.plan.low?'  ·  Jump':'');
           crewLabel(c,wind,x,pos+29*s,13.7*s,o.open?crewHUDGold:crewHUDPaper);
           if(danger){
              const span=Math.min(length*.44,116*s),f=sat(o.plan.age/o.plan.wind);

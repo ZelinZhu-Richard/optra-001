@@ -18,13 +18,14 @@ function crewFoeCache(v,q){
     v.pool.get(o.kind).push(r);
  }
  for(const o of q.foes){
-    if(o.gone||o.asleep||v.foes.has(o)||crewGap(o,crewLead(q))>(o.boss?122:60))continue;
+    if(o.archiveSeal||o.gone||o.asleep||v.foes.has(o)||crewGap(o,crewLead(q))>(o.boss?122:60))continue;
     const r=v.pool.get(o.kind)?.pop()||crewEnemyRig(o.kind);
     v.sc.add(r.mesh);v.foes.set(o,r);
  }
 }
 function crewHideParty(v){
  if(v.stag)v.stag.mesh.visible=false;
+ if(v.dawn)v.dawn.mesh.visible=false;
  for(const seats of [v.heroes,v.reserve||[]])for(const r of seats)if(r)r.mesh.visible=false;
 }
 /* These are seats in the scene, not save slots. A reverse shot can
@@ -45,6 +46,7 @@ function crewSeat(v,a,arm=a.arm,back=false){
 }
 function crewShowActors(v,q,options={}){
  const time=q.clock*CREW_DT;v.naming=null;
+ if(v.kin)for(const r of Object.values(v.kin))r.mesh.visible=false;
  if(v.script)v.script.root.visible=false;
  crewHideParty(v);
  for(const a of q.roster){

@@ -14,6 +14,9 @@ function crewSaddleView(v,q,time){
  else{
     for(const d of [-1,1])stag.j['iron'+d].position.set(.827*d,-.853,.124);
  }
+ if(crewHasDawn(q.book.port?.archive)&&!q.book.hart.foldWings){
+    crewDawnPose(v,stag,time,s.wings||0,s.show,s.o.bank||0);
+ }
 }
 /* The tack follows both solved skeletons. No camera-facing reins. */
 function crewStagReins(fx,v,q,stag,s,a){
@@ -54,6 +57,7 @@ function crewStagReins(fx,v,q,stag,s,a){
 function crewStagInk(fx,v,q){
  const s=q.stag,o=s.o,a=crewLead(q),stag=v.stag;
  if(!stag?.mesh.visible)return;
+ crewDawnInk(fx,v,q.t/120,s.wings||0);
  const t=q.t,{paint,add}=fx;
  const at=crewPrintAt(fx,o.x,o.z,.034,o.y+.468);
  const k=s.show*ss(6.88,0,o.y-at.y);

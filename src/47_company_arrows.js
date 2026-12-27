@@ -6,8 +6,11 @@ function crewShot(q,a,target,hit,opts){
  const p=opts.origin||crewPoint(a,side*.22+(a.slot===1?.15:0),a.height*(foe?.58:.702),a.slot===1?.714:Math.min(a.r+.28,.83));
  const travel=crewGap(p,target)/opts.speed;
  const assist=foe?Math.min(.19,travel*.35):Math.min(.37,travel*.71);
- const x=target.x+(target.vx||0)*assist-p.x,z=target.z+(target.vz||0)*assist-p.z;
- const y=target.y+(target.height||0)*.51+clamp((target.vy||0)*assist,-.56,.56)-p.y;
+ const drift=a.rideWind&&q.archive?{x:a.rideWind.x,z:a.rideWind.z}:null;
+ const lead=target.archiveSeal?crewArchivePredict(q,target,p,opts.speed):
+    drift?crewArchiveIntercept(q,target,p,opts.speed,drift,assist):null;
+ const x=(lead?.x??target.x+(target.vx||0)*assist)-p.x,z=(lead?.z??target.z+(target.vz||0)*assist)-p.z;
+ const y=(lead?.y??target.y+(target.height||0)*.51+clamp((target.vy||0)*assist,-.56,.56))-p.y;
  const yaw=Math.atan2(-x,-z)+(opts.offset||0)+side*.11;
  const pitch=Math.atan2(y,Math.max(.067,Math.hypot(x,z)))+side*.031;
  // A tag can land after the caster has moved on. Every feather in
@@ -17,6 +20,9 @@ function crewShot(q,a,target,hit,opts){
     kind:hit.kind,foe,owner:a.id,ownerRole:foe?-1:crewRole(a),slot:foe?-1:a.slot,target:target.id||0,r:opts.r,
     life:opts.life||340,speed:opts.speed,steer:opts.steer||0,pierce:opts.pierce||1,
     hit,crossed:new Set(),side,dead:false};
+ // Release into the air with the current velocity of this tile. A
+ // projectile carries its initial momentum even when Octavo turns.
+ if(drift)b.drift=drift;
  q.shots.push(b);
  if(!foe)q.stats.shots++;
  crewEvent(q,'shot',b,{slot:b.slot,role:b.ownerRole,dir:yaw,shot:b.id,foe,kind:hit.kind});
@@ -41,16 +47,20 @@ function crewFlight(q,b){
  const a=crewLead(q);
  const o=b.foe?a:crewFind(q,b.target);
  if(o&&b.steer&&b.age>0&&!b.crossed.has(o.id)){
-    const turn=crewYaw(b,o),r=angDiff(turn,b.yaw);
+    const to=o.archiveSeal?crewArchivePredict(q,o,b,b.speed):
+       b.drift?crewArchiveIntercept(q,o,b,b.speed,b.drift)||o:o;
+    const turn=crewYaw(b,to),r=angDiff(turn,b.yaw);
     // Defeating a homing arrow by passing it remains possible.
     if(Math.abs(r)<1.422){
-       const k=b.steer*CREW_DT,pitch=Math.atan2(o.y+o.height*.51-b.y,Math.max(.1,crewGap(o,b)));
+       const k=b.steer*CREW_DT;
+       const pitch=Math.atan2(to.y+(to.height||0)*.51-b.y,Math.max(.1,crewGap(to,b)));
        b.yaw+=clamp(r,-k,k);b.pitch+=clamp(pitch-b.pitch,-k,k);
     }
  }
  b.ox=b.x;b.oy=b.y;b.oz=b.z;
  const span=b.speed*CREW_DT,h=Math.cos(b.pitch)*span;
  b.x-=Math.sin(b.yaw)*h;b.z-=Math.cos(b.yaw)*h;b.y+=Math.sin(b.pitch)*span;
+ if(b.drift){b.x+=b.drift.x;b.z+=b.drift.z;}
  b.age++;
  if(crewBoltWall(q,b)||b.age>=b.life){b.dead=true;return;}
  if(b.foe){

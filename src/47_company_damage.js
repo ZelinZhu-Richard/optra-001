@@ -69,10 +69,12 @@ function crewDeal(q,a,o,h){
  const f=crewGlance(q,a,o,h),key=h.key||'',struck=h.kind==='edge';
  const sigil=crewOpenSigil(q,o,a,h);
  const weak=o.open>0||o.cracked>0||sigil,hard=key==='heavy'||key==='burst'||key==='chorus';
- const hitGuard=o.open?0:(h.guard||0)*(o.cracked?1.33:1)+(sigil?o.poise*.266:0);
+ const learned=o.archiveGuard?crewArchiveAnswer(q,a,o,h):1;
+ const hitGuard=o.open?0:learned*(h.guard||0)*(o.cracked?1.33:1)+(sigil?o.poise*.266:0);
  const factor=(h.force||1)*q.rules.force*crewWritFactor(q,o)*(q.carbon?crewEmbossFactor(q,o,h,a):1)*(weak?sigil?1.9:o.open?1.47:1.28:1)*(f?.35:1)*
     (a.atk||1)*(o.etched&&h.element?1.18:1);
- let n=Math.max(1,Math.round(h.power*factor));
+ const accord=o.archiveSeal&&o.archiveSeal===a.slot+1&&h.element&&!h.reaction;
+ let n=Math.max(1,Math.round(h.power*factor*learned*(accord?1.83:1)));
  const hp=o.hp;
  if(o.shield>0&&!h.bypass){
     const armour=Math.min(o.shield,n+Math.ceil(hitGuard*1.25));
@@ -80,6 +82,13 @@ function crewDeal(q,a,o,h){
     n=Math.max(1,n-Math.floor(armour*.76));
  }
  o.hp=o.statue||q.hart?.id===o.id?o.max:Math.max(0,hp-n);
+ if(o.archiveGuard){
+    // The missing minute belongs to both phases, even if a finisher
+    // would spend Orla's entire second health bar on the same tick.
+    if(!o.second)o.hp=Math.max(o.hp,Math.round(o.max*.539));
+    crewArchiveImpress(q,o,a,h,n);
+ }
+ if(q.port||q.carbon)crewSpareWrite(q,a,o,h,n);
  o.flash=Math.max(o.flash,h.reaction?20:hard?16:11);
  o.agro=Math.max(o.agro,900);o.last=q.t;o.owner=a.slot;
  q.stats.hits++;q.stats.damage+=n;q.stats.blows[a.slot]+=n;

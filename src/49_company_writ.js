@@ -85,7 +85,7 @@ function crewWritBreak(q,o,a){
  crewEvent(q,'saved',o,{slot:a.slot,foe:o.id});
 }
 function crewWritFactor(q,o){
- if(!q.port||o.boss<2||o.open||o.cracked)return 1;
+ if(!q.port||o.boss<2||o.archiveGuard||o.open||o.cracked)return 1;
  if(o.writ&&!o.writ.step)return [.807,.53,.413][q.level];
  return [.938,.856,.717][q.level];
 }

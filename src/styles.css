@@ -4357,3 +4357,60 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  #company .crStagBook>svg{display:none}
  #company .crStagBook>p{margin:7px auto 10px;font-size:14px}
 }
+
+/* A page from the sorting office, open beside its own route. */
+.crNightRun{display:flex;align-items:center;justify-content:flex-end;flex:1;min-height:0;padding:var(--crT) var(--crL) var(--crB);background:linear-gradient(90deg,transparent 24%,#091c30c9 53%,#081729eb 87%)}
+.crNightRun article{box-sizing:border-box;width:min(47vw,465px);max-height:100%;overflow-y:auto;padding:12px 8px;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-y}
+#company .crNightRun .crCap{font-size:12px;color:var(--shine)}
+.crNightRun svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.51;stroke-linejoin:round;stroke-linecap:round}
+.crNightRun h2{font:600 clamp(29px,min(4.07vw,6.41vh),49px)/1.08 var(--serif);letter-spacing:-.02em}
+.crNightRun p{margin:14px 0 20px;font:500 clamp(16px,1.612vw,19px)/1.347 var(--serif)}
+.crNightRun table{width:100%;border-collapse:collapse;font:600 15px/1.26 Body,sans-serif;font-variant-numeric:tabular-nums}
+.crNightRun tr{border-bottom:1px solid #fffbd528;color:#c9d4d9}
+.crNightRun th,.crNightRun td{padding:9px 6px;text-align:right}
+.crNightRun th:first-child{text-align:left}
+.crNightRun thead th{font-size:12px;letter-spacing:.064em;color:var(--shine)}
+.crNightRun tr.chosen{color:#fff6da;background:linear-gradient(90deg,#ffde8114,#ffdb6603);box-shadow:inset 2px 0 #ffedaf}
+.crNightRun p.crSpare{display:flex;align-items:center;gap:12px;font:500 14px/1.467 Body,sans-serif;color:#d3e8e5}
+.crSpare b,.crSpare svg{color:#a4f8dd}
+.crOwlRoutes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#company .crOwlRoutes button{width:100%;justify-content:center;gap:8px;padding:13px 6px;font-size:clamp(13px,1.57vw,16px)}
+#company button.crLeaveOwl{margin-top:10px;padding:8px 0;color:#ffebcf}
+@media(max-width:740px),(max-aspect-ratio:4/5){
+ .crNightRun{align-items:end;justify-content:center;background:linear-gradient(0deg,#081729f7 42%,#091c30da 60%,transparent 100%)}
+ .crNightRun article{width:min(540px,100%);padding:7px}
+ .crNightRun p{margin:8px 0 12px}
+ .crNightRun th,.crNightRun td{padding:6px 5px;font-size:13px}
+ .crNightRun thead th{font-size:11px}
+ .crNightRun p.crSpare{font-size:13px}
+ #company .crOwlRoutes button{min-height:45px;padding:9px 3px}
+ .crOwlRoutes svg{width:19px;height:19px}
+}
+@media(max-height:536px) and (min-width:600px){
+ .crNightRun{justify-content:end;background:linear-gradient(90deg,transparent,#091c30dd 37%,#081729ed)}
+ .crNightRun article{width:min(58vw,550px)}
+ .crNightRun p{font-size:14px;margin:6px 0}
+ .crNightRun th,.crNightRun td{padding:4px 6px;font-size:13px}
+ #company .crOwlRoutes button{min-height:41px;padding:9px 4px}
+}
+.crNightRun ul.crMinutes{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0;padding:0;gap:6px 3px;list-style:none;font:600 clamp(11px,min(1.43vw,1.7vh),14px)/1.45 Body,sans-serif;color:#bac5cb}
+.crMinutes li{display:flex;align-items:center;gap:5px}
+.crMinutes .earned{color:#ffe098}
+.crMinutes svg,.crMinutes span{width:18px;height:18px}
+.crMinutes .earned svg{stroke-width:2.35}
+@media(max-width:540px),(max-height:526px){
+ .crNightRun ul.crMinutes{margin:9px 0;font-size:11px;gap:5px 2px}
+ .crMinutes li{gap:3px}
+ .crMinutes svg,.crMinutes span{width:14px;height:14px}
+}
+
+.crLastHit{display:flex;align-items:center;gap:14px;max-width:503px;margin:0 auto 9px;min-height:36px;font:600 13px/1.25 Body,sans-serif;font-variant-numeric:tabular-nums;color:var(--shine)}
+#company .crLastHit button{min-height:36px;padding:7px;color:#ffe499;font:inherit;letter-spacing:.025em}
+.crLastHit>div{display:flex;flex:1;align-items:center;position:relative;color:var(--shine)}
+.crLastHit>div:before{content:'';position:absolute;left:0;right:0;height:4px;border-radius:2px;background:#f3e6b866;pointer-events:none}
+.crLastHit span{min-width:4.7em}
+.crLastHit i{position:absolute;width:6px;height:19px;margin-left:-5px;border-radius:4px;background:#ffd459;box-shadow:0 0 11px #f9b740;pointer-events:none}
+#company .crLastHit input{appearance:none;min-width:0;width:100%;position:relative;background:transparent;border:0;outline-offset:2px;height:35px;touch-action:none;cursor:ew-resize;pointer-events:auto;margin:0}
+.crLastHit input::-webkit-slider-thumb{appearance:none;border:2px solid #a9ffdc;background:#e5ffef;width:15px;height:15px;box-shadow:0 0 15px #58ffcc99,0 2px 5px #152236a3;border-radius:100%}
+.crLastHit input::-moz-range-thumb{background:#e5ffef;width:15px;height:15px;border-radius:100%}
+@media(max-width:520px),(max-height:536px){.crLastHit{min-height:30px;gap:7px;margin-bottom:3px;font-size:12px}}

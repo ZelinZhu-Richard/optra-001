@@ -24,10 +24,10 @@ function bench(muted=false){
  const deps={AC,muted,touchUI:false,padUI:false,STAT:W.STAT,OUT:node(),WET:node(),noiseBuf:{},
     soundScatter:()=>.5,tine:arg,noise:()=>{},tone:arg,
     $:()=>({querySelector:()=>null}),crewChange:(d,p,focus)=>{d.part=p;d.lastFocus=focus;},crewUnpause:d=>{d.part='play';d.suspended=false;},crewCarbonCloseFilm:()=>{},...C};
- const script=src('00_util')+'\n'+src('71_company_sound')+'\n'+src('71_company_carbon')+'\n'+
+ const script=src('00_util')+'\n'+src('71_company_sound')+'\n'+src('71_company_archive')+'\n'+src('71_company_carbon')+'\n'+
     src('83_company_carbon')+'\n'+source.slice(source.indexOf('function crewCarbonRead('),source.indexOf("$('carbonGate').onclick"));
  const api=new Function(...Object.keys(deps),'"use strict";\n'+script+
-    '\nreturn {cmd:crewCarbonCommand,read:crewCarbonRead,next:crewCarbonNext,lines:crewCarbonLines,warn:crewPrintWarning,cue:crewCue};')(...Object.values(deps));
+    '\nreturn {cmd:crewCarbonCommand,read:crewCarbonRead,next:crewCarbonNext,lines:crewCarbonLines,warn:crewPrintWarning,cue:crewCue,listen:crewArchiveHear,gate:crewSoundGate};')(...Object.values(deps));
  return {d,q,AC,api,starts,side,gates};
 }
 test('The final shutter can open with sound on, muted or skipped, with no city loaded',()=>{
@@ -125,4 +125,33 @@ test('each hand has a distinct weapon sound, including during a switch and after
  cue(4,'steam',{count:6});cue(5,'vault');
  cue(6,'shot',{kind:'nova'});cue(6,'twinkle',{n:2});cue(6,'ray');
  cue(7,'peal',{n:2});cue(7,'brace',{perfect:true});
+});
+test('the archive pans each stamp and sounds only one cue per golden window through hit stop',()=>{
+ const {d,api,AC,starts,side}=bench(),q=C.crewPortBegin(C.crewReadRecord()),w=q.archive;
+ const m=api.gate(d),h=C.crewLead(q);
+ Object.assign(h,C.crewArchiveWorld(w.pose,0,0,0),{ground:true,deck:w.roof.id});
+ const listen=()=>{m.count=0;api.listen(m,d.view,q,AC.currentTime+=.004);};
+ listen();assert.equal(starts.length,0);
+ const strikes=[41,159].map((frame,i)=>({x:i?4:-4,z:2,frame,hit:false}));
+ w.echo={at:q.t,strikes,mine:false};
+ for(let i=0;i<202;i++){
+    if(i>41)strikes[0].hit=true;
+    if(i>159)strikes[1].hit=true;
+    for(let j=0;j<5;j++)listen();
+    assert.equal(starts.length,i<4?0:i<122?3:6);
+    q.t++;
+ }
+ w.echo=null;
+ const start=starts.length;
+ for(let i=0;i<192;i++){
+    q.clock++;C.crewArchiveSail(q);Object.assign(h,w.pose);listen();listen();
+ }
+ assert.equal(starts.length-start,16);
+ for(const type of ['raceOn','catch','clasp','midnight','reprise','reclaimed','learned','answer','borrow','borrowed','stroke']){
+    const n=starts.length;
+    m.count=0;
+    api.cue(m,d.view,q,{...C.crewArchiveWorld(w.pose,3,0,5),type,seals:4,slot:3,count:5});
+    assert(starts.length>n,type);
+ }
+ assert(side.length>1&&side.length<=10);
 });

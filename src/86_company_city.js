@@ -37,7 +37,7 @@ function crewReadPort(d){
  const k=q.port.dialog.kind;
  if(k==='read')crewLetterFoley(d);
  else if(k==='rescue')crewChime('fall');
- else if(k==='letter'||k==='return'||k==='inked')crewChime('victory');
+ else if(k==='letter'||k==='return'||k==='inked'||k==='birthday')crewChime('victory');
  else crewChime('port');
 }
 function crewPortBack(d,last=false){
@@ -46,10 +46,15 @@ function crewPortBack(d,last=false){
  const pages=crewPortLines(q,scene);
  if(!last&&d.reading+1<pages.length){
     d.reading++;
-    if(scene.kind==='read')crewLetterFoley(d);
+    if(scene.kind==='read'||scene.kind==='birthday'&&d.reading===3)crewLetterFoley(d);
     d.introTime=0;crewChange(d,'mail');d.dirty=true;return;
  }
- if(scene.kind==='rescue'){crewEnterPort(d,p.log.home);return;}
+ if(['archive','clock','birthday'].includes(scene.kind)&&crewArchivePage(d,scene,last))return;
+ if(scene.kind==='rescue'){
+    if(!last&&crewArchiveRetry(q))crewArchiveAgain(d);
+    else crewEnterPort(d,p.log.home);
+    return;
+ }
  if(scene.kind==='read')crewSilence(d);
  p.dialog=null;
  d.view.cam.clearViewOffset();d.view.eye.start=true;
@@ -78,6 +83,17 @@ function crewPortCommand(d,word,n){
  if(!d.q?.port)return false;
  const p=d.q.port;
  switch(word){
+    case 'archive':crewArchiveInvite(d);return true;
+    case 'rewatch':
+       if(d.part==='mail'&&p.dialog?.kind==='rescue'&&d.q.archive?.review){
+          const r=d.q.archive.review;
+          r.seek=CALM?r.last-(r.best?.dt||0):null;
+          d.introTime=0;d.dirty=true;
+       }
+       return true;
+    case 'race':
+       if(d.part==='mail'&&p.dialog?.kind==='archive'&&p.log.archive.clears)crewArchivePage(d,p.dialog,false,true);
+       return true;
     case 'atlas':crewPortAtlas(d);return true;
     case 'sail':
        if(d.part==='rest'||d.part==='mail'&&p.dialog?.kind==='sail')crewSailHome(d);

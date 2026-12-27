@@ -8,6 +8,12 @@ function crewDuet(q,a,o,promise=a.action?.duet){
  const role=promise.from,from=q.roster[role],i=a.slot;
  promise.spent=true;
  if(from===a||!from||from.slot!==i)return;
+ if(o.archiveGuard&&q.archive.memory?.count===3&&q.archive.memory.slot===i){
+    // A learned entry still lands, with its normal protection frames.
+    // It cannot repeat a team heal, shield or follow-up field forever.
+    q.archive.memory.last=q.t;
+    return;
+ }
  q.stats.duets++;
  const before=q.duetMask;
  q.duetMask|=1<<i;
@@ -23,6 +29,7 @@ function crewDuet(q,a,o,promise=a.action?.duet){
  a.skill=Math.max(0,a.skill-104);from.skill=Math.max(0,from.skill-104);
  crewPower(q,7);crewFreeze(q,3,25,.52);
  if(q.hart)crewHartDuet(q,a,o);
+ if(o.archiveGuard)crewArchiveLearn(q,o,i);
 }
 function crewPips(q,a,n){
  const max=CREW_PIP_MAX[a.slot],v=clamp(a.pips+n,0,max);

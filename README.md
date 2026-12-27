@@ -6,7 +6,20 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [Aster and the eighth bell](#aster-and-the-eighth-bell), [The Other Hand](#the-other-hand), [The Carbon Fleet](#the-carbon-fleet), [Bellwater](#bellwater), [The Drowned Press](#the-drowned-press), [The Second Ticket](#the-second-ticket), [The Lantern Line](#the-lantern-line), [The Minute Mail](#the-minute-mail), [Dear Yesterday](#dear-yesterday), [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how to walk on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+**On this branch** you can also take the ferry to Bellwater, switch between eight couriers and chase a post office that walks on the sea. [The Walking Archive](#the-walking-archive) is the latest chapter. The original competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+
+| I want to… | Start here |
+| --- | --- |
+| Cross the island | [Mount Quire](#play) · [The Reply](#the-reply) · [The Unsent](#the-unsent) |
+| Explore the flooded city | [Bellwater](#bellwater) · [Aster and the eighth bell](#aster-and-the-eighth-bell) · [The Walking Archive](#the-walking-archive) |
+| Fight with the party | [The Drowned Press](#the-drowned-press) · [The Other Hand](#the-other-hand) · [The Carbon Fleet](#the-carbon-fleet) |
+| Ride a train through the sky | [The Lantern Line](#the-lantern-line) · [The Second Ticket](#the-second-ticket) |
+| Solve a puzzle | [Dear Yesterday](#dear-yesterday) · [Facing Pages](#facing-pages) · [The Endless Letter](#the-endless-letter) · [The Underprint](#the-underprint) |
+| Find a wild companion | [The Wild Post](#the-wild-post) · [The Swallow’s Stamp](#the-swallows-stamp) |
+| Race a storm | [The Threadstorm](#the-threadstorm) · [The Rain Letters](#the-rain-letters) · [The Silk Runs](#the-silk-runs) |
+| Make something playable | [Living postcards](#living-postcards) · [The Cutting Room](#the-cutting-room) · [The Minute Mail](#the-minute-mail) · [Sample card](postcard.png) |
+
+The engineering notes cover [moving combat](TECHNICAL.md#the-walking-archive), [walking on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [sonar](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls).
 
 ## Play
 
@@ -27,6 +40,28 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Walking Archive
+
+![Octavo strides through the flooded bay on eight brass stamp feet](octavo.jpg)
+
+Every forty-eight seconds, Octavo walks past the same ferry. Mara is waiting there with fifty-seven birthday cards. Her mother has yet to open one.
+
+1. Take the ferry to **Bellwater** or choose **The Drowned Press → Explore Bellwater** at the title. At First Ferry, walk to the brass telescope and talk to Mara with **F**. You can also press **M** and choose **The Walking Archive**.
+2. **Ride the wake.** Aster lends you a ride even if you haven’t rescued him. Hold **J** to fire. Match **1–4** to the numbered clasps on Octavo’s feet for extra damage. Jump a ring with **Space** or use **Shift** to charge through it just before it reaches you. Each broken clasp stays broken.
+3. **Board on the move.** Ride close, press **F** and catch the sorting line. Find the envelope in the centre of the roof and wind the clock.
+
+![Orla, keeper of the lost minute, with her clockwork halo](orla.jpg)
+
+Orla learns a duet if she sees it three times on Courier or Tempest. Use a heavy blow, a burst or a different pair to get past her guard. In the second phase, your last twelve seconds come back to fight you. Watch the small gold hand. Switch partners with **Z** on gold or counter a strike to claim the echo. It will turn on Orla.
+
+If the whole crew falls, drag the replay slider to inspect the last three seconds. A mint shadow shows a possible escape when you had enough stamina and time to dodge. **Retry Orla** takes you straight back to the roof.
+
+* **The spare second** works in party combat on either shore. After a perfect dodge, press **Z** quickly. Your last eligible hit comes back a second time against the attacker.
+* **Board Octavo** takes you to a rematch. **Midnight Run** resets the four clasps for one timed crossing. Beat two minutes to win the **Wings of Dawn**. They unfold when Aster leaps or charges. Stow them in his riding menu if you prefer.
+* The clock starts when Aster touches the water and stops when Orla falls. Reading and pausing are free. Each difficulty has its own best duel and crossing times.
+
+[How the roof, echo and replay work](TECHNICAL.md#the-walking-archive) · [Verification route](TESTING.md#the-walking-archive)
 
 ## Aster and the eighth bell
 

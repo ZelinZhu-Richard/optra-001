@@ -17,6 +17,11 @@ function crewCommand(action){
     case 'ridingarts':
        if(d.part==='antlers'&&d.q?.stag)crewChange(d,'ridingarts');
        return;
+    case 'companyWings':
+       if(d.part==='antlers'&&crewHartRank(b)&&crewHasDawn(b.port?.archive)){
+          b.hart.foldWings=!b.hart.foldWings;crewStore(d);refresh();
+       }
+       return;
     case 'companyStay':
        if(d.part==='antlers'&&d.q?.stag){
           b.hart.stay=!b.hart.stay;crewStore(d);refresh();

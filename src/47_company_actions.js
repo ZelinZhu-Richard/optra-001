@@ -113,10 +113,12 @@ function crewTag(q,slot,rescue=false,handoff=false){
     a[k]=current[k];
  crewRemember(a);
  a.fallen=a.chain=a.stun=a.stay=a.entry=0;
+ if(q.archive)a.rideWind=current.rideWind?{...current.rideWind}:null;
  a.kx=a.kz=0;a.fade=1;a.tagged=33;
  const ranked=q.playlist&&!q.lab&&q.level>0;
  a.safety=rescue?136:ranked?timed?q.rules.window+3:7:timed?35:14;
  a.action=null;
+ if(handoff&&crewArchiveWindow(q))crewArchiveCatch(q,q.archive,'handoff');
  q.tagCool=rescue?12:ranked?timed?62:82:timed?34:46;
  q.assist=0;
  if(riding){
@@ -129,6 +131,7 @@ function crewTag(q,slot,rescue=false,handoff=false){
     return true;
  }
  if(!rescue)crewSwitchGift(q,current,a);
+ if(q.spare)crewSpareAnswer(q,current,handoff);
  const target=crewTarget(q,a,'tag');
  if(!rescue&&target&&!a.glide&&!a.swim){
     crewBegin(q,a,'tag',{force:timed?1.54:1,perfect:timed});
@@ -172,11 +175,17 @@ function crewJump(q,a){
     crewEvent(q,'letter',a,{slot:a.slot,open:a.glide});
  }
 }
+function crewDodgeAvailable(a){
+ const d=a.action,f=crewFormOf(a);
+ if(a.evade||!a.ground&&a.airDodge||a.swim||!a.hp||a.stun>0)return false;
+ if(f?.cinema&&d.age<f.cinema+5)return false;
+ return !crewBusy(a)||d.key==='draw'||!f.cinema&&d.age>=(d.key==='heavy'?21:d.key==='skill'?16:9);
+}
 function crewOrders(q){
  const k=CREW_KEY,c=q.controls;
  let a=crewLead(q);
  const u=a.action,m=crewFormOf(a);
- if(q.hart?.ready&&q.stats.eightfold)return;
+ if(q.hart?.ready&&q.stats.eightfold||q.archive?.line)return;
  if(m?.cinema&&u.age<m.cinema+5||a.hp<=0)return;
  const slot=crewReadyTag(q);
  if(slot>=0){
@@ -190,8 +199,7 @@ function crewOrders(q){
  if(q.field.solids&&crewWallInput(q,a))return;
  const d=a.action,f=crewFormOf(a),busy=crewBusy(a);
  const drawing=d?.key==='draw';
- const canCancel=!busy||drawing||!f.cinema&&d.age>=(d.key==='heavy'?21:d.key==='skill'?16:9);
- if(!a.evade&&canCancel&&(a.ground||!a.airDodge)&&!a.swim&&crewConsume(q,k.evade)){
+ if(crewDodgeAvailable(a)&&crewConsume(q,k.evade)){
     if(q.vigor<22)crewDeny(q,a.slot,'Wait for stamina');
     else {crewBegin(q,a,'dodge');return;}
  }
@@ -271,6 +279,7 @@ function crewHeroStep(q,a){
  }
  else a.fade=1;
  if(a.hp<=0)return;
+ if(active&&q.archive?.line){crewArchivePass(q,a);return;}
  if(active&&q.stag?.on){
     if(u||a.travel||a.climb)crewDismount(q,a,'cast');
     else{crewStagTick(q,a);return;}

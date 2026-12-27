@@ -84,7 +84,7 @@ function crewPortBattle(q){
  const a=crewLead(q),c=q.port,p=c.log;
  c.threat=0;c.boss=null;
  for(const o of q.foes){
-    if(o.boss)crewWritStep(q,o);
+    if(o.boss&&!o.archiveGuard)crewWritStep(q,o);
     if(o.hp&&o.aware&&!o.home&&crewGap(a,o)<36&&Math.abs(a.y-o.y)<23){
        c.threat++;
        if(o.boss)c.boss=o;

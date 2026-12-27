@@ -22,6 +22,26 @@ On a slow display, [Auto graphics](src/88_quality.js) can check [GPU and CPU tim
 
 [The battle queue](src/47_company_intent.js) ties a buffered special move to the serial number of the current basic attack. A long recovery can outlast a normal tap. A new command replaces the buffered one. Switching, staggering or dodging breaks the link, so the incoming character cannot inherit a surprise attack.
 
+## The Walking Archive
+
+![The walking post office south of First Ferry](octavo.jpg)
+
+### Holding still on a moving floor
+
+The [course](src/49_company_archive_course.js) is a stadium traced at constant speed in 5,760 simulation ticks. At 120 Hz the same machine comes past the telescope every 48 seconds. Eight stamp feet land in pairs. Each foot knows where the neighbouring stances will be, even around an end of the course. During stance the horizontal anchor stays fixed. The sea lifts the sole. The [leg solver](src/74_company_archive_legs.js) joins that ankle to the rocking shoulder with two rigid links of 10.84 and 13.84 metres. Four batches of eight instances animate the legs.
+
+The [roof](src/49_company_archive_deck.js) has twenty-four sides. Every step reconstructs it from its original local coordinates and updates the collision grid. The same orthonormal basis drives the visible model and passengers. Moving a courier through yesterday’s inverse transform and today’s forward transform also carries locked attack origins, the tip of a dash and telegraphs already painted on the floor. [Aster’s hoof anchors](src/49_company_follower.js) and gait samples move with it. A stationary mount therefore accumulates no distance or gallop beats.
+
+On takeoff the courier inherits the translation of the tile underfoot. A shot uses that initial momentum throughout its flight. The archer predicts where the marked tile will be at arrival and subtracts the inherited translation when aiming. Four iterations account for flight time. The [boarding sling](src/49_company_archive_hoist.js) routes a swimmer out from under the keel or around a belfry before it lifts them toward a moving landing.
+
+### Two recordings of the same fight
+
+* The hostile [echo](src/49_company_archive_echo.js) records up to 1,440 poses relative to the sorting floor. A contact stores its tile, weapon owner and damage. Contacts less than 69 ticks apart share a mark. Playback takes ownership of one ring while the next performance is being written into the other. A handoff within the final 52, 37 or 27 ticks, depending on difficulty, claims the remaining hits. Echo damage cannot write an echo of itself.
+* The [last-hit recording](src/49_company_archive_review.js) keeps 361 samples including both ends of a three-second interval. It captures the lead courier, Orla’s plan, hostile projectiles and active imprints. At defeat it looks back through the dodge guard interval for a legal input. Movement, stun, recovery and stamina apply. It scores 48 exit directions against the local hazards and the deck rim. The mint path is a suggestion. Another enemy action can still change the outcome.
+* The [replay camera](src/74_company_archive_review.js) measures the head, feet and suggested exit in camera space, then adds just enough distance to keep them in frame above the controls. Scrubbing poses the characters and redraws hazards without stepping combat. Reduced motion starts at the coaching frame.
+
+The [shore record](src/49_company_archive_record.js) stores permanent clasp progress, medals and two times per difficulty. The duel uses simulation time. Midnight Run uses unpaused input ticks, including hit stop. A race uses a fresh set of clasps in memory. Loading the book never spawns a borrowed animal, a hostile replay or a courier stranded on an old deck position. [Orla](src/73_company_orla.js), [Mara](src/73_company_mara.js), the [embrace](src/74_company_reunion.js) and the [thirty-five joints of the wings](src/73_company_dawn.js) are built in the game and share its skeletal renderer.
+
 ## The eighth bell
 
 [Aster’s four cords](src/48_company_aster.js) track a colour mask, tension and elapsed attacks. A handoff registers only when the partner hits. A clean jump through a low wave, a perfect step or a parry can answer even the two-attack rematch quota. Aster has no kill condition. The fourth on-target accent of Eightfold flags him as a friend. Progress is committed once the last bell falls.

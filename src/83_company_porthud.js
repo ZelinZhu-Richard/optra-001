@@ -6,6 +6,7 @@ function crewMapOverlay(d,q,u,x,y,boss){
  const label=target&&!boss?target.label:place.name;
  const title=target&&!boss?target.line.toUpperCase():'BELLWATER';
  const room=tiny?w-(touch&&w>505?242:173):boss?w*.233:touch?w*.473:w*.489;
+ if(q.archive&&q.archive.mode!=='idle')return crewArchiveHUD(q,d,u,x,y,room);
  const base=12.79*s;
  if(room>93){
     crewLabel(c,title,x,y,Math.max(10,base*.866),crewHUDGold,'left','Body',700,1.21,room);

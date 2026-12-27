@@ -2,14 +2,15 @@
    collision, stamina, targets and damage. There is never a second
    courier or an extra member of the enemy roster. */
 const CREW_STAG_SCALE=.673;
-function crewSaddle(q,ride=false){
- const rank=crewHartRank(q.book);
+function crewSaddle(q,ride=false,escort=false){
+ const earned=crewHartRank(q.book);
+ const borrowed=!!(escort&&q.port&&!earned),rank=earned||+borrowed;
  if(!rank||!q.port&&!q.carbon)return null;
- const h=crewLead(q),region=q.port?1:2;
+ const h=crewLead(q),region=borrowed?0:q.port?1:2;
  const o=crewBody(-20,h.x,h.y,h.z,h.yaw,.524,3.3,7);
  Object.assign(o,{kind:'aster',guide:true,friend:true,loose:15,deck:h.deck,pose:'rest',
     age:0,open:0,angry:0,tint:0,plan:null,phase:'rest',look:0,climb:null});
- const s=q.stag={rank,region,o,on:false,show:0,lift:0,fresh:true,still:0,stuck:0,
+ const s=q.stag={rank,region,borrowed,o,on:false,show:0,lift:0,fresh:true,still:0,stuck:0,
     leaps:0,rest:0,dash:0,wait:0,fire:0,water:0,drop:null,cast:-1000,leap:-1000,
     call:-1000,arm:0,turn:0,history:[],traces:[],covered:0,run:0,step:0,
     spotted:new Set(),head:0,stance:0};
@@ -142,14 +143,17 @@ function crewStagTick(q,a){
  if(wet){
     if(!q.vigor){crewDismount(q,a,'water');return;}
     a.y=sea;a.vy=0;a.ground=true;a.swim=false;a.wet=true;a.deck=-1;
-    s.water++;q.vigor=Math.max(0,q.vigor-.151);q.rest=32;
+    s.water++;
+    const wake=crewArchiveWakeRide(q,a);
+    q.vigor=clamp(q.vigor+(wake?.221:-.151),0,100);q.rest=32;
  }else s.water=0;
  if(a.ground){
     if(!was)crewEvent(q,'alight',a,{slot:a.slot,wet:!!s.water,rank:s.rank});
     s.leaps=s.rank;
  }
  if(s.dash)crewStagRush(q,a,s);
- const dist=Math.hypot(a.x-a.ox,a.z-a.oz);
+ const w=a.rideWind?.t===q.t?a.rideWind:null;
+ const dist=Math.hypot(a.x-a.ox-(w?.x||0),a.z-a.oz-(w?.z||0));
  s.covered+=dist;a.stride+=dist*1.93;
  if(dist<.011&&s.run>3&&Math.abs(a.y-y)<.074)s.run*=.53;
 }

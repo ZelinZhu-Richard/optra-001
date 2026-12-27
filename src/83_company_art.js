@@ -1,6 +1,7 @@
 /* Shapes from the courier's die set. The same element marks appear
    in the gear list, the chemistry guide and the combat gauges. */
 const CREW_DIES={
+ octavo:'M2 4l5 2 5-1 5 1 5-2-2 6v4a8 8 0 0 1-16 0v-4ZM5 11a3 3 0 1 0 6 0 3 3 0 1 0-6 0Zm8 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0ZM8 10v1m8-1v1m-5 4 1 2 1-2',
  eight:'M12 1L15 8L21 3L16 10L23 12L16 14L21 21L14 16L12 23L10 16L3 21L8 14L1 12L8 10L3 3L10 8Z M12 8L15 12L12 16L9 12Z',
  piston:'M5 13 3 9a2 2 0 0 1 3-2l1 1V5a1.8 1.8 0 0 1 3.5 0v2-3a1.8 1.8 0 0 1 3.5 0v3-2a1.8 1.8 0 0 1 3.5 0v4-1a1.7 1.7 0 0 1 3.4 0v4l-3 5H8l-3-4ZM7 17h12v5H7Zm4-7 2 2-2 2-2-2Z',
  lance:'M2 22 17 7m-7 2 5 5M13 8l4 4 5-10-9 6ZM7 13l-4-1m8 5 1 4',

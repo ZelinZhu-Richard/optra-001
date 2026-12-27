@@ -3,6 +3,7 @@ function crewFX(v,q){
  const {paint,add}=fx;
  paint.begin(v.cam);add.begin(v.cam);
  fx.time=q.clock*CREW_DT;fx.level=v.level;fx.levelY=crewLead(q).y+1.34;
+ if(v.walker?.active)v.walker.active.root.visible=false;
  if(v.naming){
     for(const r of fx.spirits)if(r)r.mesh.visible=false;
     crewFootInk(fx,q,v.naming.o);
@@ -20,10 +21,12 @@ function crewFX(v,q){
  if(v.packets)crewFleetLight(fx,v,q);
  crewAssembly(fx,q,v);
  crewHandSky(fx,q,v);
+ if(q.spare)crewSpareInk(fx,v,q);
  for(const [o] of v.foes){
     crewWarning(fx,q,o);
     if(o.writ)crewWritInk(fx,q,o);
  }
+ if(q.archive){crewArchiveInk(fx,v,q);crewArchiveLineInk(fx,q);crewArchiveDeskInk(fx,v,q);crewArchiveEchoInk(fx,v,q);}
  if(q.port||q.carbon)crewAntlerInk(fx,v,q);
  if(q.stag)crewStagInk(fx,v,q);
  if(q.hart)crewHartInk(fx,v,q);

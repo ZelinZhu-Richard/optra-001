@@ -42,6 +42,7 @@ function crewRetire(q,a){
  crewWalkFoe(q,a,yaw,5.5);
 }
 function crewFoeOrders(q,a){
+ if(a.archiveGuard)a.agro=200;
  const h=crewLead(q),d=crewGap(h,a);
  // Leave room at the beach for a new party to ring the bell.
  // A hit still sounds the alarm, even from the far side of the flags.
@@ -71,7 +72,7 @@ function crewFoeOrders(q,a){
     a.second=a.resetWrit=false;a.writ=null;a.writWait=0;
     return;
  }
- if(q.field.routes&&crewSearch(q,a,h,spec.range?12:5.08,d<8.491))return;
+ if(q.field.routes&&!a.archiveGuard&&crewSearch(q,a,h,spec.range?12:5.08,d<8.491))return;
  if(d<32)q.threat=Math.max(q.threat,60);
  const key=crewNextPlan(q,a);
  if(!key)return;
@@ -96,7 +97,7 @@ function crewFoeOrders(q,a){
     if(d>4.3&&d<12)dir+=a.direction*(a.id%4)*.113;
     if(!close&&d<crewFoeSpacing(a))speed*=.5;
  }
- if(q.field.routes&&!close&&speed>0)dir=crewLane(q,a,h,dir);
+ if(q.field.routes&&!a.archiveGuard&&!close&&speed>0)dir=crewLane(q,a,h,dir);
  const turn=a.guard==='front'?.021:a.boss?.039:.074;
  const facing=a.route?.at<a.route?.steps.length&&!close?dir:yaw;
  crewFace(a,a.yaw+clamp(angDiff(facing,a.yaw),-turn,turn));
@@ -108,6 +109,7 @@ function crewTwinPhase(q,a){
  a.shield+=Math.round(a.max*.076);
  a.plan=null;a.vx=a.vz=0;a.root=a.stun=a.open=0;a.fracture=0;
  a.safety=80;
+ if(a.archiveGuard)q.archive.nextEcho=q.t;
  crewEvent(q,'change',a,{foe:a.id,kind:a.kind});
  crewFreeze(q,8,44,.68);
 }
@@ -146,6 +148,7 @@ function crewFoeStep(q,a){
  for(const k of ['agro','ignore','tint','sealed','cracked','etched','open','resolve','restore','angry','wait','root','blocked'])if(a[k])a[k]--;
  if(!a.tint)a.coat=-1;
  if(!a.restore)a.fracture=Math.max(0,a.fracture-.141);
+ if(a.archiveSeal)return crewArchiveLockStep(q,a);
  if(a.pull){
     const p=a.pull,u=ss(0,p.span,++p.age);
     const t=crewYaw(a,p),d=(u-p.travel)*p.distance;
@@ -171,13 +174,18 @@ function crewFoeStep(q,a){
     if(a.trapped%17===0){a.steer=35;a.blocked=78;}
  }else a.trapped=Math.max(0,a.trapped-1);
  if(a.ground)a.stride+=dist*1.87;
+ // Foes remember their pose after deck carry. Restore the world-space
+ // start of the sweep, once stride and stuck detection are finished.
+ if(a.archiveGuard&&a.rideWind?.t===q.t){
+    a.ox-=a.rideWind.x;a.oy-=a.rideWind.y;a.oz-=a.rideWind.z;
+ }
  if(a.kind==='aster')crewHartMotion(q,a);
 }
 function crewFoeFire(q,a){
  const p=a.plan,b=crewLead(q);
  if(!p||a.phase!=='attack'||p.spent||!a.hp||a.asleep||q.outcome)return;
  if(p.form==='arrows'){
-    const mark={id:b.id,x:p.mark.x,y:p.aimY,z:p.mark.z};
+    const mark={id:b.id,x:p.mark.x,y:p.aimY,z:p.mark.z,onClock:a.archiveGuard};
     for(let i=0;i<p.shots;i++){
        const angle=(i-(p.shots-1)*.5)*(p.angle||0);
        crewShot(q,a,mark,{kind:'shot',power:p.power,chain:p.shots>3},

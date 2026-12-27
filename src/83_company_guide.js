@@ -99,7 +99,7 @@ function crewRestCard(d){
     ${crewButton('guide','Combat guide','Book')}
     ${crewButton('options','Settings','pawl')}
     ${q.port?crewButton('atlas','Bellwater atlas','chart')+crewButton('reequip',q.port.threat?'Equipment locked':'Change weapons','sword','',q.port.threat?'disabled':''):q.lab?crewButton('lab-'+((info.id+1)%CREW_LABS.length),'Next practice','right'):crewButton('retry','Restart','Backtime')}
-    ${q.port?crewSaddleDoor(q):''}
+    ${q.port?crewArchiveDoor(q)+(q.stag?.borrowed?'':crewSaddleDoor(q)):''}
     ${q.port?crewButton('sail','Mount Quire','back'):''}
     ${crewButton(q.lab?'practice':'retire',q.port?'The Drowned Press':q.lab?'Practice room':info.type==='endless'?'Bank waves & leave':d.hartTrip?'Back to the trail':'Leave battle','back')}
    </div>

@@ -146,6 +146,7 @@ function crewJoinBooks(local,traveller){
  }
  if(!a.port.visited&&b.port.visited)a.port=b.port;
  const p=a.port,r=b.port;
+ p.archive=crewArchiveJoin(p.archive,r.archive);
  for(const k of ['faced','asked','sent','held','bells','been','cleared','album'])p[k]|=r[k];
  for(const k of ['inked','fifth','read','visited'])p[k]=p[k]||r[k];
  for(const k of ['falls','time'])p[k]=Math.max(p[k],r[k]);

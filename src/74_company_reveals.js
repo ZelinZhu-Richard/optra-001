@@ -2,6 +2,7 @@
    local clock at the seam. Any action returns to the very same input
    tick. The two subsequent reversals run inside the actual fight. */
 const CREW_REVEALS={
+ orla:[-.89,.37,1.66,.618,.491,1.33],
  cinder:[-.879,.376,1.59,.57,.437,1.18],
  winder:[.774,-.373,2.37,.532,.62,1.63],
  lacquer:[-.63,.197,1.86,.604,.51,1.117],
@@ -12,7 +13,7 @@ function crewEntrance(d,q,dt,control,calm=CALM){
  const c=q?.port;
  if(!c||calm||!d.book.cinema||c.dialog||c.reward||q.outcome){d.entrance=null;return false;}
  const a=crewLead(q),o=c.boss;
- if(!o||!o.hp||o.angry||o.boss<2){d.entrance=null;return false;}
+ if(!o||!o.hp||o.angry||o.archiveGuard||o.boss<2){d.entrance=null;return false;}
  const id=o.boss-2,bit=1<<id;
  if(!(c.log.faced&bit)){
     c.log.faced|=bit;c.save=true;

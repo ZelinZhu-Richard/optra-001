@@ -78,13 +78,13 @@ function crewBellProp(S,o,p){
     S.gilt(0);
  }
 }
-function crewCivilRig(o){
- const p=crewBellLook(o),look=o.face;
- const r=crewTailor('folk-'+o.town,g=>{
+function crewCivilRig(o,cut=null){
+ const p=cut?.ink||crewBellLook(o),look=o.face;
+ const r=crewTailor(cut?.pattern||'folk-'+o.town,g=>{
     g.joint(null,'root');
-    g.joint('root','chest',0,.777,0,S=>crewApron(S,o,p));
+    g.joint('root','chest',0,.777,0,S=>(cut?.coat||crewApron)(S,o,p));
     g.joint('chest','head',0,.621,0,S=>{
-       crewSculptFace(S,look,p);crewBellHair(S.reset(),o,p);
+       crewSculptFace(S,look,p);(cut?.hair||crewBellHair)(S.reset(),o,p);
     });
     g.joint('head','mouth',0,-.116,-.1445,S=>crewMouth(S,look,p));
     for(const d of [-1,1]){
@@ -101,9 +101,10 @@ function crewCivilRig(o){
           S.rod([0,-.11,0],[0,-.138,0],.104,.097,p.lace,9);
        });
        g.joint('root','hand'+d,0,0,0,S=>{
+          if(cut?.palm)return cut.palm(S,d,p);
           S.jewel(0,-.027,0,.054,.077,.059,p.skin,8,4);
           S.jewel(-d*.043,-.017,-.019,.029,.054,.028,p.skin,6,3);
-          if(d===-1)crewBellProp(S,o,p);
+          if(d===-1&&!cut)crewBellProp(S,o,p);
        });
        g.joint('root','thigh'+d,0,0,0,S=>S.rod([0,0,0],[0,-.373,0],.089,.074,p.deep,8));
        g.joint('root','knee'+d,0,0,0,S=>{
@@ -115,6 +116,7 @@ function crewCivilRig(o){
           S.box(0,-.076,-.053,.131,.031,.233,p.deep);
        });
     }
+    if(cut?.props)cut.props(g,o,p);
  },o.sash);
  r.o=o;
  return r;

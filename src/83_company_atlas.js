@@ -1,18 +1,18 @@
 /* The civilian map uses the same plan polygons as street collision.
    Bells remain real buttons. Touch, pointer and gamepad share the
    atlas without needing to hit-test small painted symbols. */
-const crewAtlasX=x=>(x+320)/6.4;
-const crewAtlasY=z=>(z+344)/6.4;
+const crewAtlasX=x=>(x+360)/7.2;
+const crewAtlasY=z=>(z+360)/7.2;
 function crewMapDraw(d){
  const sheet=$('crWaterMap');
  if(!sheet||!d.q?.port)return;
  const width=Math.min(1840,Math.max(768,Math.ceil(sheet.clientWidth*devicePixelRatio)));
  const c=sheet.getContext('2d'),q=d.q,p=q.port.log,f=q.field,hero=crewLead(q);
  sheet.width=sheet.height=width;
- c.scale(width/640,width/640);c.translate(320,344);
+ c.scale(width/720,width/720);c.translate(360,360);
  const wash=c.createLinearGradient(0,-319,0,296);
  wash.addColorStop(0,'#15455b');wash.addColorStop(.488,'#246477');wash.addColorStop(1,'#0f354c');
- c.fillStyle=wash;c.fillRect(-320,-344,640,640);
+ c.fillStyle=wash;c.fillRect(-360,-360,720,720);
  const line=(a,b,color,w)=>{
     c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.strokeStyle=color;c.lineWidth=w;c.stroke();
  };
@@ -21,7 +21,7 @@ function crewMapDraw(d){
  };
  c.lineJoin='round';c.lineCap='round';
  for(let x=-350;x<=350;x+=50){
-    line([x,-344],[x,296],'#a6dae515',.8);line([-320,x],[320,x],'#a6dae515',.8);
+    line([x,-360],[x,360],'#a6dae515',.8);line([-360,x],[360,x],'#a6dae515',.8);
  }
  const polygon=(s,fill,edge,weight=1,dy=0)=>{
     c.beginPath();
@@ -59,7 +59,7 @@ function crewMapDraw(d){
     disc(x,z,4.53,'#642031');disc(x,z,3.245,'#ee6249');
  }
  // A line of folded marks points towards a letter between bells.
- const aim=crewPortAim(q);
+ const aim=q.archive.mode==='idle'?crewPortAim(q):q.archive.mode==='hunt'?crewArchiveNearest(q):q.archive.pose;
  if(aim){
     const angle=crewYaw(hero,aim);
     for(let i=14;i<crewGap(hero,aim)-9;i+=11){
@@ -80,6 +80,27 @@ function crewMapDraw(d){
     const x=crewJobPlace(i);
     if(!crewAddressKnown(p,i))named(CREW_FOES[CREW_ADDRESSES[i].keeper].name,x.x,x.z+31);
  }
+ // Record the walker on the same chart as the actual quays. The
+ // button lives to one side so it cannot cover the First Ferry bell.
+ const m=q.archive.pose;
+ c.save();c.strokeStyle='#f8dc8aae';c.lineWidth=1.67;c.setLineDash([6,5]);
+ c.beginPath();
+ for(let i=0;i<=104;i++){
+    const pt=crewArchiveCourse(CREW_ARCHIVE.lap*i/104);c.lineTo(pt.x,pt.z);
+ }
+ c.stroke();c.restore();
+ for(const l of q.archive.legs){
+    line([m.x,m.z],[l.foot.x,l.foot.z],'#3d2524',4.18);
+    line([m.x,m.z],[l.foot.x,l.foot.z],'#ffc65c',1.91);
+    disc(l.foot.x,l.foot.z,2.8,'#f0522d');
+ }
+ polygon(q.archive.roof,'#9c3821','#ffcd68',2.17);
+ for(const j of [-1,1]){
+    const p=crewArchiveWorld(m,j*5,0,-3);
+    disc(p.x,p.z,3.436,'#ffe8a2');
+ }
+ line([65,296],[95,296],'#ffe39ab5',1.7);
+ named('Octavo',188,301);
  // Compass rose and the current camera bearing.
  c.save();c.translate(-264,-274);
  for(let j=0;j<8;j++){
@@ -110,7 +131,9 @@ function crewAtlasPins(q){
     const pt=crewPortAim(q,extra);
     keepers.push(crewMapPin(pt,'track-'+extra,'danger','sigil',pt.label,p.path===extra));
  }
- return bells.join('')+keepers.join('');
+ const owl=!q.port.threat&&!q.port.reward&&!q.archive.line&&q.archive.mode==='idle'?
+    crewMapPin({x:113,z:296},'archive','danger','octavo','The Walking Archive',!q.port.log.archive.clears):'';
+ return bells.join('')+keepers.join('')+owl;
 }
 function crewMapLetters(q){
  const p=q.port.log,aim=crewPortAim(q),count=crewCountBits(p.sent);
@@ -126,6 +149,7 @@ function crewMapLetters(q){
  return `<div class="crTasks">
    <div class="crLegend"><b>${count} / 4 names</b>
    ${aim?crewButton('track-8','Clear route'):'<small>No route</small>'}</div>
+   ${crewArchiveDoor(q,true)}
    ${steps.join('')}
    ${crewButton('track-'+(late?end:4),`<i>${crewIcon(p.inked?'seal':'sword')}</i><span><b>${quest}</b><em>${verb}</em></span>${crewIcon(done?'ok':'right')}`,
     '','crGoal crFinal'+(p.path>=4&&p.path<=6?' chosen':''),done||count<3||p.inked&&!late?'disabled':'')}
@@ -168,7 +192,7 @@ function crewAtlasCard(d){
     <div class="crMapPane">
      <canvas id="crWaterMap" width="960" height="960" role="img" aria-label="Bellwater, with your bearing, route, bridges and nearby islands"></canvas>
      ${crewAtlasPins(q)}
-     <svg class="crBearing" aria-hidden="true" viewBox="-13 -13 26 26" style="left:${crewAtlasX(clamp(crewLead(q).x,-307,307))}%;top:${crewAtlasY(clamp(crewLead(q).z,-330,283))}%;transform:translate(-50%,-50%) rotate(${-d.view.eye.yaw}rad)">
+     <svg class="crBearing" aria-hidden="true" viewBox="-13 -13 26 26" style="left:${crewAtlasX(clamp(crewLead(q).x,-344,344))}%;top:${crewAtlasY(clamp(crewLead(q).z,-344,344))}%;transform:translate(-50%,-50%) rotate(${-d.view.eye.yaw}rad)">
        <path d="M0-10 8 9 0 5-8 9Z" fill="#fff5da" stroke="#0c223d" stroke-width="2"/><path d="M0-6V4L5 6Z" fill="#2fa89b"/>
      </svg>
     </div>

@@ -16,6 +16,7 @@ function crewEvade(q,a,o,blocked){
  if(a.slot===3)crewShield(q,a,143,318);
  crewFreeze(q,3,63,.36);
  crewEvent(q,'perfect',a,{slot:a.slot,foe:o.id,blocked,timing:u.age});
+ if(q.spare)crewSpareSave(q,a,o);
 }
 function crewParry(q,a,o,source){
  const u=a.action;
@@ -58,7 +59,8 @@ function crewHurt(q,a,o,source){
     }
     return false;
  }
- const armor=m&&u.age<=m.armor;
+ const saddle=source.saddle&&q.stag?.on;
+ const armor=saddle||m&&u.age<=m.armor;
  const incoming=Math.round(source.power*q.rules.enemy*(armor?.71:1));
  const guard=Math.min(q.ward,incoming),n=Math.round(incoming-guard);
  if(guard){
@@ -69,8 +71,9 @@ function crewHurt(q,a,o,source){
  }
  q.threat=528;q.peace=0;
  if(!n){a.safety=19;return true;}
+ if(o.archiveGuard&&n>=a.hp&&!q.heroes.some(b=>b!==a&&b.hp>0))crewArchiveLastHit(q,a,source,n);
  a.hp=Math.max(q.lab&&q.immortal?1:0,a.hp-n);a.flash=17;a.safety=source.chain?22:61;
- if(q.stag?.on)crewDismount(q,a,'hurt');
+ if(q.stag?.on&&(!saddle||!a.hp))crewDismount(q,a,'hurt');
  q.stats.taken+=n;q.comboClock=q.combo=0;
  if(!armor&&!guard){
     a.stun=source.stun||25;a.action=null;a.aim=false;a.chain=0;a.glide=false;

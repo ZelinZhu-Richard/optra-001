@@ -50,6 +50,7 @@ function crewSaddleCard(d){
    ${away?'<p>Finish the fight or land safely before answering the bell.</p>':
       `<div class="crCap">${next} &nbsp; · &nbsp; ${CREW_STORY[d.book.level].name}</div>${crewPrime('hart-'+(rank?1:0),go)}`}
    <div class="crAway">
+    ${rank&&crewHasDawn(d.book.port?.archive)?crewButton('companyWings',d.book.hart.foldWings?'Wear dawn wings':'Stow dawn wings','',d.book.hart.foldWings?'':'crSelected'):''}
     ${rank?crewButton('ridingarts','Eight riding arts','Book'):''}
     ${rank?crewButton('companyStay',crewHartCrest()+(stay?'Let Aster follow':'Wait until called'),'',stay?'crSelected':''):''}
     ${rank?crewButton('hart-0','First rescue','Backtime','',away?'disabled':''):''}

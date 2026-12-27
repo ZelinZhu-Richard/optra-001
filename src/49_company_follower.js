@@ -10,7 +10,7 @@ function crewStagBeside(q,s,a){
     if(!Number.isFinite(p.y)||Math.abs(p.y-a.y)>.826||p.y<crewWaterline(q,p.x,p.z)+.1)continue;
     p.height=a.height;
     if(!crewMountClear(q,p)||!crewSight(q,a,p,.324))continue;
-    Object.assign(o,{x:p.x,y:p.y,z:p.z,yaw:a.yaw,vx:0,vy:0,vz:0,deck:-1,ground:true,swim:false,wet:false,track:null});
+    Object.assign(o,{x:p.x,y:p.y,z:p.z,yaw:a.yaw,vx:0,vy:0,vz:0,deck:crewArchiveHere(q,a)?a.deck:-1,ground:true,swim:false,wet:false,track:null});
     crewRemember(o);crewHartGround(q,o,CREW_STAG_SCALE);
     s.history.length=0;s.fresh=false;s.stuck=0;s.still=0;
     return true;
@@ -29,7 +29,7 @@ function crewStagFollow(q,s,a){
     return;
  }
  if(a.ground&&!a.wet&&(!route.length||crewGap(route.at(-1),a)>1.113)){
-    route.push({x:a.x,y:a.y,z:a.z,height:a.height});
+    route.push({x:a.x,y:a.y,z:a.z,height:a.height,deck:a.deck});
     if(route.length>22)route.shift();
  }
  crewRemember(o);
@@ -72,6 +72,8 @@ function crewStagAfter(q){
  const a=crewLead(q),s=q.stag,o=s.o;
  for(const k of ['fire','dash','rest','wait'])if(s[k])s[k]--;
  if(s.drop)crewStagDrop(q,a,s);
+ const open=!s.on?0:!a.ground||s.dash?1:.43*ss(7.8,17.72,s.run);
+ s.wings=lerp(s.wings||0,open,(s.wings||0)<open?.109:.054);
  for(;s.traces.length&&q.t-s.traces[0].t>164;)s.traces.shift();
  if(!s.on){crewStagFollow(q,s,a);return;}
  crewRemember(o);
@@ -89,5 +91,34 @@ function crewStagAfter(q){
  if(a.ground&&d>.021&&(prior!==track.beats||s.dash&&!(q.t%4))){
     s.traces.push({x:a.x,y:a.y,z:a.z,t:q.t,side:track.pair,yaw:a.yaw,wet:!!s.water,dash:!!s.dash,slot:a.slot});
     if(s.traces.length>32)s.traces.shift();
+ }
+}
+/* The path, hooves and previous gait samples live on the same tiles
+   as Aster. A stationary stag should never trot just because the
+   sorting floor is turning, and empty tack must also ride the deck. */
+function crewStagCarry(q){
+ const s=q.stag,w=q.archive,o=s.o,m=o.track;
+ for(const h of s.history)if(h.deck===w.roof.id)crewArchiveMove(w,h);
+ if(!crewArchiveHere(q,o))return;
+ crewArchiveMove(w,o);
+ const c=Math.cos(w.turn),u=Math.sin(w.turn);
+ const turn=(b,k,z)=>{
+    const x=b[k],y=b[z];
+    b[k]=c*x+u*y;b[z]=c*y-u*x;
+ };
+ turn(o,'vx','vz');
+ if(!m)return;
+ crewArchiveMove(w,m);
+ turn(m,'vx','vz');turn(m,'wx','wz');
+ const p={};
+ for(const b of m.legs){
+    crewArchiveMove(w,b);
+    p.x=b.lx;p.y=b.ly;p.z=b.lz;
+    crewArchiveMove(w,p);
+    b.lx=p.x;b.ly=p.y;b.lz=p.z;
+    p.x=b.sx;p.y=b.sy;p.z=b.sz;
+    crewArchiveMove(w,p);
+    b.sx=p.x;b.sy=p.y;b.sz=p.z;
+    turn(b,'dx','dz');
  }
 }

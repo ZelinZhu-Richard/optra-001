@@ -15,7 +15,7 @@ function menu(book,device=0){
     crewChange:(d,part)=>{d.part=part;}};
  const city=src('86_company_city'),buttons=src('86_company_buttons');
  const keys=src('83_company_hud');
- const code=['83_company_art','83_company_aster','83_company_saddle','83_company_menu','83_company_guide','83_company_mail'].map(src)
+ const code=['83_company_art','83_company_aster','83_company_archive','83_company_saddle','83_company_menu','83_company_guide','83_company_mail'].map(src)
     .concat(keys.slice(0,keys.indexOf('function crewInstallHUD(')),city.slice(city.indexOf('function crewPortCommand('),city.indexOf('addEventListener(')),
        city.slice(city.indexOf('function crewRefit('),city.indexOf('function crewPortLaundry(')),
        buttons.slice(0,buttons.indexOf("$('crPage').addEventListener("))).join('\n');
@@ -123,5 +123,26 @@ test('The saddle and its eight riding arts use each player’s controls and keep
     const guide=api.arts(d);
     for(const hand of C.CREW_MOUNTED)assert.ok(guide.includes(hand.name)&&guide.includes(hand.note));
     assert.match(guide,[/press Z/,/D-pad/,/active portrait/][device]);
+ }
+});
+
+test('the post office keeps separate records for each level, and Aster can stow the wings on any device',()=>{
+ for(const device of [0,1,2]){
+    const b=C.crewReadRecord({hart:{rows:[[{flags:1,clears:1}]]},port:{visited:true,archive:{
+       clears:1,duels:[0,3475,0],sprints:[0,14400,0],flags:34
+    }}});
+    const {d,api}=menu(b,device);
+    d.q=C.crewPortBegin(b);d.q.port.dialog={kind:'archive',id:0};d.reading=0;d.part='mail';
+    const ledger=api.mail(d);
+    for(const needle of ['0:28.95','2:00.00','Midnight Run','Board Octavo','Archive medals','Echo'.toLowerCase()])assert(ledger.includes(needle));
+    assert(ledger.includes(['tap Z','D-pad','portrait'][device]));
+    d.part='antlers';
+    assert(!b.hart.foldWings&&!api.ride(d).includes('companyWings'));
+    api.do('companyWings');assert(!b.hart.foldWings);
+    b.port.archive.sprints[1]--;
+    assert(api.ride(d).includes('Stow dawn wings'));
+    api.do('companyWings');
+    assert(d.saved.hart.foldWings&&api.ride(d).includes('Wear dawn wings'));
+    api.do('companyWings');assert(!d.saved.hart.foldWings);
  }
 });

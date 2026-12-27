@@ -83,6 +83,11 @@ function crewCutView(v,q,a,lens,aspect,m,u){
 }
 function crewFollow(v,q,dt,aspect,opt={}){
  const a=crewLead(q),camera=v.cam,e=v.eye||(v.eye=crewLens(a));
+ if(q.archive){
+    const turn=q.archive.bearing;
+    if(e.bearingOnDeck!=null)e.yaw=angDiff(e.yaw+turn-e.bearingOnDeck,0);
+    e.bearingOnDeck=turn;
+ }
  const m=crewFormOf(a),u=a.action;
  const lock=crewFind(q,q.focus),soft=crewFind(q,q.soft);
  const busy=crewBusy(a)&&u.key!=='dodge';
@@ -150,6 +155,7 @@ function crewFollow(v,q,dt,aspect,opt={}){
  camera.position.set(e.at.x+Math.sin(view)*flat,e.at.y+Math.sin(p)*e.range,e.at.z+Math.cos(view)*flat);
  const limit=q.field.key==='court'?.422:crewWaterline(q,camera.position.x,camera.position.z)+.314;
  camera.position.y=Math.max(limit,camera.position.y);
+ if(q.archive)crewArchiveClearLens(q,e.at,camera.position);
  crewViewTrim(q,e.at,camera.position);
  camera.position.y+=Math.sin(h*1.13)*.129*hit;
  camera.position.x+=Math.cos(h*.867)*.096*hit;
@@ -160,7 +166,8 @@ function crewFollow(v,q,dt,aspect,opt={}){
  camera.aspect=aspect;
  camera.fov=51.641+3.951*tall+3.056*crown+3.126*seat+(6.685*rush+speed*3.746+(dash?4.22:0)+hit*3.018)*(1-calm)-(aim?6.22:0)+(small?2.76:0);
  e.cut=0;
- if(m?.cinema&&u.age<m.cinema+13&&!calm&&opt.cinema!==false&&e.cinema)crewCutView(v,q,a,e,aspect,m,u);
+ if(q.archive?.line&&!calm&&opt.cinema!==false&&e.cinema)crewArchiveLens(v,q,a,e,aspect);
+ else if(m?.cinema&&u.age<m.cinema+13&&!calm&&opt.cinema!==false&&e.cinema)crewCutView(v,q,a,e,aspect,m,u);
  else if(q.port&&!calm&&!e.manual&&!opt.still&&opt.cinema!==false&&e.cinema){
     crewCloseWarden(v,q,a,e,aspect);
  }
@@ -175,13 +182,17 @@ function crewFollow(v,q,dt,aspect,opt={}){
 }
 function crewSightline(v,q,a=crewLead(q)){
  if(v.stag)v.stag.aperture.w=0;
+ if(v.dawn)v.dawn.aperture.w=0;
  const center=crewV(a.x,a.y+a.height*.518+(q.stag?.on?1.894:0),a.z).applyMatrix4(v.cam.matrixWorldInverse);
  const z=Math.max(.1,-center.z);
  if(v.stone?.userData.u.sight){
     v.stone.userData.u.sight.value.set(center.x/z,center.y/z,z,Math.min(1.167,a.height*.583));
     for(const r of v.folk||[])if(r?.mesh.visible)r.aperture.set(center.x/z,center.y/z,z,.849);
  }
- if(v.stag?.mesh.visible&&!q.stag?.on)v.stag.aperture.set(center.x/z,center.y/z,z,1.229);
+ if(v.stag?.mesh.visible&&!q.stag?.on){
+    v.stag.aperture.set(center.x/z,center.y/z,z,1.229);
+    if(v.dawn?.mesh.visible)v.dawn.aperture.copy(v.stag.aperture);
+ }
  for(const [o,r] of v.foes){
     const portrait=v.eye?.cut||0,wide=a.action?.key==='chorus';
     r.aperture.set(center.x/z,center.y/z,z+portrait*.84,a.height*.644+portrait*(wide?7:1.16));

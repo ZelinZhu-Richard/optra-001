@@ -51,12 +51,14 @@ function crewClockFace(v,r){
  const mesh=new THREE.Mesh(g,mat);mesh.position.y=-.6315;
  mesh.receiveShadow=true;v.sc.add(mesh);
 }
-function crewBlockMat(v,wave=0,distanceInk=false,rim=0){
+function crewBlockMat(v,wave=0,distanceInk=false,rim=0,visorUniform=null){
  const m=LAMB({side:THREE.DoubleSide,shadowSide:THREE.DoubleSide});
  m.userData.u={tc:v.sky.tick,night:v.sky.night};
  // The nearest of the 32 tangent planes belongs to a whole standard.
  // Once the eye crosses it, that pole, cloth and both lamps are in
  // front of the arena. Fade them together, keeping the far arc intact.
+ if(visorUniform)m.userData.u.visor=visorUniform;
+ const visor=visorUniform?'uniform vec4 visor;':'';
  const rail=rim?'varying float railFade;':'';
  return inject(m,rail+`attribute vec3 aFinish,aDist;varying vec3 print,distFold,pattern;uniform float tc;`,`
     ${rim?`float seat=floor(atan(position.x,position.z)*5.09295818+.5)*.19634954;
@@ -67,7 +69,16 @@ function crewBlockMat(v,wave=0,distanceInk=false,rim=0){
     transformed.x+=trail*(.464+.286*sin(tc*3.53+position.y*1.675+position.z));
     transformed.z+=trail*(.371*cos(tc*3.661+position.y*1.36+position.x));
     transformed.y+=.164*trail*sin(tc*4.+position.x);`:''}
-    `,rail+`varying vec3 print,distFold,pattern;uniform float tc,night;`,`
+    `,rail+visor+`varying vec3 print,distFold,pattern;uniform float tc,night;`,`
+    ${visorUniform?`if(visor.w>0.&&vViewPosition.z<visor.z-.13){
+       float depth=max(.001,vViewPosition.z);
+       vec2 offset=(-vViewPosition.xy/depth-visor.xy)*visor.z;
+       float gap=length(offset*vec2(1.,.619))/visor.w;
+       float cover=(1.-smoothstep(.773,1.815,gap))*smoothstep(.13,.569,visor.z-depth);
+       float dissolve=max(1.-smoothstep(.548,2.714,depth),cover*.98);
+       float ink=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+       if(ink<dissolve)discard;
+    }`:''}
     ${rim?`if(railFade>0.&&railFade>fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))))discard;`:''}
     vec3 W=max(fwidth(distFold),vec3(.0004));
     vec3 line=1.-smoothstep(vec3(.006),W*.92+vec3(.011),distFold);

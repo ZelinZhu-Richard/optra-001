@@ -168,7 +168,7 @@ function crewHartStill(q,o){
 }
 function crewHartBook(raw){
  const get=i=>crewArray(raw?.rows?.[i],3,crewEntry);
- return {rows:[get(0),get(1)],riding:crewNat(raw?.riding,3),stay:raw?.stay===true};
+ return {rows:[get(0),get(1)],riding:crewNat(raw?.riding,3),stay:raw?.stay===true,foldWings:raw?.foldWings===true};
 }
 function crewHartRank(book){
  const won=i=>book?.hart?.rows?.[i]?.some(r=>r.clears&&r.flags&1);

@@ -74,6 +74,18 @@ Run `node --test test/quality.mjs test/sightlines.mjs test/crew-clock.mjs`.
 
 In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf Beach view fell from about 922,000 submitted triangles in 3.3.0 to 682,000 in 3.3.1, including shadows. The display stayed near 4 fps during that comparison. These figures describe the measured scene and browser. Check frame delivery on the target device separately.
 
+## The Walking Archive
+
+Run `node --test test/crew-archive.mjs test/crew-spare.mjs test/crew-wardrobe.mjs test/crew-carboncue.mjs`. The [archive suite](test/crew-archive.mjs) checks all eight feet over a lap, moving collision, airborne handoffs, unsteered fire, boarding from the sea, two-tape playback, guard learning and the last-hit camera. One test repeats the same losing fight and performs the suggested dodge with ordinary inputs. Another plays a complete first crossing, direct rematch and Midnight Run with reloads between them.
+
+1. On a fresh Bellwater visit, talk to Mara at the telescope. Break one clasp, return to First Ferry, reload and verify it stayed broken. Complete the boarding with the loaned stag. Check the Eighth Bell rescue is still available.
+2. Wind the clock. Try the same pair three times on Courier, then land a heavy blow. Switch on gold during the second phase. Check that the remaining red circles turn mint and strike Orla.
+3. Let the party fall. Move the slider to the gold mark. Check the landing and fighter remain visible in portrait. Choose **Retry Orla**. The whole crew should have full health, with no new clear on the ledger.
+4. Win, watch the letters descend and return to First Ferry. Reload and open the atlas. Compare **Board Octavo** with **Midnight Run**. Pause and advance dialogue during the timed race. Try a sub-two-minute crossing, stow the wings after Aster’s rescue and check both shores.
+5. Load an older save, meet Mara and leave without travelling. Check the island atlas, ferry, weapon choices, existing letters and endings.
+
+The 3.5 release check ran 96 first crossings and 96 races with scripted inputs across eight starting couriers, four points on the course and all three difficulties. All reached the ending. The pilot beat two minutes on 32 of 32 Lantern, 32 of 32 Courier and 28 of 32 Tempest runs. Those are simulation results. They do not estimate a new player’s completion time.
+
 ## Aster and the eighth bell
 
 Run `node --test test/crew-hart.mjs test/crew-saddle.mjs test/crew-wardrobe.mjs`. The rescue driver uses movement, attacks, skills, handoffs, dodges and the seal. With starter equipment it earns all three objectives in both rescues on all three difficulties. The rig test follows all eight riders through charges and turns, measuring contact drift, limb extension, boot placement and the airborne interval of the gallop.

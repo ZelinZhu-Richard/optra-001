@@ -57,7 +57,7 @@ function crewFoeUI(v,q,u,o){
           o.open?o.open/174:o.fracture/o.poise,o.open?'#fff4dd':'#ffcb5b');
        if(o.shield)crewGauge(c,x-length*.5,y-3*s,length,3.4*s,o.shield/153,'#acd8fb');
     }
-    if(target||o.elite||o.statue&&q.lab)crewLabel(c,CREW_FOES[o.kind].name,x,y-10*s,12.72*s,o.elite?crewHUDGold:crewHUDPaper);
+    if(target||o.elite||o.statue&&q.lab)crewLabel(c,o.name||CREW_FOES[o.kind].name,x,y-10*s,12.72*s,o.elite?crewHUDGold:crewHUDPaper);
     if(o.coat>=0)crewLozenge(c,x-length*.5-6*s,y+size*.5,4.3*s,7.7*s,crewColorHex(crewDyeFor(o.coat)));
  }
  if(target||!q.focus&&q.soft===o.id){

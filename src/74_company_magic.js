@@ -5,7 +5,7 @@ function crewSpirit(fx,v,i,arm,slot){
  let r=fx.spirits[slot];
  if(r&&(r.role!==i||r.arm!==arm)){crewDropRig(r);r=null;}
  if(!r){
-    r=fx.spirits[slot]=crewRig(i,arm,slot===0||slot===5);
+    r=fx.spirits[slot]=crewRig(i,arm,slot===0||slot===5||slot>=14);
     r.mesh.renderOrder=24;v.sc.add(r.mesh);
  }
  r.mesh.visible=true;

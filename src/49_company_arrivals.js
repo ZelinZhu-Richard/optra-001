@@ -81,6 +81,7 @@ function crewPortVisit(q){
  const stop=q.field.stops.find(on);
  c.focus=null;
  if(!stop)c.onBell=-1;
+ if(crewArchiveVisit(q))return;
  if(crewPortLifeline(q))return;
  if(c.dialog||c.reward||c.threat||!h.hp)return;
  if(stop){

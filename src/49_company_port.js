@@ -14,7 +14,7 @@ function crewPortRead(raw){
  const mark=v&&[v.x,v.y,v.z,v.yaw].every(Number.isFinite)&&
     Math.hypot(v.x,v.z)<354&&v.y>3.93&&v.y<158?
     {x:v.x,y:v.y,z:v.z,yaw:Math.atan2(Math.sin(v.yaw),Math.cos(v.yaw))}:null;
- return {...crewStampRead(raw),faced:crewNat(raw?.faced,31),asked:(crewNat(raw?.asked,15)|sent),sent,held,bells,home:crewBit(bells,home)?home:0,
+ return {...crewStampRead(raw),archive:crewArchiveRead(raw?.archive),faced:crewNat(raw?.faced,31),asked:(crewNat(raw?.asked,15)|sent),sent,held,bells,home:crewBit(bells,home)?home:0,
     been:crewNat(raw?.been,255)|bells,cleared:crewNat(raw?.cleared,(1<<CREW_PATROLS.length)-1),
     inked,fifth,read:fifth&&raw?.read===true,mark,
     dusk:fifth&&raw?.read===true?crewNat(raw?.dusk,2000000000):0,
@@ -60,6 +60,7 @@ function crewPortBegin(book=crewReadRecord(),land=-1){
  q.team=p.team;q.signs=p.signs;q.duetMask=p.duetMask||0;
  crewPortNests(q);
  crewTideTick(q);crewWakeStreets(q);
+ crewArchiveBegin(q);
  crewSaddle(q);
  const first=!p.visited;p.visited=true;p.lead=q.front;
  if(first)crewPortTalk(q,'arrival');
@@ -107,11 +108,13 @@ function crewPortTalk(q,kind,id=0){
 }
 function crewPortBefore(q){
  crewTideTick(q);
+ if(q.archive?.mode==='duel'&&!q.archive.line)crewArchiveFootage(q,q.t-1);
  if(!(q.t%12))crewWakeStreets(q);
 }
 function crewPortAfter(q){
  const c=q.port;
  crewStampsTick(q);
+ crewArchiveTick(q);
  crewPortBattle(q);
  if(q.outcome==='lost'){
     c.log.falls++;c.log.mark=null;
