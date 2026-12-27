@@ -77,7 +77,7 @@ function exposeFrame(d,t){
  return snap;
 }
 function filmSizeOn(width,height){
- renderer.setPixelRatio(1);renderer.setSize(width,height,false);
+ fitSurface(renderer,viewSize,width,height,1);
  camera.clearViewOffset();camera.aspect=width/height;camera.updateProjectionMatrix();
 }
 function filmSizeOff(d){

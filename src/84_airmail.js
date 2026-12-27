@@ -182,4 +182,4 @@ function bindFlightLook(c){
  });
  c.addEventListener('lostpointercapture',()=>{if(voyage)voyage.drag=null;});
 }
-bindFlightLook(renderer.domElement);
+bindFlightLook(canvas);

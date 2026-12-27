@@ -94,3 +94,19 @@ test('the bowstring remains pinned to the nock and both bending limbs through th
     }
  }
 });
+test('one strip of courier portraits is unpacked upright without cross-talk',()=>{
+ for(const w of [1,2,3,156]){
+   const n=c.CREW_CAST.length,source=new Uint8Array(w*w*n*4),dest=new Uint8ClampedArray(w*w*4);
+   for(let y=0;y<w;y++)for(let i=0;i<w*n;i++){
+      const a=(y*w*n+i)*4;
+      source[a]=i%w;source[a+1]=y;source[a+2]=Math.floor(i/w);source[a+3]=255;
+   }
+   for(let i=0;i<n;i++){
+      c.crewReadFace(source,dest,w,n,i);
+      for(let y=0;y<w;y++)for(let x=0;x<w;x++){
+         const a=(y*w+x)*4;
+         assert.ok(dest[a]===x&&dest[a+1]===w-1-y&&dest[a+2]===i&&dest[a+3]===255);
+      }
+   }
+ }
+});

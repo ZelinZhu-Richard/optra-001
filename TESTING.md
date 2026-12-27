@@ -60,6 +60,10 @@ The last command exits successfully if the rebuilt game and the published file a
 
 The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
 
+## First paint
+
+Use `node --test test/first-mail.mjs test/quality.mjs test/crew-rig.mjs` for the title queue, visible meshes, slow shader reads, pixel ratio changes and portrait strip. On a cold page, try **How to play** during loading. Choose one destination and then another, then cancel with the cross next to the loading bar. No journey starts. Try again and let the selection stand. Check the queued destination opens once. Look at all four faces in **Party & weapons**. Test `/#press` and `/#bellwater` directly, with the same save.
+
 ## Bellwater
 
 Run `npm run test:crew` to include the city and the courts. [Layer tests](test/crew-layers.mjs) exercise the ceiling, the street under the aqueduct, fast falls and mid-stride switches. [Trade tests](test/crew-stamps.mjs) visit every stall, trigger the stamp effects and check the eight bird rigs. [Ferry tests](test/crew-ferry.mjs) cover the journey record and the crossing. [Evening tests](test/crew-evening.mjs) inspect lanterns, hands and the framing of the final letter.

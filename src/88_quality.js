@@ -85,6 +85,18 @@ function qualityTick(q,ms){
  }else q.headroom=0;
  return false;
 }
+/* Assigning a canvas dimension clears it even when the value is
+   unchanged. Three's setPixelRatio also resizes behind the scenes.
+   Apply a logical size and scale in one transaction instead. */
+function fitSurface(target,size,w,h,ratio){
+ target.getSize(size);
+ const c=target.domElement;
+ if(size.x===w&&size.y===h&&Math.abs(target.getPixelRatio()-ratio)<.000001&&
+    c.width===Math.floor(w*ratio)&&c.height===Math.floor(h*ratio))return false;
+ target.setDrawingBufferSize(w,h,ratio);
+ return true;
+}
+
 function outputRatio(q,width,height){
  const budget=q.small?2800000:5800000;
  const pixelLimit=Math.sqrt(budget/Math.max(1,width*height));

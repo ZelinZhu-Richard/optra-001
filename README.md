@@ -12,7 +12,7 @@ The **next** branch adds [Bellwater](#bellwater), [The Drowned Press](#the-drown
 
 **3.0.1 save fix.** It’s safe to close The Drowned Press when you enter it directly from the title. If you closed version 3.0 there and your island looks reset, check the recovery point in Saved journeys before beginning a new adventure.
 
-Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The downloaded file runs offline. To play from a link, serve the repository root on a static web host. The GitHub file viewer displays the source.
+Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The downloaded file runs offline. While the scene loads, choose a destination or read **How to play**. Cancel a pending selection with **Esc** or the cross beside the progress bar. To play from a link, serve the repository root on a static web host. The GitHub file viewer displays the source.
 
 1. Choose **Start adventure**. Moving or pressing **F** takes you straight through the opening.
 2. At the red flags, press **F** to light the grate. Press **Space** to jump, then **Space** again to open the letter. Let the hot air lift you, then steer.

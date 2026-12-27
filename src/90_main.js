@@ -1,5 +1,5 @@
 /* ---------- hands on ---------- */
-const canvas = renderer.domElement; canvas.tabIndex = 0; const down = new Set(), CAM = { yaw: 0, pitch: -.12, dist: 6.6, want: 6.6, idle: 9, x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0, fov: 58 };
+canvas.tabIndex = 0; const down = new Set(), CAM = { yaw: 0, pitch: -.12, dist: 6.6, want: 6.6, idle: 9, x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0, fov: 58 };
 const KEY = { KeyW: 'f', ArrowUp: 'cu', KeyS: 'b', ArrowDown: 'cd', KeyA: 'l', ArrowLeft: 'cl', KeyD: 'r', ArrowRight: 'cr', ShiftLeft: 'run', ShiftRight: 'run' };
 addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey)return;
@@ -220,12 +220,14 @@ function moveCamera(dt) {
 /* ---------- drawing, and keeping it quick ---------- */
 let frameNo=0;
 const Q=qualityState(TOUCHY,devicePixelRatio||1,store.get('deckle-quality'));
+const viewSize=new THREE.Vector2();
 function fit(){
+  if(!renderer)return;
   if(mode==='ticket'&&ticketDesk?.printing||mode==='minute'&&minuteDesk?.printing||mode==='cinema'&&filmRoom?.printing||mode==='loop'&&ribbonRide?.printing||mode==='postcard'&&cardDesk.rendering)return;
   const w=$('view').clientWidth||innerWidth,h=$('view').clientHeight||innerHeight;
   const ratio=outputRatio(Q,w,h);
-  if(Math.abs(renderer.getPixelRatio()-ratio)>.001)renderer.setPixelRatio(ratio);
-  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  fitSurface(renderer,viewSize,w,h,ratio);
+  camera.aspect=w/h;camera.updateProjectionMatrix();
   const shadowSide=TOUCHY||Q.far<.81?1024:2048;
   if(sun.shadow.mapSize.x!==shadowSide){
     sun.shadow.mapSize.set(shadowSide,shadowSide);
@@ -266,8 +268,9 @@ let titleT = 0, liveT = 0;
 onSim = dt => { if(mode==='postcard'&&cardDesk.seeking)return;paintState(dt); layFlames(); pickLights(); };
 /* draw between the last two fixed steps, so motion is even whatever the screen's rate */
 const between = f => { const a = sat(stepAccum / STEP), x = P.x, y = P.y, z = P.z; if (P.px !== undefined && Math.hypot(x - P.px, y - P.py, z - P.pz) < 1) { P.x = lerp(P.px, x, a); P.y = lerp(P.py, y, a); P.z = lerp(P.pz, z, a); } SHIFT.x = P.x - x; SHIFT.y = P.y - y; SHIFT.z = P.z - z; f(); P.x = x; P.y = y; P.z = z; }, SHIFT = { x: 0, y: 0, z: 0 };
-function draw(dt) {
-  frameNo++; liveT += dt; const t = U.uTime.value = liveT; U.uWind.value.set(SKY.dx, SKY.dz, SKY.u); U.uMe.value.set(P.x, P.y, P.z); U.uRain.value = SKY.rain; let f = mode === 'title' ? .37 : .38*(1-ss(0,100,clock))+.67*ss(180,950,clock); if(isFilm()&&mode!=='delivery'||mode==='lastNote')f=lerp(filmStart,1,ss(0,mode==='ignite'?5:2,filmT));
+function draw(dt,priming=false) {
+  if(!priming)frameNo++;
+  liveT += dt; const t = U.uTime.value = liveT; U.uWind.value.set(SKY.dx, SKY.dz, SKY.u); U.uMe.value.set(P.x, P.y, P.z); U.uRain.value = SKY.rain; let f = mode === 'title' ? .37 : .38*(1-ss(0,100,clock))+.67*ss(180,950,clock); if(isFilm()&&mode!=='delivery'||mode==='lastNote')f=lerp(filmStart,1,ss(0,mode==='ignite'?5:2,filmT));
   else if(afterDark>0)f=lerp(f,.99,ss(0,12,afterDark));
   else if(STAT.done)f=.52-.4*Math.cos(clock*.005); if(mode==='route')f=.24+.38*routeFilm.u;
   const edda=isPassage('hush');
@@ -289,7 +292,8 @@ function draw(dt) {
   if(mode==='talk')TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
   if(mode==='yesterday')aimSun(yesterdayBay.x,yesterdayBay.y,yesterdayBay.z);
   else aimSun(P.x,P.y,P.z);
-  drawMeadow();fallLeaves.draw(dt,t);drawHalo(t); drawWindSight(dt); rainMesh.visible=mode!=='yesterday'&&!edda&&SKY.rain>.02&&mode!=='title'&&mode!=='route'&&!isFilm()&&mode!=='dispatch'; if (rainMesh.visible) rainMesh.geometry.instanceCount = Math.floor(rainMesh.geometry.attributes.iR.count * Math.min(1, SKY.rain * 1.15)); renderWorld();
+  drawMeadow();fallLeaves.draw(dt,t);drawHalo(t); drawWindSight(dt); rainMesh.visible=mode!=='yesterday'&&!edda&&SKY.rain>.02&&mode!=='title'&&mode!=='route'&&!isFilm()&&mode!=='dispatch'; if (rainMesh.visible) rainMesh.geometry.instanceCount = Math.floor(rainMesh.geometry.attributes.iR.count * Math.min(1, SKY.rain * 1.15));
+  if(!priming)renderWorld();
 }
 function frame(now) {
   requestAnimationFrame(frame);
@@ -299,6 +303,7 @@ function frame(now) {
   if(!sample)return;
   if(mode==='play'||mode==='duel'||mode==='company'&&(companyDesk?.part==='play'||companyDesk?.part==='intro'||companyDesk?.part==='mail'&&!CALM)||ticketDesk?.playing||minuteDesk?.playing||yesterdayDesk?.part==='walk'||ribbonRide?.part==='fly'||diving?.part==='helm'||squallRun?.part==='chase'||mode==='cinema'&&filmRoom?.play||mode==='ferry'&&!voyage?.paused||mode==='postcard'&&cardDesk.running)keepQuick(sample.ms);
   tickFrame(sample.dt);
+  if(printedCover)liftFirstSheet();
   if (DEV && frameNo % 15 === 0) $('fps').textContent = `${(1000 / Q.ms).toFixed(0)} fps  x${Q.ratio.toFixed(2)}  ${renderer.info.render.calls} calls  ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris`;
 }
 haltStep=()=>mode!=='play';
@@ -388,20 +393,54 @@ function tickFrame(dt) {
 const DEV = location.hash === '#dev', HOLD = { on: false };
 if(DEV)$('fps').hidden=false;
 /* Bootstrap only after all of the systems are present. */
-applySettings();readWeather(0);castLee(true);printPage();setTouch(touchUI);
-drawPlants(true);paintState(1);onSim(.1);refreshTitle();
-
-/* The first frame warms only visible scenery. Forcing every hidden
-   volume, particle system and animation into the same depth pass can
-   monopolise the GPU on a lower-memory device. Other shores render
-   their own first frame under the cover. */
-attachRuntime();
-requestAnimationFrame(now=>{
-  // Links to the far shore need no island frame or shadow map.
-  followCompanyLink();
+applySettings();readWeather(0);setTouch(touchUI);refreshTitle();
+let printedCover=true;
+const firstMail=openFrontPage();
+requestAnimationFrame(function pollFirstPad(now){
+  if(!document.body.classList.contains('takingMail'))return;
+  readController(now);
+  requestAnimationFrame(pollFirstPad);
+});
+const printBreak=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+async function layFirstSheet(){
+  // Give the live title, its field guide and the player's choice a
+  // chance to paint before requesting the first graphics context.
+  await printBreak();
+  const before=performance.now();
+  if(!startPress()){firstMail.finish();return;}
+  attachRuntime();fit();
+  firstMail.tell(.18);
+  if(performance.now()-before>46)await printBreak();
+  castLee(true);printPage();drawPlants(true);paintState(1);onSim(.1);
+  firstMail.tell(.28);
+  if(performance.now()-before>70)await printBreak();
+  await warmIsland(firstMail);
+  firstMail.tell(1);
+  requestAnimationFrame(runFirstSheet);
+}
+layFirstSheet().catch(error=>{
+  firstMail.finish();
+  dead('The island could not open. Try reloading Deckle in a browser with WebGL 2.');
+  console.error(error);
+});
+function runFirstSheet(now){
+  const route=firstMail.finish();
+  if(route?.file)openAtTitle(route.file);
+  else if(route){
+    if(route.id==='goInfo')$('racing').hidden=!route.race;
+    $(route.id).click();
+  }
+  const canTravel=!route&&!document.querySelector('dialog[open]');
+  if(canTravel)followCompanyLink();
   frame(now);
-  followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();
+  if(canTravel){
+    followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();
+  }
+  if(HOLD.on&&printedCover)liftFirstSheet();
+}
+function liftFirstSheet(){
+  printedCover=false;
   document.body.classList.remove('folding');
   if(mode==='title')setTimeout(()=>$('firstPrint')?.remove(),650);
   else $('firstPrint')?.remove();
-});
+}

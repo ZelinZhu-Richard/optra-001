@@ -1,15 +1,25 @@
 /* ---------- paper, light and distance ---------- */
 const TOUCHY = matchMedia('(pointer: coarse)').matches; let CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let renderer;
-try{
-  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-  if(!renderer.capabilities.isWebGL2)throw new Error('WebGL 2 unavailable');
-}catch{
-  dead('Deckle needs WebGL 2. Check that hardware acceleration is on, then reload in a WebGL 2 browser.');
-  return;
+const canvas=document.createElement('canvas');
+let renderer=null;
+function startPress(){
+ if(renderer)return true;
+ try{
+   renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+   if(!renderer.capabilities.isWebGL2)throw new Error('WebGL 2 unavailable');
+ }catch{
+   renderer=null;
+   dead('Deckle needs WebGL 2. Check that hardware acceleration is on, then reload in a WebGL 2 browser.');
+   return false;
+ }
+ // Three requests three diagnostic logs per linked shader pair. Some
+ // graphics processes stop the page for each read. Keep the full reports
+ // on the development route, including warnings from successful links.
+ renderer.debug.checkShaderErrors=location.hash==='#dev';
+ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping;
+ return true;
 }
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping;
-document.getElementById('view').appendChild(renderer.domElement);
+document.getElementById('view').appendChild(canvas);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(58, 1, .15, 1400);
 scene.fog = new THREE.Fog(0xffffff, 90, 620);
 const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };

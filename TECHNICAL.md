@@ -1,5 +1,13 @@
 # Inside Deckle
 
+## The printed cover
+
+A still from the engine holds the place of the live scene during startup. The field guide works as soon as the title has read the save. [The title](src/88_first_mail.js) keeps one pending destination. A different button replaces that choice. Cancelling it leaves the clock and the save untouched.
+
+* The scene prepares its first pose at zero elapsed time. A camera frustum cuts the list of materials to those in the opening shot. The renderer sends their shaders to the driver together. If collecting the linked programs takes more than 11 ms, it yields so the page can respond to input. Going straight to the party skips the island pass. Open `/#dev` for the full shader diagnostics.
+* [Surface sizing](src/88_quality.js) compares physical pixels, scale and logical size before changing the drawing buffer. Updating all three together avoids clearing and reallocating an intermediate surface on each resize.
+* [Portraits](src/74_company_portraits.js) use the same rigs as the battles. The renderer lays out four views in a single strip and reads it back once. The packer reverses the row order for each individual print.
+
 ## Above and below the bridge
 
 In Bellwater an arrow can fly under a bridge while a fight continues on the deck. A roof, a room and a street can all occupy the same point on a map.

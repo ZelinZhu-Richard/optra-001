@@ -34,7 +34,7 @@ function closeWindStudy(){
  soundLeaf(null,0);
  if(g.cam)Object.assign(CAM,g.cam);
  g.cam=null;loseWingGrip();
- renderer.domElement.style.cursor='';
+ canvas.style.cursor='';
  letter.mesh.material.userData.u.uPressureMap.value=0;
  if(g.ink)g.ink.mesh.visible=false;
  clearHands();setWingEye();
@@ -116,7 +116,7 @@ function wingTouch(e,press){
  const isFinger=e.pointerType==='touch',id=e.pointerId;
  const hit=g.fingers.has(id);
  if(!press&&!hit&&(isFinger||e.buttons))return;
- const rect=renderer.domElement.getBoundingClientRect();
+ const rect=canvas.getBoundingClientRect();
  g.screen.set((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2);
  g.ray.setFromCamera(g.screen,camera);
  const point=g.ray.intersectObject(letter.mesh,false)[0];
@@ -142,7 +142,7 @@ function wingTouch(e,press){
  }
 }
 {
- const glass=renderer.domElement;
+ const glass=canvas;
  glass.addEventListener('pointerdown',e=>wingTouch(e,true),true);
  glass.addEventListener('pointermove',e=>wingTouch(e,false),true);
  for(const type of ['pointerup','pointercancel','lostpointercapture'])glass.addEventListener(type,e=>{

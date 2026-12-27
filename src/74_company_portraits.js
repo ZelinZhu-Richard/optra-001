@@ -2,29 +2,40 @@
    source is the same skinned model that fights on the dial. Render
    one neutral view of each courier and keep the paper prints. */
 let crewPrints=null;
+/* The card backs share one strip. WebGL counts its rows from the
+   bottom. Canvas starts at the top. Copy one face without a second
+   trip to the graphics process. */
+function crewReadFace(bytes,rgba,side,columns,column){
+ const n=side*4;
+ for(let y=0;y<side;y++){
+    const j=((side-y-1)*columns+column)*n;
+    rgba.set(bytes.subarray(j,j+n),y*n);
+ }
+}
 function crewPortraitSheet(){
  if(crewPrints)return crewPrints;
- const side=156,portraits=[];
+ const side=156,columns=CREW_CAST.length,width=side*columns,portraits=[];
  const vp=new THREE.Vector4(),scis=new THREE.Vector4(),color=new THREE.Color();
  const old=renderer.getRenderTarget(),enabled=renderer.getScissorTest(),alpha=renderer.getClearAlpha();
  renderer.getClearColor(color);renderer.getViewport(vp);renderer.getScissor(scis);
- const target=new THREE.WebGLRenderTarget(side,side,{depthBuffer:true,
+ const target=new THREE.WebGLRenderTarget(width,side,{depthBuffer:true,
     samples:renderer.capabilities.isWebGL2?4:0});
  target.texture.colorSpace=THREE.SRGBColorSpace;
- const bytes=new Uint8Array(side*side*4);
+ const bytes=new Uint8Array(width*side*4);
  const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-.5,.5,.5,-.5,.01,12);
  const sun=new THREE.DirectionalLight(0xffe4b9,2.584);
  sun.position.set(-3.4,4.86,3.67);scene.add(sun,new THREE.HemisphereLight(0xfff4e1,0xe8bdaf,2.196));
  const sky=new THREE.DirectionalLight(0xffd796,2.891);sky.position.set(2,3,-3);scene.add(sky);
  const sheet=document.createElement('canvas');sheet.width=sheet.height=side;
- const ctx=sheet.getContext('2d'),frame=ctx.createImageData(side,side);
- let rig=null;
+ const ctx=sheet.getContext('2d',{willReadFrequently:true}),frame=ctx.createImageData(side,side);
+ const rigs=[];
  try{
     const q=crewNew({pos:{z:0,yaw:Math.PI-.379}});
-    renderer.setScissorTest(false);renderer.setClearColor(0,0);
+    target.scissorTest=true;
+    renderer.setClearColor(0,0);
     for(const a of q.heroes){
        const i=a.slot;
-       rig=crewRig(i);a.fade=1;
+       const rig=crewRig(i);rigs.push(rig);a.fade=1;
        scene.add(rig.mesh);crewPose(rig,a,.91,{relax:1});
        rig.mesh.updateMatrixWorld(true);
        const focus=rig.j.head.getWorldPosition(crewV());
@@ -33,18 +44,20 @@ function crewPortraitSheet(){
        camera.position.set(0,focus.y+.067,3.78);
        camera.lookAt(focus);
        camera.zoom=1/diag;camera.updateProjectionMatrix();
-       renderer.setRenderTarget(target);renderer.clear();renderer.render(scene,camera);
-       renderer.readRenderTargetPixels(target,0,0,side,side,bytes);
-       for(let row=0;row<side;row++){
-          const i=(side-1-row)*side*4;
-          frame.data.set(bytes.subarray(i,i+side*4),row*side*4);
-       }
+       target.viewport.set(i*side,0,side,side);
+       target.scissor.copy(target.viewport);
+       renderer.setRenderTarget(target);
+       renderer.render(scene,camera);
+       rig.mesh.removeFromParent();
+    }
+    renderer.readRenderTargetPixels(target,0,0,width,side,bytes);
+    for(let i=0;i<columns;i++){
+       crewReadFace(bytes,frame.data,side,columns,i);
        ctx.putImageData(frame,0,0);portraits.push(sheet.toDataURL());
-       crewDropRig(rig);rig=null;
     }
     crewPrints=portraits;
  }finally{
-    if(rig)crewDropRig(rig);
+    for(const rig of rigs)crewDropRig(rig);
     renderer.setRenderTarget(old);
     renderer.setViewport(vp);renderer.setScissor(scis);renderer.setScissorTest(enabled);
     renderer.setClearColor(color,alpha);target.dispose();

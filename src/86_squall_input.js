@@ -87,7 +87,7 @@ function stormPad(s,f,dt){
  }else if(tap&PAD.a)skipStorm();
 }
 function jetPoint(s,e){
- const r=renderer.domElement.getBoundingClientRect();
+ const r=canvas.getBoundingClientRect();
  s.axis={x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height};
 }
 function takeBow(e){
@@ -97,7 +97,7 @@ function takeBow(e){
  if(e.button===2){s.boost=1;e.preventDefault();return;}
  if(e.button!==0||s.finger!==null)return;
  e.preventDefault();
- try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}
+ try{canvas.setPointerCapture(e.pointerId);}catch(_){}
  s.finger=e.pointerId;s.startPin={x:e.clientX,y:e.clientY};
  s.shots.add(e.pointerId);
  if(touch||touchUI)jetPoint(s,e);
@@ -112,10 +112,10 @@ function dropBow(e){
  s.shots.delete(e.pointerId);
  if(s.finger===e.pointerId){s.axis=s.finger=null;}
 }
-renderer.domElement.addEventListener('pointerdown',takeBow);
-renderer.domElement.addEventListener('pointermove',moveBow);
+canvas.addEventListener('pointerdown',takeBow);
+canvas.addEventListener('pointermove',moveBow);
 for(const ev of ['pointerup','pointercancel','lostpointercapture']){
- renderer.domElement.addEventListener(ev,dropBow);
+ canvas.addEventListener(ev,dropBow);
 }
 function fireJet(e){
  const button=e.target.closest('[data-jet]');

@@ -1042,10 +1042,33 @@ body.onLibrary #taskHint{max-width:min(84vw,540px)}
    frame has the same camera. Nothing is fetched when the page opens. */
 #firstPrint{position:absolute;inset:0;z-index:1;pointer-events:none;background:#582d37 /*WIDE*/ 57% 50% / cover no-repeat;opacity:0;transition:opacity .42s}
 .folding #firstPrint,.noRenderer #firstPrint{opacity:1}
-.folding #title .foot,.folding #title .secondary{visibility:hidden}
-.folding #begin{opacity:.94;cursor:progress;overflow:hidden}
-.folding #begin svg:last-child{visibility:hidden}
-.folding #begin:before{content:"";position:absolute;inset:0;background:linear-gradient(113deg,transparent 39%,#fff4cc50 50%,transparent 61%);animation:creaseIn 1.63s infinite linear}
+.folding:not(.takingMail) #title .foot,.folding:not(.takingMail) #title .secondary{visibility:hidden}
+.folding:not(.takingMail) #begin{opacity:.94;cursor:progress;overflow:hidden}
+.folding:not(.takingMail) #begin svg:last-child{visibility:hidden}
+.folding:not(.takingMail) #begin:before{content:"";position:absolute;inset:0;background:linear-gradient(113deg,transparent 39%,#fff4cc50 50%,transparent 61%);animation:creaseIn 1.63s infinite linear}
+.takingMail #weather{display:none}
+#firstMail{display:flex;align-items:center;gap:11px;max-width:min(52vw,285px);color:#ffedc4}
+#firstMail>svg{width:24px;height:24px;transform:rotate(7deg);animation:mailFloat 2s ease-in-out infinite alternate}
+#firstMail>div{min-width:0}
+#firstNote{display:block;font:600 clamp(17px,2.5vh,23px)/1.08 var(--serif);max-width:100%;text-wrap:balance}
+#firstMail i{display:block;background:#ffedc44d;height:2px;margin-top:6px;min-width:100px}
+#foldRule{display:block;width:100%;height:100%;background:#ffca70;transform-origin:left;transform:scaleX(.06);transition:transform .26s ease}
+#firstMail #unqueue{cursor:pointer;width:34px;height:34px;flex:none}
+#unqueue svg{width:17px;height:17px}
+#title .onOrder{box-shadow:inset 0 0 0 1px #ffecb0ad,0 1px 16px #ffb4381f}
+#title .secondary.onOrder{color:#fff4cb;background:#d583352d;border-radius:4px}
+@keyframes mailFloat{to{transform:translate(3px,-5px) rotate(-5deg)}}
+@media(max-width:535px),(max-height:465px){
+ #firstMail{gap:6px}
+ #firstMail>svg{display:none}
+ #firstNote{font-size:16px}
+ #firstMail i{min-width:72px}
+}
+@media(max-width:370px){
+ #firstMail{max-width:44vw}
+ #firstNote{font-size:14px}
+}
+
 .noRenderer #title button,.noRenderer #title .foot{display:none}
 #bootMessage,.menuChoices noscript p{font-size:clamp(13px,2.1vh,17px);border-left:3px solid #fcc784;background:#102638e0;border-radius:3px;padding:15px 20px}
 @keyframes creaseIn{from{transform:translateX(-80%)}to{transform:translateX(80%)}}
@@ -1055,7 +1078,7 @@ body.onLibrary #taskHint{max-width:min(84vw,540px)}
 
 .menuChoices noscript,#bootMessage{grid-column:1/-1}
 #slowNote{display:none}
-.folding:not(.noRenderer) #slowNote{
+.folding:not(.noRenderer):not(.takingMail) #slowNote{
  display:block;visibility:hidden;position:absolute;top:calc(clamp(52px,7.3vh,69px) + 12px);left:0;right:0;
  color:#fff8e5;background:#0c2133cf;padding:8px 12px;border-radius:2px;
  font-size:clamp(12px,1.9vh,15px);line-height:1.28;
@@ -1064,7 +1087,7 @@ body.onLibrary #taskHint{max-width:min(84vw,540px)}
 @keyframes pageWait{to{visibility:visible}}
 @media(max-height:450px){
  #bootMessage,.menuChoices noscript p{font-size:13px;padding:9px 13px}
- .folding:not(.noRenderer) #slowNote{top:49px;padding:6px 8px;font-size:12px}
+ .folding:not(.noRenderer):not(.takingMail) #slowNote{top:49px;padding:6px 8px;font-size:12px}
 }
 
 /* Wind sight takes the place of the weather vane. */
@@ -3461,7 +3484,12 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  .cover #companyDoor{height:clamp(38px,5.47vh,56px)}
 }
 @media(max-aspect-ratio:9/10) and (min-height:375px){
- .cover #companyDoor{grid-column:span 2;flex-direction:row;height:39px;gap:8px;font-size:clamp(13px,3.4vw,16px)}
+ .cover #companyDoor{grid-column:1/-1;flex-direction:row;justify-content:center;height:43px;gap:9px;font-size:clamp(14px,3.95vw,17px)}
+ .cover #companyDoor:before,.cover #companyDoor:after{content:"";height:1px;flex:1;max-width:18%;background:linear-gradient(90deg,transparent,#ffde938c)}
+ .cover #companyDoor:after{transform:rotate(180deg)}
+ .cover #minuteDoor,.cover #turnDoor{font-weight:600}
+ .cover #minuteDoor{justify-content:flex-end;padding-right:10px}
+ .cover #turnDoor{justify-content:flex-start;padding-left:10px}
 }
 @media(max-aspect-ratio:9/10) and (max-height:580px){.cover #companyDoor{height:29px}}
 @media(min-aspect-ratio:901/1000) and (max-height:452px),(max-height:374px){

@@ -220,7 +220,7 @@ function leaveHelm(e){
 }
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('bathTouch').addEventListener(ev,leaveHelm);
 {
- const sceneGlass=renderer.domElement;
+ const sceneGlass=canvas;
  sceneGlass.addEventListener('pointerdown',e=>{
     const w=diving;
     if(!w||(w.part!=='helm'&&w.part!=='photo')||w.photo?.job)return;
