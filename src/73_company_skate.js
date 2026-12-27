@@ -59,7 +59,7 @@ function crewSkating(v,q){
     v.live.push(()=>crewDropRig(r));
  }
  const {mesh,j,root,show}=v.skate;
- const k=ss(0,12,t.age),swim=t.age*.184,atWater=ss(.73,.089,a.y-q.field.sea);
+ const k=ss(0,12,t.age),swim=t.age*.184,atWater=ss(.73,.089,a.y-crewWaterline(q,a.x,a.z));
  mesh.visible=true;
  mesh.position.set(a.x,a.y+.014,a.z);root.rotation.y=a.yaw;
  show.set(k,0,.41+atWater*.21,0);

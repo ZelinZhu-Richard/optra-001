@@ -23,13 +23,16 @@ function crewFX(v,q){
     crewWarning(fx,q,o);
     if(o.writ)crewWritInk(fx,q,o);
  }
- if(q.port){crewPostalLight(fx,q);crewStampInk(fx,v,q);}
+ if(q.port)crewPostalLight(fx,q);
+ if(q.port||q.carbon)crewStampInk(fx,v,q);
+ if(q.carbon)crewCarbonInk(fx,v,q);
  if(!q.outcome&&(q.kite||q.heroes[3].coins||q.heroes[0].crumbs))crewKeepsakes(fx,q,v);
  crewBladeInk(fx,q);
  crewArrowsInk(fx,q);
  crewHits(fx,q);
  if(v.blocks){crewVoyageInk(fx,q,v);crewTownAir(fx,v,q);}
- crewBreeze(fx,v,q);
+ if(v.coast)crewVoyageInk(fx,q,v);
+ else crewBreeze(fx,v,q);
  paint.end();add.end();
  return fx;
 }

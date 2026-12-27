@@ -25,6 +25,18 @@ function crewLetterPose(r,v,page){
  }
 }
 
+// He has almost forgotten the used match in his gloved hand.
+function crewLastMatchPose(r,v){
+ const j=r.j,t=v.time,s=ss(.113,1.762,t),u=ss(1.944,3.482,t);
+ const lift=s-.106*u,breath=.007*v.breath;
+ j.chest.rotation.set(-.097+.138*u,.176-.262*lift+.038*v.breath,-.052,'YXZ');
+ j.neck.rotation.set(-.192+.492*u+.018*v.breath,-.364*s+.488*u,-.071+.109*u,'YXZ');
+ j.hand1.position.set(.329-lift*.081,.78+lift*.427+breath,-.194-lift*.232);
+ j.hand1.rotation.set(-.106+.172*lift,-.251+.264*lift,-.124-.188*lift,'ZXY');
+ j['hand-1'].position.set(-.336+.171*s,.785+.136*s+breath,-.062-.27*s);
+ j['hand-1'].rotation.set(-.26,-.23,-.873,'ZXY');
+ for(const d of [-1,1])j['brow'+d].rotation.z-=d*(.224-.186*u);
+}
 /* Two actors reach for the same place in the world. Their shoulders
    and elbow chains still solve separately in each actor's frame. */
 function crewTakeHand(r,a,t){

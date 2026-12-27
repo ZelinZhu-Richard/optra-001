@@ -2,6 +2,7 @@
    actual contact. A sloping roof is followed at the point underneath
    the hands, rather than using the height at the building's centre. */
 function crewCanClimb(q,a){
+ if(q.field.grip)return q.field.grip(q,a);
  const s=q.field.solids?.[a.fence];
  if(!s||s.off||s.pass||a.barrier<q.t-4||a.spent>q.t||a.stun||q.vigor<6)return false;
  if(a.y+.13>crewStratum(s,a.x,a.z)||s.kind==='lift')return false;
@@ -13,8 +14,7 @@ function crewGripWall(q,a){
  const c=q.controls;
  if(!(c.held&CREW_KEY.jump)){a.noGrip=false;return;}
  if(a.noGrip||!crewCanClimb(q,a))return;
- const s=q.field.solids[a.fence];
- a.climb={side:s.id,age:0,nx:a.wallX,nz:a.wallZ};
+ a.climb={side:a.fence,age:0,nx:a.wallX,nz:a.wallZ};
  a.ground=false;a.swim=false;a.glide=false;a.sail=0;a.deck=-1;
  a.leap=0;a.airDodge=false;a.aim=false;a.kx=a.kz=0;
  q.focus=0;
@@ -46,6 +46,7 @@ function crewWallInput(q,a){
  return !!a.climb;
 }
 function crewWallPose(q,a){
+ if(q.field.climb)return q.field.climb(q,a);
  const f=q.field,g=a.climb,c=q.controls;
  let s=f.solids[g.side];
  const dot=c.dx*g.nx+c.dz*g.nz;

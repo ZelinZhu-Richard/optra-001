@@ -74,7 +74,7 @@ function recordCopy(s){
    duels[id]={wins:usableNumber(d.wins,0,999999),clean:d.clean===true,perfect:usableNumber(d.perfect,0,999999),
      best:DUEL_RULES.map((_,i)=>finiteRange(d.best[i],86400)&&d.best[i]>0?d.best[i]:null)};
  }
- const book={ferry:readFerry(s.book?.ferry),line:readLineBook(s.book?.line),yesterday:yesterdayBook(s.book?.yesterday),wild:readWildBook(s.book?.wild),pages:readFacingPages(s.book?.pages),swoops:readSwoopBook(s.book?.swoops),turn:checkTurns(s.book?.turn),deep:readBelow(s.book?.deep),ray:savedRay(s.book?.ray),rain:readRainPost(s.book?.rain),silk:silkMask(s.book?.silk),seen:s.book?.seen===true,stamps:TRIALS.map((_,i)=>i).filter(i=>s.v===2&&s.book.stamps.includes(i)),
+ const book={carbon:readCarbonLedger(s.book?.carbon),ferry:readFerry(s.book?.ferry),line:readLineBook(s.book?.line),yesterday:yesterdayBook(s.book?.yesterday),wild:readWildBook(s.book?.wild),pages:readFacingPages(s.book?.pages),swoops:readSwoopBook(s.book?.swoops),turn:checkTurns(s.book?.turn),deep:readBelow(s.book?.deep),ray:savedRay(s.book?.ray),rain:readRainPost(s.book?.rain),silk:silkMask(s.book?.silk),seen:s.book?.seen===true,stamps:TRIALS.map((_,i)=>i).filter(i=>s.v===2&&s.book.stamps.includes(i)),
     rides:usableNumber(s.book?.rides,0,999999),duels,summit:null,sea:copySeaLog(s.book?.sea,a.done)};
  if(a.done){
    book.summit={day:{key:c.day.key,n:c.day.n,label:c.day.label},wind:c.wind,
@@ -178,6 +178,6 @@ function fileSummary(record){
  const letterCount=record.S.found.length,posts=record.S.delivered.length;
  const lit=record.S.done>0,gifts=GUARDIANS.filter(g=>record.book.duels?.[g.id]?.wins).length;
  const status=lit?'Lamp lit in '+fmtTime(record.S.done):'Lamp unlit';
- return {place:record.book?.ferry?.away?'Bellwater':record.book?.deep?.active?'The Underprint':record.heron?.fly?'Above Mount Quire':record.heron?.aboard?'Pale Finch':point?.title||'Flyleaf Beach',lit,status,posts,gifts,
+ return {place:record.book?.ferry?.away?'Bellwater':record.book?.deep?.active?'The Underprint':record.book?.carbon?.active?'The Carbon Fleet':record.heron?.fly?'Above Mount Quire':record.heron?.aboard?'Pale Finch':point?.title||'Flyleaf Beach',lit,status,posts,gifts,
   tally:letterCount+' of 6 letters · '+posts+' delivered · '+gifts+' of 3 guardians'};
 }

@@ -1,7 +1,6 @@
-/* The roster portrait is a tiny sitting in the live engine. The
-   source is the same skinned model that fights on the dial. Render
-   one neutral view of each courier and keep the paper prints. */
-let crewPrints=null;
+/* The print master is a sitting with the original skinned actors.
+   Bake once when their costumes change. Opening a party in ordinary
+   play never blocks on a GPU readback or four image encodes. */
 /* The card backs share one strip. WebGL counts its rows from the
    bottom. Canvas starts at the top. Copy one face without a second
    trip to the graphics process. */
@@ -12,9 +11,8 @@ function crewReadFace(bytes,rgba,side,columns,column){
     rgba.set(bytes.subarray(j,j+n),y*n);
  }
 }
-function crewPortraitSheet(){
- if(crewPrints)return crewPrints;
- const side=156,columns=CREW_CAST.length,width=side*columns,portraits=[];
+function crewPortraitSheet(side=192){
+ const columns=CREW_CAST.length,width=side*columns;
  const vp=new THREE.Vector4(),scis=new THREE.Vector4(),color=new THREE.Color();
  const old=renderer.getRenderTarget(),enabled=renderer.getScissorTest(),alpha=renderer.getClearAlpha();
  renderer.getClearColor(color);renderer.getViewport(vp);renderer.getScissor(scis);
@@ -26,7 +24,7 @@ function crewPortraitSheet(){
  const sun=new THREE.DirectionalLight(0xffe4b9,2.584);
  sun.position.set(-3.4,4.86,3.67);scene.add(sun,new THREE.HemisphereLight(0xfff4e1,0xe8bdaf,2.196));
  const sky=new THREE.DirectionalLight(0xffd796,2.891);sky.position.set(2,3,-3);scene.add(sky);
- const sheet=document.createElement('canvas');sheet.width=sheet.height=side;
+ const sheet=document.createElement('canvas');sheet.width=width;sheet.height=side;
  const ctx=sheet.getContext('2d',{willReadFrequently:true}),frame=ctx.createImageData(side,side);
  const rigs=[];
  try{
@@ -53,16 +51,15 @@ function crewPortraitSheet(){
     renderer.readRenderTargetPixels(target,0,0,width,side,bytes);
     for(let i=0;i<columns;i++){
        crewReadFace(bytes,frame.data,side,columns,i);
-       ctx.putImageData(frame,0,0);portraits.push(sheet.toDataURL());
+       ctx.putImageData(frame,i*side,0);
     }
-    crewPrints=portraits;
  }finally{
     for(const rig of rigs)crewDropRig(rig);
     renderer.setRenderTarget(old);
     renderer.setViewport(vp);renderer.setScissor(scis);renderer.setScissorTest(enabled);
     renderer.setClearColor(color,alpha);target.dispose();
  }
- return portraits;
+ return sheet;
 }
 function crewViewSet(v,at,eye,aspect,field=43,dx=0,dy=0){
  const camera=v.cam;

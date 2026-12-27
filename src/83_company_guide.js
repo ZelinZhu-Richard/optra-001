@@ -1,4 +1,4 @@
-function crewGuideLines(which){
+function crewGuideLines(which,coast=false){
  const rows=[
     ['W A S D','Left stick','Left thumb','Move'],
     ['Drag / arrows','Right stick','Swipe','Turn the camera'],
@@ -11,8 +11,9 @@ function crewGuideLines(which){
     ['Space','A','Jump','Jump, then glide or plunge with attack'],
     ['R','LB','Seal','Four Signatures'],
     ['Tab / X','RS / LT','Target','Lock or choose another foe'],
-    ['C','LS','Art','Travel ability in Bellwater'],
-    ['F','LS','Prompt','Interact at a city bell'],
+    ['C','LS','Art','Use your travel ability'],
+    ...(coast?[['V','LT + LS','Overprint','Repeat the last three seconds of hits'],['H','Menu','Pause','Go solo on the island']]:[]),
+    ['F','LS','Prompt',coast?'Read a letter or tend the summit':'Interact at a city bell'],
     ['M','View','Map','Open your atlas'],
     ['Esc / P','Menu','Pause','Pause and settings']
  ];
@@ -22,7 +23,7 @@ function crewGuideCard(d){
  const mode=d.manual||0,b=d.book,i=padUI?1:touchUI?2:0;
  const toggles=['Controls','Timing','Reactions'].map((s,n)=>crewButton('guide-'+n,s,'',mode===n?'crSelected':'',
     `aria-pressed="${mode===n}"`)).join('');
- const keys=crewGuideLines(i).map(([action,label])=>`<div><b>${action}</b><span>${label}</span></div>`).join('');
+ const keys=crewGuideLines(i,!!d.q?.carbon).map(([action,label])=>`<div><b>${action}</b><span>${label}</span></div>`).join('');
  const tactics=[
     ['One beat before impact','The gold line reaches the red rim as an enemy strikes. Step through it just before contact for slow motion, a full stamina refund and a coloured counter. Jump over low waves.'],
     ['Switch on the spark','Hit, then switch while the portraits glow. The new courier strikes harder. The old one finishes the whole move. Switch just before a hit to counter it.'],

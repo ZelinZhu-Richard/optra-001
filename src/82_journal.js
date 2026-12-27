@@ -99,6 +99,7 @@ $('pause').addEventListener('click',e=>{
  }
  if(b.dataset.launch)selectTrial(+b.dataset.launch);
  if(b.dataset.contest)inviteGuardian(+b.dataset.contest);
+ if(b.dataset.party)callIslandCompany();
  if(b.dataset.dive)inviteDive();
  if(b.dataset.line)useRailTicket(b.dataset.line);
  if(b.dataset.yesterday)openYesterday();

@@ -4,6 +4,7 @@
    whole ward steering into the wall. */
 const CREW_DIRS=[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]];
 function crewNavHeight(f,a,x,z,prev,dist){
+ if(f.nav)return f.nav(f,a,x,z,prev,dist);
  const cells=f.grid.get(crewCell(x,z));
  if(!cells)return;
  const fly=a.flying||0;
@@ -25,6 +26,7 @@ function crewNavHeight(f,a,x,z,prev,dist){
 }
 function crewClearStreet(f,a,p,b){
  const d=crewGap(p,b);
+ if(f.nav&&f.clip({x:p.x,y:p.y+.74,z:p.z},{x:b.x,y:b.y+.74,z:b.z},a.r*.69)<1)return false;
  const n=Math.max(1,Math.ceil(d/.828));
  let y=p.y;
  for(let i=1;i<=n;i++){
@@ -102,7 +104,7 @@ function crewLane(q,a,b,yaw){
     if(!see){
        if(q.t<(q.solveAt||0))return path?.yaw??yaw;
        q.solveAt=q.t+3;
-       intent.steps=crewStreetPlan(f,a,b);
+       intent.steps=crewStreetPlan(f,a,b,f.budget);
        intent.until=q.t+(intent.steps.length?105:149);
        intent.yaw=yaw;a.steer=0;
     }

@@ -58,6 +58,7 @@ addEventListener('keydown', e => {
     if(e.code!=='KeyV'){e.preventDefault();return;}
   }
   if(e.code==='KeyV'&&!e.repeat){if(!inMinuteFight())enterPhoto();return;}
+  if(e.code==='KeyH'&&mode==='play'&&isAdventure()&&!passage){if(!e.repeat)callIslandCompany();e.preventDefault();return;}
   if(e.code==='KeyT'&&mode==='play'){if(!e.repeat)toggleWindSight();e.preventDefault();return;}
   if(e.code==='KeyG'&&mode==='play'){if(!e.repeat)faceMarker();e.preventDefault();return;}
   if(mode==='photo'){if(KEY[e.code])down.add(KEY[e.code]);return;}
@@ -273,6 +274,7 @@ function draw(dt,priming=false) {
   liveT += dt; const t = U.uTime.value = liveT; U.uWind.value.set(SKY.dx, SKY.dz, SKY.u); U.uMe.value.set(P.x, P.y, P.z); U.uRain.value = SKY.rain; let f = mode === 'title' ? .37 : .38*(1-ss(0,100,clock))+.67*ss(180,950,clock); if(isFilm()&&mode!=='delivery'||mode==='lastNote')f=lerp(filmStart,1,ss(0,mode==='ignite'?5:2,filmT));
   else if(afterDark>0)f=lerp(f,.99,ss(0,12,afterDark));
   else if(STAT.done)f=.52-.4*Math.cos(clock*.005); if(mode==='route')f=.24+.38*routeFilm.u;
+  if(islandCompany?.carbon?.dialog?.kind==='dawn'&&mode==='company')f=.261;
   const edda=isPassage('hush');
   const skyRibbon=edda||(mode==='play'||mode==='photo'||mode==='ferry')&&tideOpen()&&ringing('hush')&&journal.sea.aurora;
   polarInk.value=skyRibbon?1:0;polarClock.value=CALM?0:t;
@@ -356,6 +358,9 @@ function tickFrame(dt) {
   if(IN.grab&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
     if(atYesterday()&&yesterdayAvailable()){
        IN.grab=0;openYesterday();return;
+    }
+    if(atCarbonSignal()){
+       IN.grab=0;callIslandCompany();return;
     }
     if(atPassengerBell()){
        IN.grab=0;boardForBellwater();return;

@@ -18,9 +18,9 @@ function crewPrintStamp(i){
  </svg>`;
 }
 function crewMapStamps(d,q){
- const p=q.port.log,i=d.stampID||0,s=CREW_STAMPS[i],have=crewBit(p.album,i),wear=crewBit(p.worn,i);
- const total=crewCountBits(p.worn),hot=q.port.threat||q.port.reward;
- const stop=have?null:crewNearestShop(q,i);
+ const camp=q.port||q.carbon,p=camp.log,i=d.stampID||0,s=CREW_STAMPS[i],have=crewBit(p.album,i),wear=crewBit(p.worn,i);
+ const total=crewCountBits(p.worn),hot=camp.threat||camp.reward;
+ const stop=have||q.carbon?null:crewNearestShop(q,i);
  const full=total===2&&!wear;
  const action=wear?'Remove stamp':full?'Remove a stamp first':'Equip stamp';
  return `<div class="crStampList">
@@ -34,8 +34,8 @@ function crewMapStamps(d,q){
    <h3>${s.name} <small>${s.time}s</small></h3>
    <p>${s.line}</p>
    ${have?crewButton('wearstamp-'+i,hot?'Leave combat to change':action,wear?'close':'seal','crMain',hot||full?'disabled':''):
-      crewButton('track-'+(i+9),'Find the '+s.shop.toLowerCase(),'chart','crMain')}
-   <p class="crFine">${have?'Stamps can be worn by the entire party in Bellwater.':stop?'Nearest counter in '+CREW_QUARTERS[stop.town].name+'. Visit any '+s.shop.toLowerCase()+' for a free stamp.':''}</p>
+      q.carbon?'<p>Visit a '+s.shop.toLowerCase()+' in Bellwater to collect this stamp. Sail from Flyleaf Beach.</p>':crewButton('track-'+(i+9),'Find the '+s.shop.toLowerCase(),'chart','crMain')}
+   <p class="crFine">${have?'The entire party shares these stamps in Bellwater and on Mount Quire.':stop?'Nearest counter in '+CREW_QUARTERS[stop.town].name+'. Visit any '+s.shop.toLowerCase()+' for a free stamp.':''}</p>
  </div>`;
 }
 
@@ -43,7 +43,7 @@ function crewMapStamps(d,q){
 // Use the very same dies in the fight. No HTML layout while timers run.
 let crewDiePaths=null;
 function crewStampRow(q,u,cx,ty){
- const p=q.port.log,wear=p.worn;
+ const p=(q.port||q.carbon).log,wear=p.worn;
  if(!wear)return;
  if(!crewDiePaths)crewDiePaths=CREW_TRADE_DIES.map(path=>new Path2D(path));
  const {c,scale:s}=u,half=(crewCountBits(wear)-1)*.5;
@@ -70,10 +70,10 @@ function crewStampRow(q,u,cx,ty){
        c.scale(k,k);c.translate(-12,-12);
        c.strokeStyle=ink;c.lineWidth=2.029;c.stroke(crewDiePaths[i]);
        c.restore();
-       if(i===3&&q.port.presses.edition){
+       if(i===3&&(q.port||q.carbon).presses.edition){
           for(let j=0;j<3;j++){
              c.beginPath();c.arc((j-1)*6,-r-3.6,2.341,0,TAU);
-             c.fillStyle=j<crewCountBits(q.port.presses.edition)?ink:'#0a203fca';c.fill();
+             c.fillStyle=j<crewCountBits((q.port||q.carbon).presses.edition)?ink:'#0a203fca';c.fill();
           }
        }
     }

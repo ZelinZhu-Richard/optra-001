@@ -1,7 +1,7 @@
 function crewDrawHUD(d,q,u){
  const {w,h,x,y,compact,portrait,c,scale:s,cut,time,touch}=u;
  if(d.entrance){crewGuardianTitle(u,d.entrance);return;}
- const a=crewLead(q),cast=CREW_CAST[q.front],o=q.port?q.port.boss:q.foes.find(b=>b.boss&&b.hp>0&&!b.asleep);
+ const a=crewLead(q),cast=CREW_CAST[q.front],o=q.port?q.port.boss:q.carbon?q.carbon.boss:q.foes.find(b=>b.boss&&b.hp>0&&!b.asleep);
  const hide=cut>.93;
  const info=q.playlist;
  if(!hide){
@@ -11,7 +11,8 @@ function crewDrawHUD(d,q,u){
     const title=info.type==='page'?'LETTER '+crewIndex(info.id):info.type==='lab'?'PRACTICE':info.type==='daily'?'DAILY CROSSING':'MIDNIGHT WATCH';
     const top=margin+(slim?6:1);
     const label=q.lab?info.title:info.waves?.length===1?'Final battle':'Wave '+(1+q.wave)+(info.waves?' / '+info.waves.length:'');
-    if(q.port)crewMapOverlay(d,q,u,margin,top,o);
+    if(q.carbon)crewCarbonHUD(d,q,u,margin,top,o);
+    else if(q.port)crewMapOverlay(d,q,u,margin,top,o);
     else{
     crewLabel(c,title,margin,top,Math.max(10,11.43*s),crewHUDGold,'left','Body');
     crewLabel(c,label,margin,top+23*s,Math.max(14,19.36*s),crewHUDPaper,'left','Deck',600,1.097,w*.39);
@@ -20,7 +21,7 @@ function crewDrawHUD(d,q,u){
     }
     if(o){
        const mid=slim||touch&&w<893?73:top+6;
-       const length=Math.min(w*(slim?.675:touch&&w<800?.357:.401),469*s),left=x-length/2;
+       const length=Math.min(touch&&w<370?w-135:Infinity,w*(slim?.675:touch&&w<800?.357:.401),469*s),left=x-length/2;
        const pos=mid+19*s;
        const rage=o.second?'  ·  II':'  ·  I';
        const danger=o.plan&&o.phase==='wind',k=o.open?o.open/(q.port?[181,127,98][q.level]:268):o.fracture/o.poise;
@@ -32,7 +33,7 @@ function crewDrawHUD(d,q,u){
        crewGauge(c,left+length*.052,pos+11*s,length*.896,4.66*s,k,o.open?'#fff5c9':'#ffbd46');
        if(o.coat>=0)crewLozenge(c,left-12*s,pos+4*s,6*s,10*s,crewColorHex(crewDyeFor(o.coat)));
        if(o.open||danger||o.angry){
-          const wind=o.angry?(q.port?'Second seal':'The lost fleet'):o.open?'Guard broken':o.plan.name+(o.plan.low?'  ·  Jump':'');
+          const wind=o.angry?(q.port?'Second seal':q.carbon?'Broadside':'The lost fleet'):o.open?'Guard broken':o.plan.name+(o.plan.low?'  ·  Jump':'');
           crewLabel(c,wind,x,pos+29*s,13.7*s,o.open?crewHUDGold:crewHUDPaper);
           if(danger){
              const span=Math.min(length*.44,116*s),f=sat(o.plan.age/o.plan.wind);
@@ -65,7 +66,7 @@ function crewDrawHUD(d,q,u){
        const fill=marked&1<<i;
        crewLozenge(c,x,ty,4.961*s,7.358*s,fill?crewColorHex(crewDyeFor(i)):'#102433c4',fill?'#ffecad':'#e6d5b08c');
     }
-    if(q.port)crewStampRow(q,u,cx,ty);
+    if(q.port||q.carbon)crewStampRow(q,u,cx,ty);
     if(q.combo>1){
        const hi=q.combo>12,l=q.comboClock;
        const tx=margin+2,ey=slim?o?149:101:compact?q.lab?104:92:(q.lab?155:133)*s;
@@ -97,7 +98,7 @@ function crewDrawHUD(d,q,u){
        t=q.t-gift.t,hero=CREW_CAST[gift.slot];
     if(t<=end+16&&(!skill||!u.compact&&!q.lab)){
        const full=!skill,word=cer?'Four Signatures':skill?hero.skill:hero.burst;
-       const pos=full?h*(u.compact?.777:.799):h*.714;
+       const pos=touch&&w<591?Math.min(h*.514,h-286):full?h*(u.compact?.777:.799):h*.714;
        const opacity=ss(0,8,t)*ss(end+16,end-3,t);
        c.save();c.globalAlpha=opacity;
        if(full)crewLabel(c,cer?'THE DROWNED PRESS':hero.name.toUpperCase(),x,pos-29*s,13.68*s,crewColorHex(hero.bright));

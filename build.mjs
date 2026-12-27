@@ -13,7 +13,7 @@ const faces=fonts.map(([name,f,w,style='normal'])=>'@font-face{font-family:'+nam
 const license=[...new Set(['three-0.160.0',...fonts.map(q=>q[1])])].map(s=>read('vendor/'+s+'/LICENSE')).join('\n\n');
 const plate=aspect=>'url("data:image/jpeg;base64,'+read('src/art/beach-'+aspect+'.jpg','base64')+'")';
 const styles=read('src/styles.css').replace('/*WIDE*/',()=>plate('wide')).replace('/*TALL*/',()=>plate('tall'))
-.replace(/\/\*PRINT:(lantern|minute|ravel)\*\//g,(_,id)=>'url("data:image/webp;base64,'+read('src/art/'+id+'.webp','base64')+'")');
+.replace(/\/\*PRINT:(lantern|minute|ravel|crew)\*\//g,(_,id)=>'url("data:image/webp;base64,'+read('src/art/'+id+'.webp','base64')+'")');
 const html=read('src/index.src.html').replace('/*STYLES*/',()=>faces+'\n'+styles)
 .replace('/*THREE*/',()=> '/*\n'+license+'\n*/\n'+read('vendor/three-0.160.0/build/three.min.js').replace(/<\/script/ig,'<\\/script'))
 .replace('/*SOURCE*/',()=>src);

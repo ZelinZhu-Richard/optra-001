@@ -4,7 +4,8 @@
 function crewEnemyRig(k){
  const r=crewTailor('machine-'+k,g=>{
     g.joint(null,'root');
-    if(k==='dummy')crewDummy(g);
+    if(k==='rusk')crewRusk(g);
+    else if(k==='dummy')crewDummy(g);
     else if(k==='hound')crewBlotHound(g);
     else if(k==='kite')crewInkKite(g);
     else if(k==='stamp')crewStampMill(g);
@@ -171,7 +172,8 @@ function crewEnemyPose(r,a,time){
  if(a.salute){
     v.rage=a.salute;v.wind=a.salute*.654;v.danger=a.salute*.589;
  }
- if(u)crewSoldierPose(r,a,v);
+ if(k==='rusk')crewRuskPose(r,a,v);
+ else if(u)crewSoldierPose(r,a,v);
  else if(k==='stamp')crewStampPose(r,a,v);
  else if(k==='errata')crewErrataPose(r,a,v);
  else if(k==='toll')crewTuppencePose(r,a,v);

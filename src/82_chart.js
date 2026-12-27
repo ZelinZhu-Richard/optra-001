@@ -193,7 +193,7 @@ function chartLegend(){
  if(pin)rows+=pinRow('mark',icon('×','#ad2719'),'Your pin',spotMeters(pin));
  if(places&&facingBook())rows+=facingRow(icon);
  if(places){
-   const list=[nearBy(refillPoints),nearBy(balloonPoints),...(adv?[passengerBell,stormBell,diveBell,lineStation,yesterdayPoint,...wildDens,...silkPoints]:[]),...crossingPoints,...(adv?watchPoints:[])];
+   const list=[nearBy(refillPoints),nearBy(balloonPoints),...(adv?[partyPost,passengerBell,stormBell,diveBell,lineStation,yesterdayPoint,...wildDens,...silkPoints]:[]),...crossingPoints,...(adv?watchPoints:[])];
    if(place&&!list.includes(place))list.unshift(place);
    rows+=list.map(q=>{
      const desc=q===nearBy(refillPoints)||q===nearBy(balloonPoints)?'Nearest '+q.title.toLowerCase():q.title;
@@ -204,6 +204,10 @@ function chartLegend(){
    rows+=pinRow('lamp','<i class="seal">✦</i>','Summit lamp',STAT.done?'Lit':spotMeters(LAMP));
    if(!STAT.done)rows+=pinRow('road','<i class="seal guideDie"><svg><use href="#iPlane"/></svg></i>','Follow the trail',trip.focus==='road'?'Following':'Guide');
    if(facingBook())rows+=facingRow(icon);
+   if(adv){
+      rows+=quireStopReason()?pinRow('carbon',icon(partyPost.icon,partyPost.ink),partyPost.title,spotMeters(partyPost)):
+         '<button data-party="yes" class="waterSlip">'+icon(partyPost.icon,partyPost.ink)+'<span>The Carbon Fleet</span><b>Call party</b></button>';
+   }
    if(adv)rows+=pinRow('bellwater',icon('⚓','#923438'),'Bellwater ferry',spotMeters(passengerBell));
    if(adv&&lineAllowed())rows+=lineRow(icon);
    if(adv)rows+=wildRow(icon);

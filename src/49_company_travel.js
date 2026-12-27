@@ -124,17 +124,18 @@ function crewKiteLift(q,a,t){
  }
 }
 function crewInkSkate(q,a,t){
- const f=q.field,c=q.controls;
+ const c=q.controls;
  const aim=c.amount>.13?c.dir:c.yaw;
  const steer=angDiff(aim,a.yaw),turn=clamp(steer*.097,-.051,.051);
  a.yaw=angDiff(a.yaw+turn,0);
  t.turn=lerp(t.turn,turn/.051,.118);
- const sea=f.sea;
+ const sea=crewWaterline(q,a.x,a.z);
  const speed=lerp(13.6,a.y<sea+.45?23.97:17.64,ss(0,37,t.age))*(1-.194*Math.abs(t.turn));
  a.vx=lerp(a.vx,-Math.sin(a.yaw)*speed,.194);a.vz=lerp(a.vz,-Math.cos(a.yaw)*speed,.194);
  crewMomentum(q,a,29.27);
- if(a.y<sea+.113){
-    a.y=sea+.113;a.vy=0;a.ground=true;a.swim=false;a.deck=-1;
+ const next=crewWaterline(q,a.x,a.z);
+ if(a.y<next+.113&&next-sea<.9){
+    a.y=next+.113;a.vy=0;a.ground=true;a.swim=false;a.deck=-1;
  }
  crewTravelTouch(q,a,t);
  if(t.age>=t.max||a.barrier===q.t&&a.vx*a.wallX+a.vz*a.wallZ< -7.65)crewEndPass(q,a);

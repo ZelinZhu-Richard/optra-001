@@ -51,7 +51,7 @@ function crewMarginStep(q,miri,a){
  for(const r of [ang+Math.PI,ang-Math.PI*.68,ang+Math.PI*.68,ang]){
     const x=e.x-Math.sin(r)*far,z=e.z-Math.cos(r)*far;
     const y=crewFloor(q,x,z,e.y+.44),p={x,y,z,height:a.height};
-    if(Math.abs(y-e.y)>.963||y<q.field.sea-.12||!crewSight(q,a,p,a.r*.574))continue;
+    if(Math.abs(y-e.y)>.963||y<crewWaterline(q,p.x,p.z)-.12||!crewSight(q,a,p,a.r*.574))continue;
     if(q.field.clip&&q.field.clip({...p,y:y+.412},{...p,y:y+a.height-.14},a.r*.821)<1)continue;
     pos=p;break;
  }

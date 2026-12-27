@@ -7,6 +7,7 @@ function crewCommand(action){
  if(!d||mode!=='company')return;
  const [word,arg]=action.split('-'),n=Number(arg),b=d.book;
  const card=d.part,refresh=(target=action)=>crewChange(d,card,target);
+ if(d.q?.carbon&&crewCarbonCommand(d,word,n))return;
  if(crewPortCommand(d,word,n))return;
  switch(word){
     case 'back':crewMenuBack(d);return;
@@ -26,7 +27,7 @@ function crewCommand(action){
        if(d.trial)d.trialArms[d.card]=d.chosen;
        else if(crewArmOwned(b,d.card,d.chosen)){
           b.arms[d.card]=d.chosen;d.trialArms[d.card]=d.chosen;
-          if(d.q?.port){crewRefit(d.q,d.card,d.chosen);d.dirty=true;}
+          if(d.q?.port||d.q?.carbon){crewRefit(d.q,d.card,d.chosen);d.dirty=true;}
           crewStore(d);
        }else return;
        refresh('arm-'+d.chosen);crewChime('wear',d.card);return;

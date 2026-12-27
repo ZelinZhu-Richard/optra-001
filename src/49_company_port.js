@@ -78,6 +78,11 @@ function crewPortSave(q){
  p.lead=q.front;p.clock=q.clock;
  p.team=Math.floor(q.team);p.signs=q.signs;
  for(const a of q.heroes)p.slots[a.slot]=Math.floor(a.energy);
+ crewRecordExpedition(q,c,p);
+ c.save=false;
+ return p;
+}
+function crewRecordExpedition(q,c,p){
  p.time+=q.real-c.age;c.age=q.real;
  const t=q.book.totals;
  for(const k of ['kills','parries','perfect','links','chorus']){
@@ -87,8 +92,6 @@ function crewPortSave(q){
     t[k][i]+=q.stats[k][i]-c.seen[k][i];c.seen[k][i]=q.stats[k][i];
  }
  t.combos=Math.max(t.combos,q.stats.combo);
- c.save=false;
- return p;
 }
 function crewPortAnnounce(q,kind,id=0){
  const c=q.port;

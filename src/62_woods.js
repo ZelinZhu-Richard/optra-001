@@ -105,7 +105,7 @@ function placeTrees(lens=camera){
     canopyFox.value.set(fox.x,fox.y+1.76,fox.z,1);
  else canopyFox.value.w=0;
  canopyMotion.value=CALM?.16:1;
- canopyLens.value=mode==='play'||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1+letter.open:0;
+ canopyLens.value=mode==='play'||mode==='company'&&!!islandCompany||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1+letter.open:0;
  lens.updateMatrixWorld();
  treeClip.setFromProjectionMatrix(treeMatrix.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse));
  const p=lens.position,range=(TOUCHY?42:60)*Q.far;

@@ -255,6 +255,10 @@ function guidance(dt){
     target=null;cap='Dear Yesterday';obj='The pop-up city';
     call=sayKey('E','Clock','Turn the clock');
   }
+  else if(atCarbonSignal()){
+    target=null;cap='The Carbon Fleet';obj='Four couriers';
+    call=sayKey('E','Party','Call the party');
+  }
   else if(atPassengerBell()){
     target=null;cap='Flyleaf Beach';obj='Bellwater ferry';
     call=sayKey('E','Board','Cross to Bellwater');
@@ -376,7 +380,7 @@ function guidance(dt){
    const handsFree=P.state==='ground'||P.state==='air'&&!loftedSkiff();
    show('pUse',!!(handsFree||P.match>0||P.carry||canSkip()));
    show('pGrab',!!(page&&byFold()||handsFree||P.carry||P.state==='swim'||isSailing()||canBeat()||activeDelivery()));
-   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':atYesterday()?'Clock':atPassengerBell()?'Board':atDiveBell()?'Dive':atStormBell()?'Ring':nearWild()?trip.wild.phase==='shy'?'Retry':'Meet':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
+   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':atYesterday()?'Clock':atCarbonSignal()?'Party':atPassengerBell()?'Board':atDiveBell()?'Dive':atStormBell()?'Ring':nearWild()?trip.wild.phase==='shy'?'Retry':'Meet':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
    setText('pUse',canSkip()?'Skip':readyGrate()&&(P.match>0||P.burning>0)?'Light':P.carry?.kind==='lantern'&&!P.carry.burning?'Light':P.carry||P.match>0?'Throw':'Match');
    setText('pJump',isSailing()?'Leap':P.state==='glide'?'Shut':P.state==='air'?'Open':P.state==='climb'?'Leap':'Jump');
    const recall=page&&(P.state==='ground'||P.state==='air'||P.state==='glide')&&!P.carry;
@@ -390,7 +394,7 @@ function guidance(dt){
  if((sayLast==='open'&&P.state==='glide')||(sayLast==='onfire'&&!P.burning)||canDouse()||(atReed()||overRoost()||canSetSail()||isSailing()||hasEmbers())&&['swim','open','hotair','lift','climb'].includes(sayLast)){
     $('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';
  }
- if(sayT>0&&call){if(sayLast!=='pages'&&(local||atStormBell()||atDiveBell()||atYesterday()||(nearLaunch()&&!['nomatch','damp','rainmatch','fizzle','windSight'].includes(sayLast))||activeDelivery()||sayLast==='lit'&&P.match>0)){$('say').classList.remove('on');$('say').textContent='';sayT=0;}else call='';}
+ if(sayT>0&&call){if(sayLast!=='pages'&&sayLast!=='return'&&(local||atStormBell()||atDiveBell()||atYesterday()||(nearLaunch()&&!['nomatch','damp','rainmatch','fizzle','windSight'].includes(sayLast))||activeDelivery()||sayLast==='lit'&&P.match>0)){$('say').classList.remove('on');$('say').textContent='';sayT=0;}else call='';}
  if(bellFooting()&&canRingBell()&&bellPhase()>=-bellLate){
     // The grate and other context prompts must give way to the beat.
     if(sayT>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';}

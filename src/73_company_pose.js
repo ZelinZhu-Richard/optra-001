@@ -242,6 +242,7 @@ function crewPose(r,a,time,options={}){
  if(a.climb||a.travel)crewFieldStance(r,a,v);
  if(options.display)crewPresent(r,v);
  if(options.read)crewLetterPose(r,v,options.read);
+ if(options.ember)crewLastMatchPose(r,v);
  if(options.friends)crewTakeHand(r,a,options.friends.t);
  for(const d of [-1,1]){
     crewPlant(r,a,v,d);

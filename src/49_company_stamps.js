@@ -30,7 +30,7 @@ function crewStampDesk(){
  return {serial:0,edition:0,deadline:0,strikes:[],last:0};
 }
 function crewWearStamp(q,i){
- const c=q.port,p=c.log,bit=1<<i;
+ const c=q.port||q.carbon,p=c.log,bit=1<<i;
  if(!CREW_STAMPS[i]||!(p.album&bit)||q.outcome||c.threat||c.reward)return false;
  if(p.worn&bit)p.worn&=~bit;
  else if(crewCountBits(p.worn)<2)p.worn|=bit;
@@ -94,7 +94,7 @@ function crewStampShots(q,a,i){
  return true;
 }
 function crewStampAction(q,i,e){
- const a=q.heroes[e.slot],c=q.port.presses;
+ const a=q.heroes[e.slot],c=(q.port||q.carbon).presses;
  if(!a?.hp)return false;
  if(i===0){
     if(e.type!=='hurt'||a.hp>=a.max*.5)return false;
@@ -127,14 +127,14 @@ function crewStampAction(q,i,e){
     if(e.type!=='swing'||e.key!=='heavy'||e.power<=1.45||!crewStampShots(q,a,i))return false;
  }else return false;
  const bit=CREW_STAMPS[i];
- q.port.log.cooling[i]=bit.time*120;
+ (q.port||q.carbon).log.cooling[i]=bit.time*120;
  const origin=i===6?e:a;
  crewEvent(q,'postmark',origin,{slot:a.slot,index:i});
  c.strikes.push({x:origin.x,y:origin.y,z:origin.z,t:q.t,i,slot:a.slot});
  return true;
 }
 function crewStampsTick(q){
- const p=q.port.log,c=q.port.presses;
+ const camp=q.port||q.carbon,p=camp.log,c=camp.presses;
  for(let i=0;i<8;i++)if(p.cooling[i]>0)p.cooling[i]--;
  while(c.strikes.length&&q.t-c.strikes[0].t>132)c.strikes.shift();
  if(q.outcome||!p.worn){c.serial=q.serial;return;}

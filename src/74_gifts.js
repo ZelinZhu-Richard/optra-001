@@ -108,7 +108,8 @@ const featherGear=(()=>{
 })();
 function drawGifts(t){
  const live=(mode==='play'||mode==='photo')&&canUseGifts();
- drawPassengerFerry(t,live);
+ const ashore=live||mode==='company'&&!!islandCompany;
+ drawPassengerFerry(t,ashore);drawCarbonSignal(t,ashore);
  drawGuardianPosts(t,live);drawBellstep(live);
  const {blade,slash,gustGroup,dart,wind}=featherGear;
  const cut=live&&trip.cut;

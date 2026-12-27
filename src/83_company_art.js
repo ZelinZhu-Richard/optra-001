@@ -1,6 +1,7 @@
 /* Shapes from the courier's die set. The same element marks appear
    in the gear list, the chemistry guide and the combat gauges. */
 const CREW_DIES={
+ print:'M8 2h14v14h-4V6H8ZM2 8h14v14H2ZM6 15l3-4 3 4-3 4Z',
  chart:'m2 5 6-3 8 3 6-3v17l-6 3-8-3-6 3ZM8 2v17m8-14v17',
  bell:'M5 10c0-9 14-9 14 0v5l2 2v1H3v-1l2-2Zm7-8v2M9 20a3.5 3.5 0 0 0 6 0M6 14h12',
  ember:'M14 2c.8 5.2-4 6-4 9 0 1.2.7 2 1.7 2.8-3.3-.5-4.6-2.7-4.2-5.5C4.2 11.8 3 14.2 4.9 18.1A8 8 0 0 0 12 22c5.2 0 8.4-3.2 8-8.1C19.8 10 17.2 7 14 2Zm-.9 11.7c-3.1 2.7-4.2 4.4-2.7 7m3.5-.1c1.8-1.7 1.2-3.8.1-5.4',
@@ -39,7 +40,7 @@ function crewTime(ticks,small=false){
  return n+':'+String(Math.floor(s%60)).padStart(2,'0')+(small?'':'.'+String(Math.floor((ticks%120)/1.2)).padStart(2,'0'));
 }
 function crewFaceArt(i){
- return `<span class="crFace" style="${crewStyle(i)}"><img draggable="false" alt="" src="${crewPrints[i]}"></span>`;
+ return `<span class="crFace" aria-hidden="true" style="${crewStyle(i)};--cell:${i*100/(CREW_CAST.length-1)}%;--spread:${CREW_CAST.length*100}%"></span>`;
 }
 function crewPlate(flags,label='ribbons'){
  return `<span class="crSeals" aria-label="${crewCount(flags)} out of 3 ${label}">${[0,1,2].map(i=>`<i class="${flags&(1<<i)?'gold':''}"></i>`).join('')}</span>`;

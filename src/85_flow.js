@@ -104,6 +104,7 @@ function arriveOnIsland(kind,s){
  trip.kind=kind;prepScene();switchTo('play');saveRun();
  if(s&&isAdventure()&&journal.ferry.away){boardForBellwater(true);return;}
  if(s&&journal.deep?.active&&canGoBelow()){inviteDive(true);return;}
+ if(s&&isAdventure()&&journal.carbon.active){callIslandCompany(true);return;}
  if(!s&&isAdventure()&&!CALM&&trip.trial<0)startDispatch();
  grabMouse();
  if(isAdventure()&&!isHeronZone()&&festivalReady()&&!journal.seen)pendingFestival=1.2;
@@ -119,7 +120,8 @@ function pause(name='atlas'){
  showKeys();
  pausedAt=performance.now();saveRun();switchTo('pause');if(AC)AC.suspend();
  const trial=trip.trial>=0,adv=isAdventure();
- show('companyGate',adv);
+ show('companyGate',adv);show('carbonGate',adv);
+ if(adv){$('carbonGate').disabled=!!quireStopReason();$('carbonGate').title=quireStopReason()||'Call your party here (H)';}
  setText('pauseTitle',adv?'Courier’s journal':trial?'Trial paused':'Daily ascent  ·  '+fmtTime(clock));
  setText('home',adv?(lastSaved?'Save & quit':'Return to title'):trial?'Leave trial':'Leave race');
  setText('restart',adv?'Start over':trial?'Retry trial':'Restart race');

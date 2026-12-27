@@ -8,7 +8,7 @@ function readFerry(log){
  return {trips,away:trips>0&&log?.away===true};
 }
 function freshJournal(){
- journal={ferry:readFerry(),line:readLineBook(),yesterday:yesterdayBook(),wild:readWildBook(),pages:readFacingPages(),swoops:readSwoopBook(),turn:null,deep:null,ray:null,rain:newRainPost(),silk:0,seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
+ journal={carbon:readCarbonLedger(),ferry:readFerry(),line:readLineBook(),yesterday:yesterdayBook(),wild:readWildBook(),pages:readFacingPages(),swoops:readSwoopBook(),turn:null,deep:null,ray:null,rain:newRainPost(),silk:0,seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
 }
 freshJournal();
 function restoreDuels(book){
@@ -62,7 +62,7 @@ function recordBest(list,date,time){
  return next;
 }
 function snapshot(){
- const a=unsent.returnTo||skyAnchor()||passage?.anchor||P;
+ const a=unsent.returnTo||skyAnchor()||passage?.anchor||carbonAnchor()||P;
  const {x,y,z,yaw,stam,max,matches,wet,safe}=a;
  return {v:2,day:DAY.key,clock,line:lineRecord(a),walkers:walkerRecord(),heron:heronRecord(),S:STAT,P:{x,y,z,yaw,stam,max,matches,wet,safe,state:a.state,
      vx:a.vx,vy:a.vy,vz:a.vz,dive:a.dive,free:!a.carry&&!a.burning&&!a.fade&&!a.on},
@@ -141,6 +141,8 @@ function loadRecord(s){
  Object.assign(STAT,s.S);
  if(s.v===2&&s.book){
   journal.ferry=readFerry(s.book.ferry);
+  journal.carbon=readCarbonLedger(s.book.carbon);
+  if(journal.ferry.away||s.book.deep?.active)journal.carbon.active=false;
   journal.line=s.book.line;
   journal.yesterday=s.book.yesterday;
   journal.wild=s.book.wild;

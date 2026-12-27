@@ -17,7 +17,7 @@ function crewViewTrim(q,from,to){
     const dist=from.distanceTo(to);
     const hit=q.field.clip(from,to,.184);
     if(hit<1)to.lerpVectors(from,to,Math.max(.006,hit-.066/(dist||1)));
-    to.y=Math.max(q.field.sea+.238,to.y);
+    to.y=Math.max(crewWaterline(q,to.x,to.z)+.238,to.y);
     return;
  }
  const delta=to.clone().sub(from),d=delta.length(),n=Math.ceil(d/.4);
@@ -84,7 +84,7 @@ function crewFollow(v,q,dt,aspect,opt={}){
     (o.plan?.dash||o.age<131));
  const target=lock||(busy||a.aim?soft:null)||crossing||null;
  const gap=target?crewGap(a,target):0,aim=a.aim&&a.slot===1,small=aspect<1;
- const keeper=v.blocks&&q.foes.find(o=>o.boss&&!o.gone&&!o.asleep&&o.hp&&o.aware&&crewGap(o,a)<26);
+ const keeper=(v.blocks||v.coast)&&q.foes.find(o=>o.boss&&!o.gone&&!o.asleep&&o.hp&&o.aware&&crewGap(o,a)<26);
  const plan=keeper?.plan;
  const towering=keeper&&(keeper===target||!target)&&!aim?ss(3.306,5.153,keeper.height)*ss(26,19,crewGap(a,keeper)):0;
  const tall=towering*(small?.562:1);
@@ -122,7 +122,7 @@ function crewFollow(v,q,dt,aspect,opt={}){
  e.range=damp(e.range,behind*framing*e.zoom,keeper?3.821:8.41,force?1:dt);
  const p=e.pitch,flat=Math.cos(p)*e.range;
  camera.position.set(e.at.x+s*flat,e.at.y+Math.sin(p)*e.range,e.at.z+c*flat);
- const limit=q.field.key==='court'?.422:q.field.sea+.314;
+ const limit=q.field.key==='court'?.422:crewWaterline(q,camera.position.x,camera.position.z)+.314;
  camera.position.y=Math.max(limit,camera.position.y);
  crewViewTrim(q,e.at,camera.position);
  camera.position.y+=Math.sin(h*1.13)*.129*hit;
@@ -138,7 +138,7 @@ function crewFollow(v,q,dt,aspect,opt={}){
  else if(q.port&&!calm&&!e.manual&&!opt.still&&opt.cinema!==false&&e.cinema){
     crewCloseWarden(v,q,a,e,aspect);
  }
- else if(!calm&&!e.manual&&!opt.still&&opt.cinema!==false&&q.field.key==='court'&&e.cinema){
+ else if(!calm&&!e.manual&&!opt.still&&opt.cinema!==false&&(q.field.key==='court'||v.coast)&&e.cinema){
     const leader=q.foes.find(o=>o.angry>0&&o.boss&&o.second&&o.hp>0);
     if(leader)crewFleetReveal(v,q,a,leader,e,aspect);
  }

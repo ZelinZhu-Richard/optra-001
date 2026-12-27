@@ -2,7 +2,7 @@
    the old stage before preparing the new one. The book and the island
    are independent of the two combat sets. */
 function crewTakeStage(d,field){
- crewCloseStage(d.view);
+ if(d.view)crewCloseStage(d.view);
  d.view=crewStage(field,crewQuality());
  d.dirty=true;d.entrance=null;
  d.last=0;d.finished=0;d.audio=null;d.soundSerial=0;d.carry=0;d.reading=0;d.introTime=0;
@@ -122,7 +122,7 @@ function crewPortCommand(d,word,n){
 }
 addEventListener('pagehide',()=>{
  const d=companyDesk;
- if(d?.q?.port)crewStore(d,true);
+ if(d?.q?.port||d?.q?.carbon)crewStore(d,true);
 });
 function crewRefit(q,i,n){
  const h=q.heroes[i];

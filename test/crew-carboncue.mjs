@@ -1,0 +1,104 @@
+import fs from 'node:fs';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {boot} from './core.mjs';
+import {crewBoot} from './crew-core.mjs';
+const C=crewBoot(),W=boot('2026-12-26',C);
+const src=n=>fs.readFileSync(new URL('../src/'+n+'.js',import.meta.url),'utf8');
+function bench(muted=false){
+ // Run real page-turn and stereo cue logic against a clock that refuses
+ // invalid envelopes. These tests need neither speakers nor a DOM.
+ const starts=[],side=[],gates=[];
+ const arg=(...xs)=>xs.forEach(n=>assert(Number.isFinite(n)&&n>=0,String(n)));
+ const param=()=>({value:0,setValueAtTime:arg,linearRampToValueAtTime:arg,
+    exponentialRampToValueAtTime:arg,setTargetAtTime:(...xs)=>{arg(...xs);gates.push(xs);}});
+ const node=()=>({gain:param(),frequency:param(),Q:param(),pan:param(),connect(){},
+    start:(...a)=>{arg(...a);starts.push(a);},stop:arg});
+ const stereo=()=>{const n=node();side.push(n);return n;};
+ const AC={currentTime:7,state:'running',createGain:node,createOscillator:node,createBiquadFilter:node,
+    createStereoPanner:stereo,createBufferSource:node};
+ const book=C.crewReadRecord(),q=C.crewCarbonBegin(W.quirePaper(),book,W.readCarbonLedger({visited:true,won:16383}),
+    {x:3,z:187,yaw:0},{quiet:true});
+ const d={book,q,reading:0,suspended:true,view:{cam:{clearViewOffset(){}},eye:{yaw:0}}};
+ const source=src('86_company_carbon');
+ const deps={AC,muted,touchUI:false,padUI:false,STAT:W.STAT,OUT:node(),WET:node(),noiseBuf:{},
+    soundScatter:()=>.5,tine:arg,noise:()=>{},tone:arg,
+    $:()=>({querySelector:()=>null}),crewChange:(d,p,focus)=>{d.part=p;d.lastFocus=focus;},crewUnpause:d=>{d.part='play';d.suspended=false;},crewCarbonCloseFilm:()=>{},...C};
+ const script=src('00_util')+'\n'+src('71_company_sound')+'\n'+src('71_company_carbon')+'\n'+
+    src('83_company_carbon')+'\n'+source.slice(source.indexOf('function crewCarbonRead('),source.indexOf("$('carbonGate').onclick"));
+ const api=new Function(...Object.keys(deps),'"use strict";\n'+script+
+    '\nreturn {cmd:crewCarbonCommand,read:crewCarbonRead,next:crewCarbonNext,lines:crewCarbonLines,warn:crewPrintWarning,cue:crewCue};')(...Object.values(deps));
+ return {d,q,AC,api,starts,side,gates};
+}
+test('The final shutter can open with sound on, muted or skipped, with no city loaded',()=>{
+ for(const muted of [false,true])for(const skip of [false,true]){
+    const {d,q,api,AC,starts,side,gates}=bench(muted);
+    assert.equal(q.field.stops,undefined);
+    for(const [kind,id] of [['call',0],['first',0],['seal',3],['dusk',13],['address',14],['dawn',14]]){
+       q.carbon.dialog={kind,id};
+       api.read(d);const lines=api.lines(q,q.carbon.dialog);
+       if(kind==='dawn')assert.equal(lines.length,4);
+       for(let i=0;i<(skip?1:lines.length);i++){
+          assert.equal(d.reading,i);
+          assert.equal(d.part,'mail');AC.currentTime+=.2;api.next(d,skip);
+       }
+       assert.equal(q.carbon.dialog,null);assert.equal(d.part,'play');
+       assert.equal(!!d.audio,false);
+    }
+    if(muted){assert.equal(starts.length,0);assert.equal(gates.length,0);}
+    else{
+       assert(gates.length>=5);assert(starts.length>30);
+       assert(side.some(n=>n.pan.value>0)&&side.some(n=>n.pan.value<0));
+    }
+ }
+});
+test('The last 99 ticks of a stolen print cue once per step regardless of display rate',()=>{
+ const {q,d,api,starts,AC}=bench();
+ q.carbon.dialog={kind:'first',id:1};api.read(d);
+ const e=q.carbon.trace.enemy={strikes:[{at:180}],played:0,good:false};
+ const begin=starts.length;
+ for(q.t=0;q.t<180;q.t++){
+    AC.currentTime+=1/120;
+    for(let i=0;i<2;i++)api.warn(d.audio,q,AC.currentTime);
+ }
+ assert.equal(starts.length-begin,9);
+ e.good=true;e.strikes[0].at=221;
+ api.warn(d.audio,q,9);
+ assert.equal(starts.length-begin,9);
+ for(const type of ['shell','carbon','battery','steal','turn','play','tear']){
+    const at=starts.length;d.audio.count=0;AC.currentTime++;
+    api.cue(d.audio,d.view,q,{...C.crewLead(q),type:['shell','battery','carbon'].includes(type)?type:'fleet',
+       kind:type,returned:true,value:1});
+    assert(starts.length>at,type);
+ }
+});
+
+test('Reopening a note never advances the fight, consumes a pending scene or grants a missing colour',()=>{
+ const {api,q,d}=bench();
+ d.part='atlas';d.backAtlas='play';d.travelTab=1;
+ const p=q.carbon.ledger;
+ p.won=3;p.dawn=false;
+ const opens=[15,1,0],locked=[2,3,4,5,6,7,8,10,11,12,13,14,16,-1,NaN];
+ const waiting={kind:'seal',id:1};
+ q.carbon.notices.push(waiting);
+ const stable=()=>JSON.stringify({p,h:q.heroes,t:q.t,clock:q.clock,events:q.events,notices:q.carbon.notices});
+ for(const i of locked){
+    const before=stable();
+    assert(api.cmd(d,'reread',i));assert.equal(d.part,'atlas');assert.equal(q.carbon.dialog,null);
+    assert.equal(stable(),before);
+ }
+ const read=(i,skip)=>{
+    const snap=stable();
+    api.cmd(d,'reread',i);assert.equal(d.part,'mail');
+    assert(q.carbon.dialog.memory);
+    let max=8;
+    while(d.part==='mail'&&max-->0)api.next(d,skip);
+    assert.equal(d.part,'atlas');assert.equal(d.lastFocus,'reread-'+i);
+    assert.equal(d.backAtlas,'play');assert.equal(d.travelTab,1);
+    assert.equal(snap,stable());assert.equal(q.carbon.dialog,null);
+    assert.equal(q.carbon.notices[0],waiting);
+ };
+ for(const i of opens)read(i,true);
+ p.won=16383;p.dawn=true;
+ for(const i of [15,0,1,2,3,4,5,6,13,14])read(i,false);
+});

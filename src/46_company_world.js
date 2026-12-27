@@ -6,6 +6,9 @@ function crewCourt(radius=36){
 function crewFloor(q,x,z,limit=Infinity){
  return q.field.floor(x,z,limit);
 }
+function crewWaterline(q,x,z){
+ return q.field.water?q.field.water(x,z):q.field.sea;
+}
 function crewWalls(q,x,z,r){
  return q.field.near?q.field.near(x,z,r):q.field.walls;
 }

@@ -20,7 +20,7 @@ function crewShot(q,a,target,hit,opts){
  return b;
 }
 function crewBoltWall(q,b){
- if(q.field.clip)return b.y<q.field.sea-.12||q.field.clip({x:b.ox,y:b.oy,z:b.oz},b,b.r*.32)<1;
+ if(q.field.clip)return b.y<crewWaterline(q,b.x,b.z)-.12||q.field.clip({x:b.ox,y:b.oy,z:b.oz},b,b.r*.32)<1;
  if(b.y<q.field.sea-.12||b.y<crewFloor(q,b.x,b.z)+b.r*.35)return true;
  for(const w of crewWalls(q,b.x,b.z,b.r)){
     if(w.broken||b.y>w.top+b.r||b.y<w.y-b.r)continue;

@@ -50,6 +50,8 @@ const watchPoints=guardiansHome.map((p,i)=>({
 }));
 const lineStation={...lanternStop,id:'train',title:'Flyleaf Halt',type:'line',ink:'#ac351d',icon:'◈',
  hint:'Ring the brass bell east of the red flags. Run along the flying roofs, or jump and open your letter. The dragon circles Mount Quire every two minutes.'};
+const partyPost={...carbonSignal,id:'carbon',title:'The Carbon Fleet',type:'party',icon:'✧',ink:'#4b426a',
+ hint:'Find the four pennants east of the launch grate. Call the party to fight the fleet on Mount Quire. You can also call from your journal on dry ground.'};
 const passengerBell={...atLand(-24.72,190.41),id:'bellwater',title:'Bellwater ferry',type:'ferry',icon:'⚓',ink:'#923438',
  hint:'West of Flyleaf Beach, ring the bell under the red pennant. Travel with the four couriers to the canals and rooftops of Bellwater.'};
 function atPassengerBell(){
@@ -87,8 +89,8 @@ const crossingPoints=[
 const silkPoints=silkRuns.map(({start:[x,z],ink,name},r)=>({
  ...atLand(x,z),id:'silk'+r,type:'silk',run:r,ink,icon:'◆',title:name+' run'
 }));
-const atlasPlaces=[...crossingPoints,...watchPoints,stormBell,diveBell,passengerBell,lineStation,yesterdayPoint,...wildDens,...refillPoints,...balloonPoints,...silkPoints];
-const placeById=id=>atlasPlaces.find(q=>q.id===id&&(!['court','silk','storm','basin','clock','den','line','ferry'].includes(q.type)||isAdventure()));
+const atlasPlaces=[...crossingPoints,...watchPoints,stormBell,diveBell,passengerBell,partyPost,lineStation,yesterdayPoint,...wildDens,...refillPoints,...balloonPoints,...silkPoints];
+const placeById=id=>atlasPlaces.find(q=>q.id===id&&(!['court','silk','storm','basin','clock','den','line','ferry','party'].includes(q.type)||isAdventure()));
 const nearBy=(list,p=P)=>list.reduce((a,b)=>distanceTo(p,a)<distanceTo(p,b)?a:b);
 function editMark(q){
  const pin=q&&inkMark(q.x,q.z);if(!pin)return false;

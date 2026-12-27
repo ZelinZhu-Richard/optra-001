@@ -5,6 +5,7 @@ const crewQuality=()=>Q.preferred==='speed'||Q.far<.66?0:Q.small||Q.far<.847?1:2
 function crewMatchQuality(v,level){
  if(!v)return;
  v.level=level;
+ if(v.coast)return;
  v.sun.castShadow=level>0;
  if(!level)return;
  const tile=level===2?2048:1024;
@@ -15,20 +16,20 @@ function crewMatchQuality(v,level){
 }
 function crewStore(d,passive=false){
  if(d.q?.port)crewPortSave(d.q);
+ if(d.q?.carbon){crewCarbonSave(d.q);saveRun();}
  return crewKeepRecord(d,store,passive);
 }
 function openCompany(deep=false,boarding=false){
  if(companyDesk||!['title','pause'].includes(mode)&&!(boarding&&mode==='play')||mode!=='title'&&!isAdventure())return;
  const raw=store.get(CREW_BOOK_KEY),b=crewReadRecord(raw);
- const field=crewCourt(23.7),view=crewStage(field,crewQuality()),origin=mode;
+ const field=crewCourt(23.7),view=boarding==='island'?null:crewStage(field,crewQuality()),origin=mode;
  if(!deep)startSound();
  const d=companyDesk={book:b,bookPrint:JSON.stringify(raw),view,origin,field,cover:crewNew({field,book:b}),q:null,part:'',age:0,
     page:Math.min(crewReachPage(b),7),card:b.front,trialArms:b.arms.slice(),chosen:b.arms[b.front],
     trial:false,moves:false,roll:0,manual:0,prev:'',suspended:false,reading:0,introTime:0,
     controls:crewHandle(),dirty:true,carry:0,cut:0,deep,rumble:0,overlay:null,audio:null};
  switchTo('company');
- view.eye=crewLens(crewLead(d.cover));
- crewPortraitSheet();
+ if(view)view.eye=crewLens(crewLead(d.cover));
  crewInstallHUD(d);
  if(!boarding){
     crewChange(d,'hub');
@@ -37,6 +38,7 @@ function openCompany(deep=false,boarding=false){
  return d;
 }
 function leaveCompany(){
+ if(companyDesk?.q?.carbon){crewCarbonHome(companyDesk);return;}
  const d=companyDesk;
  if(!d||mode!=='company')return;
  crewSilence(d);
@@ -53,8 +55,9 @@ function leaveCompany(){
  companyDesk=null;switchTo(d.origin);
  if(d.origin==='play'){
     journal.ferry.away=false;clearHands();resetGuidance();
-    saveRun();AC?.resume();moveCamera(.016);draw(0);guidance(.016);
-    say('Flyleaf Beach  ·  Marigold is moored here.',3.4);
+    saveRun();AC?.resume();moveCamera(.016);draw(0);
+    sayLast='return';say(d.returnNote||'Flyleaf Beach  ·  Marigold is moored here.',3.4);
+    guidance(.016);
  }else if(d.origin==='pause'){
     draw(0);AC?.suspend();$('companyGate').focus({preventScroll:true});
  }else{
@@ -71,7 +74,10 @@ function crewChange(d,part,focus=''){
  const view={hub:crewHubCard,wardrobe:crewRosterCard,pages:crewPagesCard,guide:crewGuideCard,
     practice:crewPracticeCard,options:crewSettingsCard,intro:crewIntroCard,rest:crewRestCard,result:crewResultCard,mail:crewMailCard,voyage:crewVoyageCard,atlas:crewAtlasCard};
  root.dataset.part=part;
- root.classList.toggle('crCity',!!d.q?.port);
+ const shore=!!d.q?.carbon;
+ if(shore)Object.assign(view,{rest:crewCarbonRest,mail:crewCarbonCard,atlas:crewCarbonChart});
+ root.classList.toggle('crCity',!!d.q?.port||shore);
+ root.classList.toggle('crIsland',shore);
  root.classList.toggle('crOnHold',!!d.suspended);
  root.classList.toggle('crTouch',touchUI&&!padUI);
  root.classList.toggle('crPad',padUI);
@@ -89,7 +95,7 @@ function crewChange(d,part,focus=''){
  }
  if(!view[part])return;
  menu.innerHTML=view[part](d);
- if(part==='atlas')crewMapDraw(d);
+ if(part==='atlas')(shore?crewCarbonDraw:crewMapDraw)(d);
  if(part!=='rest')$('crLive').textContent='';
  if(focus){
     menu.scrollTop=old;
@@ -141,13 +147,13 @@ function crewReadNext(d,skip=false){
 function crewRest(d=companyDesk,passive=false){
  if(!d||d.part!=='play'||!d.q||d.q.outcome)return;
  d.suspended=true;
- if(d.q.port)crewStore(d,passive);
+ if(d.q.port||d.q.carbon)crewStore(d,passive);
  crewSilence(d);
  crewChange(d,'rest');
 }
 function crewUnpause(d){
  if(!d.q||!d.suspended)return;
- d.suspended=false;
+ d.suspended=false;d.retreat=false;
  if(!muted)startSound();
  crewMatchQuality(d.view,crewQuality());
  crewChange(d,'play');
@@ -171,7 +177,7 @@ function crewMenuBack(d=companyDesk){
     case 'intro':crewReadNext(d,true);return;
     case 'play':crewRest(d);return;
     case 'rest':crewUnpause(d);return;
-    case 'mail':crewPortBack(d,true);return;
+    case 'mail':if(d.q?.carbon)crewCarbonNext(d,true);else crewPortBack(d,true);return;
     case 'voyage':crewVoyageEnd(d);return;
     case 'atlas':crewAtlasBack(d);return;
     case 'result':crewExitBout(d);return;
@@ -220,6 +226,7 @@ function crewFXTick(d,q,dt,aspect){
        }
     }
  }
+ if(q.carbon){crewCarbonView(v,q,dt);return;}
  crewFX(v,q);
  crewExpose(v,q,{fade:d.part==='outro'?ss(.796,1.55,d.finished)*.44:0});
 }
@@ -235,7 +242,7 @@ function crewFrame(dt){
  if(part==='play'){
     const src=crewReadInput(d,dt);
     if(!q.port||!crewEntrance(d,q,dt,src))d.carry=Math.min(13,d.carry+dt*120);
-    while(d.carry>=1&&!q.outcome&&!q.port?.dialog){
+    while(d.carry>=1&&!q.outcome&&!q.port?.dialog&&!q.carbon?.dialog){
        d.carry--;
        crewSeriesStep(q,src);
        src.tap=0;d.controls.tap=0;
@@ -243,8 +250,9 @@ function crewFrame(dt){
     crewAudioFrame(d,q);
     crewFXTick(d,q,dt,aspect);
     crewHUD(d,q,dt,aspect);
-    if(q.port?.save)crewStore(d);
-    if(q.port?.dialog)crewReadPort(d);
+    if(q.port?.save||q.carbon?.save)crewStore(d);
+    if(q.carbon?.dialog)crewCarbonRead(d);
+    else if(q.port?.dialog)crewReadPort(d);
     else if(q.outcome)crewFinish(d);
  }else if(part==='voyage'){
     crewVoyageFrame(d,dt,aspect);
@@ -258,11 +266,12 @@ function crewFrame(dt){
     if(d.finished>=(CALM?.256:1.216))crewChange(d,'result');
  }else if(part==='mail'){
     d.introTime+=dt;
-    if(!CALM||d.dirty){crewPortFrame(d,q,dt,aspect);d.dirty=false;}
+    if(q.carbon)crewCarbonFilm(d,q,dt,aspect);
+    else if(!CALM||d.dirty){crewPortFrame(d,q,dt,aspect);d.dirty=false;}
  }else if(d.returnCity&&part==='wardrobe'){
     crewLobbyParty(d,crewPortLaundry(d),aspect);
  }else if(d.suspended||part==='result'){
-    if(part==='atlas'&&d.dirty)crewMapDraw(d);
+    if(part==='atlas'&&d.dirty)(q.carbon?crewCarbonDraw:crewMapDraw)(d);
     if(d.dirty){
        crewFXTick(d,q,0,aspect);
        d.dirty=false;

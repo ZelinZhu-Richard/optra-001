@@ -6,7 +6,19 @@ A still from the engine holds the place of the live scene during startup. The fi
 
 * The scene prepares its first pose at zero elapsed time. A camera frustum cuts the list of materials to those in the opening shot. The renderer sends their shaders to the driver together. If collecting the linked programs takes more than 11 ms, it yields so the page can respond to input. Going straight to the party skips the island pass. Open `/#dev` for the full shader diagnostics.
 * [Surface sizing](src/88_quality.js) compares physical pixels, scale and logical size before changing the drawing buffer. Updating all three together avoids clearing and reallocating an intermediate surface on each resize.
-* [Portraits](src/74_company_portraits.js) use the same rigs as the battles. The renderer lays out four views in a single strip and reads it back once. The packer reverses the row order for each individual print.
+* [Portraits](src/74_company_portraits.js) use the same rigs as the battles. The renderer lays out four views in a single strip and reads it back once. The packer reverses the row order for each individual print. [The finished strip](src/art/crew.webp) ships inside the CSS. Opening the party uses a crop of the strip without pausing for a graphics readback.
+
+## Three seconds of ink
+
+The Carbon Fleet lives in the island scene. [Mount Quire](src/52_quireside.js) supplies triangles, overhead clearance, water levels, rain, wind and updrafts to [the party](src/49_company_quire.js). The walking route still records the position of the active pair of boots. The scene attaches one removable group for the couriers and ships. Going solo disposes that group while the terrain, grass, fires and villagers stay in place.
+
+[Overprint](src/49_company_overprint.js) samples the courier at 60 Hz and records individual strikes at 120 Hz. The ring contains the current pose and three seconds of history. Playback freezes its own copy so subsequent swings cannot overwrite it. [The ghost](src/74_company_negative.js) can change skeleton and weapon inside the sequence. A new hit query against the present world decides whether a strike connects. Walking out of the printed arc works.
+
+The hostile copy aligns its opening strike with the player. There are 99 simulation ticks of warning. [The sound](src/71_company_carbon.js) and the gold timing cue follow the remaining simulation ticks, including slow motion. A precise defence turns the remaining hostile attacks around. [The ship](src/74_company_morning.js) and [the battery](src/49_company_captain.js) sample one orbit. A returned shell starts at its current position on the arc, keeping a continuous trajectory when the player intercepts a volley.
+
+[Fourteen posts](src/49_company_carbon.js) track discovery and clearance separately. Six guard the same colour seals as the lost letters. The adventure saves the party leader, ink, energy, colours and course beside the original letter and lamp records. Only a stable, dry checkpoint can replace the saved landing. A partial fight resets both sides.
+
+[The camera](src/74_company_carbonfilm.js) tests multiple cast orientations, terrain heights and sightlines along a moving shot. The last match follows Tuck’s hand. [The shutters](src/74_company_windows.js) open on independent hinges as a street unfolds above the summit. Story replay borrows the scene without consuming an unread letter or advancing combat.
 
 ## Above and below the bridge
 

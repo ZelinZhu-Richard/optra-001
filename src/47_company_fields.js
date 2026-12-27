@@ -60,12 +60,12 @@ function crewFieldStep(q){
        const o=crewFind(q,e.link);
        if(o){
           e.x=lerp(e.x,o.x,.074);e.z=lerp(e.z,o.z,.074);
-          e.y=lerp(e.y,Math.max(q.field.sea,crewFloor(q,o.x,o.z,o.y+.36)),.13);
+          e.y=lerp(e.y,Math.max(crewWaterline(q,o.x,o.z),crewFloor(q,o.x,o.z,o.y+.36)),.13);
        }
     }
     if(e.dx||e.dz){
        e.x+=e.dx;e.z+=e.dz;
-       e.y=Math.max(q.field.sea,crewFloor(q,e.x,e.z,e.y+.36));
+       e.y=Math.max(crewWaterline(q,e.x,e.z),crewFloor(q,e.x,e.z,e.y+.36));
     }
     if(e.kind==='firestorm'||e.kind==='storm'||e.kind==='funnel')crewPull(q,e,e.kind==='funnel'?.66:.46);
     if(e.hit&&e.age>=e.delay&&(e.age-e.delay)%e.interval===0){
@@ -96,7 +96,7 @@ function crewReel(q,centre,a){
 }
 function crewOnSoil(q,b){
  const y=crewFloor(q,b.x,b.z,b.y+.47);
- return {x:b.x,y:Math.max(y,q.field.sea),z:b.z,yaw:b.yaw};
+ return {x:b.x,y:Math.max(y,crewWaterline(q,b.x,b.z)),z:b.z,yaw:b.yaw};
 }
 function crewClearCast(q,a,point){
  const v=crewOnSoil(q,point);

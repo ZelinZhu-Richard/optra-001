@@ -33,11 +33,11 @@ function crewTradeScene(v,q,t,k){
  return [center,view];
 }
 function crewStampInk(fx,v,q){
- const p=q.port.log,now=q.clock*CREW_DT,a=crewLead(q);
- for(const r of v.trade||[]){
+ const now=q.clock*CREW_DT,a=crewLead(q);
+ if(q.port)for(const r of v.trade||[]){
     if(!r?.mesh.visible)continue;
     const s=r.stall,d=crewGap(a,s.desk);
-    if(d>28||crewBit(p.album,s.stamp))continue;
+    if(d>28||crewBit(q.port.log.album,s.stamp))continue;
     const at=crewPoint(s,0,3.81+.081*Math.sin(now*3.141+s.id),-3.523);
     const colour=CREW_STAMPS[s.stamp].hue;
     const wave=.866+.131*Math.cos(2.826*now+s.id);
@@ -46,7 +46,7 @@ function crewStampInk(fx,v,q){
     fx.add.card(crewVec(at),.592,.62,colour,.946,5,0);
     fx.add.card(crewVec(at),.249,.277,crewFoil,.977,5,.17);
  }
- for(const event of q.port.presses.strikes){
+ for(const event of (q.port||q.carbon).presses.strikes){
     const {x,y,z,t,i}=event;
     const h=(q.t-t)/132,col=CREW_STAMPS[i].hue;
     const k=ss(1,.138,h),r=.427+(i===6?3.971:1.19)*ss(0,.822,h);

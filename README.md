@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [Bellwater](#bellwater), [The Drowned Press](#the-drowned-press), [The Second Ticket](#the-second-ticket), [The Lantern Line](#the-lantern-line), [The Minute Mail](#the-minute-mail), [Dear Yesterday](#dear-yesterday), [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how to walk on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [The Carbon Fleet](#the-carbon-fleet), [Bellwater](#bellwater), [The Drowned Press](#the-drowned-press), [The Second Ticket](#the-second-ticket), [The Lantern Line](#the-lantern-line), [The Minute Mail](#the-minute-mail), [Dear Yesterday](#dear-yesterday), [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how to walk on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -27,6 +27,27 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Carbon Fleet
+
+![The Second Morning sails over the houses on Mount Quire](fleet.jpg)
+
+Captain Rusk’s crew can copy three seconds of your attacks. Watch the red marks as they close. When they turn gold, dodge, switch or parry to take the copy back. Catch the captain mid-volley and her own guns will turn on her.
+
+* **H** calls the party on dry ground during Start adventure. You can also use **M → The Carbon Fleet → Call party** or visit the four pennants beside the launch grate. Keep exploring solo for a quiet island.
+* Hold **J** to attack. Use **1–4** to change courier during a strike. **E** uses a skill and **C** uses a field art. Try Sen’s lift below a cliff or Miri’s skates on the tarn. Hold jump against rock to climb.
+* Start with First impression, a short walk inland from Flyleaf Beach. Clear a patrol to learn **V**, Overprint. Build ink with hits and counters. Trigger it to repeat your last three seconds of strikes. Enemies can move out of your recorded path.
+* Visit any of the six colour posts. Use the indicated pair of couriers on the same target to break its seal. Recover four colours to call out Rusk. Open **M → Colours** to check your rewards and revisit scenes.
+* Press **H** or choose **Go solo** to deliver mail and light the lamp. You stay where you are on safe ground. In danger, the game offers a retreat to your last landing. When you reload, cleared posts stay clear and unfinished encounters restart at full health for both sides.
+
+<details>
+<summary>How to find the fleet’s hidden ending</summary>
+
+Recover all six colours, defeat Rusk, find the six lost letters and light the summit lamp. Call your party near the lamp and press **F** to post the last reply. You can return to your journey after the scene.
+
+</details>
+
+[How the fleet copies your attacks](TECHNICAL.md#three-seconds-of-ink) · [Test the encounter and the return to solo play](TESTING.md#the-carbon-fleet)
 
 ## Bellwater
 

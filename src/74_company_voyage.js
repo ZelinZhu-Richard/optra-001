@@ -34,7 +34,7 @@ function crewPassThreads(fx,q,r){
        const spread=span+(skate?2.83:breeze?.831:.313)*t;
        const turning=.107*Math.sin(i*.377+angle);
        const l=skate?.051:match?.287+.247*Math.sin(3.86*t+side):1.271+.192*turning;
-       const y=skate?Math.max(q.field.sea+.028,sample.y-.097)+t*.076:sample.y+l;
+       const y=skate?Math.max(crewWaterline(q,sample.x,sample.z)+.028,sample.y-.097)+t*.076:sample.y+l;
        const trail=match?.364+.476*flux:skate?.423+.417*t:.331;
        const at=(w,h=0)=>crewV(sample.x+Math.cos(heading)*side*w,y+h,sample.z-Math.sin(heading)*side*w);
        const a=at(spread+.064*turning),b=at(spread+trail,skate?.043+t*.071:.227*side+trail*.433);

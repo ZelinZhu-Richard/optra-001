@@ -149,6 +149,10 @@ function crewStageBase(field,level=2){
    moonColor:new THREE.Color(0x9cbaff),stormColor:new THREE.Color(0x95acba),blueColor:new THREE.Color(0x3c476a),
    sky:{tick:{value:0},direction:{value:crewV(0,1,0)},paper:{value:noiseTex},night:{value:0},
       storm:{value:0},airColor:{value:sc.fog.color}}};
+ if(field.key==='quire'){
+    v.sc=new THREE.Group();v.sc.name='The Carbon Fleet';v.coast=true;
+    v.cam.far=1700;return v;
+ }
  crewLightSpace(v,level);crewBackdrop(v);crewDeep(v);
  crewTone(v,crewV(),0);
  return v;

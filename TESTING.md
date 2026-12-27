@@ -64,6 +64,16 @@ The Node tests run the game’s fixed-step simulation. They supply steering and 
 
 Use `node --test test/first-mail.mjs test/quality.mjs test/crew-rig.mjs` for the title queue, visible meshes, slow shader reads, pixel ratio changes and portrait strip. On a cold page, try **How to play** during loading. Choose one destination and then another, then cancel with the cross next to the loading bar. No journey starts. Try again and let the selection stand. Check the queued destination opens once. Look at all four faces in **Party & weapons**. Test `/#press` and `/#bellwater` directly, with the same save.
 
+## The Carbon Fleet
+
+Run `node --test test/crew-quire.mjs test/crew-island.mjs test/crew-carbon*.mjs`. These tests include all four couriers climbing to the summit, two surfaces under a bridge, changes to the same grass fire, old saves and all fourteen encounters. The camera tests cast rays against the moving ship and project the characters’ heads at five aspect ratios. An audio clock checks stereo events, page transitions and quick skips without an audio device.
+
+1. Start an adventure and use **M → The Carbon Fleet → Call party**. Walk toward the flags. Press **H** on safe ground. Check Tuck’s scarf, the launch prompt, matches and the summit bearing.
+2. Call the party again. Clear First impression. Hit a target, then press **V** at full ink and step away from the original strike. Check that the replay stays with the recorded path.
+3. Open **M → Colours**, choose a recovered colour and read its note. Return to the map. Verify the same post is selected and the current encounter has not progressed.
+4. Reload after clearing a watch. Confirm the post is quiet and the route and party were restored. Enter another fight and choose **Go solo**. Confirm **Stay with the party** cancels the retreat.
+5. Check the attack warning with touch controls at 320 × 568 and 844 × 390. Make sure both the boss gauge and Overprint are visible. Play through The last reply with audio enabled, muted and using Skip.
+
 ## Bellwater
 
 Run `npm run test:crew` to include the city and the courts. [Layer tests](test/crew-layers.mjs) exercise the ceiling, the street under the aqueduct, fast falls and mid-stride switches. [Trade tests](test/crew-stamps.mjs) visit every stall, trigger the stamp effects and check the eight bird rigs. [Ferry tests](test/crew-ferry.mjs) cover the journey record and the crossing. [Evening tests](test/crew-evening.mjs) inspect lanterns, hands and the framing of the final letter.

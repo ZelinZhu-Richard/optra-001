@@ -3545,7 +3545,7 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 #company .crWays svg,#company .crAway svg{width:20px;color:var(--crGold)}
 #company .crWays button:hover,#company .crAway button:hover{background:#ffe4ae14;transform:translateX(3px)}
 .crFace{width:46px;height:46px;flex:none;display:block;position:relative;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 60% 29%,var(--shine),var(--cloth) 92%);box-shadow:inset 0 0 0 1px var(--tone)}
-.crFace img{height:100%;width:100%;display:block;pointer-events:none}
+.crFace::after{content:"";display:block;position:absolute;inset:0;background:/*PRINT:crew*/ var(--cell) 0 / var(--spread) 100% no-repeat;pointer-events:none}
 .crLeaf h2,.crFolio h2{font:600 clamp(38px,min(5.314vw,7.54vh),75px)/1.06 var(--serif);letter-spacing:-.032em}
 .crLeaf h3,.crFolio h3{font-size:clamp(26px,3vw,43px);line-height:1.075}
 #company .crCap{margin-bottom:7px}
@@ -4182,3 +4182,42 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 .crLandfall small{font-size:clamp(10px,1.4vw,16px);text-transform:uppercase;letter-spacing:.33em}
 #company .crLandfall h2{font-size:clamp(40px,min(9.25vw,12vh),123px);line-height:1.1;color:#fff6db}
 @media(max-width:550px){.crPass .crCap{font-size:9px;letter-spacing:.08em}.crPass .crCap svg{width:15px;height:15px}}
+
+/* Mount Quire. Overprint sits next to the other field art. */
+#company.crIsland #crActions [data-move=copy]{display:grid;place-items:center;--hue:#61f8e1}
+#company.crIsland.crTouch #crActions [data-move=copy]{right:62%;bottom:78%}
+#company.crIsland.crTouch #crActions [data-move=ride]{right:94%;bottom:48%}
+#company.crIsland.crPad #crActions [data-move=copy] kbd{font-size:10px;letter-spacing:-.01em;min-width:40px}
+#company.crIsland #crActions [data-move=copy].crReady{box-shadow:0 0 0 2px #142637,0 0 19px #74fff8b7}
+#carbonGate kbd{margin-left:.34em;color:inherit;opacity:.8}
+#carbonGate:disabled{opacity:.55}
+
+#company.crIsland .crMapPin.crBright{color:var(--mark);background:#172c43;border:2px solid currentColor}
+#company.crIsland .crMapPin.crQuiet{background:#236357;color:#f5f4c4;border-color:#ffffd4}
+#company.crIsland .crMapPin.crShut{background:#364250;color:#ece5cf;border-style:dashed}
+#company.crIsland .crMapPin.crPresent{z-index:1;box-shadow:0 0 0 3px #ffe499,0 0 0 5px #1f294a8a}
+#company.crIsland .crMapPin:hover,#company.crIsland .crMapPin:focus-visible{background:#fff3d3;color:#16263c}
+#company .crCarbonPair{display:flex;gap:6px;align-items:center;margin:9px 0 3px}
+#company .crCarbonPair .crFace{width:47px;height:47px}
+#company .crCarbonPair b{display:block;font:600 18px/1.3 Deck,Georgia,serif;color:#fbe4a8}
+#company .crCarbonPair small{font-size:13px;color:#e2eff7}
+#company .crCarbonPair div{margin-left:5px}
+#company .crCarbonChip{display:grid;place-items:center;border:1px solid var(--mark);border-radius:50%;color:var(--mark)}
+#company .crClearPath{font-size:14px;color:#c5dce3;min-height:38px;display:flex;gap:6px;align-items:center}
+#company .crClearPath svg{width:16px;height:16px}
+#company .crCarbonChip svg{width:24px;height:24px}
+@media(max-width:590px) and (min-height:529px){
+ #company.crTouch #crSquad{top:max(111px,calc(97px + var(--padY)))}
+ #company.crTouch.crCity #crArea #crPrompt{bottom:calc(max(66px,env(safe-area-inset-bottom) + 44px) + 3.944*var(--ab));left:calc(50% - 49px);max-width:calc(100vw - 114px);padding-inline:9px}
+ #company.crTouch.crCity #crActions [data-move=use]:not([hidden]){bottom:calc(max(66px,env(safe-area-inset-bottom) + 44px) + 4.064*var(--ab));left:calc(50% - 42px);max-width:calc(100vw - 99px)}
+}
+@media(max-width:590px) and (max-height:528px){
+ #company.crTouch.crCity #crArea #crPrompt{bottom:45%;left:29%;max-width:56vw;font-size:11.5px;padding:3px 8px}
+}
+@media(max-width:518px) and (max-height:720px){
+ #company.crTouch.crCity #crArea #crPrompt{bottom:calc(max(54px,env(safe-area-inset-bottom)) + 3.988*var(--ab))}
+}
+.crCheckpoint{display:block;font:500 13px/1.37 Body,sans-serif;color:#ffdc9a;max-width:440px;text-wrap:pretty;margin:0 0 9px}
+#company .crRevisit{display:flex;align-items:center;gap:8px;padding:9px 0;min-height:40px;color:#ffe0a2;text-align:left}
+#company .crRevisit svg{width:18px;height:18px}
+#company .crRevisit:is(:hover,:focus-visible){color:#fff3cd;text-decoration:underline;text-underline-offset:3px}

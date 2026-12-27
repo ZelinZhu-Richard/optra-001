@@ -43,7 +43,7 @@ const CREW_FOES={
 };
 function crewFoe(q,kind,x,z,opts={}){
  const spec=CREW_FOES[kind];if(!spec)throw Error('Unbound actor '+kind);
- const y=Math.max(q.field.sea,crewFloor(q,x,z,opts.ceiling));
+ const y=Math.max(crewWaterline(q,x,z),crewFloor(q,x,z,opts.ceiling));
  const a=crewBody(++q.next,x,y+(spec.flying||0),z,opts.yaw??Math.PI,spec.r,spec.h,spec.mass);
  const k=opts.scale??1,elite=!!opts.elite,hp=Math.round((opts.hp||spec.hp)*k*(elite?1.56:1));
  Object.assign(a,{kind,hp,max:hp,foe:true,boss:spec.boss||0,statue:!!spec.statue,anchored:!!spec.statue,
@@ -83,7 +83,7 @@ function crewAimFoe(q,a,p){
     const target=crewPoint(a,0,0,Math.max(crewGap(a,h),a.r+1));
     p.mark.x=target.x;p.mark.z=target.z;
  }else{p.mark.x=h.x;p.mark.z=h.z;}
- p.mark.y=Math.max(q.field.sea,crewFloor(q,h.x,h.z,h.y+.28));
+ p.mark.y=Math.max(crewWaterline(q,h.x,h.z),crewFloor(q,h.x,h.z,h.y+.28));
  p.aimY=h.y+h.height*.55;
  if(p.age>=p.wind-p.hold){
     p.locked=true;crewEvent(q,'lock',a,{foe:a.id,kind:p.key,span:p.hold});

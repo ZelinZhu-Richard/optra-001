@@ -29,7 +29,7 @@ function crewHoldPage(v,a,page){
     for(const d of [-1,1]){
        const S=new CrewMason();
        crewHandmadePage(S,d);
-       const piece=crewTownMesh(v,S,'In a child’s hand');
+       const piece=v.coast?crewStack(v,S):crewTownMesh(v,S,'In a child’s hand');
        root.add(piece);leaves.push(piece);
     }
     v.script={root,leaves};

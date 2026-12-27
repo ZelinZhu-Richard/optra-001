@@ -7,7 +7,7 @@ for(const s of scripts)new Function(s);
 const markup=html.split('<script>')[0],game=scripts.at(-1);
 assert.ok(!/\/\*(SOURCE|STYLES|THREE|WIDE|TALL)\*\//.test(html));
 assert.equal((markup.match(/data:image\/jpeg;base64,/g)||[]).length,2);
-assert.equal((markup.match(/data:image\/webp;base64,/g)||[]).length,3);
+assert.equal((markup.match(/data:image\/webp;base64,/g)||[]).length,4);
 assert.ok(!markup.includes('/*PRINT:'));
 assert.ok(!/<(?:script|img|iframe|source|link)\b[^>]*(?:src|href)=["'](?!data:|#)/i.test(markup));
 assert.ok(!/url\(\s*['"]?(?!['"]|data:|#)/i.test(markup));

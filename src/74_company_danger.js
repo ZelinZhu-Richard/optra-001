@@ -2,7 +2,7 @@
    tell. In the streets, subdivide them and sample the actual floor. */
 function crewPrintAt(fx,x,z,raise=.038,limit=fx.levelY){
  const f=fx.ground;
- return crewV(x,Math.max(f.sea,f.floor(x,z,limit))+raise,z);
+ return crewV(x,Math.max(f.water?f.water(x,z):f.sea,f.floor(x,z,limit))+raise,z);
 }
 function crewPolar(o,angle,r,h=0){
  return crewV(o.x-r*Math.sin(angle),o.y+h,o.z-r*Math.cos(angle));

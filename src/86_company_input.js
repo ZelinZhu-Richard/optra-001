@@ -2,7 +2,7 @@
    release independently so lifting one finger never drops another. */
 const crewKeys=Object.freeze({
  KeyJ:'cut',KeyK:'heavy',KeyE:'skill',KeyQ:'burst',KeyR:'chorus',
- ShiftLeft:'evade',ShiftRight:'evade',Space:'jump',Tab:'lock',KeyX:'aim',KeyF:'use',KeyC:'ride',
+ ShiftLeft:'evade',ShiftRight:'evade',Space:'jump',Tab:'lock',KeyX:'aim',KeyF:'use',KeyC:'ride',KeyV:'copy',
  Digit1:'tuck',Digit2:'sen',Digit3:'miri',Digit4:'orris',
  Numpad1:'tuck',Numpad2:'sen',Numpad3:'miri',Numpad4:'orris',
  BracketLeft:'prev',BracketRight:'next'
@@ -47,8 +47,8 @@ function crewKeyDown(e){
  if(key==='Escape'){
     e.preventDefault();if(!e.repeat)crewMenuBack(d);return;
  }
- if(d.q?.port&&key==='KeyM'&&['atlas','mail','play','rest'].includes(d.part)){
-    e.preventDefault();if(!e.repeat)crewPortAtlas(d);return;
+ if((d.q?.port||d.q?.carbon)&&key==='KeyM'&&['atlas','mail','play','rest'].includes(d.part)){
+    e.preventDefault();if(!e.repeat)crewCommand('atlas');return;
  }
  if(d.part==='voyage'){
     if(['Space','KeyJ','Enter','KeyF'].includes(key)){
@@ -58,7 +58,7 @@ function crewKeyDown(e){
  }
  if(d.part==='mail'){
     if(['KeyF','KeyJ','Space'].includes(key)){
-       e.preventDefault();if(!e.repeat)crewPortBack(d);
+       e.preventDefault();if(!e.repeat)crewCommand('forward');
     }
     return;
  }
@@ -86,7 +86,7 @@ function crewKeyDown(e){
     e.preventDefault();
     if(!e.repeat){
        if(key==='KeyP')crewRest(d);
-       else if(key==='KeyH')crewCommand('guide');
+       else if(key==='KeyH')crewCommand(d.q?.carbon?'island':'guide');
        else crewLockMouse(d);
     }
     return;
@@ -103,9 +103,11 @@ function crewPadFrame(f,dt,first){
  const d=companyDesk;
  if(!d||d.part!=='play')return;
  if(f.tap&PAD.menu){crewRest(d);return;}
- if(f.tap&PAD.view){crewCommand(d.q?.port?'atlas':'guide');return;}
+ if(f.tap&PAD.view){crewCommand(d.q?.port||d.q?.carbon?'atlas':'guide');return;}
  const taps=crewPadMask(f.tap);
- if(d.q?.port&&taps&CREW_KEY.use&&!d.q.port.focus)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.ride;
+ const shore=d.q?.carbon;
+ if(shore&&taps&CREW_KEY.use&&f.held&PAD.lt)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.copy;
+ else if((d.q?.port||shore)&&taps&CREW_KEY.use&&!(d.q.port||shore).focus)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.ride;
  else d.controls.tap|=taps;
 }
 function crewReadInput(d,dt){

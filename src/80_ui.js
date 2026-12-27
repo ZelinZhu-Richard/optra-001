@@ -39,6 +39,7 @@ const showKeys = () => {
  const extra=ringing('glass')?[padUI?['X over water','Mirror Skip · use it while gliding low']:tap?['Skip','bounce your glider off open water']:['F over water','Mirror Skip · use it while gliding low']]:[];
  if(ringing('rook'))extra.push(padUI?['Y in flight','Upstroke · beat your wings once per flight']:tap?['Beat','lift your letter once per flight']:['E in flight','Upstroke · beat your wings once per flight']);
  if(isAdventure()){
+    extra.push([padUI||tap?'Map':'H','Call the party on dry ground to battle the Carbon Fleet. Go solo to use matches and deliver mail.']);
     extra.push([key('E','Board'),'At Flyleaf, board the Lantern Line at the red bell to the east, or take the ferry to Bellwater under the red pennant to the west.']);
     if(caravan.duty||journal.line.rides)extra.push([key('F','Fan'),'Return gold sparks, jump red thread and step off blue paper. '+key('Q leaves.','Tap Leave to stop.')]);
     if(hasFan())extra.push([fanControl(),'Firefly Fan · lift off from the ground or raise a whirlwind in flight. Land and rest to refill.']);

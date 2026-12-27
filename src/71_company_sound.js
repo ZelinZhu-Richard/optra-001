@@ -84,6 +84,8 @@ function crewCue(m,v,q,e){
     m.cursors[kind]=now;return true;
  };
  switch(id){
+    case 'fleet':case 'shell':case 'carbon':case 'battery':
+       crewCarbonCue(m,q,e,pan,k,now,lapse);break;
     case 'swing':{
        const strike=CREW_MOVES[s]?.[e.key]?.strikes[0];
        if(!strike||e.key==='burst'||e.key==='skill')return;

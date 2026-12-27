@@ -64,7 +64,7 @@ function crewDeal(q,a,o,h){
  const sigil=crewOpenSigil(q,o,a,h);
  const weak=o.open>0||o.cracked>0||sigil,hard=key==='heavy'||key==='burst'||key==='chorus';
  const hitGuard=o.open?0:(h.guard||0)*(o.cracked?1.33:1)+(sigil?o.poise*.266:0);
- const factor=(h.force||1)*q.rules.force*crewWritFactor(q,o)*(weak?sigil?1.9:o.open?1.47:1.28:1)*(f?.35:1)*
+ const factor=(h.force||1)*q.rules.force*crewWritFactor(q,o)*(q.carbon?crewEmbossFactor(q,o,h,a):1)*(weak?sigil?1.9:o.open?1.47:1.28:1)*(f?.35:1)*
     (a.atk||1)*(o.etched&&h.element?1.18:1);
  let n=Math.max(1,Math.round(h.power*factor));
  const hp=o.hp;
@@ -96,7 +96,7 @@ function crewDeal(q,a,o,h){
     o.phase='flinch';o.age=0;o.plan=null;
  }
  crewEvent(q,f?'block':'strike',o,{slot:a.slot,foe:o.id,value:n,weak,hard:!!(hard||h.reaction||h.strong),
-    passive:!!h.passive,exposed:o.open>0,airborne:h.key==='air',kind:h.kind,element:!!h.element,dir:yaw,y:o.y+o.height*.57,contact:h.contact});
+    passive:!!h.passive,reaction:!!h.reaction,foot:o.y,exposed:o.open>0,airborne:h.key==='air',kind:h.kind,element:!!h.element,dir:yaw,y:o.y+o.height*.57,contact:h.contact});
  if(struck||hard&&!h.passive||h.strong){
     const ticks=struck&&a.slot===2?2:hard?7:a.slot===3?6:3;
     crewFreeze(q,ticks);q.jolt=Math.max(q.jolt,hard?1:a.slot===3?.83:.41);
@@ -137,6 +137,7 @@ function crewInk(q,o,a){
  }
  const pair=CREW_PAIR_ID[old][i];
  o.coat=-1;o.tint=0;o.sealed=q.playlist&&!q.lab?72:31;
+ if(q.carbon)crewEmbossBreak(q,o,a,pair);
  q.react=96;q.stats.react[pair]++;
  if(!q.playlist||q.t-q.lastReaction>17||q.lastReaction===undefined){
     crewPower(q,17);crewEnergy(a,12);crewEnergy(q.heroes[old],9);

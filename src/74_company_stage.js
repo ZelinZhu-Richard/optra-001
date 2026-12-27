@@ -42,7 +42,8 @@ function crewShowActors(v,q,options={}){
  for(const [o,r] of v.foes)crewEnemyPose(r,o,time);
  if(v.bell)v.bell.rotation.z=.067*Math.sin(time*.91);
  if(v.blocks){crewTownTick(v,q);crewSkating(v,q);crewCivilians(v,q);crewTraders(v,q);}
- crewTone(v,crewLead(q),time,q.climate);
+ if(v.coast){crewSkating(v,q);crewMorningTick(v,q);}
+ else crewTone(v,crewLead(q),time,q.climate);
 }
 function crewCloseStage(v){
  if(v.sails)for(const r of v.sails)crewDropRig(r);
@@ -57,5 +58,6 @@ function crewCloseStage(v){
     if(Array.isArray(o.material))o.material.forEach(release);else release(o.material);
     if(o.isInstancedMesh)release(o);
  });
+ if(v.coast)v.sc.removeFromParent();
  v.sc.clear();v.foes.clear();v.pool.clear();
 }
