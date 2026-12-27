@@ -67,7 +67,7 @@ function crewSoundReceive(q,from,gate,side){
 function crewSoundStart(from,ravel=false){
  if(!from?.transfer?.ocean||!from.plane||!(from.port||from.carbon))return null;
  const city=!!from.port;
- const field=crewSoundField();
+ const field=crewSoundField(from.book);
  const q=crewNew({field,book:from.book,level:from.level,front:from.front,
     hand:from.hand,stage:'field',clock:from.clock});
  q.pod={departed:city,city:!city,gates:[crewSoundBeacon(false,true),crewSoundBeacon(true,true)],ravel,
@@ -92,7 +92,7 @@ function crewSoundLand(q,from){
  const f=crewSoundReceive(q,from,crewSoundBeacon(city),city?1:-1);
  crewSoundDock(from,city);
  const log=from.pod;
- f.landfall={at:q.t,home:log.departed===city,notes:log.notes,gold:log.gold,time:from.t,reward:log.reward||null};
+ f.landfall={at:q.t,home:log.departed===city,express:!!log.express,notes:log.notes,gold:log.gold,time:from.t,reward:log.reward||null};
  crewEvent(q,'landfall',crewLead(q),{city});
  return true;
 }

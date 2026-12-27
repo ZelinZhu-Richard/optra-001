@@ -4,7 +4,7 @@
 const CREW_WING_TOP=172;
 const crewAirDeck=(q,x,z)=>Math.max(crewWaterline(q,x,z),q.field.floor(x,z));
 function crewFlightBlock(q,a=crewLead(q)){
- const c=q.port||q.carbon;
+ const c=q.port||q.carbon||q.pleat;
  if(!c||c.dialog||c.reward||q.outcome||q.archive&&q.archive.mode!=='idle')return 'Finish the current journey';
  if(c.threat||a.stun||!a.hp||a.action||q.stag?.drop||q.stag?.dash||q.roster.some(h=>h!==a&&h.stay))return 'Take off after the fight';
  if(q.planeReady>q.t)return 'Unfolding the wings';
@@ -31,7 +31,7 @@ function crewAirArrival(book){
  return q;
 }
 function crewFlightBegin(q){
- const c=q.port||q.carbon,a=crewLead(q);
+ const c=q.port||q.carbon||q.pleat,a=crewLead(q);
  if(!c||q.plane||q.foldTrial)return false;
  const reason=crewFlightBlock(q,a);
  if(reason){crewDeny(q,a.slot,reason);return false;}
@@ -49,6 +49,7 @@ function crewFlightBegin(q){
  // Drop any leftover projectiles and area spells once we have left
  // ground combat. A late arrow must never resume under a landing pilot.
  c.focus=null;c.save=true;q.relay=q.kite=null;
+ q.spring=q.glider=null;
  if(q.stars)crewPips(q,crewOwner(q,q.stars),-3);
  q.stars=null;
  q.shots.length=q.effects.length=0;
@@ -92,7 +93,7 @@ function crewFlightOut(q,reason='glide'){
  q.glideExit={at:q.t,from:{x:a.x,y:a.y,z:a.z,yaw:f.yaw,pitch:f.pitch,bank:f.bank,vx:a.vx,vy:a.vy,vz:a.vz},reason};
  if(q.stag)q.stag.fresh=true;
  crewEvent(q,'skyExit',a,{slot:a.slot,reason});
- (q.carbon||q.port).save=true;
+ (q.carbon||q.port||q.pleat).save=true;
 }
 
 
@@ -158,13 +159,18 @@ function crewPilotTick(q){
 }
 function crewAirborne(q){
  const k=CREW_KEY;
- if(!q.plane&&(q.port||q.carbon)&&crewConsume(q,k.fly))crewFlightBegin(q);
+ if(!q.plane&&(q.port||q.carbon||q.pleat)&&crewConsume(q,k.fly)){
+    if(q.pleat)crewPleatLaunch(q);else crewFlightBegin(q);
+ }
  if(!q.plane)return false;
  // The terrain advances in field.before. Continue patrols below
  // us without drawing a whole district into a low pass.
  for(const o of q.foes)crewFoeStep(q,o);
  crewPilotTick(q);
- if(q.pod)return true;
+ if(q.pod){
+    if(q.pod.landing)crewPleatArrive(q);
+    return true;
+ }
  crewStampsTick(q);
  q.field.paper?.follow?.(q,crewLead(q));
  if(!(q.t%563))(q.port||q.carbon).save=true;

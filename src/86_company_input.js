@@ -69,9 +69,10 @@ function crewKeyDown(e){
  if(key==='Escape'){
     e.preventDefault();if(!e.repeat)crewMenuBack(d);return;
  }
- if((d.q?.port||d.q?.carbon)&&key==='KeyM'&&['atlas','mail','play','rest'].includes(d.part)){
+ if((d.q?.port||d.q?.carbon||d.q?.pleat)&&key==='KeyM'&&['atlas','mail','play','rest'].includes(d.part)){
     e.preventDefault();if(!e.repeat)crewCommand('atlas');return;
  }
+ if(d.part==='gliders'){crewGliderKey(d,e);return;}
  if(d.part==='ninth'){
     if(key==='KeyF'||key==='Space'||key==='KeyP'){
        e.preventDefault();
@@ -150,7 +151,7 @@ function crewPadFrame(f,dt,first){
  if(d?.post&&crewLastPad(d,f,dt,first))return;
  if(!d||d.part!=='play')return;
  if(f.tap&PAD.menu){crewRest(d);return;}
- if(f.tap&PAD.view){if(d.q?.pod)crewRest(d);else crewCommand(d.q?.port||d.q?.carbon?'atlas':'guide');return;}
+ if(f.tap&PAD.view){if(d.q?.pod||d.q?.pleat)crewRest(d);else crewCommand(d.q?.port||d.q?.carbon?'atlas':'guide');return;}
  let taps=crewPadMask(f.tap);
  const active=CREW_TAGS[d.q.front];
  if(taps&active)taps=(taps&~active)|CREW_KEY.handoff;
@@ -162,12 +163,15 @@ function crewPadFrame(f,dt,first){
     if(taps&CREW_KEY.cut)taps=taps&~CREW_KEY.cut|CREW_KEY.aim;
     if(taps&CREW_KEY.burst)taps=taps&~CREW_KEY.burst|CREW_KEY.fly;
  }
- if((d.q?.port||shore)&&taps&CREW_KEY.burst&&f.held&PAD.lt)
+ if((d.q?.port||shore||d.q?.pleat)&&taps&CREW_KEY.burst&&f.held&PAD.lt)
     d.controls.tap|=(taps&~(CREW_KEY.burst|CREW_KEY.aim))|CREW_KEY.fly;
  else if(d.q?.plane&&taps&CREW_KEY.use&&f.held&PAD.lt)
     d.controls.tap|=(taps&~(CREW_KEY.use|CREW_KEY.aim))|CREW_KEY.ride;
  else if(d.q?.plane)d.controls.tap|=taps;
  else if(d.q?.stag&&taps&CREW_KEY.lock&&f.held&PAD.lt)d.controls.tap|=(taps&~(CREW_KEY.lock|CREW_KEY.aim))|CREW_KEY.mount;
+ else if(d.q?.pleat&&taps&CREW_KEY.use&&f.held&PAD.lt)d.controls.tap|=(taps&~(CREW_KEY.use|CREW_KEY.aim))|CREW_KEY.ride;
+ else if((shore||d.q?.port)&&d.book?.pleat?.clear&&taps&CREW_KEY.jump&&f.held&PAD.lt)
+    d.controls.tap|=(taps&~(CREW_KEY.jump|CREW_KEY.aim))|CREW_KEY.ride;
  else if(shore&&taps&CREW_KEY.use&&f.held&PAD.lt)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.copy;
  else if(!d.post&&(d.q?.port||shore)&&taps&CREW_KEY.use&&!(d.q.port||shore).focus)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.ride;
  else d.controls.tap|=taps;
@@ -214,6 +218,12 @@ function crewPointerDown(e){
  const mouse=e.pointerType==='mouse';
  const zone=$('crArea');
  if(d.entrance)d.entrance.skip=true;
+ const visit=d.q?.pleat?.active;
+ if(visit&&!hit&&(visit.mode!=='play'&&visit.mode!=='ribbon'||visit.i===0&&visit.mode==='play')){
+    crewInputStamp(c,visit.mode==='play'?CREW_KEY.jump:CREW_KEY.use,e.timeStamp);
+    e.preventDefault();return;
+ }
+ if(d.q?.pleat?.arrival&&!hit){crewInputStamp(c,CREW_KEY.use,e.timeStamp);e.preventDefault();return;}
  e.preventDefault();
  if(hit){
     const key=hit.dataset.move,bit=CREW_KEY[key];

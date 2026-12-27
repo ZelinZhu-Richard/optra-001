@@ -65,6 +65,8 @@ function crewTrainingHint(q,step,touch){
 }
 function crewDrawHUD(d,q,u){
  const {w,h,x,y,compact,portrait,c,scale:s,cut,time,touch}=u;
+ if(q.pleat?.active&&crewPleatCutHUD(d,q,u))return;
+ if(q.pleat?.arrival){crewPleatCaption(d,q,u);return;}
  if(q.thread){crewThreadHUD(d,q,u);return;}
  if(q.plane){crewFlightHUD(d,q,u);return;}
  if(d.entrance){crewGuardianTitle(u,d.entrance);return;}
@@ -82,6 +84,7 @@ function crewDrawHUD(d,q,u){
     if(q.hart)crewHartHUD(d,q,u,margin,top);
     else if(q.foldTrial)crewFoldHUD(d,q,u,margin,top);
     else if(q.carbon)crewCarbonHUD(d,q,u,margin,top,o);
+    else if(q.pleat)crewPleatHUD(d,q,u,margin,top);
     else if(q.port)crewMapOverlay(d,q,u,margin,top,o);
     else{
     crewLabel(c,title,margin,top,Math.max(10,11.43*s),crewHUDGold,'left','Body');
@@ -147,6 +150,7 @@ function crewDrawHUD(d,q,u){
        crewBeastGauge(d,q,u,bank,ty-(high?52:26)*s,
           slim?allow:Math.min(w*.83,Math.max(pwidth,195*s)));
     }
+    if((q.book?.pleat?.wing||q.glider)&&!q.ninth)crewGliderGauge(q,u,a,margin,slim,o);
     if(q.combo>1){
        const hi=q.combo>12,l=q.comboClock;
        const tx=margin+2,ey=(slim?o?149:101:compact?q.lab?104:92:(q.lab?155:133)*s)+(q.lesson?.id>=6&&compact?20:0);

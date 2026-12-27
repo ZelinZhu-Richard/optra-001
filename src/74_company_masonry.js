@@ -56,9 +56,11 @@ function crewTownMaterial(v){
  const mat=LAMB({side:THREE.DoubleSide,shadowSide:THREE.DoubleSide});
  const print=crewBlockPrint(v.field);
  v.live.push(()=>print.dispose());
- mat.userData.u={sight:{value:new THREE.Vector4()},contactMap:{value:print},tc:v.sky.tick,night:v.sky.night,storm:v.sky.storm,
+ mat.userData.u={wharf:{value:0},sight:{value:new THREE.Vector4()},contactMap:{value:print},tc:v.sky.tick,night:v.sky.night,storm:v.sky.storm,
     tide:v.tide,windward:v.windward,reply:{value:new THREE.Vector2(-100,0)},litWard:{value:new THREE.Vector4()}};
+ const laid=!!v.field.pleat;
  const shared=`varying vec3 wp,bary,wallN;
+    ${laid?'varying vec4 leaf;uniform float wharf;':''}
     varying vec4 marks;uniform float tc,storm,tide,night;uniform vec4 sight;
     uniform vec2 windward,reply; uniform vec4 litWard; uniform sampler2D contactMap;`;
  return inject(mat,shared+`attribute vec4 aPaper;`,`
@@ -68,6 +70,11 @@ function crewTownMaterial(v){
     bary+=mod(floor(aPaper.w/vec3(1.,2.,4.)),2.);
     wallN=mat3(modelMatrix)*normal;
     wp=(modelMatrix*vec4(position,1.)).xyz;
+    ${laid?`// Paint rides with an articulated leaf or street. Only
+    // the wide horizontal slabs belong to a moving market square.
+    vec3 side=abs(normal);
+    bool market=abs(modelMatrix[3].y-4.35)<.006&&length(modelMatrix[3].xz-vec2(-306.,-270.))>61.;
+    leaf=vec4(side.y>.631?position.xz:side.x>.689?position.zy:position.xy,position.y,market?1.:0.);`:''}
     if(aPaper.y>6.5&&aPaper.y<8.5){
        float freeEdge=clamp(2.-2.*marks.z,0.,1.);
        float wave=sin(tc*3.21+wp.x*2.15+wp.y*1.94+wp.z*1.128);
@@ -107,7 +114,7 @@ function crewTownMaterial(v){
        return rgb*shade;
     }`,`
     vec3 normalSide=abs(wallN);
-    vec2 p=normalSide.y>.631?wp.xz:normalSide.x>.689?wp.zy:wp.xy;
+    vec2 p=${laid?'leaf.xy':'normalSide.y>.631?wp.xz:normalSide.x>.689?wp.zy:wp.xy'};
     vec3 width=max(fwidth(bary),vec3(.00001));
     vec3 l=1.-smoothstep(vec3(.001),width*.949+vec3(.001),bary);
     float line=max(l.x,max(l.y,l.z));
@@ -118,7 +125,13 @@ function crewTownMaterial(v){
     float k=marks.y;
     // Railings, lamp-posts and fabric can cross the lens without
     // stopping the camera. Feather only the part on top of a player.
-    if(sight.w>0.&&normalSide.y<.82&&vViewPosition.z<sight.z-.16){
+    ${laid?`// On the fighting pier the roof cloth ahead of the lens
+    // folds away. The rails and every walkable rectangle remain.
+    if(wharf>.5&&leaf.w>.5&&leaf.z>.431&&sight.w>0.){
+       float a=smoothstep(.56,.91,vViewPosition.z/max(1.,sight.z));
+       if(a<1.&&a<=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))))discard;
+    }`:''}
+    if(sight.w>0.&&(normalSide.y<.82${laid?'||wp.y>4.87':''})&&vViewPosition.z<sight.z-.16){
        float z=max(.001,vViewPosition.z);
        vec2 diff=(-vViewPosition.xy/z-sight.xy)*sight.z;
        float gap=length(diff*vec2(1.,.656))/sight.w;
@@ -146,6 +159,16 @@ function crewTownMaterial(v){
     float flank=.32+.68*normalSide.y;
     float tree=contact.g*(.334+.341*remote)*flank*(1.-.574*storm-.393*night);
     float shade=clamp(.58*contact.r*under+soft*tree,0.,.78);
+    ${laid?`if(leaf.w>.99&&normalSide.y>.99&&abs(leaf.z)<.14){
+       vec2 q=vec2(p.x,abs(p.y));
+       float tower=length(max(abs(q-vec2(9.45,0.))-vec2(5.06,5.476),vec2(0.)));
+       float shop=length(max(abs(q-vec2(3.4,9.1))-vec2(4.52,2.53),vec2(0.)));
+       float dock=length(max(abs(q-vec2(-4.4,10.6))-vec2(3.07,3.11),vec2(0.)));
+       float d=min(tower,min(dock,shop));
+       shade=max(shade,.61-.37*smoothstep(.01,.96,d)-.24*smoothstep(.184,4.8,d));
+       float glow=1.-smoothstep(.9,5.,length(q-vec2(4.3,3.)));
+       ink+=vec3(.38,.236,.074)*glow*night;
+    }`:''}
     ink*=mix(vec3(1.),vec3(.212,.373,.589),shade);
     float gilt=marks.x;
     float wet=clamp(1.-smoothstep(tide-.13,tide+.596+tooth.b,wp.y)+.56*storm,0.,1.);
@@ -162,7 +185,7 @@ function crewTownMaterial(v){
     if(k>9.5){
        // Light travels from the little round window, house by house.
        // Addresses on the same facade come on at slightly different times.
-       vec2 cell=floor(wp.xz*.264);
+       vec2 cell=floor(${laid?'p':'wp.xz'}*.264);
        float lag=fract(.362*cell.x+.621*cell.y+.124*floor(wp.y*.317));
        float dist=length(wp.xz+vec2(0.,288.77));
        float flare=dist+7.8*lag;

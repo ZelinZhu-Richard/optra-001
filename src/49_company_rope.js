@@ -40,6 +40,7 @@ function crewHookChoice(q,a,force=false){
     const line=crewCastLine(q,a,target,true);
     if(line)return line;
  }
+ if(q.pleat?.active?.i===1||q.pleat?.active?.i===4)return;
  const choice=[];
  for(const p of q.field.beams){
     const dx=p.x-a.x,dz=p.z-a.z,dy=p.y-a.y;

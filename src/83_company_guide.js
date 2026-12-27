@@ -1,4 +1,7 @@
-function crewGuideLines(which,coast=false){
+function crewGuideLines(which,q,log){
+ const coast=!!q?.carbon,harbour=!!q?.pleat,shore=coast||!!q?.port;
+ const spring=shore&&log.clear;
+ const use=harbour?'Fold the street or follow a prompt':coast?'Read a letter or tend the summit':'Interact at a city bell';
  const rows=[
     ['W A S D','Left stick','Left thumb','Move'],
     ['Drag / arrows','Right stick','Swipe','Turn the camera'],
@@ -12,11 +15,16 @@ function crewGuideLines(which,coast=false){
     ['Space','A','Jump','Jump, then glide or plunge with attack'],
     ['R','LB','Seal','Four Signatures or Eightfold'],
     ['Tab / X','RS / LT','Target','Lock or choose another foe'],
-    ['C','LS','Art','Use your travel ability'],
-    ['B','LT + RS','Stag','Call Aster after the rescue or dismount'],
+    ...(harbour||shore?[
+       ['F','LS','Prompt',use],
+       ['C',harbour?'LT + LS':spring?'LT + A':'LS','Art','Use your travel ability'],
+       ['G','LT + RB','Plane',harbour?'Leave for the next coast':'Board the Skylark'],
+       ['M','View','Map',harbour?'Open the harbour chart':'Open your atlas']
+    ]:[]),
+    ...(shore?[['B','LT + RS','Stag','Call Aster after the rescue or dismount']]:[]),
     ...(coast?[['V','LT + LS','Overprint','Repeat the last three seconds of hits'],['H','Menu','Pause','Go solo on the island']]:[]),
-    ['F','LS','Prompt',coast?'Read a letter or tend the summit':'Interact at a city bell'],
-    ['M','View','Map','Open your atlas'],
+    ...(spring?[['Air F','Air LS','Springfold','Leap in midair, then retrace your flight']]:[]),
+    ...(log.wing&&(shore||harbour)?[['Glide + J','Glide + X','Glide + Attack','Cast '+CREW_GLIDERS[log.wing].art+' in free flight']]:[]),
     ['Esc / P','Menu','Pause','Pause and settings']
  ];
  return rows.map(row=>[row[which],row[3]]);
@@ -25,7 +33,7 @@ function crewGuideCard(d){
  const mode=d.manual||0,b=d.book,i=padUI?1:touchUI?2:0;
  const toggles=['Controls','Timing','Reactions','Partners'].map((s,n)=>crewButton('guide-'+n,s,'',mode===n?'crSelected':'',
     `aria-pressed="${mode===n}"`)).join('');
- const keys=crewGuideLines(i,!!d.q?.carbon).map(([action,label])=>`<div><b>${action}</b><span>${label}</span></div>`).join('');
+ const keys=crewGuideLines(i,d.q,b.pleat).map(([action,label])=>`<div><b>${action}</b><span>${label}</span></div>`).join('');
  const tactics=[
     ['One beat before impact','The gold line reaches the red rim as an enemy strikes. Step through it just before contact for slow motion, a full stamina refund and a coloured counter. Jump over low waves.'],
     ['Switch on the spark','Hit, then switch while the portraits glow. The new courier strikes harder. The old one finishes the whole move. Switch just before a hit to counter it.'],
@@ -33,6 +41,9 @@ function crewGuideCard(d){
     ['Draw, then let go','Hold the heavy attack until its mark goes gold. You have about a quarter of a second for a perfect release. Tuck spins, Sen pierces, Miri slips behind and Orris slams.'],
     ['Break the guard','A shield catches light strikes. Hit from behind or fill the thin gold line with heavy blows to expose an enemy. Deal much more damage before it stands.'],
     ['Four Signatures','Skills and the end of each attack string leave a colour. Land all four and trigger reactions to fill the seal. Spend it to call everyone in, raise a shield and rescue one fallen courier.'],
+    ...(b.pleat.clear?[['Springfold','On either shore, press '+['F','LS','Springfold'][i]+' in the air. Press again to retrace the ribbon and strike. Change courier before returning for a stronger hit.'+(b.pleat.reply?' A full return grants a shield.':'')+(i===1?' Use LT + A for a travel art.':'')]]:[]),
+    ...(d.q?.pleat?[['Fold the street','Run out along a street and press '+['F','LS','Fold street'][i]+'. Jump when the seam turns gold. If you land in the sea, look for a pearl under the rise or call for a lift to the compass.']]:[]),
+    ...(b.pleat.gliders?[['Gifts from the market','Choose Gliders while exploring. Jump again in the air to unfold a glider. Attack once to use its power. Land and let the gauge refill before casting again.']]:[]),
     ['Make a route','After jumping, press jump again to glide. Firestorms and wind lift the letter. Miri dives with two blades. Sen can loose arrows in the air.']
  ];
  const mix=CREW_PAIRS.map(({pair,name,text},n)=>{
@@ -99,7 +110,7 @@ function crewRestCard(d){
     ${crewButton('guide','Combat guide','Book')}
     ${crewButton('options','Settings','pawl')}
     ${q.port?crewButton('atlas','Bellwater atlas','chart')+crewButton('reequip',q.port.threat?'Equipment locked':'Change weapons','sword','',q.port.threat?'disabled':''):q.lab?crewButton('lab-'+((info.id+1)%CREW_LABS.length),'Next practice','right'):crewButton('retry','Restart','Backtime')}
-    ${q.port?crewAirDoor(q)+crewArchiveDoor(q)+(q.stag?.borrowed?'':crewSaddleDoor(q)+crewThreadDoor(q)):''}
+    ${q.port?crewGliderDoor(q)+crewAirDoor(q)+crewArchiveDoor(q)+(q.stag?.borrowed?'':crewSaddleDoor(q)+crewThreadDoor(q)):''}
     ${q.port?crewButton('sail','Mount Quire','back'):''}
     ${crewButton(q.lab?'practice':'retire',q.port?'The Drowned Press':q.lab?'Practice room':info.type==='endless'?'Bank waves & leave':d.hartTrip?'Back to the trail':'Leave battle','back')}
    </div>

@@ -5,6 +5,15 @@ function crewStreetMove(f,q,a,x,z){
  const r=a.r,limit=f.radius-r,len=Math.hypot(x,z);
  if(len>limit){x*=limit/len;z*=limit/len;}
  const archive=q.archive;
+ if(q.pleat?.active?.i===4&&q.pleat.active.mode==='play'){
+    if(a.bridle)return;
+    const p=CREW_PLEAT,r=p.hub-1.17-a.r,d=Math.hypot(x-p.x,z-p.z);
+    if(d>r){x=p.x+(x-p.x)*r/d;z=p.z+(z-p.z)*r/d;}
+ }
+ if(q.pleat?.active?.i===1&&q.pleat.active.mode==='play'){
+    const rail=crewWharfRail(f.pleat.wards[1],a,x,z);
+    x=rail.x;z=rail.z;
+ }
  if((archive?.mode==='duel'||archive?.mode==='last')&&!archive.line&&(a.archiveGuard||!a.foe)){
     const rail=crewArchiveRail(archive,a,x,z);
     if(rail){x=rail.x;z=rail.z;}
@@ -18,6 +27,9 @@ function crewStreetMove(f,q,a,x,z){
     next:for(const s of cells){
        const dx=x-s.x,dz=z-s.z;
        if(s.off||s.pass||Math.abs(dx)>=s.w+r||Math.abs(dz)>=s.h+r)continue;
+       // A hinge has no exposed end wall. Extrapolating the far
+       // face beyond a ridge would stand it up across the path.
+       if(s.hinge!=null&&(s.axialX?Math.abs(dx)>s.w:Math.abs(dz)>s.h))continue;
        const floor=crewStratum(s,x,z);
        if(floor<=a.y+step||crewBase(s,x,z)>=head)continue;
        let edge,sd=-Infinity;
@@ -58,7 +70,7 @@ function crewStreetGround(f,q,a,rising){
  const cap=Math.max(a.y,a.vy<=0?from:a.y)+(a.ground?.33:a.vy<=0?.114:.026);
  let y=CREW_BED,id=-1,ceiling=Infinity;
  for(const s of cells){
-    if(!crewWithin(s,a.x,a.z,Math.min(a.r*.39,.239)))continue;
+    if(!crewWithin(s,a.x,a.z,s.hinge!=null?.0001:Math.min(a.r*.39,.239)))continue;
     const top=crewStratum(s,a.x,a.z);
     if(top<=cap&&top>y){y=top;id=s.id;}
     if(s.pass||top<=cap||a.vy<=0||a.ground&&!rising)continue;

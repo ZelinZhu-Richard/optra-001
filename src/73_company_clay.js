@@ -239,7 +239,7 @@ function crewClothGeometry(s,ids){
  return g;
 }
 class CrewSkin{
- constructor(){this.s=new CrewClay();this.ids=[];this.spec=[];this.map=new Map();this.flatZ=[];}
+ constructor(){this.s=new CrewClay();this.ids=[];this.spec=[];this.map=new Map();this.flatZ=[];this.flatY=[];}
  joint(parent,name,x=0,y=0,z=0,fn){
     if(this.map.has(name)||parent&&!this.map.has(parent))throw new Error('Broken fold at '+name);
     const id=this.spec.length;
@@ -266,6 +266,7 @@ class CrewSkin{
     // zero length and produces black fragments at certain poses.
     const geo=crewClothGeometry(this.s,this.ids),p=geo.attributes.position.array;
     if(this.flatZ.length)for(let i=0;i<this.ids.length;i++)p[3*i+2]-=this.flatZ[this.ids[i]]||0;
+    if(this.flatY.length)for(let i=0;i<this.ids.length;i++)p[3*i+1]-=this.flatY[this.ids[i]]||0;
     return {spec:this.spec,geo};
  }
 }

@@ -232,6 +232,11 @@ function crewCue(m,v,q,e){
     if(now-(m.cursors[kind]??-1e3)<duration)return false;
     m.cursors[kind]=now;return true;
  };
+ if(id==='sailCast'||id==='sailCross'||id==='sailPulse'||id==='sailEcho'||id==='sailWind'){
+    crewGliderSound(m,e,pan,k,now,lapse);return;
+ }
+ if((id==='springOpen'||id==='springBacktrack'||id==='springLand')&&crewLumiCue(m,q,e,pan,now))return;
+ if((q.pleat||q.pod)&&crewPleatCue(m,q,e,pan,now))return;
  if((q.plane||id==='skyExit')&&crewAirFoley(m,v,q,e,pan,distance,now,lapse))return;
  if((q.thread||id==='tow'||id==='kitefall')&&crewThreadCueSound(m,e,pan,now,lapse))return;
  if((q.hart||id==='hoof'||q.stag&&['mount','dismount','bellDrop','gather','alight','rush','saddleShot'].includes(id))&&crewHartCueSound(m,v,q,e,pan,k,now,lapse))return;

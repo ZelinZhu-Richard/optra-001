@@ -164,7 +164,16 @@ function crewCutTest(q,a,e,k){
  const l=crewBladeWorld(a,side,age-1,before),r=crewBladeWorld(a,side,age);
  const extra=crewBladeRadius[crewRole(a)]+(e.wide||0)+.073*(act.force-1);
  for(const o of q.foes){
-    if(o.hp<=0||o.asleep||o.gone||crewGap(a,o)>5+o.r||act.cuts[k].has(o.id))continue;
+    if(o.hp<=0||o.asleep||o.gone||act.cuts[k].has(o.id))continue;
+    if(o.bridle){
+       const hit=crewLumiBlade(q,o,l,r,extra);
+       if(hit){
+          act.cuts[k].add(o.id);
+          crewStrike(q,a,o,crewCordBlow(e,hit));
+          continue;
+       }
+    }
+    if(crewGap(a,o)>5+o.r)continue;
     const contact={};
     if(!crewBladeSwept(l,r,o,extra,contact))continue;
     if(!crewSight(q,a,o))continue;

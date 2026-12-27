@@ -45,9 +45,7 @@ function crewAirClose(d){
  }else if(d.airHot)crewUnpause(d);
  else crewChange(d,'rest','airmail');
 }
-function crewAirDepart(d,restart=false){
- if(d.part!=='airmail')return;
- if(d.airShow){
+function crewAirChoose(d){
     const role=d.airChosen;
     if(role!=null){
        const i=role%4,book=d.book,mask=1<<i;
@@ -56,6 +54,11 @@ function crewAirDepart(d,restart=false){
        book.hand=role>=4?book.hand|mask:book.hand&~mask;
     }
     d.airShow=null;
+}
+function crewAirDepart(d,restart=false){
+ if(d.part!=='airmail')return;
+ if(d.airShow){
+    crewAirChoose(d);
     crewEnterPort(d,-1,false,true);
  }else crewUnpause(d);
  const q=d.q;

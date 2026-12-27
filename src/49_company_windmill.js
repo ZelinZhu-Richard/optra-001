@@ -6,6 +6,12 @@ function crewWingTop(q,x,z,r=3.712){
  const f=q.field;
  if(f.paper)return f.paper.skyline?f.paper.skyline(x,z,r):crewAirDeck(q,x,z);
  let top=f.sea;
+ if(f.pleat&&Math.abs(x-CREW_PLEAT.x)<126+r&&Math.abs(z-CREW_PLEAT.z)<126+r){
+    for(const b of f.pleat.wards){
+       const u=x-b.tower.x,v=z-b.tower.z;
+       if(Math.abs(b.dx*u+b.dz*v)<6.73+r&&Math.abs(b.dx*v-b.dz*u)<b.mast.clearance+r)top=Math.max(top,b.tower.sky);
+    }
+ }
  const n=++f.serial;
  const west=Math.floor((x-r)/CREW_CELL),east=Math.floor((x+r)/CREW_CELL);
  const north=Math.floor((z-r)/CREW_CELL),south=Math.floor((z+r)/CREW_CELL);
@@ -17,7 +23,7 @@ function crewWingTop(q,x,z,r=3.712){
        s.seen=n;
        if(!crewWithin(s,x,z,r))continue;
        const h=crewStratum(s,x,z)+r*Math.sqrt(s.gx*s.gx+s.gz*s.gz);
-       top=Math.max(top,h);
+       top=Math.max(top,h,s.sky||-100);
     }
  }
  return top;

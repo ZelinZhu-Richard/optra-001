@@ -21,7 +21,8 @@ The last command exits successfully if the rebuilt game and the published file a
 | `node --test test/crew-beasts.mjs test/crew-foldsmith.mjs test/crew-ninth.mjs test/crew-lessons.mjs` | Checks the eight weapons, both skies, all benches, co-op attacks, earned abilities, finale cameras and practice. |
 | `npm run test:post` | Plays all eight film challenges and verifies handoffs, cameras, score and movie timing. |
 | `npm run test:sound` | Flies the sea passage both ways, changes pilots and checks the camera against the live skeleton. |
-| `npm run test:folio` | Checks page motion, redirects, print data, save isolation and all eight miniature scenes on a real terrain grid. |
+| `npm run test:pleat` | Checks the folding streets, requests, glider powers, saves, camera, combat and both rescues. |
+| `npm run test:folio` | Checks page motion, redirects, print data, save isolation and all nine miniature scenes on a real terrain grid. |
 | `npm run test:crew` | Verifies melee contacts, projectile guard timing, poses, switching, all lesson goals and story clears. Runs a further 365 seeded fights. |
 | `npm run test:ticket` | Compares contact against the full island, visits every master frame in shuffled order and solves missed attacks on 104 branches. Checks exact reloads and malformed data. |
 | `npm run test:lantern` | Tests couplings, contact triangles, 749 boarding positions, rescues, the fan, charge windows, ticket rejection and exact reloads. Rides a complete lap on each of 365 forecasts and walks all nine roofs. |
@@ -77,6 +78,17 @@ Run `node --test test/quality.mjs test/sightlines.mjs test/crew-clock.mjs`.
 * Simulate absent, late and invalid GPU samples. Check recovery under load and guard against repeated changes in resolution.
 
 In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf Beach view fell from about 922,000 submitted triangles in 3.3.0 to 682,000 in 3.3.1, including shadows. The display stayed near 4 fps during that comparison. These figures describe the measured scene and browser. Check frame delivery on the target device separately.
+
+## The Folding Harbour
+
+1. Try **World atlas → Pleat** from the title and a paused journey. Check **The Foldsmith** on the same page. From Starling Sound, steer toward Pleat and switch back to the coast before committing. Visit the harbour by air from each side. Check the other shore and your previous island route on return.
+2. Start on `#pleat`. Walk across a seam during a fold, climb a moving building, glide from the crest and swim underneath. Open the chart halfway through a fold and mark a different district. Check the four saved positions after leaving.
+3. Finish all four requests in different orders. Retry a missed ribbon, wait for the gold cue while Garnet is attacking, listen to a tune twice and leave a shadow. Collect each wing at its own stall. Rotate and close a preview, then change wings in the field. Check that the clock and party health stay fixed while the workshop is open.
+4. At the compass, free the eight cables. Try a normal weapon, a leap with an early strike, a gold strike and a perfect dodge. Test skip and reduced motion. In portrait, fold the south district before the opening and keep the dialogue on screen through a full breathing cycle.
+5. Follow the pearl marks to all four streets. Call Lumi again, then return home. Try Springfold with a switch in midair. In the Atlas, save plate IX and open the original PNG in another profile. The ornament should survive while the second profile keeps its own records.
+
+In the built-in browser, a development harness ran a continuous trip from a blank harbour through the four tasks, collections, rescue, return to Bellwater and a fresh read of the serialized save. It dispatched keyboard events, synthetic touch pointers and simulated controller frames. The standalone suites also check the four gifts separately, the cable solver, animation, prop visibility and the folded camera paths. Physical phones and controllers still need a hardware pass.
+
 
 ## The Foldsmith
 
@@ -137,7 +149,7 @@ The 3.7 browser checks used a keyboard and pointer. The touch layout was preview
 
 ## The Living Atlas
 
-Run `npm run test:folio` for the book checks. The CPU harness poses all eight scenes at eight angles in each of four layouts, including all instances of the birthday cards. It checks two-sided print selection, bounded texture lifetime, resource disposal, train coupling at 1,441 positions and continuity after the double lap. File tests cover motion preferences, the title actions, journal destinations and invalid packets.
+Run `npm run test:folio` for the book checks. The CPU harness poses all nine scenes at eight angles in each of four layouts, including all instances of the birthday cards. It checks two-sided print selection, bounded texture lifetime, resource disposal, train coupling at 1,441 positions and continuity after the double lap. File tests cover motion preferences, the title actions, journal destinations and invalid packets.
 
 In a browser, open **World atlas** and change destinations during a turn. Inspect a model, rotate it, stop the clock and save a postcard. Drop the PNG on the title screen. Check the time and angle before playing. Inspect the same link in a clean profile. The ornaments should travel but the local journey, city and quest status should stay intact. In the island journal, mark the ferry, return to play and reload. Check the compass and the original adventure slot.
 

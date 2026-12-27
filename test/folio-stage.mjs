@@ -22,7 +22,7 @@ const source=[
       '73_ravel_face','73_ravel_wakes','58_folio_motion','58_folio_card',
       '74_folio_binding','74_folio_stage','74_folio_desk','74_folio_cutouts',
       '74_folio_quire','74_folio_bellwater','74_folio_octavo','74_folio_train',
-      '74_folio_tide','74_folio_strip','74_folio_needle','74_folio_sound'].map(read),
+      '74_folio_tide','74_folio_strip','74_folio_needle','74_folio_sound','74_folio_pleat'].map(read),
   'function folioPrint(i){const t=new THREE.Texture();t.page=i;return t;}'
 ].join('\n');
 const C=rigBoot({source,terrain:boot(),exports:['folioStage','folioState','folioStep','folioLift',
@@ -30,7 +30,7 @@ const C=rigBoot({source,terrain:boot(),exports:['folioStage','folioState','folio
   'folioFoldPoint','FOLIO_LEAVES','TURN_SPAN','TURN_LENGTH','folioRail','lineSkeleton','lineLength','linePose']});
 const T=C.THREE;
 const near=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' ≠ '+b);
-test('Eight plates share a single board and spring from the page',()=>{
+test('Nine plates share a single board and spring from the page',()=>{
  const v=C.folioStage();
  for(let page=0;page<C.FOLIO_LEAVES;page++){
    C.folioAssembly(v,page);C.folioLift(v,.02,0,false);
@@ -188,4 +188,46 @@ test('Both Piper miniatures carry a rider through a full turn without leaving th
     }
  }
  C.folioDispose(v);
+});
+
+test('Pleat keeps all sixteen hinges joined and its final miniature separate from the rescue rig',()=>{
+ const full=C.crewTailor('mother-of-pearl',C.crewLumiPattern,0xc4e9ff);
+ const v=C.folioStage(),s=C.folioState(8);
+ const stock=full.mesh.geometry;
+ let released=0;stock.addEventListener('dispose',()=>released++);
+ v.data={lamps:15,mother:true,reply:true};
+ s.open=1;C.folioAssembly(v,8);
+ let miniature;
+ v.mount.traverse(o=>{if(o.name==='mother-of-pearl')miniature=o;});
+ assert.ok(miniature&&miniature.isSkinnedMesh&&miniature.geometry!==stock);
+ const spokes=v.lifts[0].node.children.filter(g=>g.isGroup);
+ assert.equal(spokes.length,4);
+ const slots=[[390,720,65,327],[1412,663,69,212],[2440,1440,40,45]];
+ let seams=0;
+ for(let j=0;j<96;j++){
+    s.time=j*.189;s.yaw=j*2*Math.PI/96;
+    C.folioLift(v,s.time,1,false);v.sc.updateMatrixWorld(true);
+    for(const group of spokes){
+       const [port,...pieces]=group.children;
+       const leaves=pieces.slice(0,4);
+       let x=.712,y=.262;
+       const width=Math.abs(leaves[0].position.x-x)*2/Math.cos(leaves[0].rotation.z);
+       for(const leaf of leaves){
+          const {position,rotation}=leaf;
+          const dx=width*.5*Math.cos(rotation.z),dy=width*.5*Math.sin(rotation.z);
+          near(position.x-dx,x);near(position.y-dy,y);
+          x+=dx*2;y+=dy*2;seams++;
+       }
+       near(y,.262);near(x,port.position.x-(width>.4?.717:.458));
+    }
+    const [w,h,top,bottom]=slots[j%3];
+    const slot={width:w-39,height:h-top-bottom,y:top};
+    C.folioCamera(v,s,w,h,slot,false);
+    const {low,high,tri,count}=limits(v.mount,v.cam);
+    assert.ok(low.x>=-slot.width/w&&high.x<=slot.width/w);
+    assert.ok(low.y>=2*bottom/h-1&&high.y<=1-2*top/h);
+    assert.ok(tri<59000&&count<=42);
+ }
+ assert.equal(seams,1536);
+ C.folioDispose(v);assert.equal(released,0);C.crewDropRig(full);
 });

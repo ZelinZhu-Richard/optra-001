@@ -11,16 +11,17 @@ function menu(book,device=0){
     q:null,view:{field:C.crewCourt(23.7)},trialArms:[...book.arms,...book.otherArms],manual:0};
  const deps={...C,crewResetHUD(){},crewReadyPortrait(){},muted:true,padUI:device===1,touchUI:device===2,companyDesk:d,mode:'company',
     crewChime:(key,i)=>assert.ok(Number.isInteger(i)&&i>=0&&i<4),
+    crewUnpause:d=>{d.part='play';d.suspended=false;},
     crewStore:d=>{d.saved=C.crewReadRecord(JSON.parse(JSON.stringify(d.book)));},
     crewChange:(d,part)=>{d.part=part;}};
  const city=src('86_company_city'),buttons=src('86_company_buttons');
  const keys=src('83_company_hud');
- const code=['83_company_art','83_company_airmail','83_company_airpost','86_company_air','83_company_skylark','83_company_aster','83_company_archive','83_company_saddle','83_company_thread','86_company_thread','83_company_menu','83_company_guide','83_company_mail'].map(src)
+ const code=['83_company_art','83_company_gliders','86_company_gliders','83_company_airmail','83_company_airpost','86_company_air','83_company_skylark','83_company_aster','83_company_archive','83_company_saddle','83_company_thread','86_company_thread','83_company_menu','83_company_guide','83_company_mail'].map(src)
     .concat(keys.slice(0,keys.indexOf('function crewInstallHUD(')),city.slice(city.indexOf('function crewPortCommand('),city.indexOf('addEventListener(')),
        city.slice(city.indexOf('function crewRefit('),city.indexOf('function crewPortLaundry(')),
        buttons.slice(0,buttons.indexOf("$('crPage').addEventListener("))).join('\n');
  const api=new Function(...Object.keys(deps),'"use strict";\n'+code+
-    '\nreturn {air:crewAirSheet,airClose:crewAirClose,do:crewCommand,pair:crewThreadCard,start:crewThreadCast,read:crewThreadKeys,finish:crewThreadResult,ride:crewSaddleCard,arts:crewSaddleArsenal,hub:crewHubCard,intro:crewIntroCard,rest:crewRestCard,ward:crewRosterCard,guide:crewGuideCard,book:crewPagesCard,result:crewResultCard,mail:crewMailCard,practice:crewPracticeCard};')(...Object.values(deps));
+    '\nreturn {air:crewAirSheet,airClose:crewAirClose,do:crewCommand,pair:crewThreadCard,start:crewThreadCast,read:crewThreadKeys,finish:crewThreadResult,ride:crewSaddleCard,arts:crewSaddleArsenal,hub:crewHubCard,intro:crewIntroCard,rest:crewRestCard,gliders:crewGliderCard,ward:crewRosterCard,guide:crewGuideCard,book:crewPagesCard,result:crewResultCard,mail:crewMailCard,practice:crewPracticeCard};')(...Object.values(deps));
  return {d,api};
 }
 test('the wardrobe, move guide and partner page name all eight couriers on each control scheme',()=>{
@@ -253,4 +254,44 @@ test('a preview at the pier can be rotated and discarded without painting the st
  assert.equal(d.view.samplePaint,null);
  assert.equal(d.airShow.book.air.paint,0);
  assert.equal(d.book.air.paint,0);
+});
+
+test('a party can refit an owned canopy on either control surface, but a distant workshop keeps its stock',()=>{
+ for(const device of [0,1,2]){
+    const {d,api}=menu(C.crewReadRecord({port:{visited:true},pleat:{lit:15,gliders:9,wing:4}}),device);
+    d.age=0;d.q=C.crewPortBegin(d.book);d.part='rest';d.suspended=true;
+    assert.match(api.rest(d),/data-cr="gliders"/);
+    api.do('gliders');
+    assert.equal(d.part,'gliders');assert.equal(d.workbench.key,4);
+    assert.ok(api.gliders(d).includes(['Space','>A<','Jump'][device]));
+    api.do('pattern-2');
+    assert.match(api.gliders(d),/striped awning/);
+    api.do('wingfit');assert.equal(d.part,'gliders');
+    assert.equal(d.book.pleat.wing,4);
+    api.do('pattern-1');
+    assert.match(api.gliders(d),/Equip glider/);
+    api.do('wingflip');assert.ok(d.workbench.tilt<0);
+    api.do('wingfit');
+    assert.equal(d.part,'play');
+    assert.equal(d.saved.pleat.wing,1);
+    assert.equal(d.saved.pleat.gliders,9);
+ }
+});
+
+test('the controls follow the equipped wing, current street and unlocked midair prompt',()=>{
+ for(const device of [0,1,2]){
+    const book=C.crewReadRecord({pleat:{lit:15,gliders:15,wing:3,rounds:[{best:4701,flags:7,clears:1}]}});
+    const {d,api}=menu(book,device);
+    d.q={pleat:{}};
+    const visit=api.guide(d);
+    for(const part of ['Rain garden','Fold the street','Open the harbour chart'])assert.ok(visit.includes(part));
+    assert.ok(!visit.includes('Air LS')&&!visit.includes('Call Aster after the rescue'));
+    if(device===1)assert.ok(visit.includes('LT + LS')&&!visit.includes('LT + A'));
+    d.q={port:{}};
+    const port=api.guide(d);
+    if(device===1)assert.ok(port.includes('Air LS')&&port.includes('LT + A'));
+    assert.ok(port.includes('Rain garden')&&!port.includes('Fold the street'));
+    d.q={lab:true};
+    assert.ok(!api.guide(d).includes('Rain garden'));
+ }
 });

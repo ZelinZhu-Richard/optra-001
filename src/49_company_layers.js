@@ -14,7 +14,7 @@ function crewLayers(radius=386,sea=0){
  f.floor=(x,z,limit=Infinity)=>crewSurface(f,x,z,limit);
  f.slide=(q,a,x,z)=>crewStreetMove(f,q,a,x,z);
  f.ground=(q,a,rising)=>crewStreetGround(f,q,a,rising);
- f.clip=(from,to,size=0,skip=-1)=>crewClip(f,from,to,size,skip);
+ f.clip=(from,to,size=0,skip=-1,lens=false)=>crewClip(f,from,to,size,skip,lens);
  return f;
 }
 function crewIndexLayer(f,s,add){
@@ -93,6 +93,9 @@ function crewShiftDeck(f,s,x,y,z){
  if(planar)crewIndexLayer(f,s,true);
 }
 function crewWithin(s,x,z,margin=0){
+ // Adjacent leaves rotate about the same crease. Their centre and
+ // half-span are rounded separately in world space.
+ if(s.hinge!=null&&margin===0)margin=.0000001;
  const dx=x-s.x,dz=z-s.z;
  if(s.off||Math.abs(dx)>s.w+margin||Math.abs(dz)>s.h+margin)return false;
  for(const e of s.edges)if(e.nx*dx+e.nz*dz>e.d+margin)return false;
@@ -111,7 +114,7 @@ function crewSurface(f,x,z,limit=Infinity){
    lid and underside. The first time of entry is shared by the chase
    camera, arrows and enemy sight. The spatial hash can return the
    same pier from different cells. Visit it once per segment. */
-function crewClip(f,a,b,r=0,skip=-1){
+function crewClip(f,a,b,r=0,skip=-1,lens=false){
  let nearest=1;
  const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;
  const startX=Math.floor(Math.min(a.x,b.x)/CREW_CELL),startZ=Math.floor(Math.min(a.z,b.z)/CREW_CELL);
@@ -124,6 +127,9 @@ function crewClip(f,a,b,r=0,skip=-1){
     check:for(const s of arr){
        if(s.seen===visit||s.off||s.id===skip||s.pass)continue;
        s.seen=visit;
+       // A slim trunk across the chase camera dissolves around the
+       // courier in the stone shader. It still stops bodies and shots.
+       if(lens&&s.kind==='trunk'&&s.w<.639)continue;
        const ux=a.x-s.x,uz=a.z-s.z;
        if(ux>s.w+r&&ux+dx>s.w+r||ux< -s.w-r&&ux+dx< -s.w-r||
           uz>s.h+r&&uz+dz>s.h+r||uz< -s.h-r&&uz+dz< -s.h-r)continue;

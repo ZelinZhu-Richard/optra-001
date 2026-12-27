@@ -69,6 +69,7 @@ function crewSoundScene(v){
     if(b.kind==='tree')crewSoundTree(S,b,close);
  }
  for(const [k,S] of sectors)crewTownMesh(v,S,'Islands '+k);
+ if(f.pleat)crewPleatDraw(v);
 }
 function crewSoundFigures(v,q){
  const pool=v.soundSea.rays;
@@ -91,8 +92,10 @@ function crewSoundFigures(v,q){
  }
 }
 function crewSoundLife(v,q){
- crewSoundFigures(v,q);
- const a=crewLead(q),p=q.pod,sky=v.sky,s=v.soundSea;
+ if(v.pleat){crewPleatPose(v,q.clock*CREW_DT);crewPleatLife(v,q);}
+ if(q.pod)crewSoundFigures(v,q);
+ else for(const r of v.soundSea.rays)if(r)r.mesh.visible=false;
+ const a=crewLead(q),p=q.pod||q.pleat.voyage,sky=v.sky,s=v.soundSea;
  const dir=sky.direction.value,night=q.climate.night;
  const rose=ss(181,646,Math.abs(a.x)),heat=ss(-700,700,a.x);
  const t=q.t*CREW_DT;

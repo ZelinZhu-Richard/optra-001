@@ -3926,6 +3926,9 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 #company.crTouch #crActions [data-move=aim]{right:calc(var(--padX) + 141px)}
 #company.crTouch #crActions [data-move=aim] small,#company.crTouch #crActions [data-move=lock] small{display:none}
 #company.crTouch #crActions button small{left:50%;transform:translateX(-50%);white-space:nowrap;width:max-content;max-width:153%;pointer-events:none}
+#company.crTouch:where(:not(.crFlying,.crThread,.crPost)) #crActions [data-move=skill] small{
+ left:auto;right:-7%;transform:none;min-width:114%;max-width:none;text-align:center
+}
 #company.crTouch #crMove{opacity:calc(1 - var(--cut))}
 @media(max-width:860px),(max-height:610px){
  #company #crArea{--cs:clamp(32px,min(5.46vw,7.54vh),43px);--ab:clamp(39px,6.04vw,53px);--padX:max(12px,env(safe-area-inset-right));--padY:max(10px,env(safe-area-inset-top))}
@@ -4722,9 +4725,17 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  #company.crThread.crLocal #crSquad{top:63px;gap:4px}
 }
 
-@media(max-width:560px){
- #foNav{grid-template-columns:.88fr 1.47fr 1.12fr .91fr .86fr 1fr .81fr .89fr;grid-auto-flow:row}
- #foNav button{min-width:0;padding:0 1px;font-size:clamp(9px,2.52vw,13px);line-height:1.12;white-space:normal}
+@media(max-width:960px){
+ #foNav{grid-template-columns:.86fr 1.52fr 1.19fr .88fr .88fr 1.09fr .73fr .83fr .83fr;grid-auto-flow:row}
+ #foNav button{min-width:0;padding:0 2px;font-size:clamp(10px,2.16vw,13px);line-height:1.12;white-space:normal}
+}
+@media(max-width:478px){
+ #foNav{grid-template-columns:repeat(20,1fr);padding-top:3px}
+ #foNav button{grid-column:span 4;height:clamp(29px,4.7vh,43px);font-size:clamp(11px,2.82vw,13px)}
+ #foNav button:nth-child(n+6){grid-column:span 5}
+ #foNav button[aria-current]{background:#ffe4a70e}
+ #foNav button[aria-current]:before{top:0}
+ #foNav button[aria-current]:after{top:-2px}
 }
 
 /* Skylark. Leave the central approach and both hands free. */
@@ -5340,4 +5351,234 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 #company .crLessons .crTryFolds svg{width:18px;height:18px}
 @media (min-width:591px){
  #company #crArea.crFoldClass #crPrompt{bottom:auto;top:clamp(15px,3.8vh,55px);max-width:40vw}
+}
+
+/* A moving sea chart for Pleat */
+#company .crHarbourCall{display:flex;align-items:center;justify-content:center;gap:9px;min-height:39px;border:1px solid #ffd67e70;border-radius:4px;background:#09263ab5;color:#ffdf93;font:650 14px Body;width:100%;margin-top:7px}
+#company .crHarbourCall svg{width:21px;height:21px}
+#company.crOversea #crActions [data-move=skill]{--hue:#85f3dd}
+#company.crOversea.crTouch #crActions [data-move=skill] small{display:block;color:#b8fff7;font-size:11px}
+#company.crPleat #crActions [data-move=use]:not([hidden]){inset:auto auto clamp(88px,17%,138px) 50%;padding:8px 16px;gap:8px}
+#company.crPleat #crActions [data-move=use] small{font-size:14px}
+#company.crPleat.crTouch #crActions [data-move=use]:not([hidden]){bottom:35%;padding:9px 12px}
+#company .crFolio.crHarbour{width:min(580px,95vw);padding:clamp(14px,2.6vh,30px) clamp(10px,3vw,28px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff3d7;background:linear-gradient(155deg,#112c3ee6,#061829f5);border:1px solid #ecce8a5c;box-shadow:0 20px 70px #00182752;border-radius:6px}
+#company .crHarbour>*{flex-shrink:0}
+#company .crHarbour h2{font:600 clamp(36px,6vh,64px)/1 Deck,serif;margin:0}
+#company .crHarbour p{margin:0;color:#ffe5b8;font:500 16px/1.28 Body}
+#company .crHarbour .crHarbourTip{margin:5px 0 7px;font:500 14px/1.4 Body;color:#c4dce1;max-width:43ch}
+#company .crHarbourGrid{display:grid;grid-template-columns:1.16fr 1fr;align-items:center;width:100%;gap:16px}
+#company .crHarbourGrid svg{width:100%;height:auto;max-height:calc(25vh + 65px)}
+#company .crCompass{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+#company .crCompass button,#company .crCompass span{padding:7px 9px;color:#b5faf2;font:650 13px/1.14 Body}
+#company .crCompass button{border:1px solid #97ffe84a;background:#04263891;border-radius:3px}
+#company .crCompass button:hover,#company .crCompass button[aria-pressed=true]{border-color:#f3ca77bc;color:#ffdf8d}
+#company .crCompass:has(button,span) svg{max-height:clamp(115px,30vh,225px)}
+#company .crPiers{display:grid;gap:5px}
+#company .crPiers button{display:flex;align-items:center;justify-content:start;gap:12px;border-bottom:1px solid #ffe6ac29;border-radius:2px;font:650 15px Body;padding:8px 5px;color:#fff0d4;text-align:left}
+#company .crPiers em{font:600 21px Deck,serif;width:1.22em;text-align:center}
+#company .crPiers small{font:500 13px Body;color:#bfd8df;display:block;margin-top:2px}
+#company .crPiers .crSelected,#company .crPiers button:hover,#company .crHarbourCall:hover{background:#fdd78727}
+#company .crHarbour .crAway{display:flex;align-items:center;justify-content:center;gap:7px 18px;flex-wrap:wrap;padding-top:3px}
+#company .crHarbour .crAway button{display:flex;align-items:center;gap:6px;font:600 14px Body;color:#f6e4bf;min-height:31px}
+#company .crHarbour .crAway button:hover{color:white;text-decoration:underline}
+#company .crHarbour .crAway svg{width:18px;height:18px}
+@media(max-width:540px){
+ #company .crHarbourGrid{grid-template-columns:.94fr 1.06fr;gap:3px}
+ #company .crPiers button{font-size:13.3px;gap:4px;padding:5px 2px}
+ #company .crPiers em{font-size:16px}
+ #company .crCompass button,#company .crCompass span{font-size:11.7px;padding:7px 5px}
+ #company .crPiers small{font-size:11.6px}
+ #company .crHarbour .crAway{column-gap:11px}
+ #company .crHarbour .crAway button{font-size:13px}
+ #company .crHarbour p{font-size:14px}
+ #company.crPleat.crTouch #crActions [data-move=use]:not([hidden]){bottom:max(37%,calc(41px + 4.064*var(--ab)));max-width:calc(100vw - 99px)}
+}
+@media(max-height:440px) and (min-width:608px){
+ #company .crFolio.crHarbour{width:min(850px,95vw);display:grid;grid-template-columns:1fr 1fr;gap:5px 20px;padding:10px 20px}
+ #company .crHarbourGrid{grid-column:1;grid-row:1/7}
+ #company .crHarbour .crAway{grid-column:1/3}
+ #company .crPiers button{font-size:13px;gap:5px}
+ #company.crPleat .crHarbourTip{font-size:12px}
+ #company .crHarbourGrid svg{max-height:66vh}
+ #company .crCompass:has(button,span) svg{max-height:54vh}
+ #company .crPiers button{padding:4px 0}
+ #company .crPiers small{font-size:11.6px}
+}
+
+#company.crPleat.crKiteRide #crArea :is(#crActions,#crSquad,#crHelp,#crPrompt,#crSub,#crMap){display:none}
+#company.crPleat.crKiteRide #crArea #crPause{opacity:.9;pointer-events:auto}
+
+
+#company.crPleat.crSaltGarden #crArea :is(#crSub,#crSquad,#crPrompt,#crHelp){display:none}
+#company.crPleat.crSaltGarden #crActions button:not([data-move=use],[data-move=jump]){display:none!important}
+#company.crPleat.crSaltGarden #crActions [data-move=use]:not([hidden]){inset:auto var(--padX) clamp(58px,12vh,119px) auto;transform:none;padding:8px 11px}
+#company.crPleat.crSaltGarden.crTouch #crActions [data-move=use]:not([hidden]){bottom:clamp(108px,27vh,251px)}
+#company.crPleat.crSaltGarden #crArea #crPause{opacity:.93;pointer-events:auto}
+
+
+/* The courier's feet mark the jump point on a moving seam. Put
+   the folding action on the thumb side, above the view controls. */
+@media(max-width:505px) and (min-height:535px){
+ #company.crPleat.crTouch:where(:not(.crSaltGarden,.crRedWharf,.crSwimming)) #crActions [data-move=use]:not([hidden]){
+    position:fixed;inset:auto var(--padX) calc(var(--ab)*3.623 + max(66px,env(safe-area-inset-bottom) + 44px) + 45px) auto;
+    transform:none;max-width:43vw;padding:9px 10px;min-height:43px;gap:6px
+ }
+ #company.crPleat.crTouch:where(:not(.crSaltGarden,.crRedWharf,.crSwimming)) #crActions [data-move=use] small{font-size:13px}
+}
+@media(max-width:505px) and (min-height:535px) and (max-height:674px){
+ #company.crPleat.crTouch #crArea{--ab:clamp(39px,min(11.88vw,7.1vh),49px);--cs:32px}
+ #company.crPleat.crTouch #crSquad{top:calc(var(--padY) + 42px);gap:5px}
+}
+@media(max-height:517px){
+ #company.crPleat.crSaltGarden.crTouch #crActions [data-move=use]:not([hidden]){inset:auto clamp(10px,3vw,35px) 10% auto;padding:7px 11px}
+ #company.crPleat.crSaltGarden.crTouch #crActions [data-move=jump]{position:fixed;inset:auto clamp(16px,4vw,47px) 29% auto}
+}
+
+
+#company.crPleat.crRedWharf #crActions [data-move=fly]{display:none}
+#company.crPleat.crRedWharf #crActions [data-move=use]:not([hidden]){
+ background:#44241bf2;border-color:#ffda75;color:#fff4c5;
+ box-shadow:0 0 0 3px #ffb5453f,0 4px 13px #08142082
+}
+#company.crPleat.crRedWharf #crArea:has([data-move=use]:not([hidden])) #crPrompt{display:none}
+@media (max-height:475px) {
+ #company.crPleat.crRedWharf.crTouch #crActions [data-move=use]:not([hidden]){bottom:17%;max-width:40vw}
+}
+
+@media (min-height:535px) and (max-aspect-ratio:4/5) {
+ #company.crPleat.crRedWharf.crTouch #crActions [data-move=use]:not([hidden]){
+    position:fixed;inset:auto var(--padX) calc(var(--ab)*3.623 + max(66px,env(safe-area-inset-bottom) + 44px) + 48px) auto;
+    transform:none;gap:5px;padding:9px 8px;min-height:43px
+ }
+ #company.crPleat.crRedWharf.crTouch #crActions [data-move=use] small{font-size:12.5px}
+}
+
+#company.crPleat.crLastMooring:not(.crTouch) #crActions [data-move=use]:not([hidden]){
+ position:fixed;inset:auto auto clamp(108px,23vh,215px) var(--padX);transform:none;
+}
+@media (max-width:610px){
+ #company.crPleat.crLastMooring:not(.crTouch) #crActions [data-move=use]:not([hidden]){
+    position:fixed;inset:34% auto auto var(--padX);transform:none;padding:6px 7px;
+ }
+}
+
+/* A swimmer has a jump, a way home and the party's travel arts. */
+#company.crPleat.crSwimming #crActions [data-move]:is([data-move=cut],[data-move=heavy],[data-move=skill],[data-move=chorus],[data-move=burst],[data-move=evade],[data-move=aim],[data-move=lock]){display:none}
+#company.crPleat.crSwimming.crTouch #crActions [data-move=use]:not([hidden]){position:absolute;inset:auto 0 4% auto;transform:none;padding:10px 14px;min-height:43px}
+#company.crPleat.crSwimming.crTouch #crActions [data-move=ride]{right:45%;bottom:49%}
+#company.crPleat.crSwimming.crTouch #crActions [data-move=jump]{bottom:49%}
+@media(min-width:760px) and (min-height:441px) and (max-height:654px){
+ #company .crFolio.crHarbour{width:min(887px,96vw);display:grid;grid-template-columns:1.2fr 1fr;gap:7px 20px;padding:20px 24px}
+ #company .crHarbourGrid{grid-column:1;grid-row:1/7}
+ #company .crHarbour .crAway{grid-column:1/3}
+ #company .crPiers button{padding:7px 3px}
+ #company .crPiers small{font-size:12.67px}
+}
+@media(min-width:608px) and (max-height:400px){
+ #company .crHarbour .crAway{gap:3px 12px}
+ #company .crHarbour .crAway button{font-size:12px}
+ #company .crHarbour .crMain{min-height:34px;height:40px}
+ #company .crFolio.crHarbour{gap:4px 16px}
+ #company .crHarbour p{font-size:13px}
+ #company .crHarbour h2{font-size:31px}
+}
+
+/* Pleat's workshop */
+#company[data-part=gliders] #crShade{background:linear-gradient(100deg,transparent 46%,#04142273 70%,#081523bd)}
+#company[data-part=gliders] #crPage{overflow:hidden;padding:var(--crT) var(--crL) var(--crB)}
+.crWings{display:grid;grid-template-columns:minmax(0,1fr) clamp(303px,36vw,512px);height:100%;min-height:0;gap:min(3vw,56px)}
+.crWingHero{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0}
+.crWingHero header,.crWingTurn{display:flex;align-items:center;gap:17px}
+.crWingHero header small{font-size:13px;color:#cee1de;letter-spacing:.042em}
+.crWingTurn{gap:9px;justify-content:center;padding:5px}
+#company .crWingTurn button{background:#102539b5;border-radius:200px;border:1px solid #d4f1fc53;color:#f2ebd6;min-height:43px;min-width:43px;font-size:13px}
+#company .crWingTurn button:nth-child(2){padding:0 19px}
+#company .crWingTurn button:hover{border-color:var(--paint);color:var(--paint)}
+#company .crWingTurn svg{width:17px;height:17px}
+.crWingBook{display:flex;flex-direction:column;gap:clamp(14px,3vh,29px);justify-content:safe center;overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c1dddc70 transparent;touch-action:pan-y;padding:7px clamp(10px,1.64vw,33px)}
+.crWingBook>*{flex:none}
+.crWingBook .crCap{letter-spacing:.164em;color:var(--paint)}
+.crWingRow{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(6px,.82vw,14px)}
+#company .crWingRow button{min-width:0;aspect-ratio:1.095;position:relative;border:1px solid #e9f6fa43;border-radius:12% 12% 32% 32%;background:#e8f9ff09;color:var(--tint)}
+#company .crWingRow button.crUnmade svg{opacity:.565}
+#company .crWingRow svg{width:81%;height:auto;stroke-width:1.996}
+#company .crWingRow button.crSelected,#company .crWingRow button:hover{border-color:currentColor;background:#9eccff21}
+#company .crWingRow button.crSelected svg{opacity:1}
+.crWingRow i{position:absolute;bottom:-.54em;font-size:13px;color:#ffe2a0;text-shadow:0 1px 6px #041329}
+.crWingBook h2{margin:0;font:600 clamp(34px,min(5.21vw,8.24vh),72px)/1 Deck,Georgia,serif;letter-spacing:-.031em}
+.crWingInfo>small{display:block;color:var(--paint);font-size:clamp(11px,1.1vw,14px);text-transform:uppercase;letter-spacing:.174em;margin:.61em 0 0}
+.crWingInfo blockquote{font:italic clamp(16px,1.54vw,24px)/1.37 Deck,Georgia,serif;color:#ffe5b8;margin:clamp(11px,2vh,27px) 0;padding:0;min-height:2.74em}
+.crWingInfo strong{display:flex;align-items:center;gap:10px;font-size:clamp(16px,1.56vw,21px);color:var(--paint);padding-top:clamp(12px,2.1vh,24px);border-top:var(--crRule)}
+.crWingInfo strong small{margin-left:auto;font:500 13px/1.2 var(--sans);color:#c3d8df}
+.crWingInfo strong svg,.crWingLock svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.crWingInfo p{margin:.49em 0 0;font:500 clamp(14px,1.25vw,18px)/1.47 var(--sans);color:#e3f0ee}
+.crWingSteps{display:flex;gap:.49em;align-items:center;margin:1em 0 0;font:500 clamp(12px,1.11vw,15px)/1.2 var(--sans);color:#d4e5e7}
+.crWingSteps span{color:#a1c3d8}
+.crWingSteps kbd{font:700 .99em/1.2 var(--sans);display:inline-grid;place-items:center;padding:3px 7px;min-width:25px;color:#fff3de;background:#bdd6ec18;border:1px solid #cee3ec6b;border-bottom-width:2px;border-radius:5px}
+#company .crWingBook .crMain{width:100%}
+.crWingLock{display:flex;align-items:center;padding:9px 12px;gap:13px;color:#f8e4c6;background:#a1b1d218;border-radius:8px;font:500 clamp(13px,1.25vw,16px)/1.36 var(--sans);min-height:51px}
+#company.crVertical[data-part=gliders] #crShade{background:linear-gradient(transparent 25%,#061829c2 57%,#0a1b2de0)}
+.crVertical .crWings{grid-template-columns:1fr;grid-template-rows:minmax(0,41%) minmax(0,1fr);gap:1.3vh}
+.crVertical .crWingBook{gap:clamp(10px,1.92vh,19px);padding:7px max(8px,7vw - 25px);max-width:min(511px,100%);width:100%;margin:0 auto}
+.crVertical .crWingBook h2{font-size:clamp(31px,9vw,49px)}
+.crVertical .crWingInfo>small{margin-top:5px}
+.crVertical .crWingInfo blockquote{font-size:16px;margin:10px 0;min-height:0}
+.crVertical .crWingInfo strong{padding-top:10px}
+.crVertical .crWingInfo p{margin-top:.27em;line-height:1.34}
+.crVertical .crWingSteps{margin-top:.72em}
+.crVertical .crWingTurn{padding:4px}
+#company.crVertical .crWingTurn button{min-height:38px;min-width:38px}
+#company.crVertical .crWingRow button{aspect-ratio:auto;height:clamp(42px,6.56vh,68px)}
+#company.crVertical .crWingRow button svg{width:auto;height:69%}
+@media(max-height:673px){
+ .crWingBook{gap:13px}
+ .crWingInfo blockquote{margin:11px 0;font-size:17px;min-height:0}
+ .crWingSteps{margin-top:9px}
+ .crWingInfo p{line-height:1.36}
+}
+@media(max-height:535px){
+ #company[data-part=gliders] #crPage{padding:max(5px,env(safe-area-inset-top)) max(11px,env(safe-area-inset-right),env(safe-area-inset-left)) max(6px,env(safe-area-inset-bottom))}
+ .crWings{gap:10px;grid-template-columns:minmax(0,1fr) min(49vw,371px)}
+ .crWingBook{gap:10px}
+ .crWingInfo>small{font-size:10px;letter-spacing:.11em;display:inline-block;margin:0 0 0 11px}
+ .crWingInfo blockquote{display:none}
+ .crWingInfo strong{margin-top:9px;padding-top:7px;font-size:15px}
+ .crWingInfo strong svg{width:21px;height:21px}
+ .crWingInfo p{font-size:13px;margin-top:5px}
+ #company .crWingRow button{aspect-ratio:1.48;min-height:39px}
+ #company .crWingBook h2{font-size:28px;display:inline-block}
+ #company .crWingBook .crMain,.crWingLock{min-height:41px;padding-top:5px;padding-bottom:5px}
+ .crWingSteps{font-size:11px}
+ #company .crWingTurn button{min-width:39px;min-height:39px}
+}
+
+#company.crCity.crWingArt:not(.crTouch) #crActions [data-move=use]:not([hidden]){left:var(--padX);bottom:calc(var(--padY) + 99px);transform:none;padding:7px 13px;gap:8px}
+#company.crCity.crWingArt:not(.crTouch) #crActions [data-move=use] small{font-size:14px}
+@media(min-width:685px) and (min-aspect-ratio:13/10){
+ #company.crTouch.crCity.crWingArt #crArea #crActions [data-move=use]:not([hidden]){inset:auto max(21px,env(safe-area-inset-right)) calc(max(16px,env(safe-area-inset-bottom)) + 3.59*var(--ab)) auto;padding:7px 13px;transform:none;min-width:125px;justify-content:center}
+ #company.crTouch.crCity.crWingArt #crArea #crActions [data-move=use] small{font-size:14px}
+}
+@media(max-height:379px){
+ #company.crCity.crWingArt:not(.crTouch) #crActions [data-move=use]:not([hidden]){bottom:calc(var(--padY) + 84px)}
+}
+#company.crPad .crWingTurn button{padding:0 13px}
+#company.crPad .crWingBook .crCap{letter-spacing:.081em}
+@media(max-width:368px){
+ #company.crPad .crWingTurn button{padding:0 9px;font-size:12px;gap:5px}
+ .crWingTurn{gap:6px}
+}
+
+@media(max-height:729px){
+ .crVertical .crWings{grid-template-rows:minmax(0,38%) minmax(0,1fr);gap:6px}
+ .crVertical .crWingInfo blockquote{font-size:14px;line-height:1.21;margin:6px 0}
+ .crVertical .crWingInfo strong{padding-top:7px}
+ .crVertical .crWingInfo p{font-size:13px}
+ .crVertical .crWingInfo h2{font-size:29px}
+ .crVertical .crWingBook{gap:8px;padding-block:5px}
+ .crVertical .crWingInfo>small{letter-spacing:.092em}
+ #company.crVertical .crWingBook .crMain,.crVertical .crWingLock{min-height:44px;padding-block:7px}
+}
+@media(max-height:622px){
+ .crVertical .crWingInfo blockquote{display:none}
+ .crVertical .crWingInfo strong{margin-top:7px}
 }

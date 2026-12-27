@@ -2,7 +2,7 @@
    attached to the nose even while the pilot is looking behind them. */
 const CREW_FLIGHT_NAMES={fly:'Glide',heavy:'Dive',cut:'Fire',jump:'Climb',evade:'Roll',lock:'Follow',aim:'Next target',use:'Reflect',ride:'Flight plan'};
 function crewFlightLabels(q,name){
- if(q.pod){const label={use:'Reply',aim:'Turn back',fly:'Camera',ride:'Flight plan'}[name];if(label)return label;}
+ if(q.pod){const label={skill:q.pod.town?'Coast':'Pleat',use:'Reply',aim:'Turn back',fly:'Camera',ride:'Flight plan'}[name];if(label)return label;}
  const gun=CREW_AIR_GUNS[crewRole(crewLead(q))];
  return name==='skill'?gun.action:name==='burst'?gun.finale:CREW_FLIGHT_NAMES[name]||'';
 }
@@ -20,6 +20,7 @@ function crewWingControls(q,u,mark){
     const p=q.pod;
     buttons.fly.b.hidden=false;
     mark('fly',1,!!p.view);
+    mark('skill',1,true,0,!!p.town);
     mark('aim',1,true);
     mark('use',p.near?1:sat(1-(p.range-28)/43),!!p.near,0,!!(keys&k.use));
     return;

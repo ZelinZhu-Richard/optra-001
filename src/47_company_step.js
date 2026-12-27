@@ -22,6 +22,7 @@ function crewStep(q,input={}){
  if(q.outcome)return false;
  q.real++;
  crewHands(q,input);
+ if(q.pleat?.active?.mode==='haul')return crewWharfFilmTick(q,q.pleat.active);
  if(q.thread)crewThreadSide(q,1,crewThreadPartner,input.partner);
  if(q.halt){q.halt--;return false;}
  if(q.slow>0){
@@ -34,6 +35,8 @@ function crewStep(q,input={}){
  crewBuffer(q);
  crewTickDown(q);
  if(q.field.before)q.field.before(q);
+ if(q.pleat?.arrival){crewPleatLower(q,q.pleat);return true;}
+ if(q.pleat&&crewPleatDirected(q))return true;
  if(crewAirborne(q))return true;
  if(q.thread)crewThreadTurnBoth(q);
  else{
@@ -41,6 +44,7 @@ function crewStep(q,input={}){
     for(const a of q.roster)if(a.fade||a.stay||a===crewLead(q))crewHeroStep(q,a);
  }
  for(const o of q.foes)crewFoeStep(q,o);
+ if(q.pleat?.active?.i===4)crewLumiSim(q,q.pleat.active);
  crewContacts(q);
  if(q.thread)crewThreadSolid(q);
  for(const a of q.roster)if(a.action&&a.fade){
@@ -52,6 +56,7 @@ function crewStep(q,input={}){
  if(q.kite)crewKiteBeat(q);
  if(q.beasts?.length)crewBeastTick(q);
  if(q.ninth)crewNinthTick(q);
+ if(q.glider||q.gliderHold||q.gliderUsed)crewGliderStep(q);
  crewFieldStep(q);
  if(q.thread)crewThreadBeat(q);
  for(const o of q.foes)crewFoeFire(q,o);
@@ -59,6 +64,7 @@ function crewStep(q,input={}){
  if(q.spare)crewSpareTick(q);
  if(q.stag)crewStagAfter(q);
  if(q.field.after)q.field.after(q);
+ if(q.book?.pleat?.clear&&(q.port||q.carbon))crewSpringAfter(q);
  if(!q.outcome&&q.stage==='fight'&&q.foes.length&&q.foes.every(b=>b.hp<=0||b.statue)){
     q.outcome='won';crewClear(q);crewEvent(q,'win',crewLead(q));
  }

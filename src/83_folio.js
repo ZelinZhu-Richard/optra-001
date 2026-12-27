@@ -1,6 +1,6 @@
 /* The plates are a directory of the same world and its surviving mail.
    Reading a plate never opens a chapter or claims a save slot. */
-const FOLIO_TABS=['Quire','Bellwater','Archive','Sky train','Tide Post','Ribbon','Kites','Flight'];
+const FOLIO_TABS=['Quire','Bellwater','Archive','Sky train','Tide Post','Ribbon','Kites','Flight','Pleat'];
 function folioStory(page,record,crew){
  const go=record?'Continue adventure':'Start adventure',lit=!!record?.S?.done;
  const p=crew.port,mailed=p.archive?.clears;
@@ -23,6 +23,11 @@ function folioStory(page,record,crew){
      'Play with an ally','Local co-op'];
    case 7:return ['Flight & song','Fly from Bellwater to Mount Quire. Answer a call from the sky rays and they’ll show you the way.',
      'Fly the Sound','Visit the Hangar'];
+   case 8:return ['The folding harbour',crew.pleat?.lit===15?
+     crew.pleat.reply?'Visit the lamps again. Race the kite, try for gold or collect the four gliders.':
+     'Ring the bell on the compass. Swim beneath a folded street to find a promise in a pearl.':
+     'Fold a street to cross the harbour. Help four little lamps and collect a new glider at each market.',
+     crew.pleat?.visited?'Return to Pleat':'Fly to Pleat','The Foldsmith'];
  }
 }
 function folioPageText(d){

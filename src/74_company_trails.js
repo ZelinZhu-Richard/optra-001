@@ -4,7 +4,7 @@
 function crewBindFX(v,q){
  const fx=v.fx||crewPaintFX(v);
  if(fx.q&&fx.q!==q)fx.q.onSample=null;
- fx.q=q;fx.runs=[];fx.tick=-1;fx.swipes.length=0;fx.last=0;
+ fx.q=q;fx.runs=[];fx.swim=[];fx.sailWake=[];fx.tick=-1;fx.swipes.length=0;fx.last=0;
  fx.shots.clear();fx.past.clear();fx.sheets.clear();fx.shapes.clear();
  for(const r of fx.spirits)if(r)r.mesh.visible=false;
  fx.ground=q.field;fx.flat=q.field.key==='court';
@@ -15,6 +15,8 @@ function crewBindFX(v,q){
 function crewSamplePaint(fx,q){
  if(fx.tick===q.t)return;
  const now=fx.tick=q.t;
+ if(fx.swim?.length||crewLead(q).swim)crewSwimMark(fx,q);
+ if(fx.sailWake?.length||crewLead(q).sail&&q.book?.pleat?.wing)crewGliderMark(fx,q);
  if(q.field.arts)crewTravelMark(fx,q);
  while(fx.swipes.length&&fx.swipes[0].t<now-32)fx.swipes.shift();
  for(const a of q.roster){

@@ -66,7 +66,9 @@ function crewShowActors(v,q,options={}){
     if(!a.fade)continue;
     const r=crewSeat(v,a,a.arm,a!==q.heroes[a.slot]);
     r.mesh.visible=true;
-    if(!q.plane||a!==crewLead(q))crewPose(r,a,time,{floor:q.field.floor,wind:q.climate.windX,relax:options.relax,display:options.display});
+    const lift=q.pleat?.active?.spring||q.spring;
+    const spring=lift&&a===crewLead(q)?{time:q.t-lift.at,dash:lift.dash?sat((q.t-lift.dash.at+1)/lift.dash.span):lift.back?lift.back.age/lift.back.span:0}:null;
+    if(!q.plane||a!==crewLead(q))crewPose(r,a,time,{floor:q.field.floor,wind:q.climate.windX,relax:options.relax,display:options.display,spring:a.glide?null:spring});
  }
  if(q.beasts?.length)crewBeastShow(v,q);
  if(q.ninth)crewNinthShow(v,q);
@@ -83,7 +85,8 @@ function crewShowActors(v,q,options={}){
  if(v.coast){crewSkating(v,q);crewMorningTick(v,q);}
  else if(q.plane?.sky.mission?.index)crewIndexLight(v,q,q.plane.sky.mission.index);
  else crewTone(v,crewLead(q),time,q.climate);
- if(q.pod)crewSoundLife(v,q);
+ if(q.pod||q.pleat)crewSoundLife(v,q);
+ if(q.spring||v.returnBell)crewSpringBell(v,q);
  if(q.plane?.runway||v.skyBell)crewShowBeacon(v,q);
 }
 function crewCloseStage(v){

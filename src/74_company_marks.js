@@ -60,9 +60,22 @@ const crewBufferFrag=`varying vec4 paint;
        float l=uv.x*.87+uv.y+.358*tick;
        float flower=pow(.5+.5*sin(l*25.13274),3.);
        alpha*=(.181+.819*flower)*(1.-pow(abs(p.y),4.));
-    }else{
+    }else if(kind<7.5){
        float r=length(p);
        alpha*=pow(1.-smoothstep(0.,1.,r),2.);
+    }else{
+       // The opal reads the polar angle through several layers of
+       // nacre. A hard glint sits over a broad diffuse reflection.
+       float rr=dot(p,p);
+       float z=sqrt(max(0.,1.-rr));
+       vec3 n=vec3(p,z);
+       float l=dot(n,vec3(-.54,.64,.546));
+       vec3 sheen=.5+.5*cos(12.37*z+1.137*sin(tick*1.62)+p.x*1.73+vec3(.5,2.56,4.77));
+       float glint=smoothstep(.929,.999,dot(n,vec3(-.368,.431,.83)));
+       float bounce=smoothstep(.962,1.,dot(n,vec3(.527,-.674,.518)));
+       vec3 body=mix(rgb*rgb*.61,vec3(.95,.97,1.),.28+.58*l);
+       rgb=body*(.483+.473*l)+sheen*(.114+.36*rr)+vec3(2.97*glint+1.16*bounce+.31*pow(rr,3.));
+       alpha*=1.-smoothstep(.921,1.,rr);
     }
     alpha*=smoothstep(.197,1.241,viewD);
     if(alpha<.004)discard;

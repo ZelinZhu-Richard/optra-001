@@ -36,7 +36,7 @@ function crewSoundDock(q,city){
  if(!p||p.docked)return;
  p.docked=true;
  const log=q.book.air.sound;
- if(p.departed===city||!q.t)return;
+ if(p.departed===city||!q.t||p.express)return;
  const leg=log.legs[+city],score=crewCount(p.notes);
  leg.trips=Math.min(1e9,leg.trips+1);
  if(!leg.best||q.t<leg.best)leg.best=q.t;

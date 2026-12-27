@@ -190,6 +190,7 @@ function crewPresent(r,v){
  }
 }
 function crewPlant(r,a,v,d){
+ if(v.stroke)return crewSwimFoot(r,v,d);
  const {j,i}=r,S=v.size,foot=j['foot'+d],stride=a.stride;
  const pace=v.pace*d,pump=Math.cos(stride)*d,vault=v.leap*(d>0?.269:.153);
  const reach=.397*Math.pow(S.thigh/.36,.723),support=i===1?-1:1;
@@ -199,8 +200,11 @@ function crewPlant(r,a,v,d){
  const forward=v.dirz*step,sway=v.dirx*step*.71;
  const range=(v.action*.176+.106)*(1-v.run)*support*d*(1-.58*v.relax);
  const contact=crewV(d*S.stance*stance+sway,S.sole+lift*.229+vault,-range-forward+lift*.061-v.leap*d*.181);
+ if(v.tuck){
+    contact.y+=v.tuck*(d===1?.268:.158);
+    contact.z+=v.tuck*(d===1?.241:.402);
+ }
  if(a.glide){contact.y+=.031;contact.z=.432+.115*d;}
- if(a.swim){contact.z=.486+.18*pace;contact.y+=.138;}
  if(a.hp<=0){contact.x*=1.23;contact.z+=d*.213;}
  if(v.floor&&a.ground&&!a.swim){
     const t=crewPoint(a,contact.x,0,-contact.z);
@@ -275,6 +279,8 @@ function crewPose(r,a,time,options={}){
     }
  }
 
+ if(a.swim&&a.hp>0&&!a.travel&&!a.climb&&!a.action)crewSwimPose(r,a,v);
+ if(options.spring&&!a.action)crewSpringPose(r,v,options.spring);
  if(options.display)crewPresent(r,v);
  if(options.read)crewLetterPose(r,v,options.read);
  if(options.ember)crewLastMatchPose(r,v);
@@ -285,7 +291,7 @@ function crewPose(r,a,time,options={}){
     const end=j['hand'+d].position;
     const reach=end.distanceTo(start);
     if(reach>S.upper+S.lower)start.lerp(end,Math.min(.079,reach-S.upper-S.lower)/reach);
-    crewChain(j,d,true,start,end,crewV(d*(.74+.32*action),-.67+.26*run,.86),
+    crewChain(j,d,true,start,end,v.stroke?crewSwimElbow(v,d):crewV(d*(.74+.32*action),-.67+.26*run,.86),
        S.upper,S.lower,S.arm,d*.083);
  }
  crewPoseGear(r,a,v);

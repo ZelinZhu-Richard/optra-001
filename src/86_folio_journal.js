@@ -32,7 +32,9 @@ function folioJourneys(){
       ['Play with an ally','red'],['Local co-op','duo']],
    ['Flight & song',ground?'Join the couriers here or take off from the city. Follow the lights across Starling Sound.':
       'Land on solid ground to fly from Quire. You can also start from Bellwater and return to this journey.',
-      ground?['Fly from Quire','takeoff']:cover,['Fly from Bellwater','sound']]
+      ground?['Fly from Quire','takeoff']:cover,['Fly from Bellwater','sound']],
+   ['The folding harbour','Visit the four lamps or try eight living weapons in practice. Your place on the mountain is safe.',
+      ['Fly to Pleat','pleat'],['The Foldsmith','bench']]
  ];
 }
 function folioFromHere(page,alt,entries){
@@ -42,6 +44,7 @@ function folioFromHere(page,alt,entries){
  if(id==='red'||id==='duo')return folioRescue(id==='duo',true);
  if(id==='resume')return resume();
  if(id==='sound')return folioFlight(false);
+ if(id==='pleat'||id==='bench')return folioPleatTrip(id==='bench');
  if(id==='takeoff'){
     callIslandCompany();
     const d=companyDesk;
@@ -62,6 +65,12 @@ function folioFromHere(page,alt,entries){
  trip.focus=id;
  saveRun();resetGuidance();resume();
  say(id==='road'?'Follow the swallow':(place.title||text)+'  ·  On your compass',3.42);
+}
+function folioPleatTrip(lesson){
+ const d=lesson?openCompany():openCompany(false,'island');
+ if(!d)return;
+ if(lesson)crewEnterFight(d,'lab',CREW_FOLD_LESSON);
+ else{d.part='hub';crewPleatOpen(d);}
 }
 function folioFlight(hangar){
  const d=openCompany(false,'island');

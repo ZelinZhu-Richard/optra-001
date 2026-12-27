@@ -18,6 +18,7 @@ function crewStore(d,passive=false){
  if(d.post)return false;
  if(d.q?.foldTrial)return crewBenchBank(d,passive)||crewKeepRecord(d,store,passive);
  if(d.q?.pod)d.q.pod.save=false;
+ if(d.q?.pleat)d.q.pleat.save=false;
  if(d.q?.port)crewPortSave(d.q);
  if(d.q?.carbon){crewCarbonSave(d.q);saveRun();}
  return crewKeepRecord(d,store,passive);
@@ -47,13 +48,14 @@ function leaveCompany(){
  if(!d||mode!=='company')return;
  crewSilence(d);
  crewDropHands(d);
- if(d.q?.port)crewStore(d,true);
+ if(d.q?.port||d.q?.pleat)crewStore(d,true);
  crewEndFitting(d);
+ if(d.workbench)crewGliderLeave(d);
  crewCloseStage(d.view);
  $('crPage').replaceChildren();$('crSquad').replaceChildren();$('crActions').replaceChildren();
  $('crInk').width=1;$('crInk').height=1;
  document.body.classList.remove('crBattle');
- if(location.hash==='#press'||location.hash==='#folds'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#skylark'||location.hash==='#sound'){
+ if(location.hash==='#press'||location.hash==='#folds'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#pleat'||location.hash==='#skylark'||location.hash==='#sound'){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  companyDesk=null;switchTo(d.origin);
@@ -72,6 +74,7 @@ function leaveCompany(){
 function crewChange(d,part,focus=''){
  if(d.q?.thread&&d.part!==part&&d.audio?.take!==undefined)crewSilence(d);
  if(d.part!==part){
+    if(d.part==='gliders')crewGliderLeave(d);
     crewDropHands(d);
     d.entrance=null;d.part=part;d.dirty=true;
  }
@@ -79,6 +82,7 @@ function crewChange(d,part,focus=''){
  const view={airmail:crewAirSheet,thread:crewThreadCard,threadkeys:crewThreadKeys,antlers:crewSaddleCard,ridingarts:crewSaddleArsenal,hub:crewHubCard,wardrobe:crewRosterCard,pages:crewPagesCard,guide:crewGuideCard,
     practice:crewPracticeCard,options:crewSettingsCard,intro:crewIntroCard,rest:crewRestCard,result:crewResultCard,mail:crewMailCard,voyage:crewVoyageCard,atlas:crewAtlasCard};
  if(part==='fold')view.fold=crewFoldCard;
+ if(part==='gliders')view.gliders=crewGliderCard;
  if(part==='ninth')view.ninth=crewNinthCard;
  root.dataset.part=part;
  root.classList.toggle('crAtBench',!!d.q?.foldTrial);
@@ -89,8 +93,10 @@ function crewChange(d,part,focus=''){
  if(thread&&part==='outro'&&d.q.outcome==='won')view.outro=crewThreadCurtain;
  const shore=!!d.q?.carbon;
  if(d.q?.pod)view.rest=crewSoundPause;
+ if(d.q?.pleat)view.rest=crewPleatPause;
+ root.classList.toggle('crPleat',!!d.q?.pleat);
  if(shore)Object.assign(view,{rest:crewCarbonRest,mail:crewCarbonCard,atlas:crewCarbonChart});
- root.classList.toggle('crCity',!!d.q?.port||shore);
+ root.classList.toggle('crCity',!!d.q?.port||shore||!!d.q?.pleat);
  root.classList.toggle('crOversea',!!d.q?.pod);
  root.classList.toggle('crIsland',shore);
  root.classList.toggle('crOnHold',!!d.suspended);
@@ -180,7 +186,7 @@ function crewRest(d=companyDesk,passive=false){
     crewBenchFinish(d);return;
  }
  d.suspended=true;
- if(d.q.port||d.q.carbon||d.q.pod)crewStore(d,passive);
+ if(d.q.port||d.q.carbon||d.q.pod||d.q.pleat)crewStore(d,passive);
  crewSilence(d);
  crewChange(d,d.q.foldTrial?'fold':'rest');
 }
@@ -216,6 +222,7 @@ function crewMenuBack(d=companyDesk){
     case 'outro':if(d.q?.thread)crewChange(d,'result');return;
     case 'intro':crewReadNext(d,true);return;
     case 'play':crewRest(d);return;
+    case 'gliders':crewGliderBack(d);return;
     case 'ninth':crewNinthCommand(d,'back');return;
     case 'fold':if(d.q?.foldTrial)crewUnpause(d);else crewBenchLeave(d);return;
     case 'rest':crewUnpause(d);return;
@@ -243,6 +250,7 @@ function crewControlStyle(){
  if(d.overlay)d.overlay.hand='';
  if(d.post)crewLastLabels(d);
  if(d.part==='guide')crewChange(d,d.part,'guide-'+d.manual);
+ if(d.part==='gliders')crewChange(d,d.part,'pattern-'+d.workbench.key);
 }
 function crewFinish(d){
  const q=d.q;
@@ -303,6 +311,7 @@ function crewFrame(dt){
  if(part==='play'){
     crewDriveClock(d,q,dt);
     if(q.transfer){crewSoundTransfer(d);return;}
+    if(q.pleatSwitch)crewPleatSwitch(d,q);
     crewAudioFrame(d,q);
     crewFXTick(d,q,dt,aspect);
     crewHUD(d,q,dt,aspect);
@@ -311,14 +320,17 @@ function crewFrame(dt){
        if(q.outcome)crewBenchFinish(d);
        return;
     }
-    if(q.port?.save||q.carbon?.save||q.pod?.save)crewStore(d);
-    if(q.airOrders&&q.plane){q.airOrders=false;if(q.pod)crewRest(d);else crewAirDesk(d,true);}
+    if(q.port?.save||q.carbon?.save||q.pod?.save||q.pleat?.save)crewStore(d);
+    if(q.pleat?.workshop)crewGliderOpen(d,q.pleat.workshop,true);
+    else if(q.airOrders&&q.plane){q.airOrders=false;if(q.pod)crewRest(d);else crewAirDesk(d,true);}
     else if((q.carbon||q.port)?.dialog?.kind==='fold')crewBenchOpen(d,(q.carbon||q.port).dialog.id);
     else if((q.carbon||q.port)?.dialog?.kind==='thread')crewOpenThread(d,true);
     else if((q.carbon||q.port)?.dialog?.kind==='antlers')crewOpenAntlers(d,true);
     else if(q.carbon?.dialog)crewCarbonRead(d);
     else if(q.port?.dialog)crewReadPort(d);
     else if(q.outcome)crewFinish(d);
+ }else if(part==='gliders'){
+    crewGliderFrame(d,aspect);
  }else if(part==='ninth'){
     crewNinthFrame(d,dt,aspect);
  }else if(part==='fold'){
@@ -360,10 +372,11 @@ function crewFrame(dt){
  }
 }
 function followCompanyLink(){
- if(mode==='title'&&(location.hash==='#press'||location.hash==='#folds'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#skylark'||location.hash==='#sound')){
+ if(mode==='title'&&(location.hash==='#press'||location.hash==='#folds'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#pleat'||location.hash==='#skylark'||location.hash==='#sound')){
     const town=location.hash==='#bellwater';
     openCompany(true);
     if(location.hash==='#folds'&&companyDesk)crewEnterFight(companyDesk,'lab',CREW_FOLD_LESSON);
+    else if(location.hash==='#pleat'&&companyDesk)crewPleatOpen(companyDesk);
     else if(town&&companyDesk)crewEnterPort(companyDesk);
     else if((location.hash==='#skylark'||location.hash==='#sound')&&companyDesk)crewAirDesk(companyDesk,false,location.hash==='#sound');
     else if(location.hash==='#thread'&&companyDesk)crewOpenThread(companyDesk);

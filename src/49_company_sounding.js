@@ -5,7 +5,7 @@ const CREW_SOUND_NOTES=[
  [-138,98,-9],[0,139,-64],[139,105,-85],
  [351,57,-37],[472,30,28],[606,58,16]
 ].map(([x,y,z],i)=>({x,y,z,i,family:Math.floor(i/3),r:28}));
-function crewSoundField(){
+function crewSoundField(book){
  const f=crewLayers(842,-.12);
  f.key='sound';f.before=crewSoundAir;f.rocks=[];
  function rock(x,z,y,width,kind,voice=0){
@@ -47,6 +47,7 @@ function crewSoundField(){
     const tall=Math.cos(i*12.32)*.5+.5;
     rock(x,z,6+86*tall,16+21*tall,i%5===0?'spire':x< -177?'pipe':x>170?'tree':'spire',x< -177?0:x>170?2:1);
  }
+ crewPleatField(f,book?.pleat?.shape||0);
  return f;
 }
 function crewSoundAir(q){
@@ -58,6 +59,7 @@ function crewSoundAir(q){
 }
 function crewSoundAim(q){
  const p=q.pod,a=crewLead(q),d=p.city?1:-1;
+ if(p.town){p.aim=CREW_PLEAT_GATE;return;}
  let aim=p.gates[+p.city];
  for(let i=0;i<9;i++){
     const g=CREW_SOUND_NOTES[p.city?i:8-i];
@@ -69,7 +71,7 @@ function crewSoundAim(q){
 function crewSoundTurn(q){
  const p=q.pod;
  if(!p||q.transfer)return;
- p.city=!p.city;
+ p.town=false;p.city=!p.city;
  crewSoundAim(q);crewEvent(q,'newCoast',crewLead(q),{city:p.city});
 }
 function crewSoundReply(q,a,g,gold){
@@ -102,6 +104,7 @@ function crewSoundTick(q,f,a){
     crewEvent(q,'openSea',a,{view:p.view});
  }
  if(p.view===1&&!f.lock)p.view=0;
+ if(!p.print&&crewConsume(q,k.skill))crewPleatRoute(q);
  const g=CREW_SOUND_NOTES.find(o=>Math.abs(a.x-o.x)<65&&crewAirDistance(o,a)<65);
  p.call=g||null;
  const distance=g?crewAirDistance(a,g):Infinity;
@@ -127,6 +130,9 @@ function crewSoundTick(q,f,a){
     p.sung=g.i;crewEvent(q,'calling',g,{i:g.i});
  }
  crewSoundAim(q);crewFlockTick(q,a);
+ if(p.town&&!q.airOrders&&crewGap(a,CREW_PLEAT_GATE)<CREW_PLEAT_GATE.r){
+    p.landing=true;return;
+ }
  if(q.t<423)return;
  for(const exit of p.gates){
     const d=crewAirDistance(exit,a),bearing=angDiff(crewYaw(a,exit),f.yaw);

@@ -27,7 +27,9 @@ function crewLastField(i,island){
     if(!q.plane)return null;
     crewSoundChart(q,true);
     q.transfer={ocean:true,city:false};
-    return crewSoundStart(q,false);
+    const crossing=crewSoundStart(q,false);
+    crossing.pod.print=true;
+    return crossing;
  }
  const q=crewPortBegin(book);
  if(i===3)crewArchiveStart(q);

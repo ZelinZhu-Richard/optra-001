@@ -39,6 +39,7 @@ function crewLift(q,a){
     const u=ss(e.r+.7,.3,crewGap(e,a)),v=ss(21,7,a.y-e.y);
     lift+=u*v*(e.kind==='updraft'?13.2:8.6);
  }
+ if(q.glider?.i===1)lift+=crewPetrelLift(q,a,q.glider);
  if(q.field.lift)lift+=q.field.lift(a.x,a.y,a.z,q.clock);
  return Math.min(13.61,lift);
 }

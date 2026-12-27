@@ -7,12 +7,17 @@ const fn=(file,name)=>{
  assert.ok(a>0,name);
  return src.slice(src.lastIndexOf('\n',a)+1,src.indexOf('\n}',a)+2);
 };
-const foundation=[read('00_util'),read('58_tape'),read('58_folio_motion'),read('58_folio_card'),
+const table=(file,key)=>{
+ const data=read(file),start=data.indexOf('const '+key+'=['),end=data.indexOf('];',start);
+ assert.ok(start>=0&&end>start,key);
+ return data.slice(start,end+2);
+};
+const foundation=[table('86_folio_input','FOLIO_LINKS'),table('86_folio_print','FOLIO_LINES'),read('00_util'),read('58_tape'),read('58_folio_motion'),read('58_folio_card'),
  fn('58_turn_code','function readPressTape'),read('74_folio_paper'),
  fn('86_film_input','async function openDeckleMedia'),read('83_folio')].join('\n');
 const compile=(src,names)=>new Function('"use strict";\n{\n'+src+'\nreturn {'+names.join(',')+'};\n}')();
 const F=compile(foundation+'\nconst moviePrefix=66304+256,filmTapeLimit=66304,CREW_LAST_BYTES=260418;',[
- 'FOLIO_WIDTH','FOLIO_DEPTH','FOLIO_X','FOLIO_Z','FOLIO_LEAVES','FOLIO_TABS','FOLIO_INKS',
+ 'FOLIO_WIDTH','FOLIO_DEPTH','FOLIO_X','FOLIO_Z','FOLIO_LEAVES','FOLIO_TABS','FOLIO_INKS','FOLIO_LINKS','FOLIO_LINES',
  'folioBend','folioAsk','folioStep','folioState','folioModulo','folioInspect','folioLook','folioRestore',
  'folioPacket','folioDecode','folioReadLink','folioStory','cardLinkCode','cardCrc','readPaperPng',
  'readPressTape','stampPng','openDeckleMedia','cardPngLimit']);
@@ -38,6 +43,11 @@ test('A leaf completes before a second turn. Its destination determines the next
  const s=F.folioState(0),hits=[];
  assert.equal(F.FOLIO_TABS.length,F.FOLIO_LEAVES);
  assert.equal(F.FOLIO_INKS.length,F.FOLIO_LEAVES);
+ for(const set of [F.FOLIO_LINKS,F.FOLIO_LINES]){
+    assert.equal(set.length,F.FOLIO_LEAVES);
+    assert.equal(new Set(set).size,set.length);
+    assert.ok(set.every(s=>typeof s==='string'&&s.length));
+ }
  for(const p of [-1,F.FOLIO_LEAVES,2.1,NaN,null,'2',0])assert.equal(F.folioAsk(s,p),false);
  assert.ok(F.folioAsk(s,5,-1));assert.equal(F.folioStep(s,5).turn.sign,-1);
  assert.ok(s.time<=.12);
@@ -127,6 +137,7 @@ function routeDesk({lit=false,ready=false,night=false,sky=false,rider=false,tide
        quireStopReason=()=>rider?'riding':'',callIslandCompany=()=>note('island crew'),
        crewRest=()=>note('rest'),crewCommand=key=>note(key),crewAirDesk=(d,hot,crossing)=>note('air',hot,crossing),
        crewEnterPort=(c,index,mara)=>note('city',index,mara),
+       crewPleatOpen=d=>note('harbour',d.part),crewEnterFight=(d,part,k)=>note('fight',part,k),CREW_FOLD_LESSON=10,
        crewOpenThread=d=>note('rescue',!!d.threadJournal),crewThreadCommand=(d,key,n)=>note(key,n),
        firstTicket=n=>n,openTicket=(n=0,how='ride')=>note('ticket',how,n),
        postcardActs=[{id:'land'},{id:'sea'}],loadCard=i=>note('card',i),
@@ -148,7 +159,7 @@ function routeDesk({lit=false,ready=false,night=false,sky=false,rider=false,tide
  ].join('\n');
  return compile(scene,['run']).run;
 }
-test('Sixteen title destinations match the labels, including the reversed ocean choices',()=>{
+test('Eighteen title destinations match the labels, including the reversed ocean choices',()=>{
  const fresh=routeDesk(),lit=routeDesk({ready:true,lit:true,night:true,wings:true});
  assert.deepEqual(fresh(0,false),['Start adventure',['begin',false]]);
  assert.deepEqual(lit(0,false),['Continue adventure',['begin',true]]);
@@ -168,6 +179,8 @@ test('Sixteen title destinations match the labels, including the reversed ocean 
  assert.deepEqual(fresh(5,false),['Fly the ribbon',['fly']]);
  assert.deepEqual(fresh(5,true),['Play trailer',['last post']]);
  assert.deepEqual(fresh(7,false),['Fly the Sound',['company','island'],['air',false,true]]);
+ assert.deepEqual(fresh(8,false),['Fly to Pleat',['company','island'],['harbour','hub']]);
+ assert.deepEqual(fresh(8,true),['The Foldsmith',['company',undefined],['fight','lab',10]]);
  assert.deepEqual(fresh(7,true),['Visit the Hangar',['company','island'],['air',false,true],['hangar']]);
  assert.deepEqual(fresh(6,false),['Play with an ally',['company','island'],['rescue',false]]);
  assert.deepEqual(fresh(6,true),['Local co-op',['company','island'],['rescue',false],['duo',1]]);
@@ -186,6 +199,8 @@ test('A parked island can only change its compass or use an in-world route',()=>
  assert.deepEqual(sea(5,true,true).slice(1),[['under']]);
  assert.deepEqual(sea(5,false,true).slice(1),[['fly']]);
  assert.deepEqual(early(5,false,true).slice(1),[['resume']]);
+ assert.deepEqual(early(8,false,true),[['Fly to Pleat','pleat'],['company','island'],['harbour','hub']]);
+ assert.deepEqual(early(8,true,true),[['The Foldsmith','bench'],['company',undefined],['fight','lab',10]]);
  assert.deepEqual(early(7,false,true),[['Fly from Quire','takeoff'],['island crew'],['rest'],['air',false,true]]);
  assert.deepEqual(early(7,true,true),[['Fly from Bellwater','sound'],['company','island'],['air',false,true]]);
  assert.deepEqual(early(6,false,true).slice(1),[['company','island'],['rescue',true]]);
@@ -248,5 +263,24 @@ test('A flight card carries its miniature alone. Other pages keep the same bytes
     tape[15]=12;
     new DataView(tape.buffer).setUint32(16,F.cardCrc(tape,0,16));
     assert.equal(F.folioDecode(tape),null);
+ }
+});
+
+test('The harbour print carries enamel and pearls only on the ninth page',()=>{
+ const sheet=F.folioState(8);
+ for(let n=0;n<64;n++){
+    const b=F.folioPacket(sheet,paint);
+    b[15]=3|(n<<2);
+    new DataView(b.buffer).setUint32(16,F.cardCrc(b,0,16));
+    const card=F.folioDecode(b);
+    if(n>15&&n!==31&&n!==63){
+       assert.equal(card,null);continue;
+    }
+    const extra=n?{lamps:n&15}:{};
+    if(n>=31)extra.mother=true;
+    if(n===63)extra.reply=true;
+    assert.deepEqual(card.paint,{...paint,...extra});
+    assert.deepEqual(b,F.folioPacket(sheet,{...card.paint,best:[4],wing:2,thread:true}));
+    assert.deepEqual(F.folioDecode(F.folioPacket(F.folioState(2),card.paint)).paint,paint);
  }
 });

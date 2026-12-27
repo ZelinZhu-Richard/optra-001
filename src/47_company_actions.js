@@ -106,7 +106,7 @@ function crewTag(q,slot,rescue=false,handoff=false){
  if(handoff){
     crewFlipHand(q,slot);
     q.stats.handoffs++;
-    if(q.book&&(q.port||q.carbon||q.pod))q.book.hand=q.hand;
+    if(q.book&&(q.port||q.carbon||q.pod||q.pleat))q.book.hand=q.hand;
  }
  q.front=slot;
  for(const k of ['x','y','z','yaw','vx','vy','vz','ground','swim','wet','glide','airDodge','flight','sail','airCuts','stride','deck'])
@@ -154,6 +154,7 @@ function crewReleaseDraw(q,a){
  crewBegin(q,a,'heavy',{force,perfect:force>1.46});
 }
 function crewBasic(q,a){
+ if(a.glide&&q.book?.pleat?.wing&&(q.gliderHold||crewGliderCast(q,a)))return;
  const chain=q.t<=a.until?a.chain:0;
  const n=crewRole(a);
  if(a.ground){
@@ -165,6 +166,7 @@ function crewBasic(q,a){
  }
 }
 function crewJump(q,a){
+ if(q.pleat&&crewPleatSpring(q,a))return;
  if(a.ground||a.leap){
     a.vy=a.swim?7.58:9.17;a.leap=0;a.ground=false;a.swim=false;a.glide=false;
     if(a.action?.key==='dodge')a.action=null;
@@ -187,7 +189,7 @@ function crewOrders(q){
  const k=CREW_KEY,c=q.controls;
  let a=crewLead(q);
  const u=a.action,m=crewFormOf(a);
- if(q.hart?.ready&&q.stats.eightfold||q.archive?.line)return;
+ if(q.hart?.ready&&q.stats.eightfold||q.archive?.line||q.pleat?.active?.spring?.dash||q.spring?.back)return;
  if(m?.cinema&&u.age<m.cinema+5||a.hp<=0)return;
  const slot=crewReadyTag(q);
  if(slot>=0){
@@ -281,6 +283,8 @@ function crewHeroStep(q,a){
  }
  else a.fade=1;
  if(a.hp<=0)return;
+ if(active&&q.spring?.back){crewSpringWalk(q,a,q.spring);return;}
+ if(active&&q.pleat?.active?.spring?.dash){crewLumiDash(q,q.pleat.active,a);return;}
  if(active&&q.thread?.cross){crewThreadMove(q,a);return;}
  if(active&&q.archive?.line){crewArchivePass(q,a);return;}
  if(active&&q.stag?.on){
@@ -326,6 +330,9 @@ function crewHeroStep(q,a){
        else if(c.amount>.09)crewFace(a,c.dir,.157);
     }
  }
+ if(active&&q.spring)crewSpringForce(q,a,q.spring);
+ if(active&&q.pleat?.vault)crewPleatFly(q,a);
+ if(active&&q.pleat?.active?.spring)crewLumiRise(q,q.pleat.active,a);
  const before=a.ground;
  crewMomentum(q,a,a.glide?0:!a.ground&&m?.cinema&&u.age<m.cinema?0:24.9);
  if(!before&&a.ground&&u&&m.drop&&!u.landed){

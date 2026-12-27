@@ -103,7 +103,7 @@ function crewTarget(q,a,key){
  const ranged=crewRanged(a)||key==='skill'&&crewRole(a)===3;
  const r=ranged?29:key==='burst'||key==='chorus'?19:key==='skill'?11:7;
  const b=crewChoose(q,a,{reach:r});
- return b&&Math.abs(b.y-a.y)<(ranged?16:5)?b:null;
+ return b&&(b.bridle||Math.abs(b.y-a.y)<(ranged?16:5))?b:null;
 }
 function crewDeny(q,id,tip){
  if(q.real-q.lastHint<91)return;

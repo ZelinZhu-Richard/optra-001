@@ -9,7 +9,8 @@ const FOLIO_INKS=[
  [0x0b4e68,0x3fb8b0,'V','The Tide Post'],
  [0x35385d,0xb87988,'VI','The Endless Letter'],
  [0x14546b,0xe19c5d,'VII','The Red Thread'],
- [0x123866,0x42c3cf,'VIII','Starling Sound']
+ [0x123866,0x42c3cf,'VIII','Starling Sound'],
+ [0x123756,0x8667a4,'IX','Pleat']
 ];
 function folioPrint(page,small){
  const [lo,hi,n,title]=FOLIO_INKS[page],color=c=>'#'+c.toString(16).padStart(6,'0');

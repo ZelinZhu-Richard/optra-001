@@ -11,6 +11,8 @@ function crewFX(v,q){
     paint.end();add.end();return fx;
  }
  if(v.folk)crewCivilShade(fx,v);
+ if(v.pleat&&(q.pleat||q.pod?.town))crewPleatGlow(fx,v,q);
+ if(q.pleat?.active?.mode==='haul'){paint.end();add.end();return fx;}
  if(q.plane){
     crewSkyWake(fx,v,q);
     if(q.pod)crewSongLights(fx,v,q);
@@ -40,6 +42,9 @@ function crewFX(v,q){
  if(q.archive){crewArchiveInk(fx,v,q);crewArchiveLineInk(fx,q,v.cam.position);crewArchiveDeskInk(fx,v,q);crewArchiveEchoInk(fx,v,q);}
  if(q.port||q.carbon)crewAntlerInk(fx,v,q);
  if(q.port||q.carbon)crewRelayInk(fx,v,q);
+ if(q.spring)crewSpringInk(fx,v,q);
+ if(q.glider||fx.sailWake.length)crewGliderInk(fx,q);
+ if(fx.swim.length)crewSwimInk(fx,q);
 
  if(q.thread)crewThreadInk(fx,v,q);
 

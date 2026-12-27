@@ -97,15 +97,10 @@ function crewSailPattern(g,i){
        }
        S.gilt(1.956).jewel(k[0],k[1],k[2],.046,.046,.046,crewFoil,7,4);
     });
-    for(const n of ['tack','stay'])g.joint('root',n+d,0,0,0,S=>{
-       S.rod([0,0,0],[0,-1,0],n==='stay'?.009:.014,.009,n==='stay'?crewGold:p.edge,5);
-    });
-    g.joint('root','strap'+d,0,0,0,S=>{
-       S.rod([0,0,0],[0,-1,0],.023,.018,crewBronze,6);
-    });
+    crewSailRigging(g,d,p.edge);
  }
 }
-function crewSailPose(w,a,pilot,t){
+function crewSailFold(w,a,t){
  const {j,i}=w;
  const k=ss(0,17,a.sail),fold=ss(5,24,a.sail),opening=ss(0,7,a.sail);
  w.mesh.position.set(a.x,a.y,a.z);
@@ -114,13 +109,21 @@ function crewSailPose(w,a,pilot,t){
  const boom=j.kite;
  const height=a.height+[.346,.243,.264,.241][i];
  boom.position.set(0,lerp(a.height*.797,height,k),lerp(.228,-.112,k));
- boom.rotation.set(-.191+.027*Math.sin(t*3.09)+clamp(a.vy*.024,-.164,.21),0,
+ boom.rotation.set((w.wing?.062:-.191)+.027*Math.sin(t*3.09)+clamp(a.vy*.024,-.164,.21),0,
     bank+.031*Math.cos(t*2.87),'ZXY');
  boom.scale.setScalar(.03+.97*opening);
  for(const d of [-1,1]){
     const half=j['fan'+d],end=j['flap'+d];
     half.rotation.z=d*lerp(-1.562,.164+.051*Math.sin(t*4.78-.55*d),k);
     end.rotation.z=d*lerp(2.911,-.323-.119*Math.cos(t*4.77+.486*d),fold);
+ }
+ if(w.wing)crewGliderPose(w,a,t,bank);
+}
+function crewSailPose(w,a,pilot,t){
+ crewSailFold(w,a,t);
+ const {j}=w,boom=j.kite;
+ for(const d of [-1,1]){
+    const half=j['fan'+d];
     const harness=crewV(d*.21,a.height*.637,.131);
     const grip=crewWingShot(a)||!a.glide&&a.travel?.kind!==1?crewV(d*.322,a.height*.846,.147):pilot.j['hand'+d].position;
     const point=(x,z)=>crewV(d*x,0,z).applyQuaternion(half.quaternion).multiplyScalar(boom.scale.x)
@@ -141,10 +144,12 @@ function crewShowWings(v,q){
 function crewSailCourier(v,q,a){
  if(a.hp<=0||!a.sail)return;
  const i=a.slot;
+ const wing=crewGliderAccess(q)&&q.book.pleat?.wing||0;
  let w=v.sails[i];
- if(!w){
-    w=v.sails[i]=crewTailor('sail-'+i,g=>crewSailPattern(g,i),CREW_CAST[i].color);
-    w.i=i;v.sc.add(w.mesh);
+ if(!w||w.wing!==wing){
+    crewDropRig(w);
+    w=v.sails[i]=crewGliderRig(i,wing);
+    v.sc.add(w.mesh);
  }
  w.mesh.visible=true;
  crewSailPose(w,a,v.heroes[i],q.clock*CREW_DT);

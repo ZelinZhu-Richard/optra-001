@@ -13,18 +13,36 @@ function folioPacket(s,paint,calm=false){
  bytes[14]=paint.bells;
  bytes[15]=(paint.lit?1:0)+(paint.birthday?2:0)+(s.page===6&&paint.thread?4:0)+
     (s.page===7?(paint.wing===2?8:paint.wing===1?4:0):0);
+ if(s.page===8){
+    const lamps=paint.lamps&15;
+    bytes[15]|=(lamps<<2)|(lamps===15&&paint.mother?(paint.reply?192:64):0);
+ }
  data.setUint32(16,cardCrc(bytes,0,16));
  return bytes;
 }
 function folioDecode(bytes){
  if(!(bytes instanceof Uint8Array)||bytes.length!==20||bytes[0]!==68||bytes[1]!==65||
-    bytes[2]!==1||bytes[3]>=FOLIO_LEAVES||bytes[15]>(bytes[3]===6?7:bytes[3]===7?11:3))return null;
+    bytes[2]!==1||bytes[3]>=FOLIO_LEAVES)return null;
+ const page=bytes[3],flags=bytes[15],motif=flags>>2,detail={};
+ if(page===8){
+    const lamps=motif&15;
+    if(motif>15&&lamps!==15||motif>31&&motif!==63)return null;
+    if(lamps)detail.lamps=lamps;
+    if(flags&64)detail.mother=true;
+    if(flags&128)detail.reply=true;
+ }else if(page===7){
+    if(motif>2)return null;
+    if(motif)detail.wing=motif;
+ }else if(page===6){
+    if(motif>1)return null;
+    if(motif)detail.thread=true;
+ }else if(motif)return null;
  const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
  if(d.getUint32(16)!==cardCrc(bytes,0,16))return null;
  const yaw=d.getInt16(8),tilt=d.getInt16(10);
  if(Math.abs(yaw)>31416||tilt< -3290||tilt>7410)return null;
  return {page:bytes[3],time:d.getUint32(4)/240,yaw:yaw*.0001,tilt:tilt*.0001,zoom:d.getUint16(12)/65535,
-   paint:{bells:bytes[14],lit:!!(bytes[15]&1),birthday:!!(bytes[15]&2),...(bytes[3]===7?bytes[15]>>2?{wing:bytes[15]>>2}:{}:bytes[15]&4?{thread:true}:{})}};
+   paint:{bells:bytes[14],lit:!!(flags&1),birthday:!!(flags&2),...detail}};
 }
 function folioReadLink(code){
  if(typeof code!=='string'||!/^[A-Za-z0-9_-]{27}$/.test(code))return null;

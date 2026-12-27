@@ -4,6 +4,8 @@
 function crewShot(q,a,target,hit,opts){
  const foe=!!a.foe,side=opts.side||0;
  const p=opts.origin||crewPoint(a,side*.22+(a.slot===1?.15:0),a.height*(foe?.58:.702),a.slot===1?.714:Math.min(a.r+.28,.83));
+ const cable=target.bridle&&p.y>CREW_PLEAT.y+2.365;
+ if(cable)target=crewLumiAim(q,target,p.y);
  const travel=crewGap(p,target)/opts.speed;
  const assist=foe?Math.min(.19,travel*.35):Math.min(.37,travel*.71);
  const drift=a.rideWind&&q.archive?{x:a.rideWind.x,z:a.rideWind.z}:null;
@@ -23,6 +25,7 @@ function crewShot(q,a,target,hit,opts){
  // Release into the air with the current velocity of this tile. A
  // projectile carries its initial momentum even when Octavo turns.
  if(drift)b.drift=drift;
+ if(cable)b.cable=p.y;
  if(q.thread&&foe)b.bait=target.id<0?crewThreadSeat(q,-target.id-1):a.bait||0;
  q.shots.push(b);
  if(!foe)q.stats.shots++;
@@ -55,7 +58,7 @@ function crewFlight(q,b){
  let a=b.foe&&q.thread?crewThreadPlayer(q,b.bait):crewLead(q);
  const o=b.foe?a:crewFind(q,b.target);
  if(o&&b.steer&&b.age>0&&!b.crossed.has(o.id)){
-    const to=o.archiveSeal?crewArchivePredict(q,o,b,b.speed):
+    const to=b.cable&&o.bridle?crewLumiAim(q,o,b.cable):o.archiveSeal?crewArchivePredict(q,o,b,b.speed):
        b.drift?crewArchiveIntercept(q,o,b,b.speed,b.drift)||o:o;
     const turn=crewYaw(b,to),r=angDiff(turn,b.yaw);
     // Defeating a homing arrow by passing it remains possible.
@@ -90,16 +93,29 @@ function crewFlight(q,b){
     return;
  }
  const hits=[];
+ let tethers;
  for(const e of q.foes){
     if(e.asleep||e.gone||e.hp<=0||b.crossed.has(e.id))continue;
+    if(e.bridle){
+       const cut=crewLumiBolt(q,e,b);
+       if(cut){
+          (tethers??=new Map()).set(e.id,cut);
+          hits.push(e);continue;
+       }
+    }
     if(crewBoltHit(b,e))hits.push(e);
  }
  if(!hits.length)return;
- if(hits.length>1)hits.sort((l,r)=>(l.x-r.x)*(b.x-b.ox)+(l.z-r.z)*(b.z-b.oz));
+ if(hits.length>1)hits.sort((l,r)=>{
+    const x=tethers?.get(l.id)?.contact||l,y=tethers?.get(r.id)?.contact||r;
+    return (x.x-y.x)*(b.x-b.ox)+(x.z-y.z)*(b.z-b.oz)+(tethers?(x.y-y.y)*(b.y-b.oy):0);
+ });
  const owner=crewOwner(q,b);
  for(const e of hits){
     b.crossed.add(e.id);
-    const hit=crewDeal(q,owner,e,{...b.hit,yaw:b.yaw,contact:{x:b.x,y:b.y,z:b.z},push:b.hit.kind==='pierce'?6:2.2});
+    const cut=tethers?.get(e.id);
+    const wound={...b.hit,yaw:b.yaw,contact:{x:b.x,y:b.y,z:b.z},push:b.hit.kind==='pierce'?6:2.2};
+    const hit=crewDeal(q,owner,e,cut?crewCordBlow(wound,cut):wound);
     if(hit){
        if(crewRanged(owner)||b.hit.cast)q.stats.ranged++;
        if(b.hit.cast)crewStagImpact(q,owner,e,b);

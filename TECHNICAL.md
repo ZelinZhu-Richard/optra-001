@@ -22,6 +22,31 @@ On a slow display, [Auto graphics](src/88_quality.js) can check [GPU and CPU tim
 
 [The battle queue](src/47_company_intent.js) ties a buffered special move to the serial number of the current basic attack. A long recovery can outlast a normal tap. A new command replaces the buffered one. Switching, staggering or dodging breaks the link, so the incoming character cannot inherit a surprise attack.
 
+## The Folding Harbour
+
+The [flight route](src/49_company_pleat_port.js) stores the arriving airframe with its live passage through Starling Sound. Approaching the compass transfers the same courier to the harbour. Both shores have a safe position of their own. [Leaving mid-visit](src/86_company_pleat.js) goes back through the original landing code. [The journal](src/48_company_pleat.js) retains four street positions, each lamp’s best run, gliders and medals on each difficulty. It rejects a wing without a matching lamp and a second ending without a completed rescue and four pearls.
+
+### A floor that changes shape
+
+Each [street](src/49_company_pleat.js) has four 12.6 m panels. Changing the hinge angle moves a district about 23 m. The frame of each panel alternates between positive and negative pitch, leaving the far end at the same height as the compass. [Foot placement](src/49_company_pleat_walk.js) keeps distance measured along the paper. The courier can stand on a seam, ride a balcony, climb the side of a moving building or pass underneath the raised street in the water. A wall sweeps through the swimmer’s frame as the quay approaches. The same motion carries the fighters, attack shapes and other effects at [Red Wharf](src/49_company_pleat_siege.js).
+
+* [The Kite Mill](src/49_company_pleat_tow.js) samples a cubic path into a cumulative distance table. A binary search locates the bridle along it. The kite steers under spring tension even as the path banks.
+* [The Gilt House](src/49_company_pleat_hour.js) records up to eight seconds in the moving district’s coordinates. A shadow still reaches its clock face after the street changes shape. [The garden](src/49_company_pleat_song.js) separates contact from the held note so lingering on a flower only plays it once.
+* Forty-eight [paper postbirds](src/74_company_postbird.js) share one instanced mesh. A vertex shader drives the feathers, legs and letters from the data for each bird. The [market](src/74_company_market.js) displays the actual glider pattern over a stall until someone collects it.
+
+### The Last Mooring
+
+Eight [cables](src/49_company_lumi_cord.js) connect Lumi’s moving ribs to the capstans. Each chain has 16 segments. Six passes alternate the direction of the length constraints at each step. Cutting an edge releases two independent ends. The [painted braid](src/74_company_lumi_lines.js), [combat](src/49_company_lumi.js) and [spring attack](src/49_company_lumi_spring.js) read the same points. The closest points on the two swept segments locate a strike, including parallel or very short moves.
+
+The [lens](src/74_company_lumi_lens.js) pulls back over a channel of open water on a narrow screen. The conversation shot accounts for the actual height of the south fold. During a spring attack, the camera moves back just far enough to frame the courier and the target on the cable. [Geometry tests](test/crew-pleat-lumi-view.mjs) project the eyes and the target, then cast rays through the set in each state of the piers.
+
+### The return trip
+
+[Springfold](src/49_company_spring.js) keeps up to 312 samples of airborne movement at 120 Hz. Each step on the return crosses the present collision world. The health, enemies, active courier, damage and recovery clocks continue forward. [Glider powers](src/49_company_gliders.js) share one cast per takeoff. Their wind, delayed scissor strike, healing field and scheduled echoes survive a switch. [The workshop](src/86_company_gliders.js) can preview every model without changing the equipped wing.
+
+[Plate IX](src/74_folio_pleat.js) builds a second, desktop-sized harbour in the Living Atlas, with sixteen rigid leaves and a clockwork parasol. A completed rescue substitutes a copy of the same articulated character used in the fight. The existing [20-byte postcard](src/58_folio_card.js) has room for four enamel lamps, Lumi and the small pearls. The decoder only interprets these bits on page nine.
+
+
 ## The Foldsmith
 
 A player can summon a fox, swap the person holding its sword, tag in a third courier and still get the right attack from the fox. The same rule lets two people gather a single flock in local co-op.

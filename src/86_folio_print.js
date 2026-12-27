@@ -29,7 +29,8 @@ const FOLIO_LINES=[
  'Listen for a bell beneath the sea.',
  'A page with one edge and two skies.',
  'Twenty kites. One last loop for home.',
- 'The last mile, we flew in chorus.'
+ 'The last mile, we flew in chorus.',
+ 'The street sprang up to catch the moon.'
 ];
 function folioBorder(d,small){
  const w=small?1440:2400,h=w*5/8,k=w/2400,pad=54*k,y=pad+h;

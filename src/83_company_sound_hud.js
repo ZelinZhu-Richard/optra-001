@@ -22,7 +22,7 @@ function crewSoundTell(d,q,e){
     case 'listen':say('Reply inside a ring.');break;
     case 'landfall':{
        const l=q.plane?.landfall,n=crewCount(l?.notes||0);
-       const detail=l?.home?'Home again':crewTime(l?.time||0,true);
+       const detail=l?.home?'Home again':l?.express?'From Pleat':crewTime(l?.time||0,true);
        say('Welcome to '+coast);
        const gift=l?.reward;
        if(gift)crewSay(d,(gift.gilt?'Piper’s golden wings':'Piper unlocked')+'   ·   '+(padUI?'LT+LS':touch?'Flight plan':'C')+'   ·   Hangar',7.25,8);
@@ -37,7 +37,7 @@ function crewSoundRibbon(u,q,top){
  const {c,x,w,h,touch,scale:s}=u,p=q.pod,f=q.plane,a=crewLead(q);
  const small=w<(touch?971:792),px=clamp(s,.858,1.161);
  const width=Math.min(332*px,w-(small?42:228)),arm=width*.426;
- const end=p.gates[+p.city],coast=CREW_SOUND_SHORES[+p.city];
+ const end=p.town?CREW_PLEAT_GATE:p.gates[+p.city],coast=p.town?'Pleat':CREW_SOUND_SHORES[+p.city];
  const focus=p.call&&p.range<46?p.call:p.aim;
  const id=focus?.family,color=CREW_SOUND_INK[id]||crewHUDGold;
  const range=crewAirDistance(a,end);
@@ -100,6 +100,8 @@ function crewSoundPrompt(u,q,y){
     color=note.gold?crewHUDGold:CREW_SOUND_INK[i];
  }else if(p.echo&&q.t-p.echo<119){
     text='Listen for a call';
+ }else if(p.town){
+    text=f.lock?'Landing at the compass':'Fly above the compass';
  }else if(q.t<284){
     text=touch?'Hold Reply or tap in the centre':key+'   ·   Hold to reply or tap in the centre';
  }else if(p.aim?.arch){

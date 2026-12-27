@@ -84,6 +84,7 @@ function crewDeal(q,a,o,h){
  }
  if(o.spool)n=crewThreadWound(q,o,n);
  o.hp=o.statue||q.hart?.id===o.id?o.max:Math.max(0,hp-n);
+ if(o.bridle)crewLumiWound(q,a,o,h,n);
  if(o.archiveGuard){
     // The missing minute belongs to both phases, even if a finisher
     // would spend Orla's entire second health bar on the same tick.
@@ -106,7 +107,7 @@ function crewDeal(q,a,o,h){
  if(h.element&&!h.reaction&&key!=='chorus')crewSign(q,a);
  const yaw=h.yaw??crewYaw(a,o);
  o.lastYaw=yaw;
- if((h.push||h.lift)&&!f&&!o.statue&&!o.spool)crewImpulse(o,yaw,h.push||2.4,h.lift||0);
+ if((h.push||h.lift)&&!f&&!o.statue&&!o.spool&&!o.bridle)crewImpulse(o,yaw,h.push||2.4,h.lift||0);
  if(n>=25&&!o.boss&&!o.spool&&!o.statue&&!o.anchored&&!o.open&&!f&&o.weight<1.7&&
      (o.phase!=='wind'||h.lift||hard||h.reaction)&&!o.resolve){
     o.stun=Math.max(o.stun,h.lift?48:hard?37:14);
@@ -114,7 +115,8 @@ function crewDeal(q,a,o,h){
     o.phase='flinch';o.age=0;o.plan=null;
  }
  crewEvent(q,f?'block':'strike',o,{role:crewRole(a),slot:a.slot,foe:o.id,value:n,weak,hard:!!(hard||h.reaction||h.strong),
-    passive:!!h.passive,reaction:!!h.reaction,foot:o.y,exposed:o.open>0,airborne:h.key==='air',kind:h.kind,element:!!h.element,dir:yaw,y:o.y+o.height*.57,contact:h.contact});
+    passive:!!h.passive,reaction:!!h.reaction,foot:o.y,exposed:o.open>0,airborne:h.key==='air',kind:h.kind,element:!!h.element,dir:yaw,y:o.y+o.height*.57,contact:h.contact,
+    ...(h.cable?{x:h.contact.x,y:h.contact.y,z:h.contact.z,cable:true}:{})});
  if(struck||hard&&!h.passive||h.strong){
     const ticks=struck&&crewRole(a)===4?1:struck&&a.slot===2?2:hard?7:a.slot===3?6:3;
     crewFreeze(q,ticks);q.jolt=Math.max(q.jolt,hard?1:a.slot===3?.83:.41);
@@ -127,6 +129,7 @@ function crewDeal(q,a,o,h){
  if(q.stars)crewChartAssist(q,a,o,h);
  if(q.hart)crewHartImpact(q,a,o,h,n);
  if(h.key==='tag'&&!h.passive&&!h.reaction)crewDuet(q,a,o,h.duet);
+ if(q.glider?.i===4)crewMothWrite(q,a,o,h,n);
  if(q.ninth&&n)crewNinthSend(q,a,o,h);
  if(q.beasts?.length&&(n||o.spool))crewBeastWatch(q,a,o,h);
  return n||+!!o.spool;

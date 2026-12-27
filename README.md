@@ -10,6 +10,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 | I want to… | Start here |
 | --- | --- |
+| Fold a harbour | [Pleat](#the-folding-harbour) · Four moving streets, four gliders and the Last Mooring |
 | Try the living weapons | [The Foldsmith](#the-foldsmith) · Eight companions, eight benches and a letter from Ida |
 | Jump into the trailer | [The Last Post](#the-last-post) · Take control of any of eight scenes |
 | Fly between the two shores | [Starling Sound](#starling-sound) · Nine calls, an eclipse and a ride on Piper |
@@ -25,7 +26,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Race a storm | [The Threadstorm](#the-threadstorm) · [The Rain Letters](#the-rain-letters) · [The Silk Runs](#the-silk-runs) |
 | Make something playable | [Living postcards](#living-postcards) · [The Cutting Room](#the-cutting-room) · [The Minute Mail](#the-minute-mail) · [Sample card](postcard.png) |
 
-The engineering notes cover [flying in formation with giant paper rays](TECHNICAL.md#starling-sound), [air battles around a moving clockwork owl](TECHNICAL.md#the-skylark), [a ribbon that cuts in three dimensions](TECHNICAL.md#the-red-thread), [folding a scene into a book](TECHNICAL.md#the-living-atlas), [moving combat](TECHNICAL.md#the-walking-archive), [walking on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [sonar](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls).
+The engineering notes cover [the folding harbour](TECHNICAL.md#the-folding-harbour), [flying in formation with giant paper rays](TECHNICAL.md#starling-sound), [air battles around a moving clockwork owl](TECHNICAL.md#the-skylark), [a ribbon that cuts in three dimensions](TECHNICAL.md#the-red-thread), [folding a scene into a book](TECHNICAL.md#the-living-atlas), [moving combat](TECHNICAL.md#the-walking-archive), [walking on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [sonar](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls).
 
 ## Play
 
@@ -46,6 +47,32 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Folding Harbour
+
+![Miri glides above Pleat on the Hour Moth. The Gilt House clock shines across the water.](pleat.jpg)
+
+*I taught Mum to tie a bow. She tied eight at once.* — Yori
+
+Choose **World atlas → Pleat → Fly to Pleat** from the title or the island journal. On a hosted copy, use `#pleat` for the flight or `#atlas-pleat` for the pop-up. Already crossing Starling Sound? Press **E**, squeeze **RT** or tap **Pleat** to set a course. You can also choose **Visit Pleat** on the flight plan.
+
+**First leap.** Run onto the street ahead. Press **F** to fold it, jump with **Space** on the gold flash and press **Space** again to glide. On a controller, click the left stick and jump with **A**. On touch, use **Fold street** and **Jump**. Press **M** for the chart. Choose any district to mark it, or **To the compass** to return to the middle between visits.
+
+| Where to go | What to try | What to collect at the striped stall |
+| --- | --- | --- |
+| North · The Kite Mill | Meet Pipkin. Leap into the kite and steer left or right through six of nine ribbons. | **Petrel** raises a column of air. Ride it or draw a foe into it. |
+| East · Red Wharf | Help Yori defend three lines. Pull on gold or stagger the hooked enemy. Jump over Garnet’s closing claws. | **Red Claw** sends out two blades. Catch a guard in the crossing. |
+| South · Salt Garden | Watch Merle’s flowers. Step on them in order. Jump over a flower to cross it silently. | **Salt Lily** plants a garden that heals the party in four pulses. |
+| West · The Gilt House | Hold a clock face until Cress saves your shadow. Walk onto a different face while your shadow repeats the last trip. | **Hour Moth** repeats three hits. Switch before an echo lands to double it. |
+
+Collect a glider with **F** at the stall after lighting its lamp. In free flight, press **J**, **X** on the controller or **Attack** on touch. Each wing can cast once per takeoff. Change wings or go back to the original letter from **Pause → Gliders**. The party can bring the collection back to Bellwater and Mount Quire.
+
+**The Last Mooring.** Return to the compass with four lamps lit. Ring the bell. Use the party’s weapons on the clasps, or press **F** to rise and **F** again on gold to cut a cable. A perfect dodge or parry readies another leap. A second ending waits under the streets.
+
+Bring **Springfold** home. While exploring either shore with the party, press **F** in midair, switch courier and press **F** again to fly back along your path with a stronger strike. The controller uses the left stick click. Touch shows **Springfold**, then **Fly back**. You have 2.6 seconds at most. The fight continues as you return.
+
+The harbour keeps its lamps, gliders, folded streets, discoveries and best times. The party leaves your island journey in place. The ninth Atlas card also changes as you play. A postcard carries its ornaments, while each reader keeps their own progress.
+
 
 ## The Foldsmith
 
@@ -198,7 +225,7 @@ A single controller goes to P2 in local co-op. Connect two for one each. Each pl
 
 ![A clockwork post office walks across the pages of a book as 57 cards circle its towers](atlas.jpg)
 
-Pick **World atlas** on the title screen. Fold out Mount Quire, Bellwater, the Walking Archive, the Lantern Line, the Tide Post, the Endless Letter, Needle Point or Starling Sound. Each page is a little moving version of the place it describes. For a fast start, choose **Archive → Meet Mara → Start the chase**.
+Pick **World atlas** on the title screen. Fold out Mount Quire, Bellwater, the Walking Archive, the Lantern Line, the Tide Post, the Endless Letter, Needle Point, Starling Sound or Pleat. Each page is a little moving version of the place it describes. For a fast start, choose **Archive → Meet Mara → Start the chase**.
 
 **Already on the island?** Press **M** and choose **World atlas**. The same pages now help you find places in your own adventure. Mark a bell, visit the city, follow the swallow or call the sky train when the ground is clear. Return to the island and your route will be waiting.
 
@@ -206,7 +233,7 @@ Pick **World atlas** on the title screen. Fold out Mount Quire, Bellwater, the W
 
 Use **Save postcard** and send the original PNG as a file. Drop it on Deckle’s title screen or open it through **Saved journeys**. The book opens at the angle and moment the sender chose. Press Play to start the scene. You can see their lights, bells, birthday mail and rescued kites while their progress stays with them. Copy link also works on a secure hosted copy when the browser allows clipboard access. The image above is a static preview.
 
-On a hosted copy you can start at `#atlas`, `#atlas-quire`, `#atlas-bellwater`, `#atlas-archive`, `#atlas-train`, `#atlas-tide`, `#atlas-ribbon`, `#atlas-thread` or `#atlas-sound`.
+On a hosted copy you can start at `#atlas`, `#atlas-quire`, `#atlas-bellwater`, `#atlas-archive`, `#atlas-train`, `#atlas-tide`, `#atlas-ribbon`, `#atlas-thread`, `#atlas-sound` or `#atlas-pleat`.
 
 
 ## The Walking Archive

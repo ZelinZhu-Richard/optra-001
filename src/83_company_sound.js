@@ -15,6 +15,7 @@ function crewSoundKeys(){
  return `<div class="crAirGoals">
     <small>${follow}</small><span>Follow the lights or steer freely</span>
     <small>${use}</small><span>Hold to sing back. Tap at the centre for gold.</span>
+    <small>${padUI?'RT':touch?'Pleat':'E'}</small><span>Visit the folding harbour</span>
     <small>${aim} · ${camera}</small><span>Reverse course · Switch view</span>
  </div>`;
 }
@@ -37,12 +38,13 @@ function crewSoundBrief(d,q,header,lock){
     ${crewSoundKeys()}
     <div class="crAirTune">${follow}${crewButton('flightguide','Pilot guide','fold')}<span>${best}</span></div>
     ${lock?crewButton('back',lock,'back','crAirLock'):crewPrime('depart',active?'Resume crossing':'Fly to '+name,'lark')}
+    ${d.airShow?crewButton('pleat','Fly straight to Pleat','fold','crHarbourCall'):''}
     <small class="crAirNote">${resume?'At the light your island journey resumes where you left it.':where+' Your last foothold stays safe at sea.'}</small>
  </section>`;
 }
 function crewSoundPause(d){
- const q=d.q,p=q.pod,from=CREW_SOUND_SHORES[+p.departed],coast=CREW_SOUND_SHORES[+p.city];
- const range=Math.round(crewAirDistance(crewLead(q),p.gates[+p.city]));
+ const q=d.q,p=q.pod,from=CREW_SOUND_SHORES[+p.departed],coast=p.town?'Pleat':CREW_SOUND_SHORES[+p.city];
+ const range=Math.round(crewAirDistance(crewLead(q),p.town?CREW_PLEAT_GATE:p.gates[+p.city]));
  return `<div class="crFolio crBreak crSoundRest">
    <div class="crCap">${p.city?'Eastbound':'Westbound'} &nbsp; / &nbsp; ${crewTime(q.t,true)}</div>
    <h2>Starling Sound</h2>
@@ -52,6 +54,7 @@ function crewSoundPause(d){
    ${crewSoundKeys()}
    ${crewPrime('resume','Resume flight','Play')}
    <div class="crAway">
+    ${crewButton('seatown',p.town?'Resume crossing':'Visit Pleat','fold')}
     ${crewButton('seafollow','Follow '+(q.plane.lock?'on':'off'),'lock','','aria-pressed="'+!!q.plane.lock+'"')}
     ${crewButton('seareverse','Fly to '+CREW_SOUND_SHORES[+!p.city],'Loop')}
     ${crewButton('options','Settings','pawl')}
