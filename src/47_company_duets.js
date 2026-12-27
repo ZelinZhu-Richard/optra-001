@@ -22,6 +22,7 @@ function crewDuet(q,a,o,promise=a.action?.duet){
  crewEvent(q,'duet',pos,{role:crewRole(a),fromRole:role,slot:i,foe:o.id,r:radius,added:before!==q.duetMask,mask:q.duetMask});
  a.skill=Math.max(0,a.skill-104);from.skill=Math.max(0,from.skill-104);
  crewPower(q,7);crewFreeze(q,3,25,.52);
+ if(q.hart)crewHartDuet(q,a,o);
 }
 function crewPips(q,a,n){
  const max=CREW_PIP_MAX[a.slot],v=clamp(a.pips+n,0,max);
@@ -106,4 +107,5 @@ function crewEightStrike(q,e){
     crewBlast(q,a,e,e.r,hit);
  }
  crewEvent(q,'fold',e,{slot:i,r:e.r,index:j});
+ if(q.hart)crewHartChime(q,e,i,j);
 }

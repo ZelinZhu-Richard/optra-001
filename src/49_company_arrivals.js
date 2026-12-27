@@ -99,6 +99,7 @@ function crewPortVisit(q){
        c.focus={kind:'stall',id:s.id,label:crewBit(p.album,s.stamp)?bit.shop+' · '+bit.name:'Collect '+bit.name};
     }
  }
+ if(!c.focus&&crewStagVisit(q))return;
  if(!c.focus||!crewConsume(q,CREW_KEY.use))return;
  if(c.focus.kind==='stall'){crewCollectStamp(q,q.field.stalls[c.focus.id]);return;}
  if(stop){crewMeetWard(q,stop.id);return;}

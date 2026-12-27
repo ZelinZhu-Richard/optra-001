@@ -2,7 +2,7 @@
    release independently so lifting one finger never drops another. */
 const crewKeys=Object.freeze({
  KeyJ:'cut',KeyK:'heavy',KeyE:'skill',KeyQ:'burst',KeyR:'chorus',
- ShiftLeft:'evade',ShiftRight:'evade',Space:'jump',Tab:'lock',KeyX:'aim',KeyF:'use',KeyC:'ride',KeyV:'copy',KeyZ:'handoff',
+ ShiftLeft:'evade',ShiftRight:'evade',Space:'jump',Tab:'lock',KeyX:'aim',KeyF:'use',KeyC:'ride',KeyV:'copy',KeyZ:'handoff',KeyB:'mount',
  Digit1:'tuck',Digit2:'sen',Digit3:'miri',Digit4:'orris',
  Numpad1:'tuck',Numpad2:'sen',Numpad3:'miri',Numpad4:'orris',
  BracketLeft:'prev',BracketRight:'next'
@@ -113,7 +113,8 @@ function crewPadFrame(f,dt,first){
  const active=CREW_TAGS[d.q.front];
  if(taps&active)taps=(taps&~active)|CREW_KEY.handoff;
  const shore=d.q?.carbon;
- if(shore&&taps&CREW_KEY.use&&f.held&PAD.lt)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.copy;
+ if(d.q?.stag&&taps&CREW_KEY.lock&&f.held&PAD.lt)d.controls.tap|=(taps&~(CREW_KEY.lock|CREW_KEY.aim))|CREW_KEY.mount;
+ else if(shore&&taps&CREW_KEY.use&&f.held&PAD.lt)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.copy;
  else if((d.q?.port||shore)&&taps&CREW_KEY.use&&!(d.q.port||shore).focus)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.ride;
  else d.controls.tap|=taps;
 }

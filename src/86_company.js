@@ -71,7 +71,7 @@ function crewChange(d,part,focus=''){
     d.entrance=null;d.part=part;d.dirty=true;
  }
  const play=part==='play',menu=$('crPage'),root=$('company');
- const view={hub:crewHubCard,wardrobe:crewRosterCard,pages:crewPagesCard,guide:crewGuideCard,
+ const view={antlers:crewSaddleCard,ridingarts:crewSaddleArsenal,hub:crewHubCard,wardrobe:crewRosterCard,pages:crewPagesCard,guide:crewGuideCard,
     practice:crewPracticeCard,options:crewSettingsCard,intro:crewIntroCard,rest:crewRestCard,result:crewResultCard,mail:crewMailCard,voyage:crewVoyageCard,atlas:crewAtlasCard};
  root.dataset.part=part;
  const shore=!!d.q?.carbon;
@@ -110,7 +110,8 @@ function crewChange(d,part,focus=''){
     if(padUI)padFocus(node);
  }
 }
-function crewExitBout(d,dest='hub'){
+function crewExitBout(d,dest='hub',ride=false){
+ if(d.hartTrip){crewBackToTrail(d,ride);return;}
  if(d.q?.playlist?.type==='endless'&&!d.q.outcome){
     d.q.outcome='retired';crewScoreBook(d.book,d.q);
  }
@@ -126,21 +127,30 @@ function crewExitBout(d,dest='hub'){
 function crewEnterFight(d,type,id,again=false){
  const info=crewBoutInfo(type,id,today().key);
  if(type==='page'&&id>crewReachPage(d.book))return;
+ if((d.q?.port||d.q?.carbon)&&(type!=='hart'||!crewLeaveTrail(d)))return;
  startSound();crewSilence(d);
  d.suspended=false;d.trial=type==='lab';
  d.last=0;d.finished=0;d.audio=null;d.soundSerial=0;d.carry=0;d.reading=0;d.introTime=0;
  crewMatchQuality(d.view,crewQuality());
  const q=d.q=crewSeries(d.book,info,{field:d.field,arms:d.trialArms.slice(0,4),otherArms:d.trialArms.slice(4),
-    ...(d.trial?{hand:d.trialHand,front:d.trialFront}:{})});
+    ...(d.trial?{hand:d.trialHand,front:d.trialFront}:d.hartTrip?{hand:d.hartTrip.hand,front:d.hartTrip.front}:{})});
  crewReadyPortrait(d);
  crewResetHUD(d);
- const read=type==='page'&&!again&&!CALM&&!(d.book.seen&1<<id);
+ const read=!again&&(type==='hart'||type==='page'&&!CALM&&!(d.book.seen&1<<id));
  crewChange(d,read?'intro':'play');
  crewChime('start');
 }
 function crewReadNext(d,skip=false){
  if(!d||d.part!=='intro')return;
  d.introTime=0;
+ if(d.q?.hart){
+    if(!skip&&++d.reading<crewHartScript(d.q).length){
+       crewChange(d,'intro');crewChime('port');return;
+    }
+    crewReadyPortrait(d);
+    crewChange(d,d.q.outcome?'result':'play');
+    return;
+ }
  if(!skip&&d.reading++===0){crewChange(d,'intro');return;}
  crewReadyPortrait(d);
  crewChange(d,'play');
@@ -178,6 +188,10 @@ function crewMenuBack(d=companyDesk){
     case 'intro':crewReadNext(d,true);return;
     case 'play':crewRest(d);return;
     case 'rest':crewUnpause(d);return;
+    case 'ridingarts':crewChange(d,'antlers','ridingarts');return;
+    case 'antlers':
+       if(d.fromDock)crewUnpause(d);else crewChange(d,'rest','antlers');
+       d.fromDock=false;return;
     case 'mail':if(d.q?.carbon)crewCarbonNext(d,true);else crewPortBack(d,true);return;
     case 'voyage':crewVoyageEnd(d);return;
     case 'atlas':crewAtlasBack(d);return;
@@ -203,13 +217,20 @@ function crewFinish(d){
  if(q.recorded)return;
  crewScoreBook(d.book,q);
  crewStore(d);d.finished=0;d.suspended=false;
- crewChange(d,'outro');
+ if(q.hart&&q.outcome==='won'){
+    d.reading=0;d.introTime=0;
+    crewChange(d,'intro');
+ }else crewChange(d,'outro');
  crewSilence(d);
  crewChime(q.outcome==='won'?'victory':'fall');
 }
 function crewFXTick(d,q,dt,aspect){
  const v=d.view;
  crewShowActors(v,q);
+ if(q.hart&&d.part==='intro'){
+    crewHartFilm(d,v,q,aspect);
+    return;
+ }
  if(d.part==='intro')crewIntroView(d,v,q,aspect);
  else{
     if(d.entrance)crewOpenWarden(v,q,d.entrance,aspect);
@@ -246,7 +267,8 @@ function crewFrame(dt){
     crewFXTick(d,q,dt,aspect);
     crewHUD(d,q,dt,aspect);
     if(q.port?.save||q.carbon?.save)crewStore(d);
-    if(q.carbon?.dialog)crewCarbonRead(d);
+    if((q.carbon||q.port)?.dialog?.kind==='antlers')crewOpenAntlers(d,true);
+    else if(q.carbon?.dialog)crewCarbonRead(d);
     else if(q.port?.dialog)crewReadPort(d);
     else if(q.outcome)crewFinish(d);
  }else if(part==='voyage'){

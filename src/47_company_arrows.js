@@ -76,7 +76,8 @@ function crewFlight(q,b){
     b.crossed.add(e.id);
     const hit=crewDeal(q,owner,e,{...b.hit,yaw:b.yaw,contact:{x:b.x,y:b.y,z:b.z},push:b.hit.kind==='pierce'?6:2.2});
     if(hit){
-       if(crewRanged(owner))q.stats.ranged++;
+       if(crewRanged(owner)||b.hit.cast)q.stats.ranged++;
+       if(b.hit.cast)crewStagImpact(q,owner,e,b);
        owner.lastHit=q.t;
        if(owner.action&&owner.action.born<=b.born)owner.action.hits++;
        q.assist=Math.max(q.assist,34);

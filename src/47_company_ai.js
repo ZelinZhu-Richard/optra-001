@@ -15,6 +15,7 @@ function crewCanThreaten(q,o){
  return pending<allowed;
 }
 function crewNextPlan(q,o){
+ if(q.hart?.id===o.id)return crewHartOrder(q.hart);
  const spec=CREW_FOES[o.kind],list=o.second&&spec.second||spec.pattern;
  if(!list.length)return '';
  const key=list[o.cycle%list.length];
@@ -42,7 +43,10 @@ function crewRetire(q,a){
 }
 function crewFoeOrders(q,a){
  const h=crewLead(q),d=crewGap(h,a);
- const spec=CREW_FOES[a.kind],watch=a.boss?25:a.elite?21.32:17.74;
+ // Leave room at the beach for a new party to ring the bell.
+ // A hit still sounds the alarm, even from the far side of the flags.
+ const watch=q.carbon&&a.nest===0?12.21:a.boss?25:a.elite?21.32:17.74;
+ const spec=CREW_FOES[a.kind];
  if(a.statue||a.anchored)return;
  if(a.home)return crewRetire(q,a);
  if(!a.aware){
@@ -134,6 +138,7 @@ function crewWalkPlan(q,a){
 function crewFoeStep(q,a){
  if(a.asleep||a.gone)return;
  crewRemember(a);
+ if(q.hart?.ready&&a.id===q.hart.id)return crewHartStill(q,a);
  if(a.hp<=0){
     if(a.fallen>216)a.gone=true;
     return;
@@ -166,6 +171,7 @@ function crewFoeStep(q,a){
     if(a.trapped%17===0){a.steer=35;a.blocked=78;}
  }else a.trapped=Math.max(0,a.trapped-1);
  if(a.ground)a.stride+=dist*1.87;
+ if(a.kind==='aster')crewHartMotion(q,a);
 }
 function crewFoeFire(q,a){
  const p=a.plan,b=crewLead(q);
@@ -195,6 +201,7 @@ function crewFoeFire(q,a){
  const floor=crewFloor(q,touch.x,touch.z,touch.y+.256);
  if(p.low&&!p.cleared&&touch===b&&b.y-floor>.47&&!b.ground){
     p.cleared=true;
+    if(q.hart)q.hart.clear++;
     crewEvent(q,'clear',b,{foe:a.id,kind:p.key,slot:b.slot});
  }
  if(q.field.routes&&p.form!=='pool'&&touch.y>a.y+(p.low?.54:a.height+.913)+crewGap(touch,a)*.502)return;

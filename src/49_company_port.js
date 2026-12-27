@@ -60,6 +60,7 @@ function crewPortBegin(book=crewReadRecord(),land=-1){
  q.team=p.team;q.signs=p.signs;q.duetMask=p.duetMask||0;
  crewPortNests(q);
  crewTideTick(q);crewWakeStreets(q);
+ crewSaddle(q);
  const first=!p.visited;p.visited=true;p.lead=q.front;
  if(first)crewPortTalk(q,'arrival');
  else crewPortAnnounce(q,'land',p.home);

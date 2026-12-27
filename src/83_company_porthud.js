@@ -13,7 +13,7 @@ function crewMapOverlay(d,q,u,x,y,boss){
  }
  if(!compact&&!close){
     const key=padUI?'LS':touch?'Art':'C';
-    crewLabel(c,key+'  ·  '+CREW_PASS[q.front].name,x,y+45.4*s,14.27*s,'#e6fff6','left','Body',700,1.137,room);
+    crewLabel(c,q.stag?.on?crewStagHint(q,touch):key+'  ·  '+CREW_PASS[q.front].name,x,y+45.4*s,14.27*s,'#e6fff6','left','Body',700,1.137,room);
  }
  if(q.t<761&&!close&&p.time<=1400&&d.book.cues&&q.t>62&&!q.port.focus){
     const starter=padUI?'Use LS to try your field art':touch?'Drag left to move. Tap Art to travel.':'WASD to move   ·   C to travel   ·   M for the atlas';

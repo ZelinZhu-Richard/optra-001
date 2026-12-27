@@ -43,6 +43,7 @@ function crewSamplePaint(fx,q){
     let list=fx.shots.get(b.id);
     if(!list){
        list={id:b.id,slot:b.slot,foe:b.foe,size:b.r,kind:b.kind,
+          rider:b.hit?.cast?.role,at:b.born,relay:!!b.hit?.cast?.relay,
           pieces:[{p:crewV(b.ox,b.oy,b.oz),t:now-1}]};fx.shots.set(b.id,list);
     }
     list.t=now;
@@ -117,6 +118,9 @@ function crewArrowsInk(fx,q){
     }
     if(!live)continue;
     const ray=crewV().subVectors(origin,pts[n-1].p).normalize(),wide=crewV().crossVectors(ray,crewUp).normalize();
+    if(b.rider!=null){
+       crewStagArrow(fx,q,b,origin,ray,wide);continue;
+    }
     if(b.kind==='shoal'||b.kind==='star'){
        crewMarkedArrow(fx,q,b,origin,ray,wide);
        continue;

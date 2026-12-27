@@ -13,6 +13,23 @@ function crewCommand(action){
     case 'back':crewMenuBack(d);return;
     case 'skip':crewReadNext(d,true);return;
     case 'read':crewReadNext(d);return;
+    case 'antlers':crewOpenAntlers(d);return;
+    case 'ridingarts':
+       if(d.part==='antlers'&&d.q?.stag)crewChange(d,'ridingarts');
+       return;
+    case 'companyStay':
+       if(d.part==='antlers'&&d.q?.stag){
+          b.hart.stay=!b.hart.stay;crewStore(d);refresh();
+       }
+       return;
+    case 'hart':
+       if(n===0||n===1&&crewHartRank(b))crewEnterFight(d,'hart',n);
+       return;
+    case 'homehart':
+       if(!d.q?.hart||d.q.outcome!=='won')return;
+       if(d.hartTrip)crewExitBout(d,'hub',true);
+       else{b.hart.riding|=1;crewExitBout(d);crewEnterPort(d);}
+       return;
     case 'continue':crewEnterFight(d,'page',Math.min(7,crewReachPage(b)));return;
     case 'retry':crewEnterFight(d,d.q.playlist.type,d.q.playlist.id,true);return;
     case 'daily':case 'endless':crewEnterFight(d,word,0);return;

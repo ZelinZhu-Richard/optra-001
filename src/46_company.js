@@ -5,7 +5,7 @@ const CREW_HZ=120;
 const CREW_DT=1/CREW_HZ;
 const CREW_KEY=Object.freeze({
  cut:1,heavy:2,skill:4,burst:8,evade:16,jump:32,chorus:64,lock:128,
- tuck:256,sen:512,miri:1024,orris:2048,use:4096,aim:8192,next:16384,prev:32768,ride:65536,copy:131072,handoff:262144
+ tuck:256,sen:512,miri:1024,orris:2048,use:4096,aim:8192,next:16384,prev:32768,ride:65536,copy:131072,handoff:262144,mount:524288
 });
 const CREW_TAGS=[256,512,1024,2048];
 const CREW_ALL=15;

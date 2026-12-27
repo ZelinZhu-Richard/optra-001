@@ -93,6 +93,7 @@ function crewTag(q,slot,rescue=false,handoff=false){
     if(!rescue&&current.action.age>=26)crewReleaseDraw(q,current);
     else current.action=null;
  }
+ const riding=q.stag?.on&&!rescue;
  const act=current.action;
  const live=!!act&&act.key!=='dodge'&&act.key!=='draw'&&act.key!=='chorus';
  const timed=!rescue&&(q.assist>0||live&&act.hits&&q.t-current.lastHit<30);
@@ -118,6 +119,15 @@ function crewTag(q,slot,rescue=false,handoff=false){
  a.action=null;
  q.tagCool=rescue?12:ranked?timed?62:82:timed?34:46;
  q.assist=0;
+ if(riding){
+    current.stay=current.fade=0;
+    a.safety=0;a.tagged=0;
+    q.tagCool=37;
+    crewStagRelay(q,current,a);
+    q.stats.switches++;
+    crewEvent(q,'tag',a,{from:current.slot,fromRole:crewRole(current),slot,timed:false,rescue:false,handoff});
+    return true;
+ }
  if(!rescue)crewSwitchGift(q,current,a);
  const target=crewTarget(q,a,'tag');
  if(!rescue&&target&&!a.glide&&!a.swim){
@@ -166,6 +176,7 @@ function crewOrders(q){
  const k=CREW_KEY,c=q.controls;
  let a=crewLead(q);
  const u=a.action,m=crewFormOf(a);
+ if(q.hart?.ready&&q.stats.eightfold)return;
  if(m?.cinema&&u.age<m.cinema+5||a.hp<=0)return;
  const slot=crewReadyTag(q);
  if(slot>=0){
@@ -173,6 +184,7 @@ function crewOrders(q){
  }else if(q.queue.some(v=>v.key===k.handoff)&&crewHandoff(q)){
     crewConsume(q,k.handoff);a=crewLead(q);
  }
+ if(q.stag&&crewStagOrders(q,a))return;
  if(a.stun>0)return;
  if(q.field.arts&&crewTravelOrders(q,a))return;
  if(q.field.solids&&crewWallInput(q,a))return;
@@ -184,7 +196,9 @@ function crewOrders(q){
     else {crewBegin(q,a,'dodge');return;}
  }
  if(!busy||drawing){
-    if(!a.swim&&q.sealWait&&crewConsume(q,k.chorus)){
+    if(q.hart&&!q.hart.ready&&crewConsume(q,k.chorus)){
+       crewDeny(q,a.slot,q.hart.hard?'Ring all four duets':'Ring two different duets');
+    }else if(!a.swim&&q.sealWait&&crewConsume(q,k.chorus)){
        crewDeny(q,a.slot,crewTeamName(q)+'  ·  '+(q.sealWait/120).toFixed(1)+' s');
     }else if(!a.swim&&crewConsume(q,k.chorus)){
        if(q.signs===CREW_ALL&&q.team>=100){crewBegin(q,a,'chorus');return;}
@@ -257,6 +271,10 @@ function crewHeroStep(q,a){
  }
  else a.fade=1;
  if(a.hp<=0)return;
+ if(active&&q.stag?.on){
+    if(u||a.travel||a.climb)crewDismount(q,a,'cast');
+    else{crewStagTick(q,a);return;}
+ }
  if(a.travel){
     if(active&&!a.stun){crewTravelTick(q,a);return;}
     crewEndPass(q,a,'hit');

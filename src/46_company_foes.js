@@ -69,7 +69,7 @@ function crewPlan(q,a,key){
  if(p.form==='print')p.prints=[];
  a.age=0;a.plan=p;a.phase='wind';a.yaw=dir;
  crewAimFoe(q,a,p);
- crewEvent(q,'tell',a,{foe:a.id,kind:key,span:wind});
+ crewEvent(q,'tell',a,{foe:a.id,kind:key,span:wind,lean:p.slant?p.sign:0});
  return p;
 }
 function crewAimFoe(q,a,p){
@@ -78,7 +78,8 @@ function crewAimFoe(q,a,p){
  if(p.locked)return;
  const rate=a.guard==='front'?.018:a.boss?.037:p.form==='arrows'?.09:.066;
  crewFace(a,a.yaw+clamp(angDiff(crewYaw(a,h),a.yaw),-rate,rate));
- p.dir=a.yaw;p.x=a.x;p.z=a.z;p.y=a.y;
+ // Side sweeps commit the same angular offset for floor ink and contact.
+ p.dir=a.yaw+(p.slant?p.slant*p.sign:0);p.x=a.x;p.z=a.z;p.y=a.y;
  if(p.form==='arrows'){
     const target=crewPoint(a,0,0,Math.max(crewGap(a,h),a.r+1));
     p.mark.x=target.x;p.mark.z=target.z;

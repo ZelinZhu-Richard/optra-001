@@ -186,6 +186,7 @@ function crewCue(m,v,q,e){
     if(now-(m.cursors[kind]??-1e3)<duration)return false;
     m.cursors[kind]=now;return true;
  };
+ if((q.hart||id==='hoof'||q.stag&&['mount','dismount','bellDrop','gather','alight','rush','saddleShot'].includes(id))&&crewHartCueSound(m,v,q,e,pan,k,now,lapse))return;
  if(crewOtherCue(m,e,pan,k,now,lapse))return;
  switch(id){
     case 'fleet':case 'shell':case 'carbon':case 'battery':

@@ -207,7 +207,7 @@ function crewCastMove(q,a,e){
        break;
     }
     case 'seal':{
-       const x=range<13&&target?at:inFront(3.1);
+       const x=q.hart?.ready&&u.eight?crewOnSoil(q,q.foes[0]):range<13&&target?at:inFront(3.1);
        crewBlast(q,a,x,13.42,{...hit,bypass:true,lift:12,stagger:154});
        crewField(q,a,'seal',x,13.42,148,25,
           {...hit,bypass:true,power:172,guard:25},{delay:26,eight:!!u.eight,heading:a.yaw});

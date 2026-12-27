@@ -253,6 +253,13 @@ function crewPose(r,a,time,options={}){
  crewFacePose(r,time,Math.max(impact,action),options.talk||0);
  crewWrists(r,a,v,b,l);
  if(a.climb||a.travel)crewFieldStance(r,a,v);
+ if(options.reach){
+    const {side,point,amount}=options.reach;
+    const palm=j['hand'+side];
+    palm.position.lerp(r.root.worldToLocal(point.clone()),amount);
+    palm.rotation.set(-.924,-.188*side,side*1.046);
+    j.neck.rotation.x-=amount*.234;
+ }
  if(options.display)crewPresent(r,v);
  if(options.read)crewLetterPose(r,v,options.read);
  if(options.ember)crewLastMatchPose(r,v);

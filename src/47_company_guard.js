@@ -70,6 +70,7 @@ function crewHurt(q,a,o,source){
  q.threat=528;q.peace=0;
  if(!n){a.safety=19;return true;}
  a.hp=Math.max(q.lab&&q.immortal?1:0,a.hp-n);a.flash=17;a.safety=source.chain?22:61;
+ if(q.stag?.on)crewDismount(q,a,'hurt');
  q.stats.taken+=n;q.comboClock=q.combo=0;
  if(!armor&&!guard){
     a.stun=source.stun||25;a.action=null;a.aim=false;a.chain=0;a.glide=false;

@@ -42,6 +42,7 @@ function crewStep(q,input={}){
  crewFieldStep(q);
  for(const o of q.foes)crewFoeFire(q,o);
  crewArrows(q);
+ if(q.stag)crewStagAfter(q);
  if(q.field.after)q.field.after(q);
  if(!q.outcome&&q.stage==='fight'&&q.foes.length&&q.foes.every(b=>b.hp<=0||b.statue)){
     q.outcome='won';crewClear(q);crewEvent(q,'win',crewLead(q));

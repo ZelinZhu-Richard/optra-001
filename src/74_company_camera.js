@@ -93,12 +93,15 @@ function crewFollow(v,q,dt,aspect,opt={}){
  const alongside=(e.shoulder||0)>.2&&soft&&crewGap(a,soft)<3.51&&q.t-a.lastHit<432;
  const followThrough=(recently||alongside)&&soft&&crewGap(a,soft)<7.48&&
     Math.cos(angDiff(e.yaw,crewYaw(a,soft)))>.423;
- const target=lock||(busy||a.aim||followThrough?soft:null)||crossing||null;
+ const riding=!!q.stag?.on;
+ const target=lock||(!riding&&(busy||a.aim||followThrough)?soft:null)||!riding&&crossing||null;
  const gap=target?crewGap(a,target):0,aim=a.aim&&crewRanged(a),small=aspect<1;
- const keeper=(v.blocks||v.coast)&&q.foes.find(o=>o.boss&&!o.gone&&!o.asleep&&o.hp&&o.aware&&crewGap(o,a)<26);
+ const stag=q.field.key==='court'&&q.foes.find(o=>o.kind==='aster'&&o.hp&&!o.gone&&!o.asleep);
+ const crown=stag&&!aim?ss(32,22,crewGap(a,stag)):0;
+ const keeper=stag||(v.blocks||v.coast)&&q.foes.find(o=>o.boss&&!o.gone&&!o.asleep&&o.hp&&o.aware&&crewGap(o,a)<26);
  const plan=keeper?.plan;
  const towering=keeper&&(keeper===target||!target)&&!aim?ss(3.306,5.153,keeper.height)*ss(26,19,crewGap(a,keeper)):0;
- const tall=towering*(small?.562:1);
+ const tall=Math.max(towering,crown)*(small?.562:1);
  const clash=tall*ss(9,2.73,crewGap(a,keeper||a));
  const wideTell=!aim&&plan&&['shutter','rake','shell','print','spokes','wave'].includes(plan.form);
  const space=(wideTell?(plan.form==='shutter'?4.22:plan.form==='print'?2.96:2.36):keeper?1.714:0)+tall*1.561+clash*.737;
@@ -107,6 +110,8 @@ function crewFollow(v,q,dt,aspect,opt={}){
  const w=clamp(aspect,.524,2.436);
  const hit=q.jolt*(calm?0:1),speed=ss(.7,7,Math.hypot(a.vx,a.vz));
  const h=q.real,force=opt.snap||e.start;
+ const seat=e.saddle=damp(e.saddle||0,riding?1:0,force?999:9.76,force?1:dt);
+ const rush=riding?q.stag.stance:0;
  e.manual=Math.max(0,e.manual-dt);
  const active=target&&!e.manual||lock&&e.manual<.893;
  if(active&&gap>.64){
@@ -116,32 +121,32 @@ function crewFollow(v,q,dt,aspect,opt={}){
  }
  if(!e.manual&&!opt.still){
     const delta=target?clamp(((target.y-a.y)*.693+(target.height-2)*.244)/(gap+5),-.36,.36):0;
-    const pitch=(a.glide?.221:wideTell?.491:lock?.353:aim?.163:q.threat?.279:.193)-delta;
+    const pitch=riding?(lock?.299:.243)-delta*.63:crown?(wideTell?.311:.216)-delta*.66:(a.glide?.221:wideTell?.491:lock?.353:aim?.163:q.threat?.279:.193)-delta;
     e.pitch=damp(e.pitch,pitch,aim?4.83:2.06,dt);
  }
  e.yaw=angDiff(e.yaw,0);
  // Move the lens off the line of a close exchange. Keep the ground
  // bearing stable for movement and release the shoulder on manual aim.
- const grapple=target&&!aim&&!dash&&!e.manual&&!opt.still&&!calm?
+ const grapple=target&&!riding&&!aim&&!dash&&!e.manual&&!opt.still&&!calm?
     ss(8.6,2.641,gap)*(1+.582*ss(3.144,1.313,gap))*(1-.806*towering):0;
  const pressed=grapple>.001;
  const side=pressed&&gap>.6?angDiff(e.yaw,crewYaw(a,target)):0;
  if(!e.shoulder&&pressed)e.wing=side<-.226?-1:1;
  e.shoulder=damp(e.shoulder||0,grapple,force?9999:pressed?6.417:4.252,force?1:dt);
  if(e.shoulder<.001)e.shoulder=0;
- const lead=target?Math.min((lock?.263:.179)*gap,1.873):0;
- const offset=aim?.617:.283+.426*clash;
+ const lead=target?Math.min((lock?.263:.179)*gap,1.873):seat*(1.07+speed*.859);
+ const offset=aim?.617:.283+.426*clash+seat*(small?.698:1.073);
  const c=Math.cos(e.yaw),s=Math.sin(e.yaw);
  const x=a.x+c*offset-s*lead,z=a.z-s*offset-c*lead;
- const y=a.y+a.height*(aim?.739:.798)+Math.min(.611,boss?.31:.067*lead)+tall*.615+clash*.133;
+ const y=a.y+a.height*(aim?.739:.798)+Math.min(.611,boss?.31:.067*lead)+tall*.615+clash*.133+seat*1.547+crown*(.519+.628*clash);
  const spring=force?999:(a.glide?12:22)*dt;
  e.at.x=damp(e.at.x,x,1,spring);e.at.z=damp(e.at.z,z,1,spring);
  e.at.y=damp(e.at.y,y,force?1:a.ground?.839:.546,spring);
  const framing=Math.max(1,1.011/Math.pow(w,.581));
- const behind=(aim?3.774:6.187+(a.slot===3?.553:0)+Math.max(space,boss?1.592:0)+.124*lead+speed*.326+(a.glide?.76:0));
+ const behind=(aim?3.774:6.187+(a.slot===3?.553:0)+Math.max(space,boss?1.592:0)+crown*(.4161+.887*clash)+.124*lead+speed*.326+seat*2.38+(a.glide?.76:0));
  e.range=damp(e.range,behind*framing*e.zoom,keeper?3.821:8.41,force?1:dt);
  const p=e.pitch+.129*e.shoulder,flat=Math.cos(p)*e.range;
- const view=e.yaw+(e.wing||1)*(small?.428:.494)*e.shoulder;
+ const view=e.yaw+(e.wing||1)*(small?.428:.494)*e.shoulder+seat*(small?.128:.189);
  camera.position.set(e.at.x+Math.sin(view)*flat,e.at.y+Math.sin(p)*e.range,e.at.z+Math.cos(view)*flat);
  const limit=q.field.key==='court'?.422:crewWaterline(q,camera.position.x,camera.position.z)+.314;
  camera.position.y=Math.max(limit,camera.position.y);
@@ -153,7 +158,7 @@ function crewFollow(v,q,dt,aspect,opt={}){
  camera.rotateZ(calm?0:e.tilt);
  e.converge=camera.position.distanceTo(e.at);
  camera.aspect=aspect;
- camera.fov=51.641+3.951*tall+(speed*3.746+(dash?4.22:0)+hit*3.018)*(1-calm)-(aim?6.22:0)+(small?2.76:0);
+ camera.fov=51.641+3.951*tall+3.056*crown+3.126*seat+(6.685*rush+speed*3.746+(dash?4.22:0)+hit*3.018)*(1-calm)-(aim?6.22:0)+(small?2.76:0);
  e.cut=0;
  if(m?.cinema&&u.age<m.cinema+13&&!calm&&opt.cinema!==false&&e.cinema)crewCutView(v,q,a,e,aspect,m,u);
  else if(q.port&&!calm&&!e.manual&&!opt.still&&opt.cinema!==false&&e.cinema){
@@ -169,12 +174,14 @@ function crewFollow(v,q,dt,aspect,opt={}){
  return e;
 }
 function crewSightline(v,q,a=crewLead(q)){
- const center=crewV(a.x,a.y+a.height*.518,a.z).applyMatrix4(v.cam.matrixWorldInverse);
+ if(v.stag)v.stag.aperture.w=0;
+ const center=crewV(a.x,a.y+a.height*.518+(q.stag?.on?1.894:0),a.z).applyMatrix4(v.cam.matrixWorldInverse);
  const z=Math.max(.1,-center.z);
  if(v.stone?.userData.u.sight){
     v.stone.userData.u.sight.value.set(center.x/z,center.y/z,z,Math.min(1.167,a.height*.583));
     for(const r of v.folk||[])if(r?.mesh.visible)r.aperture.set(center.x/z,center.y/z,z,.849);
  }
+ if(v.stag?.mesh.visible&&!q.stag?.on)v.stag.aperture.set(center.x/z,center.y/z,z,1.229);
  for(const [o,r] of v.foes){
     const portrait=v.eye?.cut||0,wide=a.action?.key==='chorus';
     r.aperture.set(center.x/z,center.y/z,z+portrait*.84,a.height*.644+portrait*(wide?7:1.16));

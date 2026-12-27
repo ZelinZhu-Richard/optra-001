@@ -75,7 +75,8 @@ function crewDrawHUD(d,q,u){
     const title=info.type==='page'?'LETTER '+crewIndex(info.id):info.type==='lab'?'PRACTICE':info.type==='daily'?'DAILY CROSSING':'MIDNIGHT WATCH';
     const top=margin+(slim?6:1);
     const label=q.lab?info.title:info.waves?.length===1?'Final battle':'Wave '+(1+q.wave)+(info.waves?' / '+info.waves.length:'');
-    if(q.carbon)crewCarbonHUD(d,q,u,margin,top,o);
+    if(q.hart)crewHartHUD(d,q,u,margin,top);
+    else if(q.carbon)crewCarbonHUD(d,q,u,margin,top,o);
     else if(q.port)crewMapOverlay(d,q,u,margin,top,o);
     else{
     crewLabel(c,title,margin,top,Math.max(10,11.43*s),crewHUDGold,'left','Body');
@@ -83,7 +84,7 @@ function crewDrawHUD(d,q,u){
     if(q.lesson)crewTrainingHUD(d,q,u,margin,top);
     else if(!compact)crewLabel(c,crewTime(q.real,true),margin,top+46*s,13.73*s,crewHUDPaper,'left');
     }
-    if(o){
+    if(o&&!q.hart){
        const mid=slim||touch&&w<893?73:top+6;
        const length=Math.min(touch&&w<370?w-135:Infinity,w*(slim?.675:touch&&w<800?.357:.401),469*s),left=x-length/2;
        const pos=mid+19*s;

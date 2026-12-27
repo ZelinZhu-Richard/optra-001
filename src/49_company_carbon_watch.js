@@ -17,6 +17,7 @@ function crewCarbonBegin(paper,book,p,pos,options={}){
  if(!crewCarbonAvailable(p,p.path)&&p.path!==-1)p.path=crewCarbonRoute(q);
  crewWakeCarbon(q);
  paper.weather(crewLead(q),q.climate);
+ crewSaddle(q);
  if(fresh&&!options.quiet)c.dialog={kind:'call',id:0};
  return q;
 }
@@ -129,6 +130,7 @@ function crewCarbonVisit(q){
  if(c.notices.length&&c.notices[0].at<=q.t){
     c.dialog=c.notices.shift();crewClear(q);return;
  }
+ if(crewStagVisit(q))return;
  if(crewCarbonAvailable(p,CREW_QUILL)&&crewGap(h,q.field.post)<8.25&&Math.abs(h.y-q.field.post.y)<5.6){
     const ready=q.field.paper.ready?.()===true;
     c.focus={kind:'sky',label:ready?'Post the last reply':'Read the address'};

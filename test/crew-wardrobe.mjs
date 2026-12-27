@@ -14,12 +14,13 @@ function menu(book,device=0){
     crewStore:d=>{d.saved=C.crewReadRecord(JSON.parse(JSON.stringify(d.book)));},
     crewChange:(d,part)=>{d.part=part;}};
  const city=src('86_company_city'),buttons=src('86_company_buttons');
- const code=['83_company_art','83_company_menu','83_company_guide','83_company_mail'].map(src)
-    .concat(city.slice(city.indexOf('function crewPortCommand('),city.indexOf('addEventListener(')),
+ const keys=src('83_company_hud');
+ const code=['83_company_art','83_company_aster','83_company_saddle','83_company_menu','83_company_guide','83_company_mail'].map(src)
+    .concat(keys.slice(0,keys.indexOf('function crewInstallHUD(')),city.slice(city.indexOf('function crewPortCommand('),city.indexOf('addEventListener(')),
        city.slice(city.indexOf('function crewRefit('),city.indexOf('function crewPortLaundry(')),
        buttons.slice(0,buttons.indexOf("$('crPage').addEventListener("))).join('\n');
  const api=new Function(...Object.keys(deps),'"use strict";\n'+code+
-    '\nreturn {do:crewCommand,ward:crewRosterCard,guide:crewGuideCard,book:crewPagesCard,result:crewResultCard,mail:crewMailCard,practice:crewPracticeCard};')(...Object.values(deps));
+    '\nreturn {do:crewCommand,ride:crewSaddleCard,arts:crewSaddleArsenal,hub:crewHubCard,intro:crewIntroCard,rest:crewRestCard,ward:crewRosterCard,guide:crewGuideCard,book:crewPagesCard,result:crewResultCard,mail:crewMailCard,practice:crewPracticeCard};')(...Object.values(deps));
  return {d,api};
 }
 test('the wardrobe, move guide and partner page name all eight couriers on each control scheme',()=>{
@@ -84,5 +85,43 @@ test('a returned letter equips either heirloom immediately and keeps both across
     const resumed=C.crewPortBegin(d.saved);
     assert.equal(resumed.heroes[id].arm,3);
     assert.equal(resumed.reserve[id].arm,3);
+ }
+});
+
+test('the rescue badge, epilogue and instructions agree across keyboard, controller and touch',()=>{
+ for(let device=0;device<3;device++){
+    const b=C.crewReadRecord();
+    const {d,api}=menu(b,device);
+    assert.match(api.hub(d),/data-cr="hart-0"/);
+    const q=d.q=C.crewSeries(b,C.crewBoutInfo('hart',0));
+    d.reading=2;d.part='intro';
+    assert.match(api.intro(d),/Rescue Aster/);
+    assert.match(api.rest(d),[/press Z/,/D-pad/,/your active portrait/][device]);
+    q.outcome='won';
+    assert.match(api.intro(d),/follow me/);
+    b.hart.rows[0][1].flags=1;b.hart.rows[0][1].clears=1;
+    d.part='hub';
+    assert.match(api.hub(d),/data-cr="hart-1"/);
+ }
+});
+
+test('The saddle and its eight riding arts use each player’s controls and keep the follow setting',()=>{
+ for(const device of [0,1,2]){
+    const b=C.crewReadRecord(),{d,api}=menu(b,device);
+    d.q=C.crewPortBegin(b);d.q.port.dialog=null;d.part='antlers';
+    assert.match(api.ride(d),/Answer the bell/);
+    assert.match(api.rest(d),/Rescue Aster/);
+    b.hart.rows[0][1].flags=1;b.hart.rows[0][1].clears=1;
+    C.crewSaddle(d.q);
+    assert.match(api.rest(d),/Ride with Aster/);
+    assert.match(api.ride(d),[/<b>B<\/b>/,/<b>LT\+RS<\/b>/,/<b>Stag<\/b>/][device]);
+    assert.match(api.ride(d),/Four-duet rematch/);
+    api.do('companyStay');
+    assert.ok(d.saved.hart.stay);
+    assert.match(api.ride(d),/Let Aster follow/);
+    api.do('ridingarts');assert.equal(d.part,'ridingarts');
+    const guide=api.arts(d);
+    for(const hand of C.CREW_MOUNTED)assert.ok(guide.includes(hand.name)&&guide.includes(hand.note));
+    assert.match(guide,[/press Z/,/D-pad/,/active portrait/][device]);
  }
 });

@@ -13,6 +13,7 @@ function crewGuideLines(which,coast=false){
     ['R','LB','Seal','Four Signatures or Eightfold'],
     ['Tab / X','RS / LT','Target','Lock or choose another foe'],
     ['C','LS','Art','Use your travel ability'],
+    ['B','LT + RS','Stag','Call Aster after the rescue or dismount'],
     ...(coast?[['V','LT + LS','Overprint','Repeat the last three seconds of hits'],['H','Menu','Pause','Go solo on the island']]:[]),
     ['F','LS','Prompt',coast?'Read a letter or tend the summit':'Interact at a city bell'],
     ['M','View','Map','Open your atlas'],
@@ -91,19 +92,21 @@ function crewRestCard(d){
  return `<div class="crFolio crBreak">
    <div class="crCap">${q.lab?'Practice':q.rules.name} &nbsp; / &nbsp; ${crewTime(q.real,true)}</div>
    <h2>${info.title}</h2>
-   ${q.port?`<p>${crewPortAim(q)?.label||'Free exploration'} &nbsp; · &nbsp; ${crewCountBits(q.port.log.sent)} / 4 names restored</p>`:q.lab?'':`<p>${info.note}</p>`}
+   ${q.port?`<p>${crewPortAim(q)?.label||'Free exploration'} &nbsp; · &nbsp; ${crewCountBits(q.port.log.sent)} / 4 names restored</p>`:q.lab?'':`<p>${q.hart?crewHartControls(q.hart):info.note}</p>`}
    ${q.lesson?crewTrainingSteps(d,q):`<div class="crRestSquad">${rows}</div>`}
    ${crewPrime('resume',q.port?'Return to the city':q.lab?'Keep practising':'Resume battle','Play')}
    <div class="crAway">
     ${crewButton('guide','Combat guide','Book')}
     ${crewButton('options','Settings','pawl')}
     ${q.port?crewButton('atlas','Bellwater atlas','chart')+crewButton('reequip',q.port.threat?'Equipment locked':'Change weapons','sword','',q.port.threat?'disabled':''):q.lab?crewButton('lab-'+((info.id+1)%CREW_LABS.length),'Next practice','right'):crewButton('retry','Restart','Backtime')}
+    ${q.port?crewSaddleDoor(q):''}
     ${q.port?crewButton('sail','Mount Quire','back'):''}
-    ${crewButton(q.lab?'practice':'retire',q.port?'The Drowned Press':q.lab?'Practice room':info.type==='endless'?'Bank waves & leave':'Leave battle','back')}
+    ${crewButton(q.lab?'practice':'retire',q.port?'The Drowned Press':q.lab?'Practice room':info.type==='endless'?'Bank waves & leave':d.hartTrip?'Back to the trail':'Leave battle','back')}
    </div>
   </div>`;
 }
 function crewIntroCard(d){
+ if(d.q.hart)return crewHartIntro(d);
  const info=d.q.playlist,second=d.reading===1,id=second?info.voice2:info.voice;
  const who=id===4?'Harrow':CREW_CAST[id].name;
  return `<div class="crIntro"><div class="crCap">Letter ${crewIndex(info.id)} &nbsp; · &nbsp; ${info.title}</div>
@@ -112,6 +115,7 @@ function crewIntroCard(d){
     ${crewButton('read',second?'Fight':'Next','right','crRead')}</div></div>`;
 }
 function crewResultCard(d){
+ if(d.q.hart)return crewHartResult(d);
  const q=d.q,info=q.playlist,rec=q.recorded,win=rec.won,s=q.stats;
  const main=info.type==='page',rush=info.type==='endless',next=win&&main&&info.id+1<CREW_PAGE.length;
  const name=rush?'Watch ended':win?main?'Letter returned':'Crossing complete':'All hands down';

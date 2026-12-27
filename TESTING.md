@@ -74,6 +74,15 @@ Run `node --test test/quality.mjs test/sightlines.mjs test/crew-clock.mjs`.
 
 In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf Beach view fell from about 922,000 submitted triangles in 3.3.0 to 682,000 in 3.3.1, including shadows. The display stayed near 4 fps during that comparison. These figures describe the measured scene and browser. Check frame delivery on the target device separately.
 
+## Aster and the eighth bell
+
+Run `node --test test/crew-hart.mjs test/crew-saddle.mjs test/crew-wardrobe.mjs`. The rescue driver uses movement, attacks, skills, handoffs, dodges and the seal. With starter equipment it earns all three objectives in both rescues on all three difficulties. The rig test follows all eight riders through charges and turns, measuring contact drift, limb extension, boot placement and the airborne interval of the gallop.
+
+1. Start in Bellwater. Leave the arrival conversation. Walk forward and right to the brass mask. Press **F**, start the rescue, pause and return to the trail. Confirm the same objective, courier and dock remain.
+2. Win with two different duets. Select **Return with Aster**. Reload on the quay. Press **B** to dismount and try both follow settings. Check the **Eight riding arts** page on a phone.
+3. Take the westbound ferry. On Flyleaf Beach press **H** and check the smaller mask just east of the red flags. The untouched patrol stays clear of the invitation. Ride to the first post. Switch on a hit and check for a duet. A miss, late handoff or switch to another colour must leave the duet unspent.
+4. Complete **The last crossing**. Jump, then bound twice before landing. Empty stamina over deep water. The courier should enter normal swimming, turn and make land. Return to solo play and open the original mail map.
+
 ## The Other Hand
 
 Run `node --test test/crew-duets.mjs test/crew-wardrobe.mjs test/crew-secondstage.mjs test/crew-eightfold.mjs`. These cases cover missed and delayed handoffs, shared resources, old equipment records, paired rewards, eight rigs, the four follow-up strikes and framing with each lead at nine screen shapes.

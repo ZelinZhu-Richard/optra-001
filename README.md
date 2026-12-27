@@ -6,7 +6,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-The **next** branch adds [The Other Hand](#the-other-hand), [The Carbon Fleet](#the-carbon-fleet), [Bellwater](#bellwater), [The Drowned Press](#the-drowned-press), [The Second Ticket](#the-second-ticket), [The Lantern Line](#the-lantern-line), [The Minute Mail](#the-minute-mail), [Dear Yesterday](#dear-yesterday), [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how to walk on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+The **next** branch adds [Aster and the eighth bell](#aster-and-the-eighth-bell), [The Other Hand](#the-other-hand), [The Carbon Fleet](#the-carbon-fleet), [Bellwater](#bellwater), [The Drowned Press](#the-drowned-press), [The Second Ticket](#the-second-ticket), [The Lantern Line](#the-lantern-line), [The Minute Mail](#the-minute-mail), [Dear Yesterday](#dear-yesterday), [The Wild Post](#the-wild-post), [Facing Pages](#facing-pages), [The Swallow’s Stamp](#the-swallows-stamp), [The Endless Letter](#the-endless-letter), [The Underprint](#the-underprint), [The Cutting Room](#the-cutting-room), [The Threadstorm](#the-threadstorm), [The Rain Letters](#the-rain-letters), [The Silk Runs](#the-silk-runs), [Living postcards](#living-postcards), [The Unsent](#the-unsent), [The Reply](#the-reply) and wind sight. See [how to walk on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [the flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [how sonar works](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls) or open [a sample card](postcard.png). The competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 ## Play
 
@@ -27,6 +27,19 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## Aster and the eighth bell
+
+![Tuck and Aster on the quay above Bellwater](aster.jpg)
+
+The children of Bellwater followed a white stag across the flood. Their families made it home. Aster is still tied to the clock.
+
+* Choose **Aster** at The Drowned Press. You can also find the floating brass mask just to the right of First Ferry in Bellwater or east of the red flags on Flyleaf Beach. On Mount Quire, press **H** to call the party first. Approach the bell and press **F**. The same invitation lives in the party’s pause menu.
+* Get close. Hold **J** and press **Z** as the hit connects. Your partner has to land their own strike. Keep attacking the cord and answer the bell. Jump low waves, dodge into a swing or catch a blow on the gong. A perfect defence takes tension out of the cord.
+* Switch colours with **1–4**. Land two different duets, then use **R** to bring all eight couriers together. In **The last crossing**, free all four pairs to earn the brass saddle. A repeated duet can help a fallen partner.
+* **Return with Aster** takes you to the shore you left. Try **B** on open ground to ride. Hold **J** to shoot, press **Z** on a hit for a mounted duet, **Shift** to charge, **K** for a Bell Drop and **Space** to jump. Press jump again in midair for a bound. The brass saddle adds a second bound. The sea drains stamina and hands you back to normal swimming when it runs out.
+
+Open **Ride with Aster → Eight riding arts** in the pause menu for the full list. Sen’s arrows home, Miri’s blade skips between enemies and Vale’s third star draws a constellation. Aster can follow on foot or wait until called. The saddle travels between both shores. The game remembers whether you were riding separately on each one.
 
 ## The Other Hand
 

@@ -21,6 +21,7 @@ function crewSeries(book,info,opt={}){
     for(const a of q.heroes)a.energy=credit;
  }
  crewWaveIn(q);
+ if(info.type==='hart')crewHartStart(q);
  return q;
 }
 function crewWaveIn(q){
@@ -60,6 +61,7 @@ function crewSeriesStep(q,input){
  if(q.port?.dialog||q.carbon?.dialog||!crewStep(q,input))return false;
  const info=q.playlist;
  if(!info||q.outcome||q.port||q.carbon)return true;
+ if(q.hart){crewHartTick(q);return true;}
  if(q.lab){
     crewLessonTick(q);
     for(const a of q.roster){

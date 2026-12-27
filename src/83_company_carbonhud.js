@@ -47,7 +47,7 @@ function crewCarbonHUD(d,q,u,x,y,boss){
  if(!compact&&!b.threat){
     const key=padUI?'LS':touch?'Art':'C';
     const end=padUI||touch?'':'     H  ·  Solo';
-    crewLabel(c,key+'  ·  '+CREW_PASS[q.front].name+end,x,y+44*s,14.47*s,'#e3fff9','left','Body',700,1.17,max);
+    crewLabel(c,q.stag?.on?crewStagHint(q,touch):key+'  ·  '+CREW_PASS[q.front].name+end,x,y+44*s,14.47*s,'#e3fff9','left','Body',700,1.17,max);
  }else if(guard&&max>111&&!short&&!tiny){
     const roles=guard.pair.map(id=>CREW_CAST[id].element);
     crewLabel(c,roles.join('  +  '),x,y+43*s,13.43*s,'#e5fefa','left','Body',700,1.03,max);

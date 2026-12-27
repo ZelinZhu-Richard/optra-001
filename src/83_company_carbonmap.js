@@ -23,6 +23,7 @@ function crewCarbonRest(d){
      ${crewButton('reequip',c.threat?'In combat':'Change weapons','sword','',c.threat?'disabled':'')}
      ${crewButton('guide','Combat guide','Book')}
      ${crewButton('options','Settings','pawl')}
+     ${crewSaddleDoor(q)}
      ${crewButton('island','Go solo','back')}
    </div>
  </div>`;

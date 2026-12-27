@@ -22,6 +22,17 @@ On a slow display, [Auto graphics](src/88_quality.js) can check [GPU and CPU tim
 
 [The battle queue](src/47_company_intent.js) ties a buffered special move to the serial number of the current basic attack. A long recovery can outlast a normal tap. A new command replaces the buffered one. Switching, staggering or dodging breaks the link, so the incoming character cannot inherit a surprise attack.
 
+## The eighth bell
+
+[Aster’s four cords](src/48_company_aster.js) track a colour mask, tension and elapsed attacks. A handoff registers only when the partner hits. A clean jump through a low wave, a perfect step or a parry can answer even the two-attack rematch quota. Aster has no kill condition. The fourth on-target accent of Eightfold flags him as a friend. Progress is committed once the last bell falls.
+
+[The two shores](src/49_company_antlers.js) keep their own simulation, active party and lens settings across the rescue. [Leaving the trail](src/86_company_antlers.js) saves the shore, disconnects the old effects sampler and disposes the stage. The renderer rebuilds the shore around the same party when the player returns. The quest ledger and the island clock stay attached to their original objects.
+
+* [Gait](src/47_company_hart.js) runs at 120 Hz. A diagonal trot pins alternate pairs of hooves to world positions. At speed, four staggered contacts leave a gap in which all four hooves can lift. Shorter contact times limit extension at full charge. [Three linked segments](src/73_company_hart_motion.js) bend differently in front and behind. The grade sampled at all four feet tilts the saddle.
+* [Rider joints](src/73_company_rider.js) follow the solved back. Each courier’s thigh, shin and boot lengths set the stirrups. The reins run through the bit and the hand bones. When a rider shoots, the second rein slides into the other hand.
+* [Riding](src/49_company_saddle.js) borrows the lead courier’s collision shell for movement. Its height and radius revert before combat. Aster has one stamina bill for water, midair bounds and charges. [The companion](src/49_company_follower.js) follows recent footprints when a corner blocks the view.
+* [Eight volleys](src/49_company_mounted.js) share swept contact with ordinary projectiles. Every feather or bounced blade in one release shares a single relay. The second attack carries the new rider’s role. It has to hit before a duet can spend the relay. [The renderer](src/74_company_mounted.js) builds each outline around its moving direction inside the existing two effect batches.
+
 ## Two hands on one signature
 
 An input selects one of four elements. The fighter behind it can change without changing the element. [The roster](src/46_company_duet.js) gives each of the eight bodies a permanent identity. A late arrow, a star and a copied attack can all arrive after their owner leaves. The hit still belongs to the courier and weapon that started the move. The two partners share a health pool and burst charge. Their skill clocks, poses and personal resources stay separate.

@@ -1,10 +1,10 @@
 /* Vital information remains in real controls. Ink in world space
    can slide behind them and disappear without moving a button. */
-const crewActions=['cut','heavy','jump','evade','lock','skill','burst','chorus','aim','use','ride','copy'];
+const crewActions=['cut','heavy','jump','evade','lock','skill','burst','chorus','aim','use','ride','copy','mount'];
 const crewNames={cut:'Attack',heavy:'Heavy',jump:'Jump',evade:'Dodge',lock:'Lock',skill:'Skill',burst:'Burst',
- chorus:'Seal',aim:'Target',use:'Use',ride:'Art',copy:'Overprint'};
-const crewLetters={cut:'J',heavy:'K',jump:'Space',evade:'Shift',lock:'Tab',skill:'E',burst:'Q',chorus:'R',aim:'X',use:'F',ride:'C',copy:'V'};
-const crewPrompts={cut:'X',heavy:'Y',jump:'A',evade:'B',lock:'RS',skill:'RT',burst:'RB',chorus:'LB',aim:'LT',use:'LS',ride:'LS',copy:'LT+LS'};
+ chorus:'Seal',aim:'Target',use:'Use',ride:'Art',copy:'Overprint',mount:'Call Aster'};
+const crewLetters={cut:'J',heavy:'K',jump:'Space',evade:'Shift',lock:'Tab',skill:'E',burst:'Q',chorus:'R',aim:'X',use:'F',ride:'C',copy:'V',mount:'B'};
+const crewPrompts={cut:'X',heavy:'Y',jump:'A',evade:'B',lock:'RS',skill:'RT',burst:'RB',chorus:'LB',aim:'LT',use:'LS',ride:'LS',copy:'LT+LS',mount:'LT+RS'};
 function crewInstallHUD(d){
  const ui=d.overlay={hand:'',cursor:0,last:'',end:0,hero:-1,near:false,gesture:false,indicator:0};
  const face=CREW_CAST.map((a,i)=>`<button type="button" data-move="${a.id}" aria-label="Switch to ${a.name}" style="${crewStyle(i)}">
@@ -19,7 +19,7 @@ function crewInstallHUD(d){
  for(const b of $('crActions').children){
     ui.controls[b.dataset.move]={b,key:b.querySelector('kbd'),type:b.querySelector('span'),name:b.querySelector('small'),clock:b.querySelector('b')};
  }
- ui.controls.copy.b.hidden=ui.controls.use.b.hidden=ui.controls.ride.b.hidden=true;
+ ui.controls.mount.b.hidden=ui.controls.copy.b.hidden=ui.controls.use.b.hidden=ui.controls.ride.b.hidden=true;
  ui.c=$('crInk').getContext('2d');
 }
 function crewResetHUD(d){
@@ -32,7 +32,8 @@ function crewResetHUD(d){
 function crewLabelPad(d,q){
  const u=d.overlay,no=q.front,actor=crewLead(q),form=crewBio(actor),touch=touchUI&&!padUI;
  const eight=crewEightReady(q);
- const next=[no,q.hand,eight,padUI,touch,!!q.port,!!q.carbon].join('-');
+ const riding=!!q.stag?.on;
+ const next=[no,q.hand,eight,padUI,touch,!!q.port,!!q.carbon,!!q.stag,riding].join('-');
  if(next===u.hand)return;
  u.hand=next;
  const active=$('crArea');
@@ -41,9 +42,10 @@ function crewLabelPad(d,q){
     skill:crewToneID[no],burst:'sigil',chorus:eight?'eight':'seal',use:'bell',copy:'print',ride:['dash','wind','ink','anchor'][no]};
  const keys=padUI?crewPrompts:crewLetters;
  for(const [name,node] of Object.entries(u.controls)){
-    const title=name==='ride'?CREW_PASS[no].name:name==='skill'?form.skill:name==='burst'?form.burst:name==='chorus'?crewTeamName(q):name==='heavy'?form.heavy:crewNames[name];
-    node.key.textContent=keys[name];node.type.innerHTML=crewIcon(icon[name]);
-    node.name.textContent=name==='skill'?form.skill:name==='chorus'&&eight?'Eightfold':crewNames[name];
+    const horse=riding?({mount:'Dismount',cut:'Volley',heavy:'Bell drop',jump:'Bound',evade:'Charge'})[name]:null;
+    const title=horse||(name==='ride'?CREW_PASS[no].name:name==='skill'?form.skill:name==='burst'?form.burst:name==='chorus'?crewTeamName(q):name==='heavy'?form.heavy:crewNames[name]);
+    node.key.textContent=keys[name];node.type.innerHTML=name==='mount'?crewHartCrest():crewIcon(icon[name]);
+    node.name.textContent=horse||(name==='skill'?form.skill:name==='chorus'&&eight?'Eightfold':crewNames[name]);
     if(name==='chorus')node.b.classList.toggle('crEightSeal',eight);
     node.b.setAttribute('aria-label',title);
     node.b.title=title+(touch?'':' ('+keys[name]+')');
@@ -64,7 +66,7 @@ function crewLabelPad(d,q){
     s.pips.dataset.value='';
  }
  const help=padUI?['X','Y','B','A','RS']:['J','K','Shift','Space','Tab'];
- $('crSub').innerHTML=help.map((key,i)=>`<span><kbd>${key}</kbd>${['Attack','Heavy','Dodge','Jump','Lock'][i]}</span>`).join('');
+ $('crSub').innerHTML=help.map((key,i)=>`<span><kbd>${key}</kbd>${(riding?['Volley','Bell drop','Charge','Bound','Lock']:['Attack','Heavy','Dodge','Jump','Lock'])[i]}</span>`).join('');
 }
 function crewControlsUI(d,q){
  const u=d.overlay,h=crewLead(q),m=h.action;
@@ -94,6 +96,17 @@ function crewControlsUI(d,q){
  mark('lock',q.focus?1:0,q.focus>0);
  mark('aim',1,q.focus>0);
  const camp=q.port||q.carbon,focus=camp?.focus;
+ u.controls.mount.b.hidden=!q.stag;
+ if(q.stag){
+    const s=q.stag;
+    mark('mount',1-s.rest/191,!s.rest,0,s.on);
+    if(s.on){
+       mark('cut',1-s.fire/(s.loaded||88),!s.fire,0,!!s.fire);
+       mark('heavy',1,true);
+       mark('evade',s.wait?1-s.wait/113:q.vigor/100,!s.wait&&q.vigor>=22,s.wait,!!s.dash);
+       mark('jump',h.ground?1:s.leaps/s.rank,h.ground||s.leaps&&q.vigor>=17,0,!h.ground);
+    }
+ }
  u.controls.use.b.hidden=!focus;
  u.controls.ride.b.hidden=!camp;
  u.controls.copy.b.hidden=!q.carbon?.ledger.won;
@@ -113,7 +126,7 @@ function crewControlsUI(d,q){
     mark('ride',1-r/CREW_PASS[h.slot].wait,!r,r,!!h.travel);
     $('crMap').querySelector('kbd').textContent=padUI?'View':'M';
  }
- const now=!!q.assist;
+ const now=q.stag?.on?crewStagLink(q,h):!!q.assist;
  for(const [i,a] of q.heroes.entries()){
     const {b,bar,pips}=u.roster[i],active=i===q.front;
     if(crewPartner(a)&&pips.dataset.value!==String(a.pips)){
@@ -148,8 +161,25 @@ function crewLiveWords(d,what){
  $('crLive').textContent=what;
 }
 function crewTell(d,q,e){
+ if(q.hart&&crewHartTell(d,q,e))return;
  const u=d.overlay,h=CREW_ROSTER[e.role??e.slot],hero=crewLead(q);
  switch(e.type){
+    case 'mount':{
+       const k=padUI?crewPrompts:touchUI?crewNames:crewLetters;
+       crewSay(d,touchUI&&!padUI?'Bound twice  ·  Charge through foes  ·  Bell drop to land':k.jump+'  ·  Bound     '+k.evade+'  ·  Charge     '+k.heavy+'  ·  Bell drop',3.1,5);
+       crewLiveWords(d,'Riding Aster');break;
+    }
+    case 'dismount':
+       if(e.why==='water')crewSay(d,'Aster needs a breath',1.73,4);
+       crewLiveWords(d,'On foot');break;
+    case 'saddleShot':
+       if(!e.relay&&d.book.cues&&q.stag?.on&&!q.stag.learned){
+          q.stag.learned=true;
+          const reply=padUI?'your D-pad direction':touchUI?'your portrait':'Z';
+          crewSay(d,'On a hit, tap '+reply+' for a riding duet',3.32,3);
+       }
+       break;
+    case 'bellDrop':crewSay(d,'Bell drop',1.1,4);break;
     case 'fleet':crewCarbonTell(d,q,e);break;
     case 'city':crewPortTell(d,q,e);break;
     case 'postmark':crewSay(d,CREW_STAMPS[e.index].name,1.18,2);crewChime('wear',e.slot);break;

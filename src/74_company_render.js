@@ -24,6 +24,9 @@ function crewFX(v,q){
     crewWarning(fx,q,o);
     if(o.writ)crewWritInk(fx,q,o);
  }
+ if(q.port||q.carbon)crewAntlerInk(fx,v,q);
+ if(q.stag)crewStagInk(fx,v,q);
+ if(q.hart)crewHartInk(fx,v,q);
  if(q.port)crewPostalLight(fx,q);
  if(q.port||q.carbon)crewStampInk(fx,v,q);
  if(q.carbon)crewCarbonInk(fx,v,q);

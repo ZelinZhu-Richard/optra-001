@@ -51,6 +51,11 @@ function crewCrack(q,o,a,n){
  if(!o.poise||o.open||o.statue||o.hp<=0)return;
  o.fracture=Math.min(o.poise,o.fracture+n);o.restore=369;
  if(o.fracture<o.poise)return;
+ if(q.hart&&q.hart.tolls<crewHartQuota(q.hart)){
+    o.fracture=0;
+    q.hart.cord=Math.max(0,q.hart.cord-Math.round(q.hart.max*.116));
+    crewEvent(q,'fray',o,{foe:o.id,slot:a.slot});return;
+ }
  o.stun=o.open=q.port&&o.boss?[181,127,98][q.level]:o.boss?268:174;
  o.fracture=0;
  o.phase='break';o.age=0;o.plan=null;o.shield=0;
@@ -60,6 +65,7 @@ function crewCrack(q,o,a,n){
 }
 function crewDeal(q,a,o,h){
  if(!o||o.hp<=0||o.asleep||o.gone||o.safety>0||q.outcome)return 0;
+ if(q.hart?.ready&&o.id===q.hart.id)return 0;
  const f=crewGlance(q,a,o,h),key=h.key||'',struck=h.kind==='edge';
  const sigil=crewOpenSigil(q,o,a,h);
  const weak=o.open>0||o.cracked>0||sigil,hard=key==='heavy'||key==='burst'||key==='chorus';
@@ -73,7 +79,7 @@ function crewDeal(q,a,o,h){
     o.shield-=armour;
     n=Math.max(1,n-Math.floor(armour*.76));
  }
- o.hp=o.statue?o.max:Math.max(0,hp-n);
+ o.hp=o.statue||q.hart?.id===o.id?o.max:Math.max(0,hp-n);
  o.flash=Math.max(o.flash,h.reaction?20:hard?16:11);
  o.agro=Math.max(o.agro,900);o.last=q.t;o.owner=a.slot;
  q.stats.hits++;q.stats.damage+=n;q.stats.blows[a.slot]+=n;
@@ -106,6 +112,7 @@ function crewDeal(q,a,o,h){
  if(!o.hp&&!o.dying)crewDefeat(q,o,a);
  if(q.kite)crewKiteAssist(q,a,o,h);
  if(q.stars)crewChartAssist(q,a,o,h);
+ if(q.hart)crewHartImpact(q,a,o,h,n);
  if(h.key==='tag'&&!h.passive&&!h.reaction)crewDuet(q,a,o,h.duet);
  return n;
 }

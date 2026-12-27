@@ -24,6 +24,7 @@ function crewFoeCache(v,q){
  }
 }
 function crewHideParty(v){
+ if(v.stag)v.stag.mesh.visible=false;
  for(const seats of [v.heroes,v.reserve||[]])for(const r of seats)if(r)r.mesh.visible=false;
 }
 /* These are seats in the scene, not save slots. A reverse shot can
@@ -52,6 +53,7 @@ function crewShowActors(v,q,options={}){
     r.mesh.visible=true;
     crewPose(r,a,time,{floor:q.field.floor,wind:q.climate.windX,relax:options.relax,display:options.display});
  }
+ if(q.stag&&!q.port?.dialog&&!q.carbon?.dialog)crewSaddleView(v,q,time);
  crewShowWings(v,q);crewFleet(v,q);
  crewFoeCache(v,q);
  for(const [o,r] of v.foes)crewEnemyPose(r,o,time);
@@ -61,6 +63,7 @@ function crewShowActors(v,q,options={}){
  else crewTone(v,crewLead(q),time,q.climate);
 }
 function crewCloseStage(v){
+ if(v.stag)crewDropRig(v.stag);
  if(v.sails)for(const r of v.sails)crewDropRig(r);
  for(const r of v.heroes)crewDropRig(r);
  for(const r of v.reserve)crewDropRig(r);
