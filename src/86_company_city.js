@@ -8,7 +8,7 @@ function crewTakeStage(d,field){
  d.last=0;d.finished=0;d.audio=null;d.soundSerial=0;d.carry=0;d.reading=0;d.introTime=0;
  d.trial=false;d.suspended=false;
 }
-function crewEnterPort(d,stop=-1){
+function crewEnterPort(d,stop=-1,visitMara=false){
  if(d.q?.port){
     if(!Number.isInteger(stop)||stop<0||stop>7||!crewBit(d.book.port.bells,stop))return;
     crewStore(d);
@@ -16,6 +16,7 @@ function crewEnterPort(d,stop=-1){
  if(!d.deep||AC)startSound();
  crewSilence(d);
  const q=crewPortBegin(d.book,stop);
+ if(visitMara&&crewArchiveAtDesk(q))q.port.dialog={kind:'archive',id:0};
  d.q=q;
  crewTakeStage(d,q.field);
  d.travelTab=0;

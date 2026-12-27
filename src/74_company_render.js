@@ -26,7 +26,7 @@ function crewFX(v,q){
     crewWarning(fx,q,o);
     if(o.writ)crewWritInk(fx,q,o);
  }
- if(q.archive){crewArchiveInk(fx,v,q);crewArchiveLineInk(fx,q);crewArchiveDeskInk(fx,v,q);crewArchiveEchoInk(fx,v,q);}
+ if(q.archive){crewArchiveInk(fx,v,q);crewArchiveLineInk(fx,q,v.cam.position);crewArchiveDeskInk(fx,v,q);crewArchiveEchoInk(fx,v,q);}
  if(q.port||q.carbon)crewAntlerInk(fx,v,q);
  if(q.stag)crewStagInk(fx,v,q);
  if(q.hart)crewHartInk(fx,v,q);

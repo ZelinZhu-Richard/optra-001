@@ -117,15 +117,15 @@ function vermRoll(parent,cloth){
  const wheels=group(vermWheel,36);
  const rod=group(s=>s.box(0,0,0,8.75,.29,.149,vermInk.honey,vermInk.light),18);
  const m=new THREE.Matrix4(),v=new THREE.Matrix4(),o=new THREE.Matrix4();
- function pose(bed,time){
-    const phase=-(time*lanternSpeed+caravan.offset)/1.616;
+ function pose(bed,time,travel=null){
+    const phase=-(travel??(time*lanternSpeed+caravan.offset))/1.616;
     const c=.7*Math.cos(phase),d=.7*Math.sin(phase);
     let wi=0,bi=0;
     for(let k=0;k<9;k++){
        const frame=bed.cars[k];
        if(k)joints.setMatrixAt(k-1,vermMatrix(m,bed.joints[k]));
        carts.setMatrixAt(k,vermMatrix(m,frame));
-       if(camera.position.distanceToSquared(frame)>186*186)continue;
+       if(travel===null&&camera.position.distanceToSquared(frame)>186*186)continue;
        for(const sign of [-1,1]){
           for(const x of [-4.25,4.25]){
              v.makeRotationZ(phase).setPosition(x,-7.54,sign*3.98);

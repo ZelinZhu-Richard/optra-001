@@ -4,6 +4,7 @@
 function openingAddress(id,race=false){
  switch(id){
   case 'begin': return 'Mount Quire';
+  case 'folioDoor': return 'World atlas';
   case 'companyDoor': return 'The Drowned Press';
   case 'minuteDoor': return 'The Minute Mail';
   case 'turnDoor': return 'The Endless Letter';

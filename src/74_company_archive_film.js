@@ -72,6 +72,23 @@ function crewArchiveFilm(d,v,q,shot,t,aspect){
  fx.paint.end();fx.add.end();
  crewExpose(v,q,{fade:CALM?0:.311*ss(.396,0,t),focus:v.eye.converge,blur:family?(speech?.372:.434):shot==='archiveFace'?.385:.089,bloom:birthday?.322:.257});
 }
+/* Begin on the seaward side of the quay. Select one side for the
+   entire leap using the *landing* bearing. Recomputing that choice as
+   the archive crossed the frame could flip a camera through the stag. */
+function crewArchiveSeaward(w,l,u,at,eye,aspect){
+ const arrival=crewArchiveCourse(w.t+(l.span-l.age)*w.rate);
+ const away=l.t.x-arrival.x;
+ const sign=Math.abs(away)>.015?Math.sign(away):l.t.x>0?-1:1;
+ const turn=ss(.083,.838,u);
+ const wide=Math.sin(Math.PI*u);
+ const small=ss(1.184,.558,aspect);
+ eye.x=at.x+sign*(7.292+4.267*turn+3.539*wide+3.182*small);
+ eye.y=at.y+1.042+8.354*wide+3.276*turn;
+ const low=Math.max(251.162,at.z-7.276);
+ const high=Math.max(low,w.pose.z-21.612);
+ eye.z=clamp(at.z+6.316-10.851*turn,low,high);
+}
+
 function crewArchiveLens(v,q,a,e,aspect){
  const l=q.archive.line;
  if(!l)return;
@@ -94,7 +111,9 @@ function crewArchiveLens(v,q,a,e,aspect){
     const k=home?ss(26,20,p.y):1-ss(.723,.982,u);
     from.lerp(g,k);
  }
- const angle=ss(.653,.996,u);
+ const wharf=launch&&!l.dive&&l.from.z<250&&l.from.y>=25;
+ if(wharf)crewArchiveSeaward(q.archive,l,u,at,from,aspect);
+ const angle=ss(wharf?.744:.653,.996,u);
  from.lerp(eye.position,angle);
  at.lerp(e.at,angle);
  crewArchiveClearLens(q,at,from);
@@ -103,7 +122,9 @@ function crewArchiveLens(v,q,a,e,aspect){
  eye.rotateZ(.056*Math.sin(u*TAU)*side);
  eye.fov=lerp(52.962+Math.sin(Math.PI*u)*5.76,eye.fov,angle);
  e.converge=from.distanceTo(at);
- e.cut=.517*ss(1,.762,u);
+ // There is no input during a crossing. Restore the compass and
+ // party before touchdown, with a little time to read the next cue.
+ e.cut=ss(.937,.681,u);
 }
 // A low dolly follows a rider through the gap below the carriage.
 function crewArchiveClearLens(q,at,from){

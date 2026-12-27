@@ -11,4 +11,6 @@ const loaders=[
  read('src/00_util.js'),solids.slice(solids.indexOf('class Sheet ')),
  'const noiseTex=null,CALM=false; const lin=h=>new THREE.Color(h).toArray(); const LAMB=opts=>new THREE.MeshLambertMaterial(opts); const inject=mat=>mat;',
  look.slice(look.indexOf('function sheetGeo('),look.indexOf('const PAPERF =')),source];
-export const rigBoot=()=>new Function('THREE','"use strict";\n'+loaders.join('\n')+'\nreturn {THREE,'+names.join(',')+'};')(THREE);
+export const rigBoot=({source='',exports=[],terrain=null}={})=>new Function('THREE','terrain',
+  '"use strict";\n{\n'+loaders.join('\n')+'\n'+source+'\nreturn {THREE,'+
+  [...names,...exports].join(',')+'};\n}')(THREE,terrain);

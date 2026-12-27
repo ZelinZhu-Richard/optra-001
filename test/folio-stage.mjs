@@ -1,0 +1,169 @@
+/* Dry assembly of the six pop-ups with the real island height field,
+   ink masks, Three math, rigs and streamers. Only the paper texture
+   and unused beam image are stand-ins, so this runs without a GPU. */
+import fs from 'node:fs';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {rigBoot} from './crew-riglib.mjs';
+import {boot} from './core.mjs';
+const read=name=>fs.readFileSync(new URL('../src/'+name+'.js',import.meta.url),'utf8');
+const fn=(file,name)=>{
+ const s=read(file),i=s.indexOf('function '+name+'(');
+ assert.ok(i>=0);
+ return s.slice(i,s.indexOf('\n}',i)+2);
+};
+const source=[
+  'const {groundAt,waterAt,SEA_STOPS,P}=terrain,beamTex=null;',
+  read('10_terrain').split('const LOWPATH')[0],
+  read('60_look').split('\n').find(s=>s.startsWith('const fxAttr =')),
+  fn('61_horizon','gleam'),fn('72_court','branch'),fn('73_guardians','jewel'),
+  ...['27_endless','29_lantern_path','43_rayflight','73_lantern_print','73_lantern_dragon',
+      '73_lantern_tassels','73_lantern_cars','73_lantern_tail','73_ravel_shell',
+      '73_ravel_face','73_ravel_wakes','58_folio_motion','58_folio_card',
+      '74_folio_binding','74_folio_stage','74_folio_desk','74_folio_cutouts',
+      '74_folio_quire','74_folio_bellwater','74_folio_octavo','74_folio_train',
+      '74_folio_tide','74_folio_strip'].map(read),
+  'function folioPrint(i){const t=new THREE.Texture();t.page=i;return t;}'
+].join('\n');
+const C=rigBoot({source,terrain:boot(),exports:['folioStage','folioState','folioStep','folioLift',
+  'folioAsk','folioTurnSheet','folioAssembly','folioCamera','folioDispose','folioFoldFrame',
+  'folioFoldPoint','TURN_SPAN','TURN_LENGTH','folioRail','lineSkeleton','lineLength','linePose']});
+const T=C.THREE;
+const near=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' ≠ '+b);
+test('Six plates share a single board and spring from the page',()=>{
+ const v=C.folioStage();
+ for(let page=0;page<6;page++){
+   C.folioAssembly(v,page);C.folioLift(v,.02,0,false);
+   assert.equal(v.mount.visible,false);C.folioLift(v,2.841,1,false);
+   assert.equal(v.mount.visible,true);assert.ok(v.lifts.length>0);
+ }
+ C.folioDispose(v);
+});
+
+// Visit actual card instances too. A Box3 around all possible times
+// would give the wings and the cards a large amount of empty room.
+function limits(root,cam){
+ const p=new T.Vector3(),m=new T.Matrix4(),inst=new T.Matrix4();
+ const low=new T.Vector3(Infinity,Infinity,Infinity),high=new T.Vector3(-Infinity,-Infinity,-Infinity);
+ let count=0,tri=0;
+ root.traverseVisible(o=>{
+   if(!o.isMesh)return;
+   const geo=o.geometry,a=geo.attributes.position;
+   const n=o.isInstancedMesh?o.count:1;
+   count++;tri+=n*(geo.index?.count||a.count)/3;
+   for(let i=0;i<n;i++){
+      m.copy(o.matrixWorld);
+      if(o.isInstancedMesh){o.getMatrixAt(i,inst);m.multiply(inst);}
+      if(cam)m.premultiply(cam.matrixWorldInverse).premultiply(cam.projectionMatrix);
+      for(let j=0;j<a.count;j++){
+         p.fromBufferAttribute(a,j).applyMatrix4(m);
+         low.min(p);high.max(p);
+      }
+   }
+ });
+ return {low,high,tri,count};
+}
+test('The full models, including the 57 moving cards, fit desktop, phone, landscape and print',()=>{
+ const v=C.folioStage();
+ v.data={lit:true,bells:255,birthday:true};
+ const formats=[[1310,824,92,294],[390,844,79,304],[905,382,54,103],[2400,1500,50,50]];
+ let cards=false;
+ for(let page=0;page<6;page++){
+   const s=C.folioState(page);s.open=1;
+   C.folioAssembly(v,page);
+   if(page===2)v.mount.traverse(o=>{if(o.isInstancedMesh&&o.count===57)cards=true;});
+   for(let i=0;i<8;i++){
+      s.time=i*1.871;s.yaw=i*Math.PI/4;
+      C.folioLift(v,s.time,1,false);v.sc.updateMatrixWorld(true);
+      for(const [w,h,y,foot] of formats){
+        const slot={width:w-34,height:h-y-foot,y};
+        C.folioCamera(v,s,w,h,slot,false);
+        const {low:a,high:b,count,tri}=limits(v.mount,v.cam);
+        assert.ok(count>=3&&count<=42&&tri>=12500&&tri<59000,[page,count,tri].join('/'));
+        const reason=[page,i,w,...a.toArray(),...b.toArray()].join(' ');
+        assert.ok(a.x>=-slot.width/w&&b.x<=slot.width/w,reason);
+        assert.ok(a.y>=2*foot/h-1&&b.y<=1-2*y/h,reason);
+        assert.ok(a.z>0&&b.z<1,reason);
+      }
+   }
+ }
+ assert.equal(cards,true);C.folioDispose(v);
+});
+test('A leaf has two readable faces and at most two resident paper textures',()=>{
+ const v=C.folioStage(true),s=C.folioState();
+ let disposed=0;const prints=new Set(),free=new Set();
+ for(let i=0;i<18;i++){
+   const direction=i<11?1:-1;
+   const wanted=(s.page+direction+6)%6;
+   if(i)C.folioAsk(s,wanted,direction);
+   for(let time=0;time<28;time++){
+     const f=C.folioStep(s,.05);
+     C.folioTurnSheet(v,s,f);
+     assert.ok(v.prints.size<=2);
+     for(const t of v.prints.values())if(!prints.has(t)){
+       prints.add(t);
+       t.addEventListener('dispose',()=>{free.add(t);disposed++;});
+     }
+     for(const [index,{fixed,turn}] of v.leaves.entries()){
+       assert.ok(!free.has(fixed.material.map));
+       if(!turn.visible){assert.equal(fixed.material.map.page,s.page);continue;}
+       const lifts=2*index-1===direction;
+       assert.equal(fixed.material.map.page,lifts?f.turn.to:f.turn.from);
+       assert.equal(turn.material.map.page,lifts?f.turn.from:f.turn.to);
+       assert.equal(turn.castShadow,lifts);
+       assert.ok(turn.geometry.attributes.normal.array.every(Number.isFinite));
+     }
+   }
+   if(i)assert.equal(s.page,wanted);
+ }
+ C.folioDispose(v);
+ assert.ok(prints.size>=15);
+ assert.equal(free.size,prints.size);assert.equal(free.size,disposed);
+});
+
+test('Page changes free the old solids, keep the common paper and preserve the city rig',()=>{
+ const v=C.folioStage(),stag=C.crewEnemyRig('aster');
+ const city=stag.mesh.geometry;let common=0,freed=0;
+ city.addEventListener('dispose',()=>freed++);
+ v.stock.addEventListener('dispose',()=>common++);
+ for(let page=0;page<6;page++){
+   C.folioAssembly(v,page);C.folioLift(v,3.15,1,false);
+   const owned=new Set(),events=new Map();
+   v.mount.traverse(o=>{
+      if(o.geometry&&!o.isSprite)owned.add(o.geometry);
+      if(o.material&&o.material!==v.stock)owned.add(o.material);
+      if(o.skeleton)assert.notEqual(o.geometry,city);
+   });
+   for(const res of owned)res.addEventListener('dispose',()=>events.set(res,(events.get(res)||0)+1));
+   C.folioAssembly(v,(page+1)%6);
+   assert.ok(owned.size>1);assert.equal(events.size,owned.size);
+   assert.ok([...events.values()].every(n=>n===1));
+   assert.equal(common,0);
+ }
+ C.folioDispose(v);assert.equal(common,1);assert.equal(freed,0);
+ const again=C.crewEnemyRig('aster');
+ assert.equal(again.mesh.geometry,city);
+});
+test('The little train keeps all nine cars coupled through the seam, backwards too',()=>{
+ const {route}=C.folioRail(),run=C.lineSkeleton();
+ for(let i=-720;i<=720;i++){
+    C.linePose(run,i*route.length/720,route);
+    const joints=run.joints;
+    assert.equal(joints.length,10);
+    for(let j=1;j<joints.length;j++){
+       const a=joints[j-1],b=joints[j];
+       near(Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z),C.lineLength,2e-9);
+    }
+ }
+});
+test('The flying letter returns to its own face only after the second lap',()=>{
+ const point=C.folioFoldPoint;
+ for(let i=-128;i<=256;i++){
+   const t=i*C.TURN_SPAN/128,a=C.folioFoldFrame(t),b=C.folioFoldFrame(t+C.TURN_LENGTH);
+   near(point(t,35.2,8).distanceTo(point(t+C.TURN_SPAN,-35.2,-8)),0,1e-9);
+   assert.ok(point(t,35.2,8).distanceTo(point(t+C.TURN_SPAN,35.2,8))>.4);
+   for(const key of ['right','up','ahead','p'])near(a[key].distanceTo(b[key]),0,1e-8);
+   near(a.right.length(),1);near(a.up.length(),1);near(a.ahead.length(),1);
+   near(a.up.dot(a.ahead),0);near(a.right.clone().cross(a.up).dot(a.ahead),1);
+ }
+});

@@ -65,6 +65,7 @@ function crewTrainingHint(q,step,touch){
 function crewDrawHUD(d,q,u){
  const {w,h,x,y,compact,portrait,c,scale:s,cut,time,touch}=u;
  if(d.entrance){crewGuardianTitle(u,d.entrance);return;}
+ if(q.archive?.line&&cut>.93){crewArchiveCaption(q,u);return;}
  const a=crewLead(q),cast=crewBio(a),o=q.port?q.port.boss:q.carbon?q.carbon.boss:q.foes.find(b=>b.boss&&b.hp>0&&!b.asleep);
  const hide=cut>.93;
  const info=q.playlist;

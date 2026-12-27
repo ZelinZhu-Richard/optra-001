@@ -1,8 +1,8 @@
 /* The model and its passengers share one Y-X-Z transform. Each freely
    swinging bone uses an instance matrix in world space, so no rotation
    of a hip or ankle can move the sole of its stamp. */
-function crewArchiveModel(v,far){
- const root=new THREE.Group(),hall=new THREE.Group(),mat=crewBlockMat(v,0,false,0,v.stone?.userData.u.sight);
+function crewArchiveModel(v,far,stock=null){
+ const root=new THREE.Group(),hall=new THREE.Group(),mat=stock||crewBlockMat(v,0,false,0,v.stone?.userData.u.sight);
  v.sc.add(root);root.add(hall);
  const mesh=(S,host=hall)=>crewStack(v,S,{parent:host,mat,shadows:!far});
  const batch=(S,count=8)=>{

@@ -2,7 +2,7 @@
    those at film-like rates, even on high-refresh displays. Real input,
    action and cinematics remain on the display clock. */
 function samplePaint(state,now,mode,calm,obscured){
- const quiet=mode==='title'||mode==='callCard'||mode==='duelReady'||mode==='duelResult';
+ const quiet=mode==='title'||mode==='folio'||mode==='callCard'||mode==='duelReady'||mode==='duelResult';
  const changed=state.mode!==mode;
  const step=quiet?(calm?1000/15:1000/30):0;
  if(changed){state.mode=mode;state.last=now;state.next=now;}
@@ -50,6 +50,7 @@ function restorePicture(){
  if(stormScene)stormScene.sky.volume.needsUpdate=true;
  refreshBath(pressedSea);
  fit();if(mode==='company')crewRestore();
+ else if(mode==='folio'&&folioReader){folioReader.bounds=true;folioFrame(0);}
  else if(!diving&&!ribbonRide&&!yesterdayDesk&&!squallRun&&mode!=='cinema'&&mode!=='minute')renderWorld();
  if(AC&&!document.hidden&&ribbonRide?.part!=='pause'&&!diving?.paused&&diving?.part!=='photo'&&mode!=='pause'&&mode!=='duelPause'&&squallRun?.part!=='pause'&&passage?.card!=='paused'&&mode!=='photo'&&!voyage?.paused)AC.resume();
 }

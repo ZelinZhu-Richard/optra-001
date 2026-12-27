@@ -69,7 +69,20 @@ function crewArchiveClaspInk(fx,v,q,b){
     }
  }
 }
-function crewArchiveLineInk(fx,q){
+// The chase ribbon can pass between the lens and the rider as the
+// stamp turns. Reduce it inside the camera-to-saddle sightline.
+function crewArchiveTrailOpacity(eye,h,p,rider){
+ if(!eye)return 1;
+ const dx=h.x-eye.x,dy=h.y-eye.y+(rider?2.07:1.137),dz=h.z-eye.z;
+ const x=p.x-eye.x,y=p.y-eye.y,z=p.z-eye.z;
+ const t=(x*dx+y*dy+z*dz)/(dx*dx+dy*dy+dz*dz||1);
+ const r=Math.hypot(x-dx*t,y-dy*t,z-dz*t);
+ // The outer gold edges can still cross the rider when the paper
+ // centreline misses. Use a cone the size of the saddle and the sheet.
+ const radius=r/clamp(t,.712,1.213);
+ return ss(1.427,4.837,Math.hypot(x,y,z))*(1-ss(3.128,1.619,radius)*ss(1.206,1.001,t));
+}
+function crewArchiveLineInk(fx,q,eye){
  const w=q.archive,{add,paint}=fx;
  const l=w.line,h=crewLead(q);
  if(!l){
@@ -107,12 +120,16 @@ function crewArchiveLineInk(fx,q){
     const s=.796+.14*Math.sin(u.yaw+fx.time*3-t*8);
     const a=crewV(u.x+s*Math.cos(u.yaw),u.y+.151,u.z-s*Math.sin(u.yaw));
     const b=crewV(u.x-s*Math.cos(u.yaw),u.y+.151,u.z+s*Math.sin(u.yaw));
+    const alpha=t*crewArchiveTrailOpacity(eye,h,u,l.kind==='launch');
     if(last){
-       paint.band(last.a,last.b,b,a,0xffedc2,.61*t,0,.64*t);
-       add.dash(last.a,a,.069,crewGold,t*.731);
-       add.dash(last.b,b,.069,crewGold,t*.731);
+       const f=Math.min(alpha,last.alpha);
+       if(f>.012){
+          paint.band(last.a,last.b,b,a,0xffedc2,.61*f,0,.64*f);
+          add.dash(last.a,a,.069,crewGold,f*.731);
+          add.dash(last.b,b,.069,crewGold,f*.731);
+       }
     }
-    last={a,b};
-    add.card(a,.078,.143,0xffda61,t*.88,1,t*9);
+    last={a,b,alpha};
+    if(alpha>.012)add.card(a,.078,.143,0xffda61,alpha*.88,1,t*9);
  }
 }

@@ -18,6 +18,8 @@ The last command exits successfully if the rebuilt game and the published file a
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
 | `node --test test/swoop.mjs test/canopy.mjs test/vortex.mjs` | Exercises dive and release, persistence, pins, seam bounds, wet wings, opposed jets and the moving wake. |
+| `npm run test:folio` | Checks page motion, redirects, print data, save isolation and all six miniature scenes on a real terrain grid. |
+
 | `npm run test:crew` | Verifies melee contacts, projectile guard timing, poses, switching, all lesson goals and story clears. Runs a further 365 seeded fights. |
 | `npm run test:ticket` | Compares contact against the full island, visits every master frame in shuffled order and solves missed attacks on 104 branches. Checks exact reloads and malformed data. |
 | `npm run test:lantern` | Tests couplings, contact triangles, 749 boarding positions, rescues, the fan, charge windows, ticket rejection and exact reloads. Rides a complete lap on each of 365 forecasts and walks all nine roofs. |
@@ -73,6 +75,15 @@ Run `node --test test/quality.mjs test/sightlines.mjs test/crew-clock.mjs`.
 * Simulate absent, late and invalid GPU samples. Check recovery under load and guard against repeated changes in resolution.
 
 In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf Beach view fell from about 922,000 submitted triangles in 3.3.0 to 682,000 in 3.3.1, including shadows. The display stayed near 4 fps during that comparison. These figures describe the measured scene and browser. Check frame delivery on the target device separately.
+
+## The Living Atlas
+
+Run `npm run test:folio` for the 15 book checks. The CPU harness poses all six scenes at eight angles in each of four layouts, including all instances of the birthday cards. It checks two-sided print selection, bounded texture lifetime, resource disposal, train coupling at 1,441 positions and continuity after the double lap. File tests cover motion preferences, all 12 title actions, journal destinations and invalid packets.
+
+In a browser, open **World atlas** and change destinations during a turn. Inspect a model, rotate it, stop the clock and save a postcard. Drop the PNG on the title screen. Check the time and angle before playing. Inspect the same link in a clean profile. The ornaments should travel but the local journey, city and quest status should stay intact. In the island journal, mark the ferry, return to play and reload. Check the compass and the original adventure slot.
+
+During the 3.6 browser pass, all six 2,508 × 1,788 PNGs reopened through the media reader. One card returned to the title at 4.23 seconds. The shared Archive image opened with 57 cards on a new profile that still offered Mara’s first conversation. Starting the pursuit from the book showed the seaward shot and returned control at the bay. The launch camera tests also cast against the quay and Octavo’s articulated model across three aspect ratios.
+
 
 ## The Walking Archive
 

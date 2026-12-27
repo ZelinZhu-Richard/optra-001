@@ -22,6 +22,21 @@ On a slow display, [Auto graphics](src/88_quality.js) can check [GPU and CPU tim
 
 [The battle queue](src/47_company_intent.js) ties a buffered special move to the serial number of the current basic attack. A long recovery can outlast a normal tap. A new command replaces the buffered one. Switching, staggering or dodging breaks the link, so the incoming character cannot inherit a surprise attack.
 
+## The Living Atlas
+
+The book is a small Three scene that shares Deckle’s renderer. [The binding](src/74_folio_binding.js) keeps two paper textures, one for each spread visible through a turn. The [paper solver](src/58_folio_motion.js) integrates a tangent along 40 strips on nine rows. The tangent angle depends on the distance to the spine, position along the spine and time. The outer tip trails the hand while each row keeps its length. The two faces select complementary halves of the current and incoming prints. A new destination during a turn takes effect after the leaf settles.
+
+[The stage](src/74_folio_stage.js) fits the boards, towers, wings and balloons in the space left by the interface. For every pair of high and low corners the lens solves for the distance at which both fit vertically. Horizontal constraints and the largest of those distances set the camera position. A vertical lens shift centers the relief in the available band. Changing the page keeps the same envelope. A frozen scene stops drawing when the lens comes to rest. A resize, context restoration, turn, clock change or camera adjustment wakes it.
+
+The models share their mechanics with the full-size scenes.
+
+* [Octavo](src/74_folio_octavo.js) reuses the eight-legged archive and Aster’s articulated skeleton. Its local copy owns a separate geometry so that closing the book preserves the city’s cached rig. The 57 cards fly in one instanced mesh.
+* [Vermilion](src/74_folio_train.js) follows a closed miniature route. The existing [train solver](src/29_lantern_path.js) accepts an optional course, so the sky and tabletop trains can occupy different loops with the same distance between joints.
+* [The Endless Letter](src/74_folio_strip.js) samples the island surface over two revolutions. The last row of triangles shares the first row’s vertices. Tangents taken in the projected space keep the aircraft aligned through the roll.
+
+[The postcard](src/58_folio_card.js) uses 20 bytes. Four identify the format, version and page. The clock uses four bytes at 240 samples per second. Azimuth, tilt and zoom each use two bytes. Two bytes describe the lit lamp, bell mask and birthday cards, and four more check the packet. The format stores the visible angle after camera drift, so the same moment can open with a different motion preference. The base64url form takes 27 characters. The [PNG writer](src/86_folio_print.js) uses the existing private image chunk. Both routes feed the same decoder. Only the book receives decorations. The [journal](src/86_folio_journal.js) selects travel actions using the player’s current state.
+
+
 ## The Walking Archive
 
 ![The walking post office south of First Ferry](octavo.jpg)

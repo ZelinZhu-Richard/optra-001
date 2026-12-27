@@ -235,6 +235,7 @@ function fit(){
     if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
   }
   if(['title','pause','duelPause','duelReady','duelResult','callCard','course','lastNote','end'].includes(mode)&&frameNo)renderWorld();
+  if(mode==='folio'&&folioReader)folioReader.bounds=true;
   if(mode==='route')routeFrame(0);
   if(mode==='tin')tinFrame(0);
   if(mode==='cinema'&&filmRoom)filmRoom.dirty=filmRoom.repaint=true;
@@ -326,6 +327,7 @@ function frame(now) {
 haltStep=()=>mode!=='play';
 let inkT=0;
 function tickFrame(dt) {
+  if(mode==='folio'){folioFrame(dt);return;}
   if(mode==='company'){crewFrame(dt);return;}
   if(mode==='ticket'){ticketFrame(dt);return;}
   if(mode==='minute'){minuteFrame(dt);return;}
@@ -451,7 +453,7 @@ function runFirstSheet(now){
     $(route.id).click();
   }
   const canTravel=!route&&!document.querySelector('dialog[open]');
-  if(canTravel)followCompanyLink();
+  if(canTravel){folioDeepLink();followCompanyLink();}
   frame(now);
   if(canTravel){
     followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();

@@ -121,10 +121,11 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card,turn,yesterday,minute,ticket}=await openDeckleMedia(file);
+ const {film,card,turn,yesterday,minute,ticket,folio}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
+ if(folio){folioOpen(folio.page,false,folio);return;}
  if(ticket){openTicket(ticket,'shared');return;}
  if(minute){openMinute(minute);return;}
  if(yesterday){openYesterday(yesterday);return;}

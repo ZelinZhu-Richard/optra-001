@@ -6,10 +6,11 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-**On this branch** you can also take the ferry to Bellwater, switch between eight couriers and chase a post office that walks on the sea. [The Walking Archive](#the-walking-archive) is the latest chapter. The original competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+**On this branch** you can also take the ferry to Bellwater, switch between eight couriers and chase a post office that walks on the sea. Open [The Living Atlas](#the-living-atlas) for a moving map and a quick way into each part of the journey. The original competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 | I want to… | Start here |
 | --- | --- |
+| See the world in miniature | [The Living Atlas](#the-living-atlas) |
 | Cross the island | [Mount Quire](#play) · [The Reply](#the-reply) · [The Unsent](#the-unsent) |
 | Explore the flooded city | [Bellwater](#bellwater) · [Aster and the eighth bell](#aster-and-the-eighth-bell) · [The Walking Archive](#the-walking-archive) |
 | Fight with the party | [The Drowned Press](#the-drowned-press) · [The Other Hand](#the-other-hand) · [The Carbon Fleet](#the-carbon-fleet) |
@@ -19,7 +20,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Race a storm | [The Threadstorm](#the-threadstorm) · [The Rain Letters](#the-rain-letters) · [The Silk Runs](#the-silk-runs) |
 | Make something playable | [Living postcards](#living-postcards) · [The Cutting Room](#the-cutting-room) · [The Minute Mail](#the-minute-mail) · [Sample card](postcard.png) |
 
-The engineering notes cover [moving combat](TECHNICAL.md#the-walking-archive), [walking on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [sonar](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls).
+The engineering notes cover [folding a scene into a book](TECHNICAL.md#the-living-atlas), [moving combat](TECHNICAL.md#the-walking-archive), [walking on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [sonar](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls).
 
 ## Play
 
@@ -40,6 +41,21 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Living Atlas
+
+![A clockwork post office walks across the pages of a book as 57 cards circle its towers](atlas.jpg)
+
+Pick **World atlas** on the title screen. Fold out Mount Quire, Bellwater, the Walking Archive, the Lantern Line, the Tide Post or the Endless Letter. Each page is a little moving version of the place it describes. For a fast start, choose **Archive → Meet Mara → Start the chase**.
+
+**Already on the island?** Press **M** and choose **World atlas**. The same pages now help you find places in your own adventure. Mark a bell, visit the city, follow the swallow or call the sky train when the ground is clear. Return to the island and your route will be waiting.
+
+**Make a moving print.** Choose **Inspect** or press **I**. Drag to turn, scroll or pinch to zoom, then pause and move the time slider. On a keyboard, use **WASD** to rotate, **+** and **−** to zoom and **Space** to pause. With the time slider unfocused, the arrow keys step by a frame, or a second with Shift. On a controller, the shoulder buttons turn the pages, Y enters Inspect, the right stick orbits and the triggers zoom.
+
+Use **Save postcard** and send the original PNG as a file. Drop it on Deckle’s title screen or open it through **Saved journeys**. The book opens at the angle and moment the sender chose. Press Play to start the scene. You can see their lights, bells and birthday mail while their progress stays with them. Copy link also works on a secure hosted copy when the browser allows clipboard access. The image above is a static preview.
+
+On a hosted copy you can start at `#atlas`, `#atlas-quire`, `#atlas-bellwater`, `#atlas-archive`, `#atlas-train`, `#atlas-tide` or `#atlas-ribbon`.
+
 
 ## The Walking Archive
 

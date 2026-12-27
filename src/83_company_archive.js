@@ -74,6 +74,36 @@ function crewArchiveStory(q,k){
  }
  return [];
 }
+// A short title occupies the water below the rider during the forced
+// crossing. The action HUD returns on the approach to the landing.
+function crewArchiveCaption(q,u){
+ const {c,x,w,h,scale:s}=u,story=q.archive,l=story.line;
+ const t=l.age/l.span,fade=ss(.019,.164,t)*ss(.674,.512,t);
+ if(fade===0)return;
+ const launch=l.kind==='launch',board=l.kind==='board';
+ const chapter=board?'OCTAVO':launch&&!l.dive?'FIRST FERRY':'BELLWATER';
+ const title=board?'The Sorting Floor':launch?l.dive?'Into the Wake':'The Walking Archive':'First Ferry';
+ const y=.805*h+12*(1-ss(.028,.418,t));
+ const size=Math.min(44.55*s,w*.066,h*.068);
+ const span=Math.min(146*s,.24*w)*ss(.022,.379,t);
+ c.save();c.globalAlpha=fade;
+ const dark=c.createLinearGradient(0,.599*h,0,.936*h);
+ dark.addColorStop(0,'#05152900');dark.addColorStop(.758,'#08132693');dark.addColorStop(1,'#07162bbd');
+ c.fillStyle=dark;c.fillRect(0,.599*h,w,.401*h);
+ const cap=y-.922*size-8,across=55*s+4;
+ const racing=story.race&&story.runAt!=null;
+ const caption=racing?crewTime(q.real-story.runAt):chapter;
+ for(const sign of [-1,1]){
+    const a=x+sign*across;
+    c.beginPath();c.moveTo(a,cap);c.lineTo(a+sign*span*.543,cap);
+    c.lineWidth=1.019;c.strokeStyle='#ffde95c2';c.stroke();
+    crewLozenge(c,a,cap,2.715*s,3.617*s,'#ffe49d','#ffdb80');
+ }
+ crewLabel(c,caption,x,cap,Math.max(10.4,12.4*s),crewHUDGold,'center','Body',700,.8,across*1.743);
+ crewLabel(c,title,x,y,size,crewHUDPaper,'center','Deck',600,.563,w*.846);
+ c.restore();
+}
+
 function crewArchiveHUD(q,d,u,x,y,room){
  const w=q.archive,a=crewLead(q),{c,scale:s,touch,compact}=u;
  const hunt=w.mode==='hunt',line=w.line;

@@ -49,18 +49,18 @@ function linePoint(t,out={},course=lineCourse){
  out.s=t;
  return out;
 }
-function lineLink(front,end,len=lineLength){
+function lineLink(front,end,len=lineLength,course=lineCourse){
  // Solve |front - C(s)| = len on the previous bend. Solving this
  // chord instead of advancing by len avoids compressing a turning train.
  let s=front.s-len;
  for(let i=0;i<4;i++){
-    linePoint(s,end);
+    linePoint(s,end,course);
     const x=front.x-end.x,y=front.y-end.y,z=front.z-end.z;
     const err=x*x+y*y+z*z-len*len;
     if(Math.abs(err)<2e-9)return end;
     s+=.5*err/(x*end.tx+y*end.ty+z*end.tz);
  }
- return linePoint(s,end);
+ return linePoint(s,end,course);
 }
 function lineBasis(q,x,y,z,roll){
  const k=1/Math.hypot(x,y,z),h=1/Math.hypot(x,z);
@@ -90,14 +90,14 @@ function lineSkeleton(){
  return {s:0,joints:Array.from({length:lineCars+1},()=>({})),
     cars:Array.from({length:lineCars},()=>({})),curves:[{},{}]};
 }
-function linePose(run,s){
+function linePose(run,s,course=lineCourse){
  const {joints:q,cars,curves:[low,high]}=run;
  run.s=s;
- linePoint(s,q[lineCars]);
- for(let i=lineCars-1;i>=0;i--)lineLink(q[i+1],q[i]);
+ linePoint(s,q[lineCars],course);
+ for(let i=lineCars-1;i>=0;i--)lineLink(q[i+1],q[i],lineLength,course);
  for(let i=0;i<=lineCars;i++){
     const p=q[i];
-    linePoint(p.s-12,low);linePoint(p.s+12,high);
+    linePoint(p.s-12,low,course);linePoint(p.s+12,high,course);
     const turn=low.tx*high.tz-low.tz*high.tx;
     const bank=.215*Math.tanh(2.12*turn);
     lineBasis(p,p.tx,p.ty,p.tz,bank);

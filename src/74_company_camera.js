@@ -87,6 +87,11 @@ function crewFollow(v,q,dt,aspect,opt={}){
     const turn=q.archive.bearing;
     if(e.bearingOnDeck!=null)e.yaw=angDiff(e.yaw+turn-e.bearingOnDeck,0);
     e.bearingOnDeck=turn;
+    const line=q.archive.line;
+    if(line?.kind==='launch'&&!e.manual){
+       const end=ss(.318,.976,line.age/line.span);
+       e.yaw+=angDiff(crewYaw(a,q.archive.pose),e.yaw)*Math.min(1,dt*12.818*end+ss(.855,.986,line.age/line.span));
+    }
  }
  const m=crewFormOf(a),u=a.action;
  const lock=crewFind(q,q.focus),soft=crewFind(q,q.soft);
@@ -144,9 +149,12 @@ function crewFollow(v,q,dt,aspect,opt={}){
  const c=Math.cos(e.yaw),s=Math.sin(e.yaw);
  const x=a.x+c*offset-s*lead,z=a.z-s*offset-c*lead;
  const y=a.y+a.height*(aim?.739:.798)+Math.min(.611,boss?.31:.067*lead)+tall*.615+clash*.133+seat*1.547+crown*(.519+.628*clash);
- const spring=force?999:(a.glide?12:22)*dt;
+ // A long fall can cover several metres inside the walking camera's
+ // vertical lag. Finish the launch with the saddle in the frame.
+ const cast=q.archive?.line?.kind==='launch';
+ const spring=force?999:(cast?44:a.glide?12:22)*dt;
  e.at.x=damp(e.at.x,x,1,spring);e.at.z=damp(e.at.z,z,1,spring);
- e.at.y=damp(e.at.y,y,force?1:a.ground?.839:.546,spring);
+ e.at.y=damp(e.at.y,y,force||cast?1:a.ground?.839:.546,spring);
  const framing=Math.max(1,1.011/Math.pow(w,.581));
  const behind=(aim?3.774:6.187+(a.slot===3?.553:0)+Math.max(space,boss?1.592:0)+crown*(.4161+.887*clash)+.124*lead+speed*.326+seat*2.38+(a.glide?.76:0));
  e.range=damp(e.range,behind*framing*e.zoom,keeper?3.821:8.41,force?1:dt);

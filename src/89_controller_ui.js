@@ -79,6 +79,7 @@ function controllerBack(root){
     else if(root===$('files')&&filePending)$('fileCancel').click();
     else root.close();
  }else if(mode==='company')crewMenuBack();
+ else if(mode==='folio')folioBack(folioReader);
  else if(mode==='minute')minuteCloseList(minuteDesk);
  else if(mode==='yesterday')yesterdayBack();
  else if(mode==='loop')turnBack();
@@ -103,6 +104,7 @@ function scrollFromPad(el,h){
 function menuPad(root,f,dt,first){
  const {tap,nav}=f,dialog=root.tagName==='DIALOG';
  const focus=root.contains(document.activeElement)?document.activeElement:null;
+ if(!dialog&&mode==='folio'&&folioPad(f,dt))return;
  const journalPage=!dialog&&mode==='pause';
  const chartPage=journalPage&&openPage==='atlas';
  if(!chartPage)controller.aim=false;

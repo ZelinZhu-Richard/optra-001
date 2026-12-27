@@ -3669,6 +3669,7 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 #crArea{touch-action:none;--cs:clamp(42px,min(6.26vw,6.14vh),64px);--ab:clamp(47px,min(6.256vw,7.71vh),73px);--padX:max(16px,2.14vw,env(safe-area-inset-right));--padY:max(14px,2.36vh,env(safe-area-inset-top))}
 #crSquad,#crActions,#crSub,#crPause,#crHelp,#crPrompt{position:absolute;opacity:calc(1 - var(--cut))}
 #company.crCinema #crArea>*{pointer-events:none}
+#company.crCinema.crTouch #crArea>#crPause{pointer-events:auto;opacity:max(.54,calc(1 - var(--cut)))}
 #company #crPause,#company #crHelp{top:var(--padY);right:var(--padX);width:39px;height:39px;border-color:#fff1c481}
 #company #crHelp{right:calc(var(--padX) + 48px)}
 #crSquad{display:flex;flex-direction:column;align-items:flex-end;top:clamp(76px,18.36vh,260px);right:var(--padX);gap:clamp(9px,2.05vh,22px);text-shadow:0 1px 6px #081619c9}
@@ -4414,3 +4415,154 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 .crLastHit input::-webkit-slider-thumb{appearance:none;border:2px solid #a9ffdc;background:#e5ffef;width:15px;height:15px;box-shadow:0 0 15px #58ffcc99,0 2px 5px #152236a3;border-radius:100%}
 .crLastHit input::-moz-range-thumb{background:#e5ffef;width:15px;height:15px;border-radius:100%}
 @media(max-width:520px),(max-height:536px){.crLastHit{min-height:30px;gap:7px;margin-bottom:3px;font-size:12px}}
+
+/* The world atlas */
+#foBook{position:fixed;inset:0;display:flex;flex-direction:column;color:#fff4d8;outline:none;
+ background:linear-gradient(#071422b3 0%,#08142138 12%,transparent 20%,transparent 44%,#0918297a 71%,#07121ff5 94%);
+ text-shadow:0 3px 14px #06102491;--foGold:#f8d185;--rim:clamp(18px,3.45vw,64px)}
+#foBook header{display:grid;grid-template-columns:1fr max-content 1fr;align-items:center;flex:none;
+ margin: max(env(safe-area-inset-top),clamp(9px,2.4vh,32px)) var(--rim) 0;height:42px}
+#foBook h2{display:flex;align-items:center;gap:14px;text-align:center;letter-spacing:.23em;
+ font:700 clamp(11px,1.16vw,15px) var(--sans);letter-spacing:.23em;text-transform:uppercase;color:var(--foGold)}
+#foBook h2 i{height:1px;width:clamp(23px,6vw,88px);background:linear-gradient(90deg,transparent,#ffcd7fcc);position:relative}
+#foBook h2 i:last-child{transform:rotate(180deg)}
+#foBook h2 i:after{position:absolute;content:"";background:var(--foGold);right:0;top:0;width:5px;height:5px;transform:translate(1px,-2px) rotate(45deg)}
+#foBook button{font-weight:640;gap:9px;border-radius:4px}
+#foBook button:not(.go):hover{background:#ffdf9220;color:#fff9e6}
+#foBook header button{font-size:clamp(13px,1.05vw,16px);height:41px;padding:0 10px}
+#foBook header svg{color:#ffe9b1}
+#foBack{justify-self:start}
+#foInspect{justify-self:end}
+#foView{flex:1;min-height:65px;display:flex;justify-content:space-between;align-items:center;
+ padding:0 var(--rim);cursor:grab;touch-action:none;user-select:none}
+#foView:active{cursor:grabbing}
+#foBook #foView button{width:clamp(45px,4.25vw,62px);height:clamp(45px,4.25vw,62px);border:1px solid #ffdda968;
+ border-radius:50%;color:#ffe7ae;background:#0718299e;box-shadow:0 4px 15px #07142242}
+#foBook #foView button:hover{background:#f7ce83;color:#071829}
+#foView button svg{width:53%;height:53%;stroke-width:1.5}
+
+#foBook footer{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(14px,2.5vh,32px) clamp(8px,3.1vw,54px);
+ align-items:center;width:min(87%,1184px);margin:0 auto max(env(safe-area-inset-bottom),1.8vh)}
+#foBook p{margin:0}
+#foMark{font-size:clamp(11px,1vw,14px);color:var(--foGold);text-transform:uppercase;letter-spacing:.184em;font-weight:700;white-space:pre}
+#foName{font:600 clamp(40px,min(5.49vw,7.4vh),79px)/1.13 var(--serif);letter-spacing:-.043em;
+ margin:.105em 0 .105em;text-wrap:balance}
+#foStory{color:#fff0d7;max-width:41em;min-height:2.84em;line-height:1.42;font-size:clamp(14px,1.16vw,18px);text-wrap:pretty}
+#foRoutes{display:grid;gap:12px;min-width:clamp(206px,19vw,269px)}
+#foRoutes button{height:clamp(47px,5.86vh,59px);font-size:clamp(15px,1.18vw,18px)}
+#foRoutes #foGo{box-shadow:0 4px #732413,0 11px 20px #06132680,inset 0 0 0 3px #bd381f,inset 0 0 0 4px #f6ad8178}
+#foAlt{border:1px solid #f2d79461;color:#ffe7ab;background:#102338b3}
+#foNav{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid #eabd794f;padding-top:5px}
+#foNav button{height:clamp(38px,5.36vh,62px);font-size:clamp(13px,1.12vw,17px);color:#d6dee4;position:relative}
+#foNav button[aria-current]{color:var(--foGold)}
+#foNav button[aria-current]:before{content:"";position:absolute;top:-6px;height:2px;width:82%;background:#f8cc81}
+#foNav button[aria-current]:after{content:"";position:absolute;top:-9px;transform:rotate(45deg);width:8px;height:8px;background:#f5ce85;box-shadow:0 0 9px #d88628}
+#foBook.looking{background:linear-gradient(#071422a3,transparent 17%,transparent 85%,#071422a3)}
+#foBook.looking footer,#foBook.looking #foView button{display:none}
+#foLegend{text-align:center;padding:15px 0 max(17px,env(safe-area-inset-bottom));font-size:14px;letter-spacing:.017em}
+@media(max-width:769px) and (min-height:551px),(max-aspect-ratio:4/5) and (min-height:551px){
+ #foBook{--rim:3vw;background:linear-gradient(#071422ce,transparent 20%,transparent 42%,#071421c7 72%,#07121ff5 93%)}
+ #foBook footer{display:flex;flex-direction:column;width:100%;text-align:center;gap:clamp(12px,2.4vh,29px)}
+ .foCopy{width:min(91%,524px)}
+ #foName{font-size:clamp(31px,8.91vw,63px);line-height:1.15;letter-spacing:-.041em}
+ #foStory{min-height:3em;font-size:clamp(13px,3.65vw,17px);text-wrap:balance;margin:auto}
+ #foRoutes{grid-template-columns:auto auto;gap:9px;width:min(94%,484px)}
+ #foRoutes button{font-size:clamp(12px,3.39vw,16px);padding:8px;min-height:42px;height:clamp(42px,5.59vh,57px);gap:5px}
+ #foRoutes svg{width:17px}
+ #foNav{width:min(95%,564px)}
+ #foNav button{padding:0 1px;font-size:clamp(10px,2.72vw,14px);line-height:1.06;height:42px}
+ #foBook #foView button{width:42px;height:42px}
+ #foView{align-items:flex-end;padding:0 var(--rim) 4px}
+ #foBook header span{display:none}
+ #foBook header{margin-top:max(env(safe-area-inset-top),10px)}
+ #foBook h2{font-size:12px}
+}
+@media(max-height:550px){
+ #foBook{--rim:2vw;background:linear-gradient(#071422a6,transparent 26%,transparent 50%,#071421b2 72%,#07121ff3 94%)}
+ #foBook header{height:34px;margin-top:4px}
+ #foBook header button{height:34px;font-size:12px}
+ #foBook footer{width:93%;gap:7px 14px;margin-bottom:3px}
+ #foName{font-size:clamp(24px,4.25vw,37px);margin:0}
+ #foMark{font-size:10px}
+ #foStory{min-height:auto;font-size:12px;line-height:1.24}
+ #foRoutes{min-width:156px;gap:6px}
+ #foRoutes button{height:32px;font-size:12px;padding:5px 8px;min-height:32px}
+ #foNav{padding-top:3px}
+ #foNav button{height:30px;font-size:12px}
+ #foNav button[aria-current]:before{top:-4px}
+ #foNav button[aria-current]:after{top:-7px}
+}
+@media(max-width:530px) and (max-height:550px){
+ #foBook header span,#foBook h2 i,#foMark,#foRoutes svg{display:none}
+ #foName{font-size:22px}
+ #foBook footer{gap:7px}
+ #foView{min-height:38px}
+ #foNav button{padding:0 2px;font-size:10px;line-height:1.07}
+ #foRoutes{min-width:91px;max-width:128px}
+ #foRoutes button{height:auto;font-size:11px}
+ #foStory{font-size:11px;line-height:1.14}
+}
+#folioDoor{color:#ffe8ba}
+#folioDoor b{font-weight:700}
+@media(max-aspect-ratio:9/10){
+ .cover #folioDoor{grid-column:1/-1;height:39px;flex-direction:row;gap:11px;font-size:16px;justify-content:center}
+}
+@media(min-height:551px) and (min-aspect-ratio:901/1000){
+ .cover .secondary{height:clamp(28px,4.06vh,44px)}
+ .cover #companyDoor{height:clamp(31px,4.34vh,48px)}
+}
+@media(max-height:550px){
+ .cover #folioDoor{grid-column:1/-1;height:25px;flex-direction:row;gap:8px;font-size:13px;justify-content:center}
+}
+#foBook .flip{transform:rotate(180deg)}
+#foBook header button[aria-pressed=true]{background:#132739c9}
+@media(max-width:769px) and (min-height:551px),(max-aspect-ratio:4/5) and (min-height:551px){
+ #foStory{margin-inline:auto}
+ #foBook #foView{padding-bottom:0}
+}
+
+#folioJournal{gap:8px;margin-left:auto;color:#70421d;white-space:nowrap;padding:7px 13px;border-color:#b78f5b87;font-size:14px}
+#folioJournal svg{width:20px;height:20px}
+@media(max-width:620px),(max-height:590px){
+ #folioJournal{min-width:38px;min-height:37px;padding:6px}
+ #folioJournal span{display:none}
+}
+@media(max-width:360px){.journalHead>.row:has(#folioJournal:not([hidden])) #pauseTitle{display:none}}
+
+/* Wind the model to the moment to print. */
+#foBook.looking{background:linear-gradient(#071422dc,transparent 16%,transparent 68%,#071422dc)}
+#foRoom{display:grid;align-items:center;grid-template-columns:1fr auto;column-gap:4vw;
+ align-self:center;width:min(90vw,1060px);flex:none;padding:8px 0 max(12px,env(safe-area-inset-bottom))}
+#foScrub,#foAlbum{display:flex;align-items:center;gap:12px}
+#foScrub time{min-width:4.5em;text-align:center;font-size:14px;color:var(--foGold);font-variant-numeric:tabular-nums}
+#foScrub input{margin:0;width:100%;min-width:70px;flex:1;padding:0;accent-color:#f8c977;cursor:ew-resize}
+#foRoom button{height:43px;font-size:14px;padding:0 17px;text-shadow:none;border:1px solid #e5c18577;background-color:#0d1c2fd6}
+#foRoom #foPlay{width:43px;padding:0;border-radius:50%;color:var(--foGold)}
+#foRoom #foPlay svg{height:17px;width:17px}
+#foRoom .go{border-color:#e57b44}
+#foLegend,#foNotice{text-align:center;text-wrap:balance;color:#ffe8c1;font-size:13px;font-weight:530;margin:0;
+ padding:13px 0 3px;grid-column:1/-1}
+#foNotice{font-weight:700}
+@media(max-width:760px){
+ #foRoom{display:flex;flex-direction:column;gap:9px;width:min(92%,489px)}
+ #foScrub{width:100%}
+ #foRoom #foLegend,#foRoom #foNotice{padding:4px 0;font-size:12px}
+ #foBook.looking h2{font-size:clamp(11px,2.87vw,15px);max-width:60vw;letter-spacing:.129em;text-wrap:balance}
+ #foBook.looking h2 i{display:none}
+ #foRoom button{font-size:13px;padding:0 13px}
+ #foScrub time{min-width:4.8em}
+}
+@media(max-height:480px){
+ #foRoom{width:94%;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:4px 0 6px;gap:9px}
+ #foScrub{flex:1;gap:6px}
+ #foLegend{display:none}
+ #foRoom button,#foRoom #foPlay{min-height:33px;height:33px;font-size:12px;padding:0 8px}
+ #foRoom #foPlay{width:33px}
+ #foAlbum{gap:6px}
+ #foAlbum svg{width:17px;height:17px}
+ #foNotice{padding:5px;font-size:12px;position:absolute;bottom:46px;background:#0a1325ee}
+}
+@media(max-width:337px){
+ #foRoom button{font-size:12px;gap:6px;padding:0 8px}
+ #foRoom button svg{width:18px}
+}

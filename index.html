@@ -3692,6 +3692,7 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 #crArea{touch-action:none;--cs:clamp(42px,min(6.26vw,6.14vh),64px);--ab:clamp(47px,min(6.256vw,7.71vh),73px);--padX:max(16px,2.14vw,env(safe-area-inset-right));--padY:max(14px,2.36vh,env(safe-area-inset-top))}
 #crSquad,#crActions,#crSub,#crPause,#crHelp,#crPrompt{position:absolute;opacity:calc(1 - var(--cut))}
 #company.crCinema #crArea>*{pointer-events:none}
+#company.crCinema.crTouch #crArea>#crPause{pointer-events:auto;opacity:max(.54,calc(1 - var(--cut)))}
 #company #crPause,#company #crHelp{top:var(--padY);right:var(--padX);width:39px;height:39px;border-color:#fff1c481}
 #company #crHelp{right:calc(var(--padX) + 48px)}
 #crSquad{display:flex;flex-direction:column;align-items:flex-end;top:clamp(76px,18.36vh,260px);right:var(--padX);gap:clamp(9px,2.05vh,22px);text-shadow:0 1px 6px #081619c9}
@@ -4438,6 +4439,157 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 .crLastHit input::-moz-range-thumb{background:#e5ffef;width:15px;height:15px;border-radius:100%}
 @media(max-width:520px),(max-height:536px){.crLastHit{min-height:30px;gap:7px;margin-bottom:3px;font-size:12px}}
 
+/* The world atlas */
+#foBook{position:fixed;inset:0;display:flex;flex-direction:column;color:#fff4d8;outline:none;
+ background:linear-gradient(#071422b3 0%,#08142138 12%,transparent 20%,transparent 44%,#0918297a 71%,#07121ff5 94%);
+ text-shadow:0 3px 14px #06102491;--foGold:#f8d185;--rim:clamp(18px,3.45vw,64px)}
+#foBook header{display:grid;grid-template-columns:1fr max-content 1fr;align-items:center;flex:none;
+ margin: max(env(safe-area-inset-top),clamp(9px,2.4vh,32px)) var(--rim) 0;height:42px}
+#foBook h2{display:flex;align-items:center;gap:14px;text-align:center;letter-spacing:.23em;
+ font:700 clamp(11px,1.16vw,15px) var(--sans);letter-spacing:.23em;text-transform:uppercase;color:var(--foGold)}
+#foBook h2 i{height:1px;width:clamp(23px,6vw,88px);background:linear-gradient(90deg,transparent,#ffcd7fcc);position:relative}
+#foBook h2 i:last-child{transform:rotate(180deg)}
+#foBook h2 i:after{position:absolute;content:"";background:var(--foGold);right:0;top:0;width:5px;height:5px;transform:translate(1px,-2px) rotate(45deg)}
+#foBook button{font-weight:640;gap:9px;border-radius:4px}
+#foBook button:not(.go):hover{background:#ffdf9220;color:#fff9e6}
+#foBook header button{font-size:clamp(13px,1.05vw,16px);height:41px;padding:0 10px}
+#foBook header svg{color:#ffe9b1}
+#foBack{justify-self:start}
+#foInspect{justify-self:end}
+#foView{flex:1;min-height:65px;display:flex;justify-content:space-between;align-items:center;
+ padding:0 var(--rim);cursor:grab;touch-action:none;user-select:none}
+#foView:active{cursor:grabbing}
+#foBook #foView button{width:clamp(45px,4.25vw,62px);height:clamp(45px,4.25vw,62px);border:1px solid #ffdda968;
+ border-radius:50%;color:#ffe7ae;background:#0718299e;box-shadow:0 4px 15px #07142242}
+#foBook #foView button:hover{background:#f7ce83;color:#071829}
+#foView button svg{width:53%;height:53%;stroke-width:1.5}
+
+#foBook footer{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(14px,2.5vh,32px) clamp(8px,3.1vw,54px);
+ align-items:center;width:min(87%,1184px);margin:0 auto max(env(safe-area-inset-bottom),1.8vh)}
+#foBook p{margin:0}
+#foMark{font-size:clamp(11px,1vw,14px);color:var(--foGold);text-transform:uppercase;letter-spacing:.184em;font-weight:700;white-space:pre}
+#foName{font:600 clamp(40px,min(5.49vw,7.4vh),79px)/1.13 var(--serif);letter-spacing:-.043em;
+ margin:.105em 0 .105em;text-wrap:balance}
+#foStory{color:#fff0d7;max-width:41em;min-height:2.84em;line-height:1.42;font-size:clamp(14px,1.16vw,18px);text-wrap:pretty}
+#foRoutes{display:grid;gap:12px;min-width:clamp(206px,19vw,269px)}
+#foRoutes button{height:clamp(47px,5.86vh,59px);font-size:clamp(15px,1.18vw,18px)}
+#foRoutes #foGo{box-shadow:0 4px #732413,0 11px 20px #06132680,inset 0 0 0 3px #bd381f,inset 0 0 0 4px #f6ad8178}
+#foAlt{border:1px solid #f2d79461;color:#ffe7ab;background:#102338b3}
+#foNav{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid #eabd794f;padding-top:5px}
+#foNav button{height:clamp(38px,5.36vh,62px);font-size:clamp(13px,1.12vw,17px);color:#d6dee4;position:relative}
+#foNav button[aria-current]{color:var(--foGold)}
+#foNav button[aria-current]:before{content:"";position:absolute;top:-6px;height:2px;width:82%;background:#f8cc81}
+#foNav button[aria-current]:after{content:"";position:absolute;top:-9px;transform:rotate(45deg);width:8px;height:8px;background:#f5ce85;box-shadow:0 0 9px #d88628}
+#foBook.looking{background:linear-gradient(#071422a3,transparent 17%,transparent 85%,#071422a3)}
+#foBook.looking footer,#foBook.looking #foView button{display:none}
+#foLegend{text-align:center;padding:15px 0 max(17px,env(safe-area-inset-bottom));font-size:14px;letter-spacing:.017em}
+@media(max-width:769px) and (min-height:551px),(max-aspect-ratio:4/5) and (min-height:551px){
+ #foBook{--rim:3vw;background:linear-gradient(#071422ce,transparent 20%,transparent 42%,#071421c7 72%,#07121ff5 93%)}
+ #foBook footer{display:flex;flex-direction:column;width:100%;text-align:center;gap:clamp(12px,2.4vh,29px)}
+ .foCopy{width:min(91%,524px)}
+ #foName{font-size:clamp(31px,8.91vw,63px);line-height:1.15;letter-spacing:-.041em}
+ #foStory{min-height:3em;font-size:clamp(13px,3.65vw,17px);text-wrap:balance;margin:auto}
+ #foRoutes{grid-template-columns:auto auto;gap:9px;width:min(94%,484px)}
+ #foRoutes button{font-size:clamp(12px,3.39vw,16px);padding:8px;min-height:42px;height:clamp(42px,5.59vh,57px);gap:5px}
+ #foRoutes svg{width:17px}
+ #foNav{width:min(95%,564px)}
+ #foNav button{padding:0 1px;font-size:clamp(10px,2.72vw,14px);line-height:1.06;height:42px}
+ #foBook #foView button{width:42px;height:42px}
+ #foView{align-items:flex-end;padding:0 var(--rim) 4px}
+ #foBook header span{display:none}
+ #foBook header{margin-top:max(env(safe-area-inset-top),10px)}
+ #foBook h2{font-size:12px}
+}
+@media(max-height:550px){
+ #foBook{--rim:2vw;background:linear-gradient(#071422a6,transparent 26%,transparent 50%,#071421b2 72%,#07121ff3 94%)}
+ #foBook header{height:34px;margin-top:4px}
+ #foBook header button{height:34px;font-size:12px}
+ #foBook footer{width:93%;gap:7px 14px;margin-bottom:3px}
+ #foName{font-size:clamp(24px,4.25vw,37px);margin:0}
+ #foMark{font-size:10px}
+ #foStory{min-height:auto;font-size:12px;line-height:1.24}
+ #foRoutes{min-width:156px;gap:6px}
+ #foRoutes button{height:32px;font-size:12px;padding:5px 8px;min-height:32px}
+ #foNav{padding-top:3px}
+ #foNav button{height:30px;font-size:12px}
+ #foNav button[aria-current]:before{top:-4px}
+ #foNav button[aria-current]:after{top:-7px}
+}
+@media(max-width:530px) and (max-height:550px){
+ #foBook header span,#foBook h2 i,#foMark,#foRoutes svg{display:none}
+ #foName{font-size:22px}
+ #foBook footer{gap:7px}
+ #foView{min-height:38px}
+ #foNav button{padding:0 2px;font-size:10px;line-height:1.07}
+ #foRoutes{min-width:91px;max-width:128px}
+ #foRoutes button{height:auto;font-size:11px}
+ #foStory{font-size:11px;line-height:1.14}
+}
+#folioDoor{color:#ffe8ba}
+#folioDoor b{font-weight:700}
+@media(max-aspect-ratio:9/10){
+ .cover #folioDoor{grid-column:1/-1;height:39px;flex-direction:row;gap:11px;font-size:16px;justify-content:center}
+}
+@media(min-height:551px) and (min-aspect-ratio:901/1000){
+ .cover .secondary{height:clamp(28px,4.06vh,44px)}
+ .cover #companyDoor{height:clamp(31px,4.34vh,48px)}
+}
+@media(max-height:550px){
+ .cover #folioDoor{grid-column:1/-1;height:25px;flex-direction:row;gap:8px;font-size:13px;justify-content:center}
+}
+#foBook .flip{transform:rotate(180deg)}
+#foBook header button[aria-pressed=true]{background:#132739c9}
+@media(max-width:769px) and (min-height:551px),(max-aspect-ratio:4/5) and (min-height:551px){
+ #foStory{margin-inline:auto}
+ #foBook #foView{padding-bottom:0}
+}
+
+#folioJournal{gap:8px;margin-left:auto;color:#70421d;white-space:nowrap;padding:7px 13px;border-color:#b78f5b87;font-size:14px}
+#folioJournal svg{width:20px;height:20px}
+@media(max-width:620px),(max-height:590px){
+ #folioJournal{min-width:38px;min-height:37px;padding:6px}
+ #folioJournal span{display:none}
+}
+@media(max-width:360px){.journalHead>.row:has(#folioJournal:not([hidden])) #pauseTitle{display:none}}
+
+/* Wind the model to the moment to print. */
+#foBook.looking{background:linear-gradient(#071422dc,transparent 16%,transparent 68%,#071422dc)}
+#foRoom{display:grid;align-items:center;grid-template-columns:1fr auto;column-gap:4vw;
+ align-self:center;width:min(90vw,1060px);flex:none;padding:8px 0 max(12px,env(safe-area-inset-bottom))}
+#foScrub,#foAlbum{display:flex;align-items:center;gap:12px}
+#foScrub time{min-width:4.5em;text-align:center;font-size:14px;color:var(--foGold);font-variant-numeric:tabular-nums}
+#foScrub input{margin:0;width:100%;min-width:70px;flex:1;padding:0;accent-color:#f8c977;cursor:ew-resize}
+#foRoom button{height:43px;font-size:14px;padding:0 17px;text-shadow:none;border:1px solid #e5c18577;background-color:#0d1c2fd6}
+#foRoom #foPlay{width:43px;padding:0;border-radius:50%;color:var(--foGold)}
+#foRoom #foPlay svg{height:17px;width:17px}
+#foRoom .go{border-color:#e57b44}
+#foLegend,#foNotice{text-align:center;text-wrap:balance;color:#ffe8c1;font-size:13px;font-weight:530;margin:0;
+ padding:13px 0 3px;grid-column:1/-1}
+#foNotice{font-weight:700}
+@media(max-width:760px){
+ #foRoom{display:flex;flex-direction:column;gap:9px;width:min(92%,489px)}
+ #foScrub{width:100%}
+ #foRoom #foLegend,#foRoom #foNotice{padding:4px 0;font-size:12px}
+ #foBook.looking h2{font-size:clamp(11px,2.87vw,15px);max-width:60vw;letter-spacing:.129em;text-wrap:balance}
+ #foBook.looking h2 i{display:none}
+ #foRoom button{font-size:13px;padding:0 13px}
+ #foScrub time{min-width:4.8em}
+}
+@media(max-height:480px){
+ #foRoom{width:94%;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:4px 0 6px;gap:9px}
+ #foScrub{flex:1;gap:6px}
+ #foLegend{display:none}
+ #foRoom button,#foRoom #foPlay{min-height:33px;height:33px;font-size:12px;padding:0 8px}
+ #foRoom #foPlay{width:33px}
+ #foAlbum{gap:6px}
+ #foAlbum svg{width:17px;height:17px}
+ #foNotice{padding:5px;font-size:12px;position:absolute;bottom:46px;background:#0a1325ee}
+}
+@media(max-width:337px){
+ #foRoom button{font-size:12px;gap:6px;padding:0 8px}
+ #foRoom button svg{width:18px}
+}
+
 
 </style>
 </head>
@@ -4474,6 +4626,7 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 <symbol viewBox="0 0 24 24" id="iSkip"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor"/></symbol>
 <symbol viewBox="0 0 24 24" id="iPlumb"><circle cx="12" cy="12" r="6"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
 <symbol viewBox="0 0 24 24" id="iPlus"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="iFolio" viewBox="0 0 24 24"><path d="M2 6v15l6.5-3 7 3L22 18V3l-6.5 3-7-3L2 6Zm6.5-3v15m7-12v15"/><path d="M5 13.4q2.2-4 6-.9t6.9-3.4" stroke-dasharray="1 3"/></symbol>
 <symbol id="iCompany" viewBox="0 0 24 24"><path d="m4 3 4.1 1.1L19 15l-3 3L5 7Zm16 16 1.6 1.6m-7-1 5.5-5.5M3 21l6.2-6.2M3.8 14.2l6 6M15 8l3-3 3-1-1 3-3 3"/></symbol>
 </defs></svg>
 <section id="title">
@@ -4491,6 +4644,7 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
       <p id="slowNote">Still waiting? Open Deckle directly in a browser with JavaScript and WebGL 2 enabled.</p>
       <p hidden class="noGraphics" id="bootMessage" role="alert"></p>
       <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
+      <button class="secondary" id="folioDoor" title="Open the pop-up book and choose your destination"><svg><use href="#iFolio"/></svg><b>World atlas</b></button>
       <button class="secondary" id="companyDoor" title="Cross to Bellwater with eight couriers and thirty-two weapons"><svg><use href="#iCompany"/></svg><b>The Drowned Press</b><small>RPG</small></button>
       <button class="secondary" id="minuteDoor" title="The Minute Mail · Watch or take over in eight scenes"><svg><use href="#iPlay"/></svg><b>Play trailer</b><small>1 MIN</small></button>
       <button class="secondary" id="turnDoor" title="A one-minute flight over both sides of the world"><svg><use href="#iLoop"/></svg>The Endless Letter</button>
@@ -4511,6 +4665,42 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
     <div id="padLegend"><b>A</b> Choose &nbsp; <b>B</b> Back &nbsp; <b>✛</b> Move</div>
     <div class="utilities"><button class="round" id="titleFiles" title="Saved journeys" aria-label="Saved journeys"><svg><use href="#iFiles"/></svg></button><button class="round" id="titleSound" aria-label="Mute sound"><svg><use href="#iSound"/></svg></button><button class="round" id="fullscreen" aria-label="Toggle fullscreen"><svg><use href="#iSize"/></svg></button></div>
   </div>
+</section>
+<section id="foBook" tabindex="-1" hidden aria-label="World atlas">
+ <header>
+   <button id="foBack" title="Return to title"><svg class="flip"><use href="#iArrow"/></svg><span>Back</span></button>
+   <h2><i></i>World atlas<i></i></h2>
+   <button id="foInspect" aria-pressed="false" title="Examine the miniature"><svg><use href="#iPlus"/></svg><span>Inspect</span></button>
+ </header>
+ <div id="foView" aria-label="Drag the miniature to rotate it">
+   <button id="foPrev" aria-label="Previous page"><svg class="flip"><use href="#iNext"/></svg></button>
+   <button id="foNext" aria-label="Next page"><svg><use href="#iNext"/></svg></button>
+ </div>
+ <div id="foRoom" hidden>
+   <div id="foScrub">
+     <button id="foPlay" aria-label="Pause miniature"><svg><use href="#iHold"/></svg></button>
+     <input type="range" id="foTime" min="0" max="60" step=".01" value="0" aria-label="Miniature time">
+     <time id="foMoment">0:00</time>
+   </div>
+   <div id="foAlbum">
+     <button class="go" id="foSave"><svg><use href="#iCamera"/></svg>Save postcard</button>
+     <button id="foLink"><svg><use href="#iSend"/></svg>Copy link</button>
+   </div>
+   <div id="foLegend">Drag to turn the book</div>
+   <div id="foNotice" role="status" hidden></div>
+ </div>
+ <footer>
+   <div class="foCopy" aria-live="polite">
+     <p id="foMark"></p>
+     <h3 id="foName"></h3>
+     <p id="foStory"></p>
+   </div>
+   <div id="foRoutes">
+     <button id="foGo" class="go"><span></span><svg><use href="#iArrow"/></svg></button>
+     <button id="foAlt"></button>
+   </div>
+   <nav id="foNav" aria-label="Atlas pages"></nav>
+ </footer>
 </section>
 <dialog id="programme" aria-labelledby="studioTitle">
   <header>
@@ -4954,7 +5144,7 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 <section id="pause" class="over" hidden role="dialog" aria-label="Paused">
  <div class="sheet journal">
    <div class="journalHead">
-   <div class="row spread"><div class="cap" id="pauseTitle">Adventure</div><button class="go" id="resume">Resume <svg><use href="#iArrow"/></svg></button></div>
+   <div class="row spread"><div class="cap" id="pauseTitle">Adventure</div><button id="folioJournal" class="alt" aria-label="World atlas" title="World atlas" hidden><svg><use href="#iFolio"/></svg><span>World atlas</span></button><button class="go" id="resume">Resume <svg><use href="#iArrow"/></svg></button></div>
    <nav aria-label="Journal"><button data-tab="atlas">Map</button><button data-tab="mail">Letters</button><button data-tab="trials">Trials</button><button data-tab="duels">Duels</button><button data-tab="wingPage" hidden>Pale Finch</button><button data-tab="settings">Settings</button></nav>
    </div>
    <div id="pages" tabindex="0" role="region" aria-label="Journal page">
@@ -10609,18 +10799,18 @@ function linePoint(t,out={},course=lineCourse){
  out.s=t;
  return out;
 }
-function lineLink(front,end,len=lineLength){
+function lineLink(front,end,len=lineLength,course=lineCourse){
  // Solve |front - C(s)| = len on the previous bend. Solving this
  // chord instead of advancing by len avoids compressing a turning train.
  let s=front.s-len;
  for(let i=0;i<4;i++){
-    linePoint(s,end);
+    linePoint(s,end,course);
     const x=front.x-end.x,y=front.y-end.y,z=front.z-end.z;
     const err=x*x+y*y+z*z-len*len;
     if(Math.abs(err)<2e-9)return end;
     s+=.5*err/(x*end.tx+y*end.ty+z*end.tz);
  }
- return linePoint(s,end);
+ return linePoint(s,end,course);
 }
 function lineBasis(q,x,y,z,roll){
  const k=1/Math.hypot(x,y,z),h=1/Math.hypot(x,z);
@@ -10650,14 +10840,14 @@ function lineSkeleton(){
  return {s:0,joints:Array.from({length:lineCars+1},()=>({})),
     cars:Array.from({length:lineCars},()=>({})),curves:[{},{}]};
 }
-function linePose(run,s){
+function linePose(run,s,course=lineCourse){
  const {joints:q,cars,curves:[low,high]}=run;
  run.s=s;
- linePoint(s,q[lineCars]);
- for(let i=lineCars-1;i>=0;i--)lineLink(q[i+1],q[i]);
+ linePoint(s,q[lineCars],course);
+ for(let i=lineCars-1;i>=0;i--)lineLink(q[i+1],q[i],lineLength,course);
  for(let i=0;i<=lineCars;i++){
     const p=q[i];
-    linePoint(p.s-12,low);linePoint(p.s+12,high);
+    linePoint(p.s-12,low,course);linePoint(p.s+12,high,course);
     const turn=low.tx*high.tz-low.tz*high.tx;
     const bank=.215*Math.tanh(2.12*turn);
     lineBasis(p,p.tx,p.ty,p.tz,bank);
@@ -28160,6 +28350,127 @@ function unrollFilm(code){
  }catch{return null;}
 }
 
+/* An atlas card is a camera and a clock, never a command, a location
+   to fetch, or a save. The two decoration bytes affect paper ornaments
+   alone. A 20-byte packet can travel inside a PNG or a link. */
+function folioPacket(s,paint,calm=false){
+ const bytes=new Uint8Array(20),data=new DataView(bytes.buffer);
+ const yaw=s.yaw+(calm?0:.043*Math.sin(.326*s.time));
+ const azimuth=Math.atan2(Math.sin(yaw),Math.cos(yaw));
+ bytes.set([68,65,1,s.page]);
+ data.setUint32(4,Math.round(s.time*240));
+ data.setInt16(8,Math.round(azimuth*10000));
+ data.setInt16(10,Math.round(s.tilt*10000));
+ data.setUint16(12,Math.round(s.magnify*65535));
+ bytes[14]=paint.bells;
+ bytes[15]=(paint.lit?1:0)+(paint.birthday?2:0);
+ data.setUint32(16,cardCrc(bytes,0,16));
+ return bytes;
+}
+function folioDecode(bytes){
+ if(!(bytes instanceof Uint8Array)||bytes.length!==20||bytes[0]!==68||bytes[1]!==65||
+    bytes[2]!==1||bytes[3]>=FOLIO_LEAVES||bytes[15]>3)return null;
+ const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+ if(d.getUint32(16)!==cardCrc(bytes,0,16))return null;
+ const yaw=d.getInt16(8),tilt=d.getInt16(10);
+ if(Math.abs(yaw)>31416||tilt< -3290||tilt>7410)return null;
+ return {page:bytes[3],time:d.getUint32(4)/240,yaw:yaw*.0001,tilt:tilt*.0001,zoom:d.getUint16(12)/65535,
+   paint:{bells:bytes[14],lit:!!(bytes[15]&1),birthday:!!(bytes[15]&2)}};
+}
+function folioReadLink(code){
+ if(typeof code!=='string'||!/^[A-Za-z0-9_-]{27}$/.test(code))return null;
+ try{
+    const raw=Uint8Array.from(atob(code.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+    return cardLinkCode(raw)===code?folioDecode(raw):null;
+ }catch{return null;}
+}
+function folioRestore(s,p,calm){
+ s.frozen=true;s.open=1;s.time=p.time;
+ s.yaw=s.lean=p.yaw-(calm?0:.043*Math.sin(.326*p.time));
+ s.tilt=s.pitch=p.tilt;s.zoom=s.magnify=p.zoom;
+}
+
+/* The six sheets are sewn along z. The width of each strip is a
+   material coordinate. Integrating the bend along it keeps even the
+   tip the same distance from the spine *along the sheet*. */
+const FOLIO_WIDTH=5.4,FOLIO_DEPTH=6.78,FOLIO_X=40,FOLIO_Z=8;
+const FOLIO_LEAVES=6;
+const folioModulo=i=>(i%FOLIO_LEAVES+FOLIO_LEAVES)%FOLIO_LEAVES;
+function folioBend(out,dir,progress,lift=.012){
+ const a=Math.PI*sat(progress),bow=Math.sin(a),step=FOLIO_WIDTH/FOLIO_X;
+ for(let j=0;j<=FOLIO_Z;j++){
+    const f=j/FOLIO_Z-.5,z=f*FOLIO_DEPTH;
+    let x=0,y=-.092+lift;
+    for(let i=0;i<=FOLIO_X;i++){
+       const k=((FOLIO_X+1)*j+i)*3;
+       if(i){
+          const u=(i-.5)/FOLIO_X;
+          const crease=.543*Math.exp(-20.5*u)-.038*Math.sin(u*Math.PI);
+          const turn=a+bow*(.643-1.176*u+f*(.137+.371*u)+.088*Math.sin(5.21*u+a));
+          const angle=turn+Math.cos(a)*crease;
+          x+=dir*Math.cos(angle)*step;y+=Math.sin(angle)*step;
+       }
+       out[k]=x;out[k+1]=y;out[k+2]=z;
+    }
+ }
+ return out;
+}
+function folioState(page=0){
+ return {page,target:page,anim:null,turn:0,open:0,still:0,dt:0,time:0,
+    lean:0,pitch:0,zoom:0,yaw:0,tilt:0,magnify:0,look:false,hand:null};
+}
+function folioAsk(s,page,dir=0){
+ if(!Number.isInteger(page)||page<0||page>=FOLIO_LEAVES||s.target===page)return false;
+ const diff=page-(s.anim?.to??s.page);
+ s.look=false;s.target=page;s.hand=null;
+ s.lean=s.pitch=s.zoom=0;
+ s.turn=Math.sign(dir||diff);
+ s.still=0;
+ return true;
+}
+function folioStep(s,elapsed,calm=false){
+ const dt=clamp(elapsed,0,.12);
+ if(!s.frozen)s.time+=dt;
+ s.dt=dt;s.still+=dt;
+ // A choice made during a leaf turn requests its successor. No
+ // half-turned surfaces survive a change of direction or a long frame.
+ if(!s.anim&&s.target!==s.page){
+    s.anim={from:s.page,to:s.target,sign:s.turn||Math.sign(s.target-s.page),t:0,just:true};
+ }
+ const a=s.anim;
+ const pull=1-Math.exp(-dt*(s.hand?27:11.9));
+ s.yaw=lerp(s.yaw,s.lean,pull);
+ s.tilt=lerp(s.tilt,s.pitch,pull);
+ s.magnify=lerp(s.magnify,s.zoom,pull);
+ if(calm||s.frozen&&Math.max(Math.abs(s.yaw-s.lean),Math.abs(s.tilt-s.pitch),Math.abs(s.magnify-s.zoom))<.00001){
+    s.yaw=s.lean;s.tilt=s.pitch;s.magnify=s.zoom;
+ }
+ s.open=calm?1:sat(s.open+dt/1.145);
+ const init=ss(0,.824,s.open)+.056*Math.sin(Math.PI*ss(.573,1,s.open));
+ if(!a)return {high:init,curl:0,turn:null,land:false};
+ const start=a.just;
+ a.just=false;a.t=calm?1:sat(a.t+dt/1.268);
+ const curl=ss(.195,.749,a.t),land=a.t>=.495&&s.page!==a.to;
+ const high=land||s.page===a.to?ss(.701,.981,a.t):1-ss(0,.222,a.t);
+ if(land)s.page=a.to;
+ if(a.t===1)s.anim=null;
+ return {high:high*init,curl,turn:a,land,start};
+}
+function folioInspect(s,show){
+ s.look=!!show;s.hand=null;s.still=0;
+ s.zoom=show?.052:0;
+ if(!show)s.lean=s.pitch=0;
+}
+function folioLook(s,dx,dy,dz=0){
+ if(s.anim||s.target!==s.page)return;
+ s.lean+=dx;s.pitch=clamp(s.pitch+dy,-.329,.741);
+ s.zoom=sat(s.zoom+dz);s.still=0;
+ if(Math.abs(s.lean)>6*TAU){
+    const skip=Math.round(s.lean/TAU)*TAU;
+    s.lean-=skip;s.yaw-=skip;
+ }
+}
+
 /* Rewind points for the short, playable postcards. These are local
    objects, never imported or serialised. Restoring one keeps the original
    closures on the lamps, ropes and parcels and their object identities.
@@ -29567,6 +29878,7 @@ function readTurnMedia(bytes){
  return run;
 }
 function readPressTape(bytes){
+ if(bytes[0]===68&&bytes[1]===65)return {folio:folioDecode(bytes)};
  if(bytes[0]===68&&bytes[1]===76)return {ticket:ticketUnpack(bytes)};
  if(bytes[0]===68&&bytes[1]===77)return {minute:minuteUnpack(bytes)};
  if(bytes[0]===68&&bytes[1]===89)return {yesterday:yesterdayRestore(yesterdayUnpack(bytes))};
@@ -48336,15 +48648,15 @@ function vermRoll(parent,cloth){
  const wheels=group(vermWheel,36);
  const rod=group(s=>s.box(0,0,0,8.75,.29,.149,vermInk.honey,vermInk.light),18);
  const m=new THREE.Matrix4(),v=new THREE.Matrix4(),o=new THREE.Matrix4();
- function pose(bed,time){
-    const phase=-(time*lanternSpeed+caravan.offset)/1.616;
+ function pose(bed,time,travel=null){
+    const phase=-(travel??(time*lanternSpeed+caravan.offset))/1.616;
     const c=.7*Math.cos(phase),d=.7*Math.sin(phase);
     let wi=0,bi=0;
     for(let k=0;k<9;k++){
        const frame=bed.cars[k];
        if(k)joints.setMatrixAt(k-1,vermMatrix(m,bed.joints[k]));
        carts.setMatrixAt(k,vermMatrix(m,frame));
-       if(camera.position.distanceToSquared(frame)>186*186)continue;
+       if(travel===null&&camera.position.distanceToSquared(frame)>186*186)continue;
        for(const sign of [-1,1]){
           for(const x of [-4.25,4.25]){
              v.makeRotationZ(phase).setPosition(x,-7.54,sign*3.98);
@@ -51912,8 +52224,8 @@ function crewAntlerInk(fx,v,q){
 /* The model and its passengers share one Y-X-Z transform. Each freely
    swinging bone uses an instance matrix in world space, so no rotation
    of a hip or ankle can move the sole of its stamp. */
-function crewArchiveModel(v,far){
- const root=new THREE.Group(),hall=new THREE.Group(),mat=crewBlockMat(v,0,false,0,v.stone?.userData.u.sight);
+function crewArchiveModel(v,far,stock=null){
+ const root=new THREE.Group(),hall=new THREE.Group(),mat=stock||crewBlockMat(v,0,false,0,v.stone?.userData.u.sight);
  v.sc.add(root);root.add(hall);
  const mesh=(S,host=hall)=>crewStack(v,S,{parent:host,mat,shadows:!far});
  const batch=(S,count=8)=>{
@@ -52321,6 +52633,23 @@ function crewArchiveFilm(d,v,q,shot,t,aspect){
  fx.paint.end();fx.add.end();
  crewExpose(v,q,{fade:CALM?0:.311*ss(.396,0,t),focus:v.eye.converge,blur:family?(speech?.372:.434):shot==='archiveFace'?.385:.089,bloom:birthday?.322:.257});
 }
+/* Begin on the seaward side of the quay. Select one side for the
+   entire leap using the *landing* bearing. Recomputing that choice as
+   the archive crossed the frame could flip a camera through the stag. */
+function crewArchiveSeaward(w,l,u,at,eye,aspect){
+ const arrival=crewArchiveCourse(w.t+(l.span-l.age)*w.rate);
+ const away=l.t.x-arrival.x;
+ const sign=Math.abs(away)>.015?Math.sign(away):l.t.x>0?-1:1;
+ const turn=ss(.083,.838,u);
+ const wide=Math.sin(Math.PI*u);
+ const small=ss(1.184,.558,aspect);
+ eye.x=at.x+sign*(7.292+4.267*turn+3.539*wide+3.182*small);
+ eye.y=at.y+1.042+8.354*wide+3.276*turn;
+ const low=Math.max(251.162,at.z-7.276);
+ const high=Math.max(low,w.pose.z-21.612);
+ eye.z=clamp(at.z+6.316-10.851*turn,low,high);
+}
+
 function crewArchiveLens(v,q,a,e,aspect){
  const l=q.archive.line;
  if(!l)return;
@@ -52343,7 +52672,9 @@ function crewArchiveLens(v,q,a,e,aspect){
     const k=home?ss(26,20,p.y):1-ss(.723,.982,u);
     from.lerp(g,k);
  }
- const angle=ss(.653,.996,u);
+ const wharf=launch&&!l.dive&&l.from.z<250&&l.from.y>=25;
+ if(wharf)crewArchiveSeaward(q.archive,l,u,at,from,aspect);
+ const angle=ss(wharf?.744:.653,.996,u);
  from.lerp(eye.position,angle);
  at.lerp(e.at,angle);
  crewArchiveClearLens(q,at,from);
@@ -52352,7 +52683,9 @@ function crewArchiveLens(v,q,a,e,aspect){
  eye.rotateZ(.056*Math.sin(u*TAU)*side);
  eye.fov=lerp(52.962+Math.sin(Math.PI*u)*5.76,eye.fov,angle);
  e.converge=from.distanceTo(at);
- e.cut=.517*ss(1,.762,u);
+ // There is no input during a crossing. Restore the compass and
+ // party before touchdown, with a little time to read the next cue.
+ e.cut=ss(.937,.681,u);
 }
 // A low dolly follows a rider through the gap below the carriage.
 function crewArchiveClearLens(q,at,from){
@@ -53026,7 +53359,20 @@ function crewArchiveClaspInk(fx,v,q,b){
     }
  }
 }
-function crewArchiveLineInk(fx,q){
+// The chase ribbon can pass between the lens and the rider as the
+// stamp turns. Reduce it inside the camera-to-saddle sightline.
+function crewArchiveTrailOpacity(eye,h,p,rider){
+ if(!eye)return 1;
+ const dx=h.x-eye.x,dy=h.y-eye.y+(rider?2.07:1.137),dz=h.z-eye.z;
+ const x=p.x-eye.x,y=p.y-eye.y,z=p.z-eye.z;
+ const t=(x*dx+y*dy+z*dz)/(dx*dx+dy*dy+dz*dz||1);
+ const r=Math.hypot(x-dx*t,y-dy*t,z-dz*t);
+ // The outer gold edges can still cross the rider when the paper
+ // centreline misses. Use a cone the size of the saddle and the sheet.
+ const radius=r/clamp(t,.712,1.213);
+ return ss(1.427,4.837,Math.hypot(x,y,z))*(1-ss(3.128,1.619,radius)*ss(1.206,1.001,t));
+}
+function crewArchiveLineInk(fx,q,eye){
  const w=q.archive,{add,paint}=fx;
  const l=w.line,h=crewLead(q);
  if(!l){
@@ -53064,13 +53410,17 @@ function crewArchiveLineInk(fx,q){
     const s=.796+.14*Math.sin(u.yaw+fx.time*3-t*8);
     const a=crewV(u.x+s*Math.cos(u.yaw),u.y+.151,u.z-s*Math.sin(u.yaw));
     const b=crewV(u.x-s*Math.cos(u.yaw),u.y+.151,u.z+s*Math.sin(u.yaw));
+    const alpha=t*crewArchiveTrailOpacity(eye,h,u,l.kind==='launch');
     if(last){
-       paint.band(last.a,last.b,b,a,0xffedc2,.61*t,0,.64*t);
-       add.dash(last.a,a,.069,crewGold,t*.731);
-       add.dash(last.b,b,.069,crewGold,t*.731);
+       const f=Math.min(alpha,last.alpha);
+       if(f>.012){
+          paint.band(last.a,last.b,b,a,0xffedc2,.61*f,0,.64*f);
+          add.dash(last.a,a,.069,crewGold,f*.731);
+          add.dash(last.b,b,.069,crewGold,f*.731);
+       }
     }
-    last={a,b};
-    add.card(a,.078,.143,0xffda61,t*.88,1,t*9);
+    last={a,b,alpha};
+    if(alpha>.012)add.card(a,.078,.143,0xffda61,alpha*.88,1,t*9);
  }
 }
 
@@ -54008,6 +54358,11 @@ function crewFollow(v,q,dt,aspect,opt={}){
     const turn=q.archive.bearing;
     if(e.bearingOnDeck!=null)e.yaw=angDiff(e.yaw+turn-e.bearingOnDeck,0);
     e.bearingOnDeck=turn;
+    const line=q.archive.line;
+    if(line?.kind==='launch'&&!e.manual){
+       const end=ss(.318,.976,line.age/line.span);
+       e.yaw+=angDiff(crewYaw(a,q.archive.pose),e.yaw)*Math.min(1,dt*12.818*end+ss(.855,.986,line.age/line.span));
+    }
  }
  const m=crewFormOf(a),u=a.action;
  const lock=crewFind(q,q.focus),soft=crewFind(q,q.soft);
@@ -54065,9 +54420,12 @@ function crewFollow(v,q,dt,aspect,opt={}){
  const c=Math.cos(e.yaw),s=Math.sin(e.yaw);
  const x=a.x+c*offset-s*lead,z=a.z-s*offset-c*lead;
  const y=a.y+a.height*(aim?.739:.798)+Math.min(.611,boss?.31:.067*lead)+tall*.615+clash*.133+seat*1.547+crown*(.519+.628*clash);
- const spring=force?999:(a.glide?12:22)*dt;
+ // A long fall can cover several metres inside the walking camera's
+ // vertical lag. Finish the launch with the saddle in the frame.
+ const cast=q.archive?.line?.kind==='launch';
+ const spring=force?999:(cast?44:a.glide?12:22)*dt;
  e.at.x=damp(e.at.x,x,1,spring);e.at.z=damp(e.at.z,z,1,spring);
- e.at.y=damp(e.at.y,y,force?1:a.ground?.839:.546,spring);
+ e.at.y=damp(e.at.y,y,force||cast?1:a.ground?.839:.546,spring);
  const framing=Math.max(1,1.011/Math.pow(w,.581));
  const behind=(aim?3.774:6.187+(a.slot===3?.553:0)+Math.max(space,boss?1.592:0)+crown*(.4161+.887*clash)+.124*lead+speed*.326+seat*2.38+(a.glide?.76:0));
  e.range=damp(e.range,behind*framing*e.zoom,keeper?3.821:8.41,force?1:dt);
@@ -58812,7 +59170,7 @@ function crewFX(v,q){
     crewWarning(fx,q,o);
     if(o.writ)crewWritInk(fx,q,o);
  }
- if(q.archive){crewArchiveInk(fx,v,q);crewArchiveLineInk(fx,q);crewArchiveDeskInk(fx,v,q);crewArchiveEchoInk(fx,v,q);}
+ if(q.archive){crewArchiveInk(fx,v,q);crewArchiveLineInk(fx,q,v.cam.position);crewArchiveDeskInk(fx,v,q);crewArchiveEchoInk(fx,v,q);}
  if(q.port||q.carbon)crewAntlerInk(fx,v,q);
  if(q.stag)crewStagInk(fx,v,q);
  if(q.hart)crewHartInk(fx,v,q);
@@ -61422,6 +61780,1123 @@ function drawEmbers(dt,t){
    }
  }
  v.needsUpdate=true;
+}
+
+function folioBridge(S,a,b,w,low=false){
+ const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
+ const n=Math.max(1,Math.round(d/(low?.811:1.164))),L=d/n;
+ for(let j=0;j<n;j++){
+    const k=(j+.5)/n,h=lerp(a.y,b.y,k);
+    S.at(lerp(a.x,b.x,k),h,lerp(a.z,b.z,k),Math.atan2(-dz,dx),0,Math.atan2(b.y-a.y,d));
+    const g=.127+(low?0:.094),m=Math.min(L*.479,h*.618),depth=low?.081:.195;
+    S.box(0,-depth*.32,0,L+.013,depth,w,0xb96936,0xf3c480);
+    for(const side of [-1,1]){
+       S.box(0,-depth*.21,w*side*.527,L,.066,.047,0x85322b,crewGold);
+       S.box(L*.467,-h*.51,0,g,h,w*.981,0xd28c4f);
+       const edge=k=>[-Math.cos(k*Math.PI/10)*L*.423,-depth*.816-m*(1-Math.sin(k*Math.PI/10)),w*side*.463];
+       for(let i=0;i<10;i++){
+          const p=edge(i),q=edge(i+1);
+          S.quad(p,[p[0],-.04,p[2]],[q[0],-.04,q[2]],q,i%2?0xeba966:0xd47849);
+          S.rod(p,q,.034,.034,0xffd287,5,false);
+          if(side===1)S.quad(p,q,[q[0],q[1],-q[2]],[p[0],p[1],-p[2]],0x81453d);
+       }
+    }
+    S.box(-L*.467,-h*.534,0,g,h,w,0xbb683a);
+ }
+ S.reset();
+}
+function folioClock(v,host,x,y,z,k){
+ const tower=new THREE.Group();tower.position.set(x,y,z);tower.scale.setScalar(k);host.add(tower);
+ const S=new CrewClay(),gold=crewGold,walls=0xe58542,panels=0x962e2b,bone=0xffd99e,slate=0x10525b;
+ S.box(0,.184,0,1.172,.378,1.066,panels,bone);
+ S.box(0,1.197,0,.812,1.819,.755,panels);
+ for(const s of [-1,1])for(const h of [-1,1]){
+    S.box(.36*s,1.439,.33*h,.136,2.369,.136,walls,bone);
+    S.box(.36*s,1.451,.354*h,.081,.923,.092,bone);
+ }
+ for(const y of [.3,.436,1.169,2.018,2.581]){
+    S.box(0,y,0,.996,.093,.921,bone,gold);
+    S.box(0,y-.066,0,.916,.067,.861,walls);
+ }
+ for(let j=0;j<4;j++){
+    const a=j*Math.PI/2;
+    S.at(0,0,0,a);
+    S.rod([0,1.634,.365],[0,1.634,.432],.372,.361,slate,24);
+    S.hoop([0,1.634,.441],[0,0,1],.331,.032,gold,22);
+    for(let i=0;i<12;i++){
+       const t=i*Math.PI/6;
+       S.jewel(Math.sin(t)*.281,1.634+Math.cos(t)*.281,.449,.022,.026,.023,crewFoil,5,2);
+    }
+    S.line([[-.166,1.762,.458],[0,1.634,.458],[.032,1.884,.458]],.018,bone);
+    for(const s of [-1,1]){
+       S.box(.173*s,.773,.41,.148,.416,.042,slate);
+       S.box(.173*s,.761,.437,.078,.296,.017,gold);
+    }
+ }
+ S.reset();
+ S.lathe([[2.626,.782],[2.756,.56],[2.97,.33],[3.131,.25],[3.485,.072],[3.519,.097],[3.689,0]],12,
+  (i,j)=>j===1||j>4?gold:i%2?0x347982:0x165e62,0,.142);
+ S.jewel(0,3.611,0,.092,.139,.097,gold);
+ folioSculpt(v,S,tower);
+ const B=new CrewClay();
+ B.lathe([[-.416,.227],[-.374,.215],[-.321,.166],[-.087,.152],[-.041,.062],[.034,.023]],13,gold);
+ B.jewel(0,-.434,0,.054,.081,.054,0xb16b28,6,3);
+ const bell=folioSculpt(v,B,tower);bell.position.y=2.527;
+ v.play.push(t=>bell.rotation.z=.497*Math.sin(3.94*t));
+}
+function folioBellwater(v){
+ const S=new CrewClay(),stones=folioLayer(v,0,0,0,.016),rand=rng(816);
+ const places=CREW_QUARTERS.map(p=>({x:p.x*.02061,y:.163+p.y*.00806,z:p.z*.01032}));
+ for(let j=0;j<places.length;j++){
+    const {x,y,z}=places[j],p=CREW_QUARTERS[j],w=p.w*.0116,d=p.d*.00573,c=d*.281;
+    const bounds=[[-w+c,-d],[w-c,-d],[w,-d+c],[w,d-c],[w-c,d],[-w+c,d],[-w,d-c],[-w,-d+c]];
+    S.at(x,0,z);
+    folioBank(S,bounds,.025,y,0xf8ce8b,j%2?0xad6240:0xb8845f,true);
+    const r=j===7?.843:j===4?.583:j===5?.391:.292;
+    const spire=folioLayer(v,x,y,z,.17+.034*(j%4),-.492);
+    const m=j===7?0:j%2?w*.441:-w*.415;
+    folioClock(v,spire,m,0,0,r);
+    if(j===7||v.data?.bells&(1<<j))folioPennon(v,spire,m,r*3.476,0,.482,p.ink,j);
+    if(j===7)continue;
+    const D=new CrewClay();
+    for(let i=0;i<6;i++){
+       const u=w*(i%3-1)*.568,c=d*(i<3?-.43:.39);
+       if(Math.abs(u-m)<r*.823)continue;
+       D.at(u,0,c,.201*rand()-.074);
+       if(j===3||i===1&&j!==1)folioTree(D,.45+.261*rand(),i%2?0xcb4572:0x44a886,true);
+       else folioHouse(D,.262+rand()*.182,rand()>.35?0xffdfa8:p.ink,i%2?0xce3b21:0x225c69,1.07+.38*rand());
+    }
+    if(j===4)D.reset().rod([0,0,0],[0,1.382,0],.041,.012,crewOld,5);
+    folioSculpt(v,D,spire);
+ }
+ for(const [a,b,r] of CREW_WAYS)folioBridge(S,places[a],places[b],r*.023,true);
+ folioSculpt(v,S,stones);
+ const traffic=folioLayer(v,0,0,0,.23);
+ // Moor each boat in a separate basin. The paper arches are too
+ // shallow for a mast to cross the bridges on the full-scale route.
+ const berth=[[2.429,2.229,1.146,.274],[-2.216,2.086,1.051,.336],[-2.316,-1.966,1.138,.288],
+    [1.55,.002,.551,.249],[-1.526,-.013,.596,.237]];
+ for(let i=0;i<berth.length;i++){
+    const [x,z,w,h]=berth[i];
+    const b=folioFleet(v,traffic,0,0,.087,i===0?.674:.449,i>0);
+    v.play.push(t=>{
+       const a=.282*t+i*.975,u=Math.cos(a),k=Math.sin(a);
+       b.position.set(x+u*w,.092+.026*Math.sin(t*3.441+i),z+h*k);
+       b.rotation.set(.048*Math.cos(t*2.53+i),Math.atan2(-h*u,-k*w),.068*Math.sin(t*1.66+i));
+    });
+ }
+ // Two paper kites above the Kiteworks.
+ for(let j=0;j<2;j++){
+    const A=new CrewClay(),c=j?0xd33420:0x5ecdc1,a=j?-.32:.579;
+    A.line([[0,0,0],[a*.532,.395,.32],[a,.93,.271]],.005,0xffdf94,4);
+    A.tri([a-.229,.93,.286],[a,1.237,.274],[a,.643,.288],c);
+    A.tri([a+.229,.93,.286],[a,1.237,.274],[a,.643,.288],0xffcf7a);
+    const kite=folioSculpt(v,A,traffic),p=places[4];
+    kite.position.set(p.x,p.y+1.389,p.z);
+    v.play.push(t=>kite.rotation.z=Math.cos(t*1.371+j*.71)*.24);
+ }
+}
+
+/* All the map models share one varnish. The foil and cut edges are
+   attributes of the paper and require no extra outlines or draw. */
+function folioStock(){
+ const mat=new THREE.MeshPhongMaterial({vertexColors:true,side:THREE.DoubleSide,specular:0x181216,shininess:22});
+ mat.onBeforeCompile=shader=>{
+    shader.vertexShader=shader.vertexShader.replace('#include <common>',
+      '#include <common>\nattribute vec3 aFinish,aDist;varying vec3 vDistance,vFinish,vPaper;')
+      .replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nvDistance=aDist;vFinish=aFinish;vPaper=position;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',
+     '#include <common>\nvarying vec3 vDistance,vFinish,vPaper;')
+     .replace('#include <color_fragment>',`#include <color_fragment>
+      vec3 dW=max(fwidth(vDistance),vec3(.0001));
+      vec3 rim=vDistance/dW;
+      float edge=1.-smoothstep(.0,.687,min(rim.x,min(rim.y,rim.z)));
+      float tooth=fract(52.982*fract(.06711*gl_FragCoord.x+.00583*gl_FragCoord.y))-.5;
+      diffuseColor.rgb*=1.-.154*edge+.04*tooth;
+      diffuseColor.rgb*=max(.3,vFinish.z);`)
+     .replace('#include <opaque_fragment>',`
+      vec3 eye=normalize(vViewPosition);
+      float fr=1.-max(dot(normal,eye),.0);
+      float glint=pow(max(.0,dot(reflect(-eye,normal),normalize(vec3(-.65,.96,.62)))),9.);
+      float shine=pow(fr,2.8)*.44+glint*1.9+.037;
+      outgoingLight+=vec3(1.,.648,.249)*vFinish.x*shine;
+      outgoingLight+=vec3(.97,.621,.298)*edge*.047;
+      #include <opaque_fragment>`);
+ };
+ return mat;
+}
+function folioSculpt(v,S,host=v.board,shade=true){
+ const m=new THREE.Mesh(crewClothGeometry(S,null),v.stock);
+ m.castShadow=shade;m.receiveShadow=true;host.add(m);return m;
+}
+function folioPage(v,s,mobile=false,back=false){
+ const g=new THREE.BufferGeometry(),m=new THREE.MeshLambertMaterial({side:THREE.FrontSide});
+ const u=[],f=[],p=new Float32Array((FOLIO_X+1)*(FOLIO_Z+1)*3);
+ for(let j=0;j<=FOLIO_Z;j++)for(let i=0;i<=FOLIO_X;i++){
+   const a=j*(FOLIO_X+1)+i,b=a+FOLIO_X+1;
+   u.push(.5+.5*s*i/FOLIO_X,1-j/FOLIO_Z);
+   if(i<FOLIO_X&&j<FOLIO_Z){
+      if(s===1)f.push(a,b,a+1,b,b+1,a+1);
+      else f.push(a,a+1,b,b,a+1,b+1);
+   }
+ }
+ folioBend(p,s,0,0);
+ const pos=new THREE.BufferAttribute(p,3);
+ if(mobile)pos.setUsage(THREE.DynamicDrawUsage);
+ g.setAttribute('position',pos);
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));
+ g.setIndex(f);g.computeVertexNormals();
+ const node=new THREE.Mesh(g,m);
+ node.castShadow=mobile&&!back;node.receiveShadow=true;
+ node.visible=!mobile;node.frustumCulled=false;
+ v.board.add(node);return node;
+}
+function folioTurnSheet(v,s,frame){
+ const {curl,turn:a}=frame;
+ const flip=!!a&&curl>0&&curl<1;
+ const print=i=>{
+   if(!v.prints.has(i)){
+      const t=folioPrint(i,v.small);
+      v.prints.set(i,t);
+      // Two simultaneous plates, including each reverse. Release older
+      // canvases and their GPU storage on the next change of spread.
+      for(const [n,tex] of v.prints){
+        if(v.prints.size<=2)break;
+        if(n===i||n===s.page||n===a?.from||n===a?.to)continue;
+        tex.dispose();v.prints.delete(n);
+      }
+   }
+   return v.prints.get(i);
+ };
+ for(const side of [-1,1]){
+    const e=v.leaves[(side+1)/2],turn=e.turn;
+    turn.visible=flip;
+    if(!flip){e.fixed.material.map=print(s.page);continue;}
+    e.fixed.material.map=print(side===a.sign?a.to:a.from);
+    turn.material.map=print(side===a.sign?a.from:a.to);
+    const g=turn.geometry;
+    folioBend(g.attributes.position.array,a.sign,curl,.013);
+    g.attributes.position.needsUpdate=true;g.computeVertexNormals();
+    turn.castShadow=side===a.sign;
+ }
+}
+const folioBlue=0x143a47,folioTan=0xc78142,folioCream=0xffeab8,folioWine=0x951a25;
+function folioBinding(v){
+ const S=new CrewClay(),gold=crewGold,trim=crewOld;
+ for(const s of [-1,1]){
+    const x=s*2.812;
+    S.box(x,-.571,0,5.627,.182,7.284,0x122633,folioBlue);
+    S.box(x,-.632,0,5.588,.077,7.236,0x11252c);
+    S.box(x,-.416,0,5.355,.121,7.065,0x225261);
+    S.box(2.689*s,-.311,0,5.362,.355,6.761,0xbc8a50,0xe9c486);
+    const r=rng(1949);
+    for(let i=0;i<13;i++){
+       const y=-.129-i*.027,depth=6.674+.111*r(),w=5.357+.021*r();
+       S.box(w*.5*s,y,0,w,.023,depth,[0xe9be77,0xe4aa59,0xffd680,0xffe9ac][i%4]);
+    }
+    for(const h of [-1,1]){
+       const z=3.574*h;
+       S.box(x,-.473,z,5.55,.026,.034,trim,gold);
+       S.box(x,-.539,z+h*.072,5.54,.041,.024,crewBronze,trim);
+       // Brass corner guards, flower nails and a stitched lip.
+       const a=5.631*s;
+       S.gilt().tri([a,-.45,z],[a-s*.658,-.45,z],[a,-.45,z-h*.658],trim);
+       S.box(a,-.564,z-h*.306,.044,.229,.702,crewBronze,gold);
+       S.box(a-s*.315,-.564,z+h*.057,.679,.229,.052,trim,gold);
+       for(let i=0;i<3;i++){
+          S.jewel(a-s*(.063+.184*i),-.564,z+h*.086,.04,.04,.025,crewFoil,6,3);
+          S.jewel(a+s*.021,-.535,z-h*(.043+.184*i),.025,.04,.04,crewFoil,6,3);
+       }
+       for(let i=0;i<17;i++)S.box(s*(.45+i*.259),-.447,z-.061*h,.094,.023,.023,crewFoil);
+       S.gilt(0);
+    }
+    S.box(5.552*s,-.473,0,.045,.026,7.112,gold,trim);
+ }
+ S.rod([0,-.467,-3.645],[0,-.467,3.645],.315,.315,folioBlue,18);
+ for(const z of [-3.619,-3.45,-1.617,.629,1.617,3.45,3.619])S.rod([0,-.467,z-.026],[0,-.467,z+.026],.323,.323,trim,18);
+ // Silk register, folded over the fore-edge of the book.
+ for(let k=0;k<2;k++){
+    const a=k?1.86:1.46,L=k?.62:.99,w=k?.115:.176;
+    const c=k?0xdf8b2b:0xcf2921;
+    const strip=(t,q,dy=0)=>[a+t*w+(q>.28?(q-.28)*.221:0),-.252-.504*ss(.054,.624,q)+dy,3.241+q];
+    const pts=[0,.12,.22,.32,.42,.54,.68,L+.31];
+    for(let i=1;i<pts.length;i++){
+       const u=pts[i-1],j=pts[i];
+       for(const [e,b,paint] of [[-1,1,c],[-.869,-.743,gold],[.743,.869,gold]]){
+          const y=e===-1?0:.007;
+          const next=t=>strip(t,j-(i===pts.length-1?(1-Math.abs(t))*.141:0),y);
+          if(e===-1&&i===pts.length-1)for(const s of [-1,1])S.quad(strip(s,u),strip(0,u),next(0),next(s),paint);
+          else S.quad(strip(e,u,y),strip(b,u,y),next(b),next(e),paint);
+       }
+    }
+ }
+ const binding=folioSculpt(v,S);
+ binding.castShadow=true;
+ v.leaves=[-1,1].map(s=>({fixed:folioPage(v,s),turn:folioPage(v,s,true,s<0)}));
+}
+
+/* Topographic card, miniature houses and trees. Dimensions are in
+   units on the book, with the spine at x = 0. */
+const folioPine=0x12655b,folioRed=0xc23226,folioOak=0x5d3133;
+function folioBank(S,outline,floor,top,tint,wall=0xd99961,beach=false){
+ const ring=(i,y,k)=>[outline[i][0]*k,y,outline[i][1]*k];
+ const layers=[
+    [floor,1.014,0x794544],[floor+(top-floor)*.27,1.012,wall],
+    [top-.044,1,0xffd68d],[top-.016,1.009,beach?0xffedbc:0xffdc91],[top,.994,tint]
+ ];
+ for(let i=0;i<outline.length;i++){
+    const n=(i+1)%outline.length;
+    S.tri([0,top,0],ring(n,top,.994),ring(i,top,.994),tint);
+    for(let j=1;j<layers.length;j++){
+       const [y,k,c]=layers[j-1],[h,f]=layers[j];
+       const hue=i%3?c:crewPaint(c,.893);
+       S.quad(ring(i,y,k),ring(i,h,f),ring(n,h,f),ring(n,y,k),hue);
+    }
+    if(beach){
+       const a=ring(i,floor+.086,1.044),b=ring(n,floor+.086,1.044);
+       if(i%8)S.rod(a,b,.013,.013,0xfff7cd,4,false);
+    }
+ }
+}
+const folioOval=(w,d,seed,n=27)=>Array.from({length:n},(_,i)=>{
+ const a=TAU*i/n,k=1+.09*Math.sin(5*a+seed)+.072*Math.cos(3*a-seed);
+ return [w*Math.cos(a)*k,d*Math.sin(a)*k];
+});
+function folioHouse(S,k,paint=folioCream,roof=folioRed,h=.71){
+ const a=k*.46,d=k*.402,b=k*h,e=b+k*.327;
+ S.box(0,b*.49,0,a*1.72,b,d*1.8,paint);
+ S.box(0,b*.089,0,a*1.8,b*.186,d*1.84,folioOak);
+ for(const i of [-1,1]){
+    S.tri([-a*.863,b-.009,i*d*.902],[a*.863,b-.009,i*d*.902],[0,e,i*d*.902],paint);
+    S.quad([i*a*1.09,b-.03,d*1.086],[0,e,d*1.086],[0,e,-d*1.086],[i*a*1.09,b-.03,-d*1.086],i===1?roof:crewPaint(roof,.862));
+    S.box(i*a*1.076,b-.034,0,k*.057,k*.071,d*2.21,folioWine);
+    S.box(i*a*.866,b*.64,0,k*.023,b*.24,d*.55,folioBlue);
+    S.box(i*a*.901,b*.64,0,k*.029,b*.146,d*.39,crewGold);
+    S.box(0,b*.615,i*d*.907,k*.27,k*.224,k*.031,folioBlue);
+    S.box(0,b*.615,i*d*.938,k*.182,k*.169,k*.023,crewGold);
+    S.box(0,b*.209,i*d*.909,k*.199,b*.417,k*.046,folioOak);
+ }
+ S.box(0,e,0,k*.068,k*.065,d*2.231,crewOld);
+ S.box(-a*.535,e-.102*k,-d*.562,k*.122,k*.376,k*.118,folioCream);
+}
+function folioTree(S,k,c,round=false){
+ const wood=0x69392a;
+ S.rod([0,-.032,0],[0,k*.758,0],k*.055,k*.027,wood,5);
+ if(round){
+    S.jewel(.013*k,k*.649,0,k*.329,k*.384,k*.286,c,6,3);
+    S.jewel(-.194*k,k*.551,0,k*.173,k*.193,k*.168,crewPaint(c,.823),5,3);
+    S.rod([0,k*.238,0],[-.23*k,k*.516,0],k*.036,k*.012,wood,4);
+    return;
+ }
+ for(let i=0;i<3;i++){
+    const a=k*(.179+i*.235),r=k*(.333-i*.059);
+    S.rod([0,a,0],[0,a+k*.429,0],r,0,crewPaint(c,.71+i*.189),7);
+ }
+}
+function folioPennon(v,host,x,y,z,size,color=folioRed,offset=0){
+ const S=new CrewClay();
+ S.rod([0,0,0],[0,size,0],.017,.013,crewBronze,5);
+ S.jewel(0,size+.022,0,.04,.042,.04,crewGold,6,3);
+ for(let i=0;i<5;i++){
+    const a=size*(.02+.201*i),k=size*(1-.09*i);
+    S.tri([a,k,0],[a+size*.207,k-size*.085,0],[a+size*.119,k-size*.21,0],i%2?crewGold:color);
+ }
+ const e=folioSculpt(v,S,host);
+ e.position.set(x,y,z);
+ v.play.push(t=>{e.rotation.y=-.28+.183*Math.sin(2.63*t+offset);});
+}
+function folioPlane(v,host,scale,route,reverse=false){
+ const S=new CrewClay(),tail=[0,.02,-.57],tip=[0,.08,.916],brim=[0,-.283,-.364];
+ for(let i of [-1,1]){
+    const edge=[i*.083,.053,-.473],fold=[.695*i,.147,-.591];
+    S.tri(tip,fold,edge,0xffedbb);
+    S.tri(edge,tip,brim,i===-1?0xd78949:0xffba55);
+    S.tri(brim,edge,tail,0xf6c67a);
+    S.quad(edge,fold,crewLerp3(fold,tip,.118),crewLerp3(edge,tip,.12),0xcc1917);
+ }
+ const plane=folioSculpt(v,S,host);plane.scale.setScalar(scale);
+ v.play.push(t=>{
+    const pts=route(t),aim=route(t+.048);
+    plane.position.fromArray(pts);
+    plane.rotation.set(-Math.atan2(aim[1]-pts[1],Math.hypot(aim[0]-pts[0],aim[2]-pts[2])),
+      Math.atan2(aim[0]-pts[0],aim[2]-pts[2]),(reverse?-.28:.28)+.209*Math.sin(t*1.412),'YXZ');
+ });
+ return plane;
+}
+function folioFleet(v,host,x,z,h=.225,k=.48,sails=false){
+ const S=new CrewClay();
+ S.lathe([[0,.51*k,.179*k],[k*.161,.738*k,k*.229],[k*.213,.729*k,.214*k]],10,folioRed,Math.PI/10);
+ S.lathe([[k*.205,k*.764,k*.231],[k*.256,k*.781,k*.239]],10,crewGold,Math.PI/10);
+ if(sails){
+    S.rod([0,.1*k,0],[0,1.212*k,0],k*.033,k*.025,folioOak);
+    for(const s of [-1,1])S.tri([s*k*.043,k*.322,0],[s*k*.043,k*(s>0?1.19:.978),0],[s*k*.582,k*.411,.066*k],s>0?crewFoil:0xe6b070);
+ }else{
+    S.box(-k*.103,.455*k,0,k*.828,.448*k,.356*k,folioCream);
+    for(let s of [-1,1])for(let j=0;j<3;j++)S.box(k*(-.38+j*.255),k*.513,k*.184*s,k*.157,.21*k,.013,folioBlue);
+    S.box(-k*.121,k*.741,0,k*.995,k*.089,.524*k,folioRed);
+    S.rod([-.351*k,.73*k,0],[-.351*k,k,0],.11*k,.106*k,folioBlue,8);
+ }
+ const boat=folioSculpt(v,S,host);boat.position.set(x,h,z);return boat;
+}
+
+/* A writing table under a lamp. The book is the only prop that turns.
+   A pocket compass, a fountain pen and a sealed packet give it scale. */
+function folioDesk(v){
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(142,142),new THREE.MeshPhongMaterial({color:0x25424b,specular:0x130e0a,shininess:6}));
+ floor.rotation.x=-Math.PI/2;floor.position.y=-.789;floor.receiveShadow=true;v.sc.add(floor);
+ floor.material.onBeforeCompile=s=>{
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec2 vLeather;`).replace('#include <color_fragment>',`#include <color_fragment>
+      vec2 cell=vLeather*206.;
+      float tooth=.5+.5*cos(cell.x)*cos(cell.y);
+      float n=fract(52.982*fract(.06711*cell.x+.00583*cell.y))-.5;
+      diffuseColor.rgb*=.82+.28*tooth+.17*n;`).replace('#include <opaque_fragment>',`
+      float lamp=1.-smoothstep(2.,12.7,length(vLeather*vec2(.9,1.)-vec2(3.,3.)));
+      float fall=1.-smoothstep(4.,13.4,length(vLeather*vec2(.876,1.116)));
+      outgoingLight=mix(vec3(.0035,.006,.014),outgoingLight,.145+.855*fall);
+      outgoingLight+=vec3(.228,.089,.029)*lamp*lamp;
+      #include <opaque_fragment>`);
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vLeather;')
+       .replace('#include <begin_vertex>','#include <begin_vertex>\nvLeather=position.xy;');
+ };
+ const S=new CrewClay(),gold=crewGold,ink=0x162938,g=crewOld;
+ for(let i=0;i<2;i++){
+    S.at(-7.782,-.772+.058*i,-.829+i*.926,-.217+i*.575);
+    S.box(0,.015,0,3.366,.042,2.327,folioTan,0xe9c78d);
+    S.tri([-1.67,.043,-1.151],[0,.056,.412],[1.67,.043,-1.151],folioCream);
+    S.line([[-1.67,.046,-1.151],[0,.062,.412],[1.67,.046,-1.151]],.018,0xb98156);
+    for(let j=0;j<10;j++)S.box(1.526,.048,-.921+j*.187,.049,.008,.083,j%2?0x973239:0x237488);
+    S.lathe([[.051,.256],[.122,.249],[.124,.197],[.105,.187]],24,0xba2119);
+    S.hoop([0,.128,0],[0,1,0],.158,.011,gold,20);
+    S.tri([-.117,.136,-.017],[.104,.136,-.079],[.006,.136,.117],gold);
+ }
+ S.at(7.182,-.758,1.462,-.625);
+ S.lathe([[0,.93],[.04,.99],[.166,1],[.232,.942],[.279,.861],[.228,.82],[.179,.82]],32,g);
+ S.disc(48,.844,.191,0x0f293b);
+ for(let i=0;i<64;i++){
+    const a=i*TAU/64;
+    S.rod([.803*Math.cos(a),.206,.803*Math.sin(a)],[(i%8?.73:.629)*Math.cos(a),.206,(i%8?.73:.629)*Math.sin(a)],.009,.009,gold,4);
+ }
+ for(const r of [.474,.543,.617,.968])S.hoop([0,r<.83?.214:.196,0],[0,1,0],r,.012,gold,48);
+ for(const s of [-1,1]){
+    S.tri([0,.233,.114],[.728*s,.237,0],[0,.233,-.114],s===1?0xc92c1c:0xffebbc);
+    S.tri([0,.245,0],[.728*s,.245,0],[0,.244,-.114],s===1?0xff6447:gold);
+ }
+ S.jewel(0,.249,0,.096,.068,.096,gold,9);
+ S.hoop([0,.158,-1.159],[0,1,0],.215,.042,gold);
+ S.at(7.366,-.626,-2.158,-.708);
+ S.rod([0,0,-2.389],[0,0,2.034],.142,.084,ink,12);
+ for(const z of [-2.39,-2.06,-1.012,-.941,1.675,1.971]){
+    S.rod([0,0,z],[0,0,z+.032],z>0?.109:.154,z>0?.109:.154,gold,12);
+ }
+ S.rod([0,.137,-2.163],[0,.151,-1.246],.026,.04,gold,7);
+ S.rod([0,0,2.019],[0,0,2.442],.094,0,gold,5);
+ S.plate([-.109,.065,2.143],[0,.046,2.447],[.109,.065,2.143],.012,gold);
+ // A smattering of gilt stars from the perforating punch.
+ const seed=rng(871);
+ S.reset();
+ for(let i=0;i<91;i++){
+    const x=(seed()-.5)*21,z=(seed()-.5)*16;
+    if(Math.abs(x)<5.924&&Math.abs(z)<3.994)continue;
+    S.at(x,-.769,z,seed()*TAU);
+    const r=.024+seed()*.067;
+    S.disc(5,r,0,i%3===0?crewOld:gold);
+ }
+ folioSculpt(v,S,v.sc);
+}
+function folioLight(v){
+ const sun=v.sun=new THREE.DirectionalLight(0xffe3ba,2.683);
+ sun.position.set(4.27,7.735,-3.517);sun.castShadow=true;
+ sun.shadow.mapSize.setScalar(v.small?1024:2048);
+ Object.assign(sun.shadow.camera,{left:-8.31,right:8.31,top:8.31,bottom:-8.31,near:.36,far:23.6});
+ sun.shadow.camera.updateProjectionMatrix();
+ sun.shadow.bias=-.00041;sun.shadow.normalBias=.012;
+ const back=new THREE.DirectionalLight(0xb2e5ff,1.37);
+ back.position.set(-4.88,3.91,5.736);
+ v.sc.add(sun,back,new THREE.HemisphereLight(0xfff1dd,0xffbaa2,1.659));
+ const dist=new Float32Array(444),rnd=rng(43319);
+ for(let i=0;i<dist.length;i+=3){
+    dist[i]=17*rnd()-8.5;dist[i+1]=.045+4.88*rnd();dist[i+2]=10*rnd()-5;
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(dist,3));
+ const m=new THREE.PointsMaterial({size:.023,transparent:true,depthWrite:false,color:0xffdd84,opacity:.65,blending:THREE.AdditiveBlending});
+ v.dust=new THREE.Points(g,m);v.sc.add(v.dust);
+}
+function folioFree(root,stock){
+ const mats=new Set(),geo=new Set();
+ root.traverse(o=>{
+   if(o.material&&o.material!==stock)mats.add(o.material);
+   if(o.geometry&&!o.isSprite)geo.add(o.geometry);
+   if(o.isInstancedMesh)o.dispose();
+   if(o.isSkinnedMesh)o.skeleton.dispose();
+ });
+ for(const g of geo)g.dispose();
+ for(const m of mats)m.dispose();
+ root.removeFromParent();root.clear();
+}
+function folioDispose(v){
+ if(!v)return;
+ folioFree(v.sc,v.stock);
+ for(const t of v.prints.values())t.dispose();
+ v.prints.clear();v.stock.dispose();v.sun.shadow.dispose();
+}
+
+/* Plate III is a clockwork scale model, driven by the same 8-leg
+   solver as the chase. A counter-rotating plate removes the broad orbit
+   without flattening the pitch, roll, knees or stride of the machine. */
+function folioOctavo(v){
+ const layer=folioLayer(v,-.465,.067,-.296,.054),axis=new THREE.Group();
+ layer.add(axis);axis.scale.setScalar(.108);
+ const b=crewArchiveModel({sc:axis},true,v.stock);
+ b.root.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true;});
+ const legs=Array.from({length:8},()=>({})),w={t:0,legs,pose:{}};
+ const q={archive:w},eye={x:0,z:0},hero={y:-2};
+ // Luminous rings appear under the individual planted stamp feet.
+ const S=new CrewClay();
+ S.hoop([0,0,0],[0,1,0],2.4,.119,0x96fbeb,18,3,.09,4.54);
+ S.hoop([0,0,0],[0,1,0],2.01,.096,crewFoil,16,3,3.17,TAU);
+ const wash=folioSculpt(v,S,b.root,false);
+ const rings=legs.map((_,i)=>{
+    if(!i)return wash;
+    const c=wash.clone();b.root.add(c);return c;
+ });
+ v.play.push(t=>{
+    const clock=w.t=124*t+632,m=crewArchivePose(clock,0,0,1,w.pose);
+    b.root.position.set(-m.x,0,-m.z);
+    axis.rotation.y=Math.PI+.617+.174*Math.sin(.478*t)-m.yaw;
+    for(let i=0;i<8;i++){
+       const l=crewArchiveStride(m,clock,i,0,legs[i]),ring=rings[i];
+       ring.position.set(l.foot.x,.232,l.foot.z);
+       ring.rotation.y=i*.971-3*l.phase;
+       ring.scale.setScalar(.632+.842*l.phase);ring.visible=l.phase<.58;
+    }
+    crewArchiveDraw(null,q,b,220,hero,eye);
+ });
+ folioAster(v);
+ if(v.data?.birthday)folioCards(v);
+ const flag=folioLayer(v,0,0,0,.21);
+ // A miniature telescope above the jetty at First Ferry.
+ const F=new CrewClay();
+ F.at(-3.693,0,1.613);folioBank(F,folioOval(.761,.684,.981),.02,.457,0xd2833c,0x903525,true);
+ F.rod([0,.418,0],[0,1.26,0],.054,.054,crewBronze);
+ F.rod([-.121,1.173,.04],[.423,1.491,-.137],.079,.145,crewGold,8);
+ F.rod([.425,1.493,-.138],[.45,1.506,-.141],.139,.134,folioBlue);
+ for(let i=0;i<3;i++)F.rod([.229*Math.cos(i*2.094),.437,.229*Math.sin(i*2.094)],[0,1.103,0],.041,.043,0x804140,5);
+ folioSculpt(v,F,flag);
+ folioPennon(v,flag,-4.173,.423,1.758,1.528,folioRed);
+ folioFleet(v,flag,-3.011,2.34,.124,.777);
+ folioPlane(v,flag,.293,t=>{
+    const a=t*.674;
+    return [3.776*Math.cos(a),1.833+.871*Math.cos(a*2),1.72*Math.sin(a)];
+ });
+}
+function folioAster(v){
+ const shelf=folioLayer(v,3.287,.089,1.297,.215);
+ const a=crewBody(-20,0,0,0,0,.524,3.3,7);
+ Object.assign(a,{kind:'aster',guide:true,friend:true,loose:15,pose:'rest',
+   age:0,open:0,angry:0,tint:0,plan:null,phase:'rest',look:0,climb:null,ground:true,vz:-8,
+   track:{legs:[{},{},{},{}],k:1,blend:1,pace:1,tilt:0,roll:-.054}});
+ const r=crewEnemyRig('aster');
+ // Never transfer ownership of the cached city skeleton's geometry.
+ r.mesh.geometry=r.mesh.geometry.clone();r.mesh.material.dispose();r.mesh.material=v.stock;
+ shelf.add(r.mesh);shelf.rotation.y=2.287;r.mesh.scale.setScalar(.267);
+ v.play.push(t=>{
+    const phase=t*1.543;
+    a.stride=phase*Math.PI;a.track.phase=phase%1;
+    a.track.heave=.061+.158*Math.cos((phase-.684)*TAU);
+    shelf.position.z=1.538+.173*Math.sin(.79*t);
+    shelf.position.x=3.267+.259*Math.cos(.743*t);
+    for(let i=0;i<4;i++){
+       const k=(phase+[0,.159,.538,.667][i])%1;
+       const swing=Math.max(0,(k-.375)/.625),lift=Math.sin(swing*Math.PI)**2;
+       const z=k<.375?lerp(-.833,.833,k/.375):.833*Math.cos(swing*Math.PI);
+       Object.assign(a.track.legs[i],{x:(i%2?1:-1)*.46,y:lift*.652,z:(i<2?-1.128:1.052)+z,phase:k,lift});
+    }
+    crewEnemyPose(r,a,t);
+ });
+}
+
+
+function folioCards(v){
+ const b=folioLayer(v,0,0,0,.322),S=new CrewClay();
+ S.box(0,0,0,.179,.128,.009,folioCream);
+ S.tri([-.089,.064,.007],[0,-.011,.008],[.089,.064,.007],0xffca77);
+ S.rod([0,-.009,.013],[0,-.009,.021],.024,.024,folioRed,8);
+ const stamps=new THREE.InstancedMesh(crewClothGeometry(S,null),v.stock,57);
+ stamps.frustumCulled=false;b.add(stamps);
+ const pose=new THREE.Object3D();
+ v.play.push(t=>{
+    for(let i=0;i<57;i++){
+       const u=(i/57+t*.073)%1,k=u*TAU*1.85+t*.153;
+       const w=2.036+u*1.598;
+       pose.position.set(w*Math.cos(k)-.132,.36+u*3.287,.65*w*Math.sin(k));
+       pose.rotation.set(-.28+.296*Math.sin(t*3.711+i),.47*Math.sin(k+.23),Math.sin(i+t*1.66)*.73);
+       pose.scale.setScalar(.08+.92*ss(0,.126,u)*ss(1,.834,u));
+       pose.updateMatrix();stamps.setMatrixAt(i,pose.matrix);
+    }
+    stamps.instanceMatrix.needsUpdate=true;
+ });
+}
+
+/* Lithography for the actual turning leaves. One print covers both
+   halves of a spread. The reverse of a turning leaf samples the next
+   spread, so type and compass points always face the reader. */
+const FOLIO_INKS=[
+ [0x256979,0x95cbad,'I','Mount Quire'],
+ [0x105578,0x76c8bf,'II','Bellwater'],
+ [0x123b62,0x47809b,'III','The Walking Archive'],
+ [0x638cb0,0xf7cb85,'IV','The Lantern Line'],
+ [0x0b4e68,0x3fb8b0,'V','The Tide Post'],
+ [0x35385d,0xb87988,'VI','The Endless Letter']
+];
+function folioPrint(page,small){
+ const [lo,hi,n,title]=FOLIO_INKS[page],color=c=>'#'+c.toString(16).padStart(6,'0');
+ const c=document.createElement('canvas'),r=rng(5717+page);
+ c.width=small?1024:2048;c.height=c.width*5/8;
+ const g=c.getContext('2d');g.scale(c.width/2048,c.width/2048);
+ const grain=g.createLinearGradient(14,1323,466,14);
+ grain.addColorStop(0,'#d4a164');grain.addColorStop(.13,'#faddaa');grain.addColorStop(1,'#fff1cb');
+ g.fillStyle=grain;g.fillRect(0,0,2048,1280);
+ for(let k=0;k<2;k++){
+    const x=k*1024;
+    for(const [i,w,col] of [[22,3,'#a27746'],[29,2,'#b48a4c'],[47,4,'#6f4942'],[56,2,'#b48a4c']]){
+       g.strokeStyle=col;g.lineWidth=w;g.strokeRect(x+i,i,1024-i*2,1280-i*2);
+    }
+ }
+ // Cut the chart into the paper with clipped corners, a double gilt
+ // rule and small scallops borrowed from the perforations on a stamp.
+ function edge(w){
+    g.beginPath();g.moveTo(w+95,w);g.lineTo(2048-w-95,w);
+    for(let i=0;i<4;i++){
+       const sx=i<2?1:-1,sy=i===0||i===3?-1:1;
+       const x=1024+(1024-w)*sx,y=640+(640-w)*sy;
+       g.quadraticCurveTo(x-sx*81,y-sy*88,x-(i%2===0?0:95)*sx,y-(i%2===0?95:0)*sy);
+       if(i===0)g.lineTo(x,1280-w-95);
+       else if(i===1)g.lineTo(w+95,y);
+       else if(i===2)g.lineTo(x,w+95);
+    }
+    g.closePath();
+ }
+ edge(71);g.strokeStyle='#ae7744';g.lineWidth=13;g.stroke();
+ edge(74);g.strokeStyle='#ffdb76';g.lineWidth=7;g.stroke();
+ edge(78);g.strokeStyle='#382431';g.lineWidth=6;g.stroke();
+ g.save();g.clip();
+ const sea=g.createRadialGradient(1208,345,213,1011,516,1053);
+ sea.addColorStop(0,color(hi));sea.addColorStop(1,color(lo));
+ g.fillStyle=sea;g.fillRect(0,0,2048,1280);
+ g.lineWidth=1.2;g.strokeStyle='#d0f3ed32';g.beginPath();
+ for(let x=0;x<=2048;x+=96){g.moveTo(x,0);g.lineTo(x,1280);}
+ for(let y=0;y<=1280;y+=96){g.moveTo(0,y);g.lineTo(2048,y);}
+ g.stroke();
+ for(let i=0;i<1470;i++){
+    const x=r()*2048,y=r()*1280,w=10+26*r(),a=.3+.66*r();
+    g.strokeStyle=i%5===0?'#08395455':'#ffedbe57';g.lineWidth=1.8*a;g.beginPath();
+    for(let j=0;j<3;j++){
+       const u=x+w*j*.72;g.moveTo(u,y);g.quadraticCurveTo(u+w*.36,y+a*9,u+w*.72,y);
+    }
+    g.stroke();
+ }
+ const gold='#ffe19b',pale='#fff2c6',petrol='#163540';
+ g.translate(1729,335);
+ for(let i=0;i<16;i++){
+    g.rotate(TAU/16);g.strokeStyle=i%2?'#ffde8626':'#f5e3ae60';
+    g.beginPath();g.moveTo(0,0);g.lineTo(0,2600);g.stroke();
+ }
+ for(let i=0;i<5;i++){
+    g.strokeStyle=i%2?'#ffebad66':pale;g.lineWidth=i===2?4:1.6;
+    g.beginPath();g.arc(0,0,[157,137,116,101,68][i],0,TAU);g.stroke();
+ }
+ for(let i=0;i<64;i++){
+    g.rotate(TAU/64);g.strokeStyle=gold;g.lineWidth=i%4?2:5;
+    g.beginPath();g.moveTo(0,113);g.lineTo(0,i%4?123:141);g.stroke();
+ }
+ for(let i=0;i<8;i++){
+    g.rotate(TAU/8);
+    const h=i%2?178:96;
+    for(let s of [1,-1]){
+       g.fillStyle=s===1?(i===7?'#c74924':petrol):pale;g.strokeStyle=gold;g.lineWidth=1.8;
+       g.beginPath();g.moveTo(0,0);g.lineTo(s*21,-22);g.lineTo(0,-h);g.closePath();g.fill();g.stroke();
+    }
+ }
+ g.fillStyle=gold;g.beginPath();g.arc(0,0,12,0,TAU);g.fill();
+ g.fillStyle=pale;g.font='bold 30px Georgia,serif';g.textAlign='center';g.fillText('N',0,-187);
+ g.restore();
+ // Fine furniture remains legible on both covers, even in motion.
+ for(let x of [98,1950])for(let y of [99,1181]){
+    g.save();g.translate(x,y);g.fillStyle='#87533d';g.strokeStyle='#b48a4c';
+    g.lineWidth=3;g.beginPath();g.arc(0,0,37,0,TAU);g.stroke();
+    g.beginPath();
+    for(let i=0;i<8;i++){const t=i*TAU/8,a=i%2?7:30;g.lineTo(Math.cos(t)*a,Math.sin(t)*a);}
+    g.closePath();g.fill();g.restore();
+ }
+ for(let i=0;i<2;i++){
+    g.fillStyle='#f5e1b6';g.fillRect(337+1024*i,1205,347,66);
+    g.fillStyle='#593530';g.textAlign='center';g.font='bold 29px Georgia,serif';
+    g.fillText(i?title:'PLATE   '+n,510+1024*i,1249,321);
+ }
+ // A gutter shadow and a narrow strip of backlit gold at the fold.
+ const shadow=g.createLinearGradient(810,0,1238,0);
+ for(const [t,f] of [[0,'#feeda500'],[.28,'#fff7c816'],[.464,'#44253c25'],[.5,'#1c203570'],[.536,'#46263c42'],[.72,'#fff5a827'],[1,'#fff9be00']])shadow.addColorStop(t,f);
+ g.fillStyle=shadow;g.fillRect(810,0,428,1280);
+ for(let i=0;i<14500;i++){
+    g.fillStyle=i%2?'#fff0c71c':'#5e39491a';g.fillRect(2048*r(),1280*r(),2+r()*4,1.41);
+ }
+ const t=new THREE.CanvasTexture(c);
+ t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+ return t;
+}
+
+/* Plate I. A contour survey at two paper scales, from the very
+   tables the island generator uses. The terraces are deliberately
+   exaggerated vertically so you can see the switchbacks in relief. */
+function folioContour(r,x,z,n=64){
+ return Array.from({length:n},(_,i)=>{
+   const a=i*TAU/n,d=ringAt(r,a);
+   return [d*x*Math.cos(a),d*z*Math.sin(a)];
+ });
+}
+function folioLantern(S,k=1){
+ const blood=0xa8231a;
+ S.lathe([[-.067,.56],[.063,.56],[.066,.405],[.116,.405]],8,folioCream);
+ S.lathe([[.104,.246],[.174,.196],[.276,.179],[.309,.087]],8,folioBlue);
+ S.jewel(0,.427,0,.158,.22,.158,0xffbf46,8,5);
+ for(const i of [-1,1])for(const j of [-1,1])S.box(.27*i,.359,.27*j,.052,.507,.052,blood);
+ S.lathe([[.603,.6],[.66,.6],[.862,.142],[.93,.119]],12,(i,j)=>j===1?crewGold:i%2?blood:0xe33a24,0,.137);
+ S.lathe([[.93,.104],[1.101,.076],[1.109,.147],[1.259,.026]],8,(i,j)=>j>1?blood:folioCream);
+}
+function folioQuire(v){
+ const S=new CrewClay(),land=folioLayer(v,0,0,0,.017),peak=MZ*.01373;
+ const beach=folioContour(COAST,.0187,.01323);
+ folioBank(S,beach,.011,.181,0xffd985,0xde9458,true);
+ folioBank(S,folioContour(COAST,.0171,.01187),.172,.312,0xa8b654);
+ const high=h=>.321+(h-14)*.0216;
+ for(let j=0;j<TIERS.length;j++){
+    const tier=TIERS[j],top=high(tier.y),y=high(TIERS[j-1]?.y||14);
+    const x=.0179+.000074*tier.y,d=.01303+.000079*tier.y;
+    for(let n=0;n<3;n++){
+       const k=1+.029*(2-n),a=lerp(y,top,n/3),b=lerp(y,top,(n+1)/3);
+       S.at(0,0,peak);
+       folioBank(S,folioContour(tier.r,x*k,d*k,36),a-.014,b,
+        n===2?[0x93ac58,0x68a376,0x498a70,0x8aada1,0xfceabc][j]:0xffe1a3,
+        [0x967467,0xa18479,0x928081,0x70808e,0xafaea3][j]);
+    }
+ }
+ const rand=rng(1807);
+ for(let i=0;i<65;i++){
+    const a=rand()*TAU,r=lerp(119,161,rand()),x=r*.0164*Math.cos(a),z=r*.01105*Math.sin(a);
+    if(z<0&&Math.abs(x)<2.08||z>.54&&Math.abs(x)<.53)continue;
+    if(Math.hypot(x/.019,(z-peak)/.0131)<117)continue;
+    S.at(x,.292,z,rand()*TAU);
+    folioTree(S,.226+.418*rand(),[0xc84127,0xdf6726,0xffbf39,0x267466,0x026152][i%5],i%5<3);
+ }
+ for(const [x,z,k,a] of [[-2.44,.292,.391,.34],[-2.077,.551,.334,-.17],[-2.39,.918,.305,.34],
+   [1.957,.961,.396,-.43],[2.324,.637,.453,-.101],[2.72,.824,.467,-.626],[2.707,.22,.352,-.626]]){
+    S.at(x,.304,z,a);folioHouse(S,k);
+ }
+ // The first row of homes on the road and the mountain grove.
+ for(let i=0;i<34;i++){
+    const a=TAU*i/34,d=ringAt(TIERS[1].r,a)*.936;
+    if(d<53)continue;
+    const x=.0222*d*Math.cos(a),z=.0174*d*Math.sin(a)+peak;
+    S.at(x,high(60)-.025,z,-a+.72);
+    if([6,9,10,11].includes(i))folioHouse(S,.281,0xffdf99);
+    else if(i%3)folioTree(S,.168+.253*rand(),i%4?folioPine:0xcb532a,i%4===0);
+ }
+ for(let i=0;i<21;i++){
+    const k=i/20;
+    S.at(1.46*Math.sin(k*1.675),.318,2.341-2.243*k,-1.361+k);
+    S.box(0,i>4?0:-.002,0,.111,.014,.196,0xffe2a0);
+ }
+ // A pier, the ferry and two guard flags on Flyleaf Beach.
+ S.reset();S.box(-.453,.234,2.346,.324,.048,1.089,folioOak,0xaf6938);
+ for(const s of [-1,1])for(let i=0;i<4;i++)S.box(-.45+s*.166,.207,2.032+.256*i,.039,.215,.04,folioOak);
+ folioSculpt(v,S,land);
+ const peakY=high(118),top=folioLayer(v,0,peakY,peak,.216,-.236);
+ const L=new CrewClay();folioLantern(L);folioSculpt(v,L,top);
+ folioPennon(v,top,0,1.127,0,.787);
+ folioPennon(v,land,.579,.292,1.928,.494,folioRed,.92);
+ folioPennon(v,land,.244,.297,1.883,.454,folioRed,1.92);
+ if(v.data?.lit){
+    const flame=gleam(0xffae31,2.543,.916,top);
+    flame.position.set(0,.413,0);
+    v.play.push(t=>flame.material.opacity=.771+.115*Math.sin(t*6.927)+.074*Math.cos(13.74*t));
+ }
+ const ferry=folioFleet(v,land,-1.146,2.267,.088,.696);
+ v.play.push(t=>{
+    ferry.position.x=-1.412+.586*Math.cos(.592*t);
+    ferry.position.z=2.179+.21*Math.cos(.592*t);
+    ferry.rotation.set(.075*Math.sin(1.697*t),-.231,.038*Math.cos(1.756*t));
+ });
+ const plane=folioLayer(v,0,0,0,.296);
+ folioPlane(v,plane,.441,t=>{
+    const a=t*.651+.55;
+    return [Math.cos(a)*3.075,1.653+.405*Math.sin(a*2),Math.sin(a)*1.793+peak*.239];
+ });
+ for(const [x,z,k] of [[-4.044,-1.112,.338],[-3.647,-1.411,.294],[3.827,1.658,.416]]){
+    const Q=new CrewClay();Q.at(x,0,z);folioBank(Q,folioOval(k,k*.734,k),.024,.261,0x7ea658,folioTan,true);
+    Q.at(x,.25,z);folioTree(Q,.611,folioPine);folioSculpt(v,Q,land);
+ }
+}
+
+/* A single envelope for the boards, silk, spire, wings, circling cards
+   and balloons. Nothing reframes abruptly when a new scene springs up
+   at mid-turn. Only the camera moves. The shadows stay put. */
+function folioCamera(v,s,w,h,slot,calm){
+ const c=v.cam,f=FOLIO_DEPTH*.5,aspect=w/h;
+ const angle=.183+s.yaw+(calm?0:.043*Math.sin(.326*s.time)-.14*(1-s.open));
+ const pitch=.597+(s.look?0:.173*ss(.92,.462,aspect))+s.tilt+(calm?0:.081*(1-s.open));
+ const cs=Math.cos(angle),sn=Math.sin(angle),up=Math.sin(pitch),out=Math.cos(pitch);
+ const rays=[];
+ for(const a of [-1,1])for(const b of [-1,1]){
+    rays.push([5.658*a,-.782,3.676*b],[5.426*a,.07,f*b],
+       [4.69*a,2.57,2.79*b],[2.27*a,4.056,1.914*b],[.82*a,4.56,.75*b],
+       [3.596*a,3.774,2.226*b]);
+    if(b<0)rays.push([a<0?-4.078:4.32,a<0?3.54:3.884,-2.972]);
+ }
+ const room=slot.width/w,band=slot.height/h,top=slot.y/h;
+ const focus=.831,focal=1/(2*Math.tan(16.5*DEG));
+ let far=0;
+ for(const p of rays){
+   const toward=sn*p[0]+cs*p[2],above=p[1]-focus;
+   p[0]=cs*p[0]-sn*p[2];p[1]=out*above-up*toward;p[2]=out*toward+up*above;
+   far=Math.max(far,Math.abs(p[0])*focal/(aspect*room*.5)+p[2]);
+ }
+ // A projection with independent top and bottom extents permits a
+ // taller lighthouse without cutting off the front of the binding.
+ for(const a of rays)for(const b of rays){
+    if(a[1]<=0||b[1]>=0)continue;
+    // Solve f * (ya/(d-za) - yb/(d-zb)) = band. The larger
+    // root is the distance on the camera side of both corners.
+    const k=focal/band,h=(a[2]+b[2]+k*(a[1]-b[1]))*.5;
+    const p=a[2]*b[2]+k*(a[1]*b[2]-b[1]*a[2]);
+    far=Math.max(far,h+Math.sqrt(Math.max(0,h*h-p)));
+ }
+ const bounds=distance=>{
+    let lower=0,higher=0;
+    for(const r of rays){
+       const p=focal*r[1]/(distance-r[2]);
+       lower=Math.min(lower,p);higher=Math.max(higher,p);
+    }
+    return {lower,higher};
+ };
+ const {lower,higher}=bounds(far);
+ const close=Math.max(8.136,far*(1-.652*s.magnify));
+ const dis=close*(calm?1:1+.047*(1-ss(0,.845,s.open)));
+ const mid=lerp(top+band*.5+(higher+lower)*.5,top+band*.542,s.magnify);
+ const y=focus+.576*s.magnify;
+ c.position.set(sn*out*dis,y+up*dis,cs*out*dis);c.lookAt(0,y,0);
+ c.setViewOffset(w,h,0,(.5-mid)*h,w,h);
+ c.updateMatrixWorld();
+}
+function folioAssembly(v,page){
+ if(v.mount)folioFree(v.mount,v.stock);
+ const m=v.mount=new THREE.Group();
+ v.board.add(m);v.play=[];v.lifts=[];v.current=page;
+ switch(page){
+    case 0:folioQuire(v);break;
+    case 1:folioBellwater(v);break;
+    case 2:folioOctavo(v);break;
+    case 3:folioTrain(v);break;
+    case 4:folioTide(v);break;
+    case 5:folioStrip(v);break;
+ }
+}
+// A crease raises each layer from its actual hinge. Small pieces at
+// the edge spring up after the big central fold has cleared them.
+function folioLayer(v,x=0,y=0,z=0,phase=.15,fold=0,parent=v.mount){
+ const node=new THREE.Group();node.position.set(x,y,z);
+ parent.add(node);v.lifts.push({node,y,phase,fold});return node;
+}
+function folioLift(v,t,high,calm){
+ v.mount.visible=high>.011;
+ if(!v.mount.visible)return;
+ for(const {node,y,phase,fold} of v.lifts){
+    const rise=ss(phase,.951,high),pop=calm?0:.055*Math.sin(Math.PI*ss(.599,1,high));
+    node.scale.y=Math.max(.006,rise+pop);
+    node.position.y=.038+(y-.038)*rise;
+    node.rotation.x=fold*(1-rise);
+ }
+ for(const f of v.play)f(t,high);
+}
+function folioStage(small=false){
+ const v={small,sc:new THREE.Scene(),cam:new THREE.PerspectiveCamera(33,1,.136,180),
+    board:new THREE.Group(),prints:new Map(),current:-1,stock:folioStock()};
+ v.sc.background=new THREE.Color(0x091021);v.sc.add(v.board);
+ folioBinding(v);folioLight(v);folioDesk(v);
+ return v;
+}
+function folioDraw(v,s,frame,w,h,slot,calm){
+ const t=s.time,high=frame.high;
+ folioCamera(v,s,w,h,slot,calm);
+ if(v.current!==s.page)folioAssembly(v,s.page);
+ folioTurnSheet(v,s,frame);folioLift(v,t,high,calm);
+ v.dust.rotation.y=t*.052;v.dust.position.y=.329*Math.sin(t*.847);
+ v.dust.material.opacity=.477+.251*Math.sin(t*1.499);
+ renderer.render(v.sc,v.cam);
+}
+
+/* Plate VI. Follow the two-sided course in its own material frame,
+   then flatten the tabletop projection. The pilot rolls a half-turn
+   each time around. A complete circuit winds twice around the page. */
+function folioFoldPoint(s,x,h,out=crewV()){
+ const p=turnWorld(s,x,h);
+ return out.set(.01466*p.z,1.913+p.x*.00924+.000996*p.z,.00812*p.y);
+}
+function folioFoldFrame(s){
+ const {x,h}=turnCourse(s);
+ const p=folioFoldPoint(s,x,h);
+ const after=turnCourse(s+.37),before=turnCourse(s-.37);
+ const ahead=folioFoldPoint(s+.37,after.x,after.h).sub(folioFoldPoint(s-.37,before.x,before.h)).normalize();
+ const rise=folioFoldPoint(s,x,h+.82).sub(p).normalize();
+ const right=crewV().crossVectors(rise,ahead).normalize();
+ const up=crewV().crossVectors(ahead,right);
+ return {p,ahead,right,up};
+}
+// Use one indexed surface around the *double* circuit. The ink
+// interpolates between samples. Both sides share their last row of
+// vertices with the first one, so neither lighting nor colour jumps.
+function folioEnamel(v,host){
+ const n=v.small?112:196,cols=v.small?34:52,row=cols+1;
+ const g=new THREE.BufferGeometry(),xyz=[],color=[],index=[];
+ const wash=[0x166988,0x69cfbf,0xfbd181,0x53a875,0xcb7836,0xffe7af].map(h=>new THREE.Color(h));
+ const dark=[0x24265e,0x41659a,0xbc899b,0x614699,0x714280,0xe59578].map(h=>new THREE.Color(h));
+ const ink=wash.map(c=>c.clone()),tint=new THREE.Color(),p=crewV();
+ for(let i=0;i<2*n;i++){
+    const s=i*TURN_SPAN/n,k=turnWater(s);
+    for(let z=0;z<ink.length;z++)ink[z].copy(wash[z]).lerp(dark[z],k);
+    for(let j=0;j<=cols;j++){
+       const x=TURN_EDGE*(2*j/cols-1);
+       const h=turnGround(s,x),r=Math.abs(h-TURN_SKIN);
+       folioFoldPoint(s,x,h,p);
+       xyz.push(p.x,p.y,p.z);
+       const wave=.15+.048*Math.cos(x*.158)+.047*Math.sin(s*.086+.04*x);
+       tint.copy(ink[0]).lerp(ink[1],wave+.52*ss(0,1.26,r))
+          .lerp(ink[2],ss(.087,1.632,r)).lerp(ink[3],ss(1.528,6.51,r))
+          .lerp(ink[4],ss(13,26,r)).lerp(ink[5],ss(34.214,56.29,r));
+       color.push(tint.r,tint.g,tint.b);
+       if(j===cols)continue;
+       const a=i*row+j,b=((i+1)%(n*2))*row+j;
+       index.push(a,a+1,b+1,a,b+1,b);
+    }
+ }
+ g.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
+ g.setAttribute('color',new THREE.Float32BufferAttribute(color,3));
+ g.setIndex(index);g.computeVertexNormals();
+ const m=new THREE.Mesh(g,new THREE.MeshPhongMaterial({vertexColors:true,side:THREE.DoubleSide,specular:0x181114,shininess:15}));
+ m.receiveShadow=m.castShadow=true;host.add(m);
+}
+function folioStrip(v){
+ const pop=folioLayer(v,0,0,0,.093),S=new CrewClay();
+ const n=136,r=TURN_EDGE;
+ folioEnamel(v,pop);
+ // The postal stripe follows one continuous edge for two turns.
+ for(let i=1;i<=2*n;i++){
+    const s=i*TURN_SPAN/n;
+    const t=(i-1)*TURN_SPAN/n;
+    const edge=(side,k,d,h=1.484)=>folioFoldPoint(k,(r-d)*side,h).toArray();
+    for(const side of [-1,1]){
+       for(const [x,y,col] of [[0,3,0x671725],[3,6,crewGold],[6,20,folioCream],
+           [20,22,folioWine],[22,25,crewGold],[9,17,i%6<3?folioRed:folioBlue]]){
+          const lift=x===9?1.936:1.549;
+          S.quad(edge(side,s,x,lift),edge(side,s,y,lift),edge(side,t,y,lift),edge(side,t,x,lift),col);
+       }
+    }
+    S.quad(edge(1,s,0),edge(1,t,0),edge(1,t,0,-1.484),edge(1,s,0,-1.484),crewOld);
+ }
+ let prev;
+ for(let j=0;j<=204;j++){
+    const s=TURN_LENGTH*j/204,{p,up,right,ahead}=folioFoldFrame(s);
+    if(j&&j%5!==1){
+       S.rod(prev.toArray(),p.toArray(),.012,.012,j%2?crewGold:crewFoil,4,false);
+    }
+    prev=p;
+    if(j%17===8){
+       S.hoop(p,ahead,.198,.031,j%2?crewOld:folioRed,21,5);
+       S.hoop(p,ahead,.243,.014,crewGold,22,4,-.093,4.882);
+       for(let i=0;i<4;i++){
+          const a=i*Math.PI*.5,w=p.clone().addScaledVector(up,.229*Math.cos(a)).addScaledVector(right,.229*Math.sin(a));
+          S.jewel(w.x,w.y,w.z,.049,.049,.049,0xffec9c,5,3);
+       }
+    }
+ }
+ folioSculpt(v,S,pop);
+ const A=new CrewClay();
+ for(const h of [-1,1]){
+    A.tri([0,.042,.32],[h*.04,.034,-.179],[h*.241,.105,-.211],folioCream);
+    A.tri([0,.042,.32],[h*.04,.034,-.179],[0,-.119,-.137],folioTan);
+    A.quad([h*.04,.034,-.179],[h*.241,.105,-.211],[h*.223,.101,-.167],[h*.041,.035,-.142],folioRed);
+ }
+ const courier=folioSculpt(v,A,pop),basis=new THREE.Matrix4();
+ const glow=gleam(0xffa329,.967,.611,courier);
+ const sparks=[];
+ for(let i=0;i<8;i++){
+    const m=gleam(i%2?0xff8f1e:0xffe696,.316,.923,pop);
+    sparks.push(m);
+ }
+ v.play.push(t=>{
+    const s=74+136*t,{p,right,up,ahead}=folioFoldFrame(s);
+    courier.position.copy(p);courier.quaternion.setFromRotationMatrix(basis.makeBasis(right,up,ahead));
+    glow.material.opacity=.463+.231*Math.sin(t*7.261);
+    for(let i=0;i<sparks.length;i++){
+       const m=sparks[i],u=s-16-i*4.336,x=turnCourse(u);
+       folioFoldPoint(u,x.x,x.h,m.position);
+       m.scale.setScalar(.477-.041*i);m.material.opacity=.692-.081*i;
+    }
+ });
+}
+
+/* Plate V. The four bells and Ravel. Sample the actual manta wing
+   rig and wind streamers at the atlas clock, independent of any fight. */
+function folioHarbour(S,which){
+ if(which===0){
+    S.lathe([[0,.266],[.072,.286],[.1,.198],[.619,.136],[.703,.189],[.752,.159],[.866,.091],[.974,0]],10,
+       (i,j)=>j===1?crewOld:j===5?crewGold:j===3?0xffe8aa:folioRed);
+    S.hoop([0,.619,0],[0,1,0],.188,.023,folioBlue,12);
+ }else if(which===1){
+    S.lathe([[.01,.338],[.351,.271],[.548,.077],[.791,.022]],7,
+       i=>[0x38a4ad,0x78ecda,0xaffcce,crewGold][i%4]);
+    S.hoop([0,.471,0],[.711,.511,-.122],.387,.023,crewGold,22);
+    S.hoop([0,.471,0],[-.615,.811,.14],.359,.02,crewOld,21);
+ }else if(which===2){
+    for(let j=0;j<6;j++){
+       const x=(j-2.5)*.119,h=.523+.273*Math.cos(1.381*j);
+       S.rod([x,0,0],[x,h,0],.064,.063,j%2?0x675084:crewGold,8);
+       S.rod([x,h,0],[x,h+.081,0],.076,.071,crewOld,7);
+    }
+ }else{
+    S.rod([0,0,0],[0,.656,0],.081,.067,folioBlue,8);
+    S.hoop([0,.791,0],[0,0,1],.386,.051,crewGold,32,4,.431,TAU-.387);
+    S.jewel(0,.816,0,.119,.211,.121,0x6bfff9,6,2);
+ }
+}
+function folioTide(v){
+ const ground=folioLayer(v,0,0,0,.013),S=new CrewClay();
+ for(const p of SEA_STOPS){
+    const x=p.x*.01103,z=p.z*.00608,k=p.aspect,h=.163+p.h*.008;
+    S.at(x,0,z);
+    folioBank(S,folioOval(.792,.63,k),.018,h,p.ink,0xc78f5d,true);
+    S.at(x,h,z,.17);
+    folioHarbour(S,k);
+    for(let j=0;j<3;j++){
+       S.at(x+(j===2?.445:-.451),h-.015,z+(j%2?-.149:.198),j);
+       folioTree(S,j===1?.398:.234,j===2?0xec8926:folioPine,j===0);
+    }
+ }
+ // Elliptic frames distinguish this sea route from the straight ink
+ // rules of the navigation chart.
+ for(let j=0;j<3;j++){
+    S.reset();
+    for(let i=0;i<111;i++){
+       const f=k=>[(1.461+j*.476)*Math.cos(k*TAU/111),.062,(.732+j*.287)*Math.sin(k*TAU/111)];
+       if(i%7)S.rod(f(i),f(i+.761),.012,.014,j===2?0x93f2d7:crewFoil,4,false);
+    }
+ }
+ folioSculpt(v,S,ground);
+ const drop=folioLayer(v,0,0,0,.23),animal=new THREE.Group();
+ drop.add(animal);animal.scale.setScalar(.101);
+ const mat=new THREE.MeshPhongMaterial({side:THREE.DoubleSide,vertexColors:true,specular:0x42535e,shininess:23});
+ const map=starChart(animal,mat),face=mantaFace(animal,mat),stream=mantaTails(animal,mat,map.wings);
+ const skiff=folioFleet(v,ground,-1.689,1.818,.119,.707,true);
+ const dawn=v.data?.lit?.821:.07;
+ const r={beat:0};
+ v.play.push(t=>{
+    const a=t*1.887;
+    r.beat=a;
+    animal.position.set(.259*Math.sin(t*.811),1.905+.234*Math.sin(a-1.591),-.199+.251*Math.cos(t));
+    animal.rotation.set(.047+.097*Math.cos(a),.311+.237*Math.sin(.645*t),.096*Math.sin(.85*t),'YXZ');
+    map.pose(r,dawn);face(t,r,dawn,ss(.92,1,Math.sin(1.171*t)),0);
+    stream(r,t,dawn);
+    skiff.position.x=-1.769+.631*Math.cos(t*.774);
+    skiff.rotation.z=.105*Math.cos(2.236*t);
+    skiff.rotation.y=-.356+.199*Math.cos(.621*t);
+ });
+}
+
+/* Plate IV. The same chord solve, masks, cranks and swinging jaw,
+   with a shorter closed guide and an independent winding key. */
+function folioRail(){
+ const k=.054,knots=[];
+ for(let i=0;i<16;i++){
+    const a=Math.PI*.5-i*TAU/16;
+    const x=Math.cos(a),z=Math.sin(a);
+    knots.push([x*3.806/k,(1.631-.647*z-.227*Math.sin(2*a+.863)+.308*x)/k,z*2.187/k]);
+ }
+ return {k,route:measureLine(knots,48)};
+}
+function folioCloud(S,x,y,z,k){
+ S.at(x,y,z);
+ for(const [cx,cy,cz,r] of [[-.729,0,0,.54],[.718,-.031,0,.48],[0,.223,-.013,.687],[.253,.021,.11,.744]]){
+    S.jewel(cx*k,cy*k,cz*k,r*k,r*k*.736,r*k*.747,0xfff2d6,8,4);
+ }
+ S.reset();
+}
+function folioTrain(v){
+ const ground=folioLayer(v,0,0,0,.021),S=new CrewClay();
+ // From the roof, the open arch of the station frames the train
+ // climbing the far side of the loop.
+ for(let i=0;i<3;i++){
+    const x=(i-1)*1.746;
+    S.at(x,0,0);
+    folioBank(S,folioOval(i===1?.918:.679,i===1?.756:.586,5.732*i),.019,i===1?.563:.321,0x729686);
+    S.at(x-.221,i===1?.536:.308,-.056,.427);
+    if(i===1)folioHouse(S,.817,0xffdd8c,0xad1e1b,1.181);
+    else{
+       folioTree(S,.744,i===2?0xdd441d:0xde811d,true);
+       S.at(x+.193,.319,.054,.26);
+       folioTree(S,.579,0x107764);
+    }
+ }
+ for(const side of [-1,1])folioBridge(S,{x:side*.423,y:.627,z:0},{x:side*1.597,y:.563,z:0},.287,true);
+ {
+    S.at(.527,.531,0);
+    S.box(0,.454,0,.246,.949,.244,folioBlue);
+    S.lathe([[.827,.18],[.961,.18],[1.283,.239],[1.358,.221],[1.411,.138],[1.558,.016]],9,
+       (i,k)=>k===2?crewGold:folioRed);
+ }
+ const {k,route}=folioRail();
+ for(let i=0;i<87;i++){
+    const p=linePoint(route.length*i/87,{},route),q=linePoint(route.length*(i+.568)/87,{},route);
+    S.reset().rod([p.x*k,.074,p.z*k],[q.x*k,.074,q.z*k],.019,.019,crewGold,4);
+ }
+ for(let i=0;i<13;i++){
+    const a=i*TAU/13+.178;
+    folioCloud(S,Math.cos(a)*4.452,.183,Math.sin(a)*2.673,.253+.109*Math.cos(a*4));
+ }
+ folioSculpt(v,S,ground);
+ folioPennon(v,ground,.522,2.033,0,.726,folioRed);
+ const glider=folioLayer(v,0,0,0,.208);
+ const fleet=new THREE.Group();fleet.scale.setScalar(k);glider.add(fleet);
+ const paint=new THREE.MeshPhongMaterial({vertexColors:true,side:THREE.DoubleSide,specular:0x322523,shininess:19});
+ const head=vermFace(fleet,paint);
+ const cars=vermRoll(fleet,paint),bed=lineSkeleton();
+ const plume=vermCut(fleet,paint,vermFluke);
+ const trail=new CrewClay();
+ for(let j=0;j<6;j++)trail.jewel(-1.783*j,-3.586-.17*Math.sin(j*.859),0,1.992-j*.136,
+    2.248-j*.117,2.281-j*.065,j%2?folioRed:crewGold,6,4);
+ const tail=folioSculpt(v,trail,fleet);
+ v.play.push(t=>{
+    const d=20.46*t-57.18;
+    linePose(bed,d,route);cars(bed,t,d);
+    head.pose(bed.joints[9],t);
+    vermPlace(tail,bed.joints[0]);
+    const behind=linePoint(bed.joints[0].s-8.635,{},route);
+    lineBasis(behind,behind.tx,behind.ty,behind.tz,.364*Math.sin(3.122*t));
+    vermPlace(plume,behind);
+ });
+ // The two signal balloons bob above the rails.
+ for(let i=0;i<2;i++){
+    const B=new CrewClay(),x=i?3.981:-3.707,z=i?-2.633:-2.716;
+    B.lathe([[-.512,.169],[-.346,.314],[.022,.439],[.248,.382],[.441,.175],[.506,.059]],16,
+       n=>n%2?folioCream:i?0xcf371a:0x12565c,0,.089);
+    B.box(0,-.762,0,.232,.191,.24,folioOak,crewGold);
+    for(const side of [-1,1])B.rod([side*.134,-.717,0],[side*.203,-.391,0],.014,.014,crewBronze,4);
+    const balloon=folioSculpt(v,B,glider);
+    v.play.push(t=>{
+       balloon.position.set(x,2.93+.285*i+.122*Math.sin(1.262*t+i),z);
+       balloon.rotation.z=.123*Math.sin(t*1.031+i);
+    });
+ }
 }
 
 
@@ -70287,7 +71762,7 @@ function saveRun(){
  // The title preview has no active island. Closing a title-launched chapter
  // must leave both island slots untouched, even after a previous adventure.
  if(mode==='company'&&companyDesk?.origin!=='pause'&&companyDesk?.origin!=='play')return;
- if(ticketDesk||mode==='ticket'||!isAdventure()||mode==='title'||mode==='minute'||mode==='cinema'||yesterdayLoose()||mode==='loop'&&ribbonRide?.home||squallRun?.practice)return;
+ if(mode==='folio'||ticketDesk||mode==='ticket'||!isAdventure()||mode==='title'||mode==='minute'||mode==='cinema'||yesterdayLoose()||mode==='loop'&&ribbonRide?.home||squallRun?.practice)return;
  saveT=0;lastSaved=saveDesk.write(snapshot());
  if(!lastSaved){
    setText('storageWarning',saveDesk.conflict?'Another tab saved. Keep this tab open or download your journey in Settings.':'Progress is in this tab only. Download a copy in Settings.');
@@ -73511,6 +74986,36 @@ function crewArchiveStory(q,k){
  }
  return [];
 }
+// A short title occupies the water below the rider during the forced
+// crossing. The action HUD returns on the approach to the landing.
+function crewArchiveCaption(q,u){
+ const {c,x,w,h,scale:s}=u,story=q.archive,l=story.line;
+ const t=l.age/l.span,fade=ss(.019,.164,t)*ss(.674,.512,t);
+ if(fade===0)return;
+ const launch=l.kind==='launch',board=l.kind==='board';
+ const chapter=board?'OCTAVO':launch&&!l.dive?'FIRST FERRY':'BELLWATER';
+ const title=board?'The Sorting Floor':launch?l.dive?'Into the Wake':'The Walking Archive':'First Ferry';
+ const y=.805*h+12*(1-ss(.028,.418,t));
+ const size=Math.min(44.55*s,w*.066,h*.068);
+ const span=Math.min(146*s,.24*w)*ss(.022,.379,t);
+ c.save();c.globalAlpha=fade;
+ const dark=c.createLinearGradient(0,.599*h,0,.936*h);
+ dark.addColorStop(0,'#05152900');dark.addColorStop(.758,'#08132693');dark.addColorStop(1,'#07162bbd');
+ c.fillStyle=dark;c.fillRect(0,.599*h,w,.401*h);
+ const cap=y-.922*size-8,across=55*s+4;
+ const racing=story.race&&story.runAt!=null;
+ const caption=racing?crewTime(q.real-story.runAt):chapter;
+ for(const sign of [-1,1]){
+    const a=x+sign*across;
+    c.beginPath();c.moveTo(a,cap);c.lineTo(a+sign*span*.543,cap);
+    c.lineWidth=1.019;c.strokeStyle='#ffde95c2';c.stroke();
+    crewLozenge(c,a,cap,2.715*s,3.617*s,'#ffe49d','#ffdb80');
+ }
+ crewLabel(c,caption,x,cap,Math.max(10.4,12.4*s),crewHUDGold,'center','Body',700,.8,across*1.743);
+ crewLabel(c,title,x,y,size,crewHUDPaper,'center','Deck',600,.563,w*.846);
+ c.restore();
+}
+
 function crewArchiveHUD(q,d,u,x,y,room){
  const w=q.archive,a=crewLead(q),{c,scale:s,touch,compact}=u;
  const hunt=w.mode==='hunt',line=w.line;
@@ -74404,6 +75909,7 @@ function crewTrainingHint(q,step,touch){
 function crewDrawHUD(d,q,u){
  const {w,h,x,y,compact,portrait,c,scale:s,cut,time,touch}=u;
  if(d.entrance){crewGuardianTitle(u,d.entrance);return;}
+ if(q.archive?.line&&cut>.93){crewArchiveCaption(q,u);return;}
  const a=crewLead(q),cast=crewBio(a),o=q.port?q.port.boss:q.carbon?q.carbon.boss:q.foes.find(b=>b.boss&&b.hp>0&&!b.asleep);
  const hide=cut>.93;
  const info=q.playlist;
@@ -75886,6 +77392,66 @@ function cutHud(d,t){
  }
 }
 
+/* The plates are a directory of the same world and its surviving mail.
+   Reading a plate never opens a chapter or claims a save slot. */
+const FOLIO_TABS=['Quire','Bellwater','Archive','Sky train','Tide Post','Ribbon'];
+function folioStory(page,record,crew){
+ const go=record?'Continue adventure':'Start adventure',lit=!!record?.S?.done;
+ const p=crew.port,mailed=p.archive?.clears;
+ switch(page){
+   case 0:return ['Island adventure',lit?'The lamp is lit. A new sea route waits at the foot of the mountain.':
+     'Climb a paper mountain. Strike a match and ride the rising air to the lamp.',go,'Daily ascent'];
+   case 1:return ['Party combat','Lead eight couriers into a flooded city. Combine their powers to ring all eight bells.',
+     p.bells>1?'Return to Bellwater':'Visit Bellwater','The Drowned Press'];
+   case 2:return ['Mounted pursuit',mailed?'Race the clock across the water. Beat two minutes to earn wings for Aster.':
+     'Ride a stag across the bay. Board a walking post office and deliver fifty-seven birthday cards.',
+      mailed?'Meet Mara again':'Meet Mara','Visit Bellwater'];
+   case 3:return ['Interactive film','Take the night train across the clouds. When the sky breaks, reach for the controls.',
+     'Board the train','Practice the rescue'];
+   case 4:return ['Open ocean',lit?'Fold your letter into a skiff at any shore. Follow the bells to four distant islands.':
+     'Light the summit lamp to unlock sailing. Try the sea on a playable postcard while the lamp is dark.',
+     lit?go:'Play a postcard',lit?'Postcards':go];
+   case 5:return ['Time trial','Dive around a flying ribbon of paper. Pass through the fold to race on the other side.',
+     'Fly the ribbon','Play trailer'];
+ }
+}
+function folioPageText(d){
+ const page=d.s.page;
+ const [mark,tale,start,alt]=d.routes?d.routes[page]:folioStory(page,d.record,d.crew);
+ const ink=FOLIO_INKS[page];
+ setText('foMark',ink[2]+'   /   '+mark);
+ setText('foName',ink[3]);setText('foStory',tale);
+ $('foGo').firstElementChild.textContent=d.routes?start[0]:start;setText('foAlt',d.routes?alt[0]:alt);
+ for(const node of $('foNav').children){
+    if(+node.dataset.plate===page)node.setAttribute('aria-current','page');
+    else node.removeAttribute('aria-current');
+ }
+ d.bounds=true;
+}
+function folioMode(d,inspect){
+ folioInspect(d.s,inspect);
+ $('foInspect').setAttribute('aria-pressed',String(inspect));
+ $('foInspect').lastElementChild.textContent=inspect?'Done':'Inspect';
+ $('foInspect').querySelector('use').setAttribute('href',inspect?'#iX':'#iPlus');
+ $('foRoom').hidden=!inspect;
+ $('foInspect').setAttribute('aria-label',inspect?'Done':'Inspect');
+ $('foBook').querySelector('h2').childNodes[1].textContent=inspect?FOLIO_INKS[d.s.page][3]:'World atlas';
+ $('foLink').hidden=!/^https?:$/.test(location.protocol)||!navigator.clipboard?.writeText;
+ $('foNotice').hidden=true;
+ $('foLegend').hidden=false;
+ if(inspect){folioClockUI(d);if(padUI)padFocus($('foPlay'));}
+ else if(d.s.frozen&&!CALM)d.s.frozen=false;
+ if(inspect)setText('foLegend',padUI?'Right stick to rotate   ·   Triggers to zoom':TOUCHY?'Drag to turn   ·   Pinch to zoom':'Drag to turn   ·   Scroll to zoom');
+ $('foBook').classList.toggle('looking',inspect);
+ d.bounds=true;
+}
+function folioMeasure(d){
+ const r=$('foView').getBoundingClientRect();
+ const {width,height}=r,edge=width<648?12:34;
+ d.slot={width:Math.max(1,width-edge),height:Math.max(1,height-29),y:r.top+19};
+ d.w=innerWidth;d.h=innerHeight;d.bounds=false;
+}
+
 /* The Threadstorm. The same ink carries the challenge from the
    journal into the sky. All controls are ordinary focusable buttons. */
 function rayEmblem(){
@@ -77210,7 +78776,7 @@ bindFlightLook(canvas);
 /* The title, journey, film, trial and pause screens share one renderer.
    Only the play state advances the simulation or the race clock. */
 const show=(id,on)=>{$(id).hidden=!on;};
-const screens={company:'company',ticket:'ticket',minute:'minute',yesterday:'yesterday',loop:'ribbonRide',under:'underprint',cinema:'filmRoom',squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
+const screens={folio:'foBook',company:'company',ticket:'ticket',minute:'minute',yesterday:'yesterday',loop:'ribbonRide',under:'underprint',cinema:'filmRoom',squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
 let pausedAt=0,filmT=0,filmStart=0,mapT=0,afterDark=0,filmMusic=false,recordMessage='';
 let photoOrigin='play',photoCam;
 const isFilm=()=>mode==='ignite'||mode==='festival'||mode==='delivery';
@@ -77329,7 +78895,7 @@ function pause(name='atlas'){
  showKeys();
  pausedAt=performance.now();saveRun();switchTo('pause');if(AC)AC.suspend();
  const trial=trip.trial>=0,adv=isAdventure();
- show('companyGate',adv);show('carbonGate',adv);
+ show('companyGate',adv);show('carbonGate',adv);show('folioJournal',adv&&!trial&&!paperBird.borrowed&&!airborneShoal);
  if(adv){$('carbonGate').disabled=!!quireStopReason();$('carbonGate').title=quireStopReason()||'Call your party here (H)';}
  setText('pauseTitle',adv?'Courier’s journal':trial?'Trial paused':'Daily ascent  ·  '+fmtTime(clock));
  setText('home',adv?(lastSaved?'Save & quit':'Return to title'):trial?'Leave trial':'Leave race');
@@ -79372,7 +80938,7 @@ function crewTakeStage(d,field){
  d.last=0;d.finished=0;d.audio=null;d.soundSerial=0;d.carry=0;d.reading=0;d.introTime=0;
  d.trial=false;d.suspended=false;
 }
-function crewEnterPort(d,stop=-1){
+function crewEnterPort(d,stop=-1,visitMara=false){
  if(d.q?.port){
     if(!Number.isInteger(stop)||stop<0||stop>7||!crewBit(d.book.port.bells,stop))return;
     crewStore(d);
@@ -79380,6 +80946,7 @@ function crewEnterPort(d,stop=-1){
  if(!d.deep||AC)startSound();
  crewSilence(d);
  const q=crewPortBegin(d.book,stop);
+ if(visitMara&&crewArchiveAtDesk(q))q.port.dialog={kind:'archive',id:0};
  d.q=q;
  crewTakeStage(d,q.field);
  d.travelTab=0;
@@ -80688,10 +82255,11 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card,turn,yesterday,minute,ticket}=await openDeckleMedia(file);
+ const {film,card,turn,yesterday,minute,ticket,folio}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
+ if(folio){folioOpen(folio.page,false,folio);return;}
  if(ticket){openTicket(ticket,'shared');return;}
  if(minute){openMinute(minute);return;}
  if(yesterday){openYesterday(yesterday);return;}
@@ -80712,6 +82280,432 @@ $('title').addEventListener('dragover',e=>e.preventDefault());
 $('title').addEventListener('drop',e=>{
  e.preventDefault();titleDrags=0;openAtTitle(e.dataTransfer?.files?.[0]);
 });
+
+let folioReader=null;
+function folioOpen(page=0,link=false,photo=null){
+ const island=!link&&folioCanRead();
+ if(mode!=='title'&&!island||folioReader||document.querySelector('dialog[open]'))return;
+ if(!link){startSound();sfx('fold');}
+ const d=folioReader={s:folioState(page),origin:mode,routes:island?folioJourneys():null,record:island?{S:STAT}:saved(),crew:crewReadRecord(store.get(CREW_BOOK_KEY)),
+    view:folioStage(Q.small||Q.far<.77),pointers:new Map(),bounds:true,link};
+ d.paint={bells:d.crew.port.bells,birthday:!!d.crew.port.archive.clears,lit:!!d.record?.S?.done};
+ d.view.data=photo?.paint||d.paint;
+ if(CALM){d.s.time=1.8;d.s.frozen=true;}
+ $('foBack').title=island?'Return to journal':'Return to title';
+ switchTo('folio');folioMode(d,!!photo);
+ if(photo){
+    folioRestore(d.s,photo,CALM);
+    folioClockUI(d);folioStatus('Your postcard  ·  Press play to set it in motion.');
+ }
+ $('foNav').replaceChildren(...FOLIO_TABS.map((t,i)=>{
+   const b=document.createElement('button');
+   b.dataset.plate=String(i);b.textContent=t;
+   b.setAttribute('aria-label',FOLIO_INKS[i][3]);b.title=FOLIO_INKS[i][3];
+   b.onclick=()=>folioChoose(d,i);return b;
+ }));
+ folioPageText(d);if(padUI)padFocus(photo?$('foPlay'):$('foGo'));
+ else $('foBook').focus({preventScroll:true});
+}
+function folioClose(d=folioReader,launch=false){
+ if(!d||folioReader!==d||mode!=='folio')return;
+ folioReader=null;folioDispose(d.view);folioEndPrint(d);
+ if(d.link&&location.hash.startsWith('#atlas'))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+ switchTo(d.origin);
+ if(d.routes){
+    draw(0);AC?.suspend();
+    if(!launch)$('folioJournal').focus({preventScroll:true});
+ }else{
+    refreshTitle();
+    if(!launch){sfx('fold');$('folioDoor').focus({preventScroll:true});}
+ }
+}
+function folioBack(d){
+ if(d?.s.look){folioMode(d,false);return;}
+ folioClose(d);
+}
+function folioChoose(d,i,sign=0){
+ if(!d||d!==folioReader)return;
+ if(d.s.look)folioMode(d,false);
+ if(!folioAsk(d.s,i,sign))return;
+ d.pointers.clear();
+ if(CALM)folioFrame(0);
+}
+function folioChange(n){
+ const d=folioReader;
+ if(d)folioChoose(d,folioModulo(d.s.target+n),n);
+}
+function folioLaunch(alt){
+ const d=folioReader;
+ if(!d||mode!=='folio')return;
+ // Follow exactly the address printed on the visible button.
+ const n=d.s.page,boat=n===4&&!!d.record?.S?.done;
+ folioClose(d,true);
+ if(d.routes){folioFromHere(n,alt,d.routes);return;}
+ if(n===0||n===4&&boat!==alt){
+    if(n===0&&alt)$('daily').click();
+    else begin(!!saved());
+ }else if(n===1&&alt)openCompany();
+ else if(n===1||n===2){
+    folioPort(n===2&&!alt);
+ }else if(n===3){
+    if(alt)openTicket(firstTicket(1120),'practice');
+    else openTicket();
+ }else if(n===4)loadCard(postcardActs.findIndex(a=>a.id==='sea'));
+ else if(n===5){
+    if(alt)openMinute();
+    else {startSound();openRibbon();}
+ }
+}
+function folioFrame(dt){
+ const d=folioReader;
+ if(!d)return;
+ const s=d.s,measure=d.bounds||d.w!==innerWidth||d.h!==innerHeight;
+ // A paused card holds a full WebGL frame. Invalidate on any camera,
+ // paper, clock or viewport change, including context restoration.
+ const idle=s.frozen&&s.open===1&&!s.anim&&s.target===s.page&&
+    s.yaw===s.lean&&s.tilt===s.pitch&&s.magnify===s.zoom;
+ const p=d.still;
+ if(idle&&dt>0&&!measure&&p&&p.s===s&&p.time===s.time&&p.yaw===s.yaw&&
+    p.tilt===s.tilt&&p.mag===s.magnify&&p.page===s.page)return;
+ d.still=idle?{s,time:s.time,yaw:s.yaw,tilt:s.tilt,mag:s.magnify,page:s.page}:null;
+ const f=folioStep(s,dt,CALM);
+ if(f.start)sfx('fold');
+ if(f.land){
+    d.view.data=d.paint;d.s.frozen=CALM;d.s.time=CALM?1.8:0;
+    folioPageText(d);
+ }
+ if(s.look)folioClockUI(d);
+ if(measure||d.bounds)folioMeasure(d);
+ folioDraw(d.view,s,f,d.w,d.h,d.slot,CALM);
+}
+$('folioDoor').onclick=()=>folioOpen();
+$('foPrev').onclick=()=>folioChange(-1);
+$('foNext').onclick=()=>folioChange(1);
+$('foBack').onclick=()=>folioClose();
+$('foInspect').onclick=()=>{
+ const d=folioReader;
+ if(!d||d.s.anim||d.s.target!==d.s.page)return;
+ folioMode(d,!d.s.look);
+};
+$('foGo').onclick=()=>folioLaunch(false);
+$('foAlt').onclick=()=>folioLaunch(true);
+
+function folioPad(f,dt){
+ const d=folioReader,s=d.s,p=f.tap;
+ if(p&(PAD.lb|PAD.rb)){folioChange(p&PAD.rb?1:-1);return true;}
+ if(p&PAD.y){$('foInspect').click();return true;}
+ if(s.look&&p&(PAD.b|PAD.menu)){folioMode(d,false);padFocus($('foGo'));return true;}
+ const x=f.rx,y=f.ry;
+ const z=((f.held&PAD.rt?1:0)-(f.held&PAD.lt?1:0))*dt;
+ if(x||y||z){folioLook(s,x*dt*2.296,y*dt*1.304,z);return true;}
+ return false;
+}
+const FOLIO_LINKS=['quire','bellwater','archive','train','tide','ribbon'];
+function folioDeepLink(){
+ const {hash}=location;
+ if(hash==='#atlas')folioOpen(0,true);
+ else if(hash.startsWith('#atlas=')){
+    const photo=folioReadLink(hash.slice(7));
+    if(photo)folioOpen(photo.page,true,photo);
+    else if(mode==='title'){
+       titlePaper('This atlas link is incomplete.');
+       titleDropTimer=setTimeout(()=>titlePaper(''),2910);
+    }
+ }
+ else if(hash.startsWith('#atlas-')){
+    const i=FOLIO_LINKS.indexOf(hash.slice(7));
+    if(i>=0)folioOpen(i,true);
+ }
+}
+addEventListener('hashchange',folioDeepLink);
+addEventListener('keydown',e=>{
+ const d=folioReader;
+ if(!d||mode!=='folio'||e.metaKey||e.altKey||e.ctrlKey||document.querySelector('dialog[open]'))return;
+ const s=d.s,k=e.code;
+ if(k==='Escape'||d.routes&&k==='KeyM')folioBack(d);
+ else if(s.look&&k==='Space')$('foPlay').click();
+ else if(e.target===$('foTime'))return;
+ else if(s.look&&(k==='ArrowRight'||k==='ArrowLeft')){
+    s.frozen=true;s.time=Math.max(0,s.time+(k==='ArrowRight'?1:-1)*(e.shiftKey?1:1/30));
+    folioClockUI(d);
+ }
+ else if(k==='ArrowRight'||k==='ArrowLeft')folioChange(k==='ArrowRight'?1:-1);
+ else if(k==='KeyA'||k==='KeyD')folioLook(s,k==='KeyD'?.213:-.213,0);
+ else if(k==='KeyW'||k==='KeyS')folioLook(s,0,k==='KeyW'?.11:-.11);
+ else if(k==='Equal'||k==='Minus')folioLook(s,0,0,k==='Equal'?.076:-.076);
+ else if(k==='KeyI')$('foInspect').click();
+ else if(k==='Home')folioChoose(d,0);
+ else if(k==='End')folioChoose(d,FOLIO_LEAVES-1);
+ else if((k==='Enter'||k==='Space')&&e.target.tagName!=='BUTTON'){
+   if(s.look)folioMode(d,false);
+   else folioLaunch(false);
+ }else return;
+ e.preventDefault();e.stopImmediatePropagation();
+},true);
+{
+ const el=$('foView');
+ const span=d=>{
+   if(d.pointers.size!==2)return 0;
+   const [a,b]=d.pointers.values();
+   return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
+ };
+ el.addEventListener('pointerdown',e=>{
+    const d=folioReader;
+    if(!d||e.button||e.target!==el||d.s.anim||d.pointers.size>=2)return;
+    e.preventDefault();el.setPointerCapture(e.pointerId);
+    d.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    d.s.hand={gap:span(d)};
+ });
+ el.addEventListener('pointermove',e=>{
+    const d=folioReader;if(!d||!d.s.hand)return;
+    const {s}=d,p=d.pointers.get(e.pointerId);
+    if(!p)return;
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;
+    p.x=e.clientX;p.y=e.clientY;
+    const gap=span(d);
+    if(gap)folioLook(s,0,0,Math.log(gap/s.hand.gap));
+    else folioLook(s,-dx*4.2/Math.max(310,d.w),dy*2.716/Math.max(380,d.h));
+    s.hand.gap=gap;
+ });
+ const dropped=e=>{
+    const d=folioReader;if(!d)return;
+    d.pointers.delete(e.pointerId);
+    if(!d.pointers.size)d.s.hand=null;
+ };
+ el.addEventListener('lostpointercapture',dropped);
+ el.addEventListener('wheel',e=>{
+    if(!folioReader||e.ctrlKey)return;
+    e.preventDefault();
+    folioLook(folioReader.s,0,0,clamp(-e.deltaY*(e.deltaMode===0?.00153:.045),-.28,.28));
+ },{passive:false});
+}
+
+/* Select a route while the island clock is parked. The live journal,
+   the ferry, the moving train and the dive use their usual entry
+   points. The title's one-off trials never replace a parked journey. */
+function folioCanRead(){
+ return mode==='pause'&&canUseGifts()&&!paperBird.borrowed&&!airborneShoal;
+}
+function folioJourneys(){
+ const atSea=tideOpen(),deep=canGoBelow();
+ const city=['Visit Bellwater','city'],wharf=['Mark the ferry','bellwater'];
+ const underway=!!caravan.call||!!caravan.rider||!!caravan.duty;
+ const ride=lineAllowed()&&(underway||mayCallLine()),cover=['Resume exploring','resume'];
+ const lamp=['Mark the lamp','lamp'],station=['Find the station','train'];
+ return [
+   ['Island adventure',atSea?'The lamp shines over both shores. Look for the four party flags east of the launch grate.':
+     'Set out on foot and follow the gold swallow to the summit. Light the lamp to open the sea.',
+     atSea?cover:['Follow the trail','road'],atSea?['Find the party','carbon']:lamp],
+   ['Party combat','Ring the bell west of Flyleaf Beach or take the crossing now. Your place on the island is safe.',
+     city,wharf],
+   ['Mounted pursuit','Find Mara at the telescope above First Ferry in Bellwater. Aster can carry you across the water.',
+     ['Meet Mara','mara'],wharf],
+   ['The sky railway',underway?'Run the nine roofs. Jump off on a bend and unfold your letter to carry your speed into the air.':
+     ride?'Call Vermilion from here or walk to the brass bell on Flyleaf Beach. Find Orra near the front.':
+     'Walk to the brass bell east of the launch flags. You can also board from the map on solid ground.',
+     ride?[underway?'Resume the ride':'Board the train',underway?'resume':'board']:station,ride?station:cover],
+   ['Open ocean',atSea?'Sail to South Bell or seek Ravel at the storm bell west of the launch grate.':
+     'Light the lamp to unlock sailing. You can already find Ravel by ringing the storm bell on Flyleaf Beach.',
+     atSea?['Find South Bell','tide-bell']:lamp,['Find Ravel','ravel']],
+   ['The other side',deep?'Circle a ribbon with a single edge, or dive beneath your own ink trail in the Underprint.':
+     'Return to solid ground on Mount Quire to fly the ribbon or take the submarine below your route.',
+     deep?['Fly the ribbon','fly']:cover,deep?['The Underprint','under']:lamp]
+ ];
+}
+function folioFromHere(page,alt,entries){
+ if(!folioCanRead())return;
+ const [text,id]=entries[page][alt?3:2];
+ if(id==='city'||id==='mara')return folioPort(id==='mara');
+ if(id==='resume')return resume();
+ if(id==='board'){
+    if(mayCallLine())useRailTicket('board');
+    return;
+ }
+ if(id==='under'||id==='fly'){
+    if(canGoBelow())id==='under'?inviteDive():openRibbon();
+    return;
+ }
+ const place=mapGoal(id);if(!place)return;
+ trip.focus=id;
+ saveRun();resetGuidance();resume();
+ say(id==='road'?'Follow the swallow':(place.title||text)+'  ·  On your compass',3.42);
+}
+function folioPort(visit){
+ const c=openCompany(false,'island');
+ if(c)crewEnterPort(c,visit?0:-1,visit);
+}
+$('folioJournal').onclick=()=>{
+ if(!folioCanRead())return;
+ const start={train:3,bellwater:1,carbon:1,ravel:4,'tide-bell':4,'tide-glass':4,'tide-rook':4,'tide-hush':4};
+ folioOpen(start[trip.focus]||0);
+};
+
+/* Expose the living model once at postcard resolution. Set the print
+   target's colour encoding explicitly. Restore both projection and
+   render target, including when a device cannot allocate the paper. */
+function folioNegative(d,width,height,samples){
+ const old=renderer.getRenderTarget(),cam=d.view.cam;
+ const output=new THREE.WebGLRenderTarget(width,height,{depthBuffer:true,samples});
+ output.texture.colorSpace=THREE.SRGBColorSpace;
+ const bytes=new Uint8Array(width*height*4);
+ const plate={x:0,y:height*.033,width:width*.943,height:height*.934};
+ try{
+    renderer.setRenderTarget(output);
+    folioCamera(d.view,d.s,width,height,plate,CALM);
+    const t=d.s.time;
+    folioLift(d.view,t,1,CALM);
+    renderer.render(d.view.sc,cam);
+    renderer.readRenderTargetPixels(output,0,0,width,height,bytes);
+ }finally{
+    renderer.setRenderTarget(old);output.dispose();
+    folioCamera(d.view,d.s,d.w,d.h,d.slot,CALM);
+ }
+ return bytes;
+}
+
+const FOLIO_LINES=[
+ 'One match is enough to lift a letter.',
+ 'At high water, take the roofs.',
+ 'Fifty-seven birthdays. One last delivery.',
+ 'The last train is a dragon.',
+ 'Listen for a bell beneath the sea.',
+ 'A page with one edge and two skies.'
+];
+function folioBorder(d,small){
+ const w=small?1440:2400,h=w*5/8,k=w/2400,pad=54*k,y=pad+h;
+ const c=document.createElement('canvas');c.width=w+(pad*2|0);c.height=h+Math.round(288*k);
+ const g=c.getContext('2d',{alpha:false});
+ const x=c.width*.5,t=FOLIO_INKS[d.s.page];
+ const bytes=folioNegative(d,w,h,small?0:Math.min(4,renderer.capabilities.maxSamples));
+ if(!bytes[(Math.floor(h/2)*w+Math.floor(w/2))*4+3])throw Error('Unable to render the miniature');
+ const picture=g.createImageData(w,h);
+ for(let i=0;i<h;i++){
+    const j=(h-i-1)*w*4;
+    picture.data.set(bytes.subarray(j,j+w*4),i*w*4);
+ }
+ g.fillStyle='#fff1ce';g.fillRect(0,0,c.width,c.height);
+ const grain=rng(7371);
+ for(let i=0;i<24001;i++){
+    g.fillStyle=i%2?'#c1884218':'#ffffff47';
+    g.fillRect(c.width*grain(),c.height*grain(),k*(3+5*grain()),k*(1+grain()));
+ }
+ g.lineWidth=2*k;g.strokeStyle='#b8884c';
+ for(let j of [14,21])g.strokeRect(k*j,k*j,c.width-j*k*2,c.height-j*k*2);
+ g.fillStyle='#ac753c';g.fillRect(pad-4*k,pad-4*k,w+8*k,h+8*k);
+ g.putImageData(picture,Math.round(pad),Math.round(pad));
+ g.translate(0,y);
+ g.scale(k,k);
+ g.fillStyle='#a43521';g.font='700 24px Body,sans-serif';
+ g.fillText('WORLD ATLAS     /     PLATE  '+t[2],83,65);
+ g.font='600 91px Book,Georgia,serif';g.fillStyle='#172e3e';
+ g.fillText(t[3],78,159,793);
+ g.font='italic 600 44px Book,Georgia,serif';g.textAlign='center';
+ g.fillText(FOLIO_LINES[d.s.page],x/k,92,751);
+ g.font='700 19px Body,sans-serif';g.fillStyle='#91533d';
+ g.fillText('OPEN THIS POSTCARD IN DECKLE   ·   '+fmtTime(d.s.time),x/k,146);
+ g.textAlign='right';g.fillStyle='#213a48';g.font='600 93px Deck,Georgia,serif';
+ g.fillText('Deckle',2188,114);
+ g.font='700 21px Body,sans-serif';g.fillStyle='#9c3620';g.fillText('T H E    L A S T    L I G H T',2184,158);
+ printSeal(g,2324,108,71,d.s.page);
+ return c;
+}
+async function folioCardBlob(d,small=false){
+ const c=folioBorder(d,small),raw=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+ if(!raw)throw Error('Unable to print');
+ c.width=c.height=1;
+ return raw;
+}
+async function folioSave(){
+ const d=folioReader;
+ if(!d?.s.look||d.printing||document.querySelector('dialog[open]'))return;
+ const packet=folioStamp(d),btn=$('foSave');
+ d.printing=true;btn.disabled=true;
+ folioEndPrint(d);
+ folioStatus('Making a new print…');
+ try{
+    const size=renderer.capabilities.maxTextureSize;
+    d.s.open=1;folioFrame(0);
+    const small=Q.small||size<2400;
+    let picture;
+    try{picture=await folioCardBlob(d,small);}
+    catch(error){
+       if(small||folioReader!==d)throw error;
+       picture=await folioCardBlob(d,true);
+    }
+    const bytes=stampPng(new Uint8Array(await picture.arrayBuffer()),packet);
+    if(bytes.length>cardPngLimit||d!==folioReader||!d.s.look||packet[3]!==d.s.page)return;
+    const file=new Blob([bytes],{type:'image/png'}),name=FOLIO_INKS[packet[3]][3].replaceAll(' ','-');
+    d.url=URL.createObjectURL(file);$('imageCard').src=d.url;
+    $('imageView').showModal();
+    const a=document.createElement('a');
+    a.href=d.url;a.download='Deckle-Atlas-'+name+'.png';
+    document.body.append(a);a.click();a.remove();
+    folioStatus('Drop the original PNG onto Deckle’s title screen to reopen this scene.');
+ }catch{
+    if(d===folioReader)folioStatus('This print could not be made. Close another open game and try again.');
+ }finally{
+    d.printing=false;btn.disabled=false;
+ }
+}
+$('foSave').onclick=folioSave;
+
+function folioClockUI(d){
+ const s=d.s;
+ const fixed=!!s.frozen;
+ if(d.pausedUI!==fixed){
+    const play=$('foPlay');
+    play.setAttribute('aria-label',fixed?'Play miniature':'Pause miniature');
+    play.querySelector('use').setAttribute('href',fixed?'#iPlay':'#iHold');
+    d.pausedUI=fixed;
+ }
+ const base=fixed&&d.scrubBase!=null?d.scrubBase:60*Math.floor(s.time/60);
+ const bar=$('foTime');
+ if(!fixed||document.activeElement!==bar)bar.value=String(s.time-base);
+ const clock=fmtTime(s.time)+'.'+Math.floor((s.time%1)*10+.0000001)%10;
+ setText('foMoment',clock);
+ bar.setAttribute('aria-valuetext',clock);
+}
+function folioStatus(text){
+ $('foNotice').hidden=!text;$('foLegend').hidden=!!text;
+ if(text)setText('foNotice',text);
+}
+function folioEndPrint(d){
+ if(!d.url)return;
+ const url=d.url;
+ if($('imageCard').src===url)$('imageCard').removeAttribute('src');
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+ d.url=null;
+}
+function folioStamp(d){
+ const {s}=d;
+ s.frozen=true;
+ s.lean=s.yaw;s.pitch=s.tilt;s.zoom=s.magnify;
+ folioClockUI(d);
+ return folioPacket(s,d.view.data,CALM);
+}
+$('foPlay').onclick=()=>{
+ const d=folioReader;if(!d?.s.look)return;
+ d.s.frozen=!d.s.frozen;d.scrubBase=null;folioStatus('');folioClockUI(d);
+};
+$('foTime').oninput=()=>{
+ const d=folioReader;if(!d?.s.look)return;
+ const s=d.s;
+ d.scrubBase??=60*Math.floor(s.time/60);
+ s.frozen=true;s.time=d.scrubBase+Number($('foTime').value);
+ folioStatus('');folioClockUI(d);
+};
+$('foTime').onblur=()=>{if(folioReader)folioReader.scrubBase=null;};
+$('foLink').onclick=async()=>{
+ const d=folioReader;if(!d?.s.look)return;
+ const code=cardLinkCode(folioStamp(d));
+ const link=location.origin+location.pathname+'#atlas='+code;
+ try{
+    await navigator.clipboard.writeText(link);
+    if(d===folioReader)folioStatus('Link copied. It opens this miniature at this moment.');
+ }catch{
+    if(d===folioReader)folioStatus('Could not copy the link. The original PNG also opens in Deckle.');
+ }
+};
 
 /* Keep the sun on the left and the moon on the right, with the same
    geometry underneath for shot, touch, arrow keys and WASD. */
@@ -86179,10 +88173,13 @@ async function receiveCard(file){
  if(!file||mode!=='postcard'||shortFilm.job)return;
  const visit=cardDesk.reel;
  holdCard();
- const {film,turn,yesterday,card:data}=await openDeckleMedia(file);
+ const {film,turn,yesterday,folio,card:data}=await openDeckleMedia(file);
  if(mode!=='postcard'||visit!==cardDesk.reel)return;
- if(turn||film||yesterday){
+ if(turn||film||yesterday||folio){
     if($('printDesk').open)$('printDesk').close();
+    if(folio){
+       returnCard();if(mode==='minute')leaveMinute();folioOpen(folio.page,false,folio);return;
+    }
     if(yesterday){returnCard();openYesterday(yesterday);return;}
     if(turn){returnCard();openRibbon(turn);return;}
     returnCard();openCinema(newCinema(film,'shared'),false);return;
@@ -86624,6 +88621,7 @@ const PAD_COMBAT=[['Left stick','Move and circle'],['A','Roll through a hit'],['
 function openingAddress(id,race=false){
  switch(id){
   case 'begin': return 'Mount Quire';
+  case 'folioDoor': return 'World atlas';
   case 'companyDoor': return 'The Drowned Press';
   case 'minuteDoor': return 'The Minute Mail';
   case 'turnDoor': return 'The Endless Letter';
@@ -86978,6 +88976,7 @@ function controllerBack(root){
     else if(root===$('files')&&filePending)$('fileCancel').click();
     else root.close();
  }else if(mode==='company')crewMenuBack();
+ else if(mode==='folio')folioBack(folioReader);
  else if(mode==='minute')minuteCloseList(minuteDesk);
  else if(mode==='yesterday')yesterdayBack();
  else if(mode==='loop')turnBack();
@@ -87002,6 +89001,7 @@ function scrollFromPad(el,h){
 function menuPad(root,f,dt,first){
  const {tap,nav}=f,dialog=root.tagName==='DIALOG';
  const focus=root.contains(document.activeElement)?document.activeElement:null;
+ if(!dialog&&mode==='folio'&&folioPad(f,dt))return;
  const journalPage=!dialog&&mode==='pause';
  const chartPage=journalPage&&openPage==='atlas';
  if(!chartPage)controller.aim=false;
@@ -87207,7 +89207,7 @@ for(const type of ['pointerdown','click','keydown'])addEventListener(type,follow
    those at film-like rates, even on high-refresh displays. Real input,
    action and cinematics remain on the display clock. */
 function samplePaint(state,now,mode,calm,obscured){
- const quiet=mode==='title'||mode==='callCard'||mode==='duelReady'||mode==='duelResult';
+ const quiet=mode==='title'||mode==='folio'||mode==='callCard'||mode==='duelReady'||mode==='duelResult';
  const changed=state.mode!==mode;
  const step=quiet?(calm?1000/15:1000/30):0;
  if(changed){state.mode=mode;state.last=now;state.next=now;}
@@ -87255,6 +89255,7 @@ function restorePicture(){
  if(stormScene)stormScene.sky.volume.needsUpdate=true;
  refreshBath(pressedSea);
  fit();if(mode==='company')crewRestore();
+ else if(mode==='folio'&&folioReader){folioReader.bounds=true;folioFrame(0);}
  else if(!diving&&!ribbonRide&&!yesterdayDesk&&!squallRun&&mode!=='cinema'&&mode!=='minute')renderWorld();
  if(AC&&!document.hidden&&ribbonRide?.part!=='pause'&&!diving?.paused&&diving?.part!=='photo'&&mode!=='pause'&&mode!=='duelPause'&&squallRun?.part!=='pause'&&passage?.card!=='paused'&&mode!=='photo'&&!voyage?.paused)AC.resume();
 }
@@ -87506,6 +89507,7 @@ function fit(){
     if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
   }
   if(['title','pause','duelPause','duelReady','duelResult','callCard','course','lastNote','end'].includes(mode)&&frameNo)renderWorld();
+  if(mode==='folio'&&folioReader)folioReader.bounds=true;
   if(mode==='route')routeFrame(0);
   if(mode==='tin')tinFrame(0);
   if(mode==='cinema'&&filmRoom)filmRoom.dirty=filmRoom.repaint=true;
@@ -87597,6 +89599,7 @@ function frame(now) {
 haltStep=()=>mode!=='play';
 let inkT=0;
 function tickFrame(dt) {
+  if(mode==='folio'){folioFrame(dt);return;}
   if(mode==='company'){crewFrame(dt);return;}
   if(mode==='ticket'){ticketFrame(dt);return;}
   if(mode==='minute'){minuteFrame(dt);return;}
@@ -87722,7 +89725,7 @@ function runFirstSheet(now){
     $(route.id).click();
   }
   const canTravel=!route&&!document.querySelector('dialog[open]');
-  if(canTravel)followCompanyLink();
+  if(canTravel){folioDeepLink();followCompanyLink();}
   frame(now);
   if(canTravel){
     followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();

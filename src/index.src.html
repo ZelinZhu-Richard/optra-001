@@ -53,6 +53,7 @@
 <symbol viewBox="0 0 24 24" id="iSkip"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor"/></symbol>
 <symbol viewBox="0 0 24 24" id="iPlumb"><circle cx="12" cy="12" r="6"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
 <symbol viewBox="0 0 24 24" id="iPlus"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="iFolio" viewBox="0 0 24 24"><path d="M2 6v15l6.5-3 7 3L22 18V3l-6.5 3-7-3L2 6Zm6.5-3v15m7-12v15"/><path d="M5 13.4q2.2-4 6-.9t6.9-3.4" stroke-dasharray="1 3"/></symbol>
 <symbol id="iCompany" viewBox="0 0 24 24"><path d="m4 3 4.1 1.1L19 15l-3 3L5 7Zm16 16 1.6 1.6m-7-1 5.5-5.5M3 21l6.2-6.2M3.8 14.2l6 6M15 8l3-3 3-1-1 3-3 3"/></symbol>
 </defs></svg>
 <section id="title">
@@ -70,6 +71,7 @@
       <p id="slowNote">Still waiting? Open Deckle directly in a browser with JavaScript and WebGL 2 enabled.</p>
       <p hidden class="noGraphics" id="bootMessage" role="alert"></p>
       <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
+      <button class="secondary" id="folioDoor" title="Open the pop-up book and choose your destination"><svg><use href="#iFolio"/></svg><b>World atlas</b></button>
       <button class="secondary" id="companyDoor" title="Cross to Bellwater with eight couriers and thirty-two weapons"><svg><use href="#iCompany"/></svg><b>The Drowned Press</b><small>RPG</small></button>
       <button class="secondary" id="minuteDoor" title="The Minute Mail · Watch or take over in eight scenes"><svg><use href="#iPlay"/></svg><b>Play trailer</b><small>1 MIN</small></button>
       <button class="secondary" id="turnDoor" title="A one-minute flight over both sides of the world"><svg><use href="#iLoop"/></svg>The Endless Letter</button>
@@ -90,6 +92,42 @@
     <div id="padLegend"><b>A</b> Choose &nbsp; <b>B</b> Back &nbsp; <b>✛</b> Move</div>
     <div class="utilities"><button class="round" id="titleFiles" title="Saved journeys" aria-label="Saved journeys"><svg><use href="#iFiles"/></svg></button><button class="round" id="titleSound" aria-label="Mute sound"><svg><use href="#iSound"/></svg></button><button class="round" id="fullscreen" aria-label="Toggle fullscreen"><svg><use href="#iSize"/></svg></button></div>
   </div>
+</section>
+<section id="foBook" tabindex="-1" hidden aria-label="World atlas">
+ <header>
+   <button id="foBack" title="Return to title"><svg class="flip"><use href="#iArrow"/></svg><span>Back</span></button>
+   <h2><i></i>World atlas<i></i></h2>
+   <button id="foInspect" aria-pressed="false" title="Examine the miniature"><svg><use href="#iPlus"/></svg><span>Inspect</span></button>
+ </header>
+ <div id="foView" aria-label="Drag the miniature to rotate it">
+   <button id="foPrev" aria-label="Previous page"><svg class="flip"><use href="#iNext"/></svg></button>
+   <button id="foNext" aria-label="Next page"><svg><use href="#iNext"/></svg></button>
+ </div>
+ <div id="foRoom" hidden>
+   <div id="foScrub">
+     <button id="foPlay" aria-label="Pause miniature"><svg><use href="#iHold"/></svg></button>
+     <input type="range" id="foTime" min="0" max="60" step=".01" value="0" aria-label="Miniature time">
+     <time id="foMoment">0:00</time>
+   </div>
+   <div id="foAlbum">
+     <button class="go" id="foSave"><svg><use href="#iCamera"/></svg>Save postcard</button>
+     <button id="foLink"><svg><use href="#iSend"/></svg>Copy link</button>
+   </div>
+   <div id="foLegend">Drag to turn the book</div>
+   <div id="foNotice" role="status" hidden></div>
+ </div>
+ <footer>
+   <div class="foCopy" aria-live="polite">
+     <p id="foMark"></p>
+     <h3 id="foName"></h3>
+     <p id="foStory"></p>
+   </div>
+   <div id="foRoutes">
+     <button id="foGo" class="go"><span></span><svg><use href="#iArrow"/></svg></button>
+     <button id="foAlt"></button>
+   </div>
+   <nav id="foNav" aria-label="Atlas pages"></nav>
+ </footer>
 </section>
 <dialog id="programme" aria-labelledby="studioTitle">
   <header>
@@ -533,7 +571,7 @@
 <section id="pause" class="over" hidden role="dialog" aria-label="Paused">
  <div class="sheet journal">
    <div class="journalHead">
-   <div class="row spread"><div class="cap" id="pauseTitle">Adventure</div><button class="go" id="resume">Resume <svg><use href="#iArrow"/></svg></button></div>
+   <div class="row spread"><div class="cap" id="pauseTitle">Adventure</div><button id="folioJournal" class="alt" aria-label="World atlas" title="World atlas" hidden><svg><use href="#iFolio"/></svg><span>World atlas</span></button><button class="go" id="resume">Resume <svg><use href="#iArrow"/></svg></button></div>
    <nav aria-label="Journal"><button data-tab="atlas">Map</button><button data-tab="mail">Letters</button><button data-tab="trials">Trials</button><button data-tab="duels">Duels</button><button data-tab="wingPage" hidden>Pale Finch</button><button data-tab="settings">Settings</button></nav>
    </div>
    <div id="pages" tabindex="0" role="region" aria-label="Journal page">
