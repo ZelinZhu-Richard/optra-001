@@ -17,6 +17,7 @@ function crewSkyWake(fx,v,q){
     paint.card(center,width,2.993,0x09162b,.481*fade,7,a.yaw,crewAside,crewBack);
     paint.card(center,width*.186,3.951,0x09162b,.38*fade,7,a.yaw,crewAside,crewBack);
  }
+ if(r.living){crewPiperWake(fx,q,r);return;}
  const trails=f.trails,paintNo=r.paint,seal=crewLarkColor(paintNo);
  for(const side of [-1,1]){
     const glow=paintNo?(side<0?seal.water:seal.glass):(side<0?0xff6636:0x63f7e5);

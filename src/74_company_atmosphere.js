@@ -3,6 +3,7 @@
 function crewBackdrop(v){
  const sky=new THREE.Mesh(new THREE.SphereGeometry(1,36,18),new THREE.ShaderMaterial({
    uniforms:v.sky,depthWrite:false,side:THREE.BackSide,fog:false,
+   defines:v.field.key==='sound'?{STARLING_SOUND:1}:{},
    vertexShader:`varying vec3 eye;
     void main(){eye=position;vec4 at=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=at.xyww;}`,
    fragmentShader:`varying vec3 eye;
@@ -44,18 +45,52 @@ function crewBackdrop(v){
             col+=night*step(.942,h)*vec3(.84,.91,1.65)*shape(length(fract(seed)-.5),.042)*smoothstep(.08,.45,y);
          }
       }
+      #ifdef STARLING_SOUND
+      // Iridescent folds of a long transparent page. The pair has
+      // different parallax so it rises as you climb out of the well.
+      if(y>-.01){
+         vec2 flow=d.xz/max(.082,y+.091);
+         vec2 ripple=flow+cameraPosition.xz*.00082;
+         float lat=sin(ripple.x*1.174+tick*.127);
+         float u=ripple.y+.432*lat+.199*sin(ripple.x*2.18-.26*tick);
+         float streak=texture2D(paper,ripple*.018+vec2(-.00271*tick,.141)).r;
+         float stripe=.52+.31*sin(u*48.+streak*6.12+tick*.693)+.167*cos(11.*u-tick);
+         float hems=exp(-3.24*abs(u+.867))+.571*exp(-2.89*abs(u-1.341));
+         float up=smoothstep(.084,.386,y)*(1.-smoothstep(.78,.971,y));
+         vec3 ribbon=mix(vec3(.061,.828,.781),vec3(.534,.183,.716),smoothstep(.236,.768,y));
+         col=mix(col,col*vec3(.527,.688,.87),night*up);
+         col+=ribbon*hems*stripe*night*up*.893;
+         // The last light stays warm behind the clock.
+         col+=vec3(.383,.074,.02)*(1.-night)*exp(-8.97*y)*F;
+      }
+      #endif
       // Printed solar clock. Fine and coarse ticks turn independently.
       if(F>.748){
          vec3 X=normalize(cross(S,vec3(0.,1.,0.))),Y=cross(X,S);
          vec2 p=vec2(dot(d,X),dot(d,Y));float a=atan(p.y,p.x),r=length(p);
          float t=tick*.029;
-         float hue=mix(1.,.741,night);
+         // A derivative quad can straddle the sky branch. Fade the
+         // long glow out before that boundary, and mask out
+         // clockwork ink far outside the last ring.
+         float halo=smoothstep(.748,.841,F);
+         float hue=mix(1.,.741,night)*(1.-smoothstep(.257,.297,r));
          float ray=pow(max(0.,.53+.46*cos(15.*a+sin(6.*a)+t)),8.);
          vec3 light=mix(vec3(1.,.716,.246),vec3(.247,.61,1.05),night);
-         col+=light*(exp(-r*7.3)*.93+ray*.19*exp(-r*4.4)+exp(-abs(p.y)*31.-r*6.)*.17);
+         col+=light*halo*(exp(-r*7.3)*.93+ray*.19*exp(-r*4.4)+exp(-abs(p.y)*31.-r*6.)*.17);
          float inner=.095+.003*sin(32.*a+t);
          float fold=sign(sin(a*32.+t+step(.062,r)*3.14159))*.041;
          col=mix(col,light*(2.176+fold)+vec3(1.551,1.27,.766),disk(r,inner));
+         #ifdef STARLING_SOUND
+         // Behind the reef, the next page slides across the face of
+         // the clock until only a crescent of white paper remains.
+         float moon=smoothstep(.15,.97,night);
+         vec2 offset=vec2(.194-.16*moon,.022*moon);
+         float shade=length(p-offset);
+         vec3 indigo=mix(vec3(.017,.042,.167),vec3(.086,.174,.378),smoothstep(.02,.098,r));
+         col=mix(col,indigo,disk(shade,.094)*disk(r,inner)*moon);
+         col+=vec3(.063,.45,.74)*shape(shade-.094,.0012)*disk(r,inner)*moon;
+         hue*=1.-.208*moon;
+         #endif
          float brass=shape(r-.131,.0018)+shape(r-.136,.0006)
             +shape(r-.164,.0012)+shape(r-.222,.001);
          float spokes=step(radial(a+t*.27,88.),.066)*shape(r-.139,.01)

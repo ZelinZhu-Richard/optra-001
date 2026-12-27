@@ -28,6 +28,7 @@ function crewAirSheet(d){
  </header>`;
  if(d.airManual!=null)return crewAirManual(d,q);
  if(d.airDye!=null)return crewHangar(d,q);
+ if(d.airPlan===CREW_SOUND_PLAN)return crewSoundBrief(d,q,header,lock);
  if(d.airPlan>=CREW_NIGHT_INDEX)return crewPatrolCard(d,q,held,lock,header);
  const race=q.plane?.race,route=CREW_AIRWAYS[d.airPlan],entry=d.book.air.roads[d.airPlan];
  const same=route&&race?.id===d.airPlan&&!race.done;
@@ -63,10 +64,11 @@ function crewHangar(d,q){
  const scores=crewLiveryScores(air),owned=crewLiveryMask(air);
  const ready=!!(owned&1<<paint),using=air.paint===paint;
  const camera=!!d.airShow;
+ const living=paint===CREW_PIPER,bright=air.sound.gold===CREW_SOUND_FULL;
  const names=['Nose','Wings','Tail'];
  const item=(e,i)=>{
     const [a,b]=scores[i];
-    const label=air.paint===i?'Fitted':a>=b?'Ready':b===1?'Locked':a+' / '+b;
+    const label=air.paint===i?(i===CREW_PIPER?'Riding':'Fitted'):a>=b?'Ready':b===1?'Locked':a+' / '+b;
     const tones=e.colors.map(h=>`<i style="background:${h}"></i>`).join('');
     return crewButton('dye-'+i,`<span aria-hidden="true">${tones}</span><b>${e.title}</b><small>${label}</small>`,'','crAirPaint',
        `aria-label="${e.title} · ${label}" aria-pressed="${i===paint}"`);
@@ -76,12 +78,12 @@ function crewHangar(d,q){
     <span class="crLine"></span><span class="crFlyName">${crewIcon('lark')} Hangar</span>
  </header>
  <section class="crAirLetter crLeaf crHangar">
-    <div class="crCap">${entry.sub}</div>
+    <div class="crCap">${living&&bright?'Nine gold calls':entry.sub}</div>
     <h1>${entry.title}</h1>
     <p>${entry.line}</p>
     <div class="crDyes">${CREW_LIVERIES.map(item).join('')}</div>
     ${camera?`<div class="crAirViews">${names.map(look).join('')}</div>`:''}
-    <div class="crDyeCaption">${ready?using?'Fitted to the Skylark':'Ready to fit':entry.goal}</div>
-    ${ready&&!using?crewPrime('wearair','Fit '+entry.title,'lark'):crewPrime('back','Flight plan','back')}
+    <div class="crDyeCaption">${!ready?entry.goal:living?(bright?'Golden wings':crewCount(air.sound.gold)+' / 9 gold calls')+' · '+(using?'Riding with you':'Ready to fly'):using?'Fitted to the Skylark':'Ready to fit'}</div>
+    ${ready&&!using?crewPrime('wearair',(living?'Ride with ':'Fit ')+entry.title,'lark'):crewPrime('back','Flight plan','back')}
  </section>`;
 }

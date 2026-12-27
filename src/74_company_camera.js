@@ -195,6 +195,7 @@ function crewSightline(v,q,a=crewLead(q)){
  if(v.dawn)v.dawn.aperture.w=0;
  const center=crewV(a.x,a.y+a.height*.518+(q.stag?.on?1.894:0),a.z).applyMatrix4(v.cam.matrixWorldInverse);
  const z=Math.max(.1,-center.z);
+ if(v.soundSea)for(const r of v.soundSea.rays)if(r?.mesh.visible)r.aperture.set(center.x/z,center.y/z,z,v.eye.soundCut?0:4.91);
  if(v.index?.mesh.visible)v.index.aperture.set(center.x/z,center.y/z,z,v.eye.indexCut?0:3.612);
  if(v.stone?.userData.u.sight){
     v.stone.userData.u.sight.value.set(center.x/z,center.y/z,z,Math.min(1.167,a.height*.583));

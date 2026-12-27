@@ -18,7 +18,8 @@ The last command exits successfully if the rebuilt game and the published file a
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
 | `node --test test/swoop.mjs test/canopy.mjs test/vortex.mjs` | Exercises dive and release, persistence, pins, seam bounds, wet wings, opposed jets and the moving wake. |
-| `npm run test:folio` | Checks page motion, redirects, print data, save isolation and all six miniature scenes on a real terrain grid. |
+| `npm run test:sound` | Flies the sea passage both ways, changes pilots and checks the camera against the live skeleton. |
+| `npm run test:folio` | Checks page motion, redirects, print data, save isolation and all eight miniature scenes on a real terrain grid. |
 
 | `npm run test:crew` | Verifies melee contacts, projectile guard timing, poses, switching, all lesson goals and story clears. Runs a further 365 seeded fights. |
 | `npm run test:ticket` | Compares contact against the full island, visits every master frame in shuffled order and solves missed attacks on 104 branches. Checks exact reloads and malformed data. |
@@ -76,6 +77,19 @@ Run `node --test test/quality.mjs test/sightlines.mjs test/crew-clock.mjs`.
 
 In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf Beach view fell from about 922,000 submitted triangles in 3.3.0 to 682,000 in 3.3.1, including shadows. The display stayed near 4 fps during that comparison. These figures describe the measured scene and browser. Check frame delivery on the target device separately.
 
+## Starling Sound
+
+Run `npm run test:sound`. The [crossing checks](test/crew-sound.mjs) exercise both directions at minimum, cruising and maximum throttle, with and without auto steering. They cover the nine replies, missed calls, gold upgrades, crew switching, turns, shore ownership and saves. The guide test picks each of the eight pilots, launches from Bellwater and flies through the west light to Mount Quire.
+
+The [camera checks](test/crew-sound-camera.mjs) project the live pilot, tail and wingtip pins across each cut at wide and tall aspect ratios. Past tip positions must agree with the live skeleton to a millionth of a metre. The ink test checks every join at 24 angles, including a foreshortened path. The [race suite](test/crew-airmail.mjs) mounts a recorded flight on a different airframe.
+
+1. Open `#sound`, choose a pilot, fly out with Follow on and change the view at sea. Check Flight Film, the cockpit, and the return to chase. In reduced motion, the middle shot should be a stable wide view.
+2. Hold Reply for two calls, then turn back. Check that the same ray follows. Try a centre tap on a previously answered call. Follow the light home and verify both the ordinary reply and its gold upgrade survived.
+3. Fly a second crossing from an active island adventure. Return to Bellwater, land and take the ferry. Verify that the island journal still has its original discoveries and that the flight and ferry counts remain separate.
+4. Open the Hangar and fit Piper. Check the distinctive wing motion in a trial, a patrol, the cockpit and the pop-up book. Export a postcard, open it on a fresh profile and confirm that the illustration travels while the mount stays locked in the Hangar.
+
+The 3.9 render review used game-generated frames, including portrait and landscape interface layouts. The audio check rendered the full score in both directions through an offline Web Audio context. These checks do not measure physical controls, device latency or frame rate on a phone.
+
 ## The Skylark
 
 `node --test test/crew-skylark.mjs test/crew-airmail.mjs test/crew-night-mail.mjs test/crew-wardrobe.mjs test/crew-carboncue.mjs` runs the flight checks, air desk commands, party controls and sound scheduling. The launch tests use both shore surfaces. The race and Night Mail tests feed the movement and combat simulation at 120 Hz. The Index runs include a pilot who acts 200 ms after a return cue.
@@ -103,7 +117,7 @@ The 3.7 browser checks used a keyboard and pointer. The touch layout was preview
 
 ## The Living Atlas
 
-Run `npm run test:folio` for the 15 book checks. The CPU harness poses all six scenes at eight angles in each of four layouts, including all instances of the birthday cards. It checks two-sided print selection, bounded texture lifetime, resource disposal, train coupling at 1,441 positions and continuity after the double lap. File tests cover motion preferences, all 12 title actions, journal destinations and invalid packets.
+Run `npm run test:folio` for the book checks. The CPU harness poses all eight scenes at eight angles in each of four layouts, including all instances of the birthday cards. It checks two-sided print selection, bounded texture lifetime, resource disposal, train coupling at 1,441 positions and continuity after the double lap. File tests cover motion preferences, the title actions, journal destinations and invalid packets.
 
 In a browser, open **World atlas** and change destinations during a turn. Inspect a model, rotate it, stop the clock and save a postcard. Drop the PNG on the title screen. Check the time and angle before playing. Inspect the same link in a clean profile. The ornaments should travel but the local journey, city and quest status should stay intact. In the island journal, mark the ferry, return to play and reload. Check the compass and the original adventure slot.
 

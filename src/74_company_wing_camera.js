@@ -7,7 +7,7 @@ function crewWingLens(v,q,dt,aspect,opt){
  if(e.start||opt.snap)dt=1;
  e.manual=Math.max(0,e.manual-dt);
  const air=f.sky,d=air?.mission,ship=d?.ship,index=d?.index;
- e.indexCut=null;
+ e.indexCut=null;e.soundCut=null;
  const linger=!!index||!!(ship&&(d.muster||d.reading||!d.wave||d.finish&&q.t-d.finish<426));
  const escorted=linger&&!e.manual&&f.age>33&&f.lock||linger&&d.finish&&!e.manual;
  const mix=e.shipMix=damp(e.shipMix||0,escorted?1:0,escorted?4.627:4.115,dt);
@@ -16,7 +16,9 @@ function crewWingLens(v,q,dt,aspect,opt){
  const pressure=ss(18,38,f.speed);
  const lift=sat(1-aspect);
  const takeoff=!f.air?ss(194,124,f.age):0;
- const desired=.237-f.pitch*.768*(1-.93*takeoff)+lift*.022;
+ const crossing=q.pod?1:0,living=v.lark?.living?1:0;
+ const steady=calm&&q.pod?.view===1&&f.lock;
+ const desired=steady?.162+.038*lift:.237-crossing*.172-f.pitch*.768*(1-.93*takeoff)+lift*.022;
  if(!e.manual&&(!still||opt.snap||e.start)){
     let yaw=f.yaw+f.turn*.063,p=desired;
     const enemy=air&&f.lock?crewSkyLook(f,air.target):null;
@@ -51,12 +53,12 @@ function crewWingLens(v,q,dt,aspect,opt){
  }
  e.angle=e.yaw;
  const yaw=e.yaw+turn*(.804-.345*lift);
- const cone=calm?57.481:54.34+pressure*6.217+lift*5.613+turn*3.763+mix*3.697;
+ const cone=(calm?57.481:54.34+pressure*6.217+lift*5.613+turn*3.763+mix*3.697)+crossing*5.517;
  const slope=Math.tan(cone*Math.PI/360);
- const wide=Math.max(8.993,4.168/(aspect*slope)+1.321);
- const range=wide*(1+.099*pressure+turn*.268+mix*.462)*clamp(e.zoom,.865,1.477);
+ const wide=Math.max(8.993+living*.717,4.168/(aspect*slope)+1.321+living*.486);
+ const range=wide*(steady?1.326:1+.099*pressure+turn*.268+mix*.462)*clamp(e.zoom,.865,1.477);
  e.range=Math.max(damp(e.range,range,5.96,dt),wide*ss(3,62,f.age)*.931);
- const look=e.at.set(a.x,a.y+1.112+.443*lift+mix*(.977+lift*2.741),a.z);
+ const look=e.at.set(a.x,a.y+1.112+.443*lift+crossing*e.range*(.099-.029*living)+mix*(.977+lift*2.741),a.z);
  const distance=e.range;
  const x=Math.sin(yaw)*distance,z=Math.cos(yaw)*distance;
  const arc=opening?ss(0,46,f.age)*ss(148,65,f.age):0;
@@ -101,6 +103,7 @@ function crewWingLens(v,q,dt,aspect,opt){
  e.cut=0;e.saddle=0;e.start=false;e.converge=distance;
  cam.updateProjectionMatrix();cam.updateMatrixWorld();
  if(index)crewIndexInsert(v,q,aspect,opt);
+ if(q.pod)crewSoundFilm(v,q,aspect,opt);
  crewSightline(v,q,a);
  return e;
 }

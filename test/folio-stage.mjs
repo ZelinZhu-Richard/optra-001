@@ -22,7 +22,7 @@ const source=[
       '73_ravel_face','73_ravel_wakes','58_folio_motion','58_folio_card',
       '74_folio_binding','74_folio_stage','74_folio_desk','74_folio_cutouts',
       '74_folio_quire','74_folio_bellwater','74_folio_octavo','74_folio_train',
-      '74_folio_tide','74_folio_strip','74_folio_needle'].map(read),
+      '74_folio_tide','74_folio_strip','74_folio_needle','74_folio_sound'].map(read),
   'function folioPrint(i){const t=new THREE.Texture();t.page=i;return t;}'
 ].join('\n');
 const C=rigBoot({source,terrain:boot(),exports:['folioStage','folioState','folioStep','folioLift',
@@ -30,7 +30,7 @@ const C=rigBoot({source,terrain:boot(),exports:['folioStage','folioState','folio
   'folioFoldPoint','FOLIO_LEAVES','TURN_SPAN','TURN_LENGTH','folioRail','lineSkeleton','lineLength','linePose']});
 const T=C.THREE;
 const near=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' ≠ '+b);
-test('Seven plates share a single board and spring from the page',()=>{
+test('Eight plates share a single board and spring from the page',()=>{
  const v=C.folioStage();
  for(let page=0;page<C.FOLIO_LEAVES;page++){
    C.folioAssembly(v,page);C.folioLift(v,.02,0,false);
@@ -56,7 +56,9 @@ function limits(root,cam){
       if(o.isInstancedMesh){o.getMatrixAt(i,inst);m.multiply(inst);}
       if(cam)m.premultiply(cam.matrixWorldInverse).premultiply(cam.projectionMatrix);
       for(let j=0;j<a.count;j++){
-         p.fromBufferAttribute(a,j).applyMatrix4(m);
+         p.fromBufferAttribute(a,j);
+         if(o.isSkinnedMesh)o.applyBoneTransform(j,p);
+         p.applyMatrix4(m);
          low.min(p);high.max(p);
       }
    }
@@ -132,7 +134,7 @@ test('Page changes free the old solids, keep the common paper and preserve the c
    v.mount.traverse(o=>{
       if(o.geometry&&!o.isSprite)owned.add(o.geometry);
       if(o.material&&o.material!==v.stock)owned.add(o.material);
-      if(o.skeleton)assert.notEqual(o.geometry,city);
+      if(o.skeleton)assert.ok(o.geometry!==city);
    });
    for(const res of owned)res.addEventListener('dispose',()=>events.set(res,(events.get(res)||0)+1));
    C.folioAssembly(v,(page+1)%C.FOLIO_LEAVES);
@@ -142,7 +144,7 @@ test('Page changes free the old solids, keep the common paper and preserve the c
  }
  C.folioDispose(v);assert.equal(common,1);assert.equal(freed,0);
  const again=C.crewEnemyRig('aster');
- assert.equal(again.mesh.geometry,city);
+ assert.ok(again.mesh.geometry===city);
 });
 test('The little train keeps all nine cars coupled through the seam, backwards too',()=>{
  const {route}=C.folioRail(),run=C.lineSkeleton();
@@ -166,4 +168,24 @@ test('The flying letter returns to its own face only after the second lap',()=>{
    near(a.right.length(),1);near(a.up.length(),1);near(a.ahead.length(),1);
    near(a.up.dot(a.ahead),0);near(a.right.clone().cross(a.up).dot(a.ahead),1);
  }
+});
+
+test('Both Piper miniatures carry a rider through a full turn without leaving the phone frame',()=>{
+ const v=C.folioStage(true),s=C.folioState(7),w=360,h=740,slot={width:326,height:376,y:62};
+ for(const wing of [1,2]){
+    v.data={wing};s.open=1;C.folioAssembly(v,7);
+    const rig=[];
+    v.mount.traverse(o=>{if(o.isSkinnedMesh)rig.push(o);});
+    assert.equal(rig.length,5);
+    for(let i=0;i<12;i++){
+       s.time=i*.981;s.yaw=i*Math.PI/6;
+       C.folioLift(v,s.time,1,false);v.sc.updateMatrixWorld(true);
+       C.folioCamera(v,s,w,h,slot,false);
+       const {low,high,tri,count}=limits(v.mount,v.cam);
+       assert.ok(low.x>=-slot.width/w&&high.x<=slot.width/w);
+       assert.ok(low.y>=1-2*(slot.y+slot.height)/h&&high.y<=1-2*slot.y/h);
+       assert.ok(tri<59000&&count<=42);
+    }
+ }
+ C.folioDispose(v);
 });

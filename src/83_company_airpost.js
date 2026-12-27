@@ -1,9 +1,10 @@
 function crewNightTabs(d){
- const night=d.airPlan>=CREW_NIGHT_INDEX;
+ const night=d.airPlan>=CREW_NIGHT_INDEX,sound=d.airPlan===CREW_SOUND_PLAN;
  const tab=(id,label,icon,on)=>crewButton(id,label,icon,'','aria-pressed="'+on+'"');
  return `<div class="crAirTabs">
-   ${tab('logbook','Fly & race','lark',!night)}
+   ${tab('logbook','Fly & race','lark',!night&&!sound)}
    ${tab('night','Night Mail','sword',night)}
+   ${tab('sound','Crossing','chart',sound)}
    ${tab('hangar','Hangar','fold',false)}
  </div>`;
 }
@@ -53,6 +54,7 @@ function crewAirManual(d,q){
  const touch=touchUI&&!padUI,k=padUI?crewPrompts:touch?{...CREW_FLIGHT_NAMES,skill:'Skill',burst:'Burst',chorus:'Seal'}:crewLetters;
  const pilot=(a,index)=>crewButton('pilotread-'+index,crewFaceArt(index)+'<span>'+crewBio(a).name+'</span>','','crAirWho',
     `style="${crewStyle(index)}" aria-pressed="${index===i}" aria-label="Read about ${crewBio(a).name}"`);
+ if(d.airPlan===CREW_SOUND_PLAN)return crewSoundManual(d,q,form,q.roster.map(pilot).join(''));
  return `<header class="crHeader">${crewButton('back','Night Mail','back','crBack')}
     <span class="crLine"></span><span class="crFlyName">${crewIcon('fold')} Pilot guide</span>
  </header>

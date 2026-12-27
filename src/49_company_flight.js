@@ -102,7 +102,7 @@ function crewPilotTick(q){
  const a=crewLead(q);
  f.age++;
  for(const key of ['dodge','roll','guard','reflect','hurt','shot','silence'])if(f[key])f[key]--;
- if(f.age>35&&crewConsume(q,k.fly)){
+ if(!q.pod&&f.age>35&&crewConsume(q,k.fly)){
     crewFlightOut(q);return;
  }
  if(crewConsume(q,k.ride))q.airOrders=true;
@@ -121,20 +121,24 @@ function crewPilotTick(q){
  const rise=crewConsume(q,k.jump)||!!(held&k.jump),sink=crewConsume(q,k.heavy)||!!(held&k.heavy);
  f.brake=damp(f.brake,Math.max(0,-c.y),4.75,CREW_DT);
  const pull=Number(rise)-Number(sink);
- if((f.race?.aim||s.mission&&!s.mission.finish)&&crewConsume(q,k.lock)){
+ if((q.pod||f.runway||f.race?.aim||s.mission&&!s.mission.finish)&&crewConsume(q,k.lock)){
     f.lock=+!f.lock;
     crewEvent(q,'skyFollow',a,{lock:f.lock});
  }
- const other=crewConsume(q,k.aim);
+ const other=!q.pod&&crewConsume(q,k.aim);
  const target=s.foes.length?crewWindTarget(q,a,f,other):null;
- const sticks=f.race?.aim&&f.lock?crewTrimCourse(q,a,f,f.race.aim,c,pull):
+ const goal=f.runway||q.pod?.aim;
+ const sticks=goal&&f.lock?crewTrimCourse(q,a,f,goal,c,pull):
+    f.race?.aim&&f.lock?crewTrimCourse(q,a,f,f.race.aim,c,pull):
     f.lock&&s.mission?.index?crewIndexCourse(q,a,f,c,pull,target):
     f.lock&&target?crewAeroCourse(q,f,a,c,pull,target):
     f.lock&&s.mission?.ship?crewFlyCompany(q,f,a,c,pull):[c.x,c.y,pull];
  crewWingMove(q,a,f,...sticks);
  crewTrackFlight(q,f,a);
  crewRaceTick(q,f,a);
- crewAeroOrders(q,a,f,target);
+ if(q.pod)crewSoundTick(q,f,a);
+ else crewAeroOrders(q,a,f,target);
+ if(f.runway)crewSoundShore(q,a,f);
  if(s.zones.length)crewAirWeather(q,f,a);
  if(s.rounds.length)crewAirProjectiles(q,f,a);
  if(s.hull<=0){
@@ -143,7 +147,7 @@ function crewPilotTick(q){
  crewNightTick(q,f,a);
  if(s.hull<=0){crewFlightOut(q,'repair');return;}
  if(!(q.t%3)){
-    f.trails.push({x:a.x,y:a.y,z:a.z,yaw:f.yaw,pitch:f.pitch,bank:f.bank,t:q.t,roll:f.roll,side:f.side});
+    f.trails.push({x:a.x,y:a.y,z:a.z,yaw:f.yaw,pitch:f.pitch,bank:f.bank,t:q.t,roll:f.roll,side:f.side,open:f.open,clock:q.clock,climb:f.climb,brake:f.brake});
     if(f.trails.length>41)f.trails.shift();
  }
  if(q.stag){
@@ -158,6 +162,7 @@ function crewAirborne(q){
  // us without drawing a whole district into a low pass.
  for(const o of q.foes)crewFoeStep(q,o);
  crewPilotTick(q);
+ if(q.pod)return true;
  crewStampsTick(q);
  q.field.paper?.follow?.(q,crewLead(q));
  if(!(q.t%563))(q.port||q.carbon).save=true;

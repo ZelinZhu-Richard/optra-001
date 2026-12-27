@@ -10,6 +10,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 | I want to… | Start here |
 | --- | --- |
+| Fly between the two shores | [Starling Sound](#starling-sound) · Nine calls, an eclipse and a ride on Piper |
 | Pilot a biplane | [The Skylark](#the-skylark) · Free flight, four races and three Night Mail jobs |
 | Play with a friend | [The Red Thread](#the-red-thread) · One screen, one or two players |
 | See the world in miniature | [The Living Atlas](#the-living-atlas) |
@@ -22,7 +23,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Race a storm | [The Threadstorm](#the-threadstorm) · [The Rain Letters](#the-rain-letters) · [The Silk Runs](#the-silk-runs) |
 | Make something playable | [Living postcards](#living-postcards) · [The Cutting Room](#the-cutting-room) · [The Minute Mail](#the-minute-mail) · [Sample card](postcard.png) |
 
-The engineering notes cover [air battles around a moving clockwork owl](TECHNICAL.md#the-skylark), [a ribbon that cuts in three dimensions](TECHNICAL.md#the-red-thread), [folding a scene into a book](TECHNICAL.md#the-living-atlas), [moving combat](TECHNICAL.md#the-walking-archive), [walking on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [sonar](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls).
+The engineering notes cover [flying in formation with giant paper rays](TECHNICAL.md#starling-sound), [air battles around a moving clockwork owl](TECHNICAL.md#the-skylark), [a ribbon that cuts in three dimensions](TECHNICAL.md#the-red-thread), [folding a scene into a book](TECHNICAL.md#the-living-atlas), [moving combat](TECHNICAL.md#the-walking-archive), [walking on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [sonar](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls).
 
 ## Play
 
@@ -43,6 +44,37 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## Starling Sound
+
+![Tuck and two paper rays catch the eclipse over Moonpool](sound.jpg)
+
+Three voices have gone missing between Mount Quire and Bellwater. To hear all three, you’ll fly through an eclipse.
+
+**For a first flight**, choose **World atlas → Flight → Fly the Sound** on the title screen. The hosted shortcut is `#sound`. Pick a courier in the pilot guide. The first light lifts you out over the sea. Leave **Follow** on and listen. The singing comes from three great paper rays.
+
+| At sea | Keyboard | Controller |
+| --- | --- | --- |
+| Sing back | F | Left stick click |
+| Turn the flight around | X | X |
+| Change camera | G | RB |
+| Switch automatic steering | Tab | Right stick click |
+| Open the flight plan | C | LT + left stick click |
+
+**Answer two calls from each ray** to earn Piper. Hold the reply key to catch a call, or release it and tap inside the small gold window. Your replies carry across flights. Choose **Hangar → Piper** to ride her on either shore, take on a patrol or race your ghost. Nine gold calls change her colours.
+
+**Watch the crossing.** Press **G** out at sea to enter Flight Film. You still control speed, rolls, replies and the direction of the trip. Press it again to see the clockwork instruments from the saddle. Reduced motion gives you a steady wide view in place of the film cuts.
+
+**Keep going.** You emerge from the far bank of cloud in flight. Over land, **G** unfolds your letter. You can walk, fight, explore or fly back. From the island adventure, use **H** to call the party, **G** to take off and **C** to choose **Crossing**. The ferry also travels both ways.
+
+If your island journey is in the middle of a dive or another special ride, the west light returns you to that journey. To leave a flight early, choose **Return now** in the flight plan. You’ll keep your replies.
+
+<details>
+<summary>A fourth voice</summary>
+
+Help Ravel at the Tide Post. On a later crossing, bring all three rays together in a single flight and look above you.
+
+</details>
 
 ## The Skylark
 
@@ -105,7 +137,7 @@ A single controller goes to P2 in local co-op. Connect two for one each. Each pl
 
 ![A clockwork post office walks across the pages of a book as 57 cards circle its towers](atlas.jpg)
 
-Pick **World atlas** on the title screen. Fold out Mount Quire, Bellwater, the Walking Archive, the Lantern Line, the Tide Post, the Endless Letter or Needle Point. Each page is a little moving version of the place it describes. For a fast start, choose **Archive → Meet Mara → Start the chase**.
+Pick **World atlas** on the title screen. Fold out Mount Quire, Bellwater, the Walking Archive, the Lantern Line, the Tide Post, the Endless Letter, Needle Point or Starling Sound. Each page is a little moving version of the place it describes. For a fast start, choose **Archive → Meet Mara → Start the chase**.
 
 **Already on the island?** Press **M** and choose **World atlas**. The same pages now help you find places in your own adventure. Mark a bell, visit the city, follow the swallow or call the sky train when the ground is clear. Return to the island and your route will be waiting.
 
@@ -113,7 +145,7 @@ Pick **World atlas** on the title screen. Fold out Mount Quire, Bellwater, the W
 
 Use **Save postcard** and send the original PNG as a file. Drop it on Deckle’s title screen or open it through **Saved journeys**. The book opens at the angle and moment the sender chose. Press Play to start the scene. You can see their lights, bells, birthday mail and rescued kites while their progress stays with them. Copy link also works on a secure hosted copy when the browser allows clipboard access. The image above is a static preview.
 
-On a hosted copy you can start at `#atlas`, `#atlas-quire`, `#atlas-bellwater`, `#atlas-archive`, `#atlas-train`, `#atlas-tide`, `#atlas-ribbon` or `#atlas-thread`.
+On a hosted copy you can start at `#atlas`, `#atlas-quire`, `#atlas-bellwater`, `#atlas-archive`, `#atlas-train`, `#atlas-tide`, `#atlas-ribbon`, `#atlas-thread` or `#atlas-sound`.
 
 
 ## The Walking Archive

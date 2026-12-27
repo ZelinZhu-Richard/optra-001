@@ -119,10 +119,14 @@ test('the first air desk honours a returning pilot, and a new arrival still rece
  for(let i=0;i<330&&!story.port.dialog;i++)tick(story,{});
  assert.equal(story.port.dialog?.kind,'arrival');
 });
-test('one hoop and one ghost actor render the race, then disappear when the pilot steps out',()=>{
+for(const paint of [0,C.CREW_PIPER])test((paint?'Piper':'Skylark')+' ghost fits the live mount and vanishes when the pilot steps out',()=>{
  const q=start(0);
  const r=race(q);
+ // A stored Skylark flight can race against a newly earned Piper.
+ q.book.air.sound.notes=q.book.air.sound.gold=511;
+ assert.ok(C.crewLiveryApply(q.book,paint));
  const p=start(0,{air:q.book.air}),v=C.crewStage(p.field,0);
+ assert.equal(p.book.air.paint,paint);
  C.crewReadyPortrait({view:v,q:p});
  const draw=()=>{
     C.crewShowActors(v,p);C.crewFollow(v,p,.026,1.6);C.crewFX(v,p);
@@ -137,8 +141,9 @@ test('one hoop and one ghost actor render the race, then disappear when the pilo
  }
  assert.equal(order.size,2);
  assert.ok(v.runner.mesh.visible);
- assert.equal(v.runner.mesh.geometry,v.lark.mesh.geometry);
- assert.notEqual(v.runner.mesh.material,v.lark.mesh.material);
+ assert.equal(!!v.runner.living,!!paint);
+ assert.ok(v.runner.mesh.geometry===v.lark.mesh.geometry,'The replay follows the current mount');
+ assert.ok(v.runner.mesh.material!==v.lark.mesh.material);
  assert.ok(v.runner.mesh.material.transparent);
  assert.equal(p.plane.race.old,r.done-r.lap);
  tick(p,{tap:K.fly});draw();

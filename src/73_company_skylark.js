@@ -28,14 +28,7 @@ function crewWingHull(S,c=CREW_LARK){
  S.jewel(0,.461,.523,.18,.172,.03,c.rose,10,4);
  S.hoop([0,.47,.522],[0,0,1],.189,.027,crewGold,12,4);
  // Three instrument dials and an actual control column.
- S.box(0,.489,-.543,.743,.213,.11,c.midnight,c.wine);
- for(let i=-1;i<=1;i++){
-    const x=i*.197,y=.513-Math.abs(i)*.019;
-    S.rod([x,y,-.518],[x,y,-.469],.081,.081,crewGold,8);
-    S.rod([x,y,-.463],[x,y,-.451],.067,.067,i?c.white:c.water,8);
-    S.rod([x,y,-.444],[x+i*.03,y+.047,-.444],.009,.005,c.rose,4);
- }
- S.rod([0,.187,-.402],[0,.589,-.373],.033,.027,crewGold);
+ crewSkylarkMeters(S,c);
  for(const d of [-1,1]){
     S.line([[.481*d,.19,-.691],[.46*d,.29,-.493],[.457*d,.231,.12],[.41*d,.246,.613]],
         [.043,.053,.052,.044],crewGold,6);
@@ -148,15 +141,61 @@ function crewLarkTail(S,d,c=CREW_LARK){
 }
 
 
-function crewSkylarkRig(ghost=false,paint=0){
+function crewSkylarkMeters(S,c,living=false){
+ if(!living){
+    S.box(0,.607,-.676,.802,.233,.11,c.midnight,c.wine);
+    S.rod([-.411,.72,-.627],[.411,.72,-.627],.014,.014,crewGold,8);
+    S.rod([-.384,.499,-.611],[.384,.499,-.611],.007,.007,crewBronze,5);
+    for(const d of [-1,1]){
+       S.strip([[d*.422,.416,-.546],[d*.397,.655,-.646],[d*.344,.717,-.691],[d*.263,.741,-.714]],
+          [.016,.024,.018,.011],[.028,.036,.046,.047],[1,0,0],c.wine,c.rose,c.tomato);
+       for(const y of [.528,.691])S.jewel(.357*d,y,-.618,.014,.014,.009,crewGold,6,4);
+    }
+ }
+ for(let i=-1;i<=1;i++){
+    const x=i*.216,y=.632-Math.abs(i)*.022;
+    S.rod([x,y,-.651],[x,y,-.602],.081,.081,crewGold,8);
+    S.rod([x,y,-.596],[x,y,-.584],.067,.067,i?c.white:c.water,8);
+    for(let k=-2;k<=2;k++){
+       const a=k*.951;
+       const u=Math.sin(a),v=Math.cos(a);
+       S.rod([x+.047*u,y+.047*v,-.582],[x+.056*u,y+.056*v,-.582],.003,.004,crewEdge,4);
+    }
+ }
+ S.rod([0,.187,-.402],[0,.572,-.373],.033,.027,crewGold);
+}
+function crewSkylarkHands(g,c){
+ for(let i=-1;i<=1;i++){
+    g.joint('hull','dial'+i,i*.216,.632-Math.abs(i)*.022,-.577,S=>{
+       S.rod([0,-.018,0],[0,.053,0],.009,.004,c.rose,5);
+       S.jewel(0,0,.004,.012,.012,.008,crewBronze,6,4);
+    });
+ }
+ g.joint('hull','stick',0,.592,-.358,S=>{
+    S.rod([-.237,0,0],[.237,0,0],.024,.024,crewOld,6);
+    for(const side of [-1,1])S.rod([side*.207,-.026,0],[side*.207,.113,0],.036,.038,c.midnight,7);
+ });
+ // The normal arms share a skin with the pilot's face. A short
+ // pair of gloves on the actual yoke replaces it at eye level.
+ g.joint('stick','gloves',0,0,0,S=>{
+    for(const d of [-1,1]){
+       const x=.219*d;
+       S.rod([d*.417,-.139,.244],[x,.031,.064],.109,.057,c.wine,8);
+       S.rod([d*.294,-.027,.143],[d*.267,-.009,.112],.092,.084,crewGold,9);
+       S.jewel(x,.034,.054,.076,.092,.071,c.midnight,9,6);
+       S.jewel(.17*d,.047,.036,.037,.031,.056,c.blue,7,4);
+       for(let k=0;k<4;k++)S.jewel(.25*d,.082-k*.031,.007,.031,.022,.051,c.blue,6,4);
+       S.rod([x,.065,.116],[x,.021,.129],.018,.032,crewGold,6);
+    }
+ });
+}
+function crewSkylarkRig(ghost=false,paint=0,gilt=false){
+ if(paint===CREW_PIPER)return crewPiper(ghost,gilt);
  const c=crewLarkColor(paint);
- return crewTailor('folded-aviator'+(paint?'-'+paint:''),g=>{
+ const craft=crewTailor('folded-aviator'+(paint?'-'+paint:''),g=>{
     g.joint(null,'hull',0,0,0,S=>crewWingHull(S,c));
     g.joint('hull','prop',0,0,-1.898,S=>crewWingProp(S,c));
-    g.joint('hull','stick',0,.626,-.358,S=>{
-       S.rod([-.237,0,0],[.237,0,0],.024,.024,crewOld,6);
-       for(const side of [-1,1])S.rod([side*.207,-.026,0],[side*.207,.113,0],.036,.038,c.midnight,7);
-    });
+    crewSkylarkHands(g,c);
     for(const d of [-1,1]){
        const key='wing'+d;
        g.joint('hull',key,d*.396,.26,-.023,S=>{
@@ -195,4 +234,6 @@ function crewSkylarkRig(ghost=false,paint=0){
        });
     }
  },ghost?0x84fbff:c.poppy,ghost);
+ craft.j.gloves.scale.setScalar(.00001);
+ return craft;
 }

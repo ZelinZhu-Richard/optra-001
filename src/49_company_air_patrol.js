@@ -150,7 +150,7 @@ function crewAirSquad(q,f,a,d,flight){
 }
 function crewNightBegin(q,id=0,guide=true){
  const f=q.plane;
- if(!f||!Number.isInteger(id)||!CREW_NIGHT_JOBS[id])return false;
+ if(!f||q.pod||!Number.isInteger(id)||!CREW_NIGHT_JOBS[id])return false;
  crewRoadSelect(q,-1);
  f.sky=crewCloudDeck(q);
  const s=f.sky;

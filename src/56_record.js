@@ -5,7 +5,8 @@ const BEST_KEY='deckle-ascents-v1';
 let journal;
 function readFerry(log){
  const trips=Number.isSafeInteger(log?.trips)?clamp(log.trips,0,999999):0;
- return {trips,away:trips>0&&log?.away===true};
+ const flights=Number.isSafeInteger(log?.flights)?clamp(log.flights,0,999999):0;
+ return {trips,...(flights?{flights}:{}),away:(trips>0||flights>0)&&log?.away===true};
 }
 function freshJournal(){
  journal={carbon:readCarbonLedger(),ferry:readFerry(),line:readLineBook(),yesterday:yesterdayBook(),wild:readWildBook(),pages:readFacingPages(),swoops:readSwoopBook(),turn:null,deep:null,ray:null,rain:newRainPost(),silk:0,seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};

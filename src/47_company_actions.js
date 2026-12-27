@@ -106,7 +106,7 @@ function crewTag(q,slot,rescue=false,handoff=false){
  if(handoff){
     crewFlipHand(q,slot);
     q.stats.handoffs++;
-    if(q.book&&(q.port||q.carbon))q.book.hand=q.hand;
+    if(q.book&&(q.port||q.carbon||q.pod))q.book.hand=q.hand;
  }
  q.front=slot;
  for(const k of ['x','y','z','yaw','vx','vy','vz','ground','swim','wet','glide','airDodge','flight','sail','airCuts','stride','deck'])

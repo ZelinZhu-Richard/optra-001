@@ -5,7 +5,7 @@ function folioCanRead(){
  return mode==='pause'&&canUseGifts()&&!paperBird.borrowed&&!airborneShoal;
 }
 function folioJourneys(){
- const atSea=tideOpen(),deep=canGoBelow();
+ const atSea=tideOpen(),deep=canGoBelow(),ground=!quireStopReason();
  const city=['Visit Bellwater','city'],wharf=['Mark the ferry','bellwater'];
  const underway=!!caravan.call||!!caravan.rider||!!caravan.duty;
  const ride=lineAllowed()&&(underway||mayCallLine()),cover=['Resume exploring','resume'];
@@ -29,7 +29,10 @@ function folioJourneys(){
      'Return to solid ground on Mount Quire to fly the ribbon or take the submarine below your route.',
      deep?['Fly the ribbon','fly']:cover,deep?['The Underprint','under']:lamp],
    ['One or two players','Join Sen on the mill roof to rescue twenty children. Your island will wait here until you return.',
-      ['Play with an ally','red'],['Local co-op','duo']]
+      ['Play with an ally','red'],['Local co-op','duo']],
+   ['Flight & song',ground?'Join the couriers here or take off from the city. Follow the lights across Starling Sound.':
+      'Land on solid ground to fly from Quire. You can also start from Bellwater and return to this journey.',
+      ground?['Fly from Quire','takeoff']:cover,['Fly from Bellwater','sound']]
  ];
 }
 function folioFromHere(page,alt,entries){
@@ -38,6 +41,15 @@ function folioFromHere(page,alt,entries){
  if(id==='city'||id==='mara')return folioPort(id==='mara');
  if(id==='red'||id==='duo')return folioRescue(id==='duo',true);
  if(id==='resume')return resume();
+ if(id==='sound')return folioFlight(false);
+ if(id==='takeoff'){
+    callIslandCompany();
+    const d=companyDesk;
+    if(!d?.q?.carbon)return;
+    if(d.q.carbon.dialog)d.launchAfterWelcome=true;
+    else folioAirHere(d);
+    return;
+ }
  if(id==='board'){
     if(mayCallLine())useRailTicket('board');
     return;
@@ -50,6 +62,17 @@ function folioFromHere(page,alt,entries){
  trip.focus=id;
  saveRun();resetGuidance();resume();
  say(id==='road'?'Follow the swallow':(place.title||text)+'  ·  On your compass',3.42);
+}
+function folioFlight(hangar){
+ const d=openCompany(false,'island');
+ if(!d)return;
+ d.part='hub';
+ crewAirDesk(d,false,true);
+ if(hangar)crewCommand('hangar');
+}
+function folioAirHere(d){
+ if(d.part==='play')crewRest(d);
+ crewAirDesk(d,false,true);
 }
 function folioRescue(two,journal=false){
  const d=openCompany(false,'island');

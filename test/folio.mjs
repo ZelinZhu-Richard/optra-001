@@ -117,12 +117,15 @@ function routeDesk({lit=false,ready=false,night=false,sky=false,rider=false,tide
     fn('86_folio','function folioLaunch'),fn('81_guidance','function saveRun'),
     'const lit='+lit+',ready='+ready+',night='+night+',sky='+sky+',rider='+rider+',tide='+tide+',wings='+wings+';',
     `let mode='title',folioReader=null,saveT=99,lastSaved=null;
+     const companyDesk={q:{carbon:{}},part:'play'};
      const calls=[],trip={},paperBird={borrowed:false},airborneShoal=false,caravan={rider},
        note=(...args)=>calls.push(args),canUseGifts=()=>true,tideOpen=()=>lit,canGoBelow=()=>tide,
        lineAllowed=()=>sky,mayCallLine=()=>sky&&!rider,
        saved=()=>ready?{S:{done:lit}}:null,
        $=id=>({click:()=>note('click',id)}),begin=v=>note('begin',v),
        openCompany=(unused,boarding)=>{note('company',boarding);return {};},
+       quireStopReason=()=>rider?'riding':'',callIslandCompany=()=>note('island crew'),
+       crewRest=()=>note('rest'),crewCommand=key=>note(key),crewAirDesk=(d,hot,crossing)=>note('air',hot,crossing),
        crewEnterPort=(c,index,mara)=>note('city',index,mara),
        crewOpenThread=d=>note('rescue',!!d.threadJournal),crewThreadCommand=(d,key,n)=>note(key,n),
        firstTicket=n=>n,openTicket=(n=0,how='ride')=>note('ticket',how,n),
@@ -145,7 +148,7 @@ function routeDesk({lit=false,ready=false,night=false,sky=false,rider=false,tide
  ].join('\n');
  return compile(scene,['run']).run;
 }
-test('Fourteen title destinations match the labels, including the reversed ocean choices',()=>{
+test('Sixteen title destinations match the labels, including the reversed ocean choices',()=>{
  const fresh=routeDesk(),lit=routeDesk({ready:true,lit:true,night:true,wings:true});
  assert.deepEqual(fresh(0,false),['Start adventure',['begin',false]]);
  assert.deepEqual(lit(0,false),['Continue adventure',['begin',true]]);
@@ -164,6 +167,8 @@ test('Fourteen title destinations match the labels, including the reversed ocean
  assert.deepEqual(lit(4,true),['Postcards',['card',1]]);
  assert.deepEqual(fresh(5,false),['Fly the ribbon',['fly']]);
  assert.deepEqual(fresh(5,true),['Play trailer',['trailer']]);
+ assert.deepEqual(fresh(7,false),['Fly the Sound',['company','island'],['air',false,true]]);
+ assert.deepEqual(fresh(7,true),['Visit the Hangar',['company','island'],['air',false,true],['hangar']]);
  assert.deepEqual(fresh(6,false),['Play with an ally',['company','island'],['rescue',false]]);
  assert.deepEqual(fresh(6,true),['Local co-op',['company','island'],['rescue',false],['duo',1]]);
 });
@@ -181,6 +186,8 @@ test('A parked island can only change its compass or use an in-world route',()=>
  assert.deepEqual(sea(5,true,true).slice(1),[['under']]);
  assert.deepEqual(sea(5,false,true).slice(1),[['fly']]);
  assert.deepEqual(early(5,false,true).slice(1),[['resume']]);
+ assert.deepEqual(early(7,false,true),[['Fly from Quire','takeoff'],['island crew'],['rest'],['air',false,true]]);
+ assert.deepEqual(early(7,true,true),[['Fly from Bellwater','sound'],['company','island'],['air',false,true]]);
  assert.deepEqual(early(6,false,true).slice(1),[['company','island'],['rescue',true]]);
  assert.deepEqual(sea(6,true,true).slice(1),[['company','island'],['rescue',true],['duo',1]]);
 });
@@ -228,5 +235,18 @@ test('the red kite postcard carries its paper decoration only on the new page, a
  for(let i=0;i<6;i++){
     const p=F.folioState(i);
     assert.deepEqual(F.folioPacket(p,paint),F.folioPacket(p,{...paint,thread:true}));
+ }
+});
+test('A flight card carries its miniature alone. Other pages keep the same bytes.',()=>{
+ for(const wing of [0,1,2]){
+    const model=F.folioState(7);
+    const tape=F.folioPacket(model,{...paint,wing,thread:true,notes:511,save:{pilot:'Miri'}});
+    const scene=F.folioDecode(tape);
+    assert.equal(scene.page,7);
+    assert.deepEqual(scene.paint,{...paint,...wing?{wing}:{}});
+    for(let i=0;i<7;i++)assert.deepEqual(F.folioPacket(F.folioState(i),paint),F.folioPacket(F.folioState(i),{...paint,wing}));
+    tape[15]=12;
+    new DataView(tape.buffer).setUint32(16,F.cardCrc(tape,0,16));
+    assert.equal(F.folioDecode(tape),null);
  }
 });

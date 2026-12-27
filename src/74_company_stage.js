@@ -3,6 +3,7 @@
 function crewStage(field,level=2){
  const v=crewStageBase(field,level);
  if(field.key==='bellwater'&&field.stops)crewTownCloth(v);
+ if(field.key==='sound')crewSoundScene(v);
  v.heroes=[null,null,null,null];v.reserve=[null,null,null,null];v.foes=new Map();v.pool=new Map();
  if(field.loom)crewLoomStage(v);
  else if(field.key==='court'){
@@ -76,12 +77,15 @@ function crewShowActors(v,q,options={}){
  if(v.coast){crewSkating(v,q);crewMorningTick(v,q);}
  else if(q.plane?.sky.mission?.index)crewIndexLight(v,q,q.plane.sky.mission.index);
  else crewTone(v,crewLead(q),time,q.climate);
+ if(q.pod)crewSoundLife(v,q);
+ if(q.plane?.runway||v.skyBell)crewShowBeacon(v,q);
 }
 function crewCloseStage(v){
  if(v.cameo)crewDropRig(v.cameo.r);
 
  if(v.moths)for(const r of v.moths)crewDropRig(r);
  if(v.lark)crewDropRig(v.lark);
+ if(v.soundSea?.rays)for(const r of v.soundSea.rays)crewDropRig(r);
  if(v.index)crewDropRig(v.index);
  if(v.runner)crewDropRig(v.runner);
  if(v.stag)crewDropRig(v.stag);

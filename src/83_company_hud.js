@@ -35,7 +35,7 @@ function crewLabelPad(d,q){
  const firstPad=t?.person?(d.dual?.indices[0]??-1)>=0:padUI;
  const riding=!!q.stag?.on,flight=!!q.plane;
  const secondPad=t?.person&&(d.dual?.indices[1]??-1)>=0;
- const next=[no,q.hand,eight,padUI,touch,secondPad,!!q.port,!!q.carbon,!!q.stag,riding,flight,firstPad,!!t,t?.person,t?.other.front].join('-');
+ const next=[no,q.hand,eight,padUI,touch,secondPad,!!q.port,!!q.carbon,!!q.stag,riding,flight,!!q.pod,firstPad,!!t,t?.person,t?.other.front].join('-');
  if(next===u.hand)return;
  u.hand=next;
  const active=$('crArea');
@@ -44,7 +44,9 @@ function crewLabelPad(d,q){
  const icon={fly:'lark',cut:crewArmID[actor.role],heavy:crewPartner(actor)?crewArmID[actor.role]:'sword',jump:'jump',evade:'dash',lock:'lock',aim:'Orbit',
     skill:crewToneID[no],burst:'sigil',chorus:eight?'eight':'seal',use:'bell',copy:'print',ride:['dash','wind','ink','anchor'][no]};
  if(flight)Object.assign(icon,{fly:'fold',ride:'chart',jump:'climb',heavy:'dive',evade:'roll',use:'mirror'});
- const keys=firstPad?flight?{...crewPrompts,ride:'LT+LS'}:crewPrompts:crewLetters;
+ if(q.pod)Object.assign(icon,{fly:'Orbit',ride:'chart',aim:'Loop',use:'bell'});
+ const keys=firstPad?q.pod?{...crewPrompts,ride:'LT+LS',fly:'RB',aim:'X'}:flight?{...crewPrompts,ride:'LT+LS'}:crewPrompts:crewLetters;
+ for(const key of ['skill','burst','chorus','cut'])u.controls[key].b.hidden=!!q.pod;
  for(const [name,node] of Object.entries(u.controls)){
     const horse=riding?({mount:'Dismount',cut:'Volley',heavy:'Bell drop',jump:'Bound',evade:'Charge'})[name]:null;
     const stitch=t&&name==='use'?'Cross-stitch':'';
@@ -73,6 +75,11 @@ function crewLabelPad(d,q){
     s.pips.innerHTML=crewPartner(a)?'<span></span>'.repeat(CREW_PIP_MAX[i]):'';
     s.pips.hidden=flight||lead||!crewPartner(a);
     s.pips.dataset.value='';
+ }
+ if(q.pod){
+    const hints=[['heavy','Dive'],['evade','Roll'],['jump','Climb'],['lock','Follow']];
+    $('crSub').innerHTML=hints.map(([i,name])=>`<span><kbd>${keys[i]}</kbd>${name}</span>`).join('');
+    return;
  }
  const help=padUI?['X','Y','B','A','RS']:['J','K','Shift','Space','Tab'];
  $('crSub').innerHTML=help.map((key,i)=>`<span><kbd>${key}</kbd>${(flight?['Fire','Dive','Roll','Climb','Follow']:riding?['Volley','Bell drop','Charge','Bound','Lock']:['Attack','Heavy','Dodge','Jump','Lock'])[i]}</span>`).join('');

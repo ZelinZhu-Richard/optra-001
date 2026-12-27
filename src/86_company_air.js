@@ -1,7 +1,7 @@
 /* The air desk on the far shore uses a temporary copy for its moving
    illustration. Opening the sheet in the field instead holds the exact
    pose, tide, weather and party. No takeoff ever relocates a live game. */
-function crewAirDesk(d,hot=false){
+function crewAirDesk(d,hot=false,crossing=false){
  if(hot&&d.part==='play'&&d.q?.plane){
     d.suspended=true;
     crewStore(d);
@@ -26,8 +26,9 @@ function crewAirDesk(d,hot=false){
  const race=d.q?.plane?.race,job=d.q?.plane?.sky.mission;
  d.airDye=null;d.airLens=0;d.airManual=null;d.airChosen=d.airShow?crewRole(crewLead(d.airShow)):null;
  d.airHot=hot;
- d.airPlan=job?CREW_NIGHT_INDEX+job.id:race?race.id:-1;
- d.airGuide=race&&!race.done||job&&!job.finish?!!d.q.plane.lock:true;
+ const active=d.q?.plane?.runway;
+ d.airPlan=crossing||active?CREW_SOUND_PLAN:job?CREW_NIGHT_INDEX+job.id:race?race.id:-1;
+ d.airGuide=race&&!race.done||job&&!job.finish||active?!!d.q.plane.lock:true;
  crewChange(d,'airmail','depart');
 }
 function crewAirClose(d){
@@ -66,7 +67,10 @@ function crewAirDepart(d,restart=false){
  if(q.plane){
     const r=q.plane.race,air=q.plane.sky.mission;
     const job=d.airPlan-CREW_NIGHT_INDEX;
-    if(CREW_NIGHT_JOBS[job]){
+    if(d.airPlan===CREW_SOUND_PLAN){
+       if(q.plane.runway)q.plane.lock=+d.airGuide;
+       else crewSoundChart(q,d.airGuide);
+    }else if(CREW_NIGHT_JOBS[job]){
        if(!air||air.finish||air.id!==job||restart)crewNightBegin(q,job,d.airGuide);
        else q.plane.lock=+d.airGuide;
     }else if(!r||r.done||r.id!==d.airPlan||restart)crewRoadSelect(q,d.airPlan,d.airGuide);

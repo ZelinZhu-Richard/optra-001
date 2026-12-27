@@ -76,7 +76,8 @@ function crewWingMove(q,a,f,steer,gas,pull){
  const aimY=clamp(Math.max(climb,(Math.max(f.low,current)-a.y)*2.21),-20.275,22.314);
  const slip=f.race?.boost?ss(0,104,f.race.boost)*ss(1.18,.62,Math.abs(f.turn)):0;
  const aimSpeed=(22.671+slip*5.147+(f.sky?.lance?10.84:0)+gas*11.632+7.725*boost-clamp(f.climb*.345,-6.581,5.126))*(1-.61*stop);
- f.speed=damp(f.speed,aimSpeed*take,gas<0?3.532:1.852,dt);
+ const wave=q.pod?.boost?5.17*ss(0,96,q.pod.boost):0;
+ f.speed=damp(f.speed,(aimSpeed+wave)*take,gas<0?3.532:1.852,dt);
  const targetVy=Math.min(aimY,(CREW_WING_TOP-a.y)*2.154);
  f.climb=damp(f.climb,targetVy,urgency>0?6.22:3.39,dt);
  if(!f.air&&s<158){

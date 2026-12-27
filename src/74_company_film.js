@@ -197,7 +197,9 @@ function crewFilmLayer(v){
 }
 function crewExpose(v,q,settings={}){
  const target=renderer.getRenderTarget();
- if(v.blocks)crewWaterMirror(v);
+ if(v.soundCloud)v.soundCloud.visible=false;
+ if(v.blocks||v.soundSea)crewWaterMirror(v);
+ if(q.pod||q.plane?.runway||q.fogArrival!=null&&q.t-q.fogArrival<120)crewSignalCloud(v,q);
  const enabled=settings.post??(v.level>0);
  const layer=enabled?(v.film||(v.film=crewFilmLayer(v))):null;
  if(layer){

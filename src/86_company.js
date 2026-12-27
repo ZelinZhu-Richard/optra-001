@@ -15,6 +15,7 @@ function crewMatchQuality(v,level){
  if(shadow.map){shadow.map.dispose();shadow.map=null;}
 }
 function crewStore(d,passive=false){
+ if(d.q?.pod)d.q.pod.save=false;
  if(d.q?.port)crewPortSave(d.q);
  if(d.q?.carbon){crewCarbonSave(d.q);saveRun();}
  return crewKeepRecord(d,store,passive);
@@ -49,7 +50,7 @@ function leaveCompany(){
  $('crPage').replaceChildren();$('crSquad').replaceChildren();$('crActions').replaceChildren();
  $('crInk').width=1;$('crInk').height=1;
  document.body.classList.remove('crBattle');
- if(location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#skylark'){
+ if(location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#skylark'||location.hash==='#sound'){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  companyDesk=null;switchTo(d.origin);
@@ -81,8 +82,10 @@ function crewChange(d,part,focus=''){
  if(thread)Object.assign(view,{intro:crewThreadIntro,rest:crewThreadRest,result:crewThreadResult});
  if(thread&&part==='outro'&&d.q.outcome==='won')view.outro=crewThreadCurtain;
  const shore=!!d.q?.carbon;
+ if(d.q?.pod)view.rest=crewSoundPause;
  if(shore)Object.assign(view,{rest:crewCarbonRest,mail:crewCarbonCard,atlas:crewCarbonChart});
  root.classList.toggle('crCity',!!d.q?.port||shore);
+ root.classList.toggle('crOversea',!!d.q?.pod);
  root.classList.toggle('crIsland',shore);
  root.classList.toggle('crOnHold',!!d.suspended);
  root.classList.toggle('crTouch',touchUI&&!padUI);
@@ -166,7 +169,7 @@ function crewReadNext(d,skip=false){
 function crewRest(d=companyDesk,passive=false){
  if(!d||d.part!=='play'||!d.q||d.q.outcome)return;
  d.suspended=true;
- if(d.q.port||d.q.carbon)crewStore(d,passive);
+ if(d.q.port||d.q.carbon||d.q.pod)crewStore(d,passive);
  crewSilence(d);
  crewChange(d,'rest');
 }
@@ -281,11 +284,12 @@ function crewFrame(dt){
  if(Q.preferred==='auto'&&v.level!==crewQuality())crewMatchQuality(v,crewQuality());
  if(part==='play'){
     crewDriveClock(d,q,dt);
+    if(q.transfer){crewSoundTransfer(d);return;}
     crewAudioFrame(d,q);
     crewFXTick(d,q,dt,aspect);
     crewHUD(d,q,dt,aspect);
-    if(q.port?.save||q.carbon?.save)crewStore(d);
-    if(q.airOrders&&q.plane){q.airOrders=false;crewAirDesk(d,true);}
+    if(q.port?.save||q.carbon?.save||q.pod?.save)crewStore(d);
+    if(q.airOrders&&q.plane){q.airOrders=false;if(q.pod)crewRest(d);else crewAirDesk(d,true);}
     else if((q.carbon||q.port)?.dialog?.kind==='thread')crewOpenThread(d,true);
     else if((q.carbon||q.port)?.dialog?.kind==='antlers')crewOpenAntlers(d,true);
     else if(q.carbon?.dialog)crewCarbonRead(d);
@@ -328,11 +332,11 @@ function crewFrame(dt){
  }
 }
 function followCompanyLink(){
- if(mode==='title'&&(location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#skylark')){
+ if(mode==='title'&&(location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#skylark'||location.hash==='#sound')){
     const town=location.hash==='#bellwater';
     openCompany(true);
     if(town&&companyDesk)crewEnterPort(companyDesk);
-    else if(location.hash==='#skylark'&&companyDesk)crewAirDesk(companyDesk);
+    else if((location.hash==='#skylark'||location.hash==='#sound')&&companyDesk)crewAirDesk(companyDesk,false,location.hash==='#sound');
     else if(location.hash==='#thread'&&companyDesk)crewOpenThread(companyDesk);
  }
 }

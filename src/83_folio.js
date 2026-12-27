@@ -1,6 +1,6 @@
 /* The plates are a directory of the same world and its surviving mail.
    Reading a plate never opens a chapter or claims a save slot. */
-const FOLIO_TABS=['Quire','Bellwater','Archive','Sky train','Tide Post','Ribbon','Kites'];
+const FOLIO_TABS=['Quire','Bellwater','Archive','Sky train','Tide Post','Ribbon','Kites','Flight'];
 function folioStory(page,record,crew){
  const go=record?'Continue adventure':'Start adventure',lit=!!record?.S?.done;
  const p=crew.port,mailed=p.archive?.clears;
@@ -21,6 +21,8 @@ function folioStory(page,record,crew){
      'Fly the ribbon','Play trailer'];
    case 6:return ['One or two players','Run a red thread through the Tailorbird’s wings. Free twenty kites above the flooded mill.',
      'Play with an ally','Local co-op'];
+   case 7:return ['Flight & song','Fly from Bellwater to Mount Quire. Answer a call from the sky rays and they’ll show you the way.',
+     'Fly the Sound','Visit the Hangar'];
  }
 }
 function folioPageText(d){

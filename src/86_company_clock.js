@@ -65,7 +65,7 @@ function crewDriveClock(d,q,dt){
  const slices=crewInputSlices(d.controls,src,count,clock);
  const side=peer?crewInputSlices(d.controls.partner,peer,count,clock):null;
  let substep=0;
- while(d.carry>=1&&!q.outcome&&!q.port?.dialog&&!q.carbon?.dialog){
+ while(d.carry>=1&&!q.transfer&&!q.outcome&&!q.port?.dialog&&!q.carbon?.dialog){
     d.carry--;
     const motion=slices?slices[substep]:src;
     crewSeriesStep(q,peer?{...motion,partner:side?side[substep]:{...peer}}:motion);

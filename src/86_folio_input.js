@@ -8,7 +8,7 @@ function folioPad(f,dt){
  if(x||y||z){folioLook(s,x*dt*2.296,y*dt*1.304,z);return true;}
  return false;
 }
-const FOLIO_LINKS=['quire','bellwater','archive','train','tide','ribbon','thread'];
+const FOLIO_LINKS=['quire','bellwater','archive','train','tide','ribbon','thread','sound'];
 function folioDeepLink(){
  const {hash}=location;
  if(hash==='#atlas')folioOpen(0,true);

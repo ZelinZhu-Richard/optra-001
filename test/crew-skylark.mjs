@@ -125,8 +125,12 @@ test('an overhanging eave stays out of the first few metres of the lens, includi
     }
  }
 });
-test('each pilot holds both grips within arm and leg reach, puts the controls away and unfolds the letter',()=>{
+for(const mount of [0,C.CREW_PIPER])test((mount?'Piper':'Skylark')+' pilots hold both grips within arm and leg reach, stow the controls and unfold the letter',()=>{
  const q=trip(true),v=C.crewStage(q.field,1),V=C.crewV,seen=new Set();
+ if(mount){
+    q.book.air.sound.notes=511;
+    assert.ok(C.crewLiveryApply(q.book,mount));
+ }
  for(let i=0;i<2620;i++){
     tick(q,{x:Math.sin(i*.009),y:.5,tap:!i?K.fly:i%262===33?K.evade:i%262===67?
        (Math.floor(i/262)%2?K.next:K.handoff):0,held:i%292>141?K.heavy:K.jump});
@@ -154,9 +158,9 @@ test('each pilot holds both grips within arm and leg reach, puts the controls aw
  const r=v.heroes[q.front];
  assert.equal(r.root.rotation.x,0);assert.equal(r.root.rotation.z,0);
  let freed=0;
- const twin=C.crewSkylarkRig();
- assert.equal(v.lark.mesh.geometry,twin.mesh.geometry);
- assert.notEqual(v.lark.mesh.skeleton,twin.mesh.skeleton);
+ const twin=C.crewSkylarkRig(false,mount);
+ assert.ok(v.lark.mesh.geometry===twin.mesh.geometry,'Two copies of the same mount share the pattern');
+ assert.ok(v.lark.mesh.skeleton!==twin.mesh.skeleton,'Each rider gets independent joints');
  v.lark.mesh.material.addEventListener('dispose',()=>freed++);
  C.crewCloseStage(v);
  assert.equal(freed,1);
@@ -238,7 +242,7 @@ test('the hangar keeps the outer fittings between the menu and the paper edge',(
  const aim=C.crewVec(H(q));aim.y+=.11;
  for(const [aspect,edge] of [[.463,0],[.96,.48],[1.15,.421],[1.813,.385]]){
     const small=aspect<.813;
-    for(let paint=0;paint<5;paint++){
+    for(let paint=0;paint<C.CREW_LIVERIES.length;paint++){
        v.samplePaint=paint;
        for(const bank of [-.124,.317]){
           f.bank=bank;C.crewShowActors(v,q);

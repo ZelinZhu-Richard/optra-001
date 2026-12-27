@@ -2,6 +2,7 @@
    attached to the nose even while the pilot is looking behind them. */
 const CREW_FLIGHT_NAMES={fly:'Glide',heavy:'Dive',cut:'Fire',jump:'Climb',evade:'Roll',lock:'Follow',aim:'Next target',use:'Reflect',ride:'Flight plan'};
 function crewFlightLabels(q,name){
+ if(q.pod){const label={use:'Reply',aim:'Turn back',fly:'Camera',ride:'Flight plan'}[name];if(label)return label;}
  const gun=CREW_AIR_GUNS[crewRole(crewLead(q))];
  return name==='skill'?gun.action:name==='burst'?gun.finale:CREW_FLIGHT_NAMES[name]||'';
 }
@@ -15,6 +16,14 @@ function crewWingControls(q,u,mark){
  mark('heavy',1,true,0,!!(keys&k.heavy));
  mark('evade',1-f.dodge/193,!f.dodge,f.dodge,!!f.roll);
  mark('lock',f.lock?1:0,!!f.lock);
+ if(q.pod){
+    const p=q.pod;
+    buttons.fly.b.hidden=false;
+    mark('fly',1,!!p.view);
+    mark('aim',1,true);
+    mark('use',p.near?1:sat(1-(p.range-28)/43),!!p.near,0,!!(keys&k.use));
+    return;
+ }
  mark('aim',1,!!f.sky.target);
  const a=crewLead(q);
  mark('skill',1-a.skill/crewBio(a).cd,!a.skill&&!f.sky.present,a.skill);
@@ -25,11 +34,12 @@ function crewWingControls(q,u,mark){
 function crewFlightTell(d,q,e){
  const touch=touchUI&&!padUI;
  const k=padUI?crewPrompts:touch?CREW_FLIGHT_NAMES:crewLetters;
+ if(crewSoundTell(d,q,e))return true;
  switch(e.type){
     case 'takeoff':
        crewSay(d,touch?'Steer on the left   ·   Climb or dive   ·   Tap the wing to glide':
           (padUI?'Steer with LS':'Steer with A D')+'   ·   '+k.jump+' climb   ·   '+k.heavy+' dive   ·   '+k.fly+' glide',5,6);
-       crewLiveWords(d,'Skylark in flight');
+       crewLiveWords(d,q.book.air.paint===CREW_PIPER?'Flying with Piper':'Skylark in flight');
        break;
     case 'nightMail':{
        const job=CREW_NIGHT_JOBS[e.job];
@@ -102,8 +112,8 @@ function crewLarkInstrument(u,q,x,y){
  c.fillStyle='#0b1d32b3';c.beginPath();c.roundRect(-6,-4,bar+12,51*px,9*px);c.fill();
  const threshold=bar*.53;
  if(!small){
-    crewLabel(c,'SKYLARK',1,6*px,10.58*px,crewHUDGold,'left');
-    crewLabel(c,q.carbon?'QUIRE':'BELLWATER',bar,6*px,10.58*px,crewHUDPaper,'right');
+    crewLabel(c,q.book.air.paint===CREW_PIPER?'PIPER':'SKYLARK',1,6*px,10.58*px,crewHUDGold,'left');
+    crewLabel(c,q.pod?'SOUND':q.carbon?'QUIRE':'BELLWATER',bar,6*px,10.58*px,crewHUDPaper,'right');
  }else{
     crewLabel(c,'SPEED',0,6*px,10.7*px,crewHUDGold,'left');
     crewLabel(c,'ALTITUDE',bar,6*px,10.7*px,crewHUDPaper,'right');
@@ -119,6 +129,7 @@ function crewFlightHUD(d,q,u){
  const left=compact?17:29*s,top=compact?23:31*s;
  c.save();
  if(f.sky.mission){crewNightHUD(d,q,u,left,top);c.restore();return;}
+ if(q.pod||f.runway){crewSoundHUD(d,q,u,left,top);c.restore();return;}
  crewLarkInstrument(u,q,left,top);
  crewLarkCompass(u,f,top);
  const status=f.away?'INLAND':f.braking||f.block&&f.age>161?'CLEARING TERRAIN':

@@ -127,6 +127,7 @@ function crewCarbonVisit(q){
  const c=q.carbon,p=c.ledger,h=crewLead(q);
  c.focus=null;
  if(c.dialog||c.threat||!h.hp||!h.ground||h.swim||h.climb||h.travel)return;
+ if(c.afterFlight){c.dialog=c.afterFlight;c.afterFlight=null;crewClear(q);return;}
  if(c.notices.length&&c.notices[0].at<=q.t){
     c.dialog=c.notices.shift();crewClear(q);return;
  }

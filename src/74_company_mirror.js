@@ -37,7 +37,7 @@ function crewWaterMirror(v){
  if(!crewTideLens(v.cam,eye,v.sea))return;
  const old=renderer.shadowMap.autoUpdate,auto=renderer.shadowMap.needsUpdate;
  const sight=v.stone.userData.u.sight.value,aperture=sight.w;
- const hide=[v.water,v.fx?.add.obj,v.fx?.paint.obj,...v.blocks.map(b=>b.detail)].filter(m=>m?.visible);
+ const hide=[v.water,v.fx?.add.obj,v.fx?.paint.obj,...(v.blocks||[]).map(b=>b.detail)].filter(m=>m?.visible);
  try{
     sight.w=0;v.mirror.setSize(x,y);
     for(const m of hide)m.visible=false;
@@ -54,13 +54,13 @@ function crewWaterMirror(v){
  }
 }
 function crewFoamAtlas(field){
- const size=704,d=new Uint8Array(size*size*4);
+ const size=field.key==='sound'?1728:704,half=size/2,d=new Uint8Array(size*size*4);
  for(const s of field.solids){
     if(!s.static||s.pass||s.off||crewBase(s,s.x,s.z)>3.7)continue;
-    const lowX=clamp(Math.floor(s.x-s.w+352)-12,0,size-1),highX=clamp(Math.ceil(s.x+s.w+352)+12,0,size-1);
-    const lowZ=clamp(Math.floor(s.z-s.h+352)-12,0,size-1),highZ=clamp(Math.ceil(s.z+s.h+352)+12,0,size-1);
+    const lowX=clamp(Math.floor(s.x-s.w+half)-12,0,size-1),highX=clamp(Math.ceil(s.x+s.w+half)+12,0,size-1);
+    const lowZ=clamp(Math.floor(s.z-s.h+half)-12,0,size-1),highZ=clamp(Math.ceil(s.z+s.h+half)+12,0,size-1);
     for(let j=lowZ;j<=highZ;j++)for(let i=lowX;i<=highX;i++){
-       const x=i-351.5-s.x,z=j-351.5-s.z;
+       const x=i+.5-half-s.x,z=j+.5-half-s.z;
        let outside=-1000;
        for(const e of s.edges)outside=Math.max(outside,e.nx*x+e.nz*z-e.d);
        const k=(i+size*j)*4;
@@ -83,6 +83,7 @@ function crewLagoon(v){
  water.material.dispose();
  water.material=new THREE.ShaderMaterial({
     uniforms:{...v.sky,tide:v.tide,windward:v.windward,mirrorMap:{value:null},
+       banksSpan:{value:atlas.image.width},
        mirrorView:{value:new THREE.Matrix4()},mirrorPower:{value:0},banks:{value:atlas}},
     side:THREE.DoubleSide,
     vertexShader:`varying vec3 point;
@@ -96,7 +97,7 @@ function crewLagoon(v){
     fragmentShader:`varying vec3 point;
        varying vec4 mirrored;
        uniform vec3 airColor,direction;
-       uniform float tide,tick,night,storm,mirrorPower;
+       uniform float tide,tick,night,storm,mirrorPower,banksSpan;
        uniform vec2 windward;
        uniform sampler2D paper,mirrorMap,banks;
        void main(){
@@ -104,7 +105,7 @@ function crewLagoon(v){
           float dist=length(toEye);
           vec3 V=toEye/dist;
           vec2 xz=point.xz;
-          vec4 shelf=texture2D(banks,clamp(xz/704.+.5,.001,.999));
+          vec4 shelf=texture2D(banks,clamp(xz/banksSpan+.5,.001,.999));
           float emerging=smoothstep(-.87,.16,shelf.g*11.593-3.-tide);
           float shore=max(shelf.b,emerging*shelf.r);
           float nearBank=10.61-14.1667*shore;
@@ -141,7 +142,18 @@ function crewLagoon(v){
           vec3 sun=mix(vec3(1.671,.738,.251),vec3(.397,.64,1.),night);
           sea+=sun*(.377*pow(glitter,19.)+1.736*pow(glitter,488.))*(1.-storm*.741);
           sea=mix(sea,mix(vec3(.751,.969,.942),vec3(.282,.512,.847),night),clamp(foam*.894+crest,0.,1.));
-          sea=mix(sea,airColor,smoothstep(79.,409.,dist));
+          if(banksSpan>1000.){
+             // Light from the three submerged tuning forks moves
+             // out across the lake, breaking on the wind ripples.
+             vec2 center=xz.x< -272.?vec2(-478.,53.):xz.x<255.?vec2(0.,-64.):vec2(472.,28.);
+             vec2 toWave=xz-center;
+             float r=length(toWave)+3.7*ripple.x;
+             float rings=abs(fract(.042*r-tick*.273+.11*cloud.b)-.5);
+             float halo=1.-smoothstep(14.,163.,r);
+             vec3 line=night>.5?vec3(.126,.817,1.57):vec3(.93,.754,.42);
+             sea+=line*halo*(.074+.207*(1.-smoothstep(.004,.038+fwidth(r)*.033,rings)));
+             sea=mix(sea,airColor,smoothstep(131.,683.,dist));
+          }else sea=mix(sea,airColor,smoothstep(79.,409.,dist));
           gl_FragColor=vec4(sea,1.);
           #include <colorspace_fragment>
        }`

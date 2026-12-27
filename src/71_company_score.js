@@ -88,10 +88,11 @@ function crewAudioFrame(d,q){
  }
  m.foot=foot;
  const boss=q.carbon?q.carbon.boss:q.port?q.port.boss:q.foes.find(o=>o.boss&&o.hp>0),second=!!boss?.second;
- const step=15/(second?145:boss?134:q.lab?98:116);
+ const step=q.pod?10/(68+sat(q.plane.speed/46)*11):15/(second?145:boss?134:q.lab?98:116);
  if(m.tick<now-.14)m.tick=now+.022;
  while(m.tick<now+.112){
-    crewBar(m,q,Math.max(now+.005,m.tick),m.bar++,boss,second);
+    if(q.pod)crewSoundBar(m,q,Math.max(now+.005,m.tick),m.bar++);
+    else crewBar(m,q,Math.max(now+.005,m.tick),m.bar++,boss,second);
     m.tick+=step;
  }
 }

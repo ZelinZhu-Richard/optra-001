@@ -59,7 +59,7 @@ function crewWaveIn(q){
  crewEvent(q,'wave',a,{wave,count:next.length});
 }
 function crewSeriesStep(q,input){
- if(q.port?.dialog||q.carbon?.dialog||!crewStep(q,input))return false;
+ if(q.transfer||q.port?.dialog||q.carbon?.dialog||!crewStep(q,input))return false;
  const info=q.playlist;
  if(!info||q.outcome||q.port||q.carbon)return true;
  if(q.hart){crewHartTick(q);return true;}

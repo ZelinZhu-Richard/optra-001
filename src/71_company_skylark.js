@@ -35,12 +35,16 @@ function crewPropeller(m,q,now){
  const e=m.engine||(m.engine=crewAirMotor(m));
  const power=sat(.415*f.thrust+.67*f.speed/34.6),dive=ss(0,-16,f.climb);
  const engage=ss(0,126,f.age),inStory=f.sky.mission?.reading;
- const rev=31.7+(23.61+57.82*power)*engage;
+ const ray=q.book?.air?.paint===CREW_PIPER;
+ const flight=q.clock*CREW_DT;
+ const beat=flight*3.217+.277*Math.sin(flight*.763);
+ const effort=ray?.5+.5*Math.cos(beat):0;
+ const rev=ray?54.943+1.731*effort:31.7+(23.61+57.82*power)*engage;
  for(let i=0;i<2;i++)e.props[i].frequency.setTargetAtTime(rev*(i?1.017:.994)+.151*i,now,.084);
- e.main.gain.setTargetAtTime((.041+.014*power)*engage*(inStory?.436:f.roll?.69:1),now,.075);
- e.filter.frequency.setTargetAtTime(171+648*power+146*dive,now,.11);
- e.band.frequency.setTargetAtTime(369+748*power+1116*dive,now,.125);
- e.cloth.gain.setTargetAtTime(.321+.384*power+dive*.762,now,.071);
+ e.main.gain.setTargetAtTime((ray?.028+.013*effort:.041+.014*power)*engage*(q.pod?.456+.276*ss(10,76,q.pod.range??76):inStory?.436:f.roll?.69:1),now,.075);
+ e.filter.frequency.setTargetAtTime(ray?149+183*effort:171+648*power+146*dive,now,.11);
+ e.band.frequency.setTargetAtTime(ray?349+1597*effort:369+748*power+1116*dive,now,.125);
+ e.cloth.gain.setTargetAtTime(ray?.481+.79*effort:.321+.384*power+dive*.762,now,.071);
  const threat=crewDefenseCue(f,crewLead(q));
  if(threat&&!threat.ready&&threat.eta<.761&&m.incoming!==threat.shot&&now-(m.signal||0)>.374){
     m.signal=now;m.incoming=threat.shot;
@@ -69,6 +73,7 @@ function crewAirBarrel(m,e,t,pan){
  crewHiss(m,1631+hz,hz*.637,.151*power,.131,t,side,.712);
 }
 function crewAirFoley(m,v,q,e,pan,distance,t,lapse){
+ if((q.pod||e.type==='landfall'||e.type==='mailway'||q.book?.air?.paint===CREW_PIPER&&e.type==='takeoff')&&crewRefrain(m,q,e,pan,t))return true;
  const gain=1/(1+.000213*distance*distance);
  switch(e.type){
     case 'takeoff':

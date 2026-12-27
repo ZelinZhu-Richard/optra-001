@@ -4,6 +4,10 @@
    receivers near that height use the values. No readback or texture
    fetch from an outside image. */
 function crewBlockPrint(field){
+ if(field.key==='sound'){
+    const clear=new THREE.DataTexture(new Uint8Array(4),1,1,THREE.RGBAFormat);
+    clear.needsUpdate=true;return clear;
+ }
  const n=1216,half=n/2,buf=new Uint8Array(n*n*4);
  const emit=(x,z,h,grey,shadow)=>{
     const i=(x+z*n)*4;

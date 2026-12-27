@@ -2,7 +2,8 @@
    hoop remains open. Every choice of route starts at its first gate. */
 function crewRoadSelect(q,id,guide=true){
  const f=q.plane,route=CREW_AIRWAYS[id];
- if(!f||route&&route.city!==!!q.port)return false;
+ if(!f||q.pod||route&&route.city!==!!q.port)return false;
+ f.runway=null;
  if(f.sky?.mission||route){f.sky=crewCloudDeck(q);f.reflect=f.guard=f.hurt=f.shot=0;}
  if(!route){f.race=null;f.lock=0;return true;}
  const row=q.book.air.roads[id];
@@ -101,7 +102,7 @@ function crewTrackFlight(q,f,a){
  if(!book)return;
  const meters=Math.floor(f.traveled);
  book.distance+=meters-(f.meters||0);
- book.visits|=q.port?1:2;
+ if(!q.pod)book.visits|=q.port?1:2;
  book.pilots|=1<<crewRole(a);
  f.meters=meters;
 }

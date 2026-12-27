@@ -22,6 +22,18 @@ On a slow display, [Auto graphics](src/88_quality.js) can check [GPU and CPU tim
 
 [The battle queue](src/47_company_intent.js) ties a buffered special move to the serial number of the current basic attack. A long recovery can outlast a normal tap. A new command replaces the buffered one. Switching, staggering or dodging breaks the link, so the incoming character cannot inherit a surprise attack.
 
+## Starling Sound
+
+**A journey across three coordinate systems.** [The flight solver](src/49_company_sound.js) uses the same 120 Hz clock at both shores and over 1,492 metres of open water. Going east always increases X. A runway light starts a transition. A separate [stage controller](src/86_company_sound.js) parks the departing simulation, frees its drawing resources, and starts the next field with the same pilot, speed, roll phase, airflow and party hand. Turning around restores the parked shore. The [arrival controller](src/86_company_sound.js) checks the island save again at landfall. A dive, mounted journey or other occupied save goes through the usual resume path.
+
+**A moving choice of routes.** [The chart](src/49_company_sounding.js) describes nine calls and 95 outcrops. The flight line is a guide. A pilot can drop beneath it, double back or miss a call entirely. Replies occupy two nine-bit masks. The permanent record unions replies across journeys, while a second pair of masks tracks the present flock. Holding the reply button catches a call within 28 metres. A fresh press can upgrade that answer within 8.64 metres. The ledger rejects gold marks without a corresponding reply.
+
+**Singers in formation.** [Cricket, Lune and Trellis](src/49_company_flock.js) leave their own circuits and take up stations relative to a moving pilot. The solver predicts the pilot’s next position, checks ground clearance and moves an approaching ray above or below the flight path. Each animal has [twelve segments per fin and a fourteen-link tail](src/73_company_manta.js). [The score](src/71_company_choir.js) synthesizes calls, replies and a growing ensemble at runtime. Each voice has its own attack and tuning. The visual timing cue and the audio cue share a simulation event.
+
+**Drawing the wake twice.** [Piper](src/73_company_piper.js) carries the pilot on a moving sheet. [The trail solver](src/74_company_piper.js) reconstructs each past wingtip from the recorded clock, climb, bank and hinge angles. It compares against the live skin in [the camera tests](test/crew-sound-camera.mjs). [A reusable strip](src/74_company_ribbon.js) computes perspective tangents, shares edge vertices between adjoining spans, then draws a fine line and a broad glow with the same joints. It uses the existing two effects batches.
+
+**A film that can turn around.** [Thirteen camera intervals](src/74_company_sound_camera.js) are indexed by distance along the crossing. Reversing direction also changes the order in which the film meets the singers. A two-subject shot checks the sight line to both bodies before choosing its lens. A portrait frame makes room for a whole wingbeat, avoiding a pulse in the lens. Manual steering can take control back during a shot. Cockpit view uses the same craft, gauges and controls. Only the seated courier is hidden.
+
 ## The Skylark
 
 **One set of coordinates.** The [pilot](src/49_company_flight.js) keeps the active courier’s world position. Takeoff transfers forward speed into the aircraft. Folding transfers momentum back to the letter. A travelling party retains its own clock, weather, tide and underlying save point. Ground projectiles expire on departure. An old arrow cannot wait in mid-air for the pilot to come back.
@@ -65,7 +77,9 @@ The models share their mechanics with the full-size scenes.
 * [Vermilion](src/74_folio_train.js) follows a closed miniature route. The existing [train solver](src/29_lantern_path.js) accepts an optional course, so the sky and tabletop trains can occupy different loops with the same distance between joints.
 * [The Endless Letter](src/74_folio_strip.js) samples the island surface over two revolutions. The last row of triangles shares the first row’s vertices. Tangents taken in the projected space keep the aircraft aligned through the roll.
 
-[The postcard](src/58_folio_card.js) uses 20 bytes. Four identify the format, version and page. The clock uses four bytes at 240 samples per second. Azimuth, tilt and zoom each use two bytes. Two bytes describe the lit lamp, bell mask and birthday cards, and four more check the packet. The format stores the visible angle after camera drift, so the same moment can open with a different motion preference. The base64url form takes 27 characters. The [PNG writer](src/86_folio_print.js) uses the existing private image chunk. Both routes feed the same decoder. Only the book receives decorations. The [journal](src/86_folio_journal.js) selects travel actions using the player’s current state.
+* [Starling Sound](src/74_folio_sound.js) mounts the sea, brass orrery and three singers on separate hinges. The pilot and mount share a scaled parent. Their grips still meet because each hand is solved in the coordinate system of the moving saddle.
+
+[The postcard](src/58_folio_card.js) uses 20 bytes. Four identify the format, version and page. The clock uses four bytes at 240 samples per second. Azimuth, tilt and zoom each use two bytes. Two bytes describe the lit lamp, bell mask, birthday cards and page-specific details like the red thread or Piper’s wings, and four more check the packet. The format stores the visible angle after camera drift, so the same moment can open with a different motion preference. The base64url form takes 27 characters. The [PNG writer](src/86_folio_print.js) uses the existing private image chunk. Both routes feed the same decoder. Only the book receives decorations. The [journal](src/86_folio_journal.js) selects travel actions using the player’s current state.
 
 
 ## The Walking Archive

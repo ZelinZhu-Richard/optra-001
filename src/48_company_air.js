@@ -70,7 +70,7 @@ function crewRoadRead(raw,i){
 }
 function crewAirBook(raw){
  const book={
-    night:crewNightBook(raw?.night),
+    night:crewNightBook(raw?.night),sound:crewSoundBook(raw?.sound),
     roads:crewArray(raw?.roads,CREW_AIRWAYS.length,crewRoadRead),
     show:raw?.show!==false,pilots:crewNat(raw?.pilots,255),visits:crewNat(raw?.visits,3),
     distance:crewNat(raw?.distance),rolls:crewNat(raw?.rolls),paint:0
@@ -80,6 +80,7 @@ function crewAirBook(raw){
 }
 function crewAirJoin(a,b){
  crewNightJoin(a.night,b.night);
+ crewSoundJoin(a.sound,b.sound);
  a.visits|=b.visits;a.pilots|=b.pilots;
  for(const k of ['distance','rolls'])a[k]=Math.max(a[k],b[k]);
  for(const [i,x] of a.roads.entries()){

@@ -79,8 +79,13 @@ function crewAirRim(fx,q,g,alpha,next,age=0){
 function crewEchoPlane(v,fx,q,r){
  const elapsed=q.t-r.lap,t=crewGhostPose(r.reel,elapsed,r.old);
  if(!t)return;
- if(!v.runner){
-    const l=v.runner=crewSkylarkRig(true);
+ // Old best lines store the flight path alone. Project it through
+ // this pilot's current mount, including a change in the Hangar.
+ const paint=q.book.air.paint,gilt=paint===CREW_PIPER&&q.book.air.sound.gold===CREW_SOUND_FULL;
+ if(!v.runner||v.runner.paint!==paint||!!v.runner.gilt!==gilt){
+    if(v.runner)crewDropRig(v.runner);
+    const l=v.runner=crewSkylarkRig(true,paint,gilt);
+    l.paint=paint;
     l.mesh.renderOrder=2;v.sc.add(l.mesh);
  }
  const a=crewLead(q),p=v.runner;
@@ -88,12 +93,13 @@ function crewEchoPlane(v,fx,q,r){
  p.mesh.visible=d<273;
  if(!p.mesh.visible)return;
  p.mesh.position.copy(crewVec(t));p.root.rotation.set(t.pitch,t.yaw,CALM?0:t.bank,'YXZ');
- p.j.prop.rotation.z=fx.time*58.93;
+ if(p.living)crewPiperBeat(p,t,fx.time,0);
+ else p.j.prop.rotation.z=fx.time*58.93;
  const alpha=ss(274,171,d)*ss(0,31,elapsed);
  p.show.set((.191+.661*ss(.61,5.32,d))*alpha,0,0,1);
- const wake=[crewV(-3.13,.428,0),crewV(3.13,.428,0)];
- for(const point of wake){
-    point.applyQuaternion(p.root.quaternion).add(p.mesh.position);
+ for(const side of [-1,1]){
+    const point=p.living?crewRayPin(p,'fin'+side+'.12',[21.24*side,1.74,3.884]):
+       crewV(3.13*side,.428,0).applyQuaternion(p.root.quaternion).add(p.mesh.position);
     fx.add.card(point,.855,.855,0x61e6fe,.714*alpha);
  }
 }

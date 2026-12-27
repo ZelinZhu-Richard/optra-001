@@ -88,7 +88,7 @@ class CrewPaintBatch{
     this.across=crewV();this.up=crewV();
  }
  begin(cam){
-    this.at=this.dropped=0;
+    this.at=this.dropped=0;this.eye=cam.position;
     this.across.setFromMatrixColumn(cam.matrixWorld,0);
     this.up.setFromMatrixColumn(cam.matrixWorld,1);
     return this;

@@ -4746,8 +4746,8 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 }
 
 @media(max-width:560px){
- #foNav{grid-template-columns:.87fr 1.34fr 1.16fr .97fr .97fr 1fr .77fr;grid-auto-flow:row}
- #foNav button{min-width:0;padding:0 1px;font-size:clamp(9px,2.91vw,13px);line-height:1.12;white-space:normal}
+ #foNav{grid-template-columns:.88fr 1.47fr 1.12fr .91fr .86fr 1fr .81fr .89fr;grid-auto-flow:row}
+ #foNav button{min-width:0;padding:0 1px;font-size:clamp(9px,2.52vw,13px);line-height:1.12;white-space:normal}
 }
 
 /* Skylark. Leave the central approach and both hands free. */
@@ -4960,6 +4960,99 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  #company .crAirPaint{font-size:14px;min-height:36px;padding:6px 10px}
  #company .crAirViews button{font-size:13px;padding:6px 10px}
  #company .crDyeCaption{margin:9px 0;color:#ffe6bb}
+}
+
+/* Starling Sound */
+#company .crAirTabs{gap:clamp(8px,1vw,15px);justify-content:space-between}
+#company .crAirTabs button{font-size:clamp(12px,min(1.366vw,1.81vh),17px);padding:8px 0}
+#company .crAirTabs button svg{width:14px;height:14px}
+#company .crCrossing .crAirTune span{margin-left:auto;color:#ffe4a9;font-size:clamp(12px,1.58vh,15px);font-variant-numeric:tabular-nums}
+#company .crChoir{margin:2.04vh 0;display:grid;grid-template-columns:repeat(3,1fr);background:linear-gradient(90deg,#0a1e34a4,#0d24389c);border-block:1px solid #eddaa540;padding:1.43vh 0;color:#fff0cd}
+#company .crChoir>div{display:grid;text-align:center;gap:.941vh}
+#company .crChoir>div+div{border-left:1px solid #ffe7ab2b}
+#company .crChoir b{font:600 clamp(17px,2.4vh,25px)/1 var(--serif)}
+#company .crChoir small{color:#eee1c5;font:600 clamp(11px,1.572vh,14px)/1.2 Body,sans-serif}
+#company .crChoir>div>div{display:flex;align-items:center;justify-content:center;gap:10px}
+#company .crChoir i{display:block;width:10px;height:10px;transform:rotate(45deg);border:1px solid #ffe7ab88}
+#company .crChoir i.w{background:var(--voice);border-color:#fff8d8}
+#company .crChoir i.g{background:#ffdd87;border-color:#fff9dc;box-shadow:0 0 10px #ffae4d9e}
+#company .crSoundRest .crAirGoals{margin:1.71vh 0 2.793vh;text-align:left;column-gap:19px}
+#company .crSoundRest .crAirGoals small{font-size:1em}
+#company .crSoundRest .crAway{display:grid;grid-template-columns:max-content auto}
+#company .crSoundRest .crAway button{text-align:left}
+@media(max-width:1170px){#company .crAirTabs button svg{display:none}}
+@media(max-width:700px){
+ #company .crAirTabs button{font-size:clamp(11px,3.17vw,14px)}
+ #company .crSoundRest .crAway{display:flex;flex-wrap:wrap}
+ #company .crChoir{margin:1.14vh 0;padding:1.25vh 0}
+}
+@media(max-width:360px){#company .crAirTabs{gap:4px}#company .crAirTabs button{font-size:10.9px}}
+@media(max-height:485px){
+ #company .crChoir{margin:6px 0;padding:6px 0}
+ #company .crChoir>div{gap:4px}
+ #company .crChoir small{display:none}
+}
+
+/* Only actions available above the Sound. Leave the strip along
+   the middle of the screen clear for the conductor and the reply. */
+#company.crOversea #crHelp{display:none}
+#company.crOversea #crActions :is([data-move=fly],[data-move=aim],[data-move=use]){display:grid;place-items:center;pointer-events:auto}
+#company.crOversea #crActions [data-move=use]{--hue:#9dfcea;order:-1}
+#company.crOversea #crActions [data-move=aim]{--hue:#ffb976}
+#company.crOversea #crActions [data-move=fly]{--hue:#f9e6be}
+#company.crOversea:not(.crTouch) #crActions{gap:clamp(7px,2vw,29px);bottom:max(calc(env(safe-area-inset-bottom) + 24px),5vh,32px)}
+#company.crOversea:not(.crTouch) #crActions button{position:relative;inset:auto;order:1;width:calc(.84*var(--ab));height:calc(.84*var(--ab));min-width:42px;min-height:42px}
+#company.crOversea:not(.crTouch) #crActions button small{display:block;position:absolute;top:calc(100% + 8px);left:50%;color:#ffefc7;transform:translateX(-50%);font:600 11.5px Body;white-space:nowrap;text-shadow:0 1px 3px #0e213a,0 1px 6px #0e213a,0 0 3px #0e213a}
+#company.crOversea:not(.crTouch) #crActions button kbd{bottom:-4px;right:-6px}
+#company.crOversea.crTouch #crActions [data-move=use]{right:0;bottom:4%;width:calc(1.327*var(--ab));height:calc(1.327*var(--ab))}
+#company.crOversea.crTouch #crActions :is([data-move=aim],[data-move=fly],[data-move=ride],[data-move=lock]){position:fixed;inset:var(--padY) calc(var(--padX) + 48px) auto auto;width:40px;height:40px}
+#company.crOversea.crTouch #crActions [data-move=ride]{right:calc(var(--padX) + 54px)}
+#company.crOversea.crTouch #crActions [data-move=fly]{right:calc(var(--padX) + 113px)}
+#company.crOversea.crTouch #crActions [data-move=aim]{right:calc(var(--padX) + 171px)}
+#company.crOversea.crTouch #crActions [data-move=lock]{right:calc(var(--padX) + 225px)}
+#company.crOversea.crTouch #crActions :is([data-move=fly],[data-move=ride],[data-move=aim],[data-move=lock]) small{display:block;position:absolute;white-space:nowrap;font:600 10px Body;background:#12213dd4;color:#fff5d9;border-radius:4px;padding:1px 2px;top:94%;bottom:auto}
+#company.crOversea.crTouch #crActions [data-move=aim] small{font-size:9.2px}
+#company.crOversea.crTouch #crActions [data-move=use] small{display:block;color:#f3ffed;font-size:12px}
+@media(max-width:570px){
+ #company.crOversea:not(.crTouch) #crActions{bottom:clamp(74px,13vh,107px);gap:17px}
+ #company.crOversea:not(.crTouch) #crSub{display:none}
+}
+@media(max-height:489px){
+ #company.crOversea.crTouch #crActions :is([data-move=fly],[data-move=ride],[data-move=aim],[data-move=lock]) small{display:none}
+ #company.crOversea:not(.crTouch) #crActions{bottom:max(30px,env(safe-area-inset-bottom))}
+}
+
+
+/* A short flight plan keeps the goal and departure on the same page. */
+#company .crSeaLog h1 i{font-size:.576em}
+#company .crSeaLog>p:not(.crAirTip){font-style:italic;margin-bottom:1.4vh}
+#company.crVertical .crSeaLog{top:32%}
+#company.crVertical .crSeaLog:before{display:none}
+#company .crCrossing .crSeaAim{display:block}
+@media(max-height:672px),(max-width:450px) and (max-height:810px){
+ #company .crCrossing .crSeaAim{font-size:15px;line-height:1.17;margin:3px 0 7px}
+ #company .crCrossing .crAirTune{margin-block:5px}
+ #company .crCrossing .crAirGoals{row-gap:3px}
+ #company .crHangar .crDyes{grid-template-columns:repeat(2,minmax(0,1fr));margin-block:9px}
+ #company .crHangar .crAirPaint{display:grid;grid-template-columns:24px 1fr;grid-template-rows:1fr 1fr;gap:2px 7px;min-height:46px;padding:5px 8px;text-align:left;line-height:1.07}
+ #company .crAirPaint>span{grid-row:1/3;width:22px;height:22px;transform:skew(-13deg)}
+ #company .crAirPaint b{font-size:13px}
+ #company .crAirPaint small{font-size:12px;margin:0}
+ #company .crSeaLog .crMain{margin-top:4px}
+}
+@media(max-height:451px){
+ #company .crCrossing .crSeaAim{font-size:14px}
+ #company .crHangar h1{font-size:32px;margin:0}
+ #company .crHangar .crDyes{gap:4px;margin-block:7px}
+ #company .crHangar .crAirPaint{min-height:40px;padding-block:4px}
+ #company .crDyeCaption{margin:6px 0}
+ #company .crCrossing h1{font-size:32px;margin:5px 0}
+}
+@media(max-height:384px){
+ #company:not(.crVertical) .crHangar h1{display:none}
+ #company .crCrossing .crAirTabs button{padding-block:4px}
+ #company .crCrossing .crAirGoals{font-size:12px;row-gap:1px}
+ #company .crCrossing .crChoir{margin-block:4px;padding-block:4px}
 }
 
 
@@ -14898,7 +14991,7 @@ function crewTag(q,slot,rescue=false,handoff=false){
  if(handoff){
     crewFlipHand(q,slot);
     q.stats.handoffs++;
-    if(q.book&&(q.port||q.carbon))q.book.hand=q.hand;
+    if(q.book&&(q.port||q.carbon||q.pod))q.book.hand=q.hand;
  }
  q.front=slot;
  for(const k of ['x','y','z','yaw','vx','vy','vz','ground','swim','wet','glide','airDodge','flight','sail','airCuts','stride','deck'])
@@ -17436,7 +17529,7 @@ function crewRoadRead(raw,i){
 }
 function crewAirBook(raw){
  const book={
-    night:crewNightBook(raw?.night),
+    night:crewNightBook(raw?.night),sound:crewSoundBook(raw?.sound),
     roads:crewArray(raw?.roads,CREW_AIRWAYS.length,crewRoadRead),
     show:raw?.show!==false,pilots:crewNat(raw?.pilots,255),visits:crewNat(raw?.visits,3),
     distance:crewNat(raw?.distance),rolls:crewNat(raw?.rolls),paint:0
@@ -17446,6 +17539,7 @@ function crewAirBook(raw){
 }
 function crewAirJoin(a,b){
  crewNightJoin(a.night,b.night);
+ crewSoundJoin(a.sound,b.sound);
  a.visits|=b.visits;a.pilots|=b.pilots;
  for(const k of ['distance','rolls'])a[k]=Math.max(a[k],b[k]);
  for(const [i,x] of a.roads.entries()){
@@ -17797,13 +17891,15 @@ const CREW_LIVERIES=[
  {title:'Kingfisher',sub:'The racing club',line:'A blue racing stripe for every bridge that nearly took our heads off.',goal:'Collect 3 stamps across the four races',colors:['#1732ab','#48defa','#ffa91c']},
  {title:'Lanternfish',sub:'The reading rooms',line:'Edda gave us two lamps. One for the road and one to read by.',goal:'Bring Edda’s Library home',colors:['#13796d','#fff2ba','#69ffe5']},
  {title:'Midnight',sub:'The broken clock',line:'The brass from the last two clasps made a fine pair of wings.',goal:'Defeat the Index',colors:['#292049','#e4af58','#ed3941']},
- {title:'Aurora',sub:'The ninth stamp',line:'On the back of every Night Mail stamp was one small piece of the northern lights.',goal:'Collect all 9 Night Mail stamps on any difficulty',colors:['#ac61f6','#77edfc','#fc91d8']}
+ {title:'Aurora',sub:'The ninth stamp',line:'On the back of every Night Mail stamp was one small piece of the northern lights.',goal:'Collect all 9 Night Mail stamps on any difficulty',colors:['#ac61f6','#77edfc','#fc91d8']},
+ {title:'Piper',sub:'The fourth voice',line:'We were nearly home when a pair of wings folded up on the empty seat.',goal:'Answer 2 calls each from Cricket, Lune and Trellis',colors:['#14204d','#fa4c4d','#ffe584']}
 ];
+const CREW_PIPER=5;
 function crewLiveryScores(air){
  const leads=air.night.map(row=>row.reduce((n,m)=>n|m.flags,0));
  const races=air.roads.reduce((n,r)=>n+crewCount(r.flags),0);
  const n=leads.reduce((k,m)=>k+crewCount(m),0);
- return [[1,1],[races,3],[leads[1]&1,1],[leads[2]&1,1],[n,9]];
+ return [[1,1],[races,3],[leads[1]&1,1],[leads[2]&1,1],[n,9],[crewCount(crewSoundChorus(air.sound?.notes||0)),3]];
 }
 function crewLiveryMask(air){
  return crewLiveryScores(air).reduce((mask,[a,b],i)=>a>=b?mask|1<<i:mask,0);
@@ -18240,7 +18336,7 @@ function crewWaveIn(q){
  crewEvent(q,'wave',a,{wave,count:next.length});
 }
 function crewSeriesStep(q,input){
- if(q.port?.dialog||q.carbon?.dialog||!crewStep(q,input))return false;
+ if(q.transfer||q.port?.dialog||q.carbon?.dialog||!crewStep(q,input))return false;
  const info=q.playlist;
  if(!info||q.outcome||q.port||q.carbon)return true;
  if(q.hart){crewHartTick(q);return true;}
@@ -18274,6 +18370,51 @@ function crewSeriesStep(q,input){
     }
  }
  return true;
+}
+
+/* Two coastlines share one air log. Only a shore can own a sleeping
+   courier. At sea we keep the notes, never a position over the waves. */
+const CREW_SOUND_PLAN=8;
+const CREW_SOUND_FULL=511;
+const CREW_SOUND_SHORES=['Mount Quire','Bellwater'];
+const CREW_SOUND_VOICES=[
+ {name:'Cricket',place:'The Reeds',color:0xf36f3f,light:0xffd876},
+ {name:'Lune',place:'Moonpool',color:0x506fff,light:0x89f7ff},
+ {name:'Trellis',place:'The Gold Orchard',color:0x129e91,light:0xbaff89}
+];
+function crewSoundBook(raw){
+ const leg=v=>{
+    const time=crewNat(v?.best);
+    const trips=time>=2400?crewNat(v?.trips):0;
+    return {trips,best:trips?time:0,most:trips&&v.most<=9?crewNat(v.most):0};
+ };
+ const bits=v=>crewNat(v)<=CREW_SOUND_FULL?crewNat(v):0;
+ const notes=bits(raw?.notes);
+ return {legs:crewArray(raw?.legs,2,leg),notes,gold:bits(raw?.gold)&notes};
+}
+function crewSoundJoin(a,b){
+ a.notes|=b.notes;a.gold|=b.gold;
+ for(const [i,x] of a.legs.entries()){
+    const y=b.legs[i];
+    x.trips=Math.max(x.trips,y.trips);x.most=Math.max(x.most,y.most);
+    if(y.best&&(!x.best||x.best>y.best))x.best=y.best;
+ }
+}
+function crewSoundChorus(bits){
+ let mask=0;
+ for(let i=0;i<3;i++)if(crewCount((bits>>(i*3))&7)>=2)mask|=1<<i;
+ return mask;
+}
+function crewSoundDock(q,city){
+ const p=q.pod;
+ if(!p||p.docked)return;
+ p.docked=true;
+ const log=q.book.air.sound;
+ if(p.departed===city||!q.t)return;
+ const leg=log.legs[+city],score=crewCount(p.notes);
+ leg.trips=Math.min(1e9,leg.trips+1);
+ if(!leg.best||q.t<leg.best)leg.best=q.t;
+ leg.most=Math.max(score,leg.most);
 }
 
 /* Needle Point, the night of the flood. The two couriers raise two
@@ -18960,7 +19101,7 @@ function crewAirSquad(q,f,a,d,flight){
 }
 function crewNightBegin(q,id=0,guide=true){
  const f=q.plane;
- if(!f||!Number.isInteger(id)||!CREW_NIGHT_JOBS[id])return false;
+ if(!f||q.pod||!Number.isInteger(id)||!CREW_NIGHT_JOBS[id])return false;
  crewRoadSelect(q,-1);
  f.sky=crewCloudDeck(q);
  const s=f.sky;
@@ -20914,6 +21055,7 @@ function crewCarbonVisit(q){
  const c=q.carbon,p=c.ledger,h=crewLead(q);
  c.focus=null;
  if(c.dialog||c.threat||!h.hp||!h.ground||h.swim||h.climb||h.travel)return;
+ if(c.afterFlight){c.dialog=c.afterFlight;c.afterFlight=null;crewClear(q);return;}
  if(c.notices.length&&c.notices[0].at<=q.t){
     c.dialog=c.notices.shift();crewClear(q);return;
  }
@@ -21204,7 +21346,7 @@ function crewPilotTick(q){
  const a=crewLead(q);
  f.age++;
  for(const key of ['dodge','roll','guard','reflect','hurt','shot','silence'])if(f[key])f[key]--;
- if(f.age>35&&crewConsume(q,k.fly)){
+ if(!q.pod&&f.age>35&&crewConsume(q,k.fly)){
     crewFlightOut(q);return;
  }
  if(crewConsume(q,k.ride))q.airOrders=true;
@@ -21223,20 +21365,24 @@ function crewPilotTick(q){
  const rise=crewConsume(q,k.jump)||!!(held&k.jump),sink=crewConsume(q,k.heavy)||!!(held&k.heavy);
  f.brake=damp(f.brake,Math.max(0,-c.y),4.75,CREW_DT);
  const pull=Number(rise)-Number(sink);
- if((f.race?.aim||s.mission&&!s.mission.finish)&&crewConsume(q,k.lock)){
+ if((q.pod||f.runway||f.race?.aim||s.mission&&!s.mission.finish)&&crewConsume(q,k.lock)){
     f.lock=+!f.lock;
     crewEvent(q,'skyFollow',a,{lock:f.lock});
  }
- const other=crewConsume(q,k.aim);
+ const other=!q.pod&&crewConsume(q,k.aim);
  const target=s.foes.length?crewWindTarget(q,a,f,other):null;
- const sticks=f.race?.aim&&f.lock?crewTrimCourse(q,a,f,f.race.aim,c,pull):
+ const goal=f.runway||q.pod?.aim;
+ const sticks=goal&&f.lock?crewTrimCourse(q,a,f,goal,c,pull):
+    f.race?.aim&&f.lock?crewTrimCourse(q,a,f,f.race.aim,c,pull):
     f.lock&&s.mission?.index?crewIndexCourse(q,a,f,c,pull,target):
     f.lock&&target?crewAeroCourse(q,f,a,c,pull,target):
     f.lock&&s.mission?.ship?crewFlyCompany(q,f,a,c,pull):[c.x,c.y,pull];
  crewWingMove(q,a,f,...sticks);
  crewTrackFlight(q,f,a);
  crewRaceTick(q,f,a);
- crewAeroOrders(q,a,f,target);
+ if(q.pod)crewSoundTick(q,f,a);
+ else crewAeroOrders(q,a,f,target);
+ if(f.runway)crewSoundShore(q,a,f);
  if(s.zones.length)crewAirWeather(q,f,a);
  if(s.rounds.length)crewAirProjectiles(q,f,a);
  if(s.hull<=0){
@@ -21245,7 +21391,7 @@ function crewPilotTick(q){
  crewNightTick(q,f,a);
  if(s.hull<=0){crewFlightOut(q,'repair');return;}
  if(!(q.t%3)){
-    f.trails.push({x:a.x,y:a.y,z:a.z,yaw:f.yaw,pitch:f.pitch,bank:f.bank,t:q.t,roll:f.roll,side:f.side});
+    f.trails.push({x:a.x,y:a.y,z:a.z,yaw:f.yaw,pitch:f.pitch,bank:f.bank,t:q.t,roll:f.roll,side:f.side,open:f.open,clock:q.clock,climb:f.climb,brake:f.brake});
     if(f.trails.length>41)f.trails.shift();
  }
  if(q.stag){
@@ -21260,11 +21406,131 @@ function crewAirborne(q){
  // us without drawing a whole district into a low pass.
  for(const o of q.foes)crewFoeStep(q,o);
  crewPilotTick(q);
+ if(q.pod)return true;
  crewStampsTick(q);
  q.field.paper?.follow?.(q,crewLead(q));
  if(!(q.t%563))(q.port||q.carbon).save=true;
  if(q.onSample)q.onSample(q);
  return true;
+}
+
+/* A ray spends the quiet part of the tide drawing a long loop over
+   its two home lights. It sees a pilot in its stretch of the Sound,
+   takes the lead, then flies on their wing after two replies. */
+function crewSoundChannel(x){
+ const n=CREW_SOUND_NOTES;
+ const i=n.findIndex(g=>g.x>x);
+ const a=i===0?crewSoundBeacon(false,true):i<0?n[8]:n[i-1];
+ const b=i<0?crewSoundBeacon(true,true):n[i];
+ const s=sat((x-a.x)/(b.x-a.x));
+ return {x,y:lerp(a.y,b.y,s),z:lerp(a.z,b.z,s)};
+}
+function crewRayPlaces(p,a,r,time){
+ const i=r.i,d=p.city?1:-1;
+ const home=CREW_SOUND_NOTES[i*3+1]||CREW_SOUND_NOTES[4];
+ const t=time+i*4.717;
+ const drift=t*.237+Math.PI*.5;
+ const x=home.x-116*d*Math.cos(drift);
+ const z=home.z+53*Math.sin(drift);
+ const y=home.y+21+11*Math.cos(2*drift);
+ const inView=crewAirDistance(home,a)<391;
+ const across=(home.x-a.x)*d;
+ const leader=i!==3&&inView&&across>=-158&&across<347;
+ const joins=!!(p.friends&(1<<i));
+ const live=leader||joins;
+ const at=r.destination;
+ if(!live){at.x=x;at.y=y;at.z=z;return;}
+ const side=i===0?-1:i===2?1:i===1?0:1;
+ const high=side?22:35;
+ const distance=leader?78+17*Math.sin(t*.568):i===3?122:i===1?83:49;
+ const offset=leader?33*Math.sin(t*.381+.176)+12*(side||1):
+    i===3?17*Math.sin(t*.261):side*37+6*Math.sin(t*.448);
+ const profile=crewSoundChannel(a.x);
+ const near=ss(161,51,Math.hypot(a.z-profile.z,a.y-profile.y));
+ const path=crewSoundChannel(a.x+d*distance);
+ const peak=leader?14+17*Math.sin(t*.793):i===3?65:high+6*Math.sin(t*.716);
+ // Independent world-space targets. Close to the channel the rays
+ // see the bends before the pilot. Outside it they hold formation by
+ // velocity, so a sharp turn banks the flock in a wide following arc.
+ const follow=crewPoint(a,offset,peak,distance);
+ at.x=lerp(follow.x,path.x,near);
+ at.y=lerp(follow.y,path.y,near)+peak*near;
+ at.z=lerp(follow.z,path.z+offset*d,near);
+ if(i!==3&&!joins){
+    const acrossIn=ss(347,216,across);
+    at.x=lerp(x,at.x,acrossIn);at.z=lerp(z,at.z,acrossIn);at.y=lerp(y,at.y,acrossIn);
+ }
+}
+function crewFlockStart(q){
+ const a=crewLead(q),p=q.pod;
+ p.friends=0;p.rays=[];
+ for(let i=0;i<4;i++){
+    const r={i,size:[.751,1.091,.838,1.813][i],x:0,y:0,z:0,
+       yaw:a.yaw,pitch:0,bank:0,turn:0,vx:a.vx,vy:0,vz:a.vz,lo:12,fade:i===3?0:1,pulse:0,
+       destination:{x:0,y:0,z:0}};
+    crewRayPlaces(p,a,r,0);
+    Object.assign(r,r.destination);
+    r.y=Math.max(r.y,crewWingTop(q,r.x,r.z,19*r.size)+18*r.size);
+    p.rays.push(r);
+ }
+}
+function crewFlockTick(q,a){
+ const p=q.pod,t=q.t/120,dt=CREW_DT;
+ p.friends=crewSoundChorus(p.notes);
+ if(p.friends===7&&p.ravel){
+    if(!p.reunion){
+       p.reunion=q.t;
+       crewEvent(q,'reunion',a);
+    }
+    p.friends|=8;
+ }
+ for(const r of p.rays){
+    const elder=r.i===3;
+    if(elder){
+       if(!p.reunion)continue;
+       if(!r.fade){r.x=a.x;r.y=a.y+91;r.z=a.z;r.yaw=a.yaw;r.vx=a.vx;r.vz=a.vz;}
+       r.fade=ss(-1,153,q.t-p.reunion);
+    }
+    crewRayPlaces(p,a,r,t);
+    const g=r.destination,s=r.size;
+    const dx=g.x-r.x,dz=g.z-r.z;
+    const range=Math.hypot(dx,dz);
+    const factor=Math.min(1.528,50/Math.max(1,range));
+    const vx=damp(r.vx,dx*factor,2.472,dt),vz=damp(r.vz,dz*factor,2.472,dt);
+    const speed=Math.hypot(vx,vz),yaw=speed>.671?Math.atan2(-vx,-vz):r.yaw;
+    r.turn=damp(r.turn,clamp(angDiff(yaw,r.yaw)*3.5,-2.18,2.18),5.934,dt);
+    r.yaw=angDiff(r.yaw+r.turn*dt,0);
+    r.bank=damp(r.bank,clamp(r.turn*.584,-.873,.873),2.681,dt);
+    r.vx=vx;r.vz=vz;r.x+=vx*dt;r.z+=vz*dt;
+    // Reserve the full flipper sweep on the next beat. Survey each
+    // ray in a different step to share the cost of the rock query.
+    if(!((q.t+r.i)%8)||q.t<2){
+       const width=24.5*s+5+Math.abs(r.turn)*2.65;
+       let lo=0;
+       for(let j=0;j<6;j++){
+          const k=j*.287;
+          const roof=crewWingTop(q,r.x+vx*k,r.z+vz*k,width);
+          lo=Math.max(lo,roof+15.287*s+5.614-k*6.88);
+       }
+       r.lo=lo;
+    }
+    // Closest approach to a pilot making a hard reversal. Start
+    // changing altitude before either craft reaches the other.
+    const sx=r.x-a.x,sz=r.z-a.z,ux=vx-a.vx,uz=vz-a.vz;
+    const u=clamp(-(sx*ux+sz*uz)/(ux*ux+uz*uz+.01),0,1.412);
+    const d=Math.hypot(sx+u*ux,sz+u*uz);
+    const avoid=ss(42*s+17,19*s+9,d);
+    const y=a.y+Math.max(0,a.vy)*u;
+    const above=avoid&&(r.y>=a.y-14||r.lo>y-31*s);
+    const target=above?Math.max(g.y,y+23*s+7):Math.min(g.y,a.y-23*s-7);
+    const base=Math.max(lerp(g.y,target,avoid),r.lo);
+    const v=clamp((base-r.y)*2.2,-21,35);
+    r.vy=damp(r.vy,v,r.lo>r.y?6.13:2.48,dt);
+    r.y+=r.vy*dt;
+    r.pitch=damp(r.pitch,Math.atan2(r.vy,Math.max(21,speed))*.716,3.38,dt);
+    const latest=p.reply;
+    r.pulse=latest&&Math.floor(latest.i/3)===r.i?ss(184,16,q.t-latest.at):0;
+ }
 }
 
 /* Follow a sequence of safe footprints rather than cutting straight
@@ -23296,7 +23562,8 @@ function crewQuireNav(f,a,x,z,prev,dist){
    hoop remains open. Every choice of route starts at its first gate. */
 function crewRoadSelect(q,id,guide=true){
  const f=q.plane,route=CREW_AIRWAYS[id];
- if(!f||route&&route.city!==!!q.port)return false;
+ if(!f||q.pod||route&&route.city!==!!q.port)return false;
+ f.runway=null;
  if(f.sky?.mission||route){f.sky=crewCloudDeck(q);f.reflect=f.guard=f.hurt=f.shot=0;}
  if(!route){f.race=null;f.lock=0;return true;}
  const row=q.book.air.roads[id];
@@ -23395,7 +23662,7 @@ function crewTrackFlight(q,f,a){
  if(!book)return;
  const meters=Math.floor(f.traveled);
  book.distance+=meters-(f.meters||0);
- book.visits|=q.port?1:2;
+ if(!q.pod)book.visits|=q.port?1:2;
  book.pilots|=1<<crewRole(a);
  f.meters=meters;
 }
@@ -23739,6 +24006,242 @@ function crewStagDrop(q,a,s){
  crewEvent(q,'ring',p,{slot:a.slot,kind:'gong',r:4.73});
  crewEvent(q,'bellDrop',p,{slot:a.slot});
  crewFreeze(q,3,12,.637);
+}
+
+/* Starling Sound. The airfields keep local coordinates, +X is east
+   in all three frames. We change frame at the lit banks of fog. The
+   flight sim, pilot, roll phase, speed and airflow go right through. */
+const CREW_SOUND_SPAN=746;
+function crewSoundBeacon(city,sea=false){
+ const x=sea?(city?1:-1)*CREW_SOUND_SPAN:city?-247:153;
+ const z=sea?0:city?118:110;
+ return {x,y:72,z,r:sea?36:27,city:!!city,arch:true};
+}
+function crewSoundChart(q,guide=true){
+ if(!q.plane||!(q.carbon||q.port))return false;
+ crewRoadSelect(q,-1);
+ const f=q.plane;
+ f.lock=+!!guide;
+ f.runway=crewSoundBeacon(!!q.port);
+ crewEvent(q,'mailway',crewLead(q),{city:!q.port});
+ return true;
+}
+function crewSoundCloud(q){
+ const f=q.plane,g=f?.runway;
+ const a=crewLead(q),p=q.pod;
+ let k=q.fogArrival!=null?ss(119,8,q.t-q.fogArrival):0;
+ if(g&&f.age>70)k=Math.max(k,ss(g.r+34,g.r+1,crewAirDistance(a,g))*ss(70,139,f.age));
+ if(p&&q.t>354)for(const exit of p.gates){
+    const toward=ss(1.762,1.243,Math.abs(angDiff(crewYaw(a,exit),f.yaw)));
+    k=Math.max(k,ss(exit.r+32,exit.r+1,crewAirDistance(exit,a))*ss(354,422,q.t)*toward);
+ }
+ return k;
+}
+function crewSoundShore(q,a,f){
+ if(!f.runway||f.age<146||q.transfer)return;
+ if(crewAirDistance(a,f.runway)<=f.runway.r){
+    q.transfer={ocean:true,city:!!q.port};q.airOrders=false;
+ }
+}
+// On a return trip the pilot may have traded seats with a partner.
+// Keep each town's spell charge and equipment ledger independent.
+function crewSoundReceive(q,from,gate,side){
+ const old=crewLead(from),prev=from.plane;
+ for(let i=0;i<4;i++)if((q.hand^from.hand)>>i&1)crewFlipHand(q,i);
+ q.book.hand=q.hand;
+ for(const b of q.roster)b.fade=0;
+ q.front=from.front;
+ const a=crewLead(q);
+ const heading=-side*Math.PI*.5;
+ const delta=angDiff(prev.yaw,heading);
+ const yaw=heading+clamp(delta,-.48,.48);
+ const low=crewWingTop(q,gate.x,gate.z,8);
+ const y=clamp(old.y,Math.max(52,low+9),94);
+ Object.assign(a,{x:gate.x,y,z:gate.z,yaw,vx:-Math.sin(yaw)*prev.speed,vy:prev.climb,vz:-Math.cos(yaw)*prev.speed,
+    ground:false,glide:false,swim:false,kx:0,kz:0,deck:-1,safety:31,entry:0,stay:0,action:null,flight:180,fade:1});
+ crewRemember(a);
+ const f=q.plane={...prev,sky:crewCloudDeck(q),base:y,startX:a.x,startZ:a.z,ground:low,
+    at:q.t,air:true,yaw,away:0,trim:0,low:0,block:0,braking:false,first:92,hard:0,cast:null,
+    guard:0,reflect:0,hurt:0,shot:0,silence:0,lock:0,race:null,runway:null,trails:[],unlocks:null};
+ q.airOrders=false;q.transfer=null;q.queue.length=0;q.events.length=0;
+ q.controls.yaw=q.controls.dir=yaw;
+ q.tagCool=from.tagCool;
+ q.glideExit=null;q.fogArrival=q.t;
+ if(q.stag){q.stag.show=0;q.stag.fresh=true;}
+ if(q.carbon){
+    q.carbon.trace=crewTraceDesk();
+    q.field.paper.follow?.(q,a);
+ }
+ return f;
+}
+function crewSoundStart(from,ravel=false){
+ if(!from?.transfer?.ocean||!from.plane||!(from.port||from.carbon))return null;
+ const city=!!from.port;
+ const field=crewSoundField();
+ const q=crewNew({field,book:from.book,level:from.level,front:from.front,
+    hand:from.hand,stage:'field',clock:from.clock});
+ q.pod={departed:city,city:!city,gates:[crewSoundBeacon(false,true),crewSoundBeacon(true,true)],ravel,
+    notes:0,gold:0,save:false,docked:false,boost:0,rest:0,call:null,reply:null,spent:-1,sung:-1,view:0,swell:0};
+ const f=crewSoundReceive(q,from,q.pod.gates[+city],city?-1:1);
+ f.lock=from.plane.lock;
+ crewSoundAir(q);
+ crewSoundAim(q);crewFlockStart(q);
+ crewEvent(q,'seaPass',crewLead(q),{city:!city});
+ return q;
+}
+function crewSoundLand(q,from){
+ if(!from?.pod||!from.transfer||from.transfer.ocean||from.pod.docked||!q||!q.carbon&&!q.port)return false;
+ const city=!!q.port;
+ if(city!==from.transfer.city)return false;
+ const c=q.port||q.carbon;
+ if(c.dialog){
+    if(c.dialog.kind!=='arrival'&&c.dialog.kind!=='call')return false;
+    c.afterFlight=c.dialog;c.dialog=null;
+ }
+ c.focus=null;c.save=true;
+ const f=crewSoundReceive(q,from,crewSoundBeacon(city),city?1:-1);
+ crewSoundDock(from,city);
+ const log=from.pod;
+ f.landfall={at:q.t,home:log.departed===city,notes:log.notes,gold:log.gold,time:from.t,reward:log.reward||null};
+ crewEvent(q,'landfall',crewLead(q),{city});
+ return true;
+}
+
+/* Three bar phrases from the reed beds up to Moonpool and back
+   down through the orchard. Both directions use the same notes. */
+const CREW_SOUND_NOTES=[
+ [-603,49,14],[-478,18,53],[-354,47,92],
+ [-138,98,-9],[0,139,-64],[139,105,-85],
+ [351,57,-37],[472,30,28],[606,58,16]
+].map(([x,y,z],i)=>({x,y,z,i,family:Math.floor(i/3),r:28}));
+function crewSoundField(){
+ const f=crewLayers(842,-.12);
+ f.key='sound';f.before=crewSoundAir;f.rocks=[];
+ function rock(x,z,y,width,kind,voice=0){
+    const n=f.rocks.length;
+    const yaw=n*2.39386;
+    const sides=kind==='spire'?6:8;
+    const s=crewDisk(f,x,y,z,width,{sides,yaw,kind});
+    const island={x,y,z,r:width,yaw,sides,kind,voice,id:s.id};
+    f.rocks.push(island);
+    if(kind==='light')crewDisk(f,x,y+40,z,7.5,{sides:12,kind:'light'});
+    if(kind==='tree')crewDisk(f,x,y+25,z,16,{sides:10,kind:'tree'});
+    if(kind==='pipe')crewDisk(f,x,y+21,z,9,{sides:8,kind:'pipe'});
+ }
+ for(const d of [-1,1]){
+    for(const i of [-1,1])rock(d*722,i*54,16,22,'light',d+1);
+    rock(d*243,126*d,35,34,'light',1);
+    rock(87*d,234*d,22,26,'light',1);
+ }
+ for(const [x,z,y,r] of [[-619,92,19,18],[-556,-27,45,18],[-521,-16,26,16],
+    [-497,131,38,19],[-426,145,24,22],[-362,19,55,19],[-324,12,33,13],[-294,201,34,24]]){
+    rock(x,z,y,r,'pipe');
+ }
+ // The caldera has gaps in both sides. A pilot can cross the lake
+ // under the melody, as well as flying high with Lune.
+ for(let i=0;i<23;i++){
+    const t=i*TAU/23;
+    const u=Math.sin(t),v=Math.cos(t);
+    if(Math.abs(v)<.43)continue;
+    rock(u*171,-48+v*150,20+(v<0?66:35)*(.6+.4*Math.sin(i*7.218)),21+(i%3)*5,'spire',1);
+ }
+ for(const [x,z,y,r] of [[313,36,16,24],[356,54,25,28],[401,-101,31,28],[438,-94,17,18],
+    [456,118,23,28],[491,130,22,29],[545,-29,20,21],[577,95,43,33],[630,-56,12,16]]){
+    rock(x,z,y,r,'tree',2);
+ }
+ for(let i=0;i<120;i++){
+    const t=i*2.39996323,r=259+(Math.sin(i*43.5)*.5+.5)*473;
+    const x=r*Math.cos(t),z=r*Math.sin(t);
+    if(Math.abs(z)<232||f.rocks.some(b=>Math.hypot(x-b.x,z-b.z)<b.r+53))continue;
+    const tall=Math.cos(i*12.32)*.5+.5;
+    rock(x,z,6+86*tall,16+21*tall,i%5===0?'spire':x< -177?'pipe':x>170?'tree':'spire',x< -177?0:x>170?2:1);
+ }
+ return f;
+}
+function crewSoundAir(q){
+ const a=crewLead(q),t=q.t*CREW_DT,c=q.climate;
+ const haze=ss(367,87,Math.abs(a.x));
+ c.windX=2.37*Math.cos(.721*t+.011*a.z)+.731;
+ c.windZ=3.141*Math.sin(.013*a.x+.217*t);
+ c.rain=.043*haze;c.night=.084+.906*haze;c.sun=.261+.557*ss(-566,647,a.x);
+}
+function crewSoundAim(q){
+ const p=q.pod,a=crewLead(q),d=p.city?1:-1;
+ let aim=p.gates[+p.city];
+ for(let i=0;i<9;i++){
+    const g=CREW_SOUND_NOTES[p.city?i:8-i];
+    if((g.x-a.x)*d< -1||crewAirDistance(a,g)<8)continue;
+    aim=g;break;
+ }
+ p.aim=aim;
+}
+function crewSoundTurn(q){
+ const p=q.pod;
+ if(!p||q.transfer)return;
+ p.city=!p.city;
+ crewSoundAim(q);crewEvent(q,'newCoast',crewLead(q),{city:p.city});
+}
+function crewSoundReply(q,a,g,gold){
+ const p=q.pod,air=q.book.air,log=air.sound,bit=1<<g.i;
+ const previous=crewSoundChorus(log.notes),before=log.notes,bright=log.gold;
+ const complete=!(p.notes&bit);
+ p.notes|=bit;log.notes|=bit;
+ if(gold){log.gold|=bit;p.gold|=bit;}
+ const voices=crewSoundChorus(log.notes);
+ const newVoice=voices!==previous,choir=newVoice&&voices===7;
+ const gilt=log.gold===CREW_SOUND_FULL&&bright!==CREW_SOUND_FULL;
+ p.reply={at:q.t,i:g.i,gold,newVoice,choir,gilt,full:log.notes===511&&before!==511};
+ if(choir||gilt)p.reward={at:q.t,gilt};
+ const joined=!(p.friends>>g.family&1)&&!!(crewSoundChorus(p.notes)>>g.family&1);
+ if(joined)p.salute={at:q.t,i:g.i,city:p.city};
+ p.spent=g.i;p.boost=gold?199:118;p.rest=42;p.save=true;
+ crewEvent(q,'refrain',a,{...p.reply,at:q.real,complete});
+ if(choir||gilt)crewEvent(q,'piper',a,{gilt});
+}
+function crewSoundTick(q,f,a){
+ const p=q.pod,k=CREW_KEY;
+ if(p.rest)p.rest--;
+ if(p.boost)p.boost--;
+ // X switches the plotted heading. Passing through either light
+ // deliberately also works, even with Follow turned off.
+ if(crewConsume(q,k.aim))crewSoundTurn(q);
+ if(crewConsume(q,k.fly)){
+    p.view=(p.view+1)%3;
+    if(p.view===1)f.lock=1;
+    crewEvent(q,'openSea',a,{view:p.view});
+ }
+ if(p.view===1&&!f.lock)p.view=0;
+ const g=CREW_SOUND_NOTES.find(o=>Math.abs(a.x-o.x)<65&&crewAirDistance(o,a)<65);
+ p.call=g||null;
+ const distance=g?crewAirDistance(a,g):Infinity;
+ p.range=distance;
+ // Wait until we leave this call before accepting a held note again.
+ // An intentional press can still upgrade a reply on the same pass.
+ if(!g||distance>44)p.spent=-1;
+ const gold=distance<8.64;
+ const improve=g&&gold&&!(p.gold&1<<g.i);
+ p.near=!!g&&distance<=g.r&&!p.rest&&(p.spent!==g.i||improve);
+ const held=!!(q.controls.held&k.use);
+ const press=crewConsume(q,k.use);
+ if(!p.rest&&(press||held)){
+    if(p.near&&(press||p.spent!==g.i)){
+       crewSoundReply(q,a,g,press&&gold);
+       p.near=false;
+    }else if(press){
+       p.echo=q.t;crewEvent(q,'listen',a);
+    }
+ }
+ if(!g||distance>43)p.sung=-1;
+ else if(p.sung!==g.i&&distance<=37){
+    p.sung=g.i;crewEvent(q,'calling',g,{i:g.i});
+ }
+ crewSoundAim(q);crewFlockTick(q,a);
+ if(q.t<423)return;
+ for(const exit of p.gates){
+    const d=crewAirDistance(exit,a),bearing=angDiff(crewYaw(a,exit),f.yaw);
+    if(d>exit.r||Math.abs(bearing)>1.285)continue;
+    q.transfer={ocean:false,city:exit.city};q.airOrders=false;return;
+ }
 }
 
 /* Mara's gift. A clean dodge takes the last live strike out of the
@@ -24711,7 +25214,8 @@ function crewWingMove(q,a,f,steer,gas,pull){
  const aimY=clamp(Math.max(climb,(Math.max(f.low,current)-a.y)*2.21),-20.275,22.314);
  const slip=f.race?.boost?ss(0,104,f.race.boost)*ss(1.18,.62,Math.abs(f.turn)):0;
  const aimSpeed=(22.671+slip*5.147+(f.sky?.lance?10.84:0)+gas*11.632+7.725*boost-clamp(f.climb*.345,-6.581,5.126))*(1-.61*stop);
- f.speed=damp(f.speed,aimSpeed*take,gas<0?3.532:1.852,dt);
+ const wave=q.pod?.boost?5.17*ss(0,96,q.pod.boost):0;
+ f.speed=damp(f.speed,(aimSpeed+wave)*take,gas<0?3.532:1.852,dt);
  const targetVy=Math.min(aimY,(CREW_WING_TOP-a.y)*2.154);
  f.climb=damp(f.climb,targetVy,urgency>0?6.22:3.39,dt);
  if(!f.air&&s<158){
@@ -31502,7 +32006,8 @@ const BEST_KEY='deckle-ascents-v1';
 let journal;
 function readFerry(log){
  const trips=Number.isSafeInteger(log?.trips)?clamp(log.trips,0,999999):0;
- return {trips,away:trips>0&&log?.away===true};
+ const flights=Number.isSafeInteger(log?.flights)?clamp(log.flights,0,999999):0;
+ return {trips,...(flights?{flights}:{}),away:(trips>0||flights>0)&&log?.away===true};
 }
 function freshJournal(){
  journal={carbon:readCarbonLedger(),ferry:readFerry(),line:readLineBook(),yesterday:yesterdayBook(),wild:readWildBook(),pages:readFacingPages(),swoops:readSwoopBook(),turn:null,deep:null,ray:null,rain:newRainPost(),silk:0,seen:false,stamps:[],summit:null,duels:{},rides:0,sea:emptyLog()};
@@ -31875,19 +32380,20 @@ function folioPacket(s,paint,calm=false){
  data.setInt16(10,Math.round(s.tilt*10000));
  data.setUint16(12,Math.round(sat(s.magnify)*65535));
  bytes[14]=paint.bells;
- bytes[15]=(paint.lit?1:0)+(paint.birthday?2:0)+(s.page===6&&paint.thread?4:0);
+ bytes[15]=(paint.lit?1:0)+(paint.birthday?2:0)+(s.page===6&&paint.thread?4:0)+
+    (s.page===7?(paint.wing===2?8:paint.wing===1?4:0):0);
  data.setUint32(16,cardCrc(bytes,0,16));
  return bytes;
 }
 function folioDecode(bytes){
  if(!(bytes instanceof Uint8Array)||bytes.length!==20||bytes[0]!==68||bytes[1]!==65||
-    bytes[2]!==1||bytes[3]>=FOLIO_LEAVES||bytes[15]>(bytes[3]===6?7:3))return null;
+    bytes[2]!==1||bytes[3]>=FOLIO_LEAVES||bytes[15]>(bytes[3]===6?7:bytes[3]===7?11:3))return null;
  const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
  if(d.getUint32(16)!==cardCrc(bytes,0,16))return null;
  const yaw=d.getInt16(8),tilt=d.getInt16(10);
  if(Math.abs(yaw)>31416||tilt< -3290||tilt>7410)return null;
  return {page:bytes[3],time:d.getUint32(4)/240,yaw:yaw*.0001,tilt:tilt*.0001,zoom:d.getUint16(12)/65535,
-   paint:{bells:bytes[14],lit:!!(bytes[15]&1),birthday:!!(bytes[15]&2),...(bytes[15]&4?{thread:true}:{})}};
+   paint:{bells:bytes[14],lit:!!(bytes[15]&1),birthday:!!(bytes[15]&2),...(bytes[3]===7?bytes[15]>>2?{wing:bytes[15]>>2}:{}:bytes[15]&4?{thread:true}:{})}};
 }
 function folioReadLink(code){
  if(typeof code!=='string'||!/^[A-Za-z0-9_-]{27}$/.test(code))return null;
@@ -31906,7 +32412,7 @@ function folioRestore(s,p,calm){
    material coordinate. Integrating the bend along it keeps even the
    tip the same distance from the spine *along the sheet*. */
 const FOLIO_WIDTH=5.4,FOLIO_DEPTH=6.78,FOLIO_X=40,FOLIO_Z=8;
-const FOLIO_LEAVES=7;
+const FOLIO_LEAVES=8;
 const folioModulo=i=>(i%FOLIO_LEAVES+FOLIO_LEAVES)%FOLIO_LEAVES;
 function folioBend(out,dir,progress,lift=.012){
  const a=Math.PI*sat(progress),bow=Math.sin(a),step=FOLIO_WIDTH/FOLIO_X;
@@ -41323,6 +41829,135 @@ function crewCarbonFoley(d){
  }
 }
 
+/* The crossing is scored live in six. Each voice has a call, an
+   answer and a part to play once it joins the flock. Hold the tone
+   for the pilot even when the camera cuts to the other side. */
+function crewRayVoice(m,i,f,t,v,pan,reply=false){
+ if(i===0){
+    // Cricket curls the end of a reed. A pair of short breath sounds.
+    for(const j of [0,1]){
+       const now=t+j*.116,b=f*(j?1:reply?.89:1.125);
+       crewHiss(m,b*2.51,b*1.587,v*.823,.193,now,pan,1.83);
+       crewPitch(m,b*(j?.919:1.061),v*(j?1:.62),j?.412:.157,now,'sine',b,pan,.033);
+       crewPitch(m,b*2.019,v*.21,.233,now,'sine',b*1.998,pan,.013);
+    }
+ }else if(i===1){
+    // Lune dives toward a glass harmonic. Beating partials come
+    // back into tune as the wing passes the listener.
+    const bend=reply?.929:1.124;
+    for(const [part,l,det] of [[.5,.414,.996],[1,.812,1],[1,.33,1.012],[2,.189,1.017],[3.01,.08,1.024]]){
+       crewPitch(m,f*part*bend*det,v*l,1.361,t,'sine',f*part,pan,.149);
+    }
+    crewHiss(m,1117,427,v*.661,1.069,t,pan,1.428);
+ }else if(i===2){
+    // Trellis knocks the sides of a hollow seed. The short high
+    // click and wider ring leave room for the centre cue.
+    for(const [part,l,span] of [[1,.91,.434],[1.987,.5,.217],[3.864,.196,.103],[.5,.37,.638]]){
+       crewPitch(m,f*part*1.043,v*l,span,t,'sine',f*part,pan);
+    }
+    crewPitch(m,f*(reply?.749:1.499),v*.59,.349,t+.18,'triangle',f*(reply?.713:1.517),-.436*pan);
+    crewHiss(m,3871,984,v*.663,.187,t,pan,.517);
+ }else{
+    // The old ray sings under the other three.
+    crewHiss(m,219,881,v*1.54,1.768,t,pan,.73);
+    for(const [part,l,det] of [[.5,.89,.662],[1,.73,.785],[1.5,.381,.897],[2,.138,.927],[2.003,.246,.984]]){
+       crewPitch(m,f*part*det,v*l,2.782,t,'sine',f*part,pan,.457);
+    }
+ }
+}
+const CREW_CALL_STEPS=[26,31,28,19,24,21,31,28,33];
+function crewRefrain(m,q,e,pan,t){
+ switch(e.type){
+    case 'piper':
+       crewPeal(m,e.gilt?1174.66:587.33,.036,t+.849,.313,1.34);
+       break;
+    case 'takeoff':
+       crewHiss(m,376,2076,.217,.68,t,-.31,.684);
+       crewRayVoice(m,1,293.66,t+.16,.054,.17,true);
+       break;
+    case 'calling':
+    case 'refrain':{
+       const i=Math.floor(e.i/3),p=q.pod;
+       const reply=e.type==='refrain',f=crewScaleStep(CREW_CALL_STEPS[e.i]);
+       const ray=p.rays[i],s=Math.sin(q.plane.yaw-crewYaw(crewLead(q),ray))*.751;
+       if(reply){
+          crewPitch(m,f*.498,.052,.842,t,'triangle',f*.501,-s*.427,.022);
+          crewRayVoice(m,i,f*(e.gold?1.5:1),t+.067,.047,s,true);
+          if(e.gold)crewPeal(m,f*1.003,.042,t+.01,-s,.856);
+          if(e.newVoice)crewRayVoice(m,i,f*.751,t+.436,.042,-s*.761,true);
+       }else crewRayVoice(m,i,f,t,.061,s);
+       break;
+    }
+    case 'reunion':
+       crewRayVoice(m,3,crewScaleStep(0),t+.169,.07,.09);
+       crewPeal(m,crewScaleStep(19),.022,t+1.112,.344,1.784);
+       break;
+    case 'listen':crewPitch(m,364,.032,.236,t,'sine',603,.11,.049);break;
+    case 'newCoast':crewHiss(m,621,1807,.157,.681,t,pan);break;
+    case 'openSea':crewPitch(m,841,.027,.057,t,'sine',517,.42);break;
+    case 'mailway':
+    case 'landfall':
+    case 'seaPass':{
+       const high=e.type==='landfall';
+       const p=crewScaleStep((e.city?7:0)+(high?12:0));
+       crewPeal(m,p,.042,t,0,1.479);
+       if(high)crewPeal(m,p*1.495,.037,t+.227,.37,1.34);
+       crewHiss(m,high?1256:541,high?259:2147,.124,1.258,t+.031,e.city?.21:-.21,.746);
+       break;
+    }
+    default:return false;
+ }
+ return true;
+}
+
+function crewSoundBar(m,q,t,s){
+ const p=q.pod,f=q.plane,night=q.climate.night,b=Math.floor(s/12),step=s%12;
+ const i=b%8,phase=b%3;
+ const a=crewLead(q),alt=ss(21,132,a.y),roll=ss(.035,.314,Math.abs(f.bank));
+ const duck=ss(2,54,p.range??54)*(p.rest?.37:1);
+ const weight=.597+.401*duck;
+ const voices=p.friends;
+ const chord=[0,-3,-5,2,0,-5,-3,2][i];
+ const low=crewScaleStep(chord-12);
+ const side=slot=>.741*Math.sin(f.yaw-crewYaw(a,p.rays[slot]));
+ const pulse=step===0||step===6;
+ if(pulse){
+    const hz=step?low*1.499:low;
+    const span=1.524;
+    crewPitch(m,hz,.063*weight,span,t,'sine',hz*1.003,-.08,.162);
+    crewPitch(m,hz*2,.017*weight,span,t,'triangle',hz*2.004,.085,.217);
+    crewHiss(m,151,284,.074,.472,t,0,.64);
+    if(!step&&p.friends&8)crewPitch(m,hz*.5,.046,2.257,t,'sine',hz*.499,.178,.278);
+ }
+ // An open D and A pass through the folds. A thin upper partial
+ // catches the aurora at the top of the climb.
+ if(step===4||step===10||!step){
+    const k=[0,4,10].indexOf(step);
+    const top=[19,24,28,26,21,24,16,19,26][(b*3+k+phase)%9];
+    const hz=crewScaleStep(top);
+    crewPitch(m,hz*.996,weight*(.009+.017*night),1.536,t,'sine',hz,Math.sin(.453*s)*.673,.281);
+    crewPitch(m,hz*2.017,.008*alt,1.068,t+.146,'sine',hz*1.997,-.367,.164);
+ }
+ if((voices&1)&&[0,2,5,9,11].includes(step)){
+    const k=[0,2,5,9,11].indexOf(step);
+    const part=[[12,21,16,19,12],[16,19,12,14,21],[19,24,21,16,14]][phase][k];
+    crewLyre(m,part,t,(.02+.01*roll)*weight,side(0));
+ }
+ if((voices&2)&&(step===1||step===7)){
+    const note=step===1?[16,14,19,21,14,12,16,19]:[19,12,21,14,9,16,12,16];
+    const pitch=crewScaleStep(note[i]);
+    crewPitch(m,pitch*.969,weight*.031,1.476,t,'sine',pitch,side(1),.223);
+    crewPitch(m,pitch*1.493,weight*.012,1.236,t,'sine',pitch*1.5,-side(1),.241);
+ }
+ if((voices&4)&&[0,3,4,6,8,10].includes(step)){
+    const n=(step===3||step===8)?7:phase===2?2:0,pitch=crewScaleStep(n);
+    const v=weight*(pulse?.044:.017);
+    crewPitch(m,pitch*1.54,v,.183,t,'sine',pitch*.692,side(2));
+    crewPitch(m,pitch*2.016,v*.518,.273,t,'sine',pitch*1.991,side(2));
+    crewHiss(m,2138,361,2.117*v,.118,t,side(2),.731);
+ }
+}
+
 /* The mail boat, its oars and the bell. Four parts come forward
    when their courier is leading. Read from the audio clock so hit
    stop can bend the texture without introducing a gap in the meter. */
@@ -41413,10 +42048,11 @@ function crewAudioFrame(d,q){
  }
  m.foot=foot;
  const boss=q.carbon?q.carbon.boss:q.port?q.port.boss:q.foes.find(o=>o.boss&&o.hp>0),second=!!boss?.second;
- const step=15/(second?145:boss?134:q.lab?98:116);
+ const step=q.pod?10/(68+sat(q.plane.speed/46)*11):15/(second?145:boss?134:q.lab?98:116);
  if(m.tick<now-.14)m.tick=now+.022;
  while(m.tick<now+.112){
-    crewBar(m,q,Math.max(now+.005,m.tick),m.bar++,boss,second);
+    if(q.pod)crewSoundBar(m,q,Math.max(now+.005,m.tick),m.bar++);
+    else crewBar(m,q,Math.max(now+.005,m.tick),m.bar++,boss,second);
     m.tick+=step;
  }
 }
@@ -41458,12 +42094,16 @@ function crewPropeller(m,q,now){
  const e=m.engine||(m.engine=crewAirMotor(m));
  const power=sat(.415*f.thrust+.67*f.speed/34.6),dive=ss(0,-16,f.climb);
  const engage=ss(0,126,f.age),inStory=f.sky.mission?.reading;
- const rev=31.7+(23.61+57.82*power)*engage;
+ const ray=q.book?.air?.paint===CREW_PIPER;
+ const flight=q.clock*CREW_DT;
+ const beat=flight*3.217+.277*Math.sin(flight*.763);
+ const effort=ray?.5+.5*Math.cos(beat):0;
+ const rev=ray?54.943+1.731*effort:31.7+(23.61+57.82*power)*engage;
  for(let i=0;i<2;i++)e.props[i].frequency.setTargetAtTime(rev*(i?1.017:.994)+.151*i,now,.084);
- e.main.gain.setTargetAtTime((.041+.014*power)*engage*(inStory?.436:f.roll?.69:1),now,.075);
- e.filter.frequency.setTargetAtTime(171+648*power+146*dive,now,.11);
- e.band.frequency.setTargetAtTime(369+748*power+1116*dive,now,.125);
- e.cloth.gain.setTargetAtTime(.321+.384*power+dive*.762,now,.071);
+ e.main.gain.setTargetAtTime((ray?.028+.013*effort:.041+.014*power)*engage*(q.pod?.456+.276*ss(10,76,q.pod.range??76):inStory?.436:f.roll?.69:1),now,.075);
+ e.filter.frequency.setTargetAtTime(ray?149+183*effort:171+648*power+146*dive,now,.11);
+ e.band.frequency.setTargetAtTime(ray?349+1597*effort:369+748*power+1116*dive,now,.125);
+ e.cloth.gain.setTargetAtTime(ray?.481+.79*effort:.321+.384*power+dive*.762,now,.071);
  const threat=crewDefenseCue(f,crewLead(q));
  if(threat&&!threat.ready&&threat.eta<.761&&m.incoming!==threat.shot&&now-(m.signal||0)>.374){
     m.signal=now;m.incoming=threat.shot;
@@ -41492,6 +42132,7 @@ function crewAirBarrel(m,e,t,pan){
  crewHiss(m,1631+hz,hz*.637,.151*power,.131,t,side,.712);
 }
 function crewAirFoley(m,v,q,e,pan,distance,t,lapse){
+ if((q.pod||e.type==='landfall'||e.type==='mailway'||q.book?.air?.paint===CREW_PIPER&&e.type==='takeoff')&&crewRefrain(m,q,e,pan,t))return true;
  const gain=1/(1+.000213*distance*distance);
  switch(e.type){
     case 'takeoff':
@@ -45887,6 +46528,9 @@ function crewAviator(r,craft,q,a,time,seat){
  const quiet={...a,ground:true,action:null,vx:0,vy:0,vz:0,stun:0,tagged:0};
  crewPose(r,quiet,time,{relax:1,wind:4.51+speed*3.8});
  const at=craft.root.localToWorld(crewV(0,.345,.059));
+ // At full size the rig lives at the scene origin. A pop-up
+ // mounts both skins on a scaled hinge, in its own coordinate frame.
+ if(r.mesh.parent?.isGroup)r.mesh.parent.worldToLocal(at);
  const root=r.root,hip=dims.hip;
  const bank=f.bank,pitch=f.pitch;
  const look=clamp(f.turn*.248,-.34,.34);
@@ -45904,7 +46548,7 @@ function crewAviator(r,craft,q,a,time,seat){
  for(const d of [-1,1]){
     const leg=crewV(d*dims.stance,0,0).add(j.hip.position);
     const delta=.064*bank*d+.021*f.climb/22;
-    const pedal=craft.root.localToWorld(crewV(d*.204,-.168,-.451+delta));
+    const pedal=craft.root.localToWorld(crewV(d*(craft.living?.491:.204),craft.living?.038:-.168,-.451+delta));
     const foot=j['foot'+d],p=root.worldToLocal(pedal);
     p.y+=dims.sole;
     foot.position.lerp(p,seat);foot.rotation.set(-.466,-d*.071,.056*d);
@@ -45927,9 +46571,10 @@ function crewSkylarkPose(v,q,time){
  const lift=q.glideExit,after=f?0:lift?q.t-lift.at:999;
  if(!f&&after>83)return;
  const paint=v.samplePaint??q.book.air.paint;
- if(!v.lark||v.lark.paint!==paint){
+ const gilt=paint===CREW_PIPER&&q.book.air.sound.gold===CREW_SOUND_FULL;
+ if(!v.lark||v.lark.paint!==paint||gilt!==!!v.lark.gilt){
     if(v.lark)crewDropRig(v.lark);
-    const r=v.lark=crewSkylarkRig(false,paint);
+    const r=v.lark=crewSkylarkRig(false,paint,gilt);
     r.paint=paint;
     v.sc.add(r.mesh);
  }
@@ -45952,8 +46597,18 @@ function crewSkylarkPose(v,q,time){
  r.root.scale.setScalar(lerp(.157,1,seat)*(f?1:ss(82,0,after)));
  r.show.set(fade,f?.hurt?ss(0,29,f.hurt):0,f?.roll?.436:.117,0);
  r.mesh.castShadow=fade>.33;
+ j.gloves.scale.setScalar(.00001);
+ // Airspeed, rate of climb and altitude above the nearest surface.
+ j['dial-1'].rotation.z=1.973-3.946*sat(((state.speed??Math.hypot(state.vx,state.vz))-6)/38);
+ j.dial0.rotation.z=-1.972*clamp((state.climb??state.vy)/23,-1,1);
+ j.dial1.rotation.z=1.973-3.946*sat((a.y-(state.ground??a.y))/165);
  j.stick.rotation.z=state.bank*.813;
  j.stick.rotation.x=pitch*.267;
+ if(r.living){
+    crewPiperBeat(r,state,time,1-extend);
+    if(f)crewAviator(v.heroes[q.front],r,q,a,time,seat);
+    return;
+ }
  j.prop.rotation.z=(f?.airflow||time*21)*1.847;
  const flap=(f?.brake||0)*.282;
  for(const d of [-1,1]){
@@ -48789,7 +49444,9 @@ const CREW_LARK_EDITIONS=[
  {white:0xffd68e,ivory:0x393777,honey:0xffba47,poppy:0x28184c,tomato:0x3b3573,rose:0x171335,
     wine:0x110e26,midnight:0x0e1232,blue:0x392357,water:0xff4834,glass:0xff5533,brass:0x6b3541},
  {white:0xffefd6,ivory:0x83fff6,honey:0xffbc4f,poppy:0x884ede,tomato:0xf288d2,rose:0x6039a7,
-    wine:0x330d64,midnight:0x18104f,blue:0x188aa7,water:0x42ffea,glass:0xbaf3ff,brass:0x8a4268}
+    wine:0x330d64,midnight:0x18104f,blue:0x188aa7,water:0x42ffea,glass:0xbaf3ff,brass:0x8a4268},
+ {white:0xfff1d0,ivory:0xffdaad,honey:0xffd83b,poppy:0xf1544b,tomato:0xec3557,rose:0xae214d,
+    wine:0x550f39,midnight:0x16193c,blue:0x3a4788,water:0x70fff0,glass:0xffcd5b,brass:0xaa4825}
 ];
 function crewLarkColor(i){return CREW_LARK_EDITIONS[i]||CREW_LARK;}
 function crewLarkLamp(S,x,y,z,c){
@@ -49070,6 +49727,251 @@ function crewMachineLimb(S,k,part,d){
        [-.243,w*.912,w*.876,0,0,f],[-.081,w*1.034,w,0,0,c],[-.053,w,w*.956,0,0,e],[-.017,w*.742,w*.688]],8,c);
     for(const s of [-1,1])S.line([[s*.019,-.262,0],[s*w*.643,-.313,0],[s*w*.438,-.383,-.017],[s*.008,-.401,-.046]],[.047,.05,.037,.009],f);
  }
+}
+
+/* Three young letter rays. The marks, eyes, gills and folds are
+   printed on both sides of one skin. Coordinates here describe
+   the unfolded sheet, with the mouth facing local -Z. */
+const CREW_RAY_INK=[
+ [0x462551,0x893450,0xdc4930,0xff9252,0xffd772,0xffead1],
+ [0x161d4c,0x333677,0x555ada,0x9489ff,0x82fff2,0xe9eeff],
+ [0x09294c,0x0a5262,0x138779,0x75c876,0xffdc68,0xffebbc],
+ [0x192245,0x243b64,0x205c80,0x32d6cb,0xffc246,0xffedbe],
+ [0x161433,0x482059,0xc01c4c,0xff7554,0x6ffff3,0xfff3db],
+ [0x1a1736,0x202963,0x205795,0xff9328,0xffea8b,0xfff7cc]
+];
+const CREW_RAY_FOLDS=[
+ // Span, leading and trailing edges, camber, thickness
+ [0,-6.98,8.44,.14,2.13],[1.36,-7.02,8.1,.14,2.02],[2.79,-6.78,7.47,.25,1.54],
+ [3.82,-5.872,6.94,.258,1.084],[5.391,-5.19,6.08,.345,.894],
+ [7.268,-4.266,5.763,.391,.716],[9.859,-3.131,5.516,.396,.567],
+ [12.349,-1.88,5.38,.464,.412],[14.911,-.62,5.33,.53,.348],
+ [17.017,.642,5.069,.67,.282],[18.735,1.921,4.743,.976,.17],
+ [20.298,3.146,4.227,1.418,.087],[21.24,3.88,3.91,1.761,.018]
+];
+function crewRayPoint(side,i,u,face=1,lift=0){
+ const k=Math.floor(i),rows=CREW_RAY_FOLDS;
+ const [x,fore,aft,rise,p]=rows[k].map((a,j)=>lerp(a,(rows[k+1]||rows[k])[j],i-k));
+ const v=Math.sin(Math.PI*Math.sqrt(u));
+ const fat=Math.pow(Math.max(0,v),.692);
+ const y=rise+p*((face===1?1:-.781)*fat+.19*Math.cos(u*3.784));
+ return [x*side,y+lift*face,lerp(fore,aft,u)];
+}
+function crewRaySheet(S,id){
+ const [dark,deep,blue,rim,light,silk]=CREW_RAY_INK[id];
+ const r=CREW_RAY_FOLDS;
+ const chord=[0,.014,.071,.146,.271,.423,.61,.745,.837,.889,.94,.975,1];
+ for(const side of [-1,1]){
+    for(const face of [-1,1]){
+       const at=(i,u,h)=>crewRayPoint(side,i,u,face,h);
+       for(let i=0;i<r.length-1;i++)for(let k=1;k<chord.length;k++){
+          const a=at(i,chord[k-1]),b=at(i+1,chord[k-1]),c=at(i+1,chord[k]),d=at(i,chord[k]);
+          const band=i>2&&k===9||k===1||k===12;
+          const skin=i<=2?k>6?deep:dark:i<6?k>6?dark:deep:i<9?deep:blue;
+          const tone=face===1?skin:i<2?silk:i<5?crewPaint(silk,.87):i<8?blue:deep;
+          const col=band?k===9?rim:light:k===2?blue:k===11?dark:tone;
+          const second=i>3&&k===6?blue:k===4&&i>5?rim:crewPaint(col,.885+.12*hash2(k,id+i));
+          S.gilt(band?1.32:0).satin(.182).tri(a,b,c,col).tri(a,c,d,second);
+       }
+       S.satin(0);
+       // The paths are inset so the foreshortened spangles retain
+       // their width when viewed along the leading edge.
+       for(let i=3;i<11;i++){
+          const base=i%2?.234:.168;
+          const w=i<9?.636:.522;
+          const h=face===1?.057:.082;
+          const a=at(i+.146,base,h),b=at(i+w,.445,h),c=at(i+.491,.601,h),d=at(i,.354,h);
+          S.gilt(.37).tri(a,b,c,rim).tri(c,d,a,blue);
+          const tip=at(i+.462,.776,h);
+          S.gilt(1.27).tri(c,tip,at(i+.56,.554,h),crewGold);
+          S.gilt(2.03).tri(at(i+.164,.62,h),at(i+.291,.707,h),at(i+.405,.62,h),light);
+       }
+       for(let i=0;i<15;i++){
+          const k=.868+hash2(i,77)*8.682;
+          const u=i<8?.326+.129*Math.sin(i*2.471):.789;
+          const h=.151-.009*k;
+          const a=at(k,u,h),w=.11+.161*hash2(i+771,id);
+          const n=i%3===0?8:4;
+          for(let j=0;j<n;j++){
+             const p=m=>at(k+Math.sin(m*TAU/n)*w*(m%2?.267:1),u+Math.cos(m*TAU/n)*.061*(m%2?.346:1),h);
+             S.gilt(1.691).tri(a,p(j),p(j+1),j%3?light:crewPaper);
+          }
+       }
+    }
+    // Five fan-shaped gills under each shoulder.
+    for(let i=0;i<5;i++){
+       const v=.224+i*.059;
+       const at=(a,u)=>crewRayPoint(side,a,u,-1,.051);
+       S.gilt(0).tri(at(.86,v),at(1.619,v+.054),at(2.24,v+.036),deep)
+          .tri(at(.91,v+.017),at(1.619,v+.054),at(.86,v),deep);
+       S.gilt(.794).tri(at(1.54,v+.061),at(2.24,v+.036),at(2.37,v+.028),crewGold);
+    }
+ }
+ S.reset();
+}
+function crewRayEyes(S,id){
+ const [dark,deep,blue,rim,light,silk]=CREW_RAY_INK[id];
+ for(const d of [-1,1]){
+    S.at(2.943*d,.164,-5.783,-d*.923,-.141);
+    S.satin(.35).jewel(0,0,0,1.101,1.016,1.319,dark,14,7);
+    S.gilt(.831).hoop([0,0,-1.019],[0,0,1],.631,.086,crewGold,20,5);
+    S.satin(.769).gilt(.131).jewel(0,0,-1.053,.539,.546,.212,0x081c36,14,7);
+    S.gilt(1.381).hoop([0,0,-1.176],[0,0,1],.39,.077,light,16,4);
+    S.gilt(1.581).jewel(-.146,.089,-1.279,.143,.158,.039,crewShine,8,4);
+    S.gilt(.291).rod([-.014,.734,-.838],[1.147*d,.712,-.158],.171,.034,rim,8);
+    S.reset();
+    const normal=(m,u)=>[m*d,.598-.058*m*m+u,-7.005+.026*m*m];
+    for(let k=0;k<8;k++){
+       const a=k*.346,b=a+.346;
+       S.gilt(.04).quad(normal(a,0),normal(b,0),normal(b,-.534),normal(a,-.554),dark);
+       S.gilt(1.225).quad(normal(a,0),normal(b,0),normal(b,.087),normal(a,.089),light);
+       S.gilt(0).quad(normal(a,-.454),normal(b,-.423),normal(b,-.558),normal(a,-.583),silk);
+    }
+ }
+ // A folded spine and a perforated brass ring on the back.
+ const fin=[0,3.434,6.739],tip=[0,4.009,7.293];
+ for(const d of [-1,1]){
+    const fore=[d*.473,1.42,2.171],aft=[d*.208,.26,7.766];
+    S.gilt(.054).tri(fore,fin,aft,deep).tri(fin,tip,aft,blue);
+    S.gilt(.944).tri(fore,fin,tip,crewGold);
+ }
+ S.gilt(1.511).hoop([0,2.261,-2.392],[0,1,.139],1.48,.094,crewGold,24,4);
+ S.gilt(.421).jewel(0,2.413,-2.441,.798,.316,.882,rim,8,3);
+ S.gilt(2.403).jewel(0,2.761,-2.441,.264,.317,.468,light,6,3);
+ S.reset();
+}
+function crewRayHorn(S,id,d){
+ const [dark,deep,blue,rim,light,silk]=CREW_RAY_INK[id];
+ let last;
+ for(let j=0;j<10;j++){
+    const t=j/9,u=t*3.374,r=.478+.349*Math.sin(Math.PI*t)-.353*t;
+    const x=d*(2.211+.404*Math.sin(u)-.493*t);
+    const z=-5.421-4.081*t+.346*Math.sin(t*TAU);
+    const y=.195+1.343*t*t-.312*Math.sin(t*5.426);
+    const row=[];
+    for(let i=0;i<=10;i++){
+       const h=i/10*4.727+u*.231;
+       const p=[x+d*Math.cos(h)*r,y+Math.sin(h)*r,z+.143*Math.cos(h)];
+       row.push(p);
+       if(i&&last)S.gilt(i===10?1.3:.18).quad(last[i-1],last[i],p,row[i-1],
+          j>7?light:i===10?crewGold:i<4?rim:i>7?dark:blue);
+    }
+    last=row;
+ }
+ S.reset();
+}
+function crewRayRibbon(S,id){
+ const [dark,deep,blue,rim,light]=CREW_RAY_INK[id];
+ for(let i=0;i<13;i++){
+    const z=6.53+i*1.697,w=1.039/(1+i*.711),r=1.039/(1+(i+1)*.711);
+    const y=i===0?.3:0;
+    S.gilt(i%3===2?1.661:.213).rod([0,y,z],[0,0,z+1.697],w,r,
+       k=>k===1||k===3?crewFoil:i%3===2?light:deep,6,false);
+    if(i%3!==1)continue;
+    for(const d of [-1,1]){
+       S.gilt(.822).tri([0,0,z],[d*.742,.172,z+.914],[0,0,z+1.622],rim);
+    }
+ }
+ for(const d of [-1,1]){
+    const a=[0,0,25.96],b=[d*1.826,.181,28.93],c=[d*2.717,.114,31.46],p=[0,.276,29.614];
+    S.gilt(.072).tri(a,b,p,blue).tri(c,b,p,rim);
+    S.gilt(1.63).tri([d*.121,0,26.119],b,c,light);
+    S.gilt(1.873).tri(a,[d*.497,.393,28.277],p,crewFoil);
+ }
+ S.reset();
+}
+const CREW_RAY_SPANS=12,CREW_RAY_TAIL=14;
+function crewRayPattern(g,id,parent=null,body='root'){
+ g.joint(parent,body,0,0,0,S=>{crewRaySheet(S,id);crewRayEyes(S,id);});
+ for(const d of [-1,1]){
+    for(let i=1;i<=CREW_RAY_SPANS;i++)g.joint(body,'fin'+d+'.'+i);
+    g.joint(body,'horn'+d,0,0,0,S=>crewRayHorn(S,id,d));
+ }
+ for(let i=1;i<=CREW_RAY_TAIL;i++)g.joint(body,'tail'+i,0,0,0,i===1?S=>crewRayRibbon(S,id):null);
+}
+function crewBindManta(r,base=0){
+ const geo=r.mesh.geometry;
+ if(geo.userData.laced)return;
+ const {position:p,skinIndex:j,skinWeight:w}=geo.attributes;
+ const ids=new Map(r.spec.map(b=>[b.name,b.id]));
+ // Two neighbouring frames share a vertex. Store weights as two
+ // integers adding to exactly 255, including both seam duplicates.
+ for(let i=0;i<p.count;i++){
+    const tail=j.getX(i)===ids.get('tail1');
+    if(!tail&&j.getX(i)!==base)continue;
+    const n=tail?CREW_RAY_TAIL:CREW_RAY_SPANS;
+    const x=p.getX(i),axis=tail?(p.getZ(i)-6.53)/24.93:(Math.abs(x)-3.984)/17.256;
+    const sample=clamp(axis,0,1)*n,k=Math.min(n-1,Math.floor(sample));
+    const b=Math.round(255*(sample-k));
+    const prefix=tail?'tail':'fin'+Math.sign(x||1)+'.';
+    j.setXYZW(i,k?ids.get(prefix+k):base,ids.get(prefix+(k+1)),0,0);
+    w.array[i*4]=255-b;w.array[i*4+1]=b;
+ }
+ geo.userData.laced=true;
+}
+function crewManta(id){
+ const r=crewTailor('Starling '+id,g=>crewRayPattern(g,id),CREW_RAY_INK[id][4]);
+ r.id=id;
+ crewBindManta(r);
+ return r;
+}
+
+/* Integrate tangents along a ray, instead of scaling a flipper. The
+   bend starts at the shoulder and takes part of a beat to reach the
+   tip. A second, smaller torsion unrolls the trailing edge. */
+function crewRayArc(d,t,beat,span,turn){
+ const u=beat-2.319*t;
+ return d*((.431+.582*t)*span*Math.sin(u)+.056*Math.cos(2*u)-.052)-.263*turn;
+}
+function crewRayBend(r,beat,effort=.73,turn=0,quiet=false){
+ const q=r.j,amp=quiet?.311:clamp(effort,.27,1.23);
+ const pivot=crewV(),along=crewV(),step=crewV();
+ const place=(joint,x,y,z)=>joint.position.copy(along).sub(pivot.set(x,y,z).applyQuaternion(joint.quaternion));
+ for(const d of [-1,1]){
+    const n=CREW_RAY_SPANS,w=17.256/n;
+    along.set(3.984*d,0,0);
+    const span=amp*(1+.126*d*turn);
+    const fold=t=>crewRayArc(d,t,beat,span,turn);
+    for(let i=1;i<=n;i++){
+       const t=i/n,j=q['fin'+d+'.'+i];
+       const z=fold((i-.5)/n);
+       along.x+=w*d*Math.cos(z);along.y+=w*d*Math.sin(z);
+       const sweep=-.182*t*span*Math.cos(beat-2.319*t);
+       j.rotation.set(sweep,0,fold(t),'ZXY');
+       place(j,d*(3.984+i*w),0,0);
+    }
+    const h=q['horn'+d];
+    h.rotation.set(.131*Math.sin(beat+.871*d)*amp,.147*d*Math.cos(beat*.5)*amp,0);
+    along.set(d*2.211,.195,-5.421);place(h,...along.toArray());
+ }
+ const n=CREW_RAY_TAIL,w=24.93/n;
+ const length=r.living?.694:1;
+ along.set(0,0,6.53);
+ for(let i=1;i<=n;i++){
+    const t=i/n,j=q['tail'+i];
+    const u=beat*.53-4.567*t;
+    const swing=t*.318*Math.cos(u)-.48*turn*t;
+    j.rotation.set(amp*((r.living?-.112:.071)-.357*t*Math.sin(u)),swing,t*.524*Math.sin(u+1.571),'YXZ');
+    step.set(0,0,w*length).applyQuaternion(j.quaternion);
+    along.add(step);
+    place(j,0,0,6.53+i*w);
+ }
+}
+function crewRayPose(r,o,time,quiet=CALM){
+ const who=r.id;
+ const beat=time*(1.131+who*.174)+who*1.417;
+ const m=r.mesh;
+ m.visible=true;
+ m.position.set(o.x,o.y,o.z);
+ m.scale.setScalar(o.size||1);
+ r.root.rotation.set(o.pitch,o.yaw,o.bank,'YXZ');
+ r.show.set(o.fade??1,(o.pulse||0)*.257,.213+(o.pulse||0)*.371,0);
+ crewRayBend(r,beat,.683+.193*o.pitch+(o.pulse||0)*.211,clamp(o.bank*1.63,-1,1),quiet);
+ m.updateMatrixWorld(true);
+}
+function crewRayPin(r,index,local){
+ const joint=r.j[index];
+ return joint.localToWorld(crewVec(local));
 }
 
 /* At midnight the two great hands go back on the clock. It leaves
@@ -50321,6 +51223,67 @@ function crewOrlaPose(r,a,v){
  }
 }
 
+/* Piper carries the courier's saddle. The reins, hands and gauges
+   are in metres. The living sheet below them keeps its own scale,
+   so the wake can use the same bone pins as the shoal. */
+function crewPiperSeat(S,c,gilt){
+ const ink=gilt?0x21466d:c.wine,cloak=gilt?0xffbe35:c.poppy;
+ S.satin(.32).jewel(0,.214,.016,.457,.15,.587,ink,14,7);
+ S.jewel(0,.298,.029,.366,.077,.446,cloak,12,5);
+ S.jewel(0,.371,.392,.383,.26,.129,ink,12,6);
+ S.jewel(0,.402,.44,.284,.192,.104,c.midnight,9,5);
+ S.gilt(.684).hoop([0,.425,.534],[0,0,1],.13,.018,crewGold,16,5);
+ S.gilt(1.721).jewel(0,.425,.554,.047,.091,.023,c.glass,5,4);
+ S.reset();
+ for(const d of [-1,1]){
+    const v=(x,y,z)=>[x*d,y,z];
+    S.line([v(.112,.311,.477),v(.291,.283,.441),v(.402,.19,.051),
+       v(.38,.198,-.387),v(.196,.312,-.526)],[.028,.036,.041,.028,.019],crewBronze);
+    S.gilt(.391).line([v(.145,.588,-.377),v(.337,.442,-.786),
+       v(.371,.317,-.981),v(.326,.146,-1.13)],[.017,.015,.011,.008],crewGold,6);
+    // Scabbards for the two pedals hang either side of the head.
+    S.gilt(0).line([v(.317,.264,-.157),v(.49,.169,-.339),v(.495,.028,-.472)],[.037,.046,.043],ink);
+    S.hoop(v(.494,.088,-.436),[.07*d,.399,1],.132,.02,crewGold,12);
+    S.rod(v(.365,-.02,-.421),v(.625,-.02,-.421),.027,.028,crewOld);
+    // Carry the three brass instruments on an open frame.
+    S.line([v(.197,.33,-.346),v(.277,.366,-.568),v(.239,.537,-.644)],[.043,.041,.02],crewGold,6);
+    S.strip([v(.287,.603,-.653),v(.369,.647,-.651),v(.415,.71,-.67)],
+       [.047,.028,.001],[.035,.029,.004],[0,0,1],crewGold,c.honey,c.white);
+    // Unfurled side fans and a worn airmail stripe.
+    S.strip([v(.21,.263,.406),v(.458,.261,.637),v(.563,.31,.866),v(.718,.429,.959)],
+       [.085,.116,.065,.007],[.043,.071,.026,.002],[0,1,0],cloak,ink,c.white);
+    S.line([v(.275,.345,.47),v(.413,.354,.65),v(.657,.432,.918)],[.011,.037,.004],crewGold);
+ }
+ for(let i=-1;i<=1;i++){
+    const x=i*.216,y=.632-Math.abs(i)*.022;
+    S.rod([x,y,-.693],[x,y,-.619],.092,.104,c.midnight,14);
+    S.hoop([x,y,-.619],[0,0,1],.104,.009,crewBronze,16);
+ }
+ S.reset();crewSkylarkMeters(S,c,true);
+}
+function crewPiper(ghost=false,gilt=false){
+ const c=crewLarkColor(CREW_PIPER);
+ const r=crewTailor(gilt?'Piper in gold':'Piper',g=>{
+    g.joint(null,'hull',0,0,0,S=>crewPiperSeat(S,c,gilt));
+    crewSkylarkHands(g,c);
+    crewRayPattern(g,gilt?5:4,'hull','mantle');
+ },ghost?0x84fbff:gilt?0xffca49:0x44ffde,ghost);
+ crewBindManta(r,r.spec.find(b=>b.name==='mantle').id);
+ r.living=true;r.gilt=gilt;
+ r.j.gloves.scale.setScalar(.00001);
+ r.j.mantle.scale.setScalar(.168);
+ return r;
+}
+const crewPiperWingTime=time=>time*3.217+.277*Math.sin(time*.763);
+const crewPiperPower=s=>.626+.281*ss(0,18,s.climb||0)-.126*ss(.2,.9,s.brake||0);
+function crewPiperBeat(r,state,time,tuck){
+ const h=r.j.mantle,beat=crewPiperWingTime(time);
+ h.position.y=-.084+.014*Math.cos(beat);
+ h.scale.set(.168-.12*tuck,.168,.168-.139*tuck);
+ const work=crewPiperPower(state);
+ crewRayBend(r,beat,work,clamp(state.bank*1.268,-1,1),CALM);
+}
+
 /* Inverse kinematics in root space, before camera and actor yaw. The
    far end is pinned to the exact boot contact or weapon socket. The
    bend plane follows the leg's step direction or the leading shoulder.
@@ -51553,14 +52516,7 @@ function crewWingHull(S,c=CREW_LARK){
  S.jewel(0,.461,.523,.18,.172,.03,c.rose,10,4);
  S.hoop([0,.47,.522],[0,0,1],.189,.027,crewGold,12,4);
  // Three instrument dials and an actual control column.
- S.box(0,.489,-.543,.743,.213,.11,c.midnight,c.wine);
- for(let i=-1;i<=1;i++){
-    const x=i*.197,y=.513-Math.abs(i)*.019;
-    S.rod([x,y,-.518],[x,y,-.469],.081,.081,crewGold,8);
-    S.rod([x,y,-.463],[x,y,-.451],.067,.067,i?c.white:c.water,8);
-    S.rod([x,y,-.444],[x+i*.03,y+.047,-.444],.009,.005,c.rose,4);
- }
- S.rod([0,.187,-.402],[0,.589,-.373],.033,.027,crewGold);
+ crewSkylarkMeters(S,c);
  for(const d of [-1,1]){
     S.line([[.481*d,.19,-.691],[.46*d,.29,-.493],[.457*d,.231,.12],[.41*d,.246,.613]],
         [.043,.053,.052,.044],crewGold,6);
@@ -51673,15 +52629,61 @@ function crewLarkTail(S,d,c=CREW_LARK){
 }
 
 
-function crewSkylarkRig(ghost=false,paint=0){
+function crewSkylarkMeters(S,c,living=false){
+ if(!living){
+    S.box(0,.607,-.676,.802,.233,.11,c.midnight,c.wine);
+    S.rod([-.411,.72,-.627],[.411,.72,-.627],.014,.014,crewGold,8);
+    S.rod([-.384,.499,-.611],[.384,.499,-.611],.007,.007,crewBronze,5);
+    for(const d of [-1,1]){
+       S.strip([[d*.422,.416,-.546],[d*.397,.655,-.646],[d*.344,.717,-.691],[d*.263,.741,-.714]],
+          [.016,.024,.018,.011],[.028,.036,.046,.047],[1,0,0],c.wine,c.rose,c.tomato);
+       for(const y of [.528,.691])S.jewel(.357*d,y,-.618,.014,.014,.009,crewGold,6,4);
+    }
+ }
+ for(let i=-1;i<=1;i++){
+    const x=i*.216,y=.632-Math.abs(i)*.022;
+    S.rod([x,y,-.651],[x,y,-.602],.081,.081,crewGold,8);
+    S.rod([x,y,-.596],[x,y,-.584],.067,.067,i?c.white:c.water,8);
+    for(let k=-2;k<=2;k++){
+       const a=k*.951;
+       const u=Math.sin(a),v=Math.cos(a);
+       S.rod([x+.047*u,y+.047*v,-.582],[x+.056*u,y+.056*v,-.582],.003,.004,crewEdge,4);
+    }
+ }
+ S.rod([0,.187,-.402],[0,.572,-.373],.033,.027,crewGold);
+}
+function crewSkylarkHands(g,c){
+ for(let i=-1;i<=1;i++){
+    g.joint('hull','dial'+i,i*.216,.632-Math.abs(i)*.022,-.577,S=>{
+       S.rod([0,-.018,0],[0,.053,0],.009,.004,c.rose,5);
+       S.jewel(0,0,.004,.012,.012,.008,crewBronze,6,4);
+    });
+ }
+ g.joint('hull','stick',0,.592,-.358,S=>{
+    S.rod([-.237,0,0],[.237,0,0],.024,.024,crewOld,6);
+    for(const side of [-1,1])S.rod([side*.207,-.026,0],[side*.207,.113,0],.036,.038,c.midnight,7);
+ });
+ // The normal arms share a skin with the pilot's face. A short
+ // pair of gloves on the actual yoke replaces it at eye level.
+ g.joint('stick','gloves',0,0,0,S=>{
+    for(const d of [-1,1]){
+       const x=.219*d;
+       S.rod([d*.417,-.139,.244],[x,.031,.064],.109,.057,c.wine,8);
+       S.rod([d*.294,-.027,.143],[d*.267,-.009,.112],.092,.084,crewGold,9);
+       S.jewel(x,.034,.054,.076,.092,.071,c.midnight,9,6);
+       S.jewel(.17*d,.047,.036,.037,.031,.056,c.blue,7,4);
+       for(let k=0;k<4;k++)S.jewel(.25*d,.082-k*.031,.007,.031,.022,.051,c.blue,6,4);
+       S.rod([x,.065,.116],[x,.021,.129],.018,.032,crewGold,6);
+    }
+ });
+}
+function crewSkylarkRig(ghost=false,paint=0,gilt=false){
+ if(paint===CREW_PIPER)return crewPiper(ghost,gilt);
  const c=crewLarkColor(paint);
- return crewTailor('folded-aviator'+(paint?'-'+paint:''),g=>{
+ const craft=crewTailor('folded-aviator'+(paint?'-'+paint:''),g=>{
     g.joint(null,'hull',0,0,0,S=>crewWingHull(S,c));
     g.joint('hull','prop',0,0,-1.898,S=>crewWingProp(S,c));
-    g.joint('hull','stick',0,.626,-.358,S=>{
-       S.rod([-.237,0,0],[.237,0,0],.024,.024,crewOld,6);
-       for(const side of [-1,1])S.rod([side*.207,-.026,0],[side*.207,.113,0],.036,.038,c.midnight,7);
-    });
+    crewSkylarkHands(g,c);
     for(const d of [-1,1]){
        const key='wing'+d;
        g.joint('hull',key,d*.396,.26,-.023,S=>{
@@ -51720,6 +52722,8 @@ function crewSkylarkRig(ghost=false,paint=0){
        });
     }
  },ghost?0x84fbff:c.poppy,ghost);
+ craft.j.gloves.scale.setScalar(.00001);
+ return craft;
 }
 
 function crewSleeve(S,i,d){
@@ -57494,8 +58498,13 @@ function crewAirRim(fx,q,g,alpha,next,age=0){
 function crewEchoPlane(v,fx,q,r){
  const elapsed=q.t-r.lap,t=crewGhostPose(r.reel,elapsed,r.old);
  if(!t)return;
- if(!v.runner){
-    const l=v.runner=crewSkylarkRig(true);
+ // Old best lines store the flight path alone. Project it through
+ // this pilot's current mount, including a change in the Hangar.
+ const paint=q.book.air.paint,gilt=paint===CREW_PIPER&&q.book.air.sound.gold===CREW_SOUND_FULL;
+ if(!v.runner||v.runner.paint!==paint||!!v.runner.gilt!==gilt){
+    if(v.runner)crewDropRig(v.runner);
+    const l=v.runner=crewSkylarkRig(true,paint,gilt);
+    l.paint=paint;
     l.mesh.renderOrder=2;v.sc.add(l.mesh);
  }
  const a=crewLead(q),p=v.runner;
@@ -57503,12 +58512,13 @@ function crewEchoPlane(v,fx,q,r){
  p.mesh.visible=d<273;
  if(!p.mesh.visible)return;
  p.mesh.position.copy(crewVec(t));p.root.rotation.set(t.pitch,t.yaw,CALM?0:t.bank,'YXZ');
- p.j.prop.rotation.z=fx.time*58.93;
+ if(p.living)crewPiperBeat(p,t,fx.time,0);
+ else p.j.prop.rotation.z=fx.time*58.93;
  const alpha=ss(274,171,d)*ss(0,31,elapsed);
  p.show.set((.191+.661*ss(.61,5.32,d))*alpha,0,0,1);
- const wake=[crewV(-3.13,.428,0),crewV(3.13,.428,0)];
- for(const point of wake){
-    point.applyQuaternion(p.root.quaternion).add(p.mesh.position);
+ for(const side of [-1,1]){
+    const point=p.living?crewRayPin(p,'fin'+side+'.12',[21.24*side,1.74,3.884]):
+       crewV(3.13*side,.428,0).applyQuaternion(p.root.quaternion).add(p.mesh.position);
     fx.add.card(point,.855,.855,0x61e6fe,.714*alpha);
  }
 }
@@ -59093,6 +60103,7 @@ function crewHartFilm(d,v,q,aspect){
 function crewBackdrop(v){
  const sky=new THREE.Mesh(new THREE.SphereGeometry(1,36,18),new THREE.ShaderMaterial({
    uniforms:v.sky,depthWrite:false,side:THREE.BackSide,fog:false,
+   defines:v.field.key==='sound'?{STARLING_SOUND:1}:{},
    vertexShader:`varying vec3 eye;
     void main(){eye=position;vec4 at=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=at.xyww;}`,
    fragmentShader:`varying vec3 eye;
@@ -59134,18 +60145,52 @@ function crewBackdrop(v){
             col+=night*step(.942,h)*vec3(.84,.91,1.65)*shape(length(fract(seed)-.5),.042)*smoothstep(.08,.45,y);
          }
       }
+      #ifdef STARLING_SOUND
+      // Iridescent folds of a long transparent page. The pair has
+      // different parallax so it rises as you climb out of the well.
+      if(y>-.01){
+         vec2 flow=d.xz/max(.082,y+.091);
+         vec2 ripple=flow+cameraPosition.xz*.00082;
+         float lat=sin(ripple.x*1.174+tick*.127);
+         float u=ripple.y+.432*lat+.199*sin(ripple.x*2.18-.26*tick);
+         float streak=texture2D(paper,ripple*.018+vec2(-.00271*tick,.141)).r;
+         float stripe=.52+.31*sin(u*48.+streak*6.12+tick*.693)+.167*cos(11.*u-tick);
+         float hems=exp(-3.24*abs(u+.867))+.571*exp(-2.89*abs(u-1.341));
+         float up=smoothstep(.084,.386,y)*(1.-smoothstep(.78,.971,y));
+         vec3 ribbon=mix(vec3(.061,.828,.781),vec3(.534,.183,.716),smoothstep(.236,.768,y));
+         col=mix(col,col*vec3(.527,.688,.87),night*up);
+         col+=ribbon*hems*stripe*night*up*.893;
+         // The last light stays warm behind the clock.
+         col+=vec3(.383,.074,.02)*(1.-night)*exp(-8.97*y)*F;
+      }
+      #endif
       // Printed solar clock. Fine and coarse ticks turn independently.
       if(F>.748){
          vec3 X=normalize(cross(S,vec3(0.,1.,0.))),Y=cross(X,S);
          vec2 p=vec2(dot(d,X),dot(d,Y));float a=atan(p.y,p.x),r=length(p);
          float t=tick*.029;
-         float hue=mix(1.,.741,night);
+         // A derivative quad can straddle the sky branch. Fade the
+         // long glow out before that boundary, and mask out
+         // clockwork ink far outside the last ring.
+         float halo=smoothstep(.748,.841,F);
+         float hue=mix(1.,.741,night)*(1.-smoothstep(.257,.297,r));
          float ray=pow(max(0.,.53+.46*cos(15.*a+sin(6.*a)+t)),8.);
          vec3 light=mix(vec3(1.,.716,.246),vec3(.247,.61,1.05),night);
-         col+=light*(exp(-r*7.3)*.93+ray*.19*exp(-r*4.4)+exp(-abs(p.y)*31.-r*6.)*.17);
+         col+=light*halo*(exp(-r*7.3)*.93+ray*.19*exp(-r*4.4)+exp(-abs(p.y)*31.-r*6.)*.17);
          float inner=.095+.003*sin(32.*a+t);
          float fold=sign(sin(a*32.+t+step(.062,r)*3.14159))*.041;
          col=mix(col,light*(2.176+fold)+vec3(1.551,1.27,.766),disk(r,inner));
+         #ifdef STARLING_SOUND
+         // Behind the reef, the next page slides across the face of
+         // the clock until only a crescent of white paper remains.
+         float moon=smoothstep(.15,.97,night);
+         vec2 offset=vec2(.194-.16*moon,.022*moon);
+         float shade=length(p-offset);
+         vec3 indigo=mix(vec3(.017,.042,.167),vec3(.086,.174,.378),smoothstep(.02,.098,r));
+         col=mix(col,indigo,disk(shade,.094)*disk(r,inner)*moon);
+         col+=vec3(.063,.45,.74)*shape(shade-.094,.0012)*disk(r,inner)*moon;
+         hue*=1.-.208*moon;
+         #endif
          float brass=shape(r-.131,.0018)+shape(r-.136,.0006)
             +shape(r-.164,.0012)+shape(r-.222,.001);
          float spokes=step(radial(a+t*.27,88.),.066)*shape(r-.139,.01)
@@ -59502,6 +60547,98 @@ function crewShopTray(S,p,P){
        }
     }
  }
+}
+
+/* The outline of a stamp pressed in midair. Set the inner face
+   normal along the passenger route. The same marks work at night. */
+function crewSignalHoop(city){
+ const s=new CrewClay(),brass=0xf5a64b,pale=0xfff4c5;
+ const col=city?0x069e96:0xdf4b23,ink=0x213653;
+ const axis=[1,0,0],mid=[0,0,0];
+ const knot=(t,r,h=0)=>[h,Math.cos(t)*r,Math.sin(t)*r];
+ s.gilt(.634).hoop(mid,axis,1,.041,(i,j)=>i%16<5?ink:i%16<7?brass:col,96,6);
+ s.gilt(1.889).hoop(mid,axis,.953,.013,pale,96,4);
+ s.gilt(.876).hoop(mid,axis,1.066,.014,crewGold,96,4);
+ for(let i=0;i<32;i++){
+    const t=i*TAU/32;
+    const a=knot(t-.028,.963),b=knot(t+.028,.963),c=knot(t,i%4?1.071:1.294);
+    s.gilt(.964).tri(a,b,c,i%4?pale:brass);
+    if(i%4)continue;
+    const p=knot(t,1.017,.088),u=knot(t,1.017,-.088),h=knot(t,1.194),low=knot(t,.827);
+    const l=knot(t-.116,1.022),r=knot(t+.116,1.022);
+    for(const tip of [p,u]){
+       s.gilt(.382).tri(l,h,tip,brass).tri(h,r,tip,crewFoil).tri(l,low,tip,col).tri(low,r,tip,ink);
+    }
+    s.gilt(2.419).jewel(0,c[1],c[2],.04,.04,.04,pale,8,3);
+ }
+ for(const d of [-1,1]){
+    const p=(r,h,z=0)=>[z,h,r*d];
+    for(let i=0;i<4;i++){
+       const t=.114*i;
+       const a=p(1.11,.226-t),b=p(1.137,.118-t);
+       const c=p(1.774-.123*i,.521-t*.652),j=p(1.566-.088*i,.279-t*.863);
+       const ridge=p(1.375-.039*i,.183-t,.047);
+       s.gilt(.58).tri(a,b,ridge,col).tri(a,c,ridge,i===3?ink:pale)
+          .tri(c,j,ridge,col).tri(b,j,ridge,brass);
+    }
+ }
+ const mesh=new THREE.Mesh(crewClothGeometry(s,null),crewActorMat(col));
+ mesh.name=city?'Bellwater light':'Quire light';
+ return mesh;
+}
+function crewShowBeacon(v,q){
+ const g=q.plane?.runway;
+ if(!g){if(v.skyBell)v.skyBell.visible=false;return;}
+ if(!v.skyBell){
+    v.skyBell=crewSignalHoop(!g.city);
+    v.sc.add(v.skyBell);
+ }
+ const bell=v.skyBell;
+ bell.visible=true;
+ bell.position.copy(g);bell.scale.setScalar(g.r);
+ const a=crewLead(q);
+ // Turn the entrance into the wind as the pilot comes round.
+ bell.rotation.y=-Math.atan2(a.z-g.z,a.x-g.x);
+}
+function crewSignalCloud(v,q){
+ const opacity=crewSoundCloud(q);
+ if(!opacity){
+    if(v.soundCloud)v.soundCloud.visible=false;
+    return;
+ }
+ if(!v.soundCloud){
+    const mat=new THREE.ShaderMaterial({
+       uniforms:{fogStep:{value:0},screen:{value:1},paper:{value:noiseTex}},
+       transparent:true,depthTest:false,depthWrite:false,toneMapped:false,
+       vertexShader:`varying vec2 glass;
+         void main(){
+            glass=position.xy;
+            gl_Position=vec4(glass,0.,1.);
+         }`,
+       fragmentShader:`uniform float fogStep,screen; uniform sampler2D paper;
+         varying vec2 glass;
+         void main(){
+            vec2 p=glass*vec2(screen,1.)+vec2(.143,-.179);
+            float r=length(p);
+            vec2 u=p*(.793-.39*fogStep);
+            vec4 clouds=texture2D(paper,u*.277+vec2(fogStep*.063,.33));
+            vec4 detail=texture2D(paper,u*1.06+clouds.bg*.171);
+            float flow=.784*clouds.a+.216*detail.g-.51;
+            float a=smoothstep(.038,.898,fogStep+.34*flow+.161*(r-.7));
+            vec3 sky=mix(vec3(.471,.599,.709),vec3(1.187,1.044,.854),clamp(.573+flow+.233*p.y,0.,1.));
+            sky+=detail.b*.027;
+            gl_FragColor=vec4(sky,mix(a*smoothstep(0.,.253,fogStep),1.,smoothstep(.85,1.,fogStep)));
+            #include <colorspace_fragment>
+         }`
+    });
+    const m=v.soundCloud=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat);
+    m.renderOrder=10012;m.frustumCulled=false;m.name='Coastal mist';
+    v.sc.add(m);
+ }
+ const m=v.soundCloud;
+ m.visible=true;
+ m.material.uniforms.fogStep.value=opacity;
+ m.material.uniforms.screen.value=v.cam.aspect;
 }
 
 /* Bell tenders watch a visitor approach, then wave on their own
@@ -59869,6 +61006,7 @@ function crewSightline(v,q,a=crewLead(q)){
  if(v.dawn)v.dawn.aperture.w=0;
  const center=crewV(a.x,a.y+a.height*.518+(q.stag?.on?1.894:0),a.z).applyMatrix4(v.cam.matrixWorldInverse);
  const z=Math.max(.1,-center.z);
+ if(v.soundSea)for(const r of v.soundSea.rays)if(r?.mesh.visible)r.aperture.set(center.x/z,center.y/z,z,v.eye.soundCut?0:4.91);
  if(v.index?.mesh.visible)v.index.aperture.set(center.x/z,center.y/z,z,v.eye.indexCut?0:3.612);
  if(v.stone?.userData.u.sight){
     v.stone.userData.u.sight.value.set(center.x/z,center.y/z,z,Math.min(1.167,a.height*.583));
@@ -61499,7 +62637,9 @@ function crewFilmLayer(v){
 }
 function crewExpose(v,q,settings={}){
  const target=renderer.getRenderTarget();
- if(v.blocks)crewWaterMirror(v);
+ if(v.soundCloud)v.soundCloud.visible=false;
+ if(v.blocks||v.soundSea)crewWaterMirror(v);
+ if(q.pod||q.plane?.runway||q.fogArrival!=null&&q.t-q.fogArrival<120)crewSignalCloud(v,q);
  const enabled=settings.post??(v.level>0);
  const layer=enabled?(v.film||(v.film=crewFilmLayer(v))):null;
  if(layer){
@@ -61887,16 +63027,20 @@ function crewDrivePress(v,q){
 }
 
 /* Fit the real folded machine in the gap between the menu and the
-   edge of the paper. Each of its moving joints is rigid. Cache a
-   small box per joint, then only project its eight corners. */
+   edge of the paper. Bound each joint's contribution separately.
+   The blend stays within the hull of the projected boxes. */
 const crewFittingRoom=new WeakMap();
 function crewLarkBoxes(r){
  const mesh=r.mesh,g=mesh.geometry;
  if(crewFittingRoom.has(g))return crewFittingRoom.get(g);
  const boxes=r.spec.map(()=>new THREE.Box3());
- const {position:p,skinIndex:joint}=g.attributes;
+ const {position:p,skinIndex:joint,skinWeight:weight}=g.attributes;
  const v=crewV();
- for(let i=0;i<p.count;i++)boxes[joint.getX(i)].expandByPoint(v.fromBufferAttribute(p,i));
+ for(let i=0;i<p.count;i++){
+    v.fromBufferAttribute(p,i);
+    boxes[joint.getX(i)].expandByPoint(v);
+    if(weight.getY(i))boxes[joint.getY(i)].expandByPoint(v);
+ }
  const corners=[];
  for(const [id,box] of boxes.entries())if(!box.isEmpty()){
     const lo=box.min,hi=box.max;
@@ -62779,6 +63923,194 @@ function crewIndexInk(fx,v,q,f){
     paint.card(p,.721,1.64,hue,a,1,angle+t*1.589);
     add.card(p,2.639,2.513,hue,a*.671);
  }
+}
+
+/* The Reeds, Moonpool and the Gold Orchard are cut from the same
+   eight-sided stacks as the flight survey. The top of each stack is
+   a cut edge, with a few layers of the next page showing through. */
+function crewSoundStack(S,f,b,high){
+ const solid=f.solids[b.id];
+ const {x,y,z,r,voice}=b;
+ const [foot,rock,ridge,shelf,top]=[
+    [0x27304a,0x714953,0xc27651,0xe9b666,0xbd8644],
+    [0x172548,0x274064,0x447296,0x9ac9d4,0x6287ae],
+    [0x254157,0x335457,0x7c8061,0xfdd28b,0xa6a247]
+ ][voice];
+ const rim=solid.poly;
+ // A different lean for every basalt stack. The ledges are cut
+ // back from the surveyed rim and meet the cap at full height.
+ S.reset().at(x,0,z);
+ const n=rim.length,m=b.id;
+ const lean=hash2(m,819)-.5;
+ const vary=(i,j)=>hash2((i+n)%n+7*m,j);
+ const low=voice===1?1:.844;
+ const profile=[1,.983,.899,.861,.73,.77,.659,.784,.73];
+ const level=[-3/y,.37/y,.187,.232,.47,.611,.847,.93,1];
+ const bands=[foot,rock,ridge,rock,rock,ridge,rock,shelf,top];
+ const cut=(i,j)=>{
+    i=(i+n)%n;
+    const top=j===8,u=level[j];
+    const narrow=voice===1?1-.364*u:1-.289*Math.abs(lean)*u;
+    const bend=j<2?0:narrow*(.024+.143*vary(i,212));
+    const k=profile[j]*narrow-bend;
+    const h=y*(u+(j<2||top?0:(.022+.05*Math.sin(u*3))*(vary(i,421)-.49)));
+    return [rim[i][0]*k+Math.max(0,u)*lean*r*.184,h,rim[i][1]*k-Math.max(0,u)*lean*r*.132];
+ };
+ for(let i=0;i<n;i++){
+    let a,c;
+    for(let j=0;j<level.length;j++){
+       const u=cut(i,j),v=cut(i+1,j);
+       if(j){
+          const tone=bands[j-1],shade=.723+.374*vary(i,271)+.122*vary(i,j);
+          S.tri(a,c,v,crewPaint(tone,shade)).tri(a,v,u,crewPaint(tone,shade*.886));
+       }
+       a=u;c=v;
+    }
+    S.tri([0,y,0],a,c,crewPaint(top,.835+.176*vary(i,1112)));
+    if(!high&&i%2)continue;
+    for(let u=0;u<(high?3:1);u++){
+       const seed=u*181,i0=vary(i,seed);
+       const h=y*Math.min(.977,(.237+.741*i0)*low),w=(.093+.113*vary(i,seed+19))*r;
+       const at=crewLerp3(cut(i,1),cut(i+1,1),u/3);
+       const rx=at[0]*.871,rz=at[2]*.871;
+       const angle=1.22*m+i+.47*u;
+       const sx=rx-.86*w*Math.sin(angle),sz=rz+.86*w*Math.cos(angle);
+       S.wash(.89+vary(i,seed+191)*.171).lathe([[-2,w,w,rx,rz],[.21*h,w*1.09,w*.95,rx,rz],
+          [.76*h,w*.77,w*.74,sx,sz],[.942*h,w*.63,w*.59,sx,sz],[h,w*.44,w*.381,sx,sz]],
+          5,(k,row)=>row===4?ridge:row===1?foot:k%3?rock:crewPaint(rock,1.326),angle,.23);
+       S.wash(1);
+    }
+ }
+ S.reset().at(x,0,z);
+ if(high)crewSoundVillage(S,b);
+ S.reset();
+}
+function crewSoundVillage(S,b){
+ const {r,y,voice,id}=b;
+ // Small objects give the pipes their scale. Scattered pine trees on
+ // the west wind, glow reeds at night, maple saplings in the orchard.
+ const dark=[0x244841,0x293559,0x693133][voice],pale=[0x83924a,0x7ce4ed,0xff9c18][voice];
+ for(let j=0;j<17;j++){
+    const t=j*2.39998+b.yaw,s=(voice===1?.357:.473)+.081*hash2(j+113,id);
+    const u=Math.sin(t)*r*s,v=Math.cos(t)*r*s;
+    const h=1.37+3.156*hash2(j*5,id);
+    if(voice===1){
+       const side=[u+Math.cos(t)*.541,y+h,v+Math.sin(t)*.71];
+       S.gilt(.15).rod([u,y-.451,v],side,.433,.169,dark,5);
+       S.gilt(1.513).jewel(...side,.249,.791,.249,pale,5,2);
+    }else{
+       S.stock('leaf').gilt(0).lathe([[y-.04,h*.433,h*.433,u,v],[y+h*.347,h*.307,h*.307,u,v],
+          [y+h*.361,h*.384,h*.384,u,v],[y+h,0,0,u,v]],6,
+          (k,l)=>l===1||k%3?dark:pale,t,.233);
+    }
+ }
+ S.stock().gilt(0);
+ if(voice===1)return;
+ for(let i=0;i<4;i++){
+    const t=i*Math.PI*.5+b.yaw;
+    const x=Math.sin(t)*r*.36,z=Math.cos(t)*r*.36;
+    const flag=voice?0xf6482b:0x389f9a;
+    S.at(b.x+x,y-.21,b.z+z,t);
+    if(i%2===0){
+       S.stock('wall').box(0,1.421,0,3.567,3.116,4.279,0xffdda1);
+       S.stock().gilt(1.523).box(0,1.37,0,3.66,.79,4.33,0xd78132);
+       for(const side of [-1,1]){
+          S.gilt(0).stock('tiles').quad([0,4.881,-2.77],[side*2.474,2.83,-2.77],
+             [side*2.474,2.83,2.77],[0,4.881,2.77],flag);
+          S.stock().tri([-1.92,2.788,side*2.167],[1.92,2.788,side*2.167],[0,4.881,side*2.167],0x833e34);
+       }
+    }else{
+       S.stock().gilt(0).rod([0,0,0],[0,9.77,0],.223,.078,0x612d27,5);
+       for(let k=0;k<5;k++){
+          const pt=(i,d)=>[i*1.17,9.527-.186*i-d*(.9+.216*Math.cos(i)),.54*Math.sin(1.427*i)];
+          S.stock('cloth').wash(1-.158*k).quad(pt(k,0),pt(k+1,0),pt(k+1,1),pt(k,1),k===1?crewFoil:flag);
+       }
+       S.wash(1);
+    }
+ }
+}
+// Day marks carry different stripes so pilots can tell the two
+// entrances apart before the compass reads the name of the coast.
+function crewSoundLantern(S,b){
+ const {x,y,z,yaw}=b;
+ const hue=[0xcc442e,0x3f62a5,0x109589][b.voice],shade=0x18314b,gold=0xffbc52;
+ S.reset().at(x,y,z,yaw);
+ S.stock('wall').lathe([[-1,7],[2.98,6.41],[3.76,5.06],[18.87,3.891],[21.64,4.16],[23.38,5.84]],12,
+    (i,j)=>j===1?shade:j===2||j===5?hue:crewPaper);
+ for(const [base,w] of [[4,5.13],[12,4.55],[20,4.24]]){
+    S.stock().ring(12,w,base,w-.132,base+2.32,hue)
+       .gilt(.6).ring(12,w+.03,base+2.06,w-.113,base+2.43,gold);
+ }
+ S.stock().gilt(0).lathe([[22.43,5.41],[23.35,6.28],[23.94,6.28],[24.18,3.14],[28.76,3.14],[29.31,4.46]],
+    12,(i,j)=>j===2?gold:shade);
+ S.gilt(3.06).ring(12,3.18,24.61,3.18,28.69,0xffd979);
+ for(let i=0;i<12;i++){
+    const t=i*TAU/12;
+    const rad=(r,u)=>[r*Math.sin(t),u,r*Math.cos(t)];
+    S.gilt(.316).rod(rad(3.23,24),rad(3.23,29),.149,.146,shade,4)
+       .rod(rad(6.19,23.77),rad(6.19,25.33),.112,.112,shade,4);
+    for(const h of [7.17,15.32]){
+       S.gilt(1.711).rod(rad(h>8?4.37:4.97,h),rad(h>8?4.24:4.87,h+2.11),.376,.31,crewOld,6);
+    }
+ }
+ S.gilt(.442).hoop([0,25.31,0],[0,1,0],6.181,.134,gold,24);
+ S.gilt(0).stock('tiles').lathe([[28.74,4.827],[29.67,4.751],[30.77,3.12],[33.43,1.31],[34.86,.42]],12,
+    (i,j)=>j===1?shade:i%3?hue:crewPaint(hue,.827));
+ S.stock().gilt(1.79).jewel(0,34.925,0,.77,.81,.77,gold)
+    .rod([0,34,0],[0,39,0],.218,.112,gold,6);
+ S.gilt(.06).stock('cloth');
+ for(let k=0;k<4;k++){
+    const tail=t=>[t*5.96,38.68-.313*t,.412*Math.sin(t*4)];
+    const hem=t=>[t*5.96,36.78+.77*t,.412*Math.sin(t*4)];
+    S.wash(1-k*.169).quad(hem(k/4),tail(k/4),tail((k+1)/4),hem((k+1)/4),k===2?crewPaper:hue);
+ }
+ S.reset();
+}
+function crewSoundReeds(S,b,high){
+ const {x,y,z,yaw}=b;
+ S.reset().at(x,y,z,yaw);
+ for(let i=-2;i<=2;i++){
+    const u=i*3.36,w=-.583*Math.abs(i),h=12+(2-Math.abs(i))*3.752+1.32*Math.sin(i+b.id);
+    const r=i?1.433:1.62;
+    S.gilt(.523).lathe([[-.3,r+.218,r+.218,u,w],[1.66,r+.245,r+.245,u,w],[2.41,r,r,u,w],
+        [h-2,r,r,u,w],[h-1,1.11*r,1.11*r,u,w],[h,1.13*r,1.13*r,u,w]],
+       high?10:6,(k,j)=>j===4?crewPaper:j===3?k%3?0xd65134:0x802f39:0x693041);
+    S.gilt(.957).lathe([[h-1.132,1.19*r,1.19*r,u,w],[h-.61,1.199*r,1.199*r,u,w]],
+       high?10:6,crewGold);
+    S.gilt(.08).lathe([[h+.05,.94*r,.94*r,u,w],[h+.08,.94*r,.94*r,u,w]],high?10:6,crewEdge);
+    S.gilt(1.57).jewel(u,h-4,w+r,.284,.734,.223,crewGold,6,3);
+ }
+ S.reset();
+}
+function crewSoundTree(S,b,high){
+ const {x,y,z,yaw}=b;
+ S.reset().at(x,y,z,yaw);
+ for(let j=0;j<(high?12:6);j++){
+    const t=j*2.399918,R=4.2+hash2(j,b.id)*5.3;
+    const root=[0,2+.29*j,0],fork=[R*.315*Math.cos(t),10+1.21*Math.cos(t),Math.sin(t)*R*.6];
+    const u=Math.cos(t)*R,w=Math.sin(t)*R,h=14.1+5.43*hash2(j+155,b.id);
+    S.gilt(0).stock('wood').wash(.931).line([root,fork,[u,h,w]],[1.293,.733,.244],0x643a32,5);
+    const shade=[0xde3619,0xe75512,0xee8b21,0xffbc1d][(j+b.id)%4];
+    const r=4.511+1.67*hash2(131+j,b.id);
+    S.gilt(.041).stock('leaf').wash(.928).lathe([[h-4.2,r*.41,r*.683,u,w],[h-.87,r,r*.813,u,w],
+       [h+1.927,r*.711,r*.713,u+.8,w],[h+3.84,r*.272,r*.193,u+.43,w]],
+    high?8:6,(k,n)=>n===1?crewPaint(shade,.678):n===3?crewPaint(shade,1.262):shade,t,.162);
+    if(high){
+       for(let k=0;k<13;k++){
+          const m=t+k*2.39;
+          const p=R*.268+1.367+2*hash2(j,k+17);
+          const xx=u+p*Math.sin(m),zz=w+p*Math.cos(m),yy=h+.341+3.17*hash2(k+71,j);
+          const hue=k%4===0?0xf8cd41:k%3?shade:0xfce293;
+          S.tri([xx,yy,zz],[xx+.61,yy+.154,zz+1.081],[xx+1,yy+.471,zz],hue)
+             .tri([xx,yy,zz],[xx-.113,yy-1,zz+.67],[xx+.61,yy+.154,zz+1.081],hue);
+       }
+       const twig=[u,h-7.24,w];
+       S.stock().gilt(.819).rod(twig,[u,h-2.78,w],.046,.037,crewGold,4)
+          .gilt(2.314).jewel(u,h-7.631,w,.371,.834,.371,crewFoil,6,3);
+    }
+ }
+ S.stock('wood').gilt(.07).rod([0,-1,0],[0,11.51,0],2.56,.81,0x533334,8);
+ S.reset();
 }
 
 /* Ward weapon state is readable on the model. A charged Copper Moon
@@ -63734,7 +65066,7 @@ class CrewPaintBatch{
     this.across=crewV();this.up=crewV();
  }
  begin(cam){
-    this.at=this.dropped=0;
+    this.at=this.dropped=0;this.eye=cam.position;
     this.across.setFromMatrixColumn(cam.matrixWorld,0);
     this.up.setFromMatrixColumn(cam.matrixWorld,1);
     return this;
@@ -64103,7 +65435,7 @@ function crewWaterMirror(v){
  if(!crewTideLens(v.cam,eye,v.sea))return;
  const old=renderer.shadowMap.autoUpdate,auto=renderer.shadowMap.needsUpdate;
  const sight=v.stone.userData.u.sight.value,aperture=sight.w;
- const hide=[v.water,v.fx?.add.obj,v.fx?.paint.obj,...v.blocks.map(b=>b.detail)].filter(m=>m?.visible);
+ const hide=[v.water,v.fx?.add.obj,v.fx?.paint.obj,...(v.blocks||[]).map(b=>b.detail)].filter(m=>m?.visible);
  try{
     sight.w=0;v.mirror.setSize(x,y);
     for(const m of hide)m.visible=false;
@@ -64120,13 +65452,13 @@ function crewWaterMirror(v){
  }
 }
 function crewFoamAtlas(field){
- const size=704,d=new Uint8Array(size*size*4);
+ const size=field.key==='sound'?1728:704,half=size/2,d=new Uint8Array(size*size*4);
  for(const s of field.solids){
     if(!s.static||s.pass||s.off||crewBase(s,s.x,s.z)>3.7)continue;
-    const lowX=clamp(Math.floor(s.x-s.w+352)-12,0,size-1),highX=clamp(Math.ceil(s.x+s.w+352)+12,0,size-1);
-    const lowZ=clamp(Math.floor(s.z-s.h+352)-12,0,size-1),highZ=clamp(Math.ceil(s.z+s.h+352)+12,0,size-1);
+    const lowX=clamp(Math.floor(s.x-s.w+half)-12,0,size-1),highX=clamp(Math.ceil(s.x+s.w+half)+12,0,size-1);
+    const lowZ=clamp(Math.floor(s.z-s.h+half)-12,0,size-1),highZ=clamp(Math.ceil(s.z+s.h+half)+12,0,size-1);
     for(let j=lowZ;j<=highZ;j++)for(let i=lowX;i<=highX;i++){
-       const x=i-351.5-s.x,z=j-351.5-s.z;
+       const x=i+.5-half-s.x,z=j+.5-half-s.z;
        let outside=-1000;
        for(const e of s.edges)outside=Math.max(outside,e.nx*x+e.nz*z-e.d);
        const k=(i+size*j)*4;
@@ -64149,6 +65481,7 @@ function crewLagoon(v){
  water.material.dispose();
  water.material=new THREE.ShaderMaterial({
     uniforms:{...v.sky,tide:v.tide,windward:v.windward,mirrorMap:{value:null},
+       banksSpan:{value:atlas.image.width},
        mirrorView:{value:new THREE.Matrix4()},mirrorPower:{value:0},banks:{value:atlas}},
     side:THREE.DoubleSide,
     vertexShader:`varying vec3 point;
@@ -64162,7 +65495,7 @@ function crewLagoon(v){
     fragmentShader:`varying vec3 point;
        varying vec4 mirrored;
        uniform vec3 airColor,direction;
-       uniform float tide,tick,night,storm,mirrorPower;
+       uniform float tide,tick,night,storm,mirrorPower,banksSpan;
        uniform vec2 windward;
        uniform sampler2D paper,mirrorMap,banks;
        void main(){
@@ -64170,7 +65503,7 @@ function crewLagoon(v){
           float dist=length(toEye);
           vec3 V=toEye/dist;
           vec2 xz=point.xz;
-          vec4 shelf=texture2D(banks,clamp(xz/704.+.5,.001,.999));
+          vec4 shelf=texture2D(banks,clamp(xz/banksSpan+.5,.001,.999));
           float emerging=smoothstep(-.87,.16,shelf.g*11.593-3.-tide);
           float shore=max(shelf.b,emerging*shelf.r);
           float nearBank=10.61-14.1667*shore;
@@ -64207,7 +65540,18 @@ function crewLagoon(v){
           vec3 sun=mix(vec3(1.671,.738,.251),vec3(.397,.64,1.),night);
           sea+=sun*(.377*pow(glitter,19.)+1.736*pow(glitter,488.))*(1.-storm*.741);
           sea=mix(sea,mix(vec3(.751,.969,.942),vec3(.282,.512,.847),night),clamp(foam*.894+crest,0.,1.));
-          sea=mix(sea,airColor,smoothstep(79.,409.,dist));
+          if(banksSpan>1000.){
+             // Light from the three submerged tuning forks moves
+             // out across the lake, breaking on the wind ripples.
+             vec2 center=xz.x< -272.?vec2(-478.,53.):xz.x<255.?vec2(0.,-64.):vec2(472.,28.);
+             vec2 toWave=xz-center;
+             float r=length(toWave)+3.7*ripple.x;
+             float rings=abs(fract(.042*r-tick*.273+.11*cloud.b)-.5);
+             float halo=1.-smoothstep(14.,163.,r);
+             vec3 line=night>.5?vec3(.126,.817,1.57):vec3(.93,.754,.42);
+             sea+=line*halo*(.074+.207*(1.-smoothstep(.004,.038+fwidth(r)*.033,rings)));
+             sea=mix(sea,airColor,smoothstep(131.,683.,dist));
+          }else sea=mix(sea,airColor,smoothstep(79.,409.,dist));
           gl_FragColor=vec4(sea,1.);
           #include <colorspace_fragment>
        }`
@@ -64697,6 +66041,10 @@ function crewCarbonMarkers(fx,v,q){
    receivers near that height use the values. No readback or texture
    fetch from an outside image. */
 function crewBlockPrint(field){
+ if(field.key==='sound'){
+    const clear=new THREE.DataTexture(new Uint8Array(4),1,1,THREE.RGBAFormat);
+    clear.needsUpdate=true;return clear;
+ }
  const n=1216,half=n/2,buf=new Uint8Array(n*n*4);
  const emit=(x,z,h,grey,shadow)=>{
     const i=(x+z*n)*4;
@@ -65013,6 +66361,62 @@ function crewPairLens(v,q,dt,aspect,opt){
  camera.updateProjectionMatrix();camera.updateMatrixWorld();
  crewSightline(v,q,a);
  return e;
+}
+
+/* Evaluate a pin from the old control samples without rewinding
+   the whole rig or keeping any WebGL resources in the flight log. */
+function crewPiperWakePoint(w,d,time){
+ const turn=clamp(w.bank*1.268,-1,1);
+ const beat=crewPiperWingTime(w.clock==null?time:w.clock*CREW_DT);
+ const span=crewPiperPower(w)*(1+.126*d*turn);
+ const n=CREW_RAY_SPANS,step=17.256*d/n;
+ let x=3.984*d,y=0;
+ for(let i=0;i<n;i++){
+    const theta=crewRayArc(d,(i+.5)/n,beat,span,turn);
+    x+=step*Math.cos(theta);y+=step*Math.sin(theta);
+ }
+ const tilt=crewRayArc(d,1,beat,span,turn),yaw=-.182*span*Math.cos(beat-2.319);
+ const tip=crewV(0,1.74,3.884).applyEuler(new THREE.Euler(yaw,0,tilt,'ZXY'));
+ const tuck=1-(w.open??1);
+ return crewWingPoint(w,(x+tip.x)*(.168-.12*tuck),-.084+.014*Math.cos(beat)+(y+tip.y)*.168,tip.z*(.168-.139*tuck));
+}
+function crewPiperWake(fx,q,r){
+ const {paint,add}=fx,f=q.plane;
+ const life=f.open*ss(19,72,f.age),trail=f.trails;
+ const tip=crewRayPin(r,'tail14',[0,.281,29.71]);
+ const tail=r.gilt?0xffb638:0x75e6ff;
+ add.card(tip,.617,.727,tail,life*.342);
+ paint.card(tip,.129,.266,crewPaper,life*.74,1);
+ const points=r.spray||(r.spray=new WeakMap());
+ for(const d of [-1,1]){
+    const prev=crewRayPin(r,'fin'+d+'.12',[21.24*d,1.74,3.884]);
+    const power=clamp(f.speed/35,.37,1),hue=r.gilt?d===1?0xffab35:0xffed7b:d===1?0xfda897:0x6afffc;
+    add.card(prev,.613,.642,hue,life*.543);
+    paint.card(prev,.135,.41,crewShine,life,1);
+    if(CALM||life<.25)continue;
+    const total=Math.min(trail.length,24+Math.floor(15*power));
+    const line=crewSilkLine(fx);
+    line.put(prev,.031+.031*power,life);
+    for(let i=0;i<total;i++){
+       const w=trail[trail.length-1-i];
+       if(w.t-f.at<31)break;
+       let pair=points.get(w);
+       if(!pair){
+          const t=fx.time-(q.t-w.t)*CREW_DT;
+          points.set(w,pair=[crewPiperWakePoint(w,-1,t),crewPiperWakePoint(w,1,t)]);
+       }
+       const b=pair[d>0?1:0];
+       const a=life*(1-i/total)**2;
+       const z=.031+.031*power+.018*i/total;
+       line.put(b,z,a);
+       if(!(w.t%18)){
+          add.card(b,.62,.641,hue,a*.451);
+          paint.card(b,.071,.148,crewShine,a*.78,1,i*.021);
+       }
+    }
+    line.draw(paint,hue,1,.798);
+    line.draw(add,hue,2.727,.376);
+ }
 }
 
 /* The print master is a sitting with the original skinned actors.
@@ -65641,6 +67045,7 @@ function crewFX(v,q){
  if(v.folk)crewCivilShade(fx,v);
  if(q.plane){
     crewSkyWake(fx,v,q);
+    if(q.pod)crewSongLights(fx,v,q);
     if(q.plane.race)crewRaceInk(fx,v,q);
     crewAeroInk(fx,v,q);
  }
@@ -66034,6 +67439,62 @@ function crewWardenFlurry(fx,v,q,cut){
        .addScaledVector(paint.up,Math.sin(turn)*h*.43);
     add.card(p,.242,.273,crewGold,a,5,turn*2);
  }
+}
+
+/* Continuous luminous ink. A dash with a fresh normal each time
+   opens dark wedges on the outside of a bend. Share the two edge
+   vertices of each station and use the same turn for the broad glow
+   and the fine line. This scratch book belongs to a single stage. */
+class CrewSilkLine{
+ constructor(){
+    this.knots=[];this.temp=crewV();this.dir=crewV();
+    this.a=crewV();this.b=crewV();this.c=crewV();this.d=crewV();
+ }
+ start(paint){
+    this.n=0;this.w=paint.across;this.up=paint.up;
+    this.dir.crossVectors(this.up,this.w);
+    this.eye=paint.eye;
+    return this;
+ }
+ put(point,width,alpha){
+    const a=this.temp.copy(point).sub(this.eye);
+    // Compare projected tangents in an isotropic camera plane, even
+    // when the first wing is much nearer than the end of its wake.
+    const z=Math.max(.17,this.dir.dot(a));
+    const x=this.w.dot(a)/z,y=this.up.dot(a)/z;
+    const prev=this.knots[this.n-1];
+    let nx=1,ny=0;
+    if(prev){
+       const u=y-prev.y,v=prev.x-x,len=Math.hypot(u,v);
+       if(len<1e-8)return;
+       nx=u/len;ny=v/len;
+       if(this.n>1){
+          const dot=prev.nx*nx+prev.ny*ny;
+          const k=1/Math.max(.641,1+dot);
+          if(dot>-.91){
+             prev.nx=(prev.nx+nx)*k;
+             prev.ny=(prev.ny+ny)*k;
+          }
+       }else{prev.nx=nx;prev.ny=ny;}
+    }
+    const e=this.knots[this.n]||(this.knots[this.n]={p:crewV()});
+    e.p.copy(point);
+    e.x=x;e.y=y;e.nx=nx;e.ny=ny;e.width=width;e.alpha=alpha;this.n++;
+ }
+ draw(ink,h,size,opacity,kind=3){
+    let a=this.a,b=this.b,c=this.c,d=this.d,prev;
+    for(let i=0;i<this.n;i++){
+       const k=this.knots[i];
+       const v=this.temp.copy(this.w).multiplyScalar(k.nx).addScaledVector(this.up,k.ny).multiplyScalar(k.width*size);
+       c.copy(k.p).add(v);d.copy(k.p).sub(v);
+       if(prev)ink.band(a,b,c,d,h,prev.alpha*opacity,kind,k.alpha*opacity);
+       let f=a;a=d;d=f;f=b;b=c;c=f;
+       prev=k;
+    }
+ }
+}
+function crewSilkLine(fx){
+ return (fx.silk||(fx.silk=new CrewSilkLine())).start(fx.paint);
 }
 
 /* Windward mills. Each sail has a wooden spine and a bias-cut cloth
@@ -66614,6 +68075,7 @@ function crewSkyWake(fx,v,q){
     paint.card(center,width,2.993,0x09162b,.481*fade,7,a.yaw,crewAside,crewBack);
     paint.card(center,width*.186,3.951,0x09162b,.38*fade,7,a.yaw,crewAside,crewBack);
  }
+ if(r.living){crewPiperWake(fx,q,r);return;}
  const trails=f.trails,paintNo=r.paint,seal=crewLarkColor(paintNo);
  for(const side of [-1,1]){
     const glow=paintNo?(side<0?seal.water:seal.glass):(side<0?0xff6636:0x63f7e5);
@@ -66827,6 +68289,263 @@ function crewJointSeal(fx,e,amp){
  crewNorthStar(fx,centre,.79-1.431*t,1.16*rise,amp,col,hot,true);
 }
 
+/* The last island and the next one share the horizon. These distant
+   paper profiles sit beyond the open sea, out of range of the wings. */
+function crewSoundHorizon(v){
+ const S=new CrewMason();
+ function keep(x,y,z,r,roof){
+    S.reset().at(x,y,z);
+    S.lathe([[-2,r],[3*r,.79*r],[3.4*r,1.16*r],[3.8*r,1.17*r],[5.32*r,.22*r]],8,
+       (k,i)=>i===1?0x9c745c:i===3?crewFoil:roof);
+    S.gilt(1.173).rod([0,5.24*r,0],[0,6.438*r,0],.053*r,.039*r,crewGold,5);
+    S.stock('cloth').tri([0,6.381*r,0],[-r*.764,6.076*r,r*.648],[0,5.934*r,0],0xc73829);
+    S.reset();
+ }
+ for(const [n,b] of CREW_QUARTERS.entries()){
+    const x=1121+b.x,z=b.z;
+    S.reset().at(x,-4,z);
+    const r=b.w*.631;
+    S.lathe([[0,r],[b.y+4,r*.83],[b.y+7,r*.811]],8,(k,i)=>i<2?0x32485e:0xf4c681);
+    const roof=CREW_PAINTS[n][2];
+    keep(x,b.y,z,n===7?19.1:10.73,roof);
+    for(let i=0;i<10;i++){
+       const t=i*2.3999,d=r*(.491+.242*hash2(n,i));
+       keep(x+Math.cos(t)*d,b.y,z+d*Math.sin(t),2.36+hash2(i,89+n)*3.22,roof);
+    }
+ }
+ const x=-1104,z=-91;
+ S.at(x,0,z).lathe([[-4,223,207],[7,200,191],[13,174,175],
+    [28,161,146],[35,125,132],[61,101,98],[63,89,97],[85,69,71],
+    [93,42,43],[125,34,36],[129,31,30]],19,(i,j)=>j%2?0x36455c:0x6b8562,.341,.187);
+ keep(x,127,z,7.421,0xb84636);
+ for(let i=0;i<46;i++){
+    const t=i*2.179,h=9+13*hash2(i,151),r=83+57*hash2(i,91);
+    S.reset().at(x+r*Math.cos(t),r>110?24:59,z+r*Math.sin(t));
+    S.lathe([[-3,6],[h,0]],7,0x325766);
+ }
+ for(let i=0;i<99;i++){
+    const t=i*2.399982,r=1163+225*hash2(i,93);
+    if(Math.abs(Math.sin(t))<.323)continue;
+    const h=51+148*hash2(i,437),w=115+99*hash2(i,787);
+    S.reset().at(r*Math.cos(t),0,r*Math.sin(t),t);
+    S.lathe([[-3,w],[h*.361,w*.674],[h*.723,w*.269],[h,w*.041]],9,0x274868,t,.287);
+ }
+ const horizon=crewTownMesh(v,S,'Both shores');
+ horizon.castShadow=false;horizon.receiveShadow=false;
+}
+function crewSoundScene(v){
+ const f=v.field,high=v.level>0;
+ v.tide={value:f.sea};
+ v.windward={value:new THREE.Vector2()};
+ v.stone=crewTownMaterial(v);
+ crewLagoon(v);
+ v.water.scale.set(2.221,2.221,1);
+ v.cam.far=1420;v.cam.near=.161;v.cam.updateProjectionMatrix();
+ v.sc.fog.near=83;v.sc.fog.far=767;
+ v.soundSea={rays:Array(4).fill(null),night:new THREE.Color(0x384772),morning:new THREE.Color(0xa3cfdf),rose:new THREE.Color(0xffbb91)};
+ crewSoundHorizon(v);
+ for(const city of [false,true]){
+    const g=crewSoundBeacon(city,true),m=crewSignalHoop(city);
+    m.position.copy(g);m.scale.setScalar(g.r);v.sc.add(m);
+ }
+ const sectors=new Map();
+ for(const b of f.rocks){
+    const cell=Math.floor((b.x+145)/290)+Math.floor((b.z+145)/290)*32;
+    let S=sectors.get(cell);
+    if(!S)sectors.set(cell,S=new CrewMason());
+    const close=high&&Math.abs(b.z)<231;
+    crewSoundStack(S,f,b,close);
+    if(b.kind==='light')crewSoundLantern(S,b);
+    if(b.kind==='pipe')crewSoundReeds(S,b,close);
+    if(b.kind==='tree')crewSoundTree(S,b,close);
+ }
+ for(const [k,S] of sectors)crewTownMesh(v,S,'Islands '+k);
+}
+function crewSoundFigures(v,q){
+ const pool=v.soundSea.rays;
+ const a=crewLead(q);
+ for(const o of q.pod.rays){
+    const shown=o.fade>0&&crewAirDistance(a,o)<596;
+    let r=pool[o.i];
+    if(!shown){
+       if(r)r.mesh.visible=false;
+       continue;
+    }
+    if(!r){
+       r=pool[o.i]=crewManta(o.i);
+       v.sc.add(r.mesh);
+    }
+    crewRayPose(r,o,q.t*CREW_DT);
+    r.mesh.castShadow=false;
+    const k=ss(596,462,crewAirDistance(a,o));
+    r.show.x*=k;
+ }
+}
+function crewSoundLife(v,q){
+ crewSoundFigures(v,q);
+ const a=crewLead(q),p=q.pod,sky=v.sky,s=v.soundSea;
+ const dir=sky.direction.value,night=q.climate.night;
+ const rose=ss(181,646,Math.abs(a.x)),heat=ss(-700,700,a.x);
+ const t=q.t*CREW_DT;
+ sky.tick.value=t;
+ v.windward.value.set(q.climate.windX,q.climate.windZ);
+ const west=p.departed?-1:1;
+ const hill=.241+.181*night+.086*Math.sin(t*.137);
+ dir.set(west,hill,-.661-.413*night+.059*Math.sin(t*.183)).normalize();
+ v.sun.position.copy(v.sun.target.position).addScaledVector(dir,48);
+ v.sun.position.y+=12;
+ v.sun.intensity=3.355-1.473*night;
+ v.sun.color.setHex(0xffcf93).lerp(v.moonColor,night);
+ v.hemi.color.setHex(0xcfeaff);v.hemi.groundColor.setHex(0xf1c6b2).lerp(s.night,night);
+ v.hemi.intensity=1.666-.913*night;
+ v.key.intensity=1.1-.691*night;
+ v.sc.fog.color.copy(s.morning).lerp(s.rose,rose*(.569+.174*heat)).lerp(s.night,night);
+ v.sc.fog.far=774-132*night;
+}
+
+/* A flight over Starling Sound has three ways to watch it. Chase
+   and Cabin are always pilot-relative. Flight Film works in route
+   metres, so its cuts survive a change of speed or a turn for home. */
+function crewCabin(v,q,aspect,calm){
+ const f=q.plane,a=crewLead(q),r=v.lark;
+ const roll=crewWingSpin(f,calm),bank=f.bank+roll;
+ const height=1.068+.009*Math.sin(q.t*.017);
+ const frame=new THREE.Euler(f.pitch,f.yaw,bank,'YXZ');
+ const eye=crewV(0,height,.118).applyEuler(frame).add(crewVec(a));
+ const forward=crewV(0,0,-1).applyEuler(frame);
+ const right=crewV(1,0,0).applyEuler(frame);
+ const up=crewV(0,1,0).applyEuler(frame);
+ // Lower the eyes just enough to keep the gauges and horizon. Keep
+ // the camera in its seat through a complete roll, including at 180°.
+ const look=eye.clone().addScaledVector(forward,36)
+    .addScaledVector(up,-7.284).addScaledVector(right,calm?0:-1.31*f.turn);
+ const cam=v.cam;
+ cam.up.copy(up);
+ crewViewSet(v,look,eye,aspect,77.163+ss(1.43,.461,aspect)*12.141);
+ cam.up.copy(crewUp);
+ v.eye.soundCut={kind:'cabin'};
+ if(r){
+    r.j.gloves.scale.setScalar(1);
+    v.heroes[q.front].mesh.visible=false;
+ }
+}
+function crewSoundSet(v,q,eye,look,aspect,lens,kind,t,ray=-1){
+ const a=crewLead(q);
+ if(eye.y<crewWingTop(q,eye.x,eye.z,2.34)+1.72||q.field.clip(a,eye,.96)<.999)return false;
+ const tail=v.lark?.living?crewRayPin(v.lark,'tail14',[0,.19,31.46]):null;
+ const wide=ray<0?lens:crewPairGlass(eye,look,a,q.pod.rays[ray],aspect,lens,tail);
+ crewViewSet(v,look,eye,aspect,wide);
+ v.eye.soundCut={kind,t,ray};
+ return true;
+}
+// Bound both centres and the apparent radii of both sets of wings.
+// Work in camera space before applying the projection. A portrait
+// lens gives the pair more sky to keep the pilot above the cards.
+function crewPairGlass(eye,look,a,b,aspect,low,tail=null){
+ const f=look.clone().sub(eye).normalize();
+ const r=crewV().crossVectors(f,crewUp).normalize(),up=crewV().crossVectors(r,f);
+ let slope=Math.tan(low*Math.PI/360);
+ for(const target of [a,b]){
+    const v=crewVec(target).sub(eye);
+    const hw=target===a?3.859:13.627*b.size,hh=target===a?1.93:4.738*b.size;
+    const center=Math.max(4,f.dot(v));
+    slope=Math.max(slope,(Math.abs(r.dot(v))+hw)/(center*aspect*.923),(Math.abs(up.dot(v))+hh)/(center*.817));
+ }
+ if(tail){
+    const d=tail.sub(eye),depth=f.dot(d);
+    if(depth>1)slope=Math.max(slope,(Math.abs(r.dot(d))+.243)/(depth*aspect*.888),(Math.abs(up.dot(d))+.236)/(depth*.871));
+ }
+ return clamp(Math.atan(slope)*360/Math.PI,low,92);
+}
+function crewSoundDuet(v,q,aspect,id,t,side,kind){
+ const a=crewLead(q),b=q.pod.rays[id];
+ if(!b||b.fade<.21||crewAirDistance(a,b)>232)return false;
+ const A=crewVec(a),B=crewVec(b);
+ A.y+=.52;
+ const axis=B.clone().sub(A).normalize(),right=crewV().crossVectors(axis,crewUp);
+ if(right.lengthSq()<.018)return false;
+ right.normalize();
+ const up=crewV().crossVectors(right,axis);
+ const tall=ss(1.487,.539,aspect);
+ const arc=.436+.529*t+.162*tall;
+ const distance=lerp(17.76,11.9,t)+tall*9.24+(v.lark?.living?2.75:0);
+ const tilt=lerp(.232+.197*t,1.346,tall);
+ const p=crewV(),look=crewV();
+ for(let i=0;i<=4;i++){
+    const angle=tilt+i*.224;
+    p.copy(A).addScaledVector(axis,-distance*Math.cos(arc))
+       .addScaledVector(right,distance*side*Math.cos(angle)*Math.sin(arc))
+       .addScaledVector(up,distance*Math.sin(angle)*Math.sin(arc));
+    if(q.field.clip(B,p,1.18)<.999)continue;
+    const u=A.clone().sub(p).normalize(),w=B.clone().sub(p).normalize();
+    look.copy(u).lerp(w,.467+.031*t).normalize().multiplyScalar(distance*1.47).add(p);
+    if(crewSoundSet(v,q,p,look,aspect,43.918,kind,t,id))return true;
+ }
+ return false;
+}
+
+function crewSoundOrbit(v,q,aspect,t,side,kind){
+ const a=crewLead(q),f=q.plane;
+ const tall=ss(1.274,.472,aspect);
+ const shot=kind==='prologue'?[.44,-.16,.163,-.219,15.7,8.4,50,40]:
+    kind==='bank'?[1.451,.558,.417,-.109,17.51,8.68,47.213,56.12]:
+    kind==='coast'?[.237,1.019,1.023,.584,33.8,17.1,49,46]:
+    kind==='swoop'?[2.938,4.267,.347,.044,10.24,14,46,53]:
+    kind==='bow'?[2.651,3.413,.296,-.241,21,9.141,42,46]:
+    [3.841,4.234,.141,.569,8.62,12.3,51.42,45.35];
+ const angle=f.yaw+side*lerp(shot[0],shot[1],t);
+ const tilt=lerp(shot[2],shot[3],t),glass=lerp(shot[6],shot[7],t);
+ const distance=lerp(shot[4],shot[5],t)+tall*7.946+(v.lark?.living?1.27:0);
+ // An iris for tall screens. Use the longest beat of a stroke,
+ // not the live wingspan, so the zoom never pulses with the fins.
+ const span=v.lark?.living?3.934:3.581;
+ const room=Math.sqrt(distance*distance-span*span);
+ const limit=span/(room*Math.max(.263,aspect)*.917);
+ const base=Math.tan(glass*Math.PI/360);
+ const lens=Math.atan((base+limit+Math.hypot(base-limit,.046))*.5)*360/Math.PI;
+ const a0=crewVec(a);
+ a0.y+=.568;
+ const eye=crewV();
+ for(let i=0;i<=5;i++){
+    const h=Math.min(1.348,tilt+i*.216);
+    const r=distance*Math.cos(h);
+    eye.set(a.x+Math.sin(angle)*r,a0.y+distance*Math.sin(h),a.z+Math.cos(angle)*r);
+    if(crewSoundSet(v,q,eye,a0,aspect,lens,kind,t))return true;
+ }
+ return false;
+}
+const CREW_ROUTE_CUTS=[
+ [-746,'prologue'],[-654,'first'],[-538,'bank'],[-428,'swoop'],[-320,'coast'],
+ [-179,'moon'],[-41,'bow'],[75,'moon'],[183,'coast'],[318,'bank'],[403,'last'],
+ [519,'chorus'],[652,'swoop'],[747,'end']
+];
+function crewSoundFilm(v,q,aspect,opt){
+ const p=q.pod,e=v.eye,a=crewLead(q),f=q.plane;
+ const calm=opt.calm??CALM;
+ if(e.manual)return;
+ if(p.view===2){crewCabin(v,q,aspect,calm);return;}
+ if(!f.lock||calm||Math.abs(q.controls.x)>.114||
+       q.controls.held&(CREW_KEY.jump|CREW_KEY.heavy))return;
+ const d=p.city?1:-1;
+ if(p.view===1){
+    const x=clamp(a.x*d,-746,746);
+    const i=CREW_ROUTE_CUTS.findIndex(([at])=>x<at)-1;
+    const [from,kind]=CREW_ROUTE_CUTS[i],to=CREW_ROUTE_CUTS[i+1][0];
+    const t=(x-from)/(to-from),side=(i%2?1:-1)*d;
+    const id=kind==='first'?(p.city?0:2):kind==='moon'?1:kind==='last'?(p.city?2:0):
+       kind==='chorus'?(p.reunion&&q.t-p.reunion>100?3:p.city?2:0):-1;
+    if(id>=0&&crewSoundDuet(v,q,aspect,id,t,side,kind))return;
+    crewSoundOrbit(v,q,aspect,t,side,kind);
+    return;
+ }
+ const s=p.salute;
+ if(!s||s.city!==p.city||q.t-s.at>531||opt.cinema===false||q.book.cinema===false)return;
+ const g=CREW_SOUND_NOTES[s.i],along=(a.x-g.x)*d;
+ if(along<13||along>65||crewAirDistance(a,p.aim)<52)return;
+ const t=(along-13)/52,side=(g.family===1?1:-1)*d;
+ crewSoundDuet(v,q,aspect,g.family,t,side,'reply');
+}
+
 /* The spare second opens as a small twelve-point dial over the
    dodging courier. A single amber copy enters on the other flank. */
 function crewSpareInk(fx,v,q){
@@ -66883,6 +68602,7 @@ function crewSpareInk(fx,v,q){
 function crewStage(field,level=2){
  const v=crewStageBase(field,level);
  if(field.key==='bellwater'&&field.stops)crewTownCloth(v);
+ if(field.key==='sound')crewSoundScene(v);
  v.heroes=[null,null,null,null];v.reserve=[null,null,null,null];v.foes=new Map();v.pool=new Map();
  if(field.loom)crewLoomStage(v);
  else if(field.key==='court'){
@@ -66956,12 +68676,15 @@ function crewShowActors(v,q,options={}){
  if(v.coast){crewSkating(v,q);crewMorningTick(v,q);}
  else if(q.plane?.sky.mission?.index)crewIndexLight(v,q,q.plane.sky.mission.index);
  else crewTone(v,crewLead(q),time,q.climate);
+ if(q.pod)crewSoundLife(v,q);
+ if(q.plane?.runway||v.skyBell)crewShowBeacon(v,q);
 }
 function crewCloseStage(v){
  if(v.cameo)crewDropRig(v.cameo.r);
 
  if(v.moths)for(const r of v.moths)crewDropRig(r);
  if(v.lark)crewDropRig(v.lark);
+ if(v.soundSea?.rays)for(const r of v.soundSea.rays)crewDropRig(r);
  if(v.index)crewDropRig(v.index);
  if(v.runner)crewDropRig(v.runner);
  if(v.stag)crewDropRig(v.stag);
@@ -68012,6 +69735,134 @@ function crewFootInk(fx,q,a){
  }
 }
 
+/* Lighter than foil. The song can still be read against a bright
+   reflection on the sea, even with the bloom pass turned off. */
+function crewSongHalo(fx,g,q,t,eye){
+ const {paint,add}=fx,p=q.pod,a=crewLead(q);
+ const distance=crewAirDistance(g,a);
+ if(distance>326)return;
+ const focus=g===p.call||g===p.aim;
+ const late=p.reply&&p.reply.i===g.i?q.t-p.reply.at:1e6;
+ const fresh=late<142;
+ const answer=!!(p.notes&1<<g.i);
+ const gold=!!(p.gold&1<<g.i);
+ const voice=CREW_SOUND_VOICES[g.family],light=gold?0xffc030:voice.light;
+ const col=gold?0xff8d18:voice.color;
+ const alpha=ss(326,207,distance)*(focus?1:.591)*(fresh?1:answer?.611:.921);
+ const go=fresh?ss(0,142,late):0;
+ const r=8.64+9.071*go;
+ const dir=crewVec(g),right=crewV(0,0,1);
+ const before=g.i?CREW_SOUND_NOTES[g.i-1]:p.gates[0];
+ const after=g.i===8?p.gates[1]:CREW_SOUND_NOTES[g.i+1];
+ const axis=crewVec(after).sub(crewVec(before)).normalize();
+ right.crossVectors(axis,crewUp).normalize();
+ const up=crewV().crossVectors(right,axis);
+ const point=(u,k,h=0)=>dir.clone().addScaledVector(right,k*Math.sin(u)).addScaledVector(up,k*Math.cos(u)).addScaledVector(axis,h);
+ const strong=focus||fresh,dim=answer&&!fresh;
+ const N=strong?48:24;
+ let prev=point(0,r);
+ for(let j=1;j<=N;j++){
+    const angle=j*TAU/N,tip=point(angle,r);
+    if(!dim||j%3){
+       paint.dash(prev,tip,strong?.471:.313,crewEdge,alpha*.81,alpha*.81,0);
+       paint.dash(prev,tip,strong?.312:.191,col,alpha,alpha,0);
+       add.dash(prev,tip,strong?.691:.431,light,alpha*.361);
+    }
+    if(strong){
+       const u=angle+.542*t;
+       const len=.217+.761*Math.abs(Math.sin(u*(g.family+2)+3*t));
+       const edge=point(u,r+len*.931+1.1);
+       paint.dash(point(u,r+1.03),edge,.177,0xffe7a8,alpha*.84);
+       if(!(j%6)){
+          const shine=alpha*ss(2,14,edge.distanceTo(eye));
+          paint.card(edge,.819,1.694,light,shine,1,-u,right,up);
+          add.card(edge,3.417,3.417,light,shine*.58);
+       }
+    }
+    prev=tip;
+ }
+ const see=ss(8,37,distance)*alpha*ss(4,15,dir.distanceTo(eye));
+ const midpoint=point(0,r+3.751,.14);
+ add.card(midpoint,10,10,light,.451*alpha*ss(3,19,midpoint.distanceTo(eye)));
+ paint.card(midpoint,4.624,5.56,crewEdge,alpha,1);
+ paint.card(midpoint,4.062,4.976,light,alpha,1);
+ for(let i=0;i<3;i++){
+    const k=g.family*3+i;
+    const glow=!!(p.notes>>k&1);
+    const o=point((i-1)*.235,r+4.285);
+    paint.card(o,1.481,1.827,glow?0xffca56:i===g.i%3?col:crewEdge,alpha,1);
+ }
+ if(see>.005){
+    add.card(dir,9.411,9.411,light,see*.254);
+    paint.card(dir,.61,1.289,crewFoil,see*.865,1);
+ }
+ if(!fresh)return;
+ for(let j=0;j<(fx.level?49:21);j++){
+    const h=hash2(j,601),u=2.399978*j+.34*go;
+    const o=point(u,8.64+h*1.47+go*(6+21*h),go*(hash2(j,432)-.5)*18);
+    // Keep the centre free for the plane as it crosses the circle.
+    const fade=alpha*(1-go)*ss(3,20,o.distanceTo(eye));
+    paint.card(o,.331,.691,j%3?light:0xfffbe5,fade,0,u+4.752*go);
+    add.card(o,1.842,1.842,light,fade*.597);
+ }
+}
+function crewSongLights(fx,v,q){
+ const {paint,add}=fx,p=q.pod,a=crewLead(q),time=q.t*CREW_DT;
+ for(const g of CREW_SOUND_NOTES)crewSongHalo(fx,g,q,time,v.cam.position);
+ // Each singer and its reflection leave a different line of ink.
+ for(const o of p.rays){
+    const r=v.soundSea.rays[o.i];
+    if(!r?.mesh.visible)continue;
+    const k=ss(345,138,crewAirDistance(a,o))*o.fade;
+    if(k<.002)continue;
+    const light=CREW_RAY_INK[o.i][4],size=o.size;
+    const companion=!!(p.friends>>o.i&1);
+    const halo=companion?.656:.296;
+    const far=crewV(o.x,v.sea+.261,o.z);
+    if(o.y<99){
+       const tilt=crewV(Math.cos(o.yaw),0,-Math.sin(o.yaw));
+       const hp=crewV(Math.sin(o.yaw),0,Math.cos(o.yaw));
+       const visible=ss(99,37,o.y)*k;
+       paint.card(far,38*size,18*size,0x11213d,visible*.34,7,0,tilt,hp);
+       paint.card(far,19*size,25*size,0x11213d,visible*.58,7,0,tilt,hp);
+    }
+    for(const side of [-1,0,1]){
+       const pin=side?crewRayPin(r,'fin'+side+'.12',[side*21.24,1.74,3.884]):crewRayPin(r,'tail14',[0,.281,29.71]);
+       const scale=size*(1+.323*o.pulse);
+       add.card(pin,6*scale,6*scale,light,k*(halo+o.pulse*.551));
+       paint.card(pin,.976*scale,1.576*scale,crewFoil,k*.967,1);
+       if(!companion&&side)continue;
+       const n=fx.level>0?20:11;
+       const line=crewSilkLine(fx);line.put(pin,scale,k);
+       const course=crewV(Math.sin(o.yaw),-Math.sin(o.pitch),Math.cos(o.yaw));
+       const across=crewV(Math.cos(o.yaw),0,-Math.sin(o.yaw));
+       for(let i=1;i<=n;i++){
+          const u=i/n;
+          const rise=u*6.537;
+          const h=rise*Math.cos(3.117*time-u*7+side*2.99);
+          const pt=pin.clone().addScaledVector(course,scale*u*(side?26:37)).addScaledVector(across,h*scale*.382);
+          pt.y+=rise*scale*Math.sin(time*2.116-u*6.71+o.i);
+          const weight=(1-u)*k;
+          line.put(pt,scale*(1-.273*u),weight);
+          if(i%3===1)add.card(pt,1.732,1.732,light,weight*.891);
+       }
+       line.draw(paint,light,.154,.756,0);
+       line.draw(add,light,.631,.326);
+    }
+ }
+ for(const b of q.field.rocks){
+    if(b.kind!=='light')continue;
+    const d=Math.hypot(b.x-a.x,b.z-a.z);
+    const alpha=ss(435,68,d);
+    if(alpha<.02)continue;
+    const lamp=crewV(b.x,b.y+26.726,b.z);
+    add.card(lamp,24,24,0xffc453,alpha*.54);
+    const dir=.436*time+b.id*2.473,extent=123;
+    const lead=lamp.clone().add(crewV(extent*Math.sin(dir),-3.643,extent*Math.cos(dir)));
+    add.dash(lamp,lead,2.114,0xffe2a1,alpha*.238,0,4,7.827);
+ }
+}
+
 /* A slipstream is sampled by the same 120 Hz clock as the attack
    that made it. Its two edges widen from the turn the player actually
    took, which makes an ink skate leave a curved wake on a calm canal. */
@@ -68485,7 +70336,7 @@ function crewWingLens(v,q,dt,aspect,opt){
  if(e.start||opt.snap)dt=1;
  e.manual=Math.max(0,e.manual-dt);
  const air=f.sky,d=air?.mission,ship=d?.ship,index=d?.index;
- e.indexCut=null;
+ e.indexCut=null;e.soundCut=null;
  const linger=!!index||!!(ship&&(d.muster||d.reading||!d.wave||d.finish&&q.t-d.finish<426));
  const escorted=linger&&!e.manual&&f.age>33&&f.lock||linger&&d.finish&&!e.manual;
  const mix=e.shipMix=damp(e.shipMix||0,escorted?1:0,escorted?4.627:4.115,dt);
@@ -68494,7 +70345,9 @@ function crewWingLens(v,q,dt,aspect,opt){
  const pressure=ss(18,38,f.speed);
  const lift=sat(1-aspect);
  const takeoff=!f.air?ss(194,124,f.age):0;
- const desired=.237-f.pitch*.768*(1-.93*takeoff)+lift*.022;
+ const crossing=q.pod?1:0,living=v.lark?.living?1:0;
+ const steady=calm&&q.pod?.view===1&&f.lock;
+ const desired=steady?.162+.038*lift:.237-crossing*.172-f.pitch*.768*(1-.93*takeoff)+lift*.022;
  if(!e.manual&&(!still||opt.snap||e.start)){
     let yaw=f.yaw+f.turn*.063,p=desired;
     const enemy=air&&f.lock?crewSkyLook(f,air.target):null;
@@ -68529,12 +70382,12 @@ function crewWingLens(v,q,dt,aspect,opt){
  }
  e.angle=e.yaw;
  const yaw=e.yaw+turn*(.804-.345*lift);
- const cone=calm?57.481:54.34+pressure*6.217+lift*5.613+turn*3.763+mix*3.697;
+ const cone=(calm?57.481:54.34+pressure*6.217+lift*5.613+turn*3.763+mix*3.697)+crossing*5.517;
  const slope=Math.tan(cone*Math.PI/360);
- const wide=Math.max(8.993,4.168/(aspect*slope)+1.321);
- const range=wide*(1+.099*pressure+turn*.268+mix*.462)*clamp(e.zoom,.865,1.477);
+ const wide=Math.max(8.993+living*.717,4.168/(aspect*slope)+1.321+living*.486);
+ const range=wide*(steady?1.326:1+.099*pressure+turn*.268+mix*.462)*clamp(e.zoom,.865,1.477);
  e.range=Math.max(damp(e.range,range,5.96,dt),wide*ss(3,62,f.age)*.931);
- const look=e.at.set(a.x,a.y+1.112+.443*lift+mix*(.977+lift*2.741),a.z);
+ const look=e.at.set(a.x,a.y+1.112+.443*lift+crossing*e.range*(.099-.029*living)+mix*(.977+lift*2.741),a.z);
  const distance=e.range;
  const x=Math.sin(yaw)*distance,z=Math.cos(yaw)*distance;
  const arc=opening?ss(0,46,f.age)*ss(148,65,f.age):0;
@@ -68579,6 +70432,7 @@ function crewWingLens(v,q,dt,aspect,opt){
  e.cut=0;e.saddle=0;e.start=false;e.converge=distance;
  cam.updateProjectionMatrix();cam.updateMatrixWorld();
  if(index)crewIndexInsert(v,q,aspect,opt);
+ if(q.pod)crewSoundFilm(v,q,aspect,opt);
  crewSightline(v,q,a);
  return e;
 }
@@ -69691,7 +71545,8 @@ const FOLIO_INKS=[
  [0x638cb0,0xf7cb85,'IV','The Lantern Line'],
  [0x0b4e68,0x3fb8b0,'V','The Tide Post'],
  [0x35385d,0xb87988,'VI','The Endless Letter'],
- [0x14546b,0xe19c5d,'VII','The Red Thread']
+ [0x14546b,0xe19c5d,'VII','The Red Thread'],
+ [0x123866,0x42c3cf,'VIII','Starling Sound']
 ];
 function folioPrint(page,small){
  const [lo,hi,n,title]=FOLIO_INKS[page],color=c=>'#'+c.toString(16).padStart(6,'0');
@@ -69882,6 +71737,153 @@ function folioQuire(v){
  }
 }
 
+/* Plate VIII. The sky clock is a brass orrery. The crank under the
+   saddle lifts a courier on one eccentric, with the three singers
+   following on their own wire arms. */
+function folioSoundBank(v,d){
+ const bank=folioLayer(v,d*3.777,0,-1.167,.182,.42*d);
+ const S=new CrewClay(),orchard=d>0;
+ const reef=folioOval(1.022,1.099,37+d);
+ folioBank(S,reef,.032,.368,orchard?0x649862:0x137684,folioWine,true);
+ for(let i=0;i<3;i++){
+    S.reset().at(d*(i-1)*.476,.153,.347*i-.337);
+    const h=[1.232,1.544,.985][i];
+    const tint=orchard?0x28726f:0x653336;
+    S.lathe([[.09,.382,.353],[h*.76,.298,.28],[h*.943,.279,.289],
+       [h,.334,.312,0,0,crewGold],[h+.075,.346,.342,0,0,folioCream]],7,tint);
+    S.reset();
+    const x=d*(i-1)*.476,z=.347*i-.337;
+    if(orchard){
+       S.at(x,h+.213,z);
+       const k=[1,1.358,.926][i];
+       folioTree(S,k,[0xe54615,0xe98e1b,0xffb327][i],true);S.reset();
+       for(let j=0;j<3;j++){
+          const m=.197*Math.sin(2.4*j);
+          S.jewel(x+m,h+.916*k+.103*j,z+.187*Math.cos(2.4*j),.31*k,.247*k,.241*k,
+             [0xf35322,0xfc761b,0xffcf49][j],6,4);
+       }
+    }else{
+       for(let j=-1;j<=1;j++){
+          const n=.283+.671*(1-Math.abs(j))+.264*i;
+          S.at(x+d*.178*j,h+.232,z-.086*j);
+          S.lathe([[0,.109],[n*.67,.094],[n*.68,.122,.122,0,0,0xffb947],
+             [n,.102],[n+.037,.131,.131,0,0,crewGold]],8,j<0?folioBlue:folioRed);
+          S.box(0,.618*n,.1,.071,.151,.012,folioBlue);
+          S.reset();
+       }
+    }
+ }
+ folioSculpt(v,S,bank);
+ folioPennon(v,bank,orchard?.401:-.86,.346,-.618,orchard?1.199:1.547,orchard?0xc8441b:0x125980,d);
+}
+function folioSoundClock(v){
+ const rise=folioLayer(v,.037,2.244,-1.171,.214,.974);
+ const W=new CrewClay(),M=new CrewClay();
+ for(let i=0;i<2;i++){
+    const r=1.64+i*.199;
+    W.gilt(.77).hoop([0,0,.035*i],[0,0,1],r,i?.034:.064,i?crewGold:folioBlue,64,4);
+    W.gilt(1.246).hoop([0,0,.039*i],[0,0,1],r-.041,.014,crewGold,64,4);
+ }
+ for(let j=0;j<48;j++){
+    const a=j*TAU/48,e=j%4===0;
+    const p=(r,y=0)=>[Math.cos(a)*r,Math.sin(a)*r,y];
+    W.gilt(.789).rod(p(e?1.432:1.679,.018),p(1.855,.03),e?.033:.009,e?.036:.018,crewGold,4);
+    if(e){
+       W.gilt(1.28).jewel(...p(1.786,.056),.087,.088,.081,j%12?crewFoil:folioRed,6,3);
+       W.gilt(.36).jewel(...p(1.415,.02),.074,.074,.072,0x39d8d1,5,3);
+    }
+ }
+ folioSculpt(v,W,rise);
+ M.gilt(.7).hoop([0,0,-.011],[0,0,1],1.156,.021,crewGold,52,4);
+ for(let i=0;i<3;i++){
+    const a=TAU*i/3;
+    const point=r=>[Math.cos(a)*r,Math.sin(a)*r,-.013];
+    M.gilt(.641).rod(point(.078),point(1.625),.043,.017,crewGold,6);
+    M.satin(.64).jewel(...point(1.148),.163,.176,.163,CREW_SOUND_VOICES[i].color,8,5);
+    M.hoop(point(1.148),[0,0,1],.171,.023,crewGold,12,4);
+ }
+ M.gilt(1.152).jewel(0,0,.001,.341,.34,.191,crewGold,12,6);
+ const hand=folioSculpt(v,M,rise);
+ v.play.push(t=>{hand.rotation.z=t*.277+.19*Math.sin(t*.296);});
+}
+
+function folioSoundMachine(v){
+ const under=folioLayer(v,0,0,.057,.108);
+ const S=new CrewClay();
+ S.lathe([[0,1.718,1.507,0,0,folioBlue],[.141,1.679,1.458,0,0,crewGold],
+    [.177,1.588,1.394,0,0,0x1c4869],[.219,1.532,1.341]],36,0x12637d);
+ S.gilt(.584).lathe([[.148,.327],[.391,.218],[.447,.105],[1.77,.019]],12,crewGold);
+ for(let i=0;i<2;i++)S.hoop([0,.236+.022*i,0],[0,1,0],.816+.223*i,.017,crewGold,32,4);
+ // The wave shapes are cut from progressively paler stock.
+ S.reset();
+ for(let k=0;k<5;k++){
+    const z=1.136+.282*k,width=3.883+.279*Math.cos(k*.437);
+    for(let j=0;j<52;j++){
+       const point=(j,top)=>{
+          const x=(-1+2*j/52)*width;
+          return [x,(top?.282+.139*Math.cos(x*4.518-1.763*k):.026)+.046*(4-k),z+.117*Math.sin(x*2.641)];
+       };
+       const a=point(j,false),b=point(j+1,false),c=point(j+1,true),d=point(j,true);
+       const col=[0x253f67,0x28587a,0x22949a,0x48c3b8,0x94e6cf][k];
+       S.tri(a,b,c,col);S.tri(c,d,a,crewPaint(col,.87));
+       if(j%3)S.rod(c,d,.016,.016,crewFoil,4,false);
+    }
+ }
+ folioSculpt(v,S,under);
+ const rig=(r,parent)=>{
+    r.mesh.geometry=r.mesh.geometry.clone();
+    r.mesh.material.dispose();r.mesh.material=v.stock;parent.add(r.mesh);
+    return r;
+ };
+ for(let i=0;i<3;i++){
+    const arm=folioLayer(v,0,0,0,.228+i*.061);
+    const ray=rig(crewManta(i),arm);
+    const post=new CrewClay();
+    post.gilt(.816).rod([0,0,0],[0,1,0],.013,.009,crewGold,5);
+    const rod=folioSculpt(v,post,arm,false);
+    const path=[
+       [-3.142,1.387,1.243,.058,2.714],
+       [-1.772,2.671,-.823,.068,3.69],
+       [3.219,1.496,.973,.06,.786]
+    ][i];
+    v.play.push(t=>{
+       const [cx,cy,cz,size,heading]=path;
+       const w=t*.983+1.52*i,angle=t*.654+i*3.615;
+       const x=cx+.479*Math.sin(angle),z=cz+.446*Math.cos(angle);
+       const y=cy+.341*Math.cos(w);
+       crewRayPose(ray,{x,y,z,pitch:.02+.162*Math.sin(w),yaw:heading+.289*Math.sin(angle),bank:.321*Math.cos(angle),size},t,false);
+       rod.position.set(x,.037,z);rod.scale.y=y-.037;
+    });
+ }
+ const middle=folioLayer(v,0,0,0,.274);
+ const plinth=new THREE.Group();plinth.scale.setScalar(.58);middle.add(plinth);
+ const paint=v.data?.wing?CREW_PIPER:0,gilt=v.data?.wing===2;
+ const mount=rig(crewSkylarkRig(false,paint,gilt),plinth);
+ mount.paint=paint;
+ const pilot=rig(crewRig(0),plinth);
+ const q=crewNew({pos:{x:0,y:0,z:0,yaw:0}}),a=crewLead(q);
+ Object.assign(a,{x:0,y:0,z:0,fade:1,ground:false});
+ const f=q.plane={age:566,thrust:.69,open:1,turn:0,air:true,brake:0,climb:1,roll:0,speed:24,ground:-46};
+ const model={lark:mount,heroes:[pilot],samplePaint:paint};
+ q.book={air:{paint,sound:{gold:gilt?511:0}}};
+ v.play.push(t=>{
+    const arc=t*.754,beat=Math.cos(arc*1.7);
+    plinth.position.set(.316*Math.sin(arc),1.898+.146*beat,.417+.245*Math.cos(arc));
+    a.yaw=f.yaw=-2.441+.149*Math.sin(arc);
+    f.turn=.312*Math.cos(arc);
+    f.pitch=.072-.077*Math.sin(arc*1.7);
+    f.climb=14.381*f.pitch;
+    f.bank=-.278+.167*Math.cos(arc);
+    f.airflow=15.418*t;
+    crewSkylarkPose(model,q,t);
+ });
+}
+function folioSound(v){
+ for(const side of [-1,1])folioSoundBank(v,side);
+ folioSoundClock(v);
+ folioSoundMachine(v);
+}
+
 /* A single envelope for the boards, silk, spire, wings, circling cards
    and balloons. Nothing reframes abruptly when a new scene springs up
    at mid-turn. Only the camera moves. The shadows stay put. */
@@ -69944,6 +71946,7 @@ function folioAssembly(v,page){
     case 4:folioTide(v);break;
     case 5:folioStrip(v);break;
     case 6:folioNeedle(v);break;
+    case 7:folioSound(v);break;
  }
 }
 // A crease raises each layer from its actual hinge. Small pieces at
@@ -82284,6 +84287,7 @@ function crewAirSheet(d){
  </header>`;
  if(d.airManual!=null)return crewAirManual(d,q);
  if(d.airDye!=null)return crewHangar(d,q);
+ if(d.airPlan===CREW_SOUND_PLAN)return crewSoundBrief(d,q,header,lock);
  if(d.airPlan>=CREW_NIGHT_INDEX)return crewPatrolCard(d,q,held,lock,header);
  const race=q.plane?.race,route=CREW_AIRWAYS[d.airPlan],entry=d.book.air.roads[d.airPlan];
  const same=route&&race?.id===d.airPlan&&!race.done;
@@ -82319,10 +84323,11 @@ function crewHangar(d,q){
  const scores=crewLiveryScores(air),owned=crewLiveryMask(air);
  const ready=!!(owned&1<<paint),using=air.paint===paint;
  const camera=!!d.airShow;
+ const living=paint===CREW_PIPER,bright=air.sound.gold===CREW_SOUND_FULL;
  const names=['Nose','Wings','Tail'];
  const item=(e,i)=>{
     const [a,b]=scores[i];
-    const label=air.paint===i?'Fitted':a>=b?'Ready':b===1?'Locked':a+' / '+b;
+    const label=air.paint===i?(i===CREW_PIPER?'Riding':'Fitted'):a>=b?'Ready':b===1?'Locked':a+' / '+b;
     const tones=e.colors.map(h=>`<i style="background:${h}"></i>`).join('');
     return crewButton('dye-'+i,`<span aria-hidden="true">${tones}</span><b>${e.title}</b><small>${label}</small>`,'','crAirPaint',
        `aria-label="${e.title} · ${label}" aria-pressed="${i===paint}"`);
@@ -82332,22 +84337,23 @@ function crewHangar(d,q){
     <span class="crLine"></span><span class="crFlyName">${crewIcon('lark')} Hangar</span>
  </header>
  <section class="crAirLetter crLeaf crHangar">
-    <div class="crCap">${entry.sub}</div>
+    <div class="crCap">${living&&bright?'Nine gold calls':entry.sub}</div>
     <h1>${entry.title}</h1>
     <p>${entry.line}</p>
     <div class="crDyes">${CREW_LIVERIES.map(item).join('')}</div>
     ${camera?`<div class="crAirViews">${names.map(look).join('')}</div>`:''}
-    <div class="crDyeCaption">${ready?using?'Fitted to the Skylark':'Ready to fit':entry.goal}</div>
-    ${ready&&!using?crewPrime('wearair','Fit '+entry.title,'lark'):crewPrime('back','Flight plan','back')}
+    <div class="crDyeCaption">${!ready?entry.goal:living?(bright?'Golden wings':crewCount(air.sound.gold)+' / 9 gold calls')+' · '+(using?'Riding with you':'Ready to fly'):using?'Fitted to the Skylark':'Ready to fit'}</div>
+    ${ready&&!using?crewPrime('wearair',(living?'Ride with ':'Fit ')+entry.title,'lark'):crewPrime('back','Flight plan','back')}
  </section>`;
 }
 
 function crewNightTabs(d){
- const night=d.airPlan>=CREW_NIGHT_INDEX;
+ const night=d.airPlan>=CREW_NIGHT_INDEX,sound=d.airPlan===CREW_SOUND_PLAN;
  const tab=(id,label,icon,on)=>crewButton(id,label,icon,'','aria-pressed="'+on+'"');
  return `<div class="crAirTabs">
-   ${tab('logbook','Fly & race','lark',!night)}
+   ${tab('logbook','Fly & race','lark',!night&&!sound)}
    ${tab('night','Night Mail','sword',night)}
+   ${tab('sound','Crossing','chart',sound)}
    ${tab('hangar','Hangar','fold',false)}
  </div>`;
 }
@@ -82397,6 +84403,7 @@ function crewAirManual(d,q){
  const touch=touchUI&&!padUI,k=padUI?crewPrompts:touch?{...CREW_FLIGHT_NAMES,skill:'Skill',burst:'Burst',chorus:'Seal'}:crewLetters;
  const pilot=(a,index)=>crewButton('pilotread-'+index,crewFaceArt(index)+'<span>'+crewBio(a).name+'</span>','','crAirWho',
     `style="${crewStyle(index)}" aria-pressed="${index===i}" aria-label="Read about ${crewBio(a).name}"`);
+ if(d.airPlan===CREW_SOUND_PLAN)return crewSoundManual(d,q,form,q.roster.map(pilot).join(''));
  return `<header class="crHeader">${crewButton('back','Night Mail','back','crBack')}
     <span class="crLine"></span><span class="crFlyName">${crewIcon('fold')} Pilot guide</span>
  </header>
@@ -84041,7 +86048,7 @@ function crewLabelPad(d,q){
  const firstPad=t?.person?(d.dual?.indices[0]??-1)>=0:padUI;
  const riding=!!q.stag?.on,flight=!!q.plane;
  const secondPad=t?.person&&(d.dual?.indices[1]??-1)>=0;
- const next=[no,q.hand,eight,padUI,touch,secondPad,!!q.port,!!q.carbon,!!q.stag,riding,flight,firstPad,!!t,t?.person,t?.other.front].join('-');
+ const next=[no,q.hand,eight,padUI,touch,secondPad,!!q.port,!!q.carbon,!!q.stag,riding,flight,!!q.pod,firstPad,!!t,t?.person,t?.other.front].join('-');
  if(next===u.hand)return;
  u.hand=next;
  const active=$('crArea');
@@ -84050,7 +86057,9 @@ function crewLabelPad(d,q){
  const icon={fly:'lark',cut:crewArmID[actor.role],heavy:crewPartner(actor)?crewArmID[actor.role]:'sword',jump:'jump',evade:'dash',lock:'lock',aim:'Orbit',
     skill:crewToneID[no],burst:'sigil',chorus:eight?'eight':'seal',use:'bell',copy:'print',ride:['dash','wind','ink','anchor'][no]};
  if(flight)Object.assign(icon,{fly:'fold',ride:'chart',jump:'climb',heavy:'dive',evade:'roll',use:'mirror'});
- const keys=firstPad?flight?{...crewPrompts,ride:'LT+LS'}:crewPrompts:crewLetters;
+ if(q.pod)Object.assign(icon,{fly:'Orbit',ride:'chart',aim:'Loop',use:'bell'});
+ const keys=firstPad?q.pod?{...crewPrompts,ride:'LT+LS',fly:'RB',aim:'X'}:flight?{...crewPrompts,ride:'LT+LS'}:crewPrompts:crewLetters;
+ for(const key of ['skill','burst','chorus','cut'])u.controls[key].b.hidden=!!q.pod;
  for(const [name,node] of Object.entries(u.controls)){
     const horse=riding?({mount:'Dismount',cut:'Volley',heavy:'Bell drop',jump:'Bound',evade:'Charge'})[name]:null;
     const stitch=t&&name==='use'?'Cross-stitch':'';
@@ -84079,6 +86088,11 @@ function crewLabelPad(d,q){
     s.pips.innerHTML=crewPartner(a)?'<span></span>'.repeat(CREW_PIP_MAX[i]):'';
     s.pips.hidden=flight||lead||!crewPartner(a);
     s.pips.dataset.value='';
+ }
+ if(q.pod){
+    const hints=[['heavy','Dive'],['evade','Roll'],['jump','Climb'],['lock','Follow']];
+    $('crSub').innerHTML=hints.map(([i,name])=>`<span><kbd>${keys[i]}</kbd>${name}</span>`).join('');
+    return;
  }
  const help=padUI?['X','Y','B','A','RS']:['J','K','Shift','Space','Tab'];
  $('crSub').innerHTML=help.map((key,i)=>`<span><kbd>${key}</kbd>${(flight?['Fire','Dive','Roll','Climb','Follow']:riding?['Volley','Bell drop','Charge','Bound','Lock']:['Attack','Heavy','Dodge','Jump','Lock'])[i]}</span>`).join('');
@@ -85120,6 +87134,7 @@ function crewNightHUD(d,q,u,left,top){
    attached to the nose even while the pilot is looking behind them. */
 const CREW_FLIGHT_NAMES={fly:'Glide',heavy:'Dive',cut:'Fire',jump:'Climb',evade:'Roll',lock:'Follow',aim:'Next target',use:'Reflect',ride:'Flight plan'};
 function crewFlightLabels(q,name){
+ if(q.pod){const label={use:'Reply',aim:'Turn back',fly:'Camera',ride:'Flight plan'}[name];if(label)return label;}
  const gun=CREW_AIR_GUNS[crewRole(crewLead(q))];
  return name==='skill'?gun.action:name==='burst'?gun.finale:CREW_FLIGHT_NAMES[name]||'';
 }
@@ -85133,6 +87148,14 @@ function crewWingControls(q,u,mark){
  mark('heavy',1,true,0,!!(keys&k.heavy));
  mark('evade',1-f.dodge/193,!f.dodge,f.dodge,!!f.roll);
  mark('lock',f.lock?1:0,!!f.lock);
+ if(q.pod){
+    const p=q.pod;
+    buttons.fly.b.hidden=false;
+    mark('fly',1,!!p.view);
+    mark('aim',1,true);
+    mark('use',p.near?1:sat(1-(p.range-28)/43),!!p.near,0,!!(keys&k.use));
+    return;
+ }
  mark('aim',1,!!f.sky.target);
  const a=crewLead(q);
  mark('skill',1-a.skill/crewBio(a).cd,!a.skill&&!f.sky.present,a.skill);
@@ -85143,11 +87166,12 @@ function crewWingControls(q,u,mark){
 function crewFlightTell(d,q,e){
  const touch=touchUI&&!padUI;
  const k=padUI?crewPrompts:touch?CREW_FLIGHT_NAMES:crewLetters;
+ if(crewSoundTell(d,q,e))return true;
  switch(e.type){
     case 'takeoff':
        crewSay(d,touch?'Steer on the left   ·   Climb or dive   ·   Tap the wing to glide':
           (padUI?'Steer with LS':'Steer with A D')+'   ·   '+k.jump+' climb   ·   '+k.heavy+' dive   ·   '+k.fly+' glide',5,6);
-       crewLiveWords(d,'Skylark in flight');
+       crewLiveWords(d,q.book.air.paint===CREW_PIPER?'Flying with Piper':'Skylark in flight');
        break;
     case 'nightMail':{
        const job=CREW_NIGHT_JOBS[e.job];
@@ -85220,8 +87244,8 @@ function crewLarkInstrument(u,q,x,y){
  c.fillStyle='#0b1d32b3';c.beginPath();c.roundRect(-6,-4,bar+12,51*px,9*px);c.fill();
  const threshold=bar*.53;
  if(!small){
-    crewLabel(c,'SKYLARK',1,6*px,10.58*px,crewHUDGold,'left');
-    crewLabel(c,q.carbon?'QUIRE':'BELLWATER',bar,6*px,10.58*px,crewHUDPaper,'right');
+    crewLabel(c,q.book.air.paint===CREW_PIPER?'PIPER':'SKYLARK',1,6*px,10.58*px,crewHUDGold,'left');
+    crewLabel(c,q.pod?'SOUND':q.carbon?'QUIRE':'BELLWATER',bar,6*px,10.58*px,crewHUDPaper,'right');
  }else{
     crewLabel(c,'SPEED',0,6*px,10.7*px,crewHUDGold,'left');
     crewLabel(c,'ALTITUDE',bar,6*px,10.7*px,crewHUDPaper,'right');
@@ -85237,6 +87261,7 @@ function crewFlightHUD(d,q,u){
  const left=compact?17:29*s,top=compact?23:31*s;
  c.save();
  if(f.sky.mission){crewNightHUD(d,q,u,left,top);c.restore();return;}
+ if(q.pod||f.runway){crewSoundHUD(d,q,u,left,top);c.restore();return;}
  crewLarkInstrument(u,q,left,top);
  crewLarkCompass(u,f,top);
  const status=f.away?'INLAND':f.braking||f.block&&f.age>161?'CLEARING TERRAIN':
@@ -85248,6 +87273,267 @@ function crewFlightHUD(d,q,u){
        left,h-103*s,12.2*s,'#ffe7ae','left');
  }
  c.restore();
+}
+
+function crewSoundLedger(log){
+ const choir=crewSoundChorus(log.notes);
+ return `<div class="crChoir">${CREW_SOUND_VOICES.map(({name,color},i)=>{
+    const found=(log.notes>>(3*i))&7,shone=(log.gold>>(3*i))&7;
+    return `<div style="--voice:#${color.toString(16).padStart(6,'0')}" aria-label="${name}, ${crewCount(found)} of 3 replies, ${crewCount(shone)} gold">
+       <b>${name}</b><div aria-hidden="true">${[1,2,4].map(x=>`<i class="${shone&x?'g':found&x?'w':''}"></i>`).join('')}</div>
+       <small>${choir&(1<<i)?'Singing':crewCount(found)+' / 2'}</small>
+    </div>`;
+ }).join('')}</div>`;
+}
+function crewSoundKeys(){
+ const touch=touchUI&&!padUI;
+ const use=padUI?'LS':touch?'Reply':'F';
+ const follow=padUI?'RS':touch?'Follow':'Tab',aim=padUI?'X':touch?'Turn back':'X',camera=padUI?'RB':touch?'Camera':'G';
+ return `<div class="crAirGoals">
+    <small>${follow}</small><span>Follow the lights or steer freely</span>
+    <small>${use}</small><span>Hold to sing back. Tap at the centre for gold.</span>
+    <small>${aim} · ${camera}</small><span>Reverse course · Switch view</span>
+ </div>`;
+}
+function crewSoundBrief(d,q,header,lock){
+ const to=q.carbon?1:0,log=d.book.air.sound,leg=log.legs[to];
+ const name=CREW_SOUND_SHORES[to],found=crewSoundChorus(log.notes)===7;
+ const message=!found?'Answer two calls from each ray to meet Piper.':
+    log.gold===CREW_SOUND_FULL?'Nine gold calls. Piper wears the dawn. Visit the Hangar.':
+    'Ride Piper in the Hangar. Gold calls for golden wings · '+crewCount(log.gold)+' / 9';
+ const active=d.q?.plane?.runway;
+ const resume=!to&&(d.origin==='title'?crewSoundOccupied(saved()):quireStopReason());
+ const follow=crewButton('airguide','Follow '+(d.airGuide?'on':'off'),'lock','','aria-pressed="'+!!d.airGuide+'"');
+ const best=leg.best?'Best '+crewTime(leg.best):'About a minute';
+ const where=to?'Touch down in the city.':'Land in your island adventure.';
+ return header+`<section class="crAirLetter crLeaf crFlightBrief crCrossing">
+    ${crewNightTabs(d)}
+    <h1><i>Starling</i> Sound</h1>
+    <p class="crSeaAim">${message}</p>
+    ${crewSoundLedger(log)}
+    ${crewSoundKeys()}
+    <div class="crAirTune">${follow}${crewButton('flightguide','Pilot guide','fold')}<span>${best}</span></div>
+    ${lock?crewButton('back',lock,'back','crAirLock'):crewPrime('depart',active?'Resume crossing':'Fly to '+name,'lark')}
+    <small class="crAirNote">${resume?'At the light your island journey resumes where you left it.':where+' Your last foothold stays safe at sea.'}</small>
+ </section>`;
+}
+function crewSoundPause(d){
+ const q=d.q,p=q.pod,from=CREW_SOUND_SHORES[+p.departed],coast=CREW_SOUND_SHORES[+p.city];
+ const range=Math.round(crewAirDistance(crewLead(q),p.gates[+p.city]));
+ return `<div class="crFolio crBreak crSoundRest">
+   <div class="crCap">${p.city?'Eastbound':'Westbound'} &nbsp; / &nbsp; ${crewTime(q.t,true)}</div>
+   <h2>Starling Sound</h2>
+   <p>${coast} &nbsp; · &nbsp; ${range} m &nbsp; · &nbsp; ${crewCount(p.notes)} / 9 this flight</p>
+   ${p.reward?'<p>'+(p.reward.gilt?'Golden wings for Piper':'Meet Piper in the Hangar after landing')+'</p>':''}
+   ${crewSoundLedger(q.book.air.sound)}
+   ${crewSoundKeys()}
+   ${crewPrime('resume','Resume flight','Play')}
+   <div class="crAway">
+    ${crewButton('seafollow','Follow '+(q.plane.lock?'on':'off'),'lock','','aria-pressed="'+!!q.plane.lock+'"')}
+    ${crewButton('seareverse','Fly to '+CREW_SOUND_SHORES[+!p.city],'Loop')}
+    ${crewButton('options','Settings','pawl')}
+    ${crewButton('soundback','Return now to '+from,'back')}
+   </div>
+ </div>`;
+}
+
+/* Passages from the pilots' log, read at the table before takeoff. */
+const CREW_SEA_LOG=[
+ 'I lit a match to show her where I was. She lit the whole sea.',
+ 'I made my first kite here. I still send up a spool of string, in case it wants to come down.',
+ 'There’s a mark beneath each wing. Look closely. Someone signed them.',
+ 'My first passenger paid for the crossing with a song. You’re about to hear it.',
+ 'Cut the engine over the reeds. You’ll hear the little one trying to start it again.',
+ 'The clouds look solid from above. It took me years to trust a street.',
+ 'Count the stars in the lake. One of them will swim up to meet you.',
+ 'I used to ring the bell for the boats. One morning the water rang back.'
+];
+function crewSoundManual(d,q,form,seats){
+ const touch=touchUI&&!padUI;
+ const use=padUI?'LS':touch?'Reply':'F',turn=padUI?'X':touch?'Turn back':'X';
+ const lens=padUI?'RB':touch?'Camera':'G';
+ const key=(name,action)=>touch?action:name+' · '+action;
+ return `<header class="crHeader">${crewButton('back','Crossing','back','crBack')}
+    <span class="crLine"></span><span class="crFlyName">${crewIcon('fold')} Pilot guide</span>
+ </header>
+ <section class="crAirLetter crLeaf crAirCodex crSeaLog">
+    <div class="crAirSeats">${seats}</div>
+    <h1>${form.name} <i>/ ${form.job}</i></h1>
+    <p>“${CREW_SEA_LOG[d.airManual]}”</p>
+    ${d.airShow?crewPrime('flywith','Choose '+form.name,'lark'):crewPrime('back','Return to crossing','back')}
+    <div class="crCap">Starling Sound</div>
+    <p class="crAirTip"><b>${key(use,'Reply')}.</b> Hold as a ray calls. Answer two of each ray’s three calls to meet Piper. Your replies carry across flights.</p>
+    <p class="crAirTip"><b>For gold</b>, release first, then tap at the centre of the ring. Get all nine for Piper’s golden wings.</p>
+    <p class="crAirTip"><b>${key(turn,'Turn back')}.</b> Try a missed call again or fly through the light to reach land.</p>
+    <p class="crAirTip"><b>${key(lens,'Camera')}.</b> Cycle through chase, ${CALM?'steady follow':'flight film'} and cockpit. The middle view turns Follow on.</p>
+ </section>`;
+}
+
+/* An airmail strip for the nine calls. Timing lives in the HUD
+   because Flight Film sometimes watches the plane from the front. */
+const CREW_SOUND_LENSES=['Chase','Flight Film','Cockpit'];
+const crewSoundLensName=i=>i===1&&CALM?'Steady':CREW_SOUND_LENSES[i];
+const CREW_SOUND_INK=['#ffd682','#9ceeff','#c0ffa8'];
+function crewSoundTell(d,q,e){
+ const say=what=>crewLiveWords(d,what);
+ const coast=CREW_SOUND_SHORES[+!!e.city];
+ switch(e.type){
+    case 'mailway':say('Fly through the light to cross to '+coast);break;
+    case 'seaPass':say('Starling Sound. Bound for '+coast+'. Hold Reply or tap in the centre.');break;
+    case 'newCoast':say('Turning toward '+coast);break;
+    case 'calling':say(CREW_SOUND_VOICES[Math.floor(e.i/3)].name+' calls. Reply now.');break;
+    case 'refrain':{
+       const name=CREW_SOUND_VOICES[Math.floor(e.i/3)].name;
+       say((e.gold?'Gold. ':'')+(e.choir?'The choir is complete.':name+(e.newVoice?' sings with you.':' answered.')));
+       break;
+    }
+    case 'piper':say(e.gilt?'Gold wings for Piper.':'Piper is waiting in the Hangar.');break;
+    case 'reunion':say('Ravel has found the flock.');break;
+    case 'openSea':say(crewSoundLensName(e.view)+' camera');break;
+    case 'listen':say('Reply inside a ring.');break;
+    case 'landfall':{
+       const l=q.plane?.landfall,n=crewCount(l?.notes||0);
+       const detail=l?.home?'Home again':crewTime(l?.time||0,true);
+       say('Welcome to '+coast);
+       const gift=l?.reward;
+       if(gift)crewSay(d,(gift.gilt?'Piper’s golden wings':'Piper unlocked')+'   ·   '+(padUI?'LT+LS':touch?'Flight plan':'C')+'   ·   Hangar',7.25,8);
+       else crewSay(d,coast+'   ·   '+detail+(n?'   ·   '+n+' / 9 replies':''),4.77,8);
+       break;
+    }
+    default:return false;
+ }
+ return true;
+}
+function crewSoundRibbon(u,q,top){
+ const {c,x,w,h,touch,scale:s}=u,p=q.pod,f=q.plane,a=crewLead(q);
+ const small=w<(touch?971:792),px=clamp(s,.858,1.161);
+ const width=Math.min(332*px,w-(small?42:228)),arm=width*.426;
+ const end=p.gates[+p.city],coast=CREW_SOUND_SHORES[+p.city];
+ const focus=p.call&&p.range<46?p.call:p.aim;
+ const id=focus?.family,color=CREW_SOUND_INK[id]||crewHUDGold;
+ const range=crewAirDistance(a,end);
+ const y=small?Math.min(h*.233,top+(h>490?64:touch?51:41)):top+9*px;
+ c.save();c.translate(x,y);
+ const ink=c.createLinearGradient(-width*.583,0,width*.583,0);
+ for(const [z,v] of [[0,0],[.111,.661],[.5,.816],[.889,.661],[1,0]])ink.addColorStop(z,'rgba(8,26,47,'+v+')');
+ c.fillStyle=ink;c.fillRect(-width*.583,-25*px,width*1.166,52*px);
+ const tall=13.52*px;
+ const towards=coast+'  '+Math.round(range)+' m';
+ const lens=p.view?crewSoundLensName(p.view):f.lock?'Follow':'Manual';
+ crewLabel(c,towards,-arm-3,-10*px,tall,crewHUDPaper,'left','Body',650,.8,width*.522);
+ crewLabel(c,lens,arm+3,-10*px,tall,f.lock?'#99fffa':'#ffcb82','right','Body',650,.8,width*.361);
+ c.lineWidth=1.4;c.strokeStyle='#eadcc790';
+ c.beginPath();c.moveTo(-arm,9*px);c.lineTo(arm,9*px);c.stroke();
+ // Keep the next coast at the right hand end, in either direction.
+ for(let i=0;i<9;i++){
+    const g=CREW_SOUND_NOTES[p.city?i:8-i];
+    const cx=g.x*(p.city?1:-1)*arm/CREW_SOUND_SPAN;
+    const active=g===focus,bright=CREW_SOUND_INK[g.family],bit=1<<g.i;
+    const lit=p.notes&bit,gold=p.gold&bit;
+    const known=q.book.air.sound.notes&bit;
+    const size=(active?6.31:4.437)*px;
+    crewLozenge(c,cx,9*px,size,size*1.131,gold?'#ffb026':lit?bright:known?'#366f80':'#122743',gold?'#fff3c2':bright);
+    if(active&&lit)crewLozenge(c,cx,9*px,1.75*px,2.44*px,'#122743','#122743');
+ }
+ const pos=clamp(a.x/CREW_SOUND_SPAN,-1,1)*arm*(p.city?1:-1);
+ c.fillStyle=color;c.beginPath();
+ c.moveTo(pos,14*px);c.lineTo(pos+5.782*px,22*px);c.lineTo(pos-5.782*px,22*px);c.fill();
+ c.restore();
+ return y+32*px;
+}
+
+function crewSoundPrompt(u,q,y){
+ const {c,x,w,h,touch,scale:s}=u,p=q.pod,f=q.plane;
+ const px=clamp(s,.824,1.157),a=crewLead(q);
+ const key=padUI?'LS':touch?'Reply':'F';
+ const note=p.reply,t=note?q.t-note.at:1e6;
+ const g=p.call,near=g&&p.range<54&&(p.spent!==g.i||p.near&&t>36);
+ const onTime=near&&p.range<8.64,ready=near&&p.near;
+ const alpha=near||t<213||t>=282?1:ss(282,213,t);
+ let color=crewHUDGold,text='',cue=false;
+ const answer=note&&t<282;
+ const reunion=p.reunion&&q.t-p.reunion<387;
+ if(near){
+    const v=CREW_SOUND_VOICES[g.family];
+    const sign=onTime?'Gold':ready?'Reply':p.spent===g.i?'Answered':v.name+' calls';
+    text=touch?onTime?'Tap for gold':ready?'Reply now':sign:key+'   ·   '+sign;
+    color=onTime?'#ffcc50':CREW_SOUND_INK[g.family];cue=true;
+ }else if(p.reward&&q.t-p.reward.at>145&&q.t-p.reward.at<397&&(!reunion||q.t-p.reunion>266)){
+    text=p.reward.gilt?'Golden wings for Piper':'Piper awaits in the Hangar';
+    color=crewHUDGold;
+ }else if(reunion&&q.t-p.reunion>91){
+    text='Ravel has found the flock';
+ }else if(answer){
+    const i=Math.floor(note.i/3),name=CREW_SOUND_VOICES[i].name;
+    const swell=p.salute?.i===note.i;
+    const reply=note.choir&&t>94?'All three voices':swell?name+' joins you':name+' answered';
+    text=(note.gold?'Gold   ·   ':'')+reply;
+    color=note.gold?crewHUDGold:CREW_SOUND_INK[i];
+ }else if(p.echo&&q.t-p.echo<119){
+    text='Listen for a call';
+ }else if(q.t<284){
+    text=touch?'Hold Reply or tap in the centre':key+'   ·   Hold to reply or tap in the centre';
+ }else if(p.aim?.arch){
+    text='Fly through the light';
+ }else if(g&&p.range<51&&p.spent===g.i){
+    return;
+ }else{
+    const aim=p.aim;
+    if(!aim||crewAirDistance(a,aim)>175)return;
+    const piece=CREW_SOUND_VOICES[aim.family];
+    const n=crewCount((p.notes>>aim.family*3)&7);
+    if(n>1&&f.lock)return;
+    text=piece.name+'   ·   '+Math.round(crewAirDistance(a,aim))+' m';
+    color=CREW_SOUND_INK[aim.family];
+ }
+ if(!text)return;
+ const readable=w>607&&h>459;
+ const below=p.view!==2&&readable&&!touch&&h>=534;
+ const cy=below?Math.min(h*.838,h-81):y+19*px;
+ c.save();c.translate(x,cy);
+ c.globalAlpha=p.reward&&q.t-p.reward.at<397?1:alpha;
+ const size=(cue||answer?17.63:14.157)*px;
+ c.font='700 '+size+'px Body,sans-serif';
+ const half=Math.min(w*(readable?.274:.346),Math.max(c.measureText(text).width*.5+22*px,(cue?106:63)*px));
+ const height=cue?49:34;
+ const shade=c.createLinearGradient(-half,0,half,0);
+ shade.addColorStop(0,'#10213a00');shade.addColorStop(.11,'#10213ac9');shade.addColorStop(.5,'#0c1c35ef');
+ shade.addColorStop(.89,'#10213ac9');shade.addColorStop(1,'#10213a00');
+ c.fillStyle=shade;c.fillRect(-half,-height*.5*px,2*half,height*px);
+ crewLabel(c,text,0,cue?-6*px:0,size,color,'center','Body',700,.69,half*2-26*px);
+ if(cue){
+    const scale=Math.min(half-14*px,77*px)/54,y=11*px;
+    const d=scale*p.range;
+    c.fillStyle='#35435d';c.fillRect(-54*scale,y-2.67*px,108*scale,5.341*px);
+    c.fillStyle=color+'a7';c.fillRect(-28*scale,y-2.67*px,56*scale,5.341*px);
+    c.fillStyle='#ffbc31';c.fillRect(-8.64*scale,y-4*px,17.28*scale,8*px);
+    for(const side of [-1,1])crewLozenge(c,side*d,y,3.61*px,7.1*px,'#fffaf3','#101c33');
+ }
+ c.restore();
+}
+function crewSoundHUD(d,q,u,left,top){
+ const {c,w,h,touch,scale:s}=u,p=q.pod,f=q.plane;
+ const small=w<(touch?971:792);
+ if(!p||!small&&p.view!==1)crewLarkInstrument(u,q,left,top);
+ if(!p){
+    const g=f.runway,b=crewAirBearing(u,d.view.cam,g,g.r);
+    const coast=CREW_SOUND_SHORES[+!g.city];
+    const title=(f.lock?'Following':'Fly to')+'   ·   '+coast+'   ·   '+Math.round(crewAirDistance(crewLead(q),g))+' m';
+    const y=small?top+68*s:top+7*s;
+    crewLabel(c,title,u.x,y,Math.max(12,16.67*s),crewHUDPaper,'center','Body',700,1.312,w*.653);
+    if(!b.front)crewAirPointer(u,b,crewHUDGold);
+    return;
+ }
+ const y=crewSoundRibbon(u,q,top);
+ crewSoundPrompt(u,q,y);
+ if(!f.lock&&p.aim){
+    const b=crewAirBearing(u,d.view.cam,p.aim);
+    if(!b.front)crewAirPointer(u,b,crewHUDGold);
+ }
+ if(!touch&&!small&&h>527&&p.view!==1){
+    crewLabel(c,(padUI?'LS':'W / S')+'   Speed      '+(padUI?'LT+LS':'C')+'   Flight plan',
+       left,h-103*s,12.34*s,'#ffe5a3','left');
+ }
 }
 
 /* A set of eight dies, each no larger than a thumbnail. Locked
@@ -85835,7 +88121,7 @@ function cutHud(d,t){
 
 /* The plates are a directory of the same world and its surviving mail.
    Reading a plate never opens a chapter or claims a save slot. */
-const FOLIO_TABS=['Quire','Bellwater','Archive','Sky train','Tide Post','Ribbon','Kites'];
+const FOLIO_TABS=['Quire','Bellwater','Archive','Sky train','Tide Post','Ribbon','Kites','Flight'];
 function folioStory(page,record,crew){
  const go=record?'Continue adventure':'Start adventure',lit=!!record?.S?.done;
  const p=crew.port,mailed=p.archive?.clears;
@@ -85856,6 +88142,8 @@ function folioStory(page,record,crew){
      'Fly the ribbon','Play trailer'];
    case 6:return ['One or two players','Run a red thread through the Tailorbird’s wings. Free twenty kites above the flooded mill.',
      'Play with an ally','Local co-op'];
+   case 7:return ['Flight & song','Fly from Bellwater to Mount Quire. Answer a call from the sky rays and they’ll show you the way.',
+     'Fly the Sound','Visit the Hangar'];
  }
 }
 function folioPageText(d){
@@ -88658,6 +90946,7 @@ function crewMatchQuality(v,level){
  if(shadow.map){shadow.map.dispose();shadow.map=null;}
 }
 function crewStore(d,passive=false){
+ if(d.q?.pod)d.q.pod.save=false;
  if(d.q?.port)crewPortSave(d.q);
  if(d.q?.carbon){crewCarbonSave(d.q);saveRun();}
  return crewKeepRecord(d,store,passive);
@@ -88692,7 +90981,7 @@ function leaveCompany(){
  $('crPage').replaceChildren();$('crSquad').replaceChildren();$('crActions').replaceChildren();
  $('crInk').width=1;$('crInk').height=1;
  document.body.classList.remove('crBattle');
- if(location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#skylark'){
+ if(location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#skylark'||location.hash==='#sound'){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  companyDesk=null;switchTo(d.origin);
@@ -88724,8 +91013,10 @@ function crewChange(d,part,focus=''){
  if(thread)Object.assign(view,{intro:crewThreadIntro,rest:crewThreadRest,result:crewThreadResult});
  if(thread&&part==='outro'&&d.q.outcome==='won')view.outro=crewThreadCurtain;
  const shore=!!d.q?.carbon;
+ if(d.q?.pod)view.rest=crewSoundPause;
  if(shore)Object.assign(view,{rest:crewCarbonRest,mail:crewCarbonCard,atlas:crewCarbonChart});
  root.classList.toggle('crCity',!!d.q?.port||shore);
+ root.classList.toggle('crOversea',!!d.q?.pod);
  root.classList.toggle('crIsland',shore);
  root.classList.toggle('crOnHold',!!d.suspended);
  root.classList.toggle('crTouch',touchUI&&!padUI);
@@ -88809,7 +91100,7 @@ function crewReadNext(d,skip=false){
 function crewRest(d=companyDesk,passive=false){
  if(!d||d.part!=='play'||!d.q||d.q.outcome)return;
  d.suspended=true;
- if(d.q.port||d.q.carbon)crewStore(d,passive);
+ if(d.q.port||d.q.carbon||d.q.pod)crewStore(d,passive);
  crewSilence(d);
  crewChange(d,'rest');
 }
@@ -88924,11 +91215,12 @@ function crewFrame(dt){
  if(Q.preferred==='auto'&&v.level!==crewQuality())crewMatchQuality(v,crewQuality());
  if(part==='play'){
     crewDriveClock(d,q,dt);
+    if(q.transfer){crewSoundTransfer(d);return;}
     crewAudioFrame(d,q);
     crewFXTick(d,q,dt,aspect);
     crewHUD(d,q,dt,aspect);
-    if(q.port?.save||q.carbon?.save)crewStore(d);
-    if(q.airOrders&&q.plane){q.airOrders=false;crewAirDesk(d,true);}
+    if(q.port?.save||q.carbon?.save||q.pod?.save)crewStore(d);
+    if(q.airOrders&&q.plane){q.airOrders=false;if(q.pod)crewRest(d);else crewAirDesk(d,true);}
     else if((q.carbon||q.port)?.dialog?.kind==='thread')crewOpenThread(d,true);
     else if((q.carbon||q.port)?.dialog?.kind==='antlers')crewOpenAntlers(d,true);
     else if(q.carbon?.dialog)crewCarbonRead(d);
@@ -88971,11 +91263,11 @@ function crewFrame(dt){
  }
 }
 function followCompanyLink(){
- if(mode==='title'&&(location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#skylark')){
+ if(mode==='title'&&(location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#skylark'||location.hash==='#sound')){
     const town=location.hash==='#bellwater';
     openCompany(true);
     if(town&&companyDesk)crewEnterPort(companyDesk);
-    else if(location.hash==='#skylark'&&companyDesk)crewAirDesk(companyDesk);
+    else if((location.hash==='#skylark'||location.hash==='#sound')&&companyDesk)crewAirDesk(companyDesk,false,location.hash==='#sound');
     else if(location.hash==='#thread'&&companyDesk)crewOpenThread(companyDesk);
  }
 }
@@ -88985,7 +91277,7 @@ $('companyGate').onclick=()=>openCompany();
 /* The air desk on the far shore uses a temporary copy for its moving
    illustration. Opening the sheet in the field instead holds the exact
    pose, tide, weather and party. No takeoff ever relocates a live game. */
-function crewAirDesk(d,hot=false){
+function crewAirDesk(d,hot=false,crossing=false){
  if(hot&&d.part==='play'&&d.q?.plane){
     d.suspended=true;
     crewStore(d);
@@ -89010,8 +91302,9 @@ function crewAirDesk(d,hot=false){
  const race=d.q?.plane?.race,job=d.q?.plane?.sky.mission;
  d.airDye=null;d.airLens=0;d.airManual=null;d.airChosen=d.airShow?crewRole(crewLead(d.airShow)):null;
  d.airHot=hot;
- d.airPlan=job?CREW_NIGHT_INDEX+job.id:race?race.id:-1;
- d.airGuide=race&&!race.done||job&&!job.finish?!!d.q.plane.lock:true;
+ const active=d.q?.plane?.runway;
+ d.airPlan=crossing||active?CREW_SOUND_PLAN:job?CREW_NIGHT_INDEX+job.id:race?race.id:-1;
+ d.airGuide=race&&!race.done||job&&!job.finish||active?!!d.q.plane.lock:true;
  crewChange(d,'airmail','depart');
 }
 function crewAirClose(d){
@@ -89050,7 +91343,10 @@ function crewAirDepart(d,restart=false){
  if(q.plane){
     const r=q.plane.race,air=q.plane.sky.mission;
     const job=d.airPlan-CREW_NIGHT_INDEX;
-    if(CREW_NIGHT_JOBS[job]){
+    if(d.airPlan===CREW_SOUND_PLAN){
+       if(q.plane.runway)q.plane.lock=+d.airGuide;
+       else crewSoundChart(q,d.airGuide);
+    }else if(CREW_NIGHT_JOBS[job]){
        if(!air||air.finish||air.id!==job||restart)crewNightBegin(q,job,d.airGuide);
        else q.plane.lock=+d.airGuide;
     }else if(!r||r.done||r.id!==d.airPlan||restart)crewRoadSelect(q,d.airPlan,d.airGuide);
@@ -89224,6 +91520,24 @@ function crewCommand(action){
  if(crewPortCommand(d,word,n))return;
  switch(word){
     case 'airmail':crewAirDesk(d);return;
+    case 'sound':
+       if(card==='airmail'){
+          if(d.airPlan!==CREW_SOUND_PLAN)d.airGuide=d.q?.plane?.runway?!!d.q.plane.lock:true;
+          d.airPlan=CREW_SOUND_PLAN;refresh();
+       }
+       return;
+    case 'soundback':crewSoundHome(d);return;
+    case 'seafollow':
+       if(card==='rest'&&d.q?.pod){
+          d.q.plane.lock=+!d.q.plane.lock;
+          refresh();
+       }
+       return;
+    case 'seareverse':
+       if(card==='rest'&&d.q?.pod){
+          crewSoundTurn(d.q);d.q.plane.lock=1;crewUnpause(d);
+       }
+       return;
     case 'route':
        if(card!=='airmail'||n<0||n>2)return;
        d.airPlan=n?(d.q?.carbon?2:0)+n-1:-1;refresh();return;
@@ -89517,6 +91831,11 @@ function crewCarbonNext(d,skip=false){
  }
  if(c.notices.length&&c.clear){
     c.dialog=c.notices.shift();crewCarbonRead(d);return;
+ }
+ if(d.launchAfterWelcome){
+    d.launchAfterWelcome=false;
+    d.suspended=true;crewChange(d,'rest');
+    folioAirHere(d);return;
  }
  crewUnpause(d);
 }
@@ -89826,7 +92145,7 @@ function crewDriveClock(d,q,dt){
  const slices=crewInputSlices(d.controls,src,count,clock);
  const side=peer?crewInputSlices(d.controls.partner,peer,count,clock):null;
  let substep=0;
- while(d.carry>=1&&!q.outcome&&!q.port?.dialog&&!q.carbon?.dialog){
+ while(d.carry>=1&&!q.transfer&&!q.outcome&&!q.port?.dialog&&!q.carbon?.dialog){
     d.carry--;
     const motion=slices?slices[substep]:src;
     crewSeriesStep(q,peer?{...motion,partner:side?side[substep]:{...peer}}:motion);
@@ -90051,6 +92370,7 @@ function crewKeyDown(e){
     e.preventDefault();
     if(!e.repeat){
        if(key==='KeyP')crewRest(d);
+       else if(key==='KeyH'&&d.q?.pod)crewRest(d);
        else if(key==='KeyH')crewCommand(d.q?.carbon?'island':'guide');
        else crewLockMouse(d);
     }
@@ -90076,11 +92396,18 @@ function crewPadFrame(f,dt,first){
  const d=companyDesk;
  if(!d||d.part!=='play')return;
  if(f.tap&PAD.menu){crewRest(d);return;}
- if(f.tap&PAD.view){crewCommand(d.q?.port||d.q?.carbon?'atlas':'guide');return;}
+ if(f.tap&PAD.view){if(d.q?.pod)crewRest(d);else crewCommand(d.q?.port||d.q?.carbon?'atlas':'guide');return;}
  let taps=crewPadMask(f.tap);
  const active=CREW_TAGS[d.q.front];
  if(taps&active)taps=(taps&~active)|CREW_KEY.handoff;
  const shore=d.q?.carbon;
+ if(d.q?.pod){
+    // No trigger chord on the water. LT can safely be held before
+    // opening the flight plan without reversing the plotted heading.
+    taps&=~CREW_KEY.aim;
+    if(taps&CREW_KEY.cut)taps=taps&~CREW_KEY.cut|CREW_KEY.aim;
+    if(taps&CREW_KEY.burst)taps=taps&~CREW_KEY.burst|CREW_KEY.fly;
+ }
  if((d.q?.port||shore)&&taps&CREW_KEY.burst&&f.held&PAD.lt)
     d.controls.tap|=(taps&~(CREW_KEY.burst|CREW_KEY.aim))|CREW_KEY.fly;
  else if(d.q?.plane&&taps&CREW_KEY.use&&f.held&PAD.lt)
@@ -90097,13 +92424,14 @@ function crewReadInput(d,dt){
  const pad=duo?d.dual?.frames[0]:padUI?controller.frame:null;
  const local=crewDevice(c);
  const padX=pad?.sx||0,padY=pad?.sy||0,padHeld=pad?crewPadMask(pad.held):0;
+ const held=d.q?.pod&&(pad?.held&PAD.lt)?padHeld&~CREW_KEY.use:padHeld;
  const dx=(duo?0:pressed('ArrowRight')-pressed('ArrowLeft'))+padAim(pad?.rx||0);
  const dy=(duo?0:pressed('ArrowDown')-pressed('ArrowUp'))+padAim(pad?.ry||0);
  const speed=lookSpeed*(crewLead(d.q).aim?.64:1);
  const eye=d.view.eye;
  crewPan(eye,dx*dt*2.971*speed,dy*dt*1.89*speed);
  return {x:clamp(local.x+padX,-1,1),y:clamp(local.y+padY,-1,1),
-    tap:c.tap,held:local.held|padHeld,yaw:eye.yaw,pitch:eye.pitch,padX,padY,padHeld};
+    tap:c.tap,held:local.held|held,yaw:eye.yaw,pitch:eye.pitch,padX,padY,padHeld:held};
 }
 function crewReadRight(d){
  const c=crewRightHandle(d),pad=d.dual?.frames[1],eye=d.view.eye;
@@ -90251,6 +92579,107 @@ function crewDuoPads(d,devices,now){
     c.tap|=tap;
  }
  controller.last=now;
+}
+
+/* Until a ship makes the opposite light, the old shore owns the
+   last safe position. Keep its simulation (including the island's
+   journal) stopped. The GPU only needs one coast at a time. */
+function crewSoundChange(d,q){
+ crewSilence(d);
+ if(d.q)d.q.onSample=null;
+ d.q=q;d.soundSerial=0;
+ crewTakeStage(d,q.field);
+ d.travelTab=0;d.stampID=0;d.retreat=false;
+ crewReadyPortrait(d);crewResetHUD(d);
+ $('crMap').setAttribute('aria-label',q.carbon?'Mount Quire and the Carbon Fleet':q.port?'Bellwater atlas':'Starling Sound');
+ crewChange(d,'play');
+ crewStore(d);
+}
+function crewSoundSetOut(d){
+ const old=d.q;
+ const ravel=(d.origin==='title'?saved()?.book:journal)?.ray?.wins;
+ const q=crewSoundStart(old,!!ravel);
+ if(!q)return;
+ crewStore(d);
+ d.haven=old;
+ crewSoundChange(d,q);
+}
+// Title-launched city play only borrows the island when a player
+// actually reaches it. A skiff, a dive, a train or a glider has a
+// more specific resume procedure than a landing on dry ground.
+function crewSoundOccupied(s){
+ if(!s)return false;
+ return !!(s.book?.deep?.active||s.heron?.fly||s.heron?.aboard||
+    s.P?.state!=='ground'||!s.P?.free||s.flight?.silk);
+}
+function crewSoundIsland(d){
+ if(d.origin==='title'){
+    const slot=saved();
+    if(crewSoundOccupied(slot))return null;
+    turnPage();
+    if(slot){
+       if(!loadRun(slot))return null;
+       // loadRecord gives walkers a small fall so the first step
+       // can settle them. The sky view parks both feet immediately.
+       if(P.state==='air'&&P.vy===0){
+          const base=P.y-.07;
+          if(quireLanding({...P,y:base})){P.y=base;P.state='ground';}
+       }
+    }else{
+       resetRun();freshJournal();for(const name in said)delete said[name];
+    }
+    trip.kind='adventure';prepScene();
+    if(quireStopReason())return null;
+    saveDesk.enter({replace:!slot});
+ }else if(quireStopReason())return null;
+ d.origin='play';journal.ferry.away=false;
+ d.lensHome={near:camera.near,far:camera.far};
+ const a={x:P.x,y:P.y,z:P.z,yaw:P.yaw};
+ const q=crewCarbonBegin(quirePaper(true),d.book,journal.carbon,a,{clock:Math.round(clock/STEP)});
+ quireLink(q);STAT.breakLine=true;STAT.trackT=0;
+ return q;
+}
+function crewSoundCity(d){
+ const old=d.haven;
+ // The flight has left Mount Quire. Restore the island camera and
+ // ground record before we hand the active journey to Bellwater.
+ crewCarbonSave(old,false);quireLeave(old,true);
+ Object.assign(camera,d.lensHome);camera.clearViewOffset();
+ const b=journal.ferry;
+ b.flights=Math.min(999999,(b.flights||0)+1);b.away=true;
+ saveRun();
+ return crewPortBegin(d.book);
+}
+function crewSoundResumeTrip(d){
+ // An occupied island resumes normally, with its existing controls.
+ // No temporary carbon record or passenger mark is written over it.
+ const origin=d.origin;
+ crewSoundDock(d.q,false);
+ crewStore(d);
+ d.q=null;d.haven=null;
+ leaveCompany();
+ if(origin==='title')begin(!!saved(),'adventure',false,true);
+ else if(origin==='pause')resume();
+}
+function crewSoundTouchdown(d){
+ const from=d.q;
+ if(!d.haven||!from.pod||!from.transfer||from.pod.docked)return;
+ const city=from.transfer.city,back=from.pod.departed===city;
+ const next=back?d.haven:city?crewSoundCity(d):crewSoundIsland(d);
+ if(!next){crewSoundResumeTrip(d);return;}
+ if(!crewSoundLand(next,from))return;
+ d.haven=null;
+ crewSoundChange(d,next);
+}
+function crewSoundTransfer(d){
+ if(!d.q?.transfer||d.part!=='play')return;
+ if(d.q.transfer.ocean)crewSoundSetOut(d);
+ else crewSoundTouchdown(d);
+}
+function crewSoundHome(d){
+ if(!d.haven||!d.q?.pod||d.part!=='rest')return;
+ d.q.transfer={ocean:false,city:d.q.pod.departed};
+ crewSoundTouchdown(d);
 }
 
 /* A memory occupies a fresh set, never the visitor's field. Going
@@ -91184,7 +93613,8 @@ function folioOpen(page=0,link=false,photo=null){
  if(!link){startSound();sfx('fold');}
  const d=folioReader={s:folioState(page),origin:mode,routes:island?folioJourneys():null,record:island?{S:STAT}:saved(),crew:crewReadRecord(store.get(CREW_BOOK_KEY)),
     view:folioStage(Q.small||Q.far<.77),pointers:new Map(),bounds:true,link};
- d.paint={thread:crewThreadWon(d.crew),bells:d.crew.port.bells,birthday:!!d.crew.port.archive.clears,lit:!!d.record?.S?.done};
+ const wing=d.crew.air.paint===CREW_PIPER?d.crew.air.sound.gold===CREW_SOUND_FULL?2:1:0;
+ d.paint={wing,thread:crewThreadWon(d.crew),bells:d.crew.port.bells,birthday:!!d.crew.port.archive.clears,lit:!!d.record?.S?.done};
  d.view.data=photo?.paint||d.paint;
  if(CALM){d.s.time=1.8;d.s.frozen=true;}
  $('foBack').title=island?'Return to journal':'Return to title';
@@ -91251,6 +93681,7 @@ function folioLaunch(alt){
     if(alt)openMinute();
     else {startSound();openRibbon();}
  }else if(n===6)folioRescue(alt);
+ else if(n===7)folioFlight(alt);
 }
 function folioFrame(dt){
  const d=folioReader;
@@ -91296,7 +93727,7 @@ function folioPad(f,dt){
  if(x||y||z){folioLook(s,x*dt*2.296,y*dt*1.304,z);return true;}
  return false;
 }
-const FOLIO_LINKS=['quire','bellwater','archive','train','tide','ribbon','thread'];
+const FOLIO_LINKS=['quire','bellwater','archive','train','tide','ribbon','thread','sound'];
 function folioDeepLink(){
  const {hash}=location;
  if(hash==='#atlas')folioOpen(0,true);
@@ -91383,7 +93814,7 @@ function folioCanRead(){
  return mode==='pause'&&canUseGifts()&&!paperBird.borrowed&&!airborneShoal;
 }
 function folioJourneys(){
- const atSea=tideOpen(),deep=canGoBelow();
+ const atSea=tideOpen(),deep=canGoBelow(),ground=!quireStopReason();
  const city=['Visit Bellwater','city'],wharf=['Mark the ferry','bellwater'];
  const underway=!!caravan.call||!!caravan.rider||!!caravan.duty;
  const ride=lineAllowed()&&(underway||mayCallLine()),cover=['Resume exploring','resume'];
@@ -91407,7 +93838,10 @@ function folioJourneys(){
      'Return to solid ground on Mount Quire to fly the ribbon or take the submarine below your route.',
      deep?['Fly the ribbon','fly']:cover,deep?['The Underprint','under']:lamp],
    ['One or two players','Join Sen on the mill roof to rescue twenty children. Your island will wait here until you return.',
-      ['Play with an ally','red'],['Local co-op','duo']]
+      ['Play with an ally','red'],['Local co-op','duo']],
+   ['Flight & song',ground?'Join the couriers here or take off from the city. Follow the lights across Starling Sound.':
+      'Land on solid ground to fly from Quire. You can also start from Bellwater and return to this journey.',
+      ground?['Fly from Quire','takeoff']:cover,['Fly from Bellwater','sound']]
  ];
 }
 function folioFromHere(page,alt,entries){
@@ -91416,6 +93850,15 @@ function folioFromHere(page,alt,entries){
  if(id==='city'||id==='mara')return folioPort(id==='mara');
  if(id==='red'||id==='duo')return folioRescue(id==='duo',true);
  if(id==='resume')return resume();
+ if(id==='sound')return folioFlight(false);
+ if(id==='takeoff'){
+    callIslandCompany();
+    const d=companyDesk;
+    if(!d?.q?.carbon)return;
+    if(d.q.carbon.dialog)d.launchAfterWelcome=true;
+    else folioAirHere(d);
+    return;
+ }
  if(id==='board'){
     if(mayCallLine())useRailTicket('board');
     return;
@@ -91428,6 +93871,17 @@ function folioFromHere(page,alt,entries){
  trip.focus=id;
  saveRun();resetGuidance();resume();
  say(id==='road'?'Follow the swallow':(place.title||text)+'  ·  On your compass',3.42);
+}
+function folioFlight(hangar){
+ const d=openCompany(false,'island');
+ if(!d)return;
+ d.part='hub';
+ crewAirDesk(d,false,true);
+ if(hangar)crewCommand('hangar');
+}
+function folioAirHere(d){
+ if(d.part==='play')crewRest(d);
+ crewAirDesk(d,false,true);
 }
 function folioRescue(two,journal=false){
  const d=openCompany(false,'island');
@@ -91476,7 +93930,8 @@ const FOLIO_LINES=[
  'The last train is a dragon.',
  'Listen for a bell beneath the sea.',
  'A page with one edge and two skies.',
- 'Twenty kites. One last loop for home.'
+ 'Twenty kites. One last loop for home.',
+ 'The last mile, we flew in chorus.'
 ];
 function folioBorder(d,small){
  const w=small?1440:2400,h=w*5/8,k=w/2400,pad=54*k,y=pad+h;

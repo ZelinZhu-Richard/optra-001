@@ -13,6 +13,24 @@ function crewCommand(action){
  if(crewPortCommand(d,word,n))return;
  switch(word){
     case 'airmail':crewAirDesk(d);return;
+    case 'sound':
+       if(card==='airmail'){
+          if(d.airPlan!==CREW_SOUND_PLAN)d.airGuide=d.q?.plane?.runway?!!d.q.plane.lock:true;
+          d.airPlan=CREW_SOUND_PLAN;refresh();
+       }
+       return;
+    case 'soundback':crewSoundHome(d);return;
+    case 'seafollow':
+       if(card==='rest'&&d.q?.pod){
+          d.q.plane.lock=+!d.q.plane.lock;
+          refresh();
+       }
+       return;
+    case 'seareverse':
+       if(card==='rest'&&d.q?.pod){
+          crewSoundTurn(d.q);d.q.plane.lock=1;crewUnpause(d);
+       }
+       return;
     case 'route':
        if(card!=='airmail'||n<0||n>2)return;
        d.airPlan=n?(d.q?.carbon?2:0)+n-1:-1;refresh();return;

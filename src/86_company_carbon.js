@@ -109,6 +109,11 @@ function crewCarbonNext(d,skip=false){
  if(c.notices.length&&c.clear){
     c.dialog=c.notices.shift();crewCarbonRead(d);return;
  }
+ if(d.launchAfterWelcome){
+    d.launchAfterWelcome=false;
+    d.suspended=true;crewChange(d,'rest');
+    folioAirHere(d);return;
+ }
  crewUnpause(d);
 }
 function crewCarbonAtlas(d){

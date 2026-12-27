@@ -13,6 +13,7 @@ function crewFX(v,q){
  if(v.folk)crewCivilShade(fx,v);
  if(q.plane){
     crewSkyWake(fx,v,q);
+    if(q.pod)crewSongLights(fx,v,q);
     if(q.plane.race)crewRaceInk(fx,v,q);
     crewAeroInk(fx,v,q);
  }

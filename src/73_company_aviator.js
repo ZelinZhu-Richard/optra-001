@@ -5,6 +5,9 @@ function crewAviator(r,craft,q,a,time,seat){
  const quiet={...a,ground:true,action:null,vx:0,vy:0,vz:0,stun:0,tagged:0};
  crewPose(r,quiet,time,{relax:1,wind:4.51+speed*3.8});
  const at=craft.root.localToWorld(crewV(0,.345,.059));
+ // At full size the rig lives at the scene origin. A pop-up
+ // mounts both skins on a scaled hinge, in its own coordinate frame.
+ if(r.mesh.parent?.isGroup)r.mesh.parent.worldToLocal(at);
  const root=r.root,hip=dims.hip;
  const bank=f.bank,pitch=f.pitch;
  const look=clamp(f.turn*.248,-.34,.34);
@@ -22,7 +25,7 @@ function crewAviator(r,craft,q,a,time,seat){
  for(const d of [-1,1]){
     const leg=crewV(d*dims.stance,0,0).add(j.hip.position);
     const delta=.064*bank*d+.021*f.climb/22;
-    const pedal=craft.root.localToWorld(crewV(d*.204,-.168,-.451+delta));
+    const pedal=craft.root.localToWorld(crewV(d*(craft.living?.491:.204),craft.living?.038:-.168,-.451+delta));
     const foot=j['foot'+d],p=root.worldToLocal(pedal);
     p.y+=dims.sole;
     foot.position.lerp(p,seat);foot.rotation.set(-.466,-d*.071,.056*d);
@@ -45,9 +48,10 @@ function crewSkylarkPose(v,q,time){
  const lift=q.glideExit,after=f?0:lift?q.t-lift.at:999;
  if(!f&&after>83)return;
  const paint=v.samplePaint??q.book.air.paint;
- if(!v.lark||v.lark.paint!==paint){
+ const gilt=paint===CREW_PIPER&&q.book.air.sound.gold===CREW_SOUND_FULL;
+ if(!v.lark||v.lark.paint!==paint||gilt!==!!v.lark.gilt){
     if(v.lark)crewDropRig(v.lark);
-    const r=v.lark=crewSkylarkRig(false,paint);
+    const r=v.lark=crewSkylarkRig(false,paint,gilt);
     r.paint=paint;
     v.sc.add(r.mesh);
  }
@@ -70,8 +74,18 @@ function crewSkylarkPose(v,q,time){
  r.root.scale.setScalar(lerp(.157,1,seat)*(f?1:ss(82,0,after)));
  r.show.set(fade,f?.hurt?ss(0,29,f.hurt):0,f?.roll?.436:.117,0);
  r.mesh.castShadow=fade>.33;
+ j.gloves.scale.setScalar(.00001);
+ // Airspeed, rate of climb and altitude above the nearest surface.
+ j['dial-1'].rotation.z=1.973-3.946*sat(((state.speed??Math.hypot(state.vx,state.vz))-6)/38);
+ j.dial0.rotation.z=-1.972*clamp((state.climb??state.vy)/23,-1,1);
+ j.dial1.rotation.z=1.973-3.946*sat((a.y-(state.ground??a.y))/165);
  j.stick.rotation.z=state.bank*.813;
  j.stick.rotation.x=pitch*.267;
+ if(r.living){
+    crewPiperBeat(r,state,time,1-extend);
+    if(f)crewAviator(v.heroes[q.front],r,q,a,time,seat);
+    return;
+ }
  j.prop.rotation.z=(f?.airflow||time*21)*1.847;
  const flap=(f?.brake||0)*.282;
  for(const d of [-1,1]){

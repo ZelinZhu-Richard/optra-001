@@ -1,14 +1,18 @@
 /* Fit the real folded machine in the gap between the menu and the
-   edge of the paper. Each of its moving joints is rigid. Cache a
-   small box per joint, then only project its eight corners. */
+   edge of the paper. Bound each joint's contribution separately.
+   The blend stays within the hull of the projected boxes. */
 const crewFittingRoom=new WeakMap();
 function crewLarkBoxes(r){
  const mesh=r.mesh,g=mesh.geometry;
  if(crewFittingRoom.has(g))return crewFittingRoom.get(g);
  const boxes=r.spec.map(()=>new THREE.Box3());
- const {position:p,skinIndex:joint}=g.attributes;
+ const {position:p,skinIndex:joint,skinWeight:weight}=g.attributes;
  const v=crewV();
- for(let i=0;i<p.count;i++)boxes[joint.getX(i)].expandByPoint(v.fromBufferAttribute(p,i));
+ for(let i=0;i<p.count;i++){
+    v.fromBufferAttribute(p,i);
+    boxes[joint.getX(i)].expandByPoint(v);
+    if(weight.getY(i))boxes[joint.getY(i)].expandByPoint(v);
+ }
  const corners=[];
  for(const [id,box] of boxes.entries())if(!box.isEmpty()){
     const lo=box.min,hi=box.max;

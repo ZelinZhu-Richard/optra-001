@@ -108,6 +108,7 @@ function crewKeyDown(e){
     e.preventDefault();
     if(!e.repeat){
        if(key==='KeyP')crewRest(d);
+       else if(key==='KeyH'&&d.q?.pod)crewRest(d);
        else if(key==='KeyH')crewCommand(d.q?.carbon?'island':'guide');
        else crewLockMouse(d);
     }
@@ -133,11 +134,18 @@ function crewPadFrame(f,dt,first){
  const d=companyDesk;
  if(!d||d.part!=='play')return;
  if(f.tap&PAD.menu){crewRest(d);return;}
- if(f.tap&PAD.view){crewCommand(d.q?.port||d.q?.carbon?'atlas':'guide');return;}
+ if(f.tap&PAD.view){if(d.q?.pod)crewRest(d);else crewCommand(d.q?.port||d.q?.carbon?'atlas':'guide');return;}
  let taps=crewPadMask(f.tap);
  const active=CREW_TAGS[d.q.front];
  if(taps&active)taps=(taps&~active)|CREW_KEY.handoff;
  const shore=d.q?.carbon;
+ if(d.q?.pod){
+    // No trigger chord on the water. LT can safely be held before
+    // opening the flight plan without reversing the plotted heading.
+    taps&=~CREW_KEY.aim;
+    if(taps&CREW_KEY.cut)taps=taps&~CREW_KEY.cut|CREW_KEY.aim;
+    if(taps&CREW_KEY.burst)taps=taps&~CREW_KEY.burst|CREW_KEY.fly;
+ }
  if((d.q?.port||shore)&&taps&CREW_KEY.burst&&f.held&PAD.lt)
     d.controls.tap|=(taps&~(CREW_KEY.burst|CREW_KEY.aim))|CREW_KEY.fly;
  else if(d.q?.plane&&taps&CREW_KEY.use&&f.held&PAD.lt)
@@ -154,13 +162,14 @@ function crewReadInput(d,dt){
  const pad=duo?d.dual?.frames[0]:padUI?controller.frame:null;
  const local=crewDevice(c);
  const padX=pad?.sx||0,padY=pad?.sy||0,padHeld=pad?crewPadMask(pad.held):0;
+ const held=d.q?.pod&&(pad?.held&PAD.lt)?padHeld&~CREW_KEY.use:padHeld;
  const dx=(duo?0:pressed('ArrowRight')-pressed('ArrowLeft'))+padAim(pad?.rx||0);
  const dy=(duo?0:pressed('ArrowDown')-pressed('ArrowUp'))+padAim(pad?.ry||0);
  const speed=lookSpeed*(crewLead(d.q).aim?.64:1);
  const eye=d.view.eye;
  crewPan(eye,dx*dt*2.971*speed,dy*dt*1.89*speed);
  return {x:clamp(local.x+padX,-1,1),y:clamp(local.y+padY,-1,1),
-    tap:c.tap,held:local.held|padHeld,yaw:eye.yaw,pitch:eye.pitch,padX,padY,padHeld};
+    tap:c.tap,held:local.held|held,yaw:eye.yaw,pitch:eye.pitch,padX,padY,padHeld:held};
 }
 function crewReadRight(d){
  const c=crewRightHandle(d),pad=d.dual?.frames[1],eye=d.view.eye;
