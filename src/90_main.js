@@ -224,7 +224,7 @@ const Q=qualityState(TOUCHY,devicePixelRatio||1,store.get('deckle-quality'));
 const viewSize=new THREE.Vector2();
 function fit(){
   if(!renderer)return;
-  if(mode==='ticket'&&ticketDesk?.printing||mode==='minute'&&minuteDesk?.printing||mode==='cinema'&&filmRoom?.printing||mode==='loop'&&ribbonRide?.printing||mode==='postcard'&&cardDesk.rendering)return;
+  if(mode==='company'&&companyDesk?.post?.printing||mode==='ticket'&&ticketDesk?.printing||mode==='minute'&&minuteDesk?.printing||mode==='cinema'&&filmRoom?.printing||mode==='loop'&&ribbonRide?.printing||mode==='postcard'&&cardDesk.rendering)return;
   const w=$('view').clientWidth||innerWidth,h=$('view').clientHeight||innerHeight;
   const ratio=outputRatio(Q,w,h);
   fitSurface(renderer,viewSize,w,h,ratio);
@@ -311,7 +311,7 @@ function frame(now) {
   readController(now);
   const sample=samplePaint(pace,now,mode,CALM,mode==='title'&&($('files').open||$('info').open));
   if(!sample)return;
-  const timed=(mode==='play'||mode==='duel'||mode==='company'&&(companyDesk?.part==='play'||companyDesk?.part==='intro'||companyDesk?.part==='mail'&&!CALM)||ticketDesk?.playing||minuteDesk?.playing||yesterdayDesk?.part==='walk'||ribbonRide?.part==='fly'||diving?.part==='helm'||squallRun?.part==='chase'||mode==='cinema'&&filmRoom?.play||mode==='ferry'&&!voyage?.paused||mode==='postcard'&&cardDesk.running)&&keepQuick(sample.ms);
+  const timed=(mode==='play'||mode==='duel'||mode==='company'&&(companyDesk?.part==='play'||companyDesk?.part==='watch'||companyDesk?.part==='echo'||companyDesk?.part==='intro'||companyDesk?.part==='mail'&&!CALM)||ticketDesk?.playing||minuteDesk?.playing||yesterdayDesk?.part==='walk'||ribbonRide?.part==='fly'||diving?.part==='helm'||squallRun?.part==='chase'||mode==='cinema'&&filmRoom?.play||mode==='ferry'&&!voyage?.paused||mode==='postcard'&&cardDesk.running)&&keepQuick(sample.ms);
   if(timed){try{tickFrame(sample.dt);}finally{costMeter?.end();}}
   else tickFrame(sample.dt);
   if(printedCover)liftFirstSheet();
@@ -456,7 +456,7 @@ function runFirstSheet(now){
   if(canTravel){folioDeepLink();followCompanyLink();}
   frame(now);
   if(canTravel){
-    followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();
+    followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();crewLastLink();
   }
   if(HOLD.on&&printedCover)liftFirstSheet();
 }

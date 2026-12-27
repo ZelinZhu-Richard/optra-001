@@ -5055,6 +5055,166 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  #company .crCrossing .crChoir{margin-block:4px;padding-block:4px}
 }
 
+/* The Last Post */
+#company.crPost{--postX:max(17px,min(3.12vw,68px),env(safe-area-inset-left));--postY:max(12px,min(2.85vh,29px),env(safe-area-inset-top))}
+.crPost #crShade,.crPost #crHelp,.crPost #crMap{display:none!important}
+#postDeck,#postGlass,#postFilm{position:absolute;inset:0;width:100%;height:100%}
+#postDeck{pointer-events:none;z-index:3}
+#postGlass{pointer-events:auto;touch-action:manipulation}
+#postDeck button,#company .postPaper button{display:inline-flex;align-items:center;justify-content:center;color:#fff6df;font:700 14px/1.18 var(--sans);text-shadow:0 1px 6px #04142a82}
+#postGlass header,#postGlass footer{position:absolute;left:var(--postX);right:var(--postX);transition:opacity .4s}
+#postGlass header,#postTransport{display:flex;align-items:center;gap:9px}
+#postGlass header{top:var(--postY)}
+#postGlass footer{bottom:max(15px,2.91vh,env(safe-area-inset-bottom))}
+#postGlass.postHide header,#postGlass.postHide footer{opacity:0;pointer-events:none}
+#postGlass.postHide:focus-within header,#postGlass.postHide:focus-within footer{opacity:1;pointer-events:auto}
+#postGlass button{height:42px;min-width:42px;transition:.22s background-color;border-radius:50%}
+#postGlass button svg{height:20px;width:20px;filter:drop-shadow(0 1px 4px #06173455)}
+#postGlass button:hover{background:#0c1b35ab}
+#postGlass #postExit{gap:7px;padding-right:10px;border-radius:8px;font:600 18px var(--serif)}
+#postExit svg{transform:rotate(180deg)}
+#postHead{display:flex;align-items:center;margin-right:auto;gap:17px;padding-left:16px;border-left:1px solid #ffe4ac6b;font-size:14px;text-shadow:0 1px 3px #051626}
+#postHead i{color:#ffe29f;font:700 11px var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.14em}
+#postHead b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#postGlass #postSign,#postGlass.postHide:not(:focus-within) #postSign{margin-left:auto;display:flex;visibility:visible;align-items:center;gap:10px;background:#ffe1a1;color:#20243a;padding:0 18px 0 14px;border-radius:5px;box-shadow:0 6px 27px #02132652,inset 0 0 0 1px #fffaca6e;text-shadow:none;font-size:15px}
+#postGlass #postSign kbd{background:#ffefc8;border:1px solid #8967248a;border-radius:4px;line-height:20px;font:700 12px var(--sans);padding:3px 6px}
+#postGlass #postSign svg{filter:none}
+#postGlass #postSign:hover{background:#fff2cc}
+#postRail{position:relative;display:flex;align-items:center;width:100%;height:26px;--position:0%}
+#postRail div,#postRail i{position:absolute;left:0;height:3px;right:0}
+#postRail div{background:#fffcf151}
+#postRail i{right:calc(100% - var(--position));background:#ffda82}
+#postRail i::after{content:'';position:absolute;width:10px;height:10px;top:50%;left:100%;transform:translate(-50%,-50%) rotate(45deg);background:#ffeab9;box-shadow:0 0 8px #815324}
+#postRail b{position:absolute;height:9px;top:-3px;width:2px;z-index:1;background:#fff1cead}
+#postRail input{flex:1;width:100%;height:31px;opacity:0;cursor:ew-resize;margin:0;touch-action:none}
+#postRail:focus-within div{outline:2px solid #ffeba7;outline-offset:4px}
+#postTime{font:700 12px var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.036em;white-space:nowrap;margin-left:7px}
+#postTransport button:first-child{border:1px solid #ffebc192;background:#1123394a}
+#postPrev svg{transform:rotate(180deg)}
+#postDeck #postTask{position:absolute;pointer-events:auto;left:50%;transform:translateX(-50%);top:max(env(safe-area-inset-top),15px);display:flex;flex-flow:column;align-items:center;gap:3px;padding:9px 26px;text-align:center;max-width:min(56%,460px);width:max-content;min-width:215px;background:linear-gradient(90deg,#10223a00,#10213acc 14%,#10213acc 86%,#10223a00);color:#ffedd0;font:500 13px/1.25 var(--sans);text-shadow:0 1px 3px #061730;transition:background-color .33s}
+#postTask i{font:700 10px var(--sans);color:#ffd07e;text-transform:uppercase;letter-spacing:.159em;font-variant-numeric:tabular-nums}
+#postTask strong{font:700 16px/1.13 var(--sans)}
+#postDeck #postTask.postWait{top:25%;background:#0e2035eb;border:1px solid #ffdf966e;border-radius:6px;box-shadow:0 16px 40px #0d18273b;padding:16px 29px 20px;gap:7px;max-width:min(80%,460px)}
+#postTask.postWait strong{font:600 clamp(24px,3.25vw,38px)/1.14 var(--serif);color:#fff7df}
+#company.crPost #crPage{display:grid;grid-template-columns:minmax(0,1fr);align-items:safe center;justify-items:start;background:linear-gradient(90deg,#061325d4 0,#091c338c 39%,transparent 85%);padding:var(--postY) var(--postX);overflow-y:auto;touch-action:pan-y;scrollbar-width:thin}
+.postPaper{display:flex;flex-direction:column;width:min(459px,100%);min-height:0;gap:12px;text-shadow:none;color:#fff4d5;background:linear-gradient(112deg,#10293afb,#0c1e31f5 51%,#0c2133f0);border:1px solid #efcf9485;border-radius:8px;padding:clamp(20px,3.6vw,37px);box-shadow:0 24px 68px #07132975;position:relative}
+.postPaper.postBook{width:min(554px,100%)}
+.postCrest{display:flex;gap:12px;align-items:center;color:#ffdb8b;font:700 11px/1.24 var(--sans);text-transform:uppercase;letter-spacing:.151em;margin:0}
+.postCrest svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}
+.postPaper h2{font:600 clamp(34px,3.9vw,54px)/.986 var(--serif);letter-spacing:-.025em;color:#fff4d9;margin:0}
+.postPaper p{font:500 15px/1.45 var(--sans);color:#f2ece0;margin:0;max-width:39ch}
+.postPaper .postDetail{display:block;color:#ffdb92;font:700 13px/1.43 var(--sans);font-variant-numeric:tabular-nums}
+.postPaper .postDetail:empty,.postOutput:empty{display:none}
+.postButtons,.postCuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#company .postPaper :is(.postButtons,.postCuts) button{background:#d6d4bd0b;border:1px solid #d5e1e039;padding:11px 9px;min-height:43px;border-radius:5px}
+#company .postPaper .postButtons button.postMain{background:#ffdc8f;color:#142338;font-size:16px;grid-column:1/-1;text-shadow:none;min-height:48px}
+#company .postPaper .postButtons button:last-child:nth-child(even){grid-column:1/-1}
+#company .postPaper button.postCut{display:grid;grid-template-columns:auto 1fr auto;gap:9px;text-align:left;align-items:center;min-height:59px}
+#company .postPaper .postCut i{font:600 18px var(--serif);color:#ffd488}
+#company .postCut strong,#company .postCut small{display:block}
+#company .postCut strong{font:700 14px/1.23 var(--sans)}
+#company .postCut small{font:500 12px/1.21 var(--sans);color:#bbd0d3;margin-top:3px}
+#company .postCut b{font:500 11px var(--sans);color:#b0c9d4}
+#company .postCut .stamp1{color:#cee9f4}
+#company .postCut .stamp2{color:#ffd573}
+#company .postPaper .postCut svg{width:17px;height:17px}
+#company .postPaper button.postNow{border-color:#ffe193bd;background:#edc87411}
+#company .postPaper button:hover{color:#fff0b6;border-color:#f8db9b9e;background:#ffe5aa19}
+#company .postPaper button.postMain:hover{background:#ffebbd}
+.postEnds{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+#company .postEnds button{font-size:13px;color:#ccdbde;gap:7px;min-height:33px}
+#company .postEnds button svg{height:16px;width:16px}
+#company .postEnds button:last-child{margin-left:auto}
+.postOutput{font-size:13px;color:#b7e9df}
+@media(max-height:760px){
+ .postPaper{gap:8px;padding:19px 22px}
+ .postPaper h2{font-size:38px}
+ #company .postPaper button.postCut{min-height:48px;padding:7px 10px}
+}
+@media(max-width:718px),(max-height:486px){
+ #company.crPost{--postX:max(11px,env(safe-area-inset-left));--postY:max(9px,env(safe-area-inset-top))}
+ #postHead{border:0;margin:0 auto 0 0;padding:0;gap:8px}
+ #postHead b{font-size:12px}
+ #postHead i{display:none}
+ #postExit span{display:none}
+ #postGlass #postExit{padding:0}
+ #postGlass header,#postTransport{gap:2px}
+ #postGlass footer{bottom:max(9px,env(safe-area-inset-bottom))}
+ #postGlass button{height:38px;min-width:36px}
+ #postGlass #postSign{padding:0 11px;font-size:14px;gap:7px}
+ #postGlass #postSign svg{width:18px;height:18px}
+ #postTime{margin-left:6px;font-size:11px}
+ #postDeck #postTask{top:7px;gap:0;padding:5px 14px;max-width:56%}
+ #postTask i{font-size:9px}
+ #postTask strong{font-size:13px}
+ #postTask span{font-size:11px}
+ #postDeck #postTask.postWait{padding:12px 16px;gap:4px}
+ #company.crPost #crPage{justify-items:center}
+ .postPaper{gap:10px;padding:17px 14px}
+ .postPaper h2{font-size:36px}
+ .postPaper p{font-size:14px}
+ .postButtons,.postCuts{gap:6px}
+ #company .postPaper :is(.postButtons,.postCuts) button{padding:9px 6px;font-size:12px;gap:5px}
+ #company .postPaper button.postCut{min-height:57px}
+ #company .postPaper button.postCut i{font-size:14px}
+ #company .postCut strong{font-size:12px}
+ #company .postCut small{font-size:10px}
+ #company .postCut b{font-size:9px}
+}
+@media(max-width:495px){
+ #postDeck #postTask{top:17%;padding:8px 18px;max-width:79%}
+ #company .postPaper button.postCut{grid-template-columns:1fr auto}
+ #company .postPaper button.postCut i{display:none}
+ #company .postPaper :is(.postButtons,.postCuts) svg{width:16px;height:16px}
+}
+@media(max-width:369px){
+ #postTime{display:none}
+ #company .postPaper .postButtons button svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){#postGlass header,#postGlass footer{transition:none}}
+
+#company.crPost #crPrompt,#company.crPost #crActions [data-move=ride],#company.crPost #crActions [data-move=mount]{display:none!important}
+#company.crPost:is([data-play="0"],[data-play="1"],[data-play="7"]) :is(#crSquad,#crSub){display:none!important}
+#company.crPost:is([data-play="0"],[data-play="1"],[data-play="7"]) #crActions button{display:none!important}
+#company.crPost[data-play="0"]:not(.crFlying) #crActions [data-move=fly]:not([hidden]),
+#company.crPost[data-play="0"].crFlying #crActions [data-move=evade]:not([hidden]),
+#company.crPost[data-play="1"] #crActions [data-move=use]:not([hidden]),
+#company.crPost[data-play="7"] #crActions [data-move=jump]:not([hidden]){
+ display:grid!important;place-items:center;position:fixed;inset:auto max(22px,env(safe-area-inset-right)) max(47px,env(safe-area-inset-bottom)) auto;
+ min-width:67px;width:clamp(64px,11vh,86px);height:clamp(64px,11vh,86px);pointer-events:auto;border-radius:50%}
+#company.crPost:is([data-play="0"],[data-play="1"],[data-play="7"]) #crActions button small{display:block;bottom:-21px;font-size:13px;white-space:nowrap}
+#company.crPost[data-play="3"] #crActions button:is([data-move=skill],[data-move=burst],[data-move=chorus]){display:none!important}
+#postDeck #postTask:not(.postWait){background:linear-gradient(90deg,#10223a00,#10213aea 10%,#10213aea 90%,#10223a00);padding-bottom:17px;min-width:min(88vw,278px)}
+#postTask::after{content:'';height:4px;position:absolute;bottom:7px;left:16%;right:16%;background:linear-gradient(90deg,#ffce77 var(--gauge),#889daf7a var(--gauge));border-radius:2px}
+#postTask.postBright::after{background:linear-gradient(90deg,#77f5d9 var(--gauge),#8bc4b77a var(--gauge))}
+#postTask.postWait::after{display:none}
+@media(max-width:495px){
+ #postDeck #postTask:not(.postWait){top:max(13px,env(safe-area-inset-top));min-width:0;width:70%;padding:6px 21px 17px}
+ #postTask:not(.postWait) span{line-height:1.31}
+ #postDeck #postTask.postWait{top:27%;max-width:70%}
+}
+@media(max-height:450px){
+ #postDeck #postTask.postWait{top:13%;padding:7px 14px}
+ #postDeck #postTask:not(.postWait){top:5px;font-size:12px;padding-bottom:14px;min-width:197px}
+ #postTask i{font-size:8px}
+}
+
+.postModes{display:flex;gap:2px;padding:3px;border-radius:7px;background:#061525a8}
+#company .postPaper .postModes button{flex:1;min-height:39px;font-size:14px;border-radius:5px;gap:9px;color:#cad5d3}
+#company .postPaper .postModes button[aria-pressed=true]{color:#ffdc8c;background:#274657;box-shadow:inset 0 0 0 1px #9eafad45}
+#company .postPaper .postModes svg{width:17px;height:17px}
+#company .postPaper .postCut strong svg{display:inline-block;width:14px;height:14px;vertical-align:-2px;color:#d7e4eb;margin-left:3px}
+#company .postPaper .postCut.rank2 strong svg{color:#ffda76}
+#company .postPaper .postCut b:empty{display:none}
+@media(max-width:467px),(max-height:453px){
+ #company .postPaper .postModes button{font-size:12px;min-height:36px;gap:6px}
+ #company .postPaper .postModes svg{width:15px;height:15px}
+}
+@media(max-width:351px){
+ #company .postPaper .postModes svg{display:none}
+ #company .postPaper .postModes button{padding:0 4px}
+}
+
 
 </style>
 </head>
@@ -5111,7 +5271,7 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
       <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
       <button class="secondary" id="folioDoor" title="Open the pop-up book and choose your destination"><svg><use href="#iFolio"/></svg><b>World atlas</b></button>
       <button class="secondary" id="companyDoor" title="Cross to Bellwater with eight couriers and thirty-two weapons"><svg><use href="#iCompany"/></svg><b>The Drowned Press</b><small>RPG</small></button>
-      <button class="secondary" id="minuteDoor" title="The Minute Mail · Watch or take over in eight scenes"><svg><use href="#iPlay"/></svg><b>Play trailer</b><small>1 MIN</small></button>
+      <button class="secondary" id="minuteDoor" title="The Last Post · Watch or take control of eight couriers"><svg><use href="#iPlay"/></svg><b>Play trailer</b><small>90 S</small></button>
       <button class="secondary" id="turnDoor" title="A one-minute flight over both sides of the world"><svg><use href="#iLoop"/></svg>The Endless Letter</button>
       <button class="secondary" id="matinee" title="The Lantern Line, The Minute Mail and The Threadstorm"><svg><use href="#iCinema"/></svg>Film studio</button>
       <button class="secondary" id="openCards" title="Play, rewind and take over five short flights"><svg><use href="#iCard"/></svg>Postcards</button>
@@ -5209,6 +5369,29 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
     <button id="crMap" aria-label="Bellwater atlas" title="Atlas (M)"><svg viewBox="0 0 24 24"><path d="m2 5 6-3 8 3 6-3v17l-6 3-8-3-6 3ZM8 2v17m8-14v17"/></svg><kbd>M</kbd></button>
     <button id="crHelp" aria-label="Combat guide" title="Combat guide (H)"><svg><use href="#iBook"/></svg></button>
     <div id="crPrompt" role="status"></div>
+  </div>
+  <div id="postDeck" hidden>
+    <canvas id="postFilm" aria-hidden="true"></canvas>
+    <div id="postGlass">
+      <header>
+        <button id="postExit" aria-label="Return to title" title="Return to title"><svg class="flip"><use href="#iNext"/></svg><span>Deckle</span></button>
+        <div id="postHead"><i></i><b></b></div>
+        <button id="postRate" aria-label="Playback speed" title="Playback speed">1×</button>
+        <button id="postMute" aria-label="Mute sound" title="Sound (M)"><svg><use href="#iSound"/></svg></button>
+        <button id="postShelf" aria-label="Chapters" title="Chapters (Esc)"><svg><use href="#iFolio"/></svg></button>
+      </header>
+      <footer>
+        <div id="postRail"><div></div><i></i><input type="range" min="0" max="10800" step="1" value="0" id="postSeek" aria-label="Film position"></div>
+        <div id="postTransport">
+          <button id="postToggle" aria-label="Pause" title="Pause or resume (Space)"><svg><use href="#iHold"/></svg></button>
+          <button id="postPrev" aria-label="Previous scene" title="Previous scene"><svg class="flip"><use href="#iSkip"/></svg></button>
+          <button id="postNext" aria-label="Next scene" title="Next scene"><svg><use href="#iSkip"/></svg></button>
+          <time id="postTime">0:00 / 1:30</time>
+          <button id="postSign"><kbd>T</kbd><span>Take control</span><svg><use href="#iPlane"/></svg></button>
+        </div>
+      </footer>
+    </div>
+    <button id="postTask" title="Challenge controls"><i></i><strong></strong><span></span></button>
   </div>
   <div id="crPage" hidden></div>
   <div id="crLive" role="status" aria-live="polite" class="crHidden"></div>
@@ -5359,9 +5542,9 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
   </div>
 </section>
 <dialog id="minuteLab" class="sheet" aria-labelledby="minuteLabTitle">
-  <div class="row spread"><b class="cap">The Minute Mail</b><button id="minuteDismiss" aria-label="Close film export" class="round"><svg><use href="#iX"/></svg></button></div>
+  <div class="row spread"><b class="cap" id="minuteLabName">The Minute Mail</b><button id="minuteDismiss" aria-label="Close film export" class="round"><svg><use href="#iX"/></svg></button></div>
   <h2 id="minuteLabTitle">A film you can play</h2>
-  <p>Watch the whole minute as a video. Drop the original MP4 on Deckle’s title screen to enter at this frame.</p>
+  <p id="minuteLabInfo">Watch the whole minute as a video. Drop the original MP4 on Deckle’s title screen to enter at this frame.</p>
   <video id="minutePreview" hidden controls playsinline></video>
   <div class="row" id="minuteSetup">
     <label>Film size <select id="minuteSize"></select></label>
@@ -14832,7 +15015,16 @@ function crewContacts(q){
     }
     crewGround(q,o);
  }
- if(!a.foe)crewGround(q,a);
+ if(!a.foe){
+    // Aster stands on the surface. The ordinary swimmer's floor is
+    // lower, so contact separation must not restart a fall every tick.
+    const sailing=a.ground&&a.wet&&q.stag?.on&&a.vy===0;
+    crewGround(q,a);
+    if(sailing&&!a.ground){
+       const sea=crewWaterline(q,a.x,a.z);
+       if(Math.abs(a.y-sea)<=.056){a.ground=true;a.y=sea;a.swim=false;a.wet=true;}
+    }
+ }
 }
 function crewBody(id,x,y,z,yaw,r,height,weight){
  return {x,y,z,yaw,r,height,weight,id,ox:x,oy:y,oz:z,oyaw:yaw,
@@ -22282,6 +22474,135 @@ function crewOutlying(f){
  }
 }
 
+/* The Last Post. Eight people sign one letter. The projectionist
+   owns every actor, log and field for this run. A scene may read
+   the shape of Mount Quire, never the player's position or book. */
+const CREW_LAST_HANDS=[0,5,1,3,2,6,4,7];
+function crewLastField(i,island){
+ const role=CREW_LAST_HANDS[i],front=role%4,hand=role>=4?15:0;
+ const port={visited:true,lead:front,clock:[0,0,1730,0,8621,5190,6332,1430][i]};
+ if(i===3||i===4){
+    port.mark={...CREW_ARCHIVE_DESK};
+    if(i===4)port.archive={seal:15,wake:true};
+ }
+ if(i===7)Object.assign(port,{sent:15,asked:15,bells:127,cleared:65535});
+ const book=crewReadRecord({front,level:0,hand,port});
+ if(i===2)return crewSeries(book,crewBoutInfo('hart',0),{level:0,front,hand});
+ if(i===5)return crewSeries(book,crewThreadInfo(),{person:false,level:0,front,hand,second:0});
+ if(i<2){
+    const {paper:terrain,ledger:blank}=island();
+    const ledger={...blank,slots:[...blank.slots],lead:front};
+    // The printed opening always starts at dusk. Weather and unlocks
+    // from a running adventure cannot shift the mark under a cut.
+    const paper={...terrain,radius:239,grip:false,reserve:1,ready:()=>false,advance:null,follow:null,lift:()=>0,
+       weather(at,out){Object.assign(out,{windX:1.7,windZ:2.8,cloud:.14,rain:0});}};
+    const x=5.7,z=paper.post.z+7.9;
+    const q=crewCarbonBegin(paper,book,ledger,{x,z,yaw:-1.62,y:paper.bed(x,z)},{quiet:true});
+    if(i===0)return q;
+    crewSeriesStep(q,{tap:CREW_KEY.fly});
+    if(!q.plane)return null;
+    crewSoundChart(q,true);
+    q.transfer={ocean:true,city:false};
+    return crewSoundStart(q,false);
+ }
+ const q=crewPortBegin(book);
+ if(i===3)crewArchiveStart(q);
+ if(i===4){
+    crewArchiveStand(q,crewLead(q),0,6,0);
+    crewArchiveStart(q);crewArchiveWind(q);
+ }
+ if(i===6){
+    crewSeriesStep(q,{tap:CREW_KEY.fly});
+    crewNightBegin(q,2,true);
+ }
+ if(i===7){
+    const a=crewLead(q);
+    Object.assign(a,{x:10,y:64,z:-78,yaw:0,ground:false,deck:-1,glide:true,flight:70,sail:48,vz:-8});
+    q.controls.yaw=a.yaw;
+ }
+ return q;
+}
+
+/* The projectionist plays on an ordinary controller. It can look at
+   the same cues as a player, but never writes a pose, score or hit. */
+function crewLastPilot(i,q){
+ const a=crewLead(q),k=CREW_KEY,f=q.plane,t=q.real;
+ switch(i){
+    case 0:{
+       if(!f)return {yaw:-1.82,y:t<215?0:1,tap:t===221?k.fly:0};
+       const gap=f.runway?crewAirDistance(a,f.runway):0;
+       return {y:1,tap:gap>27&&gap<36&&!f.roll?k.evade:0};
+    }
+    case 1:return {tap:q.pod.range<6&&!q.pod.rest?k.use:0};
+    case 2:{
+       const o=q.foes[0],r=q.hart;
+       if(!o)return {};
+       const target=[1,0][r.binds.length]??q.front;
+       const tap=r.ready?k.chorus:q.front!==target?CREW_TAGS[target]:r.pending<0&&q.assist&&!q.tagCool?k.handoff:0;
+       return {yaw:crewYaw(a,o),y:crewGap(a,o)>2.317&&!r.ready?1:0,held:r.ready?0:k.cut,tap};
+    }
+    case 3:{
+       const w=q.archive;
+       if(w.line)return {};
+       const o=crewArchiveNearest(q);
+       if(o)return {yaw:crewYaw(a,o),y:crewGap(a,o)>14?1:0,held:k.cut,tap:q.stag?.on?0:k.use};
+       return {yaw:crewYaw(a,w.pose),y:crewGap(a,w.pose)>28?1:0,tap:crewArchiveHere(q)?0:k.use};
+    }
+    case 4:{
+       const w=q.archive,o=w.guard;
+       if(!o?.hp)return {};
+       const d=crewGap(a,o),p=o.plan;
+       const cmd={yaw:crewYaw(a,o),y:d>(crewRanged(a)?9:1.98)?1:0,held:k.cut};
+       if(crewArchiveWindow(q))cmd.tap=k.handoff;
+       else if(p&&!p.low&&p.wind-p.age<=13&&p.wind-p.age>=7){cmd.tap=k.evade;cmd.x=1;cmd.y=0;}
+       else if(p?.low&&p.age-p.wind>=-4&&p.age-p.wind<=0)cmd.tap=k.jump;
+       else if(w.memory?.count>=2&&!q.tagCool)cmd.tap=k.next;
+       else if(q.team>=100&&!q.sealWait&&crewEightReady(q))cmd.tap=k.chorus;
+       else if(q.assist&&!q.tagCool)cmd.tap=k.handoff;
+       else if(q.team>=100&&!q.sealWait)cmd.tap=k.chorus;
+       else if(a.energy>=100)cmd.tap=k.burst;
+       else if(!a.skill&&d<5)cmd.tap=k.skill;
+       else if(q.heroes.some((b,j)=>j!==q.front&&b.hp&&b.energy>=100)&&!q.tagCool&&t%13===0)cmd.tap=k.next;
+       return cmd;
+    }
+    case 5:{
+       const g=q.thread,b=crewThreadPlayer(q,1),o=crewThreadTarget(q);
+       if(!a.hp||!o||o.sail)return {};
+       if(!b.hp||g.unpick)return {yaw:crewYaw(a,b),y:crewGap(a,b)>1.77?1:0};
+       const d=crewGap(a,o)-o.r,ranged=crewRanged(a);
+       const held=d<(ranged?22:3.013)?k.cut:0;
+       let tap=0;
+       if(!g.pass&&g.spark[0]&&g.spark[1]&&d<17&&q.t%15===0)tap=k.use;
+       else if(d<9&&q.t%19===3&&!a.skill)tap=k.skill;
+       else if(d<7&&q.t%26===4&&a.energy>=100&&!a.burstWait)tap=k.burst;
+       return {yaw:crewYaw(a,o),y:d>(ranged?5:1.537)?1:0,held,tap};
+    }
+    case 6:{
+       const s=f.sky,o=crewSkyLook(f,s.target);
+       if(s.mission?.finish)return {};
+       let tap=0;
+       if(o&&!s.present){
+          if(!a.skill)tap=k.skill;
+          if(a.energy>=100&&!a.burstWait)tap=k.burst;
+          if(q.team>=100&&q.signs===15&&!q.sealWait)tap=k.chorus;
+       }
+       const cue=crewDefenseCue(f,a);
+       if(cue?.ready&&!s.blink&&!f.guard&&!f.roll)tap|=cue.parry?k.use:k.evade;
+       if(q.assist&&!s.present&&!q.tagCool&&q.real%117<7)tap|=q.real%234<7?k.next:k.handoff;
+       return {held:k.cut,tap};
+    }
+    case 7:{
+       const b=q.field.stops[7],dist=crewGap(a,b);
+       return {yaw:crewYaw(a,b),y:dist>1.7?1:0,tap:dist<11&&a.glide?k.jump:0};
+    }
+ }
+}
+function crewLastTick(i,q,cmd){
+ const launch=i===0&&!q.plane;
+ crewSeriesStep(q,cmd);
+ if(launch&&q.plane)crewSoundChart(q,true);
+}
+
 /* A cross section of Bellwater can hold water, the bottom of a
    footbridge, the paving on top and a balcony in a single column.
    Keep each convex slice separate. Roof, walls, shadow and footing
@@ -22805,6 +23126,144 @@ function crewStagRelay(q,from,a){
  if(!foe)return;
  s.reply=q.t+182;
  crewStagShot(q,a,{from:crewRole(from),spent:false},foe);
+}
+
+/* DP1. A screening carries only its time. A performance also carries
+   the handset, sampled in simulation ticks. Nobody can mail an outcome,
+   a position, a score, a save file or a new scene. */
+const CREW_POST_KEY='deckle-last-post-1';
+const CREW_LAST_FRAME=14;
+const CREW_LAST_BYTES=18+155*120*CREW_LAST_FRAME;
+function crewPostRead(value){
+ const stamps=[],time=[];
+ for(let i=0;i<8;i++){
+    const rank=value?.stamps?.[i],t=value?.time?.[i];
+    stamps.push(rank===1||rank===2?rank:0);
+    time.push(Number.isInteger(t)&&t>0&&t<=CREW_LAST_TAKES[i].limit*120?t:0);
+ }
+ return {stamps,time};
+}
+function crewLastCollect(post,play){
+ if(!play.grade||play.result!=='won'||play.borrowed)return;
+ const i=play.i;
+ post.stamps[i]=Math.max(play.grade,post.stamps[i]);
+ if(play.from===crewLastTime(i,0)&&(!post.time[i]||play.age<post.time[i]))post.time[i]=play.age;
+}
+function crewLastMerge(post,other){
+ const out=crewPostRead(post),b=crewPostRead(other);
+ for(let i=0;i<8;i++){
+    out.stamps[i]=Math.max(out.stamps[i],b.stamps[i]);
+    if(b.time[i]&&(!out.time[i]||b.time[i]<out.time[i]))out.time[i]=b.time[i];
+ }
+ return out;
+}
+function crewLastReset(q){
+ crewClear(q);
+ if(q.thread){crewClear(q.thread.other);q.thread.ask.fill(0);}
+}
+function crewLastEncode(play,input){
+ const a=ang=>Math.round(clamp(ang||0,-Math.PI,Math.PI)*32767/Math.PI);
+ return {
+    x:Math.round(clamp(input.x||0,-1,1)*127),y:Math.round(clamp(input.y||0,-1,1)*127),
+    yaw:a(input.yaw??play.aim),pitch:a(input.pitch),
+    held:(input.held||0)&0x1fffff,tap:(input.tap||0)&0x1fffff,
+    mode:+play.guide|(play.reset?2:0),n:1
+ };
+}
+function crewLastSpool(play,c,count=1){
+ const p=play.strip,t=p[p.length-1];
+ if(t&&!c.tap&&c.mode<2&&t.mode===c.mode&&t.held===c.held&&t.tap===c.tap&&
+    t.x===c.x&&t.y===c.y&&t.yaw===c.yaw&&t.pitch===c.pitch)t.n+=count;
+ else p.push({...c,n:count});
+}
+function crewLastApply(play,c){
+ if(c.mode&2)crewLastReset(play.q);
+ play.guide=!!(c.mode&1);
+ play.reset=false;
+ return crewLastPlay(play,{x:c.x/127,y:c.y/127,yaw:c.yaw*Math.PI/32767,pitch:c.pitch*Math.PI/32767,held:c.held,tap:c.tap});
+}
+function crewLastCapture(play,input){
+ if(play.result)return play.result;
+ const c=crewLastEncode(play,input);
+ crewLastSpool(play,c);
+ return crewLastApply(play,c);
+}
+/* Rewind and replay both go through the original controller. The
+   cursor holds a position inside the last run of identical samples.
+   Branches own their prefix so a second recording cannot edit a friend. */
+function crewLastReplay(play,strip,to,keep=true,onCue=null){
+ const q=play.q;
+ const sample=q.onSample;
+ try{
+    if(to-play.age>73)q.onSample=null;
+    while(play.age<to&&!play.result){
+       const c=strip[play.head];
+       if(!c)break;
+       const count=Math.min(c.n-play.used,to-play.age);
+       let n=0;
+       for(;n<count&&!play.result;n++){
+          if(to-play.age===73)q.onSample=sample;
+          crewLastApply(play,c);
+          if(onCue)onCue(q,play.age);
+          else q.events.length=0;
+       }
+       if(keep&&n)crewLastSpool(play,c,n);
+       play.used+=n;
+       if(play.used===c.n){play.used=0;play.head++;}
+    }
+ }finally{q.onSample=sample;}
+ return play.age;
+}
+function crewLastEntry(tick,from){
+ if(!Number.isInteger(tick)||tick<0||tick>CREW_LAST_END)return false;
+ const m=crewLastSplice(tick);
+ return from===crewLastOffer(m.i,m.input)||from===crewLastTime(m.i,0);
+}
+function crewLastPack(tick,play=null,crc=cardCrc){
+ const strip=play?.strip||[],from=play?.from||0,age=play?.age||0;
+ const total=18+strip.length*CREW_LAST_FRAME;
+ if(!Number.isInteger(tick)||tick<0||tick>CREW_LAST_END||total>CREW_LAST_BYTES)return null;
+ const i=crewLastSplice(tick).i;
+ if(play&&(!crewLastEntry(tick,from)||i!==play.i||age<1||age>CREW_LAST_TAKES[i].limit*120))return null;
+ const bytes=new Uint8Array(total),v=new DataView(bytes.buffer);
+ bytes.set([68,80,1,+!!play]);
+ v.setUint16(4,tick);v.setUint16(6,from);v.setUint16(8,age);
+ v.setUint16(10,strip.length);v.setUint16(12,i);
+ let p=14,used=0;
+ for(const c of strip){
+    v.setUint16(p,c.n);used+=c.n;
+    v.setInt8(p+2,c.x);v.setInt8(p+3,c.y);
+    v.setInt16(p+4,c.yaw);v.setInt16(p+6,c.pitch);
+    v.setUint16(p+8,c.held);v.setUint16(p+10,c.tap);
+    v.setUint8(p+12,(c.held>>16)|(c.mode<<5));v.setUint8(p+13,c.tap>>16);
+    p+=CREW_LAST_FRAME;
+ }
+ if(age!==used)return null;
+ v.setUint32(p,crc(bytes,0,p));
+ return bytes;
+}
+function crewLastUnpack(bytes,crc=cardCrc){
+ if(!(bytes instanceof Uint8Array)||bytes.length<18||bytes.length>CREW_LAST_BYTES||bytes[0]!==68||
+    bytes[1]!==80||bytes[2]!==1||bytes[3]>1)return null;
+ const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+ const tick=v.getUint16(4),from=v.getUint16(6),age=v.getUint16(8),count=v.getUint16(10),i=v.getUint16(12);
+ if(tick>CREW_LAST_END||crewLastSplice(tick).i!==i||18+count*CREW_LAST_FRAME!==bytes.length||
+    v.getUint32(bytes.length-4)!==crc(bytes,0,bytes.length-4))return null;
+ const item={tick,i,from,age,strip:[]};
+ if(!bytes[3])return from||age||count?null:item;
+ if(!count||!crewLastEntry(tick,from)||age<count||age>CREW_LAST_TAKES[i].limit*120)return null;
+ let p=14,time=0;
+ for(let j=0;j<count;j++){
+    const n=v.getUint16(p),x=v.getInt8(p+2),y=v.getInt8(p+3),yaw=v.getInt16(p+4),pitch=v.getInt16(p+6);
+    const held=v.getUint16(p+8)|(v.getUint8(p+12)&31)<<16,tap=v.getUint16(p+10)|v.getUint8(p+13)<<16;
+    const mode=v.getUint8(p+12)>>5;
+    time+=n;
+    if(!n||time>age||x===-128||y===-128||yaw===-32768||pitch===-32768||mode>3||tap>0x1fffff||
+       (tap||mode>1)&&n>1)return null;
+    item.strip.push({n,x,y,yaw,pitch,held,tap,mode});
+    p+=CREW_LAST_FRAME;
+ }
+ return time===age?item:null;
 }
 
 /* Most of the town has paved streets. Soil is lifted to the roofs
@@ -23416,6 +23875,179 @@ function crewPortAfter(q){
  }
  crewPortVisit(q);
  if(!(q.t%563))c.save=true;
+}
+
+/* A reel is addressed in wall ticks (120 per second). The pairs on
+   each track are [wall tick, input tick]. A held note can stretch a
+   few frames over the cut without changing the combat simulation. */
+const CREW_LAST_REEL=[
+ {place:'Mount Quire',title:'One question',quote:'Is anyone still there?',
+  track:[[0,0],[282,197],[464,339],[744,701],[1070,941],[1260,993]]},
+ {place:'Starling Sound',title:'The blue hour',quote:'I heard you where the sea turns blue.',
+  track:[[0,2537],[298,2901],[467,2982],[883,3611],[1031,3653],[1320,4081]]},
+ {place:'The Drowned Press',title:'A bell in the dark',quote:'I heard you in the bell around his neck.',
+  track:[[0,0],[119,24],[277,144],[496,490],[813,924],[1046,1116],[1233,1269],[1380,1328]]},
+ {place:'Bellwater',title:'The borrowed stag',quote:'We rode out to catch the post.',
+  track:[[0,0],[282,257],[413,314],[817,932],[1038,1187],[1320,1442]]},
+ {place:'The Walking Archive',title:'Fifty-seven answers',quote:'Fifty-seven letters. Every one addressed to you.',
+  track:[[0,0],[213,238],[472,737],[674,923],[1001,1537],[1212,1810],[1320,1928]]},
+ {place:'Needle Point',title:'The Red Thread',quote:'We tied the answers to a string of kites.',
+  track:[[0,3264],[259,3604],[408,3661],[777,4230],[1049,4681],[1228,4754],[1320,4887]]},
+ {place:'Night Mail',title:'The last word',quote:'The Index wanted the last word.',
+  track:[[0,273],[272,668],[508,1491],[645,1543],[923,2239],[1062,2631],[1141,2689],[1309,3131],[1409,3357],[1500,3508]]},
+ {place:'The Grand Press',title:'The reply',quote:'So I rang once for every voice.',
+  track:[[0,0],[305,196],[593,528],[824,658],[1380,658]]}
+];
+const CREW_LAST_TIMES=CREW_LAST_REEL.reduce((a,b)=>[...a,a[a.length-1]+b.track[b.track.length-1][0]],[0]);
+const CREW_LAST_END=CREW_LAST_TIMES[CREW_LAST_REEL.length];
+
+function crewLastTime(i,t){
+ const frames=CREW_LAST_REEL[i].track;
+ if(t<=0)return frames[0][1];
+ for(let k=1;k<frames.length;k++){
+    const [next,to]=frames[k];
+    if(t>next)continue;
+    const [at,from]=frames[k-1];
+    return Math.round(lerp(from,to,(t-at)/(next-at)));
+ }
+ return frames[frames.length-1][1];
+}
+function crewLastSplice(raw){
+ const tick=clamp(Math.round(raw),0,CREW_LAST_END);
+ let i=0;
+ while(i<7&&tick>=CREW_LAST_TIMES[i+1])i++;
+ const t=tick-CREW_LAST_TIMES[i];
+ return {tick,i,t,duration:CREW_LAST_TIMES[i+1]-CREW_LAST_TIMES[i],input:crewLastTime(i,t)};
+}
+function crewLastRoll(i,island){
+ const q=crewLastField(i,island);
+ return {i,q,through:0,signature:0,answer:0};
+}
+function crewLastWind(run,to,onCue){
+ const {q,i}=run;
+ // The leading part of a scene can be skipped visually. Only the
+ // last half second needs the full stream of painted strokes.
+ const sample=q.onSample;
+ try{
+    if(to-run.through>73)q.onSample=null;
+    while(run.through<to&&!q.outcome&&!q.transfer&&!q.port?.dialog&&!q.carbon?.dialog){
+       if(to-run.through===73)q.onSample=sample;
+       crewLastTick(i,q,crewLastPilot(i,q));
+       run.through++;
+       if(onCue)onCue(q,run.through);
+       else q.events.length=0;
+    }
+ }finally{q.onSample=sample;}
+ return q;
+}
+
+/* A handoff lands on the projected input. Beyond the last decision
+   (the stag's freeing chord, for example) the print has a pickup
+   mark. The entire final animation is still available to watch. */
+const CREW_LAST_TAKES=[
+ {task:'Roll through the sea gate',key:'evade',late:842,again:539,limit:44,par:11},
+ {task:'Answer a singer',key:'use',late:Infinity,again:0,limit:36,par:15},
+ {task:'Break the two bonds and free Aster',key:'cut',late:890,again:522,limit:142,par:21},
+ {task:'Break four clasps and board Octavo',key:'cut',late:1175,again:515,limit:133,par:25},
+ {task:'Outduel Orla on the moving deck',key:'cut',late:1581,again:1061,limit:132,par:28},
+ {task:'Free the twenty kites',key:'cut',late:4538,again:3831,limit:117,par:26},
+ {task:'Bring down the Index',key:'cut',late:2825,again:2093,limit:155,par:39},
+ {task:'Fold your glider and land by the bell',key:'jump',late:474,again:123,limit:26,par:8}
+];
+function crewLastOffer(i,through,full=false){
+ const shot=CREW_LAST_TAKES[i],start=crewLastTime(i,0);
+ return full?start:through>=shot.late?shot.again:Math.max(start,through);
+}
+function crewLastBegin(run,guide=true){
+ const {i,q,through}=run,a=crewLead(q);
+ // Clear queued buttons from the projectionist, never an action
+ // already in flight. No part of a combatant's animation is cancelled.
+ crewLastReset(q);
+ if(q.pod)q.pod.view=0;
+ const play={i,q,from:through,guide,age:0,strikes:0,roll:Infinity,began:q.t,loose:0,
+    strip:[],head:0,used:0,reset:false,folds:0,result:'',grade:0,why:'',door:0,wait:0,aim:a.yaw,hurt:q.stats.taken};
+ return play;
+}
+function crewLastHelp(play,input){
+ const {q,i}=play,k=CREW_KEY;
+ const cmd={...input,tap:input.tap|0,held:input.held|0};
+ // The montage has no map transition, camp, outfit or return flight.
+ // A button that would open another world stays with this challenge.
+ let restrict=k.copy|k.mount|k.ride;
+ if(i!==0||q.plane)restrict|=k.fly;
+ if(i===0||i===1)restrict|=k.aim;
+ cmd.tap&=~restrict;cmd.held&=~restrict;
+ if(!play.guide)return cmd;
+ if(!q.plane&&(i===2||i===3||i===4||i===5||i===7)){
+    if(!cmd.x&&!cmd.y){
+       const plan=crewLastPilot(i,q);
+       if(plan.yaw!=null){
+          cmd.yaw=plan.yaw;
+          cmd.y=plan.y||0;
+       }
+    }
+    if(i===2){
+       const s=q.hart;
+       if(!s.ready&&s.pending<0&&s.mask&1<<q.front&&!q.tagCool&&!(cmd.tap&0xfff00)){
+          const free=CREW_TAGS.findIndex((tag,j)=>!(s.mask&1<<j)&&q.heroes[j].hp);
+          if(free>=0)cmd.tap|=CREW_TAGS[free];
+       }
+       if(q.assist&&!q.tagCool&&s.pending<0&&cmd.held&k.handoff)cmd.tap|=k.handoff;
+       if(s.ready&&!s.flight&&cmd.held&k.chorus)cmd.tap|=k.chorus;
+    }
+    if(i===3&&q.archive.seal===15&&!q.archive.line&&cmd.held&k.use)cmd.tap|=k.use;
+ }
+ if(i===0&&q.plane&&!cmd.x&&!cmd.y)cmd.y=1;
+ return cmd;
+}
+function crewLastDecide(play,win,why=''){
+ const {i,q,from}=play;
+ const first=from===crewLastTime(i,0);
+ const onTime=play.age<=CREW_LAST_TAKES[i].par*120;
+ const fine=i===0?play.roll<55:i===1?q.pod.reply?.gold:
+    i===7?play.folds===1&&play.door<=12:onTime;
+ play.why=why;
+ play.grade=win?(fine&&first?2:1):0;
+ play.result=win?'won':'lost';
+ return play.result;
+}
+function crewLastVerdict(play){
+ const {i,q,age,strikes}=play;
+ const a=crewLead(q),k=CREW_KEY;
+ const finish=(win,why='')=>crewLastDecide(play,win,why);
+ if(i===0&&q.transfer){
+    if(!Number.isFinite(play.roll))return finish(false,'Roll just before the brass ring.');
+    return finish(true);
+ }
+ if(i===1&&q.pod?.reply?.at>play.began)return finish(true);
+ if(i===2&&q.outcome==='won'&&strikes&k.chorus)return finish(true);
+ if(i===3&&q.archive?.seal===15&&!q.archive.line&&crewArchiveHere(q)&&strikes&k.use)return finish(true);
+ if(i===4&&q.port?.dialog?.kind==='birthday'&&strikes)return finish(true);
+ if(i===5&&q.outcome==='won'&&strikes)return finish(true);
+ if(i===6&&q.plane?.sky.mission?.finish&&strikes)return finish(true);
+ if(i===7){
+    if(a.ground&&q.port.log.bells===255&&play.folds)return finish(true);
+    if(a.ground)play.wait++;else play.wait=0;
+    if(play.wait>24||a.y<37)return finish(false,'Fold over the gold landing. Aim toward the little bell.');
+ }
+ if(i===6&&!q.plane?.sky.mission||i===3&&q.archive.mode==='idle')return finish(false,'Stay close to your mark.');
+ if(q.outcome||q.transfer||q.port?.dialog||q.carbon?.dialog)return finish(false,'Take the last exchange again.');
+ if(age>=CREW_LAST_TAKES[i].limit*120)return finish(false,'The mail has moved on.');
+ return '';
+}
+function crewLastPlay(play,input={}){
+ if(play.result)return play.result;
+ const {i,q}=play,a=crewLead(q),k=CREW_KEY;
+ const cmd=crewLastHelp(play,input);
+ const f=q.plane,was=f?.roll,soar=a.glide;
+ play.strikes|=(input.tap|input.held)&(k.cut|k.heavy|k.use|k.chorus|k.burst|k.skill|k.handoff|k.evade|k.jump);
+ crewLastTick(i,q,cmd);
+ play.age++;
+ if(i===0&&f?.runway&&f.roll&&!was)play.roll=Math.min(play.roll,crewAirDistance(a,f.runway));
+ if(i===7&&soar&&!a.glide&&play.strikes&k.jump){
+    play.folds++;play.door=crewGap(a,q.field.stops[7]);
+ }
+ return crewLastVerdict(play);
 }
 
 /* Back on Mount Quire the floor is a folded triangulation, with paths
@@ -33898,6 +34530,7 @@ function readTurnMedia(bytes){
 function readPressTape(bytes){
  if(bytes[0]===68&&bytes[1]===65)return {folio:folioDecode(bytes)};
  if(bytes[0]===68&&bytes[1]===76)return {ticket:ticketUnpack(bytes)};
+ if(bytes[0]===68&&bytes[1]===80)return {post:crewLastUnpack(bytes)};
  if(bytes[0]===68&&bytes[1]===77)return {minute:minuteUnpack(bytes)};
  if(bytes[0]===68&&bytes[1]===89)return {yesterday:yesterdayRestore(yesterdayUnpack(bytes))};
  if(bytes[0]===69&&bytes[1]===76)return {turn:readTurnMedia(bytes)};
@@ -41678,6 +42311,7 @@ function crewHartCueSound(m,v,q,e,pan,distance,t,lapse){
        bell(e.count===e.rank?416.2:625.61,.064,.941);
        break;
     case 'alight':
+       if(!lapse('alight',.112))return true;
        knock(-.12,1.019,0);knock(.12,.84,.047);
        if(e.wet)crewHiss(m,3908,391,.237,.431,t,0,.47);
        break;
@@ -41956,6 +42590,337 @@ function crewSoundBar(m,q,t,s){
     crewPitch(m,pitch*2.016,v*.518,.273,t,'sine',pitch*1.991,side(2));
     crewHiss(m,2138,361,2.117*v,.118,t,side(2),.731);
  }
+}
+
+/* The clockwork plays a separate part against the live blows. Set a
+   partial bank once per instrument per performance. A choir has a
+   different bank in each register to keep the vowel in the same place. */
+let crewPostParts;
+function crewPostPipe(m,id,hz){
+ const group=id==='choir'?Math.round(hz/55):0;
+ const name=id+group;
+ const cache=m.pipes??=new Map();
+ if(cache.has(name))return cache.get(name);
+ const re=new Float32Array(34),im=new Float32Array(34);
+ for(let k=1;k<re.length;k++){
+    const edge=1-k/re.length;
+    let power=0;
+    if(id==='bass')power=[0,1,.426,.364,.221,.153,.062,.037,.021][k]||0;
+    if(id==='bow')power=Math.pow(k,-1.246)*(.953+.387*Math.cos(k*2.5))*(k===4?1.42:1);
+    if(id==='horn')power=[0,.841,.596,.381,.42,.256,.103,.054,.018,.009][k]||0;
+    if(id==='stroke')power=Math.pow(k,-1.117)*(.781+.294*Math.sin(k*3.372));
+    if(id==='flute')power=[0,1,.251,.112,.042,.036,.015,.004][k]||0;
+    if(id==='gut')power=Math.pow(k,-1.241)*(.763+.234*Math.sin(k*3.3));
+    if(id==='wire')power=[0,1,.233,.138,.045,.076,.031,.014,.052,.017,.009,.004][k]||0;
+    if(id==='choir'){
+       const p=group*55*k;
+       const band=(f,r)=>Math.exp(-(((p-f)/r)**2));
+       power=(.43+1.36*band(636,219)+1.513*band(1113,174)+1.421*band(2538,333))/k;
+    }
+    const offset=k*.943+.299*Math.sin(k*1.376);
+    re[k]=Math.cos(offset)*power*edge;
+    im[k]=Math.sin(offset)*power*edge;
+ }
+ const wave=AC.createPeriodicWave(re,im);cache.set(name,wave);return wave;
+}
+function crewPostInstrument(m,note,time,rate){
+ const {id,n,side,w}=note,pan=side;
+ const v=note.v,p=crewScaleStep(n),sec=note.span/Math.sqrt(rate);
+ if(id==='gear'){
+    crewHiss(m,4610,2123,v,sec,time,side,1.211);
+    crewPitch(m,1011,v*.082,.056,time,'sine',718,side);return;
+ }
+ if(id==='drum'){
+    crewHull(m,time,n!==0,v);
+    crewPitch(m,n?141:114,v*.115,.543,time,'sine',n?55:39,side);
+    crewHiss(m,354,96,v*.31,.171,time,side,.835);return;
+ }
+ if(id==='bell'){
+    for(const [ratio,gain,span] of [[.502,.52,.984],[1,.819,1],[1.192,.224,.574],[2.007,.324,.776],[2.614,.241,.295],[3.996,.138,.32],[5.764,.088,.121],[8.318,.036,.044]]){
+       const pitch=p*ratio;
+       crewPitch(m,pitch,v*gain,sec*span,time,'sine',pitch*.998,side,.002);
+    }
+    crewHiss(m,1124,471,v*.547,.081,time,side);
+    return;
+ }
+ if(id==='impact'){
+    crewPitch(m,73,v*.659,sec,time,'sine',28,0,.022);
+    crewHiss(m,246,39,v*1.328,.794,time,side,.897);
+    crewHiss(m,1724,168,v*.44,.423,time+.021,side,.743);return;
+ }
+ if(id==='wind'){
+    const o=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();
+    o.buffer=noiseBuf;f.type='bandpass';
+    f.frequency.setValueAtTime(149,time);f.frequency.exponentialRampToValueAtTime(1572,time+sec*.763);
+    f.frequency.exponentialRampToValueAtTime(429,time+sec);
+    g.gain.setValueAtTime(.0002,time);g.gain.exponentialRampToValueAtTime(v*1.364,time+sec*.817);
+    g.gain.exponentialRampToValueAtTime(.0002,time+sec);
+    o.connect(f);f.connect(g);g.connect(crewVoice(m,pan));o.start(time);o.stop(time+sec+.008);return;
+ }
+ const struck=id==='gut'||id==='wire',short=id==='stroke',choir=id==='choir',bow=id==='bow';
+ const layers=bow||choir||id==='horn'?2:1;
+ const attack=Math.min(sec*.232,struck?.0031:short?.016:choir?.349:bow?.198:id==='flute'?.121:.088);
+ const seed=note.tick*.84491+p;
+ const shape=crewPostPipe(m,id,p);
+ for(let k=0;k<layers;k++){
+    const o=AC.createOscillator(),g=AC.createGain();
+    const t=time+k*.019,sign=k?1:-1;
+    const tone=p*(layers>1?1+sign*(.002184+.00171*Math.sin(seed))+.00037*k:1);
+    o.setPeriodicWave(shape);
+    const top=v*(layers>1?.661:1);
+    const air=choir?.0038:bow?.00291:id==='flute'?.00272:.00136;
+    o.frequency.setValueAtTime(tone*(struck?1.006:short?.972:.982),t);
+    o.frequency.linearRampToValueAtTime(tone,t+attack*.937);
+    if(!struck&&!short){
+       const speed=.078+.017*Math.sin(seed+k);
+       for(let j=0;t+attack+(j+1)*speed<t+sec;j++){
+          const vibrato=(j%2?-1:1)*air*(.79+.206*Math.cos(j*2.4+seed));
+          o.frequency.linearRampToValueAtTime(tone*(1+vibrato),t+attack+(j+1)*speed);
+       }
+    }
+    g.gain.setValueAtTime(.00001,t);
+    g.gain.linearRampToValueAtTime(top*(bow||choir?.77:1),t+attack);
+    if(!struck&&!short){
+       g.gain.linearRampToValueAtTime(top*(.622+.38*w),t+sec*.368);
+       g.gain.linearRampToValueAtTime(top*(.726+.098*Math.cos(seed)),t+sec*.726);
+    }
+    g.gain.exponentialRampToValueAtTime(.00007,t+sec);
+    o.connect(g);g.connect(crewVoice(m,layers>1?pan+sign*.267:pan));
+    o.start(t);o.stop(t+sec+.022);
+ }
+ if(choir||id==='flute')crewHiss(m,2121,413,v*.124,sec*.71,time,pan,.81);
+ if(id==='wire'){
+    crewPitch(m,p*2.009,v*.212,sec*.526,time,'sine',p*2.002,pan);
+    crewPitch(m,p*4.116,v*.101,sec*.223,time,'sine',p*4.027,-pan);
+ }
+}
+function crewPostPlay(m,staff,tick,rate,now){
+ const parts=crewPostParts??=crewPostScore();
+ if(staff.next==null){
+    const first=parts.findIndex(e=>e.tick>=tick-2);
+    staff.next=first<0?parts.length:first;
+    // Give an isolated middle frame a soft string entrance on resume.
+    if(tick>12)for(let j=staff.next-1;j>=0&&parts[j].tick>tick-458;j--){
+       const n=parts[j],span=n.span-(tick-n.tick)*CREW_DT;
+       if(span>.352&&['bass','bow','choir'].includes(n.id))
+          crewPostInstrument(m,{...n,span},now+.012,rate);
+    }
+ }
+ while(staff.next<parts.length&&parts[staff.next].tick<=tick+12*rate){
+    const n=parts[staff.next++];
+    if(n.tick>=tick-23)crewPostInstrument(m,n,now+.012+Math.max(0,n.tick-tick)*CREW_DT/rate,rate);
+ }
+}
+function crewPostCues(desk,staff,q,v,now){
+ // The orchestra and the action share a reverb but not a volume
+ // fader. Quiet the repeat volleys without losing the solo bell.
+ let m=desk.foley;
+ if(!m){
+    const bus=AC.createGain();
+    bus.connect(desk.bus);
+    m=desk.foley={bus,count:0,sides:new Map(),cursors:{},heard:new Set()};
+ }
+ m.count=0;
+ if(staff.q!==q){
+    const gain=q.hart?.462:q.archive?.mode==='duel'?.381:q.thread?.478:q.pod?.878:q.plane?.526:.639;
+    m.bus.gain.setValueAtTime(gain,now);
+    staff.q=q;staff.serial=0;m.minute=null;m.heard.clear();
+ }
+ if(q.plane||m.engine)crewPropeller(m,q,now+.006);
+ if(q.archive)crewArchiveHear(m,v,q,now+.006);
+ let j=q.events.length;
+ while(j&&q.events[j-1].id>staff.serial&&q.real-q.events[j-1].at<=23)j--;
+ for(;j<q.events.length;j++)crewCue(m,v,q,q.events[j]);
+ staff.serial=q.serial;
+}
+function crewLastMusic(d){
+ if(!AC||muted||AC.state!=='running')return;
+ const p=d.post,m=d.audio||crewSoundGate(d),staff=p.music??={};
+ m.count=0;
+ crewPostPlay(m,staff,p.tick,p.rate,AC.currentTime);
+ crewPostCues(m,staff,d.q,d.view,AC.currentTime);
+}
+
+/* The recorder schedules the very same instruments and spatial
+   sources against a sample clock. No frame capture or microphone. */
+async function crewLastStem(job,start,end){
+ const mix=printStudio((end-start)*400,893177),bus={},staff={};
+ let run=null,tick=start;
+ const view={eye:{yaw:0}};
+ while(tick<end){
+    const stop=Math.min(tick+240,end);
+    onSoundStage(mix,()=>{
+       const m=bus.audio||crewSoundGate(bus);
+       for(;tick<stop;tick+=5){
+          mix.now=(tick-start)*CREW_DT;
+          const c=crewLastSplice(tick);
+          if(!run||run.i!==c.i){
+             run=crewLastRoll(c.i,crewLastIsland);
+             crewLastWind(run,c.input);
+          }
+          const q=crewLastWind(run,c.input,crewLastCuePass);
+          view.eye.yaw=q.plane?.yaw??crewLead(q).yaw;
+          m.count=0;
+          crewPostPlay(m,staff,tick,1,mix.now);
+          crewPostCues(m,staff,q,view,mix.now);
+       }
+    });
+    await printBreath(job);
+ }
+ const sound=await mix.ctx.startRendering();checkPrint(job);
+ return sound;
+}
+// Keep the work of each offline graph bounded. Pre-roll lets bowed
+// notes, reflections and the propeller reach the join before we take
+// a new channel. Linear crossfades preserve the common musical signal.
+async function crewLastMaster(job,progress=null){
+ const count=CREW_LAST_END*400,step=900,head=375,tail=101,join=26;
+ const data=[new Float32Array(count),new Float32Array(count)];
+ const out={length:count,duration:count/48000,sampleRate:48000,getChannelData:i=>data[i]};
+ for(let at=0;at<CREW_LAST_END;at+=step){
+    const begin=Math.max(0,at-head);
+    const next=Math.min(CREW_LAST_END,at+step),finish=Math.min(CREW_LAST_END,next+tail);
+    const buf=await crewLastStem(job,begin,finish);
+    const first=(at-begin)*400,stop=(Math.min(CREW_LAST_END,next+join)-begin)*400;
+    const overlap=at===0?0:join*400;
+    for(let j=0;j<2;j++){
+       const track=buf.getChannelData(j),to=data[j];
+       for(let k=0;k<overlap;k++){
+          const i=at*400+k;
+          to[i]=lerp(to[i],track[first+k],ss(0,overlap,k));
+       }
+       to.set(track.subarray(first+overlap,stop),at*400+overlap);
+    }
+    progress?.(next/CREW_LAST_END);
+    await printBreath(job);
+ }
+ masterFilm(data[0],data[1],-16.63);
+ return out;
+}
+
+/* Eight verses in one score. The pulse is half a second. Three of the
+   camera moves have an extra beat of air, so the brass breaths and the
+   entrance of the string choir are written against the actual cuts. */
+const CREW_POST_HARMONY=[
+ [-12,0,7,14,15,19,26,27],     // Dm (add 9)
+ [-16,-4,3,8,12,17,20,24],    // B flat major 7
+ [-14,-2,5,10,14,19,22,26],   // C (add 9)
+ [-19,-7,0,8,12,15,20,24],    // Gm
+ [-9,3,10,12,17,22,24,29],    // F (add 9)
+ [-17,-5,2,7,12,14,19,26],    // A suspended
+ [-17,-5,2,7,11,14,19,23],    // A7
+ [-12,0,7,14,16,19,26,28],    // D (add 9)
+ [-7,5,12,17,21,26,31,33]     // open G
+];
+function crewPostScore(){
+ const notes=[],seed=rng(7121991);
+ const strike=(at,id,n,v,span,side=0,w=0)=>{
+    if(at>=0&&at<180&&v>.00013)notes.push({tick:Math.round(at*60),id,n,v,span,side,w});
+ };
+ const chords=[
+    [0,0,.12],[5,1,.23],[9,4,.35],[13,3,.44],[17,5,.51],
+    [21,0,.34],[25,1,.27],[29,8,.224],[33,2,.38],[37,4,.48],[40,5,.57],
+    [43,3,.31],[47,0,.57],[51,2,.661],[55,1,.718],[59,5,.81],[63,6,.92],
+    [66,0,.669],[70,4,.632],[74,1,.722],[78,2,.76],[82,3,.613],[86,5,.817],
+    [88,0,.704],[92,3,.829],[96,1,.795],[100,5,.861],[104,0,.914],[108,6,.97],
+    [110,1,.467],[114,2,.54],[118,4,.721],[122,3,.684],[126,1,.816],[130,5,.899],
+    [132,0,.844],[136,3,.903],[140,1,.863],[144,2,.977],[148,5,1],[152,6,1],[155,0,.409],
+    [157,1,.229],[161,4,.281],[165,5,.421],[169,2,.284],[171,0,.104],[175,7,.393],[180,7,0]
+ ];
+ for(let j=0;j<chords.length-1;j++){
+    const [at,index,dyn]=chords[j],a=CREW_POST_HARMONY[index];
+    const beats=chords[j+1][0]-at,sec=beats*.5;
+    const dark=at>=88&&at<110||at>=132&&at<155;
+    const choir=at>=21&&at<43||at>=55&&at<66||at>=110&&at<132||at>=152;
+    const level=.42+.68*dyn;
+    // A continuously changing bow, underneath the plucked figures.
+    for(let k=0;k<4;k++){
+       const spread=[0,-.49,.438,-.177][k];
+       const vol=[.132,.086,.072,.055][k]*level;
+       strike(at+k*.041,k===0?'bass':'bow',a[k],vol,sec+.531,spread,dyn);
+    }
+    if(choir){
+       strike(at+.052,'choir',a[4],.071*level,sec+.89,.471,dyn);
+       strike(at+.134,'choir',a[5],.055*level,sec+.521,-.522,dyn);
+    }
+    if(at>=5&&dyn>.282){
+       for(let j=0;j<beats*2;j++){
+          const x=at+j*.5;
+          if(dyn<.43&&j%2||dyn<.721&&j%8===5||x>=169)continue;
+          const pulse=[0,3,2,4,1,3,5,2][j%8];
+          const key=a[pulse]+(pulse===0?12:0);
+          const pan=(j%2?.49:-.49)+.18*(seed()-.5);
+          strike(x+seed()*.018,'gut',key,(.045+.064*dyn)*(j%2?.689:1),.387+.41*seed(),pan);
+          if(choir&&dyn<.64&&j%4===2)strike(x+.037,'wire',a[6],.032,.907,-pan);
+       }
+    }
+    if(dyn<.489||at>=155)continue;
+    const pattern=dark?[0,.757,1.492,2,2.743,3.48]:[0,1.502,2.763,3.226];
+    for(const d of pattern)if(d<beats){
+       const accent=d===0||d===2,vel=level*(accent?1:.557);
+       strike(at+d,'stroke',a[0]+(d>2?7:0),.123*vel,.246,accent?-.127:.237,dyn);
+       if(accent||dyn>.872)strike(at+d,'drum',d?2:0,.843*vel,.621,(seed()-.5)*.719);
+       if(dyn>.671&&d===0)strike(at+d,'horn',a[1],.097*level,.815,.166,dyn);
+    }
+    if(dyn>.544){
+       for(let j=0;j<beats*4;j++)if(j%2||dyn>.824){
+          const weight=j%4===3?1:.42;
+          strike(at+j*.25,'gear',0,weight*(.025+dyn*.083),.13,(seed()-.5)*1.58);
+       }
+    }
+ }
+ // A question on paper. The octave is answered, then the last two
+ // notes return to the opening register under the end title.
+ const letter=[
+    [1.15,26,1.41],[2.09,19,.89],[3.03,27,2.23],[6.21,20,1.213],[7.747,24,.821],
+    [9.17,29,2.313],[11.74,22,1.227],[13.66,24,1.284],[15.31,20,.81],[16.18,19,1.184],[17.71,14,2.091],
+    [21.2,15,1.716],[23.683,14,.761],[24.68,19,2.17],[27.19,17,1.107],[28.74,20,1.787],
+    [31.91,26,.952],[33.12,22,1.6],[35.616,19,1.077],[37.074,24,2.176],[40.42,26,1.129],[42.09,19,1.42],
+    [43.281,12,2.019],[46.041,8,.688],[47.033,7,1.723],[49.961,10,.93],[50.972,14,1.416],
+    [52.842,17,1.617],[55.103,20,1.839],[57.97,15,.642],[59.1,14,1.047],[60.781,19,.707],
+    [61.671,26,2.321],[63.67,23,1.086],[65.091,14,1.48],
+    [66.079,19,1.192],[67.746,15,.714],[68.739,26,1.279],[70.67,22,1.21],[72.035,17,1.384],
+    [74.483,20,1.296],[76.094,15,.966],[78.032,14,1.567],[80.06,10,.867],[81.52,19,1.51],
+    [83.73,20,1.452],[85.466,15,.766],[86.324,14,1.388],
+    [88.13,7,1.836],[90.326,14,.711],[91.771,17,1.386],[93.313,12,1.077],[94.981,8,.691],
+    [96.12,15,1.437],[98.16,20,1.51],[100.079,19,.841],[101.11,14,.641],[102.733,7,.98],
+    [104.073,12,1.321],[106.582,14,.871],[108.11,11,1.309],
+    [110.32,24,1.43],[112.436,20,.791],[113.468,27,1.18],[114.501,26,1.769],[116.739,19,1.032],
+    [118.287,17,1.31],[120.032,22,1.551],[122.311,24,1.076],[124.229,20,1.382],
+    [126.039,15,.606],[127.182,17,.834],[128.532,20,.951],[130.054,26,1.657],
+    [132.196,14,.872],[133.064,15,1.06],[134.773,19,1.265],[136.038,20,1.752],[138.87,12,.893],
+    [140.179,15,1.48],[142.371,17,1.114],[144.121,22,1.681],[146.506,26,1.186],
+    [148.033,31,2.38],[151.015,26,1.021],[152.291,23,.947],[153.24,26,1.288],[155.221,31,2.804],
+    [158.214,27,1.513],[160.242,20,1.017],[161.211,24,1.621],[163.881,17,1.116],
+    [165.387,19,2.471],[169.47,14,1.782],[171.16,7,2.141],[172.872,12,2.374],
+    [175.281,19,2.497],[176.241,28,1.419]
+ ];
+ for(const [at,n,len] of letter){
+    const soft=at<9||at>156,anthem=at>=46&&at<66||at>=88&&at<110||at>=132&&at<155;
+    const id=soft?'wire':anthem?'horn':'flute';
+    strike(at,id,n,(soft?.107:anthem?.126:.13)*(n>24?.772:1),len,soft?-.239:.146);
+    if(!soft){
+       strike(at+.023,'bow',n-12,.081,len+.171,-.316,.937);
+       if(len>1.19)strike(at+.138,'wire',n+12,.033,len*.751,.479);
+    }
+    if(len>1.346)strike(at+.781,'gut',n,.027,.781,.614);
+ }
+ // Edits have a pulse of their own. The wind hushes before each
+ // hard arrival, then the bell tone decays over the next location.
+ const cuts=[[4.9,.55],[8.57,.89],[15,1.19],[20.28,1.21],[27.021,.61],[33.46,.634],[42.92,1],[49.02,.66],
+    [56.23,.781],[61.195,.81],[65.398,.769],[69.21,.476],[74.04,.581],[83.57,.921],[87.328,.491],[91.4,.79],
+    [98.02,.81],[106.812,1.186],[110.093,.85],[114.8,.79],[127.166,.613],[131.449,.989],
+    [135.082,.517],[141.09,.831],[145.415,.678],[149.352,.652],[153.883,1.295],[156.73,.887],[167.302,.493],[170.719,1],[175.641,.657]];
+ for(const [at,v] of cuts){
+    strike(at-1.326,'wind',0,.117*v,.815,(seed()-.5)*1.161);
+    strike(at,'impact',0,.257*v,1.261,0);
+ }
+ for(const [at,n,level] of [[1.18,14,.41],[2.962,19,.371],[25.416,26,.68],[37.082,17,.758],[46.52,0,.881],
+    [61.806,7,.726],[65.886,0,.92],[75.39,3,.667],[89.941,7,.771],[106.921,14,.84],[114.51,12,.74],
+    [123.079,17,.697],[131.31,19,.593],[152.518,-5,.68],[154.531,0,.781],[170.716,-12,1.37],[170.728,12,1.01],[172.017,7,.711],[175.492,4,.813],[175.514,24,.329]]){
+    strike(at,'bell',n,.136*level,3.117,(seed()-.5)*.742);
+ }
+ return notes.sort((a,b)=>a.tick-b.tick);
 }
 
 /* The mail boat, its oars and the bell. Four parts come forward
@@ -42255,6 +43220,7 @@ function crewSilence(d){
  const audio=d?.audio;
  if(!audio||!AC)return;
  if(audio.engine)crewStopEngine(audio,AC.currentTime);
+ if(audio.foley?.engine)crewStopEngine(audio.foley,AC.currentTime);
  audio.bus.gain.setTargetAtTime(0,AC.currentTime,.023);
  d.audio=null;
 }
@@ -60601,7 +61567,7 @@ function crewShowBeacon(v,q){
  bell.rotation.y=-Math.atan2(a.z-g.z,a.x-g.x);
 }
 function crewSignalCloud(v,q){
- const opacity=crewSoundCloud(q);
+ const opacity=v.postCloud??crewSoundCloud(q);
  if(!opacity){
     if(v.soundCloud)v.soundCloud.visible=false;
     return;
@@ -64430,6 +65396,373 @@ function crewThreadPostInk(fx,v,q){
  }
 }
 
+/* The Last Post. Shots belong to their subjects. Only the eye and the
+   framing puppet in a reading insert can move independently of a run. */
+function crewLastFocus(a,r=0,h=0,f=0){
+ return crewVec(crewPoint(a,r,h,f));
+}
+function crewLastGlass(v,q,aspect,at,eye,glass,fit=[],shift=0,lift=0){
+ const tall=ss(1.5,.479,aspect),r=crewV().subVectors(eye,at).normalize();
+ const wide=crewV().crossVectors(crewUp,r).normalize(),up=crewV().crossVectors(r,wide);
+ // Pick the shortest dolly that keeps all the requested points.
+ // Use the same limits in a close phone frame and a wide screen.
+ shift*=1-.91*tall;
+ const slope=Math.tan(glass*Math.PI/360)*(1+.491*tall);
+ const kx=aspect*slope*(.932-Math.abs(shift)*2);
+ const ky=slope*(.839-Math.abs(lift)*2);
+ let depth=eye.distanceTo(at);
+ for(const [p,radX,radY=radX] of fit){
+    const offset=crewV().subVectors(p,at),z=offset.dot(r);
+    depth=Math.max(depth,z+(Math.abs(offset.dot(wide))+radX)/kx,z+(Math.abs(offset.dot(up))+radY)/ky);
+ }
+ eye.copy(at).addScaledVector(r,depth);
+ // A tilt just above the waves can put an extended track under
+ // them on a phone. Keep the camera on the same side of the water.
+ if(q.field.key==='bellwater')eye.y=Math.max(eye.y,q.field.sea+.693);
+ if(q.thread)eye.y=Math.max(eye.y,.631);
+ crewViewSet(v,at,eye,aspect,Math.atan(slope)*360/Math.PI,shift,lift);
+ v.eye.cut=.671;
+}
+function crewLastRead(v,q,aspect,t,end){
+ const a=crewLead(q),r=v.heroes[q.front];
+ const pose={...a,fade:1,ground:true,wet:false,glide:false,swim:false,stun:0,action:null,climb:null,
+    yaw:end?-2.77:-1.33,vx:0,vy:0,vz:0};
+ const page={t:.442+t,look:true};
+ crewPose(r,pose,t,{read:page,wind:2.716,relax:1});
+ crewHoldPage(v,pose,page);
+ const u=ss(0,2.61,t),h=pose.height;
+ const at=crewLastFocus(pose,0,lerp(page.rise+.103,h*.807,u),.193-u*.11);
+ const eye=crewLastFocus(pose,.729-.859*u,h*.76+.063-.174*u,1.124+u*.955);
+ const face=crewLastFocus(pose,0,h*.9,.026);
+ crewLastGlass(v,q,aspect,at,eye,44,[[face,.253,.235],[v.script.root.position,.295,.129]],end?.06:-.056,.034);
+ v.eye.cut=.97;
+}
+function crewLastFlight(v,run,m,aspect){
+ const {q}=run,a=crewLead(q),f=q.plane,t=m.t;
+ v.postCloud=ss(1205,1260,t);
+ if(!f)return crewLastRead(v,q,aspect,t/120,false);
+ if(t<517){
+    const u=ss(287,521,t);
+    const at=crewLastFocus(a,0,.32,0);
+    const eye=crewLastFocus(a,-4.4-6.44*u,1.423-1.576*u,4.16+5.11*u);
+    crewLastGlass(v,q,aspect,at,eye,48,[[at,2.972,1.89]],-.137,.046);
+ }else if(t<893){
+    const u=(t-517)/376;
+    const at=crewLastFocus(a,-1.4+1.34*u,-1.214,2.182);
+    const eye=crewLastFocus(a,-12.776+8.3*u,11.12-8.38*u,-13.311+4.741*u);
+    crewLastGlass(v,q,aspect,at,eye,54,[[crewVec(a),3.24,1.324]],.083,0);
+ }else{
+    const u=ss(888,1260,t),g=f.runway;
+    const at=crewLastFocus(a,0,1.22,5.163);
+    const eye=crewLastFocus(a,2.9-3.78*u,1.19+.679*u,-10.31);
+    crewLastGlass(v,q,aspect,at,eye,56,[[crewVec(a),3.14,2.133],[crewVec(g),3.5,3.5]],.014,0);
+ }
+}
+function crewLastChime(v,run,m,aspect){
+ const {q}=run,a=crewLead(q),t=m.t,stop=q.field.stops[7];
+ v.postmark=t-821;
+ if(v.postmark>0){
+    const dusk=ss(863,1196,t);
+    crewTone(v,a,(q.clock+v.postmark)*CREW_DT,{...q.climate,night:lerp(q.climate.night||0,.948,dusk)});
+    v.key.color.lerp(crewPigment(0xff995e),dusk);
+ }
+ if(t<326){
+    const k=t/326,at=crewLastFocus(a,.168,1.16,7.517);
+    const eye=crewLastFocus(a,8.47-6.06*k,2.74+k*1.07,-6.791);
+    crewLastGlass(v,q,aspect,at,eye,57,[[crewVec(a),1.732,1.227],[crewVec(stop),3,3]]);
+ }else if(t<622){
+    const k=ss(326,622,t),at=crewLastFocus(a,0,1.33,0);
+    const eye=crewLastFocus(a,3.248-4.882*k,.816-.24*k,5.614-1.971*k);
+    crewLastGlass(v,q,aspect,at,eye,49,[[at,1.297,1.186]],-.1,.036);
+ }else if(t<849){
+    const k=ss(622,818,t),at=crewLastFocus(a,0,1.272,0);
+    const eye=crewV(a.x+3.18,a.y+6.15-4.58*k,a.z+3.01);
+    crewLastGlass(v,q,aspect,at,eye,52,[[at,1.179,1.472]],.127,.025);
+ }else if(t<1112)crewLastRead(v,q,aspect,(t-849)/120,true);
+ else{
+    const k=ss(1100,1328,t);
+    const at=crewV(3.5,49.582+23*k,-146.3);
+    const eye=crewV(28.731+36.23*k,56.539+59.34*k,-76.73+97.09*k);
+    crewLastGlass(v,q,aspect,at,eye,51,[[crewVec(stop),18.8,7.6]]);
+ }
+}
+function crewLastCamera(v,run,m,aspect,calm=false){
+ const {i,q}=run;
+ crewFollow(v,q,1/30,aspect,{snap:true,calm,cinema:true});
+ if(calm)return;
+ if(i===0)crewLastFlight(v,run,m,aspect);
+ if(i===1)crewLastLune(v,run,m,aspect);
+ if(i===2)crewLastHart(v,run,m,aspect);
+ if(i===3)crewLastChase(v,run,m,aspect);
+ if(i===4)crewLastOrla(v,run,m,aspect);
+ if(i===5)crewLastTies(v,run,m,aspect);
+ if(i===6)crewLastOwl(v,run,m,aspect);
+ if(i===7)crewLastChime(v,run,m,aspect);
+ crewSightline(v,q);
+}
+
+function crewLastChase(v,run,m,aspect){
+ const {q}=run,a=crewLead(q),t=m.t,o=q.archive.pose;
+ const mid=crewV(a.x,a.y+2.031,a.z);
+ if(t<118){
+    const k=ss(0,247,t);
+    const eye=crewV(a.x-6.623+9.451*k,a.y+5.321-3.41*k,a.z-5.311-1.915*k);
+    crewLastGlass(v,q,aspect,mid,eye,47,[[mid,1.913,2.031]],.1);
+ }else if(t<253){
+    const k=ss(118,252,t);
+    const eye=crewV(a.x-8.961+9.183*k,a.y+3.91-2.19*k,a.z+4.281+3.216*k);
+    crewLastGlass(v,q,aspect,mid,eye,53,[[mid,2.516,2.297]],-.073);
+ }else if(t<483){
+    const k=ss(255,521,t);
+    const eye=crewV(a.x-6.192+2.275*k,a.y+1.139,a.z-6.728+k);
+    crewLastGlass(v,q,aspect,mid,eye,51,[[mid,2.021,1.927]],-.106,.042);
+ }else if(t<833){
+    const k=ss(462,874,t);
+    const at=crewV(o.x-4.12,o.y+3.84,o.z+2.39);
+    const eye=crewV(o.x-41.237+58.128*k,5.618+8.27*k+ss(1.42,.56,aspect)*16.163,o.z+55.547);
+    crewLastGlass(v,q,aspect,at,eye,53,[[at,28.528,23.631],[mid,2.23]],.027,-.043);
+ }else if(t<1054){
+    const k=ss(833,1054,t);
+    const eye=crewV(a.x+3.488-1.079*k,a.y+2.031-1.148*k,a.z+6.615+k);
+    crewLastGlass(v,q,aspect,mid,eye,54,[[mid,2.213,1.926]],.092);
+ }else{
+    const k=ss(1054,1319,t);
+    const eye=crewV(a.x+17.763-17.713*k,a.y+7.39+3.32*k,a.z+18.323-6.247*k);
+    const at=crewV(a.x-1.91,a.y+3.131-2.45*k,a.z-2.913);
+    crewLastGlass(v,q,aspect,at,eye,53,[[mid,2.213,1.926]],-.067);
+ }
+}
+
+function crewLastLune(v,run,m,aspect){
+ const {q}=run,a=crewLead(q),t=m.t,o=q.pod.rays[1];
+ v.postCloud=ss(64,1,t);
+ if(t<177){
+    const k=t/177,at=crewLastFocus(a,0,.507,4.91);
+    const eye=crewLastFocus(a,-1.68-1.963*k,1.97+3.771*k,-9.831-2.37*k);
+    crewLastGlass(v,q,aspect,at,eye,52,[[crewVec(a),3.23,1.61]],-.021);
+ }else if(t<754){
+    crewSoundDuet(v,q,aspect,1,ss(177,754,t),1,'moon');
+ }else if(t<1003){
+    const k=ss(754,1003,t),p=o.size;
+    const at=crewLastFocus(o,0,0,p*1.891);
+    const eye=crewLastFocus(o,(-14.73+15.284*k)*p,(-6.987+9.332*k)*p,(17.471+10.45*k)*p);
+    crewLastGlass(v,q,aspect,at,eye,53,[[crewVec(o),9.718*p,3.051*p]],.047,.031);
+ }else{
+    crewCabin(v,q,aspect,false);
+ }
+}
+function crewLastHart(v,run,m,aspect){
+ const {q}=run,a=crewLead(q),t=m.t,o=q.foes[0];
+ if(!o)return;
+ if(t<132){
+    const k=t/132;
+    const at=crewLastFocus(a,0,1.203,0);
+    const eye=crewLastFocus(a,1.841-.551*k,1.229-.141*k,1.613+1.917*k);
+    crewLastGlass(v,q,aspect,at,eye,43,[[at,.664,.413]],.098);
+ }else if(t<336){
+    const k=ss(139,369,t);
+    const at=crewLastFocus(o,0,3.712,1.788);
+    const eye=crewLastFocus(o,2.162+1.423*k,3.07-1.792*k,6.277+3.611*k);
+    crewLastGlass(v,q,aspect,at,eye,48,[[at,1.819,2.163]],-.106);
+ }else if(t<803){
+    const k=ss(338,808,t),p=crewVec(a),b=crewVec(o);
+    const at=p.clone().lerp(b,.469);at.y+=2.131;
+    const eye=crewV(at.x-8.403-1.633*k,1.13+.62*k,at.z+4.272-9.716*k);
+    crewLastGlass(v,q,aspect,at,eye,48,[[p,1.467,1.081],[b,1.418,.231]],-.043);
+ }
+}
+
+function crewLastOrla(v,run,m,aspect){
+ const {q}=run,a=crewLead(q),t=m.t,o=q.archive.guard;
+ const P=(x,y,z)=>crewArchiveWorld(q.archive.pose,x,y,z,crewV());
+ const b=crewLastFocus(a,0,1.177),h=crewLastFocus(o,0,1.895);
+ if(t<193){
+    const k=ss(0,171,t);
+    const at=b.clone().lerp(h,.649);
+    crewLastGlass(v,q,aspect,at,P(-10.29+4.816*k,2.713-1.478*k,5.933-6.011*k),48,
+       [[h,1.361,1.641],[b,.649,1.035]],-.072);
+ }else if(t<252)return;
+ else if(t<398){
+    const k=ss(248,391,t);
+    const at=P(.45,1.245,2.448+2.811*k);
+    crewLastGlass(v,q,aspect,at,P(-4.31,11.81-3.7*k,5.64+6.44*k),52,[[b,.999],[h,1.216]]);
+ }else if(t<584){
+    const k=(t-398)/186;
+    const at=P(1.324,1.493,6.131);
+    crewLastGlass(v,q,aspect,at,P(8.493-1.934*k,2.381-1.585*k,4.421+1.791*k),46,[[b,.719],[h,1.138,1.698]]);
+ }else if(t<638)return;
+ else if(t<931){
+    const k=ss(636,940,t);
+    const at=P(1.237,1.574,6.281);
+    crewLastGlass(v,q,aspect,at,P(-4.777-1.884*k,1.682+1.093*k,2.551+7.091*k),45,
+       [[b,.881,1.144],[h,1.424,1.756]],.042);
+ }else if(t<1167){
+    const k=ss(931,1167,t);
+    const at=P(1.12,1.317,6.43);
+    crewLastGlass(v,q,aspect,at,P(7.204-1.846*k,4.938-4.391*k,10.11-4.881*k),47,[[b,.911,.987],[h,1.251,1.356]]);
+ }else{
+    const k=ss(1164,1354,t);
+    const at=P(1.016,1.771,6.013);
+    crewLastGlass(v,q,aspect,at,P(6.863-4.721*k,1.707+11.41*k,10.311+13.581*k),53,[[b,1.431,1.396]]);
+ }
+}
+
+function crewLastTies(v,run,m,aspect){
+ const {q}=run,a=crewLead(q),t=m.t,g=q.thread;
+ const b=crewThreadPlayer(q,1),o=g.bird;
+ const A=crewLastFocus(a,0,1.192),B=crewLastFocus(b,0,.928),O=crewLastFocus(o,0,1.85);
+ if(t<196){
+    const k=ss(0,237,t);
+    const eye=crewV(-11.328+4.516*k,5.747+1.847*k,-11.821+3.424*k);
+    const at=A.clone().lerp(O,.427);
+    crewLastGlass(v,q,aspect,at,eye,55,[[A,1.724],[O,4.551,3.317]]);
+ }else if(t<501){
+    const k=ss(189,503,t);
+    const eye=crewV(13.647-2.33*k,5.112-3.906*k,3.451-5.132*k);
+    const at=crewV(1.032,1.481,4.22);
+    crewLastGlass(v,q,aspect,at,eye,52,[[A,1.542],[O,1.937]],.068);
+ }else if(t<675)return;
+ else if(t<831){
+    const k=ss(666,843,t);
+    const at=A.clone().lerp(O,.472);
+    crewLastGlass(v,q,aspect,at,crewV(5.113-4.679*k,5.731-2.571*k,-9.143-5.189*k),52,[[A,1.152],[O,2.217]]);
+ }else if(t<1001){
+    const k=ss(830,1041,t);
+    const eye=crewV(10.771-11.928*k,17.62+4.231*k,-19.23+8.526*k);
+    const at=crewV(0,1.865,1.144);
+    crewLastGlass(v,q,aspect,at,eye,59,[[A,1.65],[B,1.65],[O,2.21]]);
+ }else{
+    const k=ss(1004,1271,t);
+    const at=crewV(5.933,1.762,.476);
+    const eye=crewV(8.323-4.706*k,5.179-4.227*k,-8.521+2.265*k);
+    crewLastGlass(v,q,aspect,at,eye,53,[[A,.971,1.293],[O,1.62]],-.074);
+ }
+}
+function crewLastOwl(v,run,m,aspect){
+ const {q}=run,a=crewLead(q),t=m.t,f=q.plane,w=f.sky.mission.index;
+ if(!w||v.eye.indexCut)return;
+ if(t>=1310){
+    const k=ss(1405,1500,t);
+    const b=w.body,at=crewVec(b);
+    const eye=crewLastFocus(b,-13.14+28.846*k,56.994+36.143*k,69.531-31.02*k);
+    crewLastGlass(v,q,aspect,at,eye,48,[[at,38,21]]);
+    return;
+ }
+ if(t>415&&t<712||t>894&&t<1046)return;
+ const moon=w.body,k=t<415?t/415:t<927?(t-712)/182:(t-1046)/265;
+ const A=crewVec(a),O=crewVec(moon);
+ const d=O.clone().sub(A).normalize(),side=crewV().crossVectors(d,crewUp).normalize();
+ const up=crewV().crossVectors(side,d).normalize();
+ const alt=t<415?4.936-7.363*k:t<927?10.537-4.765*k:9.113-12.538*k;
+ const sway=t<415?12.912-8.396*k:t<927?-11.863+4.729*k:-12.194+22.848*k;
+ const eye=A.clone().addScaledVector(d,-10.16).addScaledVector(side,sway).addScaledVector(up,alt);
+ const at=eye.clone().lerp(A,.86).lerp(O,.104);
+ const wide=crewPairGlass(eye,at,a,{...moon,size:2.325},aspect,53);
+ crewLastGlass(v,q,aspect,at,eye,wide,[[A,3.167,1.16],[O,21.366,13.198]]);
+}
+
+/* The Grand Press rings. Each of the fifty-seven people on the
+   deck gets one answer with a wax seal, two wings and a wake of ink.
+   Seek by the bell strike so every screening catches the same flock. */
+function crewLastNote(fx,p,width,yaw,spin,flap,color,life){
+ const {paint,add}=fx;
+ const d=crewV(Math.cos(yaw),0,-Math.sin(yaw));
+ const along=crewV(Math.sin(yaw),0,Math.cos(yaw));
+ const u=d.clone().multiplyScalar(width*Math.cos(spin));u.y=width*Math.sin(spin);
+ const h=d.multiplyScalar(-width*Math.sin(spin));h.y=width*Math.cos(spin);
+ const point=(x,y,z=0)=>p.clone().addScaledVector(u,x).addScaledVector(h,y).addScaledVector(along,z*width);
+ const top=point(0,.401),down=point(0,-.313),wax=point(0,-.058,.087);
+ for(const sign of [-1,1]){
+    const tip=point(sign*(1.963-.287*flap),.441+flap,.157);
+    const root=point(sign*.554,.328),foot=point(sign*.554,-.291);
+    const fold=point(sign*1.231,.083+.341*flap,.284);
+    paint.face(root,tip,fold,sign<0?0xffe5ad:0xfff4db,life);
+    paint.face(root,fold,foot,0xfab957,life);
+    paint.face(foot,fold,point(sign*.931,-.216+flap*.221),color,life);
+    paint.band(root,foot,down,top,sign===1?0xffd286:0xffe3b3,life);
+    paint.face(top,root,wax,0xfffbea,life);
+    paint.dash(wax,root,.031*width,0xb96820,.81*life);
+ }
+ paint.card(wax,.156*width,.156*width,0xa12017,life,1,spin);
+ add.card(wax,width*1.414,width*1.231,color,.39*life);
+}
+function crewLastLanterns(fx,v,q){
+ const {paint,add}=fx,t=v.postmark/120,b=q.field.stops[7];
+ const bell=crewV(b.x,b.y+2.181,b.z),x=crewV(1,0,0),z=crewV(0,0,1);
+ const sky=crewV(4.35,50.4,-143.1);
+ for(let i=0;i<4;i++){
+    const k=(t-.33*i)/4.13;
+    if(k<0||k>1)continue;
+    const r=.541+(k*142);
+    const power=ss(0,.041,k)*ss(1,.653,k);
+    const y=bell.clone();y.y+=k*20;
+    crewCloudCircle(fx,y,r,0xffc93c,power,.07+.312*k,0,TAU,x,z);
+    add.card(bell,4.53,4.53,0xffb524,ss(.24,0,k));
+ }
+ if(t<1.768)return;
+ const h=ss(1.768,2.768,t);
+ const n=ss(2.057,3.141,t);
+ add.card(sky,15,37,0xffcd67,h*.683);
+ add.card(sky,18,3.31,0xffffdc,h*.469);
+ const rise=t-2.167;
+ for(let i=0;i<57;i++){
+    const r0=hash2(i,287),r1=hash2(91,i),r2=hash2(i,673);
+    const color=CREW_AIR_INK[i%8],sign=i%2?-1:1;
+    // Five leave the choir. Their arc crosses above the lens as the
+    // last seal flies towards the viewer.
+    const near=i<5;
+    const age=rise-(near?.181:r0*1.088);
+    if(age<0)continue;
+    const life=ss(0,.053,age),phase=i*1.371;
+    const path=u=>{
+       if(near){
+          const t=clamp(u/(i?2.28:2.019),0,1);
+          const g=t*t*(3-2*t);
+          const to=crewV(60.969+sign*i*(i%2?4.527:6.583),114.728+(i?Math.sin(i*1.61)*6.267:0),9.49-i*4.417);
+          const p=sky.clone().lerp(to,g);
+          const bend=Math.sin(g*Math.PI);
+          p.x+=bend*((i===0?-1:sign)*20.113+7.331*Math.sin(g*6.6+phase));
+          p.y+=bend*(i?13.411-8.773*Math.cos(g*5.367+phase):2.471+4.391*Math.cos(g*5.283));
+          return p;
+       }
+       const t=Math.max(0,u),spread=t*(.372+1.433*r2);
+       const wing=2.37*t+phase;
+       const reach=sign*(9.513+20.52*r0)*spread;
+       const depth=(r1-.22)*t*39.21;
+       const y=t*(14.68+17.42*r2)-2.976*t*t+Math.sin(wing)*4.613*ss(0,.639,t);
+       return crewV(sky.x+.911*reach+.362*depth+1.831*Math.sin(wing),sky.y+y,sky.z-.362*reach+.911*depth);
+    };
+    const p=path(age);
+    const scale=near?.919+i*.231:(.379+.979*r1)*life*(.837+.327*age),beat=Math.sin(phase+t*9.21);
+    const rest=i?0:ss(1.763,2.039,age);
+    crewLastNote(fx,p,scale,.369+(1-rest)*.471*Math.cos(phase+t*3.67),(1-rest)*(sign*.167+beat*.293),lerp(beat*.734,.537,rest),color,life);
+    let tip=p;
+    for(let j=0;j<9;j++){
+       const a=1-j/9,w=path(age-(j+1)*.086);
+       add.dash(w,tip,near?.093:.152+.196*scale,color,.094*life*a,.761*life*a,3,.761,0xffea92);
+       if(j%3===2)add.card(w,.514,.706,0xffdb64,life*a*.953,1);
+       tip=w;
+    }
+ }
+ if(n<=0)return;
+ const at=crewV(4,53.239,-152);
+ const right=crewV(.914,0,-.406),up=crewV(0,1,0);
+ for(let i=0;i<3;i++){
+    const k=sat((rise-.177*i)*.636);
+    const r=(45.227-i*2.582)*Math.sin(k*1.571);
+    const a=ss(0,.526,k)*n;
+    crewCloudCircle(fx,at,r,i===0?0xfffaae:0xff9c23,a,.17-.038*i,0,TAU,right,up);
+    if(i)continue;
+    for(let j=0;j<48;j++){
+       const theta=TAU*j/48+t*.113;
+       const p=at.clone().addScaledVector(up,r*Math.cos(theta)).addScaledVector(right,r*Math.sin(theta));
+       const u=at.clone().lerp(p,j%4===0?1.174:1.048);
+       add.dash(p,u,j%4===0?.831:.316,0xffd566,a,a*.571,3,.481);
+       if(j%4===0)add.card(p,.871,1.678,0xffef96,a,1,-theta);
+    }
+ }
+}
+
 /* Share Edda's original cut sheets with Hushlight. Her independent
    escort has its own tide, animation clock and lamps. This version
    keeps the lantern glows in the same batch as the contrails. */
@@ -67073,6 +68406,7 @@ function crewFX(v,q){
  if(q.stag)crewStagInk(fx,v,q);
  if(q.hart)crewHartInk(fx,v,q);
  if(q.port)crewPostalLight(fx,q);
+ if(v.postmark>0)crewLastLanterns(fx,v,q);
  if(q.port||q.carbon)crewStampInk(fx,v,q);
  if(q.carbon)crewCarbonInk(fx,v,q);
  if(!q.outcome&&(q.kite||q.roster[3].coins||q.roster[0].crumbs))crewKeepsakes(fx,q,v);
@@ -86372,7 +87706,8 @@ function crewHUD(d,q,dt,aspect){
  const ui={c,w:width,h:height,scale:S,aspect,compact:width<711||height<473,portrait:aspect<.881,
     touch:touchUI&&!padUI,x:width/2,y:height/2,cut,time:q.real/120};
  crewFloaters(d,q,ui);
- crewDrawHUD(d,q,ui);
+ if(d.post)crewLastHUD(d,q,ui);
+ else crewDrawHUD(d,q,ui);
 }
 
 function crewIndexTitle(q,u,cut){
@@ -86869,6 +88204,421 @@ function crewPortTell(d,q,e){
     crewChime('wear',q.front);
  }else if(kind==='town')crewSay(d,CREW_QUARTERS[i].name,1.66,3);
  else if(kind==='letter')crewSay(d,CREW_ADDRESSES[i].title+'  ·  Letter recovered',2,6);
+}
+
+/* Film transport and the little book of postmarks. */
+function crewLastClock(time,precise=false){
+ const s=Math.floor(time/120);
+ const base=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+ return precise?base+'.'+Math.floor(time%120/12):base;
+}
+function crewLastRank(n){return n===2?'Gold':n?'Signed':'Open';}
+function crewLastKeyName(q,key){
+ if(touchUI&&!padUI){
+    if(key==='use'&&q.archive?.seal===15)return 'Board';
+    if(key==='use'&&q.thread)return 'Stitch';
+    if(key==='use'&&q.plane&&!q.pod)return 'Reflect';
+    if(key==='fly')return 'Fly the Skylark';
+ }
+ if(key==='handoff')return padUI?['↑','→','↓','←'][q.front]:touchUI?'Your portrait':'Z';
+ return padUI?crewPrompts[key]:touchUI?({jump:'Jump',use:q.pod?'Reply':'Use',evade:q.plane?'Roll':'Dodge',fly:'Fly',cut:q.plane?'Fire':q.stag?.on?'Volley':'Attack',chorus:'Seal'}[key]||crewNames[key]):crewLetters[key];
+}
+function crewLastTell(play,ready=false){
+ const {q,i}=play,a=crewLead(q),tag=k=>crewLastKeyName(q,k);
+ const attack='Hold '+tag('cut'),turn=tag('handoff'),aux=tag('use'),fold=tag('jump'),f=q.plane;
+ switch(i){
+    case 0:{
+       if(!f)return [tag('fly')+'  ·  Take off',touchUI&&!padUI?'Roll inside the brass gate':'Roll at the gate with '+tag('evade')];
+       const d=Math.ceil(crewAirDistance(a,f.runway));
+       if(Number.isFinite(play.roll))return ['Fly through the light',d+' m to Starling Sound'];
+       return [d<=54?'Roll now  ·  '+tag('evade'):d+' m to the gate',tag('evade')+'  ·  Roll inside 55 m'];
+    }
+    case 1:{
+       const d=q.pod.range;
+       return [q.pod.near?aux+'  ·  Answer now':'Fly into the blue ring',d<8.64?'Gold note  ·  Tap '+aux:'Hold '+aux+' to reply or tap at the centre'];
+    }
+    case 2:{
+       const s=q.hart;
+       if(s.ready)return [s.flight||a.action?.eight?'The bell is free':tag('chorus')+'  ·  Ring all eight','The two bonds are broken'];
+       if(s.pending>=0)return [attack+'  ·  Break the bond','Strike together while the cord glows'];
+       if(q.assist&&!q.tagCool)return [turn+'  ·  Pass it now','Hit in the same pair to loosen a bond'];
+       return [attack+'  ·  '+s.binds.length+' / '+s.need+' bonds',play.guide&&!touchUI&&!padUI?'Hold Z to pass on impact':'On impact press '+turn+' to pass'];
+    }
+    case 3:{
+       const w=q.archive;
+       if(w.line?.kind==='board')return ['Climbing aboard','Follow the red cord'];
+       if(w.seal===15)return [aux+'  ·  Board Octavo','All four clasps are loose'];
+       return [attack+'  ·  '+crewCount(w.seal)+' / 4 clasps',play.guide?'Aster follows the nearest foot':'Aim for the red seal on each foot'];
+    }
+    case 4:{
+       const o=q.archive.guard,wind=o?.plan;
+       if(crewArchiveWindow(q))return [turn+'  ·  Counter now','Change the hand that signed your attack'];
+       if(wind&&wind.wind-wind.age<29&&wind.age<wind.wind)return [wind.low?fold+'  ·  Leap':tag('evade')+'  ·  Dodge','Watch the hand of Orla’s clock'];
+       return [attack+'  ·  Duel Orla',turn+'  Swap    '+tag('skill')+'  Skill    '+tag('burst')+'  Burst'];
+    }
+    case 5:{
+       const g=q.thread;
+       if(!crewThreadPlayer(q,1).hp)return ['Stand beside your partner','Stay until the seam is mended'];
+       if(!g.pass&&g.spark[0]&&g.spark[1])return [aux+'  ·  Cross-stitch','Cut the kite strings together'];
+       return [attack+'  ·  Cut the strings',aux+'  Cross-stitch when both threads glow'];
+    }
+    case 6:{
+       const cue=f&&crewDefenseCue(f,a);
+       if(cue?.ready)return [cue.parry?aux+'  ·  Reflect':tag('evade')+'  ·  Roll now','Keep firing through the turn'];
+       return [attack+'  ·  Shatter the seals',aux+'  Reflect    '+tag('skill')+'  Skill    '+tag('burst')+'  Burst'];
+    }
+    case 7:{
+       const d=crewGap(a,q.field.stops[7]);
+       if(!a.glide&&!a.ground)return ['Aim for the little bell',play.guide?'Let the wind carry you in':'Steer toward the bell as you fall'];
+       return [d<=12?fold+'  ·  Fold now':Math.ceil(d)+' m to the bell',fold+'  ·  Fold inside 12 m'];
+    }
+ }
+}
+function crewLastTip(d){
+ const p=d.post,l=p.play,tip=$('postTask');
+ if(!l||p.echo||p.pane)return;
+ const [line,foot]=l.result?[l.grade?'Signed':'Missed',CREW_LAST_TAKES[l.i].task]:crewLastTell(l,p.ready);
+ const {name,ratio,good}=crewLastMeter(l);
+ tip.classList.toggle('postBright',good);
+ const take=padUI?'A to start':touchUI?'Tap here to start':'Enter to start';
+ const top=p.ready?(p.notice||crewBio(crewLead(d.q)).name)+'  /  '+take:name+'  ·  '+crewLastClock(l.age);
+ tip.style.setProperty('--gauge',(100*sat(ratio)).toFixed(1)+'%');
+ const key=[p.ready,top,line,foot].join('|');
+ if(key===p.call)return;
+ p.call=key;
+ tip.classList.toggle('postWait',p.ready);
+ tip.querySelector('i').textContent=top;
+ tip.querySelector('strong').textContent=line;
+ tip.querySelector('span').textContent=foot;
+ tip.title=p.ready?take:'Challenge controls';
+ if(p.ready)$('crLive').textContent=top+'. '+line+'. '+foot;
+}
+function crewLastArt(id){return '<svg aria-hidden="true"><use href="#i'+id+'"/></svg>';}
+function crewLastLabels(d){
+ const p=d.post;
+ if(!p||!p.m)return;
+ const seek=$('postSeek'),t=p.echo?p.play.age:p.tick,total=p.echo?p.echo.age:CREW_LAST_END;
+ const label=p.hold?'Play':'Pause',stamp=p.m.i,shot=CREW_LAST_REEL[stamp];
+ const k=[p.hold,muted,p.rate,padUI,touchUI,p.echo?.age,stamp].join('-');
+ if(p.mark!==k){
+    p.mark=k;
+    const el=$('postHead');
+    el.querySelector('i').textContent=p.echo?'REPLAY':String(stamp+1).padStart(2,'0')+'  /  08';
+    el.querySelector('b').textContent=shot.place;
+    $('postToggle').innerHTML=crewLastArt(p.hold?'Play':'Hold');
+    $('postToggle').setAttribute('aria-label',label);
+    setText('postRate',p.rate+'×');
+    $('postMute').innerHTML=crewLastArt(muted?'Mute':'Sound');
+    $('postMute').setAttribute('aria-label',muted?'Turn sound on':'Mute sound');
+    $('postSign').querySelector('kbd').textContent=padUI?'X':'T';
+    $('postSign').querySelector('kbd').hidden=touchUI&&!padUI;
+    $('postSign').querySelector('span').textContent=p.echo?'Take over':'Take control';
+    seek.max=total;
+    $('postRail').firstElementChild.innerHTML=p.echo?'':CREW_LAST_TIMES.slice(1,8).map(n=>'<b style="left:'+n*100/total+'%"></b>').join('');
+    $('postPrev').title=p.echo?'Back three seconds':'Previous scene';
+    $('postNext').title=p.echo?'Forward three seconds':'Next scene';
+    for(const btn of [$('postPrev'),$('postNext')])btn.setAttribute('aria-label',btn.title);
+    $('crLive').textContent=shot.place+'. '+shot.title+'. '+shot.quote;
+ }
+ const here=crewLastClock(t),end=crewLastClock(total);
+ if(!p.slide)seek.value=Math.round(t);
+ $('postRail').style.setProperty('--position',100*t/total+'%');
+ if(p.time!==here+end){
+    setText('postTime',here+' / '+end);
+    seek.setAttribute('aria-valuetext',here+' of '+end);
+    p.time=here+end;
+ }
+ $('postGlass').classList.toggle('postHide',!p.hold&&!p.slide&&!padUI&&d.age>p.peek);
+}
+function crewLastButton(id,text,art='',primary=false){
+ return `<button data-post="${id}"${primary?' class="postMain"':''}>${art?crewLastArt(art):''}<span>${text}</span></button>`;
+}
+function crewLastMenu(d,focus=''){
+ const p=d.post,box=$('crPage'),l=p.play,pane=p.pane;
+ const i=p.m.i,shot=CREW_LAST_REEL[i],game=CREW_LAST_TAKES[i];
+ const action=crewLastButton;
+ const count=p.stamps.stamps.filter(Boolean).length,gold=p.stamps.stamps.filter(n=>n===2).length;
+ const stamps=p.stamps.stamps,record=p.stamps.time[i];
+ let title='',over='',story='',note='',buttons='',shelf='',after='';
+ const full=action('full','Play full scene','Plane'),watch=action('watch','Back to film','Cinema');
+ const marked=action('card','Save playable PNG','Card');
+ const rewind=action('rewind','Rewind 3 s','Backtime');
+ const assist=action('assist',p.guide?'Steering guide on':'Steering guide off','Wind');
+ const more=action('shelf','Chapters','Folio');
+ const next=i===7?'Watch the ending':'Next scene';
+ if(pane==='shelf'||pane==='end'){
+    const end=pane==='end';
+    title=end?'We’re here.':'The Last Post';
+    over=end?'Deckle   /   The Last Post':'Deckle   /   Playable film';
+    const games=p.challenges??=end||!!l;
+    note=count+' of 8 signed   ·   '+gold+' gold';
+    const tabs=['Watch scenes','Play challenges'].map((word,k)=>
+       `<button data-post="pick-${k}" aria-pressed="${games===!!k}">${crewLastArt(k?'Plane':'Cinema')}${word}</button>`).join('');
+    shelf=`<div class="postModes" role="group" aria-label="Choose how to start">${tabs}</div>
+    <div class="postCuts" aria-label="Choose a scene">${CREW_LAST_REEL.map((s,j)=>{
+       const badge=stamps[j],best=p.stamps.time[j],hero=CREW_ROSTER[CREW_LAST_HANDS[j]].name;
+       const name=games?hero:s.place;
+       const small=games?CREW_LAST_TAKES[j].task:s.title;
+       const number=games?(best?crewLastClock(best,true):''):crewLastClock(CREW_LAST_TIMES[j]);
+       return `<button data-post="cut-${j}" class="postCut rank${badge}${j===i?' postNow':''}" aria-label="${games?'Play':'Watch'} ${name}, ${small}, ${crewLastRank(badge)}${number?', '+number:''}">
+          <i>0${j+1}</i><span><strong>${name}${badge&&games?' '+crewLastArt('Spark'):''}</strong><small>${small}</small></span><b class="stamp${badge}">${number}</b></button>`;
+    }).join('')}</div>`;
+    buttons=action(end?'start':'resume',end?'Watch again':'Resume','Play',true)+
+       (end?action('adventure','Enter the world','Map'):action('take','Take control','Plane'))+
+       (p.play?marked:action('movie','Save MP4 or PNG','Cinema'));
+ }else if(pane==='rest'){
+    title=game.task;over=shot.place+'   /   '+crewLastClock(l.age,true);
+    const lines=crewLastTell(l);
+    story=lines.join('   ·   ');
+    note=p.guide?'Steering follows your target until you move.':'Move freely and steer with the camera.';
+    buttons=action('resume','Continue','Play',true)+rewind+assist+full+watch+marked;
+ }else if(pane==='watched'||pane==='replay'){
+    title=p.echo.borrowed?'A letter for you':'Your performance';
+    over=shot.place+'   /   Replay';
+    story=pane==='watched'?'Pick up the controller and change the last three seconds.':'Take control at this exact moment, or open the original scene.';
+    buttons=(pane==='watched'?action('rewind','Change the ending','Backtime',true):action('take','Take over','Plane',true))+
+       action(pane==='watched'?'replay':'resume',pane==='watched'?'Watch again':'Resume','Play')+full+watch;
+    if(p.echo.borrowed)note='Play the full scene for your own stamp.';
+ }else{
+    const won=l.grade>0;
+    over=shot.place+'   /   '+crewLastClock(l.age,true);
+    title=l.borrowed?'Alternate take':l.grade===2?'Gold postmark':won?'Letter signed':'One more take';
+    story=won?shot.quote:l.why||game.task;
+    if(l.borrowed)note='Play from the start to earn your own stamp.';
+    else if(won&&p.local)note='This stamp is held until you close the game.';
+    else if(won&&l.grade===2)note=record?'Personal best   ·   '+crewLastClock(record,true):note;
+    else if(won)note='Gold   ·   '+(i===0?'Start from takeoff and roll inside 55 m.':i===1?'Start at sea and tap within 8.6 m.':i===7?'Start at the bridge and fold once inside 12 m.':'Play the full scene within '+game.par+' seconds.');
+    else note=game.task;
+    buttons=(won?action('next',next,'Next',true):action('rewind','Rewind 3 s','Backtime',true))+
+       action('retry','Retry','Undo')+full+action('replay','Replay','Cinema')+marked+(won?more:watch);
+ }
+ if(!shelf)after=action('shelf','All chapters','Folio');
+ if(buttons.includes('"shelf"'))after='';
+ box.innerHTML=`<section class="postPaper${shelf?' postBook':''}" aria-label="${title}">
+    <div class="postCrest">${crewLastArt('Plane')}<span>${over}</span></div>
+    <h2>${title}</h2>
+    ${story?'<p>'+story+'</p>':''}
+    ${shelf}
+    <small class="postDetail">${note}</small>
+    <div class="postButtons">${buttons}</div>
+    <div class="postEnds">${after}${action('exit','Title screen','X')}</div>
+    <div class="postOutput" role="status"></div>
+ </section>`;
+ const node=focus?box.querySelector('[data-post="'+focus+'"]'):box.querySelector('.postMain');
+ if(node){
+    node.focus({preventScroll:true});
+    if(padUI)padFocus(node);
+ }
+}
+
+function crewLastMeter(l){
+ const {q,i}=l,a=crewLead(q),f=q.plane;
+ if(i===0)return {name:'Mount Quire',ratio:!f?0:1-crewAirDistance(a,f.runway)/217,good:l.roll<55};
+ if(i===1)return {name:'Starling Sound',ratio:1-q.pod.range/54,good:q.pod.range<8.64};
+ if(i===2)return {name:'Aster',ratio:q.hart.ready?1:1-q.hart.cord/q.hart.max,good:!!q.hart.ready};
+ if(i===3)return {name:'Octavo',ratio:crewCount(q.archive.seal)/4,good:q.archive.seal===15};
+ if(i===4){
+    const b=q.archive.guard;
+    return {name:'Orla',ratio:b.hp/b.max,good:!!crewArchiveWindow(q)};
+ }
+ if(i===5)return {name:q.thread.lifted+' / 20 kites',ratio:q.thread.bird.hp/q.thread.bird.max,good:!!q.thread.pass};
+ if(i===6){
+    const m=f?.sky.mission?.index;
+    const n=m?.nodes||[];
+    const ratio=n.reduce((x,o)=>x+o.hp+o.shell,0)/Math.max(1,n.reduce((x,o)=>x+o.max+o.shield,0));
+    return {name:'Index   /   '+(1+(m?.act||0))+' of 3',ratio,good:!!m?.broken};
+ }
+ const dist=crewGap(a,q.field.stops[7]);
+ return {name:'Grand Press',ratio:1-dist/66,good:dist<12};
+}
+function crewLastHUD(d,q,u){
+ const {x,c,scale:s,w,h,touch}=u;
+ const l=d.post.play,i=l.i,v=d.view,f=q.plane;
+ const simple=i===0||i===1||i===7;
+ const area=d.overlay.controls;
+ for(const k of ['mount','copy','ride'])area[k].b.hidden=true;
+ if(i!==0||f)area.fly.b.hidden=true;
+ if(i===3&&q.archive.seal===15&&!q.archive.line){
+    const b=area.use;
+    b.b.hidden=false;
+    if(b.name.textContent!=='Board'){
+       b.name.textContent='Board';b.b.title='Board Octavo';b.b.setAttribute('aria-label','Board Octavo');
+    }
+ }
+ if(simple){
+    if(i===7&&!l.result){
+       const stop=q.field.stops[7];
+       const p=crewProject(u,v.cam,stop,2.814);
+       if(p?.inFrame){
+          const hot=crewGap(crewLead(q),stop)<12;
+          crewLozenge(c,p.x,p.y,hot?8:6,hot?14:10,hot?'#4bffd4':'#ffe09c','#542e17');
+       }
+    }
+    if(i===1&&q.pod){
+       const y=h-(touch?h<500?70:h*.215:83)*s;
+       const range=q.pod.range;
+       if(range<=57){
+          const len=Math.min(w*.39,197*s);
+          const glow=range<8.64;
+          crewGauge(c,x-len/2,y,len,8,1-range/57,glow?'#ffe996':'#a1ffef');
+          crewLozenge(c,x+len*(.5-8.64/57),y+4,5,7,glow?'#fff4b0':'#e8a653','#562419');
+       }
+    }
+    return;
+ }
+ if(i===5){
+    crewThreadGauges(d,q,u);
+    for(let n=0;n<2;n++){
+       const a=crewThreadPlayer(q,n),p=crewProject(u,v.cam,a,a.height+.447);
+       if(p?.inFrame)crewLozenge(c,p.x,p.y,5,8,CREW_LOOM_INK[n],'#142336');
+    }
+ }else if(i===6){
+    if(f?.sky.mission?.index&&!v.eye.indexCut&&!f.sky.mission.finish){
+       crewAirSight(d,q,u);
+       crewReturnCue(q,u);
+    }
+ }else if(i===3){
+    const o=crewArchiveNearest(q);
+    if(o){
+       const p=crewProject(u,v.cam,o,3.783);
+       if(p?.inFrame){
+          crewLozenge(c,p.x,p.y,7,11,'#ffca50','#4a160e');
+          crewGauge(c,p.x-21,p.y+17,42,4,o.hp/o.max,'#ffde88');
+       }
+    }
+ }else if(i===2||i===4){
+    if(q.combo>1&&w>479){
+       const k=Math.max(.745,s);
+       const a=18*k,ty=h*.253;
+       crewLabel(c,String(q.combo),a,ty,29*k,crewHUDPaper,'left','Deck',600);
+       const width=c.measureText(String(q.combo)).width;
+       crewLabel(c,'HITS',a+width+7,ty+4,11*k,crewHUDGold,'left');
+       crewGauge(c,a,ty+21*k,74*k,4*k,q.comboClock/367,'#ffce59');
+    }
+    const b=i===4?q.archive.guard:q.foes[0];
+    if(b?.plan&&b.phase==='wind'){
+       const p=b.plan;
+       const at=crewProject(u,v.cam,b,b.height+.432);
+       if(at?.inFrame)crewGauge(c,at.x-36,at.y,72,6,sat(p.age/p.wind),'#ff6836','#310e18cc',true);
+    }
+ }
+}
+
+/* The same type and cuts go onto the cinema screen, the recording
+   and the paper postcard. Transport controls live outside this frame. */
+function crewLastSpread(c,s,x,y,space,limit=Infinity){
+ const n=c.measureText(s).width+(s.length-1)*space;
+ c.save();c.translate(x,y);c.scale(Math.min(1,limit/n),1);
+ c.textAlign='left';
+ let start=-n/2;
+ for(const k of s){
+    c.fillText(k,start,0);
+    start+=c.measureText(k).width+space;
+ }
+ c.restore();return Math.min(n,limit);
+}
+function crewLastVerse(c,text,w){
+ if(c.measureText(text).width<w)return [text];
+ const words=text.split(' ');
+ let split=1,score=Infinity;
+ for(let i=1;i<words.length;i++){
+    const a=c.measureText(words.slice(0,i).join(' ')).width;
+    const b=c.measureText(words.slice(i).join(' ')).width;
+    const cost=Math.abs(a-b)+Math.max(0,b-a)*.357;
+    if(cost<score){score=cost;split=i;}
+ }
+ return [words.slice(0,split).join(' '),words.slice(split).join(' ')];
+}
+function crewLastTitle(c,w,h,opacity,portrait){
+ const z=Math.min(h,w/1.549);
+ const x=w/2,y=portrait?h*.674:h*.703;
+ c.save();
+ c.globalAlpha=opacity;
+ c.shadowColor='#050e1d';c.shadowBlur=z*.018;c.shadowOffsetY=z*.004;
+ c.textAlign='center';c.fillStyle='#fff8d9';
+ c.font='600 '+(.148*z)+'px Deck,serif';
+ crewLastSpread(c,'DECKLE',x,y,.027*z,w*.836);
+ const v=y+z*.071;
+ c.font='700 '+(.027*z)+'px Body,sans-serif';
+ c.fillStyle='#ffdda3';
+ const span=crewLastSpread(c,'THE LAST POST',x,v,.012*z,w*.664);
+ c.lineWidth=.0021*z;c.strokeStyle='#ffe0a3';
+ for(const sign of [-1,1]){
+    c.beginPath();
+    c.moveTo(x+sign*(span*.5+.026*z),v-z*.009);
+    c.lineTo(x+sign*(span*.5+.14*z),v-z*.009);c.stroke();
+    c.save();c.translate(x+sign*(span*.5+.14*z),v-z*.009);
+    c.rotate(Math.PI/4);c.fillRect(-.005*z,-.005*z,.01*z,.01*z);c.restore();
+ }
+ c.restore();
+}
+function crewLastCaption(c,w,h,m,control={}){
+ const {i,t,duration}=m,shot=CREW_LAST_REEL[i];
+ const tall=w/h<.944,small=h<476,echo=!!control.echo;
+ const u=clamp(Math.min(w/1180,h/712),.53,4.5);
+ const letter=control.print||control.calm?0:ss(1.32,1.618,w/h)*h*.046;
+ const y=control.print?h*.886:tall?h*.759:Math.min(h*.873,h-(control.transport?Math.min(108,small?74:h*.184):h*.119));
+ c.save();
+ const fade=(top,low,alpha)=>{
+    const g=c.createLinearGradient(0,top,0,low);
+    g.addColorStop(0,'rgba(4,14,31,'+alpha+')');g.addColorStop(.589,'rgba(4,14,31,'+alpha*.24+')');g.addColorStop(1,'rgba(4,14,31,0)');
+    c.fillStyle=g;c.fillRect(0,top,w,low-top);
+ };
+ const last=i===7&&!echo;
+ const title=last?ss(1120,1209,t):0;
+ fade(h,h*(control.transport?.471:.57),.782);
+ fade(0,h*.258,control.transport?.673:.398);
+ if(letter>0){c.fillStyle='#060d19';c.fillRect(0,0,w,letter);c.fillRect(0,h-letter,w,letter+.5);}
+ if(title>0){
+    fade(h*.954,h*.389,.601*title);
+    crewLastTitle(c,w,h,title,tall);
+ }
+ const end=last&&t>=773;
+ const words=echo?control.label:end?'We’re here.':shot.quote;
+ const on=control.print||echo?1:end?ss(797,894,t)*ss(1120,1046,t):
+    ss(24,126,t)*ss(last?760:i===0?682:Math.min(duration-42,965),last?683:i===0?473:701,t);
+ if(words&&on>0){
+    const font=Math.max(17,Math.min(w*.066,h*.049,39*u));
+    c.font='italic 600 '+font+'px Book,Georgia,serif';
+    const lines=crewLastVerse(c,words,w*(tall?.865:.811));
+    const baseline=y+(1-on)*font*.228-(lines.length-1)*font;
+    const tag=control.tag||(end?'FENNA   /   THE REPLY':shot.place.toUpperCase());
+    const tab=Math.max(10,Math.min(15*u,h*.023));
+    c.globalAlpha=on;
+    c.shadowColor='#071226';c.shadowBlur=Math.max(6,8*u);c.shadowOffsetY=1.831*u;
+    c.textAlign='center';c.fillStyle='#fff8e5';c.lineWidth=Math.max(.82,1.73*u);
+    c.lineJoin='round';c.strokeStyle='rgba(10,21,38,.53)';
+    for(let n=0;n<lines.length;n++){
+       const y=baseline+font*n;
+       c.strokeText(lines[n],w*.5,y,w*.914);
+       c.fillText(lines[n],w*.5,y,w*.914);
+    }
+    if(h>325||control.print){
+       c.font='700 '+tab+'px Body,sans-serif';c.fillStyle='#ffdc93';
+       crewLastSpread(c,tag,w*.5,baseline-font*1.113,.193*tab,w*.86);
+    }
+    c.globalAlpha=1;
+ }
+ if(!echo&&!control.print&&!control.calm){
+    const white=last?ss(58,0,t):0;
+    if(white>0){c.fillStyle='rgba(255,230,181,'+(.76*white)+')';c.fillRect(0,0,w,h);}
+    const dark=i===0?ss(47,0,t):0;
+    if(dark>0){c.fillStyle='rgba(7,15,26,'+(.521*dark)+')';c.fillRect(0,0,w,h);}
+ }
+ c.restore();
+}
+function crewLastOverlay(d){
+ const p=d.post,canvas=$('postFilm'),w=d.pw,h=d.ph;
+ const ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(3820000/(w*h)));
+ const W=Math.round(w*ratio),H=Math.round(h*ratio);
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
+ const c=canvas.getContext('2d');
+ c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,w,h);
+ crewLastLabels(d);
+ if(!p.pane){
+    crewLastCaption(c,w,h,p.m,{transport:true,calm:CALM,echo:p.echo,
+       label:p.echo?CREW_LAST_TAKES[p.m.i].task:'',tag:p.echo?(p.echo.borrowed?'A SHARED TAKE':'YOUR TAKE'):''});
+ }
 }
 
 function crewSaddleDoor(q){
@@ -90946,6 +92696,7 @@ function crewMatchQuality(v,level){
  if(shadow.map){shadow.map.dispose();shadow.map=null;}
 }
 function crewStore(d,passive=false){
+ if(d.post)return false;
  if(d.q?.pod)d.q.pod.save=false;
  if(d.q?.port)crewPortSave(d.q);
  if(d.q?.carbon){crewCarbonSave(d.q);saveRun();}
@@ -90970,6 +92721,7 @@ function openCompany(deep=false,boarding=false){
  return d;
 }
 function leaveCompany(){
+ if(companyDesk?.post)return crewLastLeave(companyDesk);
  if(companyDesk?.q?.carbon){crewCarbonHome(companyDesk);return;}
  const d=companyDesk;
  if(!d||mode!=='company')return;
@@ -91098,6 +92850,7 @@ function crewReadNext(d,skip=false){
  crewChange(d,'play');
 }
 function crewRest(d=companyDesk,passive=false){
+ if(d?.post)return crewLastPause(d);
  if(!d||d.part!=='play'||!d.q||d.q.outcome)return;
  d.suspended=true;
  if(d.q.port||d.q.carbon||d.q.pod)crewStore(d,passive);
@@ -91114,6 +92867,7 @@ function crewUnpause(d){
 function crewBackground(){
  const d=companyDesk;
  if(!d)return;
+ if(d.post){crewLastPause(d,true);return;}
  crewDropHands(d);
  if(d.part==='play')crewRest(d,true);
  crewSilence(d);
@@ -91124,6 +92878,7 @@ function crewRestore(){
  d.dirty=true;
 }
 function crewMenuBack(d=companyDesk){
+ if(d?.post)return crewLastBack(d);
  if(!d)return;
  switch(d.part){
     case 'hub':leaveCompany();return;
@@ -91156,6 +92911,7 @@ function crewControlStyle(){
  $('company').classList.toggle('crTouch',touchUI&&!padUI);
  $('company').classList.toggle('crPad',padUI);
  if(d.overlay)d.overlay.hand='';
+ if(d.post)crewLastLabels(d);
  if(d.part==='guide')crewChange(d,d.part,'guide-'+d.manual);
 }
 function crewFinish(d){
@@ -91213,6 +92969,7 @@ function crewFrame(dt){
  if(d.pw!==w||d.ph!==h){d.pw=w;d.ph=h;d.dirty=true;}
  d.age+=dt;
  if(Q.preferred==='auto'&&v.level!==crewQuality())crewMatchQuality(v,crewQuality());
+ if(d.post){crewLastFrame(d,dt,aspect);return;}
  if(part==='play'){
     crewDriveClock(d,q,dt);
     if(q.transfer){crewSoundTransfer(d);return;}
@@ -91512,6 +93269,7 @@ function crewSelectHero(d,i){
 function crewCommand(action){
  const d=companyDesk;
  if(!d||mode!=='company')return;
+ if(d.post){crewLastPause(d);return;}
  const [word,arg]=action.split('-'),n=Number(arg),b=d.book;
  const card=d.part,refresh=(target=action)=>crewChange(d,card,target);
  if(crewThreadCommand(d,word,n))return;
@@ -92327,6 +94085,7 @@ function crewKeyDown(e){
  const d=companyDesk;
  if(!d)return;
  const key=e.code;
+ if(d.post&&crewLastKey(d,e))return;
  if(key==='Escape'){
     e.preventDefault();if(!e.repeat)crewMenuBack(d);return;
  }
@@ -92394,6 +94153,7 @@ function crewKeyUp(e){
 }
 function crewPadFrame(f,dt,first){
  const d=companyDesk;
+ if(d?.post&&crewLastPad(d,f,dt,first))return;
  if(!d||d.part!=='play')return;
  if(f.tap&PAD.menu){crewRest(d);return;}
  if(f.tap&PAD.view){if(d.q?.pod)crewRest(d);else crewCommand(d.q?.port||d.q?.carbon?'atlas':'guide');return;}
@@ -92415,7 +94175,7 @@ function crewPadFrame(f,dt,first){
  else if(d.q?.plane)d.controls.tap|=taps;
  else if(d.q?.stag&&taps&CREW_KEY.lock&&f.held&PAD.lt)d.controls.tap|=(taps&~(CREW_KEY.lock|CREW_KEY.aim))|CREW_KEY.mount;
  else if(shore&&taps&CREW_KEY.use&&f.held&PAD.lt)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.copy;
- else if((d.q?.port||shore)&&taps&CREW_KEY.use&&!(d.q.port||shore).focus)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.ride;
+ else if(!d.post&&(d.q?.port||shore)&&taps&CREW_KEY.use&&!(d.q.port||shore).focus)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.ride;
  else d.controls.tap|=taps;
 }
 function crewReadInput(d,dt){
@@ -92579,6 +94339,637 @@ function crewDuoPads(d,devices,now){
     c.tap|=tap;
  }
  controller.last=now;
+}
+
+/* The screening borrows the combat controls and renderer. It never
+   owns the adventure or uses an expedition's map and save commands. */
+function crewLastOpen(deep=false,item=null){
+ if(mode!=='title'||companyDesk||document.querySelector('dialog[open]'))return;
+ const d=openCompany(deep,'island');
+ if(!d)return;
+ d.lensHome={near:camera.near,far:camera.far,fov:camera.fov,zoom:camera.zoom};
+ const p=d.post={tick:0,m:null,run:null,play:null,echo:null,rate:1,guide:true,pane:'',
+    stamps:crewPostRead(store.get(CREW_POST_KEY)),peek:0,hold:false,deep,dirty:true,first:true,
+    printing:false,mark:'',call:'',shelf:0,pulse:0,filmClock:0,stamp:0,returnAt:0};
+ const root=$('company');
+ root.classList.add('crPost');
+ root.setAttribute('aria-label','The Last Post');
+ show('postDeck',true);
+ crewLastFilm(d,item?.tick||0,deep||!!item?.tick);
+ if(item?.age)crewLastPlayBack(d,item,true);
+ return d;
+}
+function crewLastLink(){
+ if(mode!=='title')return;
+ const pick=/^#post(?:-([1-8]))?$/.exec(location.hash);
+ if(pick)crewLastOpen(true,{tick:CREW_LAST_TIMES[(+pick[1]||1)-1]});
+}
+addEventListener('hashchange',crewLastLink);
+function crewLastLeave(d){
+ const p=d.post;if(!p||p.printing)return;
+ crewLastQuiet(d);crewDropHands(d);
+ const root=$('company');
+ root.classList.remove('crPost','crThread','crCity','crOnHold','crIsland','crOversea','crCinema','crLocal');
+ root.setAttribute('aria-label','The Drowned Press');
+ root.style.removeProperty('--cut');delete root.dataset.post;delete root.dataset.play;
+ show('postDeck',false);
+ $('postFilm').width=$('postFilm').height=1;
+ if(/^#post(?:-[1-8])?$/.test(location.hash)){
+    try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+ }
+ Object.assign(camera,d.lensHome);camera.clearViewOffset();camera.updateProjectionMatrix();
+ d.q=null;d.post=null;leaveCompany();
+ if(padUI)padFocus($('minuteDoor'));
+}
+function crewLastIsland(){
+ return {paper:quirePaper(),ledger:readCarbonLedger({visited:true})};
+}
+function crewLastStage(d,i,to,fresh=false){
+ const p=d.post;
+ if(!p.run||fresh||p.run.i!==i||p.run.through>to){
+    if(d.view)crewCloseStage(d.view);
+    const r=p.run=crewLastRoll(i,crewLastIsland);
+    d.q=r.q;
+    d.view=r.view=crewStage(d.q.field,crewQuality());
+    crewReadyPortrait(r);
+    d.soundSerial=0;crewResetHUD(d);
+    p.first=true;p.lastShot=-1;
+ }
+ const r=p.run;
+ crewLastWind(r,to,p.first?null:crewLastCuePass);
+ d.dirty=true;
+ return r;
+}
+function crewLastCuePass(){/* Keep new events until this frame has its voice. */}
+function crewLastFace(d){
+ const p=d.post;
+ return p.echo?'echo':p.play?'play':'watch';
+}
+function crewLastLayout(d,focus=true){
+ const p=d.post,root=$('company'),deck=$('postDeck');
+ const face=crewLastFace(d),menu=!!p.pane,playing=face==='play';
+ d.part=menu?'post':face;
+ root.dataset.part=d.part;root.dataset.post=face;
+ deck.dataset.face=face;
+ root.classList.toggle('crThread',!!d.q.thread&&playing);
+ root.classList.toggle('crCity',!!(d.q.port||d.q.carbon)&&playing);
+ root.classList.toggle('crOversea',!!d.q.pod&&playing);
+ root.classList.toggle('crIsland',!!d.q.carbon&&playing);
+ root.classList.remove('crOnHold','crCinema','crLocal');
+ root.style.setProperty('--cut','0');
+ show('crPage',menu);
+ show('crArea',playing&&!menu);
+ show('crInk',playing&&!menu);
+ show('postFilm',!playing);
+ show('postTask',playing&&!menu);
+ show('postGlass',!playing&&!menu);
+ d.dirty=true;p.mark='';
+ crewControlStyle();
+ if(menu){crewLastMenu(d);return;}
+ $('crPage').replaceChildren();
+ if(focus)canvas.focus({preventScroll:true});
+}
+function crewLastHands(d){
+ // Clearing an input device must not empty a future pilot's combat
+ // queue. A live player gets a fresh input edge after any pause.
+ const q=d.q;d.q=null;
+ try{crewDropHands(d);}finally{d.q=q;}
+ if(d.post.play&&!d.post.echo)d.post.play.reset=true;
+}
+function crewLastFilm(d,tick,hold=false){
+ const p=d.post;
+ const m=crewLastSplice(tick);
+ const fresh=!!p.play;
+ crewLastQuiet(d);crewLastHands(d);
+ p.tick=m.tick;p.m=m;p.hold=hold;p.pane='';p.play=p.echo=null;
+ p.first=true;p.finish=0;p.peek=d.age+4.2;p.shelf=m.i;
+ crewLastStage(d,m.i,m.input,fresh);
+ crewLastLayout(d);
+}
+function crewLastPrepare(d,from){
+ const p=d.post;
+ crewLastQuiet(d);crewLastHands(d);
+ const r=crewLastStage(d,p.m.i,from,!!p.play||p.run?.through!==from);
+ p.play=crewLastBegin(r,p.guide);
+ p.hold=false;p.pane='';p.finish=0;p.first=true;
+ p.stamp=0;p.call='';p.notice='';p.ready=true;
+ return p.play;
+}
+function crewLastSetHands(d){
+ const p=d.post;
+ const v=d.view,q=d.q;
+ $('company').dataset.play=String(p.play.i);
+ // A camera from a reading shot is never a combat camera.
+ v.postmark=0;v.postCloud=0;
+ if(q.pod)q.pod.view=0;
+ v.eye=crewLens(crewLead(q));
+ if(q.plane)v.eye.yaw=q.plane.yaw;
+ else if(p.play.i===0){v.eye.yaw=-1.98;v.eye.pitch=.036;}
+ else if(p.play.guide)v.eye.yaw=crewLastPilot(p.play.i,q).yaw??v.eye.yaw;
+ d.controls=crewHandle();d.carry=0;
+ crewResetHUD(d);d.overlay.cursor=d.soundSerial=q.serial;
+ d.overlay.hero=q.front;p.ready=true;
+ crewLastLayout(d);
+ crewLastTip(d);
+ if(!muted)startSound();
+}
+function crewLastTake(d,full=false){
+ const p=d.post,m=p.m;
+ if(p.printing)return;
+ if(p.echo&&!full){
+    // Continue the very same simulation, even between the press
+    // and the hit. Imported controls never confer a local medal.
+    if(p.play.result){crewLastAgain(d,360);return;}
+    p.play.borrowed=!!p.echo.borrowed;
+    p.play.reset=true;p.play.guide=p.guide;
+    p.echo=null;p.pane='';p.hold=false;p.first=true;
+    crewLastQuiet(d);
+ }else{
+    p.echo=null;
+    const start=crewLastOffer(m.i,m.input,full);
+    crewLastPrepare(d,start);
+    if(!full&&start!==m.input)p.notice='Back to the last move';
+ }
+ crewLastSetHands(d);
+}
+function crewLastAgain(d,back=0){
+ const p=d.post,old=p.play;
+ if(!old||p.printing)return;
+ const target=back?Math.max(0,old.age-back):0;
+ p.echo=null;
+ const play=crewLastPrepare(d,old.from);
+ if(target){
+    crewLastReplay(play,old.strip,target);
+    play.reset=true;play.borrowed=!!old.borrowed;
+    play.guide=p.guide;p.notice='Back '+((old.age-target)/120).toFixed(1)+' s';
+ }
+ crewLastSetHands(d);
+}
+function crewLastPlayBack(d,item,borrowed=false,cursor=0,hold=false){
+ const p=d.post;
+ if(p.printing||!item?.age)return;
+ const play=crewLastPrepare(d,item.from);
+ p.echo={age:item.age,from:item.from,strip:item.strip,borrowed};
+ play.borrowed=borrowed;
+ if(cursor)crewLastReplay(play,item.strip,cursor);
+ d.soundSerial=d.q.serial;
+ p.hold=hold||p.deep;p.deep=false;
+ p.ready=false;p.peek=d.age+4.07;
+ crewLastLayout(d);
+}
+function crewLastWatch(d,dt){
+ const p=d.post;
+ if(p.first)dt=0;
+ if(p.hold&&!p.first&&!d.dirty)return;
+ const step=p.hold?0:Math.min(.106,dt)*120*p.rate;
+ if(p.echo){
+    if(!p.hold){
+       d.carry+=step;
+       const to=Math.min(p.echo.age,p.play.age+Math.floor(d.carry));
+       d.carry%=1;
+       crewLastReplay(p.play,p.echo.strip,to,true,crewLastCuePass);
+    }
+ }else{
+    p.tick=Math.min(CREW_LAST_END,p.tick+step);
+    const m=p.m=crewLastSplice(p.tick);
+    crewLastStage(d,m.i,m.input);
+ }
+ const q=d.q,v=d.view;
+ if(p.echo){
+    crewShowActors(v,q);crewFollow(v,q,dt,d.pw/d.ph,{snap:p.first||p.hold,calm:CALM,cinema:d.book.cinema});
+    if(q.carbon)crewCarbonView(v,q,0);
+    else{crewFX(v,q);crewExpose(v,q);}
+ }else crewLastProject(p.run,p.m,d.pw/d.ph,CALM);
+ if(!p.hold){
+    if(p.echo)crewAudioFrame(d,q);
+    else crewLastMusic(d);
+ }
+ crewLastOverlay(d);
+ d.dirty=p.first=false;
+ const done=p.echo?p.play.result||p.play.age>=p.echo.age:p.tick>=CREW_LAST_END;
+ if(done&&!p.hold){
+    p.finish+=dt;
+    if(p.finish>(p.echo?.643:1.462))crewLastSheet(d,p.echo?'watched':'end');
+ }
+}
+function crewLastProject(run,m,aspect,calm=false){
+ const {q,view:v}=run;
+ if(q.pod)q.pod.view=1;
+ crewShowActors(v,q);
+ crewLastCamera(v,run,m,aspect,calm);
+ if(q.carbon)crewCarbonView(v,q,0);
+ else{crewFX(v,q);crewExpose(v,q,{bloom:.234,blur:.147,calm});}
+}
+function crewLastLive(d,dt,aspect){
+ const p=d.post,l=p.play,q=d.q;
+ const src=crewReadInput(d,dt);
+ if(p.ready&&(src.x||src.y||src.held||src.tap))p.ready=false;
+ d.carry=p.ready?0:Math.min(13,d.carry+dt*120);
+ const slices=crewInputSlices(d.controls,src,Math.floor(d.carry));
+ let index=0;
+ while(d.carry>=1&&!l.result){
+    crewLastCapture(l,slices?slices[index]:src);
+    d.carry--;index++;
+    d.controls.tap=src.tap=0;
+ }
+ if(p.ready)d.controls.sampleAt=performance.now();
+ if(l.result&&!p.stamp){
+    p.stamp=d.age+.0001;
+    if(l.i===0)d.view.postCloud=0;
+    if(l.grade&&!l.borrowed){
+       const post=p.stamps=crewLastMerge(p.stamps,store.get(CREW_POST_KEY));
+       crewLastCollect(post,l);
+       p.local=!store.set(CREW_POST_KEY,post);
+    }
+    crewSilence(d);crewChime(l.grade?'victory':'fall');
+ }else if(!p.stamp&&!p.ready)crewAudioFrame(d,q);
+ crewFXTick(d,q,dt,aspect);crewHUD(d,q,dt,aspect);
+ crewLastTip(d);
+ p.first=d.dirty=false;
+ if(p.stamp&&d.age-p.stamp>.623)crewLastSheet(d,'result');
+}
+function crewLastFrame(d,dt,aspect){
+ const p=d.post;
+ if(p.printing)return;
+ if(p.seek!=null&&p.slide){crewLastSlide(d,p.seek,true);p.seek=null;}
+ if(!p.pane){
+    if(p.play&&!p.echo)crewLastLive(d,dt,aspect);
+    else crewLastWatch(d,dt);
+    return;
+ }
+ if(!d.dirty)return;
+ if(p.play)crewFXTick(d,d.q,0,aspect);
+ else crewLastProject(p.run,p.m,aspect,CALM);
+ if(!p.play||p.echo)crewLastOverlay(d);
+ d.dirty=false;
+}
+
+function crewLastQuiet(d){
+ crewSilence(d);d.post.music=null;
+}
+function crewLastSheet(d,pane,focus=''){
+ const p=d.post;
+ if(p.printing)return;
+ crewLastQuiet(d);crewLastHands(d);
+ if(pane==='end'||pane==='shelf'&&p.play)p.challenges=true;
+ p.pane=pane;p.peek=d.age+4;
+ crewLastLayout(d);
+ if(focus)crewLastMenu(d,focus);
+}
+function crewLastPause(d,away=false){
+ const p=d.post;
+ if(p.pane||p.printing)return;
+ if(p.play&&!p.echo)crewLastSheet(d,p.play.result?'result':'rest');
+ else if(away)crewLastHold(d,true);
+ else crewLastSheet(d,p.echo?'replay':'shelf');
+}
+function crewLastHold(d,yes=!d.post.hold){
+ const p=d.post;
+ if(p.pane||p.printing||p.play&&!p.echo)return;
+ if(!yes&&p.tick===CREW_LAST_END&&!p.echo){crewLastFilm(d,0);return;}
+ if(!yes&&p.echo&&p.play.age===p.echo.age){crewLastPlayBack(d,p.echo,!!p.echo.borrowed);return;}
+ if(yes)crewLastQuiet(d);
+ else if(!muted)startSound();
+ p.hold=yes;p.peek=d.age+3.9;p.deep=false;
+ d.dirty=true;
+ crewLastLabels(d);
+}
+function crewLastContinue(d){
+ const p=d.post;
+ if(!muted)startSound();
+ p.pane='';p.hold=false;p.deep=false;p.peek=d.age+3.9;
+ if(p.play&&!p.echo&&p.play.result){crewLastFilm(d,p.tick);return;}
+ crewLastLayout(d);
+}
+function crewLastBack(d){
+ const p=d.post;
+ if(p.printing)return;
+ if(!p.pane)crewLastPause(d);
+ else if(p.pane==='end')crewLastLeave(d);
+ else if(['result','watched'].includes(p.pane))crewLastFilm(d,p.tick);
+ else crewLastContinue(d);
+}
+function crewLastAction(d,key){
+ const p=d.post;
+ if(!key||p.printing)return;
+ const [what,j]=key.split('-');
+ switch(what){
+    case 'take':crewLastTake(d);break;
+    case 'full':crewLastTake(d,true);break;
+    case 'resume':crewLastContinue(d);break;
+    case 'watch':crewLastFilm(d,p.tick);break;
+    case 'exit':crewLastLeave(d);break;
+    case 'start':crewLastFilm(d,0);break;
+    case 'card':crewLastSave(d);break;
+    case 'movie':minuteLaboratory(d);break;
+    case 'pick':{
+       p.challenges=j==='1';
+       crewLastMenu(d,key);break;
+    }
+    case 'cut':{
+       const i=+j;if(!Number.isInteger(i)||i<0||i>7)return;
+       crewLastFilm(d,CREW_LAST_TIMES[i]);
+       if(p.challenges)crewLastTake(d,true);
+       break;
+    }
+    case 'adventure':crewLastLeave(d);begin(!!saved());break;
+    case 'next':crewLastFilm(d,p.m.i===7?CREW_LAST_TIMES[7]+819:CREW_LAST_TIMES[p.m.i+1]);break;
+    case 'shelf':crewLastSheet(d,'shelf');break;
+    case 'retry':crewLastAgain(d);break;
+    case 'rewind':crewLastAgain(d,360);break;
+    case 'replay':{
+       if(!p.play)return;
+       const x=p.echo||p.play;
+       crewLastPlayBack(d,x,!!x.borrowed);
+       break;
+    }
+    case 'assist':{
+       p.guide=!p.guide;
+       if(p.play&&!p.echo)p.play.guide=p.guide;
+       crewLastMenu(d,'assist');break;
+    }
+ }
+}
+function crewLastSlide(d,value,hold){
+ const p=d.post;
+ if(p.pane||p.printing||p.play&&!p.echo)return;
+ if(p.echo){
+    const at=clamp(value|0,0,p.echo.age);
+    if(at<p.play.age)crewLastPlayBack(d,p.echo,p.echo.borrowed,at,hold);
+    else{
+       crewLastReplay(p.play,p.echo.strip,at);
+       d.soundSerial=d.q.serial;p.first=true;d.dirty=true;
+       crewLastHold(d,hold);
+    }
+ }else{
+    const m=p.m=crewLastSplice(value);
+    p.tick=m.tick;p.hold=hold;p.first=true;p.finish=0;
+    crewLastQuiet(d);
+    crewLastStage(d,m.i,m.input);
+ }
+ p.peek=d.age+3.716;crewLastLabels(d);
+}
+function crewLastStep(d,dir,seconds=false){
+ const p=d.post;
+ if(p.echo||seconds){
+    crewLastSlide(d,(p.echo?p.play.age:p.tick)+dir*360,p.hold);
+    return;
+ }
+ const i=clamp(p.m.i+(dir===-1&&p.m.t>264?0:dir),0,8);
+ crewLastFilm(d,CREW_LAST_TIMES[i],p.hold);
+}
+function crewLastWake(d){
+ const p=d.post;
+ p.peek=d.age+3.7;
+ if(!p.pane)crewLastLabels(d);
+}
+function crewLastSound(d){
+ toggleAudio();if(!muted)startSound();else crewLastQuiet(d);
+ crewLastWake(d);
+}
+function crewLastRate(d){
+ const p=d.post;
+ p.rate=p.rate===1?.5:p.rate===.5?.25:1;
+ crewLastQuiet(d);crewLastWake(d);
+}
+function crewLastKey(d,e){
+ const p=d.post,key=e.code;
+ if(p.printing)return true;
+ if(key==='Escape'){e.preventDefault();if(!e.repeat)crewLastBack(d);return true;}
+ if(p.pane){
+    if(key==='KeyP'&&!e.repeat)crewLastBack(d);
+    return true;
+ }
+ if(p.play&&!p.echo){
+    if(key==='Enter'&&p.ready){e.preventDefault();p.ready=false;return true;}
+    if(key==='Backspace'){
+       e.preventDefault();if(!e.repeat)crewLastAgain(d,360);return true;
+    }
+    if(['KeyM','KeyH','KeyP'].includes(key)){
+       e.preventDefault();if(!e.repeat)crewLastPause(d);return true;
+    }
+    return false;
+ }
+ crewLastWake(d);
+ if(e.target?.closest?.('button')&&(key==='Enter'||key==='Space'))return true;
+ if(key==='Tab')return true;
+ if(e.target===$('postSeek')&&['ArrowLeft','ArrowRight','Home','End'].includes(key))return true;
+ if(!['KeyT','KeyJ','Enter','KeyP','Space','KeyX','KeyM','KeyH','ArrowLeft','ArrowRight','BracketLeft','BracketRight'].includes(key))return true;
+ e.preventDefault();
+ if(e.repeat)return true;
+ if(key==='KeyT'||key==='Enter'||key==='KeyJ'){
+    crewLastTake(d);
+    return key!=='KeyJ';
+ }
+ if(key==='Space'||key==='KeyP')crewLastHold(d);
+ else if(key==='KeyM')crewLastSound(d);
+ else if(key==='KeyX')crewLastRate(d);
+ else if(key==='KeyH')crewLastPause(d);
+ else crewLastStep(d,key.endsWith('Left')?-1:1,key.startsWith('Arrow'));
+ return true;
+}
+function crewLastPad(d,f,dt,first){
+ const p=d.post;
+ if(p.pane||p.printing)return true;
+ if(p.play&&!p.echo){
+    if(p.ready&&f.tap&PAD.a){p.ready=false;return true;}
+    if(f.tap&PAD.view){crewLastAgain(d,360);return true;}
+    return false;
+ }
+ if(!f.tap)return true;
+ crewLastWake(d);
+ const t=f.tap;
+ if(t&PAD.x)crewLastTake(d);
+ else if(t&PAD.a)crewLastHold(d);
+ else if(t&(PAD.menu|PAD.view|PAD.b))crewLastPause(d);
+ else if(t&(PAD.lb|PAD.rb))crewLastStep(d,t&PAD.lb?-1:1);
+ else if(t&PAD.y)crewLastRate(d);
+ else if(t&(PAD.left|PAD.right))crewLastStep(d,t&PAD.left?-1:1,true);
+ return true;
+}
+function crewLastWire(){
+ const use=(fn,event)=>{
+    const d=companyDesk;if(!d?.post||mode!=='company'||d.post.printing)return;
+    if(event&&!muted&&AC?.state!=='running')startSound();
+    fn(d);
+ };
+ const click=(id,fn)=>$(id).onclick=e=>use(fn,e);
+ click('postExit',crewLastLeave);
+ click('postPrev',d=>crewLastStep(d,-1));
+ click('postNext',d=>crewLastStep(d,1));
+ click('postToggle',crewLastHold);
+ click('postSign',crewLastTake);
+ click('postTask',d=>{if(d.post.ready){d.post.ready=false;canvas.focus({preventScroll:true});}else crewLastPause(d);});
+ click('postShelf',crewLastPause);
+ click('postRate',crewLastRate);click('postMute',crewLastSound);
+ $('crPage').addEventListener('click',e=>{
+    const action=e.target.closest('[data-post]');
+    if(action)use(d=>crewLastAction(d,action.dataset.post),e);
+ });
+ const glass=$('postGlass');
+ glass.addEventListener('pointermove',()=>use(crewLastWake));
+ glass.addEventListener('focusin',()=>use(crewLastWake));
+ glass.addEventListener('click',e=>{
+    if(e.target!==glass)return;
+    use(d=>{
+       if(glass.classList.contains('postHide'))crewLastWake(d);
+       else crewLastHold(d);
+    },e);
+ });
+ const seek=$('postSeek');
+ function update(d,final){
+    const p=d.post;
+    if(!p.slide)p.slide={hold:p.hold};
+    p.seek=+seek.value;
+    if(final){
+       const hold=p.slide.hold;p.slide=null;
+       crewLastSlide(d,p.seek,hold);p.seek=null;
+    }
+ }
+ seek.oninput=()=>use(d=>update(d,false));
+ seek.onchange=e=>use(d=>update(d,true),e);
+}
+crewLastWire();
+
+/* The negative is an invitation to a tick in the playable film. A
+   projection owns one stage, even when drawing a 90 second master. */
+function crewLastPlan(size,tick=0){
+ const fps=size.rate,frames=fps*CREW_LAST_END/120;
+ const tape=crewLastPack(tick);
+ if(!tape||!Number.isInteger(frames)||fps<=0||120%fps)throw Error('Invalid print');
+ return {...size,min:0,max:CREW_LAST_END,frames,tape,samples:CREW_LAST_END*400,
+    keyCuts:CREW_LAST_TIMES.slice(0,-1).map(t=>Math.ceil(t*fps/120))};
+}
+function crewLastClearRoll(reel){
+ if(reel.run?.view)crewCloseStage(reel.run.view);
+ reel.run=null;
+}
+function crewLastPrintFrame(reel,g,t,plan){
+ const {width:w,height:h}=plan;
+ const m=crewLastSplice(t);
+ if(!reel.run||reel.run.i!==m.i||reel.run.through>m.input){
+    crewLastClearRoll(reel);
+    const r=reel.run=crewLastRoll(m.i,crewLastIsland);
+    r.view=crewStage(r.q.field,reel.level);
+    crewReadyPortrait(r);
+ }
+ crewLastWind(reel.run,m.input);
+ crewLastProject(reel.run,m,w/h);
+ g.drawImage(renderer.domElement,0,0,w,h);
+ crewLastCaption(g,w,h,m);
+}
+async function recordLastPost(job,size,settings,progress){
+ const d=job.room,p=d.post;
+ const tick=p.pane==='end'?0:p.m.tick;
+ const plan=crewLastPlan(size,tick);
+ if(!settings.video||p.play||p.printing)throw Error('Not at the projection desk');
+ checkPrint(job);
+ const reel={level:size.height>=720?2:1};
+ const home=d.view.coast&&d.view.sc.parent;
+ p.printing=true;
+ try{
+    await document.fonts.ready;
+    checkPrint(job);
+    let audio=null;
+    if(settings.audio){
+       progress(0,plan.frames,0);
+       const sound=await crewLastMaster(job,k=>progress(0,plan.frames,k));
+       audio=await queueSound(job,sound,settings.audio);
+    }
+    checkPrint(job);
+    if(home)home.remove(d.view.sc);
+    const video=await queueRenderedFrames(job,plan,settings.video,progress,plan.keyCuts,
+       (g,t)=>crewLastPrintFrame(reel,g,t,plan));
+    checkPrint(job);
+    const file=movieBlob(video,audio,plan);
+    const {post}=await openDeckleMedia(file);
+    checkPrint(job);
+    if(!post||post.tick!==tick||post.age)throw Error('Missing projection');
+    return file;
+ }finally{
+    crewLastClearRoll(reel);
+    if(home&&d.view.sc.parent!==home)home.add(d.view.sc);
+    p.printing=false;p.first=true;d.dirty=true;
+    if(d===companyDesk&&mode==='company'&&!noPicture){fit();crewFrame(0);Q.skip=25;}
+ }
+}
+
+/* Photographs made at the chapter desk remember the scene. A print
+   from the pause or results screen remembers every move up to the shot. */
+function crewLastPaper(d,edge=2048){
+ const p=d.post,m=p.m,view=d.view,l=p.play,i=m.i;
+ const a=clamp(d.pw/d.ph,.544,2.11),tall=a<.925;
+ const w=Math.round(edge*Math.min(1,a)),h=Math.round(edge*Math.min(1,1/a));
+ const lip=Math.round(w*.026),band=Math.round(w*(tall?.208:.104));
+ const cv=document.createElement('canvas');cv.width=w+lip*2;cv.height=h+band+lip;
+ const g=cv.getContext('2d',{alpha:false});
+ const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio();
+ const sheet=g.createLinearGradient(0,0,w,h+band);
+ sheet.addColorStop(0,'#ffeac3');sheet.addColorStop(.5,'#fff4db');sheet.addColorStop(1,'#f6e2b8');
+ g.fillStyle=sheet;g.fillRect(0,0,cv.width,cv.height);
+ try{
+    renderer.setSize(w/ratio,h/ratio,false);
+    if(l)crewFXTick(d,d.q,0,w/h);
+    else crewLastProject(p.run,m,w/h,CALM);
+    g.drawImage(renderer.domElement,lip,lip,w,h);
+ }finally{
+    renderer.setSize(size.x,size.y,false);d.dirty=true;
+ }
+ g.strokeStyle='#af814f';g.lineWidth=w*.001;g.strokeRect(lip,lip,w,h);
+ g.save();g.translate(lip,h+lip);
+ const unit=band*.01,ix=tall?w*.742:w*.825;
+ const film=CREW_LAST_REEL[i],live=l?.age>0;
+ const time=crewLastClock(live?l.age:m.tick,true);
+ const line=(text,x,k,n,type,width,ink,weight='700')=>{
+    g.font=weight+' '+n*unit+'px '+type+',serif';g.fillStyle=ink;
+    g.fillText(text,x,k*unit,width);
+ };
+ line('DECKLE   /   THE LAST POST    ·    '+time,0,30,11,'Body',ix*.933,'#a43924');
+ line(film.place,0,71,28.2,'Deck',ix*.56,'#142d3b','600');
+ const sx=ix*.984;
+ g.textAlign='right';
+ line(live?crewBio(crewLead(d.q)).name+'’s take':film.title,sx,46,17.36,'Book',ix*.353,'#1c3b4c','italic 600');
+ line('DROP ON THE TITLE TO PLAY',sx,69,9.49,'Body',ix*.382,'#2b5258');
+ g.strokeStyle='#a27a51';g.lineWidth=1.41;g.beginPath();
+ const stampX=ix+(w-ix)*.64;
+ for(let j=0;j<4;j++){
+    for(let n=0;n<68;n++){
+       const x=ix+(w-ix)*(.1+.0121*n),y=(32+j*9)*unit+2.764*unit*Math.sin(n*.157);
+       if(!n)g.moveTo(x,y);else g.lineTo(x,y);
+    }
+ }
+ g.stroke();printSeal(g,stampX,band*.517,band*.362,i);g.restore();
+ return cv;
+}
+async function crewLastPng(d,edge){
+ const {m,play}=d.post;
+ const tape=crewLastPack(m.tick,play?.age?play:null);
+ if(!tape)throw Error('Unknown projection');
+ const sheet=crewLastPaper(d,edge);
+ const image=await new Promise(done=>sheet.toBlob(done,'image/png'));
+ if(!image||image.size+tape.length+12>cardPngLimit)throw Error('Oversize print');
+ const bytes=stampPng(new Uint8Array(await image.arrayBuffer()),tape);
+ const item=readPaperPng(bytes,CREW_LAST_BYTES,readPressTape)?.post;
+ if(!item||item.tick!==m.tick||item.age!==(play?.age||0))throw Error('Bad print');
+ return bytes;
+}
+async function crewLastSave(d){
+ const p=d.post;
+ if(!p.pane||p.printing)return;
+ p.printing=true;
+ const note=$('crPage').querySelector('.postOutput');
+ note.textContent='Making a playable photograph…';
+ try{
+    const bytes=await crewLastPng(d,TOUCHY?1536:2048);
+    if(d!==companyDesk)return;
+    const file=new Blob([bytes],{type:'image/png'}),url=URL.createObjectURL(file);
+    const link=document.createElement('a');
+    link.download='Deckle-The-Last-Post-0'+(p.m.i+1)+'-'+(p.play?.age?'take':'still')+'.png';
+    link.href=url;document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    note.textContent='Drop the original PNG on the title screen to play it.';
+ }catch{note.textContent='Couldn’t make the print. Try another frame.';}
+ finally{p.printing=false;d.dirty=true;}
 }
 
 /* Until a ship makes the opposite light, the old shore owns the
@@ -93566,7 +95957,7 @@ async function openDeckleMedia(file){
     const head=new Uint8Array(await file.slice(0,moviePrefix).arrayBuffer());
     if(head[0]===137&&file.size<=cardPngLimit){
        const png=file.size===head.length?head:new Uint8Array(await file.arrayBuffer());
-       return readPaperPng(png,filmTapeLimit,readPressTape)||{};
+       return readPaperPng(png,CREW_LAST_BYTES,readPressTape)||{};
     }
     return readMovieNegative(head,readPressTape)||{};
  }catch{return {};}
@@ -93580,10 +95971,11 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card,turn,yesterday,minute,ticket,folio}=await openDeckleMedia(file);
+ const {film,card,turn,yesterday,minute,ticket,folio,post}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
+ if(post){crewLastOpen(false,post);return;}
  if(folio){folioOpen(folio.page,false,folio);return;}
  if(ticket){openTicket(ticket,'shared');return;}
  if(minute){openMinute(minute);return;}
@@ -93678,7 +96070,7 @@ function folioLaunch(alt){
     else openTicket();
  }else if(n===4)loadCard(postcardActs.findIndex(a=>a.id==='sea'));
  else if(n===5){
-    if(alt)openMinute();
+    if(alt)crewLastOpen();
     else {startSound();openRibbon();}
  }else if(n===6)folioRescue(alt);
  else if(n===7)folioFlight(alt);
@@ -94473,7 +96865,7 @@ function minutePress(){
  }
 }
 
-$('minuteDoor').onclick=()=>openMinute();
+$('minuteDoor').onclick=()=>crewLastOpen();
 $('minutePlay').onclick=$('minuteContinue').onclick=()=>minuteRoll(minuteDesk);
 $('minuteLeave').onclick=$('minuteHome').onclick=leaveMinute;
 $('minuteList').onclick=()=>minuteList(minuteDesk);
@@ -94664,8 +97056,12 @@ async function recordMinute(job,size,settings,progress){
 
 let minuteLab=null;
 async function minuteLaboratory(d){
- if(!d||d.busy||!d.menu||minuteLab)return;
- const lab=minuteLab={d,job:null,url:null,choices:[],leave:false};
+ const post=!!d?.post;
+ if(!d||d.busy||minuteLab||(post?!d.post.pane||d.post.play||d.post.printing:!d.menu))return;
+ const lab=minuteLab={d,post,job:null,url:null,choices:[],leave:false};
+ setText('minuteLabName',post?'The Last Post':'The Minute Mail');
+ setText('minuteLabInfo',post?'Save the 90-second film or a photograph. Drop the original on Deckle’s title screen to take control.':
+    'Watch the whole minute as a video. Drop the original MP4 on Deckle’s title screen to enter at this frame.');
  const menu=$('minuteSize');
  menu.replaceChildren();show('minuteSetup',false);show('minutePreview',false);show('minuteWork',false);
  setText('minuteStatus','Checking local film formats…');
@@ -94694,7 +97090,7 @@ function minuteCodec(){
  const choice=minuteLab.choices[+$('minuteSize').value];if(!choice)return;
  const audio=!!choice.codec.audio;
  $('minuteMusic').disabled=!audio;$('minuteMusic').checked=audio&&!muted;
- setText('minuteStatus',audio?'Keep this tab open while the frames are being drawn. Playback lasts exactly one minute.':
+ setText('minuteStatus',audio?'Keep this tab open while the frames are being drawn. Playback lasts '+(minuteLab.post?'90 seconds.':'exactly one minute.'):
     'This browser exports a silent MP4. Keep the tab open while it renders.');
 }
 function minuteLabBack(){
@@ -94710,28 +97106,35 @@ function clearMinuteLab(){
  const p=$('minutePreview');
  if(l.url){p.pause();p.removeAttribute('src');p.load();setTimeout(()=>URL.revokeObjectURL(l.url),30000);}
  if(l.d===minuteDesk&&padUI)padFocus($('minuteMovie'));
+ if(l.post&&l.d===companyDesk&&padUI){
+    const button=$('crPage').querySelector('[data-post="movie"]');
+    if(button)padFocus(button);
+ }
 }
 async function minuteMakeFilm(){
  const l=minuteLab;
  if(!l)return;
  if(l.job){l.job.cancel=true;setText('minuteStatus','Stopping the film…');return;}
  if(l.url){
-    const a=document.createElement('a');a.href=l.url;a.download='Deckle-The-Minute-Mail-'+l.d.reel.at+'.mp4';
+    const a=document.createElement('a');a.href=l.url;a.download=l.post?'Deckle-The-Last-Post.mp4':'Deckle-The-Minute-Mail-'+l.d.reel.at+'.mp4';
     document.body.append(a);a.click();a.remove();setText('minuteStatus','Look for '+a.download+' in your downloads.');return;
  }
  const choice=l.choices[+$('minuteSize').value];if(!choice)return;
  const {spec,codec}=choice,audio=$('minuteMusic').checked?codec.audio:null;
- const d=l.d,j=l.job={minute:true,room:d,cancel:false};
+ const d=l.d,j=l.job={post:l.post,minute:!l.post,room:d,cancel:false};
  d.busy=true;show('minuteSetup',false);show('minuteWork',true);
  const meter=$('minuteWork');meter.value=0;
  $('minuteCover').disabled=true;setText('minuteMake','Cancel');
- const progress=(i,n)=>{
+ const progress=(i,n,mix)=>{
     if(j.cancel)return;
-    meter.value=i/n;
-    setText('minuteStatus',!i?'Mixing the score…':i===n?'Sealing the eight decisions…':'Drawing frame '+i+' of '+n+'  ·  '+Math.round(100*i/n)+'%');
+    const bank=l.post&&audio?.101:0;
+    meter.value=mix==null?bank+(1-bank)*i/n:bank*mix;
+    const note=mix==null?'Mixing the score…':'Mixing the score  ·  '+Math.round(mix*100)+'%';
+    setText('minuteStatus',!i?note:i===n?(l.post?'Binding the eight scenes…':'Sealing the eight decisions…'):'Drawing frame '+i+' of '+n+'  ·  '+Math.round(100*i/n)+'%');
  };
  try{
-    const file=await recordMinute(j,spec,{...codec,audio},progress);
+    const render=l.post?recordLastPost:recordMinute;
+    const file=await render(j,spec,{...codec,audio},progress);
     if(j.cancel)return;
     $('minutePreview').src=l.url=URL.createObjectURL(file);
     show('minutePreview',true);setText('minuteMake','Save MP4');
@@ -94748,7 +97151,11 @@ $('minuteMovie').onclick=()=>minuteLaboratory(minuteDesk);
 $('minuteMake').onclick=minuteMakeFilm;
 $('minuteSize').onchange=minuteCodec;
 $('minuteDismiss').onclick=minuteLabBack;
-$('minuteCover').onclick=()=>{if(minuteLab&&!minuteLab.job){$('minuteLab').close();minutePrint(minuteDesk);}};
+$('minuteCover').onclick=()=>{
+ const l=minuteLab;if(!l||l.job)return;
+ $('minuteLab').close();
+ if(l.post)crewLastSave(l.d);else minutePrint(l.d);
+};
 $('minuteLab').addEventListener('cancel',e=>{e.preventDefault();minuteLabBack();});
 $('minuteLab').addEventListener('close',clearMinuteLab);
 
@@ -95350,7 +97757,7 @@ async function filmOptions(size){
 }
 function checkPrint(job){
  if(job.error)throw job.error;
- const left=job.minute?minuteDesk!==job.room||mode!=='minute':job.card?cardDesk.reel!==job.room||mode!=='postcard':job.turn?ribbonRide!==job.room||mode!=='loop':filmRoom!==job.room||mode!=='cinema';
+ const left=job.post?companyDesk!==job.room||!companyDesk?.post||mode!=='company':job.minute?minuteDesk!==job.room||mode!=='minute':job.card?cardDesk.reel!==job.room||mode!=='postcard':job.turn?ribbonRide!==job.room||mode!=='loop':filmRoom!==job.room||mode!=='cinema';
  if(job.cancel||noPicture||left)throw Error('Print cancelled');
 }
 function printBreath(job){
@@ -99985,7 +102392,7 @@ function openingAddress(id,race=false){
   case 'begin': return 'Mount Quire';
   case 'folioDoor': return 'World atlas';
   case 'companyDoor': return 'The Drowned Press';
-  case 'minuteDoor': return 'The Minute Mail';
+  case 'minuteDoor': return 'The Last Post';
   case 'turnDoor': return 'The Endless Letter';
   case 'matinee': return 'Film studio';
   case 'openCards': return 'Postcards';
@@ -100861,7 +103268,7 @@ const Q=qualityState(TOUCHY,devicePixelRatio||1,store.get('deckle-quality'));
 const viewSize=new THREE.Vector2();
 function fit(){
   if(!renderer)return;
-  if(mode==='ticket'&&ticketDesk?.printing||mode==='minute'&&minuteDesk?.printing||mode==='cinema'&&filmRoom?.printing||mode==='loop'&&ribbonRide?.printing||mode==='postcard'&&cardDesk.rendering)return;
+  if(mode==='company'&&companyDesk?.post?.printing||mode==='ticket'&&ticketDesk?.printing||mode==='minute'&&minuteDesk?.printing||mode==='cinema'&&filmRoom?.printing||mode==='loop'&&ribbonRide?.printing||mode==='postcard'&&cardDesk.rendering)return;
   const w=$('view').clientWidth||innerWidth,h=$('view').clientHeight||innerHeight;
   const ratio=outputRatio(Q,w,h);
   fitSurface(renderer,viewSize,w,h,ratio);
@@ -100948,7 +103355,7 @@ function frame(now) {
   readController(now);
   const sample=samplePaint(pace,now,mode,CALM,mode==='title'&&($('files').open||$('info').open));
   if(!sample)return;
-  const timed=(mode==='play'||mode==='duel'||mode==='company'&&(companyDesk?.part==='play'||companyDesk?.part==='intro'||companyDesk?.part==='mail'&&!CALM)||ticketDesk?.playing||minuteDesk?.playing||yesterdayDesk?.part==='walk'||ribbonRide?.part==='fly'||diving?.part==='helm'||squallRun?.part==='chase'||mode==='cinema'&&filmRoom?.play||mode==='ferry'&&!voyage?.paused||mode==='postcard'&&cardDesk.running)&&keepQuick(sample.ms);
+  const timed=(mode==='play'||mode==='duel'||mode==='company'&&(companyDesk?.part==='play'||companyDesk?.part==='watch'||companyDesk?.part==='echo'||companyDesk?.part==='intro'||companyDesk?.part==='mail'&&!CALM)||ticketDesk?.playing||minuteDesk?.playing||yesterdayDesk?.part==='walk'||ribbonRide?.part==='fly'||diving?.part==='helm'||squallRun?.part==='chase'||mode==='cinema'&&filmRoom?.play||mode==='ferry'&&!voyage?.paused||mode==='postcard'&&cardDesk.running)&&keepQuick(sample.ms);
   if(timed){try{tickFrame(sample.dt);}finally{costMeter?.end();}}
   else tickFrame(sample.dt);
   if(printedCover)liftFirstSheet();
@@ -101093,7 +103500,7 @@ function runFirstSheet(now){
   if(canTravel){folioDeepLink();followCompanyLink();}
   frame(now);
   if(canTravel){
-    followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();
+    followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();crewLastLink();
   }
   if(HOLD.on&&printedCover)liftFirstSheet();
 }

@@ -1,7 +1,11 @@
 let minuteLab=null;
 async function minuteLaboratory(d){
- if(!d||d.busy||!d.menu||minuteLab)return;
- const lab=minuteLab={d,job:null,url:null,choices:[],leave:false};
+ const post=!!d?.post;
+ if(!d||d.busy||minuteLab||(post?!d.post.pane||d.post.play||d.post.printing:!d.menu))return;
+ const lab=minuteLab={d,post,job:null,url:null,choices:[],leave:false};
+ setText('minuteLabName',post?'The Last Post':'The Minute Mail');
+ setText('minuteLabInfo',post?'Save the 90-second film or a photograph. Drop the original on Deckle’s title screen to take control.':
+    'Watch the whole minute as a video. Drop the original MP4 on Deckle’s title screen to enter at this frame.');
  const menu=$('minuteSize');
  menu.replaceChildren();show('minuteSetup',false);show('minutePreview',false);show('minuteWork',false);
  setText('minuteStatus','Checking local film formats…');
@@ -30,7 +34,7 @@ function minuteCodec(){
  const choice=minuteLab.choices[+$('minuteSize').value];if(!choice)return;
  const audio=!!choice.codec.audio;
  $('minuteMusic').disabled=!audio;$('minuteMusic').checked=audio&&!muted;
- setText('minuteStatus',audio?'Keep this tab open while the frames are being drawn. Playback lasts exactly one minute.':
+ setText('minuteStatus',audio?'Keep this tab open while the frames are being drawn. Playback lasts '+(minuteLab.post?'90 seconds.':'exactly one minute.'):
     'This browser exports a silent MP4. Keep the tab open while it renders.');
 }
 function minuteLabBack(){
@@ -46,28 +50,35 @@ function clearMinuteLab(){
  const p=$('minutePreview');
  if(l.url){p.pause();p.removeAttribute('src');p.load();setTimeout(()=>URL.revokeObjectURL(l.url),30000);}
  if(l.d===minuteDesk&&padUI)padFocus($('minuteMovie'));
+ if(l.post&&l.d===companyDesk&&padUI){
+    const button=$('crPage').querySelector('[data-post="movie"]');
+    if(button)padFocus(button);
+ }
 }
 async function minuteMakeFilm(){
  const l=minuteLab;
  if(!l)return;
  if(l.job){l.job.cancel=true;setText('minuteStatus','Stopping the film…');return;}
  if(l.url){
-    const a=document.createElement('a');a.href=l.url;a.download='Deckle-The-Minute-Mail-'+l.d.reel.at+'.mp4';
+    const a=document.createElement('a');a.href=l.url;a.download=l.post?'Deckle-The-Last-Post.mp4':'Deckle-The-Minute-Mail-'+l.d.reel.at+'.mp4';
     document.body.append(a);a.click();a.remove();setText('minuteStatus','Look for '+a.download+' in your downloads.');return;
  }
  const choice=l.choices[+$('minuteSize').value];if(!choice)return;
  const {spec,codec}=choice,audio=$('minuteMusic').checked?codec.audio:null;
- const d=l.d,j=l.job={minute:true,room:d,cancel:false};
+ const d=l.d,j=l.job={post:l.post,minute:!l.post,room:d,cancel:false};
  d.busy=true;show('minuteSetup',false);show('minuteWork',true);
  const meter=$('minuteWork');meter.value=0;
  $('minuteCover').disabled=true;setText('minuteMake','Cancel');
- const progress=(i,n)=>{
+ const progress=(i,n,mix)=>{
     if(j.cancel)return;
-    meter.value=i/n;
-    setText('minuteStatus',!i?'Mixing the score…':i===n?'Sealing the eight decisions…':'Drawing frame '+i+' of '+n+'  ·  '+Math.round(100*i/n)+'%');
+    const bank=l.post&&audio?.101:0;
+    meter.value=mix==null?bank+(1-bank)*i/n:bank*mix;
+    const note=mix==null?'Mixing the score…':'Mixing the score  ·  '+Math.round(mix*100)+'%';
+    setText('minuteStatus',!i?note:i===n?(l.post?'Binding the eight scenes…':'Sealing the eight decisions…'):'Drawing frame '+i+' of '+n+'  ·  '+Math.round(100*i/n)+'%');
  };
  try{
-    const file=await recordMinute(j,spec,{...codec,audio},progress);
+    const render=l.post?recordLastPost:recordMinute;
+    const file=await render(j,spec,{...codec,audio},progress);
     if(j.cancel)return;
     $('minutePreview').src=l.url=URL.createObjectURL(file);
     show('minutePreview',true);setText('minuteMake','Save MP4');
@@ -84,6 +95,10 @@ $('minuteMovie').onclick=()=>minuteLaboratory(minuteDesk);
 $('minuteMake').onclick=minuteMakeFilm;
 $('minuteSize').onchange=minuteCodec;
 $('minuteDismiss').onclick=minuteLabBack;
-$('minuteCover').onclick=()=>{if(minuteLab&&!minuteLab.job){$('minuteLab').close();minutePrint(minuteDesk);}};
+$('minuteCover').onclick=()=>{
+ const l=minuteLab;if(!l||l.job)return;
+ $('minuteLab').close();
+ if(l.post)crewLastSave(l.d);else minutePrint(l.d);
+};
 $('minuteLab').addEventListener('cancel',e=>{e.preventDefault();minuteLabBack();});
 $('minuteLab').addEventListener('close',clearMinuteLab);

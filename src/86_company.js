@@ -15,6 +15,7 @@ function crewMatchQuality(v,level){
  if(shadow.map){shadow.map.dispose();shadow.map=null;}
 }
 function crewStore(d,passive=false){
+ if(d.post)return false;
  if(d.q?.pod)d.q.pod.save=false;
  if(d.q?.port)crewPortSave(d.q);
  if(d.q?.carbon){crewCarbonSave(d.q);saveRun();}
@@ -39,6 +40,7 @@ function openCompany(deep=false,boarding=false){
  return d;
 }
 function leaveCompany(){
+ if(companyDesk?.post)return crewLastLeave(companyDesk);
  if(companyDesk?.q?.carbon){crewCarbonHome(companyDesk);return;}
  const d=companyDesk;
  if(!d||mode!=='company')return;
@@ -167,6 +169,7 @@ function crewReadNext(d,skip=false){
  crewChange(d,'play');
 }
 function crewRest(d=companyDesk,passive=false){
+ if(d?.post)return crewLastPause(d);
  if(!d||d.part!=='play'||!d.q||d.q.outcome)return;
  d.suspended=true;
  if(d.q.port||d.q.carbon||d.q.pod)crewStore(d,passive);
@@ -183,6 +186,7 @@ function crewUnpause(d){
 function crewBackground(){
  const d=companyDesk;
  if(!d)return;
+ if(d.post){crewLastPause(d,true);return;}
  crewDropHands(d);
  if(d.part==='play')crewRest(d,true);
  crewSilence(d);
@@ -193,6 +197,7 @@ function crewRestore(){
  d.dirty=true;
 }
 function crewMenuBack(d=companyDesk){
+ if(d?.post)return crewLastBack(d);
  if(!d)return;
  switch(d.part){
     case 'hub':leaveCompany();return;
@@ -225,6 +230,7 @@ function crewControlStyle(){
  $('company').classList.toggle('crTouch',touchUI&&!padUI);
  $('company').classList.toggle('crPad',padUI);
  if(d.overlay)d.overlay.hand='';
+ if(d.post)crewLastLabels(d);
  if(d.part==='guide')crewChange(d,d.part,'guide-'+d.manual);
 }
 function crewFinish(d){
@@ -282,6 +288,7 @@ function crewFrame(dt){
  if(d.pw!==w||d.ph!==h){d.pw=w;d.ph=h;d.dirty=true;}
  d.age+=dt;
  if(Q.preferred==='auto'&&v.level!==crewQuality())crewMatchQuality(v,crewQuality());
+ if(d.post){crewLastFrame(d,dt,aspect);return;}
  if(part==='play'){
     crewDriveClock(d,q,dt);
     if(q.transfer){crewSoundTransfer(d);return;}

@@ -41,6 +41,7 @@ function crewFX(v,q){
  if(q.stag)crewStagInk(fx,v,q);
  if(q.hart)crewHartInk(fx,v,q);
  if(q.port)crewPostalLight(fx,q);
+ if(v.postmark>0)crewLastLanterns(fx,v,q);
  if(q.port||q.carbon)crewStampInk(fx,v,q);
  if(q.carbon)crewCarbonInk(fx,v,q);
  if(!q.outcome&&(q.kite||q.roster[3].coins||q.roster[0].crumbs))crewKeepsakes(fx,q,v);

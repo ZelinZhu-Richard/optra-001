@@ -10,6 +10,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 | I want to… | Start here |
 | --- | --- |
+| Jump into the trailer | [The Last Post](#the-last-post) · Take control of any of eight scenes |
 | Fly between the two shores | [Starling Sound](#starling-sound) · Nine calls, an eclipse and a ride on Piper |
 | Pilot a biplane | [The Skylark](#the-skylark) · Free flight, four races and three Night Mail jobs |
 | Play with a friend | [The Red Thread](#the-red-thread) · One screen, one or two players |
@@ -44,6 +45,35 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## The Last Post
+
+![Calder faces the Index over Bellwater](last-post.png)
+
+“Is anyone still there?” Tuck sends one question from Mount Quire. Eight couriers carry the answer.
+
+Choose **Play trailer** to watch the 90-second film. **T**, the **Take control** button or **X** on a controller puts you in the scene. Take a moment to read the cue. Nothing advances until you start. Leave the movement controls alone for help steering, or take over the heading yourself.
+
+Open **Chapters** or press **Esc** to switch between **Watch scenes** and **Play challenges**. Choose a full challenge for a shot at gold. The time and postmarks belong to a separate local record. You can play every challenge before you set foot on the island.
+
+| Scene | First courier | Try this with the keyboard |
+| --- | --- | --- |
+| Mount Quire | Tuck | Press **G** to launch. Roll with **Shift** inside 55 m of the brass gate. |
+| Starling Sound | Tavi | Tap **F** at the centre of the blue ring to answer the singer. |
+| The Drowned Press | Sen | Hold **J** to attack and **Z** to pass on impact. Press **R** when the two bonds are loose. |
+| Bellwater | Orris | Hold **J** to shoot four clasps from the saddle. Press **F** to board Octavo. |
+| The Walking Archive | Miri | Counter with **Z** when Orla copies your attack. Jump low sweeps with **Space**. |
+| Needle Point | Vale | Cut the cords with **J**, then use **F** when both threads glow. |
+| Night Mail | Calder | Hold **J** to fire. **F** reflects an incoming shot and **E** uses the pilot's skill. |
+| The Grand Press | Fenna | Fold once with **Space** inside 12 m of the bell. |
+
+**Change a take.** Press **Backspace** or the controller’s **View** button to rewind three seconds. Open the pause menu on touch. Watch a replay, stop it in the middle of a swing and take over again. Replaying a friend’s take leaves your own times intact.
+
+**Send one.** Save a playable PNG from the results page or the pause menu. For a movie, choose **Chapters → Save MP4 or PNG** while watching the film. Local H.264 support is needed for MP4 and AAC for stereo. The picture works without either encoder.
+
+[Download the original Night Mail take](last-take.png) and drop it on Deckle’s title screen, or use **Film studio → Open PNG or MP4**. The game plays the inputs from a gold flight. Watch the first turn, then try your own approach to the owl. Keep the original file when sharing it.
+
+The address suffix `#post` opens the film paused. `#post-1` through `#post-8` jump to individual chapters. Read [how the camera, score and simulation stay together](TECHNICAL.md#the-last-post).
 
 ## Starling Sound
 
@@ -296,7 +326,7 @@ On a controller use **Y** to board or take the shift, **X** to fan a spark, **A*
 
 ![A paper fox carries a glowing letter under the northern lights](minute.jpg)
 
-A fox brings a letter from tomorrow. **Play trailer** gives you a minute to answer. Watch Tuck fly or press **Space**, tap the scene or press **A** as the little plane crosses gold. Once you step in, you have the next shot too.
+A fox brings a letter from tomorrow. **Film studio → The Minute Mail** gives you a minute to answer. Watch Tuck fly or press **Space**, tap the scene or press **A** as the little plane crosses gold. Once you step in, you have the next shot too.
 
 * Press **R** or the controller’s **X** to retry this shot. Eight moves, eight seals. Try crossing the water early. There are three ways to catch that crest.
 * **P** or **Menu** pauses. The arrows move a quarter second, or hold Shift with an arrow to move one tick. **F** or **View** takes you straight into the full activity. Try it by the fox at 17 seconds. Return from practice to the frame you left.

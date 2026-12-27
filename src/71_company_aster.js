@@ -22,6 +22,7 @@ function crewHartCueSound(m,v,q,e,pan,distance,t,lapse){
        bell(e.count===e.rank?416.2:625.61,.064,.941);
        break;
     case 'alight':
+       if(!lapse('alight',.112))return true;
        knock(-.12,1.019,0);knock(.12,.84,.047);
        if(e.wet)crewHiss(m,3908,391,.237,.431,t,0,.47);
        break;

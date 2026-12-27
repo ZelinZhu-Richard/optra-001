@@ -70,7 +70,7 @@ function folioLaunch(alt){
     else openTicket();
  }else if(n===4)loadCard(postcardActs.findIndex(a=>a.id==='sea'));
  else if(n===5){
-    if(alt)openMinute();
+    if(alt)crewLastOpen();
     else {startSound();openRibbon();}
  }else if(n===6)folioRescue(alt);
  else if(n===7)folioFlight(alt);

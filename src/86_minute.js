@@ -106,7 +106,7 @@ function minutePress(){
  }
 }
 
-$('minuteDoor').onclick=()=>openMinute();
+$('minuteDoor').onclick=()=>crewLastOpen();
 $('minutePlay').onclick=$('minuteContinue').onclick=()=>minuteRoll(minuteDesk);
 $('minuteLeave').onclick=$('minuteHome').onclick=leaveMinute;
 $('minuteList').onclick=()=>minuteList(minuteDesk);

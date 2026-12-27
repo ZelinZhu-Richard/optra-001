@@ -65,6 +65,7 @@ function crewKeyDown(e){
  const d=companyDesk;
  if(!d)return;
  const key=e.code;
+ if(d.post&&crewLastKey(d,e))return;
  if(key==='Escape'){
     e.preventDefault();if(!e.repeat)crewMenuBack(d);return;
  }
@@ -132,6 +133,7 @@ function crewKeyUp(e){
 }
 function crewPadFrame(f,dt,first){
  const d=companyDesk;
+ if(d?.post&&crewLastPad(d,f,dt,first))return;
  if(!d||d.part!=='play')return;
  if(f.tap&PAD.menu){crewRest(d);return;}
  if(f.tap&PAD.view){if(d.q?.pod)crewRest(d);else crewCommand(d.q?.port||d.q?.carbon?'atlas':'guide');return;}
@@ -153,7 +155,7 @@ function crewPadFrame(f,dt,first){
  else if(d.q?.plane)d.controls.tap|=taps;
  else if(d.q?.stag&&taps&CREW_KEY.lock&&f.held&PAD.lt)d.controls.tap|=(taps&~(CREW_KEY.lock|CREW_KEY.aim))|CREW_KEY.mount;
  else if(shore&&taps&CREW_KEY.use&&f.held&PAD.lt)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.copy;
- else if((d.q?.port||shore)&&taps&CREW_KEY.use&&!(d.q.port||shore).focus)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.ride;
+ else if(!d.post&&(d.q?.port||shore)&&taps&CREW_KEY.use&&!(d.q.port||shore).focus)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.ride;
  else d.controls.tap|=taps;
 }
 function crewReadInput(d,dt){

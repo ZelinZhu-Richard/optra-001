@@ -117,7 +117,16 @@ function crewContacts(q){
     }
     crewGround(q,o);
  }
- if(!a.foe)crewGround(q,a);
+ if(!a.foe){
+    // Aster stands on the surface. The ordinary swimmer's floor is
+    // lower, so contact separation must not restart a fall every tick.
+    const sailing=a.ground&&a.wet&&q.stag?.on&&a.vy===0;
+    crewGround(q,a);
+    if(sailing&&!a.ground){
+       const sea=crewWaterline(q,a.x,a.z);
+       if(Math.abs(a.y-sea)<=.056){a.ground=true;a.y=sea;a.swim=false;a.wet=true;}
+    }
+ }
 }
 function crewBody(id,x,y,z,yaw,r,height,weight){
  return {x,y,z,yaw,r,height,weight,id,ox:x,oy:y,oz:z,oyaw:yaw,

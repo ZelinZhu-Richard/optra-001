@@ -11,7 +11,7 @@ const foundation=[read('00_util'),read('58_tape'),read('58_folio_motion'),read('
  fn('58_turn_code','function readPressTape'),read('74_folio_paper'),
  fn('86_film_input','async function openDeckleMedia'),read('83_folio')].join('\n');
 const compile=(src,names)=>new Function('"use strict";\n{\n'+src+'\nreturn {'+names.join(',')+'};\n}')();
-const F=compile(foundation+'\nconst moviePrefix=66304+256,filmTapeLimit=66304;',[
+const F=compile(foundation+'\nconst moviePrefix=66304+256,filmTapeLimit=66304,CREW_LAST_BYTES=260418;',[
  'FOLIO_WIDTH','FOLIO_DEPTH','FOLIO_X','FOLIO_Z','FOLIO_LEAVES','FOLIO_TABS','FOLIO_INKS',
  'folioBend','folioAsk','folioStep','folioState','folioModulo','folioInspect','folioLook','folioRestore',
  'folioPacket','folioDecode','folioReadLink','folioStory','cardLinkCode','cardCrc','readPaperPng',
@@ -130,7 +130,7 @@ function routeDesk({lit=false,ready=false,night=false,sky=false,rider=false,tide
        crewOpenThread=d=>note('rescue',!!d.threadJournal),crewThreadCommand=(d,key,n)=>note(key,n),
        firstTicket=n=>n,openTicket=(n=0,how='ride')=>note('ticket',how,n),
        postcardActs=[{id:'land'},{id:'sea'}],loadCard=i=>note('card',i),
-       startSound=()=>{},openRibbon=()=>note('fly'),openMinute=()=>note('trailer'),
+       startSound=()=>{},openRibbon=()=>note('fly'),openMinute=()=>note('minute'),crewLastOpen=()=>note('last post'),
        inviteDive=()=>note('under'),useRailTicket=id=>note(id),resume=()=>note('resume'),
        mapGoal=id=>({title:id}),resetGuidance=()=>{},say=()=>{},
        ticketDesk=null,isAdventure=()=>true,yesterdayLoose=()=>false,squallRun=null,
@@ -166,7 +166,7 @@ test('Sixteen title destinations match the labels, including the reversed ocean 
  assert.deepEqual(lit(4,false),lit(0,false));
  assert.deepEqual(lit(4,true),['Postcards',['card',1]]);
  assert.deepEqual(fresh(5,false),['Fly the ribbon',['fly']]);
- assert.deepEqual(fresh(5,true),['Play trailer',['trailer']]);
+ assert.deepEqual(fresh(5,true),['Play trailer',['last post']]);
  assert.deepEqual(fresh(7,false),['Fly the Sound',['company','island'],['air',false,true]]);
  assert.deepEqual(fresh(7,true),['Visit the Hangar',['company','island'],['air',false,true],['hangar']]);
  assert.deepEqual(fresh(6,false),['Play with an ally',['company','island'],['rescue',false]]);

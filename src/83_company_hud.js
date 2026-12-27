@@ -359,5 +359,6 @@ function crewHUD(d,q,dt,aspect){
  const ui={c,w:width,h:height,scale:S,aspect,compact:width<711||height<473,portrait:aspect<.881,
     touch:touchUI&&!padUI,x:width/2,y:height/2,cut,time:q.real/120};
  crewFloaters(d,q,ui);
- crewDrawHUD(d,q,ui);
+ if(d.post)crewLastHUD(d,q,ui);
+ else crewDrawHUD(d,q,ui);
 }

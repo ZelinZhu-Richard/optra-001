@@ -22,6 +22,28 @@ On a slow display, [Auto graphics](src/88_quality.js) can check [GPU and CPU tim
 
 [The battle queue](src/47_company_intent.js) ties a buffered special move to the serial number of the current basic attack. A long recovery can outlast a normal tap. A new command replaces the buffered one. Switching, staggering or dodging breaks the link, so the incoming character cannot inherit a surprise attack.
 
+## The Last Post
+
+The trailer runs the game. The camera has 90 seconds to tell a story. A player taking over that same scene may need much longer. Two clocks make that possible.
+
+| Part | How it works |
+| --- | --- |
+| [Actors](src/49_company_last.js) | Eight couriers use the same input commands, terrain, bosses, skills and step functions as the expedition. The opening borrows the shape of Mount Quire. A separate flight log and weather sample keep the shoot independent of the current save. |
+| [Editing table](src/49_company_projection.js) | There are 10,800 ticks of film. Each cut has a monotone list of pairs giving screen time and the corresponding input tick. Slower sections stretch the instant of contact. The simulation still runs in 1/120 s steps. Rewinding recreates only the selected scene. |
+| [Camera](src/74_company_last.js) | Each shot has a subject and a path. Projecting the extents of the subjects onto the camera’s right and up vectors gives a minimum distance for the lens. A narrow viewport moves the camera back before the shot. The cockpit uses the plane’s roll and pitch instead. |
+| [Taking control](src/86_company_post.js) | A player can inherit a jump or an attack in progress. Only the queued commands are cleared. When a decision is already over the handoff returns to the last opportunity, with a cue on screen. Rewinding a challenge replays a copy of the previous inputs up to the new branch point. |
+| [Playable prints](src/49_company_negative.js) | A still in a screening needs 18 bytes. A performance adds runs of controls with signed axes, camera angles, held buttons, fresh presses and steering options. A press or reset is exactly one tick. The reader checks lengths, masks, time limits and a CRC. The game calculates the outcome again. A shared take cannot award a medal. |
+
+### A projection with its own score
+
+[The score](src/71_company_last_score.js) has a half-second pulse. Individual entrances line up with the cuts and the final bell. [The instruments](src/71_company_last.js) use partials, envelopes, tuned noise and a changing vibrato. The action has its own gain control. On a busy deck, impacts can sit behind the strings without changing what a player hears during a fight.
+
+For a print, each 120 Hz tick corresponds to 400 samples at 48 kHz. The mixer renders 7.5 seconds at a time with extra sound on both sides. It starts the next graph early enough to include ringing bells, the engine and reflections, then blends the common samples. This keeps the number of live audio nodes bounded. A stereo master measures and limits both channels together.
+
+[Recording](src/86_company_post_movie.js) advances by four ticks at 30 fps or five at 24 fps. The encoder receives the frame with its intended timestamp. The renderer can take longer than the shot without changing playback speed. The eight chapter boundaries start key frames. A small MP4 UUID box before the movie header gives the title screen the selected moment without decoding the video. On cancellation the paused game gets its view back.
+
+[Tests and a hands-on check](TESTING.md#the-last-post) · [Downloadable take](last-take.png)
+
 ## Starling Sound
 
 **A journey across three coordinate systems.** [The flight solver](src/49_company_sound.js) uses the same 120 Hz clock at both shores and over 1,492 metres of open water. Going east always increases X. A runway light starts a transition. A separate [stage controller](src/86_company_sound.js) parks the departing simulation, frees its drawing resources, and starts the next field with the same pilot, speed, roll phase, airflow and party hand. Turning around restores the parked shore. The [arrival controller](src/86_company_sound.js) checks the island save again at landfall. A dive, mounted journey or other occupied save goes through the usual resume path.

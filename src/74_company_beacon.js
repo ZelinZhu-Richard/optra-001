@@ -50,7 +50,7 @@ function crewShowBeacon(v,q){
  bell.rotation.y=-Math.atan2(a.z-g.z,a.x-g.x);
 }
 function crewSignalCloud(v,q){
- const opacity=crewSoundCloud(q);
+ const opacity=v.postCloud??crewSoundCloud(q);
  if(!opacity){
     if(v.soundCloud)v.soundCloud.visible=false;
     return;

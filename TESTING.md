@@ -18,9 +18,9 @@ The last command exits successfully if the rebuilt game and the published file a
 | --- | --- |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
 | `node --test test/swoop.mjs test/canopy.mjs test/vortex.mjs` | Exercises dive and release, persistence, pins, seam bounds, wet wings, opposed jets and the moving wake. |
+| `npm run test:post` | Plays all eight film challenges and verifies handoffs, cameras, score and movie timing. |
 | `npm run test:sound` | Flies the sea passage both ways, changes pilots and checks the camera against the live skeleton. |
 | `npm run test:folio` | Checks page motion, redirects, print data, save isolation and all eight miniature scenes on a real terrain grid. |
-
 | `npm run test:crew` | Verifies melee contacts, projectile guard timing, poses, switching, all lesson goals and story clears. Runs a further 365 seeded fights. |
 | `npm run test:ticket` | Compares contact against the full island, visits every master frame in shuffled order and solves missed attacks on 104 branches. Checks exact reloads and malformed data. |
 | `npm run test:lantern` | Tests couplings, contact triangles, 749 boarding positions, rescues, the fan, charge windows, ticket rejection and exact reloads. Rides a complete lap on each of 365 forecasts and walks all nine roofs. |
@@ -76,6 +76,18 @@ Run `node --test test/quality.mjs test/sightlines.mjs test/crew-clock.mjs`.
 * Simulate absent, late and invalid GPU samples. Check recovery under load and guard against repeated changes in resolution.
 
 In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf Beach view fell from about 922,000 submitted triangles in 3.3.0 to 682,000 in 3.3.1, including shadows. The display stayed near 4 fps during that comparison. These figures describe the measured scene and browser. Check frame delivery on the target device separately.
+
+## The Last Post
+
+Run `npm run test:post`. The [input tests](test/crew-last.mjs) use real control streams, including a fresh gold run in every scene, a compressed trip through a PNG, alternate endings, damaged data and isolated progress. [Camera tests](test/crew-last-camera.mjs) check the projection of the subjects, the cockpit insert, painted vertices, capacity and teardown. [Audio and movie tests](test/crew-last-score.mjs) check note scheduling, the final bell, overlapping mix windows and the exact frame and sample counts.
+
+1. Choose **Play trailer** and press **T** during a move. Hold still on the cue. The game should wait for your first input. Press **Backspace** after a few seconds, change direction and finish the challenge.
+2. In **Chapters**, try **Watch scenes** and **Play challenges** on the same chapter. The first resumes the original cut. The second starts a fresh challenge with the first move still available.
+3. Download the original [Night Mail take](last-take.png). Drop it at the title and take over before the Index falls. Replay your branch. Your adventure and personal bests should be unchanged.
+4. In **Watch scenes**, choose a film frame. Open **Chapters → Save MP4 or PNG**. Try cancelling an export before finishing one. Reopen the completed movie from the title. The frozen shot should match your selection.
+5. Open **Film studio → The Minute Mail** and play the original one-minute film. Reopen the Atlas, visit Ribbon and choose **Play trailer**. The 90-second film has its own export settings and progress.
+
+For 4.0 the in-app browser exercise completed all eight scenes with keyboard events, simulated touch pointers and simulated controller frames. The test exported a 90-second 720p stereo MP4, decoded it, read it back at the selected tick and resumed control on the water. The saved game check saw only the film’s independent postmark key. Physical controllers, mobile hardware and other browser encoders still need device testing.
 
 ## Starling Sound
 

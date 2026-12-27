@@ -12,6 +12,7 @@ function crewSilence(d){
  const audio=d?.audio;
  if(!audio||!AC)return;
  if(audio.engine)crewStopEngine(audio,AC.currentTime);
+ if(audio.foley?.engine)crewStopEngine(audio.foley,AC.currentTime);
  audio.bus.gain.setTargetAtTime(0,AC.currentTime,.023);
  d.audio=null;
 }

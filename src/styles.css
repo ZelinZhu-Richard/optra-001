@@ -5031,3 +5031,163 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  #company .crCrossing .crAirGoals{font-size:12px;row-gap:1px}
  #company .crCrossing .crChoir{margin-block:4px;padding-block:4px}
 }
+
+/* The Last Post */
+#company.crPost{--postX:max(17px,min(3.12vw,68px),env(safe-area-inset-left));--postY:max(12px,min(2.85vh,29px),env(safe-area-inset-top))}
+.crPost #crShade,.crPost #crHelp,.crPost #crMap{display:none!important}
+#postDeck,#postGlass,#postFilm{position:absolute;inset:0;width:100%;height:100%}
+#postDeck{pointer-events:none;z-index:3}
+#postGlass{pointer-events:auto;touch-action:manipulation}
+#postDeck button,#company .postPaper button{display:inline-flex;align-items:center;justify-content:center;color:#fff6df;font:700 14px/1.18 var(--sans);text-shadow:0 1px 6px #04142a82}
+#postGlass header,#postGlass footer{position:absolute;left:var(--postX);right:var(--postX);transition:opacity .4s}
+#postGlass header,#postTransport{display:flex;align-items:center;gap:9px}
+#postGlass header{top:var(--postY)}
+#postGlass footer{bottom:max(15px,2.91vh,env(safe-area-inset-bottom))}
+#postGlass.postHide header,#postGlass.postHide footer{opacity:0;pointer-events:none}
+#postGlass.postHide:focus-within header,#postGlass.postHide:focus-within footer{opacity:1;pointer-events:auto}
+#postGlass button{height:42px;min-width:42px;transition:.22s background-color;border-radius:50%}
+#postGlass button svg{height:20px;width:20px;filter:drop-shadow(0 1px 4px #06173455)}
+#postGlass button:hover{background:#0c1b35ab}
+#postGlass #postExit{gap:7px;padding-right:10px;border-radius:8px;font:600 18px var(--serif)}
+#postExit svg{transform:rotate(180deg)}
+#postHead{display:flex;align-items:center;margin-right:auto;gap:17px;padding-left:16px;border-left:1px solid #ffe4ac6b;font-size:14px;text-shadow:0 1px 3px #051626}
+#postHead i{color:#ffe29f;font:700 11px var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.14em}
+#postHead b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#postGlass #postSign,#postGlass.postHide:not(:focus-within) #postSign{margin-left:auto;display:flex;visibility:visible;align-items:center;gap:10px;background:#ffe1a1;color:#20243a;padding:0 18px 0 14px;border-radius:5px;box-shadow:0 6px 27px #02132652,inset 0 0 0 1px #fffaca6e;text-shadow:none;font-size:15px}
+#postGlass #postSign kbd{background:#ffefc8;border:1px solid #8967248a;border-radius:4px;line-height:20px;font:700 12px var(--sans);padding:3px 6px}
+#postGlass #postSign svg{filter:none}
+#postGlass #postSign:hover{background:#fff2cc}
+#postRail{position:relative;display:flex;align-items:center;width:100%;height:26px;--position:0%}
+#postRail div,#postRail i{position:absolute;left:0;height:3px;right:0}
+#postRail div{background:#fffcf151}
+#postRail i{right:calc(100% - var(--position));background:#ffda82}
+#postRail i::after{content:'';position:absolute;width:10px;height:10px;top:50%;left:100%;transform:translate(-50%,-50%) rotate(45deg);background:#ffeab9;box-shadow:0 0 8px #815324}
+#postRail b{position:absolute;height:9px;top:-3px;width:2px;z-index:1;background:#fff1cead}
+#postRail input{flex:1;width:100%;height:31px;opacity:0;cursor:ew-resize;margin:0;touch-action:none}
+#postRail:focus-within div{outline:2px solid #ffeba7;outline-offset:4px}
+#postTime{font:700 12px var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.036em;white-space:nowrap;margin-left:7px}
+#postTransport button:first-child{border:1px solid #ffebc192;background:#1123394a}
+#postPrev svg{transform:rotate(180deg)}
+#postDeck #postTask{position:absolute;pointer-events:auto;left:50%;transform:translateX(-50%);top:max(env(safe-area-inset-top),15px);display:flex;flex-flow:column;align-items:center;gap:3px;padding:9px 26px;text-align:center;max-width:min(56%,460px);width:max-content;min-width:215px;background:linear-gradient(90deg,#10223a00,#10213acc 14%,#10213acc 86%,#10223a00);color:#ffedd0;font:500 13px/1.25 var(--sans);text-shadow:0 1px 3px #061730;transition:background-color .33s}
+#postTask i{font:700 10px var(--sans);color:#ffd07e;text-transform:uppercase;letter-spacing:.159em;font-variant-numeric:tabular-nums}
+#postTask strong{font:700 16px/1.13 var(--sans)}
+#postDeck #postTask.postWait{top:25%;background:#0e2035eb;border:1px solid #ffdf966e;border-radius:6px;box-shadow:0 16px 40px #0d18273b;padding:16px 29px 20px;gap:7px;max-width:min(80%,460px)}
+#postTask.postWait strong{font:600 clamp(24px,3.25vw,38px)/1.14 var(--serif);color:#fff7df}
+#company.crPost #crPage{display:grid;grid-template-columns:minmax(0,1fr);align-items:safe center;justify-items:start;background:linear-gradient(90deg,#061325d4 0,#091c338c 39%,transparent 85%);padding:var(--postY) var(--postX);overflow-y:auto;touch-action:pan-y;scrollbar-width:thin}
+.postPaper{display:flex;flex-direction:column;width:min(459px,100%);min-height:0;gap:12px;text-shadow:none;color:#fff4d5;background:linear-gradient(112deg,#10293afb,#0c1e31f5 51%,#0c2133f0);border:1px solid #efcf9485;border-radius:8px;padding:clamp(20px,3.6vw,37px);box-shadow:0 24px 68px #07132975;position:relative}
+.postPaper.postBook{width:min(554px,100%)}
+.postCrest{display:flex;gap:12px;align-items:center;color:#ffdb8b;font:700 11px/1.24 var(--sans);text-transform:uppercase;letter-spacing:.151em;margin:0}
+.postCrest svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}
+.postPaper h2{font:600 clamp(34px,3.9vw,54px)/.986 var(--serif);letter-spacing:-.025em;color:#fff4d9;margin:0}
+.postPaper p{font:500 15px/1.45 var(--sans);color:#f2ece0;margin:0;max-width:39ch}
+.postPaper .postDetail{display:block;color:#ffdb92;font:700 13px/1.43 var(--sans);font-variant-numeric:tabular-nums}
+.postPaper .postDetail:empty,.postOutput:empty{display:none}
+.postButtons,.postCuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#company .postPaper :is(.postButtons,.postCuts) button{background:#d6d4bd0b;border:1px solid #d5e1e039;padding:11px 9px;min-height:43px;border-radius:5px}
+#company .postPaper .postButtons button.postMain{background:#ffdc8f;color:#142338;font-size:16px;grid-column:1/-1;text-shadow:none;min-height:48px}
+#company .postPaper .postButtons button:last-child:nth-child(even){grid-column:1/-1}
+#company .postPaper button.postCut{display:grid;grid-template-columns:auto 1fr auto;gap:9px;text-align:left;align-items:center;min-height:59px}
+#company .postPaper .postCut i{font:600 18px var(--serif);color:#ffd488}
+#company .postCut strong,#company .postCut small{display:block}
+#company .postCut strong{font:700 14px/1.23 var(--sans)}
+#company .postCut small{font:500 12px/1.21 var(--sans);color:#bbd0d3;margin-top:3px}
+#company .postCut b{font:500 11px var(--sans);color:#b0c9d4}
+#company .postCut .stamp1{color:#cee9f4}
+#company .postCut .stamp2{color:#ffd573}
+#company .postPaper .postCut svg{width:17px;height:17px}
+#company .postPaper button.postNow{border-color:#ffe193bd;background:#edc87411}
+#company .postPaper button:hover{color:#fff0b6;border-color:#f8db9b9e;background:#ffe5aa19}
+#company .postPaper button.postMain:hover{background:#ffebbd}
+.postEnds{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+#company .postEnds button{font-size:13px;color:#ccdbde;gap:7px;min-height:33px}
+#company .postEnds button svg{height:16px;width:16px}
+#company .postEnds button:last-child{margin-left:auto}
+.postOutput{font-size:13px;color:#b7e9df}
+@media(max-height:760px){
+ .postPaper{gap:8px;padding:19px 22px}
+ .postPaper h2{font-size:38px}
+ #company .postPaper button.postCut{min-height:48px;padding:7px 10px}
+}
+@media(max-width:718px),(max-height:486px){
+ #company.crPost{--postX:max(11px,env(safe-area-inset-left));--postY:max(9px,env(safe-area-inset-top))}
+ #postHead{border:0;margin:0 auto 0 0;padding:0;gap:8px}
+ #postHead b{font-size:12px}
+ #postHead i{display:none}
+ #postExit span{display:none}
+ #postGlass #postExit{padding:0}
+ #postGlass header,#postTransport{gap:2px}
+ #postGlass footer{bottom:max(9px,env(safe-area-inset-bottom))}
+ #postGlass button{height:38px;min-width:36px}
+ #postGlass #postSign{padding:0 11px;font-size:14px;gap:7px}
+ #postGlass #postSign svg{width:18px;height:18px}
+ #postTime{margin-left:6px;font-size:11px}
+ #postDeck #postTask{top:7px;gap:0;padding:5px 14px;max-width:56%}
+ #postTask i{font-size:9px}
+ #postTask strong{font-size:13px}
+ #postTask span{font-size:11px}
+ #postDeck #postTask.postWait{padding:12px 16px;gap:4px}
+ #company.crPost #crPage{justify-items:center}
+ .postPaper{gap:10px;padding:17px 14px}
+ .postPaper h2{font-size:36px}
+ .postPaper p{font-size:14px}
+ .postButtons,.postCuts{gap:6px}
+ #company .postPaper :is(.postButtons,.postCuts) button{padding:9px 6px;font-size:12px;gap:5px}
+ #company .postPaper button.postCut{min-height:57px}
+ #company .postPaper button.postCut i{font-size:14px}
+ #company .postCut strong{font-size:12px}
+ #company .postCut small{font-size:10px}
+ #company .postCut b{font-size:9px}
+}
+@media(max-width:495px){
+ #postDeck #postTask{top:17%;padding:8px 18px;max-width:79%}
+ #company .postPaper button.postCut{grid-template-columns:1fr auto}
+ #company .postPaper button.postCut i{display:none}
+ #company .postPaper :is(.postButtons,.postCuts) svg{width:16px;height:16px}
+}
+@media(max-width:369px){
+ #postTime{display:none}
+ #company .postPaper .postButtons button svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){#postGlass header,#postGlass footer{transition:none}}
+
+#company.crPost #crPrompt,#company.crPost #crActions [data-move=ride],#company.crPost #crActions [data-move=mount]{display:none!important}
+#company.crPost:is([data-play="0"],[data-play="1"],[data-play="7"]) :is(#crSquad,#crSub){display:none!important}
+#company.crPost:is([data-play="0"],[data-play="1"],[data-play="7"]) #crActions button{display:none!important}
+#company.crPost[data-play="0"]:not(.crFlying) #crActions [data-move=fly]:not([hidden]),
+#company.crPost[data-play="0"].crFlying #crActions [data-move=evade]:not([hidden]),
+#company.crPost[data-play="1"] #crActions [data-move=use]:not([hidden]),
+#company.crPost[data-play="7"] #crActions [data-move=jump]:not([hidden]){
+ display:grid!important;place-items:center;position:fixed;inset:auto max(22px,env(safe-area-inset-right)) max(47px,env(safe-area-inset-bottom)) auto;
+ min-width:67px;width:clamp(64px,11vh,86px);height:clamp(64px,11vh,86px);pointer-events:auto;border-radius:50%}
+#company.crPost:is([data-play="0"],[data-play="1"],[data-play="7"]) #crActions button small{display:block;bottom:-21px;font-size:13px;white-space:nowrap}
+#company.crPost[data-play="3"] #crActions button:is([data-move=skill],[data-move=burst],[data-move=chorus]){display:none!important}
+#postDeck #postTask:not(.postWait){background:linear-gradient(90deg,#10223a00,#10213aea 10%,#10213aea 90%,#10223a00);padding-bottom:17px;min-width:min(88vw,278px)}
+#postTask::after{content:'';height:4px;position:absolute;bottom:7px;left:16%;right:16%;background:linear-gradient(90deg,#ffce77 var(--gauge),#889daf7a var(--gauge));border-radius:2px}
+#postTask.postBright::after{background:linear-gradient(90deg,#77f5d9 var(--gauge),#8bc4b77a var(--gauge))}
+#postTask.postWait::after{display:none}
+@media(max-width:495px){
+ #postDeck #postTask:not(.postWait){top:max(13px,env(safe-area-inset-top));min-width:0;width:70%;padding:6px 21px 17px}
+ #postTask:not(.postWait) span{line-height:1.31}
+ #postDeck #postTask.postWait{top:27%;max-width:70%}
+}
+@media(max-height:450px){
+ #postDeck #postTask.postWait{top:13%;padding:7px 14px}
+ #postDeck #postTask:not(.postWait){top:5px;font-size:12px;padding-bottom:14px;min-width:197px}
+ #postTask i{font-size:8px}
+}
+
+.postModes{display:flex;gap:2px;padding:3px;border-radius:7px;background:#061525a8}
+#company .postPaper .postModes button{flex:1;min-height:39px;font-size:14px;border-radius:5px;gap:9px;color:#cad5d3}
+#company .postPaper .postModes button[aria-pressed=true]{color:#ffdc8c;background:#274657;box-shadow:inset 0 0 0 1px #9eafad45}
+#company .postPaper .postModes svg{width:17px;height:17px}
+#company .postPaper .postCut strong svg{display:inline-block;width:14px;height:14px;vertical-align:-2px;color:#d7e4eb;margin-left:3px}
+#company .postPaper .postCut.rank2 strong svg{color:#ffda76}
+#company .postPaper .postCut b:empty{display:none}
+@media(max-width:467px),(max-height:453px){
+ #company .postPaper .postModes button{font-size:12px;min-height:36px;gap:6px}
+ #company .postPaper .postModes svg{width:15px;height:15px}
+}
+@media(max-width:351px){
+ #company .postPaper .postModes svg{display:none}
+ #company .postPaper .postModes button{padding:0 4px}
+}

@@ -73,7 +73,7 @@
       <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
       <button class="secondary" id="folioDoor" title="Open the pop-up book and choose your destination"><svg><use href="#iFolio"/></svg><b>World atlas</b></button>
       <button class="secondary" id="companyDoor" title="Cross to Bellwater with eight couriers and thirty-two weapons"><svg><use href="#iCompany"/></svg><b>The Drowned Press</b><small>RPG</small></button>
-      <button class="secondary" id="minuteDoor" title="The Minute Mail · Watch or take over in eight scenes"><svg><use href="#iPlay"/></svg><b>Play trailer</b><small>1 MIN</small></button>
+      <button class="secondary" id="minuteDoor" title="The Last Post · Watch or take control of eight couriers"><svg><use href="#iPlay"/></svg><b>Play trailer</b><small>90 S</small></button>
       <button class="secondary" id="turnDoor" title="A one-minute flight over both sides of the world"><svg><use href="#iLoop"/></svg>The Endless Letter</button>
       <button class="secondary" id="matinee" title="The Lantern Line, The Minute Mail and The Threadstorm"><svg><use href="#iCinema"/></svg>Film studio</button>
       <button class="secondary" id="openCards" title="Play, rewind and take over five short flights"><svg><use href="#iCard"/></svg>Postcards</button>
@@ -171,6 +171,29 @@
     <button id="crMap" aria-label="Bellwater atlas" title="Atlas (M)"><svg viewBox="0 0 24 24"><path d="m2 5 6-3 8 3 6-3v17l-6 3-8-3-6 3ZM8 2v17m8-14v17"/></svg><kbd>M</kbd></button>
     <button id="crHelp" aria-label="Combat guide" title="Combat guide (H)"><svg><use href="#iBook"/></svg></button>
     <div id="crPrompt" role="status"></div>
+  </div>
+  <div id="postDeck" hidden>
+    <canvas id="postFilm" aria-hidden="true"></canvas>
+    <div id="postGlass">
+      <header>
+        <button id="postExit" aria-label="Return to title" title="Return to title"><svg class="flip"><use href="#iNext"/></svg><span>Deckle</span></button>
+        <div id="postHead"><i></i><b></b></div>
+        <button id="postRate" aria-label="Playback speed" title="Playback speed">1×</button>
+        <button id="postMute" aria-label="Mute sound" title="Sound (M)"><svg><use href="#iSound"/></svg></button>
+        <button id="postShelf" aria-label="Chapters" title="Chapters (Esc)"><svg><use href="#iFolio"/></svg></button>
+      </header>
+      <footer>
+        <div id="postRail"><div></div><i></i><input type="range" min="0" max="10800" step="1" value="0" id="postSeek" aria-label="Film position"></div>
+        <div id="postTransport">
+          <button id="postToggle" aria-label="Pause" title="Pause or resume (Space)"><svg><use href="#iHold"/></svg></button>
+          <button id="postPrev" aria-label="Previous scene" title="Previous scene"><svg class="flip"><use href="#iSkip"/></svg></button>
+          <button id="postNext" aria-label="Next scene" title="Next scene"><svg><use href="#iSkip"/></svg></button>
+          <time id="postTime">0:00 / 1:30</time>
+          <button id="postSign"><kbd>T</kbd><span>Take control</span><svg><use href="#iPlane"/></svg></button>
+        </div>
+      </footer>
+    </div>
+    <button id="postTask" title="Challenge controls"><i></i><strong></strong><span></span></button>
   </div>
   <div id="crPage" hidden></div>
   <div id="crLive" role="status" aria-live="polite" class="crHidden"></div>
@@ -321,9 +344,9 @@
   </div>
 </section>
 <dialog id="minuteLab" class="sheet" aria-labelledby="minuteLabTitle">
-  <div class="row spread"><b class="cap">The Minute Mail</b><button id="minuteDismiss" aria-label="Close film export" class="round"><svg><use href="#iX"/></svg></button></div>
+  <div class="row spread"><b class="cap" id="minuteLabName">The Minute Mail</b><button id="minuteDismiss" aria-label="Close film export" class="round"><svg><use href="#iX"/></svg></button></div>
   <h2 id="minuteLabTitle">A film you can play</h2>
-  <p>Watch the whole minute as a video. Drop the original MP4 on Deckle’s title screen to enter at this frame.</p>
+  <p id="minuteLabInfo">Watch the whole minute as a video. Drop the original MP4 on Deckle’s title screen to enter at this frame.</p>
   <video id="minutePreview" hidden controls playsinline></video>
   <div class="row" id="minuteSetup">
     <label>Film size <select id="minuteSize"></select></label>

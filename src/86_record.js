@@ -26,7 +26,7 @@ async function filmOptions(size){
 }
 function checkPrint(job){
  if(job.error)throw job.error;
- const left=job.minute?minuteDesk!==job.room||mode!=='minute':job.card?cardDesk.reel!==job.room||mode!=='postcard':job.turn?ribbonRide!==job.room||mode!=='loop':filmRoom!==job.room||mode!=='cinema';
+ const left=job.post?companyDesk!==job.room||!companyDesk?.post||mode!=='company':job.minute?minuteDesk!==job.room||mode!=='minute':job.card?cardDesk.reel!==job.room||mode!=='postcard':job.turn?ribbonRide!==job.room||mode!=='loop':filmRoom!==job.room||mode!=='cinema';
  if(job.cancel||noPicture||left)throw Error('Print cancelled');
 }
 function printBreath(job){
