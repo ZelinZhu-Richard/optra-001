@@ -15,18 +15,34 @@ function crewHands(q,input){
 }
 function crewBuffer(q){
  const c=q.controls,Q=q.queue;
- for(let i=Q.length-1;i>=0;i--)if(Q[i].expires<=q.t)Q.splice(i,1);
+ const a=crewLead(q),u=a.action,k=CREW_KEY;
+ for(let i=Q.length-1;i>=0;i--){
+    const v=Q[i];
+    if(v.expires<=q.t||v.after&&(u?.num!==v.after||a.stun))Q.splice(i,1);
+ }
  if(!c.tap)return;
  const b=c.tap;
+ // Let one follow-up wait for the end of a normal attack. Long
+ // finishers can outlast the ordinary buffer. Remember the exact move
+ // so a dodge, stagger or change of hands can't inherit its command.
+ const special=k.skill|k.heavy|k.burst|k.chorus;
+ const follow=b&special&&u&&!a.stun&&(CREW_NAMES.includes(u.key)||u.key==='air')&&
+    !(b&(0xf00|k.next|k.prev|k.handoff|k.evade))&&!Q.some(v=>v.tag||v.key===k.handoff);
+ const remain=follow?crewFormOf(a).open-u.age:0;
+ if(remain>0)for(let i=Q.length-1;i>=0;i--)if(Q[i].after)Q.splice(i,1);
  for(let n=1;n<=CREW_KEY.handoff;n*=2)if(n&b){
     const tag=(n&0xf00)||n===CREW_KEY.next||n===CREW_KEY.prev;
     for(let i=Q.length-1;i>=0;i--)if(Q[i].key===n||tag&&Q[i].tag)Q.splice(i,1);
-    Q.push({key:n,tag:!!tag,at:q.t,expires:q.t+(tag?28:n===CREW_KEY.evade?18:n===CREW_KEY.cut?24:29)});
+    const v={key:n,tag:!!tag,at:q.t,expires:q.t+(tag?28:n===k.evade?18:n===k.cut?24:29)};
+    if(remain>0&&n&special){
+       v.after=u.num;v.expires=q.t+remain+1;
+    }
+    Q.push(v);
  }
  c.tap=0;
 }
 function crewConsume(q,key){
- const i=q.queue.findIndex(b=>b.key===key);
+ const i=q.queue.findIndex(b=>b.key===key&&(!b.after||b.after===crewLead(q).action?.num));
  if(i>=0)q.queue.splice(i,1);
  return i>=0;
 }

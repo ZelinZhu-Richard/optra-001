@@ -255,10 +255,17 @@ new ResizeObserver(()=>{
   Q.samples=[];Q.skip=9;Q.overload=Q.slow=Q.headroom=0;
   fit();
 }).observe($('view'));fit();
+let costMeter,frameCostMS=16.67;
+canvas.addEventListener('webglcontextlost',()=>{costMeter=undefined;});
 function keepQuick(ms){
-  if(qualityTick(Q,ms))fit();
+  if(costMeter===undefined&&ms>40&&Q.preferred==='auto')costMeter=frameCostMeter(renderer.getContext());
+  const subject=mode==='company'?companyDesk?.q?.field?.key||'company':mode;
+  const spare=Q.preferred==='auto'&&costMeter?.read(subject,ms);
+  if(qualityTick(Q,ms,spare))fit();
+  return !!(Q.preferred==='auto'&&costMeter?.begin());
 }
 function chooseClarity(preference){
+  costMeter?.clear();
   Object.assign(Q,qualityState(TOUCHY,devicePixelRatio||1,preference));
   store.set('deckle-quality',Q.preferred);
   fit();
@@ -303,10 +310,18 @@ function frame(now) {
   readController(now);
   const sample=samplePaint(pace,now,mode,CALM,mode==='title'&&($('files').open||$('info').open));
   if(!sample)return;
-  if(mode==='play'||mode==='duel'||mode==='company'&&(companyDesk?.part==='play'||companyDesk?.part==='intro'||companyDesk?.part==='mail'&&!CALM)||ticketDesk?.playing||minuteDesk?.playing||yesterdayDesk?.part==='walk'||ribbonRide?.part==='fly'||diving?.part==='helm'||squallRun?.part==='chase'||mode==='cinema'&&filmRoom?.play||mode==='ferry'&&!voyage?.paused||mode==='postcard'&&cardDesk.running)keepQuick(sample.ms);
-  tickFrame(sample.dt);
+  const timed=(mode==='play'||mode==='duel'||mode==='company'&&(companyDesk?.part==='play'||companyDesk?.part==='intro'||companyDesk?.part==='mail'&&!CALM)||ticketDesk?.playing||minuteDesk?.playing||yesterdayDesk?.part==='walk'||ribbonRide?.part==='fly'||diving?.part==='helm'||squallRun?.part==='chase'||mode==='cinema'&&filmRoom?.play||mode==='ferry'&&!voyage?.paused||mode==='postcard'&&cardDesk.running)&&keepQuick(sample.ms);
+  if(timed){try{tickFrame(sample.dt);}finally{costMeter?.end();}}
+  else tickFrame(sample.dt);
   if(printedCover)liftFirstSheet();
-  if (DEV && frameNo % 15 === 0) $('fps').textContent = `${(1000 / Q.ms).toFixed(0)} fps  x${Q.ratio.toFixed(2)}  ${renderer.info.render.calls} calls  ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris`;
+  if(DEV&&sample.ms>0){
+     frameCostMS+=.15*(sample.ms-frameCostMS);
+     if(frameNo%15===0||sample.ms>80){
+        const meter=costMeter?.gpu?'  GPU '+costMeter.gpu.toFixed(1)+' ms':'';
+        $('fps').textContent=(1000/frameCostMS).toFixed(0)+' fps  x'+Q.ratio.toFixed(2)+meter+
+           '  '+renderer.info.render.calls+' calls  '+(renderer.info.render.triangles/1000).toFixed(0)+'k tris';
+     }
+  }
 }
 haltStep=()=>mode!=='play';
 let inkT=0;

@@ -27,7 +27,7 @@ const CREW_LESSONS=[
    ['links',2,'Timed switch','Switch on impact twice. Each bright portrait offers a partner for a stronger strike.'],
    ['chorus',1,'Four Signatures','Call the whole party with the seal. In practice it starts full. In the story, land every colour and build the seal with reactions.']
  ],[
-   ['punch',6,'Land six punches','As Calder, close the gap and hold Attack. Watch the six bars under your portrait fill.'],
+   ['punch',6,'Land six punches','As Calder, close the gap and hold Attack. Watch the six Heat bars above your health fill.'],
    ['pressure',1,'Vent all six bars','At six bars, stand beside a post and use Skill or release Heavy. The steam must hit.'],
    ['ignite',1,'Double ignition','After a hit, hand off to Tuck before the rim fades. His incoming strike must land.']
  ],[

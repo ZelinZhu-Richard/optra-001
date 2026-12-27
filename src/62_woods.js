@@ -89,9 +89,14 @@ const woodland=(()=>{
    m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;scene.add(m);m.count=0;
    return m;
  };
- return forest.map(({profile,tips,members})=>({
-    trees:mesh(profile,members.length,true),tips:mesh(tips,members.length,false),members
- }));
+ return forest.map(({profile,tips,members})=>{
+    const trees=mesh(profile,members.length,false);
+    // Same canopy geometry. Only the instance transforms differ. The
+    // depth pass reads no pigments. Leave the colour count at zero.
+    const shadow=sightCasters(trees,members.length);
+    scene.add(shadow);
+    return {trees,shadow,tips:mesh(tips,members.length,false),members};
+ });
 })();
 const treeClip=new THREE.Frustum(),treeMatrix=new THREE.Matrix4();
 function pushTree(mesh,tree){
@@ -109,20 +114,22 @@ function placeTrees(lens=camera){
  lens.updateMatrixWorld();
  treeClip.setFromProjectionMatrix(treeMatrix.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse));
  const p=lens.position,range=(TOUCHY?42:60)*Q.far;
- const sunFocus=sun.target.position;
- for(const {trees,tips,members} of woodland){
-   trees.count=tips.count=0;
+ const sunlight=sightSun(sun);
+ for(const s of sightSheets)sightSelect(s,treeClip,sunlight);
+ for(const {trees,tips,shadow,members} of woodland){
+   trees.count=tips.count=shadow.shown=0;
    for(const t of members){
       if(t.sea&&!distantIsles.visible)continue;
       const x=t.x-p.x,y=t.y-p.y,z=t.z-p.z;
       const d2=x*x+y*y+z*z;
       if(t.sea&&d2>(scene.fog.far+80)*(scene.fog.far+80))continue;
-      const sx=t.x-sunFocus.x,sz=t.z-sunFocus.z;
-      let seen=true;
-      for(const plane of treeClip.planes)if(plane.distanceToPoint(t)<-t.r){seen=false;break;}
-      if(seen||sx*sx+sz*sz<7056)pushTree(trees,t);
-      if(seen&&d2<(range+t.r)*(range+t.r))pushTree(tips,t);
+      if(sightSphere(sunlight,t))shadow.instanceMatrix.array.set(t.matrix,shadow.shown++*16);
+      if(!sightSphere(treeClip,t))continue;
+      pushTree(trees,t);
+      if(d2<(range+t.r)*(range+t.r))pushTree(tips,t);
    }
+   shadow.visible=shadow.shown>0;
+   if(shadow.visible)shadow.instanceMatrix.needsUpdate=true;
    for(const g of [trees,tips]){
      g.visible=g.count>0;
      if(g.visible){g.instanceMatrix.needsUpdate=true;g.fx.needsUpdate=true;}

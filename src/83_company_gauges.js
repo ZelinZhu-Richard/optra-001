@@ -44,7 +44,11 @@ function crewTrainingHint(q,step,touch){
  }
  switch(step.key){
     case 'punch':return 'Hold '+k.cut+' near a post';
-    case 'pressure':return a.pips===6?k.skill+'  ·  Flashpoint':'Hold '+k.cut+' to fill Heat';
+    case 'pressure':
+       if(a.action?.key==='skill'||a.action?.key==='heavy')return 'Let the steam hit a post';
+       if(a.pips<6)return 'Hold '+k.cut+' to fill Heat';
+       if(q.queue.some(v=>v.after&&v.key===CREW_KEY.skill)&&!a.skill)return 'Flashpoint next';
+       return a.skill?k.heavy+'  ·  Hold and release':k.skill+'  ·  Flashpoint';
     case 'ignite':return q.assist?hand+'  ·  Hand off now':k.cut+' then '+hand+' on contact';
     case 'pole':return k.skill+'  ·  Vault near a post';
     case 'skylark':return a.ground?k.jump+' then '+k.cut:'Hold '+k.cut+' in midair';

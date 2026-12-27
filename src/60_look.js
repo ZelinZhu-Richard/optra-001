@@ -125,6 +125,7 @@ const LAMB = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: tr
    float run=texture2D(uNoise,vec2(dot(vW.xz,normalize(vec2(vNw.z,-vNw.x)+1e-4))*.8,gp.y*.035+uTime*.05)).g,wave=texture2D(uNoise,gp*.05+uTime*.004).g;vec3 nn=normalize(vNw+vec3(wave-.5,0.,wave-.5)*.35);
    float s=pow(max(dot(nn,H),0.),mix(46.,22.,flatK))*mix(.24,.55,flatK)+pow(1.-max(dot(nn,V),0.),4.)*mix(.1,.22,flatK);s+=(1.-flatK)*smoothstep(.61,.7,run)*.24*(1.-smoothstep(.04,.3,px));outgoingLight+=mix(uSunCol,vec3(.8,.9,1.),.6)*s*wetK*.55*(1.-uDusk*.6);}`);
   const m = new THREE.Mesh(g, mat); m.receiveShadow = m.castShadow = true; m.matrixAutoUpdate = false; scene.add(m); g.computeBoundingSphere();
+  sightSheet(m,38.5);
   /* depth first, set back a hair: hills behind hills are then never shaded */
   const pre = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); pre.matrixAutoUpdate = false; pre.renderOrder = -2; scene.add(pre);
 }

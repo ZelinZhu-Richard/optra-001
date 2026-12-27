@@ -4330,6 +4330,8 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 #company #crActions button.crEightSeal.crReady>i:after{background:conic-gradient(from 30deg,#bd431d,#188672,#65489c,#b37e28,#bd431d)}
 #company #crActions .crEightSeal.crReady span{color:#fff5c2;filter:drop-shadow(0 1px 2px #312138)}
 #company .crHandIntro b{color:var(--crGold)}
+#company #crActions button.crBuffered{outline:2px solid #fff1ab;outline-offset:3px;box-shadow:0 0 14px 3px #ffca5569}
+#company #crActions button.crBuffered:before{content:"";position:absolute;top:0;left:50%;width:8px;height:8px;transform:translate(-50%,-91%) rotate(45deg);background:#fff1ab;border:1px solid #873807;z-index:1}
 
 
 </style>
@@ -15277,18 +15279,34 @@ function crewHands(q,input){
 }
 function crewBuffer(q){
  const c=q.controls,Q=q.queue;
- for(let i=Q.length-1;i>=0;i--)if(Q[i].expires<=q.t)Q.splice(i,1);
+ const a=crewLead(q),u=a.action,k=CREW_KEY;
+ for(let i=Q.length-1;i>=0;i--){
+    const v=Q[i];
+    if(v.expires<=q.t||v.after&&(u?.num!==v.after||a.stun))Q.splice(i,1);
+ }
  if(!c.tap)return;
  const b=c.tap;
+ // Let one follow-up wait for the end of a normal attack. Long
+ // finishers can outlast the ordinary buffer. Remember the exact move
+ // so a dodge, stagger or change of hands can't inherit its command.
+ const special=k.skill|k.heavy|k.burst|k.chorus;
+ const follow=b&special&&u&&!a.stun&&(CREW_NAMES.includes(u.key)||u.key==='air')&&
+    !(b&(0xf00|k.next|k.prev|k.handoff|k.evade))&&!Q.some(v=>v.tag||v.key===k.handoff);
+ const remain=follow?crewFormOf(a).open-u.age:0;
+ if(remain>0)for(let i=Q.length-1;i>=0;i--)if(Q[i].after)Q.splice(i,1);
  for(let n=1;n<=CREW_KEY.handoff;n*=2)if(n&b){
     const tag=(n&0xf00)||n===CREW_KEY.next||n===CREW_KEY.prev;
     for(let i=Q.length-1;i>=0;i--)if(Q[i].key===n||tag&&Q[i].tag)Q.splice(i,1);
-    Q.push({key:n,tag:!!tag,at:q.t,expires:q.t+(tag?28:n===CREW_KEY.evade?18:n===CREW_KEY.cut?24:29)});
+    const v={key:n,tag:!!tag,at:q.t,expires:q.t+(tag?28:n===k.evade?18:n===k.cut?24:29)};
+    if(remain>0&&n&special){
+       v.after=u.num;v.expires=q.t+remain+1;
+    }
+    Q.push(v);
  }
  c.tap=0;
 }
 function crewConsume(q,key){
- const i=q.queue.findIndex(b=>b.key===key);
+ const i=q.queue.findIndex(b=>b.key===key&&(!b.after||b.after===crewLead(q).action?.num));
  if(i>=0)q.queue.splice(i,1);
  return i>=0;
 }
@@ -15842,7 +15860,7 @@ const CREW_LESSONS=[
    ['links',2,'Timed switch','Switch on impact twice. Each bright portrait offers a partner for a stronger strike.'],
    ['chorus',1,'Four Signatures','Call the whole party with the seal. In practice it starts full. In the story, land every colour and build the seal with reactions.']
  ],[
-   ['punch',6,'Land six punches','As Calder, close the gap and hold Attack. Watch the six bars under your portrait fill.'],
+   ['punch',6,'Land six punches','As Calder, close the gap and hold Attack. Watch the six Heat bars above your health fill.'],
    ['pressure',1,'Vent all six bars','At six bars, stand beside a post and use Skill or release Heavy. The steam must hit.'],
    ['ignite',1,'Double ignition','After a hit, hand off to Tuck before the rim fades. His incoming strike must land.']
  ],[
@@ -27973,6 +27991,112 @@ function leafVoice(c,side,out){
  return out;
 }
 
+/* Two views of the same paper. Keep triangle order, UVs, folds and
+   normals untouched. The position of a mountain fold still comes from
+   the very same vertices as the collision solver. A run ends whenever
+   it would stretch into the next neighbourhood. */
+const sightSheets=[];
+function sightRuns(position,span=28){
+ const vertices=position.length/3;
+ const Indices=vertices<=65535?Uint16Array:Uint32Array;
+ const ids=new Indices(vertices);
+ const runs=[];
+ let loX,loY,loZ,hiX,hiY,hiZ,start=0;
+ const reset=()=>{loX=loY=loZ=Infinity;hiX=hiY=hiZ=-Infinity;};
+ function finish(end){
+    if(end===start)return;
+    const box=new THREE.Box3(new THREE.Vector3(loX,loY,loZ),new THREE.Vector3(hiX,hiY,hiZ));
+    // Cover single precision projection at the edges of both views.
+    box.expandByScalar(.063);
+    runs.push({box,ids:ids.subarray(start,end),last:0});
+    start=end;reset();
+ }
+ reset();
+ for(let i=0;i<vertices;i+=3){
+    const p=i*3;
+    const x0=Math.min(position[p],position[p+3],position[p+6]),x1=Math.max(position[p],position[p+3],position[p+6]);
+    const y0=Math.min(position[p+1],position[p+4],position[p+7]),y1=Math.max(position[p+1],position[p+4],position[p+7]);
+    const z0=Math.min(position[p+2],position[p+5],position[p+8]),z1=Math.max(position[p+2],position[p+5],position[p+8]);
+    if(i>start&&(Math.max(hiX,x1)-Math.min(loX,x0)>span||
+                  Math.max(hiY,y1)-Math.min(loY,y0)>span||
+                  Math.max(hiZ,z1)-Math.min(loZ,z0)>span))finish(i);
+    loX=Math.min(loX,x0);hiX=Math.max(hiX,x1);
+    loY=Math.min(loY,y0);hiY=Math.max(hiY,y1);
+    loZ=Math.min(loZ,z0);hiZ=Math.max(hiZ,z1);
+    ids[i]=i;ids[i+1]=i+1;ids[i+2]=i+2;
+ }
+ finish(vertices);
+ return {runs,ids};
+}
+function sightSheet(mesh,span){
+ const g=mesh.geometry;
+ const {runs,ids}=sightRuns(g.attributes.position.array,span);
+ const capacity=ids.length;
+ // One index buffer, with the camera and the sun each owning a half.
+ // Both ranges remain valid through the terrain's depth prepass.
+ const index=new THREE.BufferAttribute(new ids.constructor(capacity*2),1).setUsage(THREE.DynamicDrawUsage);
+ index.array.set(ids);index.array.set(ids,capacity);
+ g.setIndex(index);g.setDrawRange(0,capacity);
+ const s={g,index,runs,capacity,eye:capacity,sun:capacity};
+ mesh.onBeforeShadow=()=>{g.setDrawRange(capacity,s.sun);};
+ mesh.onAfterShadow=()=>{g.setDrawRange(0,s.eye);};
+ sightSheets.push(s);
+ return s;
+}
+function sightSelect(s,eye,sun){
+ let change=0;
+ for(let i=0;i<s.runs.length;i++){
+    const r=s.runs[i];
+    const flag=(eye.intersectsBox(r.box)?1:0)|(sun.intersectsBox(r.box)?2:0);
+    change|=flag^r.last;
+    r.last=flag;
+ }
+ if(!change&&s.ready)return false;
+ // A completely empty first view is a valid selection.
+ if(!s.ready){change=3;s.ready=true;}
+ const attr=s.index;
+ for(let bit=1;bit<=2;bit*=2){
+    if(!(change&bit))continue;
+    const start=bit===1?0:s.capacity;
+    let end=start;
+    for(let j=0;j<s.runs.length;j++){
+       const r=s.runs[j];
+       if(!(r.last&bit))continue;
+       attr.array.set(r.ids,end);end+=r.ids.length;
+    }
+    const length=end-start;
+    if(bit===1){s.eye=length;s.g.setDrawRange(0,length);}
+    else s.sun=length;
+    if(!length)continue;
+    // A fully culled mesh may miss several uploads. Coalesce pending
+    // ranges until Three sends the new indices to the graphics driver.
+    const prev=attr.updateRanges.find(range=>range.start===start);
+    if(prev)prev.count=Math.max(prev.count,length);
+    else attr.addUpdateRange(start,length);
+    attr.needsUpdate=true;
+ }
+ return true;
+}
+function sightSun(light){
+ light.updateMatrixWorld();light.target.updateMatrixWorld();
+ if(!light.shadow.map)light.shadow.camera.updateProjectionMatrix();
+ light.shadow.updateMatrices(light);
+ return light.shadow.getFrustum();
+}
+function sightSphere(frustum,t){
+ for(let i=0;i<6;i++)if(frustum.planes[i].distanceToPoint(t)<-t.r)return false;
+ return true;
+}
+function sightCasters(trees,count){
+ const m=new THREE.InstancedMesh(trees.geometry,trees.material,count);
+ m.name='Grove shadows';m.castShadow=true;m.frustumCulled=false;
+ m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+ m.shown=m.count=0;
+ m.onBeforeShadow=()=>{m.count=m.shown;};
+ m.onAfterShadow=()=>{m.count=0;};
+ return m;
+}
+
 /* A short wake of pairs of tip vortices. Each cross-section carries two
    counter-rotating cores and four passive strands. All six are transported
    in world space, so banking the letter never moves the old trail with it.
@@ -28404,6 +28528,7 @@ const LAMB = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: tr
    float run=texture2D(uNoise,vec2(dot(vW.xz,normalize(vec2(vNw.z,-vNw.x)+1e-4))*.8,gp.y*.035+uTime*.05)).g,wave=texture2D(uNoise,gp*.05+uTime*.004).g;vec3 nn=normalize(vNw+vec3(wave-.5,0.,wave-.5)*.35);
    float s=pow(max(dot(nn,H),0.),mix(46.,22.,flatK))*mix(.24,.55,flatK)+pow(1.-max(dot(nn,V),0.),4.)*mix(.1,.22,flatK);s+=(1.-flatK)*smoothstep(.61,.7,run)*.24*(1.-smoothstep(.04,.3,px));outgoingLight+=mix(uSunCol,vec3(.8,.9,1.),.6)*s*wetK*.55*(1.-uDusk*.6);}`);
   const m = new THREE.Mesh(g, mat); m.receiveShadow = m.castShadow = true; m.matrixAutoUpdate = false; scene.add(m); g.computeBoundingSphere();
+  sightSheet(m,38.5);
   /* depth first, set back a hair: hills behind hills are then never shaded */
   const pre = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); pre.matrixAutoUpdate = false; pre.renderOrder = -2; scene.add(pre);
 }
@@ -29943,6 +30068,7 @@ const drawReeds=(()=>{
 }
 bindDogEar(STATIC);
 const staticMesh = new THREE.Mesh(sheetGeo(STATIC), paper({ crease: .55 })); staticMesh.castShadow = staticMesh.receiveShadow = true; scene.add(staticMesh);
+sightSheet(staticMesh,18);
 
 /* parasol trees */
 const TREES = PLANTS.filter(p => p.kind === 'tree'), SHREDS = PLANTS.filter(p => p.kind === 'thicket');
@@ -30154,9 +30280,14 @@ const woodland=(()=>{
    m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;scene.add(m);m.count=0;
    return m;
  };
- return forest.map(({profile,tips,members})=>({
-    trees:mesh(profile,members.length,true),tips:mesh(tips,members.length,false),members
- }));
+ return forest.map(({profile,tips,members})=>{
+    const trees=mesh(profile,members.length,false);
+    // Same canopy geometry. Only the instance transforms differ. The
+    // depth pass reads no pigments. Leave the colour count at zero.
+    const shadow=sightCasters(trees,members.length);
+    scene.add(shadow);
+    return {trees,shadow,tips:mesh(tips,members.length,false),members};
+ });
 })();
 const treeClip=new THREE.Frustum(),treeMatrix=new THREE.Matrix4();
 function pushTree(mesh,tree){
@@ -30174,20 +30305,22 @@ function placeTrees(lens=camera){
  lens.updateMatrixWorld();
  treeClip.setFromProjectionMatrix(treeMatrix.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse));
  const p=lens.position,range=(TOUCHY?42:60)*Q.far;
- const sunFocus=sun.target.position;
- for(const {trees,tips,members} of woodland){
-   trees.count=tips.count=0;
+ const sunlight=sightSun(sun);
+ for(const s of sightSheets)sightSelect(s,treeClip,sunlight);
+ for(const {trees,tips,shadow,members} of woodland){
+   trees.count=tips.count=shadow.shown=0;
    for(const t of members){
       if(t.sea&&!distantIsles.visible)continue;
       const x=t.x-p.x,y=t.y-p.y,z=t.z-p.z;
       const d2=x*x+y*y+z*z;
       if(t.sea&&d2>(scene.fog.far+80)*(scene.fog.far+80))continue;
-      const sx=t.x-sunFocus.x,sz=t.z-sunFocus.z;
-      let seen=true;
-      for(const plane of treeClip.planes)if(plane.distanceToPoint(t)<-t.r){seen=false;break;}
-      if(seen||sx*sx+sz*sz<7056)pushTree(trees,t);
-      if(seen&&d2<(range+t.r)*(range+t.r))pushTree(tips,t);
+      if(sightSphere(sunlight,t))shadow.instanceMatrix.array.set(t.matrix,shadow.shown++*16);
+      if(!sightSphere(treeClip,t))continue;
+      pushTree(trees,t);
+      if(d2<(range+t.r)*(range+t.r))pushTree(tips,t);
    }
+   shadow.visible=shadow.shown>0;
+   if(shadow.visible)shadow.instanceMatrix.needsUpdate=true;
    for(const g of [trees,tips]){
      g.visible=g.count>0;
      if(g.visible){g.instanceMatrix.needsUpdate=true;g.fx.needsUpdate=true;}
@@ -68469,7 +68602,11 @@ function crewTrainingHint(q,step,touch){
  }
  switch(step.key){
     case 'punch':return 'Hold '+k.cut+' near a post';
-    case 'pressure':return a.pips===6?k.skill+'  ·  Flashpoint':'Hold '+k.cut+' to fill Heat';
+    case 'pressure':
+       if(a.action?.key==='skill'||a.action?.key==='heavy')return 'Let the steam hit a post';
+       if(a.pips<6)return 'Hold '+k.cut+' to fill Heat';
+       if(q.queue.some(v=>v.after&&v.key===CREW_KEY.skill)&&!a.skill)return 'Flashpoint next';
+       return a.skill?k.heavy+'  ·  Hold and release':k.skill+'  ·  Flashpoint';
     case 'ignite':return q.assist?hand+'  ·  Hand off now':k.cut+' then '+hand+' on contact';
     case 'pole':return k.skill+'  ·  Vault near a post';
     case 'skylark':return a.ground?k.jump+' then '+k.cut:'Hold '+k.cut+' in midair';
@@ -68867,6 +69004,7 @@ function crewLabelPad(d,q){
 function crewControlsUI(d,q){
  const u=d.overlay,h=crewLead(q),m=h.action;
  crewLabelPad(d,q);
+ const queued=q.queue.find(x=>x.after&&x.after===m?.num)?.key;
  const mark=(name,value,on,cool=0,used=false)=>{
     const {b,clock}=u.controls[name];
     const amount=Math.round(sat(value)*360);
@@ -68876,6 +69014,7 @@ function crewControlsUI(d,q){
     b.classList.toggle('crReady',!!on);
     b.classList.toggle('crCold',!!cool);
     b.classList.toggle('crDown',!!used);
+    b.classList.toggle('crBuffered',!!on&&queued===CREW_KEY[name]);
     const n=cool?Math.ceil(cool/120)+'':'';
     if(clock.textContent!==n)clock.textContent=n;
  };
@@ -72715,13 +72854,7 @@ function crewFrame(dt){
  d.age+=dt;
  if(Q.preferred==='auto'&&v.level!==crewQuality())crewMatchQuality(v,crewQuality());
  if(part==='play'){
-    const src=crewReadInput(d,dt);
-    if(!q.port||!crewEntrance(d,q,dt,src))d.carry=Math.min(13,d.carry+dt*120);
-    while(d.carry>=1&&!q.outcome&&!q.port?.dialog&&!q.carbon?.dialog){
-       d.carry--;
-       crewSeriesStep(q,src);
-       src.tap=0;d.controls.tap=0;
-    }
+    crewDriveClock(d,q,dt);
     crewAudioFrame(d,q);
     crewFXTick(d,q,dt,aspect);
     crewHUD(d,q,dt,aspect);
@@ -73215,6 +73348,75 @@ function crewEndFitting(d){
 }
 $('crMap').onclick=()=>crewCommand('atlas');
 
+/* Browser callbacks can carry a punch, its release and a switch in
+   one display frame. Keep their order on the 120 Hz battle timeline.
+   Gamepad buttons arrive together when the browser samples the pad. */
+function crewDevice(c){
+ const down=key=>+c.keys.has(key);
+ let held=c.mouse;
+ for(const key of c.keys)held|=CREW_KEY[crewKeys[key]]||0;
+ for(const f of c.fingers.values())held|=f.bit;
+ return {x:down('KeyD')-down('KeyA')+c.px,y:down('KeyW')-down('KeyS')+c.py,held};
+}
+function crewInputStamp(c,tap,stamp,now=performance.now()){
+ const list=c.strokes,last=list[list.length-1];
+ const time=Number.isFinite(stamp)&&stamp>=0&&stamp<=now+20?stamp:now;
+ const event=crewDevice(c);
+ event.at=Math.max(last?.at||0,time);
+ event.tap=tap|0;c.tap|=event.tap;
+ if(!event.tap&&last&&!last.tap&&last.held===event.held&&
+    (event.at-last.at<2||last.x===event.x&&last.y===event.y)){
+    list[list.length-1]=event;return;
+ }
+ if(list.length>=64){
+    // Bound pen and mouse traffic. A button pressed inside the oldest
+    // interval remains an edge even when that interval is merged.
+    list[1].tap|=list[0].tap;list.shift();
+ }
+ list.push(event);
+}
+function crewInputSlices(c,src,count,now=performance.now()){
+ if(count<1)return null;
+ const list=c.strokes,n=list.length,begin=c.sampleAt;
+ c.sampleAt=now;
+ if(!n)return null;
+ let state=c.previous;
+ c.previous=list[n-1];
+ if(count===1){list.length=0;return null;}
+ // Clamp a stall to the same number of steps as crewFrame. Never
+ // manufacture extra time, nor let a late event wait another paint.
+ const start=Math.min(now,Math.max(begin,now-1000));
+ const width=Math.max(.01,now-start)/count;
+ let i=0,tap=src.tap;
+ for(let j=0;j<n;j++)tap&=~list[j].tap;
+ const frames=new Array(count);
+ for(let j=0;j<count;j++){
+    const to=start+(j+1)*width;
+    while(i<n&&(j===count-1||list[i].at<to)){
+       state=list[i++];tap|=state.tap;
+    }
+    frames[j]={x:clamp(state.x+(src.padX||0),-1,1),y:clamp(state.y+(src.padY||0),-1,1),
+       held:state.held|src.padHeld,tap,yaw:src.yaw,pitch:src.pitch};
+    tap=0;
+ }
+ list.length=0;
+ return frames;
+}
+function crewDriveClock(d,q,dt){
+ const src=crewReadInput(d,dt);
+ if(q.port&&crewEntrance(d,q,dt,src)){
+    d.controls.sampleAt=performance.now();return;
+ }
+ d.carry=Math.min(13,d.carry+dt*120);
+ const slices=crewInputSlices(d.controls,src,Math.floor(d.carry));
+ let substep=0;
+ while(d.carry>=1&&!q.outcome&&!q.port?.dialog&&!q.carbon?.dialog){
+    d.carry--;
+    crewSeriesStep(q,slices?slices[substep++]:src);
+    src.tap=0;d.controls.tap=0;
+ }
+}
+
 /* A crossing keeps the island's clock, weather, letters and companions
    at the original tick. Only a trip from the beach owns the away flag.
    Walking out of the title viewer never opens or saves the island. */
@@ -73337,7 +73539,7 @@ function crewPadMask(held){
  return n;
 }
 function crewHandle(){
- return {tap:0,keys:new Set(),fingers:new Map(),stick:null,look:null,mouse:0,zoom:1,lock:false,px:0,py:0};
+ return {strokes:[],previous:{x:0,y:0,held:0},sampleAt:performance.now(),tap:0,keys:new Set(),fingers:new Map(),stick:null,look:null,mouse:0,zoom:1,lock:false,px:0,py:0};
 }
 function crewDropHands(d){
  if(!d)return;
@@ -73417,11 +73619,15 @@ function crewKeyDown(e){
  const bit=CREW_KEY[crewKeys[key]];
  if(!bit&&!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key))return;
  e.preventDefault();
+ const first=!d.controls.keys.has(key);
  d.controls.keys.add(key);
- if(!e.repeat&&bit)d.controls.tap|=bit;
+ if(first||!e.repeat)crewInputStamp(d.controls,e.repeat?0:bit,e.timeStamp);
  if(!e.repeat&&muted===false&&AC?.state==='suspended')AC.resume();
 }
-function crewKeyUp(e){companyDesk?.controls?.keys.delete(e.code);}
+function crewKeyUp(e){
+ const c=companyDesk?.controls;
+ if(c?.keys.delete(e.code))crewInputStamp(c,0,e.timeStamp);
+}
 function crewPadFrame(f,dt,first){
  const d=companyDesk;
  if(!d||d.part!=='play')return;
@@ -73438,17 +73644,15 @@ function crewPadFrame(f,dt,first){
 function crewReadInput(d,dt){
  const c=d.controls,pressed=k=>+c.keys.has(k);
  const pad=padUI?controller.frame:null;
- const ax=pressed('KeyD')-pressed('KeyA')+(pad?.sx||0)+c.px;
- const ay=pressed('KeyW')-pressed('KeyS')+(pad?.sy||0)+c.py;
+ const local=crewDevice(c);
+ const padX=pad?.sx||0,padY=pad?.sy||0,padHeld=pad?crewPadMask(pad.held):0;
  const dx=pressed('ArrowRight')-pressed('ArrowLeft')+padAim(pad?.rx||0);
  const dy=pressed('ArrowDown')-pressed('ArrowUp')+padAim(pad?.ry||0);
  const speed=lookSpeed*(crewLead(d.q).aim?.64:1);
  const eye=d.view.eye;
  crewPan(eye,dx*dt*2.971*speed,dy*dt*1.89*speed);
- let held=c.mouse|(pad?crewPadMask(pad.held):0);
- for(const b of c.keys)held|=CREW_KEY[crewKeys[b]]||0;
- for(const f of c.fingers.values())held|=f.bit;
- return {x:clamp(ax,-1,1),y:clamp(ay,-1,1),tap:c.tap,held,yaw:eye.yaw,pitch:eye.pitch};
+ return {x:clamp(local.x+padX,-1,1),y:clamp(local.y+padY,-1,1),
+    tap:c.tap,held:local.held|padHeld,yaw:eye.yaw,pitch:eye.pitch,padX,padY,padHeld};
 }
 function crewReleaseStick(){
  const el=$('crMove');
@@ -73460,7 +73664,7 @@ function crewStickMove(d,e){
  const c=d.controls,s=c.stick;
  const x=(e.clientX-s.x)/s.radius,y=(e.clientY-s.y)/s.radius;
  const v=Math.max(.01,Math.hypot(x,y)),u=Math.max(0,Math.min(1,(v-.08)/.92))/v;
- c.px=x*u;c.py=-y*u;
+ c.px=x*u;c.py=-y*u;crewInputStamp(c,0,e.timeStamp);
  $('crMove').firstElementChild.firstElementChild.style.transform=`translate(${c.px*36}px,${-c.py*36}px)`;
 }
 function crewPointerDown(e){
@@ -73474,7 +73678,7 @@ function crewPointerDown(e){
  e.preventDefault();
  if(hit){
     const key=hit.dataset.move,bit=CREW_KEY[key];
-    c.fingers.set(id,{bit,el:hit});c.tap|=bit;hit.classList.add('crHeld');
+    c.fingers.set(id,{bit,el:hit});crewInputStamp(c,bit,e.timeStamp);hit.classList.add('crHeld');
  }else if(!mouse&&e.clientX<innerWidth*.436&&c.stick===null){
     const s=c.stick={id,x:e.clientX,y:e.clientY,radius:Math.min(62,innerHeight*.142)};
     const knob=$('crMove');
@@ -73485,7 +73689,7 @@ function crewPointerDown(e){
     if(!mouse&&!touchUI&&!padUI){setTouch(true);crewControlStyle();}
     if(mouse&&!e.altKey){
        const bit=e.button===0?CREW_KEY.cut:e.button===2?CREW_KEY.heavy:0;
-       c.tap|=bit;c.mouse|=bit;
+       c.mouse|=bit;crewInputStamp(c,bit,e.timeStamp);
     }
     if(!c.look)c.look={id,x:e.clientX,y:e.clientY};
  }
@@ -73505,10 +73709,12 @@ function crewPointerMove(e){
 function crewPointerEnd(e){
  const c=companyDesk?.controls;if(!c)return;
  const k=e.pointerId;
+ const ends=c.stick?.id===k||c.fingers.has(k)||e.pointerType==='mouse'&&c.mouse;
  if(c.stick?.id===k){c.px=c.py=0;c.stick=null;crewReleaseStick();}
  if(c.look?.id===k)c.look=null;
  if(e.pointerType==='mouse')c.mouse=0;
  if(c.fingers.has(k)){c.fingers.get(k).el?.classList.remove('crHeld');c.fingers.delete(k);}
+ if(ends)crewInputStamp(c,0,e.timeStamp);
 }
 $('crArea').addEventListener('pointerdown',crewPointerDown);
 $('crArea').addEventListener('pointermove',crewPointerMove);
@@ -73523,7 +73729,7 @@ $('crArea').addEventListener('wheel',e=>{
 $('crArea').addEventListener('click',e=>{
  if(e.detail||e.pointerType)return;
  const name=e.target.closest('[data-move]')?.dataset.move;
- if(name&&companyDesk?.part==='play')companyDesk.controls.tap|=CREW_KEY[name];
+ if(name&&companyDesk?.part==='play')crewInputStamp(companyDesk.controls,CREW_KEY[name],e.timeStamp);
 });
 
 
@@ -80069,6 +80275,92 @@ $('albumFilm').onclick=async()=>{
  }
 };
 
+/* A browser may deliver very few frames even when the GPU finishes
+   quickly. Only measure under pressure. Never wait for a result, hold
+   more than one query, or use a disjoint sample. */
+function frameCostMeter(gl,now=()=>performance.now()){
+ let ext;
+ try{ext=gl.getExtension('EXT_disjoint_timer_query_webgl2');}catch{return null;}
+ if(!ext||typeof gl.createQuery!=='function')return null;
+ const timer=ext.TIME_ELAPSED_EXT;
+ let query=null,active=false,disabled=false,open=0,age=0,cool=0,period=0;
+ let subject=null,cpu=0,ready=false;
+ const costs=[];
+ const meter={read,begin,end,clear,cpu:0,gpu:0};
+ function release(){
+    if(query)gl.deleteQuery(query);
+    query=null;age=0;
+ }
+ function clear(){
+    if(active)end();
+    release();costs.length=0;period=cool=0;
+    ready=false;subject=null;
+    meter.cpu=meter.gpu=0;
+ }
+ function fail(){
+    disabled=true;
+    try{if(query)gl.deleteQuery(query);}catch{}
+    ready=active=false;query=null;costs.length=0;
+ }
+ function collect(){
+    if(!query)return;
+    if(!gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE)){
+       if(++age>40){release();costs.length=0;cool=120;}
+       return;
+    }
+    const broken=gl.getParameter(ext.GPU_DISJOINT_EXT);
+    const gpu=broken?0:gl.getQueryParameter(query,gl.QUERY_RESULT)*1e-6;
+    release();
+    if(!Number.isFinite(gpu)||gpu<=0||!Number.isFinite(cpu)||cpu<0){
+       costs.length=0;cool=30;return;
+    }
+    meter.gpu=gpu;meter.cpu=cpu;
+    // A second expensive sample should allow a cheaper tier to settle.
+    const cost=Math.max(cpu,gpu);
+    if(cost>=14&&costs.at(-1)>=14)cool=180;
+    costs.push(cost);
+    if(costs.length>6)costs.shift();
+ }
+ function read(label,ms){
+    if(disabled||active)return false;
+    try{
+       if(subject!==label){clear();subject=label;}
+       collect();
+       if(cool>0)cool--;
+       if(ms>40&&ms<=790)period=Math.min(30,period+1);
+       else period=Math.max(0,period-2);
+       if(!period){costs.length=0;ready=false;return false;}
+       const spare=!cool&&period>=5&&costs.length>=4&&costs.every(c=>c<13)&&costs.filter(c=>c<9).length>=4;
+       ready=!query&&!cool&&(period%2===1||period===30);
+       if(costs.length>=6&&period>=12){
+          // Sample once in eight presented frames after stabilising.
+          if(period>=20)period=12;
+          ready=!query&&!cool&&period===12;
+       }
+       return spare;
+    }catch{fail();return false;}
+ }
+ function begin(){
+    if(!ready||active||disabled||query)return false;
+    try{
+       ready=false;
+       if(gl.getQuery(timer,gl.CURRENT_QUERY))return false;
+       query=gl.createQuery();
+       if(!query){fail();return false;}
+       gl.beginQuery(timer,query);active=true;open=now();
+       return true;
+    }catch{fail();return false;}
+ }
+ function end(){
+    if(!active)return;
+    try{
+       cpu=now()-open;
+       gl.endQuery(timer);active=false;
+    }catch{fail();}
+ }
+ return meter;
+}
+
 /* Standard Gamepad layout. The input reducer has no browser or world state.
    Keep face buttons aligned with A/B/X/Y by physical position. */
 const PAD={a:1,b:2,x:4,y:8,lb:16,rb:32,lt:64,rt:128,view:256,menu:512,
@@ -80319,7 +80611,7 @@ function qualityState(small=false,density=1,setting='auto'){
  const preferred=clarityModes.includes(setting)?setting:'auto';
  const ratio=preferred==='detail'?cap:preferred==='speed'?Math.min(1,cap):Math.min(small?1.25:1.5,cap);
  return {small,cap,preferred,ratio,far:preferred==='speed'?.72:1,ms:16.67,limit:cap,reserved:0,samples:[],slow:0,headroom:0,
-   overload:0,probe:null,skip:12,guard:0,probed:false,lastMedian:0,lastP90:0};
+   overload:0,probe:null,skip:12,guard:0,probed:false,lastMedian:0,lastP90:0,returned:false};
 }
 function scaleQuality(q,ratio,far=q.far){
  const next=clamp(ratio,.72,q.cap),range=clamp(far,.55,1);
@@ -80328,8 +80620,19 @@ function scaleQuality(q,ratio,far=q.far){
  q.slow=q.headroom=0;q.skip=10;
  return true;
 }
-function qualityTick(q,ms){
+function qualityTick(q,ms,spare=false){
  if(!Number.isFinite(ms)||ms<=0||ms>790){q.overload=0;return false;}
+ // If the first cut has left ample room in both measured budgets,
+ // stop at one pixel per CSS pixel and keep the intermediate effects.
+ // Retry once from the lowest tier. Sustained heavy frames can always
+ // escape it again without a loop of alternating framebuffer sizes.
+ if(q.preferred==='auto'&&q.far>.9)q.returned=false;
+ if(spare&&ms>40&&q.preferred==='auto'&&q.far<=.8&&q.ratio<=1.05&&
+    (q.far>=.77||!q.returned)){
+    q.slow=q.headroom=q.overload=0;q.samples.length=0;q.probe=null;
+    if(q.far<.77)q.returned=true;
+    return scaleQuality(q,Math.min(1,q.cap),Math.max(.782,q.far));
+ }
  // A slow renderer can miss the entire sampling window. A lone shader
  // compile, a hidden tab or a steady low-power display must not trigger
  // this path. Intervene only for a sustained run below twelve fps.
@@ -81043,10 +81346,17 @@ new ResizeObserver(()=>{
   Q.samples=[];Q.skip=9;Q.overload=Q.slow=Q.headroom=0;
   fit();
 }).observe($('view'));fit();
+let costMeter,frameCostMS=16.67;
+canvas.addEventListener('webglcontextlost',()=>{costMeter=undefined;});
 function keepQuick(ms){
-  if(qualityTick(Q,ms))fit();
+  if(costMeter===undefined&&ms>40&&Q.preferred==='auto')costMeter=frameCostMeter(renderer.getContext());
+  const subject=mode==='company'?companyDesk?.q?.field?.key||'company':mode;
+  const spare=Q.preferred==='auto'&&costMeter?.read(subject,ms);
+  if(qualityTick(Q,ms,spare))fit();
+  return !!(Q.preferred==='auto'&&costMeter?.begin());
 }
 function chooseClarity(preference){
+  costMeter?.clear();
   Object.assign(Q,qualityState(TOUCHY,devicePixelRatio||1,preference));
   store.set('deckle-quality',Q.preferred);
   fit();
@@ -81091,10 +81401,18 @@ function frame(now) {
   readController(now);
   const sample=samplePaint(pace,now,mode,CALM,mode==='title'&&($('files').open||$('info').open));
   if(!sample)return;
-  if(mode==='play'||mode==='duel'||mode==='company'&&(companyDesk?.part==='play'||companyDesk?.part==='intro'||companyDesk?.part==='mail'&&!CALM)||ticketDesk?.playing||minuteDesk?.playing||yesterdayDesk?.part==='walk'||ribbonRide?.part==='fly'||diving?.part==='helm'||squallRun?.part==='chase'||mode==='cinema'&&filmRoom?.play||mode==='ferry'&&!voyage?.paused||mode==='postcard'&&cardDesk.running)keepQuick(sample.ms);
-  tickFrame(sample.dt);
+  const timed=(mode==='play'||mode==='duel'||mode==='company'&&(companyDesk?.part==='play'||companyDesk?.part==='intro'||companyDesk?.part==='mail'&&!CALM)||ticketDesk?.playing||minuteDesk?.playing||yesterdayDesk?.part==='walk'||ribbonRide?.part==='fly'||diving?.part==='helm'||squallRun?.part==='chase'||mode==='cinema'&&filmRoom?.play||mode==='ferry'&&!voyage?.paused||mode==='postcard'&&cardDesk.running)&&keepQuick(sample.ms);
+  if(timed){try{tickFrame(sample.dt);}finally{costMeter?.end();}}
+  else tickFrame(sample.dt);
   if(printedCover)liftFirstSheet();
-  if (DEV && frameNo % 15 === 0) $('fps').textContent = `${(1000 / Q.ms).toFixed(0)} fps  x${Q.ratio.toFixed(2)}  ${renderer.info.render.calls} calls  ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris`;
+  if(DEV&&sample.ms>0){
+     frameCostMS+=.15*(sample.ms-frameCostMS);
+     if(frameNo%15===0||sample.ms>80){
+        const meter=costMeter?.gpu?'  GPU '+costMeter.gpu.toFixed(1)+' ms':'';
+        $('fps').textContent=(1000/frameCostMS).toFixed(0)+' fps  x'+Q.ratio.toFixed(2)+meter+
+           '  '+renderer.info.render.calls+' calls  '+(renderer.info.render.triangles/1000).toFixed(0)+'k tris';
+     }
+  }
 }
 haltStep=()=>mode!=='play';
 let inkT=0;

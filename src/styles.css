@@ -4307,3 +4307,5 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 #company #crActions button.crEightSeal.crReady>i:after{background:conic-gradient(from 30deg,#bd431d,#188672,#65489c,#b37e28,#bd431d)}
 #company #crActions .crEightSeal.crReady span{color:#fff5c2;filter:drop-shadow(0 1px 2px #312138)}
 #company .crHandIntro b{color:var(--crGold)}
+#company #crActions button.crBuffered{outline:2px solid #fff1ab;outline-offset:3px;box-shadow:0 0 14px 3px #ffca5569}
+#company #crActions button.crBuffered:before{content:"";position:absolute;top:0;left:50%;width:8px;height:8px;transform:translate(-50%,-91%) rotate(45deg);background:#fff1ab;border:1px solid #873807;z-index:1}

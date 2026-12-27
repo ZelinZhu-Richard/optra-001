@@ -43,6 +43,8 @@ Each of the four couriers has a partner. Call the party on Mount Quire with **H*
 
 **Try a duet.** Open **The Drowned Press → Practice → Redline**. Walk up to a post and hold **J**. Press **Z** the moment a punch connects. The switch sets up the duet. Your partner has to land the follow-up. The two couriers share health and burst charge, and each has a separate skill.
 
+**Plan your next move.** While a normal attack is still swinging, press a skill, heavy attack, burst or team finisher. A gold ring marks the next move. A new selection replaces it. Dodge or change hands to cancel. In Redline, keep punching until the six Heat bars above your health are full. Then press **E** without letting go of Attack. The steam needs to hit a post.
+
 **Call all eight.** Land duets with two different pairs. Hit with all four elements and fill the team seal. **R** now casts **Eightfold**. After the camera comes back, the four pairs strike in sequence. Keep the enemy inside the circle to catch every wave.
 
 ## The Carbon Fleet

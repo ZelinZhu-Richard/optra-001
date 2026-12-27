@@ -64,6 +64,16 @@ The Node tests run the game’s fixed-step simulation. They supply steering and 
 
 Use `node --test test/first-mail.mjs test/quality.mjs test/crew-rig.mjs` for the title queue, visible meshes, slow shader reads, pixel ratio changes and portrait strip. On a cold page, try **How to play** during loading. Choose one destination and then another, then cancel with the cross next to the loading bar. No journey starts. Try again and let the selection stand. Check the queued destination opens once. Look at all four faces in **Party & weapons**. Test `/#press` and `/#bellwater` directly, with the same save.
 
+## Timing and visibility
+
+Run `node --test test/quality.mjs test/sightlines.mjs test/crew-clock.mjs`.
+
+* Compare a jab followed by a partner switch 75 ms later at simulated 10, 20, 30, 60 and 120 Hz. Reverse the inputs to confirm the order matters. Try each of 161 timings for Flashpoint and Piston cross with the main attack held. A dodge, switch or handoff must discard the pending command.
+* For each of eight views, compare the mountain selection against an independent plane test for all 45,000 triangles. Check draw order and the return from the light to the eye. Confirm that an off-screen tree can still shade the path.
+* Simulate absent, late and invalid GPU samples. Check recovery under load and guard against repeated changes in resolution.
+
+In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf Beach view fell from about 922,000 submitted triangles in 3.3.0 to 682,000 in 3.3.1, including shadows. The display stayed near 4 fps during that comparison. These figures describe the measured scene and browser. Check frame delivery on the target device separately.
+
 ## The Other Hand
 
 Run `node --test test/crew-duets.mjs test/crew-wardrobe.mjs test/crew-secondstage.mjs test/crew-eightfold.mjs`. These cases cover missed and delayed handoffs, shared resources, old equipment records, paired rewards, eight rigs, the four follow-up strikes and framing with each lead at nine screen shapes.

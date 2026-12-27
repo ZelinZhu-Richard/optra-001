@@ -15,7 +15,7 @@ function crewPadMask(held){
  return n;
 }
 function crewHandle(){
- return {tap:0,keys:new Set(),fingers:new Map(),stick:null,look:null,mouse:0,zoom:1,lock:false,px:0,py:0};
+ return {strokes:[],previous:{x:0,y:0,held:0},sampleAt:performance.now(),tap:0,keys:new Set(),fingers:new Map(),stick:null,look:null,mouse:0,zoom:1,lock:false,px:0,py:0};
 }
 function crewDropHands(d){
  if(!d)return;
@@ -95,11 +95,15 @@ function crewKeyDown(e){
  const bit=CREW_KEY[crewKeys[key]];
  if(!bit&&!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key))return;
  e.preventDefault();
+ const first=!d.controls.keys.has(key);
  d.controls.keys.add(key);
- if(!e.repeat&&bit)d.controls.tap|=bit;
+ if(first||!e.repeat)crewInputStamp(d.controls,e.repeat?0:bit,e.timeStamp);
  if(!e.repeat&&muted===false&&AC?.state==='suspended')AC.resume();
 }
-function crewKeyUp(e){companyDesk?.controls?.keys.delete(e.code);}
+function crewKeyUp(e){
+ const c=companyDesk?.controls;
+ if(c?.keys.delete(e.code))crewInputStamp(c,0,e.timeStamp);
+}
 function crewPadFrame(f,dt,first){
  const d=companyDesk;
  if(!d||d.part!=='play')return;
@@ -116,17 +120,15 @@ function crewPadFrame(f,dt,first){
 function crewReadInput(d,dt){
  const c=d.controls,pressed=k=>+c.keys.has(k);
  const pad=padUI?controller.frame:null;
- const ax=pressed('KeyD')-pressed('KeyA')+(pad?.sx||0)+c.px;
- const ay=pressed('KeyW')-pressed('KeyS')+(pad?.sy||0)+c.py;
+ const local=crewDevice(c);
+ const padX=pad?.sx||0,padY=pad?.sy||0,padHeld=pad?crewPadMask(pad.held):0;
  const dx=pressed('ArrowRight')-pressed('ArrowLeft')+padAim(pad?.rx||0);
  const dy=pressed('ArrowDown')-pressed('ArrowUp')+padAim(pad?.ry||0);
  const speed=lookSpeed*(crewLead(d.q).aim?.64:1);
  const eye=d.view.eye;
  crewPan(eye,dx*dt*2.971*speed,dy*dt*1.89*speed);
- let held=c.mouse|(pad?crewPadMask(pad.held):0);
- for(const b of c.keys)held|=CREW_KEY[crewKeys[b]]||0;
- for(const f of c.fingers.values())held|=f.bit;
- return {x:clamp(ax,-1,1),y:clamp(ay,-1,1),tap:c.tap,held,yaw:eye.yaw,pitch:eye.pitch};
+ return {x:clamp(local.x+padX,-1,1),y:clamp(local.y+padY,-1,1),
+    tap:c.tap,held:local.held|padHeld,yaw:eye.yaw,pitch:eye.pitch,padX,padY,padHeld};
 }
 function crewReleaseStick(){
  const el=$('crMove');
@@ -138,7 +140,7 @@ function crewStickMove(d,e){
  const c=d.controls,s=c.stick;
  const x=(e.clientX-s.x)/s.radius,y=(e.clientY-s.y)/s.radius;
  const v=Math.max(.01,Math.hypot(x,y)),u=Math.max(0,Math.min(1,(v-.08)/.92))/v;
- c.px=x*u;c.py=-y*u;
+ c.px=x*u;c.py=-y*u;crewInputStamp(c,0,e.timeStamp);
  $('crMove').firstElementChild.firstElementChild.style.transform=`translate(${c.px*36}px,${-c.py*36}px)`;
 }
 function crewPointerDown(e){
@@ -152,7 +154,7 @@ function crewPointerDown(e){
  e.preventDefault();
  if(hit){
     const key=hit.dataset.move,bit=CREW_KEY[key];
-    c.fingers.set(id,{bit,el:hit});c.tap|=bit;hit.classList.add('crHeld');
+    c.fingers.set(id,{bit,el:hit});crewInputStamp(c,bit,e.timeStamp);hit.classList.add('crHeld');
  }else if(!mouse&&e.clientX<innerWidth*.436&&c.stick===null){
     const s=c.stick={id,x:e.clientX,y:e.clientY,radius:Math.min(62,innerHeight*.142)};
     const knob=$('crMove');
@@ -163,7 +165,7 @@ function crewPointerDown(e){
     if(!mouse&&!touchUI&&!padUI){setTouch(true);crewControlStyle();}
     if(mouse&&!e.altKey){
        const bit=e.button===0?CREW_KEY.cut:e.button===2?CREW_KEY.heavy:0;
-       c.tap|=bit;c.mouse|=bit;
+       c.mouse|=bit;crewInputStamp(c,bit,e.timeStamp);
     }
     if(!c.look)c.look={id,x:e.clientX,y:e.clientY};
  }
@@ -183,10 +185,12 @@ function crewPointerMove(e){
 function crewPointerEnd(e){
  const c=companyDesk?.controls;if(!c)return;
  const k=e.pointerId;
+ const ends=c.stick?.id===k||c.fingers.has(k)||e.pointerType==='mouse'&&c.mouse;
  if(c.stick?.id===k){c.px=c.py=0;c.stick=null;crewReleaseStick();}
  if(c.look?.id===k)c.look=null;
  if(e.pointerType==='mouse')c.mouse=0;
  if(c.fingers.has(k)){c.fingers.get(k).el?.classList.remove('crHeld');c.fingers.delete(k);}
+ if(ends)crewInputStamp(c,0,e.timeStamp);
 }
 $('crArea').addEventListener('pointerdown',crewPointerDown);
 $('crArea').addEventListener('pointermove',crewPointerMove);
@@ -201,5 +205,5 @@ $('crArea').addEventListener('wheel',e=>{
 $('crArea').addEventListener('click',e=>{
  if(e.detail||e.pointerType)return;
  const name=e.target.closest('[data-move]')?.dataset.move;
- if(name&&companyDesk?.part==='play')companyDesk.controls.tap|=CREW_KEY[name];
+ if(name&&companyDesk?.part==='play')crewInputStamp(companyDesk.controls,CREW_KEY[name],e.timeStamp);
 });

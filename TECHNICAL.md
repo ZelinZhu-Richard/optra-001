@@ -8,6 +8,20 @@ A still from the engine holds the place of the live scene during startup. The fi
 * [Surface sizing](src/88_quality.js) compares physical pixels, scale and logical size before changing the drawing buffer. Updating all three together avoids clearing and reallocating an intermediate surface on each resize.
 * [Portraits](src/74_company_portraits.js) use the same rigs as the battles. The renderer lays out four views in a single strip and reads it back once. The packer reverses the row order for each individual print. [The finished strip](src/art/crew.webp) ships inside the CSS. Opening the party uses a crop of the strip without pausing for a graphics readback.
 
+## What the camera and sun can see
+
+[Visibility checks](src/59_sightlines.js) split the original flat triangle order into short runs with padded bounds. Each run gets two visibility bits. One half of an index buffer stores the triangles in the camera and the other stores the triangles in the light. A change in either view updates its own range. The depth prepass and the colour pass draw exactly the same selection. A portal can supply a second camera before the main view returns.
+
+[The groves](src/62_woods.js) share geometry between the sun and the camera. Each has its own instance transforms. A tree behind the camera can cast a shadow in front of the player. A tree on the horizon can appear in the picture without entering the shadow map. This removes work without substituting a coarser model for the mountain or changing collision.
+
+On a slow display, [Auto graphics](src/88_quality.js) can check [GPU and CPU time](src/88_budget.js) before reducing detail a second time. When WebGL timer queries are available, the game reads one result at a time on subsequent frames. An unavailable, disjoint or stale result never forces a promotion. High and Fast remain manual.
+
+## A punch between frames
+
+[The input clock](src/86_company_clock.js) stores timestamped keyboard, mouse and touch changes. A paint covering several 120 Hz simulation steps can carry an entire jab and a handoff. A clamped frame compresses the events into the allotted steps. An incoming gamepad sample adds its axes without replaying the pressed edge. A paint that advances no steps keeps its pending events.
+
+[The battle queue](src/47_company_intent.js) ties a buffered special move to the serial number of the current basic attack. A long recovery can outlast a normal tap. A new command replaces the buffered one. Switching, staggering or dodging breaks the link, so the incoming character cannot inherit a surprise attack.
+
 ## Two hands on one signature
 
 An input selects one of four elements. The fighter behind it can change without changing the element. [The roster](src/46_company_duet.js) gives each of the eight bodies a permanent identity. A late arrow, a star and a copied attack can all arrive after their owner leaves. The hit still belongs to the courier and weapon that started the move. The two partners share a health pool and burst charge. Their skill clocks, poses and personal resources stay separate.

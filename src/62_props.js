@@ -14,6 +14,7 @@
 }
 bindDogEar(STATIC);
 const staticMesh = new THREE.Mesh(sheetGeo(STATIC), paper({ crease: .55 })); staticMesh.castShadow = staticMesh.receiveShadow = true; scene.add(staticMesh);
+sightSheet(staticMesh,18);
 
 /* parasol trees */
 const TREES = PLANTS.filter(p => p.kind === 'tree'), SHREDS = PLANTS.filter(p => p.kind === 'thicket');

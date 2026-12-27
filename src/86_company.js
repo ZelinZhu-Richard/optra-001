@@ -241,13 +241,7 @@ function crewFrame(dt){
  d.age+=dt;
  if(Q.preferred==='auto'&&v.level!==crewQuality())crewMatchQuality(v,crewQuality());
  if(part==='play'){
-    const src=crewReadInput(d,dt);
-    if(!q.port||!crewEntrance(d,q,dt,src))d.carry=Math.min(13,d.carry+dt*120);
-    while(d.carry>=1&&!q.outcome&&!q.port?.dialog&&!q.carbon?.dialog){
-       d.carry--;
-       crewSeriesStep(q,src);
-       src.tap=0;d.controls.tap=0;
-    }
+    crewDriveClock(d,q,dt);
     crewAudioFrame(d,q);
     crewFXTick(d,q,dt,aspect);
     crewHUD(d,q,dt,aspect);

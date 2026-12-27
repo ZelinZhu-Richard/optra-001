@@ -8,7 +8,7 @@ function qualityState(small=false,density=1,setting='auto'){
  const preferred=clarityModes.includes(setting)?setting:'auto';
  const ratio=preferred==='detail'?cap:preferred==='speed'?Math.min(1,cap):Math.min(small?1.25:1.5,cap);
  return {small,cap,preferred,ratio,far:preferred==='speed'?.72:1,ms:16.67,limit:cap,reserved:0,samples:[],slow:0,headroom:0,
-   overload:0,probe:null,skip:12,guard:0,probed:false,lastMedian:0,lastP90:0};
+   overload:0,probe:null,skip:12,guard:0,probed:false,lastMedian:0,lastP90:0,returned:false};
 }
 function scaleQuality(q,ratio,far=q.far){
  const next=clamp(ratio,.72,q.cap),range=clamp(far,.55,1);
@@ -17,8 +17,19 @@ function scaleQuality(q,ratio,far=q.far){
  q.slow=q.headroom=0;q.skip=10;
  return true;
 }
-function qualityTick(q,ms){
+function qualityTick(q,ms,spare=false){
  if(!Number.isFinite(ms)||ms<=0||ms>790){q.overload=0;return false;}
+ // If the first cut has left ample room in both measured budgets,
+ // stop at one pixel per CSS pixel and keep the intermediate effects.
+ // Retry once from the lowest tier. Sustained heavy frames can always
+ // escape it again without a loop of alternating framebuffer sizes.
+ if(q.preferred==='auto'&&q.far>.9)q.returned=false;
+ if(spare&&ms>40&&q.preferred==='auto'&&q.far<=.8&&q.ratio<=1.05&&
+    (q.far>=.77||!q.returned)){
+    q.slow=q.headroom=q.overload=0;q.samples.length=0;q.probe=null;
+    if(q.far<.77)q.returned=true;
+    return scaleQuality(q,Math.min(1,q.cap),Math.max(.782,q.far));
+ }
  // A slow renderer can miss the entire sampling window. A lone shader
  // compile, a hidden tab or a steady low-power display must not trigger
  // this path. Intervene only for a sustained run below twelve fps.

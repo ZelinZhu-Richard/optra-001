@@ -66,3 +66,82 @@ test('a sequence below twelve fps escapes the sample cutoff and recovers without
     assert.equal(frames(b,63,317).changes,0);
  }
 });
+
+const {frameCostMeter}=new Function(fs.readFileSync(new URL('../src/88_budget.js',import.meta.url),'utf8')+'\nreturn {frameCostMeter}')();
+function fakeGPU(){
+ let count=0,active=null,ended=0,now=0;
+ const gl={gpu:5,lag:2,js:3,disjoint:false,lost:false,queries:[],
+    CURRENT_QUERY:4,QUERY_RESULT:9,QUERY_RESULT_AVAILABLE:11,
+    getExtension(){return {TIME_ELAPSED_EXT:50,GPU_DISJOINT_EXT:13};},
+    getQuery(){return active;},
+    createQuery(){return this.lost?null:{id:++count};},
+    getQueryParameter(q,which){
+       if(which===11)return --q.left<=0;
+       if(q.left>0)throw Error('read before ready');
+       return q.nanos;
+    },
+    getParameter(k){assert.equal(k,13);return this.disjoint;},
+    deleteQuery(q){assert.equal(q.deleted,undefined);q.deleted=true;},
+    beginQuery(key,q){assert.equal(active,null);assert.equal(key,50);active=q;this.queries.push(q);},
+    endQuery(){assert(active);active.nanos=this.gpu*1e6;active.left=this.lag;ended++;active=null;},
+    get ended(){return ended;},get created(){return count;}
+ };
+ const meter=frameCostMeter(gl,()=>now);
+ function tick(subject='island',ms=166){
+    const spare=meter.read(subject,ms);
+    if(meter.begin()){
+       assert.equal(meter.begin(),false);
+       now+=gl.js;
+       meter.end();
+    }
+    return spare;
+ }
+ return {gl,meter,tick};
+}
+test('asynchronous measurements keep intermediate detail on a slow display with surplus CPU and GPU time',()=>{
+ const {gl,meter,tick}=fakeGPU(),q=qualityState(false,2);
+ for(let i=0;i<200;i++)qualityTick(q,223,tick());
+ assert.equal(q.ratio,1);assert.equal(q.far,.782);
+ assert.ok(gl.created>=6&&gl.created<46);
+ assert.equal(gl.created,gl.ended);
+ assert.equal(meter.gpu,5);assert.equal(meter.cpu,3);
+ assert.equal(tick('bellwater'),false);
+ assert.equal(meter.gpu,0);
+ meter.clear();assert.ok(gl.queries.every(q=>q.deleted));
+});
+test('sustained CPU or GPU pressure still lowers detail, even after a period of easy frames',()=>{
+ for(const which of ['js','gpu']){
+    const {gl,tick}=fakeGPU(),q=qualityState(false,2);
+    for(let i=0;i<56;i++)qualityTick(q,204,tick());
+    gl[which]=26;
+    for(let i=0;i<120;i++)qualityTick(q,204,tick());
+    assert.equal(q.ratio,.72);assert.ok(q.far<.66);
+ }
+});
+test('disjoint, missing and delayed queries cannot force a promotion or block drawing',()=>{
+ assert.equal(frameCostMeter({getExtension:()=>null}),null);
+ assert.equal(frameCostMeter({getExtension:()=>{throw Error('no context');}}),null);
+ for(const options of [{lost:true},{disjoint:true},{lag:98},{gpu:0},{gpu:NaN}]){
+    const {gl,tick,meter}=fakeGPU();
+    Object.assign(gl,options);
+    for(let i=0;i<180;i++)assert.equal(tick(),false);
+    meter.clear();assert.ok(gl.queries.every(v=>v.deleted));
+ }
+});
+test('a crowded image cannot bounce forever between fast and intermediate detail',()=>{
+ const q=qualityState(false,2);
+ let changes=0;
+ for(let i=0;i<360;i++)changes+=+qualityTick(q,156,q.far<.66);
+ assert.ok(changes<=4);assert.equal(q.ratio,.72);
+ frames(q,4000,16.67);assert.equal(q.far,1);assert.equal(q.returned,false);
+});
+test('high refresh screens do not keep a timer running and manual settings never get promoted',()=>{
+ const {gl,tick}=fakeGPU();
+ for(let i=0;i<250;i++)tick('court',16.66);
+ assert.equal(gl.created,0);
+ for(const setting of ['speed','detail']){
+    const q=qualityState(true,2,setting),ratio=q.ratio,far=q.far;
+    for(let i=0;i<250;i++)qualityTick(q,226,true);
+    assert.equal(q.ratio,ratio);assert.equal(q.far,far);
+ }
+});

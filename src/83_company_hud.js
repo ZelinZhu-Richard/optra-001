@@ -69,6 +69,7 @@ function crewLabelPad(d,q){
 function crewControlsUI(d,q){
  const u=d.overlay,h=crewLead(q),m=h.action;
  crewLabelPad(d,q);
+ const queued=q.queue.find(x=>x.after&&x.after===m?.num)?.key;
  const mark=(name,value,on,cool=0,used=false)=>{
     const {b,clock}=u.controls[name];
     const amount=Math.round(sat(value)*360);
@@ -78,6 +79,7 @@ function crewControlsUI(d,q){
     b.classList.toggle('crReady',!!on);
     b.classList.toggle('crCold',!!cool);
     b.classList.toggle('crDown',!!used);
+    b.classList.toggle('crBuffered',!!on&&queued===CREW_KEY[name]);
     const n=cool?Math.ceil(cool/120)+'':'';
     if(clock.textContent!==n)clock.textContent=n;
  };
