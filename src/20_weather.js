@@ -19,17 +19,17 @@ function makeWeather(key) {
 }
 const SKY = { t: 0, dx: 1, dz: 0, a: 0, u: 5, rain: 0, cloud: 0, next: null };
 let WX = makeWeather(DAY.key);
-function readWeather(t) {
+function readWeather(t,sky=SKY) {
   // The last shower can end after minute 90. Allow time to clear before the cycle repeats.
   t %= 5580;
   const w = WX.wind; let i = 0; while (i < w.length - 1 && w[i + 1].t <= t) i++;
   let a = w[i].a, u = w[i].u; if (i > 0) { const k = ss(0, 22, t - w[i].t); a = w[i - 1].a + angDiff(w[i].a, w[i - 1].a) * k; u = lerp(w[i - 1].u, u, k); }
   a += angDiff(w[0].a,a)*ss(5470,5580,t); u=lerp(u,w[0].u,ss(5470,5580,t));
-  a += (vnoise(t * .05 + WX.salt, 2.5) - .5) * .35; SKY.t = t; SKY.a = a; SKY.dx = Math.cos(a); SKY.dz = Math.sin(a);
-  SKY.gust = vnoise(t * .16 + WX.salt, 9.5); SKY.u = u * (.78 + SKY.gust * .5);
-  SKY.rain = SKY.cloud = 0; SKY.next = null;
-  for (const r of WX.rain) { if (r.t0 - 30 > t) { SKY.next = r; break; } if (t > r.t1 + 20) continue; SKY.rain = Math.max(SKY.rain, r.k * ss(r.t0, r.t0 + 7, t) * (1 - ss(r.t1 - 6, r.t1, t))); SKY.cloud = Math.max(SKY.cloud, ss(r.t0 - 28, r.t0 - 4, t) * (1 - ss(r.t1 - 4, r.t1 + 18, t))); if (t < r.t0) SKY.next = r; }
-  return SKY;
+  a += (vnoise(t * .05 + WX.salt, 2.5) - .5) * .35; sky.t = t; sky.a = a; sky.dx = Math.cos(a); sky.dz = Math.sin(a);
+  sky.gust = vnoise(t * .16 + WX.salt, 9.5); sky.u = u * (.78 + sky.gust * .5);
+  sky.rain = sky.cloud = 0; sky.next = null;
+  for (const r of WX.rain) { if (r.t0 - 30 > t) { sky.next = r; break; } if (t > r.t1 + 20) continue; sky.rain = Math.max(sky.rain, r.k * ss(r.t0, r.t0 + 7, t) * (1 - ss(r.t1 - 6, r.t1, t))); sky.cloud = Math.max(sky.cloud, ss(r.t0 - 28, r.t0 - 4, t) * (1 - ss(r.t1 - 4, r.t1 + 18, t))); if (t < r.t0) sky.next = r; }
+  return sky;
 }
 const forecast = () => {
   const a = WX.wind[0], b = WX.wind[1], s = WX.rain.filter(r => r.t0 < 780), m = v => Math.max(1, Math.round(v / 60));

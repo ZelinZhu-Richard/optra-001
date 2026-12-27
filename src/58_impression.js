@@ -5,6 +5,8 @@
 function cardImpression(last){
  const objects=[P,IN,P.air,lineRide,skiff,skiff.wave,LAMPWICK,FEET,AIR,FLOW,...THINGS,...ROPES,...LETTERS];
  for(const t of THINGS)if(t.b)objects.push(t.b);
+ // Only the Flyleaf launch shares the moving deck and its wind.
+ const train=trip.firstPost?structuredClone(caravan):null;
  const bodies=objects.map(q=>[q,{...q}]);
  const plants=PLANTS.map(t=>[t.heat,t.wet,t.burning,t.hot,t.gone,t.goneT,t.grow,t.fuel,t.live,groupOn[t.group]]);
  const trail=structuredClone({trip,STAT,journal,safe:P.safe});
@@ -43,6 +45,7 @@ function cardImpression(last){
       Object.assign(dst,source);
    }
    journal=data.journal;
+   if(train)Object.assign(caravan,structuredClone(train));
    ({clock,simClock,simAcc,thingAcc,lastLit,firesLit,burntCells}=time);
    readWeather(clock);leeAngle=angle;LEE.set(shadow);
    flag.fill(0);scorched.fill(0);cWet.set(cWetMin);

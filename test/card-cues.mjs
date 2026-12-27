@@ -39,3 +39,26 @@ for(const [i,act] of w.postcardActs.entries()){
     assert.equal(a.score.stamps,0);
  });
 }
+
+test('the transfer prompt offers a real approach and uses the current input device',()=>{
+ const a=w.makePostcard(5),end=a.act.length;
+ a.seek(end);
+ const prompt=()=>cue(a,false,false).prompt;
+ assert.match(prompt(),/train/);
+ const original=a.words[333];
+ a.words[333]=1024;assert.doesNotMatch(prompt(),/train/);
+ a.words[333]=original;
+ a.seek(a.act.cue);a.branch();
+ Object.assign(cardDesk,{manual:true,connection:true});
+ assert.match(prompt(),/W \+ Shift/);
+ assert.match(cue(a,true,false).prompt,/Dive together/);
+ assert.match(cue(a,false,true).prompt,/RT/);
+ while(a.tick<1090)a.drive(w.cardWord(0,1,false,false,true));
+ assert.equal(a.score.change,1083);
+ assert.equal(a.score.car,6);
+ assert.match(prompt(),/crown/);
+ assert.match(cue(a,false,false).value,/Car 06/);
+ a.seek(end);
+ assert.doesNotMatch(prompt(),/Catch two/);
+ cardDesk.connection=false;
+});

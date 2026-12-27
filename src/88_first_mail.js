@@ -111,7 +111,7 @@ function openFrontPage(){
        stop(e);const a=offered();cancel();
        (a?.closest('#title')?a:$('begin')).focus({preventScroll:true});return;
     }
-    if(id==='daily'||id==='guide'){cancel();return;}
+    if(id==='daily'||id==='guide'||id==='morePaths'||id==='frontBack'){cancel();return;}
     if(!openingAddress(id))return;
     stop(e);
     const race=id==='goInfo'&&!$('racing').hidden;

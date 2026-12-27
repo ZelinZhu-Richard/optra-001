@@ -5,7 +5,39 @@ function cardShot(a){
  const narrow=1-ss(.41,1.25,aspect);
  const motion=CALM?0:1;
  let fov,roll=0,aim,eye;
- if(id==='wing'){
+ if(id==='hill'){
+    // Stay on the pilot's side of the wing until the last seal is
+    // safely behind. Pull round to see the train above the harbour.
+    const fly=ss(1.12,2.09,t),rise=ss(1.527,6.06,t);
+    const roof=ss(0,1,a.score?.rail||0);
+    const flight=a.score?.lastCar?(a.tick-a.score.lastCar)/120:0;
+    const release=ss(0,3.319,flight)*motion;
+    const take=a.score?.lastCar?1-roof:0;
+    const turn=ss(12.54,16.99,t)*motion*(1-roof)*ss(7,19,P.y-groundAt(P.x,P.z));
+    const end=ss(14.74,18.42,t)*ss(.26,.975,turn);
+    const bend=ss(5.84,8.22,t)-ss(8.54,10.82,t);
+    const back=ss(9.77,11.72,t)-ss(11.91,13.83,t);
+    let yaw=lerp(motion*(-.274*bend+.214*back)+2.586*turn+.279*end,(a.score?.deck||0)+motion*(.298+.853*ss(13.54,18.774,t)),roof);
+    let tilt=lerp(-.118+.267*rise+.121*ss(6.27,11.84,t)-.509*ss(.01,.48,turn)+.096*turn-.131*end,.16+.181*ss(12.21,17.87,t),roof);
+    const near=ss(.001,.496,turn);
+    let radius=(6.72+2.109*fly+.717*rise-4.913*near+2.247*end+roof*(6.23*ss(12.55,18.64,t)-1.91))*(1+.552*narrow);
+    if(take){
+       const departure=(a.score?.deck||0)+motion*(.298+.853*ss(13.54,18.774,t));
+       const swivel=lerp(departure,-1.586,ss(0,3.694,flight));
+       yaw=lerp(departure,swivel,take*motion);
+       tilt=lerp(.16+.181*ss(12.21,17.87,t),.367+.269*release,take);
+       radius=lerp(7.636+6.23*ss(12.55,18.64,t),8.8+18.147*release,take)*(1+.48*narrow);
+    }
+    const side=2.346*end*(1-narrow)*(1-take);
+    const x=Math.sin(yaw),z=Math.cos(yaw);
+    aim={x:P.x+z*side,y:P.y+1.48+.491*fly-.495*near+.442*end-release*4.937,z:P.z-x*side};
+    const dx=x*Math.cos(tilt),dy=Math.sin(tilt),dz=z*Math.cos(tilt);
+    const size=Math.max(1.49,rayHit(aim.x,aim.y,aim.z,dx,dy,dz,radius+.281)-.281);
+    eye={x:aim.x+dx*size,y:aim.y+dy*size,z:aim.z+dz*size};
+    eye.y=Math.max(.68,groundAt(eye.x,eye.z)+.36,eye.y);
+    roll=.035*Math.sin(turn*Math.PI)-.028*bend*motion+.036*back*motion;
+    fov=58+6.78*narrow-4.194*rise-7.46*near+1.157*end+11.927*release;
+ }else if(id==='wing'){
     const b=paperBird.flight,side=-Math.sin(b.heading),along=Math.cos(b.heading);
     const near=ss(3.07,8.12,t)*(1-ss(9.14,12.75,t))*motion;
     const opening=(1-ss(0,4.82,t))*motion,out=ss(10.15,14,t)*motion;
@@ -81,6 +113,7 @@ function cardShot(a){
  CAM.dist=Math.hypot(eye.x-aim.x,eye.z-aim.z,eye.y-aim.y);
 }
 function postcardLight(a){
+ if(a.act.id==='hill')return;
  const t=a.tick*STEP;
  const sea=a.act.id==='sea',wing=a.act.id==='wing',silk=a.act.id==='silk',swallow=a.act.id==='swallow';
  const glow=swallow?.57:silk?.54:sea?.61:wing?.67:.35+.29*ss(5,14,t);
@@ -119,6 +152,24 @@ const cardPen=(()=>{
     else{g.lineWidth=1.65;g.strokeStyle=color;g.stroke();}
  }
  function point(p){return dot(p.x,p.y,p.z);}
+ function seals(){
+    const q=trip.classRun;
+    if(!q?.gates||q.end)return;
+    const rest=q.gates.slice(q.next);
+    const marks=rest.map(k=>dot(k.x,k.y+1.234,k.z));
+    const at=dot(P.x,P.y+1.234,P.z);
+    const route=[at,...marks];
+    rule(route,'#192b46bd',3,[4,5]);
+    rule(route,'#ffe493',1.4,[4,5]);
+    for(const mark of marks){
+       ring(mark,7,'#ad301c');
+       ring(mark,5,'#fff6bd');
+    }
+    // A one-second tangent to the present ground velocity.
+    const end=dot(P.x+P.vx,P.y+1.234+P.vy,P.z+P.vz);
+    rule([at,end],'#15253ac9',4);rule([at,end],'#81ffff',2);
+    ring(end,4,'#b9ffff',true);
+ }
  function echo(a){
     const v=a.ghost;
     if(!v||a.tick<v.start||a.tick>v.end+125)return;
@@ -242,6 +293,7 @@ const cardPen=(()=>{
        else if(a.index===1)lift(CALM?0:a.tick*STEP);
        else if(a.index===3)threads();
        else if(a.act.id==='swallow')tips();
+       else if(a.act.id==='hill')seals();
        else waves();
     }
     echo(a);

@@ -28,3 +28,14 @@ function waveAt(x,z,t,wind,rain,depth,out){
 function seaLevel(x,z,out=null){
  return waveAt(x,z,clock,SKY.u,SKY.rain,-groundAt(x,z),out);
 }
+
+/* Foamy run-up on the last handspan of beach. The front wets ink
+   without changing the old swimming or sailing collision plane. */
+function beachWash(x,z,t,k){
+ const coast=ss(136,176,Math.hypot(x,z));
+ if(!coast)return 0;
+ const a=t%swellCycle;
+ const wave=.5+.5*Math.sin(x*.133+z*.092+a*1.27+.56*Math.sin(a*.66-z*.35));
+ const height=.291+.052*Math.cos(a*.42+x*.34-z*.33);
+ return coast*(.009+height*(.61+.42*k)*wave*wave);
+}

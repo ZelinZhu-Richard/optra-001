@@ -3,21 +3,21 @@
    flight it is a world velocity, including the speed of that piece. */
 const lanternPeriod=120,lanternSpeed=lineCourse.length/lanternPeriod;
 const caravan={
-  now:lineBed(),last:lineBed(),rider:null,call:null,duty:null,aboard:0,awake:false,offset:0,grace:0,skip:0,
+  now:lineBed(),last:lineBed(),rider:null,call:null,duty:null,aboard:0,awake:false,offset:0,grace:0,through:false,skip:0,
   here:{},prev:{},foot:{},probe:{},cam:0,change:0,dx:0,dy:0,dz:0
 };
 let onLantern=()=>{},turnWithTrain=()=>{};
 function lineClear(){
- Object.assign(caravan,{rider:null,call:null,duty:null,aboard:0,awake:false,offset:0,grace:0,skip:0,cam:0,change:0,dx:0,dy:0,dz:0});
+ Object.assign(caravan,{rider:null,call:null,duty:null,aboard:0,awake:false,offset:0,grace:0,through:false,skip:0,cam:0,change:0,dx:0,dy:0,dz:0});
 }
-const lineAllowed=()=>isAdventure()&&trip.trial<0&&!airborneShoal&&!passage&&!wildEngaged()&&!onLibrary();
+const lineAllowed=()=>classIsland()&&trip.trial<0&&!airborneShoal&&!passage&&!wildEngaged()&&!onLibrary();
 const lineDistance=(time=clock)=>caravan.offset-74+(time%lanternPeriod)*lanternSpeed;
-function lineNear(s,x,y,z,r=21){
+function lineNear(s,x,y,z,r=21,probe=caravan.probe){
  if(y<35-r||y>164+r||Math.max(Math.abs(x),Math.abs(z))>196+r)return false;
  // Seven cheap probes bound the train, including the error between
  // arc and chord. No animated collision grid on a distant mountain.
  for(let t=s-4;t>=s-dragonSpan-2;t-=23){
-    const p=linePoint(t,caravan.probe);
+    const p=linePoint(t,probe);
     if((p.x-x)**2+(p.y-y)**2+(p.z-z)**2<r*r)return true;
  }
  return false;
@@ -93,7 +93,7 @@ function plantOnLine(f,first){
  journal.line.visited|=1<<f.car;
  r.grace=1.06;r.skip=0;
  if(first){
-    if(!returning){journal.line.rides=Math.min(journal.line.rides+1,999999);r.aboard=0;}
+    if(!returning){r.through=false;journal.line.rides=Math.min(journal.line.rides+1,999999);r.aboard=0;}
     r.cam=lineHeading(r.now,f.u);onLantern('land',seat);}
 }
 function lineDepart(r){
@@ -148,10 +148,34 @@ function lineSupport(dt){
 function lineAir(a){
  const r=caravan;
  if(!r.awake||r.rider||trip.firefly&&trip.firefly.tick<96)return;
- const f=lineFloor(r.now,P.x,P.y,P.z,8,r.probe);
- if(!f||P.y<f.y-.2)return;
- const weight=.88*(1-ss(1.8,7.8,P.y-f.y))*(1-ss(3.9,trainWide,Math.abs(f.v)));
- lineVelocity(r,f.u,f.v);
+ return lineCurrent(r,P,a,STEP);
+}
+function lineCurrent(r,p,a,dt){
+ const f=lineFloor(r.now,p.x,p.y,p.z,8,r.probe);
+ if(!f||p.y<f.y-.2){
+    lineBreath(r,p,a);
+    return;
+ }
+ const weight=.88*(1-ss(1.8,7.8,p.y-f.y))*(1-ss(3.9,trainWide,Math.abs(f.v)));
+ lineVelocity(r,f.u,f.v,dt);
  a.x=lerp(a.x,r.dx,weight);a.z=lerp(a.z,r.dz,weight);
  a.y=lerp(a.y,r.dy+1.03,weight);
+ lineBreath(r,p,a);
+ return f;
+}
+
+/* Air blown up through the gills immediately behind the dragon's crown.
+   Express the narrow column in the last joint's frame, including bank.
+   A folded wing, the underside and a Night Shift run all pass through. */
+function lineBreath(r,p,a){
+ if(p.state!=='glide'||r.duty)return 0;
+ const head=r.now.joints[lineCars];
+ if(Math.abs(p.x-head.x)>23||Math.abs(p.y-head.y)>21||Math.abs(p.z-head.z)>23)return 0;
+ const {u,v,h}=lineAxes(head,p.x,p.y,p.z,r.breath||(r.breath={}));
+ if(u< -7.75||u>13||Math.abs(v)>7.96||h<-.71||h>15)return 0;
+ const strength=ss(-7.75,-3.419,u)*(1-ss(5.168,13,u))*
+    (1-ss(4.57,7.96,Math.abs(v)))*ss(-.71,.17,h)*(1-ss(9.183,15,h));
+ const lift=strength*Math.max(0,17.38-a.y);
+ a.y+=lift;a.lift+=lift;
+ return lift;
 }

@@ -109,3 +109,14 @@ const saltLight=`
  }
  lit=mix(lit,water,salt);
 `;
+
+const shoreFront=`
+uniform float uTideClock,uTideScale;
+float beachWash(vec2 p) {
+ float a=uTideClock;
+ float coast=smoothstep(136.,176.,length(p));
+ float wave=.5+.5*sin(dot(p,vec2(.133,.092))+a*1.27+.56*sin(a*.66-p.y*.35));
+ float h=.291+.052*cos(a*.42+dot(p,vec2(.34,-.33)));
+ return coast*(.009+h*(.61+.42*uTideScale)*wave*wave);
+}
+`;

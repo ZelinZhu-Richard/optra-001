@@ -91,9 +91,15 @@ function linePrompt(sayKey){
     return {target:null,cap:'The Lantern Line   ·   1 / 9',obj:wins?'Orra’s night shift':'The last flame',call:call+(again?'   ·   '+again:'')};
  }
  const car=q.car+1;
+ if(r.through&&r.aboard<362&&r.rider){
+    return {target:null,cap:'Special delivery  ·  Car '+journal.firstClass.car,
+       obj:'Through ticket earned',call:''};
+ }
  const cap='The Lantern Line  ·  '+car+' / 9';
  const obj=car===1?'The last carriage':car===9?'The dragon’s crown':Math.round(P.y)+' m above the sea';
- const call=car===1?sayKey('W','Move','Run towards the head'):car===9||r.aboard>0&&r.aboard<497?
+ const call=car===1?sayKey('W','Move','Run towards the head'):
+   car===9&&r.rider?sayKey('Space','Jump','Jump and glide in the dragon’s breath'):
+   car===9||r.aboard>0&&r.aboard<497?
    P.state==='air'?sayKey('Space','Open','Open your letter'):sayKey('Space','Jump','Jump, then glide away'):'';
  return {target:null,cap,obj,call};
 }

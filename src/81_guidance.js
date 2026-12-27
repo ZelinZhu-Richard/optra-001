@@ -341,9 +341,9 @@ function guidance(dt){
      sayKey('F','Match','Burn through the string above the parcel');
   }else if(readyGrate()?.site===LOFT_HEAT)call=P.matches?sayKey('F','Match','Light the chimney'):'Find a red matchbook or climb the chimney';
   else if(P.state==='glide'&&trip.thermal>0&&!said.flying)call=sayKey('W A S D','Move','Steer your letter');
-  else if(P.state==='glide'&&STAT.glide>28&&!said.flying){said.flying=1;say(canUseGifts()?key('Shift dives. Release over land on green to swoop.','Tap Dive while moving, then Lift on green to swoop.'):key('Shift to dive. Space folds the letter.','Tap Dive to descend. Shut folds the letter.'),4.6);}
-  else if(canBarrel()&&rollReady()&&!said.airRoll){said.airRoll=1;say(key('Steer and press Z for a burst of speed.','Steer and tap Roll for a burst of speed.'),4);}
-  else if(feathersLeft()&&P.state==='glide'&&!said.feather&&trip.tailwind<=0){said.feather=1;say(key('R calls a Tailwind.','Tap Gust to call a Tailwind.'),4);}
+  else if(P.state==='glide'&&STAT.glide>28&&!said.flying&&!trip.classRun?.gates){said.flying=1;say(canUseGifts()?key('Shift dives. Release over land on green to swoop.','Tap Dive while moving, then Lift on green to swoop.'):key('Shift to dive. Space folds the letter.','Tap Dive to descend. Shut folds the letter.'),4.6);}
+  else if(canBarrel()&&rollReady()&&!said.airRoll&&!trip.classRun?.gates){said.airRoll=1;say(key('Steer and press Z for a burst of speed.','Steer and tap Roll for a burst of speed.'),4);}
+  else if(feathersLeft()&&P.state==='glide'&&!said.feather&&trip.tailwind<=0&&!trip.classRun?.gates){said.feather=1;say(key('R calls a Tailwind.','Tap Gust to call a Tailwind.'),4);}
   else if(tideOpen()&&!said.skiff&&!journal.sea.launches&&P.state==='ground'&&!P.carry&&sayT<=0&&noteT<=0&&pendingFestival<=0){
     said.skiff=1;say(key('M  ·  Sea chart. Your letter folds into a skiff at sea.','Open the sea chart. Your letter folds into a skiff at sea.'),5.4);
   }
@@ -415,6 +415,11 @@ function guidance(dt){
  }
  if(liveFirefly()&&trip.firefly.tick<437&&P.state==='glide'&&P.air.y>1.72&&!catchLine){
     call=sayKey('W A S D','Move','Steer out of the rising air');
+ }
+ const classNote=!silkHint&&!page&&!catchLine&&!rescue&&firstClassPrompt(trip.classRun);
+ if(classNote){
+    if(sayLast==='flying'){sayT=0;$('say').classList.remove('on');}
+    ({target,cap,obj,call,icon}=classNote);
  }
  const rail=linePrompt(sayKey);
  if(rail){

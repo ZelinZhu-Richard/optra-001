@@ -178,7 +178,7 @@ function chartLegend(){
    mission=adv?'Colored diamonds mark kite runs. Link all three kites to restore a wind current.':'Red crosses mark matchbooks. Gold diamonds mark lanterns. Pick a symbol for directions.';
  }else if(place){
    heading=place.title;
-   mission=place.type==='silk'?silkInstructions(place.run):place===stormBell&&journal.ray?
+   mission=place.id==='grate'&&adv?classLegend(journal.firstClass):place.type==='silk'?silkInstructions(place.run):place===stormBell&&journal.ray?
     'Ravel circles the island now. Ring the storm bell to fly together again.':place.hint;
  }else if(trip.focus==='road'){
    mission='Follow the gold swallow along the dotted trail. Save a match for the thorn gate and one for the lamp.';

@@ -110,14 +110,7 @@ function stepPlayer(dt) {
       // The first hot column trails off behind the letter as it gets moving.
       // Pitch, direction and the moment you leave the rising air stay in your hands.
       if(trip.trial<0&&currents[0].heat>0&&horiz(P,GRATE)<6.5&&P.y<GRATE.y+33)trip.thermal=3.6;
-      if(trip.thermal>0){
-        const warmth=ss(0,2.7,trip.thermal)*(1-ss(40,57,P.y-GRATE.y));
-        A.hot=Math.max(A.hot,13*warmth);A.y=Math.max(A.hot+A.lift,A.y);
-        // At Flyleaf the rising air shelters the wing inside the plume.
-        // The full crosswind returns progressively as the column thins.
-        const gust=1-.74*warmth;
-        A.x*=gust;A.z*=gust;
-      }
+      if(trip.thermal>0)liftAtFlyleaf(P,A,trip.thermal);
       windForce(dt,A);catchReflection(A);beatLift(A);
       if(inChoir())choirLift(dt,A,wl);
       swoopHands(dt,A);
@@ -154,11 +147,7 @@ function stepPlayer(dt) {
   /* never below the sheet: put back where it was if a corner ever wins */
   const gg = groundAt(P.x, P.z); if (P.y < gg - .3 || !(P.y > -50)) { if (P.y > gg - 1 && gg - y0 < 1.2) P.y = gg; else { P.x = x0; P.z = z0; P.y = Math.max(y0, groundAt(x0, z0)); P.vx = P.vy = P.vz = 0; } }
   /* past the page's margin the air and water lean back toward the island */
-  const lim=Math.hypot(P.x,P.z),edge=(tideOpen()||paperBird.borrowed)?TIDE_LIMIT:239;
-  if(lim>edge-28){
-    const k=(lim-(edge-28))*.75*dt/lim;P.vx-=P.x*k;P.vz-=P.z*k;
-  }
-  if(lim>edge||P.y< -12.8)fold('sea');
+  if(!pageMargin(P,dt)||P.y< -12.8)fold('sea');
 
   if (wl > .15 && P.state !== 'climb') { const want = Math.atan2(-wx, -wz); P.yaw += angDiff(want, P.yaw) * (1 - Math.exp(-dt * (P.state === 'glide' ? 3.2 : 13))); }
   else if (P.match > 0 && P.state === 'ground' && P.speed < .5) P.yaw += angDiff(IN.cam, P.yaw) * (1 - Math.exp(-dt * 7)); // hold the flame out where you are looking
@@ -167,6 +156,13 @@ function stepPlayer(dt) {
   logStep(dt, x0, y0, z0);
   if(journal.pages?.far)stepFacing(x0,y0,z0);
   IN.jump = IN.drop = IN.grab = IN.use = 0;
+}
+function pageMargin(p,dt){
+  const lim=Math.hypot(p.x,p.z),edge=(tideOpen()||paperBird.borrowed)?TIDE_LIMIT:239;
+  if(lim>edge-28){
+    const k=(lim-(edge-28))*.75*dt/lim;p.vx-=p.x*k;p.vz-=p.z*k;
+  }
+  return lim<=edge;
 }
 function bodyPushSoft() { const k = FEET.gy, a = FEET.gx, b = FEET.gz; bodyPush(); if (k > FEET.gy) { FEET.gy = k; FEET.gx = a; FEET.gz = b; } }
 

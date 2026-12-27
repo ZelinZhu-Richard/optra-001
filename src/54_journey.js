@@ -1,5 +1,5 @@
 /* These state changes run in the simulation, independent of any display or sound. */
-const trip={kind:'adventure',silk:false,swallow:false,focus:'lamp',pin:null,trial:-1,thermal:0,gate:0,result:null,armed:false,returning:false};
+const trip={kind:'adventure',silk:false,swallow:false,firstPost:false,focus:'lamp',pin:null,trial:-1,thermal:0,gate:0,result:null,armed:false,returning:false};
 const currents=[
  {site:GRATE,heat:0,high:61,width:7.1,strength:15},
  {site:UPDRAFT,unlock:'spindle',high:65,width:7.6,strength:14},
@@ -23,7 +23,7 @@ function clearJourney(){
  for(const m of MAIL)foldProgress(m,0);
  for(const v of currents)if(!v.unlock)v.heat=0;
  trip.slip=null;
- Object.assign(trip,{kind:'adventure',silk:false,swallow:false,focus:'lamp',pin:null,trial:-1,thermal:0,gate:0,result:null,armed:false,returning:false});
+ Object.assign(trip,{kind:'adventure',silk:false,swallow:false,firstPost:false,focus:'lamp',pin:null,trial:-1,thermal:0,gate:0,result:null,armed:false,returning:false});
  groupOn[trialDeck]=0;
 }
 function deliver(m){
@@ -108,6 +108,7 @@ function runTrial(){
 function journeyStep(dt){
  if(trip.thermal>0)trip.thermal=P.state==='glide'?Math.max(0,trip.thermal-dt):0;
  for(const s of currents)if(s.heat>0)s.heat=Math.max(0,s.heat-dt);
+ if(trip.classRun||P.state==='glide')firstClassStep(dt);
  if(trip.trial>=0){runTrial();return;}
  for(const m of MAIL)if(completed(m.id)&&m.openness<1)foldProgress(m,Math.min(1,m.openness+dt/(m.id==='tarn'?2.9:1.7)));
  /* Keep the postcard compact during multi-session play. Retain significant turns

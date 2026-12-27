@@ -94,12 +94,12 @@ function coverCamera(t){
  camera.fov=narrow?51:43;
  camera.rotation.set(narrow?-.048:-.052+Math.sin(phase*.7)*.005,yaw,0,'YXZ');
  camera.updateProjectionMatrix();camera.updateMatrixWorld();
- const dep=narrow?8.9:6.45,K=Math.tan(camera.fov*DEG/2),u=(narrow?.215:.428)*dep*K*a;
- const z=-dep,y=-(narrow?.246:.675)*dep*K;
+ const dep=narrow?8.91:5.216,K=Math.tan(camera.fov*DEG/2),u=(narrow?.349:.488)*dep*K*a;
+ const z=-dep,y=-(narrow?.163:.67)*dep*K;
  coverStage.position.copy(camera.position);coverStage.rotation.y=yaw;
  coverRig.position.set(u,y+Math.tan(camera.rotation.x)*dep,z);
  coverRig.getWorldPosition(coverVector);
- P.x=coverVector.x;P.y=coverVector.y;P.z=coverVector.z;P.yaw=yaw+.53+Math.sin(phase*1.6)*.12;
+ P.x=coverVector.x;P.y=coverVector.y;P.z=coverVector.z;P.yaw=yaw+1.892+Math.sin(phase*1.6)*.073;
  P.air.x=-3;P.air.z=1;P.state='ground';
 }
 function drawCover(t){

@@ -15,6 +15,8 @@ function clearHands(){
  for(const b of document.querySelectorAll('#pads button'))b.classList.remove('dn');
 }
 function switchTo(next){
+ dawnCost=null;
+ if(dawnPlate&&['company','cinema','under','loop','duel','folio','ticket','minute','postcard','squall'].includes(next))closeDaybreak();
  if(next!=='play'&&thought.active)thoughtCancel();
  if(next!=='play')show('pThought',false);
  if(next!=='photo'&&wingGlass.active)closeWindStudy();
@@ -33,10 +35,13 @@ function switchTo(next){
  skyClothes();
  if(next!=='play'){clearHands();if(next!=='delivery')releaseMouse();}
  if(next!=='play'&&next!=='photo')silenceWeather();
+ if(!['dispatch','play','photo'].includes(next))hillQuiet();
  if(next==='play'||next==='photo')canvas.focus({preventScroll:true});
  if(next!=='play')$('fade').style.opacity='0';
 }
 function applySettings(){
+ hillClassic=store.get('deckle-coat')==='plain';
+ $('islandCoat').value=hillClassic?'plain':'gilt';
  muted=!!store.get('deckle-muted');
  const calm=store.get('deckle-calm');if(typeof calm==='boolean')CALM=calm;
  const touch=store.get('deckle-touch');if(typeof touch==='boolean')touchUI=touch;
@@ -77,7 +82,7 @@ function prepScene(){
  skyPost.reset();skyLook.first=true;skyLook.walkFrom=null;skyLook.whoosh=paperBird.flight?.age>2.85?0:-1;
  clearHands();resetGuidance();handCamera.released=-10;stitchAim.weight=0;BITS.length=smokes.length=0;fallLeaves.clear();
  POSE.ph=POSE.cph=POSE.sq=0;for(const k of jointKeys)POSE.a[k]=0;
- closeFolds();scarf.dir=.41;scarf.fall=-.27;
+ closeFolds();travelSilk.ready=false;hillStride=null;hillPrints.reset();scarf.dir=.41;scarf.fall=-.27;
  Object.assign(CAM,{silk:0,castAim:0,cliff:0,silver:0,descent:0,cant:0,flyleaf:trip.trial<0&&horiz(P,GRATE)<7&&P.z>185?1:0,tx:P.x,ty:P.y+1.4,tz:P.z,yaw:P.yaw,pitch:trip.trial===1?-.43:trip.trial<0&&horiz(P,GRATE)<14?.125:-.16,dist:6.6,want:6.6,idle:0,fov:58});
  lineLensReset();
  if(facingTrial()){
@@ -87,7 +92,7 @@ function prepScene(){
  if(trip.trial===2){CAM.pitch=.53;CAM.want=3.25;CAM.dist=3.25;}
  camera.clearViewOffset();camera.fov=58;camera.updateProjectionMatrix();
  IN.cam=CAM.yaw;letter.open=+(P.state==='glide');growth.fill(1);printPage();drawPlants(true);paintState(1);
- setTouch(touchUI);bagKey='';tuneT=4.8;tuneI=0;saveT=0;
+ setTouch(touchUI);bagKey='';tuneT=4.8;tuneI=0;hillSong.rest=0;hillSong.ascend=-1;saveT=0;
  stripHold=stripA=0;pendingFestival=0;afterDark=STAT.done?6:0;
 }
 function begin(cont=false,kind='adventure',legacy=false,returning=false){
@@ -285,6 +290,11 @@ $('aurora').onclick=()=>{
    if(!ringing('hush')||!tideOpen())return;
    journal.sea.aurora=!journal.sea.aurora;syncOptions();saveRun();
    if(mode==='pause')draw(0);
+};
+$('islandCoat').onchange=()=>{
+ hillClassic=$('islandCoat').value==='plain';
+ store.set('deckle-coat',hillClassic?'plain':'gilt');
+ if(mode==='pause')draw(0);
 };
 $('motion').onclick=()=>{CALM=!CALM;store.set('deckle-calm',CALM);syncOptions();};
 $('touchToggle').onclick=()=>{

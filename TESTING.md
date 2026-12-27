@@ -22,6 +22,7 @@ The last command exits successfully if the rebuilt game and the published file a
 | `npm run test:post` | Plays all eight film challenges and verifies handoffs, cameras, score and movie timing. |
 | `npm run test:sound` | Flies the sea passage both ways, changes pilots and checks the camera against the live skeleton. |
 | `npm run test:pleat` | Checks the folding streets, requests, glider powers, saves, camera, combat and both rescues. |
+| `npm run test:seals` | Flies the beach course at three launch times on 365 dates with a precise pilot and a delayed eight-way stick. |
 | `npm run test:folio` | Checks page motion, redirects, print data, save isolation and all nine miniature scenes on a real terrain grid. |
 | `npm run test:crew` | Verifies melee contacts, projectile guard timing, poses, switching, all lesson goals and story clears. Runs a further 365 seeded fights. |
 | `npm run test:ticket` | Compares contact against the full island, visits every master frame in shuffled order and solves missed attacks on 104 branches. Checks exact reloads and malformed data. |
@@ -49,7 +50,7 @@ The last command exits successfully if the rebuilt game and the published file a
 | `npm run test:rain` | Travels on foot from the beach to Kit and the three recipients over 12 forecasts. Reloads after each conversation. Use `node test/rain-round.mjs 365` for a year. |
 | `node --test test/villages.mjs test/rainmail.mjs test/tinboat.mjs` | Exercises 300 routes, reversed edges, corrupted saves, all six delivery orders, scarf grip in a storm and the light, kite and bells in the tin. |
 | `npm run test:silk` | Tests all three launches on 365 dates. Checks the cable length and speed cap, saves, then glides each restored route without steering. |
-| `npm run test:cards` | Plays all five postcards, checks swing estimates at 16 moments and control hints at every tick, compares scrubbed and straight-line states, checks a deliberately failed route and rejects malformed or damaged input tapes. |
+| `npm run test:cards` | Plays all six postcards, checks swing estimates at 16 moments and control hints at every tick, compares scrubbed and straight-line states, checks a deliberately failed route and rejects malformed or damaged input tapes. |
 | `npm run test:rewind` | Changes direction or timing three times on each of 160 flights and checks the resulting tape against a second simulation. |
 | `npm run test:reply` | Starts with the heron solved. Tests the three moving flock encounters in all six orders across 365 forecasts. Checks flight, walking, the reply, mid-scene reloads and the return home. |
 | `node --test test/reply.mjs` | Checks the wingtip, manual override, companion search and saving. Compares a spatial hash with exhaustive pair counts and a 15 Hz formation with 60 Hz. |
@@ -79,6 +80,15 @@ Run `node --test test/quality.mjs test/sightlines.mjs test/crew-clock.mjs`.
 
 In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf Beach view fell from about 922,000 submitted triangles in 3.3.0 to 682,000 in 3.3.1, including shadows. The display stayed near 4 fps during that comparison. These figures describe the measured scene and browser. Check frame delivery on the target device separately.
 
+## From the Hill
+
+Run `node --test test/crew-hill.mjs test/hill-print.mjs test/first-class.mjs test/card-cues.mjs`. The mesh tests rotate the courier, check seam positions and fold limits and check the mount points on the original skeleton. The render tests exercise the fallback after losing a target. A mock mixer follows the actual musical cues across seven frame rates, 365 forecasts, muted frames and an interrupted prologue.
+
+1. Start on the beach. Skip the opening during each shot, then watch through to the end. Check that all six letters are still in the world, the clock has not advanced and movement starts at the same point. Check **Fast** graphics and reduced motion separately.
+2. Save above the grate after a seal. Reload and finish. On another run land on a carriage after two seals. Save and reload on the roof. The same ticket must only count once.
+3. Open `#hill`. At the end choose **Catch train**. Hold **W + Shift** and check the stamp for car six. Try the same with the left stick forward and **RT**, then two fingers on **Dive** and the stick. Release on landing. The score must survive rewinding and returning to the same playhead. The adventure must stay untouched.
+4. Drop [the original print](hill.png) on the title, play to the end, rewind to the roof, take over and print a second PNG. Reopen it. The carriage, glider and camera should return with it.
+
 ## The Folding Harbour
 
 1. Try **World atlas → Pleat** from the title and a paused journey. Check **The Foldsmith** on the same page. From Starling Sound, steer toward Pleat and switch back to the coast before committing. Visit the harbour by air from each side. Check the other shore and your previous island route on return.
@@ -105,7 +115,7 @@ Run `npm run test:post`. The [input tests](test/crew-last.mjs) use real control 
 2. In **Chapters**, try **Watch scenes** and **Play challenges** on the same chapter. The first resumes the original cut. The second starts a fresh challenge with the first move still available.
 3. Download the original [Night Mail take](last-take.png). Drop it at the title and take over before the Index falls. Replay your branch. Your adventure and personal bests should be unchanged.
 4. In **Watch scenes**, choose a film frame. Open **Chapters → Save MP4 or PNG**. Try cancelling an export before finishing one. Reopen the completed movie from the title. The frozen shot should match your selection.
-5. Open **Film studio → The Minute Mail** and play the original one-minute film. Reopen the Atlas, visit Ribbon and choose **Play trailer**. The 90-second film has its own export settings and progress.
+5. Open **More → Film studio → The Minute Mail** and play the original one-minute film. Reopen the Atlas, visit Ribbon and choose **Play trailer**. The 90-second film has its own export settings and progress.
 
 For 4.0 the in-app browser exercise completed all eight scenes with keyboard events, simulated touch pointers and simulated controller frames. The test exported a 90-second 720p stereo MP4, decoded it, read it back at the selected tick and resumed control on the water. The saved game check saw only the film’s independent postmark key. Physical controllers, mobile hardware and other browser encoders still need device testing.
 
@@ -214,7 +224,7 @@ The 3.0 in-app check included a full first-letter win, equipping the reward, rel
 
 ### The Second Ticket
 
-1. Start **Film studio → Play film**. Pause after the first bell. Step a frame, drag the lens, return to Film, then watch the last scene. Check that the letter opens and the film ends at frame 4,140.
+1. Start **More → Film studio → Play film**. Pause after the first bell. Step a frame, drag the lens, return to Film, then watch the last scene. Check that the letter opens and the film ends at frame 4,140.
 2. Choose **Try the first parry**. Start the run and miss. Watch Orra’s move and your own, use her timing and pause. Press **Z** twice. The hit, health and position should change and come back.
 3. Repeat with the red thread and the blue wing. Rotate to portrait, then try a short landscape viewport. Both couriers and the timing band should remain visible. In the guide, turn Coach off and miss again.
 4. Save a PNG and reopen it from the title. Try the [original ticket](ticket.png) too. Check that the camera, controls and cut survive. Try a torn copy. Compare the adventure save before and after the visit.
@@ -275,7 +285,7 @@ For 2.26, the simulation completed all 1,095 courses from 25 December 2026 throu
 
 ### The Swallow’s Stamp
 
-1. Select **Postcards**, turn back one page and choose **Try it** at the end. Tap on green. After the rise, alternate dive and lift. Look for three stamps in five taps. Rewind through the catch. The earlier route and the moving wing should agree when the tape plays forward again.
+1. Select **More → Postcards**, turn back two pages and choose **Try it** at the end. Tap on green. After the rise, alternate dive and lift. Look for three stamps in five taps. Rewind through the catch. The earlier route and the moving wing should agree when the tape plays forward again.
 2. In the adventure, launch above the first fire. Hold **Shift** to dive, release over open ground on green and repeat. Look for the swallow in **M → Trials** and on the paper. Save, quit and reload. Check again.
 3. Open **V → Wind table** while gliding. Use two fingers on opposite tips, then try the load view and rain. Return to the photo. Check the ground, camera and canopy against the original. Resume the flight.
 4. In Postcards, take over from an earlier point in the film. Pause, open the camera and cancel an MP4. Check the playhead, score and earlier path. Make a second movie, save it, rewind it in a video player and drop the original onto the title screen. The game should return to the selected instant. Repeat with sound muted and in a browser without video encoding.
@@ -287,7 +297,7 @@ The in-app check compared 46 nonsequential seeks with continuous flight, includi
 
 ### The Endless Letter
 
-1. From the title choose **The Endless Letter** or load `#turn`. Switch to Gale and watch the teaching flight. Check for twelve bullseyes and 5,850 points. Reopen the desk. Any unfinished flight should still be there.
+1. From the title choose **More → The Endless Letter** or load `#turn`. Switch to Gale and watch the teaching flight. Check for twelve bullseyes and 5,850 points. Reopen the desk. Any unfinished flight should still be there.
 2. Pause the replay during the second lap and press M. Inspect the route from both sides of the folded world. Return to the same frame. Take over and roll. A practice result must leave the personal record alone.
 3. Fly on Breeze. Pause just after a stamp, reload and resume. The same course, points and time should return. Hit a paired seal. Check that the gold line follows the actual first lap. Winning six pairs should bring Marble to the glider on the island.
 4. After finishing, choose Share. Print a cover. Start an MP4, cancel, then retry. In a browser without WebCodecs the PNG should still work. Open either original on the title. Race the violet glider or take over its replay. A second tab must preserve the newer bookmark.
@@ -306,7 +316,7 @@ A 2.23 in-app playthrough with accelerated inputs covered 2.2 km in 20,666 physi
 
 ### The Cutting Room
 
-1. Start **Film studio → The Threadstorm**. Pause with **P**. Seek to the middle, turn on **Wind Sight**, then step with **Shift + Right**. Check the mint steering plan against the amber recording. Press **F**, hold **J** and roll. Pause and choose **Use this take**. Return with **Watch → Original**. Check the original ending and the adventure save.
+1. Start **More → Film studio → The Threadstorm**. Pause with **P**. Seek to the middle, turn on **Wind Sight**, then step with **Shift + Right**. Check the mint steering plan against the amber recording. Press **F**, hold **J** and roll. Pause and choose **Use this take**. Return with **Watch → Original**. Check the original ending and the adventure save.
 2. Open **Re-cut**. Change the camera, split a shot, drag the frame and check that undo reverses the entire drag. Set a trim and reload the game. Find the edit under the folder button. Check that three recent edits survive when storage is available.
 3. Save the original cover and a short stereo movie on a browser that offers AVC and AAC. Play the movie in a normal player. Drop each original on the title screen and compare the restored frame, camera edits, trim and controls. Also try a screenshot, an unrelated movie, a cancelled print and a browser without a supported encoder.
 4. Pause a live flight and make a film. Complete a practice branch and go back. Resume the original paused flight. Only a victory in that flight should affect the saved game. Compare all three slots before and after practice.
@@ -337,7 +347,7 @@ Run `npm start` after a build. Open the address printed by the server. Use a sep
 10. In flight, pin a flock. Press **G**, take over by turning and press **G** again. Beat the wings near the flock. Pause and toggle **Free flight**. Check that the other two calls return when you resume the search.
 11. Gather the three flocks. Walk back to the seal and read the reply. Quit during the scene and continue. Check the new companion on land, then let Pip rest, reload and bring Pip along again. Repeat with touch controls in portrait mode.
 
-12. Open Postcards at the title. Scrub to 8.5 seconds, tap **T** and check the gold line to the outside right fold. Take over, press **Space** and look for a wingtip catch. Rewind and turn away. Confirm that the old path appears. Test one-tick seeking with **Shift** and the arrows.
+12. Open **More → Postcards** at the title. Scrub to 8.5 seconds, tap **T** and check the gold line to the outside right fold. Take over, press **Space** and look for a wingtip catch. Rewind and turn away. Confirm that the old path appears. Test one-tick seeking with **Shift** and the arrows.
 13. Open the camera, save an image and load the original PNG. Verify its paused frame and replay from the beginning. Try an ordinary image. It should leave the current flight intact. Repeat with the [sample from the Flue](postcard.png) and check the rise of 48 m at 11.2 seconds. Exit and confirm the same adventure and daily record.
 
 14. Start Adventure and find the Saffron run just beyond the grate. Cast to each fish on **X**. Quit on the second kite and continue. Finish without landing. Pin Jade on the chart and confirm the Saffron line stays solid. Return to the launch diamond and let the wind take you.

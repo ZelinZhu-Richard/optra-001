@@ -89,7 +89,7 @@ const LAMB = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: tr
     for (let q = 0; q < 3; q++) { const o = t * 9 + q * 3; pos[o] = P3[q][0]; pos[o + 1] = P3[q][1]; pos[o + 2] = P3[q][2]; nor[o] = T_NX[t]; nor[o + 1] = T_NY[t]; nor[o + 2] = T_NZ[t]; col[o] = c[0]; col[o + 1] = c[1]; col[o + 2] = c[2]; dst[o + q] = 2 * A / L[q]; fld[o] = F[0]; fld[o + 1] = F[1]; fld[o + 2] = F[2]; ao[t * 3 + q] = occ[v[q]]; }
   }
   const g = new THREE.BufferGeometry(); for (const [n, a, k] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['aDist', dst, 3], ['aFold', fld, 3], ['aOcc', ao, 1]]) g.setAttribute(n, new THREE.BufferAttribute(a, k));
-  const mat = inject(LAMB(), 'attribute vec3 aDist,aFold;attribute float aOcc;varying vec3 vW,vD,vF,vNw;varying float vO;', 'vW=position;vD=aDist;vF=aFold;vNw=normal;vO=aOcc;', FOLDS + `varying vec3 vW,vD,vF,vNw;varying float vO;float wetK=0.;vec3 glow=vec3(0.);`, `
+  const mat = inject(LAMB(), 'attribute vec3 aDist,aFold;attribute float aOcc;varying vec3 vW,vD,vF,vNw;varying float vO;', 'vW=position;vD=aDist;vF=aFold;vNw=normal;vO=aOcc;', FOLDS + shoreFront + `varying vec3 vW,vD,vF,vNw;varying float vO;float wetK=0.;vec3 glow=vec3(0.);`, `
   vec2 suv=(vW.xz+${HF})/${(2 * HALF).toFixed(1)};vec4 st=texture2D(uState,suv);float px=length(fwidth(vW));
   float flatK=smoothstep(.55,.75,vNw.y);vec2 gp=mix(vec2(vW.x*.7+vW.z*.7,vW.y),vW.xz,flatK);vec4 nB=texture2D(uNoise,gp*.23);float nA=texture2D(uNoise,vW.xz*.0095).a,nC=texture2D(uNoise,vW.xz*.05).g;
   vec3 c=diffuseColor.rgb;
@@ -113,6 +113,18 @@ const LAMB = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: tr
   c*=mix(vec3(.58,.69,.76),vec3(1.06,1.02,1.),smoothstep(-.22,.45,dot(vNw,uSun)));
   /* wet: darker, richer */
   wetK=smoothstep(.12,.6,st.r+(nC-.5)*.2);vec3 w=c*c*.72+c*.12;c=mix(c,w,wetK*.85);
+  if(vW.y<.75&&vW.y>-.16&&vNw.y>.605&&length(vW.xz)>136.){
+     float wash=beachWash(vW.xz);
+     float dy=wash-vW.y+(nC-.5)*.068+(nB.g-.5)*.037;
+     float runup=smoothstep(-.034,.029,dy);
+     float edge=(1.-smoothstep(.018,.029+min(.058,px*.44),abs(dy)))*smoothstep(.01,.06,wash);
+     float wet=smoothstep(.0,.39,.46-vW.y+(nA-.5)*.127);
+     wetK=max(wetK,wet);
+     c=mix(c,c*vec3(.684,.743,.869),wet*.93);
+     c=mix(c,vec3(.21,.571,.523),runup*(.36+.41*smoothstep(.025,.36,dy)));
+     float foam=edge*(.43+.58*smoothstep(.19,.51,nB.g))+runup*.37*smoothstep(.53,.63,nB.g);
+     c=mix(c,vec3(.975,.931,.829),min(1.,foam));
+  }
   /* burnt: brown lip, black heart, a live edge while hot */
   float ch=st.g+(nB.g-.5)*.55*smoothstep(0.,.2,st.g)*(1.-st.g*.6)+(nC-.5)*.2*smoothstep(0.,.2,st.g);float lip=smoothstep(.12,.38,ch),core=smoothstep(.4,.62,ch);
   c=mix(c,vec3(.23,.1,.035),lip*.85);c=mix(c,vec3(.022,.018,.017)*(.7+nB.r),core*.94);float live=smoothstep(.14,.36,ch)*(1.-smoothstep(.46,.72,ch));

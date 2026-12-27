@@ -115,6 +115,12 @@ function thoughtChoose(){
  P.pin=P.wedge=P.badT=P.safeT=P.jbuf=P.squash=0;P.goodT=.1;
  airAt(P.x,P.y+1.4,P.z,P.air);
  trip.swoop=trip.brush=null;
+ // The air keeps its seals. Moving back in the letter must never count
+ // the straight line from the old pose to the new pose as a crossing.
+ if(trip.classRun?.gates){
+    if(P.state==='glide')Object.assign(trip.classRun.prev,{x:P.x,y:P.y,z:P.z});
+    else trip.classRun=null;
+ }
  if(trip.barrel)trip.barrel.tick=Math.max(turnTicks,trip.barrel.tick);
  trip.thermal=trip.tailwind=trip.beat=trip.reflection=0;
  trip.queueCut=trip.queueWind=0;

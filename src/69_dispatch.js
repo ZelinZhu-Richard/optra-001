@@ -1,22 +1,24 @@
 /* The keeper's last round. All three shots use the island, six hand-stamped
    letters and the trail guide. The camera borrows the guide, never its target.
    Nothing here can advance the weather, put a letter in the bag or cost time. */
-const dispatchCut=2.92,dispatchBeach=5.08,dispatchEnd=7.9;
+const dispatchCut=2.92,dispatchBeach=5.714,dispatchEnd=9.017;
 const roundFilm=(()=>{
  const letters=letterMeshes.map(m=>{
    const l=new THREE.Mesh(m.geometry,m.material);l.visible=false;scene.add(l);return l;
  });
  const bird=swallow.root.clone();bird.visible=false;scene.add(bird);
- const wings=bird.children.slice(0,2);
+ const wings=bird.children.slice(0,2),halo=bird.children.find(o=>o.isSprite);
+ halo.material=halo.material.clone();halo.material.depthTest=true;
  const corners=[[-.54,.23],[-.19,.58],[.49,.42],[.65,-.19],[-.36,-.36],[.16,-.04]];
  const gleams=new Sheet(false).at(0,0,0);
  gleams.tri([-.53,0,0],[0,.21,0],[.53,0,0],0xffe97d).tri([0,-.23,0],[.53,0,0],[-.53,0,0],0xffb935);
- const slips=flock(gleams,96,{shadow:false});slips.material.emissive.setHex(0xb36817);slips.visible=false;
- return {letters,bird,wings,corners,slips,ear:new THREE.Vector3(),home:new THREE.Vector3(),back:new THREE.Quaternion(),beat:-1,rustled:false};
+ const slips=flock(gleams,144,{shadow:false});slips.material.emissive.setHex(0xb36817);slips.visible=false;
+ return {letters,bird,wings,halo,homeStar:new THREE.Vector3(),corners,slips,ear:new THREE.Vector3(),home:new THREE.Vector3(),back:new THREE.Quaternion(),beat:-1,rustled:false};
 })();
 function finishDispatch(){
  if(mode!=='dispatch')return;
  if(finchCut.active){endFinchApproach();return;}
+ if(filmT<dispatchEnd-.06)hillQuiet();hillSong.score=null;
  switchTo('play');
  if(everLocked&&!locked)dragLook=true;
  camera.position.copy(roundFilm.home);camera.quaternion.copy(roundFilm.back);
@@ -27,7 +29,7 @@ function finishDispatch(){
  draw(0);guidance(0);drawBag();drawVane(0);drawStrip(0);
 }
 function startDispatch(){
- const r=roundFilm;filmT=0;r.beat=-1;r.rustled=false;
+ const r=roundFilm;beginHillScore();filmT=0;r.beat=-1;r.rustled=false;
  moveCamera(1);r.home.copy(camera.position);r.back.copy(camera.quaternion);
  switchTo('dispatch');canvas.focus({preventScroll:true});
  dispatchFrame(0);
@@ -37,17 +39,18 @@ function dispatchFrame(dt){
  filmT+=dt;
  if(filmT>=dispatchEnd){finishDispatch();return;}
  const t=filmT,cut=t<dispatchCut?0:t<dispatchBeach?1:2,r=roundFilm;
+ hillDownbeat(t);
  if(r.beat!==cut){
   r.beat=cut;
   if(AC&&!muted){
    if(cut===0){
-     tine(196,.093,0,3);tine(587.33,.063,.112,2.64);
+     const s=scaleFor();tine(s(0),.081,0,3);tine(s(8),.056,.112,2.64);
      noise(1.5,.17,'bandpass',450,1450,.69);
    }else if(cut===1){
      noise(.91,.19,'bandpass',325,1080,.84);sfx('open');
-     tine(293.66,.1,0,2.6);tine(659.26,.065,.183,2.4);
+     const s=scaleFor();tine(s(3),.086,0,2.6);tine(s(9),.052,.183,2.4);
    }else{
-     sfx('sail');tine(392,.074,0,3.12);tine(783.99,.056,.339,2.4);
+     sfx('sail');const s=scaleFor();tine(s(5),.066,0,3.12);tine(s(10),.045,.339,2.4);
    }
   }
  }
@@ -60,7 +63,7 @@ function dispatchFrame(dt){
  }
  const second=t>3.58;
  setText('captions',second?'Will you carry the light back to the summit?':'Dear Tuck, the wind took all six letters.');
- $('captions').style.opacity=second?ss(3.58,4,t)*(1-ss(7.32,7.82,t)):ss(0,.36,t)*(1-ss(3.26,3.58,t));
+ $('captions').style.opacity=second?ss(3.58,4,t)*(1-ss(8.064,8.841,t)):ss(0,.36,t)*(1-ss(3.26,3.58,t));
  const slim=1-ss(.53,1.24,camera.aspect);
  if(cut===0){
    const f=t/dispatchCut,k=.23*f+.77*ss(.06,1.02,f);
@@ -70,15 +73,11 @@ function dispatchFrame(dt){
    camera.fov=39+7*k+slim*8;
  }else if(cut===1){
    const f=(t-dispatchCut)/(dispatchBeach-dispatchCut);
-   camera.position.set(-86+f*24,115-34*f,163-18*f);
-   camera.lookAt(-11+f*26,57-f*23,-21+f*58);
-   camera.rotateZ(.084-.133*f);camera.fov=52+4*f;
+   camera.position.set(-106+f*79,152-95*f,213-43*f);
+   camera.lookAt(-7+f*28,68-27*f,-31+f*46);
+   camera.rotateZ(.071-.141*f-.061*Math.sin(f*TAU));camera.fov=46+(12+3.2*slim)*f;
  }else{
-   const f=(t-dispatchBeach)/(dispatchEnd-dispatchBeach),k=1-Math.pow(1-f,2.47);
-   camera.position.set(2.6,P.y+4.3,P.z+10.53).lerp(r.home,k);
-   camera.lookAt(P.x,P.y+1.26,P.z-1.4);
-   camera.quaternion.slerp(r.back,k);
-   camera.fov=45+13*k;
+   dispatchOrbit((t-dispatchBeach)/(dispatchEnd-dispatchBeach),r,camera,P);
  }
  camera.updateProjectionMatrix();camera.updateMatrixWorld();
  const h=Math.tan(camera.fov*DEG*.5),w=h*Math.min(1.57,camera.aspect);
@@ -89,6 +88,7 @@ function dispatchFrame(dt){
  };
  for(let i=0;i<6;i++){
    const m=r.letters[i];
+   showEnvelope(m,i,t,true);
    m.visible=cut!==2;
    if(!m.visible)continue;
    const [a,b]=r.corners[i],j=5-i,phase=t*3.7+i*4.31;
@@ -101,6 +101,10 @@ function dispatchFrame(dt){
      pitch=-.24+.05*j+q*(Math.sin(phase)*.71-.05)+rush*1.2;
      yaw=-.21+.09*j+q*Math.sin(phase*.94)*.48+ss(.86,1.98,t)*(i===0||i===3?TAU:0);
      roll=-.135+.097*j+q*(a*1.02+Math.sin(phase)*.29)-rush*.7;
+     if(i===5){
+        const off=ss(2.359,2.956,t);
+        x+=1.021*off;y-=.371*off;d+=(3.096+2.64*slim)*off;
+     }
    }else{
      const f=(t-dispatchCut)/(dispatchBeach-dispatchCut),q=f*f;
      d=2.26+.84*j+f*(10+j*4)+q*(33+4*j);
@@ -108,6 +112,10 @@ function dispatchFrame(dt){
      y=.13+b*(1+q)+Math.sin(phase*.78)*.146-f*.32;
      pitch=phase*(i%2?1:-1)*.6;yaw=.4+Math.cos(phase*.71)*.73;roll=phase*.42;
      scale=1+f*2.5;
+     if(i===5){
+        const off=1-ss(0,.544,f);
+        x+=.589*off;y-=.304*off;d+=1.584*off;
+     }
    }
    m.position.set(x*d*w,y*d*h,-d).applyMatrix4(camera.matrixWorld);
    m.quaternion.copy(camera.quaternion).multiply(Q4.setFromEuler(E3.set(pitch,yaw,roll)));
@@ -119,26 +127,7 @@ function dispatchFrame(dt){
      fleck((x-a*c*.45+dx)*z*w,(y-b*c*.43+dy)*z*h,-z,z*.0136*Math.sin(c*Math.PI),i*14+j);
    }
  }
- r.bird.visible=t>=dispatchBeach;
- if(r.bird.visible){
-   const f=(t-dispatchBeach)/(dispatchEnd-dispatchBeach),v=ss(0,.9,f);
-   const mark=u=>{
-     const d=1.27+u*(9.49+28*u);
-     const a=.68*Math.sin(8*u-1.13)*(1-.92*u)-.19*(1-u);
-     return [d*w*a,d*h*(.135+.295*Math.cos(u*8.2)+.21*u),-d];
-   };
-   r.bird.position.set(...mark(f)).applyMatrix4(camera.matrixWorld);
-   const a=Math.cos(8*f-1.13)*(1-v);
-   r.bird.quaternion.copy(camera.quaternion).multiply(Q4.setFromEuler(E3.set(.046+.185*Math.sin(9.4*f),-a*.79,a*.76)));
-   const flap=Math.sin(t*9.73)*.64+.23;
-   r.wings[0].rotation.z=-flap;r.wings[1].rotation.z=flap;
-   r.bird.scale.setScalar((.74+.66*v)*(1-ss(.742,.992,f)));
-   for(let j=0;j<42;j++){
-     const c=j/42,[x,y,z]=mark(Math.max(0,f-c*.177));
-     const s=(1-ss(.795,1,f))*c;
-     fleck(x+s*.43*Math.cos(t+j),y+s*.34*Math.sin(t*2+j),z,.126*s*(1-c)*5,j);
-   }
- }
+ dispatchBirth(t,cut,r,h,w,slim,fleck);
  r.slips.visible=!!n;r.slips.count=n;r.slips.instanceMatrix.needsUpdate=true;
  draw(dt);
 }

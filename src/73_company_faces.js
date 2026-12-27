@@ -41,18 +41,21 @@ function crewFaceOval(S,x,y,z,rx,ry,c,bow=0,n=14,depth=.001){
     S.tri([x,y,z-depth],at(w),at(t),typeof c==='function'?c(Math.sin(t+Math.PI/n),i):c,6);
  }
 }
-function crewEyes(S,i,d,p=crewDye[i]){
+function crewIris(S,p,d,y,k,ink){
+ crewFaceOval(S,-d*.004,-.001,-.0014,k,y*.97,ink,.002,16);
+ crewFaceOval(S,-d*.004,-.001,-.0026,k*.83,y*.862,h=>p.eyes[h>.25?0:h<-.45?2:1],.001,16);
+ crewFaceOval(S,-d*.004,.002,-.0039,k*.47,y*.64,0x1d1125,0,12);
+ crewFaceOval(S,-d*.004+.009,y*.33,-.0056,.0065,.0075,0xffffff,0,9);
+ crewFaceOval(S,-d*.004-.01,-y*.48,-.005,.003,.004,0xfff7e9,0,7);
+}
+function crewEyes(S,i,d,p=crewDye[i],separate=false){
  const t=i===0,old=i===3,big=i===2,ink=old?0x100f19:0x240f22;
  const x=old?.036:t?.038:.041,y=old?.018:t?.037:big?.029:.028;
  const k=old?.016:t?.027:.024;
  const slope=t?-.012:big?.224:old?.024:.148;
  S.satin(.88).at(0,0,0,0,0,d*slope);
  crewFaceOval(S,0,0,0,x,y,0xfff9e6,.004,16,.001);
- crewFaceOval(S,-d*.004,-.001,-.0014,k,y*.97,ink,.002,16);
- crewFaceOval(S,-d*.004,-.001,-.0026,k*.83,y*.862,h=>p.eyes[h>.25?0:h<-.45?2:1],.001,16);
- crewFaceOval(S,-d*.004,.002,-.0039,k*.47,y*.64,0x1d1125,0,12);
- crewFaceOval(S,-d*.004+.009,y*.33,-.0056,.0065,.0075,0xffffff,0,9);
- crewFaceOval(S,-d*.004-.01,-y*.48,-.005,.003,.004,0xfff7e9,0,7);
+ if(!separate)crewIris(S,p,d,y,k,ink);
  S.satin(.66).line([[-x*d,0,.003],[-x*d*.65,y*.76,-.001],[0,y,-.0025],
     [x*.7*d,y*.84,-.001],[x*d,y*.21,.002],[(x+.011)*d,y*.535,.009]],
     [.0002,.003,.005,.006,.005,.0002],ink,5);
@@ -112,12 +115,16 @@ function crewMouth(S,i,p=crewDye[i]){
     S.rod([-.006,-.004,-.002],[.005,-.004,-.002],.001,.0014,crewPaper,4);
  }
 }
-function crewHeads(g,i){
+function crewHeads(g,i,sight=false){
  const p=crewDye[i];
  g.joint('neck','head',0,0,0,S=>{crewSculptFace(S,i);crewHair(S.reset(),i);});
  g.joint('head','mouth',0,-.116,-.1445,S=>crewMouth(S,i));
  for(const d of [-1,1]){
-    g.joint('head','eye'+d,d*.066,i===0?-.021:-.018,-.1484,S=>crewEyes(S,i,d));
+    g.joint('head','eye'+d,d*.066,i===0?-.021:-.018,-.1484,S=>crewEyes(S,i,d,p,sight));
+    if(sight)g.joint('eye'+d,'pupil'+d,0,0,0,S=>{
+       S.satin(.88).at(0,0,0,0,0,d*-.012);
+       crewIris(S,p,d,.037,.027,0x240f22);
+    });
     g.joint('head','brow'+d,d*.066,i===3?.021:.033,-.149,S=>crewBrow(S,i,d));
     if(i===1||i===2)g.joint('head','drop'+d,d*.18,-.103,-.004,S=>{
        S.rod([0,0,0],[0,-.046,0],.003,.002,crewGold,5);

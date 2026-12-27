@@ -8,6 +8,18 @@ A still from the engine holds the place of the live scene during startup. The fi
 * [Surface sizing](src/88_quality.js) compares physical pixels, scale and logical size before changing the drawing buffer. Updating all three together avoids clearing and reallocating an intermediate surface on each resize.
 * [Portraits](src/74_company_portraits.js) use the same rigs as the battles. The renderer lays out four views in a single strip and reads it back once. The packer reverses the row order for each individual print. [The finished strip](src/art/crew.webp) ships inside the CSS. Opening the party uses a crop of the strip without pausing for a graphics readback.
 
+## From the Hill
+
+The [courier](src/66_courier.js) wears a skinned uniform on the island skeleton. Hands keep their original grips. Each [lost letter](src/61_postage.js) has four creases. A cutter splits both the paper and its printed triangles at the same coordinates. The shader bends the outer panels and leaves the wax on a rigid centre. The die that embosses the wax also marks the journal.
+
+[Daybreak](src/63_daybreak.js) reconstructs world rays from depth and samples the existing sun shadow volume along each one. A second mask handles the horizon beyond the local shadows. Light spreads on small buffers before the final colour and depth of field pass. Nested renders, unsupported hardware and Fast mode use direct lighting. The scene is drawn once for the main view.
+
+[First Class](src/52_first_class.js) runs a short 30 Hz forecast alongside a 120 Hz world. It accounts for the dying thermal, crosswind and the future position of the dragon train. It tries alternative bends when a carriage would block the flight. Once chosen, each target stays put. A swept plane crossing tests the actual path. A transfer needs a real collision with a moving carriage after two seals. The ticket is punched on the first step aboard.
+
+[The score](src/71_hill_score.js) uses the day’s punched-paper melody. Six voices enter as the letters lift. Separate dry and wet buses fade on a skip. Above the grate each height sounds once until the next landing. The seal chimes pan with the distance to either side of centre.
+
+The [postcard](src/58_postcards.js) holds a fixed forecast and a 93-byte stream of controls. Playback reconstructs all 2,272 steps. [The rewind cache](src/58_impression.js) includes the train and the course. The camera switches to a view along the roof when Tuck lands, then rises over the dragon’s head on departure. The alternate route uses the same inputs a player can supply.
+
 ## What the camera and sun can see
 
 [Visibility checks](src/59_sightlines.js) split the original flat triangle order into short runs with padded bounds. Each run gets two visibility bits. One half of an index buffer stores the triangles in the camera and the other stores the triangles in the light. A change in either view updates its own range. The depth prepass and the colour pass draw exactly the same selection. A portal can supply a second camera before the main view returns.

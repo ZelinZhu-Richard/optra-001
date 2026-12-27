@@ -71,16 +71,24 @@
       <p id="slowNote">Still waiting? Open Deckle directly in a browser with JavaScript and WebGL 2 enabled.</p>
       <p hidden class="noGraphics" id="bootMessage" role="alert"></p>
       <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
-      <button class="secondary" id="folioDoor" title="Open the pop-up book and choose your destination"><svg><use href="#iFolio"/></svg><b>World atlas</b></button>
-      <button class="secondary" id="companyDoor" title="Cross to Bellwater with eight couriers and forty weapons"><svg><use href="#iCompany"/></svg><b>The Drowned Press</b><small>RPG</small></button>
-      <button class="secondary" id="minuteDoor" title="The Last Post · Watch or take control of eight couriers"><svg><use href="#iPlay"/></svg><b>Play trailer</b><small>90 S</small></button>
-      <button class="secondary" id="turnDoor" title="A one-minute flight over both sides of the world"><svg><use href="#iLoop"/></svg>The Endless Letter</button>
-      <button class="secondary" id="matinee" title="The Lantern Line, The Minute Mail and The Threadstorm"><svg><use href="#iCinema"/></svg>Film studio</button>
-      <button class="secondary" id="openCards" title="Play, rewind and take over five short flights"><svg><use href="#iCard"/></svg>Postcards</button>
-      <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
-      <button class="secondary" id="guide"><svg><use href="#iBook"/></svg>How to play</button>
+      <nav id="frontList" aria-label="Main menu">
+        <button class="secondary" id="folioDoor" title="Open the pop-up book and choose your destination"><svg><use href="#iFolio"/></svg>World atlas</button>
+        <button class="secondary" id="companyDoor" title="Explore and fight with eight couriers"><svg><use href="#iCompany"/></svg>The Drowned Press<small>RPG</small></button>
+        <div class="moreRow">
+          <button class="secondary" id="guide"><svg><use href="#iBook"/></svg>How to play</button>
+          <button class="secondary" id="morePaths" aria-controls="extraChoices" title="Daily ascent, postcards, the film studio and The Endless Letter">More<svg><use href="#iArrow"/></svg></button>
+        </div>
+      </nav>
+      <nav id="extraChoices" aria-label="More ways to play" hidden>
+        <button class="secondary" id="turnDoor" title="Fly both sides of the world in a minute"><svg><use href="#iLoop"/></svg>The Endless Letter</button>
+        <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
+        <button class="secondary" id="matinee" title="The Lantern Line, The Minute Mail and The Threadstorm"><svg><use href="#iCinema"/></svg>Film studio</button>
+        <button class="secondary" id="openCards" title="Play, rewind and take over short flights"><svg><use href="#iCard"/></svg>Postcards</button>
+        <button class="secondary" id="frontBack"><svg><use href="#iArrow"/></svg>Back</button>
+      </nav>
     </div>
   </div>
+  <button class="secondary" id="minuteDoor" title="The Last Post · Watch or take control of eight couriers"><span><svg><use href="#iPlay"/></svg></span><b>Play trailer</b><small>90 S</small></button>
   <div id="titleDrop" role="status" hidden></div>
   <div class="foot">
     <div id="firstMail" hidden>
@@ -640,6 +648,10 @@
        <option value="auto">Automatic</option>
        <option value="detail">High detail</option>
        <option value="speed">Performance</option>
+      </select></label>
+      <label for="islandCoat">Island outfit <select id="islandCoat">
+       <option value="gilt">Courier blues</option>
+       <option value="plain">Original coat</option>
       </select></label>
       <button id="mute" class="alt">Mute sound</button><button class="alt" id="motion"></button>
       <button class="alt" id="marbleToggle" hidden>Marble</button>

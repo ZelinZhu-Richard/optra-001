@@ -269,3 +269,18 @@ test('A direct leap carries the hull and tacks the mast under the same sail on t
  assert.ok(skiff.pitch<0&&skiff.heel<0&&skiff.impact>.77);
  assert.equal(W.journal.sea.launches,1);
 });
+
+test('the foam washes up the beach and recedes without affecting the underlying water',()=>{
+ const beach=[0,212],at=W.waterAt(...beach);
+ assert.equal(at,0);
+ let high=0,low=10;
+ for(let i=0;i<1200;i++){
+    const t=i/60;
+    assert.equal(W.beachWash(0,4,t,1),0);
+    const h=W.beachWash(...beach,t,.9);
+    close(h,W.beachWash(...beach,t+W.swellCycle,.9));
+    high=Math.max(h,high);low=Math.min(h,low);
+    assert.equal(W.waterAt(...beach),at);
+ }
+ assert.ok(high>.265&&high<.37&&low<.011);
+});

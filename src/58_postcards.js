@@ -1,6 +1,6 @@
 /* A living postcard plays the actual island at 120 Hz. The tape contains
    controls. There is no recorded position, score, scenery, or save data.
-   Each set has a fixed departure, camera direction and Weather No. 1. */
+   Each set has a fixed departure, camera direction and a fixed forecast. */
 const postcardActs=[
  {id:'wing',place:'Pale Finch',name:'A brush of wings',goal:'Catch the gold swift on a wingtip.',
   length:1680,cue:884,pilot:t=>cardWord(t<53?-1:0,t<636?1:0,t===1020)},
@@ -15,18 +15,28 @@ const postcardActs=[
   pilot:t=>cardWord(0,t>=942?1:0,t===942,t===236||t===565||t===755)},
  {id:'swallow',place:'Blotter Fen',name:'As the swallow flies',goal:'Tap Dive, then Lift on green. Chain three swoops.',
   length:2040,cue:654,
-  pilot:t=>cardWord(0,0,false,false,t>=204&&t<868||t>=1000&&t<1248||t>=1380&&t<1736)}
+  pilot:t=>cardWord(0,0,false,false,t>=204&&t<868||t>=1000&&t<1248||t>=1380&&t<1736)},
+ {id:'hill',place:'Flyleaf Beach',name:'From the Hill',goal:'Glide through all five gold seals above the train.',
+  length:2272,cue:826,pilot:hillPilot}
 ];
+// Only the stick, match and two jumps. Nothing is aimed at a gate
+// during playback. The same controls fit in a 93-byte input tape.
+function hillPilot(t){
+ const steer=t<896?0:t<1136?1:t<1176?0:t<1368?-1:t<1488?0:t<1832?-.2:t<1980?0:.4;
+ return cardWord(steer,t>=360?1:0,t===160||t===196,t===72);
+}
 function cardWord(x=0,y=0,jump=false,use=false,run=false){
  const axis=v=>Math.round(clamp(v,-1,1)*15)&31;
  return axis(x)|(axis(y)<<5)|(jump?1024:0)|(use?2048:0)|(run?4096:0);
 }
 function cardAxis(a){return ((a&15)-(a&16))/15;}
 function stagePostcard(id){
- WX=makeWeather('2026-12-25');
+ WX=makeWeather(id==='hill'?'2026-12-27':'2026-12-25');
  simClock=burntCells=0;
  resetRun();freshJournal();trip.kind='postcard';
- if(id==='swallow'){
+ if(id==='hill'){
+    trip.firstPost=true;IN.cam=0;IN.pitch=-.1;
+ }else if(id==='swallow'){
     // A six second pre-roll. One match, two jumps, the original beach.
     trip.swallow=true;
     for(let j=0;j<720;j++){
@@ -63,7 +73,10 @@ function drivePostcard(id,t,word){
  IN.x=cardAxis(word);IN.y=cardAxis(word>>>5);
  IN.jump=(word>>10)&1;IN.use=0;IN.sprint=false;
  IN.cast=IN.gust=IN.slash=IN.drop=IN.grab=0;
- if(id==='swallow'){
+ if(id==='hill'){
+    IN.cam=caravan.rider?caravan.cam:caravan.grace>0?IN.cam:0;
+    IN.pitch=-.1;IN.use=word>>11&1;IN.sprint=!!(word&4096);
+ }else if(id==='swallow'){
     // The one-button flight supplies forward motion. Steering with
     // the stick still changes the terrain and timing under the wing.
     IN.jump=0;IN.cam=t>=160?.65:0;
@@ -85,7 +98,18 @@ function drivePostcard(id,t,word){
 }
 function scorePostcard(id,n,s){
  const before=s.stamps;
- if(id==='wing'){
+ if(id==='hill'){
+    s.seals=journal.firstClass.best;
+    if(journal.firstClass.changes&&!s.change){
+       s.change=n;s.car=journal.firstClass.car;
+    }
+    s.rail=clamp((s.rail||0)+(caravan.rider?.car>=0?STEP:-STEP),0,1);
+    if(caravan.rider){s.deck=caravan.cam;s.ride=(s.ride||0)+1;s.lastCar=n;}
+    s.stamps=s.seals>=5||s.change?3:s.seals>=3?2:s.seals?1:0;
+    s.high=Math.max(s.high,P.y-s.base);
+    s.speed=Math.max(s.speed,Math.hypot(P.vx,P.vy,P.vz));
+    if(!s.spark&&currents[0].heat>0)s.spark=n;
+ }else if(id==='wing'){
     const b=paperBird.flight,k=b.leads[0];
     s.nearest=Math.min(s.nearest,k.dist);
     if(!s.stamps&&returnPost.mask&1){

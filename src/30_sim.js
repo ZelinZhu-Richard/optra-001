@@ -128,17 +128,17 @@ function buildPlumes() {
   }
   for (const o of [...PLANTS, ...THINGS, LAMPWICK]) if (o.hot > .08 && !(o.held)) addPlume(o.x, o.y - .5, o.z, o.hot * (o.pl || .8), (o.kind === 'lamp' ? 40 : o.kind === 'tree' ? 26 : 13 + 3 * o.r), .06, o.kind === 'tree' ? 3.2 : 1.8);
 }
-function airAt(x, y, z, o) {
-  const g = groundAt(x, z), lee = bil(LEE, x, z), ex = .22 + .78 * ss(-1, 7, y - lee), U = SKY.u, low = .5 + .5 * sat((y - Math.max(0, g)) / 9), hi = 1 + .18 * sat(y / 110);
-  o.x = SKY.dx * U * ex * low * hi; o.z = SKY.dz * U * ex * low * hi; o.expo = ex;
-  const slope = clamp(bil(GRX, x, z) * SKY.dx + bil(GRZ, x, z) * SKY.dz, -.6, 1.05), over = y - bil(SMOOTH, x, z);
+function airAt(x, y, z, o,sky=SKY) {
+  const g = groundAt(x, z), lee = bil(LEE, x, z), ex = .22 + .78 * ss(-1, 7, y - lee), U = sky.u, low = .5 + .5 * sat((y - Math.max(0, g)) / 9), hi = 1 + .18 * sat(y / 110);
+  o.x = sky.dx * U * ex * low * hi; o.z = sky.dz * U * ex * low * hi; o.expo = ex;
+  const slope = clamp(bil(GRX, x, z) * sky.dx + bil(GRZ, x, z) * sky.dz, -.6, 1.05), over = y - bil(SMOOTH, x, z);
   o.lift = U * slope * (slope > 0 ? .45 * ex : .3) * Math.exp(-Math.max(0, over) / 25); o.hot = 0;
   if (PL.length) {
     const bi = Math.floor((x + HALF) / PB), bj = Math.floor((z + HALF) / PB); let S = 0;
     for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) {
       const u = bi + a, v = bj + b; if (u < 0 || v < 0 || u >= PN || v >= PN) continue; const L = plumeBins[v * PN + u];
       for (let q = 0; q < L.length; q++) {
-        const p = PL[L[q]], hy = y - p[1]; if (hy < -1.5 || hy > p[4]) continue; const l = p[5] * hy * U, dx = x - p[0] - SKY.dx * l, dz = z - p[2] - SKY.dz * l, rr = p[6] + .13 * hy, d = (dx * dx + dz * dz) / (rr * rr); if (d > 5) continue;
+        const p = PL[L[q]], hy = y - p[1]; if (hy < -1.5 || hy > p[4]) continue; const l = p[5] * hy * U, dx = x - p[0] - sky.dx * l, dz = z - p[2] - sky.dz * l, rr = p[6] + .13 * hy, d = (dx * dx + dz * dz) / (rr * rr); if (d > 5) continue;
         const t = hy / p[4]; S += p[3] * Math.exp(-d) * sat((hy + 1.5) / 2.2) * (1 - t * t * t);
       }
     }

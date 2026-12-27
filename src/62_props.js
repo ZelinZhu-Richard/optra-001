@@ -69,7 +69,8 @@ const glints = (() => { const g = new THREE.BufferGeometry(), p = []; for (let i
 let glintT = 0;
 function drawLetters(t, dt) {
   glintT -= dt; const check = glintT <= 0; if (check) glintT = .6;
-  letterMeshes.forEach((m, i) => { const L = m.L, got = STAT.found.includes(L.id), show = !got && !L.held; m.visible = show; m.position.set(L.x, L.y + Math.sin(t * 1.7 + i) * .08, L.z); m.rotation.set(.12, t * .8 + i, 0); const d = Math.hypot(camera.position.x - L.x, camera.position.y - L.y, camera.position.z - L.z); if (check) L.seen = !got && d < 240 && d > 4 && clearLine(L.x, L.y + .5, L.z, camera.position.x, camera.position.y, camera.position.z); const ph = (t * .32 + i * .37) % 1, k = L.seen && ph < .16 ? Math.sin(ph / .16 * Math.PI) : 0; V3.copy(camera.position).sub(m.position).normalize(); M4.compose(m.position.clone().addScaledVector(V3, .5).setY(m.position.y + .1), camera.quaternion, S3.setScalar(k * (.35 + d * .021))); glints.setMatrixAt(i, M4); }); glints.instanceMatrix.needsUpdate = true;
+  letterMeshes.forEach((m, i) => { const L = m.L, got = STAT.found.includes(L.id), show = !got && !L.held; m.visible = show; m.position.set(L.x, L.y + Math.sin(t * 1.7 + i) * .08, L.z); m.rotation.set(.12, t * .8 + i, 0); const d = Math.hypot(camera.position.x - L.x, camera.position.y - L.y, camera.position.z - L.z); showEnvelope(m,i,t,show&&d<14);
+  if (check) L.seen = !got && d < 240 && d > 4 && clearLine(L.x, L.y + .5, L.z, camera.position.x, camera.position.y, camera.position.z); const ph = (t * .32 + i * .37) % 1, k = L.seen && ph < .16 ? Math.sin(ph / .16 * Math.PI) : 0; V3.copy(camera.position).sub(m.position).normalize(); M4.compose(m.position.clone().addScaledVector(V3, .5).setY(m.position.y + .1), camera.quaternion, S3.setScalar(k * (.35 + d * .021))); glints.setMatrixAt(i, M4); }); glints.instanceMatrix.needsUpdate = true;
 }
 
 /* pinwheels answer the air exactly where they stand */

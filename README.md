@@ -1,6 +1,6 @@
 # Deckle · The Last Light
 
-![Tuck looks out over the folded island toward the summit lamp](cover.jpg)
+![Tuck and a swallow on a hill of paper flowers above Flyleaf Beach](cover.jpg)
 
 The wind has torn six letters from the keeper’s bag. You have three matches and an entire paper mountain to cross.
 
@@ -10,6 +10,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 | I want to… | Start here |
 | --- | --- |
+| Catch a moving train | [From the Hill](#from-the-hill) · Two ways to fly one letter |
 | Fold a harbour | [Pleat](#the-folding-harbour) · Four moving streets, four gliders and the Last Mooring |
 | Try the living weapons | [The Foldsmith](#the-foldsmith) · Eight companions, eight benches and a letter from Ida |
 | Jump into the trailer | [The Last Post](#the-last-post) · Take control of any of eight scenes |
@@ -47,6 +48,18 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## From the Hill
+
+![Tuck glides over the dragon train with a map of the island on the inside of the wing](hill.jpg)
+
+**Take off from Flyleaf Beach.** Watch the keeper’s letters scatter in the wind. When the golden swallow lands on Tuck’s hand, look for the red flags. Light the grate with **F**. Jump, open the letter with a second **Space** and let the hot air carry you up. Steer inland with **W**. The wind and the passing train decide where the five gold seals appear.
+
+* **First Class.** Fly through three seals to stamp the wing. Each seal restores a pleat of stamina. Collect all five to leave a golden wake. Check the grate on the map for your record.
+* **Through ticket.** After the first seal, try holding **W + Shift**. Catch a second on the way down and land on the dragon train. The ticket records the carriage under your feet. Run up the roof. Jump from the crown, open the letter and catch the air from the gills.
+* **Practice flight.** Choose **More → Postcards** and turn back one page, or add `#hill` to the address. Watch the flight, then choose **Catch train** for the second route. The game waits for your first input. On a controller, push forward and hold **RT**. On a touchscreen, hold the stick up and keep another finger on **Dive**.
+
+[Download the original rooftop postcard](hill.png) with the GitHub file download button. Drop a PNG on the title screen to resume at the pictured moment. Press **P** to play, hold **R** to rewind and move to take over. Press **T** to see the forces at work and **V** to print a new postcard. This flight has its own fixed weather and leaves your saved adventure alone.
 
 ## The Folding Harbour
 
@@ -129,7 +142,7 @@ Open **Chapters** or press **Esc** to switch between **Watch scenes** and **Play
 
 **Send one.** Save a playable PNG from the results page or the pause menu. For a movie, choose **Chapters → Save MP4 or PNG** while watching the film. Local H.264 support is needed for MP4 and AAC for stereo. The picture works without either encoder.
 
-[Download the original Night Mail take](last-take.png) and drop it on Deckle’s title screen, or use **Film studio → Open PNG or MP4**. The game plays the inputs from a gold flight. Watch the first turn, then try your own approach to the owl. Keep the original file when sharing it.
+[Download the original Night Mail take](last-take.png) and drop it on Deckle’s title screen, or use **More → Film studio → Open PNG or MP4**. The game plays the inputs from a gold flight. Watch the first turn, then try your own approach to the owl. Keep the original file when sharing it.
 
 The address suffix `#post` opens the film paused. `#post-1` through `#post-8` jump to individual chapters. Read [how the camera, score and simulation stay together](TECHNICAL.md#the-last-post).
 
@@ -350,7 +363,7 @@ Start with twelve weapons. Win eight story fights to collect twelve more and ret
 
 ## The Second Ticket
 
-Choose **Film studio → Try the first parry**. Let the first spark hit you. Orra winds the train back three seconds and shows you another way through. The pale courier on the roof followed a different set of controls, starting with your feet exactly where you left them.
+Choose **More → Film studio → Try the first parry**. Let the first spark hit you. Orra winds the train back three seconds and shows you another way through. The pale courier on the roof followed a different set of controls, starting with your feet exactly where you left them.
 
 ![Tuck opens the fan on the roof, with the blue moth and the train curling over the sea](ticket.png)
 
@@ -384,7 +397,7 @@ On a controller use **Y** to board or take the shift, **X** to fan a spark, **A*
 
 ![A paper fox carries a glowing letter under the northern lights](minute.jpg)
 
-A fox brings a letter from tomorrow. **Film studio → The Minute Mail** gives you a minute to answer. Watch Tuck fly or press **Space**, tap the scene or press **A** as the little plane crosses gold. Once you step in, you have the next shot too.
+A fox brings a letter from tomorrow. **More → Film studio → The Minute Mail** gives you a minute to answer. Watch Tuck fly or press **Space**, tap the scene or press **A** as the little plane crosses gold. Once you step in, you have the next shot too.
 
 * Press **R** or the controller’s **X** to retry this shot. Eight moves, eight seals. Try crossing the water early. There are three ways to catch that crest.
 * **P** or **Menu** pauses. The arrows move a quarter second, or hold Shift with an arrow to move one tick. **F** or **View** takes you straight into the full activity. Try it by the fox at 17 seconds. Return from practice to the frame you left.
@@ -438,7 +451,7 @@ On touch, tap **Page**. On a controller, hold **RT** and click the left stick. U
 
 ![The letter lifts above the rooftops of Blotter Fen](swallow.jpg)
 
-**Try a flight in 17 seconds.** Open **Postcards** on the title screen and turn back one page. Watch the tips of the letter. Choose **Try it** when the film ends. Tap **Space** as the tips turn green, let the paper rise, then tap again to dive. Use five taps for three catches. A gold catch lifts you higher. Try the [playable postcard](swallow.png) if you want to start above the houses.
+**Try a flight in 17 seconds.** Open **More → Postcards** on the title screen and turn back two pages. Watch the tips of the letter. Choose **Try it** when the film ends. Tap **Space** as the tips turn green, let the paper rise, then tap again to dive. Use five taps for three catches. A gold catch lifts you higher. Try the [playable postcard](swallow.png) if you want to start above the houses.
 
 **Earn the stamp in the adventure.** Jump twice over the first fire to open the letter, rise, then aim down a slope. Hold **Shift** to dive and let go on green. On a controller use **RT**. On touch, tap **Dive**, then **Lift**. Chain three swoops before the wing closes. Find your best run in **M → Trials** and the new ink on the letter itself.
 
@@ -450,7 +463,7 @@ Read [how the paper moves](TECHNICAL.md#air-under-a-letter) and [how to test the
 
 ![A paper glider follows the first lap’s gold thread past a giant koi over the sunken town](turn.jpg)
 
-Open **The Endless Letter** from the title screen or the adventure map. You can also add `#turn` to the game URL. In one continuous shot, a map of Quire curls up around you. Catch the six winged stamps, cross the seam and catch their twins on the back of the paper.
+Choose **More → The Endless Letter** on the title or open it from the adventure map. You can also add `#turn` to the game URL. In one continuous shot, a map of Quire curls up around you. Catch the six winged stamps, cross the seam and catch their twins on the back of the paper.
 
 * **Breeze** takes about a minute. Use A and D or the arrow keys to steer. Release to centre the wing. Hold the white plane inside the circle. It predicts where you’ll cross the stamp if you keep steering that way.
 * **Gale** is faster. The gates are smaller and further off the ground. Steer up and down with W and S as well. Shift slows the wing. Each stamp buys a roll. Press Space to spend one for speed.
@@ -492,7 +505,7 @@ On touch screens, steer with the stick and drag the scene to look around. In the
 
 One minute above Mount Quire. Five perfect rolls. Take the controls and see how many you can match.
 
-Choose **Film studio → The Threadstorm** on the title screen. Drag the timeline anywhere. **Space** plays or pauses. **T** shows a new steering plan in mint and the recorded flight in amber. **F** hands you the threadbow. Hold **J** to shoot, use **WASD** to evade, roll with **Space** and spend a star arrow with **K**.
+Choose **More → Film studio → The Threadstorm** on the title screen. Drag the timeline anywhere. **Space** plays or pauses. **T** shows a new steering plan in mint and the recorded flight in amber. **F** hands you the threadbow. Hold **J** to shoot, use **WASD** to evade, roll with **Space** and spend a star arrow with **K**.
 
 * **Keep your take.** Press **P → Use this take**. Your new flight replaces everything after the takeover. You can return to the original from the player. Practice leaves the adventure, rewards and daily times alone.
 * **Make a cut.** Press **C**. Split on **S**, change cameras with **1–9**, drag to turn and scroll to zoom. Enable **Glide into shot** to move from the previous camera. Use **I** and **O** to trim, **Z** and **Y** to undo and redo. The folder holds up to three recent edits on this device.
@@ -501,7 +514,7 @@ Choose **Film studio → The Threadstorm** on the title screen. Drag the timelin
 
 An MP4 needs a supported browser encoder. If a device only offers PNG, the picture still contains the full flight. On a static host, add `#film` to the game URL for a direct screening. Use the same game edition to replay or remix a film.
 
-[Download this poster](studio.png) with the download button on the GitHub file page. It opens at the second clasp. Drop it onto the title screen or use **Film studio → Open**.
+[Download this poster](studio.png) with the download button on the GitHub file page. It opens at the second clasp. Drop it onto the title screen or use **More → Film studio → Open**.
 
 ![Playable poster of Ravel above the lighthouse](studio.png)
 
@@ -546,7 +559,7 @@ In Adventure the right bumper casts, the right trigger reels in and **A** opens 
 
 ## Living postcards
 
-**Try this in 15 seconds.** Choose **Postcards** on the title. Watch the right wing brush a flock. Press **Try it** at the end. When the distance reads **In reach**, press **Space**. The outer fold earns three stamps. Hold **R** to rewind for another try.
+**Try this in 15 seconds.** Choose **More → Postcards** on the title. Watch the right wing brush a flock. Press **Try it** at the end. When the distance reads **In reach**, press **Space**. The outer fold earns three stamps. Hold **R** to rewind for another try.
 
 | Flight | What to try |
 | --- | --- |
@@ -555,6 +568,7 @@ In Adventure the right bumper casts, the right trigger reels in and **A** opens 
 | Three skips | The sail stays trimmed for speed. Steer with **A** and **D**. Jump off a crest and open the letter before you land. Do it three times. |
 | The Saffron run | Press **X** to catch each kite. Open the letter after the third chime. Press **T** to compare staying on the line with opening the glider. |
 | As the swallow flies | Dive, then lift on green with **Space**, **A** on a controller or the **Lift** button on a touchscreen. Press **T** to see all nine wind samples. |
+| From the Hill | Guide a letter through gold seals, or dive through two and land on the passing train. |
 
 Drag the playhead to any moment. Choose **Take over**, or move or jump to fly immediately. The dotted turquoise line shows the earlier route. Press **T** to see the forces or wing contact, **P** to pause and **V** for the camera. The arrows move a quarter second. Hold **Shift** with an arrow to step a single tick.
 
@@ -562,7 +576,7 @@ On a controller, try **Y** to take over, **A** to jump or beat, **X** for the ma
 
 Open the camera to **Save PNG**. In browsers with video encoding, choose **Make MP4** to render the whole flight. The preview shows the finished movie. Choose **Save MP4** to keep it. Muting the game makes a silent film. You can stop a render and keep playing.
 
-Open either original with **Postcards → camera → Open file** or drop it on the title screen. The flight opens at the photographed moment. Rewind and make your own version. Services that recompress images or video may discard the controls. A hosted game can also copy a link. Postcards leave adventure saves and daily times alone.
+Open either original with **More → Postcards → camera → Open file** or drop it on the title screen. The flight opens at the photographed moment. Rewind and make your own version. Services that recompress images or video may discard the controls. A hosted game can also copy a link. Postcards leave adventure saves and daily times alone.
 
 ![A courier swings past the Dog-Ear on a red thread at sunset](saffron.png)
 

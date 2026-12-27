@@ -6,14 +6,14 @@ function makeLanternArt(){
  const halt=vermHalt(root,mat);
  const tail=vermTail(root,mat,cloth);
  const roll=vermRoll(root,cloth),signals=vermSignals(root,cloth);
- const head=vermFace(root,mat),bed=lineBed(),tile=vermTiles(root,bed);
+ const breath=vermBreath(root),head=vermFace(root,mat),bed=lineBed(),tile=vermTiles(root,bed);
  scene.add(root);
  let run,moth,casts,brood,tassel;
  const fan=vermFan(root),orra=vermOrra(root);
  function draw(){
     const s=lineDistance();
     run=caravan.awake&&Math.abs(caravan.now.s-s)<.000001?caravan.now:lineDeck(bed,s);
-    head.pose(run.joints[lineCars],clock);tile(run);roll(run,clock);signals(run,clock);tail(run,clock);halt(clock,caravan.call);
+    head.pose(run.joints[lineCars],clock);breath(run.joints[lineCars],clock);tile(run);roll(run,clock);signals(run,clock);tail(run,clock);halt(clock,caravan.call);
     if(caravan.call&&!tassel)tassel=vermTassel(root);
     if(tassel)tassel(run,caravan.call);
     if(caravan.duty&&!moth){moth=makeMallow(root);casts=vermThreats(root);}
@@ -25,7 +25,7 @@ function makeLanternArt(){
  return {root,head,draw,get run(){return run;}};
 }
 function drawLantern(){
- const visible=lineAllowed()&&(mode==='play'||mode==='photo'||mode==='pause'||mode==='map'||mode==='talk');
+ const visible=lineAllowed()&&(mode==='postcard'||mode==='play'||mode==='photo'||mode==='pause'||mode==='map'||mode==='talk');
  if(visible&&!lanternArt)lanternArt=makeLanternArt();
  if(!lanternArt)return;
  lanternArt.root.visible=visible;

@@ -143,3 +143,52 @@ test('a dropped replay is retained for one handoff and can be replaced by a trip
  const next=openingOrders();next.drop(item);next.offer('begin');
  assert.equal(next.take().id,'begin');
 });
+
+function bindMenu(){
+ const doc={activeElement:null},map={};
+ const $=id=>map[id]??={id,hidden:false,focus(){doc.activeElement=this;},click(){this.onclick();},classList:{add(){},remove(){}}};
+ $('extraChoices').hidden=$('firstMail').hidden=true;
+ const menu=new Function('$','document','AC','muted',read('src/88_opening.js')+
+    '\nreturn {frontRows,frontNext,frontStep,frontKey,frontBack};')($,doc,null,true);
+ return {...menu,$,doc};
+}
+test('the title has no dead ends on either page while the artwork loads or after',()=>{
+ const {frontRows,frontNext}=bindMenu();
+ for(const more of [false,true])for(const warm of [true,false]){
+   const all=frontRows(more,warm).flat();
+   assert.equal(all.includes('unqueue'),warm);
+   for(const start of all){
+      assert.equal(template.split('id="'+start+'"').length,2);
+      const seen=new Set([start]);
+      for(const from of seen)for(const dir of ['left','down','right','up'])seen.add(frontNext(more,warm,from,dir));
+      assert.deepEqual([...seen].sort(),[...all].sort());
+   }
+   assert.equal(frontNext(more,warm,'','down'),'begin');
+ }
+});
+test('the switch to More transfers focus and Escape gives it back',()=>{
+ const {doc,$,frontKey,frontBack}=bindMenu();
+ const key=code=>{let caught=false;frontKey({code,preventDefault(){caught=true;}});return caught;};
+ $('begin').focus();
+ for(const d of ['Down','Down','Down','Right'])assert.ok(key('Arrow'+d));
+ assert.equal(doc.activeElement,$('morePaths'));
+ doc.activeElement.click();
+ assert.equal(doc.activeElement,$('turnDoor'));
+ assert.ok($('frontList').hidden&&!$('extraChoices').hidden);
+ assert.equal(key('KeyW'),false);
+ assert.ok(key('Escape'));assert.equal(doc.activeElement,$('morePaths'));
+ assert.equal(key('Escape'),false);
+ let n=0;$('unqueue').onclick=()=>n++;
+ $('firstMail').hidden=false;
+ frontBack();assert.equal(n,1);
+ $('firstMail').hidden=true;
+ frontBack();assert.equal(n,1);
+ assert.ok($('extraChoices').hidden&&!$('frontList').hidden);
+});
+test('a menu change cancels an earlier destination selected while warming',()=>{
+ for(const change of ['morePaths','frontBack']){
+    const {box,send}=makeMailbox();
+    send(change==='morePaths'?'begin':'matinee');
+    assert.equal(send(change),false);assert.equal(box.finish(),null);
+ }
+});

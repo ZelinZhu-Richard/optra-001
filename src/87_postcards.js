@@ -1,7 +1,7 @@
 /* Playback, takeovers and free rewind have their own transport. A seek
    simulates silently, without dispatching a chain of old sounds or notes. */
 const cardDesk={
- reel:null,seeking:false,running:false,manual:false,armed:false,own:false,foreign:false,
+ reel:null,seeking:false,running:false,manual:false,armed:false,connection:false,own:false,foreign:false,
  glass:false,dirty:true,carry:0,rewind:false,slow:0,held:new Set(),jump:false,use:false,
  pointer:null,x:0,y:0,forecast:null,age:0,latest:null
 };
@@ -18,7 +18,7 @@ function returnCard(){
  if(mode!=='postcard')return;
  const d=cardDesk;
  holdCard();d.reel=null;d.held.clear();
- if(location.hash.startsWith('#postcard=')){
+ if(location.hash.startsWith('#postcard=')||location.hash==='#hill'){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  WX=d.forecast;d.forecast=null;BITS.length=smokes.length=0;fallLeaves.clear();
@@ -44,7 +44,7 @@ function loadCard(index=0,record=null,fromLink=false){
  if(mode==='title'){d.forecast=WX;d.age=liveT;d.glass=false;}
  if(!fromLink)startSound();
  switchTo('postcard');
- cardHandsOff();d.slow=0;d.own=d.manual=d.armed=false;d.rewind=false;d.carry=0;
+ cardHandsOff();d.slow=0;d.own=d.manual=d.armed=d.connection=false;d.rewind=false;d.carry=0;
  d.foreign=!!record;
  quietSteps(()=>{
     d.reel=makePostcard(index,record?.words);
@@ -71,13 +71,14 @@ function flipCard(direction){
 }
 function cardHandsOff(){
  const d=cardDesk;
- d.held.clear();d.jump=d.use=false;d.x=d.y=0;d.pointer=null;
+ d.held.clear();d.jump=d.use=false;d.diving=null;d.x=d.y=0;d.pointer=null;
  $('cardStick').firstElementChild.style.transform='translate(0,0)';
 }
 function syncCardPose(){
  const d=cardDesk;
  d.dirty=true;
  BITS.length=smokes.length=0;fallLeaves.clear();
+ if(trip.firstPost){printPage();drawSlipstream.clear();hillPrints.reset();}
  if(trip.swallow)printPage();
  else{letter.open=+(P.state==='glide');closeFolds();}
  skyPost.reset();
@@ -101,7 +102,7 @@ function holdCard(){
 function seekCard(n){
  const d=cardDesk;
  if(mode!=='postcard'||!d.reel)return;
- d.running=d.manual=d.armed=false;d.carry=d.slow=0;
+ d.running=d.manual=d.armed=d.connection=false;d.carry=d.slow=0;
  cardHandsOff();silenceWeather();
  quietSteps(()=>d.reel.seek(n));
  syncCardPose();cardInfo();
@@ -119,6 +120,11 @@ function armCard(){
  if(d.manual||d.armed){
     // See what you did, including the approach to your first input.
     seekCard(0);d.running=true;cardInfo();return;
+ }
+ if(connectionReady(a)){
+    seekCard(a.act.cue);
+    d.armed=d.connection=true;d.slow=1.46;
+    cardInfo();$('cardTake').blur();return;
  }
  const end=a.tick===a.act.length;
  if(end)seekCard(a.act.cue);
@@ -146,7 +152,7 @@ function cardWordNow(){
  // The swallow card flies straight until steered. Each tap changes
  // pitch once. After a rewind, use the last played input as the latch.
  const swallow=d.reel.act.id==='swallow';
- const run=swallow?!!IN.sprint!==!!d.jump:k('ShiftLeft')||k('ShiftRight')||f.run;
+ const run=swallow?!!IN.sprint!==!!d.jump:k('ShiftLeft')||k('ShiftRight')||f.run||d.diving!=null;
  const v=cardWord(x,swallow?0:y,!swallow&&d.jump,d.use,run);
  d.jump=d.use=false;return v;
 }
@@ -170,7 +176,7 @@ function cardKey(e){
  if(k==='KeyR'){
     seekCard(a.tick-12);d.rewind=true;return;
  }
- if(k==='KeyF'&&a.index!==1||k==='KeyX'&&a.index!==3||d.rewind)return;
+ if(k==='KeyF'&&a.index!==1&&a.act.id!=='hill'||k==='KeyX'&&a.index!==3||d.rewind)return;
  startSound();takeCard();d.held.add(k);
  if(k==='Space')d.jump=true;
  if(k==='KeyF'||k==='KeyX')d.use=true;
@@ -209,7 +215,17 @@ function cardScreenButton(e,verb){
  startSound();takeCard();cardDesk[verb]=true;
 }
 $('cardJump').onpointerdown=e=>cardScreenButton(e,'jump');
-$('cardFire').onpointerdown=e=>cardScreenButton(e,'use');
+$('cardFire').onpointerdown=e=>{
+ if(!trip.firstPost||P.state!=='glide'){cardScreenButton(e,'use');return;}
+ e.preventDefault();
+ if(cardDesk.rewind)return;
+ startSound();takeCard();
+ cardDesk.diving=e.pointerId;
+ try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}
+};
+for(const type of ['pointerup','pointercancel','lostpointercapture']){
+ $('cardFire').addEventListener(type,e=>{if(cardDesk.diving===e.pointerId)cardDesk.diving=null;});
+}
 const cardStick=$('cardStick');
 function dragCardStick(e){
  const d=cardDesk;if(d.pointer!==e.pointerId)return;
@@ -220,7 +236,9 @@ function dragCardStick(e){
 }
 cardStick.onpointerdown=e=>{
  e.preventDefault();const d=cardDesk;if(d.pointer!==null)return;
- startSound();takeCard();d.pointer=e.pointerId;cardStick.setPointerCapture(e.pointerId);dragCardStick(e);
+ startSound();takeCard();d.pointer=e.pointerId;
+ try{cardStick.setPointerCapture(e.pointerId);}catch{}
+ dragCardStick(e);
 };
 cardStick.onpointermove=dragCardStick;
 cardStick.onlostpointercapture=cardStick.onpointercancel=cardStick.onpointerup=e=>{
@@ -254,15 +272,16 @@ function cardFrame(elapsed){
        }else a.advance();
        dt+=STEP;d.carry--;
     }
+    if(d.diving!=null&&P.state!=='glide')d.diving=null;
     if(stamp<a.score.stamps){
        if(a.index===0)pipChirp();
-       if(!trip.swallow&&(a.index!==3||a.score.stamps===3))sfx(a.score.stamps===3?'letter':'pick');
+       if(!trip.swallow&&!trip.firstPost&&(a.index!==3||a.score.stamps===3))sfx(a.score.stamps===3?'letter':'pick');
        puff(P.x,P.y+1,P.z,13,'star');
     }
     if(a.tick===a.act.length){
        d.slow=0;d.manual=false;holdCard();
     }else soundscape(dt);
  }
- if(trip.swallow&&inked!==STAT.track.length)inkPage();
+ if((trip.swallow||trip.firstPost)&&inked!==STAT.track.length)inkPage();
  cardShot(a);liveT=clock-dt;draw(dt);cardPen(a,d.glass);cardInfo();d.dirty=false;
 }

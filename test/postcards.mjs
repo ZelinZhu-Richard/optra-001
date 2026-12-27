@@ -30,8 +30,8 @@ function compare(a,expected){
     assert.fail(a.act.id+' frame '+a.tick+' '+key+' '+actual[key].slice(s,s+120)+' expected '+value.slice(s,s+120));
  }
 }
-test('All five pilots fly with real inputs on a fixed forecast and each earns three stamps',()=>{
- const [a,b,c,d,e]=acts.map((act,i)=>{
+test('All six pilots fly with real inputs on a fixed forecast and each earns three stamps',()=>{
+ const [a,b,c,d,e,h]=acts.map((act,i)=>{
     const v=w.makePostcard(i);assert.equal(w.trip.kind,'postcard');
     assert.equal(w.canChallenge(0),false);play(v);
     assert.equal(v.score.stamps,3);
@@ -39,6 +39,7 @@ test('All five pilots fly with real inputs on a fixed forecast and each earns th
     assert.equal(w.journal.silk,0);
     return v.score;
  });
+ assert.equal(h.seals,5);assert.ok(h.high>53&&h.high<60);assert.equal(h.spark,73);
  assert.equal(a.side,1);assert(a.contact>32&&a.contact<w.wingCall);
  assert(b.lift>12&&b.high>82&&b.high<84&&b.spark>142);
  assert(c.air>120&&c.air<125);
@@ -59,7 +60,7 @@ for(const [i,act] of acts.entries()){
  });
  test(act.id+' takeovers cut the future and recover the exact alternate route from controls alone',()=>{
     const a=w.makePostcard(i);play(a);
-    const t=[664,90,120,123,676][i];
+    const t=[664,90,120,123,676,57][i];
     a.seek(t);a.branch();
     assert.equal(a.ghost.start,t);assert.equal(a.ghost.end,act.length);assert.equal(a.farthest,t);
     assert(a.words.subarray(t).every(v=>v===0));

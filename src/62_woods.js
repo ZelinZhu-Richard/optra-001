@@ -143,5 +143,5 @@ function renderWorld(stormTime=null,clear=null){
  if(pastThroughWatch()||renderPages())return;
  placeTrees(camera,clear);
  placeIsles();
- renderer.render(scene,camera);
+ if(!throughDaybreak())renderer.render(scene,camera);
 }

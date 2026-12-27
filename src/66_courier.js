@@ -91,10 +91,28 @@ function hemFabric(bits){
  if(!rainRibbon[bits])rainRibbon[bits]=ribbonMat(bits);
  return rainRibbon[bits];
 }
+const travelSilk=makeBookmark();
+const travelCloth=new THREE.PlaneGeometry(1,1,bookmarkCount,2);
+const printedScarf=scarf.m.geometry;
 function moveScarf(dt){
  const made=hemMask();
  scarf.m.material=hemFabric(made);
  if(made)scarf.m.material.emissiveIntensity=P.rainGrip?2.45:1;
+ // The older recordings are free to seek in either direction. Keep
+ // their original winding function and its two checkpoint variables.
+ const live=['play','photo','dispatch','pause'].includes(mode)&&!inMinuteFight()&&!hillClassic;
+ if(live){
+    scarf.m.geometry=travelCloth;
+    const torso=TK.j.torso;
+    torso.updateWorldMatrix(true,false);
+    const floor=P.state==='ground'&&!P.tumble?P.y+.023:-1e5;
+    moveBookmark(travelSilk,torso.matrixWorld,P.air,floor,P.wet||0,dt,CALM);
+    const a=travelCloth.attributes.position;
+    a.array.set(travelSilk.p);a.needsUpdate=true;travelCloth.computeVertexNormals();
+    return;
+ }
+ scarf.m.geometry=printedScarf;
+ travelSilk.ready=false;
 
  const t=U.uTime.value,a=P.yaw,c=Math.cos(a),s=Math.sin(a);
  const H=TK.j.torso.localToWorld(scarf.anchor.set(.14,.46,.158));
@@ -125,12 +143,12 @@ function moveScarf(dt){
 const tuckFoot=contact(scene,2.05,1.55,.9),footNormal=new THREE.Vector3();
 function groundShadow(){
  const roof=caravan.awake&&!caravan.call&&lineFloor(caravan.now,P.x,P.y,P.z,4,lineLens.foot);
- const h=roof?roof.y:groundAt(P.x,P.z),height=P.y-h;
+ const h=roof?roof.y:hillStride?.center??groundAt(P.x,P.z),height=P.y-h;
  tuckFoot.visible=!isSailing()&&mode!=='title'&&TK.root.visible&&height<4&&P.state!=='swim'&&P.state!=='climb';
  if(!tuckFoot.visible)return;
- const n=roof?footNormal.set(roof.nx,roof.ny,roof.nz):footNormal.set(groundAt(P.x-.18,P.z)-groundAt(P.x+.18,P.z),.36,groundAt(P.x,P.z-.18)-groundAt(P.x,P.z+.18)).normalize();
+ const n=roof?footNormal.set(roof.nx,roof.ny,roof.nz):hillStride?footNormal.set(P.nx,P.ny,P.nz).normalize():footNormal.set(groundAt(P.x-.18,P.z)-groundAt(P.x+.18,P.z),.36,groundAt(P.x,P.z-.18)-groundAt(P.x,P.z+.18)).normalize();
  tuckFoot.position.set(P.x,h+.042,P.z);tuckFoot.quaternion.setFromUnitVectors(V3.set(0,0,1),n);
- tuckFoot.material.opacity=.76*(1-ss(.04,3.5,height));tuckFoot.scale.setScalar(1+.22*Math.max(height,0));
+ tuckFoot.material.opacity=(hillStride?.61:.76)*(1-ss(.04,3.5,height));tuckFoot.scale.setScalar(1+.22*Math.max(height,0));
 }
 
 /* ---------- the letter ----------

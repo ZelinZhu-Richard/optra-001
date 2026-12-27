@@ -78,7 +78,8 @@ function controllerBack(root){
     else if(root===$('printDesk'))closeShortFilm();
     else if(root===$('files')&&filePending)$('fileCancel').click();
     else root.close();
- }else if(mode==='company')crewMenuBack();
+ }else if(mode==='title')frontBack();
+ else if(mode==='company')crewMenuBack();
  else if(mode==='folio')folioBack(folioReader);
  else if(mode==='minute')minuteCloseList(minuteDesk);
  else if(mode==='yesterday')yesterdayBack();
@@ -139,6 +140,7 @@ function menuPad(root,f,dt,first){
    scrollFromPad(src,padAim(f.ry)*Math.min(1150,innerHeight*1.45)*dt);
  }
  if(!nav&&!(tap&PAD.a))return;
+ if(!dialog&&mode==='title'&&nav&&!(tap&PAD.a)){frontStep(nav);return;}
  const nodes=[...root.querySelectorAll('button:enabled,input[type=range]:enabled,select:enabled,summary')].filter(b=>b.getClientRects().length);
  if(!nodes.length)return;
  const from=nodes.indexOf(focus);

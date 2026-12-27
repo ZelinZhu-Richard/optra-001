@@ -8,7 +8,12 @@ function cardFilmVoice(a,d){
  const q=a.score,s=skiff,wing=paperBird.flight,glide=P.state==='glide';
  const flight=wing?wing.speed:Math.hypot(P.vx-P.air.x,P.vy-P.air.y,P.vz-P.air.z);
  const loc=wing?wing.y:P.y;
- if(d.beat!==q.hit&&q.stamps){
+ if(trip.firstPost){
+    const gates=trip.classRun;
+    hillAscent(STEP);
+    if(gates?.hit&&gates.hit!==d.gold)classChime(gates);
+    d.gold=gates?.hit||0;
+ }else if(d.beat!==q.hit&&q.stamps){
     if(trip.swallow&&trip.swoop)soundSwoop(trip.swoop,q.stamps===3);
     else{
        const over=q.stamps===3;
@@ -33,7 +38,21 @@ function cardFilmVoice(a,d){
  if(trip.swallow)soundLeaf(glide?letter.sheet:null,1.28);
 }
 async function mixCardFilm(job,a,plan){
+ const hill=a.act.id==='hill';
+ const old={...hillSong},delay=tuneT;
+ if(hill)Object.assign(hillSong,{ascend:-1,rest:0,bus:null});
+ try{
+    return await mixPaperRoute(job,a,plan,hill);
+ }finally{
+    if(hill){
+       Object.assign(hillSong,old);
+       tuneT=delay;
+    }
+ }
+}
+async function mixPaperRoute(job,a,plan,hill){
  const mix=printStudio(plan.samples,1225,true,true),state={};
+ if(hill)mix.weather=makeWeather('2026-12-27');
  const phrase=tuneI;
  try{
     onSoundStage(mix,()=>{tuneI=a.index;playPhrase(false);});
@@ -82,14 +101,15 @@ function cardFilmCaption(g,a,plan,t){
  g.restore();
 }
 function exposeCard(a,t){
- const was=a.tick,stamp=journal.swoops.best;
+ const was=a.tick,stamp=journal.swoops.best,seals=journal.firstClass.best;
  if(t<was||t-was>12){quietSteps(()=>a.seek(t));syncCardPose();}
  else quietSteps(()=>{while(a.tick<t)a.advance();});
  const dt=t>=was&&t-was<=12?(t-was)/120:0;
  cardShot(a);
  if(Math.floor(t/12)!==Math.floor(was/12))onSim(.1);
- if(trip.swallow){
-    if(stamp<3&&journal.swoops.best>=3)printPage();
+ if(trip.swallow||trip.firstPost){
+    if(trip.firstPost&&[3,5].some(n=>seals<n&&journal.firstClass.best>=n)||
+       stamp<3&&journal.swoops.best>=3)printPage();
     else if(inked!==STAT.track.length)inkPage();
  }
  liveT=clock-dt;draw(dt);
