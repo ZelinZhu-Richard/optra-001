@@ -12,7 +12,7 @@ function crewReadFace(bytes,rgba,side,columns,column){
  }
 }
 function crewPortraitSheet(side=192){
- const columns=CREW_CAST.length,width=side*columns;
+ const columns=CREW_ROSTER.length,width=side*columns;
  const vp=new THREE.Vector4(),scis=new THREE.Vector4(),color=new THREE.Color();
  const old=renderer.getRenderTarget(),enabled=renderer.getScissorTest(),alpha=renderer.getClearAlpha();
  renderer.getClearColor(color);renderer.getViewport(vp);renderer.getScissor(scis);
@@ -31,14 +31,14 @@ function crewPortraitSheet(side=192){
     const q=crewNew({pos:{z:0,yaw:Math.PI-.379}});
     target.scissorTest=true;
     renderer.setClearColor(0,0);
-    for(const a of q.heroes){
-       const i=a.slot;
+    for(const a of q.roster){
+       const i=a.role;
        const rig=crewRig(i);rigs.push(rig);a.fade=1;
        scene.add(rig.mesh);crewPose(rig,a,.91,{relax:1});
        rig.mesh.updateMatrixWorld(true);
        const focus=rig.j.head.getWorldPosition(crewV());
-       focus.y+=i===0?.06:i===1?.049:i===3?.046:.076;
-       const diag=[.813,.811,.781,.946][i];
+       focus.y+=[.06,.049,.076,.046,.078,.071,.09,.056][i];
+       const diag=[.813,.811,.781,.946,.878,.813,.899,.884][i];
        camera.position.set(0,focus.y+.067,3.78);
        camera.lookAt(focus);
        camera.zoom=1/diag;camera.updateProjectionMatrix();
@@ -73,7 +73,12 @@ function crewViewSet(v,at,eye,aspect,field=43,dx=0,dy=0){
 function crewLobbyParty(d,v,aspect){
  const q=d.cover;
  const t=d.age,portrait=d.vertical,wardrobe=d.part==='wardrobe',info=d.part==='info';
- const lead=wardrobe?d.card:d.book.front;
+ const lead=wardrobe?d.card%4:d.book.front;
+ const mask=d.part==='practice'?d.trialHand:d.book.hand;
+ for(let i=0;i<4;i++){
+    if(q.heroes[i].role!==(wardrobe&&i===lead?d.card:crewActorRole(mask,i)))crewFlipHand(q,i);
+    q.reserve[i].fade=0;
+ }
  q.clock=t*120;q.front=lead;
  if(v.bell)v.bell.position.x=-22.62;
  const sway=CALM?0:Math.sin(t*.299)*.102;
@@ -88,19 +93,19 @@ function crewLobbyParty(d,v,aspect){
     a.z=wardrobe||info?0:z;
     if(lead===3&&!wardrobe&&!info){a.x+=n===3?-.08:n===1?-.157:0;if(n===3)a.z=-.286;}
     a.yaw=Math.PI+(wardrobe?d.roll+[-.216,.266,-.074,-.127][lead]:info?-.316:yaw)+.031*Math.sin(t*.72+i);
-    a.arm=d.part==='wardrobe'&&i===lead?d.chosen:d.book.arms[i];
+    a.arm=wardrobe&&i===lead?d.chosen:crewRoleArm(d.book,a.role);
     a.fade=(info||wardrobe)&&n?0:1;
     a.stride=1.12+i*1.048;
  }
  q.climate.night=wardrobe?.827:.143+light*.136;q.climate.windX=2.817;
  const home=d.part==='hub'||d.part==='pages';
- const y=wardrobe?[1.103,1.077,.99,1.322][lead]:info?1.31:1.091;
+ const y=wardrobe?[1.103,1.077,.99,1.322,1.113,1.607,1.198,1.176][d.card]:info?1.31:1.091;
  const aim=crewV(0,y,wardrobe?0:.31);
- const range=wardrobe?(d.chosen===3?[4.29,4.561,4.49,5.163]:[4.223,4.063,4.34,4.978])[lead]:info?2.982:5.633;
+ const range=wardrobe?(d.chosen===3?[4.29,4.561,4.49,5.163,4.47,5.516,4.614,5.091]:[4.223,4.063,4.34,4.978,4.434,5.461,4.607,5.031])[d.card]:info?2.982:5.633;
  const fit=portrait?Math.max(wardrobe?2.234:2.046,(wardrobe?.891:1.051)/aspect):
     wardrobe?Math.max(.954,[.988,.939,1.183,1.229][lead]/aspect):Math.max(.977,1.657/aspect);
  const eye=crewV(sway*1.89,wardrobe?1.207:1.018+sway*.391,range*fit);
- const pos=wardrobe?(d.chosen===3?[.737,.637,.72,.753]:[.753,.675,.733,.793])[lead]:home?.706:.714;
+ const pos=wardrobe?(d.chosen===3?[.737,.637,.72,.753,.748,.753,.723,.742]:[.753,.675,.733,.793,.749,.753,.724,.743])[d.card]:home?.706:.714;
  const tilt=portrait?(wardrobe?-.257:-.264):.011;
  crewViewSet(v,aim,eye,aspect,wardrobe?41.38:43.291,portrait?0:pos-.5,tilt);
  crewShowActors(v,q,wardrobe?{display:true}:{relax:.946});
@@ -115,25 +120,21 @@ function crewIntroView(d,v,q,aspect){
  const second=d.reading>0;
  const actor=second?info.voice2:info.voice;
  const boss=h&&actor===4;
- const face=boss?h:q.heroes[actor];
+ const face=boss?h:q.roster[actor];
  const edge=ss(0,2.934,t);
  const dir=boss?-.04:(second?-.576:.737)*(1-edge*.528);
  const span=boss?4.331:2.256;
- const pos={...a,yaw:a.yaw};
+ const pos={...face,x:a.x,y:a.y,z:a.z,yaw:a.yaw,action:null};
  const y=boss?h.height*.676:face.height*.713;
+ crewHideParty(v);
  if(!boss){
-    pos.slot=actor;pos.arm=face.arm;pos.height=face.height;pos.fade=1;
-    if(actor!==a.slot){
-       const r=v.heroes[a.slot];if(r)r.mesh.visible=false;
-       let b=v.heroes[actor];
-       if(!b||b.arm!==face.arm){crewDropRig(b);b=v.heroes[actor]=crewRig(actor,face.arm);v.sc.add(b.mesh);}
-       b.mesh.visible=true;
-    }
-    crewPose(v.heroes[actor],pos,d.age,{relax:.713,wind:q.climate.windX,talk:Math.max(0,Math.sin(t*23))*.64});
+    pos.fade=1;
+    const b=crewSeat(v,face);b.mesh.visible=true;
+    crewPose(b,pos,d.age,{relax:.713,wind:q.climate.windX,talk:Math.max(0,Math.sin(t*23))*.64});
  }
- const focus=crewV(face.x,face.y+y,face.z),eye=crewVec(crewPoint(face,dir,y-.123,span-edge*.267));
+ const mark=boss?face:pos;
+ const focus=crewV(mark.x,mark.y+y,mark.z),eye=crewVec(crewPoint(mark,dir,y-.123,span-edge*.267));
  for(const [o,r] of v.foes)if(!boss||o!==h)r.mesh.visible=false;
- if(boss)v.heroes[a.slot].mesh.visible=false;
  crewViewSet(v,focus,eye,aspect,41.6,0,-.099);
  v.eye.cut=.868;
 }

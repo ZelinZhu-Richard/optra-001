@@ -82,16 +82,19 @@ const CREW_MOVES=[
     air:crewForm('Plummet',71,57,2.15,[crewCut(9,30,141,48,[8,-18,93,-83],{wide:.67,element:1})],{drop:21,armor:47})
  }
 ];
-const CREW_CHAIN=[4,4,5,3];
+const CREW_CHAIN=[4,4,5,3,5,4,4,3];
 const CREW_NAMES=['one','two','three','four','five'];
 const CREW_STANCE={
  dodge:crewForm('Sidestep',55,32,4.78,[],{guard:[1,32]}),
  draw:crewForm('Charge',215,215,0,[]),
  chorus:crewForm('Four signatures',229,211,0,[crewCast(130,'seal',806,172)],{cinema:124,armor:221})
 };
-const crewFormOf=(a,state=a.action)=>state&&(CREW_STANCE[state.key]||CREW_MOVES[a.slot][state.key]);
-const crewRange=a=>[3.03,25,2.55,3.94][a.slot];
-const crewDrawTime=a=>[70,66,61,82][a.slot];
+const CREW_EIGHTFOLD=crewForm('Eightfold',339,312,0,[crewCast(238,'seal',806,172)],{cinema:232,armor:313});
+const crewEightReady=q=>!!(q.duetMask&(q.duetMask-1));
+const crewTeamName=q=>crewEightReady(q)?'Eightfold':'Four Signatures';
+const crewFormOf=(a,state=a.action)=>state&&(state.eight?CREW_EIGHTFOLD:CREW_STANCE[state.key]||crewMoveTable(a)[state.key]);
+const crewRange=a=>[3.03,25,2.55,3.94,2.08,4.17,25,2.86][crewRole(a)];
+const crewDrawTime=a=>[70,66,61,82,49,55,76,65][crewRole(a)];
 function crewDrawQuality(a,t){
  const n=crewDrawTime(a);
  return t<n?.68+.42*ss(0,n,t):t<=n+32?1.68:1.27;

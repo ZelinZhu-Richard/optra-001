@@ -48,7 +48,7 @@ const CREW_PAGE=[
   line:'I can stop the press for one minute. I need four people to sign the order.',
   reply:'You have four people. Give us the pen.',
   after:'The plate cracks clean across. In the silence we hear a bell and a man calling for his daughter.',
-  note:'Land a coloured hit with all four couriers. Reactions fill the shared seal for Four Signatures.',
+  note:'Land a hit with each of the four colours. Reactions fill the shared seal for Four Signatures.',
   waves:[[['snip',-3,1],['hound',2,-2],['wall',0,-3],['quill',5,-5]],[['lance',0,-4,{elite:true}],['binder',-6,-4],['stamp',5,-1]],[['kite',0,-4],['wall',-4,1,{elite:true}],['binder',6,1]]],
   goals:[['chorus',1],['combo',42]]},
  {title:'The ninth bell',voice:3,voice2:4,forecast:[.92,.31,-4.78],prize:[3,2],
@@ -90,7 +90,11 @@ const CREW_LABS=[
  {title:'Return to sender',enemy:'quill',note:'Take a step towards the red arrow. Catch it with Tuck’s Kindle to send it back.'},
  {title:'Crack the shell',enemy:'stamp',note:'A heavy blow at full charge breaks armour. When it slumps, use your hardest hit.'},
  {title:'The wake',enemy:'harrow',note:'Learn Harrow’s first sequence here. You will stay standing on your last point of health.'},
- {title:'Starboard',enemy:'harrow',second:true,note:'Watch for the backhand. Jump over the low spokes, then glide through the gap.'}
+ {title:'Starboard',enemy:'harrow',second:true,note:'Watch for the backhand. Jump over the low spokes, then glide through the gap.'},
+ {title:'Redline',enemy:'dummy',player:4,note:'Calder · Punch to build pressure, vent it all, then hand the opening to Tuck.'},
+ {title:'Upstroke',enemy:'dummy',player:5,note:'Tavi · Vault above the posts, strike in midair and drive the lance back down.'},
+ {title:'Three fixed stars',enemy:'dummy',player:6,note:'Vale · Draw a constellation, change hands, then aim through all three stars.'},
+ {title:'Sounding brass',enemy:'quill',player:7,note:'Fenna · Use the face of the gong to send a red arrow home. Strike back with the stored note.'}
 ];
 const CREW_SQUADS=[
  ['snip','lance','hound'],['quill','kite','hound'],['snip','binder','lance'],['wall','quill','kite'],
@@ -119,7 +123,8 @@ function crewBoutInfo(type,id,day=''){
     const act=lesson.enemy;
     const foes=act==='dummy'?[['dummy',1.62,2],['dummy',-1.62,2],['dummy',0,-1.16]]:
        [[act,0,act==='quill'?-7:act==='harrow'?-3:1.6,{hp:999999,wait:78}]];
-    return {...lesson,type,id,seed:139+id,forecast:[.03,0,1.26],goals:[],waves:[foes]};
+    const forecast=[[.34,0,2.1],[.04,.17,4.63],[.91,0,1.3],[.41,.31,1.8]][lesson.player-4]||[.03,0,1.26];
+    return {...lesson,type,id,seed:139+id,forecast,goals:[],waves:[foes]};
  }
  const forever=type==='endless';
  const list=forever?null:Array.from({length:5},(_,n)=>crewSquadAt(seed,n));

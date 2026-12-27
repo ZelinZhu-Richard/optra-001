@@ -25,7 +25,7 @@ function openCompany(deep=false,boarding=false){
  const field=crewCourt(23.7),view=boarding==='island'?null:crewStage(field,crewQuality()),origin=mode;
  if(!deep)startSound();
  const d=companyDesk={book:b,bookPrint:JSON.stringify(raw),view,origin,field,cover:crewNew({field,book:b}),q:null,part:'',age:0,
-    page:Math.min(crewReachPage(b),7),card:b.front,trialArms:b.arms.slice(),chosen:b.arms[b.front],
+    page:Math.min(crewReachPage(b),7),card:crewActorRole(b.hand,b.front),trialArms:[...b.arms,...b.otherArms],trialHand:b.hand,trialFront:b.front,chosen:crewRoleArm(b,crewActorRole(b.hand,b.front)),
     trial:false,moves:false,roll:0,manual:0,prev:'',suspended:false,reading:0,introTime:0,
     controls:crewHandle(),dirty:true,carry:0,cut:0,deep,rumble:0,overlay:null,audio:null};
  switchTo('company');
@@ -130,7 +130,8 @@ function crewEnterFight(d,type,id,again=false){
  d.suspended=false;d.trial=type==='lab';
  d.last=0;d.finished=0;d.audio=null;d.soundSerial=0;d.carry=0;d.reading=0;d.introTime=0;
  crewMatchQuality(d.view,crewQuality());
- const q=d.q=crewSeries(d.book,info,{field:d.field,arms:d.trialArms});
+ const q=d.q=crewSeries(d.book,info,{field:d.field,arms:d.trialArms.slice(0,4),otherArms:d.trialArms.slice(4),
+    ...(d.trial?{hand:d.trialHand,front:d.trialFront}:{})});
  crewReadyPortrait(d);
  crewResetHUD(d);
  const read=type==='page'&&!again&&!CALM&&!(d.book.seen&1<<id);

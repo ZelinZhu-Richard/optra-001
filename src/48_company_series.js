@@ -3,10 +3,13 @@
    from the far half of the dial and waits before attacking. */
 function crewSeries(book,info,opt={}){
  const [night,rain,windX]=info.forecast;
- const lab=info.type==='lab';
+ const lab=info.type==='lab',tutor=lab&&info.player>=4;
+ const front=tutor?info.player%4:opt.front??book.front;
+ const hand=(opt.hand??(lab?0:book.hand))|(tutor?1<<front:0);
  const q=crewNew({pos:{x:0,z:6,yaw:0},field:opt.field||crewCourt(23.7),
-    front:opt.front??book.front,lab,level:opt.level??book.level,stage:'series',
-    book:{arms:lab&&opt.arms?opt.arms.slice():book.arms.slice()},
+    front,lab,level:opt.level??book.level,stage:'series',
+    book:{arms:lab&&opt.arms?opt.arms.slice():book.arms.slice(),hand,
+       otherArms:(lab&&opt.otherArms||book.otherArms||[0,0,0,0]).slice()},
     seed:info.seed,climate:{windX,windZ:Math.sin(windX)*2.1,night,rain}});
  q.immortal=lab;q.playlist=info;q.wave=-1;q.following=0;q.awake=0;
  if(lab){
@@ -59,7 +62,7 @@ function crewSeriesStep(q,input){
  if(!info||q.outcome||q.port||q.carbon)return true;
  if(q.lab){
     crewLessonTick(q);
-    for(const a of q.heroes){
+    for(const a of q.roster){
        a.energy=100;
        if(a.skill>0)a.skill=Math.min(a.skill,188);
     }

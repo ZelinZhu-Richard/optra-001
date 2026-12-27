@@ -41,9 +41,9 @@ function crewProofRig(v,q,key){
  const b=q.carbon.trace[key],a=crewTraceBody(q,b);
  let r=v.proofs[key];
  if(!a||a.fade<.02){if(r)r.mesh.visible=false;return;}
- if(!r||r.i!==a.slot||r.arm!==a.arm){
+ if(!r||r.role!==crewRole(a)||r.arm!==a.arm){
     crewDropRig(r);
-    r=v.proofs[key]=crewRig(a.slot,a.arm,true);
+    r=v.proofs[key]=crewRig(crewRole(a),a.arm,true);
     r.mesh.renderOrder=6;
     v.sc.add(r.mesh);
  }

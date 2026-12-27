@@ -34,11 +34,7 @@ function crewLastMatch(v,q,r,a,t,k,aspect){
  return {at,from,fov:41};
 }
 function crewCarbonCloseup(v,q,slot,read,t,k,aspect){
- const h=crewLead(q),role=q.heroes[slot];
- let r=v.heroes[slot];
- if(!r||r.arm!==role.arm){
-    crewDropRig(r);r=v.heroes[slot]=crewRig(slot,role.arm);v.sc.add(r.mesh);
- }
+ const h=crewLead(q),role=q.roster[slot],r=crewSeat(v,role);
  r.mesh.visible=true;r.aperture.w=0;
  const a={...role,x:h.x,y:h.y,z:h.z,yaw:h.yaw-.29,hp:1,stun:0,travel:null,climb:null,glide:false,swim:false,
     vx:0,vy:0,vz:0,fade:1,flash:0,fallen:0,ground:true,action:null};
@@ -88,11 +84,7 @@ function crewCarbonTrack(v,q,h,aspect){
 function crewCarbonCast(v,q,k,t,aspect){
  const {cast,at,from}=crewCarbonTrack(v,q,crewLead(q),aspect);
  for(const slot of [0,1,2,3]){
-    const a=q.heroes[slot];
-    let r=v.heroes[slot];
-    if(!r||r.arm!==a.arm){
-       crewDropRig(r);r=v.heroes[slot]=crewRig(slot,a.arm);v.sc.add(r.mesh);
-    }
+    const a=q.roster[slot],r=crewSeat(v,a);
     r.mesh.visible=true;r.aperture.w=0;
     const p={...a,...cast[slot],stun:0,hp:1,fallen:0,travel:null,climb:null,glide:false,swim:false,
        vx:0,vy:0,vz:0,fade:1,flash:0,ground:true,action:null};
@@ -131,7 +123,7 @@ function crewCarbonShot(v,q,shot,t,aspect,age=t){
  const c=q.carbon,k=ss(0,6.271,t),time=q.clock*CREW_DT;
  v.reel=time+t;
  crewShowActors(v,q);
- for(const r of v.heroes)if(r)r.mesh.visible=false;
+ crewHideParty(v);
  for(const r of v.foes.values())r.mesh.visible=false;
  for(const r of v.sails||[])if(r)r.mesh.visible=false;
  for(const r of v.fx?.spirits||[])if(r)r.mesh.visible=false;

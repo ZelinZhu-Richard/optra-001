@@ -9,7 +9,8 @@ function crewEvade(q,a,o,blocked){
  q.vigor=Math.min(100,q.vigor+22);a.evade=Math.min(14,a.evade);
  a.safety=Math.max(46,a.safety);q.rest=0;
  crewPower(q,17);crewEnergy(a,23);
- if(a.slot===0&&a.arm===0)a.blaze=3;
+ if(crewRole(a)===0&&a.arm===0)a.blaze=3;
+ if(crewRole(a)===4&&a.arm===1)crewPips(q,a,6);
  if(a.slot===1)a.skill=Math.max(0,a.skill-102);
  if(a.slot===2)crewMend(q,a,64);
  if(a.slot===3)crewShield(q,a,143,318);
@@ -35,8 +36,9 @@ function crewParry(q,a,o,source){
  }
 }
 function crewHurt(q,a,o,source){
- if(a.hp<=0||a.slot!==q.front||q.outcome)return false;
+ if(a.hp<=0||a!==crewLead(q)||q.outcome)return false;
  const u=a.action,m=crewFormOf(a);
+ if(crewRole(a)===7&&crewCatchBell(q,a,o,source))return false;
  const parry=m?.parry;
  if(parry&&u.age>=parry[0]&&u.age<=parry[1]&&!u.retaliate&&source.allow!==false){
     crewParry(q,a,o,source);
@@ -61,6 +63,7 @@ function crewHurt(q,a,o,source){
  const guard=Math.min(q.ward,incoming),n=Math.round(incoming-guard);
  if(guard){
     crewCoinIn(q,guard);
+    if(q.answer)crewBelltoll(q,a,o);
     q.stats.guards++;q.ward=Math.max(0,q.ward-guard);
     crewEvent(q,'absorb',a,{slot:a.slot,value:Math.round(guard)});
  }
@@ -80,6 +83,8 @@ function crewHurt(q,a,o,source){
 }
 function crewFall(q,a){
  q.stats.falls++;
+ const other=q.reserve[a.slot];
+ other.action=null;other.stay=other.entry=other.fade=other.pips=0;
  a.fallen=0;a.action=null;a.aim=false;a.stun=0;a.glide=false;
  crewEvent(q,'fall',a,{slot:a.slot});
  let next=null;

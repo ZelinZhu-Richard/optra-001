@@ -75,12 +75,13 @@ test('an endless watch is bounded in memory and preserves only cleared waves',()
  }
  q.outcome='lost';c.crewScoreBook(b,q);assert.equal(b.endless[1],139);
 });
-test('the practice room has all twelve arms and cannot grant any story arm',()=>{
+test('the practice room can lend every arm and cannot give it to the player',()=>{
  const b=c.crewReadRecord({});
  const before=JSON.stringify(b);
  for(let i=0;i<c.CREW_LABS.length;i++){
-    const q=c.crewSeries(b,c.crewBoutInfo('lab',i),{arms:[1,2,1,2]});
-    assert.deepEqual(q.heroes.map(a=>a.arm),[1,2,1,2]);
+    const q=c.crewSeries(b,c.crewBoutInfo('lab',i),{arms:[1,2,1,2],otherArms:[3,2,3,2]});
+    assert.deepEqual(q.roster.map(a=>a.arm),[1,2,1,2,3,2,3,2]);
+    if(i>=6)assert.equal(c.crewLead(q).role,c.CREW_LABS[i].player);
     for(let j=0;j<3152;j++)c.crewSeriesStep(q,{});
     assert(!q.outcome);assert(c.crewLead(q).hp>0);
     assert.equal(c.crewScoreBook(b,q),null);

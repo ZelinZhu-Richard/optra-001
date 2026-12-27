@@ -8,7 +8,15 @@ const crewCuttings=[
  {hip:.819,shoulder:.406,neck:.232,span:.176,stance:.102,coat:.903,cap:1.037,
     thigh:.388,shin:.375,sole:.106,shoe:.927,upper:.289,lower:.317,mitten:.966,arm:.901,leg:1},
  {hip:.887,shoulder:.514,neck:.303,span:.287,stance:.128,coat:1.431,cap:1.192,
-    thigh:.419,shin:.417,sole:.133,shoe:1.306,upper:.366,lower:.398,mitten:1.369,arm:1.42,leg:1.334}
+    thigh:.419,shin:.417,sole:.133,shoe:1.306,upper:.366,lower:.398,mitten:1.369,arm:1.42,leg:1.334},
+ {hip:.822,shoulder:.472,neck:.264,span:.244,stance:.121,coat:1.208,cap:1.136,
+    thigh:.391,shin:.371,sole:.124,shoe:1.164,upper:.332,lower:.371,mitten:1.091,arm:1.195,leg:1.121},
+ {hip:.851,shoulder:.404,neck:.243,span:.17,stance:.1,coat:.895,cap:1.011,
+    thigh:.405,shin:.394,sole:.107,shoe:.961,upper:.293,lower:.321,mitten:.934,arm:.91,leg:.91},
+ {hip:.913,shoulder:.448,neck:.269,span:.211,stance:.109,coat:1.047,cap:1.072,
+    thigh:.432,shin:.426,sole:.119,shoe:1.055,upper:.321,lower:.353,mitten:1.044,arm:1.021,leg:1.025},
+ {hip:.873,shoulder:.476,neck:.282,span:.248,stance:.122,coat:1.245,cap:1.15,
+    thigh:.409,shin:.405,sole:.129,shoe:1.185,upper:.35,lower:.369,mitten:1.107,arm:1.293,leg:1.186}
 ];
 function crewCrest(S,i,x=0,y=0,z=0,r=.047,dir=-1){
  const t=r/.047,p=crewDye[i],pnt=(x1,y1,z1=0)=>[x+x1*t,y+y1*t,z+z1*t*dir];

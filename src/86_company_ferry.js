@@ -83,7 +83,7 @@ function crewVoyageFrame(d,dt,aspect){
     root.style.setProperty('--word',String(ss(.23,.481,p)));
  }
  if(home){
-    for(const r of v.heroes)if(r)r.mesh.visible=false;
+    crewHideParty(v);
     crewViewSet(v,at,eye,aspect,lens);v.eye.cut=.791;
     crewFX(v,q);crewExpose(v,q,{bloom:.278,blur:.234});
  }else{

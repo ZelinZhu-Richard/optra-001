@@ -53,7 +53,7 @@ const lineStation={...lanternStop,id:'train',title:'Flyleaf Halt',type:'line',in
 const partyPost={...carbonSignal,id:'carbon',title:'The Carbon Fleet',type:'party',icon:'✧',ink:'#4b426a',
  hint:'Find the four pennants east of the launch grate. Call the party to fight the fleet on Mount Quire. You can also call from your journal on dry ground.'};
 const passengerBell={...atLand(-24.72,190.41),id:'bellwater',title:'Bellwater ferry',type:'ferry',icon:'⚓',ink:'#923438',
- hint:'West of Flyleaf Beach, ring the bell under the red pennant. Travel with the four couriers to the canals and rooftops of Bellwater.'};
+ hint:'West of Flyleaf Beach, ring the bell under the red pennant. Travel with the couriers to the canals and rooftops of Bellwater.'};
 function atPassengerBell(){
  if(!canUseGifts()||passage||isHeronZone()||airborneShoal||P.state!=='ground'||distanceTo(P,passengerBell)>=3.582)return false;
  return !wildEngaged()&&!P.on&&P.burning<=0&&!P.carry&&P.match<=0&&P.fade<=0&&P.stun<=0&&

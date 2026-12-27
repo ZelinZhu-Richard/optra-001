@@ -42,7 +42,7 @@ const trial=(i,level)=>{
           if(a.action?.key==='draw'&&a.action.age>C.crewDrawTime(a)+2)held=0;
        }
     }
-    if(i>=4){
+    if(i===4||i===5){
        if(!a.skill&&q.t%27===0)tap|=K.skill;
        if(a.energy>=100&&q.t%37===19)tap|=K.burst;
        if(q.assist&&!q.tagCool&&a.skill||q.t%357===0)tap|=K.next;
@@ -53,11 +53,39 @@ const trial=(i,level)=>{
           }
        }else if(i===5&&goal.key==='chorus'){held=0;tap=K.chorus;}
     }
+    if(i===6){
+       if(goal.key==='pressure'&&a.pips===6){held=0;if(!C.crewBusy(a))tap=K.skill;}
+       if(goal.key==='ignite'&&q.assist&&!q.tagCool)tap=K.handoff;
+    }
+    if(i===7){
+       if(!a.skill&&d<3.1&&a.ground){held=0;tap=K.skill;}
+       if(goal.key==='dive'){
+          held=0;
+          if(!C.crewBusy(a)&&!a.action)tap=a.ground?K.jump:a.flight>7?K.heavy:0;
+       }
+    }
+    if(i===8){
+       y=0;
+       if(goal.key==='chart'){tap=K.skill;held=0;}
+       if(goal.key==='relay'&&a.role===6){tap=K.handoff;held=0;}
+       if(goal.key==='parallax'){
+          held=0;
+          if(a.role!==6)tap=K.handoff;
+          else if(!a.action)tap=q.stars?K.heavy:K.skill;
+       }
+    }
+    if(i===9){
+       held=0;
+       if(goal.key!=='answer'){
+          y=0;
+          if(q.shots.some(b=>b.foe&&C.crewGap(b,a)<1.91)){tap=K.skill;}
+       }else if(!a.action&&d<3.69)tap=K.heavy;
+    }
     C.crewSeriesStep(q,{tap,held,y,yaw});
  }
  return q;
 };
-test('the six practice rooms teach eighteen reachable techniques at every difficulty',()=>{
+test('ten practice rooms teach thirty reachable techniques at every difficulty',()=>{
  for(const level of [0,1,2]){
     let b=C.crewReadRecord({level});
     for(let i=0;i<C.CREW_LABS.length;i++){
@@ -74,18 +102,18 @@ test('the six practice rooms teach eighteen reachable techniques at every diffic
        assert.equal(C.crewReachPage(b),0);
        assert.equal(q.outcome,null);
     }
-    assert.equal(C.crewStitches(b),18);
+    assert.equal(C.crewStitches(b),30);
  }
 });
 test('a room records personal progress without borrowing another room’s stitches',()=>{
  const b=C.crewReadRecord({practice:[2,7,0,0,-3,'no']});
  const q=C.crewSeries(b,C.crewBoutInfo('lab',0));
- assert.deepEqual(b.practice,[2,7,0,0,0,0]);
+ assert.deepEqual(b.practice,[2,7,0,0,0,0,0,0,0,0]);
  for(let i=0;i<510;i++)C.crewSeriesStep(q,{y:1,held:K.cut,yaw:C.crewYaw(C.crewLead(q),q.foes[0])});
  assert.equal(q.lesson.flags,1);
  assert.equal(C.crewLessonNext(q).key,'links');
  C.crewLessonSave(b,q);
- assert.deepEqual(b.practice,[3,7,0,0,0,0]);
+ assert.deepEqual(b.practice,[3,7,0,0,0,0,0,0,0,0]);
  const story=C.crewSeries(b,C.crewBoutInfo('page',0));
  assert.equal(C.crewLessonSave(b,story),false);
  assert.equal(C.crewStitches(b),5);

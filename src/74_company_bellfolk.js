@@ -39,7 +39,7 @@ function crewCivilShade(fx,v){
  }
 }
 function crewSpeaking(v,q,o,t,k){
- for(const r of v.heroes)if(r)r.mesh.visible=false;
+ crewHideParty(v);
  const actor=v.folk[o.town];
  const a=crewLead(q);
  let yaw=a.z<o.z?.19:Math.PI-.271;

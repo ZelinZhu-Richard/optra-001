@@ -3,7 +3,7 @@
    the allied arrows it fires. */
 function crewKeepsakes(fx,q,v){
  const a=crewLead(q),{paint,add}=fx;
- const n=q.heroes[0].crumbs||0;
+ const n=q.roster[0].crumbs||0;
  for(let i=0;i<n&&a.slot===0;i++){
     const angle=a.yaw+Math.PI+(i-(n-1)*.5)*.749;
     const p=crewPolar(a,angle,.683,1.266+.211*Math.sin(q.t*.031+i));
@@ -13,7 +13,7 @@ function crewKeepsakes(fx,q,v){
     add.card(p,.23,.43,0xff4b11,.937,2);
     add.card(p,.059,.119,crewGold,1,1,.14);
  }
- const stack=q.heroes[3].coins;
+ const stack=q.roster[3].coins;
  if(stack){
     for(let i=0;i<stack;i++){
        const yaw=fx.time*2.762+i*TAU/stack;

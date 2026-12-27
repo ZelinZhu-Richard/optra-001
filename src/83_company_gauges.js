@@ -1,7 +1,67 @@
+/* Center the personal resource and the two optional stamps together.
+   The four seal diamonds remain independent of the current weapon. */
+function crewResourceBar(q,u,a,cx,ty,width){
+ const {c,scale:s}=u;
+ const i=a.slot,count=CREW_PIP_MAX[i],lit=a.pips,full=lit===count;
+ const worn=crewCountBits((q.port||q.carbon)?.log.worn||0);
+ const offset=worn?(worn*32+9)*Math.max(s,.88):0;
+ const span=Math.max(68*s,Math.min(width-offset,220*s));
+ const left=cx-(offset+span)*.5,mid=ty-23.36*s;
+ const label=span>132*s?['Heat','Plumes','Stars','Notes'][i]:'';
+ const size=label?55*s:0,dx=(span-size-10*s)/count;
+ const dye=crewColorHex(crewBio(a).color);
+ c.save();
+ c.fillStyle='#0e1c2bd9';c.beginPath();c.roundRect(left,mid-9*s,span,18*s,6*s);c.fill();
+ if(label)crewLabel(c,label,left+size*.5+3*s,mid+.8*s,Math.max(10,12.1*s),full?'#fff1ab':'#fff5e5','center','Body',700,0);
+ for(let j=0;j<count;j++){
+    const x=left+size+5*s+dx*j;
+    const on=j<lit;
+    c.beginPath();
+    c.moveTo(x,mid+4.49*s);c.lineTo(x+3*s,mid-4.49*s);
+    c.lineTo(x+dx-2*s,mid-4.49*s);c.lineTo(x+dx-5*s,mid+4.49*s);c.closePath();
+    c.fillStyle=on?dye:'#55636f';c.fill();
+    if(on){
+       c.lineWidth=full?1.667:1;
+       c.strokeStyle=full?'#fff5b7':'#fff2e492';c.stroke();
+    }
+ }
+ if(i===2&&q.stars&&lit){
+    c.fillStyle='#fffadd';c.fillRect(left+size+5*s,mid+6*s,(span-size-10*s)*sat(1-q.stars.age/q.stars.life),1.5*s);
+ }
+ c.restore();
+ if(worn)crewStampRow(q,u,cx+span*.5+4.5*s,ty);
+}
+function crewTrainingHint(q,step,touch){
+ const who=q.playlist.player,a=crewLead(q);
+ if(who==null||!step)return '';
+ const hand=padUI?'D-pad':touch?'Portrait':'Z';
+ const k=padUI?crewPrompts:touch?crewNames:crewLetters;
+ const lead=crewRole(a)===who;
+ if(!lead&&step.key!=='relay'){
+    const target=q.heroes[who%4];
+    const key=who%4===a.slot?hand:padUI?['↑','→','↓','←'][who%4]:touch?crewBio(target).name:1+who%4;
+    return key+'  ·  Call '+CREW_ROSTER[who].name;
+ }
+ switch(step.key){
+    case 'punch':return 'Hold '+k.cut+' near a post';
+    case 'pressure':return a.pips===6?k.skill+'  ·  Flashpoint':'Hold '+k.cut+' to fill Heat';
+    case 'ignite':return q.assist?hand+'  ·  Hand off now':k.cut+' then '+hand+' on contact';
+    case 'pole':return k.skill+'  ·  Vault near a post';
+    case 'skylark':return a.ground?k.jump+' then '+k.cut:'Hold '+k.cut+' in midair';
+    case 'dive':return a.ground?k.jump+' then '+k.heavy:k.heavy+'  ·  Plunge now';
+    case 'chart':return k.skill+'  ·  Little Bear';
+    case 'relay':return lead?hand+'  ·  Call Miri':'Hold '+k.cut+' near a post';
+    case 'parallax':return q.stars?k.heavy+'  ·  Parallax':k.skill+'  ·  Restore the stars';
+    case 'brace':return 'Hold '+k.heavy+' towards the archer';
+    case 'reflect':return k.skill+' just before the hit';
+    case 'answer':return a.pips?k.heavy+' close to the archer':k.skill+' to store a note';
+ }
+ return '';
+}
 function crewDrawHUD(d,q,u){
  const {w,h,x,y,compact,portrait,c,scale:s,cut,time,touch}=u;
  if(d.entrance){crewGuardianTitle(u,d.entrance);return;}
- const a=crewLead(q),cast=CREW_CAST[q.front],o=q.port?q.port.boss:q.carbon?q.carbon.boss:q.foes.find(b=>b.boss&&b.hp>0&&!b.asleep);
+ const a=crewLead(q),cast=crewBio(a),o=q.port?q.port.boss:q.carbon?q.carbon.boss:q.foes.find(b=>b.boss&&b.hp>0&&!b.asleep);
  const hide=cut>.93;
  const info=q.playlist;
  if(!hide){
@@ -64,12 +124,14 @@ function crewDrawHUD(d,q,u){
     if(pwidth>187*s)for(let i=0;i<4;i++){
        const x=cx+(i-1.5)*17*s;
        const fill=marked&1<<i;
+       if(q.duetMask&1<<i)crewLozenge(c,x,ty,7.411*s,10.52*s,'#372a0394','#ffea72');
        crewLozenge(c,x,ty,4.961*s,7.358*s,fill?crewColorHex(crewDyeFor(i)):'#102433c4',fill?'#ffecad':'#e6d5b08c');
     }
-    if(q.port||q.carbon)crewStampRow(q,u,cx,ty);
+    if(crewPartner(a))crewResourceBar(q,u,a,cx,ty,pwidth);
+    else if(q.port||q.carbon)crewStampRow(q,u,cx,ty);
     if(q.combo>1){
        const hi=q.combo>12,l=q.comboClock;
-       const tx=margin+2,ey=slim?o?149:101:compact?q.lab?104:92:(q.lab?155:133)*s;
+       const tx=margin+2,ey=(slim?o?149:101:compact?q.lab?104:92:(q.lab?155:133)*s)+(q.lesson?.id>=6&&compact?20:0);
        const sz=hi?42:34;
        c.globalAlpha*=ss(0,58,l);
        crewLabel(c,String(q.combo),tx,ey,sz*s,hi?crewHUDGold:crewHUDPaper,'left','Deck',600);
@@ -95,13 +157,13 @@ function crewDrawHUD(d,q,u){
  const gift=d.overlay.gift;
  if(gift&&d.book.cinema){
     const cer=gift.type==='chorus',skill=gift.type==='skill',end=gift.focus||53,
-       t=q.t-gift.t,hero=CREW_CAST[gift.slot];
+       t=q.t-gift.t,hero=CREW_ROSTER[gift.role??gift.slot];
     if(t<=end+16&&(!skill||!u.compact&&!q.lab)){
-       const full=!skill,word=cer?'Four Signatures':skill?hero.skill:hero.burst;
-       const pos=touch&&w<591?Math.min(h*.514,h-286):full?h*(u.compact?.777:.799):h*.714;
+       const full=!skill,word=cer?(gift.eight?'Eightfold':'Four Signatures'):skill?hero.skill:hero.burst;
+       const pos=gift.eight?h*(portrait?.938:.876):touch&&w<591?Math.min(h*.514,h-286):full?h*(u.compact?.777:.799):h*.714;
        const opacity=ss(0,8,t)*ss(end+16,end-3,t);
        c.save();c.globalAlpha=opacity;
-       if(full)crewLabel(c,cer?'THE DROWNED PRESS':hero.name.toUpperCase(),x,pos-29*s,13.68*s,crewColorHex(hero.bright));
+       if(full&&(!gift.eight||!portrait))crewLabel(c,cer?'THE DROWNED PRESS':hero.name.toUpperCase(),x,pos-29*s,13.68*s,crewColorHex(hero.bright));
        crewLabel(c,word,x,pos,(full?37:20)*s,full?crewHUDPaper:crewColorHex(hero.bright),'center','Deck',600,.913,w*.801);
        c.restore();
     }
@@ -119,6 +181,8 @@ function crewTrainingHUD(d,q,u,margin,top){
  if(!slim||!q.foes.some(o=>o.boss)){
     const message=step?step.title+(step.total>1?'  '+step.value+'/'+step.total:''):'Room mastered';
     crewLabel(c,message,margin,top+66*s,Math.max(11.6,14*s),crewHUDGold,'left','Body',700,1.21,room);
+    const hint=crewTrainingHint(q,step,u.touch);
+    if(hint)crewLabel(c,hint,margin,top+86*s,Math.max(11,13.51*s),crewHUDPaper,'left','Body',600,1.19,room);
  }else{
     const label=step?String(step.j+1)+' / 3':'Done';
     crewLabel(c,label,margin+58*s,top+45*s,12,crewHUDGold,'left');

@@ -102,3 +102,27 @@ test('Reopening a note never advances the fight, consumes a pending scene or gra
  p.won=16383;p.dawn=true;
  for(const i of [15,0,1,2,3,4,5,6,13,14])read(i,false);
 });
+
+test('each hand has a distinct weapon sound, including during a switch and after a long shot',()=>{
+ const {q,d,api,starts,AC}=bench();
+ q.carbon.dialog={kind:'first',id:1};api.read(d);
+ const cue=(role,type,props={})=>{
+    const count=starts.length;
+    d.audio.count=0;AC.currentTime++;
+    api.cue(d.audio,d.view,q,{...C.crewLead(q),type,role,slot:role%4,id:613,...props});
+    assert.ok(starts.length-count>0,role+' '+type+' '+props.key);
+    assert.ok(d.audio.count<23);
+    return starts.slice(count).map(args=>args.length+':'+(args[0]-AC.currentTime).toFixed(3)).join('/');
+ };
+ const signatures=new Set();
+ for(let role=4;role<8;role++){
+    signatures.add(cue(role,'swing',{key:'one'}));
+    for(const key of ['three','air','heavy','tag'])cue(role,'swing',{key});
+    cue(role,'burst',{focus:70});cue(role,'skill');cue(role,'duet');
+    cue(role,'strike',{value:171});
+ }
+ assert.equal(signatures.size,4);
+ cue(4,'steam',{count:6});cue(5,'vault');
+ cue(6,'shot',{kind:'nova'});cue(6,'twinkle',{n:2});cue(6,'ray');
+ cue(7,'peal',{n:2});cue(7,'brace',{perfect:true});
+});

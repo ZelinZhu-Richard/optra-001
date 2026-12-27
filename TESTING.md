@@ -64,6 +64,15 @@ The Node tests run the game’s fixed-step simulation. They supply steering and 
 
 Use `node --test test/first-mail.mjs test/quality.mjs test/crew-rig.mjs` for the title queue, visible meshes, slow shader reads, pixel ratio changes and portrait strip. On a cold page, try **How to play** during loading. Choose one destination and then another, then cancel with the cross next to the loading bar. No journey starts. Try again and let the selection stand. Check the queued destination opens once. Look at all four faces in **Party & weapons**. Test `/#press` and `/#bellwater` directly, with the same save.
 
+## The Other Hand
+
+Run `node --test test/crew-duets.mjs test/crew-wardrobe.mjs test/crew-secondstage.mjs test/crew-eightfold.mjs`. These cases cover missed and delayed handoffs, shared resources, old equipment records, paired rewards, eight rigs, the four follow-up strikes and framing with each lead at nine screen shapes.
+
+1. In **Practice → Redline**, close on a post and hold **J** for six bars. Use **E** to vent the heat. Hit again and press **Z** during the switch prompt. Check for Double ignition and three stitches.
+2. Trade places with the same partner again. The finisher should still read Four Signatures. Use **2**, attack, then switch hands for Scissor wind. Fill the seal and strike with all four colours. Trigger Eightfold with **R**.
+3. Switch the active fighter on a phone by tapping the lit portrait. Pause and review the moves for both partners. Exit practice and confirm that borrowed weapons have stayed in the room.
+4. Return to an older island save. Call the party on dry ground, change hands and go solo again. Check the map, the lamp and your collected letters.
+
 ## The Carbon Fleet
 
 Run `node --test test/crew-quire.mjs test/crew-island.mjs test/crew-carbon*.mjs`. These tests include all four couriers climbing to the summit, two surfaces under a bridge, changes to the same grass fire, old saves and all fourteen encounters. The camera tests cast rays against the moving ship and project the characters’ heads at five aspect ratios. An audio clock checks stereo events, page transitions and quick skips without an audio device.

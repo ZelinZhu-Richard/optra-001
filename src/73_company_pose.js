@@ -39,7 +39,7 @@ function crewBladePose(b,hand){
  hand.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side,blade,face));
 }
 function crewSetRig(r){
- const j=r.j,i=r.i,h=crewCuttings[i];
+ const j=r.j,i=r.role??r.i,h=crewCuttings[i];
  j.coat.scale.set(h.coat,h.shoulder/.4,h.coat);
  j.skirt.scale.set(h.coat,h.shoulder/.4,h.coat);
  j.neck.position.set(0,h.shoulder+h.neck,-.029);
@@ -53,6 +53,7 @@ function crewSetRig(r){
  }));
 }
 function crewRig(i,arm=0,ghost=false){
+ if(i>=4)return crewOtherRig(i,arm,ghost);
  const r=crewTailor('company-'+i+'-'+arm,g=>{
     g.joint(null,'root');
     g.joint('root','hip');g.joint('root','chest');
@@ -61,12 +62,12 @@ function crewRig(i,arm=0,ghost=false){
     crewHeads(g,i);crewLegs(g,i);crewSleeves(g,i);crewOrnaments(g,i);
     crewEquip(g,i,arm);
  },CREW_CAST[i].color,ghost);
- r.i=i;r.arm=arm;crewSetRig(r);return r;
+ r.role=r.i=i;r.arm=arm;crewSetRig(r);return r;
 }
 function crewStream(r,time,speed,action,turn,wind=0){
  const {j,i}=r;
- if(!i)j.pack.rotation.set(-.096+speed*.065,-.059,.079+.058*Math.sin(time*4.07));
- if(i===1){
+ if(!i&&!crewPartner(r))j.pack.rotation.set(-.096+speed*.065,-.059,.079+.058*Math.sin(time*4.07));
+ if(i===1&&!crewPartner(r)){
     j.pack.rotation.set(-.138,.031,-.505+.037*Math.sin(time*4.7));
     const pt=crewV(0,.241,.183);
     for(let k=0;k<9;k++){
@@ -104,7 +105,8 @@ function crewBowPose(r,a,v){
  const after=release?age-release.at:1e5;
  const ready=a.action?.readyBow&&age<12?1:v.action;
  const prep=draw?ss(0,60,age):next?ss(heavy?41:13,0,dt):0;
- const part=ss(0,1,ready),recoil=ss(17,0,after);
+ const group=a.action?.eight?ss(3,34,age)*ss(m.cinema+23,m.cinema-2,age):0;
+ const part=ss(0,1,ready)*(1-group),recoil=ss(17,0,after);
  let tilt=.16*Math.cos(v.time*2.38)+.09;
  if(next?.kind==='storm')tilt=.99;
  else if(a.action?.key==='chorus')tilt=-.84;
@@ -114,6 +116,13 @@ function crewBowPose(r,a,v){
  bow.position.set(lerp(-.463,.154,part),
     lerp(.971+.032*v.breath,a.height*.702-.011+recoil*.067,part),lerp(-.153,-.714,part));
  bow.rotation.set(.068*(1-part)+pitch*part,-1.582*(1-part)+.043*part,lerp(.672,tilt,part),'YXZ');
+ if(group){
+    bow.position.x-=.066*group;
+    bow.position.y+=.127*group;
+    bow.position.z-=.115*group;
+    const hold=new THREE.Quaternion().setFromEuler(new THREE.Euler(.081,-1.34,.217,'ZXY'));
+    bow.quaternion.slerp(hold,group);
+ }
  const line=crewV(0,0,.204+.421*prep+.126*recoil);
  const nock=line.clone().applyQuaternion(bow.quaternion).add(bow.position);
  hand.position.set(.364+.088*v.avoid,1.001-.209*v.pace*v.run-.146*v.avoid,-.217);
@@ -127,7 +136,8 @@ function crewBowPose(r,a,v){
 function crewWrists(r,a,v,b,l){
  const {j,i}=r;
  r.draw=a.action?.key==='draw'?ss(0,crewDrawTime(a),a.action.age):0;
- if(i===1)crewBowPose(r,a,v);
+ if(crewPartner(r))crewOtherWrists(r,a,v,b,l);
+ else if(i===1)crewBowPose(r,a,v);
  else{
     const off=j['hand-1'];
     crewBladePose(b,j.hand1);
@@ -163,7 +173,8 @@ function crewPresent(r,v){
     hand.position.set(x,y+breath,z);
     hand.rotation.set(.071,roll,tilt,'ZXY');
  };
- if(i===0){
+ if(crewPartner(r))crewOtherPresent(r,v,rest);
+ else if(i===0){
     rest(right,.458,.785,-.269,-.339,-.31);
     rest(left,-.29,.861,-.053,-.969);
  }else if(i===1){
@@ -204,8 +215,8 @@ function crewPlant(r,a,v,d){
     S.thigh,S.shin,S.leg,-d*(.121+.264*v.action));
 }
 function crewPose(r,a,time,options={}){
- const {j,i}=r,S=crewCuttings[i],old=i===3;
- const b=i!==1?crewBlade(a):null,l=i===2?crewBlade(a,-1):null;
+ const {j,i}=r,role=r.role??i,S=crewCuttings[role],old=i===3;
+ const b=role!==1?crewBlade(a):null,l=crewTwoHands(a)?crewBlade(a,-1):null;
  const lead=b?.arc?.alpha>=(l?.arc?.alpha||0)?b:l;
  const m=crewFormOf(a),u=a.action,age=u?.age||0;
  const avoid=u?.key==='dodge'?ss(0,8,age)*ss(48,23,age):0;
@@ -221,8 +232,9 @@ function crewPose(r,a,time,options={}){
  r.mesh.position.set(a.x,a.y,a.z);r.root.rotation.y=a.yaw;
  const rw=b?.arc?.alpha||0,lw=l?.arc?.alpha||0,both=Math.min(rw,lw);
  const pivot=(rw*Math.sin(b?.swing||0)+lw*Math.sin(l?.swing||0))/Math.max(1,rw+lw);
- const twist=lead?.arc?-pivot*(old?.83:.874):i===1?-1.032:old?-.417:-.302;
- const spin=lerp([.138,-.431,.243,-.276][i]*(1-run),twist,action)+.217*pace*run;
+ const twist=lead?.arc?-pivot*(old?.83:.874):role===1?-1.032:old?-.417:-.302;
+ const salute=u?.eight?ss(2,33,age)*ss(m.cinema+21,m.cinema-1,age):0;
+ const spin=lerp([.138,-.431,.243,-.276][i]*(1-run),lerp(twist,-.091,salute),action)+.217*pace*run;
  const shift=avoid*Math.sin(angDiff(a.yaw,u?.heading||0));
  const raise=m?.cinema?ss(0,m.cinema*.58,age)*ss(m.cinema+18,m.cinema,age):0;
  const compression=((i===1?.078:.118)*action+.243*avoid+.215*fallen-.096*raise)*S.thigh/.361;
@@ -237,6 +249,7 @@ function crewPose(r,a,time,options={}){
  j.chest.rotation.set(-.065-lean-.022*breath,spin,-shift*.312-.104*action*pivot+.029*pace*run,'YXZ');
  j.neck.rotation.set(.067+lean*.68-.055*impact+breath*.022,-spin*.72+.091*Math.sin(time*.713)*(.86-action),
     .034*Math.cos(time*1.4)+.117*pivot,'YXZ');
+ if(role>=4)crewOtherPose(r,a,v,b,l,spin);
  crewFacePose(r,time,Math.max(impact,action),options.talk||0);
  crewWrists(r,a,v,b,l);
  if(a.climb||a.travel)crewFieldStance(r,a,v);

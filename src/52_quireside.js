@@ -94,7 +94,7 @@ function readCarbonLedger(v){
  if(count(won&126)<4)won&=8191;
  const end=!!(won&8192),dawn=end&&(won&126)===126&&v.dawn===true;
  return {visited,active:visited&&v.active===true,won,seen:nat(v?.seen,16383)|won,
-    lead:nat(v?.lead,3),slots:set(v?.slots,100),team:nat(v?.team,100),signs:nat(v?.signs,15),
+    lead:nat(v?.lead,3),slots:set(v?.slots,100),team:nat(v?.team,100),signs:nat(v?.signs,15),duetMask:nat(v?.duetMask,15),
     charge:won?nat(v.charge,100):0,strokes:nat(v?.strokes),returns:nat(v?.returns),
     path:Number.isInteger(v?.path)&&v.path>=-1&&v.path<=14?v.path:0,
     falls:nat(v?.falls),time:nat(v?.time,2e9),dawn};

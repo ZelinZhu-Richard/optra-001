@@ -8,11 +8,11 @@ const crewPrompts={cut:'X',heavy:'Y',jump:'A',evade:'B',lock:'RS',skill:'RT',bur
 function crewInstallHUD(d){
  const ui=d.overlay={hand:'',cursor:0,last:'',end:0,hero:-1,near:false,gesture:false,indicator:0};
  const face=CREW_CAST.map((a,i)=>`<button type="button" data-move="${a.id}" aria-label="Switch to ${a.name}" style="${crewStyle(i)}">
-    <kbd>${i+1}</kbd><span class="crInfo"><b>${a.name}</b><i><em></em></i></span>
-    <span class="crHalo">${crewFaceArt(i)}<i>${crewIcon(crewToneID[i])}</i></span>
+    <span class="crRelief"></span><kbd>${i+1}</kbd><span class="crInfo"><b>${a.name}</b><i><em></em></i></span>
+    <span class="crHalo">${crewFaceArt(i)}<i>${crewIcon(crewToneID[i])}</i><span class="crPips"></span></span>
  </button>`).join('');
  $('crSquad').innerHTML=face;
- ui.roster=[...$('crSquad').children].map(b=>({b,key:b.querySelector('kbd'),bar:b.querySelector('em')}));
+ ui.roster=[...$('crSquad').children].map(b=>({b,key:b.querySelector('kbd'),bar:b.querySelector('em'),pips:b.querySelector('.crPips')}));
  $('crActions').innerHTML=crewActions.map(name=>`<button type="button" data-move="${name}" aria-label="${crewNames[name]}">
    <i></i><span></span><b></b><kbd></kbd><small></small></button>`).join('');
  ui.controls={};
@@ -30,23 +30,39 @@ function crewResetHUD(d){
  $('company').classList.remove('crCinema');
 }
 function crewLabelPad(d,q){
- const u=d.overlay,no=q.front,form=CREW_CAST[no],touch=touchUI&&!padUI;
- const next=[no,padUI,touch,!!q.port,!!q.carbon].join('-');
+ const u=d.overlay,no=q.front,actor=crewLead(q),form=crewBio(actor),touch=touchUI&&!padUI;
+ const eight=crewEightReady(q);
+ const next=[no,q.hand,eight,padUI,touch,!!q.port,!!q.carbon].join('-');
  if(next===u.hand)return;
  u.hand=next;
  const active=$('crArea');
- active.style.cssText=crewStyle(no);
- const icon={cut:crewArmID[no],heavy:'sword',jump:'jump',evade:'dash',lock:'lock',aim:'Orbit',
-    skill:crewToneID[no],burst:'sigil',chorus:'seal',use:'bell',copy:'print',ride:['dash','wind','ink','anchor'][no]};
+ active.style.cssText=crewStyle(actor.role);
+ const icon={cut:crewArmID[actor.role],heavy:crewPartner(actor)?crewArmID[actor.role]:'sword',jump:'jump',evade:'dash',lock:'lock',aim:'Orbit',
+    skill:crewToneID[no],burst:'sigil',chorus:eight?'eight':'seal',use:'bell',copy:'print',ride:['dash','wind','ink','anchor'][no]};
  const keys=padUI?crewPrompts:crewLetters;
  for(const [name,node] of Object.entries(u.controls)){
-    const title=name==='ride'?CREW_PASS[no].name:name==='skill'?form.skill:name==='burst'?form.burst:name==='chorus'?'Four Signatures':name==='heavy'?form.heavy:crewNames[name];
+    const title=name==='ride'?CREW_PASS[no].name:name==='skill'?form.skill:name==='burst'?form.burst:name==='chorus'?crewTeamName(q):name==='heavy'?form.heavy:crewNames[name];
     node.key.textContent=keys[name];node.type.innerHTML=crewIcon(icon[name]);
-    node.name.textContent=name==='skill'?form.skill:crewNames[name];
+    node.name.textContent=name==='skill'?form.skill:name==='chorus'&&eight?'Eightfold':crewNames[name];
+    if(name==='chorus')node.b.classList.toggle('crEightSeal',eight);
     node.b.setAttribute('aria-label',title);
     node.b.title=title+(touch?'':' ('+keys[name]+')');
  }
- for(const [i,s] of u.roster.entries())s.key.textContent=padUI?['↑','→','↓','←'][i]:i+1;
+ for(const [i,s] of u.roster.entries()){
+    const a=q.heroes[i],b=q.reserve[i],lead=i===no;
+    const name=crewBio(a).name,other=crewBio(b).name;
+    const label=lead?name+' · Hand off to '+other:'Switch to '+name;
+    s.key.textContent=padUI?['↑','→','↓','←'][i]:lead?'Z':i+1;
+    s.b.dataset.move=lead?'handoff':CREW_CAST[i].id;
+    s.b.setAttribute('aria-label',label);
+    s.b.title=label+(touch?'':' ('+s.key.textContent+')');
+    s.b.querySelector('.crInfo b').textContent=name;
+    s.b.querySelector('.crHalo>.crFace').outerHTML=crewFaceArt(a.role);
+    s.b.querySelector('.crRelief').innerHTML=lead?crewFaceArt(b.role):'';
+    s.pips.innerHTML=crewPartner(a)?'<span></span>'.repeat(CREW_PIP_MAX[i]):'';
+    s.pips.hidden=lead||!crewPartner(a);
+    s.pips.dataset.value='';
+ }
  const help=padUI?['X','Y','B','A','RS']:['J','K','Shift','Space','Tab'];
  $('crSub').innerHTML=help.map((key,i)=>`<span><kbd>${key}</kbd>${['Attack','Heavy','Dodge','Jump','Lock'][i]}</span>`).join('');
 }
@@ -66,7 +82,7 @@ function crewControlsUI(d,q){
     if(clock.textContent!==n)clock.textContent=n;
  };
  const skill=h.reprise?0:h.skill;
- mark('skill',1-skill/CREW_CAST[h.slot].cd,!skill,skill,m?.key==='skill');
+ mark('skill',1-skill/crewBio(h).cd,!skill,skill,m?.key==='skill');
  mark('burst',h.energy*.01,h.energy>=100&&!h.burstWait,h.burstWait,m?.key==='burst');
  mark('chorus',q.team*.01,q.team>=100&&q.signs===15&&!q.sealWait,q.sealWait,m?.key==='chorus');
  mark('evade',q.vigor/100,q.vigor>=22,0,m?.key==='dodge');
@@ -97,7 +113,14 @@ function crewControlsUI(d,q){
  }
  const now=!!q.assist;
  for(const [i,a] of q.heroes.entries()){
-    const {b,bar}=u.roster[i],active=i===q.front;
+    const {b,bar,pips}=u.roster[i],active=i===q.front;
+    if(crewPartner(a)&&pips.dataset.value!==String(a.pips)){
+       pips.dataset.value=a.pips;
+       for(let j=0;j<pips.children.length;j++)pips.children[j].classList.toggle('lit',j<a.pips);
+    }
+    const other=q.reserve[i],ready=active&&!q.tagCool&&!other.stay&&!other.entry&&!other.action;
+    b.classList.toggle('crHandoff',ready&&now);
+    b.classList.toggle('crWait',active&&!ready);
     const w=Math.round(sat(a.hp/a.max)*100);
     if(bar.dataset.value!=w){
        bar.dataset.value=w;bar.style.width=w+'%';bar.style.backgroundColor=w<29?'#ff7958':'';
@@ -123,18 +146,25 @@ function crewLiveWords(d,what){
  $('crLive').textContent=what;
 }
 function crewTell(d,q,e){
- const u=d.overlay,h=CREW_CAST[e.slot],hero=crewLead(q);
+ const u=d.overlay,h=CREW_ROSTER[e.role??e.slot],hero=crewLead(q);
  switch(e.type){
     case 'fleet':crewCarbonTell(d,q,e);break;
     case 'city':crewPortTell(d,q,e);break;
     case 'postmark':crewSay(d,CREW_STAMPS[e.index].name,1.18,2);crewChime('wear',e.slot);break;
     case 'saved':crewSay(d,h.name+'  ·  Seal broken',1.37,5);break;
     case 'catch':crewSay(d,'Caught the updraft',1.17,5);break;
+    case 'duet':{
+       const title=CREW_DUETS[e.slot];
+       const extra=e.added?(crewCount(e.mask)===1?'  ·  1 of 2 pairs':crewCount(e.mask)===2?'  ·  Eightfold unlocked':''):'';
+       crewSay(d,title+extra,1.57,4);crewLiveWords(d,title+extra);break;
+    }
+    case 'brace':if(!e.perfect)crewSay(d,'Gong guard',.86,3);break;
     case 'next':
        crewSay(d,'Next wave  ·  '+(e.wave+1),1.22,4);break;
     case 'tag':
        if(e.rescue)crewSay(d,h.name+' takes the lead',1.67,4);
-       if(e.timed)u.results.push({...e,label:'Timed switch',big:true});
+       if(e.timed)u.results.push({...e,label:e.handoff?'Hand in hand':'Timed switch',big:true});
+       if(e.handoff&&!e.timed&&d.book.cues)crewSay(d,h.name+'  ·  '+h.class,1.12,2);
        crewLiveWords(d,h.name+' · '+hero.hp+' health');
        break;
     case 'stitch':{
@@ -194,7 +224,7 @@ function crewTell(d,q,e){
     case 'chorus':
     case 'burst':
     case 'skill':
-       if(e.type==='chorus'&&u.last.startsWith('Four Signatures ready'))u.end=0;
+       if(e.type==='chorus'&&/^(Four Signatures|Eightfold) ready/.test(u.last))u.end=0;
        u.gift=e;
        break;
  }
@@ -208,12 +238,13 @@ function crewHUD(d,q,dt,aspect){
     break;
  }
  u.cursor=q.serial;
- if(!q.lab&&q.team>=100&&q.signs===15&&!q.sealWait){
-    if(!u.seal&&d.book.cues){
-       crewSay(d,'Four Signatures ready  ·  '+(padUI?'LB':touchUI?'Tap the seal':'Press R'),2.57,5);
-       crewLiveWords(d,'Four Signatures ready');
+ if((!q.lab||crewEightReady(q))&&q.team>=100&&q.signs===15&&!q.sealWait){
+    const title=crewTeamName(q);
+    if(u.seal!==title&&d.book.cues){
+       crewSay(d,title+' ready  ·  '+(padUI?'LB':touchUI?'Tap the seal':'Press R'),2.57,5);
+       crewLiveWords(d,title+' ready');
     }
-    u.seal=true;
+    u.seal=title;
  }else u.seal=false;
  if(d.age>=u.end)$('crPrompt').hidden=true;
  const cut=v.eye.cut||0;

@@ -110,6 +110,7 @@ function crewHits(fx,q){
     const e=q.events[i],age=q.t-e.t;
     if(age>205)break;
     const type=e.type;
+    if(age<81&&e.role>=4)crewSecondImpact(fx,e,age);
     if(age<54&&(type==='strike'||type==='block'||type==='hurt')){
        crewHitMark(fx,q,e,age);continue;
     }

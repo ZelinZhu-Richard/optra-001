@@ -37,7 +37,7 @@ function crewCarbonHUD(d,q,u,x,y,boss){
  const max=tiny?w-(touch&&w>505?251:175):boss?w*.242:touch?w*.427:w*.494;
  const upper=guard?guard.name.toUpperCase()+'   /   BREAK SEAL':b.threat?'THE CARBON FLEET':
     n===6&&crewFlagship(p)?p.dawn?'MOUNT QUIRE':'THE LAST REPLY':'COLOURS   '+n+' / 6';
- const pair=guard?.pair.map(i=>CREW_CAST[i].name).join(' + ');
+ const pair=guard?.pair.map(i=>crewBio(q.heroes[i]).name).join(' + ');
  const label=guard?pair:b.threat?g?.name||'First impression':target?.name||'Free exploration';
  if(max>97){
     crewLabel(c,upper,x,y,Math.max(10,11.396*s),crewHUDGold,'left','Body',700,1.21,max);

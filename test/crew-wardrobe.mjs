@@ -1,0 +1,88 @@
+import fs from 'node:fs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {crewBoot} from './crew-core.mjs';
+const C=crewBoot();
+const src=name=>fs.readFileSync(new URL('../src/'+name+'.js',import.meta.url),'utf8');
+// Use the game's own commands to equip each weapon. No HTML parser,
+// browser profile or test-specific equipment code runs in a match.
+function menu(book,device=0){
+ const d={part:'hub',origin:'title',book,card:0,chosen:0,trialHand:book.hand,trialFront:book.front,
+    q:null,trialArms:[...book.arms,...book.otherArms],manual:0};
+ const deps={...C,muted:true,padUI:device===1,touchUI:device===2,companyDesk:d,mode:'company',
+    crewChime:(key,i)=>assert.ok(Number.isInteger(i)&&i>=0&&i<4),
+    crewStore:d=>{d.saved=C.crewReadRecord(JSON.parse(JSON.stringify(d.book)));},
+    crewChange:(d,part)=>{d.part=part;}};
+ const city=src('86_company_city'),buttons=src('86_company_buttons');
+ const code=['83_company_art','83_company_menu','83_company_guide','83_company_mail'].map(src)
+    .concat(city.slice(city.indexOf('function crewPortCommand('),city.indexOf('addEventListener(')),
+       city.slice(city.indexOf('function crewRefit('),city.indexOf('function crewPortLaundry(')),
+       buttons.slice(0,buttons.indexOf("$('crPage').addEventListener("))).join('\n');
+ const api=new Function(...Object.keys(deps),'"use strict";\n'+code+
+    '\nreturn {do:crewCommand,ward:crewRosterCard,guide:crewGuideCard,book:crewPagesCard,result:crewResultCard,mail:crewMailCard,practice:crewPracticeCard};')(...Object.values(deps));
+ return {d,api};
+}
+test('the wardrobe, move guide and partner page name all eight couriers on each control scheme',()=>{
+ for(const device of [0,1,2]){
+    const {d,api}=menu(C.crewReadRecord(),device);
+    api.do('party');
+    for(const [i,h] of C.CREW_ROSTER.entries()){
+       api.do('hero-'+i);api.do('weapons');
+       const card=api.ward(d);
+       assert.ok(card.includes(C.CREW_ROSTER[i^4].name));
+       for(const [name] of h.arms)assert.ok(card.includes(name),name);
+       api.do('moves');
+       const moves=api.ward(d);assert.ok(moves.includes(h.skill)&&moves.includes(h.finish));
+       api.do('lead');
+       assert.equal(C.crewActorRole(d.saved.hand,d.saved.front),i);
+       assert.equal(C.crewActorRole(d.trialHand,d.trialFront),i);
+    }
+    api.do('guide-3');const guide=api.guide(d);
+    assert.ok(guide.includes(['Press Z','D-pad','portrait'][device]));
+    for(const s of C.CREW_DUETS)assert.ok(guide.includes(s));
+    const page=api.practice(d);
+    for(const l of C.CREW_LABS)assert.ok(page.includes(l.title));
+    assert.ok(page.includes('30 stitches'));
+ }
+});
+test('the campaign preview, unlock, paired equip buttons and reload agree on all twelve court prizes',()=>{
+ const book=C.crewReadRecord(),{d,api}=menu(book);
+ for(let id=0;id<8;id++){
+    d.page=id;
+    const preview=api.book(d),q=d.q=C.crewSeries(book,C.crewBoutInfo('page',id));
+    q.outcome='won';q.real=415;C.crewScoreBook(book,q);
+    d.part='result';
+    const first=api.result(d),gifts=C.crewArmGifts(...q.recorded.prize);
+    assert.equal(gifts.length,id<4?2:1);
+    for(const [j,[i,k]] of gifts.entries()){
+       const title=C.CREW_ROSTER[i].arms[k][0];
+       assert.ok(preview.includes(title)&&first.includes(title),title);
+       assert.ok(first.includes('data-cr="claim-'+j+'"'));
+       api.do('claim-'+j);
+       assert.equal(C.crewRoleArm(d.saved,i),k);
+       assert.ok(api.result(d).includes('Equipped'));
+    }
+    const state=JSON.stringify(book);api.do('claim-90');assert.equal(JSON.stringify(book),state);
+ }
+ assert.equal(C.crewArmCount(d.saved,true),24);
+});
+test('a returned letter equips either heirloom immediately and keeps both across the next landing',()=>{
+ for(let id=0;id<4;id++){
+    const book=C.crewReadRecord({hand:id%2?15:0,port:{sent:1<<id}});
+    const {d,api}=menu(book);
+    const q=d.q=C.crewPortBegin(book);
+    d.part='mail';d.reading=2;q.port.dialog={kind:'return',id};
+    for(const j of [1,0]){
+       const role=id+4*j,h=C.CREW_ROSTER[role],card=api.mail(d);
+       assert.ok(card.includes(h.arms[3][0]));
+       assert.ok(card.includes('data-cr="prize-'+j+'"'));
+       api.do('prize-'+j);
+       assert.equal(q.roster[role].arm,3);
+       assert.equal(d.trialArms[role],3);
+       assert.equal(C.crewRoleArm(d.saved,role),3);
+    }
+    const resumed=C.crewPortBegin(d.saved);
+    assert.equal(resumed.heroes[id].arm,3);
+    assert.equal(resumed.reserve[id].arm,3);
+ }
+});

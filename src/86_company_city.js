@@ -86,10 +86,11 @@ function crewPortCommand(d,word,n){
     case 'dismiss':crewPortBack(d,true);return true;
     case 'prize':{
        if(d.part!=='mail'||p.dialog?.kind!=='return')return true;
-       const i=p.dialog.id;
-       if(!crewArmOwned(d.book,i,3))return true;
-       d.book.arms[i]=d.trialArms[i]=d.q.heroes[i].arm=3;crewStore(d);
-       crewChime('wear',i);crewChange(d,'mail');d.dirty=true;
+       const gift=crewArmGifts(CREW_ADDRESSES[p.dialog.id].hero,3)[n||0];
+       if(!gift||!crewArmOwned(d.book,...gift))return true;
+       const [i,k]=gift;
+       crewHandArms(d.book,i)[i%4]=d.trialArms[i]=k;crewRefit(d.q,i,k);crewStore(d);
+       crewChime('wear',i%4);crewChange(d,'mail',n?'forward':'prize-1');d.dirty=true;
        return true;
     }
     case 'stamp':
@@ -113,7 +114,7 @@ function crewPortCommand(d,word,n){
     case 'reequip':
        if(d.part==='rest'&&!p.threat){
           d.trial=false;d.moves=false;d.returnCity=true;
-          crewSelectHero(d,d.q.front);
+          crewSelectHero(d,crewRole(crewLead(d.q)));
           crewChange(d,'wardrobe');
        }
        return true;
@@ -125,10 +126,12 @@ addEventListener('pagehide',()=>{
  if(d?.q?.port||d?.q?.carbon)crewStore(d,true);
 });
 function crewRefit(q,i,n){
- const h=q.heroes[i];
+ const h=q.roster[i];
  if(h.arm===n)return;
- h.crumbs=h.coins=0;
+ h.crumbs=h.coins=h.pips=0;
  if(i===1)q.kite=null;
+ if(i===6&&q.stars)q.stars.age=q.stars.life;
+ if(i===7)q.answer=null;
  h.arm=n;
 }
 function crewPortLaundry(d){

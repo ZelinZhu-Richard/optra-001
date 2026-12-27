@@ -19,10 +19,10 @@ test('the twelve moving mail trays index once each in every touched cell',()=>{
  }
 });
 test('each courier can board, ride the wheel and jump to the gallery using ordinary movement',()=>{
- for(const front of [0,1,2,3]){
+ for(const hand of [0,15])for(const front of [0,1,2,3]){
     for(const clock of [0,4*360,7*360]){
        const f=C.crewBellwater({clock});
-       const q=C.crewNew({clock,field:f,front,stage:'field',pos:{x:1.372,y:42,z:M.z+8.29,yaw:0}}),a=C.crewLead(q);
+       const q=C.crewNew({clock,field:f,front,hand,stage:'field',pos:{x:1.372,y:42,z:M.z+8.29,yaw:0}}),a=C.crewLead(q);
        const deck=f.mill.seats[(M.trays-clock/360)%M.trays].id;
        for(let i=0;i<2308;i++){
           C.crewStep(q,{tap:i===0||i===2118?K.jump:0,y:i>=2118&&i<2215?1:0,yaw:0});

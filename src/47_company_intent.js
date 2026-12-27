@@ -18,7 +18,7 @@ function crewBuffer(q){
  for(let i=Q.length-1;i>=0;i--)if(Q[i].expires<=q.t)Q.splice(i,1);
  if(!c.tap)return;
  const b=c.tap;
- for(let n=1;n<=CREW_KEY.copy;n*=2)if(n&b){
+ for(let n=1;n<=CREW_KEY.handoff;n*=2)if(n&b){
     const tag=(n&0xf00)||n===CREW_KEY.next||n===CREW_KEY.prev;
     for(let i=Q.length-1;i>=0;i--)if(Q[i].key===n||tag&&Q[i].tag)Q.splice(i,1);
     Q.push({key:n,tag:!!tag,at:q.t,expires:q.t+(tag?28:n===CREW_KEY.evade?18:n===CREW_KEY.cut?24:29)});
@@ -81,10 +81,10 @@ function crewLock(q){
     crewEvent(q,'focus',a,{target:q.focus});
  }
  if(q.focus||!q.soft||q.t%7===1||!crewFind(q,q.soft))
-    q.soft=crewChoose(q,a,{reach:a.slot===1?27:16})?.id||0;
+    q.soft=crewChoose(q,a,{reach:crewRanged(a)?27:16})?.id||0;
 }
 function crewTarget(q,a,key){
- const ranged=a.slot===1||key==='skill'&&a.slot===3;
+ const ranged=crewRanged(a)||key==='skill'&&crewRole(a)===3;
  const r=ranged?29:key==='burst'||key==='chorus'?19:key==='skill'?11:7;
  const b=crewChoose(q,a,{reach:r});
  return b&&Math.abs(b.y-a.y)<(ranged?16:5)?b:null;

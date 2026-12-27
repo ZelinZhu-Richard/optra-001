@@ -8,11 +8,11 @@ function crewTraceDesk(){
 }
 function crewTracePose(a,t){
  const u=a.action;
- return {t,slot:a.slot,arm:a.arm,x:a.x,y:a.y,z:a.z,yaw:a.yaw,vx:a.vx,vy:a.vy,vz:a.vz,r:a.r,height:a.height,
+ return {t,slot:a.slot,role:crewRole(a),pips:a.pips,arm:a.arm,x:a.x,y:a.y,z:a.z,yaw:a.yaw,vx:a.vx,vy:a.vy,vz:a.vz,r:a.r,height:a.height,
     stride:a.stride,flight:a.flight,ground:a.ground,glide:a.glide,swim:a.swim,
     hp:1,fade:1,flash:0,fallen:0,blaze:a.blaze,haste:a.haste,aim:a.aim,sail:a.sail,
     climb:a.climb?{...a.climb}:null,travel:a.travel?{...a.travel}:null,
-    action:u?{key:u.key,age:u.age,num:u.num,prior:u.prior,heading:u.heading,dx:u.dx,dz:u.dz,
+    action:u?{key:u.key,spent:u.spent,age:u.age,num:u.num,prior:u.prior,heading:u.heading,dx:u.dx,dz:u.dz,
        aim:u.aim&&{...u.aim},force:u.force,perfect:u.perfect,readyBow:u.readyBow,retaliate:u.retaliate}:null};
 }
 function crewTraceContact(q,e){
@@ -27,10 +27,10 @@ function crewTraceContact(q,e){
  // touch the same body together. They leave one stronger impression.
  for(let i=d.blows.length-1;i>=0;i--){
     const k=d.blows[i];if(e.t-k.t>5)break;
-    if(e.slot!==k.slot||e.foe!==k.foe||crewGap(e,k)>.625)continue;
+    if(e.slot!==k.slot||e.role!==k.role||e.foe!==k.foe||crewGap(e,k)>.625)continue;
     k.value+=e.value;k.hard||=e.hard;k.element||=e.element;return;
  }
- d.blows.push({t:e.t,x:e.x,y,z:e.z,value:e.value,slot:e.slot,foe:e.foe,dir:e.dir||0,element:e.element,hard:e.hard});
+ d.blows.push({t:e.t,x:e.x,y,z:e.z,value:e.value,role:e.role,slot:e.slot,foe:e.foe,dir:e.dir||0,element:e.element,hard:e.hard});
  d.recorded++;
  if(d.blows.length>48)d.blows.shift();
 }
@@ -120,7 +120,7 @@ function crewTraceStrike(q,b,k){
     }
  }
  if(b.good){
-    const a=q.heroes[k.slot],sun=crewBit(p.won,5);
+    const a=crewOwner(q,k),sun=crewBit(p.won,5);
     if(b.turned&&owner)centre=owner;
     else if(crewBit(p.won,2)||b.turned){
        let dist=5.863;

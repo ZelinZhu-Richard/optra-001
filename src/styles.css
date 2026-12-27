@@ -4221,3 +4221,89 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 #company .crRevisit{display:flex;align-items:center;gap:8px;padding:9px 0;min-height:40px;color:#ffe0a2;text-align:left}
 #company .crRevisit svg{width:18px;height:18px}
 #company .crRevisit:is(:hover,:focus-visible){color:#fff3cd;text-decoration:underline;text-underline-offset:3px}
+
+/* Four shared signs. Two hands to a signature. */
+#company .crWard .crEight{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 5px;margin:0 0 clamp(13px,2vh,22px);padding:4px}
+#company .crWard .crEight button{min-width:0;position:relative;padding:2px 0;min-height:0;gap:5px}
+#company .crWard .crEight .crFace{height:clamp(34px,5.4vh,49px)}
+#company .crWard .crEight button small{font-size:12px;line-height:1.06}
+#company .crWard .crEight .crFirst::after{content:'';position:absolute;width:8px;height:8px;background:var(--crGold);border:1px solid #3c2c22;box-shadow:0 0 4px #151b24aa;left:calc(50% + clamp(8px,1.63vh,13px));top:1px;transform:rotate(45deg)}
+#company .crWard .crKin{display:flex;align-items:center;gap:6px;color:var(--shine);font-size:13px;line-height:1.3;margin-top:8px}
+#company .crWard .crKin>svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.crKin span{color:#ffefd7bf;margin-left:auto;font-size:12px}
+#crSquad .crRelief{display:none;flex-shrink:0;border-radius:50%;border:1px solid var(--shine);padding:2px;background:#17283ae6;box-shadow:0 1px 5px #0a131f9e}
+#crSquad .crLead .crRelief{display:flex}
+#crSquad .crRelief .crFace{width:calc(var(--cs)*.636);height:calc(var(--cs)*.636)}
+#crSquad .crHandoff .crRelief{box-shadow:0 0 12px var(--shine);border-color:white}
+#crSquad .crWait .crRelief{opacity:.56}
+#crSquad .crPips{position:absolute;top:-5px;left:1%;width:98%;height:6px;display:flex;gap:1px;padding:1px 2px;background:#0b1b2e;border-radius:2px;box-shadow:0 1px 3px #101f37}
+#crSquad .crPips[hidden]{display:none}
+#crSquad .crPips>span{flex:1;background:#8c9dba59;transform:skew(-13deg)}
+#crSquad .crPips .lit{background:var(--tone);box-shadow:0 0 5px var(--tone)}
+@media(min-width:894px) and (min-height:651px){
+ #company .crWard .crEight button{flex-direction:row;justify-content:flex-start;gap:6px}
+ #company .crWard .crEight .crFace{height:clamp(29px,3vw,42px)}
+ #company .crWard .crEight .crFirst::after{left:-3px}
+}
+@media(max-height:650px),(max-width:850px){
+ #company .crWard .crEight .crFace{height:33px}
+ #company .crWard .crEight{gap:6px 4px}
+ #company .crWard .crKin{font-size:12px}
+ #company .crWard .crKin span{font-size:11px}
+}
+@media(max-width:590px),(max-height:510px){
+ #crSquad .crLead .crRelief{position:absolute;left:-6px;top:-4px;padding:1px;z-index:2}
+ #crSquad .crLead .crRelief .crFace{width:calc(var(--cs)*.508);height:calc(var(--cs)*.508)}
+ #crSquad .crLead .crPips{left:30%;width:74%}
+ #company .crWard .crEight button small{display:block;font-size:11px}
+ #company .crWard .crEight .crFace{height:31px}
+ #company .crWard .crEight{margin:0 0 8px}
+}
+@media(max-width:354px),(max-height:441px){
+ #company .crWard .crKin svg{display:none}
+ #company .crWard .crKin{font-size:11px}
+ #company .crWard .crEight button small{display:none}
+}
+@media(min-height:651px) and (max-height:892px){
+ #company:not(.crVertical) .crWard .crArmList button{min-height:clamp(36px,5.06vh,43px);padding-block:5px}
+ #company:not(.crVertical) .crWard .crBenefit{min-height:2.3em;margin:10px 0 4px}
+ #company:not(.crVertical) .crWard .crSlotRow{min-height:40px;padding-top:6px;margin-top:6px}
+}
+@media(max-height:697px),(max-width:893px){
+ #company .crWard .crArmList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+ #company .crWard .crArmList button{gap:6px;padding-inline:6px;font-size:13px}
+ #company .crWard .crArmList button svg{width:17px}
+ #company .crWard .crEquip,#company .crWard .crSlotRow{min-height:36px;margin-top:4px}
+}
+@media(max-width:364px){
+ #company .crWard .crArmList button{gap:4px;font-size:12px}
+ #company .crWard .crArmList button svg{width:14px}
+}
+@media(min-width:391px) and (max-width:893px) and (min-height:651px){
+ #company.crVertical .crWard .crEight button{flex-direction:row;justify-content:flex-start;gap:5px}
+ #company.crVertical .crWard .crEight .crFace{height:27px}
+ #company.crVertical .crWard .crEight .crFirst::after{left:-3px}
+}
+.crRewards{display:flex;gap:clamp(6px,2vw,22px);justify-content:center;margin:14px auto 0;width:min(500px,100%)}
+#company .crHeirloom{flex:1;min-width:0;border:1px solid #e7cc906b;border-radius:7px;background:#0c2032e3;min-height:61px;gap:12px;padding:7px 12px;color:#ffde8a;text-align:left}
+#company .crHeirloom b{display:block;font:600 clamp(16px,2.21vw,21px)/1.15 Deck,Georgia,serif}
+#company .crHeirloom small{display:block;font-size:13px;color:#fff5dd}
+#company .crHeirloom:disabled{opacity:.76;border-color:transparent;color:#96ffcf}
+#company .crHeirloom:enabled:hover{border-color:#ffde8a}
+@media(max-width:510px){
+ #company .crHeirloom{padding:8px 4px;gap:5px}
+ #company .crHeirloom svg{width:16px;height:16px}
+ #company .crHeirloom small{font-size:11px}
+}
+.crPairNames{display:flex;align-items:center;gap:11px}
+.crPairNames .crFace+.crFace{margin-left:-22px;box-shadow:0 0 0 2px #172336}
+.crPairNames small{color:var(--tone);display:block;margin-top:2px}
+.crHandIntro{font-size:clamp(14px,1.6vw,16px);line-height:1.46;max-width:68ch}
+@media(max-width:520px){
+ #company .crManual .crMiniTabs{gap:5px;justify-content:space-between}
+ #company .crManual .crMiniTabs button{padding:8px 0;font-size:clamp(11px,3.24vw,14px)}
+}
+#company #crActions button.crEightSeal{--hue:#fff39d;outline:1px solid #ffee9f;outline-offset:2px}
+#company #crActions button.crEightSeal.crReady>i:after{background:conic-gradient(from 30deg,#bd431d,#188672,#65489c,#b37e28,#bd431d)}
+#company #crActions .crEightSeal.crReady span{color:#fff5c2;filter:drop-shadow(0 1px 2px #312138)}
+#company .crHandIntro b{color:var(--crGold)}

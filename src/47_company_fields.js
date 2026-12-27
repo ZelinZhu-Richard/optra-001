@@ -3,7 +3,7 @@
    or renderer ever schedules a hit with a wall-clock timer. */
 function crewField(q,a,kind,o,r,life,interval,hit,opts={}){
  const field={kind,x:o.x,y:o.y,z:o.z,yaw:o.yaw||0,r,life,interval,hit,age:0,
-    id:++q.next,slot:a.slot,born:q.t,delay:0,pulse:0,heal:0,link:0,...opts};
+    id:++q.next,ownerRole:crewRole(a),slot:a.slot,born:q.t,delay:0,pulse:0,heal:0,link:0,...opts};
  q.effects.push(field);
  crewEvent(q,'field',field,{idField:field.id,kind,slot:a.slot,r});
  return field;
@@ -54,8 +54,11 @@ function crewPull(q,e,strength){
 }
 function crewFieldStep(q){
  for(let i=q.effects.length-1;i>=0;i--){
-    const e=q.effects[i],a=q.heroes[e.slot];
-    if(e.age>=e.life){q.effects.splice(i,1);continue;}
+    const e=q.effects[i],a=crewOwner(q,e);
+    if(e.age>=e.life){
+       if(q.stars===e){q.stars=null;crewPips(q,a,-3);}
+       q.effects.splice(i,1);continue;
+    }
     if(e.link){
        const o=crewFind(q,e.link);
        if(o){
@@ -67,6 +70,13 @@ function crewFieldStep(q){
        e.x+=e.dx;e.z+=e.dz;
        e.y=Math.max(crewWaterline(q,e.x,e.z),crewFloor(q,e.x,e.z,e.y+.36));
     }
+    if(e.kind==='chart')crewStarStep(q,e,a);
+    if(e.eight)crewEightStrike(q,e);
+    if(e.kind==='lances'&&e.age<221)crewPull(q,e,.457);
+    if(e.kind==='lances'&&e.age===248){
+       crewBlast(q,a,e,e.r,{...e.hit,power:224,guard:86,push:5.4,lift:6.1,passive:true});
+       crewEvent(q,'ring',e,{slot:1,role:5,r:e.r,kind:'plunge'});
+    }
     if(e.kind==='firestorm'||e.kind==='storm'||e.kind==='funnel')crewPull(q,e,e.kind==='funnel'?.66:.46);
     if(e.hit&&e.age>=e.delay&&(e.age-e.delay)%e.interval===0){
        const n=crewBlast(q,a,e,e.r,{...e.hit,passive:true});
@@ -74,6 +84,8 @@ function crewFieldStep(q){
        if(e.heal&&e.kind==='water')crewHealParty(q,e.heal,e.pulse===0);
        else if(e.heal&&e.kind==='copy'){if(n)crewMend(q,p,e.heal);}
        else if(e.heal&&crewGap(e,p)<e.r+p.r)crewMend(q,p,e.heal);
+       if(e.kind==='cathedral')crewShield(q,a,227,540);
+       if(e.kind==='planetarium')crewHealParty(q,73);
        if(e.kind==='hook')crewReel(q,e,p);
        if(e.kind==='funnel'&&e.pulse===10&&a.arm===2){
           crewBlast(q,a,e,e.r+1.25,{...e.hit,power:119,guard:34,lift:9,push:5});
@@ -119,6 +131,7 @@ function crewCastMove(q,a,e){
  const foot=crewOnSoil(q,a),at=crewClearCast(q,a,o),inFront=d=>crewClearCast(q,a,crewPoint(a,0,0,d));
  const range=crewGap(a,o);
  const under=range>5?inFront(5):at;
+ if(crewPartner(a)&&k!=='land'&&k!=='seal')return crewOtherCast(q,a,u,hit,o,foot,at,inFront);
  switch(k){
     case 'arrow':
     case 'flock':
@@ -197,7 +210,7 @@ function crewCastMove(q,a,e){
        const x=range<13&&target?at:inFront(3.1);
        crewBlast(q,a,x,13.42,{...hit,bypass:true,lift:12,stagger:154});
        crewField(q,a,'seal',x,13.42,148,25,
-          {...hit,bypass:true,power:172,guard:25},{delay:26});
+          {...hit,bypass:true,power:172,guard:25},{delay:26,eight:!!u.eight,heading:a.yaw});
        crewShield(q,a,395,636);
        crewHealParty(q,287,true);
        crewFreeze(q,9,44,.48);

@@ -14,14 +14,11 @@ function crewPortFrame(d,q,dt,aspect){
  let at,from,fov=45,dx=0,dy=low?-.179:-.086;
  if(face){
     const i=scene.kind==='read'?3:scene.kind==='inked'?0:n%4;
-    const role=q.heroes[i],gift=shot==='gift',arm=gift?3:role.arm;
-    for(const b of v.heroes)if(b)b.mesh.visible=false;
+    const role=q.roster[i],gift=shot==='gift',arm=gift?3:role.arm;
+    crewHideParty(v);
     // Reverse shot. Keep the listener and the party out of the lens.
     for(const r of v.folk||[])if(r&&crewGap(r.o,h)<6)r.mesh.visible=false;
-    let r=v.heroes[i];
-    if(!r||r.arm!==arm){
-       crewDropRig(r);v.heroes[i]=r=crewRig(i,arm);v.sc.add(r.mesh);
-    }
+    const r=crewSeat(v,role,arm);
     r.mesh.visible=true;r.aperture.w=0;
     const read=!gift&&['letter','fifth','read'].includes(scene.kind);
     const page=read?{t:CALM?3.817:t,look:scene.kind==='read'&&d.reading>0}:null;

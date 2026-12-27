@@ -1,7 +1,7 @@
 /* One set of paths drives the wrist, the leading edge, the paint trail
    and the hit test. Coordinates are local right, up and forward until
    the last transform. Blades sweep between consecutive 120 Hz poses. */
-const crewBladeRadius=[.153,0,.122,.398];
+const crewBladeRadius=[.153,0,.122,.398,.262,.178,.081,.26];
 function crewPath(strike,u){
  const [a,b,h,k]=strike.arc;
  u=clamp(u,-.33,1.33);
@@ -26,8 +26,8 @@ function crewBladeArc(a,side,m,age){
  return {e,i,alpha,u,swing,pitch};
 }
 function crewBlade(a,side=1,age=a.action?.age||0){
- const info=CREW_CAST[a.slot],state=a.action,m=crewFormOf(a);
- const key=state?.key,anchor=a.slot===3,short=a.slot===2,arc=crewBladeArc(a,side,m,age);
+ const info=crewBio(a),state=a.action,m=crewFormOf(a);
+ const key=state?.key,anchor=crewRole(a)===3,short=crewRole(a)===2,arc=crewBladeArc(a,side,m,age);
  const moving=ss(1,7,Math.hypot(a.vx,a.vz));
  const span=info.height,pace=Math.sin(a.stride||0);
  let swing=(anchor?2.24:short?1.31:1.17)*side,pitch=anchor?.97:short?-.637:-.428;
@@ -69,6 +69,19 @@ function crewBlade(a,side=1,age=a.action?.age||0){
     swing+=angDiff(t,swing)*w;pitch=lerp(pitch,p,w);
     flat=lerp(flat,(arc.e.arc[1]>arc.e.arc[0]?1:-1)*1.38*(1-Math.abs(Math.sin(p))),w);
  }
+ if(crewPartner(a))({r,h,f,swing,pitch,flat}=crewOtherGrip(a,m,key,side,age,arc,{r,h,f,swing,pitch,flat}));
+ if(state?.eight){
+    const role=crewRole(a),pose=role===7&&side<0?[-.399,1.027,.312,-.369,.171]:[
+       [.387,1.608,.269,.66,1.455],null,[.478*side,1.533,.285,side*1.228,1.262],
+       [.489,1.689,.307,.728,1.373],[.423*side,1.591,.34,-.12*side,1.214],
+       [.437,1.052,.208,1.39,1.402],[.441,1.441,.264,1.311,1.339],[.438,1.58,.32,1.31,1.251]
+    ][role];
+    if(pose){
+       const w=ss(6,49,age)*ss(m.cinema+29,m.cinema-5,age);
+       r=lerp(r,pose[0],w);h=lerp(h,pose[1],w);f=lerp(f,pose[2],w);
+       swing+=angDiff(pose[3],swing)*w;pitch=lerp(pitch,pose[4],w);
+    }
+ }
  const previous=state?.prior?.[side===1?0:1];
  if(previous){
     const span=Math.min(13,Math.max(1,(m.strikes[0]?.at||14)-1)),t=ss(0,span,age);
@@ -86,9 +99,16 @@ function crewBlade(a,side=1,age=a.action?.age||0){
     const near=ss(.393,.145,Math.abs(r))*ss(.416,.169,f)*ss(.405,.153,Math.abs(h-span*.65));
     f+=near*.143;
  }
+ // Keep a space for the guard in front of the clavicle. Apply it
+ // before hit tests as well as drawing the individual fists.
+ if(crewRole(a)===4||crewRole(a)===7){
+    const keep=crewRole(a)===4?.509:.389;
+    const bent=ss(.342,.073,Math.abs(h-span*.635))*ss(.29,.069,Math.abs(r-side*.19));
+    f+=Math.max(0,keep-f)*bent;
+ }
  const tr=Math.sin(swing)*Math.cos(pitch),th=Math.sin(pitch),tf=Math.cos(swing)*Math.cos(pitch);
- const len=info.reach,along=n=>({r:r+tr*n,h:h+th*n,f:f+tf*n});
- return {grip:{r,h,f},heel:along(anchor?.518:.072),tip:along(len),butt:along(anchor?-.552:-.15),
+ const len=crewRole(a)===7&&side<0?.49:info.reach,along=n=>({r:r+tr*n,h:h+th*n,f:f+tf*n});
+ return {grip:{r,h,f},heel:along(anchor?.518:.072),tip:along(len),butt:along(anchor?-.552:crewRole(a)===5?-.769:-.15),
     tr,th,tf,swing,pitch,flat,side,arc};
 }
 function crewBladeWorld(a,side=1,age=a.action?.age||0,frame=a){
@@ -142,7 +162,7 @@ function crewCutTest(q,a,e,k){
  const act=a.action,age=act.age,side=e.side||1;
  const before={x:a.ox,y:a.oy,z:a.oz,yaw:a.oyaw};
  const l=crewBladeWorld(a,side,age-1,before),r=crewBladeWorld(a,side,age);
- const extra=crewBladeRadius[a.slot]+(e.wide||0)+.073*(act.force-1);
+ const extra=crewBladeRadius[crewRole(a)]+(e.wide||0)+.073*(act.force-1);
  for(const o of q.foes){
     if(o.hp<=0||o.asleep||o.gone||crewGap(a,o)>5+o.r||act.cuts[k].has(o.id))continue;
     const contact={};

@@ -6,10 +6,11 @@ function crewGuideLines(which,coast=false){
     ['K / right click','Y','Heavy','Hold and release on gold'],
     ['E','RT','Element','Skill'],
     ['Q','RB','Star','Burst at full energy'],
-    ['1 2 3 4','D-pad','Portrait','Switch courier'],
+    ['1 2 3 4','D-pad','Portrait','Switch colour'],
+    ['Z','Active direction','Active portrait','Hand off to your partner'],
     ['Shift','B','Dash','Dodge through a hit'],
     ['Space','A','Jump','Jump, then glide or plunge with attack'],
-    ['R','LB','Seal','Four Signatures'],
+    ['R','LB','Seal','Four Signatures or Eightfold'],
     ['Tab / X','RS / LT','Target','Lock or choose another foe'],
     ['C','LS','Art','Use your travel ability'],
     ...(coast?[['V','LT + LS','Overprint','Repeat the last three seconds of hits'],['H','Menu','Pause','Go solo on the island']]:[]),
@@ -21,12 +22,13 @@ function crewGuideLines(which,coast=false){
 }
 function crewGuideCard(d){
  const mode=d.manual||0,b=d.book,i=padUI?1:touchUI?2:0;
- const toggles=['Controls','Timing','Reactions'].map((s,n)=>crewButton('guide-'+n,s,'',mode===n?'crSelected':'',
+ const toggles=['Controls','Timing','Reactions','Partners'].map((s,n)=>crewButton('guide-'+n,s,'',mode===n?'crSelected':'',
     `aria-pressed="${mode===n}"`)).join('');
  const keys=crewGuideLines(i,!!d.q?.carbon).map(([action,label])=>`<div><b>${action}</b><span>${label}</span></div>`).join('');
  const tactics=[
     ['One beat before impact','The gold line reaches the red rim as an enemy strikes. Step through it just before contact for slow motion, a full stamina refund and a coloured counter. Jump over low waves.'],
     ['Switch on the spark','Hit, then switch while the portraits glow. The new courier strikes harder. The old one finishes the whole move. Switch just before a hit to counter it.'],
+    ['Eight hands, four signatures','Partners share health and burst energy. Hand off after a hit. Land the next attack to strike together and shorten both skill waits.'],
     ['Draw, then let go','Hold the heavy attack until its mark goes gold. You have about a quarter of a second for a perfect release. Tuck spins, Sen pierces, Miri slips behind and Orris slams.'],
     ['Break the guard','A shield catches light strikes. Hit from behind or fill the thin gold line with heavy blows to expose an enemy. Deal much more damage before it stands.'],
     ['Four Signatures','Skills and the end of each attack string leave a colour. Land all four and trigger reactions to fill the seal. Spend it to call everyone in, raise a shield and rescue one fallen courier.'],
@@ -43,8 +45,23 @@ function crewGuideCard(d){
     <div class="crMiniTabs">${toggles}</div>
     ${mode===0?`<div class="crKeys">${keys}</div>
      <p>${i===0?'Scroll to zoom. Drag the background or use the arrows to look around. ':''}Press a glowing portrait to make a timed switch. A coloured hit from a new fighter can trigger a reaction.</p>`:
-     `<div class="crGuide">${mode===1?tips:mix}</div>`}
+     mode===3?crewPartnerGuide(i):`<div class="crGuide">${mode===1?tips:mix}</div>`}
   </div>`;
+}
+function crewPartnerGuide(scheme){
+ const key=['Press Z','Press the current D-pad direction','Tap your active portrait'][scheme];
+ const notes=[
+    'Land the opening strike to crack armour. Let Calder fill six bars, then use Flashpoint to lift the target for Tuck.',
+    'Catch a group in one rising gust. Vault with Tavi, switch to Sen in the air and loose a volley before you land.',
+    'Restore a little health to the entire party. Set Vale’s stars first and send Miri across the lines to heal again.',
+    'Shield the lead and shake nearby enemies. Face an incoming shot with Fenna, block at the last instant and send Orris in.'
+ ];
+ return `<p class="crHandIntro">${key} to trade places. Hit first and hand off while the portraits glow. If your partner connects, you both recover skill time. You share one health bar and one burst.</p>
+ <p class="crHandIntro"><b>Eightfold</b> · Land handoffs in two different colours. Watch for gold outlines on the diamonds. At full seal all eight couriers join in and each pair strikes again.</p>
+ <div class="crGuide crPartnerRows">${notes.map((text,j)=>`<article style="${crewStyle(j)}">
+   <div class="crPairNames">${crewFaceArt(j)}${crewFaceArt(j+4)}<div><b>${CREW_DUETS[j]}</b><small>${CREW_CAST[j].name} &amp; ${CREW_PARTNERS[j].name} · ${CREW_CAST[j].element}</small></div></div>
+   <p>${text}</p>
+ </article>`).join('')}</div>`;
 }
 function crewSettingsCard(d){
  const b=d.book,live=!!d.suspended;
@@ -68,8 +85,8 @@ function crewSettingsCard(d){
 function crewRestCard(d){
  const q=d.q,info=q.playlist;
  const rows=q.heroes.map(a=>{
-    const h=CREW_CAST[a.slot];
-    return `<div class="crRestOne">${crewFaceArt(a.slot)}<div><b>${h.name}</b><small>${h.arms[a.arm][0]}</small></div><span>${a.hp} HP</span></div>`;
+    const h=crewBio(a);
+    return `<div class="crRestOne">${crewFaceArt(crewRole(a))}<div><b>${h.name}</b><small>${h.arms[a.arm][0]}</small></div><span>${a.hp} HP</span></div>`;
  }).join('');
  return `<div class="crFolio crBreak">
    <div class="crCap">${q.lab?'Practice':q.rules.name} &nbsp; / &nbsp; ${crewTime(q.real,true)}</div>
@@ -101,13 +118,15 @@ function crewResultCard(d){
  const reward=rec.prize;
  let boon='';
  if(reward){
-    const [i,k]=reward,h=CREW_CAST[i],newArm=h.arms[k],worn=d.book.arms[i]===k;
-    boon=`<div class="crBoon" style="${crewStyle(i)}">${crewIcon(crewArmID[i])}
+    boon=crewArmGifts(...reward).map(([i,k],j)=>{
+       const h=CREW_ROSTER[i],newArm=h.arms[k],worn=crewRoleArm(d.book,i)===k;
+       return `<div class="crBoon" style="${crewStyle(i)}">${crewIcon(crewArmID[i])}
        <div><small>New ${h.class.toLowerCase()} · ${h.name}</small><b>${newArm[0]}</b><p>${newArm[1]}</p></div>
-       ${crewButton('claim',worn?'Equipped':'Equip',worn?'ok':'','crWear',worn?'disabled':'')}</div>`;
+       ${crewButton('claim-'+j,worn?'Equipped':'Equip',worn?'ok':'','crWear',worn?'disabled':`aria-label="Equip ${newArm[0]} for ${h.name}"`)}</div>`;
+    }).join('');
  }
  const news=main&&win?info.after:rush?'You held the court for '+q.wave+' full waves. Best in '+q.rules.name+' · '+rec.best+'.':
-    win?'Today’s fleet is clear of the harbour.':'Try '+CREW_CAST[q.front].name+'’s technique. '+CREW_CAST[q.front].practice;
+    win?'Today’s fleet is clear of the harbour.':'Try '+crewBio(crewLead(q)).name+'’s technique. '+crewBio(crewLead(q)).practice;
  return `<div class="crFolio crResult">
    <div class="crCap">${info.title} &nbsp; · &nbsp; ${q.rules.name}</div>
    <h2>${name}</h2><p class="crStoryText">${news}</p>

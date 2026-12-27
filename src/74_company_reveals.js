@@ -47,7 +47,7 @@ function crewOpenWarden(v,q,cut,aspect){
  actor.salute=impact;
  crewEnemyPose(r,actor,q.clock*CREW_DT+age*.786);
  r.aperture.w=0;
- for(const hero of v.heroes)if(hero)hero.mesh.visible=false;
+ crewHideParty(v);
  for(const [b,r] of v.foes)if(b!==o)r.mesh.visible=false;
  v.stone.userData.u.sight.value.w=0;
  const angle=facing+lerp(begin,end,turn);

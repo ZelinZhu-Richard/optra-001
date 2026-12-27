@@ -24,7 +24,7 @@ function crewMend(q,a,amount,quiet=false){
  if(!a||a.hp<=0||a.hp===a.max)return 0;
  const gain=Math.min(a.max-a.hp,Math.max(1,Math.round(amount)));
  a.hp+=gain;q.stats.health+=gain;
- if(!quiet)crewEvent(q,'mend',a.slot===q.front?a:crewLead(q),{slot:a.slot,value:gain});
+ if(!quiet)crewEvent(q,'mend',a===crewLead(q)?a:crewLead(q),{slot:a.slot,value:gain});
  return gain;
 }
 function crewHealParty(q,amount,revive=false){
@@ -95,29 +95,33 @@ function crewDeal(q,a,o,h){
     o.resolve=hard?56:65;
     o.phase='flinch';o.age=0;o.plan=null;
  }
- crewEvent(q,f?'block':'strike',o,{slot:a.slot,foe:o.id,value:n,weak,hard:!!(hard||h.reaction||h.strong),
+ crewEvent(q,f?'block':'strike',o,{role:crewRole(a),slot:a.slot,foe:o.id,value:n,weak,hard:!!(hard||h.reaction||h.strong),
     passive:!!h.passive,reaction:!!h.reaction,foot:o.y,exposed:o.open>0,airborne:h.key==='air',kind:h.kind,element:!!h.element,dir:yaw,y:o.y+o.height*.57,contact:h.contact});
  if(struck||hard&&!h.passive||h.strong){
-    const ticks=struck&&a.slot===2?2:hard?7:a.slot===3?6:3;
+    const ticks=struck&&crewRole(a)===4?1:struck&&a.slot===2?2:hard?7:a.slot===3?6:3;
     crewFreeze(q,ticks);q.jolt=Math.max(q.jolt,hard?1:a.slot===3?.83:.41);
  }
  if(o.hp>0)crewCrack(q,o,a,hitGuard*(h.force||1)*(f?1.15:1));
  if(h.element&&!h.reaction)crewInk(q,o,a);
  if(!o.hp&&!o.dying)crewDefeat(q,o,a);
  if(q.kite)crewKiteAssist(q,a,o,h);
+ if(q.stars)crewChartAssist(q,a,o,h);
+ if(h.key==='tag'&&!h.passive&&!h.reaction)crewDuet(q,a,o,h.duet);
  return n;
 }
 function crewStrike(q,a,o,e){
- const u=a.action,key=u.key,final=key===CREW_NAMES[CREW_CHAIN[a.slot]-1];
- const back=a.slot===2&&key==='heavy'&&a.arm===2&&(u.back||Math.cos(angDiff(crewYaw(a,o),o.yaw))>.5);
+ const u=a.action,key=u.key,final=key===CREW_NAMES[CREW_CHAIN[crewRole(a)]-1];
+ const back=crewRole(a)===2&&key==='heavy'&&a.arm===2&&(u.back||Math.cos(angDiff(crewYaw(a,o),o.yaw))>.5);
  let guard=e.guard;
- if(a.slot===3&&a.arm===0&&(final||key==='heavy'))guard*=1.62;
+ if(crewRole(a)===3&&a.arm===0&&(final||key==='heavy'))guard*=1.62;
+ if(crewRole(a)===4&&a.arm===2&&key==='heavy'&&(u.spent??a.pips)===6)guard*=2;
  const coat=e.element||u.element;
  const amount=crewDeal(q,a,o,{...e,key,element:coat,force:u.force,guard,strong:u.perfect});
  if(!amount)return;
  const first=!u.hits;
  u.hits++;a.lastHit=q.t;
- crewStoreEmber(q,a);
+ if(crewPartner(a))crewPartnerHit(q,a,o,e);
+ else crewStoreEmber(q,a);
  if(back&&!u.trace){
     u.trace=true;
     crewDeal(q,a,o,{kind:'trace',key,element:0,force:u.force,power:112,guard:15,bypass:true});
@@ -125,7 +129,7 @@ function crewStrike(q,a,o,e){
  }
  if(!first)return;
  if(!q.tagCool||key!=='tag')q.assist=38;
- if(a.slot===2&&a.arm===0&&final)crewHealParty(q,52);
+ if(crewRole(a)===2&&a.arm===0&&final)crewHealParty(q,52);
 }
 function crewInk(q,o,a){
  const i=a.slot,old=o.coat;
@@ -175,7 +179,7 @@ function crewDefeat(q,o,a){
  o.vx=o.vz=o.kx=o.kz=o.vy=0;
  q.stats.kills++;
  crewPower(q,7);
- for(const h of q.heroes)crewEnergy(h,h===a?12:5);
+ for(const h of q.heroes)crewEnergy(h,h.slot===a.slot?12:5);
  crewEvent(q,'defeat',o,{slot:a.slot,foe:o.id,name:o.kind,boss:o.boss});
  if(o.boss)crewFreeze(q,11,95,.36);
 }

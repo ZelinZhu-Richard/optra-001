@@ -24,7 +24,7 @@ function crewPortLines(q,scene){
     return:()=>[
        [ward.person,ward.slip,'speaker'],
        [hero.name,ward.after,'self'],
-       [ward.arm,names===3?'Three names returned. The Grand Press has stopped counting. Something inside is listening.':names===4?'All four bells are answering each other. A light blinks at the top of the wheel.':hero.arms[3][1],'gift']
+       [ward.arm,names===3?'Three names returned. The Grand Press has stopped counting. Something inside is listening.':names===4?'All four bells are answering each other. A light blinks at the top of the wheel.':ward.arm+' and '+CREW_ROSTER[ward.hero+4].arms[3][0]+' are yours. You can change weapons at any quiet stop.','gift']
     ],
     after:()=>[[hero.name,ward.after,'self'],[ward.person,['Every child in this street knows how to bake now.','We leave enough string to reach the water.','Your desk is where you left it. Somebody cleaned your pen.','We made the crossing free for children. I’ve still got the button.'][id],'speaker']],
     dock:()=>[[CREW_QUARTERS[id].name,CREW_QUARTERS[id].line,'place'],[CREW_PEOPLE[id][0],[
@@ -66,21 +66,25 @@ function crewMailCard(d){
  const last=pages.length-1===d.reading,arrival=t.kind==='arrival',claim=frame==='gift';
  const ward=t.kind==='return'?CREW_ADDRESSES[t.id]:null;
  const mark=t.kind==='stamp';
- const cap=mark?CREW_STAMPS[t.id].shop+'  /  Guild stamp':arrival?'The far shore':claim?'Weapon recovered':t.kind==='read'?'A light left on':
+ const cap=mark?CREW_STAMPS[t.id].shop+'  /  Guild stamp':arrival?'The far shore':claim?'Two heirlooms recovered':t.kind==='read'?'A light left on':
     t.kind==='inked'?'Bellwater  /  After the flood':t.kind==='request'?CREW_QUARTERS[CREW_ADDRESSES[t.id].ward].name:'Bellwater';
  const done=t.kind==='sail'?'Stay here':t.kind==='rescue'?'Return to the bell':arrival?'Set out':t.kind==='letter'?'Carry the letter':t.kind==='read'||t.kind==='inked'?'Keep exploring':'Continue';
  const style=ward?crewStyle(ward.hero):'';
- const worn=ward&&d.book.arms[ward.hero]===3;
+ const gifts=claim?crewArmGifts(ward.hero,3).map(([role,k],j)=>{
+    const hero=CREW_ROSTER[role],worn=crewRoleArm(d.book,role)===k;
+    const label=`<span><b>${hero.arms[k][0]}</b><small>${worn?'Equipped':'Equip'} · ${hero.name}</small></span>`;
+    return crewButton('prize-'+j,label,worn?'ok':crewArmID[role],'crHeirloom',worn?'disabled':'');
+ }).join(''):'';
  return `<section class="crStory" style="${style}" aria-label="${speaker}">
   <div class="crStoryCap"><div class="crCap">${crewIcon('seal')} ${cap}</div>
     ${!last?crewButton('dismiss','Skip','Skip','crSkip'):''}</div>
   <div class="crStoryWords">
     <div class="crPages" aria-label="Page ${d.reading+1} of ${pages.length}">${pages.map((_,i)=>`<i class="${i===d.reading?'on':''}"></i>`).join('')}</div>
-    <div class="crStoryLine" aria-live="polite"><h2>${claim?crewIcon(crewArmID[ward.hero]):mark?crewPrintStamp(t.id):''}${speaker}</h2>
+    <div class="crStoryLine" aria-live="polite"><h2>${mark?crewPrintStamp(t.id):''}${claim?'A pair of heirlooms':speaker}</h2>
     <p>${body}</p></div>
+    ${claim?`<div class="crRewards">${gifts}</div>`:''}
     <div class="crResponse">
       ${t.kind==='sail'?crewButton('sail','Mount Quire','back','crTake'):''}
-      ${claim?crewButton('prize',worn?'Equipped':'Equip for '+CREW_CAST[ward.hero].name,worn?'ok':'sword','crTake',worn?'disabled':''):''}
       ${last&&['dock','letter','request','after','inked','fifth','stamp'].includes(t.kind)?crewButton('atlas','Atlas','chart','crTake'):''}
       ${crewButton('forward',last?done:'Next','right','crRead')}
     </div>

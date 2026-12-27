@@ -3,7 +3,8 @@
    stroke, arrow and field, including anything it hits after the tag. */
 function crewBegin(q,a,key,opts={}){
  const c=q.controls,old=a.action;
- const move=CREW_STANCE[key]||CREW_MOVES[a.slot][key];
+ const eight=key==='chorus'&&crewEightReady(q);
+ const move=eight?CREW_EIGHTFOLD:CREW_STANCE[key]||crewMoveTable(a)[key];
  if(!move||a.hp<=0)return false;
  const dodge=key==='dodge',free=key==='draw',heavy=key==='heavy';
  const o=crewTarget(q,a,key);
@@ -12,15 +13,15 @@ function crewBegin(q,a,key,opts={}){
  const yaw=dodge?c.amount>.11?c.dir:heading+Math.PI:heading;
  const power=opts.force??1;
  if(!free)a.aim=false;
- const prior=old&&a.slot!==1?[crewBlade(a),a.slot===2?crewBlade(a,-1):null]:null;
+ const prior=old&&crewRole(a)!==1?[crewBlade(a),crewTwoHands(a)?crewBlade(a,-1):null]:null;
  const u=a.action={
-    prior,readyBow:a.slot===1&&old?.key==='draw'&&heavy,
-    key,age:0,num:++q.next,born:q.t,force:power,done:false,
+    prior,readyBow:crewRole(a)===1&&old?.key==='draw'&&heavy,
+    key,eight,age:0,num:++q.next,born:q.t,force:power,done:false,
     cuts:move.strikes.map(()=>new Set()),hits:0,landed:0,perfect:!!opts.perfect,
     target:o?.id||0,heading:yaw,travel:0,dx:0,dz:0,retaliate:0,
     element:a.blaze>0&&CREW_NAMES.includes(key)||a.follow>0,back:false,reward:0,auto:!!opts.auto,
     origin:{x:a.x,y:a.y,z:a.z,r:a.r,height:a.height},
-    aim:o?{x:o.x,y:o.y+o.height*.5,z:o.z}:crewPoint({...a,yaw},0,1,a.slot===1?14:5.2)
+    aim:o?{x:o.x,y:o.y+o.height*.5,z:o.z}:crewPoint({...a,yaw},0,1,crewRanged(a)?14:5.2)
  };
  if(key!=='draw'&&key!=='dodge')a.follow=0;
  if(a.blaze>0&&CREW_NAMES.includes(key))a.blaze--;
@@ -37,7 +38,7 @@ function crewBegin(q,a,key,opts={}){
     if(old?.key==='draw')a.aim=false;
     crewEvent(q,'dodge',a,{slot:a.slot,dir:yaw});
  }else if(free){
-    a.aim=a.slot===1;
+    a.aim=crewRanged(a);
     crewEvent(q,'draw',a,{slot:a.slot});
  }else if(heavy){
     q.rest=66;q.vigor=Math.max(0,q.vigor-16);a.aim=false;
@@ -45,9 +46,9 @@ function crewBegin(q,a,key,opts={}){
     if(q.lab&&old?.key==='draw')crewEvent(q,'chargeTiming',a,{slot:a.slot,age:old.age,delta:old.age-crewDrawTime(a),perfect:power>1.45});
  }else if(key==='skill'){
     if(a.reprise){u.auto=true;a.reprise=0;}
-    else a.skill=CREW_CAST[a.slot].cd;
+    else a.skill=crewBio(a).cd;
     q.stats.casts[a.slot]++;
-    if(a.slot===3)crewShield(q,a,a.arm===1?490:322,620);
+    if(crewRole(a)===3)crewShield(q,a,a.arm===1?490:322,620);
     crewEvent(q,'skill',a,{slot:a.slot});
  }else if(key==='burst'){
     a.energy=0;a.stun=0;
@@ -57,31 +58,36 @@ function crewBegin(q,a,key,opts={}){
     a.vy=0;
  }else if(key==='chorus'){
     q.signs=0;q.team=0;q.stats.chorus++;
+    if(eight){
+       u.pairs=q.duetMask;
+       q.duetMask=0;q.stats.eightfold++;
+    }
     if(!q.lab)q.sealWait=1656;
     a.stun=0;a.vy=0;
-    crewEvent(q,'chorus',a,{slot:a.slot,focus:move.cinema});
+    crewEvent(q,'chorus',a,{slot:a.slot,focus:move.cinema,eight});
  }else if(key==='air'){
     a.airCuts++;
-    if(a.slot===1){
+    if(crewRole(a)===1){
        a.vy=Math.max(a.arm===1?3.52:1.35,a.vy);
     }else{
        a.glide=false;a.vy=Math.max(a.vy,1.5);
     }
  }
+ if(crewPartner(a))crewPrepareOther(q,a,u);
  let d=move.travel;
  if(d>0&&o&&!move.through&&!dodge){
-    const keep=a.slot===1?6:a.slot===3?1.61:a.slot===2?.83:1.12;
+    const keep=[1.12,6,.83,1.61,.69,1.27,5.5,1.1][crewRole(a)];
     d=Math.min(d,Math.max(0,distance-o.r-keep));
  }
  if(move.through&&o)d=Math.min(d,Math.max(1.9,distance+o.r+1.01));
- if(heavy&&!move.through&&a.slot!==1)d*=1+.093*(power-1);
- if(a.slot===1&&!o&&d<0&&key!=='skill')d=0;
+ if(heavy&&!move.through&&!crewRanged(a))d*=1+.093*(power-1);
+ if(crewRanged(a)&&!o&&d<0&&key!=='skill')d=0;
  u.dx=-Math.sin(yaw)*d;u.dz=-Math.cos(yaw)*d;
  if(!dodge&&!free)crewEvent(q,'swing',a,{slot:a.slot,key,num:u.num,power});
  return true;
 }
-function crewTag(q,slot,rescue=false){
- const current=crewLead(q),a=q.heroes[slot];
+function crewTag(q,slot,rescue=false,handoff=false){
+ const current=crewLead(q),a=(handoff?q.reserve:q.heroes)[slot];
  if(!a||a===current||a.hp<=0)return false;
  if(current.action?.key==='draw'){
     if(!rescue&&current.action.age>=26)crewReleaseDraw(q,current);
@@ -96,6 +102,11 @@ function crewTag(q,slot,rescue=false){
  if(!live)current.action=null;
  current.stay=rescue?12:live?Math.max(22,crewFormOf(current).total-act.age+17):19;
  if(!live){current.vx=current.vz=0;}
+ if(handoff){
+    crewFlipHand(q,slot);
+    q.stats.handoffs++;
+    if(q.book&&(q.port||q.carbon))q.book.hand=q.hand;
+ }
  q.front=slot;
  for(const k of ['x','y','z','yaw','vx','vy','vz','ground','swim','wet','glide','airDodge','flight','sail','airCuts','stride','deck'])
     a[k]=current[k];
@@ -112,13 +123,14 @@ function crewTag(q,slot,rescue=false){
  if(!rescue&&target&&!a.glide&&!a.swim){
     crewBegin(q,a,'tag',{force:timed?1.54:1,perfect:timed});
     if(timed){
+       if(handoff)a.action.duet={from:crewRole(current),spent:false};
        q.stats.links++;
        crewPower(q,11);crewFreeze(q,2,29,.49);
-       crewEnergy(a,11);crewEnergy(current,7);
+       crewEnergy(a,11);if(!handoff)crewEnergy(current,7);
     }
  }
  if(!rescue)q.stats.switches++;
- crewEvent(q,'tag',a,{from:current.slot,slot,timed:!!timed,rescue});
+ crewEvent(q,'tag',a,{from:current.slot,fromRole:crewRole(current),slot,timed:!!timed,rescue,handoff});
  return true;
 }
 function crewReleaseDraw(q,a){
@@ -128,12 +140,12 @@ function crewReleaseDraw(q,a){
 }
 function crewBasic(q,a){
  const chain=q.t<=a.until?a.chain:0;
- const n=a.slot;
+ const n=crewRole(a);
  if(a.ground){
     crewBegin(q,a,CREW_NAMES[chain]);
     a.chain=(chain+1)%CREW_CHAIN[n];
     a.until=q.t+crewFormOf(a).open+64;
- }else if(!a.swim&&a.airCuts<(a.slot===1?(a.arm===1?5:3):1)){
+ }else if(!a.swim&&a.airCuts<(n===1?(a.arm===1?5:3):n===5?5:n===6?2:1)){
     crewBegin(q,a,'air');
  }
 }
@@ -158,6 +170,8 @@ function crewOrders(q){
  const slot=crewReadyTag(q);
  if(slot>=0){
     crewTag(q,slot);a=crewLead(q);
+ }else if(q.queue.some(v=>v.key===k.handoff)&&crewHandoff(q)){
+    crewConsume(q,k.handoff);a=crewLead(q);
  }
  if(a.stun>0)return;
  if(q.field.arts&&crewTravelOrders(q,a))return;
@@ -171,20 +185,20 @@ function crewOrders(q){
  }
  if(!busy||drawing){
     if(!a.swim&&q.sealWait&&crewConsume(q,k.chorus)){
-       crewDeny(q,a.slot,'Four Signatures  ·  '+(q.sealWait/120).toFixed(1)+' s');
+       crewDeny(q,a.slot,crewTeamName(q)+'  ·  '+(q.sealWait/120).toFixed(1)+' s');
     }else if(!a.swim&&crewConsume(q,k.chorus)){
        if(q.signs===CREW_ALL&&q.team>=100){crewBegin(q,a,'chorus');return;}
        crewDeny(q,a.slot,q.signs!==CREW_ALL?'Land a coloured hit with each fighter':'Mix two colours to fill the seal');
     }
     if(!a.swim&&a.burstWait&&crewConsume(q,k.burst)){
-       crewDeny(q,a.slot,CREW_CAST[a.slot].burst+'  ·  '+(a.burstWait/120).toFixed(1)+' s');
+       crewDeny(q,a.slot,crewBio(a).burst+'  ·  '+(a.burstWait/120).toFixed(1)+' s');
     }else if(!a.swim&&crewConsume(q,k.burst)){
        if(a.energy>=100){crewBegin(q,a,'burst');return;}
        crewDeny(q,a.slot,'Strike and dodge to charge your burst');
     }
     if(!a.swim&&crewConsume(q,k.skill)){
        if(!a.skill||a.reprise>0){a.aim=false;crewBegin(q,a,'skill');return;}
-       crewDeny(q,a.slot,CREW_CAST[a.slot].skill+'  ·  '+(a.skill/120).toFixed(1)+' s');
+       crewDeny(q,a.slot,crewBio(a).skill+'  ·  '+(a.skill/120).toFixed(1)+' s');
     }
  }
  if(drawing){
@@ -203,7 +217,7 @@ function crewOrders(q){
 function crewTrackAttack(q,a){
  const u=a.action,m=crewFormOf(a);
  if(!u)return;
- u.age++;
+ if(!u.diving||u.drilled||u.age<38)u.age++;
  const o=crewFind(q,u.target),draw=u.key==='draw';
  if(draw){
     const target=o||crewTarget(q,a,'draw');
@@ -217,7 +231,7 @@ function crewTrackAttack(q,a){
     const yaw=crewYaw(a,o);
     crewFace(a,yaw,.29);u.heading=a.yaw;
  }
- if(a.slot===2&&u.key==='heavy'&&o&&u.age>=15&&u.age<=34){
+ if(crewRole(a)===2&&u.key==='heavy'&&o&&u.age>=15&&u.age<=34){
     const yaw=crewYaw(a,o);
     // Complete the crossing with a turn on the leading foot. Blend
     // against the original heading without a discontinuity at ±pi.
@@ -225,8 +239,8 @@ function crewTrackAttack(q,a){
     const turn=Math.cos(yaw-u.heading)<0?angle:angDiff(yaw,u.heading);
     crewFace(a,u.heading+turn*ss(15,31,u.age));
  }
- if(a.slot===1&&u.key==='air'&&a.arm===1&&u.age<17)a.vy=Math.max(0,a.vy);
- if(m.drop&&u.age===m.drop&&!a.ground)a.vy=-19.25;
+ if(crewRole(a)===1&&u.key==='air'&&a.arm===1&&u.age<17)a.vy=Math.max(0,a.vy);
+ if(m.drop&&u.age===m.drop&&!a.ground)a.vy=crewRole(a)===5?-28.17:-19.25;
  if(m.cinema&&u.age<=m.cinema)a.vy=0;
  const base=m.strikes[0]?.at||0;
  const t=u.key==='dodge'?1-(1-sat(u.age/39))**2.65:
@@ -234,10 +248,13 @@ function crewTrackAttack(q,a){
  crewDisplace(q,a,u.dx*(t-u.travel),u.dz*(t-u.travel));u.travel=t;
 }
 function crewHeroStep(q,a){
- const active=q.front===a.slot,c=q.controls;
+ const active=crewLead(q)===a,c=q.controls;
  const u=a.action,m=crewFormOf(a),busy=crewBusy(a),drawing=u?.key==='draw';
  if(!active&&!a.stay){a.fade=0;return;}
- if(!active){a.stay--;a.fade=sat(a.stay/19);}
+ if(!active){
+    a.stay=u?.diving&&!u.drilled?Math.max(a.stay-1,m.total-u.age+17):a.stay-1;
+    a.fade=sat(a.stay/19);
+ }
  else a.fade=1;
  if(a.hp<=0)return;
  if(a.travel){
@@ -251,7 +268,7 @@ function crewHeroStep(q,a){
  crewTrackAttack(q,a);
  const manual=active&&!a.stun&&(drawing||!busy||u?.key==='air'&&a.slot===1);
  let dx=manual?c.dx:0,dz=manual?c.dz:0;
- const data=CREW_CAST[a.slot];
+ const data=crewBio(a);
  let speed=data.run*(a.swim?.68:drawing?.43:1);
  if(a.ground){a.leap=12;a.flight=0;}
  else {if(a.leap)a.leap--;a.flight++;}
@@ -279,7 +296,8 @@ function crewHeroStep(q,a){
  crewMomentum(q,a,a.glide?0:!a.ground&&m?.cinema&&u.age<m.cinema?0:24.9);
  if(!before&&a.ground&&u&&m.drop&&!u.landed){
     u.landed=u.age;
-    crewCastMove(q,a,{kind:'land',power:a.slot===3?188:117,guard:a.slot===3?52:24,element:1});
+    if(crewRole(a)===5)u.plunge=true;
+    else crewCastMove(q,a,{kind:'land',power:a.slot===3?188:117,guard:a.slot===3?52:24,element:1});
  }
  a.sail=a.glide&&a.hp>0?Math.min(25,a.sail+1):Math.max(0,a.sail-3);
  if(a.ground)a.stride+=Math.hypot(a.vx,a.vz)*.017;
@@ -287,6 +305,9 @@ function crewHeroStep(q,a){
 function crewFinishForm(q,a){
  const state=a.action;if(!state||a.hp<=0||!a.fade)return;
  const form=crewFormOf(a);
+ // Leave the floor after contact projection, so the landing solve
+ // cannot erase the upward speed of a loaded Tailwind dive.
+ if(state.plunge){state.plunge=false;crewCastMove(q,a,{kind:'plunge',element:1});}
  for(let i=0;i<form.strikes.length;i++){
     const e=form.strikes[i];
     if(state.age<e.at||state.age>e.end)continue;
@@ -295,6 +316,6 @@ function crewFinishForm(q,a){
  }
  if(state.age>=form.total){
     a.action=null;a.aim=false;
-    if(a.slot!==q.front)a.stay=Math.min(18,a.stay);
+    if(a!==crewLead(q))a.stay=Math.min(18,a.stay);
  }
 }

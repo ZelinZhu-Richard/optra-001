@@ -62,7 +62,8 @@ function crewPassThreads(fx,q,r){
 function crewTravelRope(fx,q,v,a,t){
  const r=v.heroes[3];
  if(!r||t.age<2)return;
- const hand=crewHandPoint(a,r,'hand1'),end=crewHandPoint(a,r,'weapon1',0,-.586,0);
+ const gong=crewRole(a)===7;
+ const hand=crewHandPoint(a,r,gong?'hand-1':'hand1'),end=crewHandPoint(a,r,gong?'weapon-1':'weapon1',0,gong?.061:-.586,0);
  const dist=end.distanceTo(hand),n=Math.ceil(dist/(v.level?.342:.491));
  let prev=hand;
  const k=ss(0,9,t.age)*ss(t.max,t.max-6,t.age);
@@ -76,7 +77,7 @@ function crewTravelRope(fx,q,v,a,t){
     if(i%4===0&&k>.1)fx.add.card(next,.119,.119,0xffe64b,k*.737,2);
     prev=next;
  }
- const head=crewHandPoint(a,r,'weapon1',0,1.712);
+ const head=crewHandPoint(a,r,gong?'weapon-1':'weapon1',0,gong?.451:1.712);
  const blink=Math.pow(Math.sin(t.age*.272),4);
  fx.add.card(head,.582,.77,0xff9c22,.781,2);
  fx.add.card(head,.447+blink,.437+blink,crewFoil,.821,5,fx.time*1.8);
@@ -117,7 +118,7 @@ function crewVoyageInk(fx,q,v){
     }
  }
  if(t?.kind===0){
-    const p=crewHandPoint(a,v.heroes[0],'weapon1',0,1.174,0);
+    const p=crewHandPoint(a,v.heroes[0],'weapon1',0,crewRole(a)===4?.493:1.174,0);
     fx.add.card(p,.789,.947,0xff5717,.717,2);
     fx.add.card(p,.363,.771,crewFoil,.713,5,-.277);
  }

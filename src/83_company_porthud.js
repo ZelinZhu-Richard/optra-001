@@ -60,7 +60,7 @@ function crewCourseMark(d,q,u,target){
 function crewWritHUD(q,u,o,pos){
  const {w,c,x,scale:s}=u,writ=o.writ;
  if(!writ)return;
- const i=writ.slot,cast=CREW_CAST[i],key=padUI?['↑','→','↓','←'][i]:touchUI?'':i+1;
+ const i=writ.slot,cast=crewBio(q.heroes[i]),key=padUI?['↑','→','↓','←'][i]:touchUI?'':i+1;
  const ally=q.heroes[i].hp>0;
  const step=ally&&writ.step===0;
  const tip=step?i===q.front?'Use '+cast.element+' now':(key?key+'  ·  ':'')+'Switch to '+cast.name:'Dodge the volley';

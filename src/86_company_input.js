@@ -2,7 +2,7 @@
    release independently so lifting one finger never drops another. */
 const crewKeys=Object.freeze({
  KeyJ:'cut',KeyK:'heavy',KeyE:'skill',KeyQ:'burst',KeyR:'chorus',
- ShiftLeft:'evade',ShiftRight:'evade',Space:'jump',Tab:'lock',KeyX:'aim',KeyF:'use',KeyC:'ride',KeyV:'copy',
+ ShiftLeft:'evade',ShiftRight:'evade',Space:'jump',Tab:'lock',KeyX:'aim',KeyF:'use',KeyC:'ride',KeyV:'copy',KeyZ:'handoff',
  Digit1:'tuck',Digit2:'sen',Digit3:'miri',Digit4:'orris',
  Numpad1:'tuck',Numpad2:'sen',Numpad3:'miri',Numpad4:'orris',
  BracketLeft:'prev',BracketRight:'next'
@@ -78,7 +78,8 @@ function crewKeyDown(e){
     if(key==='ArrowLeft'||key==='ArrowRight'){
        d.roll+=key==='ArrowLeft'?-.174:.174;e.preventDefault();
     }
-    if(CREW_TAGS.includes(CREW_KEY[crewKeys[key]])&&!e.repeat)crewCommand('hero-'+CREW_TAGS.indexOf(CREW_KEY[crewKeys[key]]));
+    if(key==='KeyZ'&&!e.repeat)crewCommand('hero-'+(d.card^4));
+    if(CREW_TAGS.includes(CREW_KEY[crewKeys[key]])&&!e.repeat)crewCommand('hero-'+(CREW_TAGS.indexOf(CREW_KEY[crewKeys[key]])+(d.card&4)));
     return;
  }
  if(d.part!=='play')return;
@@ -104,7 +105,9 @@ function crewPadFrame(f,dt,first){
  if(!d||d.part!=='play')return;
  if(f.tap&PAD.menu){crewRest(d);return;}
  if(f.tap&PAD.view){crewCommand(d.q?.port||d.q?.carbon?'atlas':'guide');return;}
- const taps=crewPadMask(f.tap);
+ let taps=crewPadMask(f.tap);
+ const active=CREW_TAGS[d.q.front];
+ if(taps&active)taps=(taps&~active)|CREW_KEY.handoff;
  const shore=d.q?.carbon;
  if(shore&&taps&CREW_KEY.use&&f.held&PAD.lt)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.copy;
  else if((d.q?.port||shore)&&taps&CREW_KEY.use&&!(d.q.port||shore).focus)d.controls.tap|=(taps&~CREW_KEY.use)|CREW_KEY.ride;

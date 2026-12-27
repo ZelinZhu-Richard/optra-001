@@ -49,6 +49,6 @@ function crewTideTick(q){
  crewSkyAt(q.climate,t,q.weather??q.seed%48016);
  if(q.port?.log?.dusk)crewLanternEvening(q.climate,t-q.port.log.dusk);
  crewMoveQuays(f,t);
- for(const h of q.heroes)if(h.fade)crewCarryDeck(q,h);
+ for(const h of q.roster)if(h.fade)crewCarryDeck(q,h);
  for(const o of q.foes)if(!o.asleep&&!o.gone)crewCarryDeck(q,o);
 }

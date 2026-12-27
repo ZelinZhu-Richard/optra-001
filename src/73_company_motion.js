@@ -71,15 +71,15 @@ function crewFieldFoot(r,a,v,d,contact){
 /* The exact anchor selected in the armory leaves the hand. Its ring
    is also the socket that starts the chain. Turn the tip toward the
    mooring in actor space, then recover the grip for the landing. */
-function crewHurlAnchor(r,a,t){
- const j=r.j,weapon=j.weapon1,grip=j.hand1;
+function crewHurlAnchor(r,a,t,gong=false){
+ const j=r.j,weapon=gong?j['weapon-1']:j.weapon1,grip=gong?j['hand-1']:j.hand1;
  const target=crewVec(t.line.end);
  target.y+=t.line.enemy?.673:.389;
  const l=ss(0,t.slack,t.age),back=ss(t.max-13,t.max,t.age);
  const toGrip=target.sub(crewVec(a)).applyAxisAngle(crewV(0,1,0),-a.yaw).sub(grip.position);
  const distance=toGrip.length();
  const dir=distance>.001?toGrip.clone().divideScalar(distance):crewV(0,0,-1);
- const reach=Math.max(.03,l*distance-1.733)*(1-back);
+ const reach=Math.max(.03,l*distance-(gong?.458:1.733))*(1-back);
  weapon.position.addScaledVector(dir,reach);
  weapon.position.y+=Math.sin(Math.PI*l)*1.287;
  const Q=new THREE.Quaternion().setFromUnitVectors(crewV(0,1,0),dir);

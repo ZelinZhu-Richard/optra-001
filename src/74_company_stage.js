@@ -3,7 +3,7 @@
 function crewStage(field,level=2){
  const v=crewStageBase(field,level);
  if(field.key==='bellwater'&&field.stops)crewTownCloth(v);
- v.heroes=[null,null,null,null];v.foes=new Map();v.pool=new Map();
+ v.heroes=[null,null,null,null];v.reserve=[null,null,null,null];v.foes=new Map();v.pool=new Map();
  if(field.key==='court'){
     crewClockFace(v,field.radius);crewCourtRails(v,field.radius);
     crewFarTown(v);crewClockBell(v,-2.771,16.068,-50.621,1.617);
@@ -23,17 +23,32 @@ function crewFoeCache(v,q){
     v.sc.add(r.mesh);v.foes.set(o,r);
  }
 }
+function crewHideParty(v){
+ for(const seats of [v.heroes,v.reserve||[]])for(const r of seats)if(r)r.mesh.visible=false;
+}
+/* These are seats in the scene, not save slots. A reverse shot can
+   borrow the original actor for a story line while both meshes remain
+   bound. Switching back costs no geometry upload. */
+function crewSeat(v,a,arm=a.arm,back=false){
+ const list=back?v.reserve:v.heroes,other=back?v.heroes:v.reserve;
+ const slot=a.slot,role=crewRole(a);
+ let r=list[slot];
+ if(r?.role!==role&&(other[slot]?.role===role||r&&!other[slot])){
+    list[slot]=other[slot];other[slot]=r;r=list[slot];
+ }
+ if(!r||r.role!==role||r.arm!==arm){
+    crewDropRig(r);
+    r=list[slot]=crewRig(role,arm);v.sc.add(r.mesh);
+ }
+ return r;
+}
 function crewShowActors(v,q,options={}){
  const time=q.clock*CREW_DT;v.naming=null;
  if(v.script)v.script.root.visible=false;
- for(const a of q.heroes){
-    const i=a.slot;
-    let r=v.heroes[i];
-    if(!a.fade){if(r)r.mesh.visible=false;continue;}
-    if(!r||r.arm!==a.arm){
-       crewDropRig(r);
-       r=v.heroes[i]=crewRig(i,a.arm);v.sc.add(r.mesh);
-    }
+ crewHideParty(v);
+ for(const a of q.roster){
+    if(!a.fade)continue;
+    const r=crewSeat(v,a,a.arm,a!==q.heroes[a.slot]);
     r.mesh.visible=true;
     crewPose(r,a,time,{floor:q.field.floor,wind:q.climate.windX,relax:options.relax,display:options.display});
  }
@@ -48,6 +63,7 @@ function crewShowActors(v,q,options={}){
 function crewCloseStage(v){
  if(v.sails)for(const r of v.sails)crewDropRig(r);
  for(const r of v.heroes)crewDropRig(r);
+ for(const r of v.reserve)crewDropRig(r);
  for(const g of v.pool.values())for(const r of g)crewDropRig(r);
  for(const r of v.foes.values())crewDropRig(r);
  for(const cleanup of v.live)cleanup();

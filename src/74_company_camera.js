@@ -42,7 +42,9 @@ function crewCutView(v,q,a,lens,aspect,m,u){
  const twist=ss(0,.78,progress),unity=ss(0,7,u.age)*(1-fall);
  const dolly=lerp(2.597,1.781,twist)+ss(.73,1,progress)*1.736;
  const y=a.height*(.739+.021*Math.sin(progress*5));
- const d=dolly*Math.max(1,1.067/aspect)*(k===3?1.244:1);
+ const portrait=ss(1.243,.642,aspect),role=crewRole(a);
+ const extra=role===4?.131:role===5?.196:role===6?.071:0;
+ const d=dolly*Math.max(1,1.067/aspect)*(k===3?1.244:1)*(1+portrait*extra);
  const side=k===1||k===3?-1:1;
  const angle=side*lerp(-.704,.553,twist);
  const eye=crewPoint(a,Math.sin(angle)*d,y+lerp(.21,-.436,twist),Math.cos(angle)*d);
@@ -52,11 +54,16 @@ function crewCutView(v,q,a,lens,aspect,m,u){
     hero.mesh.updateMatrixWorld();
     focus.lerp(hero.j.head.getWorldPosition(crewV()),.523);
  }
- const t=crewPoint(a,side*.243,0,0);focus.x+=t.x-a.x;focus.z+=t.z-a.z;
+ const center=role===5?.246:role===4?-.103:role===6?.132:role===7?-.154:0;
+ const t=crewPoint(a,lerp(side*.243,center,portrait),0,0);focus.x+=t.x-a.x;focus.z+=t.z-a.z;
  const p=crewVec(eye);
  crewViewTrim(q,focus,p);
  if(u.age<m.cinema){
-    if(film){
+    let fov=film?47:38+4*(1-twist);
+    if(u.eight){
+       fov=crewEightMove(a,p,focus,aspect,u.age);
+       if(q.field.clip)crewViewTrim(q,focus,p);
+    }else if(film){
        // Reveal the crew with a single continuing move. They stand
        // half a pace behind the caster and close both wings of a V.
        const reveal=ss(.189,.633,progress),rise=ss(.859,1,progress);
@@ -68,8 +75,8 @@ function crewCutView(v,q,a,lens,aspect,m,u){
        if(q.field.clip)crewViewTrim(q,focus,p);
     }
     camera.position.copy(p);camera.lookAt(focus);
-    camera.rotateZ(side*(film?.071-.127*twist:.121-.21*twist));
-    camera.fov=film?47:38+4*(1-twist);
+    camera.rotateZ(side*(u.eight?.061*(1-ss(21,115,u.age)):film?.071-.127*twist:.121-.21*twist));
+    camera.fov=fov;
     lens.converge=p.distanceTo(focus);
  }
  lens.cut=unity;
@@ -82,8 +89,12 @@ function crewFollow(v,q,dt,aspect,opt={}){
  const crossing=q.threat&&q.foes.find(o=>o.hp>0&&!o.asleep&&!o.gone&&
     (o.boss||o.after==='pounce'||o.after==='soar')&&crewGap(o,a)<(o.boss?14:5.4)&&
     (o.plan?.dash||o.age<131));
- const target=lock||(busy||a.aim?soft:null)||crossing||null;
- const gap=target?crewGap(a,target):0,aim=a.aim&&a.slot===1,small=aspect<1;
+ const recently=q.t-a.lastHit<110;
+ const alongside=(e.shoulder||0)>.2&&soft&&crewGap(a,soft)<3.51&&q.t-a.lastHit<432;
+ const followThrough=(recently||alongside)&&soft&&crewGap(a,soft)<7.48&&
+    Math.cos(angDiff(e.yaw,crewYaw(a,soft)))>.423;
+ const target=lock||(busy||a.aim||followThrough?soft:null)||crossing||null;
+ const gap=target?crewGap(a,target):0,aim=a.aim&&crewRanged(a),small=aspect<1;
  const keeper=(v.blocks||v.coast)&&q.foes.find(o=>o.boss&&!o.gone&&!o.asleep&&o.hp&&o.aware&&crewGap(o,a)<26);
  const plan=keeper?.plan;
  const towering=keeper&&(keeper===target||!target)&&!aim?ss(3.306,5.153,keeper.height)*ss(26,19,crewGap(a,keeper)):0;
@@ -109,6 +120,15 @@ function crewFollow(v,q,dt,aspect,opt={}){
     e.pitch=damp(e.pitch,pitch,aim?4.83:2.06,dt);
  }
  e.yaw=angDiff(e.yaw,0);
+ // Move the lens off the line of a close exchange. Keep the ground
+ // bearing stable for movement and release the shoulder on manual aim.
+ const grapple=target&&!aim&&!dash&&!e.manual&&!opt.still&&!calm?
+    ss(8.6,2.641,gap)*(1+.582*ss(3.144,1.313,gap))*(1-.806*towering):0;
+ const pressed=grapple>.001;
+ const side=pressed&&gap>.6?angDiff(e.yaw,crewYaw(a,target)):0;
+ if(!e.shoulder&&pressed)e.wing=side<-.226?-1:1;
+ e.shoulder=damp(e.shoulder||0,grapple,force?9999:pressed?6.417:4.252,force?1:dt);
+ if(e.shoulder<.001)e.shoulder=0;
  const lead=target?Math.min((lock?.263:.179)*gap,1.873):0;
  const offset=aim?.617:.283+.426*clash;
  const c=Math.cos(e.yaw),s=Math.sin(e.yaw);
@@ -120,8 +140,9 @@ function crewFollow(v,q,dt,aspect,opt={}){
  const framing=Math.max(1,1.011/Math.pow(w,.581));
  const behind=(aim?3.774:6.187+(a.slot===3?.553:0)+Math.max(space,boss?1.592:0)+.124*lead+speed*.326+(a.glide?.76:0));
  e.range=damp(e.range,behind*framing*e.zoom,keeper?3.821:8.41,force?1:dt);
- const p=e.pitch,flat=Math.cos(p)*e.range;
- camera.position.set(e.at.x+s*flat,e.at.y+Math.sin(p)*e.range,e.at.z+c*flat);
+ const p=e.pitch+.129*e.shoulder,flat=Math.cos(p)*e.range;
+ const view=e.yaw+(e.wing||1)*(small?.428:.494)*e.shoulder;
+ camera.position.set(e.at.x+Math.sin(view)*flat,e.at.y+Math.sin(p)*e.range,e.at.z+Math.cos(view)*flat);
  const limit=q.field.key==='court'?.422:crewWaterline(q,camera.position.x,camera.position.z)+.314;
  camera.position.y=Math.max(limit,camera.position.y);
  crewViewTrim(q,e.at,camera.position);
@@ -158,9 +179,9 @@ function crewSightline(v,q,a=crewLead(q)){
     const portrait=v.eye?.cut||0,wide=a.action?.key==='chorus';
     r.aperture.set(center.x/z,center.y/z,z+portrait*.84,a.height*.644+portrait*(wide?7:1.16));
  }
- for(const r of v.heroes){
+ for(const row of [v.heroes,v.reserve||[]])for(const r of row){
     if(!r)continue;
-    if(r.i===q.front)r.aperture.w=0;
+    if(r.role===crewRole(a))r.aperture.w=0;
     else r.aperture.set(center.x/z,center.y/z,z,.836);
  }
 }

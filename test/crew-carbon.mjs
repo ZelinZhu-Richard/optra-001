@@ -164,7 +164,7 @@ test('Four recovered colours summon Rusk, six and the island letters open a fina
 function partyInput(q,i){
 const a=h(q),c=q.carbon,o=q.foes.filter(o=>o.hp&&!o.gone&&Math.abs(a.y-o.y)<11.5).sort((k,r)=>C.crewGap(k,a)-C.crewGap(r,a))[0];
 if(!o)return {};
-const forward=C.crewGap(a,o)>((a.slot===1?8.4:2.01)+o.r);
+const forward=C.crewGap(a,o)>((C.crewRanged(a)?8.4:2.01)+o.r);
 const due=c.trace.enemy?.strikes?.some(k=>k.at>q.t&&k.at-q.t<10&&C.crewGap(a,k)<k.r+.2);
 const dodge=due||o.plan&&o.plan.wind>o.plan.age&&o.plan.wind-o.plan.age<10&&C.crewGate(o.plan,a,0);
 let tap=(i%41===0&&c.ink>=100&&c.trace.blows.length?K.copy:0);
@@ -175,8 +175,8 @@ else if(i%260===220)tap|=K.next;
 else if(i%55===0&&a.skill<=0)tap|=K.skill;
 return {y:forward?1:0,yaw:C.crewYaw(a,o),tap,held:K.cut};
 }
-test('Complete all fourteen camps with ordinary inputs, reload, and revisit the beach',()=>{
- const log=W.readCarbonLedger({visited:true}),book=C.crewReadRecord();
+for(const hand of [0,15])test('Complete all fourteen camps, reload, and revisit the beach with '+(hand?'the partners':'the original crew'),()=>{
+ const log=W.readCarbonLedger({visited:true}),book=C.crewReadRecord({hand});
  for(let i=0;i<14;i++){
     const [,x,z]=C.CREW_CARBON[i];
     const q=C.crewCarbonBegin(paper,book,log,{x,z:z+10,y:paper.bed(x,z+10),yaw:0},{quiet:true});
@@ -194,4 +194,54 @@ test('Complete all fourteen camps with ordinary inputs, reload, and revisit the 
  assert.deepEqual(q.foes,[]);
  assert.equal(q.carbon.ledger.won,16383);
  assert.equal(q.carbon.ledger.time,log.time);
+});
+
+test('all sixteen formations and their borrowed-side choices cross the ferry and survive a reload',()=>{
+ for(let mask=0;mask<16;mask++){
+    const book=C.crewReadRecord({hand:mask,otherArms:[1,0,1,1],front:mask%4});
+    const q=C.crewPortBegin(book);
+    const i=q.front,a=h(q);
+    assert.equal(a.role,C.crewActorRole(mask,i));
+    q.port.dialog=null;
+    step(q,{tap:K.handoff});
+    assert.equal(h(q).role,a.role^4);
+    const first=C.crewPortSave(q);
+    const clean=C.crewReadRecord(JSON.parse(JSON.stringify(book)));
+    const copy=C.crewPortBegin(clean);
+    assert.equal(copy.hand,mask^1<<i);assert.equal(h(copy).role,h(q).role);
+    assert.equal(first.lead,i);
+    assert.deepEqual(copy.roster.map(u=>u.arm),[0,0,0,0,1,0,1,1]);
+    const ledger=W.readCarbonLedger({visited:false});
+    const coast=C.crewCarbonBegin(paper,clean,ledger,{x:0,z:187,yaw:0},{quiet:true});
+    assert.equal(h(coast).role,h(q).role);
+    step(coast,{tap:K.handoff});
+    assert.equal(h(coast).role,a.role);
+    C.crewCarbonSave(coast);
+    const wake=C.crewCarbonBegin(paper,C.crewReadRecord(clean),W.readCarbonLedger(ledger),{x:0,z:187,yaw:0},{quiet:true});
+    assert.equal(wake.hand,mask);
+    assert.equal(h(wake).role,a.role);
+    assert.deepEqual(wake.roster.map(u=>u.arm),copy.roster.map(u=>u.arm));
+ }
+});
+
+test('Bellwater and Mount Quire remember separate pairs on the seal and never restore spent marks',()=>{
+ const book=C.crewReadRecord({port:{visited:true,duetMask:6}});
+ const q=C.crewPortBegin(book);
+ assert.equal(q.duetMask,6);assert.ok(C.crewEightReady(q));
+ const ledger=W.readCarbonLedger({visited:true,duetMask:9});
+ const pos={x:0,z:187,yaw:0};
+ const island=C.crewCarbonBegin(paper,book,ledger,pos,{quiet:true});
+ assert.equal(island.duetMask,9);
+ island.team=100;island.signs=15;
+ step(island,{tap:K.chorus});
+ assert.equal(island.stats.eightfold,1);
+ C.crewCarbonSave(island);C.crewPortSave(q);
+ const clean=C.crewReadRecord(book);
+ const port=C.crewPortBegin(clean),copy=C.crewCarbonBegin(paper,clean,W.readCarbonLedger(ledger),pos,{quiet:true});
+ assert.equal(copy.duetMask,0);
+ assert.equal(port.duetMask,6);
+ port.port.dialog=null;port.team=100;port.signs=15;
+ step(port,{tap:K.chorus});
+ C.crewPortSave(port);
+ assert.equal(C.crewReadRecord(clean).port.duetMask,0);
 });

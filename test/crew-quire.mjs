@@ -4,12 +4,13 @@ import {boot} from './core.mjs';
 import {crewBoot} from './crew-core.mjs';
 const c=crewBoot(),k=c.CREW_KEY,w=boot(undefined,c),paper=w.quirePaper();
 function start(x,z,i=0,y=paper.bed(x,z)){
- return c.crewNew({field:c.crewQuire(paper),pos:{x,y,z,yaw:0},front:i,stage:'field'});
+ return c.crewNew({field:c.crewQuire(paper),pos:{x,y,z,yaw:0},front:i%4,hand:i>=4?15:0,stage:'field'});
 }
 const lead=c.crewLead,step=c.crewSeriesStep;
-test('all four couriers can vault the five actual folds of Mount Quire using movement and a held jump',()=>{
- for(let i=0;i<4;i++){
+test('all eight couriers can vault the five actual folds of Mount Quire using movement and a held jump',()=>{
+ for(let i=0;i<8;i++){
     const q=start(0,64,i),a=lead(q);
+    assert.equal(a.role,i);
     while(a.y<117.9&&q.t<4370){
        const old=a.y;
        step(q,{held:k.jump,y:1,yaw:0});

@@ -255,6 +255,7 @@ function crewPoseGear(r,a,v){
     sword.position.copy(hand.position);sword.quaternion.copy(hand.quaternion);
     sword.scale.setScalar(a.climb||a.travel?.kind===3||a.travel?.kind===1||a.swim||a.glide&&!crewWingShot(a)||a.hp<=0||v.relax?.00001:1);
  }
+ if(crewPartner(r))return crewOtherGear(r,a,v);
  if(i===1)crewBowTension(r);
  if(i===3&&a.travel?.kind===3)crewHurlAnchor(r,a,a.travel);
 }

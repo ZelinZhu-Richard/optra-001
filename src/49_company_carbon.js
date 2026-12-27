@@ -23,7 +23,7 @@ const CREW_COLOURS=[
  ['Drop',0x59caff,'A successful Overprint heals the party for 16% of maximum health.'],
  ['Wing',0xcd9cff,'Firing Overprint restores your stamina and readies your travel skill.'],
  ['Sun',0xffda54,'Your prints break through front guards and deal double guard damage.'],
- ['Moon',0xff739a,'Turning a hostile print gives all four couriers 40 burst energy.']
+ ['Moon',0xff739a,'Turning a hostile print gives the whole party 40 burst energy.']
 ];
 const CREW_LEADER=13,CREW_QUILL=14;
 const crewCarbonSeals=p=>crewCountBits(p.won&126);

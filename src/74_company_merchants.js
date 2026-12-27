@@ -21,7 +21,7 @@ function crewTraders(v,q){
  }
 }
 function crewTradeScene(v,q,t,k){
- for(const r of v.heroes)if(r)r.mesh.visible=false;
+ crewHideParty(v);
  const r=v.trade[q.port.counter],s=r.stall;
  const eye=crewPoint(s,.526-k*.967,2.39-.349*k,-5.314+.517*k);
  const at=crewPoint(s,0,1.816,-1.233);

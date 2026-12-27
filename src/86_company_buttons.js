@@ -1,6 +1,6 @@
 function crewSelectHero(d,i){
  d.card=i;d.roll=0;
- d.chosen=(d.trial?d.trialArms:d.book.arms)[i];
+ d.chosen=d.trial?d.trialArms[i]:crewRoleArm(d.book,i);
 }
 function crewCommand(action){
  const d=companyDesk;
@@ -17,7 +17,7 @@ function crewCommand(action){
     case 'retry':crewEnterFight(d,d.q.playlist.type,d.q.playlist.id,true);return;
     case 'daily':case 'endless':crewEnterFight(d,word,0);return;
     case 'party':case 'borrow':
-       d.moves=false;d.trial=word==='borrow';crewSelectHero(d,d.trial?n:b.front);
+       d.moves=false;d.trial=word==='borrow';crewSelectHero(d,d.trial?n:crewActorRole(b.hand,b.front));
        crewChange(d,'wardrobe');return;
     case 'turn':d.roll+=Math.PI/3;return;
     case 'hero':crewSelectHero(d,n);refresh();return;
@@ -26,20 +26,27 @@ function crewCommand(action){
     case 'wear':
        if(d.trial)d.trialArms[d.card]=d.chosen;
        else if(crewArmOwned(b,d.card,d.chosen)){
-          b.arms[d.card]=d.chosen;d.trialArms[d.card]=d.chosen;
+          crewHandArms(b,d.card)[d.card%4]=d.chosen;d.trialArms[d.card]=d.chosen;
           if(d.q?.port||d.q?.carbon){crewRefit(d.q,d.card,d.chosen);d.dirty=true;}
           crewStore(d);
        }else return;
-       refresh('arm-'+d.chosen);crewChime('wear',d.card);return;
+       refresh('arm-'+d.chosen);crewChime('wear',d.card%4);return;
     case 'claim':{
        const prize=d.q?.recorded?.prize;
        if(!prize)return;
-       const [i,k]=prize;
-       b.arms[i]=k;d.trialArms[i]=k;
-       crewStore(d);refresh('');crewChime('wear',i);return;
+       const item=crewArmGifts(...prize)[n||0];
+       if(!item||!crewArmOwned(b,...item))return;
+       const [i,k]=item;
+       crewHandArms(b,i)[i%4]=d.trialArms[i]=k;
+       crewStore(d);refresh('claim-'+(n?0:1));crewChime('wear',i%4);return;
     }
-    case 'lead':
-       b.front=d.card;crewStore(d);refresh('hero-'+d.card);return;
+    case 'lead':{
+       const i=d.card%4,hand=d.trial?d.trialHand:b.hand;
+       const formation=d.card>=4?hand|1<<i:hand&~(1<<i);
+       if(d.trial){d.trialHand=formation;d.trialFront=i;}
+       else {d.trialFront=b.front=i;d.trialHand=b.hand=formation;crewStore(d);}
+       refresh('hero-'+d.card);return;
+    }
     case 'select':d.page=n;refresh();return;
     case 'page':case 'lab':crewEnterFight(d,word,n);return;
     case 'pages':case 'practice':

@@ -148,7 +148,9 @@ function crewFilmLayer(v){
     const farFocus=settings.focus??e.converge??7;
     u.lens.value.set(farFocus,settings.blur??(.394+.873*burst),.5,bloom);
     u.clipPlane.value.set(camera.near,camera.far);
-    u.flare.value.set(calm?0:q.jolt,burst,settings.fade||0,settings.flash||0);
+    const action=crewLead(q).action;
+    const group=action?.eight?ss(76,124,action.age)*ss(224,182,action.age):0;
+    u.flare.value.set(calm?0:q.jolt,burst*(1-.94*group),settings.fade||0,settings.flash||0);
     u.sun.value.set(proj.x*.5+.5,proj.y*.5+.5,ss(.597,.964,see),(1-v.sky.storm.value)*(1-v.sky.night.value*.66));
     u.pigment.value.set(CREW_CAST[q.front].color);
     taps(main,small,1.074,1);

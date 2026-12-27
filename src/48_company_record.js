@@ -12,6 +12,7 @@ function crewReadRecord(raw={}){
  const bestRows=x=>crewArray(x,3,crewEntry);
  const pages=crewArray(raw?.pages,CREW_PAGE.length,bestRows);
  const book={edition:1,port:crewPortRead(raw?.port),pages,practice:crewArray(raw?.practice,CREW_LABS.length,n=>crewNat(n,7)),front:crewNat(raw?.front,3),arms:[0,0,0,0],
+    hand:crewNat(raw?.hand,15),otherArms:[0,0,0,0],
     level:raw?.level===0?0:raw?.level===2?2:1,
     endless:crewArray(raw?.endless,3,x=>crewNat(x)),daily:[],seen:crewNat(raw?.seen,255),
     cues:raw?.cues!==false,cinema:raw?.cinema!==false,numbers:raw?.numbers!==false,
@@ -26,6 +27,9 @@ function crewReadRecord(raw={}){
  book.arms=crewArray(raw?.arms,4,(value,i)=>{
     const k=crewNat(value,3);return crewArmOwned(book,i,k)?k:0;
  });
+ book.otherArms=crewArray(raw?.otherArms,4,(value,i)=>{
+    const k=crewNat(value,3);return crewArmOwned(book,i+4,k)?k:0;
+ });
  return book;
 }
 function crewSeals(book,i){
@@ -36,18 +40,27 @@ function crewReachPage(book){
  while(i<CREW_PAGE.length&&crewSeals(book,i)&1)i++;
  return i;
 }
+// A first court weapon comes with its partner's third pattern. The
+// district's final delivery returns both heirlooms together.
+function crewArmGifts(i,arm){
+ const gifts=[[i,arm]];
+ if(arm===1||arm===3)gifts.push([i+4,arm===1?2:3]);
+ return gifts;
+}
 function crewArmPage(i,arm){
+ if(i>=4)return arm===2?crewArmPage(i-4,1):-1;
  return CREW_PAGE.findIndex(x=>x.prize[0]===i&&x.prize[1]===arm);
 }
 function crewArmOwned(book,i,arm){
- if(!arm)return true;
- if(arm===3)return crewBit(book.port?.sent||0,i);
+ if(!Number.isInteger(i)||i<0||i>7||!Number.isInteger(arm)||arm<0||arm>3)return false;
+ if(!arm||i>=4&&arm===1)return true;
+ if(arm===3)return crewBit(book.port?.sent||0,i%4);
  const n=crewArmPage(i,arm);
  return n!==-1&&!!(crewSeals(book,n)&1);
 }
-function crewArmCount(book){
+function crewArmCount(book,includePartners=false){
  let n=0;
- for(let i=0;i<4;i++)for(let j=0;j<4;j++)if(crewArmOwned(book,i,j))n++;
+ for(let i=0;i<(includePartners?8:4);i++)for(let j=0;j<4;j++)if(crewArmOwned(book,i,j))n++;
  return n;
 }
 function crewFlagCount(book){

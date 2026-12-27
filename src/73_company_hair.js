@@ -166,7 +166,7 @@ function crewHeaddress(g,i){
  });
 }
 function crewFacePose(r,time,effort=0,talk=0){
- const j=r.j,i=r.i,relax=Math.sin(time*2.31+i),b=time%(3.61+i*.244);
+ const j=r.j,i=r.role??r.i,relax=Math.sin(time*2.31+i),b=time%(3.61+i*.244);
  const blink=ss(.096,.019,Math.abs(b-2.23)),alert=effort*.59;
  for(const d of [-1,1]){
     const eye=j['eye'+d],brow=j['brow'+d];

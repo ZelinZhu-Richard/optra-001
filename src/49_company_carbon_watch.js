@@ -8,7 +8,7 @@ function crewCarbonBegin(paper,book,p,pos,options={}){
     seen:{kills:0,parries:0,perfect:0,links:0,chorus:0,react:Array(6).fill(0),bursts:Array(4).fill(0)},
     notices:[],dialog:null,boss:null,focus:null,anchor:options.anchor||null,ward:-1,
     serial:0,ink:p.charge,trace:crewTraceDesk(),shots:[],copyAt:0,warning:0};
- q.team=p.team;q.signs=p.signs;
+ q.team=p.team;q.signs=p.signs;q.duetMask=p.duetMask||0;
  for(const a of q.heroes)a.energy=fresh?42:p.slots[a.slot];
  p.visited=p.active=true;p.lead=q.front;
  f.before=crewCarbonBefore;
@@ -24,7 +24,7 @@ function crewCarbonSave(q,active=true){
  if(!q?.carbon)return;
  const c=q.carbon,p=c.ledger;
  p.lead=q.front;p.active=active;
- p.team=Math.floor(q.team);p.signs=q.signs;p.charge=Math.floor(c.ink);
+ p.team=Math.floor(q.team);p.signs=q.signs;p.duetMask=q.duetMask;p.charge=Math.floor(c.ink);
  for(const a of q.heroes)p.slots[a.slot]=Math.floor(a.energy);
  crewRecordExpedition(q,c,p);
  c.save=false;

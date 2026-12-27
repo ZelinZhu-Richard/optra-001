@@ -135,7 +135,7 @@ function crewCarbonCommand(d,word,n){
     case 'reequip':
        if(d.part==='rest'&&!c.threat){
           d.trial=false;d.moves=false;d.returnCity=true;
-          crewSelectHero(d,q.front);crewChange(d,'wardrobe');
+          crewSelectHero(d,crewRole(crewLead(q)));crewChange(d,'wardrobe');
        }
        return true;
     case 'chart':d.travelTab=n;crewChange(d,'atlas','chart-'+n);return true;

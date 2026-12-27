@@ -8,6 +8,14 @@ A still from the engine holds the place of the live scene during startup. The fi
 * [Surface sizing](src/88_quality.js) compares physical pixels, scale and logical size before changing the drawing buffer. Updating all three together avoids clearing and reallocating an intermediate surface on each resize.
 * [Portraits](src/74_company_portraits.js) use the same rigs as the battles. The renderer lays out four views in a single strip and reads it back once. The packer reverses the row order for each individual print. [The finished strip](src/art/crew.webp) ships inside the CSS. Opening the party uses a crop of the strip without pausing for a graphics readback.
 
+## Two hands on one signature
+
+An input selects one of four elements. The fighter behind it can change without changing the element. [The roster](src/46_company_duet.js) gives each of the eight bodies a permanent identity. A late arrow, a star and a copied attack can all arrive after their owner leaves. The hit still belongs to the courier and weapon that started the move. The two partners share a health pool and burst charge. Their skill clocks, poses and personal resources stay separate.
+
+A handoff inside a hit window puts a one-use promise on the incoming action. [The contact handler](src/47_company_duets.js) consumes it on the first valid hit. A miss earns nothing. The extra area effect is passive so it cannot trigger another duet. A bit per element remembers which pairs contributed. Two different bits plus a full team attack unlock Eightfold. Repeated switches between the same two people keep Four Signatures available.
+
+[The group shot](src/74_company_eightfold.js) borrows all eight articulated performers and seats the lead first. The camera and platforms are calculated for the current screen. The company fans out along one arc on a wide display and climbs rows of envelopes on a phone. At the cut back to play the bodies return to their simulation poses. The four echoes strike 13, 35, 61 and 89 simulation ticks after the main hit. A moving target can escape the later waves.
+
 ## Three seconds of ink
 
 The Carbon Fleet lives in the island scene. [Mount Quire](src/52_quireside.js) supplies triangles, overhead clearance, water levels, rain, wind and updrafts to [the party](src/49_company_quire.js). The walking route still records the position of the active pair of boots. The scene attaches one removable group for the couriers and ships. Going solo disposes that group while the terrain, grass, fires and villagers stay in place.

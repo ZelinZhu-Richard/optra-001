@@ -10,13 +10,16 @@ function crewShot(q,a,target,hit,opts){
  const y=target.y+(target.height||0)*.51+clamp((target.vy||0)*assist,-.56,.56)-p.y;
  const yaw=Math.atan2(-x,-z)+(opts.offset||0)+side*.11;
  const pitch=Math.atan2(y,Math.max(.067,Math.hypot(x,z)))+side*.031;
+ // A tag can land after the caster has moved on. Every feather in
+ // the same volley shares one chance, including after pierce.
+ if(!foe&&hit.key==='tag'&&!hit.passive)hit={...hit,duet:a.action?.duet||null};
  const b={...p,ox:p.x,oy:p.y,oz:p.z,yaw,pitch,id:++q.next,age:0,born:q.t,
-    kind:hit.kind,foe,owner:a.id,slot:foe?-1:a.slot,target:target.id||0,r:opts.r,
+    kind:hit.kind,foe,owner:a.id,ownerRole:foe?-1:crewRole(a),slot:foe?-1:a.slot,target:target.id||0,r:opts.r,
     life:opts.life||340,speed:opts.speed,steer:opts.steer||0,pierce:opts.pierce||1,
     hit,crossed:new Set(),side,dead:false};
  q.shots.push(b);
  if(!foe)q.stats.shots++;
- crewEvent(q,'shot',b,{slot:b.slot,dir:yaw,shot:b.id,foe,kind:hit.kind});
+ crewEvent(q,'shot',b,{slot:b.slot,role:b.ownerRole,dir:yaw,shot:b.id,foe,kind:hit.kind});
  return b;
 }
 function crewBoltWall(q,b){
@@ -68,12 +71,12 @@ function crewFlight(q,b){
  }
  if(!hits.length)return;
  if(hits.length>1)hits.sort((l,r)=>(l.x-r.x)*(b.x-b.ox)+(l.z-r.z)*(b.z-b.oz));
- const owner=q.heroes[b.slot];
+ const owner=crewOwner(q,b);
  for(const e of hits){
     b.crossed.add(e.id);
     const hit=crewDeal(q,owner,e,{...b.hit,yaw:b.yaw,contact:{x:b.x,y:b.y,z:b.z},push:b.hit.kind==='pierce'?6:2.2});
     if(hit){
-       if(owner.slot===1)q.stats.ranged++;
+       if(crewRanged(owner))q.stats.ranged++;
        owner.lastHit=q.t;
        if(owner.action&&owner.action.born<=b.born)owner.action.hits++;
        q.assist=Math.max(q.assist,34);

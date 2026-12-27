@@ -10,7 +10,7 @@ function crewFX(v,q){
     paint.end();add.end();return fx;
  }
  if(v.folk)crewCivilShade(fx,v);
- for(const a of q.heroes)crewFootInk(fx,q,a);
+ for(const a of q.roster)if(a.fade)crewFootInk(fx,q,a);
  for(const [o] of v.foes)crewFootInk(fx,q,o);
  for(const r of fx.spirits)if(r)r.mesh.visible=false;
  const strength=1/Math.sqrt(Math.max(1,q.effects.length*.831));
@@ -19,6 +19,7 @@ function crewFX(v,q){
  add.factor=paint.factor=1;
  if(v.packets)crewFleetLight(fx,v,q);
  crewAssembly(fx,q,v);
+ crewHandSky(fx,q,v);
  for(const [o] of v.foes){
     crewWarning(fx,q,o);
     if(o.writ)crewWritInk(fx,q,o);
@@ -26,7 +27,7 @@ function crewFX(v,q){
  if(q.port)crewPostalLight(fx,q);
  if(q.port||q.carbon)crewStampInk(fx,v,q);
  if(q.carbon)crewCarbonInk(fx,v,q);
- if(!q.outcome&&(q.kite||q.heroes[3].coins||q.heroes[0].crumbs))crewKeepsakes(fx,q,v);
+ if(!q.outcome&&(q.kite||q.roster[3].coins||q.roster[0].crumbs))crewKeepsakes(fx,q,v);
  crewBladeInk(fx,q);
  crewArrowsInk(fx,q);
  crewHits(fx,q);

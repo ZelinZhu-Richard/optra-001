@@ -1,8 +1,8 @@
 function crewCarbonRest(d){
  const q=d.q,c=q.carbon,p=c.ledger;
  const rows=q.heroes.map(a=>{
-    const h=CREW_CAST[a.slot];
-    return `<div class="crRestOne">${crewFaceArt(a.slot)}<div><b>${h.name}</b><small>${h.arms[a.arm][0]}</small></div><span>${a.hp} HP</span></div>`;
+    const h=crewBio(a);
+    return `<div class="crRestOne">${crewFaceArt(crewRole(a))}<div><b>${h.name}</b><small>${h.arms[a.arm][0]}</small></div><span>${a.hp} HP</span></div>`;
  }).join('');
  const at=crewCarbonAim(q);
  if(d.retreat)return `<div class="crFolio crBreak">
@@ -40,12 +40,12 @@ function crewCarbonLog(d,q){
     colour?colour[0]+' seal  ·  '+CREW_REPLIES[id-1][0]+' found a note.':'Optional patrol. A clear post stays clear.';
  const available=crewCarbonAvailable(p,id),goal=p.path===id;
  const line=done?'Cleared':available?goal?'On your route':'Set a course':'Locked';
- const names=counter?counter.pair.map(i=>CREW_CAST[i].name).join(' + '):'';
+ const names=counter?counter.pair.map(i=>crewBio(q.heroes[i]).name).join(' + '):'';
  return `<div class="crStampList">
    <div class="crLegend"><b>${line}</b><small>${Math.round(crewGap(h,chosen))} m</small></div>
    <h3>${chosen.name}</h3>
    <p>${colour&&!done?'Recover the '+colour[0].toLowerCase()+' colour near the '+MAIL[id-1].recipient.toLowerCase()+'.':extra}</p>
-   ${counter&&!done?`<div class="crCarbonPair">${counter.pair.map(crewFaceArt).join('')}<div><b>${counter.name}</b><small>${names}</small></div></div>
+   ${counter&&!done?`<div class="crCarbonPair">${counter.pair.map(i=>crewFaceArt(q.heroes[i].role)).join('')}<div><b>${counter.name}</b><small>${names}</small></div></div>
       <p class="crFine">Use both elements on the same target or return a stolen attack to tear the seal.</p>`:''}
    ${colour&&done?`<p>${colour[2]}</p>`:''}
    ${!q.carbon.dialog&&crewFleetPage(p,id)?crewButton('reread-'+id,id>0&&id<7?'Read the note again':id===0?'Review Overprint':'Replay scene','Book','crRevisit'):''}

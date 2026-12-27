@@ -21,7 +21,7 @@ function crewPortRead(raw){
     clock:crewNat(raw?.clock,2000000000)||2683,visited:!!raw?.visited,
     path:Number.isInteger(raw?.path)&&raw.path>=-1&&raw.path<=16&&raw.path!==8?raw.path:0,
     slots:crewArray(raw?.slots,4,v=>crewNat(v,100)),lead:crewNat(raw?.lead,3),
-    team:crewNat(raw?.team,100),signs:crewNat(raw?.signs,15),
+    team:crewNat(raw?.team,100),signs:crewNat(raw?.signs,15),duetMask:crewNat(raw?.duetMask,15),
     falls:crewNat(raw?.falls),time:crewNat(raw?.time)};
 }
 function crewHarborPlace(id){
@@ -57,7 +57,7 @@ function crewPortBegin(book=crewReadRecord(),land=-1){
     last:'',ward:-1,onBell:-1,seen:{kills:0,parries:0,perfect:0,links:0,chorus:0,react:Array(6).fill(0),bursts:Array(4).fill(0)}};
  f.before=crewPortBefore;f.after=crewPortAfter;
  for(const a of q.heroes)a.energy=p.visited?p.slots[a.slot]:41;
- q.team=p.team;q.signs=p.signs;
+ q.team=p.team;q.signs=p.signs;q.duetMask=p.duetMask||0;
  crewPortNests(q);
  crewTideTick(q);crewWakeStreets(q);
  const first=!p.visited;p.visited=true;p.lead=q.front;
@@ -76,7 +76,7 @@ function crewPortSave(q){
     p.mark={x:h.x,y:h.y,z:h.z,yaw:q.controls.yaw};
  }
  p.lead=q.front;p.clock=q.clock;
- p.team=Math.floor(q.team);p.signs=q.signs;
+ p.team=Math.floor(q.team);p.signs=q.signs;p.duetMask=q.duetMask;
  for(const a of q.heroes)p.slots[a.slot]=Math.floor(a.energy);
  crewRecordExpedition(q,c,p);
  c.save=false;

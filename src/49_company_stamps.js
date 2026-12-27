@@ -94,7 +94,7 @@ function crewStampShots(q,a,i){
  return true;
 }
 function crewStampAction(q,i,e){
- const a=q.heroes[e.slot],c=(q.port||q.carbon).presses;
+ const a=crewOwner(q,e),c=(q.port||q.carbon).presses;
  if(!a?.hp)return false;
  if(i===0){
     if(e.type!=='hurt'||a.hp>=a.max*.5)return false;
@@ -113,7 +113,7 @@ function crewStampAction(q,i,e){
     if(!c.edition||q.t>c.deadline){c.edition=0;c.deadline=q.t+1440;}
     c.edition|=1<<a.slot;
     if(crewCountBits(c.edition)<3)return false;
-    for(const h of q.heroes)h.skill=0;
+    for(const h of q.roster)h.skill=0;
     c.edition=0;
  }else if(i===4){
     if(e.type!=='tag'||!e.timed||e.rescue||!crewStampShots(q,a,i))return false;

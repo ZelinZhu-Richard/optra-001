@@ -1,7 +1,7 @@
 /* Ward arms pay off when their owner yields the lead. A launch
    remembers who made it even if two more couriers switch in the air. */
 function crewStoreEmber(q,a){
- if(a.slot||a.arm!==3||a.slot!==q.front)return;
+ if(crewRole(a)!==0||a.arm!==3||a!==crewLead(q))return;
  a.crumbs=Math.min(3,(a.crumbs||0)+1);
  crewEvent(q,'ember',a,{slot:a.slot,count:a.crumbs});
 }
@@ -35,10 +35,10 @@ function crewKiteBeat(q){
 }
 function crewKiteAssist(q,a,o,h){
  const k=q.kite;
- if(!k||a.slot===1||a.slot!==q.front||q.t<k.ready||h.passive||h.reaction||!o.hp)return;
+ if(!k||crewRole(a)===1||a!==crewLead(q)||q.t<k.ready||h.passive||h.reaction||!o.hp)return;
  if(crewGap(k,o)>27||!crewSight(q,{...k,height:.14},o,.073))return;
  k.ready=q.t+55;
- crewShot(q,q.heroes[1],o,{key:'tag',kind:'feather',power:61,guard:14,element:1,passive:true},
+ crewShot(q,q.roster[1],o,{key:'tag',kind:'feather',power:61,guard:14,element:1,passive:true},
     {origin:{x:k.x,y:k.y,z:k.z},speed:36.21,life:108,steer:3.36,r:.194,pierce:2});
 }
 function crewMarginStep(q,miri,a){
@@ -67,17 +67,18 @@ function crewMarginStep(q,miri,a){
 }
 function crewSwitchGift(q,from,to){
  if(from.arm!==3)return;
+ if(crewPartner(from))return crewOtherGift(q,from,to);
  if(from.slot===0)crewShareBread(q,from,to);
  if(from.slot===2)crewMarginStep(q,from,to);
 }
 function crewCoinIn(q,blocked){
- const a=q.heroes[3];
+ const a=q.roster[3];
  if(a.arm!==3||blocked<=0)return;
  a.coins=Math.min(3,(a.coins||0)+Math.ceil(blocked/185));
  crewEvent(q,'coin',crewLead(q),{slot:3,count:a.coins});
 }
 function crewCoinWave(q,a,x){
- if(a.slot!==3||a.arm!==3||!a.coins)return;
+ if(crewRole(a)!==3||a.arm!==3||!a.coins)return;
  const coins=a.coins;a.coins=0;
  const radius=4.916+coins*1.136;
  crewBlast(q,a,x,radius,{kind:'coin',key:'heavy',power:123*coins,guard:68*coins,element:1,

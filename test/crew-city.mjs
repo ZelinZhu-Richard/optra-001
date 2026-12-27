@@ -35,11 +35,11 @@ test('every district is safe at the bell and the wind ports are open to the sky'
  }
 });
 
-test('climb from the inlet, round the overhang and gain the ridge in all four bodies',()=>{
+test('climb from the inlet, round the overhang and gain the ridge in all eight bodies',()=>{
  const f=C.crewBellwater();
- for(const front of [0,1,2,3]){
+ for(const hand of [0,15])for(const front of [0,1,2,3]){
     for(const [x,z,y,yaw] of [[0,251,f.sea-.475,0],[-17,224,32,Math.PI]]){
-       const q=C.crewNew({field:f,front,pos:{x,y,z,yaw},stage:'field'}),a=C.crewLead(q);
+       const q=C.crewNew({field:f,front,hand,pos:{x,y,z,yaw},stage:'field'}),a=C.crewLead(q);
        for(let t=0;t<1460;t++){
           C.crewStep(q,{y:1,yaw,held:K.jump});
           if(a.ground&&q.events.some(e=>e.type==='vault'))break;

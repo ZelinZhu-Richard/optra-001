@@ -33,7 +33,7 @@ function crewEveningView(v,q,shot,n,t){
  crewProcession(v,q,wave,t);
  // Hide the battle silhouette in cutaways. Every courier is recast in
  // the final shot, even if they fell while a teammate finished the run.
- for(const m of v.heroes)if(m)m.mesh.visible=false;
+ crewHideParty(v);
  for(const r of v.foes.values())r.mesh.visible=false;
  if(v.sails)for(const g of v.sails)if(g)g.mesh.visible=false;
  if(v.fx)for(const s of v.fx.spirits)if(s)s.mesh.visible=false;
@@ -52,11 +52,7 @@ function crewAllHome(v,q,t,aspect,front=false){
  const x=9.862,y=98.201,z=-205.952;
  const points=[[-.557,.104,-.049],[1.726,-.179,-.021],[-1.599,.359,.144],[.539,-.334,-.236]];
  for(const [i,[dx,dz,heading]] of points.entries()){
-    const a=q.heroes[i],arm=a.arm;
-    let r=v.heroes[i];
-    if(!r||r.arm!==arm){
-       crewDropRig(r);v.heroes[i]=r=crewRig(i,arm);v.sc.add(r.mesh);
-    }
+    const a=q.roster[i],r=crewSeat(v,a);
     r.mesh.visible=true;r.aperture.w=0;
     const turn=ss(.409,1.937,t)*ss(5.159,2.738,t);
     const yaw=Math.PI+(front?[.171,-.254,.306,-.17][i]:heading+(i===3?-.171:i===0?.246:.016)*turn);

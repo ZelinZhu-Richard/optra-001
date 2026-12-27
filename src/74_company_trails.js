@@ -17,11 +17,11 @@ function crewSamplePaint(fx,q){
  const now=fx.tick=q.t;
  if(q.field.arts)crewTravelMark(fx,q);
  while(fx.swipes.length&&fx.swipes[0].t<now-32)fx.swipes.shift();
- for(const a of q.heroes){
+ for(const a of q.roster){
     if(!a.fade||a.hp<=0||!a.action)continue;
     const u=a.action,m=crewFormOf(a);
     const age=u.age;
-    if(a.slot!==1)for(const e of m.strikes){
+    if(!crewRanged(a))for(const e of m.strikes){
        if(!e.arc||age<e.at||age>e.end+3)continue;
        const side=e.side||1;
        const start=crewBladeWorld(a,side,age-1,{x:a.ox,y:a.oy,z:a.oz,yaw:a.oyaw});
@@ -177,7 +177,7 @@ function crewFootInk(fx,q,a){
        crewArc3D(add,at,.25+.71*k,.278+.71*k,0xb3fffa,.64*(1-k),0,Math.PI,0,19);
     }
  }
- if(q.front!==no)return;
+ if(crewLead(q)!==a)return;
  if(q.ward>0&&q.wardLeft>0){
     const fade=ss(0,88,q.wardLeft),r=a.r+.429;
     const angle=t*.013;
@@ -196,7 +196,7 @@ function crewFootInk(fx,q,a){
  if(u.key==='draw'||m.cinema&&u.age<=m.cinema){
     const end=m.cinema||crewDrawTime(a),amt=sat(u.age/end),perfect=u.age>=end&&u.age<=end+32;
     const high=perfect?0xfffce8:c;
-    const spark=no===1?crewPoint(a,.08,a.height*.677,.876):crewBladeWorld(a).tip;
+    const spark=crewRole(a)===1?(u.eight?crewPoint(a,-.513,1.657,.284):crewPoint(a,.08,a.height*.677,.876)):crewBladeWorld(a).tip;
     const brightness=amt*(perfect?1.45:1);
     add.card(spark,.72,.72,c,.63*brightness);
     add.card(spark,.626,.295,high,.981*brightness,5,t*.034);

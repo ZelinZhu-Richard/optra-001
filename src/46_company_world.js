@@ -124,11 +124,11 @@ function crewBody(id,x,y,z,yaw,r,height,weight){
     stun:0,flash:0,safety:0,glide:false,airDodge:false,airCuts:0,
     hp:1,max:1,fallen:0,pose:'idle',action:null};
 }
-function crewActor(slot,pos,book,level){
- const data=CREW_CAST[slot];
- const a=crewBody(-slot-1,pos.x,pos.y,pos.z,pos.yaw,data.radius,data.height,data.weight);
+function crewActor(slot,pos,book,level,role=slot){
+ const data=CREW_ROSTER[role];
+ const a=crewBody(-role-1,pos.x,pos.y,pos.z,pos.yaw,data.radius,data.height,data.weight);
  const health=Math.round(data.hp*CREW_STORY[level].health);
- Object.assign(a,{slot,max:health,hp:health,arm:book?.arms?.[slot]||0,
+ Object.assign(a,{slot,role,max:health,hp:health,arm:crewRoleArm(book,role),pips:0,chargeUntil:0,rushWait:0,
     chain:0,until:0,energy:0,burstWait:0,skill:0,entry:0,evade:0,dodgeLock:0,fade:0,stay:0,
     haste:0,blaze:0,follow:0,reprise:0,timer:0,roll:0,aim:false,tagged:0,
     target:0,pack:0,leap:0,flight:0,sail:0,light:0,defend:0,lastHit:-1000});
@@ -143,15 +143,16 @@ function crewNew(opt={}){
     t:0,real:0,serial:0,next:1,clock:opt.clock||0,fraction:0,halt:0,slow:0,slowRate:1,
     front:opt.front??0,heroes:CREW_CAST.map((_,k)=>crewActor(k,pos,opt.book,level)),
     foes:[],shots:[],effects:[],events:[],pickups:[],anchors:[],outcome:null,
-    controls:{x:0,y:0,yaw:pos.yaw,pitch:0,tap:0,held:0},queue:[],tagCool:0,assist:0,
-    focus:0,soft:0,retarget:0,threat:0,peace:0,combo:0,comboClock:0,team:0,signs:0,sealWait:0,
+    controls:{x:0,y:0,yaw:pos.yaw,dir:pos.yaw,amount:0,pitch:0,tap:0,held:0},queue:[],tagCool:0,assist:0,
+    focus:0,soft:0,retarget:0,threat:0,peace:0,combo:0,comboClock:0,team:0,signs:0,duetMask:0,sealWait:0,
     vigor:100,rest:0,ward:0,wardLeft:0,fury:0,healTick:0,react:0,jolt:0,charge:0,
     climate:{windX:0,windZ:0,rain:0,sun:.78,...opt.climate},
     lastHint:-160,choice:null,group:null,stage:opt.stage||'drill',lab:!!opt.lab,
-    stats:{hits:0,kills:0,falls:0,ranged:0,damage:0,taken:0,health:0,guards:0,perfect:0,parries:0,switches:0,
-      links:0,breaks:0,combo:0,charged:0,shots:0,rescues:0,chorus:0,react:[0,0,0,0,0,0],
+    stats:{hits:0,kills:0,falls:0,ranged:0,damage:0,taken:0,health:0,guards:0,perfect:0,parries:0,switches:0,handoffs:0,duets:0,blocks:0,
+      links:0,breaks:0,combo:0,charged:0,shots:0,rescues:0,chorus:0,eightfold:0,react:[0,0,0,0,0,0],
       blows:[0,0,0,0],casts:[0,0,0,0],bursts:[0,0,0,0],marks:[0,0,0,0]}
  };
+ crewRoster(q,pos,opt.hand??opt.book?.hand??0);
  const a=crewLead(q);a.fade=1;crewGround(q,a);
  for(const spawn of opt.foes||[])crewFoe(q,...spawn);
  return q;

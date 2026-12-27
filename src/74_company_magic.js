@@ -3,7 +3,7 @@
    We have a small pool so switching arms never invalidates an echo. */
 function crewSpirit(fx,v,i,arm,slot){
  let r=fx.spirits[slot];
- if(r&&(r.i!==i||r.arm!==arm)){crewDropRig(r);r=null;}
+ if(r&&(r.role!==i||r.arm!==arm)){crewDropRig(r);r=null;}
  if(!r){
     r=fx.spirits[slot]=crewRig(i,arm,slot===0||slot===5);
     r.mesh.renderOrder=24;v.sc.add(r.mesh);
@@ -12,7 +12,7 @@ function crewSpirit(fx,v,i,arm,slot){
  return r;
 }
 function crewEchoInk(fx,q,v,e,k){
- const a=q.heroes[2],r=crewSpirit(fx,v,2,e.arm??a.arm,e.twin?5:0);
+ const a=q.roster[2],r=crewSpirit(fx,v,2,e.arm??a.arm,e.twin?5:0);
  const beat=Math.floor((e.age-e.delay+21)/e.interval);
  const span=(e.age-e.delay+21+e.interval)%e.interval;
  const slice=(e.age-e.delay+e.interval)%e.interval;
@@ -165,6 +165,11 @@ function crewFieldInk(fx,q,v,e){
  }
  if(['storm','funnel','updraft','firestorm'].includes(kind))crewVortex(fx,e,k);
  else if(['coal','pillar','sun'].includes(kind))crewPyre(fx,e,k);
+ else if(kind==='chart')crewLittleBear(fx,q,e,amp);
+ else if(kind==='planetarium')crewNightChart(fx,q,e,amp);
+ else if(kind==='lances')crewFallingPens(fx,e,amp);
+ else if(kind==='cathedral')crewBellTower(fx,e,amp);
+ else if(kind==='duet')crewJointSeal(fx,e,amp);
  else if(kind==='copy')crewEchoInk(fx,q,v,e,amp);
  else if(kind==='rain'||kind==='water')crewShowers(fx,e,amp);
  else if(kind==='hook')crewChainInk(fx,q,e,amp);

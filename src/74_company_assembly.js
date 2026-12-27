@@ -63,7 +63,7 @@ function crewAssemble(fx,q,v,a,u){
     p.y=clamp(y,a.y-.136,a.y+.49);
     const delay=3*j,s=ease(t-delay);
     if(j&&s>0){
-       const r=crewSpirit(fx,v,i,h.arm,i+1);
+       const r=crewSpirit(fx,v,crewRole(h),h.arm,i+1);
        const pose={...h,x:p.x,y:p.y,z:p.z,hp:1,ground:true,vx:0,vz:0,vy:0,
           glide:false,swim:false,flight:0,stun:0,flash:0,stride:0,fade:s,
           yaw:a.yaw-clamp((left-.74)*.144,-.442,.496),
@@ -104,6 +104,7 @@ function crewAssemble(fx,q,v,a,u){
  function ease(w){return ss(29,53,w)*ss(164,124,w);}
 }
 function crewSealInk(fx,e){
+ if(e.eight)return crewEightAnswer(fx,e);
  const {add,paint}=fx;
  const t=e.age,hit=ss(0,25,t),v=ss(e.life,e.life-71,t);
  const r=lerp(1.74,e.r,ss(-1,49,t));
@@ -140,11 +141,12 @@ function crewSealInk(fx,e){
  crewSplinters(fx,mid,e.id,sat(t/117),66,0xffc33b,0xfff8d5,e.r*.82,.097,.231);
 }
 function crewAssembly(fx,q,v){
- for(const a of q.heroes){
+ for(const a of q.roster){
     if(!a.fade||!a.action||a.hp<=0)continue;
     const u=a.action;
-    if(u.key==='chorus')crewAssemble(fx,q,v,a,u);
-    if(a.slot===3&&u.key==='burst'&&u.age<98&&u.age>=69){
+    if(u.eight)crewEightfold(fx,q,v,a,u);
+    else if(u.key==='chorus')crewAssemble(fx,q,v,a,u);
+    if(crewRole(a)===3&&u.key==='burst'&&u.age<98&&u.age>=69){
        const spot=crewClearCast(q,a,crewPoint(a,0,0,2.1));
        const s=ss(69,97,u.age);
        spot.y+=.168+(1-s)*11.726;
