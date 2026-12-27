@@ -168,7 +168,7 @@ function crewDrawHUD(d,q,u){
        crewGauge(c,tx,ey+27*s,69*s,4*s,l/367,'#ffdf97');
     }
     c.restore();
-    if(a.action?.key==='draw'){
+    if(a.action?.key==='draw'&&!d.retake?.hold){
        const t=a.action.age,n=crewDrawTime(a),prime=t>=n&&t<=n+32;
        const r=29*s,py=y-39*s,back=t>n+32;
        c.save();c.translate(x,py);

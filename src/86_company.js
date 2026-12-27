@@ -272,6 +272,7 @@ function crewFinish(d){
 function crewFXTick(d,q,dt,aspect){
  const v=d.view;
  crewShowActors(v,q);
+ if(d.retake?.q===q)crewAfterShow(v,d.retake);
  if(q.thread&&(d.part==='intro'||d.part==='outro'&&q.outcome==='won')){
     if(d.part==='outro')crewThreadCaption(d);
 
@@ -378,9 +379,13 @@ function crewFrame(dt){
  }
 }
 function followCompanyLink(){
- if(mode==='title'&&(location.hash==='#crane'||location.hash==='#iro')){
+ if(mode==='title'&&(location.hash==='#crane'||location.hash==='#iro'||location.hash==='#afterimage')){
     const d=openCompany(true,'island');
-    if(d)crewAlbaOpen(d,'direct',location.hash==='#iro');return;
+    if(d){
+       crewAlbaOpen(d,'direct',location.hash!=='#crane');
+       if(location.hash==='#afterimage')crewMomentOpen(d);
+    }
+    return;
  }
  if(mode==='title'&&(location.hash==='#press'||location.hash==='#folds'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#pleat'||location.hash==='#skylark'||location.hash==='#sound')){
     const town=location.hash==='#bellwater';

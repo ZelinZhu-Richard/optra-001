@@ -72,5 +72,6 @@ function crewDriveClock(d,q,dt){
     if(peer)peer.tap=d.controls.partner.tap=0;
     substep++;
     src.tap=0;d.controls.tap=0;
+    if(d.retake?.drill&&crewMomentJudge(d.retake))break;
  }
 }

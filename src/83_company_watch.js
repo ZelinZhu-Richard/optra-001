@@ -1,10 +1,16 @@
 function crewWatchCard(d){
+ if(d.watch.print)return crewAfterPrintCard(d);
+ if(d.watch.moment!=null)return crewMomentCard(d);
  const b=d.q.watchTape;
  const markers=b.marks.map(e=>`<i style="left:${100*(e.t-b.start)/(b.end-b.start)}%"></i>`).join('');
  return `<div id="crOrbit" aria-hidden="true"></div>
    <header class="crHeader">
-     ${crewButton('watchquit','Result','back','crBack')}
-     <div class="crWatchCredit"><small>Borrowed Thunder</small><b id="crWatchCall"></b></div>
+     <div class="crAfterBar">
+       ${crewButton('watchquit',d.q.imported?'Close':d.q===d.crane.demo?'Moments':'Result','back','crBack','aria-label="Leave replay"')}
+       ${crewButton('watchphoto','Photo','Camera','crShutter','aria-label="Print this moment" title="Print this moment (P)"')}
+       ${crewButton('watchtake','<span>Take over</span>','Play','crTakeOver','title="Play from this frame (T)"')}
+     </div>
+     <div class="crWatchCredit"><small>${d.q.imported?'A shared print':d.retake?'Practice':'Borrowed Thunder'}</small><b id="crWatchCall"></b></div>
    </header>
    <div class="crWatchFilm">
      <div class="crFilmRun"><time id="crWatchTime"></time>
@@ -18,7 +24,7 @@ function crewWatchCard(d){
        ${crewButton('watchspeed','0.5×','','','title="Playback speed (S)"')}
        ${crewButton('watchlens','Orbit','Orbit','','title="Change camera (V)"')}
      </div>
-     <small>${touchUI?'Drag the picture to orbit':'Drag to orbit   ·   Left and right step one tick   ·   Shift to jump between highlights'}</small>
+     <small>${padUI?'Stick to orbit   ·   X to take over   ·   Y for photo   ·   LB and RB for highlights':touchUI?'Drag the picture to orbit':'Drag to orbit   ·   Arrow keys step   ·   Shift jumps between highlights   ·   T to take over'}</small>
    </div>`;
 }
 function crewWatchLabels(w,b){
@@ -35,6 +41,7 @@ function crewWatchLabels(w,b){
  text($('crWatchTime'),crewTime(tick));
  const bar=$('crScrub');
  bar.value=tick;bar.setAttribute('aria-valuetext',crewTime(tick));
+ text(button('watchtake').querySelector('span'),tick>=b.end?'Last 2 s':'Take over');
  text(button('watchplay'),w.play?'Pause':tick===b.end?'Replay':'Play');
  text(button('watchspeed'),CREW_WATCH_SPEED[w.rate]+'×');
  text(button('watchlens'),CREW_WATCH_LENS[w.lens]);

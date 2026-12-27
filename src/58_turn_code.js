@@ -96,6 +96,7 @@ function readTurnMedia(bytes){
  return run;
 }
 function readPressTape(bytes){
+ if(bytes[0]===68&&bytes[1]===73)return {after:crewAfterRead(bytes)};
  if(bytes[0]===68&&bytes[1]===65)return {folio:folioDecode(bytes)};
  if(bytes[0]===68&&bytes[1]===76)return {ticket:ticketUnpack(bytes)};
  if(bytes[0]===68&&bytes[1]===80)return {post:crewLastUnpack(bytes)};

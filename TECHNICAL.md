@@ -8,6 +8,12 @@ A still from the engine holds the place of the live scene during startup. The fi
 * [Surface sizing](src/88_quality.js) compares physical pixels, scale and logical size before changing the drawing buffer. Updating all three together avoids clearing and reallocating an intermediate surface on each resize.
 * [Portraits](src/74_company_portraits.js) use the same rigs as the battles. The renderer lays out four views in a single strip and reads it back once. The packer reverses the row order for each individual print. [The finished strip](src/art/crew.webp) ships inside the CSS. Opening the party uses a crop of the strip without pausing for a graphics readback.
 
+## Afterimage
+
+[Three timed handoffs](src/49_company_moments.js) use one recorded performance. At 120 Hz the first handoff leaves 36 ticks until impact. The second counts switches and hits after control changes. The last checks the exact tick at which Harrow falls. [Practice](src/49_company_afterimage.js) splits a held input at the selected tick, restores a new set of combatants, clears pending buttons and keeps the original result. An independent copy drives the [blue figure](src/74_company_afterimage.js). It never enters the player’s collision list.
+
+[The camera](src/86_company_after_print.js) draws to a separate render target at the selected aspect ratio. The PNG contains a [bounded record of the controls](src/49_company_after_mail.js) in Deckle’s private ancillary chunk. It stores a starting formation, difficulty, parasol, camera, shutter time and up to 21,600 ticks of commands. The loader validates each duration, control range and checksum, then [replays in short batches](src/86_company_after_open.js). A fight must finish at its recorded end. The receiving game computes the entire encounter without reading a saved journey from the image. Both imported and re-entered runs are ineligible for official records.
+
 ## Borrowed Thunder
 
 * [The ninth fighter](src/46_company_visitor.js) takes the Ember position. Tuck, Calder and Iro share the same health, energy and recovery values. A courier can finish an attack after leaving the field. [Iro’s rig](src/73_company_visitor.js) places the shaft at the same two points the combat system tests, then opens the folding ribs on a catch or a glide.

@@ -127,7 +127,7 @@ function crewVigilFlags(q){
 }
 function crewVigilCredit(book,q){
  const m=q?.vigil;
- if(!m||m.credited||q.outcome!=='won'||m.round!==2||q.foes.some(o=>o.hp&&!o.gone))return false;
+ if(!m||m.practice||m.credited||q.outcome!=='won'||m.round!==2||q.foes.some(o=>o.hp&&!o.gone))return false;
  const row=book.vigil[q.level*2+m.glass];
  m.best=!row.best||row.best>m.elapsed;
  if(m.best)row.best=m.elapsed;

@@ -19,13 +19,16 @@ function crewWatchFrameView(v,q,w,aspect){
     focus.add(crewV(x*k,clamp((size-a.height*sum)*avg*.56,-.35,.47),z*k));
  }
  const height=top?1.485:clamp(w.tilt-(magnify?.193:0),.021,1.361);
- const radius=top?32+16*narrow:(magnify?4.381:8.25)+narrow*2.753;
- const sweep=CALM?0:(top?.017:magnify?.06:.18)*t;
+ const radius=(top?32+16*narrow:(magnify?4.381:8.25)+narrow*2.753)/(w.zoom||1);
+ const sweep=CALM?0:(top?.017:magnify?.06:.18)*t+(w.sway||0);
  const theta=w.angle+sweep;
  const eye=crewPolar(focus,theta,radius*Math.cos(height),radius*Math.sin(height));
  eye.y=Math.max(eye.y,1.126);
  v.eye.cut=0;v.eye.yaw=crewYaw(eye,focus);v.eye.converge=eye.distanceTo(focus);
- crewViewSet(v,focus,eye,aspect,(top?58:magnify?43:47)+narrow*9,0,-.063);
+ const story=w.moment!=null&&!w.print;
+ const dx=!story?0:aspect>1?(w.moment===0?.062:w.moment===1?.102:.186):0;
+ const dy=!story?-.063:aspect>1?0:-.207;
+ crewViewSet(v,focus,eye,aspect,(top?58:magnify?43:47)+narrow*9,dx,dy);
  return a;
 }
 function crewWatchCamera(v,q,w,aspect){

@@ -20,8 +20,9 @@ function crewVigilCard(d){
         ${crewButton('rainhelp','Iro’s moves','Book')}</div>
     ${crewPrime('vigilgo','Start trial','right')}
     <div class="crRainInfo"><span>${row.best?'Best &nbsp; '+crewTime(row.best):'Three rounds'}</span><span>${!a.saved?'Held in this tab':borrowed||!p.clear?'On loan':p.home?'Equipped on both shores':'Unlocked'}</span></div>
+    ${typeof structuredClone==='function'?crewButton('aftershow','Afterimage <small>3 challenges</small>','Backtime','crAfterGate'):''}
     <div class="crRainRow crVigilRoute">${crewButton('raindesk','One More Circle','crane')}
-       ${ready?crewButton('calliro','Return as Iro','right'):''}</div>
+       ${ready?crewButton('calliro','Return as Iro','right'):crewButton('afteropen','Open PNG','Files')}</div>
  </div>`;
 }
 function crewVigilGuide(d){
@@ -37,13 +38,14 @@ function crewVigilGuide(d){
  ];
  return `<div class="crFolio crManual crVigilGuide">
     <div class="crCap">${crewIcon('canopy')} Borrowed Thunder</div><h2>Catch the hour</h2>
-    <p class="crHandIntro">When the red hand reaches your feet, tap ${k.heavy}. The blue hand makes one full turn backwards. Each opponent it passes takes a hit.</p>
+    <p class="crHandIntro">Just before the red hand reaches your feet, hold ${k.heavy} until it turns blue. The blue hand makes one full turn backwards. Each opponent it passes takes a hit.</p>
     <div class="crKeys">${keys.map(([name,help])=>`<div><b>${name}</b><span>${help}</span></div>`).join('')}</div>
     <p>Both parasols are yours to try here. Win One More Circle to bring Iro to either shore. Deliver Wing and win the fourth Carbon Fleet patrol before the duel to keep Rain glass.</p>
     ${crewPrime('back','Back','back')}
  </div>`;
 }
 function crewVigilRest(d){
+ if(d.retake)return crewAfterRest(d);
  const q=d.q;
  return `<div class="crFolio crBreak crRainRest"><div class="crCap">Round ${q.vigil.round+1} / 3 &nbsp; · &nbsp; ${crewTime(q.real,true)}</div>
     <h2>Borrowed Thunder</h2>
@@ -60,6 +62,8 @@ function crewVigilRest(d){
  </div>`;
 }
 function crewVigilResult(d){
+ if(d.retake?.drill)return crewMomentResult(d,d.retake);
+ if(d.retake)return crewAfterResult(d);
  const q=d.q,m=q.vigil,win=q.outcome==='won',f=crewVigilFlags(q);
  const row=d.book.vigil[2*q.level+m.glass];
  const text=win?(m.turn?'You turned the clock back '+m.turn+(m.turn>1?' times':' time')+' and struck '+m.eyes+(m.eyes===1?' foe.':' foes.'):'The bells are safe. Try catching the hand next time.'):
@@ -80,10 +84,12 @@ function crewVigilResult(d){
 function crewVigilHUD(d,q,u,x,y){
  const {c,scale:s,w,h,touch}=u,m=q.vigil,small=w<620||h<492;
  const timer=crewTime(q.real,true),waiting=m.next;
+ if(d.retake?.drill){crewMomentHUD(u,d.retake,x,y);return;}
  crewLabel(c,'ROUND '+(m.round+1)+' / 3',x,y,Math.max(11,13*s),crewHUDGold,'left','Body',700);
  crewLabel(c,timer,x,y+22*s,Math.max(15,21*s),crewHUDPaper,'left','Deck',600);
- if(!small&&m.turn)crewLabel(c,m.turn+' reversed',x,y+44*s,Math.max(12,14*s),'#91fbff','left');
- if(waiting)return;
+ if(d.retake)crewAfterHUD(u,d.retake,x,y);
+ else if(!small&&m.turn)crewLabel(c,m.turn+' reversed',x,y+44*s,Math.max(12,14*s),'#91fbff','left');
+ if(waiting||d.retake?.hold)return;
  const lead=crewLead(q),iro=crewRole(lead)===8;
  const remaining=crewVigilTime(q);
  const key=padUI?crewPrompts:touch?crewNames:crewLetters;

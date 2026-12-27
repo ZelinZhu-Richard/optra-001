@@ -39,6 +39,7 @@ function crewVigilStage(v){
  v.vigil={hand,lamps};
 }
 function crewVigilShow(v,q){
+ crewAfterHide(v);
  if(!v.vigil)crewVigilStage(v);
  const t=q.clock*CREW_DT,m=q.vigil;
  if(m.crown)crewVigilGears(v,q,m.crown);

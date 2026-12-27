@@ -5826,6 +5826,137 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  #company .crAlbaScore .crFilmOpen{min-height:29px;margin:0 0 4px}
 }
 
+/* Afterimage */
+.crAfterBar,.crAfterAdjust{display:flex;align-items:center;gap:clamp(5px,1.08vw,15px)}
+#company .crAfterBar button{min-height:42px;height:42px;border-radius:6px;gap:7px;padding:0 13px}
+#company .crAfterBar button.crBack{padding-left:0}
+#company .crAfterBar .crTakeOver{background:#ffdc8e;color:#1c2031;font-weight:700}
+#company .crAfterBar .crShutter,#company .crAfterAdjust button{background:#0716319c;border:1px solid #ffedac66}
+#company .crAfterBar button:hover,#company .crAfterAdjust button:hover{background:#fff0c8;color:#1c2335}
+.crAfterTimes{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch;margin:clamp(5px,2vh,26px) 0}
+.crAfterTimes>div{padding:10px 0 6px;display:grid;border-block:1px solid #fcd78d54;grid-template-columns:auto 1fr;column-gap:5px;align-items:baseline}
+.crAfterTimes b{grid-area:2/1/2/3;font:600 clamp(24px,3.1vw,37px) Deck,serif;font-variant-numeric:tabular-nums}
+.crAfterTimes>div:first-child{color:#9cf2ea}
+.crAfterTimes>div:last-child{color:#ffdc8e}
+.crAfterTimes small{font:700 11px Body;text-transform:uppercase;letter-spacing:.13em}
+.crAfterTimes span{text-align:right;font:600 14px Body}
+.crAfterDesk{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) min(29vw,348px);align-items:stretch;gap:clamp(18px,3.2vw,65px);background:radial-gradient(ellipse at 21% 13%,#254356,#14263b 55%,#081321);padding:clamp(20px,4vw,80px);color:#fff5de}
+.crAfterProof{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}
+#company .crAfterProof #crOrbit{position:relative;display:block;width:min(100cqw,177.7778cqh);height:auto;max-width:100%;max-height:100%;box-shadow:0 23px 60px #05081585,0 0 0 1px #f6d39247}
+#company .crPortraitPaper #crOrbit{width:min(100cqw,56.25cqh)}
+#company .crAfterTools{display:flex;flex-direction:column;align-items:stretch;align-self:center;gap:clamp(12px,2vh,22px);max-height:100%;min-height:0;overflow:auto;padding:4px 5px 6px;text-align:left;scrollbar-width:thin}
+#company .crAfterTools>*{flex:none}
+#company .crAfterTools .crBack{align-self:start;min-height:32px;height:auto;padding:0}
+#company .crAfterTools h2{font:600 clamp(33px,3.81vw,64px)/1 Deck,serif;color:#fff3d6;letter-spacing:-.045em;margin:0}
+#company .crAfterTools p{font:500 clamp(13px,1.1vw,17px)/1.49 Body,sans-serif;color:#fff6dfd9;margin:0}
+#company .crAfterAdjust{gap:6px}
+#company .crAfterAdjust button{font-size:clamp(13px,1.15vw,16px);flex:1;min-width:0;height:43px;min-height:38px;border-radius:6px;padding:0 5px;justify-content:center}
+#company .crAfterAdjust button:first-child{flex:1.38}
+#company .crAfterAdjust button svg{display:none}
+.crAfterTools label{display:flex;align-items:center;gap:15px;font-size:14px}
+#crAfterZoom{flex:auto;min-width:0;accent-color:#ffd278;margin:0;height:34px}
+#company .crAfterTools .crMain{width:100%;margin:0;min-height:44px;height:50px;display:flex;justify-content:space-between}
+#company .crAfterTools .crAfterTip{font-size:13px;min-height:3.2em;color:#a7e5e2}
+@media(max-width:800px){
+ .crAfterDesk{grid-template-columns:1fr min(41vw,289px);gap:14px;padding:16px}
+ .crAfterTimes span{font-size:12px}
+ #company .crAfterBar button{font-size:13px;padding:0 10px;height:38px;min-height:38px}
+ .crAfterBar{gap:6px}
+}
+@media(max-width:635px){
+ #company .crAfterBar .crShutter,#company .crAfterBar button.crBack{font-size:0;width:38px;gap:0;padding:0;justify-content:center}
+ #company .crAfterBar .crShutter svg,#company .crAfterBar button.crBack svg{width:21px;height:21px}
+ #company .crAfterBar .crTakeOver{min-width:84px;padding:0 7px}
+ #company .crAfterBar .crTakeOver svg{display:none}
+ .crWatchCredit{min-width:0;max-width:42vw}
+ .crWatchCredit b{font-size:clamp(14px,4vw,20px);line-height:1.15}
+ .crWatchCredit small{font-size:8px}
+}
+@media(max-aspect-ratio:1/1){
+ .crAfterDesk{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:clamp(11px,3vw,26px);gap:13px}
+ #company .crAfterTools{width:min(100%,535px);justify-self:center;gap:9px;max-height:45vh;padding-bottom:max(5px,env(safe-area-inset-bottom))}
+ #company .crAfterTools .crWatchMark,#company .crAfterTools h2+p{display:none}
+ #company .crAfterTools h2{font-size:27px;margin-top:-41px;text-align:right;line-height:32px;pointer-events:none}
+ #company .crAfterTools .crMain{min-height:42px;height:43px}
+ #company .crAfterTools .crAfterTip{font-size:12px}
+}
+@media(max-height:626px) and (min-aspect-ratio:1/1){
+ #company .crAfterTools{gap:7px}
+ #company .crAfterTools .crWatchMark,#company .crAfterTools h2,#company .crAfterTools h2+p{display:none}
+ #company .crAfterTools .crMain{min-height:39px;height:40px}
+ #company .crAfterTools .crAfterTip{font-size:11.5px;line-height:1.29}
+ .crAfterTimes{margin:2px 0}
+ .crAfterTimes>div{padding:4px 0}
+}
+
+#company .crVigilLeaf .crAfterGate{font-size:clamp(13px,1.3vw,17px);font-weight:700;min-height:40px;flex:none;width:100%;color:#9bf2e5;padding:2px 0;justify-content:flex-start}
+#company .crAfterGate small{margin-left:auto;color:#eedaa9;font-size:.85em}
+#company .crAfterGate:hover{color:#fff}
+.crMomentSlip{display:flex;flex-direction:column;align-self:start;position:relative;max-width:calc(100% - 4px);width:min(36vw,450px);margin:auto 0;gap:clamp(10px,1.67vh,20px);isolation:isolate;pointer-events:none;color:#ffedcc}
+.crMomentSlip::before{content:"";position:absolute;top:-100vh;bottom:-100vh;left:-6vw;width:calc(100% + 22vw);background:linear-gradient(90deg,#04142bfb 3%,#0a1731da 38%,#0818319e 63%,#071a2e00);z-index:-1;pointer-events:none}
+.crMomentSlip button,.crMomentDots,.crMomentButtons{pointer-events:auto}
+.crMomentSlip>small{margin-top:clamp(8px,2.15vh,25px);text-transform:uppercase;font:700 clamp(10px,1.11vw,15px) Body;letter-spacing:.16em;color:#ffd485}
+#company .crMomentSlip h1{margin:0;text-align:left;text-transform:none;font:600 clamp(36px,min(5.06vw,9.2vh),77px)/1 Deck,serif;letter-spacing:-.051em;color:#fff3d7}
+.crMomentSlip>b{font-size:clamp(16px,1.64vw,22px);font-weight:700;color:#8cf3e3}
+#company .crMomentSlip p{font:500 clamp(14px,1.36vw,19px)/1.45 Body;color:#fff6e5;margin:0;width:95%}
+.crMomentKeys{color:#ffdc93;font-weight:700;font-size:clamp(13px,1.27vw,17px);margin:1.36vh 0 1vh;border-left:2px solid #ffcf72;padding-left:12px}
+.crMomentDots,.crMomentButtons{display:flex;align-items:center;gap:clamp(10px,1.37vw,21px)}
+#company .crMomentButtons .crMain{flex:1;min-height:46px;height:clamp(44px,6.37vh,64px);margin:0}
+#company .crMomentButtons button:not(.crMain){flex-shrink:0;font-size:clamp(13px,1.24vw,17px)}
+#company .crMomentDots button{width:clamp(36px,3.7vw,52px);height:clamp(36px,3.7vw,52px);min-height:0;border-radius:50%;font-size:14px;color:#fff0c8;position:relative;justify-content:center}
+#company .crMomentDots button[aria-pressed]{border:1px solid #ffe6a875}
+#company .crMomentDots button.selected,#company .crMomentDots button:hover{background:#ffdb8f;color:#161e30}
+#company .crMomentDots .done::after{content:"";position:absolute;bottom:-6px;width:4px;height:4px;transform:rotate(45deg);background:#73f4dd}
+@media(max-width:970px){.crMomentSlip{width:min(45vw,359px)}}
+@media(max-height:585px) and (min-aspect-ratio:1/1){
+ .crMomentSlip{gap:5px;width:min(51vw,415px)}
+ .crMomentSlip>small,.crMomentKeys{margin:4px 0}
+ #company .crMomentSlip p{font-size:13px}
+ #company .crMomentDots button{width:31px;height:31px}
+ #company .crMomentButtons .crMain{height:40px;min-height:35px}
+ #company .crVigilLeaf .crAfterGate{min-height:29px}
+}
+@media(max-height:410px) and (min-aspect-ratio:1/1){
+ #company .crMomentSlip p,.crMomentSlip>small{display:none}
+ #company .crMomentSlip h1{font-size:31px}
+ .crMomentSlip{margin-top:auto;margin-bottom:4px}
+}
+@media(max-aspect-ratio:1/1){
+ .crMomentSlip{width:min(94%,477px);margin:0 auto 1.4vh;gap:clamp(7px,1.2vh,16px)}
+ .crMomentSlip::before{inset:-16vh -58vw -11vh;background:linear-gradient(180deg,#08183100,#04132bca 27%,#061831f5 56%)}
+ .crMomentSlip>small,.crMomentKeys{margin:3px 0}
+ #company .crMomentSlip h1{font-size:clamp(34px,8.6vw,60px)}
+ #company .crMomentSlip p{font-size:14px}
+ #company .crVigilLeaf .crAfterGate{min-height:34px}
+}
+@media(max-aspect-ratio:1/1) and (max-height:640px){
+ #company .crMomentSlip p{display:none}
+ .crMomentSlip{margin-bottom:0}
+}
+
+@media(min-aspect-ratio:1/1) and (max-height:870px){
+ #company .crVigilLeaf h1{font-size:clamp(33px,min(5.75vw,8vh),66px);margin-top:1.58vh}
+ #company .crVigilLeaf p{margin:1.22vh 0;line-height:1.36}
+ #company .crVigilLeaf .crCanopyNote{min-height:2.72em;margin:1.06vh 0}
+ #company .crVigilLeaf .crRainRow{padding:0 0 4px;margin:0}
+ #company .crVigilLeaf .crAfterGate{min-height:35px}
+ #company .crVigilLeaf .crRainRow button{min-height:36px}
+ #company .crVigilLeaf .crRainInfo{margin:6px 0 2px}
+}
+@media(min-aspect-ratio:1/1) and (max-height:680px){
+ #company .crVigilLeaf .crWatchMark{display:none}
+ #company .crVigilLeaf h1{margin:3px 0;font-size:clamp(28px,6.46vh,48px)}
+ #company .crVigilLeaf h1 br{display:none}
+ #company .crVigilLeaf h1 em{display:inline;font-size:1.04em}
+ #company .crVigilLeaf h1 em::before{content:" "}
+ #company .crVigilLeaf .crAfterGate,#company .crVigilLeaf .crRainRow button{min-height:32px}
+}
+@media(min-aspect-ratio:1/1) and (max-height:452px){
+ #company .crVigilLeaf h1+p{display:none}
+ #company .crVigilLeaf .crMain{min-height:34px;height:35px}
+ #company .crVigilLeaf .crAfterGate,#company .crVigilLeaf .crRainRow button{min-height:27px}
+}
+
 
 </style>
 </head>
@@ -20207,6 +20338,147 @@ function crewWindMap(i){
  return CREW_ADDRESSES.findIndex(x=>x.ward===i);
 }
 
+/* DI1. A playable print carries the loan terms, shutter, lens and
+   physical controls. The reader builds the combatants, clock and
+   score locally. No scene graph, player save, code or string enters
+   through this format. Every record advances at least one tick. */
+const CREW_AFTER_MAX=180*CREW_HZ;
+const CREW_AFTER_HEADER=40,CREW_AFTER_RUN=44;
+const CREW_AFTER_BYTES=CREW_AFTER_HEADER+CREW_AFTER_RUN*CREW_AFTER_MAX+4;
+function crewAfterPack(q,w,crc=cardCrc){
+ const b=q?.watchTape;
+ if(!q?.vigil||!b?.older||!q.outcome||b.end!==q.real||!b.end||b.end>CREW_AFTER_MAX)return null;
+ const all=b.older.concat(b.pages.map(p=>p.frames));
+ const count=all.reduce((n,a)=>n+a.length,0);
+ if(!count||count>b.end)return null;
+ const bytes=new Uint8Array(CREW_AFTER_HEADER+count*CREW_AFTER_RUN+4);
+ const v=new DataView(bytes.buffer);
+ bytes.set([68,73,1,q.level,q.vigil.glass,q.book.hand,w.lens,w.tall?1:0]);
+ v.setUint16(8,b.end);v.setUint16(10,clamp(Math.round(w.at),b.start,b.end));
+ v.setFloat64(12,w.angle%TAU);v.setFloat64(20,w.tilt);
+ v.setFloat64(28,w.zoom??1);
+ v.setUint16(36,count);
+ let i=CREW_AFTER_HEADER;
+ for(const list of all)for(const f of list){
+    v.setUint16(i,f.until|(f.clear?32768:0));
+    v.setUint16(i+2,f.focus);
+    v.setUint32(i+4,f.tap);v.setUint32(i+8,f.held);
+    v.setFloat64(i+12,f.x);v.setFloat64(i+20,f.y);
+    v.setFloat64(i+28,f.yaw);v.setFloat64(i+36,f.pitch);
+    i+=CREW_AFTER_RUN;
+ }
+ v.setUint32(i,crc(bytes,0,i));
+ return bytes;
+}
+function crewAfterRead(bytes,crc=cardCrc){
+ if(!(bytes instanceof Uint8Array)||bytes.length<CREW_AFTER_HEADER+CREW_AFTER_RUN+4||
+    bytes.length>CREW_AFTER_BYTES||bytes[0]!==68||bytes[1]!==73||bytes[2]!==1||
+    bytes[3]>2||bytes[4]>1||bytes[5]>15||bytes[6]>2||bytes[7]>1||bytes[38]||bytes[39])return null;
+ const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const end=v.getUint16(8),at=v.getUint16(10),count=v.getUint16(36);
+ const angle=v.getFloat64(12),tilt=v.getFloat64(20),zoom=v.getFloat64(28);
+ const start=Math.max(0,(Math.ceil(end/CREW_WATCH_BLOCK)-CREW_WATCH_PAGES)*CREW_WATCH_BLOCK);
+ if(!count||count>end||end>CREW_AFTER_MAX||at<start||at>end||
+    !(Math.abs(angle)<=TAU&&tilt>=.031&&tilt<=1.241&&zoom>=.65&&zoom<=1.65)||
+    bytes.length!==CREW_AFTER_HEADER+count*CREW_AFTER_RUN+4||
+    v.getUint32(bytes.length-4)!==crc(bytes,0,bytes.length-4))return null;
+ const frames=[];
+ let prior=0;
+ for(let i=CREW_AFTER_HEADER;i<bytes.length-4;i+=CREW_AFTER_RUN){
+    const tick=v.getUint16(i),until=tick&32767,clear=!!(tick&32768);
+    const focus=v.getUint16(i+2),tap=v.getUint32(i+4),held=v.getUint32(i+8);
+    const x=v.getFloat64(i+12),y=v.getFloat64(i+20),yaw=v.getFloat64(i+28),pitch=v.getFloat64(i+36);
+    if(until<=prior||until>end||focus>1024||tap>=4194304||held>=4194304||
+       (tap||clear)&&until!==prior+1||
+       !(Math.abs(x)<=1&&Math.abs(y)<=1&&Math.abs(yaw)<=128&&Math.abs(pitch)<=2))return null;
+    frames.push({until,clear,focus,tap,held,x,y,yaw,pitch});
+    prior=until;
+ }
+ if(prior!==end)return null;
+ return {level:bytes[3],glass:bytes[4],hand:bytes[5],lens:bytes[6],tall:!!bytes[7],angle,tilt,zoom,at,end,frames};
+}
+function crewAfterLoad(data){
+ const q=crewVigilBegin(crewReadRecord({hand:data.hand}),data.level,data.glass);
+ q.vigil.practice=true;
+ if(!crewWatchRecord(q))return null;
+ return {data,q,i:0};
+}
+function crewAfterFeed(job,budget=241){
+ const {q,data}=job;
+ while(q.real<data.end&&budget-->0){
+    const f=data.frames[job.i];
+    if(!f||q.outcome)return -1;
+    if(f.clear)crewClear(q);
+    q.focus=f.focus;
+    crewSeriesStep(q,f);
+    if(q.real===f.until)job.i++;
+ }
+ if(!q.watchTape)return -1;
+ if(q.real<data.end)return q.outcome?-1:0;
+ return q.outcome&&job.i===data.frames.length?1:-1;
+}
+
+/* Afterimage. A take shares only the unchanging stage, sealed pages
+   and the input prefix. Nothing in the next second can mutate the
+   first performance, its awards, or the field waiting on the island. */
+function crewAfterPoint(base,tick){
+ const b=base.watchTape;
+ return clamp(Math.round(tick>=b.end?b.end-240:tick),b.start,b.end-1);
+}
+function crewAfterFork(base,tick){
+ const b=base?.watchTape;
+ if(!b?.pages.length||!base.outcome||!Number.isFinite(tick))return null;
+ const t=crewAfterPoint(base,tick);
+ const q=crewWatchSeek(base,null,t);
+ if(!q||q.outcome||q.real!==t)return null;
+ q.book=structuredClone(base.book);
+ q.vigil.practice=true;
+ // The last page may end inside a hold. Split that run rather than
+ // letting it grow into the old performance. At an exact boundary
+ // capture a fresh page on the first input from the new player.
+ const pages=[];
+ for(const page of b.pages){
+    if(page.tick>=t)break;
+    if(page.tick+CREW_WATCH_BLOCK<=t){pages.push(page);continue;}
+    const frames=[];
+    for(const f of page.frames){
+       frames.push({...f,until:Math.min(t,f.until)});
+       if(f.until>=t)break;
+    }
+    pages.push({tick:page.tick,state:page.state,frames});
+ }
+ q.watchTape={pages,older:b.older?.slice()||null,marks:b.marks.filter(m=>m.t<=t),
+    start:b.start,end:t,clear:true};
+ crewClear(q);
+ return q;
+}
+function crewAfterRace(base,tick){
+ const q=crewAfterFork(base,tick);
+ if(!q)return null;
+ const echo=crewWatchSeek(base,null,q.real);
+ return {q,echo,base,at:q.real,draw:true,hold:1.35,tries:1};
+}
+function crewAfterCompare(r){
+ const {q,base}=r;
+ if(q.outcome==='won'){
+    if(base.outcome==='lost')return 'Defeat turned into victory';
+    const dt=q.real-base.real;
+    if(!dt)return 'The same time';
+    return (Math.abs(dt)/CREW_HZ).toFixed(2)+' s '+(dt<0?'faster':'slower');
+ }
+ if(base.outcome==='won')return 'The first run held the clock';
+ if(q.vigil.round>base.vigil.round)return 'A bell further';
+ if(q.real>base.real)return ((q.real-base.real)/CREW_HZ).toFixed(2)+' s longer';
+ return 'Try a different move';
+}
+function crewAfterAdvance(r){
+ // Seek only the short forward gap between display frames. The echo
+ // remains in its own world with no combatants, events or camera in
+ // common with the new route. No callbacks fire into the real game.
+ if(r.echo.real<r.q.real&&!r.echo.outcome)r.echo=crewWatchSeek(r.base,r.echo,r.q.real);
+ return r.echo;
+}
+
 function crewGunPoint(a,f,side,y=.09,d=1.131){
  const spin=f.bank-(f.roll?ss(80,0,f.roll)*f.side*TAU:0);
  const x=side*Math.cos(spin)-y*Math.sin(spin),w=side*Math.sin(spin)+y*Math.cos(spin);
@@ -26500,6 +26772,75 @@ function crewMillVents(f){
  }
 }
 
+/* Three entry points into one recorded performance. Counters are
+   measured from the exact handoff tick. An earlier hit is never a
+   player's point. Returning to the photograph does not rewind a save. */
+const CREW_MOMENTS=[
+ {title:'Split second',at:220,span:132,angle:1.408,tilt:.337,lens:2,zoom:.87,
+    goal:'Catch the hand',hint:'Open the parasol as the red hand reaches your boots.'},
+ {title:'Chain reaction',at:1002,span:600,angle:.772,tilt:.451,lens:0,zoom:1.17,
+    goal:'30 hits and a switch',hint:'Start Sen’s burst. Switch to Miri and strike before the winds fade.'},
+ {title:'Last strike',at:3213,span:666,angle:1.623,tilt:.373,lens:0,zoom:.994,
+    goal:'Defeat Harrow',hint:'Iro’s lantern is ready. Pin the wire, close the storm and keep attacking.'}
+];
+// [tick, held buttons, tapped buttons, forward stick]. Yaw tracks
+// the nearest opponent. The camera in a replay is completely free.
+const CREW_MOMENT_ROLL=[
+ [0,1,4,1],[1,1,0,1],[46,1,8,1],[47,1,0,1],[157,0,0,0],[232,0,2,0],[233,2,0,1],
+ [326,0,0,1],[327,1,0,1],[339,1,0,0],[401,1,512,0],[402,1,0,0],[417,1,0,1],[611,0,0,0],
+ [764,1,0,1],[952,1,4,1],[953,1,0,1],[1022,1,8,1],[1023,1,0,1],[1173,1,0,0],
+ [1184,1,1024,0],[1185,1,0,0],[1208,1,0,1],[1230,1,4,1],[1231,1,0,1],[1237,1,0,0],
+ [1288,1,8,0],[1289,1,0,0],[1454,1,2048,0],[1455,1,0,0],[1468,0,0,0],[1626,1,0,1],
+ [1674,1,4,1],[1675,1,0,1],[1759,1,8,1],[1760,1,0,1],[1936,1,2097152,1],[1937,1,0,1],
+ [1942,1,0,0],[1980,1,4,0],[1981,1,0,0],[2035,1,8,0],[2036,1,0,0],[2083,0,0,0],
+ [2162,0,2,0],[2188,2,0,0],[2274,0,0,0],[2275,0,2,0],[2311,1,0,0],[2335,1,512,0],
+ [2336,1,0,0],[2345,1,0,1],[2374,1,4,1],[2375,1,0,1],[2414,1,0,0],[2427,1,0,1],
+ [2431,1,8,1],[2432,1,0,1],[2585,1,1024,1],[2586,1,0,1],[2596,1,0,0],[2622,1,4,0],
+ [2623,1,0,0],[2669,1,8,0],[2670,1,0,0],[2850,1,2048,0],[2851,1,0,0],[2890,1,4,0],
+ [2891,1,0,0],[2975,1,2097152,0],[2976,1,0,0],[3082,1,2,0],[3083,2,0,0],[3141,2,0,1],
+ [3170,0,0,1],[3171,1,0,1],[3187,1,0,0],[3249,1,4,0],[3250,1,0,0],[3294,0,0,0],
+ [3375,0,2,0],[3376,2,0,1],[3380,2,0,0],[3470,0,0,0],[3471,1,0,0],[3531,1,8,0],[3532,1,0,0]
+];
+function crewMomentBegin(){
+ const q=crewVigilBegin(crewReadRecord(),1,1);
+ q.vigil.practice=true;
+ if(!crewWatchRecord(q))return null;
+ return {q,i:0};
+}
+function crewMomentStep(job,count){
+ const {q}=job,roll=CREW_MOMENT_ROLL;
+ while(count-->0&&!q.outcome&&q.real<4210){
+    if(roll[job.i+1]?.[0]===q.real)job.i++;
+    const [,held,tap,y]=roll[job.i],a=crewLead(q);
+    let aim,dist=Infinity;
+    for(const o of q.foes)if(!o.gone&&o.hp){
+       const gap=crewGap(o,a);
+       if(gap<dist){dist=gap;aim=o;}
+    }
+    crewSeriesStep(q,{y,tap,held,yaw:aim?crewYaw(a,aim):undefined});
+ }
+ if(!q.watchTape)return -1;
+ if(q.outcome==='won'&&q.real>CREW_MOMENTS[2].at)return 1;
+ return !q.outcome&&q.real<4210?0:-1;
+}
+function crewMomentFork(q,index){
+ const m=CREW_MOMENTS[index];
+ if(!m)return null;
+ const r=crewAfterRace(q,m.at);
+ if(!r)return null;
+ r.drill={index,start:r.q.real,deadline:m.at+m.span,turn:r.q.vigil.turn,hits:r.q.stats.hits,
+    swaps:r.q.stats.switches,complete:false,over:false};
+ return r;
+}
+function crewMomentJudge(r){
+ const {q,drill:j}=r;
+ if(j.over)return true;
+ const met=j.index===0?q.vigil.turn>j.turn:j.index===1?q.stats.hits-j.hits>=30&&q.stats.switches>j.swaps:q.outcome==='won';
+ j.complete=!!met&&q.real<=j.deadline;
+ j.over=!!(j.complete||q.outcome||q.real>=j.deadline);
+ return j.over;
+}
+
 /* One count belongs to a release, not to every feather or rebound.
    A relay is earned on contact. Received volleys use the partner's own
    trajectory, and the duet needs another real contact to take effect. */
@@ -30592,7 +30933,7 @@ function crewVigilFlags(q){
 }
 function crewVigilCredit(book,q){
  const m=q?.vigil;
- if(!m||m.credited||q.outcome!=='won'||m.round!==2||q.foes.some(o=>o.hp&&!o.gone))return false;
+ if(!m||m.practice||m.credited||q.outcome!=='won'||m.round!==2||q.foes.some(o=>o.hp&&!o.gone))return false;
  const row=book.vigil[q.level*2+m.glass];
  m.best=!row.best||row.best>m.elapsed;
  if(m.best)row.best=m.elapsed;
@@ -30806,7 +31147,7 @@ function crewOpenSigil(q,o,a,h){
 const CREW_WATCH_BLOCK=300,CREW_WATCH_PAGES=40;
 function crewWatchRecord(q){
  if(!q.vigil||q.real||typeof structuredClone!=='function')return false;
- q.watchTape={pages:[],marks:[],last:0,clear:false,start:0,end:0};
+ q.watchTape={pages:[],older:[],marks:[],clear:false,start:0,end:0};
  return true;
 }
 function crewWatchCapture(q,input){
@@ -30825,7 +31166,13 @@ function crewWatchCapture(q,input){
        q.watchTape=null;return;
     }
     b.pages.push({tick:q.real,state:snap,frames:[]});
-    if(b.pages.length>CREW_WATCH_PAGES)b.pages.shift();
+    if(b.pages.length>CREW_WATCH_PAGES){
+       // Discard the heavy snapshot. Retain only original inputs for
+       // mailing a complete, bounded performance on a photograph.
+       const past=b.pages.shift();
+       if(b.older&&q.real<CREW_AFTER_MAX)b.older.push(past.frames);
+       else b.older=null;
+    }
     b.start=b.pages[0].tick;
     while(b.marks.length&&b.marks[0].t<b.start)b.marks.shift();
  }
@@ -40172,6 +40519,7 @@ function readTurnMedia(bytes){
  return run;
 }
 function readPressTape(bytes){
+ if(bytes[0]===68&&bytes[1]===73)return {after:crewAfterRead(bytes)};
  if(bytes[0]===68&&bytes[1]===65)return {folio:folioDecode(bytes)};
  if(bytes[0]===68&&bytes[1]===76)return {ticket:ticketUnpack(bytes)};
  if(bytes[0]===68&&bytes[1]===80)return {post:crewLastUnpack(bytes)};
@@ -70009,6 +70357,34 @@ const drawChoir=(()=>{
  };
 })();
 
+/* The first courier belongs to the camera alone. Keep its joints off
+   the court's collision list and fade the double where paths overlap. */
+function crewAfterShow(v,r){
+ const q=r.q,e=r.echo;
+ const h=crewLead(q),a=crewLead(e);
+ const fade=r.draw&&!e.outcome?ss(.39,1.82,Math.hypot(h.x-a.x,h.y-a.y,h.z-a.z)):0;
+ if(!v.afterimage){
+    const pool=v.afterimage=new Map();
+    v.live.push(()=>{for(const ghost of pool.values())crewDropRig(ghost);pool.clear();});
+ }
+ if(!fade)return;
+ const key=crewRole(a)*8+a.arm;
+ let ghost=v.afterimage.get(key);
+ if(!ghost){
+    ghost=crewRig(crewRole(a),a.arm,true);
+    ghost.mesh.renderOrder=6;ghost.mesh.castShadow=false;
+    ghost.mesh.material.userData.u.uSilk.value.set(0x62efee);
+    v.afterimage.set(key,ghost);
+    v.sc.add(ghost.mesh);
+ }
+ ghost.mesh.visible=true;
+ crewPose(ghost,a,e.clock*CREW_DT,{floor:e.field.floor,wind:e.climate.windX});
+ ghost.show.x*=fade*.661;
+}
+function crewAfterHide(v){
+ if(v.afterimage)for(const ghost of v.afterimage.values())ghost.mesh.visible=false;
+}
+
 /* Everything with a warning has a physical origin in the world.
    A fill with normal alpha keeps the projectiles legible against
    white fog. A much thinner luminous edge takes over after sunset. */
@@ -87616,6 +87992,7 @@ function crewVigilStage(v){
  v.vigil={hand,lamps};
 }
 function crewVigilShow(v,q){
+ crewAfterHide(v);
  if(!v.vigil)crewVigilStage(v);
  const t=q.clock*CREW_DT,m=q.vigil;
  if(m.crown)crewVigilGears(v,q,m.crown);
@@ -88076,13 +88453,16 @@ function crewWatchFrameView(v,q,w,aspect){
     focus.add(crewV(x*k,clamp((size-a.height*sum)*avg*.56,-.35,.47),z*k));
  }
  const height=top?1.485:clamp(w.tilt-(magnify?.193:0),.021,1.361);
- const radius=top?32+16*narrow:(magnify?4.381:8.25)+narrow*2.753;
- const sweep=CALM?0:(top?.017:magnify?.06:.18)*t;
+ const radius=(top?32+16*narrow:(magnify?4.381:8.25)+narrow*2.753)/(w.zoom||1);
+ const sweep=CALM?0:(top?.017:magnify?.06:.18)*t+(w.sway||0);
  const theta=w.angle+sweep;
  const eye=crewPolar(focus,theta,radius*Math.cos(height),radius*Math.sin(height));
  eye.y=Math.max(eye.y,1.126);
  v.eye.cut=0;v.eye.yaw=crewYaw(eye,focus);v.eye.converge=eye.distanceTo(focus);
- crewViewSet(v,focus,eye,aspect,(top?58:magnify?43:47)+narrow*9,0,-.063);
+ const story=w.moment!=null&&!w.print;
+ const dx=!story?0:aspect>1?(w.moment===0?.062:w.moment===1?.102:.186):0;
+ const dy=!story?-.063:aspect>1?0:-.207;
+ crewViewSet(v,focus,eye,aspect,(top?58:magnify?43:47)+narrow*9,dx,dy);
  return a;
 }
 function crewWatchCamera(v,q,w,aspect){
@@ -103055,6 +103435,135 @@ function diveDisplay(w){
  scopeBelow(w,silence,load);
 }
 
+function crewAfterPrintCard(d){
+ const w=d.watch,q=d.q;
+ const message=crewAfterNote(q);
+ return `<div class="crAfterDesk ${w.tall?'crPortraitPaper':''}">
+   <div class="crAfterProof">
+      <canvas id="crOrbit" width="960" height="540" aria-label="Preview. Drag to orbit"></canvas>
+   </div>
+   <div class="crAfterTools">
+      ${crewButton('watchquit','Replay','back','crBack')}
+      <div class="crWatchMark"><span>${crewIcon('Camera')}</span>Bellwater <i></i> <time id="crAfterTime">${crewTime(w.q.real)}</time></div>
+      <h2>Afterimage</h2>
+      <p>Drag the picture to move the camera.</p>
+      <div class="crAfterAdjust">
+         ${crewButton('watchlens',CREW_WATCH_LENS[w.lens],'Orbit','','aria-label="Change lens"')}
+         ${crewButton('watchshape',w.tall?'9 × 16':'16 × 9','','','aria-label="Change print orientation"')}
+         ${crewButton('watchplain',w.plain?'Clean':'Poster','','','aria-label="Change print design"')}
+      </div>
+      <label for="crAfterZoom">Zoom<input id="crAfterZoom" type="range" min="65" max="165" step="1" value="${Math.round(w.zoom*100)}"></label>
+      ${crewPrime('watchsave','Save PNG','Files')}
+      <p class="crAfterTip" role="status">${w.status||message}</p>
+   </div>
+ </div>`;
+}
+function crewAfterNote(q){
+ return q.watchTape.older&&q.real<=CREW_AFTER_MAX?
+    'Drop the original PNG on the title screen to watch the fight or take over here.':
+    'Photo only. A playable print holds up to three minutes of fighting.';
+}
+// The original stamp is drawn at export resolution. It keeps the
+// clock hand and three lit lanterns in the same orientation as the shot.
+function crewAfterImprint(c,q,w,h,playable){
+ const s=Math.min(w,h)/1080,tall=h>w,edge=53*s;
+ const sky=c.createLinearGradient(0,0,0,h);
+ sky.addColorStop(0,'#0313279c');sky.addColorStop(tall?.146:.218,'#03132700');
+ sky.addColorStop(tall?.686:.558,'#05112400');sky.addColorStop(1,'#040f21f7');
+ c.fillStyle=sky;c.fillRect(0,0,w,h);
+ const gold='#ffda86',paper='#fff4dc';
+ const a=crewLead(q),m=q.vigil;
+ c.save();
+ c.lineWidth=1.53*s;c.strokeStyle='#ffdf9870';c.strokeRect(edge*.58,edge*.58,w-edge*1.16,h-edge*1.16);
+ const font=(k,n,f='Body')=>{c.font=k+' '+n*s+'px '+f+',serif';};
+ const line=(text,x,y,ink=paper)=>{c.fillStyle=ink;c.fillText(text,x,y);};
+ c.shadowColor='#0a0e21ab';c.shadowBlur=9*s;
+ font(700,23);line('D E C K L E     /     B E L L W A T E R',edge,edge+31*s,gold);
+ c.textAlign='right';
+ line('0'+(m.round+1)+'    ·    '+crewTime(q.real),w-edge,edge+31*s);
+ c.textAlign='left';
+ font(600,tall?90:101,'Deck');
+ line('Borrowed Thunder',edge,h-edge-70*s);
+ font(600,tall?29:33,'Book');
+ line(crewBio(a).name+'   /   '+q.rules.name+'   /   '+CREW_KEEPER.arms[m.glass][0],edge+3*s,h-edge-14*s,gold);
+ const r=64*s,cx=w-edge-r,cy=h-edge-r-11*s;
+ c.translate(cx,cy);c.lineWidth=1.93*s;c.strokeStyle=gold;
+ c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();
+ for(let j=0;j<48;j++){
+    c.beginPath();c.moveTo(0,r*.961);c.lineTo(0,r*(j%4?.91:.761));c.stroke();c.rotate(TAU/48);
+ }
+ c.save();c.rotate(-m.clock);
+ c.fillStyle=m.back?'#91fdf9':paper;
+ c.beginPath();c.moveTo(0,-r*.87);c.lineTo(r*.085,r*.021);c.lineTo(0,r*.28);c.lineTo(-r*.085,r*.021);c.closePath();c.fill();
+ c.restore();
+ c.beginPath();c.arc(0,0,r*.102,0,TAU);c.fillStyle=gold;c.fill();
+ if(!tall&&playable){
+    c.textAlign='right';font(700,21);
+    line('P L A Y A B L E   P R I N T',-r*1.47,-7*s,gold);
+    font(500,23);line('Drop on the Deckle title screen',-r*1.47,30*s);
+ }
+ c.restore();
+}
+
+function crewAfterResult(d){
+ const r=d.retake,q=d.q,o=r.base;
+ const name=q.outcome==='won'?'A new ending':'Another chance';
+ const change=q.stats.taken-o.stats.taken;
+ const brief=change?Math.abs(change)+(change<0?' less damage taken':' more damage taken'):'Same damage taken';
+ return `${crewAlbaTop(d)}<div class="crCircleLeaf crLeaf crAlbaScore crAfterScore">
+   <div class="crWatchMark"><span>${crewIcon('Backtime')}</span>Afterimage<i></i> Take ${r.tries}</div>
+   <h2>${name}</h2>
+   <p>${crewAfterCompare(r)}. ${brief}. Practice leaves your record intact.</p>
+   <div class="crAfterTimes">
+      <div><small>Before</small><b>${crewTime(o.real)}</b><span>${o.outcome==='won'?'Won':'Fell'}</span></div>
+      <div><small>This take</small><b>${crewTime(q.real)}</b><span>${q.outcome==='won'?'Won':'Fell'}</span></div>
+   </div>
+   ${q.watchTape?.pages.length?crewButton('watch','Watch this take','Play','crFilmOpen'):''}
+   ${crewPrime('afteragain','Restart at '+crewTime(r.at),'Loop')}
+   <div class="crRainRow">${crewButton('afterback','Original replay','Backtime')}${crewButton('vigilgo','New trial','right')}</div>
+ </div>`;
+}
+function crewAfterRest(d){
+ const r=d.retake;
+ return `<div class="crFolio crBreak crRainRest"><div class="crCap">Practice &nbsp; · &nbsp; Take ${r.tries}</div>
+   <h2>Afterimage</h2>
+   <p>The blue figure follows your first fight. You can change the outcome here without changing your record.</p>
+   ${crewPrime('resume','Keep playing','Play')}
+   <div class="crAway">
+      ${crewButton('afteragain','Restart at '+crewTime(r.at),'Loop')}
+      ${crewButton('afterecho',r.draw?'Hide echo':'Show echo','Orbit','','aria-pressed="'+r.draw+'"')}
+      ${crewButton('afterback','Original replay','Backtime')}
+      ${crewButton('rainhelp','Iro’s moves','Book')}
+      ${crewButton('mute',muted?'Sound off':'Sound on',muted?'Mute':'Sound')}
+      ${crewButton('rainquit','Leave trial','back')}
+   </div>
+ </div>`;
+}
+function crewAfterHUD(u,r,x,y){
+ const {c,w,h,scale:s}=u,e=r.echo,q=r.q;
+ const small=w<630||h<489;
+ const mark=e.outcome?e.outcome==='won'?'Echo won':'Echo fell':e.vigil.round>q.vigil.round?'Echo ahead':
+   e.vigil.round<q.vigil.round?'You lead':('Echo  ·  '+crewBio(crewLead(e)).name);
+ const size=clamp(s*13,11,16);
+ crewLabel(c,small?'Practice':mark,x,y+42*s,size,'#95fbff','left','Body',700);
+}
+function crewAfterCount(u,r){
+ const {c,w,h}=u,small=w<630||h<489;
+ const k=Math.min(1.16,w/549,h/409);
+ const cx=u.x,cy=h*(small?.388:.354);
+ c.save();
+ const g=c.createLinearGradient(cx-221*k,0,cx+221*k,0);
+ for(const [n,col] of [[0,'#071b3100'],[.24,'#071b31e3'],[.74,'#071b31e3'],[1,'#071b3100']])g.addColorStop(n,col);
+ c.fillStyle=g;c.fillRect(cx-221*k,cy-43*k,442*k,86*k);
+ const radius=28*k,mx=cx-101*k;
+ c.strokeStyle='#71f5e4';c.lineWidth=2.4*k;
+ c.beginPath();c.arc(mx,cy,radius,-Math.PI*.5,TAU*r.hold/1.35-Math.PI*.5);c.stroke();
+ crewLabel(c,r.drill?crewIndex(r.drill.index):String(Math.ceil(r.hold/.45)),mx,cy,32*k,crewHUDPaper,'center','Deck',600);
+ crewLabel(c,r.drill?'Your turn':'Take '+r.tries,cx-56*k,cy-10*k,24*k,crewHUDGold,'left','Deck',600);
+ crewLabel(c,r.drill?crewMomentTip(r.drill.index):'Move or strike to start',cx-56*k,cy+15*k,15*k,crewHUDPaper,'left','Body',700,1,215*k);
+ c.restore();
+}
+
 function crewAirDoor(q=null){
  if(q?.archive&&q.archive.mode!=='idle')return '';
  const text=q?q.plane?'Flight plan':'Fly the Skylark':'<span>Skylark</span>';
@@ -104922,7 +105431,7 @@ function crewDrawHUD(d,q,u){
        crewGauge(c,tx,ey+27*s,69*s,4*s,l/367,'#ffdf97');
     }
     c.restore();
-    if(a.action?.key==='draw'){
+    if(a.action?.key==='draw'&&!d.retake?.hold){
        const t=a.action.age,n=crewDrawTime(a),prime=t>=n&&t<=n+32;
        const r=29*s,py=y-39*s,back=t>n+32;
        c.save();c.translate(x,py);
@@ -105837,6 +106346,7 @@ function crewHUD(d,q,dt,aspect){
  crewFloaters(d,q,ui);
  if(d.post)crewLastHUD(d,q,ui);
  else crewDrawHUD(d,q,ui);
+ if(d.retake?.hold)crewAfterCount(ui,d.retake);
 }
 
 function crewIndexTitle(q,u,cut){
@@ -106335,6 +106845,64 @@ function crewRosterCard(d){
    <div class="crSlotRow">${d.returnCity?'':crewButton('lead',lead===i?(d.trial?'Practice leader':'Party leader'):'Lead with '+cast.name,lead===i?'ok':'seal','crLeader',lead===i?'disabled':'')}
     ${crewButton('turn','Turn','Orbit','crTurn')}</div>
  </div>`;
+}
+
+function crewMomentTip(i){
+ const k=padUI?crewPrompts:touchUI?crewNames:crewLetters;
+ if(i===0)return 'Hold '+k.heavy+' until the hand turns blue.';
+ if(i===1)return k.burst+'  ·  '+(padUI?'D-pad down':touchUI?'Miri':'3')+'  ·  '+k.skill+'  ·  '+k.cut;
+ return k.skill+'  ·  '+k.burst+'  ·  Hold '+k.cut;
+}
+function crewMomentCard(d){
+ const i=d.watch.moment,m=CREW_MOMENTS[i];
+ const earned=d.crane.earned||0;
+ const rule=i?' in '+(m.span/120)+' s':'';
+ return `<div id="crOrbit" aria-hidden="true"></div>
+ <header class="crHeader">
+   ${crewButton('watchquit','Iro’s trial','back','crBack')}
+   ${crewButton('watchphoto','Photo','Camera','crBack')}
+ </header>
+ <section class="crMomentSlip">
+    <div class="crMomentDots">
+       ${crewButton('watchprev','','back','','aria-label="Previous moment"')}
+       ${CREW_MOMENTS.map((a,n)=>crewButton('moment-'+n,crewIndex(n),'',(n===i?'selected ':'')+(earned&1<<n?'done':''),'aria-label="'+a.title+(earned&1<<n?', cleared':'')+'" aria-pressed="'+(n===i)+'"')).join('')}
+       ${crewButton('watchnext','','right','','aria-label="Next moment"')}
+    </div>
+    <small>Afterimage &nbsp; / &nbsp; ${crewTime(m.at)}</small>
+    <h1>${m.title}</h1>
+    <b>${m.goal}${rule}</b>
+    <p>${m.hint}</p>
+    <div class="crMomentKeys">${crewMomentTip(i)}</div>
+    <div class="crMomentButtons">
+       ${crewPrime('watchtake','Take over','Play')}
+       ${crewButton('watchplay','Watch first','Orbit')}
+    </div>
+ </section>`;
+}
+function crewMomentResult(d,r){
+ const j=r.drill,i=j.index,m=CREW_MOMENTS[i],win=j.complete;
+ const note=i===1?Math.min(30,r.q.stats.hits-j.hits)+' / 30 hits'+(r.q.stats.switches>j.swaps?' · Switched':' · No switch'):
+    i===2?Math.max(0,r.q.vigil.crown?.boss.hp||0)+' health left':'Hold heavy through the impact.';
+ const earned=crewCount(d.crane.earned||0);
+ return `${crewAlbaTop(d)}<div class="crCircleLeaf crLeaf crAlbaScore crAfterScore">
+   <div class="crWatchMark"><span>${crewIcon('Backtime')}</span>Afterimage<i></i>${earned} / 3 this visit</div>
+   <h2>${win?i===0?'Turned back':i===1?'Linked':'On the bell':m.title}</h2>
+   <p>${win?m.goal+' · '+crewTime(r.q.real-j.start)+' elapsed':note}</p>
+   <div class="crMomentKeys">${crewMomentTip(i)}</div>
+   ${win?crewPrime(earned===3?'vigilgo':'moment-'+([1,2,3].map(n=>(n+i)%3).find(k=>!(d.crane.earned&1<<k))??0),earned===3?'Play the full trial':'Next moment'):crewPrime('afteragain','Try again','Loop')}
+   <div class="crRainRow">
+      ${crewButton('moment-'+i,'Moments','back')}
+      ${win?crewButton('afteragain','Replay','Loop'):crewButton('afterexample','Watch first','Play')}
+   </div>
+ </div>`;
+}
+function crewMomentHUD(u,r,x,y){
+ const j=r.drill,q=r.q,k=Math.max(0,j.deadline-q.real);
+ const size=clamp(u.scale*14,11,16);
+ const label=j.index===1?Math.min(30,q.stats.hits-j.hits)+' / 30'+(q.stats.switches>j.swaps?'  ·  Switched':'  ·  Switch'):CREW_MOMENTS[j.index].goal;
+ crewLabel(u.c,label,x,y,size,crewHUDGold,'left');
+ crewLabel(u.c,(k/120).toFixed(2)+' s',x,y+size*1.63,size*1.43,crewHUDPaper,'left','Deck',600);
+ crewGauge(u.c,x,y+size*2.87,Math.min(124,u.w*.29),3.2,k/CREW_MOMENTS[j.index].span,k<118?'#ff8459':'#9bf1ea');
 }
 
 const crewNinthMark=()=>`<svg viewBox="0 0 88 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.77" stroke-linecap="round" stroke-linejoin="round">
@@ -108577,8 +109145,9 @@ function crewVigilCard(d){
         ${crewButton('rainhelp','Iro’s moves','Book')}</div>
     ${crewPrime('vigilgo','Start trial','right')}
     <div class="crRainInfo"><span>${row.best?'Best &nbsp; '+crewTime(row.best):'Three rounds'}</span><span>${!a.saved?'Held in this tab':borrowed||!p.clear?'On loan':p.home?'Equipped on both shores':'Unlocked'}</span></div>
+    ${typeof structuredClone==='function'?crewButton('aftershow','Afterimage <small>3 challenges</small>','Backtime','crAfterGate'):''}
     <div class="crRainRow crVigilRoute">${crewButton('raindesk','One More Circle','crane')}
-       ${ready?crewButton('calliro','Return as Iro','right'):''}</div>
+       ${ready?crewButton('calliro','Return as Iro','right'):crewButton('afteropen','Open PNG','Files')}</div>
  </div>`;
 }
 function crewVigilGuide(d){
@@ -108594,13 +109163,14 @@ function crewVigilGuide(d){
  ];
  return `<div class="crFolio crManual crVigilGuide">
     <div class="crCap">${crewIcon('canopy')} Borrowed Thunder</div><h2>Catch the hour</h2>
-    <p class="crHandIntro">When the red hand reaches your feet, tap ${k.heavy}. The blue hand makes one full turn backwards. Each opponent it passes takes a hit.</p>
+    <p class="crHandIntro">Just before the red hand reaches your feet, hold ${k.heavy} until it turns blue. The blue hand makes one full turn backwards. Each opponent it passes takes a hit.</p>
     <div class="crKeys">${keys.map(([name,help])=>`<div><b>${name}</b><span>${help}</span></div>`).join('')}</div>
     <p>Both parasols are yours to try here. Win One More Circle to bring Iro to either shore. Deliver Wing and win the fourth Carbon Fleet patrol before the duel to keep Rain glass.</p>
     ${crewPrime('back','Back','back')}
  </div>`;
 }
 function crewVigilRest(d){
+ if(d.retake)return crewAfterRest(d);
  const q=d.q;
  return `<div class="crFolio crBreak crRainRest"><div class="crCap">Round ${q.vigil.round+1} / 3 &nbsp; · &nbsp; ${crewTime(q.real,true)}</div>
     <h2>Borrowed Thunder</h2>
@@ -108617,6 +109187,8 @@ function crewVigilRest(d){
  </div>`;
 }
 function crewVigilResult(d){
+ if(d.retake?.drill)return crewMomentResult(d,d.retake);
+ if(d.retake)return crewAfterResult(d);
  const q=d.q,m=q.vigil,win=q.outcome==='won',f=crewVigilFlags(q);
  const row=d.book.vigil[2*q.level+m.glass];
  const text=win?(m.turn?'You turned the clock back '+m.turn+(m.turn>1?' times':' time')+' and struck '+m.eyes+(m.eyes===1?' foe.':' foes.'):'The bells are safe. Try catching the hand next time.'):
@@ -108637,10 +109209,12 @@ function crewVigilResult(d){
 function crewVigilHUD(d,q,u,x,y){
  const {c,scale:s,w,h,touch}=u,m=q.vigil,small=w<620||h<492;
  const timer=crewTime(q.real,true),waiting=m.next;
+ if(d.retake?.drill){crewMomentHUD(u,d.retake,x,y);return;}
  crewLabel(c,'ROUND '+(m.round+1)+' / 3',x,y,Math.max(11,13*s),crewHUDGold,'left','Body',700);
  crewLabel(c,timer,x,y+22*s,Math.max(15,21*s),crewHUDPaper,'left','Deck',600);
- if(!small&&m.turn)crewLabel(c,m.turn+' reversed',x,y+44*s,Math.max(12,14*s),'#91fbff','left');
- if(waiting)return;
+ if(d.retake)crewAfterHUD(u,d.retake,x,y);
+ else if(!small&&m.turn)crewLabel(c,m.turn+' reversed',x,y+44*s,Math.max(12,14*s),'#91fbff','left');
+ if(waiting||d.retake?.hold)return;
  const lead=crewLead(q),iro=crewRole(lead)===8;
  const remaining=crewVigilTime(q);
  const key=padUI?crewPrompts:touch?crewNames:crewLetters;
@@ -108670,12 +109244,18 @@ function crewVigilNotice(d,q,e){
 }
 
 function crewWatchCard(d){
+ if(d.watch.print)return crewAfterPrintCard(d);
+ if(d.watch.moment!=null)return crewMomentCard(d);
  const b=d.q.watchTape;
  const markers=b.marks.map(e=>`<i style="left:${100*(e.t-b.start)/(b.end-b.start)}%"></i>`).join('');
  return `<div id="crOrbit" aria-hidden="true"></div>
    <header class="crHeader">
-     ${crewButton('watchquit','Result','back','crBack')}
-     <div class="crWatchCredit"><small>Borrowed Thunder</small><b id="crWatchCall"></b></div>
+     <div class="crAfterBar">
+       ${crewButton('watchquit',d.q.imported?'Close':d.q===d.crane.demo?'Moments':'Result','back','crBack','aria-label="Leave replay"')}
+       ${crewButton('watchphoto','Photo','Camera','crShutter','aria-label="Print this moment" title="Print this moment (P)"')}
+       ${crewButton('watchtake','<span>Take over</span>','Play','crTakeOver','title="Play from this frame (T)"')}
+     </div>
+     <div class="crWatchCredit"><small>${d.q.imported?'A shared print':d.retake?'Practice':'Borrowed Thunder'}</small><b id="crWatchCall"></b></div>
    </header>
    <div class="crWatchFilm">
      <div class="crFilmRun"><time id="crWatchTime"></time>
@@ -108689,7 +109269,7 @@ function crewWatchCard(d){
        ${crewButton('watchspeed','0.5×','','','title="Playback speed (S)"')}
        ${crewButton('watchlens','Orbit','Orbit','','title="Change camera (V)"')}
      </div>
-     <small>${touchUI?'Drag the picture to orbit':'Drag to orbit   ·   Left and right step one tick   ·   Shift to jump between highlights'}</small>
+     <small>${padUI?'Stick to orbit   ·   X to take over   ·   Y for photo   ·   LB and RB for highlights':touchUI?'Drag the picture to orbit':'Drag to orbit   ·   Arrow keys step   ·   Shift jumps between highlights   ·   T to take over'}</small>
    </div>`;
 }
 function crewWatchLabels(w,b){
@@ -108706,6 +109286,7 @@ function crewWatchLabels(w,b){
  text($('crWatchTime'),crewTime(tick));
  const bar=$('crScrub');
  bar.value=tick;bar.setAttribute('aria-valuetext',crewTime(tick));
+ text(button('watchtake').querySelector('span'),tick>=b.end?'Last 2 s':'Take over');
  text(button('watchplay'),w.play?'Pause':tick===b.end?'Replay':'Play');
  text(button('watchspeed'),CREW_WATCH_SPEED[w.rate]+'×');
  text(button('watchlens'),CREW_WATCH_LENS[w.lens]);
@@ -111969,6 +112550,7 @@ function crewFinish(d){
 function crewFXTick(d,q,dt,aspect){
  const v=d.view;
  crewShowActors(v,q);
+ if(d.retake?.q===q)crewAfterShow(v,d.retake);
  if(q.thread&&(d.part==='intro'||d.part==='outro'&&q.outcome==='won')){
     if(d.part==='outro')crewThreadCaption(d);
 
@@ -112075,9 +112657,13 @@ function crewFrame(dt){
  }
 }
 function followCompanyLink(){
- if(mode==='title'&&(location.hash==='#crane'||location.hash==='#iro')){
+ if(mode==='title'&&(location.hash==='#crane'||location.hash==='#iro'||location.hash==='#afterimage')){
     const d=openCompany(true,'island');
-    if(d)crewAlbaOpen(d,'direct',location.hash==='#iro');return;
+    if(d){
+       crewAlbaOpen(d,'direct',location.hash!=='#crane');
+       if(location.hash==='#afterimage')crewMomentOpen(d);
+    }
+    return;
  }
  if(mode==='title'&&(location.hash==='#press'||location.hash==='#folds'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#pleat'||location.hash==='#skylark'||location.hash==='#sound')){
     const town=location.hash==='#bellwater';
@@ -112091,6 +112677,201 @@ function followCompanyLink(){
 }
 $('companyDoor').onclick=()=>openCompany();
 $('companyGate').onclick=()=>openCompany();
+
+/* Import in short slices. Nothing on the current desk changes until a
+   complete performance finishes on the claimed last control sample. */
+async function crewAfterVisit(data,from=null,valid=()=>true){
+ const job=crewAfterLoad(data);
+ if(!job)return false;
+ let status=0;
+ do{
+    if(!valid())return false;
+    const start=performance.now();
+    do{status=crewAfterFeed(job,77);}while(!status&&performance.now()-start<7);
+    if(!status)await new Promise(next=>requestAnimationFrame(next));
+ }while(!status);
+ if(status<0||!valid())return false;
+ if(from&&(from!==companyDesk||from.part!=='crane'||!from.q?.vigil))return false;
+ if(!from&&(mode!=='title'||document.querySelector('dialog[open]')))return false;
+ const d=from||openCompany(true,'island');
+ if(!d)return false;
+ if(!from)crewAlbaOpen(d,'direct',true);
+ crewDropHands(d);crewSilence(d);
+ const q=job.q;
+ q.imported=true;d.q=q;d.suspended=false;d.retake=null;
+ d.crane.glass=data.glass;d.crane.level=data.level;
+ crewReadyPortrait(d);crewResetHUD(d);
+ const {lens,tall,angle,tilt,zoom,at}=data;
+ crewWatchOpen(d,{lens,tall,angle,tilt,zoom,at,play:false},true);
+ return true;
+}
+function crewAfterPick(d){
+ if(d.part!=='crane'||!d.q?.vigil||d.openingPrint)return;
+ const f=document.createElement('input'),source=d.q;
+ f.type='file';f.accept='.png,image/png';
+ f.onchange=async()=>{
+    if(!f.files?.length||d.openingPrint)return;
+    const valid=()=>companyDesk===d&&source===d.q&&d.part==='crane';
+    if(!valid())return;
+    const hint=s=>{if(valid())$('crPage').querySelector('.crRainInfo').textContent=s;};
+    d.openingPrint=true;
+    hint('Reading this fight…');
+    try{
+       const {after}=await openDeckleMedia(f.files[0]);
+       if(after&&await crewAfterVisit(after,d,valid))return;
+    }catch{}
+    finally{d.openingPrint=false;}
+    hint('Choose an original Afterimage PNG.');
+ };
+ f.click();
+}
+
+function crewAfterDispose(w){
+ if(!w?.paper)return;
+ w.paper.target.dispose();
+ w.paper=null;
+}
+function crewAfterDraw(d,sheet,width,height){
+ const w=d.watch;
+ if(!w.paper||w.paper.width!==width||w.paper.height!==height){
+    crewAfterDispose(w);
+    const target=new THREE.WebGLRenderTarget(width,height,{depthBuffer:true,generateMipmaps:false});
+    target.texture.colorSpace=THREE.SRGBColorSpace;
+    w.paper={target,width,height,pixels:new Uint8Array(width*height*4),frame:new ImageData(width,height)};
+ }
+ const {target,pixels,frame}=w.paper;
+ const old=renderer.getRenderTarget();
+ try{
+    renderer.setRenderTarget(target);
+    crewWatchCamera(d.view,w.q,w,width/height);
+    renderer.readRenderTargetPixels(target,0,0,width,height,pixels);
+ }finally{renderer.setRenderTarget(old);}
+ if(sheet.width!==width||sheet.height!==height){sheet.width=width;sheet.height=height;}
+ const c=sheet.getContext('2d',{alpha:false});
+ const stride=width*4;
+ for(let y=0;y<height;y++){
+    const start=(height-y-1)*stride;
+    frame.data.set(pixels.subarray(start,start+stride),y*stride);
+ }
+ c.putImageData(frame,0,0);
+ if(!w.plain)crewAfterImprint(c,w.q,width,height,!!d.q.watchTape.older&&d.q.real<=CREW_AFTER_MAX);
+}
+function crewAfterPreview(d,w){
+ const image=$('crOrbit');
+ try{
+    crewAfterDraw(d,image,w.tall?540:960,w.tall?960:540);
+    const cell=$('crPage').querySelector('[data-cr="watchlens"]');
+    cell.lastChild.nodeValue=CREW_WATCH_LENS[w.lens];
+    $('crAfterTime').textContent=crewTime(w.q.real);
+ }catch{
+    crewAfterDispose(w);
+    $('crPage').querySelector('.crAfterTip').textContent='No preview available. Return to the replay and try another frame.';
+ }
+}
+async function crewAfterPng(d){
+ const w=d.watch,q=d.q;
+ const tape=crewAfterPack(q,{...w,at:w.q.real});
+ const sheet=document.createElement('canvas');
+ try{
+    crewAfterDraw(d,sheet,w.tall?1080:1920,w.tall?1920:1080);
+ }finally{crewAfterDispose(w);}
+ const png=await new Promise(done=>sheet.toBlob(done,'image/png'));
+ if(!png||png.size+12+(tape?.length||0)>cardPngLimit)throw Error('Print size');
+ const image=new Uint8Array(await png.arrayBuffer());
+ if(!tape)return {bytes:image,playable:false};
+ const bytes=stampPng(image,tape);
+ const item=readPaperPng(bytes,CREW_AFTER_BYTES,readPressTape)?.after;
+ if(!item||item.end!==q.real)throw Error('Print check');
+ return {bytes,playable:true};
+}
+async function crewAfterSave(d){
+ const w=d.watch;
+ if(!w?.print||w.busy)return;
+ w.busy=true;
+ const note=text=>{
+    w.status=text;
+    if(companyDesk===d&&d.watch===w&&w.print)$('crPage').querySelector('.crAfterTip').textContent=text;
+ };
+ note('Printing this moment…');
+ const name='Deckle-Afterimage-'+w.q.real+(w.tall?'-tall':'')+'.png';
+ try{
+    const {bytes,playable}=await crewAfterPng(d);
+    if(companyDesk!==d||d.watch!==w||!w.print)return;
+    const url=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
+    const a=document.createElement('a');
+    a.download=name;a.href=url;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    note(playable?'PNG ready. Drop it on the Deckle title screen to play it.':'Photo ready. The trial was too long for a playable print.');
+ }catch{note('Couldn’t print. Return to the replay and try again.');}
+ finally{w.busy=false;}
+}
+
+/* One source, one live take. Retrying rebuilds from the same tick.
+   A new fork can replace a take without retaining a tree of scenes. */
+function crewAfterPose(w){
+ return {angle:w.angle,tilt:w.tilt,lens:w.lens,rate:w.rate,tall:w.tall,zoom:w.zoom,plain:w.plain};
+}
+function crewAfterStart(d,again=false){
+ const w=d.watch,last=d.retake;
+ if(again?!last:!w)return;
+ const base=again?last.base:d.q;
+ const index=again?last.drill?.index:w.moment;
+ const r=index==null?crewAfterRace(base,again?last.at:w.q?.real??w.at):crewMomentFork(base,index);
+ if(!r)return;
+ r.pose=again?last.pose:crewAfterPose(w);
+ r.draw=last?.draw??true;r.tries=again?last.tries+1:1;
+ r.original=last?.original||base;
+ r.first=last?.first||{at:r.at,pose:r.pose};
+ crewSilence(d);crewDropHands(d);
+ d.watch=null;d.retake=r;d.q=r.q;d.suspended=false;
+ crewReadyPortrait(d);crewResetHUD(d);
+ const eye=d.view.eye;
+ eye.yaw=r.q.controls.yaw;eye.pitch=r.q.controls.pitch;
+ d.overlay.cursor=r.q.serial;d.soundSerial=r.q.serial;
+ if(!muted)startSound();
+ crewChange(d,'play');
+ crewLiveWords(d,'Practice. Move or attack to start. The blue figure shows the original fight.');
+}
+function crewAfterBack(d,first=false){
+ const r=d.retake;
+ if(!r)return;
+ if(r.drill){crewMomentPage(d,r.drill.index);return;}
+ crewSilence(d);crewDropHands(d);
+ d.watch=null;d.suspended=false;
+ d.q=first?r.original:r.base;
+ const m=first?r.first:r;
+ d.retake=null;
+ crewReadyPortrait(d);crewResetHUD(d);
+ d.overlay.cursor=d.q.serial;d.soundSerial=d.q.serial;
+ crewWatchOpen(d,{...m.pose,at:m.at,play:false},true);
+}
+function crewAfterWait(d,r,dt){
+ if(!r.hold)return false;
+ if(!r.drill)r.hold=Math.max(0,r.hold-dt);
+ const c=d.controls,stick=crewDevice(c),pad=padUI&&controller.frame;
+ if(c.tap||stick.x||stick.y||stick.held||pad&&(Math.abs(pad.sx)+Math.abs(pad.sy)>.21))r.hold=0;
+ if(!r.hold){d.carry=0;return false;}
+ return true;
+}
+function crewAfterFrame(d,r,dt,aspect){
+ const q=d.q;
+ const waiting=crewAfterWait(d,r,dt);
+ if(!waiting){
+    crewDriveClock(d,q,dt);
+    crewAudioFrame(d,q);
+    crewAfterAdvance(r);
+    if(r.drill?.over){crewMomentEnd(d,r);return;}
+ }
+ if(q.outcome){
+    crewSilence(d);
+    crewChime(q.outcome==='won'?'victory':'fall');
+    crewChange(d,'result');
+    return;
+ }
+ crewFXTick(d,q,dt,aspect);
+ crewHUD(d,q,dt,aspect);
+ d.dirty=false;
+}
 
 /* The air desk on the far shore uses a temporary copy for its moving
    illustration. Opening the sheet in the field instead holds the exact
@@ -112292,6 +113073,8 @@ function crewAlbaExit(d){
  const a=d?.crane;
  if(!a)return;
  const park=a.parked;
+ if(d.watch)crewAfterDispose(d.watch);
+ d.retake=null;d.watch=null;
  crewSilence(d);crewDropHands(d);
  const root=$('company');
  root.classList.remove('crCloud','crCloudFilm','crCloudCatch','crCinema');
@@ -112302,7 +113085,7 @@ function crewAlbaExit(d){
  show('crRain',false);
  Object.assign(camera,{near:park.near,far:park.far,zoom:park.zoom,fov:park.fov});
  camera.clearViewOffset();camera.updateProjectionMatrix();
- if(location.hash==='#crane'||location.hash==='#iro'){
+ if(location.hash==='#crane'||location.hash==='#iro'||location.hash==='#afterimage'){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  d.q=park.q;d.crane=null;d.retreat=false;d.suspended=false;
@@ -112332,6 +113115,7 @@ function crewAlbaSkip(d){
 }
 function crewAlbaBack(d){
  if(d.watch){crewWatchCommand(d,'watchquit');return;}
+ if(d.retake&&d.part==='result'){crewAfterBack(d,true);return;}
  if(d.part==='play'){crewRest(d);return;}
  if(d.part==='rest'){crewUnpause(d);return;}
  if(d.part==='rainhelp'){
@@ -112340,6 +113124,7 @@ function crewAlbaBack(d){
  crewAlbaExit(d);
 }
 function crewAlbaCommand(d,action){
+ if(/^moment-[012]$/.test(action)){crewMomentPage(d,Number(action.slice(-1)));return;}
  if(d.watch){crewWatchCommand(d,action);return;}
  const a=d.crane,[word,arg]=action.split('-'),n=Number(arg);
  switch(word){
@@ -112347,6 +113132,14 @@ function crewAlbaCommand(d,action){
     case 'resume':crewUnpause(d);return;
     case 'rainquit':crewAlbaExit(d);return;
     case 'watch':crewWatchOpen(d);return;
+    case 'aftershow':crewMomentOpen(d);return;
+    case 'afterexample':
+       if(d.retake?.drill){crewMomentPage(d,d.retake.drill.index);crewMomentPlay(d);}
+       return;
+    case 'afteropen':crewAfterPick(d);return;
+    case 'afteragain':crewAfterStart(d,true);return;
+    case 'afterback':crewAfterBack(d,true);return;
+    case 'afterecho':if(d.retake)d.retake.draw=!d.retake.draw;break;
     case 'vigil':crewVigilSetup(d);return;
     case 'vigilgo':if(d.q?.vigil)crewVigilSetup(d,false);return;
     case 'canopy':crewVigilChoose(d,n);return;
@@ -113221,6 +114014,7 @@ function crewDriveClock(d,q,dt){
     if(peer)peer.tap=d.controls.partner.tap=0;
     substep++;
     src.tap=0;d.controls.tap=0;
+    if(d.retake?.drill&&crewMomentJudge(d.retake))break;
  }
 }
 
@@ -113848,6 +114642,69 @@ $('crArea').addEventListener('click',e=>{
  const hit=e.target.closest('[data-move]'),name=hit?.dataset.move;
  if(name&&companyDesk?.part==='play')crewInputStamp(crewPointerHandle(companyDesk,hit),CREW_KEY[name],e.timeStamp);
 });
+
+function crewMomentOpen(d,i=0){
+ if(!d.crane||!d.q?.vigil||d.crane.projecting)return;
+ const a=d.crane;
+ if(a.demo){crewMomentPage(d,i);return;}
+ const job=crewMomentBegin();
+ if(!job)return;
+ a.projecting=true;
+ const src=d.q,valid=()=>companyDesk===d&&d.crane===a&&d.q===src&&d.part==='crane';
+ const end=()=>{a.projecting=false;};
+ const build=()=>{
+    if(!valid()){end();return;}
+    const start=performance.now();
+    let status=0;
+    do{status=crewMomentStep(job,84);}while(!status&&performance.now()-start<8);
+    if(!status){
+       const note=$('crPage').querySelector('.crRainInfo');
+       if(note)note.textContent='Folding the clock…';
+       requestAnimationFrame(build);return;
+    }
+    end();
+    if(status<0){crewChange(d,'crane');return;}
+    a.demo=job.q;
+    crewMomentPage(d,i);
+ };
+ build();
+}
+function crewMomentPage(d,i){
+ const a=d.crane;
+ if(!a?.demo||!Number.isInteger(i)||i<0||i>=CREW_MOMENTS.length)return;
+ if(d.watch)crewAfterDispose(d.watch);
+ crewSilence(d);crewDropHands(d);
+ d.q=a.demo;d.retake=null;d.suspended=false;d.watch=null;
+ crewReadyPortrait(d);crewResetHUD(d);
+ const {at,angle,lens,tilt,zoom}=CREW_MOMENTS[i];
+ a.moment=i;
+ crewWatchOpen(d,{lens,tilt,angle,zoom,at,play:false,moment:i},true);
+}
+function crewMomentPlay(d){
+ const i=d.watch.moment;
+ d.watch.moment=null;
+ d.watch.at=Math.max(0,CREW_MOMENTS[i].at-51);d.watch.play=true;
+ d.watch.lens=0;d.watch.angle=-.978;d.watch.tilt=.317;d.watch.zoom=1;
+ crewWatchMount(d,'watchplay');
+}
+function crewMomentAction(d,word){
+ const w=d.watch,i=w.moment;
+ if(w.print||i==null)return false;
+ if(word==='watchprior')word='watchprev';
+ if(word==='watchstep')word='watchnext';
+ if(word==='watchprev'||word==='watchnext'){
+    crewMomentPage(d,(i+(word==='watchnext'?1:2))%3);
+ }else if(word==='watchplay')crewMomentPlay(d);
+ else return false;
+ return true;
+}
+function crewMomentEnd(d,r){
+ const j=r.drill;
+ if(j.complete)d.crane.earned=(d.crane.earned||0)|(1<<j.index);
+ crewSilence(d);
+ if(!muted)crewChime(j.complete?'victory':'fall');
+ crewChange(d,'result');
+}
 
 function crewNinthRender(d,clock,aspect){
  const t=d.foldTrip,v=d.view,q=t.home,p=crewBenches(q)[t.id%4];
@@ -114918,6 +115775,7 @@ function crewThreadCaption(d){
 }
 
 function crewVigilSetup(d,cover=true){
+ d.retake=null;d.watch=null;
  const a=d.crane;
  if(a.glass==null)a.glass=crewRoleArm(d.book,8);
  const q=crewVigilBegin(d.book,a.level,a.glass);
@@ -114959,6 +115817,7 @@ function crewVigilFrame(d,dt,aspect){
  if(d.part==='vigilfilm'&&d.watch)return crewWatchFrame(d,dt,aspect);
  const v=d.view,q=d.q,m=q.vigil,a=d.crane;
  if(d.part==='play'){
+    if(d.retake)return crewAfterFrame(d,d.retake,dt,aspect);
     crewDriveClock(d,q,dt);crewAudioFrame(d,q);
     if(q.outcome){
        if(crewVigilCredit(d.book,q))a.saved=crewKeepRecord(d,store);
@@ -114989,18 +115848,31 @@ function crewTakeIro(d){
    and uses the existing scene cache, with no awards or saved state. */
 const CREW_WATCH_LENS=['Orbit','Overhead','Close'];
 const CREW_WATCH_SPEED=[.25,.5,1];
-function crewWatchOpen(d){
+function crewWatchOpen(d,preset={},restore=false){
  const q=d.q,b=q.watchTape;
- if(!q.vigil||!q.outcome||!b?.pages.length||d.part!=='result')return;
+ if(!q.vigil||!q.outcome||!b?.pages.length||!restore&&d.part!=='result')return;
  const at=Math.max(b.start,b.end-724);
- d.watch={q:null,at,lens:0,rate:1,play:!CALM,angle:-.978,tilt:.291,drag:null,mark:-1};
- crewChange(d,'vigilfilm','watchplay');
- const bar=$('crScrub');
- bar.oninput=()=>{
+ d.watch={q:null,at,lens:0,rate:1,play:!CALM,angle:-.978,tilt:.291,drag:null,zoom:1,tall:false,plain:false,...preset};
+ crewWatchMount(d,d.watch.moment==null?'watchplay':'watchtake');
+}
+function crewWatchMount(d,focus){
+ const state=d.watch,b=d.q.watchTape;
+ state.drag=null;d.dirty=true;
+ crewChange(d,'vigilfilm',focus);
+ const bar=$('crScrub'),zoom=$('crAfterZoom');
+ if(zoom)zoom.oninput=()=>{state.zoom=Number(zoom.value)/100;d.dirty=true;};
+ if(bar)bar.oninput=()=>{
     const w=d.watch;
     w.at=clamp(Number(bar.value),b.start,b.end);w.play=false;d.dirty=true;
  };
  const orbit=$('crOrbit');
+ orbit.onwheel=e=>{
+    if(!d.watch||e.ctrlKey)return;
+    e.preventDefault();
+    state.zoom=clamp(state.zoom*Math.exp(-clamp(e.deltaY,-100,100)*.002),.65,1.65);
+    if(zoom)zoom.value=Math.round(state.zoom*100);
+    d.dirty=true;
+ };
  orbit.onpointerdown=e=>{
     if(e.button!==0)return;
     orbit.setPointerCapture(e.pointerId);
@@ -115018,16 +115890,35 @@ function crewWatchOpen(d){
 }
 function crewWatchCommand(d,word){
  const w=d.watch,b=d.q.watchTape;if(!w)return;
+ if(crewMomentAction(d,word))return;
  switch(word){
+    case 'watchtake':if(!w.print)crewAfterStart(d);return;
+    case 'watchphoto':
+       if(w.print)return;
+       if(!w.q)return;
+       w.play=false;w.print=true;w.at=w.q.real;w.status='';
+       crewWatchMount(d,'watchsave');return;
+    case 'watchsave':if(w.print)crewAfterSave(d);return;
+    case 'watchplain':case 'watchshape':
+       if(!w.print)return;
+       if(word==='watchplain')w.plain=!w.plain;else w.tall=!w.tall;
+       w.status='';crewWatchMount(d,word);return;
     case 'back':case 'watchquit':
+       if(w.print){
+          crewAfterDispose(w);w.print=false;crewWatchMount(d,'watchphoto');return;
+       }
+       if(d.q===d.crane.demo&&w.moment==null){crewMomentPage(d,d.crane.moment);return;}
+       if(d.q.imported||w.moment!=null){crewVigilSetup(d);return;}
        d.watch=null;crewReadyPortrait(d);crewChange(d,'result','watch');return;
     case 'watchplay':
+       if(w.print)return;
        if(w.at>=b.end){w.at=b.start;w.play=true;}
        else w.play=!w.play;
        break;
     case 'watchlens':w.lens=(w.lens+1)%3;break;
     case 'watchspeed':w.rate=(w.rate+1)%3;break;
     case 'watchprev':case 'watchnext':{
+       if(w.moment!=null)return;
        const dir=word==='watchprev'?-1:1;
        const index=dir>0?b.marks.findIndex(e=>e.t>w.at+5):
           b.marks.length-1-b.marks.slice().reverse().findIndex(e=>e.t<w.at-5);
@@ -115036,29 +115927,54 @@ function crewWatchCommand(d,word){
        w.play=false;break;
     }
     case 'watchstep':case 'watchprior':
+       if(w.moment!=null)return;
        w.at=clamp(Math.round(w.at)+(word==='watchstep'?1:-1),b.start,b.end);
        w.play=false;break;
     default:return;
  }
  d.dirty=true;
 }
+function crewWatchPad(d,f,dt){
+ const w=d.watch;
+ if(!w)return false;
+ const tap=f.tap;
+ const cmd=tap&PAD.x?'watchtake':tap&PAD.y?'watchphoto':tap&PAD.lb?'watchprev':tap&PAD.rb?'watchnext':
+    tap&PAD.rs?'watchlens':'';
+ if(cmd){
+    if(!w.print||cmd==='watchlens')crewWatchCommand(d,cmd);
+    return true;
+ }
+ const x=padAim(f.rx||0),y=padAim(f.ry||0);
+ if(x||y){
+    w.angle+=x*dt*3.43;w.tilt=clamp(w.tilt+y*dt*2.41,.031,1.241);
+    d.dirty=true;
+ }
+ return false;
+}
 function crewWatchKey(d,e){
- const word={Space:'watchplay',KeyV:'watchlens',KeyS:'watchspeed',Escape:'watchquit',
+ const word={Space:'watchplay',KeyV:'watchlens',KeyP:'watchphoto',KeyT:'watchtake',KeyS:'watchspeed',Escape:'watchquit',
     ArrowLeft:e.shiftKey?'watchprev':'watchprior',ArrowRight:e.shiftKey?'watchnext':'watchstep'}[e.code];
- if(!word)return false;
+ if(!word||d.watch.print&&e.target?.id==='crAfterZoom'&&e.code.startsWith('Arrow'))return false;
  e.preventDefault();
  if(!e.repeat||word==='watchstep'||word==='watchprior')crewWatchCommand(d,word);
  return true;
 }
 function crewWatchFrame(d,dt,aspect){
  const w=d.watch,b=d.q.watchTape;
- if(!w.play&&!d.dirty)return;
+ const gallery=w.moment!=null&&!w.print&&!CALM;
+ if(!w.play&&!d.dirty&&(!gallery||d.age-w.painted<.04))return;
+ if(gallery&&!w.drag){
+    const time=d.age-(w.arrived??=d.age);
+    w.sway=.098*Math.sin(time*.45)-.177*Math.exp(-time*2.4);
+ }else if(!gallery)w.sway=0;
+ w.painted=d.age;
  if(w.play&&!w.drag)w.at=Math.min(b.end,w.at+Math.min(dt,.124)*120*CREW_WATCH_SPEED[w.rate]);
  if(w.at>=b.end)w.play=false;
  const v=d.view;
  w.q=crewWatchSeek(d.q,w.q,w.at,q=>crewBindFX(v,q));
+ if(w.print){crewAfterPreview(d,w);d.dirty=false;return;}
  crewWatchCamera(v,w.q,w,aspect);
- crewWatchLabels(w,b);
+ if(w.moment==null)crewWatchLabels(w,b);
  d.dirty=false;
 }
 
@@ -115824,7 +116740,7 @@ async function openDeckleMedia(file){
     const head=new Uint8Array(await file.slice(0,moviePrefix).arrayBuffer());
     if(head[0]===137&&file.size<=cardPngLimit){
        const png=file.size===head.length?head:new Uint8Array(await file.arrayBuffer());
-       return readPaperPng(png,CREW_LAST_BYTES,readPressTape)||{};
+       return readPaperPng(png,Math.max(CREW_AFTER_BYTES,CREW_LAST_BYTES),readPressTape)||{};
     }
     return readMovieNegative(head,readPressTape)||{};
  }catch{return {};}
@@ -115838,10 +116754,19 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card,turn,yesterday,minute,ticket,folio,post}=await openDeckleMedia(file);
+ const {film,card,turn,yesterday,minute,ticket,folio,post,after}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
+ if(after){
+    titlePaper('Replaying the clock…');
+    const valid=()=>req===titleRequest&&mode==='title'&&!document.querySelector('dialog[open]');
+    let opened=false;
+    try{opened=await crewAfterVisit(after,null,valid);}catch{}
+    if(req!==titleRequest)return;
+    titlePaper('');
+    if(opened||!valid())return;
+ }
  if(post){crewLastOpen(false,post);return;}
  if(folio){folioOpen(folio.page,false,folio);return;}
  if(ticket){openTicket(ticket,'shared');return;}
@@ -122773,6 +123698,7 @@ function menuPad(root,f,dt,first){
  const {tap,nav}=f,dialog=root.tagName==='DIALOG';
  const focus=root.contains(document.activeElement)?document.activeElement:null;
  if(!dialog&&mode==='folio'&&folioPad(f,dt))return;
+ if(!dialog&&mode==='company'&&companyDesk?.part==='vigilfilm'&&crewWatchPad(companyDesk,f,dt))return;
  if(!dialog&&mode==='company'&&companyDesk?.part==='gliders'&&crewGliderPad(companyDesk,root,f))return;
  const journalPage=!dialog&&mode==='pause';
  const chartPage=journalPage&&openPage==='atlas';

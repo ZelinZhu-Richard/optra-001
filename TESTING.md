@@ -16,6 +16,7 @@ The last command exits successfully if the rebuilt game and the published file a
 
 | Command | Coverage |
 | --- | --- |
+| `node --test test/crew-afterimage.mjs` | Tests the live fork on either side of a block, practice isolation, playable prints on all difficulties, malformed data, echo rig disposal, all three challenges and controller shortcuts. |
 | `npm run test:crane` | Checks the moving wing, the letter ending, Storm Relay, nine fighters, both parasols, the clock and 3D replay. |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
 | `node --test test/swoop.mjs test/canopy.mjs test/vortex.mjs` | Exercises dive and release, persistence, pins, seam bounds, wet wings, opposed jets and the moving wake. |
@@ -84,6 +85,8 @@ In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf 
 ## One More Circle
 
 Run `npm run test:crane`. The four suites check the crane’s flight, moving surface, arrows, flock, joints, umbrella linkage, camera, attack timings, sound clock, both endings, skipped scenes and post-duel combat. The menu suite in `npm run test:crew` also verifies the invitation and help text across the three control schemes.
+
+For Afterimage, open `#afterimage`. Miss the first catch and then retry with a held heavy. Follow all three handoffs, watch the demonstration and switch to the full trial. Save a portrait photo from a result, drop the original PNG on the title, take over a frame and move away from the blue figure. Return to the original replay. Its damage, equipment and ending should be unchanged. The printable sample [01-split.png](01-split.png) opens at tick 220 on Rain glass. A full playback ends at tick 3,625 with 22,932 damage.
 
 For Borrowed Thunder, open `#iro` and pick a parasol. Catch the first hand with **K**, switch through the four colours and try both the victory and defeat screens. Open **Watch replay**, change speed and lens, scrub to a hit and step backwards. The final tick must agree with the recorded result. A trial on a fresh profile must leave the keeper locked on both shores. Win `#crane` from a paused party and select **Return as Iro**. Try switching to and from Ember, boarding the Skylark and riding Aster.
 

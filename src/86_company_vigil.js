@@ -1,4 +1,5 @@
 function crewVigilSetup(d,cover=true){
+ d.retake=null;d.watch=null;
  const a=d.crane;
  if(a.glass==null)a.glass=crewRoleArm(d.book,8);
  const q=crewVigilBegin(d.book,a.level,a.glass);
@@ -40,6 +41,7 @@ function crewVigilFrame(d,dt,aspect){
  if(d.part==='vigilfilm'&&d.watch)return crewWatchFrame(d,dt,aspect);
  const v=d.view,q=d.q,m=q.vigil,a=d.crane;
  if(d.part==='play'){
+    if(d.retake)return crewAfterFrame(d,d.retake,dt,aspect);
     crewDriveClock(d,q,dt);crewAudioFrame(d,q);
     if(q.outcome){
        if(crewVigilCredit(d.book,q))a.saved=crewKeepRecord(d,store);

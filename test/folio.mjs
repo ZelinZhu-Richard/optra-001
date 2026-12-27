@@ -16,7 +16,7 @@ const foundation=[table('86_folio_input','FOLIO_LINKS'),table('86_folio_print','
  fn('58_turn_code','function readPressTape'),read('74_folio_paper'),
  fn('86_film_input','async function openDeckleMedia'),read('83_folio')].join('\n');
 const compile=(src,names)=>new Function('"use strict";\n{\n'+src+'\nreturn {'+names.join(',')+'};\n}')();
-const F=compile(foundation+'\nconst moviePrefix=66304+256,filmTapeLimit=66304,CREW_LAST_BYTES=260418;',[
+const F=compile(foundation+'\nconst moviePrefix=66304+256,filmTapeLimit=66304,CREW_LAST_BYTES=260418,CREW_AFTER_BYTES=950444;',[
  'FOLIO_WIDTH','FOLIO_DEPTH','FOLIO_X','FOLIO_Z','FOLIO_LEAVES','FOLIO_TABS','FOLIO_INKS','FOLIO_LINKS','FOLIO_LINES',
  'folioBend','folioAsk','folioStep','folioState','folioModulo','folioInspect','folioLook','folioRestore',
  'folioPacket','folioDecode','folioReadLink','folioStory','cardLinkCode','cardCrc','readPaperPng',

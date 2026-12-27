@@ -1,0 +1,60 @@
+/* Afterimage. A take shares only the unchanging stage, sealed pages
+   and the input prefix. Nothing in the next second can mutate the
+   first performance, its awards, or the field waiting on the island. */
+function crewAfterPoint(base,tick){
+ const b=base.watchTape;
+ return clamp(Math.round(tick>=b.end?b.end-240:tick),b.start,b.end-1);
+}
+function crewAfterFork(base,tick){
+ const b=base?.watchTape;
+ if(!b?.pages.length||!base.outcome||!Number.isFinite(tick))return null;
+ const t=crewAfterPoint(base,tick);
+ const q=crewWatchSeek(base,null,t);
+ if(!q||q.outcome||q.real!==t)return null;
+ q.book=structuredClone(base.book);
+ q.vigil.practice=true;
+ // The last page may end inside a hold. Split that run rather than
+ // letting it grow into the old performance. At an exact boundary
+ // capture a fresh page on the first input from the new player.
+ const pages=[];
+ for(const page of b.pages){
+    if(page.tick>=t)break;
+    if(page.tick+CREW_WATCH_BLOCK<=t){pages.push(page);continue;}
+    const frames=[];
+    for(const f of page.frames){
+       frames.push({...f,until:Math.min(t,f.until)});
+       if(f.until>=t)break;
+    }
+    pages.push({tick:page.tick,state:page.state,frames});
+ }
+ q.watchTape={pages,older:b.older?.slice()||null,marks:b.marks.filter(m=>m.t<=t),
+    start:b.start,end:t,clear:true};
+ crewClear(q);
+ return q;
+}
+function crewAfterRace(base,tick){
+ const q=crewAfterFork(base,tick);
+ if(!q)return null;
+ const echo=crewWatchSeek(base,null,q.real);
+ return {q,echo,base,at:q.real,draw:true,hold:1.35,tries:1};
+}
+function crewAfterCompare(r){
+ const {q,base}=r;
+ if(q.outcome==='won'){
+    if(base.outcome==='lost')return 'Defeat turned into victory';
+    const dt=q.real-base.real;
+    if(!dt)return 'The same time';
+    return (Math.abs(dt)/CREW_HZ).toFixed(2)+' s '+(dt<0?'faster':'slower');
+ }
+ if(base.outcome==='won')return 'The first run held the clock';
+ if(q.vigil.round>base.vigil.round)return 'A bell further';
+ if(q.real>base.real)return ((q.real-base.real)/CREW_HZ).toFixed(2)+' s longer';
+ return 'Try a different move';
+}
+function crewAfterAdvance(r){
+ // Seek only the short forward gap between display frames. The echo
+ // remains in its own world with no combatants, events or camera in
+ // common with the new route. No callbacks fire into the real game.
+ if(r.echo.real<r.q.real&&!r.echo.outcome)r.echo=crewWatchSeek(r.base,r.echo,r.q.real);
+ return r.echo;
+}

@@ -448,4 +448,5 @@ function crewHUD(d,q,dt,aspect){
  crewFloaters(d,q,ui);
  if(d.post)crewLastHUD(d,q,ui);
  else crewDrawHUD(d,q,ui);
+ if(d.retake?.hold)crewAfterCount(ui,d.retake);
 }

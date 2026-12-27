@@ -62,6 +62,8 @@ function crewAlbaExit(d){
  const a=d?.crane;
  if(!a)return;
  const park=a.parked;
+ if(d.watch)crewAfterDispose(d.watch);
+ d.retake=null;d.watch=null;
  crewSilence(d);crewDropHands(d);
  const root=$('company');
  root.classList.remove('crCloud','crCloudFilm','crCloudCatch','crCinema');
@@ -72,7 +74,7 @@ function crewAlbaExit(d){
  show('crRain',false);
  Object.assign(camera,{near:park.near,far:park.far,zoom:park.zoom,fov:park.fov});
  camera.clearViewOffset();camera.updateProjectionMatrix();
- if(location.hash==='#crane'||location.hash==='#iro'){
+ if(location.hash==='#crane'||location.hash==='#iro'||location.hash==='#afterimage'){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  d.q=park.q;d.crane=null;d.retreat=false;d.suspended=false;
@@ -102,6 +104,7 @@ function crewAlbaSkip(d){
 }
 function crewAlbaBack(d){
  if(d.watch){crewWatchCommand(d,'watchquit');return;}
+ if(d.retake&&d.part==='result'){crewAfterBack(d,true);return;}
  if(d.part==='play'){crewRest(d);return;}
  if(d.part==='rest'){crewUnpause(d);return;}
  if(d.part==='rainhelp'){
@@ -110,6 +113,7 @@ function crewAlbaBack(d){
  crewAlbaExit(d);
 }
 function crewAlbaCommand(d,action){
+ if(/^moment-[012]$/.test(action)){crewMomentPage(d,Number(action.slice(-1)));return;}
  if(d.watch){crewWatchCommand(d,action);return;}
  const a=d.crane,[word,arg]=action.split('-'),n=Number(arg);
  switch(word){
@@ -117,6 +121,14 @@ function crewAlbaCommand(d,action){
     case 'resume':crewUnpause(d);return;
     case 'rainquit':crewAlbaExit(d);return;
     case 'watch':crewWatchOpen(d);return;
+    case 'aftershow':crewMomentOpen(d);return;
+    case 'afterexample':
+       if(d.retake?.drill){crewMomentPage(d,d.retake.drill.index);crewMomentPlay(d);}
+       return;
+    case 'afteropen':crewAfterPick(d);return;
+    case 'afteragain':crewAfterStart(d,true);return;
+    case 'afterback':crewAfterBack(d,true);return;
+    case 'afterecho':if(d.retake)d.retake.draw=!d.retake.draw;break;
     case 'vigil':crewVigilSetup(d);return;
     case 'vigilgo':if(d.q?.vigil)crewVigilSetup(d,false);return;
     case 'canopy':crewVigilChoose(d,n);return;

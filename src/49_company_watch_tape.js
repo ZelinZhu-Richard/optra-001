@@ -4,7 +4,7 @@
 const CREW_WATCH_BLOCK=300,CREW_WATCH_PAGES=40;
 function crewWatchRecord(q){
  if(!q.vigil||q.real||typeof structuredClone!=='function')return false;
- q.watchTape={pages:[],marks:[],last:0,clear:false,start:0,end:0};
+ q.watchTape={pages:[],older:[],marks:[],clear:false,start:0,end:0};
  return true;
 }
 function crewWatchCapture(q,input){
@@ -23,7 +23,13 @@ function crewWatchCapture(q,input){
        q.watchTape=null;return;
     }
     b.pages.push({tick:q.real,state:snap,frames:[]});
-    if(b.pages.length>CREW_WATCH_PAGES)b.pages.shift();
+    if(b.pages.length>CREW_WATCH_PAGES){
+       // Discard the heavy snapshot. Retain only original inputs for
+       // mailing a complete, bounded performance on a photograph.
+       const past=b.pages.shift();
+       if(b.older&&q.real<CREW_AFTER_MAX)b.older.push(past.frames);
+       else b.older=null;
+    }
     b.start=b.pages[0].tick;
     while(b.marks.length&&b.marks[0].t<b.start)b.marks.shift();
  }

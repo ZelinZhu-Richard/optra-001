@@ -106,6 +106,7 @@ function menuPad(root,f,dt,first){
  const {tap,nav}=f,dialog=root.tagName==='DIALOG';
  const focus=root.contains(document.activeElement)?document.activeElement:null;
  if(!dialog&&mode==='folio'&&folioPad(f,dt))return;
+ if(!dialog&&mode==='company'&&companyDesk?.part==='vigilfilm'&&crewWatchPad(companyDesk,f,dt))return;
  if(!dialog&&mode==='company'&&companyDesk?.part==='gliders'&&crewGliderPad(companyDesk,root,f))return;
  const journalPage=!dialog&&mode==='pause';
  const chartPage=journalPage&&openPage==='atlas';

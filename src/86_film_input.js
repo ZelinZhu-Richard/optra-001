@@ -107,7 +107,7 @@ async function openDeckleMedia(file){
     const head=new Uint8Array(await file.slice(0,moviePrefix).arrayBuffer());
     if(head[0]===137&&file.size<=cardPngLimit){
        const png=file.size===head.length?head:new Uint8Array(await file.arrayBuffer());
-       return readPaperPng(png,CREW_LAST_BYTES,readPressTape)||{};
+       return readPaperPng(png,Math.max(CREW_AFTER_BYTES,CREW_LAST_BYTES),readPressTape)||{};
     }
     return readMovieNegative(head,readPressTape)||{};
  }catch{return {};}
@@ -121,10 +121,19 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card,turn,yesterday,minute,ticket,folio,post}=await openDeckleMedia(file);
+ const {film,card,turn,yesterday,minute,ticket,folio,post,after}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
+ if(after){
+    titlePaper('Replaying the clock…');
+    const valid=()=>req===titleRequest&&mode==='title'&&!document.querySelector('dialog[open]');
+    let opened=false;
+    try{opened=await crewAfterVisit(after,null,valid);}catch{}
+    if(req!==titleRequest)return;
+    titlePaper('');
+    if(opened||!valid())return;
+ }
  if(post){crewLastOpen(false,post);return;}
  if(folio){folioOpen(folio.page,false,folio);return;}
  if(ticket){openTicket(ticket,'shared');return;}

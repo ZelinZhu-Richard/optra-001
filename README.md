@@ -10,6 +10,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 | I want to… | Start here |
 | --- | --- |
+| Play a photograph | [Afterimage](#afterimage) · Enter the exact frame, practise three handoffs and change the outcome |
 | Reverse the clock with Iro | [Borrowed Thunder](#borrowed-thunder) · Catch a blow, turn back the hand and replay the fight in 3D |
 | Fight on a giant paper crane | [One More Circle](#one-more-circle) · Eight couriers, one umbrella and a letter in the rain |
 | Catch a moving train | [From the Hill](#from-the-hill) · Two ways to fly one letter |
@@ -51,11 +52,27 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
 
+## Afterimage
+
+![Iro stops the hand on Bellwater’s clock](afterimage.jpg)
+
+One fight, three chances to intervene. Open **The Drowned Press → One More Circle → Try Iro → Afterimage** or add `#afterimage` to the address. Try **Watch first** to see how a courier gets through the next few seconds. Choose **Take over** to play that moment.
+
+| Moment | Try this |
+| --- | --- |
+| Split second | Hold **K** until the clock hand turns blue. Release for lightning. |
+| Chain reaction | Land 30 hits and switch inside five seconds. Press **Q**, switch to Miri with **3**, press **E** and hold **J**. |
+| Last strike | Take Harrow down in 5.55 seconds. Plant a lantern with **E** and cast **Q** while he is close. |
+
+**[Download a playable photograph](01-split.png)** and drop the original PNG onto the game’s title screen. You can also choose **Open PNG** under **Try Iro**. The camera opens on the exact frame. The blue figure follows the first performance when you take over. Pause to hide it, retry the moment or return to the original. Practice leaves your record intact. Challenge marks last for this visit.
+
+After your own full trial, choose **Watch replay**. Press **T** to take control, or **P** to print the current frame. Drag to orbit and scroll to zoom. On a controller, the right stick orbits, **X** takes over, **Y** opens the camera and the shoulder buttons select highlights. The 1920 × 1080 and 1080 × 1920 PNGs can both carry a fight up to three minutes long. Longer fights produce a still. Share the original file to keep it playable.
+
 ## Borrowed Thunder
 
 ![Iro catches a spear on the ribs of Rain glass](borrowed-impact.jpg)
 
-Iro can catch the minute hand of Bellwater’s clock. Stand still for the first two seconds. When the red hand is about to touch your boots, tap **K**. The blue hand races back through the crowd.
+Iro can catch the minute hand of Bellwater’s clock. Stand still for the first two seconds. When the red hand is about to touch your boots, hold **K** until the hand turns blue. It races back through the crowd.
 
 Open **The Drowned Press → One More Circle → Try Iro** or add `#iro` to the address. Play the three rounds with either parasol on a fresh save. Each parasol has separate records on Lantern, Courier and Tempest.
 
