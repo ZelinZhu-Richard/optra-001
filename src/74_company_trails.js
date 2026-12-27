@@ -141,12 +141,12 @@ function crewArrowsInk(fx,q){
 }
 function crewFootInk(fx,q,a){
  if(!a.foe&&!a.fade||a.gone||a.asleep)return;
- const t=q.t,at=crewPrintAt(fx,a.x,a.z,.024),r=a.r;
+ const t=q.t,at=crewPrintAt(fx,a.x,a.z,q.alba?.129:.024,q.alba?Infinity:fx.levelY),r=a.r;
  const {paint,add}=fx;
  const h=ss(7.91,0,a.y-at.y);
  const shade=h*(a.foe?ss(170,0,a.fallen):a.fade);
  const size=r*(2.54+(1-h)*2.91);
- paint.card(at,size,size*.827,0x1e1c31,.586*shade,7,a.yaw,crewAside,crewBack);
+ if(!q.alba)paint.card(at,size,size*.827,0x1e1c31,.586*shade,7,a.yaw,crewAside,crewBack);
  if(a.hp<=0)return;
  if(a.foe){
     if(a.coat>=0){

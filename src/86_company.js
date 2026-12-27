@@ -16,6 +16,7 @@ function crewMatchQuality(v,level){
 }
 function crewStore(d,passive=false){
  if(d.post)return false;
+ if(d.crane)return crewKeepRecord(d,store,passive);
  if(d.q?.foldTrial)return crewBenchBank(d,passive)||crewKeepRecord(d,store,passive);
  if(d.q?.pod)d.q.pod.save=false;
  if(d.q?.pleat)d.q.pleat.save=false;
@@ -43,6 +44,7 @@ function openCompany(deep=false,boarding=false){
 }
 function leaveCompany(){
  if(companyDesk?.post)return crewLastLeave(companyDesk);
+ if(companyDesk?.crane)return crewAlbaExit(companyDesk);
  if(companyDesk?.q?.carbon){crewCarbonHome(companyDesk);return;}
  const d=companyDesk;
  if(!d||mode!=='company')return;
@@ -96,6 +98,7 @@ function crewChange(d,part,focus=''){
  if(d.q?.pleat)view.rest=crewPleatPause;
  root.classList.toggle('crPleat',!!d.q?.pleat);
  if(shore)Object.assign(view,{rest:crewCarbonRest,mail:crewCarbonCard,atlas:crewCarbonChart});
+ if(d.crane)Object.assign(view,{crane:crewAlbaCard,rainhelp:crewAlbaHelpCard,rest:crewAlbaRest,result:crewAlbaResult});
  root.classList.toggle('crCity',!!d.q?.port||shore||!!d.q?.pleat);
  root.classList.toggle('crOversea',!!d.q?.pod);
  root.classList.toggle('crIsland',shore);
@@ -213,6 +216,7 @@ function crewRestore(){
 }
 function crewMenuBack(d=companyDesk){
  if(d?.post)return crewLastBack(d);
+ if(d?.crane)return crewAlbaBack(d);
  if(!d)return;
  switch(d.part){
     case 'hub':leaveCompany();return;
@@ -308,6 +312,7 @@ function crewFrame(dt){
  d.age+=dt;
  if(Q.preferred==='auto'&&v.level!==crewQuality())crewMatchQuality(v,crewQuality());
  if(d.post){crewLastFrame(d,dt,aspect);return;}
+ if(d.crane){crewAlbaChapter(d,dt,aspect);return;}
  if(part==='play'){
     crewDriveClock(d,q,dt);
     if(q.transfer){crewSoundTransfer(d);return;}
@@ -372,6 +377,10 @@ function crewFrame(dt){
  }
 }
 function followCompanyLink(){
+ if(mode==='title'&&location.hash==='#crane'){
+    const d=openCompany(true,'island');
+    if(d)crewAlbaOpen(d,'direct');return;
+ }
  if(mode==='title'&&(location.hash==='#press'||location.hash==='#folds'||location.hash==='#bellwater'||location.hash==='#thread'||location.hash==='#pleat'||location.hash==='#skylark'||location.hash==='#sound')){
     const town=location.hash==='#bellwater';
     openCompany(true);

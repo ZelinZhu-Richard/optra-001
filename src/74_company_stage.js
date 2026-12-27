@@ -36,6 +36,8 @@ function crewHideParty(v){
  if(v.runner)v.runner.mesh.visible=false;
  if(v.airHoops)for(const gate of v.airHoops)gate.visible=false;
  if(v.stag)v.stag.mesh.visible=false;
+ if(v.alba)v.alba.mesh.visible=false;
+ if(v.kinCrane)v.kinCrane.mesh.visible=false;
  if(v.dawn)v.dawn.mesh.visible=false;
  for(const seats of [v.heroes,v.reserve||[]])for(const r of seats)if(r)r.mesh.visible=false;
 }
@@ -61,6 +63,7 @@ function crewShowActors(v,q,options={}){
  if(v.script)v.script.root.visible=false;
  crewHideParty(v);
  crewRaiseLibrary(v,q);
+ if(q.alba||v.alba)crewAlbaShow(v,q);
  crewRaiseIndex(v,q);
  for(const a of q.roster){
     if(!a.fade)continue;
@@ -70,6 +73,7 @@ function crewShowActors(v,q,options={}){
     const spring=lift&&a===crewLead(q)?{time:q.t-lift.at,dash:lift.dash?sat((q.t-lift.dash.at+1)/lift.dash.span):lift.back?lift.back.age/lift.back.span:0}:null;
     if(!q.plane||a!==crewLead(q))crewPose(r,a,time,{floor:q.field.floor,wind:q.climate.windX,relax:options.relax,display:options.display,spring:a.glide?null:spring});
  }
+ if(q.rainward||v.rainGuest)crewRainShow(v,q);
  if(q.beasts?.length)crewBeastShow(v,q);
  if(q.ninth)crewNinthShow(v,q);
  if(q.port||q.carbon)crewBenchShow(v,q);
@@ -78,7 +82,9 @@ function crewShowActors(v,q,options={}){
  if(q.plane?.sky.foes.length)crewMothFlight(v,q);
  crewShowWings(v,q);crewFleet(v,q);
  crewFoeCache(v,q);
- for(const [o,r] of v.foes)crewEnemyPose(r,o,time);
+ for(const [o,r] of v.foes)crewEnemyPose(r,o,time,q.field.floor);
+ if(q.alba||v.cranePost)crewAlbaLetter(v,q);
+ if(q.alba||v.shower)crewAlbaDownpour(v,q,CALM);
  if(v.flood&&q.thread)crewLoomLife(v,q);
  if(v.bell)v.bell.rotation.z=.067*Math.sin(time*.91);
  if(v.blocks){crewTownTick(v,q);crewSkating(v,q);crewCivilians(v,q);crewTraders(v,q);}
@@ -101,6 +107,8 @@ function crewCloseStage(v){
  if(v.index)crewDropRig(v.index);
  if(v.runner)crewDropRig(v.runner);
  if(v.stag)crewDropRig(v.stag);
+ if(v.alba)crewDropRig(v.alba);
+ if(v.rainGuest)crewDropRig(v.rainGuest);
  if(v.sails)for(const r of v.sails)crewDropRig(r);
  for(const r of v.heroes)crewDropRig(r);
  for(const r of v.reserve)crewDropRig(r);

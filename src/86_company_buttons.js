@@ -6,6 +6,8 @@ function crewCommand(action){
  const d=companyDesk;
  if(!d||mode!=='company')return;
  if(d.post){crewLastPause(d);return;}
+ if(d.crane){crewAlbaCommand(d,action);return;}
+ if(action==='crane'){crewAlbaOpen(d);return;}
  const [word,arg]=action.split('-'),n=Number(arg),b=d.book;
  const card=d.part,refresh=(target=action)=>crewChange(d,card,target);
  if(card==='gliders'||word==='gliders'){crewGliderCommand(d,word,n);return;}

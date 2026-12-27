@@ -149,6 +149,7 @@ function crewFoeStep(q,a){
  for(const k of ['agro','ignore','tint','sealed','cracked','etched','open','resolve','restore','angry','wait','root','blocked'])if(a[k])a[k]--;
  if(!a.tint)a.coat=-1;
  if(!a.restore)a.fracture=Math.max(0,a.fracture-.141);
+ if(a.iro)return crewIroStep(q,a);
  if(a.archiveSeal)return crewArchiveLockStep(q,a);
  if(a.kind==='tailor'&&a.sail)return crewTailorFlight(q,a);
  if(a.pull){
@@ -184,6 +185,7 @@ function crewFoeStep(q,a){
  if(a.kind==='aster')crewHartMotion(q,a);
 }
 function crewFoeFire(q,a){
+ if(a.iro)return crewIroFire(q,a);
  const p=a.plan;
  if(!p||a.phase!=='attack'||p.spent||!a.hp||a.asleep||q.outcome)return;
  const b=q.thread?crewThreadMark(q,a):crewLead(q);

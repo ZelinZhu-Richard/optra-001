@@ -16,6 +16,7 @@ The last command exits successfully if the rebuilt game and the published file a
 
 | Command | Coverage |
 | --- | --- |
+| `npm run test:crane` | Checks the moving wing, Iro, the letter ending and Storm Relay. |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
 | `node --test test/swoop.mjs test/canopy.mjs test/vortex.mjs` | Exercises dive and release, persistence, pins, seam bounds, wet wings, opposed jets and the moving wake. |
 | `node --test test/crew-beasts.mjs test/crew-foldsmith.mjs test/crew-ninth.mjs test/crew-lessons.mjs` | Checks the eight weapons, both skies, all benches, co-op attacks, earned abilities, finale cameras and practice. |
@@ -79,6 +80,12 @@ Run `node --test test/quality.mjs test/sightlines.mjs test/crew-clock.mjs`.
 * Simulate absent, late and invalid GPU samples. Check recovery under load and guard against repeated changes in resolution.
 
 In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf Beach view fell from about 922,000 submitted triangles in 3.3.0 to 682,000 in 3.3.1, including shadows. The display stayed near 4 fps during that comparison. These figures describe the measured scene and browser. Check frame delivery on the target device separately.
+
+## One More Circle
+
+Run `npm run test:crane`. The four suites check the crane’s flight, moving surface, arrows, flock, joints, umbrella linkage, camera, attack timings, sound clock, both endings, skipped scenes and post-duel combat. The menu suite in `npm run test:crew` also verifies the invitation and help text across the three control schemes.
+
+To check a release by hand, start an adventure, press **H** on open ground and close the welcome letter. Pause the party, enter **One More Circle** and pick a different starting courier. Try jumping from a rising wing. Pause during the rescue, resume and strike while the birds gather. Leave the wing. Check that the same party, nearby enemies, position and equipment return. Repeat from `#crane` with an existing save, change difficulty, win and rematch. Check the per-difficulty best and the original island save. For the reward, dodge a Needle Knight’s thrust just before contact, jump and switch through the other three colours before touching down.
 
 ## From the Hill
 

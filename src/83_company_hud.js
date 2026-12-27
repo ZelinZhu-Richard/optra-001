@@ -119,7 +119,7 @@ function crewControlsUI(d,q){
  mark('aim',1,q.focus>0);
  const camp=q.port||q.carbon||q.pleat,focus=q.pleat?crewPleatPrompt(q):camp?.focus;
  u.controls.mount.b.hidden=!q.stag||!!q.plane;
- u.controls.fly.b.hidden=!camp||!!(q.archive&&q.archive.mode!=='idle');
+ u.controls.fly.b.hidden=!!q.alba||!camp||!!(q.archive&&q.archive.mode!=='idle');
  if(camp){
     const rest=Math.max(0,(q.planeReady||0)-q.t);
     mark('fly',1-rest/156,!rest&&!camp.threat,rest,!!q.plane);
@@ -139,8 +139,8 @@ function crewControlsUI(d,q){
     const t=q.thread;
     mark('use',1-t.pass/610,!t.pass&&!t.unpick&&!t.down.some(Boolean),t.pass,!!t.cross||q.t>0&&t.ask[0]>=q.t);
  }
- u.controls.ride.b.hidden=!camp;
- u.controls.copy.b.hidden=!q.carbon?.ledger.won;
+ u.controls.ride.b.hidden=!camp||!!q.alba;
+ u.controls.copy.b.hidden=!q.carbon?.ledger.won||!!q.alba;
  if(q.carbon){
     const t=q.carbon.trace,full=q.carbon.ink>=100;
     mark('copy',q.carbon.ink/100,full&&t.blows.length&&!t.ally,0,!!t.ally);
@@ -196,6 +196,18 @@ function crewLiveWords(d,what){
  $('crLive').textContent=what;
 }
 function crewTell(d,q,e){
+ if(d.crane&&crewAlbaNotice(d,q,e))return;
+ if(e.type==='rainReady'||e.type==='rainVault'||e.type==='rainFork'){
+    const jump=padUI?'A':touchUI?'Jump':'Space';
+    const text=e.type==='rainReady'?jump+'   ·   Vault from Iro’s umbrella':
+       e.type==='rainVault'&&e.first?'Switch midair to call lightning':
+       e.type==='rainFork'&&e.last&&e.hits?'Four colours   ·   Storm shield':'';
+    if(text){
+       if(d.book.cues)crewSay(d,text,e.type==='rainReady'?1.431:1.737,6);
+       crewLiveWords(d,text);
+    }
+    return;
+ }
  if((e.type==='gliderWear'||e.type.startsWith('sail'))&&crewGliderTell(d,e))return;
  if(crewThreadTell(d,q,e))return;
  if((q.pleat||q.pod)&&crewPleatTell(d,q,e))return;

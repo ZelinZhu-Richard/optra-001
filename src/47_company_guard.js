@@ -17,6 +17,7 @@ function crewEvade(q,a,o,blocked){
  crewFreeze(q,3,63,.36);
  crewEvent(q,'perfect',a,{slot:a.slot,foe:o.id,blocked,timing:u.age});
  if(q.spare)crewSpareSave(q,a,o);
+ if(q.book?.crane?.clear)crewRainInvite(q,a,o);
  if(q.thread)crewThreadCounter(q,a);
 }
 function crewParry(q,a,o,source){

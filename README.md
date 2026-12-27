@@ -10,6 +10,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 | I want to… | Start here |
 | --- | --- |
+| Fight on a giant paper crane | [One More Circle](#one-more-circle) · Eight couriers, one umbrella and a letter in the rain |
 | Catch a moving train | [From the Hill](#from-the-hill) · Two ways to fly one letter |
 | Fold a harbour | [Pleat](#the-folding-harbour) · Four moving streets, four gliders and the Last Mooring |
 | Try the living weapons | [The Foldsmith](#the-foldsmith) · Eight companions, eight benches and a letter from Ida |
@@ -27,7 +28,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Race a storm | [The Threadstorm](#the-threadstorm) · [The Rain Letters](#the-rain-letters) · [The Silk Runs](#the-silk-runs) |
 | Make something playable | [Living postcards](#living-postcards) · [The Cutting Room](#the-cutting-room) · [The Minute Mail](#the-minute-mail) · [Sample card](postcard.png) |
 
-The engineering notes cover [the folding harbour](TECHNICAL.md#the-folding-harbour), [flying in formation with giant paper rays](TECHNICAL.md#starling-sound), [air battles around a moving clockwork owl](TECHNICAL.md#the-skylark), [a ribbon that cuts in three dimensions](TECHNICAL.md#the-red-thread), [folding a scene into a book](TECHNICAL.md#the-living-atlas), [moving combat](TECHNICAL.md#the-walking-archive), [walking on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [sonar](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls).
+The engineering notes cover [fighting on moving paper](TECHNICAL.md#one-more-circle), [the folding harbour](TECHNICAL.md#the-folding-harbour), [flying in formation with giant paper rays](TECHNICAL.md#starling-sound), [air battles around a moving clockwork owl](TECHNICAL.md#the-skylark), [a ribbon that cuts in three dimensions](TECHNICAL.md#the-red-thread), [folding a scene into a book](TECHNICAL.md#the-living-atlas), [moving combat](TECHNICAL.md#the-walking-archive), [walking on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [sonar](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls).
 
 ## Play
 
@@ -48,6 +49,27 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## One More Circle
+
+![Tuck faces Iro with a lantern in the sky behind them](iro-moon.jpg)
+
+Iro has flown past the same house all night. The keeper won’t come down until another courier can keep the watch.
+
+Open **The Drowned Press → One More Circle**, or put `#crane` at the end of the address. On Mount Quire, call the party with **H** and press **Esc** to find the same invitation. You can fight before finding any letters. The sky duel remembers its own records and keeps the island encounter where you left it.
+
+* **On the wing.** Choose the first courier from the eight portraits. Move with **WASD**, strike with **J**, hold and release **K** for a heavy blow, dodge with **Shift** and jump with **Space**. Use **Tab** to change the target lock. Pause with **Esc** or open the controls with **H**. The controls follow the active keyboard, controller or touch layout.
+* **Fight the weather.** Red marks move with the paper. Jump a low ring, leave the path of the birds and follow the turning gap under the ribs. When Iro opens her umbrella at you, flank her. When she holds it up for the last dry place, get underneath.
+* **Borrow her lightning.** Stand next to Iro until a lightning mark stops following you. Dodge away. If the bolt catches her guard, step in and cut the seam. Fall off the wing and the little cranes will come for you. Strike as they arrive to take off again with extra energy.
+* **Keep the chain.** Use **E** for a skill and **Q** for a full burst. Switch with **1–4** or bring in the other hand of your colour with **Z**. When all four colours are lit and the seal is full, press **R**.
+* **Take something home.** Win on any difficulty to learn **Storm Relay**. On Mount Quire or in Bellwater, jump after a perfect dodge. Iro lifts you on her umbrella. Switch in midair to send another bolt at the target. Once each colour has answered, the last hit gives the party a shield.
+
+<details>
+<summary>How to reach the other ending</summary>
+
+Find the Wing letter under the water in the Inkwell, deliver it at Sitting Crane and clear the Carbon Fleet patrol there on the same adventure. Look for **Letter aboard** on the invitation. Win the watch and stay for the answer.
+
+</details>
 
 ## From the Hill
 

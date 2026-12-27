@@ -72,7 +72,7 @@ function crewAudioFrame(d,q){
  m.count=0;
  const h=crewLead(q);
  if(q.plane||m.engine)crewPropeller(m,q,now+.006);
- if(q.carbon)crewPrintWarning(m,q,now+.006);
+ if(q.carbon&&!q.alba)crewPrintWarning(m,q,now+.006);
  if(q.archive)crewArchiveHear(m,d.view,q,now+.006);
  for(let i=q.events.length-1;i>=0;i--){
     const e=q.events[i];
@@ -87,6 +87,7 @@ function crewAudioFrame(d,q){
     crewPitch(m,138,.051,.184,now,'sine',61);
  }
  m.foot=foot;
+ if(q.alba?.keeper){crewAlbaEar(m,q,now+.006);return;}
  const boss=q.carbon?q.carbon.boss:q.port?q.port.boss:q.foes.find(o=>o.boss&&o.hp>0),second=!!boss?.second;
  const step=q.pleat?15/(q.pleat.threat?139:q.pleat.active?.mode==='ribbon'?122:84):q.pod?10/(68+sat(q.plane.speed/46)*11):15/(second?145:boss?134:q.lab?98:116);
  if(m.tick<now-.14)m.tick=now+.022;

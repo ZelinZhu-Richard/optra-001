@@ -54,11 +54,17 @@ function crewFind(q,id){
  const o=id>0?q.foes.find(b=>b.id===id):null;
  return o&&o.hp>0&&!o.asleep&&!o.gone?o:null;
 }
+function crewCanAim(q,a,o){
+ // A bow can loft over the crest of a living wing. Do not relax
+ // line-of-sight for a sword or for a target below the bird.
+ if(q.alba&&a.ground&&o.ground&&a.feather&&o.feather&&crewRanged(a))return true;
+ return crewSight(q,a,o);
+}
 function crewChoose(q,a=crewLead(q),options={}){
  const {cycle=0,reach=29,ignore=0,free=false,forced=false}=options;
  const c=q.controls,turn=c.dir??c.yaw;
  const existing=crewFind(q,q.focus);
- if(!cycle&&!free&&existing&&crewGap(a,existing)<reach&&crewSight(q,a,existing))return existing;
+ if(!cycle&&!free&&existing&&crewGap(a,existing)<reach&&crewCanAim(q,a,existing))return existing;
  let best=null,score=Infinity;
  const last=cycle&&existing?crewYaw(a,existing):0;
  for(const o of q.foes){
@@ -78,7 +84,7 @@ function crewChoose(q,a=crewLead(q),options={}){
        if(o===existing)continue;
        cost=(angDiff(last,yaw)*cycle+TAU)%TAU+d*.014;
     }
-    if(cost>=score||!crewSight(q,a,o))continue;
+    if(cost>=score||!crewCanAim(q,a,o))continue;
     best=o;score=cost;
  }
  return best;

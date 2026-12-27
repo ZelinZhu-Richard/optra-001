@@ -8,8 +8,8 @@ function crewShot(q,a,target,hit,opts){
  if(cable)target=crewLumiAim(q,target,p.y);
  const travel=crewGap(p,target)/opts.speed;
  const assist=foe?Math.min(.19,travel*.35):Math.min(.37,travel*.71);
- const drift=a.rideWind&&q.archive?{x:a.rideWind.x,z:a.rideWind.z}:null;
- const lead=target.archiveSeal?crewArchivePredict(q,target,p,opts.speed):
+ const drift=q.alba?crewAlbaDrift(q,a):a.rideWind&&q.archive?{x:a.rideWind.x,z:a.rideWind.z}:null;
+ const lead=q.alba?crewAlbaIntercept(q,target,p,opts.speed,drift,assist):target.archiveSeal?crewArchivePredict(q,target,p,opts.speed):
     drift?crewArchiveIntercept(q,target,p,opts.speed,drift,assist):null;
  const x=(lead?.x??target.x+(target.vx||0)*assist)-p.x,z=(lead?.z??target.z+(target.vz||0)*assist)-p.z;
  const y=(lead?.y??target.y+(target.height||0)*.51+clamp((target.vy||0)*assist,-.56,.56))-p.y;
@@ -25,6 +25,7 @@ function crewShot(q,a,target,hit,opts){
  // Release into the air with the current velocity of this tile. A
  // projectile carries its initial momentum even when Octavo turns.
  if(drift)b.drift=drift;
+ if(q.alba&&lead&&!foe)crewAlbaLoft(q,b,lead);
  if(cable)b.cable=p.y;
  if(q.thread&&foe)b.bait=target.id<0?crewThreadSeat(q,-target.id-1):a.bait||0;
  q.shots.push(b);
@@ -33,6 +34,7 @@ function crewShot(q,a,target,hit,opts){
  return b;
 }
 function crewBoltWall(q,b){
+ if(q.alba)return crewAlbaArrowWall(q,b);
  if(q.field.clip)return b.y<crewWaterline(q,b.x,b.z)-.12||q.field.clip({x:b.ox,y:b.oy,z:b.oz},b,b.r*.32)<1;
  if(b.y<q.field.sea-.12||b.y<crewFloor(q,b.x,b.z)+b.r*.35)return true;
  for(const w of crewWalls(q,b.x,b.z,b.r)){
@@ -58,20 +60,22 @@ function crewFlight(q,b){
  let a=b.foe&&q.thread?crewThreadPlayer(q,b.bait):crewLead(q);
  const o=b.foe?a:crewFind(q,b.target);
  if(o&&b.steer&&b.age>0&&!b.crossed.has(o.id)){
-    const to=b.cable&&o.bridle?crewLumiAim(q,o,b.cable):o.archiveSeal?crewArchivePredict(q,o,b,b.speed):
+    const base=b.loft?crewAlbaStraight(b):b;
+    const to=q.alba&&b.drift?crewAlbaIntercept(q,o,base,b.speed,b.drift)||o:b.cable&&o.bridle?crewLumiAim(q,o,b.cable):o.archiveSeal?crewArchivePredict(q,o,b,b.speed):
        b.drift?crewArchiveIntercept(q,o,b,b.speed,b.drift)||o:o;
     const turn=crewYaw(b,to),r=angDiff(turn,b.yaw);
     // Defeating a homing arrow by passing it remains possible.
     if(Math.abs(r)<1.422){
        const k=b.steer*CREW_DT;
-       const pitch=Math.atan2(to.y+(to.height||0)*.51-b.y,Math.max(.1,crewGap(to,b)));
+       const pitch=Math.atan2(to.y+(to.height||0)*.51-base.y,Math.max(.1,crewGap(to,b)));
        b.yaw+=clamp(r,-k,k);b.pitch+=clamp(pitch-b.pitch,-k,k);
     }
  }
  b.ox=b.x;b.oy=b.y;b.oz=b.z;
  const span=b.speed*CREW_DT,h=Math.cos(b.pitch)*span;
  b.x-=Math.sin(b.yaw)*h;b.z-=Math.cos(b.yaw)*h;b.y+=Math.sin(b.pitch)*span;
- if(b.drift){b.x+=b.drift.x;b.z+=b.drift.z;}
+ if(b.drift){b.x+=b.drift.x;b.z+=b.drift.z;if(b.drift.y)b.y+=b.drift.y;}
+ if(b.loft)crewAlbaArc(b);
  b.age++;
  if(crewBoltWall(q,b)||b.age>=b.life){b.dead=true;return;}
  if(b.foe){

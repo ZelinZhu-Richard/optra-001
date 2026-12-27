@@ -83,6 +83,7 @@ function crewCutView(v,q,a,lens,aspect,m,u){
 }
 function crewFollow(v,q,dt,aspect,opt={}){
  const a=crewLead(q),camera=v.cam,e=v.eye||(v.eye=crewLens(a));
+ if(q.alba?.keeper)return crewAlbaLens(v,q,dt,aspect,opt);
  if(q.plane)return crewWingLens(v,q,dt,aspect,opt);
  if(q.pleat?.bearing&&e.pleatAim!==q.pleat.bearing){
     e.pleatAim=q.pleat.bearing;e.yaw=e.pleatAim.yaw;e.pitch=.193;
@@ -134,6 +135,12 @@ function crewFollow(v,q,dt,aspect,opt={}){
  const active=target&&!e.manual||lock&&e.manual<.893;
  const wing=e.canopy||q.book?.pleat?.wing?crewGliderTrack(e,q,a,dt,force,lock,calm,opt.still):0;
  const drop=e.column||0;
+ const ward=q.rainward;
+ // Follow the launch and the ground contact together. Keep the
+ // movement bearing in e.yaw so midair tags retain their direction.
+ const age=ward?.start?q.t-ward.start:-1;
+ const storm=age>=0&&!aim&&!e.manual&&!opt.still?ss(0,24,age)*ss(175,103,age):0;
+ const rise=storm?storm*clamp(a.y-ward.foot.y,0,7.17):0;
  if(active&&gap>.64){
     const face=crewYaw(a,target);
     const d=angDiff(face,e.yaw);
@@ -159,7 +166,7 @@ function crewFollow(v,q,dt,aspect,opt={}){
  const c=Math.cos(e.yaw),s=Math.sin(e.yaw);
  const x=a.x+c*offset-s*lead,z=a.z-s*offset-c*lead;
  const swim=e.swim=damp(e.swim||0,a.swim&&!q.focus?1:0,force?9999:8.81,force?1:dt);
- const y=a.y+a.height*(aim?.739:.798)-swim*.589+Math.min(.611,boss?.31:.067*lead)+tall*.615+clash*.133+seat*1.547+crown*(.519+.628*clash)-drop*.394;
+ const y=a.y+a.height*(aim?.739:.798)-swim*.589+Math.min(.611,boss?.31:.067*lead)+tall*.615+clash*.133+seat*1.547+crown*(.519+.628*clash)-drop*.394-rise*.457-.188*storm;
  // A long fall can cover several metres inside the walking camera's
  // vertical lag. Finish the launch with the saddle in the frame.
  const held=q.spring;
@@ -177,6 +184,10 @@ function crewFollow(v,q,dt,aspect,opt={}){
     wideTell||!!plan||!!q.archive?.line||dash||!!m?.cinema||!!q.hart);
  const pressedIn=cascade*(small?.67:1);
  let p=e.pitch+.129*e.shoulder-.271*pressedIn,orbit=e.range*(1-.166*pressedIn);
+ if(storm){
+    p=lerp(p,.223,storm*(calm?.423:.972));
+    orbit+=storm*.719+rise*.367;
+ }
  if(wing||drop){
     const pitch=.399+Math.max(.447*ss(.12,8.561,drop),lock?.282*ss(4.12,9.37,gap):0);
     p=lerp(p,Math.max(p,pitch),wing);
@@ -184,7 +195,7 @@ function crewFollow(v,q,dt,aspect,opt={}){
  }
  if(q.pleat)[orbit,p]=crewPleatLiftView(e,q,a,orbit,p,dt,calm);
  const flat=Math.cos(p)*orbit;
- const view=e.yaw+(e.wing||1)*((small?.428:.494)*e.shoulder+pressedIn*.461)+seat*(small?.128:.189);
+ const view=e.yaw+(e.wing||1)*((small?.428:.494)*e.shoulder+pressedIn*.461+(!calm&&opt.cinema!==false?storm*(small?.123:.287):0))+seat*(small?.128:.189);
  camera.position.set(e.at.x+Math.sin(view)*flat,e.at.y+Math.sin(p)*orbit,e.at.z+Math.cos(view)*flat);
  const limit=q.field.key==='court'?.422:crewWaterline(q,camera.position.x,camera.position.z)+.314;
  camera.position.y=Math.max(limit,camera.position.y);
@@ -229,6 +240,7 @@ function crewSightline(v,q,a=crewLead(q)){
  if(v.soundSea)for(const r of v.soundSea.rays)if(r?.mesh.visible)r.aperture.set(center.x/z,center.y/z,z,v.eye.soundCut?0:4.91);
  const canopy=v.sails?.[a.slot];
  if(canopy?.wing&&canopy.mesh.visible)crewGliderSight(v,q,canopy);
+ if(v.rainGuest?.mesh.visible)v.rainGuest.aperture.set(center.x/z,center.y/z,z,a.height*.61);
  if(v.returnBell?.mesh.visible)v.returnBell.aperture.set(center.x/z,center.y/z,z,.956);
  if(v.pleat?.seal?.mesh.visible)v.pleat.seal.aperture.set(center.x/z,center.y/z,z,q.pleat?.active?0:.799);
  if(q.pleat?.active?.i===4&&v.pleat?.mother){

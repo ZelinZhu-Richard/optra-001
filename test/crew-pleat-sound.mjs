@@ -1,37 +1,11 @@
-import fs from 'node:fs';
+import {speaker} from './crew-speaker.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {crewBoot} from './crew-core.mjs';
 import {meetLumi,rescue,harbour,playGarden,playHands,saveWharf} from './crew-pleat-visit.mjs';
 const C=crewBoot();
-const root=new URL('../src/',import.meta.url);
-const source=['00_util.js',...fs.readdirSync(root).filter(s=>s.startsWith('71_company_')).sort()]
-   .map(s=>fs.readFileSync(new URL(s,root),'utf8')).join('\n');
-
-function speaker(){
- const calls=[],positions=[],amps=[],delays=[];
- const assertTime=(...v)=>v.forEach(x=>assert.ok(Number.isFinite(x)&&x>=0));
- const ramp=(x,t)=>{assertTime(x,t);assert.ok(x>0);};
- const param=()=>({value:0,setValueAtTime:assertTime,linearRampToValueAtTime:assertTime,
-    exponentialRampToValueAtTime:ramp,setTargetAtTime:(...args)=>{assertTime(...args);delays.push(args);}});
- const node=()=>({gain:param(),frequency:param(),Q:param(),pan:param(),connect(){},
-    start:(...a)=>{assertTime(...a);calls.push(a);},stop:assertTime});
- const ac={currentTime:31,state:'running',createOscillator:node,createBufferSource:node,
-    createGain(){const g=node();g.gain.linearRampToValueAtTime=(x,t)=>{assertTime(x,t);amps.push(x);};return g;},
-    createBiquadFilter:node,createStereoPanner(){const g=node();positions.push(g);return g;}};
- const deps={AC:ac,OUT:node(),WET:node(),noiseBuf:{},muted:false,touchUI:false,soundScatter:()=>.43,...C};
- const api=new Function(...Object.keys(deps),'"use strict";\n'+source+
-    '\nreturn {frame:crewAudioFrame,stop:crewSilence,cue:crewPleatCue,mute:()=>muted=true};')(...Object.values(deps));
- const d={view:{eye:{yaw:.714}}};
- let peak=0;
- const pump=q=>{
-    ac.currentTime+=.05;api.frame(d,q);
-    peak=Math.max(d.audio?.count||0,peak);
- };
- return {api,d,calls,positions,amps,delays,pump,peak:()=>peak};
-}
 test('lamp tones, tension and film cues share the real audio gate, pause and mute',()=>{
- const {api,d,pump,calls,positions,amps,delays,peak}=speaker();
+ const {api,d,pump,calls,positions,amps,delays,peak}=speaker(C);
  const run=meetLumi(C,{cinema:true,call:1}),{q,tick,K}=run;
  for(let i=0;i<875;i++){tick();if(!(i%6))pump(q);}
  tick({tap:K.use});
@@ -48,7 +22,7 @@ test('lamp tones, tension and film cues share the real audio gate, pause and mut
 });
 test('each harbour game schedules its own sounds and a stopped mix schedules nothing',()=>{
  for(const n of [0,1,2,3]){
-    const {api,d,pump,calls,delays}=speaker();
+    const {api,d,pump,calls,delays}=speaker(C);
     const run=harbour(C),{tick,q,K}=run;
     const sample=(_,j=q.t)=>{if(!(j%6))pump(q);};
     if(!n){
@@ -68,7 +42,7 @@ test('each harbour game schedules its own sounds and a stopped mix schedules not
 test('canopy casts and follow-up impacts travel through the same bounded stereo output gate',()=>{
  const K=C.CREW_KEY;
  for(let wing=1;wing<=4;wing++){
-    const {api,d,pump,calls,delays,positions,peak}=speaker();
+    const {api,d,pump,calls,delays,positions,peak}=speaker(C);
     const q=C.crewPortBegin(C.crewReadRecord({port:{visited:true},pleat:{lit:15,gliders:15,wing}}));
     q.port.dialog=null;
     const a=C.crewLead(q),o=C.crewFoe(q,'snip',a.x,a.z-5.43,{hp:5000});o.stun=730;

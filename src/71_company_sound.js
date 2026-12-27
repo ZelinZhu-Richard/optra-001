@@ -232,6 +232,19 @@ function crewCue(m,v,q,e){
     if(now-(m.cursors[kind]??-1e3)<duration)return false;
     m.cursors[kind]=now;return true;
  };
+ if(id==='rainReady'||id==='rainFork'||id==='rainVault'){
+    if(id==='rainReady'){
+       crewLyre(m,26,now,.067,-.34);crewLyre(m,31,now+.063,.051,.36);
+    }else if(id==='rainVault'){
+       crewHiss(m,221,2573,.166,.397,now,pan,.572);
+       crewPitch(m,136,.079,.296,now,'sine',582,pan);
+    }else{
+       if(e.hits)crewAlbaThunder(m,now,pan,e.last?.92:.453);
+       crewPeal(m,crewScaleStep([12,19,26,31][s]),.081,now+.032,pan,1.271);
+    }
+    return;
+ }
+ if(q.alba?.keeper&&crewAlbaCue(m,q,e,pan,k,now))return;
  if(id==='sailCast'||id==='sailCross'||id==='sailPulse'||id==='sailEcho'||id==='sailWind'){
     crewGliderSound(m,e,pan,k,now,lapse);return;
  }

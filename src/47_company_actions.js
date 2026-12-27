@@ -114,6 +114,7 @@ function crewTag(q,slot,rescue=false,handoff=false){
  crewRemember(a);
  a.fallen=a.chain=a.stun=a.stay=a.entry=0;
  if(q.archive)a.rideWind=current.rideWind?{...current.rideWind}:null;
+ if(q.alba)a.feather=current.feather?{...current.feather}:null;
  a.kx=a.kz=0;a.fade=1;a.tagged=33;
  const ranked=q.playlist&&!q.lab&&q.level>0;
  a.safety=rescue?136:ranked?timed?q.rules.window+3:7:timed?35:14;
@@ -144,6 +145,7 @@ function crewTag(q,slot,rescue=false,handoff=false){
        crewEnergy(a,11);if(!handoff)crewEnergy(current,7);
     }
  }
+ if(q.rainward)crewRainRelay(q,a,rescue);
  if(!rescue)q.stats.switches++;
  crewEvent(q,'tag',a,{from:current.slot,fromRole:crewRole(current),slot,timed:!!timed,rescue,handoff});
  return true;
@@ -167,7 +169,9 @@ function crewBasic(q,a){
 }
 function crewJump(q,a){
  if(q.pleat&&crewPleatSpring(q,a))return;
+ if(q.rainward&&crewRainJump(q,a))return;
  if(a.ground||a.leap){
+    if(q.alba&&a.feather?.t===q.t)a.feather.lift=clamp(a.feather.dy*CREW_HZ,-5.4,32);
     a.vy=a.swim?7.58:9.17;a.leap=0;a.ground=false;a.swim=false;a.glide=false;
     if(a.action?.key==='dodge')a.action=null;
     crewEvent(q,'jump',a,{slot:a.slot});
@@ -199,8 +203,11 @@ function crewOrders(q){
  }
  if(q.stag&&crewStagOrders(q,a))return;
  if(a.stun>0)return;
- if(q.field.arts&&!q.foldTrial&&crewTravelOrders(q,a))return;
- if(q.field.solids&&crewWallInput(q,a))return;
+ if(q.rainward?.ready&&a.action?.key==='dodge'&&a.action.reward&&crewConsume(q,k.jump)){
+    crewJump(q,a);return;
+ }
+ if(q.field.arts&&!q.foldTrial&&!q.alba&&crewTravelOrders(q,a))return;
+ if(!q.alba&&q.field.solids&&crewWallInput(q,a))return;
  const d=a.action,f=crewFormOf(a),busy=crewBusy(a);
  const drawing=d?.key==='draw';
  if(crewDodgeAvailable(a)&&crewConsume(q,k.evade)){

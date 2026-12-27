@@ -30,17 +30,23 @@ function crewCarbonView(v,q,dt,portrait=null,fold=null){
  camera.aspect=cam.aspect;camera.fov=cam.fov;camera.near=cam.near;camera.far=cam.far;
  camera.updateProjectionMatrix();camera.updateMatrixWorld();
  frameNo++;
- draw(dt,true,fold?.night);
+ draw(dt,true,fold?.night??q.alba?.night);
  const a=crewLead(q);
  U.uMe.value.set(a.x,a.y,a.z);
  TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
+ const alba=q.alba,sky=skyDome.visible,rain=rainMesh.visible;
+ if(alba){rainMesh.visible=false;crewAlbaSky(v,alba);}
  v.sky.tick.value=q.clock*CREW_DT;
- v.sky.direction.value.copy(U.uSun.value);v.sky.storm.value=SKY.rain;v.sky.night.value=U.uDusk.value;
+ v.sky.direction.value.copy(U.uSun.value);v.sky.storm.value=alba?.storm??SKY.rain;v.sky.night.value=U.uDusk.value;
+ try{
  if(fold)crewNinthLight(v,q,fold);
  else if(v.chapter)crewCarbonLights(v,q);
  else crewFX(v,q);
  crewExpose(v,q,{bloom:fold?.265:.231,blur:fold?.326:.183+.64*(v.eye.cut||0),fade:fold?fold.fade:v.coastFade||0,
     clearing:crewCarbonClearing(q,portrait)});
+ }finally{
+    if(alba){v.firmament.visible=false;skyDome.visible=sky;rainMesh.visible=rain;}
+ }
 }
 function callIslandCompany(continuing=false){
  if(companyDesk||!['play','pause'].includes(mode)||!isAdventure())return;

@@ -41,6 +41,7 @@ function crewHealParty(q,amount,revive=false,first=null){
  if(total)crewEvent(q,'mend',crewLead(q),{slot:2,value:total,all:true});
 }
 function crewGlance(q,a,o,hit){
+ if(o.iro)return crewIroBlock(q,a,o,hit);
  if(o.stun||o.open||!o.guard||hit.bypass||hit.reaction)return false;
  if(o.guard==='shell')return true;
  if(o.guard==='front'){
@@ -60,6 +61,7 @@ function crewCrack(q,o,a,n){
  o.stun=o.open=q.port&&o.boss?[181,127,98][q.level]:o.boss?268:174;
  o.fracture=0;
  o.phase='break';o.age=0;o.plan=null;o.shield=0;
+ if(o.iro)crewIroBreak(q,o);
  q.stats.breaks++;crewPower(q,11);crewEnergy(a,9);
  crewEvent(q,'break',o,{slot:a.slot,foe:o.id});
  crewFreeze(q,6,15,.52);
@@ -83,6 +85,15 @@ function crewDeal(q,a,o,h){
     n=Math.max(1,n-Math.floor(armour*.76));
  }
  if(o.spool)n=crewThreadWound(q,o,n);
+ if(o.iro){
+    n=crewIroWound(q,a,o,h,n,f);
+    if(f&&!n){
+       // A caught missile belongs to her next volley. It cannot
+       // earn colour, a combo, a guard crack or another assist.
+       crewEvent(q,'block',o,{slot:a.slot,role:crewRole(a),foe:o.id,kind:h.kind,value:0,y:o.y+o.height*.57});
+       return 0;
+    }
+ }
  o.hp=o.statue||q.hart?.id===o.id?o.max:Math.max(0,hp-n);
  if(o.bridle)crewLumiWound(q,a,o,h,n);
  if(o.archiveGuard){
@@ -123,7 +134,7 @@ function crewDeal(q,a,o,h){
  }
  if(o.spool)crewThreadUnwind(q,o);
  if(o.hp>0)crewCrack(q,o,a,hitGuard*(h.force||1)*(f?1.15:1));
- if(h.element&&!h.reaction)crewInk(q,o,a);
+ if(h.element&&!h.reaction&&(!o.iro||n))crewInk(q,o,a);
  if(!o.hp&&!o.dying)crewDefeat(q,o,a);
  if(q.kite)crewKiteAssist(q,a,o,h);
  if(q.stars)crewChartAssist(q,a,o,h);

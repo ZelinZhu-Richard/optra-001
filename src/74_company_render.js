@@ -10,6 +10,7 @@ function crewFX(v,q){
     crewWardenFlurry(fx,v,q,v.naming);
     paint.end();add.end();return fx;
  }
+ if(q.alba&&v.alba?.mesh.visible)crewAlbaLanterns(fx,v,q);
  if(v.folk)crewCivilShade(fx,v);
  if(v.pleat&&(q.pleat||q.pod?.town))crewPleatGlow(fx,v,q);
  if(q.pleat?.active?.mode==='haul'){paint.end();add.end();return fx;}
@@ -36,12 +37,13 @@ function crewFX(v,q){
  if(v.benches?.size)crewBenchInk(fx,v,q);
  if(q.spare)crewSpareInk(fx,v,q);
  for(const [o] of v.foes){
-    crewWarning(fx,q,o);
+    if(!o.iro)crewWarning(fx,q,o);
     if(o.writ)crewWritInk(fx,q,o);
  }
  if(q.archive){crewArchiveInk(fx,v,q);crewArchiveLineInk(fx,q,v.cam.position);crewArchiveDeskInk(fx,v,q);crewArchiveEchoInk(fx,v,q);}
  if(q.port||q.carbon)crewAntlerInk(fx,v,q);
  if(q.port||q.carbon)crewRelayInk(fx,v,q);
+ if(q.rainward&&!q.plane)crewRainInk(fx,q);
  if(q.spring)crewSpringInk(fx,v,q);
  if(q.glider||fx.sailWake.length)crewGliderInk(fx,q);
  if(fx.swim.length)crewSwimInk(fx,q);
@@ -53,7 +55,8 @@ function crewFX(v,q){
  if(q.port)crewPostalLight(fx,q);
  if(v.postmark>0)crewLastLanterns(fx,v,q);
  if(q.port||q.carbon)crewStampInk(fx,v,q);
- if(q.carbon)crewCarbonInk(fx,v,q);
+ if(q.alba?.keeper)crewIroInk(fx,v,q);
+ else if(q.carbon)crewCarbonInk(fx,v,q);
  if(!q.outcome&&(q.kite||q.roster[3].coins||q.roster[0].crumbs))crewKeepsakes(fx,q,v);
  crewBladeInk(fx,q);
  crewArrowsInk(fx,q);

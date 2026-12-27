@@ -16,12 +16,12 @@ function menu(book,device=0){
     crewChange:(d,part)=>{d.part=part;}};
  const city=src('86_company_city'),buttons=src('86_company_buttons');
  const keys=src('83_company_hud');
- const code=['83_company_art','83_company_gliders','86_company_gliders','83_company_airmail','83_company_airpost','86_company_air','83_company_skylark','83_company_aster','83_company_archive','83_company_saddle','83_company_thread','86_company_thread','83_company_menu','83_company_guide','83_company_mail'].map(src)
+ const code=['83_company_art','83_company_gliders','86_company_gliders','83_company_airmail','83_company_airpost','86_company_air','83_company_skylark','83_company_aster','83_company_archive','83_company_saddle','83_company_thread','86_company_thread','83_company_menu','83_company_alba','83_company_guide','83_company_mail'].map(src)
     .concat(keys.slice(0,keys.indexOf('function crewInstallHUD(')),city.slice(city.indexOf('function crewPortCommand('),city.indexOf('addEventListener(')),
        city.slice(city.indexOf('function crewRefit('),city.indexOf('function crewPortLaundry(')),
        buttons.slice(0,buttons.indexOf("$('crPage').addEventListener("))).join('\n');
  const api=new Function(...Object.keys(deps),'"use strict";\n'+code+
-    '\nreturn {air:crewAirSheet,airClose:crewAirClose,do:crewCommand,pair:crewThreadCard,start:crewThreadCast,read:crewThreadKeys,finish:crewThreadResult,ride:crewSaddleCard,arts:crewSaddleArsenal,hub:crewHubCard,intro:crewIntroCard,rest:crewRestCard,gliders:crewGliderCard,ward:crewRosterCard,guide:crewGuideCard,book:crewPagesCard,result:crewResultCard,mail:crewMailCard,practice:crewPracticeCard};')(...Object.values(deps));
+    '\nreturn {air:crewAirSheet,airClose:crewAirClose,do:crewCommand,pair:crewThreadCard,start:crewThreadCast,read:crewThreadKeys,finish:crewThreadResult,ride:crewSaddleCard,arts:crewSaddleArsenal,hub:crewHubCard,circle:crewAlbaCard,rain:crewAlbaHelpCard,intro:crewIntroCard,rest:crewRestCard,gliders:crewGliderCard,ward:crewRosterCard,guide:crewGuideCard,book:crewPagesCard,result:crewResultCard,mail:crewMailCard,practice:crewPracticeCard};')(...Object.values(deps));
  return {d,api};
 }
 test('the wardrobe, move guide and partner page name all eight couriers on each control scheme',()=>{
@@ -293,5 +293,23 @@ test('the controls follow the equipped wing, current street and unlocked midair 
     assert.ok(port.includes('Rain garden')&&!port.includes('Fold the street'));
     d.q={lab:true};
     assert.ok(!api.guide(d).includes('Rain garden'));
+ }
+});
+
+test('the sky duel opens with eight distinct leads and a device-specific explanation of the reward',()=>{
+ for(const device of [0,1,2]){
+    const {d,api}=menu(C.crewReadRecord(),device);
+    assert.match(api.hub(d),/data-cr="crane"/);
+    d.crane={parked:{from:'hub'},hand:0,lead:0,level:1,mail:{}};
+    const guide=api.rain(d);
+    assert.ok(guide.includes(['WASD','D-pad','Portrait'][device]));
+    assert.ok(guide.includes('Storm relay'));
+    for(let i=0;i<8;i++){
+       d.crane.hand=i>=4?15:0;d.crane.lead=i%4;
+       const screen=api.circle(d);
+       assert.ok(screen.includes('<b>'+C.CREW_ROSTER[i].name+'</b>'));
+       assert.equal(screen.match(/data-cr="rainlead-/g).length,8);
+       assert.ok(!screen.includes('undefined'));
+    }
  }
 });

@@ -24,6 +24,7 @@ function crewCarbonRest(d){
      ${crewButton('guide','Combat guide','Book')}
      ${crewButton('options','Settings','pawl')}
      ${crewGliderDoor(q)}${crewAirDoor(q)}${crewSaddleDoor(q)}${crewThreadDoor(q)}
+     ${crewAlbaDoor(d)}
      ${crewButton('island','Go solo','back')}
    </div>
  </div>`;

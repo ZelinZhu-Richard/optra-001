@@ -2,6 +2,7 @@
    downswing, impact and recovery are driven by simulation ticks, so
    a perfect dodge holds the pose even if a frame was skipped. */
 function crewEnemyRig(k){
+ if(k==='iro')return crewIroRig();
  const r=crewTailor('machine-'+k,g=>{
     g.joint(null,'root');
     if(k==='tailor')crewBird(g);
@@ -168,7 +169,8 @@ function crewSoldierPose(r,a,v){
     crewSoldierArms(r,a,v,d);
  }
 }
-function crewEnemyPose(r,a,time){
+function crewEnemyPose(r,a,time,floor=null){
+ if(a.kind==='iro')return crewIroPose(r,a,time,floor);
  const {j,kind:k}=r,v=crewEnemyBeat(a,time),u=crewMachines[k];
  const size=u?a.height/2:k==='hound'?.91:k==='kite'?1.13:1;
  r.mesh.position.set(a.x,a.y,a.z);j.root.rotation.y=a.yaw;

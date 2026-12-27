@@ -66,6 +66,7 @@ function crewKeyDown(e){
  if(!d)return;
  const key=e.code;
  if(d.post&&crewLastKey(d,e))return;
+ if(d.crane&&crewAlbaKey(d,e))return;
  if(key==='Escape'){
     e.preventDefault();if(!e.repeat)crewMenuBack(d);return;
  }
@@ -151,6 +152,7 @@ function crewPadFrame(f,dt,first){
  if(d?.post&&crewLastPad(d,f,dt,first))return;
  if(!d||d.part!=='play')return;
  if(f.tap&PAD.menu){crewRest(d);return;}
+ if(d.crane&&f.tap&PAD.a&&crewAlbaSkip(d))return;
  if(f.tap&PAD.view){if(d.q?.pod||d.q?.pleat)crewRest(d);else crewCommand(d.q?.port||d.q?.carbon?'atlas':'guide');return;}
  let taps=crewPadMask(f.tap);
  const active=CREW_TAGS[d.q.front];
@@ -163,7 +165,8 @@ function crewPadFrame(f,dt,first){
     if(taps&CREW_KEY.cut)taps=taps&~CREW_KEY.cut|CREW_KEY.aim;
     if(taps&CREW_KEY.burst)taps=taps&~CREW_KEY.burst|CREW_KEY.fly;
  }
- if((d.q?.port||shore||d.q?.pleat)&&taps&CREW_KEY.burst&&f.held&PAD.lt)
+ if(d.crane)d.controls.tap|=taps;
+ else if((d.q?.port||shore||d.q?.pleat)&&taps&CREW_KEY.burst&&f.held&PAD.lt)
     d.controls.tap|=(taps&~(CREW_KEY.burst|CREW_KEY.aim))|CREW_KEY.fly;
  else if(d.q?.plane&&taps&CREW_KEY.use&&f.held&PAD.lt)
     d.controls.tap|=(taps&~(CREW_KEY.use|CREW_KEY.aim))|CREW_KEY.ride;
@@ -218,6 +221,10 @@ function crewPointerDown(e){
  const mouse=e.pointerType==='mouse';
  const zone=$('crArea');
  if(d.entrance)d.entrance.skip=true;
+ if(d.crane&&d.q.alba.mode==='lift'){
+    if(!mouse||e.button===0)crewInputStamp(c,CREW_KEY.cut,e.timeStamp);
+    e.preventDefault();return;
+ }
  const visit=d.q?.pleat?.active;
  if(visit&&!hit&&(visit.mode!=='play'&&visit.mode!=='ribbon'||visit.i===0&&visit.mode==='play')){
     crewInputStamp(c,visit.mode==='play'?CREW_KEY.jump:CREW_KEY.use,e.timeStamp);

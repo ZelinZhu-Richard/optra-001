@@ -1,6 +1,7 @@
 /* Shapes from the courier's die set. The same element marks appear
    in the gear list, the chemistry guide and the combat gauges. */
 const CREW_DIES={
+ crane:'M3 7l5 2 3 4 1-10 4 7 6-2-4 6 3 4-11-2-5-5H1l2-4M11 13l5-3m-4 4 6 .2-5 5',
  lark:'M12 2Q14 2 14 7L22 10V13L14 12 13 18 17 20V22L12 21 7 22V20L11 18 10 12 2 13V10L10 7Q10 2 12 2ZM7 2H17',
  fold:'M3 15 12 4 21 15 12 12Z M12 12V20M6 11l6 9 6-9',
  dive:'M5 4l7 7 7-7M3 11l9 9 9-9',

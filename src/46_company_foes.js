@@ -37,6 +37,8 @@ const CREW_FOES={
  wall:{name:'Brass guard',hp:972,r:.689,h:2.47,mass:2.22,pace:3.09,poise:185,guard:'front',pattern:['knock','crash','sweep']},
  binder:{name:'Bookbinder',hp:544,r:.456,h:1.94,mass:1.04,pace:3.6,poise:103,range:9.2,pattern:['flood','repair','fan']},
  stamp:{name:'Stamp mill',hp:1428,r:.848,h:2.86,mass:3.56,pace:2.68,poise:232,guard:'shell',pattern:['gong','crash','knock','crash']},
+ iro:{name:'Iro',title:'Keeper of the rain',hp:7130,r:.49,h:2.047,mass:3.32,pace:5.59,poise:371,boss:1,
+    pattern:['lance','sweep','fan','gong'],second:['broad','hammer','fall','turning']},
  harrow:{name:'Harrow',title:'Marshal of the fleet',hp:8860,r:1.125,h:4.18,mass:7,pace:4.41,poise:482,boss:1,
     pattern:['broad','hammer','salvo','stamp','breaker','broad','fall'],
     second:['hammer','recoil','fall','turning','salvo','broad','recoil','stamp','breaker']}

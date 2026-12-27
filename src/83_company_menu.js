@@ -24,6 +24,7 @@ function crewHubCard(d){
    <div class="crWays">
     ${crewButton('pages','Battles<small>'+reach+' / 8</small>','Company')}
     ${crewButton('party','Party &amp; weapons<small>'+arms+' / 40</small>','sword')}
+    ${crewAlbaDoor(d)}
     ${crewButton('practice','Practice','sigil')}
     ${crewButton('guide','Combat guide','Book')}
    </div>

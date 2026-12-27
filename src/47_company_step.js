@@ -21,6 +21,10 @@ function crewTickDown(q){
 function crewStep(q,input={}){
  if(q.outcome)return false;
  q.real++;
+ if(q.alba?.keeper&&(q.alba.mode==='duel'||q.alba.mode==='lift')){
+    q.alba.duration++;
+    q.alba.hands|=1<<crewRole(crewLead(q));
+ }
  crewHands(q,input);
  if(q.pleat?.active?.mode==='haul')return crewWharfFilmTick(q,q.pleat.active);
  if(q.thread)crewThreadSide(q,1,crewThreadPartner,input.partner);
@@ -37,13 +41,20 @@ function crewStep(q,input={}){
  if(q.field.before)q.field.before(q);
  if(q.pleat?.arrival){crewPleatLower(q,q.pleat);return true;}
  if(q.pleat&&crewPleatDirected(q))return true;
- if(crewAirborne(q))return true;
+ if(q.alba?.keeper&&crewAlbaDirected(q))return true;
+ if(!q.alba&&crewAirborne(q))return true;
  if(q.thread)crewThreadTurnBoth(q);
  else{
     crewLock(q);crewOrders(q);
     for(const a of q.roster)if(a.fade||a.stay||a===crewLead(q))crewHeroStep(q,a);
  }
  for(const o of q.foes)crewFoeStep(q,o);
+ if(q.alba)for(const o of q.foes){
+    // Opponents measure stride after carry. Restore the earlier
+    // capsule for the relative sweep of the sword and the arrow.
+    const r=o.feather;
+    if(r?.sweep===q.t){o.ox=r.ox;o.oy=r.oy;o.oz=r.oz;}
+ }
  if(q.pleat?.active?.i===4)crewLumiSim(q,q.pleat.active);
  crewContacts(q);
  if(q.thread)crewThreadSolid(q);
@@ -52,6 +63,7 @@ function crewStep(q,input={}){
     else crewFinishForm(q,a);
  }
  if(q.relay)crewRelayStep(q);
+ if(q.rainward)crewRainTick(q);
 
  if(q.kite)crewKiteBeat(q);
  if(q.beasts?.length)crewBeastTick(q);
@@ -64,7 +76,7 @@ function crewStep(q,input={}){
  if(q.spare)crewSpareTick(q);
  if(q.stag)crewStagAfter(q);
  if(q.field.after)q.field.after(q);
- if(q.book?.pleat?.clear&&(q.port||q.carbon))crewSpringAfter(q);
+ if(!q.alba&&q.book?.pleat?.clear&&(q.port||q.carbon))crewSpringAfter(q);
  if(!q.outcome&&q.stage==='fight'&&q.foes.length&&q.foes.every(b=>b.hp<=0||b.statue)){
     q.outcome='won';crewClear(q);crewEvent(q,'win',crewLead(q));
  }
