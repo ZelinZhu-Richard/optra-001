@@ -310,7 +310,7 @@ function draw(dt,priming=false,letterNight=0) {
 }
 function frame(now) {
   requestAnimationFrame(frame);
-  if(HOLD.on||noPicture||document.hidden){pace.mode='';return;}
+  if(HOLD.on||noPicture||sideways.wait||document.hidden){pace.mode='';return;}
   readController(now);
   const sample=samplePaint(pace,now,mode,CALM,mode==='title'&&($('files').open||$('info').open));
   if(!sample)return;
@@ -462,6 +462,7 @@ function runFirstSheet(now){
     followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();crewLastLink();
   }
   if(HOLD.on&&printedCover)liftFirstSheet();
+  watchSideways();
 }
 function liftFirstSheet(){
   printedCover=false;

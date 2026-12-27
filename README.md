@@ -730,6 +730,7 @@ The competition edition is pinned at [v1.0.0](https://github.com/ZelinZhu-Richar
 * **Static hosting** can serve the root of this branch, the release tag or a folder with just `index.html`. Choose no framework and leave the build command empty. Use HTTPS for the best browser support. The only playable file is `index.html`.
 * **Building from source** uses Node.js 20 or newer. Run `node build.mjs` and publish `dist`. The local server uses `npm start` at `http://127.0.0.1:8788/` by default. No package installation is required.
 * **Embedding** needs WebGL 2 and inline JavaScript and styles. A sandboxed embed can restrict storage, fullscreen, pointer lock, controllers and file downloads. The full-page link gives the game room to run.
+* **Phones** play in landscape. An upright phone pauses the game and asks to be turned. Browsers that can hold an orientation offer a button that turns the screen. Tablets keep both shapes.
 * **Link previews** use [cover.jpg](cover.jpg). The preview address appears only in page metadata. Gameplay uses no network requests.
 
 The source is in [src](src). The build embeds the renderer, five font faces, two in-engine loading views and the game code. See [Testing](TESTING.md) for the simulation suites and a short browser checklist. After changing the game, rebuild and copy `dist/index.html` to `index.html` before deploying the repository root.

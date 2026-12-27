@@ -5962,6 +5962,16 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 #company[data-part=vigilfilm] #crOrbit.crClean~*{opacity:0;pointer-events:none}
 #company[data-part=vigilfilm]:has(#crOrbit.crClean) #crShade{background:none}
 
+/* An upright phone waits here until it is turned. */
+#turnPhone{box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:max(24px,env(safe-area-inset-top)) 28px max(24px,env(safe-area-inset-bottom));background:#142b37;color:var(--paper);text-align:center}
+#turnPhone[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#turnPhone svg{width:132px;height:132px;fill:none;stroke:var(--gold);stroke-width:3.5;stroke-linecap:round}
+#turnPhone .turnGhost{opacity:.3;stroke-dasharray:4 7}
+#turnPhone .turnBody{transform:rotate(90deg);transform-origin:60px 60px;animation:turnPhone 2.8s ease-in-out infinite}
+#turnPhone h2{margin:0;color:inherit;font:600 32px/1.12 var(--serif)}
+#turnPhone p{margin:0;max-width:30ch;font:500 16px/1.5 var(--sans);opacity:.86}
+@keyframes turnPhone{0%,18%{transform:rotate(0)}52%,100%{transform:rotate(90deg)}}
+
 
 </style>
 </head>
@@ -7077,6 +7087,12 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  <p>The browser interrupted 3D graphics. Deckle will return when it can draw again. If this takes a while, keep a copy of your adventure before reloading.</p>
  <button id="rescueGame" class="go">Download adventure</button>
  <p id="rescueStatus" role="status"></p>
+</dialog>
+<dialog id="turnPhone" aria-labelledby="turnPhoneName">
+ <svg viewBox="0 0 120 120" aria-hidden="true"><rect class="turnGhost" x="41" y="22" width="38" height="76" rx="7"/><g class="turnBody"><rect x="41" y="22" width="38" height="76" rx="7"/><path d="M55 90h10"/></g></svg>
+ <h2 id="turnPhoneName">Turn your phone sideways</h2>
+ <p>Deckle plays in landscape. If the screen stays upright, switch off rotation lock.</p>
+ <button id="turnPhoneNow" class="go" hidden>Turn the screen</button>
 </dialog>
 <dialog id="restartAsk" class="sheet">
  <h3>Start a new adventure?</h3>
@@ -111344,7 +111360,7 @@ $('daily').onclick=()=>{$('info').classList.remove('illustrated');$('info').setA
 $('importOld').onclick=()=>{$('info').close();begin(true,'adventure',true);};
 $('closeInfo').onclick=()=>$('info').close();
 $('goInfo').onclick=()=>{$('info').close();if(!$('racing').hidden)begin(false,'daily');else begin(!!saved());};
-$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{show('fullscreen',false);}};
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();if(TOUCHY&&Math.min(innerWidth,innerHeight)<600&&canTurnScreen())await turnScreen();}}catch{show('fullscreen',false);}};
 if(!document.fullscreenEnabled)show('fullscreen',false);
 setInterval(()=>{if(mode==='title'&&DAY.key!==today().key)refreshTitle();},15000);
 addEventListener('pagehide',()=>{if(isAdventure()&&mode!=='title')saveRun();});
@@ -124197,6 +124213,53 @@ function attachRuntime(){
  };
 }
 
+/* Phones play in landscape. A browser page cannot turn an iPhone, so an
+   upright phone pauses the game and asks. Where the browser can hold an
+   orientation (mostly Android), one tap goes full screen and turns it.
+   Tablets and desktop windows keep both shapes. */
+const UPRIGHT='(pointer: coarse) and (orientation: portrait) and (max-width: 599px)';
+const sideways={wait:false,hushed:false};
+const canTurnScreen=()=>!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen&&screen.orientation?.lock);
+async function turnScreen(){
+ try{
+   if(!document.fullscreenElement)await document.documentElement.requestFullscreen();
+   await screen.orientation.lock('landscape');
+   return true;
+ }catch{return false;}
+}
+function holdUpright(){
+ if(sideways.wait)return;
+ sideways.wait=true;
+ // The same path as leaving the tab: every mode pauses and lets go of its keys.
+ dispatchEvent(new Event('blur'));
+ clearHands();
+ sideways.hushed=AC?.state==='running';
+ if(sideways.hushed)AC.suspend();
+ show('turnPhoneNow',canTurnScreen());
+ if(!$('turnPhone').open)$('turnPhone').showModal();
+}
+function playSideways(){
+ if(!sideways.wait)return;
+ sideways.wait=false;
+ $('turnPhone').close();
+ pace.mode='';Q.samples=[];Q.skip=9;
+ if(sideways.hushed&&AC&&!document.hidden)AC.resume();
+ sideways.hushed=false;
+}
+function watchSideways(){
+ const upright=matchMedia(UPRIGHT),check=()=>upright.matches?holdUpright():playSideways();
+ upright.addEventListener('change',check);
+ $('turnPhone').addEventListener('cancel',e=>e.preventDefault());
+ // Some browsers let a second Back or Esc close a dialog anyway.
+ $('turnPhone').addEventListener('close',()=>{if(sideways.wait)$('turnPhone').showModal();});
+ $('turnPhoneNow').onclick=async()=>{
+   if(await turnScreen())return;
+   show('turnPhoneNow',false);
+   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ };
+ check();
+}
+
 /* ---------- hands on ---------- */
 canvas.tabIndex = 0; const down = new Set(), CAM = { yaw: 0, pitch: -.12, dist: 6.6, want: 6.6, idle: 9, x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0, fov: 58 };
 const KEY = { KeyW: 'f', ArrowUp: 'cu', KeyS: 'b', ArrowDown: 'cd', KeyA: 'l', ArrowLeft: 'cl', KeyD: 'r', ArrowRight: 'cr', ShiftLeft: 'run', ShiftRight: 'run' };
@@ -124509,7 +124572,7 @@ function draw(dt,priming=false,letterNight=0) {
 }
 function frame(now) {
   requestAnimationFrame(frame);
-  if(HOLD.on||noPicture||document.hidden){pace.mode='';return;}
+  if(HOLD.on||noPicture||sideways.wait||document.hidden){pace.mode='';return;}
   readController(now);
   const sample=samplePaint(pace,now,mode,CALM,mode==='title'&&($('files').open||$('info').open));
   if(!sample)return;
@@ -124661,6 +124724,7 @@ function runFirstSheet(now){
     followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();crewLastLink();
   }
   if(HOLD.on&&printedCover)liftFirstSheet();
+  watchSideways();
 }
 function liftFirstSheet(){
   printedCover=false;

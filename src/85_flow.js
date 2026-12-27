@@ -329,7 +329,7 @@ $('daily').onclick=()=>{$('info').classList.remove('illustrated');$('info').setA
 $('importOld').onclick=()=>{$('info').close();begin(true,'adventure',true);};
 $('closeInfo').onclick=()=>$('info').close();
 $('goInfo').onclick=()=>{$('info').close();if(!$('racing').hidden)begin(false,'daily');else begin(!!saved());};
-$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{show('fullscreen',false);}};
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();if(TOUCHY&&Math.min(innerWidth,innerHeight)<600&&canTurnScreen())await turnScreen();}}catch{show('fullscreen',false);}};
 if(!document.fullscreenEnabled)show('fullscreen',false);
 setInterval(()=>{if(mode==='title'&&DAY.key!==today().key)refreshTitle();},15000);
 addEventListener('pagehide',()=>{if(isAdventure()&&mode!=='title')saveRun();});
