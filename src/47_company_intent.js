@@ -66,7 +66,7 @@ function crewChoose(q,a=crewLead(q),options={}){
     const d=crewGap(a,o)-o.r;
     if(d>reach||Math.abs(o.y-a.y)>reach*.86+1.8)continue;
     const yaw=crewYaw(a,o),view=angDiff(yaw,c.yaw);
-    if(!cycle&&d>6&&!forced&&Math.abs(view)>1.68&&c.amount<.14)continue;
+    if(!cycle&&!q.thread&&d>6&&!forced&&Math.abs(view)>1.68&&c.amount<.14)continue;
     const steer=Math.abs(angDiff(yaw,turn));
     const f=(c.amount>.31?steer:Math.abs(view));
     // Prefer a close threat, without snapping off a held target every
@@ -118,10 +118,15 @@ function crewReadyTag(q){
     const dir=k.key===CREW_KEY.next?1:-1;
     for(let j=1;j<=4;j++){
        const i=(q.front+j*dir+4)%4;
-       if(q.heroes[i].hp>0){slot=i;break;}
+       if(q.heroes[i].hp>0&&(!q.thread||crewThreadSeat(q,i)===q.thread.side)){slot=i;break;}
     }
  }
  const h=q.heroes[slot];
+ if(q.thread&&h&&crewThreadSeat(q,slot)!==q.thread.side){
+    crewConsume(q,k.key);
+    crewDeny(q,slot,'That colour belongs to your partner');
+    return -1;
+ }
  if(slot===q.front||!h||h.hp<=0){
     crewConsume(q,k.key);
     if(h?.hp<=0)crewDeny(q,slot,'At rest  ·  Return to a lantern');

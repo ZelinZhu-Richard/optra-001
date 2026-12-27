@@ -1,4 +1,4 @@
-/* Dry assembly of the six pop-ups with the real island height field,
+/* Dry assembly of the pop-ups with the real island height field,
    ink masks, Three math, rigs and streamers. Only the paper texture
    and unused beam image are stand-ins, so this runs without a GPU. */
 import fs from 'node:fs';
@@ -22,17 +22,17 @@ const source=[
       '73_ravel_face','73_ravel_wakes','58_folio_motion','58_folio_card',
       '74_folio_binding','74_folio_stage','74_folio_desk','74_folio_cutouts',
       '74_folio_quire','74_folio_bellwater','74_folio_octavo','74_folio_train',
-      '74_folio_tide','74_folio_strip'].map(read),
+      '74_folio_tide','74_folio_strip','74_folio_needle'].map(read),
   'function folioPrint(i){const t=new THREE.Texture();t.page=i;return t;}'
 ].join('\n');
 const C=rigBoot({source,terrain:boot(),exports:['folioStage','folioState','folioStep','folioLift',
   'folioAsk','folioTurnSheet','folioAssembly','folioCamera','folioDispose','folioFoldFrame',
-  'folioFoldPoint','TURN_SPAN','TURN_LENGTH','folioRail','lineSkeleton','lineLength','linePose']});
+  'folioFoldPoint','FOLIO_LEAVES','TURN_SPAN','TURN_LENGTH','folioRail','lineSkeleton','lineLength','linePose']});
 const T=C.THREE;
 const near=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' ≠ '+b);
-test('Six plates share a single board and spring from the page',()=>{
+test('Seven plates share a single board and spring from the page',()=>{
  const v=C.folioStage();
- for(let page=0;page<6;page++){
+ for(let page=0;page<C.FOLIO_LEAVES;page++){
    C.folioAssembly(v,page);C.folioLift(v,.02,0,false);
    assert.equal(v.mount.visible,false);C.folioLift(v,2.841,1,false);
    assert.equal(v.mount.visible,true);assert.ok(v.lifts.length>0);
@@ -65,10 +65,10 @@ function limits(root,cam){
 }
 test('The full models, including the 57 moving cards, fit desktop, phone, landscape and print',()=>{
  const v=C.folioStage();
- v.data={lit:true,bells:255,birthday:true};
+ v.data={lit:true,bells:255,birthday:true,thread:true};
  const formats=[[1310,824,92,294],[390,844,79,304],[905,382,54,103],[2400,1500,50,50]];
  let cards=false;
- for(let page=0;page<6;page++){
+ for(let page=0;page<C.FOLIO_LEAVES;page++){
    const s=C.folioState(page);s.open=1;
    C.folioAssembly(v,page);
    if(page===2)v.mount.traverse(o=>{if(o.isInstancedMesh&&o.count===57)cards=true;});
@@ -94,7 +94,7 @@ test('A leaf has two readable faces and at most two resident paper textures',()=
  let disposed=0;const prints=new Set(),free=new Set();
  for(let i=0;i<18;i++){
    const direction=i<11?1:-1;
-   const wanted=(s.page+direction+6)%6;
+   const wanted=(s.page+direction+C.FOLIO_LEAVES)%C.FOLIO_LEAVES;
    if(i)C.folioAsk(s,wanted,direction);
    for(let time=0;time<28;time++){
      const f=C.folioStep(s,.05);
@@ -126,7 +126,7 @@ test('Page changes free the old solids, keep the common paper and preserve the c
  const city=stag.mesh.geometry;let common=0,freed=0;
  city.addEventListener('dispose',()=>freed++);
  v.stock.addEventListener('dispose',()=>common++);
- for(let page=0;page<6;page++){
+ for(let page=0;page<C.FOLIO_LEAVES;page++){
    C.folioAssembly(v,page);C.folioLift(v,3.15,1,false);
    const owned=new Set(),events=new Map();
    v.mount.traverse(o=>{
@@ -135,7 +135,7 @@ test('Page changes free the old solids, keep the common paper and preserve the c
       if(o.skeleton)assert.notEqual(o.geometry,city);
    });
    for(const res of owned)res.addEventListener('dispose',()=>events.set(res,(events.get(res)||0)+1));
-   C.folioAssembly(v,(page+1)%6);
+   C.folioAssembly(v,(page+1)%C.FOLIO_LEAVES);
    assert.ok(owned.size>1);assert.equal(events.size,owned.size);
    assert.ok([...events.values()].every(n=>n===1));
    assert.equal(common,0);

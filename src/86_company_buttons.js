@@ -7,6 +7,8 @@ function crewCommand(action){
  if(!d||mode!=='company')return;
  const [word,arg]=action.split('-'),n=Number(arg),b=d.book;
  const card=d.part,refresh=(target=action)=>crewChange(d,card,target);
+ if(crewThreadCommand(d,word,n))return;
+
  if(d.q?.carbon&&crewCarbonCommand(d,word,n))return;
  if(crewPortCommand(d,word,n))return;
  switch(word){

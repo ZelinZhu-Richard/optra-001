@@ -17,12 +17,14 @@ function crewEvade(q,a,o,blocked){
  crewFreeze(q,3,63,.36);
  crewEvent(q,'perfect',a,{slot:a.slot,foe:o.id,blocked,timing:u.age});
  if(q.spare)crewSpareSave(q,a,o);
+ if(q.thread)crewThreadCounter(q,a);
 }
 function crewParry(q,a,o,source){
  const u=a.action;
  u.retaliate++;
  a.safety=Math.max(a.safety,54);
  q.stats.parries++;q.assist=70;
+ if(q.thread)crewThreadCounter(q,a);
  crewPower(q,16);crewEnergy(a,a.arm===1?39:17);
  if(a.arm===1&&!u.auto){a.reprise=481;}
  else a.skill=Math.min(a.skill,179);
@@ -37,6 +39,7 @@ function crewParry(q,a,o,source){
  }
 }
 function crewHurt(q,a,o,source){
+ if(q.thread&&a!==crewLead(q))return crewThreadHurt(q,a,o,source);
  if(a.hp<=0||a!==crewLead(q)||q.outcome)return false;
  const u=a.action,m=crewFormOf(a);
  if(crewRole(a)===7&&crewCatchBell(q,a,o,source))return false;
@@ -51,6 +54,7 @@ function crewHurt(q,a,o,source){
        if(u?.key==='tag'&&u.age<=q.rules.window&&!u.reward){
           u.reward=1;u.force=Math.max(1.78,u.force);
           q.stats.parries++;q.assist=62;a.follow=192;
+          if(q.thread)crewThreadCounter(q,a);
           a.safety=Math.max(39,a.safety);
           crewPower(q,16);crewEnergy(a,22);
           crewEvent(q,'cross',a,{slot:a.slot,foe:o.id,timing:u.age});
@@ -61,7 +65,8 @@ function crewHurt(q,a,o,source){
  }
  const saddle=source.saddle&&q.stag?.on;
  const armor=saddle||m&&u.age<=m.armor;
- const incoming=Math.round(source.power*q.rules.enemy*(armor?.71:1));
+ const tempest=q.thread&&q.level===2&&o.kind==='tailor';
+ const incoming=Math.round(source.power*q.rules.enemy*(tempest?1.236:1)*(armor?.71:1));
  const guard=Math.min(q.ward,incoming),n=Math.round(incoming-guard);
  if(guard){
     crewCoinIn(q,guard);
@@ -71,6 +76,7 @@ function crewHurt(q,a,o,source){
  }
  q.threat=528;q.peace=0;
  if(!n){a.safety=19;return true;}
+ if(tempest&&!guard)crewThreadDouse(q,a);
  if(o.archiveGuard&&n>=a.hp&&!q.heroes.some(b=>b!==a&&b.hp>0))crewArchiveLastHit(q,a,source,n);
  a.hp=Math.max(q.lab&&q.immortal?1:0,a.hp-n);a.flash=17;a.safety=source.chain?22:61;
  if(q.stag?.on&&(!saddle||!a.hp))crewDismount(q,a,'hurt');
@@ -94,7 +100,7 @@ function crewFall(q,a){
  let next=null;
  for(let i=1;i<4;i++){
     const b=q.heroes[(q.front+i)%4];
-    if(!b.hp)continue;
+    if(!b.hp||q.thread&&crewThreadSeat(q,b.slot)!==q.thread.side)continue;
     if(!next||b.hp/Math.max(1,b.max)>next.hp/Math.max(1,next.max))next=b;
  }
  crewFreeze(q,8,63,.55);
@@ -102,7 +108,8 @@ function crewFall(q,a){
     crewTag(q,next.slot,true);
     crewMend(q,next,Math.round(next.max*.079));
     crewClear(q);
- }else{
+ }else if(q.thread)crewThreadFall(q,a);
+ else{
     q.outcome='lost';crewClear(q);
     crewEvent(q,'last',a,{slot:a.slot});
  }

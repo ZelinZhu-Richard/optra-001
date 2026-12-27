@@ -58,7 +58,7 @@ function crewFoe(q,kind,x,z,opts={}){
  q.foes.push(a);return a;
 }
 function crewPlan(q,a,key){
- const m=CREW_PLANS[key],hero=crewLead(q),rage=a.second?.895:1,fast=q.rules.speed;
+ const m=CREW_PLANS[key],hero=q.thread?crewThreadMark(q,a):crewLead(q),rage=a.second?.895:1,fast=q.rules.speed;
  const dir=a.yaw;
  const wind=Math.round(m.wind*rage/fast);
  const hold=Math.min(wind-1,Math.round(m.late*rage/fast));
@@ -73,9 +73,10 @@ function crewPlan(q,a,key){
  return p;
 }
 function crewAimFoe(q,a,p){
- const h=crewLead(q);
+ const h=q.thread?crewThreadMark(q,a):crewLead(q);
  if(p.prints)crewInkFootprint(p,h);
  if(p.locked)return;
+ if(p.form==='staple'&&q.thread)crewNeedlePoints(q,p);
  const rate=a.guard==='front'?.018:a.boss?.037:p.form==='arrows'?.09:.066;
  crewFace(a,a.yaw+clamp(angDiff(crewYaw(a,h),a.yaw),-rate,rate));
  // Side sweeps commit the same angular offset for floor ink and contact.
@@ -98,6 +99,8 @@ function crewGate(p,h,relative=p.age-p.wind,margin=h.r){
  if(p.form==='rake'||p.form==='shutter'){
     return fwd>-r-.673&&fwd<p.reach+r&&crewRails(p,relative).some(x=>Math.abs(side-x)<p.width+r);
  }
+ if(p.form==='beak')return crewJawHits(p,side,fwd,r,relative);
+ if(p.form==='staple')return (p.pins||[p.mark]).some(m=>crewGap(h,m)<p.reach+r);
  if(p.form==='shell')return d<p.reach+r&&d>p.safe-r;
  if(p.form==='print'){
     return p.prints.some((x,i)=>{

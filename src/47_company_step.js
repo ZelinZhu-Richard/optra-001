@@ -13,7 +13,7 @@ function crewTickDown(q){
  }
  for(const a of q.heroes){
     for(const k of ['rushWait','burstWait','evade','dodgeLock'])if(a[k]>0)a[k]--;
-    if(q.peace>270&&!q.lab&&q.t%30===0)crewMend(q,a,Math.ceil(a.max*.012),true);
+    if(q.peace>270&&!q.lab&&!q.thread&&q.t%30===0)crewMend(q,a,Math.ceil(a.max*.012),true);
  }
  const a=crewLead(q);
  if(!q.rest&&a.ground&&!a.swim)q.vigor=Math.min(100,q.vigor+.244);
@@ -22,6 +22,7 @@ function crewStep(q,input={}){
  if(q.outcome)return false;
  q.real++;
  crewHands(q,input);
+ if(q.thread)crewThreadSide(q,1,crewThreadPartner,input.partner);
  if(q.halt){q.halt--;return false;}
  if(q.slow>0){
     q.slow--;
@@ -33,13 +34,23 @@ function crewStep(q,input={}){
  crewBuffer(q);
  crewTickDown(q);
  if(q.field.before)q.field.before(q);
- crewLock(q);crewOrders(q);
- for(const a of q.roster)if(a.fade||a.stay||a===crewLead(q))crewHeroStep(q,a);
+ if(q.thread)crewThreadTurnBoth(q);
+ else{
+    crewLock(q);crewOrders(q);
+    for(const a of q.roster)if(a.fade||a.stay||a===crewLead(q))crewHeroStep(q,a);
+ }
  for(const o of q.foes)crewFoeStep(q,o);
  crewContacts(q);
- for(const a of q.roster)if(a.action&&a.fade)crewFinishForm(q,a);
+ if(q.thread)crewThreadSolid(q);
+ for(const a of q.roster)if(a.action&&a.fade){
+    if(q.thread)crewThreadSide(q,crewThreadSeat(q,a.slot),crewFinishForm,a);
+    else crewFinishForm(q,a);
+ }
+ if(q.relay)crewRelayStep(q);
+
  if(q.kite)crewKiteBeat(q);
  crewFieldStep(q);
+ if(q.thread)crewThreadBeat(q);
  for(const o of q.foes)crewFoeFire(q,o);
  crewArrows(q);
  if(q.spare)crewSpareTick(q);

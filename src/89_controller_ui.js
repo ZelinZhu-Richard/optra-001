@@ -274,6 +274,9 @@ function readController(now){
  let devices;
  try{devices=navigator.getGamepads();}catch{controller.blocked=true;return;}
  controller.probe=padUI||devices.some(d=>d?.mapping==='standard')?0:now+640;
+ if(mode==='company'&&companyDesk?.part==='play'&&companyDesk.q?.thread?.person){
+    crewDuoPads(companyDesk,devices,now);return;
+ }
  senseController(devices,now);
 }
 addEventListener('gamepadconnected',()=>{controller.probe=0;});

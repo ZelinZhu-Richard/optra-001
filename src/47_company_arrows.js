@@ -23,6 +23,7 @@ function crewShot(q,a,target,hit,opts){
  // Release into the air with the current velocity of this tile. A
  // projectile carries its initial momentum even when Octavo turns.
  if(drift)b.drift=drift;
+ if(q.thread&&foe)b.bait=target.id<0?crewThreadSeat(q,-target.id-1):a.bait||0;
  q.shots.push(b);
  if(!foe)q.stats.shots++;
  crewEvent(q,'shot',b,{slot:b.slot,role:b.ownerRole,dir:yaw,shot:b.id,foe,kind:hit.kind});
@@ -43,8 +44,15 @@ function crewBoltHit(b,o){
  if(Math.min(dx,x)>r||Math.max(dx,x)<-r||Math.min(dz,z)>r||Math.max(dz,z)<-r)return false;
  return crewBladeDistance(dx,b.oy-o.oy,dz,x,b.y-o.y,z,0,0,0,o.r,Math.max(o.r,o.height-o.r))<=r*r;
 }
+function crewShotCrossed(q,b,a){
+ if(!a.hp)return false;
+ const act=a.action,origin=act?.origin;
+ const evaded=act?.key==='dodge'&&act.age<=q.rules.window&&
+    crewBoltHit(b,{...origin,ox:origin.x,oy:origin.y,oz:origin.z});
+ return crewBoltHit(b,a)||evaded;
+}
 function crewFlight(q,b){
- const a=crewLead(q);
+ let a=b.foe&&q.thread?crewThreadPlayer(q,b.bait):crewLead(q);
  const o=b.foe?a:crewFind(q,b.target);
  if(o&&b.steer&&b.age>0&&!b.crossed.has(o.id)){
     const to=o.archiveSeal?crewArchivePredict(q,o,b,b.speed):
@@ -64,10 +72,17 @@ function crewFlight(q,b){
  b.age++;
  if(crewBoltWall(q,b)||b.age>=b.life){b.dead=true;return;}
  if(b.foe){
-    const act=a.action,origin=act?.origin;
-    const evaded=act?.key==='dodge'&&act.age<=q.rules.window&&
-       crewBoltHit(b,{...origin,ox:origin.x,oy:origin.y,oz:origin.z});
-    if(crewBoltHit(b,a)||evaded){
+    let hit=crewShotCrossed(q,b,a);
+    if(q.thread){
+       const c=crewThreadPlayer(q,1-b.bait);
+       // Test the second capsule even when the projectile was led at
+       // the first. Only the frontmost interception spends the bolt.
+       if(crewShotCrossed(q,b,c)&&(!hit||
+          (c.x-a.x)*(b.x-b.ox)+(c.y-a.y)*(b.y-b.oy)+(c.z-a.z)*(b.z-b.oz)<0)){
+          a=c;hit=true;
+       }
+    }
+    if(hit){
        const archer=q.foes.find(v=>v.id===b.owner)||{...b,id:b.owner,height:1,hp:0};
        crewHurt(q,a,archer,{...b.hit,kind:'shot',dir:b.yaw});
        b.dead=true;
@@ -98,7 +113,10 @@ function crewFlight(q,b){
 function crewArrows(q){
  for(let i=q.shots.length-1;i>=0;i--){
     const b=q.shots[i];
-    if(!b.dead)crewFlight(q,b);
+    if(!b.dead){
+       if(q.thread&&!b.foe)crewThreadSide(q,crewThreadSeat(q,b.slot),crewFlight,b);
+       else crewFlight(q,b);
+    }
     if(b.dead){
        crewEvent(q,'spent',b,{slot:b.slot,shot:b.id,foe:b.foe});
        q.shots.splice(i,1);

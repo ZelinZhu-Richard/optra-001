@@ -282,3 +282,61 @@ test('First impression stays out of the shore invitation, but answers an attack 
     assert.ok(!c.focus);
  }
 });
+
+test('both red kites are reachable from new shores on foot and in the saddle. Return freezes the exact home position',()=>{
+ for(const island of [true,false])for(const rank of [0,2]){
+    const q=ride(rank,island,0),p=C.crewThreadPost(q),c=q.carbon||q.port;
+    assert.ok(C.crewGap(C.crewAntlers(q),p)>p.r+3.175);
+    if(!island){
+       for(const bell of q.field.stops)assert.ok(C.crewGap(bell,p)>bell.r+p.r);
+       assert.equal(C.crewFloor(q,p.x,p.z),32);
+    }
+    if(rank)tap(q,K.mount,68);
+    for(let j=0;j<384&&C.crewGap(h(q),p)>2.48;j++)go(q,1,{y:1,yaw:C.crewYaw(h(q),p)});
+    go(q,720);
+    assert.equal(c.focus?.kind,'thread');assert.equal(c.threat,0);
+    assert.equal(!!q.stag?.on,!!rank);
+    go(q,1,{tap:K.use});assert.equal(c.dialog?.kind,'thread');
+    c.dialog=null;
+    const spot=()=>[h(q).x,h(q).y,h(q).z,h(q).yaw,q.clock,q.front,q.hand,...q.roster.map(a=>a.hp)];
+    const before=spot(),pause=C.crewHartPause(q);
+    assert.ok(pause);
+    const side=C.crewSeries(q.book,C.crewThreadInfo(),{front:3,hand:15,person:true});
+    assert.notEqual(q.field,side.field);assert.notEqual(h(q),h(side));
+    go(side,40,{y:.8,held:K.cut,partner:{tap:K.handoff}});
+    assert.equal(C.crewHartWake(pause),q);
+    assert.deepEqual(spot(),before);assert.equal(!!q.stag?.on,!!rank);
+    assert.equal(c.dialog,null);assert.equal(c.focus,null);
+    c.threat=10;
+    assert.equal(C.crewThreadVisit(q),false);
+ }
+});
+test('Kite Relay only follows a winning save, adds real height and lands exactly one time',()=>{
+ for(const island of [false,true]){
+    const height=[];
+    for(const won of [false,true]){
+       const q=ride(0,island),book=q.book;
+       if(won)Object.assign(book.thread.rows[1][1],{flags:1,clears:1});
+       role(q,1);
+       const start=h(q).y;
+       let top=start,launch=0,fall=0;
+       let cursor=q.serial;
+       for(let i=0;i<670;i++){
+          go(q,1,{tap:i===0||i===36||i===191?K.jump:i===57||i===105?K.handoff:0});
+          top=Math.max(top,h(q).y);
+          for(const e of q.events){
+             if(e.id<=cursor)continue;
+             if(e.type==='tow')launch++;
+             if(e.type==='kitefall'){
+                assert.ok(e.r>4.25&&e.r<6.49);fall++;
+             }
+          }
+          cursor=q.serial;
+       }
+       assert.equal(launch,+won);assert.equal(fall,+won);
+       assert.ok(!q.relay);assert.ok(h(q).ground);
+       height.push(top-start);
+    }
+    assert.ok(height[1]>height[0]+3.5);
+ }
+});

@@ -260,6 +260,21 @@ function crewPose(r,a,time,options={}){
     palm.rotation.set(-.924,-.188*side,side*1.046);
     j.neck.rotation.x-=amount*.234;
  }
+ if(options.hold){
+    const {points,strength,bend}=options.hold;
+    j.hip.position.y-=.221*bend;j.chest.position.y-=.211*bend;
+    j.chest.rotation.y=lerp(j.chest.rotation.y,-.121,bend);
+    j.chest.rotation.x+=.047*bend;
+    for(const d of [-1,1]){
+       const hand=j['hand'+d];
+       const p=r.root.worldToLocal(points[d>0?1:0].clone());
+       const shoulder=crewV(d*S.span,S.shoulder,0).applyQuaternion(j.chest.quaternion).add(j.chest.position);
+       const reach=p.sub(shoulder).clampLength(.117,S.upper+S.lower+.047);
+       hand.position.lerp(reach.add(shoulder),strength);
+       hand.rotation.set(-.37,-.546*d,d*1.178);
+    }
+ }
+
  if(options.display)crewPresent(r,v);
  if(options.read)crewLetterPose(r,v,options.read);
  if(options.ember)crewLastMatchPose(r,v);

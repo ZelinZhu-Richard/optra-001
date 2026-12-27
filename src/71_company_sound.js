@@ -178,7 +178,9 @@ function crewOtherCue(m,e,pan,k,t,lapse){
  return false;
 }
 function crewCue(m,v,q,e){
- const hero=crewLead(q),dir=crewYaw(hero,e),distance=crewGap(hero,e);
+ const a=crewLead(q),b=q.thread?crewThreadPlayer(q,1):a;
+ const hero=q.thread?{x:(a.x+b.x)*.5,z:(a.z+b.z)*.5}:a;
+ const dir=crewYaw(hero,e),distance=crewGap(hero,e);
  const k=1/(1+.0037*distance*distance),pan=Math.sin(v.eye.yaw-dir)*sat(distance/2),now=AC.currentTime+.004;
  const s=e.slot??0,p=[440,586,659,293.66][s]||276;
  const id=e.type;
@@ -186,6 +188,7 @@ function crewCue(m,v,q,e){
     if(now-(m.cursors[kind]??-1e3)<duration)return false;
     m.cursors[kind]=now;return true;
  };
+ if((q.thread||id==='tow'||id==='kitefall')&&crewThreadCueSound(m,e,pan,now,lapse))return;
  if((q.hart||id==='hoof'||q.stag&&['mount','dismount','bellDrop','gather','alight','rush','saddleShot'].includes(id))&&crewHartCueSound(m,v,q,e,pan,k,now,lapse))return;
  if((q.archive||id==='borrow'||id==='borrowed')&&crewArchiveCue(m,e,pan,k,now))return;
  if(crewOtherCue(m,e,pan,k,now,lapse))return;

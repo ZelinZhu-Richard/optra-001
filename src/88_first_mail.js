@@ -90,12 +90,12 @@ function openFrontPage(){
  const orders=openingOrders(),ctl=new AbortController(),watch={capture:true,signal:ctl.signal};
  const plate=$('firstMail'),back=$('unqueue'),status=$('firstNote'),line=$('foldRule');
  const offered=()=>orders.chosen?.id?$(orders.chosen.id):null;
- const direct=()=>location.hash==='#press'||location.hash==='#bellwater';
+ const direct=()=>location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread';
  const otherShore=()=>orders.chosen?orders.chosen.id==='companyDoor'||orders.chosen.title==='Bellwater':direct();
  function tell(ratio){
     if(ratio!==undefined)line.style.transform='scaleX('+ratio.toFixed(3)+')';
     back.hidden=!orders.chosen;
-    const text=orders.chosen?.title||(direct()?(location.hash==='#press'?'The Drowned Press':'Bellwater'):'Folding the island…');
+    const text=orders.chosen?.title||(direct()?(location.hash==='#press'?'The Drowned Press':location.hash==='#thread'?'The Red Thread':'Bellwater'):'Folding the island…');
     if(status.textContent!==text)status.textContent=text;
  }
  function cancel(){

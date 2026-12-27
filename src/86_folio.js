@@ -5,7 +5,7 @@ function folioOpen(page=0,link=false,photo=null){
  if(!link){startSound();sfx('fold');}
  const d=folioReader={s:folioState(page),origin:mode,routes:island?folioJourneys():null,record:island?{S:STAT}:saved(),crew:crewReadRecord(store.get(CREW_BOOK_KEY)),
     view:folioStage(Q.small||Q.far<.77),pointers:new Map(),bounds:true,link};
- d.paint={bells:d.crew.port.bells,birthday:!!d.crew.port.archive.clears,lit:!!d.record?.S?.done};
+ d.paint={thread:crewThreadWon(d.crew),bells:d.crew.port.bells,birthday:!!d.crew.port.archive.clears,lit:!!d.record?.S?.done};
  d.view.data=photo?.paint||d.paint;
  if(CALM){d.s.time=1.8;d.s.frozen=true;}
  $('foBack').title=island?'Return to journal':'Return to title';
@@ -71,7 +71,7 @@ function folioLaunch(alt){
  else if(n===5){
     if(alt)openMinute();
     else {startSound();openRibbon();}
- }
+ }else if(n===6)folioRescue(alt);
 }
 function folioFrame(dt){
  const d=folioReader;

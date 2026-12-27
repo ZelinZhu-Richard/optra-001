@@ -83,6 +83,7 @@ function crewCutView(v,q,a,lens,aspect,m,u){
 }
 function crewFollow(v,q,dt,aspect,opt={}){
  const a=crewLead(q),camera=v.cam,e=v.eye||(v.eye=crewLens(a));
+ if(q.thread)return crewPairLens(v,q,dt,aspect,opt);
  if(q.archive){
     const turn=q.archive.bearing;
     if(e.bearingOnDeck!=null)e.yaw=angDiff(e.yaw+turn-e.bearingOnDeck,0);
@@ -201,7 +202,13 @@ function crewSightline(v,q,a=crewLead(q)){
     v.stag.aperture.set(center.x/z,center.y/z,z,1.229);
     if(v.dawn?.mesh.visible)v.dawn.aperture.copy(v.stag.aperture);
  }
+ const peer=q.thread?crewThreadPlayer(q,1):null;
+ const other=peer?crewV(peer.x,peer.y+peer.height*.518,peer.z).applyMatrix4(v.cam.matrixWorldInverse):null;
  for(const [o,r] of v.foes){
+    if(other){
+       const d=Math.max(.1,-other.z);
+       r.secondAperture.set(other.x/d,other.y/d,d,peer.height*.644);
+    }else if(r.secondAperture)r.secondAperture.w=0;
     const portrait=v.eye?.cut||0,wide=a.action?.key==='chorus';
     r.aperture.set(center.x/z,center.y/z,z+portrait*.84,a.height*.644+portrait*(wide?7:1.16));
  }

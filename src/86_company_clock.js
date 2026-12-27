@@ -4,7 +4,9 @@
 function crewDevice(c){
  const down=key=>+c.keys.has(key);
  let held=c.mouse;
- for(const key of c.keys)held|=CREW_KEY[crewKeys[key]]||0;
+ const map=c.right?crewRightKeys:crewKeys;
+ for(const key of c.keys)held|=CREW_KEY[map[key]]||0;
+ if(c.right)return {x:down('ArrowRight')-down('ArrowLeft'),y:down('ArrowUp')-down('ArrowDown'),held};
  for(const f of c.fingers.values())held|=f.bit;
  return {x:down('KeyD')-down('KeyA')+c.px,y:down('KeyW')-down('KeyS')+c.py,held};
 }
@@ -58,11 +60,17 @@ function crewDriveClock(d,q,dt){
     d.controls.sampleAt=performance.now();return;
  }
  d.carry=Math.min(13,d.carry+dt*120);
- const slices=crewInputSlices(d.controls,src,Math.floor(d.carry));
+ const count=Math.floor(d.carry),clock=performance.now();
+ const peer=q.thread?.person?crewReadRight(d):null;
+ const slices=crewInputSlices(d.controls,src,count,clock);
+ const side=peer?crewInputSlices(d.controls.partner,peer,count,clock):null;
  let substep=0;
  while(d.carry>=1&&!q.outcome&&!q.port?.dialog&&!q.carbon?.dialog){
     d.carry--;
-    crewSeriesStep(q,slices?slices[substep++]:src);
+    const motion=slices?slices[substep]:src;
+    crewSeriesStep(q,peer?{...motion,partner:side?side[substep]:{...peer}}:motion);
+    if(peer)peer.tap=d.controls.partner.tap=0;
+    substep++;
     src.tap=0;d.controls.tap=0;
  }
 }

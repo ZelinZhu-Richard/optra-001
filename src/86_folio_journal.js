@@ -27,13 +27,16 @@ function folioJourneys(){
      atSea?['Find South Bell','tide-bell']:lamp,['Find Ravel','ravel']],
    ['The other side',deep?'Circle a ribbon with a single edge, or dive beneath your own ink trail in the Underprint.':
      'Return to solid ground on Mount Quire to fly the ribbon or take the submarine below your route.',
-     deep?['Fly the ribbon','fly']:cover,deep?['The Underprint','under']:lamp]
+     deep?['Fly the ribbon','fly']:cover,deep?['The Underprint','under']:lamp],
+   ['One or two players','Join Sen on the mill roof to rescue twenty children. Your island will wait here until you return.',
+      ['Play with an ally','red'],['Local co-op','duo']]
  ];
 }
 function folioFromHere(page,alt,entries){
  if(!folioCanRead())return;
  const [text,id]=entries[page][alt?3:2];
  if(id==='city'||id==='mara')return folioPort(id==='mara');
+ if(id==='red'||id==='duo')return folioRescue(id==='duo',true);
  if(id==='resume')return resume();
  if(id==='board'){
     if(mayCallLine())useRailTicket('board');
@@ -47,6 +50,13 @@ function folioFromHere(page,alt,entries){
  trip.focus=id;
  saveRun();resetGuidance();resume();
  say(id==='road'?'Follow the swallow':(place.title||text)+'  ·  On your compass',3.42);
+}
+function folioRescue(two,journal=false){
+ const d=openCompany(false,'island');
+ if(!d)return;
+ d.part='hub';d.threadJournal=journal;
+ crewOpenThread(d);
+ if(two)crewThreadCommand(d,'duo',1);
 }
 function folioPort(visit){
  const c=openCompany(false,'island');

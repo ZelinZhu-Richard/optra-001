@@ -31,30 +31,36 @@ function crewResetHUD(d){
 }
 function crewLabelPad(d,q){
  const u=d.overlay,no=q.front,actor=crewLead(q),form=crewBio(actor),touch=touchUI&&!padUI;
- const eight=crewEightReady(q);
+ const eight=crewEightReady(q),t=q.thread;
+ const firstPad=t?.person?(d.dual?.indices[0]??-1)>=0:padUI;
  const riding=!!q.stag?.on;
- const next=[no,q.hand,eight,padUI,touch,!!q.port,!!q.carbon,!!q.stag,riding].join('-');
+ const secondPad=t?.person&&(d.dual?.indices[1]??-1)>=0;
+ const next=[no,q.hand,eight,padUI,touch,secondPad,!!q.port,!!q.carbon,!!q.stag,riding,firstPad,!!t,t?.person,t?.other.front].join('-');
  if(next===u.hand)return;
  u.hand=next;
  const active=$('crArea');
  active.style.cssText=crewStyle(actor.role);
  const icon={cut:crewArmID[actor.role],heavy:crewPartner(actor)?crewArmID[actor.role]:'sword',jump:'jump',evade:'dash',lock:'lock',aim:'Orbit',
     skill:crewToneID[no],burst:'sigil',chorus:eight?'eight':'seal',use:'bell',copy:'print',ride:['dash','wind','ink','anchor'][no]};
- const keys=padUI?crewPrompts:crewLetters;
+ const keys=firstPad?crewPrompts:crewLetters;
  for(const [name,node] of Object.entries(u.controls)){
     const horse=riding?({mount:'Dismount',cut:'Volley',heavy:'Bell drop',jump:'Bound',evade:'Charge'})[name]:null;
-    const title=horse||(name==='ride'?CREW_PASS[no].name:name==='skill'?form.skill:name==='burst'?form.burst:name==='chorus'?crewTeamName(q):name==='heavy'?form.heavy:crewNames[name]);
-    node.key.textContent=keys[name];node.type.innerHTML=name==='mount'?crewHartCrest():crewIcon(icon[name]);
-    node.name.textContent=horse||(name==='skill'?form.skill:name==='chorus'&&eight?'Eightfold':crewNames[name]);
+    const stitch=t&&name==='use'?'Cross-stitch':'';
+    const title=stitch||horse||(name==='ride'?CREW_PASS[no].name:name==='skill'?form.skill:name==='burst'?form.burst:name==='chorus'?crewTeamName(q):name==='heavy'?form.heavy:crewNames[name]);
+    node.key.textContent=keys[name];node.type.innerHTML=stitch?crewThreadCrest():name==='mount'?crewHartCrest():crewIcon(icon[name]);
+    node.name.textContent=stitch?'Stitch':horse||(name==='skill'?form.skill:name==='chorus'&&eight?'Eightfold':crewNames[name]);
     if(name==='chorus')node.b.classList.toggle('crEightSeal',eight);
     node.b.setAttribute('aria-label',title);
     node.b.title=title+(touch?'':' ('+keys[name]+')');
  }
  for(const [i,s] of u.roster.entries()){
-    const a=q.heroes[i],b=q.reserve[i],lead=i===no;
+    const a=q.heroes[i],b=q.reserve[i],peer=t&&crewThreadSeat(q,i)===1;
+    const lead=i===(peer?t.other.front:no);
     const name=crewBio(a).name,other=crewBio(b).name;
-    const label=lead?name+' · Hand off to '+other:'Switch to '+name;
-    s.key.textContent=padUI?['↑','→','↓','←'][i]:lead?'Z':i+1;
+    const label=(t?.person?(peer?'P2 · ':'P1 · '):'')+(lead?name+' · Hand off to '+other:'Switch to '+name);
+    s.b.dataset.peer=peer?'1':'0';
+    const gamepad=peer?secondPad:firstPad;
+    s.key.textContent=gamepad?(t?.person?lead?'↑':'→':['↑','→','↓','←'][i]):peer?lead?'I':'U':lead?'Z':i+1;
     s.b.dataset.move=lead?'handoff':CREW_CAST[i].id;
     s.b.setAttribute('aria-label',label);
     s.b.title=label+(touch?'':' ('+s.key.textContent+')');
@@ -107,7 +113,11 @@ function crewControlsUI(d,q){
        mark('jump',h.ground?1:s.leaps/s.rank,h.ground||s.leaps&&q.vigor>=17,0,!h.ground);
     }
  }
- u.controls.use.b.hidden=!focus;
+ u.controls.use.b.hidden=!focus&&!q.thread;
+ if(q.thread){
+    const t=q.thread;
+    mark('use',1-t.pass/610,!t.pass&&!t.unpick&&!t.down.some(Boolean),t.pass,!!t.cross||q.t>0&&t.ask[0]>=q.t);
+ }
  u.controls.ride.b.hidden=!camp;
  u.controls.copy.b.hidden=!q.carbon?.ledger.won;
  if(q.carbon){
@@ -128,13 +138,14 @@ function crewControlsUI(d,q){
  }
  const now=q.stag?.on?crewStagLink(q,h):!!q.assist||!!crewArchiveWindow(q);
  for(const [i,a] of q.heroes.entries()){
-    const {b,bar,pips}=u.roster[i],active=i===q.front;
+    const {b,bar,pips}=u.roster[i],seat=q.thread&&crewThreadSeat(q,i)===1?q.thread.other:q;
+    const active=i===seat.front,linked=seat===q?now:!!seat.assist;
     if(crewPartner(a)&&pips.dataset.value!==String(a.pips)){
        pips.dataset.value=a.pips;
        for(let j=0;j<pips.children.length;j++)pips.children[j].classList.toggle('lit',j<a.pips);
     }
-    const other=q.reserve[i],ready=active&&!q.tagCool&&!other.stay&&!other.entry&&!other.action;
-    b.classList.toggle('crHandoff',ready&&now);
+    const other=q.reserve[i],ready=active&&!seat.tagCool&&!other.stay&&!other.entry&&!other.action;
+    b.classList.toggle('crHandoff',ready&&linked);
     b.classList.toggle('crWait',active&&!ready);
     const w=Math.round(sat(a.hp/a.max)*100);
     if(bar.dataset.value!=w){
@@ -144,8 +155,8 @@ function crewControlsUI(d,q){
     if(b.dataset.arc!=next){b.dataset.arc=next;b.style.setProperty('--arc',next+'deg');}
     b.classList.toggle('crLead',active);
     b.classList.toggle('crFallen',a.hp<=0);
-    b.classList.toggle('crAssist',!active&&now&&a.hp>0&&!q.tagCool&&!a.entry&&!a.stay&&!a.action);
-    b.classList.toggle('crCold',!active&&(!!a.entry||!!a.stay||!!q.tagCool));
+    b.classList.toggle('crAssist',!active&&linked&&a.hp>0&&!seat.tagCool&&!a.entry&&!a.stay&&!a.action);
+    b.classList.toggle('crCold',!active&&(!!a.entry||!!a.stay||!!seat.tagCool));
     b.classList.toggle('crReady',a.hp>0&&a.energy>=100&&!a.burstWait);
     b.classList.toggle('crHasMark',!!(q.signs&1<<i));
  }
@@ -161,6 +172,7 @@ function crewLiveWords(d,what){
  $('crLive').textContent=what;
 }
 function crewTell(d,q,e){
+ if(crewThreadTell(d,q,e))return;
  if(q.hart&&crewHartTell(d,q,e))return;
  const u=d.overlay,h=CREW_ROSTER[e.role??e.slot],hero=crewLead(q);
  switch(e.type){
@@ -287,7 +299,9 @@ function crewTell(d,q,e){
     case 'absorb':
     case 'block':
     case 'hurt':
-       if(d.book.numbers)u.results.push(e);
+       // A bound spool can charge the ribbon without losing health.
+       // The two sparks already show the hit. Do not flash a string of zeroes.
+       if(d.book.numbers&&(!q.thread||e.value))u.results.push(e);
        break;
     case 'chorus':
     case 'burst':

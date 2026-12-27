@@ -7,6 +7,14 @@ const crewKeys=Object.freeze({
  Numpad1:'tuck',Numpad2:'sen',Numpad3:'miri',Numpad4:'orris',
  BracketLeft:'prev',BracketRight:'next'
 });
+// Both players can reach a full set without a chord or modifier.
+// A generic Shift key would also send the first player a dodge.
+const crewRightKeys=Object.freeze({
+ KeyN:'cut',KeyM:'heavy',Comma:'skill',Period:'burst',KeyO:'chorus',Slash:'evade',
+ ShiftRight:'jump',Enter:'use',KeyU:'next',KeyI:'handoff',Backspace:'lock',KeyY:'aim',
+ Numpad4:'cut',Numpad5:'heavy',Numpad6:'skill',Numpad8:'burst',Numpad9:'chorus',
+ Numpad1:'evade',Numpad2:'jump',NumpadEnter:'use',Numpad7:'next',Numpad0:'handoff',Numpad3:'lock'
+});
 const crewPadMap={x:'cut',y:'heavy',rt:'skill',rb:'burst',lb:'chorus',a:'jump',b:'evade',
  up:'tuck',right:'sen',down:'miri',left:'orris',rs:'lock',lt:'aim',ls:'use'};
 function crewPadMask(held){
@@ -14,16 +22,29 @@ function crewPadMask(held){
  for(const [name,key] of Object.entries(crewPadMap))if(held&PAD[name])n|=CREW_KEY[key];
  return n;
 }
-function crewHandle(){
- return {strokes:[],previous:{x:0,y:0,held:0},sampleAt:performance.now(),tap:0,keys:new Set(),fingers:new Map(),stick:null,look:null,mouse:0,zoom:1,lock:false,px:0,py:0};
+function crewHandle(right=false){
+ return {right,strokes:[],previous:{x:0,y:0,held:0},sampleAt:performance.now(),tap:0,keys:new Set(),fingers:new Map(),stick:null,look:null,mouse:0,zoom:1,lock:false,px:0,py:0};
 }
 function crewDropHands(d){
  if(!d)return;
  d.controls=crewHandle();d.carry=0;d.spin=null;
  if(d.q)crewClear(d.q);
+ if(d.q?.thread){
+    crewClear(d.q.thread.other);
+    d.q.thread.ask.fill(0);
+ }
+ d.dual=null;
  crewReleaseStick();
  for(const b of $('crArea').querySelectorAll('.crHeld'))b.classList.remove('crHeld');
  if(document.pointerLockElement===$('crArea'))document.exitPointerLock?.();
+}
+function crewRightHandle(d){
+ const c=d.controls;
+ if(!c.partner){
+    c.partner=crewHandle(true);
+    c.partner.sampleAt=c.sampleAt;
+ }
+ return c.partner;
 }
 function crewLockMouse(d){
  if(document.pointerLockElement===$('crArea')){document.exitPointerLock?.();return;}
@@ -73,7 +94,7 @@ function crewKeyDown(e){
     return;
  }
  if(d.part==='rest'&&key==='KeyP'){e.preventDefault();if(!e.repeat)crewUnpause(d);return;}
- if(key==='KeyH'&&d.part==='guide'){e.preventDefault();if(!e.repeat)crewMenuBack(d);return;}
+ if(key==='KeyH'&&(d.part==='guide'||d.part==='threadkeys')){e.preventDefault();if(!e.repeat)crewMenuBack(d);return;}
  if(d.part==='wardrobe'){
     if(key==='ArrowLeft'||key==='ArrowRight'){
        d.roll+=key==='ArrowLeft'?-.174:.174;e.preventDefault();
@@ -92,17 +113,21 @@ function crewKeyDown(e){
     }
     return;
  }
- const bit=CREW_KEY[crewKeys[key]];
+ const right=d.q?.thread?.person&&(crewRightKeys[key]||key.startsWith('Arrow'));
+ const keys=right?crewRightKeys:crewKeys;
+ const bit=CREW_KEY[keys[key]];
  if(!bit&&!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key))return;
  e.preventDefault();
- const first=!d.controls.keys.has(key);
- d.controls.keys.add(key);
- if(first||!e.repeat)crewInputStamp(d.controls,e.repeat?0:bit,e.timeStamp);
+ const c=right?crewRightHandle(d):d.controls;
+ const first=!c.keys.has(key);
+ c.keys.add(key);
+ if(first||!e.repeat)crewInputStamp(c,e.repeat?0:bit,e.timeStamp);
  if(!e.repeat&&muted===false&&AC?.state==='suspended')AC.resume();
 }
 function crewKeyUp(e){
  const c=companyDesk?.controls;
  if(c?.keys.delete(e.code))crewInputStamp(c,0,e.timeStamp);
+ if(c?.partner?.keys.delete(e.code))crewInputStamp(c.partner,0,e.timeStamp);
 }
 function crewPadFrame(f,dt,first){
  const d=companyDesk;
@@ -120,16 +145,23 @@ function crewPadFrame(f,dt,first){
 }
 function crewReadInput(d,dt){
  const c=d.controls,pressed=k=>+c.keys.has(k);
- const pad=padUI?controller.frame:null;
+ const duo=!!d.q.thread?.person;
+ const pad=duo?d.dual?.frames[0]:padUI?controller.frame:null;
  const local=crewDevice(c);
  const padX=pad?.sx||0,padY=pad?.sy||0,padHeld=pad?crewPadMask(pad.held):0;
- const dx=pressed('ArrowRight')-pressed('ArrowLeft')+padAim(pad?.rx||0);
- const dy=pressed('ArrowDown')-pressed('ArrowUp')+padAim(pad?.ry||0);
+ const dx=(duo?0:pressed('ArrowRight')-pressed('ArrowLeft'))+padAim(pad?.rx||0);
+ const dy=(duo?0:pressed('ArrowDown')-pressed('ArrowUp'))+padAim(pad?.ry||0);
  const speed=lookSpeed*(crewLead(d.q).aim?.64:1);
  const eye=d.view.eye;
  crewPan(eye,dx*dt*2.971*speed,dy*dt*1.89*speed);
  return {x:clamp(local.x+padX,-1,1),y:clamp(local.y+padY,-1,1),
     tap:c.tap,held:local.held|padHeld,yaw:eye.yaw,pitch:eye.pitch,padX,padY,padHeld};
+}
+function crewReadRight(d){
+ const c=crewRightHandle(d),pad=d.dual?.frames[1],eye=d.view.eye;
+ const local=crewDevice(c),padX=pad?.sx||0,padY=pad?.sy||0,padHeld=pad?crewPadMask(pad.held):0;
+ return {x:clamp(local.x+padX,-1,1),y:clamp(local.y+padY,-1,1),
+    held:local.held|padHeld,tap:c.tap,yaw:eye.yaw,pitch:eye.pitch,padX,padY,padHeld};
 }
 function crewReleaseStick(){
  const el=$('crMove');
@@ -155,7 +187,8 @@ function crewPointerDown(e){
  e.preventDefault();
  if(hit){
     const key=hit.dataset.move,bit=CREW_KEY[key];
-    c.fingers.set(id,{bit,el:hit});crewInputStamp(c,bit,e.timeStamp);hit.classList.add('crHeld');
+    const player=crewPointerHandle(d,hit);
+    player.fingers.set(id,{bit,el:hit});crewInputStamp(player,bit,e.timeStamp);hit.classList.add('crHeld');
  }else if(!mouse&&e.clientX<innerWidth*.436&&c.stick===null){
     const s=c.stick={id,x:e.clientX,y:e.clientY,radius:Math.min(62,innerHeight*.142)};
     const knob=$('crMove');
@@ -183,9 +216,13 @@ function crewPointerMove(e){
     if(Math.abs(x)+Math.abs(y)<487)crewPan(d.view.eye,x*scale,y*scale);
  }
 }
+function crewPointerHandle(d,button){
+ return d.q?.thread?.person&&button.dataset.peer==='1'?crewRightHandle(d):d.controls;
+}
 function crewPointerEnd(e){
- const c=companyDesk?.controls;if(!c)return;
+ const first=companyDesk?.controls;if(!first)return;
  const k=e.pointerId;
+ const c=first.partner?.fingers.has(k)?first.partner:first;
  const ends=c.stick?.id===k||c.fingers.has(k)||e.pointerType==='mouse'&&c.mouse;
  if(c.stick?.id===k){c.px=c.py=0;c.stick=null;crewReleaseStick();}
  if(c.look?.id===k)c.look=null;
@@ -205,6 +242,6 @@ $('crArea').addEventListener('wheel',e=>{
 },{passive:false});
 $('crArea').addEventListener('click',e=>{
  if(e.detail||e.pointerType)return;
- const name=e.target.closest('[data-move]')?.dataset.move;
- if(name&&companyDesk?.part==='play')crewInputStamp(companyDesk.controls,CREW_KEY[name],e.timeStamp);
+ const hit=e.target.closest('[data-move]'),name=hit?.dataset.move;
+ if(name&&companyDesk?.part==='play')crewInputStamp(crewPointerHandle(companyDesk,hit),CREW_KEY[name],e.timeStamp);
 });

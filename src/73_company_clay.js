@@ -149,22 +149,22 @@ function crewActorMat(tone,ghost=false){
  const m=LAMB({side:THREE.DoubleSide,shadowSide:THREE.DoubleSide,
     transparent:ghost,depthWrite:!ghost});
  if(ghost)m.forceSinglePass=true;
- m.userData.u={uGuard:{value:new THREE.Vector4(0,0,0,0)},uShow:{value:new THREE.Vector4(1,0,0,+ghost)},uSilk:{value:new THREE.Color(tone)}};
+ m.userData.u={uGuard:{value:new THREE.Vector4(0,0,0,0)},uCompanion:{value:new THREE.Vector4(0,0,0,0)},uShow:{value:new THREE.Vector4(1,0,0,+ghost)},uSilk:{value:new THREE.Color(tone)}};
  return inject(m,
     'attribute vec3 aFinish;attribute vec3 aDist;varying vec3 vTrim,vPlace,vLine;',
     'vTrim=aFinish;vPlace=position;vLine=aDist;',
-    'uniform vec4 uGuard,uShow;uniform vec3 uSilk;varying vec3 vTrim,vPlace,vLine;',`
-    float veil=uShow.x;
-    if(uGuard.w>0. && vViewPosition.z<uGuard.z){
-       // Project an aperture around the courier. Only the portion
-       // of a nearer enemy blocking our view of them dissolves.
-       float z=max(.001,vViewPosition.z),inFront=uGuard.z-z;
-       vec2 q=(-vViewPosition.xy/z-uGuard.xy)*uGuard.z;
-       float aperture=length(q*vec2(1.,.68))/uGuard.w;
+    `uniform vec4 uGuard,uCompanion,uShow;uniform vec3 uSilk;varying vec3 vTrim,vPlace,vLine;
+    float clearCourier(vec4 gate,vec3 eye){
+       // Cut only the part of a nearer foe blocking each courier.
+       if(gate.w<=0. || eye.z>=gate.z)return 1.;
+       float z=max(.001,eye.z),inFront=gate.z-z;
+       vec2 q=(-eye.xy/z-gate.xy)*gate.z;
+       float aperture=length(q*vec2(1.,.68))/gate.w;
        float away=smoothstep(.33,.932,inFront)*(1.-smoothstep(.61,1.44,aperture));
        float approach=1.-smoothstep(.83,2.867,z);
-       veil*=1.-max(.932*away,approach);
-    }
+       return 1.-max(.932*away,approach);
+    }`,`
+    float veil=uShow.x*min(clearCourier(uGuard,vViewPosition),clearCourier(uCompanion,vViewPosition));
     if(veil<.999 && uShow.w<.1){
        vec2 seed=floor(gl_FragCoord.xy*.61);
        float dust=fract(52.982*(fract(dot(seed,vec2(.06711056,.00583715)))));
@@ -283,7 +283,7 @@ function crewTailor(key,make,color,ghost=false){
  });
  mesh.name=key;mesh.bind(new THREE.Skeleton(bones,bones.map(()=>new THREE.Matrix4())),new THREE.Matrix4());
  mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=!ghost;
- return {mesh,root:bones[0],j,show:mat.userData.u.uShow.value,aperture:mat.userData.u.uGuard.value,ghost,spec};
+ return {mesh,root:bones[0],j,show:mat.userData.u.uShow.value,aperture:mat.userData.u.uGuard.value,secondAperture:mat.userData.u.uCompanion.value,ghost,spec};
 }
 function crewDropRig(r){
  if(!r)return;

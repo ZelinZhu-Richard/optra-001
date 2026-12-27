@@ -48,7 +48,7 @@ function crewGlance(q,a,o,hit){
  return false;
 }
 function crewCrack(q,o,a,n){
- if(!o.poise||o.open||o.statue||o.hp<=0)return;
+ if(!o.poise||o.open||o.statue||o.hp<=0||o.spool&&!o.spool.unbound)return;
  o.fracture=Math.min(o.poise,o.fracture+n);o.restore=369;
  if(o.fracture<o.poise)return;
  if(q.hart&&q.hart.tolls<crewHartQuota(q.hart)){
@@ -81,6 +81,7 @@ function crewDeal(q,a,o,h){
     o.shield-=armour;
     n=Math.max(1,n-Math.floor(armour*.76));
  }
+ if(o.spool)n=crewThreadWound(q,o,n);
  o.hp=o.statue||q.hart?.id===o.id?o.max:Math.max(0,hp-n);
  if(o.archiveGuard){
     // The missing minute belongs to both phases, even if a finisher
@@ -91,6 +92,7 @@ function crewDeal(q,a,o,h){
  if(q.port||q.carbon)crewSpareWrite(q,a,o,h,n);
  o.flash=Math.max(o.flash,h.reaction?20:hard?16:11);
  o.agro=Math.max(o.agro,900);o.last=q.t;o.owner=a.slot;
+ if(q.thread)crewThreadLight(q,a,o,h,n||+!!o.spool);
  q.stats.hits++;q.stats.damage+=n;q.stats.blows[a.slot]+=n;
  q.combo++;q.comboClock=367;q.stats.combo=Math.max(q.combo,q.stats.combo);
  q.threat=468;q.peace=0;
@@ -103,8 +105,8 @@ function crewDeal(q,a,o,h){
  if(h.element&&!h.reaction&&key!=='chorus')crewSign(q,a);
  const yaw=h.yaw??crewYaw(a,o);
  o.lastYaw=yaw;
- if((h.push||h.lift)&&!f&&!o.statue)crewImpulse(o,yaw,h.push||2.4,h.lift||0);
- if(n>=25&&!o.boss&&!o.statue&&!o.anchored&&!o.open&&!f&&o.weight<1.7&&
+ if((h.push||h.lift)&&!f&&!o.statue&&!o.spool)crewImpulse(o,yaw,h.push||2.4,h.lift||0);
+ if(n>=25&&!o.boss&&!o.spool&&!o.statue&&!o.anchored&&!o.open&&!f&&o.weight<1.7&&
      (o.phase!=='wind'||h.lift||hard||h.reaction)&&!o.resolve){
     o.stun=Math.max(o.stun,h.lift?48:hard?37:14);
     o.resolve=hard?56:65;
@@ -116,6 +118,7 @@ function crewDeal(q,a,o,h){
     const ticks=struck&&crewRole(a)===4?1:struck&&a.slot===2?2:hard?7:a.slot===3?6:3;
     crewFreeze(q,ticks);q.jolt=Math.max(q.jolt,hard?1:a.slot===3?.83:.41);
  }
+ if(o.spool)crewThreadUnwind(q,o);
  if(o.hp>0)crewCrack(q,o,a,hitGuard*(h.force||1)*(f?1.15:1));
  if(h.element&&!h.reaction)crewInk(q,o,a);
  if(!o.hp&&!o.dying)crewDefeat(q,o,a);
@@ -123,7 +126,7 @@ function crewDeal(q,a,o,h){
  if(q.stars)crewChartAssist(q,a,o,h);
  if(q.hart)crewHartImpact(q,a,o,h,n);
  if(h.key==='tag'&&!h.passive&&!h.reaction)crewDuet(q,a,o,h.duet);
- return n;
+ return n||+!!o.spool;
 }
 function crewStrike(q,a,o,e){
  const u=a.action,key=u.key,final=key===CREW_NAMES[CREW_CHAIN[crewRole(a)]-1];

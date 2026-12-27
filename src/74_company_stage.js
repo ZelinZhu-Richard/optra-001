@@ -4,7 +4,8 @@ function crewStage(field,level=2){
  const v=crewStageBase(field,level);
  if(field.key==='bellwater'&&field.stops)crewTownCloth(v);
  v.heroes=[null,null,null,null];v.reserve=[null,null,null,null];v.foes=new Map();v.pool=new Map();
- if(field.key==='court'){
+ if(field.loom)crewLoomStage(v);
+ else if(field.key==='court'){
     crewClockFace(v,field.radius);crewCourtRails(v,field.radius);
     crewFarTown(v);crewClockBell(v,-2.771,16.068,-50.621,1.617);
  }
@@ -59,12 +60,15 @@ function crewShowActors(v,q,options={}){
  crewShowWings(v,q);crewFleet(v,q);
  crewFoeCache(v,q);
  for(const [o,r] of v.foes)crewEnemyPose(r,o,time);
+ if(v.flood&&q.thread)crewLoomLife(v,q);
  if(v.bell)v.bell.rotation.z=.067*Math.sin(time*.91);
  if(v.blocks){crewTownTick(v,q);crewSkating(v,q);crewCivilians(v,q);crewTraders(v,q);}
  if(v.coast){crewSkating(v,q);crewMorningTick(v,q);}
  else crewTone(v,crewLead(q),time,q.climate);
 }
 function crewCloseStage(v){
+ if(v.cameo)crewDropRig(v.cameo.r);
+
  if(v.stag)crewDropRig(v.stag);
  if(v.sails)for(const r of v.sails)crewDropRig(r);
  for(const r of v.heroes)crewDropRig(r);

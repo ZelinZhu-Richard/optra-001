@@ -22,6 +22,19 @@ On a slow display, [Auto graphics](src/88_quality.js) can check [GPU and CPU tim
 
 [The battle queue](src/47_company_intent.js) ties a buffered special move to the serial number of the current basic attack. A long recovery can outlast a normal tap. A new command replaces the buffered one. Switching, staggering or dodging breaks the link, so the incoming character cannot inherit a surprise attack.
 
+## The Red Thread
+
+**One encounter, two inputs.** Each tick advances the same foes, projectiles, seal meter and weather for both players. [Seat assignment](src/46_company_thread.js) finds the first bit on which the starting colours differ. That bit partitions the four colours into two disjoint pairs, even after simultaneous switches. Each player keeps a separate action queue, stamina, targeting and cooldowns. Both call the original move resolver. [The ally](src/47_company_thread_guide.js) supplies ordinary stick and button inputs when playing alone. [Controller sampling](src/86_company_pads.js) keeps a live player in their seat when another pad arrives and pauses on disconnect.
+
+**A physical way to break armour.** The [ribbon](src/47_company_thread.js) has 24 segments at 120 Hz. The endpoints follow the two couriers. The inner points carry momentum and respond to wind, gravity and the ground. Two passes relax sharp bends. Six alternating tension passes shorten overstretched segments while allowing slack. A sudden reversal can still leave a loop. For a straight distance `d` and simulated length `a`, blending each point toward its corresponding point on the straight segment by a common weight gives an upper bound of `d + keep × (a − d)`. Choosing `keep` from the slack budget bounds length without displacing either end.
+
+Contact tests sample relative motion between a segment and a moving capsule. The clasps are excluded. Two couriers attacking from the same side or jumping over a target can miss. Both ends must carry a spark. [The six locks](src/48_company_thread.js) impose health floors on the boss so one large burst cannot skip a rescue. The [scissor blades](src/46_company_tailor.js) share their closing angle with the [animated beak](src/73_company_tailor_motion.js).
+
+**A shared camera.** The [lens](src/74_company_pair_camera.js) solves for the shortest distance that fits both couriers and the threat. It anticipates landings before they become hazards. The camera can ease inward, but must satisfy the framing constraints as it pulls back. The two couriers have separate occlusion cutouts.
+
+**The passengers.** A [single articulated mesh](src/73_company_flood.js) holds twenty people. Each freed kite follows a [flight path](src/74_company_kites.js) shared with its passenger and line. The last two releases drive the [closing camera](src/74_company_thread_film.js). The shot follows the coat to the balcony and aims Sen’s hands at the moving shoulder seams. After the rescue, [Kite Relay](src/49_company_relay.js) uses actual descent height to size the landing pulse in Bellwater and on Mount Quire.
+
+
 ## The Living Atlas
 
 The book is a small Three scene that shares Deckle’s renderer. [The binding](src/74_folio_binding.js) keeps two paper textures, one for each spread visible through a turn. The [paper solver](src/58_folio_motion.js) integrates a tangent along 40 strips on nine rows. The tangent angle depends on the distance to the spine, position along the spine and time. The outer tip trails the hand while each row keeps its length. The two faces select complementary halves of the current and incoming prints. A new destination during a turn takes effect after the leaf settles.

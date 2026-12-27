@@ -4452,7 +4452,7 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 #foRoutes button{height:clamp(47px,5.86vh,59px);font-size:clamp(15px,1.18vw,18px)}
 #foRoutes #foGo{box-shadow:0 4px #732413,0 11px 20px #06132680,inset 0 0 0 3px #bd381f,inset 0 0 0 4px #f6ad8178}
 #foAlt{border:1px solid #f2d79461;color:#ffe7ab;background:#102338b3}
-#foNav{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid #eabd794f;padding-top:5px}
+#foNav{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-top:1px solid #eabd794f;padding-top:5px}
 #foNav button{height:clamp(38px,5.36vh,62px);font-size:clamp(13px,1.12vw,17px);color:#d6dee4;position:relative}
 #foNav button[aria-current]{color:var(--foGold)}
 #foNav button[aria-current]:before{content:"";position:absolute;top:-6px;height:2px;width:82%;background:#f8cc81}
@@ -4565,4 +4565,164 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 @media(max-width:337px){
  #foRoom button{font-size:12px;gap:6px;padding:0 8px}
  #foRoom button svg{width:18px}
+}
+
+/* The Red Thread. A live two-courier portrait sits beside the casting
+   sheet. At phone width the pair moves above it. */
+#company .crKiteDoor{background:linear-gradient(120deg,#642030bd,#4b192abb);border-color:#ffa5758a}
+#company .crKiteDoor:hover{background:#782838}
+#company .crKiteDoor svg{height:30px;width:30px}
+#company[data-part=thread] #crShade{background:linear-gradient(90deg,#0a1525f5,#142137e8 20%,#13213abd 37%,transparent 63%),linear-gradient(#0a162da1,transparent 21%,transparent 61%,#0b192fcc)}
+#company[data-part=thread] #crPage{gap:clamp(8px,2vh,20px)}
+#company .crLoom{width:min(43.5vw,486px);padding:2px 9px 9px 4px}
+.crLoom .crCap{display:flex;align-items:center;gap:8px;letter-spacing:.161em;color:#ffd692}
+.crLoom .crCap svg{width:31px;height:31px;stroke-width:2}
+#company .crLoom h1{font:600 clamp(39px,min(5.23vw,9vh),83px)/1.06 Deck,Georgia,serif;color:#fff2d4;letter-spacing:-.049em;margin:8px 0 0;white-space:nowrap}
+.crLoom h1 em{color:#ff967e;font:inherit;font-style:italic}
+.crLoomLine{font:500 clamp(15px,min(1.86vw,2.57vh),21px)/1.301 var(--serif);max-width:36ch;color:#fbeddb;margin:10px 0 20px;text-wrap:pretty}
+.crLoomTabs,.crLoomCrew,.crLoomSelect,.crLoomNote{width:min(100%,362px)}
+.crLoomTabs,.crLoomSelect{display:flex;align-items:center;justify-content:space-between}
+.crLoomTabs{gap:2px;padding:3px;background:#081a2f84;border:1px solid #f5c98d55;border-radius:6px}
+#company .crLoomTabs button{border-radius:3px;flex:1;height:36px;font-size:14px;color:#d3e2e9}
+#company .crLoomTabs [aria-pressed=true]{background:#fae2b3;color:#44202b;box-shadow:inset 0 -2px 0 #c29566}
+#company .crLoomTabs button:hover{box-shadow:inset 0 0 0 1px #f5d49c}
+.crLoomCrew{padding:5px 0}
+.crLoomHero{display:flex;align-items:center;gap:12px;min-height:clamp(53px,8.14vh,76px);border-bottom:var(--crRule)}
+.crLoomHero>div{flex:1;min-width:0;line-height:1.24}
+.crLoomHero .crFace{flex:none;width:clamp(39px,6.02vh,54px);height:clamp(39px,6.02vh,54px);border-radius:50%;box-shadow:0 0 0 1px #ffdb9d6b}
+.crLoomHero strong{display:inline;color:#ffbe63;font-size:11px;letter-spacing:.074em;margin-right:9px;text-transform:uppercase}
+.crLoomHero:nth-child(2) strong{color:#91ffe6}
+.crLoomHero b{font:600 23px/1.06 var(--serif);color:#fff0d0}
+.crLoomHero small,.crLoomNote{font:500 13px/1.34 var(--sans);letter-spacing:0;text-transform:none;color:#cddfed}
+.crLoomHero small{display:block;margin-top:2px}
+.crLoomNote{margin:6px 0 16px;text-wrap:pretty;max-width:45ch}
+#company .crShiftSeat{width:36px;height:40px;border:1px solid #ffdeb636;background:#1b324b3d;color:var(--crGold);border-radius:4px}
+#company .crShiftSeat:hover{background:#ffe6bc22;border-color:#ffcc7b}
+#company .crShiftSeat svg{width:18px;height:18px}
+#company .crLoomSelect button,#company .crLaunchNow{padding:6px 1px;gap:8px;color:#ffe3a6;font-size:14px;font-weight:600;min-height:39px}
+#company .crLoomSelect{margin-top:7px}
+#company .crLaunchNow{flex-direction:row-reverse}
+#company .crLoomSelect button:hover,#company .crLaunchNow:hover{color:white}
+.crLoomFoot{font-size:14px;font-weight:600;color:#f1e4c9}
+#company[data-part=threadkeys] #crShade{background:#0d2036e8;backdrop-filter:blur(12px)}
+#company .crThreadGuide{max-width:866px;text-align:left}
+#company .crThreadGuide p{font:500 clamp(14px,1.81vh,18px)/1.49 var(--sans);color:#f1e7ce;margin:12px 0}
+.crThreadGuide table{font:500 clamp(13px,1.766vh,17px)/1.26 var(--sans);width:100%;border-collapse:collapse;margin:13px 0 17px}
+.crThreadGuide tr{border-bottom:var(--crRule)}
+.crThreadGuide td,.crThreadGuide th{padding:6px 9px 6px 0;vertical-align:top}
+.crThreadGuide th,.crThreadGuide strong{color:#ffd692}
+.crThreadGuide td:first-child{color:#abccdd}
+#company .crThreadGuide .crMain{margin-top:10px}
+#company.crThread[data-part=outro] #crShade{background:linear-gradient(#07122a45,transparent 23%,transparent 58%,#102338bb)}
+#crPromise b,#crPromise p{text-shadow:0 2px 6px #07172a,0 4px 17px #050810}
+#company[data-part=outro].crThread #crPage{pointer-events:none}
+#company .crLastKite button{pointer-events:auto}
+@media(max-width:880px){
+ #company .crKiteDoor small{display:none}
+ #company .crLoom{width:min(47vw,381px)}
+ #company .crLoom h1{font-size:clamp(32px,5.79vw,50px)}
+ .crLoomHero{gap:9px;min-height:61px}
+}
+@media(max-width:730px){
+ #company[data-part=hub] .crHeader:has(.crKiteDoor){gap:7px}
+ #company[data-part=hub] .crKiteDoor,#company[data-part=hub] .crHartDoor{padding:0 6px;height:34px;gap:3px;white-space:nowrap}
+ #company[data-part=hub] .crKiteDoor span,#company[data-part=hub] .crHartDoor span{font-size:15px}
+ #company[data-part=hub] .crKiteDoor svg,#company[data-part=hub] .crHartDoor svg{width:24px;height:24px}
+ #company[data-part=hub] .crBack{gap:3px;white-space:nowrap}
+ .crLoomHero .crFace{width:39px;height:39px}
+ #company .crShiftSeat{width:32px}
+ .crLoomHero b{font-size:20px}
+ .crLoomHero small{font-size:12px}
+}
+@media(max-width:580px){
+ #company[data-part=hub] .crHeader .crBack{width:32px;font-size:0;gap:0}
+ #company[data-part=hub] .crHeader .crBack svg{width:25px;height:25px}
+ #company[data-part=hub] .crHeader .crLine{display:none}
+ #company[data-part=hub] .crHeader{gap:4px;justify-content:space-between}
+ #company[data-part=hub] .crHeader .crRound{width:31px;height:31px}
+ .crThreadGuide table{font-size:12px}
+ .crThreadGuide td,.crThreadGuide th{padding:6px 6px 6px 0}
+}
+@media(max-aspect-ratio:9/10),(max-width:565px) and (orientation:portrait){
+ #company[data-part=thread] #crShade{background:linear-gradient(#071731c7,transparent 15%,#14233c0d 27%,#0a172cb8 36%,#0c1e32fa 53%,#0a1729fc)}
+ #company[data-part=thread] #crPage{align-items:center;gap:7px;--crT:max(10px,env(safe-area-inset-top));--crB:max(10px,env(safe-area-inset-bottom))}
+ #company[data-part=thread] .crHeader,#company[data-part=thread] .crBottom{width:100%}
+ #company[data-part=thread] .crLeaf{width:min(100%,402px);padding:0 4px 2px;margin:clamp(26px,calc(89vh - 514px),31vh) auto auto;max-height:none;flex-shrink:1}
+ .crLoom>*{margin-left:auto;margin-right:auto}
+ #company .crLoom h1{font-size:clamp(34px,5.1vh,55px);margin:4px auto 0;max-width:362px}
+ .crLoom .crCap{font-size:10px;letter-spacing:.134em;max-width:362px}
+ .crLoom .crCap svg{width:23px;height:22px}
+ .crLoomLine{font-size:16px;margin:6px auto 10px;max-width:362px}
+ .crLoomHero{min-height:clamp(47px,6.553vh,58px)}
+ #company .crLoomTabs button{height:31px}
+ .crLoomNote{font-size:12px;margin:3px auto 10px}
+ #company .crLoom .crMain{margin:auto}
+ #company .crLoomSelect{margin:1px auto 0}
+ .crLoomFoot{font-size:12px}
+ #company .crLaunchNow,#company .crLoomSelect button{font-size:13px;min-height:32px}
+ .crLoomFoot .crSeals{display:none}
+}
+@media(max-height:590px) and (orientation:landscape){
+ #company[data-part=thread] #crPage{gap:4px;--crT:max(6px,env(safe-area-inset-top));--crB:max(5px,env(safe-area-inset-bottom))}
+ #company .crLoom{width:max(295px,44vw);padding-right:6px}
+ #company .crLoom h1{font-size:clamp(28px,5.2vw,43px);margin:0 0 7px}
+ .crLoomLine,.crLoomNote,.crLoom .crCap{display:none}
+ .crLoomHero{min-height:46px}
+ .crLoomHero b{font-size:19px}
+ .crLoomHero .crFace{width:37px;height:37px}
+ #company .crLoomTabs button{height:28px}
+ #company .crLoomSelect{margin-top:2px}
+ #company .crLoomSelect button,#company .crLaunchNow{padding:0;min-height:29px}
+ #company .crLoom .crMain{min-height:37px;padding:8px 14px}
+}
+
+
+/* The Red Thread has two independent seats and a shared action. */
+#company.crThread #crSub,#company.crThread:not(.crLocal) #crSquad [data-peer="1"]{display:none!important}
+#company.crThread #crActions [data-move=use]:not([hidden]){--hue:#ff9673;display:grid;place-items:center;order:-1}
+#company.crThread.crTouch #crActions [data-move=use] small{display:block;background:#632627e3}
+#company.crThread #crArea #crPrompt{bottom:auto;top:clamp(78px,11.19vh,140px);width:max-content;max-width:min(47vw,517px);padding:4px 19px;font-size:clamp(13px,1.68vh,17px)}
+#company.crThread #crSquad{top:max(84px,14.6vh)}
+@media(max-width:636px),(max-height:455px){
+ #company.crThread #crActions{bottom:max(68px,env(safe-area-inset-bottom))}
+ #company.crThread #crSquad{top:68px}
+ #company.crThread #crArea #crPrompt{top:54px;max-width:54vw;font-size:12px}
+}
+@media(max-width:547px) {
+ #company.crThread #crSquad{top:90px;gap:6px}
+ #company.crThread #crArea #crPrompt{max-width:97vw}
+ #company.crThread:not(.crTouch) #crActions{right:50%;transform:translateX(50%)}
+}
+@media(max-height:455px) and (min-width:548px) {
+ #company.crThread #crActions{bottom:56px}
+ #company.crThread #crSquad{top:51px}
+ #company.crThread #crArea #crPrompt{top:49px;max-width:44vw}
+}
+
+#company.crThread.crLocal #crSquad{left:var(--padX);right:var(--padX);top:max(116px,14.6vh);align-items:center;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:9px;pointer-events:none}
+#company.crLocal #crSquad>button{pointer-events:auto;grid-column:2;grid-row:2;justify-self:end}
+#company.crLocal #crSquad>button[data-peer="0"]{grid-column:1;flex-direction:row-reverse;justify-self:start}
+#company.crLocal #crSquad>button.crLead{grid-row:1}
+#company.crLocal #crSquad>button[data-peer="0"]:before{transform:scaleX(-1);left:8%;right:5%}
+#company.crLocal #crSquad [data-peer="0"] .crInfo{text-align:left}
+#company.crLocal #crSquad [data-peer="0"] .crHalo{outline:1.3px solid #ffdb88}
+#company.crLocal #crSquad [data-peer="1"] .crHalo{outline:1.3px solid #8bf6e8}
+#company.crLocal.crCinema #crArea #crSquad>button{pointer-events:none}
+#company.crLocal.crTouch #crSquad [data-peer="1"] kbd{display:inline-grid}
+@media(max-width:590px),(max-height:510px){
+ #company:not(.crTouch) #crSquad .crLead .crRelief,#company.crLocal #crSquad [data-peer="1"].crLead .crRelief{position:static}
+ #company.crLocal #crSquad>button[data-peer="1"] .crInfo,#company:not(.crTouch) #crSquad>button .crInfo{left:auto;right:5px;width:calc(var(--cs) * .78)}
+ #company.crLocal #crSquad>button[data-peer="0"] .crInfo{right:auto;left:6px;width:calc(var(--cs) * .78)}
+}
+@media(max-height:580px),(max-width:640px){
+ #company.crThread.crLocal #crSquad{top:80px;gap:5px}
+ #company.crLocal #crSquad [data-peer="0"] .crRelief{left:auto;right:-6px}
+}
+@media(max-height:435px){
+ #company.crThread.crLocal #crSquad{top:63px;gap:4px}
+}
+
+@media(max-width:560px){
+ #foNav{grid-template-columns:.87fr 1.34fr 1.16fr .97fr .97fr 1fr .77fr;grid-auto-flow:row}
+ #foNav button{min-width:0;padding:0 1px;font-size:clamp(9px,2.91vw,13px);line-height:1.12;white-space:normal}
 }

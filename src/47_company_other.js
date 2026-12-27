@@ -125,6 +125,7 @@ function crewCatchBell(q,a,o,source){
  crewEnergy(a,perfect?18:9);crewPower(q,perfect?12:6);
  if(perfect){
     q.stats.parries++;a.follow=233;
+    if(q.thread)crewThreadCounter(q,a);
     crewEvent(q,'parry',a,{slot:a.slot,foe:o.id,timing:u.age,projectile:source.kind==='shot'});
     if(source.kind==='shot'){
        crewShot(q,a,o,{key:k,kind:'return',power:219,guard:76,bypass:true,strong:true,element:1,lift:5},

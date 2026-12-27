@@ -43,7 +43,7 @@ function crewRetire(q,a){
 }
 function crewFoeOrders(q,a){
  if(a.archiveGuard)a.agro=200;
- const h=crewLead(q),d=crewGap(h,a);
+ const h=q.thread?crewThreadMark(q,a):crewLead(q),d=crewGap(h,a);
  // Leave room at the beach for a new party to ring the bell.
  // A hit still sounds the alarm, even from the far side of the flags.
  const watch=q.carbon&&a.nest===0?12.21:a.boss?25:a.elite?21.32:17.74;
@@ -121,6 +121,7 @@ function crewWalkPlan(q,a){
  const rel=p.age-p.wind;
  if(p.prints&&rel%p.skip===0&&rel<p.skip*3||p.double&&rel===Math.ceil(p.hit*.5)){
     p.spent=false;p.cleared=false;
+    if(q.thread)p.both=0;
  }
  if(!rel){
     a.phase='attack';a.age=0;
@@ -149,13 +150,14 @@ function crewFoeStep(q,a){
  if(!a.tint)a.coat=-1;
  if(!a.restore)a.fracture=Math.max(0,a.fracture-.141);
  if(a.archiveSeal)return crewArchiveLockStep(q,a);
+ if(a.kind==='tailor'&&a.sail)return crewTailorFlight(q,a);
  if(a.pull){
     const p=a.pull,u=ss(0,p.span,++p.age);
     const t=crewYaw(a,p),d=(u-p.travel)*p.distance;
     crewDisplace(q,a,-Math.sin(t)*d,-Math.cos(t)*d);p.travel=u;
     if(p.age>=p.span)a.pull=null;
  }
- if(a.boss&&!a.second&&a.hp<a.max*.543&&!a.stun&&a.phase!=='attack')crewTwinPhase(q,a);
+ if(a.boss&&!a.spool&&!a.second&&a.hp<a.max*.543&&!a.stun&&a.phase!=='attack')crewTwinPhase(q,a);
  if(a.angry){
     a.age++;a.vx=a.vz=0;
     if(a.angry===1){a.phase='rest';a.wait=9;a.age=0;}
@@ -182,8 +184,9 @@ function crewFoeStep(q,a){
  if(a.kind==='aster')crewHartMotion(q,a);
 }
 function crewFoeFire(q,a){
- const p=a.plan,b=crewLead(q);
+ const p=a.plan;
  if(!p||a.phase!=='attack'||p.spent||!a.hp||a.asleep||q.outcome)return;
+ const b=q.thread?crewThreadMark(q,a):crewLead(q);
  if(p.form==='arrows'){
     const mark={id:b.id,x:p.mark.x,y:p.aimY,z:p.mark.z,onClock:a.archiveGuard};
     for(let i=0;i<p.shots;i++){
@@ -201,6 +204,15 @@ function crewFoeFire(q,a){
     }
     p.spent=true;return;
  }
+ if(!q.thread)return crewFoeContact(q,a,p,b);
+ for(let i=0;i<2;i++){
+    const h=crewThreadPlayer(q,i);
+    if((p.both>>i&1)||!h.hp)continue;
+    if(crewFoeContact(q,a,p,h))p.both=(p.both||0)|(1<<i);
+ }
+ p.spent=p.both===3;
+}
+function crewFoeContact(q,a,p,b){
  const u=b.action,slip=u?.key==='dodge'&&u.age<=q.rules.window;
  // A clean step out of a red arc earns the same reward as moving
  // through it. Only count it when the vacated spot was actually hit.
@@ -221,4 +233,5 @@ function crewFoeFire(q,a){
  }
  p.spent=true;
  crewHurt(q,b,a,{kind:p.key,power:p.power,push:p.push||8.4,dir:crewYaw(a,b),lift:p.lift||0});
+ return true;
 }

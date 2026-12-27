@@ -38,7 +38,7 @@ test('A leaf completes before a second turn. Its destination determines the next
  const s=F.folioState(0),hits=[];
  assert.equal(F.FOLIO_TABS.length,F.FOLIO_LEAVES);
  assert.equal(F.FOLIO_INKS.length,F.FOLIO_LEAVES);
- for(const p of [-1,6,2.1,NaN,null,'2',0])assert.equal(F.folioAsk(s,p),false);
+ for(const p of [-1,F.FOLIO_LEAVES,2.1,NaN,null,'2',0])assert.equal(F.folioAsk(s,p),false);
  assert.ok(F.folioAsk(s,5,-1));assert.equal(F.folioStep(s,5).turn.sign,-1);
  assert.ok(s.time<=.12);
  for(const p of [2,3,4,5,1])F.folioAsk(s,p);
@@ -48,7 +48,7 @@ test('A leaf completes before a second turn. Its destination determines the next
  }
  assert.deepEqual(hits,[5,1]);assert.equal(s.anim,null);assert.equal(s.target,s.page);
  for(let i=-32;i<32;i++){
-   const j=F.folioModulo(i);assert.ok(j>=0&&j<=5);
+   const j=F.folioModulo(i);assert.ok(j>=0&&j<F.FOLIO_LEAVES);
    F.folioAsk(s,j);F.folioStep(s,0,true);
    assert.equal(s.page,j);assert.equal(s.anim,null);eq(s.open,1);
  }
@@ -69,10 +69,10 @@ test('The clock, angles and zoom stay bounded during a frozen inspection',()=>{
 // A one-pixel PNG. The media reader deliberately does not inflate IDAT.
 const pixel=Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64'));
 test('A card transfers the actual camera across both motion settings, without progress',async()=>{
- for(let page=0;page<6;page++)for(const fromCalm of [false,true]){
+ for(let page=0;page<F.FOLIO_LEAVES;page++)for(const fromCalm of [false,true]){
    const s=F.folioState(page);
    Object.assign(s,{time:599.65+page/49,yaw:Math.PI*10-.0212*page,
-     tilt:page%2?-.329:.741,magnify:page/5});
+     tilt:page%2?-.329:.741,magnify:page/(F.FOLIO_LEAVES-1)});
    const tape=F.folioPacket(s,{...paint,clears:12,save:'ignored'},fromCalm);
    const code=F.cardLinkCode(tape),p=F.folioReadLink(code);
    assert.equal(tape.length,20);assert.equal(code.length,27);
@@ -99,7 +99,7 @@ test('Damaged, repeated, truncated and out-of-range print data cannot open a sce
     const bad=packet.slice();bad[n]^=1;
     assert.equal(F.folioDecode(bad),null);assert.equal(F.folioDecode(packet.slice(0,n)),null);
  }
- for(const [i,x] of [[0,0],[1,0],[2,2],[3,6],[8,127],[10,100],[10,236],[15,4]]){
+ for(const [i,x] of [[0,0],[1,0],[2,2],[3,F.FOLIO_LEAVES],[8,127],[10,100],[10,236],[15,4]]){
     const bad=packet.slice();bad[i]=x;
     new DataView(bad.buffer).setUint32(16,F.cardCrc(bad,0,16));
     assert.equal(F.folioDecode(bad),null);
@@ -122,8 +122,9 @@ function routeDesk({lit=false,ready=false,night=false,sky=false,rider=false,tide
        lineAllowed=()=>sky,mayCallLine=()=>sky&&!rider,
        saved=()=>ready?{S:{done:lit}}:null,
        $=id=>({click:()=>note('click',id)}),begin=v=>note('begin',v),
-       openCompany=(unused,boarding)=>{note('company',boarding);return true;},
+       openCompany=(unused,boarding)=>{note('company',boarding);return {};},
        crewEnterPort=(c,index,mara)=>note('city',index,mara),
+       crewOpenThread=d=>note('rescue',!!d.threadJournal),crewThreadCommand=(d,key,n)=>note(key,n),
        firstTicket=n=>n,openTicket=(n=0,how='ride')=>note('ticket',how,n),
        postcardActs=[{id:'land'},{id:'sea'}],loadCard=i=>note('card',i),
        startSound=()=>{},openRibbon=()=>note('fly'),openMinute=()=>note('trailer'),
@@ -144,7 +145,7 @@ function routeDesk({lit=false,ready=false,night=false,sky=false,rider=false,tide
  ].join('\n');
  return compile(scene,['run']).run;
 }
-test('Twelve title destinations match the labels, including the reversed ocean choices',()=>{
+test('Fourteen title destinations match the labels, including the reversed ocean choices',()=>{
  const fresh=routeDesk(),lit=routeDesk({ready:true,lit:true,night:true,wings:true});
  assert.deepEqual(fresh(0,false),['Start adventure',['begin',false]]);
  assert.deepEqual(lit(0,false),['Continue adventure',['begin',true]]);
@@ -163,6 +164,8 @@ test('Twelve title destinations match the labels, including the reversed ocean c
  assert.deepEqual(lit(4,true),['Postcards',['card',1]]);
  assert.deepEqual(fresh(5,false),['Fly the ribbon',['fly']]);
  assert.deepEqual(fresh(5,true),['Play trailer',['trailer']]);
+ assert.deepEqual(fresh(6,false),['Play with an ally',['company','island'],['rescue',false]]);
+ assert.deepEqual(fresh(6,true),['Local co-op',['company','island'],['rescue',false],['duo',1]]);
 });
 test('A parked island can only change its compass or use an in-world route',()=>{
  const early=routeDesk(),sea=routeDesk({ready:true,lit:true,sky:true,tide:true});
@@ -178,6 +181,8 @@ test('A parked island can only change its compass or use an in-world route',()=>
  assert.deepEqual(sea(5,true,true).slice(1),[['under']]);
  assert.deepEqual(sea(5,false,true).slice(1),[['fly']]);
  assert.deepEqual(early(5,false,true).slice(1),[['resume']]);
+ assert.deepEqual(early(6,false,true).slice(1),[['company','island'],['rescue',true]]);
+ assert.deepEqual(sea(6,true,true).slice(1),[['company','island'],['rescue',true],['duo',1]]);
 });
 
 test('A still print sleeps until a camera, clock, page, size or context change',()=>{
@@ -213,4 +218,15 @@ test('Repeated taps during a reversal use the destination of the leaf in flight'
    if(f.land)path.push([s.page,f.turn.sign]);
  }
  assert.deepEqual(path,[[4,1],[2,-1]]);
+});
+
+test('the red kite postcard carries its paper decoration only on the new page, and never a winning save',()=>{
+ const s=F.folioState(6);s.magnify=1.2;
+ const full=F.folioDecode(F.folioPacket(s,{...paint,thread:true,record:{clears:1}}));
+ assert.equal(full.page,6);assert.equal(full.zoom,1);
+ assert.deepEqual(full.paint,{...paint,thread:true});
+ for(let i=0;i<6;i++){
+    const p=F.folioState(i);
+    assert.deepEqual(F.folioPacket(p,paint),F.folioPacket(p,{...paint,thread:true}));
+ }
 });

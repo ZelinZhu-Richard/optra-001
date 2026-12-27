@@ -24,10 +24,10 @@ function bench(muted=false){
  const deps={AC,muted,touchUI:false,padUI:false,STAT:W.STAT,OUT:node(),WET:node(),noiseBuf:{},
     soundScatter:()=>.5,tine:arg,noise:()=>{},tone:arg,
     $:()=>({querySelector:()=>null}),crewChange:(d,p,focus)=>{d.part=p;d.lastFocus=focus;},crewUnpause:d=>{d.part='play';d.suspended=false;},crewCarbonCloseFilm:()=>{},...C};
- const script=src('00_util')+'\n'+src('71_company_sound')+'\n'+src('71_company_archive')+'\n'+src('71_company_carbon')+'\n'+
+ const script=src('00_util')+'\n'+src('71_company_sound')+'\n'+src('71_company_thread')+'\n'+src('71_company_archive')+'\n'+src('71_company_carbon')+'\n'+
     src('83_company_carbon')+'\n'+source.slice(source.indexOf('function crewCarbonRead('),source.indexOf("$('carbonGate').onclick"));
  const api=new Function(...Object.keys(deps),'"use strict";\n'+script+
-    '\nreturn {cmd:crewCarbonCommand,read:crewCarbonRead,next:crewCarbonNext,lines:crewCarbonLines,warn:crewPrintWarning,cue:crewCue,listen:crewArchiveHear,gate:crewSoundGate};')(...Object.values(deps));
+    '\nreturn {cmd:crewCarbonCommand,read:crewCarbonRead,next:crewCarbonNext,lines:crewCarbonLines,warn:crewPrintWarning,cue:crewCue,listen:crewArchiveHear,gate:crewSoundGate,rescue:crewThreadFoley,silence:crewSilence};')(...Object.values(deps));
  return {d,q,AC,api,starts,side,gates};
 }
 test('The final shutter can open with sound on, muted or skipped, with no city loaded',()=>{
@@ -154,4 +154,34 @@ test('the archive pans each stamp and sounds only one cue per golden window thro
     assert(starts.length>n,type);
  }
  assert(side.length>1&&side.length<=10);
+});
+
+test('red thread effects use opposite speakers and the flight follows scene time, even when a frame is repeated',()=>{
+ const {api,d,AC,starts,side,gates}=bench();
+ const q=d.q=C.crewSeries(d.book,C.crewThreadInfo(),{person:true});
+ const m=api.gate(d);
+ const cue=(type,extra={})=>{
+    const n=starts.length;m.count=0;AC.currentTime+=.32;
+    api.cue(m,d.view,q,{type,slot:0,x:-2.433,y:0,z:-4.762,role:1,...extra});
+    assert.ok(starts.length>n,type);
+ };
+ cue('lit',{side:0});cue('lit',{side:1});
+ assert.ok(side.some(x=>x.pan.value<0));assert.ok(side.some(x=>x.pan.value>0));
+ for(const type of ['doused','inStep','crossStitch','threadCut','kites','tailor','soar','frayThread','mended',
+                    'revive','catchShears','needleRain','wakeRing','tow','kitefall'])cue(type);
+ d.part='intro';
+ for(d.reading=0;d.reading<3;d.reading++){
+    d.introTime=.107;
+    api.rescue(d);assert.equal(d.audio.take,d.reading);
+ }
+ d.part='outro';const n=starts.length;
+ for(let j=0;j<207;j++){
+    d.finished=j/22;AC.currentTime+=1/22;api.rescue(d);
+    const count=starts.length;api.rescue(d);
+    assert.equal(starts.length,count);
+ }
+ assert.ok(starts.length>n+20);assert.equal(d.audio.take,3);
+ api.silence(d);assert.equal(d.audio,null);assert.ok(gates.length>=4);
+ const quiet=bench(true);quiet.d.part='outro';quiet.d.finished=1.72;
+ quiet.api.rescue(quiet.d);assert.equal(quiet.starts.length,0);
 });

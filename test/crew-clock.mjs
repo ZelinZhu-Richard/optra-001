@@ -3,31 +3,35 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {crewBoot} from './crew-core.mjs';
 const C=crewBoot(),K=C.CREW_KEY;
-const code=['86_company_clock','86_company_input'].map(f=>fs.readFileSync(new URL('../src/'+f+'.js',import.meta.url),'utf8')).join('\n');
+const code=['86_company_clock','86_company_input','86_company_pads'].map(f=>fs.readFileSync(new URL('../src/'+f+'.js',import.meta.url),'utf8')).join('\n');
 
-function stage(pad=null){
+function stage(pad=null,duet=false){
  let now=0,previous=0;
  const tape=[],handlers={};
  const node={classList:{add(){},remove(){}},style:{},querySelectorAll(){return [];},
     firstElementChild:{firstElementChild:{style:{removeProperty(){}}}},
     setPointerCapture(){},addEventListener:(id,f)=>{handlers[id]=f;}};
  const q=C.crewNew({hand:15,pos:{z:2.35},foes:[['dummy',0,0]]});
+ if(duet)C.crewThreadJoin(q,1,true);
  const d={q,part:'play',carry:0,view:{eye:{yaw:0,pitch:0}}};
  const deps={mode:'company',companyDesk:d,CREW_KEY:K,CREW_TAGS:C.CREW_TAGS,
     crewSeriesStep:(state,control)=>{tape.push({...control});C.crewSeriesStep(state,control);},
     crewClear:C.crewClear,crewLead:C.crewLead,$:()=>node,document:{addEventListener(){}},performance:{now:()=>now},
     muted:true,AC:null,padUI:!!pad,touchUI:true,lookSpeed:1,controller:{frame:pad},PAD:{x:1,a:2,up:4,right:8},
     padAim:x=>x,crewPan(){},innerWidth:960,innerHeight:540,clamp:(x,a,b)=>Math.max(a,Math.min(x,b))};
- const a=new Function(...Object.keys(deps),code+'\nreturn {crewHandle,crewKeyDown,crewKeyUp,crewPadFrame,crewDriveClock,crewDropHands}')(...Object.values(deps));
+ const padSource=fs.readFileSync(new URL('../src/88_controller.js',import.meta.url),'utf8');
+ const base=new Function(padSource+'\nreturn {freshPad,padFrame,PAD}')();
+ if(duet)Object.assign(deps,base,{crewRest:d=>{d.part='rest';a.crewDropHands(d);},crewSay:()=>{}});
+ const a=new Function(...Object.keys(deps),code+'\nreturn {crewHandle,crewKeyDown,crewKeyUp,crewPadFrame,crewDriveClock,crewDropHands,crewDuoPads}')(...Object.values(deps));
  d.controls=a.crewHandle();
  function key(t,key,pressed=true,repeat=false){
     now=t;
     const fn=pressed?a.crewKeyDown:a.crewKeyUp;
     fn({code:key,timeStamp:t,preventDefault(){},repeat});
  }
- function pointer(t,type,id,move=null,kind='touch',x=550,y=318,button=0){
+ function pointer(t,type,id,move=null,kind='touch',x=550,y=318,button=0,peer='0'){
     now=t;
-    const hit=move?{...node,dataset:{move}}:null;
+    const hit=move?{...node,dataset:{move,peer}}:null;
     handlers[type]({target:{closest:selector=>selector==='[data-move]'?hit:null},clientX:x,clientY:y,
        button,pointerId:id,pointerType:kind,timeStamp:t,preventDefault(){}});
  }
@@ -35,7 +39,7 @@ function stage(pad=null){
     now=end;a.crewDriveClock(d,q,Math.min(.1,(now-previous)*.001));previous=now;
  }
  return {q,d,tape,key,pointer,frame,reset:()=>a.crewDropHands(d),
-    pad:f=>a.crewPadFrame(f,.01,false)};
+    pad:f=>a.crewPadFrame(f,.01,false),pads:(t,devices)=>{now=t;a.crewDuoPads(d,devices,t);}};
 }
 test('a punch and a handoff 75 ms apart earn the same duet at 10, 20, 30, 60 and 120 fps',()=>{
  const shots=[];
@@ -148,4 +152,67 @@ test('every member can buffer a skill through a final basic swing, including the
     assert.equal(a.action.key,'skill');
     assert.ok(q.t>=move.open);
  }
+});
+test('two keyboard timelines keep distinct tap, release and direction at low display rates',()=>{
+ const s=stage(null,true);
+ s.key(9,'ArrowRight');s.key(16,'KeyA');s.key(22,'KeyN');
+ s.key(31,'KeyJ');s.key(45,'KeyJ',false);
+ s.key(53,'ShiftRight');s.key(65,'KeyN',false);
+ s.key(69,'KeyM');s.key(78,'ArrowRight',false);
+ s.frame(83.334);
+ assert.equal(s.tape.length,10);
+ assert.deepEqual(s.tape.map(v=>v.x),[0,-1,-1,-1,-1,-1,-1,-1,-1,-1]);
+ assert.deepEqual(s.tape.map(v=>v.partner.x),[0,1,1,1,1,1,1,1,1,0]);
+ assert.deepEqual(s.tape.map(v=>v.partner.tap).filter(Boolean),[K.cut,K.jump,K.heavy]);
+ assert.deepEqual(s.tape.map(v=>v.tap).filter(Boolean),[K.cut]);
+ assert.equal(s.tape[6].partner.held,K.jump|K.cut);
+ assert.equal(s.tape[6].held,0);
+ s.key(84,'Enter');s.key(85,'KeyF');s.frame(87);
+ s.frame(100);
+ assert.equal(s.tape.filter(e=>e.tap&K.use).length,1);
+ assert.equal(s.tape.filter(e=>e.partner.tap&K.use).length,1);
+ s.reset();s.frame(123);
+ assert.equal(s.tape.at(-1).partner.held|s.tape.at(-1).held,0);
+});
+const twoPad=(x=0,...buttons)=>({mapping:'standard',connected:true,axes:[x,0,0,0],
+ buttons:Array.from({length:16},(_,k)=>({pressed:buttons.includes(k)}))});
+test('a single controller takes the second end and a late second pad leaves it there',()=>{
+ const s=stage(null,true);
+ s.pads(1,[null,twoPad()]);s.frame(10);
+ s.pads(13,[null,twoPad(.74,2)]);
+ s.key(17,'KeyK');s.frame(30);
+ assert.ok(s.tape.some(e=>e.partner.tap&K.cut));
+ assert.equal(s.tape.at(-1).held,K.heavy);
+ assert.equal(s.tape.at(-1).partner.held,K.cut);
+ s.pads(36,[twoPad(-.81,15),twoPad(.94,12)]);s.frame(41);
+ assert.deepEqual(s.d.dual.indices,[0,1]);
+ s.frame(61);
+ assert.ok(s.tape.at(-1).partner.x>.8&&s.tape.at(-1).x<-.68);
+ assert.ok(s.tape.some(e=>e.tap===K.next&&e.partner.tap===K.handoff));
+ s.pads(70,[twoPad(-.39),null]);
+ assert.equal(s.d.part,'rest');assert.equal(s.d.dual,null);
+ assert.equal(s.q.thread.other.controls.held,0);
+});
+test('entering play with two controllers waits for neutral before accepting the next press',()=>{
+ const s=stage(null,true);
+ s.pads(1,[twoPad(0,0),twoPad()]);s.frame(19);
+ assert.ok(s.tape.every(x=>!x.held&&!x.partner.held));
+ s.pads(21,[twoPad(),twoPad(0,3)]);s.frame(33);
+ s.pads(37,[twoPad(0,0),twoPad(0,3)]);s.frame(73);
+ assert.equal(s.tape.filter(x=>x.tap&K.jump).length,1);
+ assert.equal(s.tape.filter(x=>x.partner.tap&K.heavy).length,1);
+ assert.equal(s.tape.at(-1).partner.held,K.heavy);
+});
+
+test('touching both portrait columns trades partners independently, with no stale touch on a cancel',()=>{
+ const s=stage(null,true),q=s.d.q;
+ for(const i of [0,1])s.pointer(15+i,'pointerdown',11+i,'handoff','touch',351,90,0,''+i);
+ for(const i of [0,1])s.pointer(44+i,'pointercancel',11+i);
+ s.frame(83);
+ assert.equal(s.tape.filter(f=>f.tap&K.handoff).length,1);
+ assert.equal(s.tape.filter(f=>f.partner.tap&K.handoff).length,1);
+ assert.equal(s.d.controls.partner.fingers.size,0);
+ assert.equal(s.d.controls.fingers.size,0);
+ assert.equal(C.crewRole(C.crewThreadPlayer(q,0)),0);
+ assert.equal(C.crewRole(C.crewThreadPlayer(q,1)),1);
 });

@@ -117,6 +117,8 @@ function crewSquadAt(seed,index){
 }
 function crewBoutInfo(type,id,day=''){
  const seed=strHash('Drowned Press • '+day);
+ if(type==='thread')return crewThreadInfo();
+
  if(type==='hart')return crewHartPage(id);
  if(type==='page')return {...CREW_PAGE[id],type,id,seed:173+id*113};
  if(type==='lab'){

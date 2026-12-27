@@ -105,6 +105,38 @@ function crewWarning(fx,q,o){
        add.dash(a,b,.044,cream,rim*.886,rim*.38,3,.23);
     }
  };
+ if(form==='beak'){
+    const mid=crewPolar(p,d,CREW_TAILOR_HINGE),angle=crewJawAngle(p);
+    const span=r-CREW_TAILOR_HINGE;
+    // Only the moving edges can cut. A lighter wash shows the area
+    // between them while there is still time to slip under the beak.
+    crewMarkArc(fx,paint,mid,0,span,base,fill*.659,d,angle);
+    crewMarkArc(fx,add,mid,span-.078,span,cream,rim*.756,d,angle);
+    for(const sign of [-1,1]){
+       const dir=d+sign*angle;
+       line(mid,dir,0,span,b);
+       const h=.39+sign*.041;
+       const root=crewPolar(mid,dir,0,h),tip=crewPolar(mid,dir,span,h);
+       const power=go?1:flash*.71;
+       if(power>.001){
+          const last=crewJawAngle(p,a-7);
+          crewArc3D(paint,mid,0,span,0xff3815,power*.41,d+sign*(angle+last)*.5,
+             (last-angle)*.5,h,13);
+          add.dash(root,tip,.773*b,bright,power,power*.86,3,.397,crewFoil);
+          add.dash(root,tip,.133*b,crewFoil,power,power,0,.149);
+          add.card(tip,.546,.547,cream,power);
+       }
+    }
+    return;
+ }
+ if(form==='staple'){
+    for(const point of p.pins||[p.mark]){
+       disc(point);
+       crewPinDrop(fx,point,a,p.hit,live,r);
+    }
+    return;
+ }
+
  if(form==='rake'||form==='shutter'){
     const gaps=crewRails(p);
     for(const [index,offset] of gaps.entries()){

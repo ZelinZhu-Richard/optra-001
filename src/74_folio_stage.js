@@ -59,6 +59,7 @@ function folioAssembly(v,page){
     case 3:folioTrain(v);break;
     case 4:folioTide(v);break;
     case 5:folioStrip(v);break;
+    case 6:folioNeedle(v);break;
  }
 }
 // A crease raises each layer from its actual hinge. Small pieces at

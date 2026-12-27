@@ -1,8 +1,8 @@
-/* The six sheets are sewn along z. The width of each strip is a
+/* The sheets are sewn along z. The width of each strip is a
    material coordinate. Integrating the bend along it keeps even the
    tip the same distance from the spine *along the sheet*. */
 const FOLIO_WIDTH=5.4,FOLIO_DEPTH=6.78,FOLIO_X=40,FOLIO_Z=8;
-const FOLIO_LEAVES=6;
+const FOLIO_LEAVES=7;
 const folioModulo=i=>(i%FOLIO_LEAVES+FOLIO_LEAVES)%FOLIO_LEAVES;
 function folioBend(out,dir,progress,lift=.012){
  const a=Math.PI*sat(progress),bow=Math.sin(a),step=FOLIO_WIDTH/FOLIO_X;

@@ -49,7 +49,7 @@ function leaveCompany(){
  $('crPage').replaceChildren();$('crSquad').replaceChildren();$('crActions').replaceChildren();
  $('crInk').width=1;$('crInk').height=1;
  document.body.classList.remove('crBattle');
- if(location.hash==='#press'||location.hash==='#bellwater'){
+ if(location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread'){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  companyDesk=null;switchTo(d.origin);
@@ -66,14 +66,20 @@ function leaveCompany(){
  }
 }
 function crewChange(d,part,focus=''){
+ if(d.q?.thread&&d.part!==part&&d.audio?.take!==undefined)crewSilence(d);
  if(d.part!==part){
     crewDropHands(d);
     d.entrance=null;d.part=part;d.dirty=true;
  }
  const play=part==='play',menu=$('crPage'),root=$('company');
- const view={antlers:crewSaddleCard,ridingarts:crewSaddleArsenal,hub:crewHubCard,wardrobe:crewRosterCard,pages:crewPagesCard,guide:crewGuideCard,
+ const view={thread:crewThreadCard,threadkeys:crewThreadKeys,antlers:crewSaddleCard,ridingarts:crewSaddleArsenal,hub:crewHubCard,wardrobe:crewRosterCard,pages:crewPagesCard,guide:crewGuideCard,
     practice:crewPracticeCard,options:crewSettingsCard,intro:crewIntroCard,rest:crewRestCard,result:crewResultCard,mail:crewMailCard,voyage:crewVoyageCard,atlas:crewAtlasCard};
  root.dataset.part=part;
+ const thread=!!d.q?.thread;
+ root.classList.toggle('crThread',thread);
+ root.classList.toggle('crLocal',!!d.q?.thread?.person);
+ if(thread)Object.assign(view,{intro:crewThreadIntro,rest:crewThreadRest,result:crewThreadResult});
+ if(thread&&part==='outro'&&d.q.outcome==='won')view.outro=crewThreadCurtain;
  const shore=!!d.q?.carbon;
  if(shore)Object.assign(view,{rest:crewCarbonRest,mail:crewCarbonCard,atlas:crewCarbonChart});
  root.classList.toggle('crCity',!!d.q?.port||shore);
@@ -85,7 +91,7 @@ function crewChange(d,part,focus=''){
  const old=menu.scrollTop;
  const previous=menu.querySelector('.crFolio')?.scrollTop||0;
  const frame=menu.querySelector('.crLeaf')?.scrollTop||0;
- show('crPage',!!view[part]);show('crArea',play);show('crInk',play||part==='outro');
+ show('crPage',!!view[part]);show('crArea',play);show('crInk',play||part==='outro'&&!thread);
  if(play){
     menu.replaceChildren();
     d.carry=0;
@@ -111,6 +117,7 @@ function crewChange(d,part,focus=''){
  }
 }
 function crewExitBout(d,dest='hub',ride=false){
+ if(d.q?.thread){crewThreadLeave(d);return;}
  if(d.hartTrip){crewBackToTrail(d,ride);return;}
  if(d.q?.playlist?.type==='endless'&&!d.q.outcome){
     d.q.outcome='retired';crewScoreBook(d.book,d.q);
@@ -143,6 +150,7 @@ function crewEnterFight(d,type,id,again=false){
 function crewReadNext(d,skip=false){
  if(!d||d.part!=='intro')return;
  d.introTime=0;
+ if(d.q?.thread){crewThreadForward(d,skip);return;}
  if(d.q?.hart){
     if(!skip&&++d.reading<crewHartScript(d.q).length){
        crewChange(d,'intro');crewChime('port');return;
@@ -185,6 +193,9 @@ function crewMenuBack(d=companyDesk){
  if(!d)return;
  switch(d.part){
     case 'hub':leaveCompany();return;
+    case 'thread':crewThreadLeave(d);return;
+    case 'threadkeys':crewChange(d,d.threadBack==='rest'?'rest':'thread','threadkeys');return;
+    case 'outro':if(d.q?.thread)crewChange(d,'result');return;
     case 'intro':crewReadNext(d,true);return;
     case 'play':crewRest(d);return;
     case 'rest':crewUnpause(d);return;
@@ -227,6 +238,12 @@ function crewFinish(d){
 function crewFXTick(d,q,dt,aspect){
  const v=d.view;
  crewShowActors(v,q);
+ if(q.thread&&(d.part==='intro'||d.part==='outro'&&q.outcome==='won')){
+    if(d.part==='outro')crewThreadCaption(d);
+
+    crewThreadFoley(d,CALM||d.book.cinema===false);
+    crewThreadFilm(d,v,q,aspect);return;
+ }
  if(q.hart&&d.part==='intro'){
     crewHartFilm(d,v,q,aspect);
     return;
@@ -267,7 +284,8 @@ function crewFrame(dt){
     crewFXTick(d,q,dt,aspect);
     crewHUD(d,q,dt,aspect);
     if(q.port?.save||q.carbon?.save)crewStore(d);
-    if((q.carbon||q.port)?.dialog?.kind==='antlers')crewOpenAntlers(d,true);
+    if((q.carbon||q.port)?.dialog?.kind==='thread')crewOpenThread(d,true);
+    else if((q.carbon||q.port)?.dialog?.kind==='antlers')crewOpenAntlers(d,true);
     else if(q.carbon?.dialog)crewCarbonRead(d);
     else if(q.port?.dialog)crewReadPort(d);
     else if(q.outcome)crewFinish(d);
@@ -280,11 +298,15 @@ function crewFrame(dt){
  }else if(part==='outro'){
     d.finished+=dt;
     crewFXTick(d,q,dt,aspect);
-    if(d.finished>=(CALM?.256:1.216))crewChange(d,'result');
+    if(d.finished>=(q.thread&&q.outcome==='won'?(CALM||d.book.cinema===false?3.317:9.631):CALM?.256:1.216))crewChange(d,'result');
  }else if(part==='mail'){
     d.introTime+=dt;
     if(q.carbon)crewCarbonFilm(d,q,dt,aspect);
     else if(!CALM||d.dirty){crewPortFrame(d,q,dt,aspect);d.dirty=false;}
+ }else if(q?.thread&&['thread','threadkeys','options'].includes(part)&&!d.suspended){
+    if(d.dirty||!CALM&&d.age-(d.last||0)>.034){
+       crewThreadLobby(d,v,q,aspect);d.last=d.age;d.dirty=false;
+    }
  }else if(d.returnCity&&part==='wardrobe'){
     crewLobbyParty(d,crewPortLaundry(d),aspect);
  }else if(d.suspended||part==='result'){
@@ -300,10 +322,11 @@ function crewFrame(dt){
  }
 }
 function followCompanyLink(){
- if(mode==='title'&&(location.hash==='#press'||location.hash==='#bellwater')){
+ if(mode==='title'&&(location.hash==='#press'||location.hash==='#bellwater'||location.hash==='#thread')){
     const town=location.hash==='#bellwater';
     openCompany(true);
     if(town&&companyDesk)crewEnterPort(companyDesk);
+    else if(location.hash==='#thread'&&companyDesk)crewOpenThread(companyDesk);
  }
 }
 $('companyDoor').onclick=()=>openCompany();

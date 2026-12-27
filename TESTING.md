@@ -76,6 +76,18 @@ Run `node --test test/quality.mjs test/sightlines.mjs test/crew-clock.mjs`.
 
 In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf Beach view fell from about 922,000 submitted triangles in 3.3.0 to 682,000 in 3.3.1, including shadows. The display stayed near 4 fps during that comparison. These figures describe the measured scene and browser. Check frame delivery on the target device separately.
 
+## The Red Thread
+
+Run `node --test test/crew-thread.mjs test/crew-clock.mjs test/crew-loom.mjs test/crew-saddle.mjs` for the ribbon, two input streams, camera, flight and travel checks. Run `npm run test:folio` for page VII and the six earlier prints.
+
+* Try all 48 ordered lead combinations in the seat tests. Two simultaneous swaps and handoffs must leave the four colours partitioned. A missed request, broken strand or downed companion must never spend a second player’s action.
+* Check the time window for two counters, the returning Tempest wave, a strike from the wrong side and a glider carrying the ribbon above a target. Follow the rescue through the final knot with normal input samples. The camera assertions cover six screen shapes, both kites’ wing tips, the couriers, the boss and the hand positions in the last shot.
+* In a browser, choose **World atlas → Kites → Local co-op → Skip to fight**. Switch P2 by clicking a portrait, then press **3** and **U**. Check the first and second players independently. Hold **J** and **N**, then press **F** and **Enter** within 0.9 seconds. Open the combat guide and pause halfway through a wave.
+* Leave via the ferry shore on foot, and again from Aster’s saddle. Win a rescue. Return to the same shore and use **Z** while gliding. Land and check the pulse. Open another player’s seventh print in a fresh profile. The miniature can show the rescued kites while the local party still needs to earn the tow.
+
+The 3.7 browser checks used a keyboard and pointer. The touch layout was previewed at compact widths and the automated pad checks supplied simulated controller frames. Physical two-pad play, simultaneous touch contacts and keyboard rollover still need hardware coverage.
+
+
 ## The Living Atlas
 
 Run `npm run test:folio` for the 15 book checks. The CPU harness poses all six scenes at eight angles in each of four layouts, including all instances of the birthday cards. It checks two-sided print selection, bounded texture lifetime, resource disposal, train coupling at 1,441 positions and continuity after the double lap. File tests cover motion preferences, all 12 title actions, journal destinations and invalid packets.

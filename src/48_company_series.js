@@ -12,6 +12,7 @@ function crewSeries(book,info,opt={}){
        otherArms:(lab&&opt.otherArms||book.otherArms||[0,0,0,0]).slice()},
     seed:info.seed,climate:{windX,windZ:Math.sin(windX)*2.1,night,rain}});
  q.immortal=lab;q.playlist=info;q.wave=-1;q.following=0;q.awake=0;
+ if(info.type==='thread')return crewThreadStart(q,opt);
  if(lab){
     q.lesson=crewLessonCard(info.id);
     for(const a of q.heroes)a.energy=100;
@@ -62,6 +63,7 @@ function crewSeriesStep(q,input){
  const info=q.playlist;
  if(!info||q.outcome||q.port||q.carbon)return true;
  if(q.hart){crewHartTick(q);return true;}
+ if(q.thread){crewThreadAdvance(q);return true;}
  if(q.lab){
     crewLessonTick(q);
     for(const a of q.roster){

@@ -8,19 +8,19 @@ const src=name=>fs.readFileSync(new URL('../src/'+name+'.js',import.meta.url),'u
 // browser profile or test-specific equipment code runs in a match.
 function menu(book,device=0){
  const d={part:'hub',origin:'title',book,card:0,chosen:0,trialHand:book.hand,trialFront:book.front,
-    q:null,trialArms:[...book.arms,...book.otherArms],manual:0};
- const deps={...C,muted:true,padUI:device===1,touchUI:device===2,companyDesk:d,mode:'company',
+    q:null,view:{field:C.crewCourt(23.7)},trialArms:[...book.arms,...book.otherArms],manual:0};
+ const deps={...C,crewResetHUD(){},crewReadyPortrait(){},muted:true,padUI:device===1,touchUI:device===2,companyDesk:d,mode:'company',
     crewChime:(key,i)=>assert.ok(Number.isInteger(i)&&i>=0&&i<4),
     crewStore:d=>{d.saved=C.crewReadRecord(JSON.parse(JSON.stringify(d.book)));},
     crewChange:(d,part)=>{d.part=part;}};
  const city=src('86_company_city'),buttons=src('86_company_buttons');
  const keys=src('83_company_hud');
- const code=['83_company_art','83_company_aster','83_company_archive','83_company_saddle','83_company_menu','83_company_guide','83_company_mail'].map(src)
+ const code=['83_company_art','83_company_aster','83_company_archive','83_company_saddle','83_company_thread','86_company_thread','83_company_menu','83_company_guide','83_company_mail'].map(src)
     .concat(keys.slice(0,keys.indexOf('function crewInstallHUD(')),city.slice(city.indexOf('function crewPortCommand('),city.indexOf('addEventListener(')),
        city.slice(city.indexOf('function crewRefit('),city.indexOf('function crewPortLaundry(')),
        buttons.slice(0,buttons.indexOf("$('crPage').addEventListener("))).join('\n');
  const api=new Function(...Object.keys(deps),'"use strict";\n'+code+
-    '\nreturn {do:crewCommand,ride:crewSaddleCard,arts:crewSaddleArsenal,hub:crewHubCard,intro:crewIntroCard,rest:crewRestCard,ward:crewRosterCard,guide:crewGuideCard,book:crewPagesCard,result:crewResultCard,mail:crewMailCard,practice:crewPracticeCard};')(...Object.values(deps));
+    '\nreturn {do:crewCommand,pair:crewThreadCard,start:crewThreadCast,read:crewThreadKeys,finish:crewThreadResult,ride:crewSaddleCard,arts:crewSaddleArsenal,hub:crewHubCard,intro:crewIntroCard,rest:crewRestCard,ward:crewRosterCard,guide:crewGuideCard,book:crewPagesCard,result:crewResultCard,mail:crewMailCard,practice:crewPracticeCard};')(...Object.values(deps));
  return {d,api};
 }
 test('the wardrobe, move guide and partner page name all eight couriers on each control scheme',()=>{
@@ -144,5 +144,38 @@ test('the post office keeps separate records for each level, and Aster can stow 
     api.do('companyWings');
     assert(d.saved.hart.foldWings&&api.ride(d).includes('Wear dawn wings'));
     api.do('companyWings');assert(!d.saved.hart.foldWings);
+ }
+});
+
+test('Needle Point choices dispatch the right couriers, control guide, difficulty, and best score for each seat',()=>{
+ for(const device of [0,1,2]){
+    const book=C.crewReadRecord(),{d,api}=menu(book,device);
+    const before=[book.level,book.front,book.hand];
+    assert.match(api.hub(d),/The Red Thread/);
+    d.part='thread';d.duet={first:0,second:1,person:false,level:1,hand:0,origin:'Mount Quire'};
+    api.start(d);api.do('threadlevel');api.do('duo-1');
+    assert.equal(d.q.level,2);assert.ok(d.q.thread.person);
+    const seen=new Set();
+    for(let i=0;i<6;i++){
+       api.do('seat-1');
+       for(let k=0;k<6;k++){
+          api.do('seat-3');
+          const a=C.crewThreadPlayer(d.q,0),b=C.crewThreadPlayer(d.q,1);
+          seen.add(C.crewRole(b));assert.notEqual(a.slot,b.slot);
+          const text=api.pair(d);
+          assert.ok(text.includes(C.crewBio(a).name));assert.ok(text.includes(C.crewBio(b).name));
+          assert.match(text,/Begin rescue/);assert.match(text,/Tempest/);
+       }
+    }
+    assert.equal(seen.size,8);
+    api.do('threadkeys');assert.equal(d.part,'threadkeys');
+    assert.match(api.read(d),/Enter/);assert.match(api.read(d),/On Tempest/);
+    d.part='thread';api.do('duo-0');assert.ok(!d.q.thread.person);
+    assert.doesNotMatch(api.read(d),/<th>P2/);
+    Object.assign(book.thread.rows[1][2],{best:4800,flags:5,clears:1});
+    assert.doesNotMatch(api.pair(d),/Play again/);
+    api.do('duo-1');assert.match(api.pair(d),/Play again/);
+    assert.match(api.pair(d),/0:40/);
+    assert.deepEqual([book.level,book.front,book.hand],before);
  }
 });

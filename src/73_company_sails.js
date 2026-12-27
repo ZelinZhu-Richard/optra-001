@@ -131,10 +131,14 @@ function crewSailPose(w,a,pilot,t){
  }
 }
 function crewShowWings(v,q){
- const a=crewLead(q);
- if(!a.sail&&!v.sails)return;
+ const lead=crewLead(q),second=q.thread?crewThreadPlayer(q,1):null;
+ if(!lead.sail&&!second?.sail&&!v.sails)return;
  if(!v.sails)v.sails=[];
  for(const w of v.sails)if(w)w.mesh.visible=false;
+ crewSailCourier(v,q,lead);
+ if(second)crewSailCourier(v,q,second);
+}
+function crewSailCourier(v,q,a){
  if(a.hp<=0||!a.sail)return;
  const i=a.slot;
  let w=v.sails[i];

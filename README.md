@@ -6,10 +6,11 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 **Light the lamp on Mount Quire.** Climb the cliff, find the switchbacks or strike a match and ride the heat. The letter you fly draws a map of your journey. Take it back to the shore after you light the lamp and fold it into a boat.
 
-**On this branch** you can also take the ferry to Bellwater, switch between eight couriers and chase a post office that walks on the sea. Open [The Living Atlas](#the-living-atlas) for a moving map and a quick way into each part of the journey. The original competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
+**On this branch** you can also take the ferry to Bellwater, switch between eight couriers, chase a post office that walks on the sea and bring a friend to [The Red Thread](#the-red-thread). Open [The Living Atlas](#the-living-atlas) for a moving map and a quick way into each part of the journey. The original competition release is preserved on [v1.0.0](https://github.com/ZelinZhu-Richard/optra-001/tree/v1.0.0).
 
 | I want to… | Start here |
 | --- | --- |
+| Play with a friend | [The Red Thread](#the-red-thread) · One screen, one or two players |
 | See the world in miniature | [The Living Atlas](#the-living-atlas) |
 | Cross the island | [Mount Quire](#play) · [The Reply](#the-reply) · [The Unsent](#the-unsent) |
 | Explore the flooded city | [Bellwater](#bellwater) · [Aster and the eighth bell](#aster-and-the-eighth-bell) · [The Walking Archive](#the-walking-archive) |
@@ -20,7 +21,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Race a storm | [The Threadstorm](#the-threadstorm) · [The Rain Letters](#the-rain-letters) · [The Silk Runs](#the-silk-runs) |
 | Make something playable | [Living postcards](#living-postcards) · [The Cutting Room](#the-cutting-room) · [The Minute Mail](#the-minute-mail) · [Sample card](postcard.png) |
 
-The engineering notes cover [folding a scene into a book](TECHNICAL.md#the-living-atlas), [moving combat](TECHNICAL.md#the-walking-archive), [walking on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [sonar](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls).
+The engineering notes cover [a ribbon that cuts in three dimensions](TECHNICAL.md#the-red-thread), [folding a scene into a book](TECHNICAL.md#the-living-atlas), [moving combat](TECHNICAL.md#the-walking-archive), [walking on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [sonar](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls).
 
 ## Play
 
@@ -42,19 +43,45 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
 
+## The Red Thread
+
+![Sen and Tuck hold opposite ends of a ribbon while the Tailorbird opens its wings over Needle Point](thread.jpg)
+
+The mill is flooding. Sen spots her brother’s red coat among twenty people on the roof. The Tailorbird has stitched their rescue kites into its wings.
+
+**Start here.** Open **World atlas → Kites** or use `#thread` on a hosted copy. Choose **Solo + ally** to play with a computer partner or **Local co-op** for two people on one screen. Pick two leads, then **Begin rescue**. You can also follow the red kite on either shore of the Bellwater ferry with the party. The return trip preserves your position and Aster’s saddle.
+
+1. **Light both ends.** Hold attack. Once each courier has landed a hit, get the knot between you. The ribbon must pass through it. Strike while the ring is green.
+2. **Cross together.** Press **F** to vault across the target. In co-op P2 presses **Enter** within 0.9 seconds of P1, in either order. If the bird cuts the ribbon, stand together to mend it. Stand beside a fallen player to help them up.
+3. **Stay off the floor when the bird lands.** Jump the wave. On Tempest, look behind you in the second half. A second wave comes back. Dodge or parry together to recharge Cross-stitch.
+4. **Take the last kite home.** After any win, glide in Bellwater or with the party on Mount Quire and press **Z**. Ride the lift over a rooftop, then land to send out a shockwave. Each flight allows one tow while the kite is ready.
+
+| Action | P1 | P2 | Controller in co-op |
+| --- | --- | --- | --- |
+| Move | WASD | Arrows | Left stick |
+| Attack / charged heavy | J / K | N / M | X / Y |
+| Jump / dodge | Space / Left Shift | Right Shift / Slash | A / B |
+| Skill / burst | E / Q | Comma / Period | RT / RB |
+| Cross-stitch | F | Enter | Click left stick |
+| Switch colour / hand off | 1–4 / Z | U / I | D-pad left or right / up or down |
+| Team seal / lock on | R / Tab | O / Backspace | LB / Click right stick |
+
+A single controller goes to P2 in local co-op. Connect two for one each. Each player owns two colours and both characters behind each colour. You share the team seal. The game keeps separate times and stamps for solo and co-op on Lantern, Courier and Tempest.
+
+
 ## The Living Atlas
 
 ![A clockwork post office walks across the pages of a book as 57 cards circle its towers](atlas.jpg)
 
-Pick **World atlas** on the title screen. Fold out Mount Quire, Bellwater, the Walking Archive, the Lantern Line, the Tide Post or the Endless Letter. Each page is a little moving version of the place it describes. For a fast start, choose **Archive → Meet Mara → Start the chase**.
+Pick **World atlas** on the title screen. Fold out Mount Quire, Bellwater, the Walking Archive, the Lantern Line, the Tide Post, the Endless Letter or Needle Point. Each page is a little moving version of the place it describes. For a fast start, choose **Archive → Meet Mara → Start the chase**.
 
 **Already on the island?** Press **M** and choose **World atlas**. The same pages now help you find places in your own adventure. Mark a bell, visit the city, follow the swallow or call the sky train when the ground is clear. Return to the island and your route will be waiting.
 
 **Make a moving print.** Choose **Inspect** or press **I**. Drag to turn, scroll or pinch to zoom, then pause and move the time slider. On a keyboard, use **WASD** to rotate, **+** and **−** to zoom and **Space** to pause. With the time slider unfocused, the arrow keys step by a frame, or a second with Shift. On a controller, the shoulder buttons turn the pages, Y enters Inspect, the right stick orbits and the triggers zoom.
 
-Use **Save postcard** and send the original PNG as a file. Drop it on Deckle’s title screen or open it through **Saved journeys**. The book opens at the angle and moment the sender chose. Press Play to start the scene. You can see their lights, bells and birthday mail while their progress stays with them. Copy link also works on a secure hosted copy when the browser allows clipboard access. The image above is a static preview.
+Use **Save postcard** and send the original PNG as a file. Drop it on Deckle’s title screen or open it through **Saved journeys**. The book opens at the angle and moment the sender chose. Press Play to start the scene. You can see their lights, bells, birthday mail and rescued kites while their progress stays with them. Copy link also works on a secure hosted copy when the browser allows clipboard access. The image above is a static preview.
 
-On a hosted copy you can start at `#atlas`, `#atlas-quire`, `#atlas-bellwater`, `#atlas-archive`, `#atlas-train`, `#atlas-tide` or `#atlas-ribbon`.
+On a hosted copy you can start at `#atlas`, `#atlas-quire`, `#atlas-bellwater`, `#atlas-archive`, `#atlas-train`, `#atlas-tide`, `#atlas-ribbon` or `#atlas-thread`.
 
 
 ## The Walking Archive

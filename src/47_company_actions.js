@@ -88,7 +88,7 @@ function crewBegin(q,a,key,opts={}){
 }
 function crewTag(q,slot,rescue=false,handoff=false){
  const current=crewLead(q),a=(handoff?q.reserve:q.heroes)[slot];
- if(!a||a===current||a.hp<=0)return false;
+ if(!a||a===current||a.hp<=0||q.thread&&crewThreadSeat(q,slot)!==q.thread.side)return false;
  if(current.action?.key==='draw'){
     if(!rescue&&current.action.age>=26)crewReleaseDraw(q,current);
     else current.action=null;
@@ -131,6 +131,7 @@ function crewTag(q,slot,rescue=false,handoff=false){
     return true;
  }
  if(!rescue)crewSwitchGift(q,current,a);
+ if(handoff&&!rescue&&a.glide)crewRelayLaunch(q,a);
  if(q.spare)crewSpareAnswer(q,current,handoff);
  const target=crewTarget(q,a,'tag');
  if(!rescue&&target&&!a.glide&&!a.swim){
@@ -279,6 +280,7 @@ function crewHeroStep(q,a){
  }
  else a.fade=1;
  if(a.hp<=0)return;
+ if(active&&q.thread?.cross){crewThreadMove(q,a);return;}
  if(active&&q.archive?.line){crewArchivePass(q,a);return;}
  if(active&&q.stag?.on){
     if(u||a.travel||a.climb)crewDismount(q,a,'cast');
@@ -293,10 +295,13 @@ function crewHeroStep(q,a){
     crewDropWall(q,a);
  }
  crewTrackAttack(q,a);
- const manual=active&&!a.stun&&(drawing||!busy||u?.key==='air'&&a.slot===1);
+ // Arrow and orrery users can take short steps while maintaining
+ // their volley. This lets them tighten the other end of the line.
+ const slip=q.thread&&busy&&crewRanged(a)&&CREW_NAMES.includes(u?.key);
+ const manual=active&&!a.stun&&(drawing||slip||!busy||u?.key==='air'&&a.slot===1);
  let dx=manual?c.dx:0,dz=manual?c.dz:0;
  const data=crewBio(a);
- let speed=data.run*(a.swim?.68:drawing?.43:1);
+ let speed=data.run*(a.swim?.68:drawing?.43:slip?.514:1);
  if(a.ground){a.leap=12;a.flight=0;}
  else {if(a.leap)a.leap--;a.flight++;}
  if(a.glide){
@@ -308,12 +313,13 @@ function crewHeroStep(q,a){
        const vx=-Math.sin(a.yaw)*10.53+env.windX*.49,vz=-Math.cos(a.yaw)*10.53+env.windZ*.49;
        a.vx=lerp(a.vx,vx,.045);a.vz=lerp(a.vz,vz,.045);
        a.vy=lerp(a.vy,-1.683+crewLift(q,a),.051);
+       if(q.relay)crewRelayForce(q,a);
     }
  }
  if(!a.glide){
     const accel=a.ground?.172:busy?.117:.059;
     a.vx=lerp(a.vx,dx*speed,accel);a.vz=lerp(a.vz,dz*speed,accel);
-    if(manual&&!drawing){
+    if(manual&&!drawing&&!slip){
        const locked=crewFind(q,q.focus);
        if(locked)crewFace(a,crewYaw(a,locked),.144);
        else if(c.amount>.09)crewFace(a,c.dir,.157);
