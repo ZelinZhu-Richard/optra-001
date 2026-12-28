@@ -168,9 +168,15 @@ function chartLegend(){
  if(trip.focus==='mark'&&pin){
    heading=pin.title;
    mission='Your pin is '+spotMeters(pin)+' away. The compass will point to it when you resume.';
+   if(freeMora()){
+      mission=moraMarked()?roamGuide(pin)+' The red circle shows Mora’s turn.':
+         'The pin is beyond Mora’s reach. Mark a spot closer to Mount Quire or choose a landing.';
+   }
  }else if(freeMora()){
    const goal=moraPort();
-   heading=goal.title;mission=roamGuide(goal);
+   const aim=freeMoraAim(dest);
+   heading=aim?.q===LAMP?'Summit lamp':aim?.type==='place'?aim.q.title||inkMark(aim.q.x,aim.q.z).title:goal.title;
+   mission=aim?.type==='place'?'Set a pin here to circle this spot, then glide down on your letter.':roamGuide(goal);
  }else if(inMora()){
    heading='Mora, the Long Night';mission=moraGuide();
  }else if(dest?.type==='highpost'){
@@ -200,6 +206,15 @@ function chartLegend(){
  if(!places&&lineAllowed()&&(caravan.call||caravan.duty||caravan.rider)){
    heading=caravan.duty?'Night Shift':'The Lantern Line';
    mission=lineBrief();
+ }
+ if(freeMora()){
+    const to=freeMoraAim(dest);
+    if(to){
+       const r=freeMora(),live=r.leg&&moraOnCourse(r)&&to.type!=='place';
+       const action=live?'Continue flight':to.type==='place'?'Set pin and circle':to.type==='mark'?'Circle your pin':'Fly to this landing';
+       rows+='<button id="moraDirect" data-flight-to="1">'+icon(to.type==='port'?'☾':'×','#af3d28')+
+          '<span>'+action+'</span><b>'+spotMeters(to.q)+' →</b></button>';
+    }
  }
  rows+=solarLegend(icon,pinRow);
  if(pin)rows+=pinRow('mark',icon('×','#ad2719'),'Your pin',spotMeters(pin));

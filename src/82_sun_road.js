@@ -7,8 +7,16 @@ function solarGuide(){
 }
 function solarAtlas(pin,path,current){
  if(freeMora()){
-    const goal=moraPort(),dash=[[P.x,P.z],[goal.x,goal.z]];
-    path(dash,'#f6fff7',8);path(dash,'#22417a',4,[9,5]);
+    const aim=freeMoraAim(mapGoal());
+    if(aim){
+       const dash=[[P.x,P.z],[aim.q.x,aim.q.z]];
+       path(dash,'#f6fff7',8);path(dash,'#22417a',4,[9,5]);
+    }
+    if(aim&&aim.type!=='port'){
+       const m=moraCircle(aim.q),loop=[];
+       for(let i=0;i<=56;i++)loop.push([m.x+moraRadius*Math.cos(i*TAU/56),m.z+moraRadius*Math.sin(i*TAU/56)]);
+       path(loop,'#fff5d9',7);path(loop,'#ab3831',3.7,[8,5]);
+    }
     for(const w of moraPorts())pin(w.id,w,w.icon,w.ink,true);
     return;
  }
@@ -34,8 +42,11 @@ function solarAtlas(pin,path,current){
  }
 }
 function solarLegend(icon,pinRow){
- if(freeMora())return moraPorts().map(w=>pinRow(w.id,icon(w.icon,w.ink),w.title,
-    w===moraPort()?'Destination':spotMeters(w))).join('');
+ if(freeMora()){
+    const aim=freeMoraAim(mapGoal());
+    return moraPorts().map(w=>pinRow(w.id,icon(w.icon,w.ink),w.title,
+       w===aim?.q?'Destination':spotMeters(w))).join('');
+ }
  if(!knowsRoad()||journal.road?.shown===false)return '';
  const a=solarNext()||sunRoses[0];
  const rows=pinRow(a.id,icon(a.icon,a.ink),'The Sun Road',solarPop(journal.road?.mask||0)+' / 7');
@@ -116,3 +127,23 @@ $('duels').addEventListener('click',e=>{
  if(!q)return;
  ledger.shown=true;trip.focus=q.id;saveRun();resume();faceMarker(mapGoal());
 });
+
+// A press on the chart makes a choice. Only the explicit flight row
+// can replace a pin, resume play and ask Mora to follow it.
+function freeMoraAim(dest){
+ if(!freeMora()||moraOutOfReach())return null;
+ const w=moraPort();
+ if(moraMarked())return {q:w,type:'mark'};
+ if(dest&&trip.focus!=='road'&&!moraPorts().includes(dest)&&moraValidPoint(dest))return {q:dest,type:'place'};
+ return {q:w,type:'port'};
+}
+function freeMoraFollow(){
+ const r=freeMora();
+ if(mode!=='pause'||!r)return;
+ const to=freeMoraAim(mapGoal());
+ if(!to)return;
+ if(to.type==='place'&&!editMark(to.q))return;
+ if(to.type==='port')trip.focus=to.q.id;
+ saveRun();resume();
+ if(!r.leg)IN.grab=1;
+}

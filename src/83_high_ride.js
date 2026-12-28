@@ -120,6 +120,7 @@ function nightSound(kind,w,r){
  }
  const line={
     come:'Mora answers. Steer, beat to accelerate or follow your map.',shelter:'Fly under open sky to guide Mora.',
+    watch:'Flying to your pin at '+w.title+'.',circle:'Circling your pin. Steer to take the reins, or open your letter to glide.',
     offer:'Following the map to '+w.title+'.',perch:'Landed at '+w.title+'.',
     lift:'Fly with Mora. Steer left or right. Beat for high stars.',
     upstroke:'Wings up.','star-eye':'Perfect star.','star-leaf':'Star collected.',
@@ -130,11 +131,12 @@ function nightSound(kind,w,r){
  }[kind];
  if(line)setText('solarVoice',line);
  if(kind==='shelter'&&!freeMora())say('Mora needs open sky to take off.',2.13);
- if(isAdventure()&&['come','offer','perch','lift','moor','reply','welcome','stay','star-supper'].includes(kind))saveT=6.11;
+ if(isAdventure()&&['come','offer','watch','circle','perch','lift','moor','reply','welcome','stay','star-supper'].includes(kind))saveT=6.11;
  if(!AC||muted||AC.state!=='running')return;
  if(kind==='come'||kind==='lift'||kind==='upstroke')noise(kind==='upstroke'?.573:1.76,.187,'bandpass',261,1464,.672);
  if(kind==='knock-home'||kind==='welcome')sfx('knock');
  if(kind==='welcome')noise(.769,.149,'bandpass',1404,176,.341);
+ if(kind==='circle')sfx('ringKite',P.x,P.y,P.z,.83);
  if(kind==='star-eye'||kind==='star-leaf')sfx('ringKite',P.x,P.y,P.z,kind==='star-eye'?1.42:1.12);
  if(kind==='reply'||kind==='stay'||kind==='star-supper')sfx('lamp');
  if(kind==='shade-post')noise(.266,.113,'lowpass',1824,132,.337);

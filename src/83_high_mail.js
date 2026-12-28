@@ -118,7 +118,8 @@ $('highFace').onclick=()=>{
 };
 onHigh=(kind,w,g)=>{
  if(mode!=='play')return;
- if(kind==='offer'||kind==='perch'||w===supper||w?.who||kind==='lift'||kind==='moor'||kind==='let-fly')nightSound(kind,w,g);
+ if(kind==='offer'||kind==='watch'||kind==='circle'||kind==='perch'||w===supper||w?.who||kind==='lift'||kind==='moor'||kind==='let-fly')nightSound(kind,w,g);
+ if(kind==='let-fly'&&g?.leg===4&&moraMarked()&&!CALM)faceMarker(trip.pin);
  if(g?.kind===0||kind==='invited')moraSound(kind,w,g);
  if(kind==='task'){
     const a=highTrialTarget(g);

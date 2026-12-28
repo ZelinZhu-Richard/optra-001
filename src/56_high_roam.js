@@ -5,11 +5,16 @@ function roamCopy(v,p,log){
  if(!log.mora?.invited||log.supper?.post!==15||!feet||v.ride||v.game||v.here!==-1||
     p.state!=='air'||p.y<-.42||p.y>moraSky+4||Math.hypot(p.x,p.z)>moraBorder+.003||
     !solarInt(u.tick,0,1e9)||!solarInt(u.beat,-1,u.tick)||!solarWithin(u.turn,-11.93,11.93)||
-    !solarInt(u.leg,0,3)||!solarInt(u.port,-1,5)||!!u.leg!==(u.port!==-1)||
+    !solarInt(u.leg,0,4)||!solarInt(u.port,-1,moraPencil)||!!u.leg!==(u.port!==-1)||
     !solarWithin(u.tilt,-1.574,1.574)||!solarInt(u.warn,0,218)||!solarWithin(u.low,0,1))return {};
  const {tick,beat,turn,leg,port,tilt,warn,low}=u;
- if(leg===3&&horiz(p,moraBerth(moraPorts()[port]))>2.131||leg===2&&p.y<moraSky-5)return {};
- return {high:{...highNew(),feet,roam:{tick,beat,turn,leg,port,tilt,warn,low}}};
+ const roam={tick,beat,turn,leg,port,tilt,warn,low};
+ if(moraWatching(u)){
+    if(leg===3||!moraValidPoint(u.watch)||leg===4&&horiz(p,moraCircle(u.watch))>34.42)return {};
+    roam.watch={x:u.watch.x,z:u.watch.z};
+ }else if(leg===4||u.watch||leg===3&&horiz(p,moraBerth(moraPorts()[port]))>2.131)return {};
+ if(leg===2&&p.y<moraSky-5)return {};
+ return {high:{...highNew(),feet,roam}};
 }
 function restoreRoam(h,s){
  const p=s.P;

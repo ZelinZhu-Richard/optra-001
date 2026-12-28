@@ -19,13 +19,14 @@ function roamGuide(goal){
  const auto=touchUI?(freeMora()?.leg?'Steer':'Guide'):padUI?'Y':'E',glide=touchUI?'Glide':padUI?'B':'Q';
  const steer=touchUI?'Use the stick to bank, climb or dive.':padUI?'Use the left stick to bank, climb or dive.':'Bank with A / D. Climb or dive with W / S.';
  const autoOn=!!freeMora()?.leg;
- const next=autoOn?'Mark another landing to change course. Take the reins':
-    goal?'Guide to '+goal.title.replace(/^The /,'the '):'Guide to a marked sky island or the sundial';
+ const next=autoOn?'Move your pin to change course. Take the reins':
+    goal&&goal===moraMarked()?'Circle your pin':goal?'Guide to '+goal.title.replace(/^The /,'the '):'Guide to a landing or circle a map pin';
  const call=freeMora()?'':'Call her under open sky with '+moraKey()+'. ';
  return call+steer+' '+jump+' gives a burst of speed. '+next+' with '+auto+'. '+glide+' opens your letter.';
 }
 function roamHud(r){
- const w=r.leg?moraPorts()[r.port]:moraPort();
+ const w=r.leg?moraSight(r):moraPort();
+ const pin=r.leg?moraWatching(r):!!moraMarked();
  const length=Math.round(distanceTo(P,moraBerth(w))),height=Math.round(P.y);
  const boost=touchUI?'Beat':padUI?'A':'Space',guide=touchUI?'Guide':padUI?'Y':'E';
  const turn=touchUI?'Stick':padUI?'Left stick':'A / D';
@@ -37,7 +38,7 @@ function roamHud(r){
  show('solarHint',true);show('highExit',true);
  setText('highExit',touchUI?'Glide':(padUI?'B':'Q')+'  ·  Glide');
  setText('solarName',r.leg?w.title:'Mora  ·  Free flight');
- setText('solarTime',r.leg?length+' m  ·  '+['','Climbing','Crossing','Landing'][r.leg]:
+ setText('solarTime',r.leg===4?'Circling  ·  '+height+' m up':r.leg?length+' m  ·  '+['','Climbing','Crossing','Landing'][r.leg]:
     height+' m up  ·  '+Math.round(Math.hypot(P.speed,P.vy))+' m/s');
  $('moraCharge').style.setProperty('--fill',ready*100+'%');
  $('moraCharge').classList.toggle('lit',ready===1);
@@ -47,9 +48,12 @@ function roamHud(r){
     show('pJump',true);setText('pJump','Beat');
  }
  let key=guide,cue='Guide to '+name;
- if(r.leg){if(touchUI)key='Steer';cue='Take the reins';}
+ if(r.leg===4){key=touchUI?'Glide':padUI?'B':'Q';cue='Glide to your pin';}
+ else if(r.leg){if(touchUI)key='Steer';cue='Take the reins';}
  else if(r.warn){key=null;cue='Fly out from under the roof';}
  else if(Math.hypot(P.x,P.z)>199){key=null;cue='Turning back towards land';}
+ else if(moraOutOfReach()){key=null;cue='Pin is beyond the coast';}
+ else if(pin){cue='Circle your pin';}
  else if(r.tick<396){key=turn;cue=touchUI||padUI?'Turn, climb or dive':'Turn  ·  W / S climb or dive';}
  else if(r.tick<782&&r.beat<0){key=boost;cue='Beat for speed';}
  show('solarKey',!!key);

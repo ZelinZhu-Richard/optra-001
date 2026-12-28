@@ -6741,3 +6741,8 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  .touch #hud #callMora{left:max(96px,calc(env(safe-area-inset-left) + 76px));height:59px;width:59px;font-size:12px}
  .moraPilot #solarTime{font-size:.91em}
 }
+
+#legend #moraDirect{color:#fff4ce;background:#193c57;border-radius:.36em;border:1px solid #276379;padding:.53em .8em;margin:3px 0 7px;min-height:44px}
+#legend #moraDirect:hover,#legend #moraDirect:focus-visible{background:#125c69}
+#legend #moraDirect .seal{font:800 17px/1.04 Body,system-ui;color:#fff5d3;border:1px solid #e8b26c}
+#legend #moraDirect b{color:#ffdc8a}

@@ -85,7 +85,7 @@ function faceMarker(direct=null){
  if(turnForTrain())return;
  if(mode==='play'&&inWingRelay()){switchRelayGuide();return;}
  if(mode==='play'&&atHelm()){toggleSwiftPilot();return;}
- const guide=direct===noonDial||direct?.type==='sunrose'||direct?.type==='highpost'?direct:!direct&&knowsRoad()?highBearing():null;
+ const guide=direct===noonDial||(direct&&direct===trip.pin)||direct?.type==='sunrose'||direct?.type==='highpost'?direct:!direct&&knowsRoad()?highBearing():null;
  const q=guide||markerPoint;
  if(!q||mode!=='play'||passage||trip.trial>=0||!guide&&$('marker').hidden||insidePost()||wantsAim())return;
  const d=Math.hypot(P.x-q.x,P.z-q.z);

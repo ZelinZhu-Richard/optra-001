@@ -11,13 +11,28 @@ function roamFrame(r,dt){
  const away=ss(.67,1.31,CAM.idle);
  const land=r.leg===3,up=r.leg===1;
  const height=land?P.y-moraBerth(moraPorts()[r.port]).y:0;
- const target=land?lerp(-.208,-.874,ss(1,26,height)):up?-.38:r.leg===2?-.384:-.219+r.tilt*.36;
+ let target=land?lerp(-.208,-.874,ss(1,26,height)):up?-.38:r.leg===2?-.384:-.219+r.tilt*.36;
  const follow=CALM?12:7.84;
- const wanted=P.yaw+(CALM?0:r.turn*.013+ss(0,1,r.low)*.041);
+ let survey=0;
+ let wanted=P.yaw+(CALM?0:r.turn*.013+ss(0,1,r.low)*.041);
+ if(moraWatching(r)&&r.leg!==1){
+    const pivot=moraCircle(r.watch),d=horiz(P,pivot);
+    const arc=ss(82,31,d);
+    if(CALM){
+       // An anchored horizon leaves the camera in the player's hands.
+       if(r.leg===4)wanted=CAM.yaw;
+    }else{
+       const inward=Math.atan2(P.x-pivot.x,P.z-pivot.z);
+       survey=arc*away;
+       wanted+=angDiff(inward,wanted)*arc*(.336+.183*tall);
+    }
+    const h=quireFloor(r.watch.x,r.watch.z);
+    target=lerp(target,-clamp(Math.atan2(P.y-h,29)+.093,.634,1.23),arc);
+ }
  const step=dt>.23?1:1-Math.exp(-follow*dt);
  CAM.yaw+=angDiff(wanted,CAM.yaw)*step*away;
  CAM.pitch=lerp(CAM.pitch,target,step*away*.637);
- const distance=6.662+wide*(8.962+tall*8.18)+speed*1.28;
+ const distance=6.662+wide*(8.962+tall*8.18)+speed*1.28+survey*(7.238+6.111*tall);
  const yaw=CAM.yaw,pitch=CAM.pitch;
  const forward=distance*Math.cos(pitch);
  const eye={x:P.x+Math.sin(yaw)*forward,z:P.z+Math.cos(yaw)*forward,
@@ -28,8 +43,8 @@ function roamFrame(r,dt){
  CAM.dist=distance*k;
  CAM.tx=P.x;CAM.ty=aim.y;CAM.tz=P.z;
  camera.position.set(lerp(aim.x,eye.x,k),lerp(aim.y,eye.y,k),lerp(aim.z,eye.z,k));
- const lean=away*wide;
- camera.lookAt(P.x-3.394*lean*Math.sin(yaw),aim.y+lean*(.21+Math.sin(pitch)*1.2),P.z-3.394*lean*Math.cos(yaw));
+ const lean=away*wide,side=survey*(4.169-.794*tall)*k;
+ camera.lookAt(P.x-3.394*lean*Math.sin(yaw)+side*Math.cos(yaw),aim.y+lean*(.21+Math.sin(pitch)*1.2),P.z-3.394*lean*Math.cos(yaw)-side*Math.sin(yaw));
  if(!CALM)camera.rotateZ(-r.turn*.0084);
  const fov=59+wide*(7.831+tall*12.672)+(CALM?0:3.893*beat+speed*2.31);
  if(Math.abs(fov-camera.fov)>.01){camera.fov=fov;camera.updateProjectionMatrix();}
@@ -68,6 +83,8 @@ function roamInk(a,r,m){
        for(let i=1;i<=21;i++)lines.line(...flare(i-1),...flare(i),.042*u,.109*u,c.glass,u*.74);
     }
  }
+ const mark=r.leg?moraWatching(r)&&r.watch:moraMarked();
+ if(mark){roamCross(a,mark,r);return;}
  if(!r.leg)return;
  const w=moraBerth(moraPorts()[r.port]),d=horiz(P,w);
  const dim=ss(6.5,22,P.y-w.y)*ss(360,246,d);
@@ -79,4 +96,38 @@ function roamInk(a,r,m){
  }
  lines.line(w.x,w.y+.28,w.z,w.x,w.y+29,w.z,.716,.202,c.honey,dim*.94,.017);
  shine.dot(w.x,w.y+1.963,w.z,11.17,c.honey,dim);
+}
+
+// Carry the red cross from the map onto the roof or water below it.
+// The little air-mail pennant is still visible from the crossing.
+function roamCross(a,q,r){
+ const {lines,shine}=a,c=moraInk;
+ const x=q.x,z=q.z,y=Math.max(quireFloor(x,z),waterAt(x,z))+.63;
+ const t=CALM?0:r.tick/120;
+ const u=ss(32,222,distanceTo(lines.eye,{x,y,z})),k=1+u*1.957;
+ const size=1.672*k,height=(8.19+u*24.3)*ss(0,44,r.tick);
+ const fade=ss(1.1,6.9,distanceTo(lines.eye,{x,y,z}));
+ if(!fade)return;
+ for(const sign of [-1,1]){
+    for(const [w,col,h] of [[.711,c.snow,0],[.383,c.rose,.089]]){
+       lines.line(x-size,y+h,z-size*sign,x+size,y+h,z+size*sign,w*k,w*k,col,.961*fade);
+    }
+ }
+ lines.line(x,y,z,x,y+height,z,.167*k,.124*k,c.honey,fade);
+ shine.dot(x,y+height,z,3.29*k,c.honey,fade*.764);
+ const s=Math.sin(CAM.yaw),b=Math.cos(CAM.yaw);
+ for(let i=0;i<14;i++){
+    const a=i/14,l=(i+1)/14;
+    const point=v=>{
+       const h=Math.sin(t*3.162-v*5.7)*v;
+       const back=Math.sin(t*3.116-v*4.41)*v;
+       return [x+k*(v*3.57*b+back*s),y+height+k*(-.731+h*.458),z+k*(-v*3.57*s+back*b)];
+    };
+    lines.line(...point(a),...point(l),k*1.572*(1-a),k*1.572*(1-l),i<2||i>11?c.snow:c.rose,fade);
+ }
+ for(let j=0;j<4;j++){
+    const b=TAU*j/4+t*.23;
+    const point=i=>[x+4.62*k*Math.sin(b+i/9),y+.095,z+4.62*k*Math.cos(b+i/9)];
+    for(let i=0;i<8;i++)lines.line(...point(i),...point(i+1),.158*k,.15*k,c.light,fade*.94);
+ }
 }

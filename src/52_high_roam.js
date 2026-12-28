@@ -50,13 +50,16 @@ function moraLetGo(r,w){
  onHigh(w?'perch':'let-fly',w||supper,r);
 }
 function moraPort(){
+ const pin=moraMarked();
+ if(pin)return pin;
  const list=moraPorts();
  const pick=list.findIndex(w=>w.id===trip.focus);
  if(pick>=0&&(freeMora()||distanceTo(P,list[pick])>11))return list[pick];
  return distanceTo(P,highPost)<37?noonDial:highPost;
 }
 function moraGuideTo(r,w){
- const index=moraPorts().indexOf(w);
+ const watch=w&&w===moraMarked();
+ const index=watch?moraPencil:moraPorts().indexOf(w);
  if(index<0)return;
  // Only a flight with open sky may climb on the guide. A deck
  // overhead is a real ceiling. Bank out from under it first.
@@ -65,11 +68,12 @@ function moraGuideTo(r,w){
     return;
  }
  r.port=index;r.leg=1;r.warn=0;
- trip.focus=w.id;
- onHigh('offer',w,r);
+ if(watch)r.watch={x:w.x,z:w.z};
+ else{trip.focus=w.id;delete r.watch;}
+ onHigh(watch?'watch':'offer',w,r);
 }
 function moraSteer(r){
- r.leg=0;r.port=-1;r.warn=0;
+ r.leg=0;r.port=-1;r.warn=0;delete r.watch;
 }
 function moraHelm(r,x,y){
  const v=clamp(x,-1,1),h=clamp(y,-1,1);
@@ -96,6 +100,7 @@ function moraHelm(r,x,y){
 // belfries, cross on the wind, then fold the wings on the way down.
 // Steering or a second press always returns the reins.
 function moraRoute(r){
+ if(moraWatching(r))return moraSurvey(r);
  const goal=moraPorts()[r.port];
  const at=moraBerth(goal);
  const dx=at.x-P.x,dz=at.z-P.z,d=Math.hypot(dx,dz),h=P.y-at.y;
@@ -206,12 +211,12 @@ function moraRoam(h){
  if(r.warn>0)r.warn--;
  r.tick++;
  if(r.leg&&(go||steer||lift))moraSteer(r);
- else if(r.leg&&trip.focus!==moraPorts()[r.port].id){
+ else if(r.leg&&!moraOnCourse(r)){
     // Map and journal choices also apply to a crossing in progress.
-    const goal=moraPorts().find(w=>w.id===trip.focus);
+    const goal=moraMarked()||moraPorts().find(w=>w.id===trip.focus);
     moraSteer(r);
     if(goal)moraGuideTo(r,goal);
- }else if(!r.leg&&go)moraGuideTo(r,moraPort());
+ }else if(!r.leg&&go&&!moraOutOfReach())moraGuideTo(r,moraPort());
  if(lift&&(r.beat<0||r.tick-r.beat>=131)){
     r.beat=r.tick;
     onHigh('upstroke',supper,r);
