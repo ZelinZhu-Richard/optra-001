@@ -18,6 +18,7 @@ function stepIslandMatter(inParty){
 function playerAndPostStep(){
   if(airborneShoal){migrationStep(STEP);return;}
   if(IN.fan||trip.firefly)fanStep();
+  if(trip.high||highLand&&groupOn[highLand.group])highMailStep();
   if(trip.road||IN.sunbow||IN.sunTap)solarStep(STEP);
   if(trip.noon)hourRemember(trip.noon);
   if(!onLibrary())stepPlayer(STEP);

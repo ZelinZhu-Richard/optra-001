@@ -6,12 +6,20 @@ function solarGuide(){
 }
 function solarAtlas(pin,path,current){
  if(!knowsRoad()||journal.road?.shown===false)return;
- const route=trip.focus?.startsWith('sun-rose-');
+ const route=trip.focus?.startsWith('sun-rose-')||trip.focus?.startsWith('high-post-')||highRegion();
  if(!solarPractice()&&current!=='places'&&!route)return;
  const points=sunRoses.map(q=>solarPlace(q.i));
  const trail=[noonDial,...points].map(a=>[a.x,a.z]);
  path(trail,'#fff8dcee',8);path(trail,'#be5a20',4,[12,7]);
  const mask=journal.road?.mask||0;
+ if(highOpen()){
+    for(const w of highStops){
+       const a=w.i?highPost:points[6];
+       path([[a.x,a.z],[w.x,w.z]],'#57325f',4,[8,6]);
+       const done=w.i?highMark(w.i):highLog()?.letter;
+       pin(w.id,w,done?'✓':w.icon,w.ink,true);
+    }
+ }
  for(const q of sunRoses){
     const found=mask&1<<q.i;
     pin(q.id,points[q.i],found?'✓':String(q.i+1),found?'#126f64':'#a4481d',true);
@@ -20,7 +28,10 @@ function solarAtlas(pin,path,current){
 function solarLegend(icon,pinRow){
  if(!knowsRoad()||journal.road?.shown===false)return '';
  const a=solarNext()||sunRoses[0];
- return pinRow(a.id,icon(a.icon,a.ink),'The Sun Road',solarPop(journal.road?.mask||0)+' / 7');
+ const rows=pinRow(a.id,icon(a.icon,a.ink),'The Sun Road',solarPop(journal.road?.mask||0)+' / 7');
+ if(!highOpen())return rows;
+ return rows+highStops.map(w=>pinRow(w.id,icon(w.icon,w.ink),w.title,
+    w.i&&highMark(w.i)?'Clue found':w===highFeet()?'Here':spotMeters(w))).join('');
 }
 function solarBookPage(){
  if(!isAdventure()||!knowsRoad())return '';
@@ -33,21 +44,45 @@ function solarBookPage(){
     <h3>The Sun Road</h3>
     <p>${solarGuide()}</p>
     <div id="roseMarks">${stamps}</div>
+    ${highOpen()?highJournal():''}
     <p>${b.time?'One flight in '+solarTime(b.time)+(extra.length?'  ·  '+extra.join('  ·  '):''):'Longest flight  ·  '+b.best+' / 7. Collect in any order or fly from one to seven for a time.'}</p>
     <div class="row"><button data-rose="${p.i}" class="alt">Track ${p.title.replace(/^The /,'the ')}</button>
     <button data-flowers aria-pressed="${shown}">${shown?'Hide flowers':'Show flowers'}</button></div>
     <p>${shown?'Look away from the flowers to fly your own line.':'Free aim. The bow follows your camera. Stand near the sundial to start another climb.'}</p>
  </article>`;
 }
+function highJournal(){
+ const log=highLog();
+ const badge=w=>w.i?(highMark(w.i)?'✓':w.icon):'✉';
+ const places=highStops.map(w=>`<button data-dock="${w.i}" aria-pressed="${trip.focus===w.id}">${badge(w)} ${w.title}</button>`).join('');
+ return `<h3>The lost address</h3><p>${highMission(highPost)}</p>
+    <div class="row" id="highList">${places}</div>
+    ${highFragments.map(([title,line],i)=>highMark(i+1,log)?`<p><b>${title}</b> · ${line}</p>`:'').join('')}`;
+}
+function highMission(w){
+ const log=highLog(),[bow,jump,grab]=solarKeys();
+ if(!log?.letter)return 'A letter for Oriel is waiting at the High Post. Stand on the seal or go to the counter. '+(touchUI?'Tap Read.':'Press '+grab+' to read.');
+ const here=highFeet();
+ const near=w===here&&w.i&&!highMark(w.i);
+ if(near)return w.hint+'. On the centre seal, '+(touchUI?'tap Begin.':'press '+grab+' to begin.');
+ if(here&&distanceTo(P,highDock(w))>solarRange)return 'This kite is out of reach. Travel via the High Post or the Glass Quay.';
+ if(log.marks===7)return 'All three clues are on the letter. Bring it back to Oriel.';
+ return highChapters()+' of 3 clues. Face a winged kite, release '+bow+' and press '+jump+' twice to catch the current.';
+}
 $('duels').addEventListener('click',e=>{
- const action=e.target.closest('button[data-rose],button[data-flowers]');
+ const action=e.target.closest('button[data-rose],button[data-flowers],button[data-dock]');
  if(!action||mode!=='pause'||!isAdventure()||!knowsRoad())return;
  const ledger=journal.road??=solarBook();
  if(action.hasAttribute('data-flowers')){
     ledger.shown=!ledger.shown;
-    if(!ledger.shown&&trip.focus?.startsWith('sun-rose-'))trip.focus=STAT.done?'none':'lamp';
+    if(!ledger.shown&&(trip.focus?.startsWith('sun-rose-')||trip.focus?.startsWith('high-post-')))trip.focus=STAT.done?'none':'lamp';
     saveRun();openDuels();$('duels').querySelector('[data-flowers]').focus({preventScroll:true});
     return;
+ }
+ if(action.hasAttribute('data-dock')&&highOpen()){
+    const w=highStops[Number(action.dataset.dock)];
+    if(!w)return;
+    ledger.shown=true;trip.focus=w.id;saveRun();resume();faceMarker(highBearing()||w);return;
  }
  const q=sunRoses[Number(action.dataset.rose)];
  if(!q)return;

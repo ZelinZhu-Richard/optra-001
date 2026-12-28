@@ -76,7 +76,8 @@ function solarHud(){
  }
  const r=trip.road,book=journal.road,b=solarCurrent(),lesson=solarPractice();
  const focus=trip.focus?.startsWith('sun-rose-')&&journal.road?.shown!==false;
- const visible=!!(lesson||r?.held||r?.ride||r?.prize||r?.queued||r?.arrows.some(a=>!a.used)||focus&&solarSafe()&&distanceTo(P,mapGoal()||noonDial)<=solarRange);
+ const near=highRegion();
+ const visible=!!(lesson||near||r?.held||r?.ride||r?.prize||r?.queued||r?.arrows.some(a=>!a.used)||focus&&solarSafe()&&distanceTo(P,mapGoal()||noonDial)<=solarRange);
  solarButton.hidden=!touchUI||!solarSafe();
  if(solarButton.hidden&&[...solarHeld].some(k=>k.startsWith('touch')))clearSunHands();
  if(!solarButton.hidden){
@@ -106,7 +107,7 @@ function solarHud(){
     setText('solarStory',r.bright===solarAll&&r.feathers===solarAll?'Seven white shots  ·  Seven wingbeats':
        r.bright===solarAll?'Seven white shots':again?'Best  ·  '+solarTime(book.time):'A letter is waiting above the clouds.');
  }
- const keys=solarKeys(),[key,call]=solarRequest(r,book,b,keys);
+ const keys=solarKeys(),[key,call]=highHud(near,win,keys,r,b)||solarRequest(r,book,b,keys);
  show('solarHint',!win&&solarSafe());
  show('solarDraw',!!r?.held);
  $('solarDraw').classList.toggle('white',!!r?.white);

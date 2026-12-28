@@ -168,6 +168,8 @@ function chartLegend(){
  if(trip.focus==='mark'&&pin){
    heading=pin.title;
    mission='Your pin is '+spotMeters(pin)+' away. The compass will point to it when you resume.';
+ }else if(dest?.type==='highpost'){
+   heading=dest.title;mission=highMission(dest);
  }else if(dest?.type==='sunrose'||solarPractice()){
    heading=dest?.type==='sunrose'?dest.title:'The Sun Road';
    mission=solarGuide();

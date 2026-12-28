@@ -52,7 +52,7 @@ function poseLittleLion(r,v){
        .199*Math.cos(t*2.116-u*2.57)-.13*u-.037,0);
  }
  const shadow=r.shade;
- shadow.position.set(v.x,noonCoast(v.x,v.z)+.045,v.z);
+ shadow.position.set(v.x,(v.ground??noonCoast(v.x,v.z))+.045,v.z);
  shadow.scale.setScalar(scale);shadow.material.opacity=.79*(1-air);shadow.visible=air<.965;
 }
 function noonHomePoint(n){
@@ -89,6 +89,7 @@ function littleLion(n){
     v={x,z,y:noonCoast(x,z)+.026,t,yaw:a,phase:t,air:0,run:0,joy:close,
         trill:close*Math.max(0,Math.sin(t*1.135))**13,look:0};
  }
+ if(!n&&highOpen()&&solarGround()&&distanceTo(P,highPost)<81)v=highCounterCat();
  if(!v)return;
  if(!rescuedLion){
     const r=rescuedLion=crewTailor('Oriel in miniature',makeNoonCub,0xffad32);

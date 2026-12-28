@@ -1,0 +1,120 @@
+/* The Lion's address. The letter and its impressions belong to the
+   adventure. Loose practice has its own ledger and never opens a slot. */
+const highLetters=[
+ ['Oriel','“She said I could come home.”'],
+ ['Oriel','“But I’ve stood at that sundial so long, I’ve forgotten the way.”'],
+ ['A letter with no address','The rain has left three marks. A peach stone, a shard of green glass and a tiny bell.'],
+ ['Tuck','“I know those places. Let me take the letter.”']
+];
+const highFragments=[
+ ['Dawn Orchard','A blue door, under a leaning peach tree.'],
+ ['The Glass Quay','In the window, a ship with a bottle-green sail.'],
+ ['The Last Belfry','Three notes and a pause. The sound of someone knocking.']
+];
+const highWelcomeWords=[
+ 'The sorting house','Wake the orchard','Turn the glass','Ring the hour'
+];
+let onHigh=()=>{};
+function highBook(v){
+ const integer=(n,m)=>Number.isSafeInteger(n)&&n>=0&&n<=m?n:0;
+ const seen=integer(v?.seen,15);
+ const letter=!!(seen&1)&&v?.letter===true;
+ const marks=letter?integer(v?.marks,7)&(seen>>1):0;
+ const gold=integer(v?.gold,7)&marks;
+ return {seen,letter,marks,gold};
+}
+const highLog=()=>journal.road?.high;
+const highMark=(k,log=highLog())=>!!(log?.marks&1<<(k-1));
+const highChapters=(log=highLog())=>solarPop(log?.marks||0);
+const highDesk=w=>{
+ const a=highHouses[w.i][0];
+ const d=w.i===0?4.16:w.i===1?2.02:3.162;
+ return {x:w.x+a.x+Math.sin(a.yaw)*d,y:w.y,z:w.z+a.z+Math.cos(a.yaw)*d};
+};
+const highNext=(from=highFeet(),log=highLog())=>{
+ if(!highOpen())return null;
+ const q=highStops.find(w=>w.id===trip.focus);
+ const seek=q&&q!==from?q:log?.letter?highStops.find(w=>w.i&&!highMark(w.i,log))||highPost:highPost;
+ if(seek===from)return null;
+ return distanceTo(P,highDock(seek))>solarRange&&from?highPost:seek;
+};
+function highAssign(w,log=highLog()){
+ const next=log?.letter&&highStops.find(k=>k.i&&!highMark(k.i,log))||highPost;
+ if(w!==next&&distanceTo(w,highDock(next))>solarRange)trip.focus=highPost.id;
+ else trip.focus=next.id;
+}
+function highClear(){
+ trip.high=null;
+}
+function highNew(){
+ return {here:-1,reading:-1,age:0,notice:0,game:null};
+}
+function highRead(h=trip.high){
+ if(!h||h.reading<0)return null;
+ return highLetters[h.reading]||highFragments[h.reading-highLetters.length]||null;
+}
+function highOnDeck(w,h=trip.high){
+ return !!w&&h&&w.i===h.here&&!h.game&&solarSafe()&&
+    (horiz(P,w)<3.172||horiz(P,highDesk(w))<3.15);
+}
+function highChoice(w=highFeet(),h=trip.high){
+ if(!highOnDeck(w,h))return '';
+ if(highRead())return h.reading===highLetters.length-1?'Take':'Next';
+ const log=highLog();
+ if(!log)return '';
+ if(!w.i){
+    if(!log.letter)return 'Read';
+    if(log.marks===7)return 'Return';
+    return horiz(P,w)<3.172?'':'Read';
+ }
+ if(!log.letter)return '';
+ return highMark(w.i)?'Again':'Begin';
+}
+function highSeal(h,w,star=false){
+ const log=highLog();
+ if(!w?.i||!log?.letter||!(log.seen&1<<w.i))return;
+ log.marks|=1<<(w.i-1);
+ if(star)log.gold|=1<<(w.i-1);
+ h.game=null;h.reading=highLetters.length+w.i-1;h.notice=0;h.age=0;
+ highAssign(w,log);onHigh('seal',w);
+}
+function highTurn(w,h){
+ const log=highLog();
+ if(highRead(h)){
+    if(h.reading+1<highLetters.length){
+       h.reading++;
+    }else{
+       if(!log.letter){
+          log.letter=true;highAssign(w,log);onHigh('letter',w);
+       }
+       h.reading=-1;
+    }
+    h.age=0;onHigh('paper',w);
+    return;
+ }
+ if(!w.i){
+    h.reading=0;h.age=0;onHigh('paper',w);
+    return;
+ }
+}
+function highMailStep(){
+ if(!highOpen()||!solarGround()||P.fade>0){highClear();return;}
+ const w=highFeet(),h=trip.high;
+ if(!w&&!h)return;
+ if(!w){highClear();return;}
+ const u=h||(trip.high=highNew());
+ u.age++;
+ if(u.notice>0)u.notice--;
+ if(u.here!==w.i){
+    const log=journal.road.high??=highBook();
+    log.seen|=1<<w.i;
+    u.here=w.i;u.age=0;u.notice=285;
+    u.reading=-1;
+    if(w.id===trip.focus||solarPractice()&&!trip.focus?.startsWith('high-post-'))highAssign(w,log);
+    onHigh('step',w);
+ }
+ if(!highOnDeck(w,u)){u.reading=-1;return;}
+ if(IN.grab&&!IN.jump&&highChoice(w,u)){
+    IN.grab=0;highTurn(w,u);
+ }
+}

@@ -6522,3 +6522,27 @@ button.noonStamp small{color:#ffcd77}
 #solarLeaf #roseMarks button:focus-visible{outline:3px solid #9d3616;outline-offset:2px}
 #solarLeaf .row{flex-wrap:wrap;gap:8px}
 #solarLeaf .row button{padding:.54em .85em;font-size:.92em}
+
+/* A letter at the High Post uses the same reading scale as the ending. */
+#highMarks{display:flex;gap:.27em;color:#ffe299}
+#highMarks i{font-style:normal;display:grid;place-items:center;font-size:1.13em;width:1.51em;height:1.51em;border:1.5px solid #fff8de88;background:#112938b5;clip-path:polygon(0 8%,12% 0,92% 0,100% 15%,100% 92%,87% 100%,6% 100%,0 84%)}
+#highMarks i.found{color:#783624;background:#ffde87}
+#highMarks i.now{border-color:white;box-shadow:inset 0 0 0 1px #c7fff6}
+#highFace{position:absolute;top:max(calc(2.84vh + 3.78em),calc(env(safe-area-inset-top) + 3.78em));left:max(2.8vw,env(safe-area-inset-left));pointer-events:auto;display:flex;align-items:center;gap:.53em;line-height:1.2;color:#fff8e9;background:#122d45d1;font:600 .92em Body,sans-serif;letter-spacing:0;text-transform:none;min-height:2.52em;min-width:0;padding:.27em .79em .28em .467em;border:1px solid #fff6c069;border-radius:3em;box-shadow:0 2px 7px #14152a33}
+#highFace:hover,#highFace:focus-visible{background:#863f2b;outline:2px solid #ffdf84}
+#highFace svg{width:1.56em;height:1.56em;fill:#ffdc78;stroke:#fff1b4;stroke-width:1.4}
+#hud #highFace kbd{color:#ffd994;background:none;border-radius:0;box-shadow:none;font:700 .9em Body,sans-serif;border-left:1px solid #fff6c088;padding-left:.58em}
+#airNote{position:absolute;bottom:max(20vh,124px);left:50%;transform:translateX(-50%);display:grid;gap:.36em;justify-items:center;text-align:center;width:min(35em,83vw);isolation:isolate;padding:.88em 2.3em 1em;text-shadow:none;filter:drop-shadow(0 5px 10px #191c3442)}
+#airNote:before{content:'';position:absolute;inset:0;z-index:-1;border-block:.26em double #b67f3996;background:linear-gradient(45deg,#d0973e38,transparent 28%,#fffef481 81%,#d3a5451c),#ffefce;clip-path:polygon(0 11%,.7% 8%,.5% 0,99.3% 0,100% 15%,99.6% 53%,100% 91%,98.7% 100%,1% 100%,0 88%,.5% 54%)}
+#airHand{font:800 .84em/1.21 Body,sans-serif;color:#97482f;text-transform:uppercase;letter-spacing:.16em}
+#addressText{font:italic 600 1.51em/1.16 Book,Georgia,serif;letter-spacing:.003em;color:#252441;margin:0;text-wrap:balance}
+@media(max-height:560px){
+ #highFace{min-height:39px}
+ #airNote{bottom:max(22vh,84px);width:56vw;padding:.55em 1em .68em;gap:.27em}
+ #airHand{font-size:.88em}
+ #addressText{font-size:1.29em}
+}
+@media(max-width:550px) and (orientation:portrait){
+ #airNote{top:26%;bottom:auto;width:89vw;padding:1.04em}
+ #highFace{min-height:40px}
+}

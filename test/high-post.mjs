@@ -92,3 +92,37 @@ test('opposite harbours are reached through a neighbour and never with a ghost a
  toIsland(w,3,{draw:65});
  assert.equal(w.highFeet(),far);
 });
+
+test('a letter may be taken from the landing seal, tracked, saved and reread only in this edition',()=>{
+ tryRoad(w);
+ toIsland(w,0,{fromGate:true});step(88);
+ assert.equal(w.highChoice(),'Read');assert.equal(w.highLog().seen,1);
+ for(const page of w.highLetters){
+    IN.grab=1;step(44);assert.deepEqual(w.highRead(),page);
+    assert.ok(!w.highLog().letter);
+ }
+ IN.grab=1;step(22);
+ assert.ok(w.highLog().letter);assert.ok(!w.highRead());
+ assert.equal(w.highNext(),w.highStops[1]);
+ assert.equal(w.mapGoal(),w.highStops[1]);
+ const taken=w.unpackJourney(w.packJourney(w.snapshot()));
+ assert.ok(taken.book.road.high.letter);
+ w.visitRoad();step(6);
+ assert.ok(!w.highLog()&&!trip.high);
+ assert.ok(w.loadRecord(taken));step(45);
+ assert.equal(w.highNext(),w.highStops[1]);
+ toIsland(w,1);
+ step(12);
+ assert.equal(w.highChoice(),'Begin');
+ assert.equal(w.highLog().seen,3);
+ assert.ok(w.highLog().letter);
+});
+test('an address cannot contain unread impressions or a seal before it has been posted',()=>{
+ for(const [seen,letter,marks] of [[15,false,0],[7,true,3],[5,true,2],[14,true,0],[16,true,0],[0,true,0]]){
+    const stamp=w.highBook({seen,letter,marks:7,gold:7});
+    assert.equal(stamp.marks,marks);
+    assert.equal(stamp.gold,marks);
+ }
+ const v=w.solarBook({mask:31,high:{seen:15,letter:true,marks:7}});
+ assert.equal(v.high,undefined);
+});

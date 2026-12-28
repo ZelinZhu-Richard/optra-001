@@ -102,3 +102,35 @@ function drawHighLand(a,target){
     }
  }
 }
+
+function highCounterCat(){
+ const h=highHouses[0][0],s=Math.sin(h.yaw),c=Math.cos(h.yaw);
+ const x=highPost.x+h.x+2.426*s,z=highPost.z+h.z+2.426*c;
+ const ground=highPost.y+1.241,a=trip.high?.reading;
+ const t=CALM?0:clock;
+ const yaw=h.yaw+clamp(angDiff(Math.atan2(P.x-x,P.z-z),h.yaw),-.691,.691);
+ return {x,z,ground,y:ground+.027,t,phase:t,yaw,air:0,run:0,scale:1.166,
+    joy:a===0?.91:a===1?0:.161,trill:CALM?0:ss(11,5,horiz(P,{x,z}))*Math.max(0,Math.sin(t*1.143))**13,
+    crouch:a===1?.59:0,look:a===2?.437:.061};
+}
+function highFrame(dt){
+ const h=trip.high;
+ const close=mode==='play'&&h?.here===0&&highRead(h)&&!CALM&&CAM.idle>.368&&!CAM.bearing;
+ if(!close&&!CAM.postShot)return;
+ const shot=CAM.postShot??={k:0,camera:new THREE.Vector3(),target:new THREE.Vector3()};
+ if(close){
+    const cat=highCounterCat(),a=highHouses[0][0].yaw,t=h.reading;
+    const s=Math.sin(a),c=Math.cos(a),d=(t===2?4.673:3.602)/Math.min(1,camera.aspect/.872);
+    const shift=t===2?1.837:-.829;
+    const look=t===2?.912:0;
+    const q=shot.k>.018?1-Math.exp(-dt*3.41):1;
+    shot.camera.lerp(new THREE.Vector3(cat.x+s*d+shift*c,cat.y+(t===2?1.877:.969),cat.z+c*d-shift*s),q);
+    shot.target.lerp(new THREE.Vector3(cat.x+look*c,cat.y+.687,cat.z-look*s),q);
+ }
+ shot.k=damp(shot.k,close?1:0,5.792,dt);
+ if(!close&&(shot.k<.007||mode!=='play'||CALM||!highOpen())){CAM.postShot=null;return;}
+ const k=ss(0,1,shot.k),position=camera.position;
+ const at=camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(Math.max(CAM.dist,2)).add(position);
+ at.lerp(shot.target,k);position.lerp(shot.camera,k);
+ camera.lookAt(at);
+}

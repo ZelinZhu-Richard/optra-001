@@ -41,7 +41,8 @@ function solarBook(b){
  const best=Math.min(solarPop(mask),whole(b?.best,7));
  const time=best===7&&Number.isSafeInteger(b?.time)&&b.time>=520?whole(b.time,86400*120):0;
  return {mask,best,arrows:whole(b?.arrows,999999),beats:whole(b?.beats,999999),shown:b?.shown!==false,time,
-    bright:!!time&&b?.bright===true,feathers:!!time&&b?.feathers===true};
+    bright:!!time&&b?.bright===true,feathers:!!time&&b?.feathers===true,
+    ...(mask===solarAll&&b?.high?{high:highBook(b.high)}:{})};
 }
 function solarClear(){
  const r=trip.road;
