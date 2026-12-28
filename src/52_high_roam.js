@@ -4,6 +4,10 @@
 const freeMora=()=>trip.high?.roam;
 const moraMounted=()=>freeMora()||nightFlying();
 const moraEarned=()=>supperOpen()&&highLog()?.supper?.post===15;
+// Dive into a beat, then pull up into the slipstream. The pearl on the
+// latest stroke also controls the twin ribbons at the wing tips.
+const moraPlunge=r=>!!nacreLog()?.wins&&!r.leg&&r.tick>=137&&r.low<.72&&P.vy< -7.38;
+const moraPearl=r=>r.pearl?ss(0,43,r.tick-r.beat)*ss(238,109,r.tick-r.beat):0;
 const moraPorts=()=>[...highStops,supper,noonDial];
 // The astrolabe hangs across the centre of its dial. Set down on
 // the approach from the red flags, facing the front of the clock.
@@ -37,6 +41,7 @@ function moraLaunch(){
  return true;
 }
 function moraLetGo(r,w){
+ if(r.nacre)solarCancel();
  const glide=!w&&P.stam>0&&!P.tired;
  highClear();
  IN.jump=IN.grab=IN.drop=0;
@@ -67,13 +72,15 @@ function moraGuideTo(r,w){
     r.warn=218;onHigh('shelter',supper,r);
     return;
  }
+ delete r.pearl;
  r.port=index;r.leg=1;r.warn=0;
  if(watch)r.watch={x:w.x,z:w.z};
  else{trip.focus=w.id;delete r.watch;}
  onHigh(watch?'watch':'offer',w,r);
 }
 function moraSteer(r){
- r.leg=0;r.port=-1;r.warn=0;delete r.watch;
+ if(r.nacre)solarCancel();
+ r.leg=0;r.port=-1;r.warn=0;delete r.watch;delete r.nacre;
 }
 function moraHelm(r,x,y){
  const v=clamp(x,-1,1),h=clamp(y,-1,1);
@@ -87,12 +94,13 @@ function moraHelm(r,x,y){
  const begin=ss(24,183,r.tick);
  const dive=ss(-.06,-1,h);
  const speed=15.617+burst*8.713+5.37*up+12.06*dive+5.612*(IN.sprint?1:0);
- const pace=begin*speed*(1-.28*edge);
+ const pearl=moraPearl(r);
+ const pace=begin*(speed+pearl*14.481)*(1-.28*edge);
  const dx=-Math.sin(P.yaw),dz=-Math.cos(P.yaw);
  const wind=airAt(P.x,P.y+.91,P.z,P.air);
  const wx=clamp(wind.x,-21,21)*.213*begin,wz=clamp(wind.z,-21,21)*.213*begin;
  const climb=(h*(h>0?16.854:21.314)-.671+up*7.101)*begin;
- const lift=lerp(15.11,climb,begin)+clamp(wind.y,-7,16)*.513*begin;
+ const lift=lerp(15.11,climb+pearl*9.724,begin)+clamp(wind.y,-7,16)*.513*begin;
  return {vx:dx*pace+wx,vz:dz*pace+wz,vy:lift};
 }
 
@@ -213,11 +221,17 @@ function moraGlide(r,target){
 function moraRoam(h){
  const r=h.roam;
  const steer=Math.hypot(IN.x,IN.y)>.27,go=!!IN.grab,lift=!!IN.jump,leave=!!IN.drop;
+ const draw=!!(IN.sunbow||IN.sunTap);
  IN.jump=IN.grab=IN.drop=IN.use=IN.cast=IN.roll=IN.fan=IN.slash=IN.wing=IN.gust=IN.sunTap=0;
  if(P.fade||!supperOpen()||P.state!=='air'){highClear();return;}
  if(leave){moraLetGo(r);return;}
  if(r.warn>0)r.warn--;
  r.tick++;
+ if(r.pearl&&r.tick-r.beat>=238)delete r.pearl;
+ if(r.nacre&&nacreOpen()&&moraOnCourse(r)){
+    nacreStep(r,r.nacre,go,lift,draw);
+    return;
+ }
  if(r.leg&&(go||steer||lift))moraSteer(r);
  else if(r.leg&&!moraOnCourse(r)){
     // Map and journal choices also apply to a crossing in progress.
@@ -227,7 +241,8 @@ function moraRoam(h){
  }else if(!r.leg&&go&&!moraOutOfReach())moraGuideTo(r,moraPort());
  if(lift&&(r.beat<0||r.tick-r.beat>=131)){
     r.beat=r.tick;
-    onHigh('upstroke',supper,r);
+    if(moraPlunge(r)){r.pearl=true;onHigh('pearl',nacreSite,r);}
+    else{delete r.pearl;onHigh('upstroke',supper,r);}
  }
  const v=r.leg?moraRoute(r):moraHelm(r,IN.x,IN.y);
  if(v)moraGlide(r,v);

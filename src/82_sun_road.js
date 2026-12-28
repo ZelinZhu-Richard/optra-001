@@ -6,6 +6,7 @@ function solarGuide(){
  return 'Face a flower. Hold '+bow+' and release on white. Press '+jump+' twice to glide. Draw before the centre to fly through, or '+rest+' to rest on the flower. Press '+beat+' once per current for a wingbeat.';
 }
 function solarAtlas(pin,path,current){
+ if(moraEarned())pin(nacreSite.id,nacreSite,nacreSite.icon,nacreSite.ink);
  if(freeMora()){
     const aim=freeMoraAim(mapGoal());
     if(aim){
@@ -42,18 +43,20 @@ function solarAtlas(pin,path,current){
  }
 }
 function solarLegend(icon,pinRow){
+ const rescue=moraEarned()?pinRow(nacreSite.id,icon(nacreSite.icon,nacreSite.ink),'Nacre',
+    nacreLog()?.cuts?nacreLog().cuts+' / 3 cut':nacreLog()?.wins?'Rescued':'Distress call'):'';
  if(freeMora()){
     const aim=freeMoraAim(mapGoal());
-    return moraPorts().map(w=>pinRow(w.id,icon(w.icon,w.ink),w.title,
+    return rescue+moraPorts().map(w=>pinRow(w.id,icon(w.icon,w.ink),w.title,
        w===aim?.q?'Destination':spotMeters(w))).join('');
  }
- if(!knowsRoad()||journal.road?.shown===false)return '';
+ if(!knowsRoad()||journal.road?.shown===false)return rescue;
  const a=solarNext()||sunRoses[0];
  const rows=pinRow(a.id,icon(a.icon,a.ink),'The Sun Road',solarPop(journal.road?.mask||0)+' / 7');
  if(!highOpen())return rows;
  const house=supperOpen()?pinRow(supper.id,icon(supper.icon,supper.ink),supper.title,
     highFeet()===supper?'Here':solarPop(supperBook().stars)+' / 7 stars'):'';
- return rows+house+highStops.map(w=>pinRow(w.id,icon(w.icon,w.ink),w.title,
+ return rescue+rows+house+highStops.map(w=>pinRow(w.id,icon(w.icon,w.ink),w.title,
     w.i&&highMark(w.i)?'Clue found':w===highFeet()?'Here':spotMeters(w))).join('');
 }
 function solarBookPage(){
@@ -117,10 +120,10 @@ $('duels').addEventListener('click',e=>{
  }
  if(action.hasAttribute('data-dock')&&highOpen()){
     const index=Number(action.dataset.dock);
-    const w=index===4&&supperOpen()?supper:highStops[index];
+    const w=action.dataset.dock==='nacre'&&moraEarned()?nacreSite:index===4&&supperOpen()?supper:highStops[index];
     if(!w)return;
     ledger.shown=true;trip.focus=w.id;saveRun();resume();
-    if(!moraMounted()&&!supperSitting())faceMarker(highBearing()||w);
+    if(!moraMounted()&&!supperSitting())faceMarker(w===nacreSite?w:highBearing()||w);
     return;
  }
  const q=sunRoses[Number(action.dataset.rose)];
@@ -133,6 +136,7 @@ $('duels').addEventListener('click',e=>{
 function freeMoraAim(dest){
  if(!freeMora()||moraOutOfReach())return null;
  const w=moraPort();
+ if(nacreOpen())return {q:w,type:'nacre'};
  if(moraMarked())return {q:w,type:'mark'};
  if(dest&&trip.focus!=='road'&&!moraPorts().includes(dest)&&moraValidPoint(dest))return {q:dest,type:'place'};
  return {q:w,type:'port'};

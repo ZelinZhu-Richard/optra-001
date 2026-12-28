@@ -12,7 +12,7 @@ function nightPose(w,r){
  w.tx=-.124*fly;w.hx=.317*fly;w.hy=-.3*lean;
  w.aLz=-.69-.68*u;w.aRz=.681+.713*u;
  w.aLx=w.aRx=.881-.471*u;w.eL=w.eR=.47;
- const pull=nightNock(r);
+ const pull=nightNock(r.nacre||r);
  if(pull)noonBowPose(w,pull);
 }
 function nightCat(r){

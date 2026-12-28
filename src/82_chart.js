@@ -172,6 +172,9 @@ function chartLegend(){
       mission=moraMarked()?roamGuide(pin)+' The red circle shows Mora’s turn.':
          'The pin is beyond Mora’s reach. Mark a spot closer to Mount Quire or choose a landing.';
    }
+ }else if(nacreOpen()){
+   heading=nacreLog()?.wins?'Nacre and the Dredge':'A bell above Windrow Shore';
+   mission=nacreGuide();
  }else if(freeMora()){
    const goal=moraPort();
    const aim=freeMoraAim(dest);
@@ -211,8 +214,8 @@ function chartLegend(){
     const to=freeMoraAim(dest);
     if(to){
        const r=freeMora(),live=r.leg&&moraOnCourse(r)&&to.type!=='place';
-       const action=live?'Continue flight':to.type==='place'?'Set pin and circle':to.type==='mark'?'Circle your pin':'Fly to this landing';
-       rows+='<button id="moraDirect" data-flight-to="1">'+icon(to.type==='port'?'☾':'×','#af3d28')+
+       const action=live?nacreFight()?'Continue rescue':'Continue flight':to.type==='nacre'?nacreInvite():to.type==='place'?'Set pin and circle':to.type==='mark'?'Circle your pin':'Fly to this landing';
+       rows+='<button id="moraDirect" data-flight-to="1">'+icon(to.type==='port'?'☾':to.type==='nacre'?nacreSite.icon:'×','#af3d28')+
           '<span>'+action+'</span><b>'+spotMeters(to.q)+' →</b></button>';
     }
  }

@@ -28,6 +28,7 @@ const pageAddress=(id=trip.focus)=>{
 function mapGoal(id=trip.focus){
  if(id==='red-page'||id==='blue-page')return pageAddress(id);
  if(id==='mark')return trip.pin;
+ if(id===nacreSite.id&&moraEarned())return nacreSite;
  if(tideOpen()&&pilotStop(id))return pilotStop(id);
  if(id==='lamp')return LAMP;
  if(id===supper.id&&supperOpen())return supper;

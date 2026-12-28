@@ -47,7 +47,7 @@ function nightHud(r){
  if(gift){
     setText('solarLaurel','Four replies delivered');
     setText('solarBest','Mora’s pin');
-    setText('solarStory','After landing, '+(touchUI?'tap ':'press ')+moraKey()+' to fly freely over Quire.');
+    setText('solarStory','After landing, '+(touchUI?'tap ':'press ')+moraKey()+'. Find Nacre on the map.');
  }
  const star=nightNext(r);
  for(const [i,e] of Array.from(solarTally.children).entries()){
@@ -115,7 +115,7 @@ function supperCue(h,keys,act){
 function nightSound(kind,w,r){
  if(kind==='pin'){
     nightPin.set(r,r.tick);
-    setText('solarVoice','Four replies delivered. After landing, call Mora with '+moraKey()+' to fly freely over Quire.');
+    setText('solarVoice','Four replies delivered. After landing, call Mora with '+moraKey()+'. Fly freely or answer Nacre’s bell on the map.');
     return;
  }
  const line={

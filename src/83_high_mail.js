@@ -2,6 +2,7 @@
    steer the entire route with the same button, one flower at a time. */
 function highBearing(){
  if(!solarGround()||moraMounted()||trip.high?.here===4&&inSupper())return null;
+ if(nacreOpen()&&canCallMora())return nacreSite;
  if(supperOpen()){
     const w=highFeet();
     if(w===supper||w===highPost&&!highRead()&&(!trip.focus||[highPost.id,supper.id].includes(trip.focus))){
@@ -36,6 +37,7 @@ function highCue(w,keys,r,b){
  const log=highLog(),h=trip.high,act=highChoice(w,h);
  const [bow,jump]=keys,use=touchUI?act:keys[2];
  if(r?.held||r?.queued)return null;
+ if(nacreOpen()&&canCallMora())return [moraKey(),'Call Mora to the bell'];
  if(w===supper)return supperCue(h,keys,act);
  if(act==='Ride')return [use,'Fly home with Mora'];
  if(r?.ride&&highStop(b?.target))return [null,'Bound for '+highStop(b.target).title.replace(/^The /,'the ')];
@@ -118,8 +120,9 @@ $('highFace').onclick=()=>{
 };
 onHigh=(kind,w,g)=>{
  if(mode!=='play')return;
+ if(w===nacreSite)return nacreSound(kind,g);
  if(kind==='offer'||kind==='watch'||kind==='circle'||kind==='perch'||w===supper||w?.who||kind==='lift'||kind==='moor'||kind==='let-fly')nightSound(kind,w,g);
- if(kind==='let-fly'&&g?.leg===4&&moraMarked()&&!CALM)faceMarker(trip.pin);
+ if(kind==='let-fly'&&g?.leg===4&&moraMarked()&&!CALM)faceMarker(moraMarked());
  if(g?.kind===0||kind==='invited')moraSound(kind,w,g);
  if(kind==='task'){
     const a=highTrialTarget(g);

@@ -29,6 +29,12 @@ function makeMinuteHand(){
  return {root,trail:ribbonTrail(scene,24,c.gold),mesh};
 }
 function minuteGrip(){
+ const air=nacreFight();
+ if(air&&(air.guard||air.state==='back'&&air.age<49)){
+    const u=air.guard?.816+.184*air.guard/nacreMoves.hook.window:.816*(1-air.age/49);
+    const weight=ss(0,.21,u)*ss(1,.883,u);
+    return {u,weight,angle:1.714-3.352*ss(.15,.781,u),high:true,air:true};
+ }
  const g=trip.high?.game;
  if(!g||g.kind!==3&&g.kind!==0||P.carry||P.state==='glide')return null;
  if(g.kind===0&&(!['battle','open'].includes(g.state)||trip.road&&(trip.road.held||trip.road.kick>0)))return null;
@@ -56,7 +62,7 @@ function drawMinuteHand(){
  gear.root.visible=true;
  const k=a.weight;
  inHand(gear,TK,lerp(.766,a.angle,k),lerp(-.36,.512-a.u*.74,k),.184+k*.57);
- gear.root.scale.setScalar(.739+k*.69);
+ gear.root.scale.setScalar(a.air?1.16+k*1.079:.739+k*.69);
  gear.trail.sample(gear.root,clock,!CALM&&a.u>.039&&a.u<.62,0x9fffe3);
 }
 function highChimeAngle(w,j,g,t){

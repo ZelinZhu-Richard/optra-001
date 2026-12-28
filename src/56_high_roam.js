@@ -9,11 +9,17 @@ function roamCopy(v,p,log){
     !solarWithin(u.tilt,-1.574,1.574)||!solarInt(u.warn,0,218)||!solarWithin(u.low,0,1))return {};
  const {tick,beat,turn,leg,port,tilt,warn,low}=u;
  const roam={tick,beat,turn,leg,port,tilt,warn,low};
+ if(u.pearl===true&&log.nacre?.wins&&beat>=137&&tick-beat<238&&!leg)roam.pearl=true;
  if(moraWatching(u)){
     if(leg===3||!moraValidPoint(u.watch)||leg===4&&horiz(p,moraCircle(u.watch))>34.42)return {};
     roam.watch={x:u.watch.x,z:u.watch.z};
  }else if(leg===4||u.watch||leg===3&&horiz(p,moraBerth(moraPorts()[port]))>2.131)return {};
  if(leg===2&&p.y<moraSky-5)return {};
+ if(u.nacre){
+    if(leg!==4||roam.watch.x!==nacreSite.x||roam.watch.z!==nacreSite.z)return {};
+    roam.nacre=nacreCopy(u.nacre,p,log.nacre);
+    if(!roam.nacre)return {};
+ }
  return {high:{...highNew(),feet,roam}};
 }
 function restoreRoam(h,s){

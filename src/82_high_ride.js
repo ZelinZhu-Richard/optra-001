@@ -58,7 +58,7 @@ function supperJournal(log){
     ${b.flights?`<p>${b.flights} ${b.flights===1?'flight':'flights'} · Best crossing ${b.best} / 7</p>`:''}
     ${b.flights&&starNames.length?`<p><b>Missing stars</b> · ${starNames.join(', ')}</p>`:''}
     ${b.home&&!b.secret?`<p>The back of the letter needs three gold seals and seven stars. You have ${solarPop(log.gold)} seals and ${stars} stars.</p>`:''}
-    ${b.post===15?`<p><b>Mora’s gift</b> · ${roamGuide()}</p>`:''}
+    ${b.post===15?`<p><b>Mora’s gift</b> · ${roamGuide()}</p>${nacreJournal()}`:''}
     ${sent?`<ol>${papers}</ol>`:''}
  </div>`;
 }

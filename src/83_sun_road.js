@@ -35,7 +35,7 @@ $('sunRoadDoor').onclick=()=>startRoad();
 
 const solarHeld=new Set();
 function holdSun(key){
- if(mode!=='play'||!solarGround()||!solarSafe()||freeMora()||supperSitting())return;
+ if(mode!=='play'||!solarGround()||!solarSafe()||freeMora()&&!nacreFight()||supperSitting())return;
  if(!solarHeld.size)IN.sunTap=1;
  solarHeld.add(key);IN.sunbow=1;
 }
@@ -69,9 +69,9 @@ function hideSolarHud(){
 }
 function clearSolarOverlay(){
  show('sunHud',false);
- document.body.classList.remove('sunFlying','sunLesson','highTask','inQuay','inTower','inMora','moraFilm','onMora','moraPilot','atSupper','starDinner','supperStory');
+ document.body.classList.remove('sunFlying','sunLesson','highTask','inQuay','inTower','inMora','inNacre','moraFilm','onMora','moraPilot','atSupper','starDinner','supperStory');
 }
-const solarKeys=()=>padUI?[solarPractice()||inMora()||nightFlying()||trip.high?.game?.kind===1?'RB':'RT + RB','A','Y']:touchUI?['Bow','Jump','Beat']:['U','Space','E'];
+const solarKeys=()=>padUI?[solarPractice()||inMora()||nightFlying()||nacreFight()||trip.high?.game?.kind===1?'RB':'RT + RB','A','Y']:touchUI?['Bow','Jump','Beat']:['U','Space','E'];
 const solarTime=t=>t?(t/120).toFixed(2)+' s':'';
 function solarRequest(r,book,b,keys){
  const [bow,jump]=keys,a=r?.arrows.at(-1);
@@ -100,6 +100,7 @@ function solarRequest(r,book,b,keys){
  return [bow,'Aim for a flower'];
 }
 function solarHud(){
+ document.body.classList.toggle('inNacre',mode==='play'&&!!nacreFight());
  const free=mode==='play'&&solarGround()&&!islandCompany;
  if(!free){
     if(solarHeld.size)clearSunHands();

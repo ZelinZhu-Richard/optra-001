@@ -5,6 +5,7 @@ function roamSize(r){
  return 1-.431*r.low;
 }
 function roamFrame(r,dt){
+ if(r.nacre)return nacreFrame(r,r.nacre);
  CAM.bearing=null;CAM.idle+=dt;
  const tall=ss(1.41,.498,camera.aspect),beat=nightLift(r);
  const open=ss(0,182,r.tick),wide=roamSize(r)*open,speed=ss(12,37,P.speed);
@@ -54,14 +55,15 @@ function roamFrame(r,dt){
 // two waves outwards in the plane of the wings.
 function roamInk(a,r,m){
  const {lines,shine}=a,c=moraInk;
- const speed=ss(7,33,P.speed);
+ const speed=ss(7,33,P.speed),pearl=moraPearl(r);
  const lift=nightLift(r),wave=r.beat<0?1:sat((r.tick-r.beat)/103);
  const u=moraFlourish(wave)*ss(0,111,r.tick);
  const s=Math.sin(P.yaw),k=Math.cos(P.yaw),age=r.tick/120;
  if(!CALM&&m.actor.visible){
     for(const wing of m.wings)if(wing.fore){
        const tip=wing.bones[2].localToWorld(new THREE.Vector3(wing.d*4.116,2.263,-.59));
-       const col=lift>.23?c.glass:c.honey;
+       const col=pearl>.07||lift>.23?c.glass:c.honey;
+       if(pearl>.003)nacreWake(lines,shine,tip,r,pearl,wing.d);
        shine.dot(tip.x,tip.y,tip.z,3.179+lift*2.317,col,(.364+lift*.49)*speed);
        let prev;
        for(let i=0;i<23;i++){
@@ -83,6 +85,7 @@ function roamInk(a,r,m){
        for(let i=1;i<=21;i++)lines.line(...flare(i-1),...flare(i),.042*u,.109*u,c.glass,u*.74);
     }
  }
+ if(r.nacre||nacreOpen())return;
  const mark=r.leg?moraWatching(r)&&r.watch:moraMarked();
  if(mark){roamCross(a,mark,r);return;}
  if(!r.leg)return;

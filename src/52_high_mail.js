@@ -26,8 +26,9 @@ function highBook(v){
  const chime=marks&4?integer(v?.chime,86400*120):0;
  const mora=marks===7&&v?.mora?moraBook(v.mora):null;
  const house=mora?.invited?supperRecord(v.supper):null;
+ const nacre=house?.post===15&&v.nacre?nacreBook(v.nacre):null;
  if(house&&gold!==7)house.secret=false;
- return {seen,letter,marks,gold,...(mora?{mora}:{}),...(house?{supper:house}:{}),chime:chime>=720?chime:0,orchard:orchard>=720?orchard:0,window:windowTime>=620?windowTime:0};
+ return {seen,letter,marks,gold,...(mora?{mora}:{}),...(house?{supper:house}:{}),...(nacre?{nacre}:{}),chime:chime>=720?chime:0,orchard:orchard>=720?orchard:0,window:windowTime>=620?windowTime:0};
 }
 const highLog=()=>journal.road?.high;
 const highMark=(k,log=highLog())=>!!(log?.marks&1<<(k-1));

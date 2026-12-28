@@ -3,7 +3,7 @@
    the pin. Both the bank and the descent are velocity targets. */
 const moraPencil=6,moraRadius=22;
 const moraValidPoint=p=>!!p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.hypot(p.x,p.z)<=moraBorder;
-const moraMarked=()=>trip.focus==='mark'&&moraValidPoint(trip.pin)?trip.pin:null;
+const moraMarked=()=>nacreOpen()?nacreSite:trip.focus==='mark'&&moraValidPoint(trip.pin)?trip.pin:null;
 const moraOutOfReach=()=>trip.focus==='mark'&&trip.pin&&!moraValidPoint(trip.pin);
 const moraWatching=r=>r?.port===moraPencil;
 function moraCircle(q){
@@ -15,6 +15,7 @@ function moraCircle(q){
 }
 function moraSight(r){
  if(!moraWatching(r))return moraPorts()[r.port];
+ if(nacreOpen()&&moraOnCourse(r))return nacreSite;
  const {x,z}=r.watch;
  return {...inkMark(x,z,false),id:'mark'};
 }
@@ -54,11 +55,15 @@ function moraSurvey(r){
  const rate=clamp(angDiff(face,P.yaw)*5.627,-1.85,1.85);
  r.turn=damp(r.turn,-rate/.169,6,STEP);
  P.yaw-=r.turn*.169*STEP;
- const y=r.leg===4?moraViewHeight(r.watch):moraSky;
+ const y=r.leg===4?nacreOpen()?nacreSite.y:moraViewHeight(r.watch):moraSky;
+ if(r.leg===4&&nacreOpen()&&!r.nacre&&Math.abs(d-moraRadius)<1&&Math.abs(y-P.y)<1.24){
+    nacreStart(r);
+ }
  return {vx,vz,vy:clamp((y-P.y)*1.384,-16.633,24.44)};
 }
 
 function moraOnCourse(r){
+ if(r.nacre&&!nacreOpen())return false;
  if(!moraWatching(r))return trip.focus===moraPorts()[r.port].id;
  const p=moraMarked();
  return !!p&&p.x===r.watch.x&&p.z===r.watch.z;
