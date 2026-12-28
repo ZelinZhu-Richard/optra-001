@@ -20,8 +20,9 @@ const json=x=>JSON.stringify(x,null,2);
 fs.mkdirSync(out,{recursive:true});
 if(mode==='run'){
  if(!valid(name)||!Number.isInteger(+repeat)||+repeat<1||+repeat>100)throw Error('Use run NAME SUITE COUNT [new] [old]');
- const tests=suite==='all'?['open','slow','natural','bellwater','press','thread','beach','bench','shots','hash']:suite.split(',');
- const cases='open slow quick load load-slow natural bellwater press thread bellwater-slow press-slow thread-slow beach bench shots hash profile beach-profile'.split(' ');
+ const tests=suite==='all'?['open','slow','natural','natural-slow','bellwater','press','thread',
+    'bellwater-slow','press-slow','thread-slow','beach','bench','shots','hash','flight']:suite.split(',');
+ const cases='open slow quick load load-slow natural natural-slow bellwater press thread bellwater-slow press-slow thread-slow beach bench shots hash flight profile beach-profile'.split(' ');
  if(!tests.every(test=>cases.includes(test)))throw Error('Cases: '+cases.join(', '));
  if(tests.length!==1&&tests.some(test=>test.endsWith('profile')))throw Error('Run profiles separately');
  const runs=Number(repeat),d=folder(name);
@@ -38,7 +39,7 @@ if(mode==='run'){
  if(!Object.keys(builds).length)throw Error('No versions selected');
  const runsheet=[];
  for(const kind of tests){
-    const special=['shots','hash'].includes(kind);
+    const special=['shots','hash','flight'].includes(kind);
     for(let i=0;i<(special?1:runs);i++){
        for(const key of Object.keys(builds)){
           runsheet.push({kind,key,i});
@@ -46,6 +47,7 @@ if(mode==='run'){
     }
  }
  const cfg={name,builds,runsheet};
+ if(tests.includes('shots'))cfg.sizes=[[1280,720],[844,390],[390,844]];
  fs.writeFileSync(path.join(d,'plan.json'),json(cfg));
  fs.writeFileSync(active+'.tmp',json(cfg));fs.renameSync(active+'.tmp',active);
  console.log(name,runsheet.length,'cases',origin,builds);

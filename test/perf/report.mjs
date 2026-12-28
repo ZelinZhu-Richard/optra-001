@@ -44,7 +44,7 @@ for(const name of names){
  const rows=log.filter(r=>r.kind);
  let pos=0;
  for(const [i,spec] of plan.runsheet.entries()){
-    const views=spec.kind==='shots'?6:spec.kind==='hash'?2:1;
+    const views=spec.kind==='shots'?3*(plan.sizes?.length||2):['hash','flight'].includes(spec.kind)?2:1;
     for(let j=0;j<views;j++){
        const row=rows[pos++];
        assert(row&&row.case===i&&row.key===spec.key&&row.kind===spec.kind&&row.i===spec.i,'Missing observation '+i);
@@ -62,6 +62,18 @@ for(const name of names){
     const a=select('A'),b=select('B'),both=[...a,...b];
     console.log('\n'+kind,'A ×',a.length,'B ×',b.length,'  median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins');
     if(kind==='shots'||kind==='hash'){proof(a,b,kind);continue;}
+    if(kind==='flight'){
+       for(const row of both){
+          assert.equal(row.path.length,40);
+          console.log(row.key,row.calm?'reduced motion':'normal',row.states);
+          if(a.length&&row.key==='B'){
+             const before=a.find(r=>r.calm===row.calm);
+             for(const [i,s] of row.path.entries())assert.deepStrictEqual(before.path[i],s,'Flight frame '+s.frame+' calm '+row.calm);
+          }
+       }
+       if(a.length&&b.length)console.log('flight positions and pixels identical');
+       continue;
+    }
     if(kind==='profile'||kind==='beach-profile'){
        for(const sample of [a,b].filter(s=>s.length)){
           const times=sample.map(r=>r.costs||Object.fromEntries(r.marks));
@@ -77,6 +89,7 @@ for(const name of names){
                 const vals=sample.map(r=>r.passes[stage]?.gpu?.p50);
                 if(vals.every(Number.isFinite))console.log('GPU',stage,spread(vals));
              }
+             if(sample[0].nodes)console.log('Scene nodes and zero-opacity calls',sample[0].nodes);
              console.log('Example frame, including shadow draws',sample[0].geometry);
           }
        }
@@ -95,7 +108,7 @@ for(const name of names){
        if(!soft)stats(a,b,'gpuSamples');
        continue;
     }
-    for(const k of ['cover','ready','init','startupTask','play','clickSync','playGap.p95','playGap.max','playCPU.p95','playCPU.max','nav.received','start','graphics','ink','firstDraw'])stats(a,b,k);
+    for(const k of ['cover','ready','init','startupTask','longest','play','clickSync','playGap.p95','playGap.max','playCPU.p95','playCPU.max','nav.received','start','graphics','ink','firstDraw'])stats(a,b,k);
     if(both[0].stalls)for(const group of [a,b].filter(s=>s.length)){
        console.log(group[0].key,'play long tasks',group.flatMap(r=>r.stalls).length,'gaps >50 ms',group.flatMap(r=>r.hitches).length,
           'worst gap',num(Math.max(...column(group,'playGap.max'))));

@@ -142,15 +142,16 @@ function setup(w,o,control){
     };
  }
  lab.cleanup=()=>{for(const k of new Set(keys))localStorage.removeItem(k);};
- if(['beach','bench','beach-profile','shots','hash'].includes(o.kind)){
+ if(['beach','bench','beach-profile','shots','hash','flight'].includes(o.kind)){
     const D=w.Date;
     w.Date=class extends D{
        constructor(...args){super(...(args.length?args:[stamp]));}
        static now(){return stamp;}
     };
     w.localStorage.setItem('deckle-quality','"detail"');
-    if(['shots','hash'].includes(o.kind)){
+    if(['shots','hash','flight'].includes(o.kind)){
        lab.after=()=>{lab.api.HOLD.on=true;lab.after=null;};
+       if(o.kind==='flight')w.localStorage.setItem('deckle-calm',JSON.stringify(o.calm));
        if(o.width===844||o.touch){
           const match=w.matchMedia.bind(w);
           w.matchMedia=query=>query==='(pointer: coarse)'?{matches:true}:match(query);
@@ -208,7 +209,7 @@ async function begin(w,l,o,natural=false){
  return rows;
 }
 async function observePlay(w,l,o){
- const rows=await begin(w,l,o,o.kind==='natural');
+ const rows=await begin(w,l,o,o.kind==='natural'||o.kind==='natural-slow');
  const duration=o.kind==='quick'?1050:10000;
  while(rows.at(-1)[0]-rows[0][0]<duration)await liveFrame(w,l.api);
  l.after=null;
@@ -248,11 +249,15 @@ async function execute(spec,ix,plan,info,extra={}){
        await started;
        await nextFrame(w);await nextFrame(w);
        finish(w,l,o);
-       if(['open','slow','quick','natural'].includes(kind))await observePlay(w,l,o);
+       if(['open','slow','quick','natural','natural-slow'].includes(kind))await observePlay(w,l,o);
        if(['beach','beach-profile','bench'].includes(kind))await beach(w,l,o,info);
        if(['shots','hash'].includes(kind))await proof(w,l,o,plan);
+       if(kind==='flight')await flight(w,l.api,o);
        await sleep(100);
        o.cover=o.element||o.lcp||null;
+       o.resources=w.performance.getEntriesByType('resource').filter(e=>/^https?:/.test(e.name)).length;
+       if(o.resources)throw Error('Unexpected network resources in the game');
+       o.longest=Math.max(0,...o.tasks.map(([,ms])=>ms));
        if(o.ready==null||o.init<=0)throw Error('No ready sample');
        o.startupTask=Math.max(0,...o.tasks.filter(([t])=>t<o.ready).map(([,ms])=>ms));
        if(o.hidden||document.hidden||w.document.hidden)throw Error('Sample interrupted, tab hidden');
@@ -278,7 +283,7 @@ async function run(plan,info){
     throw Error('Graphics device changed during run');
  let cursor=0;
  for(const [i,job] of plan.runsheet.entries()){
-    const variants=job.kind==='shots'?['title','beach','bellwater'].flatMap(route=>[[1280,720],[844,390]].map(([width,height])=>({view:route,width,height}))):job.kind==='hash'?[{touch:false},{touch:true}]:[{}];
+    const variants=job.kind==='shots'?['title','beach','bellwater'].flatMap(route=>(plan.sizes||[[1280,720],[844,390]]).map(([width,height])=>({view:route,width,height}))):job.kind==='hash'?[{touch:false},{touch:true}]:job.kind==='flight'?[{calm:false},{calm:true}]:[{}];
     for(const extra of variants){
        if(cursor++<plan.completed)continue;
        if(document.hidden||!(await hasFrames())||document.hidden)return false;
@@ -346,24 +351,32 @@ function gpuMeter(gl,enabled){
 // per-draw wrapper does not affect steady-state CPU timings.
 function passProfile(l,g,gl,enabled){
  const {stage,label}=l.views(),r=g.renderer,render=r.render,direct=r.renderBufferDirect;
- const meters={},draws={};
+ const meters={},draws={},nodes={total:0,visible:0,zeroOpacity:0};
+ g.scene.traverse(()=>nodes.total++);
+ g.scene.traverseVisible(()=>nodes.visible++);
+ const shadow=r.shadowMap,world=g.scene,matrices=world.updateMatrixWorld,cast=shadow.render;
+ world.updateMatrixWorld=l.wrap('world matrices',matrices);
+ shadow.render=l.wrap('shadow pass',cast);
+ const drawWorld=l.wrap('world with shadows',render);
  let frame=0,inPass=false;
  r.renderBufferDirect=function(camera,scene,geometry,material,mesh,...args){
     const info=r.info.render,c=info.calls,t=info.triangles;
     const v=direct.call(this,camera,scene,geometry,material,mesh,...args);
     if(info.calls>c){
-       const group=scene===g.scene?label(mesh):'other passes';
+       const group=scene===world?label(mesh):'other passes';
+       if(scene===world&&material.transparent&&!material.depthWrite&&material.opacity===0)nodes.zeroOpacity++;
        const row=draws[group]??={calls:0,tris:0};
        row.calls+=info.calls-c;row.tris+=info.triangles-t;
     }
     return v;
  };
  r.render=function(view,camera){
-    if(inPass||frame%4!==1)return render.call(this,view,camera);
+    const draw=view===world?drawWorld:render;
+    if(inPass||frame%4!==1)return draw.call(this,view,camera);
     const name=stage(view);
     const meter=meters[name]??=gpuMeter(gl,enabled);
     inPass=true;meter.start();
-    try{return render.call(this,view,camera);}
+    try{return draw.call(this,view,camera);}
     finally{meter.end();inPass=false;}
  };
  return {
@@ -373,7 +386,8 @@ function passProfile(l,g,gl,enabled){
     get pending(){return Object.values(meters).some(m=>m.pending);},
     report(o){
        r.render=render;r.renderBufferDirect=direct;
-       o.geometry=draws;o.passes={};
+       world.updateMatrixWorld=matrices;shadow.render=cast;
+       o.geometry=draws;o.nodes=nodes;o.passes={};
        for(const [name,m] of Object.entries(meters))m.report(o.passes[name]={});
     }
  };
@@ -581,4 +595,37 @@ async function photograph(w,g,o,plan){
  o.pixels=await digest(webgl.data);
  o.composite=await digest(ctx.getImageData(0,0,W,H).data);
  await send(raw,'-webgl');await send(result,'');
+}
+// Exercise visibility changes at a fixed rate, including the glider,
+// a full camera orbit, the launch grate and crossing meadow boundaries.
+async function flight(w,g,o){
+ if(!g.HOLD.on||g.calm!==o.calm)throw Error('Fixed flight controls unavailable');
+ const gl=g.renderer.getContext(),width=g.canvas.width,height=g.canvas.height;
+ const pixels=new Uint8Array(width*height*4);
+ const key=(code,held)=>g.canvas.dispatchEvent(new w.KeyboardEvent(held?'keydown':'keyup',{code,bubbles:true,cancelable:true}));
+ const tap=code=>{key(code,true);key(code,false);};
+ w.document.getElementById('begin').click();
+ if(g.mode==='dispatch')tapSpace(w,g.canvas);
+ const states=new Set();
+ o.path=[];
+ for(let i=0;i<600;i++){
+    if(i===15)tap('KeyF');
+    if(i===35||i===56||i===412)tap('Space');
+    if(i===72||i===435)key('KeyW',true);
+    if(i===144)tap('KeyR');
+    if(i===191||i===575)key('KeyW',false);
+    if(i===286)tap('KeyQ');
+    if(i===312||i===432)key('KeyD',i===312);
+    if(i===435||i===575)key('ShiftLeft',i===435);
+    if(i>=192&&i<372)g.turn(-1,Math.sin(i*.1)*.08,Math.PI/90);
+    g.tickFrame(1/60);
+    if(g.mode!=='play')throw Error('Flight interrupted by '+g.mode);
+    states.add(g.state);
+    if(i%15===14){
+       gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+       o.path.push({frame:i+1,pose:g.body,state:g.state,pixels:await digest(pixels)});
+    }
+ }
+ o.states=[...states];
+ if(!states.has('glide')||!states.has('ground'))throw Error('Flight did not leave the ground: '+o.states);
 }
