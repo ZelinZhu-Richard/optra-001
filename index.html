@@ -44336,7 +44336,17 @@ const LAMB = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: tr
 (function foldGround() {
   const T = N * N * 2, pos = new Float32Array(T * 9), nor = new Float32Array(T * 9), col = new Float32Array(T * 9), dst = new Float32Array(T * 9), fld = new Float32Array(T * 9), ao = new Float32Array(T * 3);
   /* shade gathers where the ground closes in */
-  const occ = new Float32Array(NV * NV); for (let j = 0; j < NV; j++) for (let i = 0; i < NV; i++) { let s = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 1], [-2, -1], [1, -2], [-1, 2]]) { const u = clamp(i + a, 0, N), v = clamp(j + b, 0, N); s += clamp((VY[v * NV + u] - VY[j * NV + i]) / (Math.hypot(a, b) * CELL), 0, 1.6); } occ[j * NV + i] = sat(s / 7.5); }
+  const occ = new Float32Array(NV * NV);
+  const taps = [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 1], [-2, -1], [1, -2], [-1, 2]]
+    .map(([a, b]) => ({ a, b, distance: Math.hypot(a, b) * CELL }));
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NV; i++) {
+    let s = 0;
+    for (const tap of taps) {
+      const u = clamp(i + tap.a, 0, N), v = clamp(j + tap.b, 0, N);
+      s += clamp((VY[v * NV + u] - VY[j * NV + i]) / tap.distance, 0, 1.6);
+    }
+    occ[j * NV + i] = sat(s / 7.5);
+  }
   // The sheet only connects adjacent grid vertices, even where their
   // positions are jittered. Use four slots at the lower vertex index
   // for horizontal, vertical and the two possible diagonal edges.
