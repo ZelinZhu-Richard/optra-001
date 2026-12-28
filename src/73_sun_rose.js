@@ -85,3 +85,25 @@ function makeSunRoses(parent){
     return {root,back,front,rim,mail,upright,horizontal};
  });
 }
+
+// A letter folded into a swallow, small enough to carry the lion.
+// The deck faces +Z. Its outside folds leave a notch for the tail.
+function foldCubLetter(parent){
+ const s=new Sheet(false),c=orielInk;
+ const nose=[0,.112,1.062],keel=[0,-.204,-.41],tail=[0,-.016,-.348];
+ for(const d of [-1,1]){
+    const v=(x,y,z)=>[d*x,y,z];
+    const foot=v(.277,-.012,-.498),bow=v(.269,-.016,.36),ridge=v(.332,.116,.083);
+    const point=v(.921,.247,-.665),tip=v(.518,.094,-.849);
+    s.tri(nose,bow,ridge,c.gold).quad(foot,tail,[0,-.013,.47],bow,c.cream);
+    s.tri([0,-.013,.47],nose,bow,c.white).tri(foot,bow,ridge,c.red);
+    s.tri(tail,foot,keel,c.copper).tri(nose,keel,foot,c.blue);
+    s.tri(ridge,foot,tip,c.flame).tri(ridge,tip,point,c.honey);
+    s.tri(nose,ridge,point,c.ice).tri(nose,point,v(.443,.113,-.126),c.gold);
+    s.tri(ridge,v(.647,.208,-.451),v(.548,.152,-.522),c.red);
+    s.tri(tip,v(.657,.203,-.381),point,c.light);
+    vane(s,v(.157,-.092,-.185),v(.307,-.172,-1.196),.128,.062,c.ice,c.teal,c.gold);
+ }
+ jewel(s,0,-.147,-.41,.086,.139,.096,c.foam,c.teal,6);
+ return model(s,{crease:.075},parent);
+}
