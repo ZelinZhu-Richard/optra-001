@@ -128,7 +128,7 @@ function vermTiles(parent,run){
        pos.setXYZ(i,v.x,v.y,v.z);
     }
     pos.needsUpdate=true;
-    g.computeVertexNormals();
+    vermNormals(g,pos);
     const d=caravan.duty;
     sweep.w=flare.w=0;
     if(d&&(d.phase==='charge'||d.phase==='cast')){
