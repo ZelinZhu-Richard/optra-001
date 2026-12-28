@@ -134,6 +134,12 @@ function onStrand(q,rand){
  const a=rand()*TAU,t=Math.sqrt(rand())*q.r;
  const u=t*Math.cos(a),v=q.span*t*Math.sin(a);
  const [x,z]=homeward(q,u,v);
+ // Distant roots need both coordinates of the same face. Keep the
+ // sheet lookup for the rare point inside the central square.
+ if(Math.abs(x)>HALF||Math.abs(z)>HALF){
+    const s=reefFace(x,z);
+    return {x,z,u,v,t,y:reefHeight(s,x,z),ny:s<0?1:SNY[s]};
+ }
  return {x,z,u,v,t,y:groundAt(x,z),ny:slopeAt(x,z)};
 }
 for(const [i,q] of ISLES.entries()){

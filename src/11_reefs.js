@@ -41,7 +41,9 @@ function reefFace(x,z,bin=reefCells.get(reefKey(Math.floor(x/SEA_CELL),Math.floo
  return -1;
 }
 function reefBed(x,z,bin){
- const s=reefFace(x,z,bin);
+ return reefHeight(reefFace(x,z,bin),x,z);
+}
+function reefHeight(s,x,z){
  if(s<0)return -13.5;
  const k=s*9;
  return SX[k+1]-(SNX[s]*(x-SX[k])+SNZ[s]*(z-SX[k+2]))/SNY[s];
