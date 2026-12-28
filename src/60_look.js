@@ -76,7 +76,7 @@ const groundTint = (() => {
 })();
 { const srgb = v => Math.round(255 * (v <= .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055)), rank = [1, 2, 4, 5, 3, 6, 1, 7]; for (let i = 0; i < NC; i++) { const x = cellX(i), z = cellZ(i), y = cH[i], m = cMat[i], cliff = m === M_CARD && cNY[i] < .74, c = groundTint(x, y, z, 1, cliff ? M_TURF : m, Math.hypot(x - MX, z - MZ)); tintData[i * 4] = srgb(c[0]); tintData[i * 4 + 1] = srgb(c[1]); tintData[i * 4 + 2] = srgb(c[2]); tintData[i * 4 + 3] = (cliff ? 4 : rank[m]) * 30; } tintTex.needsUpdate = true; }
 const LAMB = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true }, o));
-{
+(function foldGround() {
   const T = N * N * 2, pos = new Float32Array(T * 9), nor = new Float32Array(T * 9), col = new Float32Array(T * 9), dst = new Float32Array(T * 9), fld = new Float32Array(T * 9), ao = new Float32Array(T * 3);
   /* shade gathers where the ground closes in */
   const occ = new Float32Array(NV * NV); for (let j = 0; j < NV; j++) for (let i = 0; i < NV; i++) { let s = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 1], [-2, -1], [1, -2], [-1, 2]]) { const u = clamp(i + a, 0, N), v = clamp(j + b, 0, N); s += clamp((VY[v * NV + u] - VY[j * NV + i]) / (Math.hypot(a, b) * CELL), 0, 1.6); } occ[j * NV + i] = sat(s / 7.5); }
@@ -140,7 +140,7 @@ const LAMB = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: tr
   sightSheet(m,38.5);
   /* depth first, set back a hair: hills behind hills are then never shaded */
   const pre = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); pre.matrixAutoUpdate = false; pre.renderOrder = -2; scene.add(pre);
-}
+})();
 
 /* ---------- general paper for everything built or carried ----------
    aFx per instance or uFx per mesh: burnt, wet, glow, seed. Burning eats paper away from a
