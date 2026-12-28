@@ -253,7 +253,8 @@ function solarStep(dt){
     if(!knowsBeat())trip.beat=0;
  }
  if(r.queued&&(!safe||r.queued.via!==r.ride||P.state!=='glide'||IN.drop||IN.jump))r.queued=null;
- if(!safe||r.alight||r.wait>0||r.queued||IN.use||IN.wing||IN.cast||game&&(game.kind!==1||game.delay||game.cool)){
+ const heldBack=game&&(game.kind===0?!moraCanBow(game)||game.cool:game.kind!==1||game.delay||game.cool);
+ if(!safe||r.alight||r.wait>0||r.queued||IN.use||IN.wing||IN.cast||heldBack){
     r.held=r.white=false;r.aim=null;r.bow=0;
  }else{
     if(down||tap){
@@ -261,10 +262,11 @@ function solarStep(dt){
        const w=solarWhite(r.bow);
        if(w&&!r.white)onRoad('white',r);
        r.white=w;
-       r.aim=game?.kind===1?dawnShot(game,r.bow):solarShot(r.bow);
+       r.aim=game?.kind===0?moraShot(game,r.bow):game?.kind===1?dawnShot(game,r.bow):solarShot(r.bow);
     }
     if(r.held&&!down){
-       if(game?.kind===1)dawnFire(game,r);else solarShoot(r);
+       if(game?.kind===0)moraFire(game,r);
+       else if(game?.kind===1)dawnFire(game,r);else solarShoot(r);
        r.bow=0;r.held=r.white=false;r.aim=null;
     }
  }

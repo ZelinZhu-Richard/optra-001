@@ -71,6 +71,7 @@ function drawHighLand(a,target){
  drawDawn(a,sky,trip.high?.game);
  drawQuay(a,sky,trip.high?.game);
  drawBelfry(a,trip.high?.game);
+ drawMora(a,sky,trip.high?.game);
  for(const {g,w,kite,bells} of sky.harbours){
     const q=highDock(w),d=distanceTo(q,lines.eye),f=target===w.target;
     const selected=trip.focus===w.id,glint=f?1.64:selected?1.21:1;

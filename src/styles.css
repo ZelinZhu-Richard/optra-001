@@ -6585,3 +6585,42 @@ body:not(.inTower) #chimeGate{display:none}
  .touch.inTower #hud #pGrab{bottom:3vh;right:94px}
  .touch.inTower #hud #solarHint{bottom:26vh;left:50%;max-width:72vw}
 }
+
+/* The Long Night */
+body:not(.inMora) :is(#moraMeasure,#moraTitle),.moraFilm #hud :is(#solarCount,#strip,#pRun,#pJump,#stick),
+.inMora #hud #vane,.touch.moraFilm #hud #solarHint{display:none!important}
+body.inMora #sunHud #chimeGate:not([hidden]){display:block}
+.inMora #sunHud{background:linear-gradient(#110c35a1,transparent 26%,transparent 67%,#100a335b)}
+.inMora #solarCount{width:min(35vw,19em)}
+.inMora #solarTime{font-size:.82em;letter-spacing:.02em}
+.inMora #solarCount #moraMeasure{display:grid;gap:.53em;margin:.46em 0 .26em}
+#moraThread{height:.79em;position:relative;background:#1b1534a6;box-shadow:inset 0 0 0 1px #f4e3b0ab;display:block;overflow:hidden;border-radius:0 .32em 0 .32em;transform:skew(-14deg)}
+#moraThread :is(i,b){display:block;position:absolute;left:0}
+#moraThread i{top:0;height:65%;background:linear-gradient(to right,#ed5960,#ffc15e);width:var(--silk)}
+#moraThread b{bottom:0;height:32%;background:#6af8f4;width:var(--cut)}
+#moraMeasure.down #moraThread b{background:#ffe8a7}
+#moraLives{display:flex;align-items:center;gap:.59em}
+#moraLives i{display:block;width:.786em;height:.786em;border:.107em solid #fff0bb;transform:rotate(45deg);background:linear-gradient(135deg,#fffef1,#ffbb4d 51%,#ff5949);box-shadow:0 0 .45em #ff952450;margin-left:.107em}
+#moraLives i.spent{background:#241133a6;border-color:#eddcc793;box-shadow:none}
+#moraMeasure.hurt #moraLives i:not(.spent){box-shadow:0 0 1em #ff4222}
+#moraTitle{position:absolute;bottom:max(19vh,130px);left:50%;transform:translateX(-50%);display:grid;gap:.38em;text-align:center;text-wrap:balance;width:min(86vw,49em);filter:drop-shadow(0 1px 2px #100830)}
+#moraChapter{text-transform:uppercase;font-size:.86em;font-weight:760;letter-spacing:.26em;color:#ffdf83}
+#moraName{font:italic 500 clamp(36px,min(8.88vh,10.47vw),98px)/1.09 Georgia,serif;text-shadow:0 .03em .29em #160b36}
+#moraSub{font-size:1em}
+.inMora #hud #solarHint{bottom:max(5.91vh,49px);gap:.716em}
+.touch.inMora #hud #pSolar{bottom:97px;right:91px;width:66px;height:66px}
+.touch.inMora #hud #pGrab{bottom:11px;right:96px;width:68px;height:68px;background:#0f6978ec}
+.touch.inMora #hud #pRun{bottom:99px;right:7px}
+@media(min-width:520px){
+ .inMora #hud #highExit{left:auto;right:max(19.1vw,160px);transform:none}
+}
+@media(max-height:485px){
+ .inMora #hud #solarHint{bottom:max(28px,env(safe-area-inset-bottom));gap:.57em}
+ #moraTitle{bottom:23vh}
+}
+@media(max-width:510px){
+ .inMora #solarCount{width:min(53vw,19em)}
+ .touch.inMora #hud #solarHint{bottom:max(22.3vh,172px);left:50%;max-width:76vw}
+ .touch.moraFilm #moraTitle{bottom:27vh}
+ .touch.inMora #chimeGate{width:min(16em,63vw)}
+}

@@ -51,12 +51,17 @@ function solarBookPage(){
     <p>${shown?'Look away from the flowers to fly your own line.':'Free aim. The bow follows your camera. Stand near the sundial to start another climb.'}</p>
  </article>`;
 }
+function moraGuide(){
+ const [bow,jump,grab]=solarKeys(),parry=touchUI?'Parry':grab,cut=touchUI?'Cut':grab;
+ return 'Release '+bow+' on white. '+jump+' clears the low wave. '+parry+' returns the high wave. Run out of red marks. Fill the blue bar and use '+cut+' up close. Stand in gold to shoot through each seal.';
+}
 function highJournal(){
  const log=highLog();
  const badge=w=>w.i?(highMark(w.i)?'✓':w.icon):'✉';
  const places=highStops.map(w=>`<button data-dock="${w.i}" aria-pressed="${trip.focus===w.id}">${badge(w)} ${w.title}</button>`).join('');
  return `<h3>The lost address</h3><p>${highMission(highPost)}</p>
     <div class="row" id="highList">${places}</div>
+    ${log?.mora?.wins?`<p>Mora · ${log.mora.wins} cleared${log.mora.time?' · '+solarTime(log.mora.time):''}${log.mora.clean?' · No wounds':''}</p>`:''}
     ${log?.orchard?`<p>Orchard · ${solarTime(log.orchard)}${log.gold&1?' · Six white shots':' · Six white shots earn a gold seal.'}</p>`:''}
     ${log?.window?`<p>Glass Quay · ${solarTime(log.window)}${log.gold&2?' · Perfect fit':' · Lock three exact fits without hints for a gold seal.'}</p>`:''}
     ${log?.chime?`<p>Last Belfry · ${solarTime(log.chime)}${log.gold&4?' · The golden hour':' · Clear all nine knocks with six perfect and no misses for gold.'}</p>`:''}
@@ -69,6 +74,9 @@ function highMission(w){
  const near=w===here&&w.i&&!highMark(w.i);
  if(near)return w.hint+'. On the centre seal, '+(touchUI?'tap Begin.':'press '+grab+' to begin.');
  if(here&&distanceTo(P,highDock(w))>solarRange)return 'This kite is out of reach. Travel via the High Post or the Glass Quay.';
+ if(inMora())return moraGuide();
+ if(log.mora?.second)return 'One knot left. Return to the centre of the High Post to pick up where you left off.';
+ if(log.mora?.wins)return log.mora.invited?'Bring the invitation to the High Post.':'Finish reading Oriel’s letter at the High Post.';
  if(log.marks===7)return 'All three clues are on the letter. Bring it back to Oriel.';
  return highChapters()+' of 3 clues. Face a winged kite, release '+bow+' and press '+jump+' twice to catch the current.';
 }

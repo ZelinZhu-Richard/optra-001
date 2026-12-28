@@ -42,9 +42,9 @@ solarTally.innerHTML=sunRoses.map(q=>`<svg viewBox="-15 -15 30 30" aria-hidden="
  <circle r="4.7"/><path class="solarTick" d="M-5 0-1 4 6 -4"/></svg>`).join('');
 function hideSolarHud(){
  show('sunHud',false);solarButton.hidden=true;
- document.body.classList.remove('sunFlying','sunLesson','highTask','inQuay','inTower');
+ document.body.classList.remove('sunFlying','sunLesson','highTask','inQuay','inTower','inMora','moraFilm');
 }
-const solarKeys=()=>padUI?[solarPractice()||trip.high?.game?.kind===1?'RB':'RT + RB','A','Y']:touchUI?['Bow','Jump','Beat']:['U','Space','E'];
+const solarKeys=()=>padUI?[solarPractice()||inMora()||trip.high?.game?.kind===1?'RB':'RT + RB','A','Y']:touchUI?['Bow','Jump','Beat']:['U','Space','E'];
 const solarTime=t=>t?(t/120).toFixed(2)+' s':'';
 function solarRequest(r,book,b,keys){
  const [bow,jump]=keys,a=r?.arrows.at(-1);

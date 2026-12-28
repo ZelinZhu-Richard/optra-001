@@ -298,7 +298,7 @@ function poseTuck(dt, t) {
     vermFanPose(w,trip.firefly);w.hy=0;rate=35;
   }
   if(trip.noon){noonBowPose(w,trip.noon);rate=22;}
-  else if(inBelfry()&&minuteGrip()){minutePose(w,minuteGrip());rate=32;}
+  else if((inBelfry()||inMora())&&minuteGrip()){minutePose(w,minuteGrip());rate=32;}
   else if(trip.road&&solarHand()){noonBowPose(w,solarNock());rate=22;}
   else if(trip.sun&&trip.sun.tick<105&&knowsSun()){sunTuck(w,trip.sun);rate=27;}
   if (P.match > 0) { w.aRx = 1.35; w.aRz = -.05; w.eR = .35; }

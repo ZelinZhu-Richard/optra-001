@@ -145,6 +145,7 @@ function readHands(dt) {
 
 /* ---------- the camera ---------- */
 function moveCamera(dt) {
+  if(inMora()&&mode==='play'){moraFrame(trip.high.game);return;}
   if(inQuayGlass()&&mode==='play'){quayLens();return;}
   if(trip.noon&&mode==='play'){noonCamera(trip.noon,dt);return;}
   if(lanternCamera(dt))return;
@@ -308,9 +309,12 @@ function draw(dt,priming=false,letterNight=0) {
   if(skyRibbon)f=.973;
   f=lanternHour(f,dt);
   if(letterNight)f=lerp(f,.983,letterNight);
+  const night=inMora()&&['play','pause','photo'].includes(mode)?trip.high.game:null;
+  if(night)f=lerp(f,.988,moraDusk(night));
   lightIsland(f,mode==="title"); hemi.intensity *= 1 + U.uDusk.value * .25; filmLighting();if(mode==='dispatch')dispatchLight();if(mode==='route')routeLight();else if(mode==='ferry')skyRideLight();
   if(skyRibbon)polarLight(edda);
   wildLight();yesterdayLight();lanternLight();if(trip.noon)noonLight(trip.noon);
+  if(night)moraLight(night);
   if(mode==='minute'&&minuteDesk?.view===8)minuteDawn(minuteDesk,t);
   if(airborneShoal)aboveTheClouds(paperBird.flight);
   if(mode==='postcard')postcardLight(cardDesk.reel);

@@ -36,12 +36,15 @@ function highCopy(v,p,road){
  h.here=w.i;
  if(v.game){
     if(!log.letter||v.game.kind!==w.i)return {};
+    if(w.i===0)h.game=moraCopy(v.game,log);
     if(w.i===1)h.game=dawnCopy(v.game);
     if(w.i===2)h.game=quayCopy(v.game,p);
     if(w.i===3)h.game=belfryCopy(v.game,p);
     if(!h.game)return {};
- }else if(solarInt(v.reading,0,highLetters.length+highFragments.length-1)){
-    if(v.reading<highLetters.length){
+ }else if(solarInt(v.reading,0,moraEndIndex()+moraEnding.length-1)){
+    if(v.reading>=moraOpenIndex()){
+       if(w.i||log.marks!==7||v.reading>=moraEndIndex()&&!log.mora?.wins)return {};
+    }else if(v.reading<highLetters.length){
        if(w.i||horiz(p,w)>3.4&&horiz(p,highDesk(w))>3.34)return {};
     }else if(v.reading!==highLetters.length+w.i-1||!highMark(w.i,log))return {};
     h.reading=v.reading;

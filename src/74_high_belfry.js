@@ -30,11 +30,12 @@ function makeMinuteHand(){
 }
 function minuteGrip(){
  const g=trip.high?.game;
- if(!g||g.kind!==3||P.carry||P.state==='glide')return null;
+ if(!g||g.kind!==3&&g.kind!==0||P.carry||P.state==='glide')return null;
+ if(g.kind===0&&(!['battle','open'].includes(g.state)||trip.road&&(trip.road.held||trip.road.kick>0)))return null;
  const u=g.cut/57;
  const weight=ss(0,.178,u)*ss(1,.563,u);
  const angle=1.525-3.283*ss(.021,.571,u);
- return {u,weight,angle,high:highKnocks[g.next].high};
+ return {u,weight,angle,high:g.kind===0||highKnocks[g.next].high};
 }
 function minutePose(w,a){
  const {weight,angle}=a;

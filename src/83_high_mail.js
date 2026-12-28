@@ -34,6 +34,10 @@ function highCue(w,keys,r,b){
  if(r?.alight)return [null,'Landing at '+highLabel(highStop(r.berth)).replace(/^The /,'the ')];
  if(!log||!w)return null;
  if(fresh&&!fresh.blocked)return [jump,'Jump, then open the letter'];
+ if(act==='Answer')return [use,'Answer the door'];
+ if(act==='Keep')return [use,'Keep the invitation'];
+ if(act==='Retry')return [use,'Resume the second knot'];
+ if(act==='Open')return [use,'Open the invitation'];
  if(highRead())return [use,act==='Take'?'Take the letter':touchUI?'Keep reading':'Next'];
  if(act==='Read')return [use,log.letter?'Read it again':touchUI?'Oriel’s letter':'Read the letter'];
  if(act==='Begin')return [use,highWelcomeWords[w.i]];
@@ -41,7 +45,7 @@ function highCue(w,keys,r,b){
  const target=highTarget(solarOrigin(),IN.cam,IN.pitch),q=highNext(w);
  if(q&&q.target===target)return [bow,'Fly to '+q.title.replace(/^The /,'the ')];
  if(q)return [highGuideKey(),'Face '+q.title.replace(/^The /,'the ')];
- if(act==='Again')return [use,'Play again'];
+ if(act==='Again')return [use,w.i?'Play again':'Face Mora again'];
  if(horiz(P,w)>3.17)return [null,'Go to the centre seal'];
  return null;
 }
@@ -83,7 +87,8 @@ function highHud(near,win,keys,r,b){
  if(h?.game)return highTrialHud(h,r,keys);
  if(!$('highExit').hidden){
     show('highExit',false);
-    document.body.classList.remove('highTask','inQuay','inTower');
+    show('moraTitle',false);show('moraMeasure',false);show('chimeGate',false);
+    document.body.classList.remove('highTask','inQuay','inTower','inMora','moraFilm');
  }
  return near&&!win&&highCue(w,keys,r,b);
 }
@@ -94,6 +99,7 @@ $('highFace').onclick=()=>{
 };
 onHigh=(kind,w,g)=>{
  if(mode!=='play')return;
+ if(g?.kind===0||kind==='invited')moraSound(kind,w,g);
  if(kind==='task'){
     const a=highTrialTarget(g);
     if(a)faceMarker(a);
@@ -137,6 +143,7 @@ function highTrialTarget(g){
 }
 function highTrialCue(h,r,keys){
  const g=h.game,[bow]=keys;
+ if(g.kind===0)return moraCue(g,r,keys);
  if(g.kind===1){
     const fired=g.bolt&&g.bolt.tip<g.bolt.span;
     setText('solarName','Dawn Orchard');
@@ -172,11 +179,12 @@ function highTrialHud(h,r,keys){
  document.body.classList.toggle('highTask',!!g);
  document.body.classList.toggle('inQuay',g?.kind===2);
  document.body.classList.toggle('inTower',g?.kind===3);
+ document.body.classList.toggle('inMora',g?.kind===0);
  show('highExit',!!g);
  if(!g)return;
  setText('highExit',touchUI?'Leave':(padUI?'B':'Q')+'  ·  Leave');
  show('highMarks',false);show('solarStamps',false);
- solarButton.hidden=!touchUI||g.kind!==1;
+ solarButton.hidden=!touchUI||g.kind!==1&&!(g.kind===0&&['battle','open','lens'].includes(g.state));
  if(touchUI){
     const lens=g.kind===2;
     show('pGrab',lens&&!g.glued);show('pDrop',false);

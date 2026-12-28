@@ -24,7 +24,7 @@ function highBook(v){
  const orchard=marks&1?integer(v?.orchard,86400*120):0;
  const windowTime=marks&2?integer(v?.window,86400*120):0;
  const chime=marks&4?integer(v?.chime,86400*120):0;
- return {seen,letter,marks,gold,chime:chime>=720?chime:0,orchard:orchard>=720?orchard:0,window:windowTime>=620?windowTime:0};
+ return {seen,letter,marks,gold,...(marks===7&&v?.mora?{mora:moraBook(v.mora)}:{}),chime:chime>=720?chime:0,orchard:orchard>=720?orchard:0,window:windowTime>=620?windowTime:0};
 }
 const highLog=()=>journal.road?.high;
 const highMark=(k,log=highLog())=>!!(log?.marks&1<<(k-1));
@@ -55,6 +55,8 @@ function highNew(){
 }
 function highRead(h=trip.high){
  if(!h||h.reading<0)return null;
+ if(h.reading>=moraEndIndex())return moraEnding[h.reading-moraEndIndex()]||null;
+ if(h.reading>=moraOpenIndex())return moraWords[h.reading-moraOpenIndex()]||null;
  return highLetters[h.reading]||highFragments[h.reading-highLetters.length]||null;
 }
 function highOnDeck(w,h=trip.high){
@@ -63,12 +65,16 @@ function highOnDeck(w,h=trip.high){
 }
 function highChoice(w=highFeet(),h=trip.high){
  if(!highOnDeck(w,h))return '';
- if(highRead())return h.reading===highLetters.length-1?'Take':'Next';
+ if(highRead()){
+    if(h.reading===moraEndIndex()-1)return 'Answer';
+    if(h.reading===moraEndIndex()+moraEnding.length-1)return 'Keep';
+    return h.reading===highLetters.length-1?'Take':'Next';
+ }
  const log=highLog();
  if(!log)return '';
  if(!w.i){
     if(!log.letter)return 'Read';
-    if(log.marks===7)return 'Return';
+    if(log.marks===7)return log.mora?.wins?log.mora.invited?'Again':'Open':log.mora?.second?'Retry':'Return';
     return horiz(P,w)<3.172?'':'Read';
  }
  if(!log.letter)return '';
@@ -85,7 +91,13 @@ function highSeal(h,w,star=false){
 function highTurn(w,h){
  const log=highLog();
  if(highRead(h)){
-    if(h.reading+1<highLetters.length){
+    if(h.reading===moraEndIndex()-1){
+       moraStart(h);return;
+    }
+    if(h.reading===moraEndIndex()+moraEnding.length-1){
+       log.mora.invited=true;h.reading=-1;h.age=0;onHigh('invited',w);return;
+    }
+    if(h.reading>=moraOpenIndex()||h.reading+1<highLetters.length){
        h.reading++;
     }else{
        if(!log.letter){
@@ -97,7 +109,9 @@ function highTurn(w,h){
     return;
  }
  if(!w.i){
-    h.reading=0;h.age=0;onHigh('paper',w);
+    if(log.mora?.second){moraStart(h,true);return;}
+    h.reading=log.mora?.wins&&!log.mora.invited?moraEndIndex():log.marks===7?moraOpenIndex():0;
+    h.age=0;onHigh('paper',w);
     return;
  }
  if(w.i){
@@ -119,6 +133,7 @@ function highTask(h){
     return;
  }
  g.tick++;
+ if(g.kind===0)moraStep(h,g);
  if(g.kind===1)dawnStep(h,g,w);
  if(g.kind===2)quayStep(h,g,w);
  if(g.kind===3)belfryStep(h,g,w);

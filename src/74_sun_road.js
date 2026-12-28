@@ -86,7 +86,7 @@ function solarWake(b,preview=false){
     sunPrint.obstacle=blocked;
  }
  if(!tip)return;
- const ride=trip.road.ride===b.id;
+ const ride=!!trip.road&&trip.road.ride===b.id;
  const burned=b.used&&!ride;
  const speed=Math.hypot(b.vx,b.vy,b.vz);
  const u=ss(solarLast,solarLast-.792,b.age)*(burned?.216:1);
