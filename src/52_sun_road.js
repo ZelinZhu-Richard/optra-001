@@ -231,6 +231,7 @@ function solarShoot(r,queued=null){
  b.id=++r.id;
  if(r.arrows.length>=4)r.arrows.shift();
  r.arrows.push(b);
+ if(solarPractice())swiftRelease(r,b);
  r.kick=.276;r.wait=.379;
  const book=journal.road??=solarBook();
  book.arrows=Math.min(999999,book.arrows+1);
@@ -411,6 +412,7 @@ function solarPasses(){
        if(r.bright===solarAll)book.bright=true;
        if(r.feathers===solarAll)book.feathers=true;
     }
+    if(solarPractice())swiftPass(r,b);
     book.best=Math.max(r.link,book.best);
     P.stam=Math.min(P.max,P.stam+12.52);
     r.completed=!prior&&book.mask===solarAll||r.order===7;

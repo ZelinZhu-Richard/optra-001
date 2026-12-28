@@ -6488,7 +6488,21 @@ button.noonStamp small{color:#ffcd77}
 #solarDraw.white b{background:#96fff3;border-color:#185662;box-shadow:0 0 .88em #c0ffff}
 #solarDraw.white+#solarPrompt{background:#103d4a}
 #solarDraw.white+#solarPrompt kbd{background:#a6fff1;box-shadow:0 .095em 0 #509c96}
-#solarWin{position:absolute;left:50%;top:15%;transform:translateX(-50%);display:grid;text-align:center;justify-items:center;text-shadow:0 1px 2px #081f32,0 2px 7px #1c1835,0 0 1em #191c3a;gap:.16em;width:86%}
+#solarWin{position:absolute;left:50%;top:max(11vh,67px);transform:translateX(-50%);display:grid;text-align:center;justify-items:center;gap:.12em;
+ width:max-content;max-width:87%;padding:.7em 2.45em .84em;font-variant-numeric:tabular-nums;color:#fffce6;
+ background:linear-gradient(120deg,#114054ef,#171b39ea 69%,#24395def);clip-path:polygon(0 0,100% 0,calc(100% - .87em) 50%,100% 100%,0 100%,.87em 50%);
+ border-block:2px solid #fce3a9}
+#solarWin:before,#solarWin:after{content:"✦";position:absolute;top:40%;color:#ffc766}
+#solarWin:before{left:1.37em}
+#solarWin:after{right:1.37em}
+@media(max-width:465px),(max-height:500px){
+ #solarWin{padding:.55em 2.03em .6em;font-size:.93em}
+ #solarWin:before{left:1em}
+ #solarWin:after{right:1em}
+}
+@media(max-height:430px) and (min-width:580px){
+ #solarWin{top:max(9px,env(safe-area-inset-top));max-width:47%}
+}
 #solarLaurel{color:#ffe9ac;text-transform:uppercase;letter-spacing:.21em;font-weight:720}
 #solarBest{font:italic 600 clamp(42px,7.2vh,84px)/1.083 Book,Georgia,serif}
 #solarStory{font-weight:560}

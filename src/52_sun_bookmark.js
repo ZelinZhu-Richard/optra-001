@@ -22,12 +22,12 @@ function roadPage(){
  const chosen=page.stops.get(trip.focus)?.w||page.last;
  return chosen===here?null:chosen;
 }
-function backToStamp(id){
+function backToStamp(id,race=false){
  const page=roadBookmarks();
  if(!page)return false;
  const {w,shot}=page.stops.get(id)||{};
  const dial=id===noonDial.id;
- if(!w&&!dial)return false;
+ if(!w&&!dial||race&&(!dial||!swiftBook()?.best))return false;
  let q,face;
  if(w){
     if(shot){
@@ -40,6 +40,7 @@ function backToStamp(id){
     }
     if(nearSurface(q.x,q.y+1.2,q.z,.34)||q.y<groundAt(q.x,q.z)-.012)return false;
  }
+ swiftRace(race);
  clearHandPress();solarClear();highClear();
  trip.sun=null;trip.beat=trip.queueWind=trip.queueCut=0;
  placeNoon();noonRelease();

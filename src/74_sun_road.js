@@ -178,6 +178,7 @@ function drawSunRoad(){
  a.root.visible=true;a.lines.clear();a.shine.clear();a.obstacle=false;
  const target=r?.aim?.target??r?.queued?.target??solarCurrent()?.target??-1;
  drawHighLand(a,target);
+ drawSilverSwift(a);
  if(moraEarned()&&!moraMounted()&&P.state==='glide'&&trip.focus==='mark'&&moraMarked())roamCross(a,trip.pin,{tick:clock*120});
  for(const q of sunRoses)turningRose(a.roses[q.i],q,target);
  if(r){

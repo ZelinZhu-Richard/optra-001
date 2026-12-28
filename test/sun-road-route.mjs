@@ -7,7 +7,10 @@ import {dialWalk} from './noon-route.mjs';
 
 export function tryRoad(w,options={}){
  const {P,IN,trip}=w;
- if(options.print)w.visitRoad();
+ if(options.race){
+    assert.ok(w.backToStamp(w.noonDial.id,true));
+    assert.ok(w.swiftBook().rival);
+ }else if(options.print)w.visitRoad();
  else{
     w.resetRun();w.freshJournal();
     w.journal.noon=w.readNoonBook({wins:1,bests:[{time:51}]});
@@ -26,7 +29,7 @@ export function tryRoad(w,options={}){
     if(name==='ready')queued++;
  });
  const fail=()=>JSON.stringify({tick,day:options.day,state:P.state,history});
- for(;tick<3100&&!w.solarFull();tick++){
+ for(;tick<3100&&(options.race?trip.road?.order!==7:!w.solarFull());tick++){
     const r=trip.road,b=w.solarCurrent(),i=Math.min(bows,6),q=w.solarPlace(i);
     if(options.manual){
        c.yaw=Math.atan2(P.x-q.x,P.z-q.z);c.pitch=0;
@@ -59,7 +62,10 @@ export function tryRoad(w,options={}){
  w.onRoad(()=>{});
  assert.equal(stats?.mask,127,fail());
  assert.equal(stats.best,7,fail());
- assert.ok(stats.time>0&&stats.time===trip.road?.finish,fail());
+ if(options.race){
+    assert.ok(trip.road?.finish>0,fail());
+    assert.equal(stats.time,Math.min(w.swiftBook().rival.end,trip.road.finish),fail());
+ }else assert.ok(stats.time>0&&stats.time===trip.road?.finish,fail());
  assert.equal(bows,7,fail());
  return {stats,history,track,bows,beats,queued,reloads};
 }

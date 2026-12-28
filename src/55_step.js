@@ -40,7 +40,10 @@ function playerAndPostStep(){
   else if(inQuayGlass())quayWalk();
   else if(!onLibrary())stepPlayer(STEP);
   if(trip.noon)noonStep(STEP);
-  if(trip.road)solarPasses();
+  if(trip.road){
+    solarPasses();
+    if(solarPractice())swiftStep(trip.road);
+  }
   if(caravan.duty)nightStep();
   journeyStep(STEP); seaJournalStep(STEP);wildStep(STEP);followPostscript(STEP);
   if(P.z>330||isHeronZone())onHeron(STEP); if(passage)callStep(STEP); if (trip.trial<0 && !STAT.done && LAMPWICK.burning > .5) { if(P.match>0&&inReachOfWick())P.match=0; STAT.done = STAT.t; STAT.track.push([LAMP.x, P.y, LAMP.z, 'r']); onLamp(); }

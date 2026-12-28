@@ -98,7 +98,7 @@ $('pause').addEventListener('click',e=>{
     if(at)Array.from($(openPage).querySelectorAll('[data-pin]')).find(el=>el.dataset.pin===b.dataset.pin)?.focus({preventScroll:true});
  }
  if(b.dataset.flightTo)freeMoraFollow();
- if(b.dataset.returnStamp)returnToPrint(b.dataset.returnStamp);
+ if(b.dataset.returnStamp)returnToPrint(b.dataset.returnStamp,b.hasAttribute('data-swift'));
  if(b.dataset.launch)selectTrial(+b.dataset.launch);
  if(b.dataset.contest)inviteGuardian(+b.dataset.contest);
  if(b.dataset.party)callIslandCompany();

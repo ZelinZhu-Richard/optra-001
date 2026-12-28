@@ -102,6 +102,15 @@ function solarRequest(r,book,b,keys){
  if(a&&!a.used&&a.age<1.1)return [null,'Glide into the current'];
  return [bow,'Aim for a flower'];
 }
+function swiftGap(delta){
+ return delta===0?'Even':solarTime(Math.abs(delta))+(delta<0?' ahead':' behind');
+}
+function swiftName(book){
+ if(!book?.rival)return 'Sun Road  ·  Practice';
+ const lag=swiftDelta(book);
+ if(lag===null)return 'Silver swift  ·  '+solarTime(book.rival.end);
+ return '✦ '+book.run.splits.length+'  ·  '+swiftGap(lag);
+}
 function solarHud(){
  document.body.classList.toggle('inNacre',mode==='play'&&!!nacreFight());
  const free=mode==='play'&&solarGround()&&!islandCompany;
@@ -132,11 +141,12 @@ function solarHud(){
  }
  if(freeMora()){roamHud(freeMora());return;}
  if(nightFlying()){nightHud(nightFlying());return;}
- const mask=book?.mask||0,earned=solarPop(mask),stamp=r?.order?((1<<r.order)-1):mask;
- const win=r?.prize>0&&r.completed;
+ const rival=lesson&&swiftBook()?.rival;
+ const mask=book?.mask||0,stamp=r?.order?((1<<r.order)-1):rival?0:mask;
+ const win=r?.prize>0&&r.completed&&!highFeet();
  const again=r?.flight&&r.order>0&&book?.time;
- setText('solarName',lesson?'Sun Road  ·  Practice':'The Sun Road');
- setText('solarTime',r?.order?solarTime(r.ticks):earned+' / 7');
+ setText('solarName',lesson?swiftName(swiftBook()):'The Sun Road');
+ setText('solarTime',r?.order?solarTime(r.ticks):rival&&swiftBook().run?.end?solarTime(swiftBook().run.end):solarPop(stamp)+' / 7');
  solarTally.setAttribute('aria-label',solarPop(stamp)+' of seven flowers');
  for(const [i,m] of Array.from(solarTally.children).entries()){
     m.classList.toggle('bloom',!!(stamp&1<<i));
@@ -144,9 +154,14 @@ function solarHud(){
  }
  show('solarWin',win);
  if(win){
-    setText('solarLaurel',r.record?'Best flight':r.order===7?'One unbroken flight':'All seven flowers');
+    const gap=lesson&&r.order===7?swiftDelta():null;
+    setText('solarLaurel',gap!==null?gap<0?'You beat the swift':gap===0?'Side by side':'The swift arrived first':
+       r.record?'Best flight':r.order===7?'One unbroken flight':'All seven flowers');
     setText('solarBest',r.order===7?solarTime(r.finish):'The Sun Road');
-    setText('solarStory',r.bright===solarAll&&r.feathers===solarAll?'Seven white shots  ·  Seven wingbeats':
+    const map=touchUI?'Map':padUI?'View':'M';
+    setText('solarStory',gap!==null?swiftGap(gap)+'  ·  '+map+' to race again':
+       lesson&&r.record&&swiftBook()?.best?map+'  ·  Race your best on the map':
+       r.bright===solarAll&&r.feathers===solarAll?'Seven white shots  ·  Seven wingbeats':
        r.bright===solarAll?'Seven white shots':again?'Best  ·  '+solarTime(book.time):'A letter is waiting above the clouds.');
  }
  const keys=solarKeys(),[key,call]=highHud(near,win,keys,r,b)||solarRequest(r,book,b,keys);
@@ -170,7 +185,8 @@ onRoad=(kind,b)=>{
  if(kind==='ready')setText('solarVoice','Next shot ready');
  if(kind==='rest')setText('solarVoice',sunRoses[b.target].title+'. Rest here. Draw for flower '+(b.target+2)+' or steer out to glide.');
  if(['seal','home','finish','again'].includes(kind)){
-    setText('solarVoice',sunRoses[b.target].title+'. '+solarPop(journal.road.mask)+' of seven flowers.');
+    const gap=swiftDelta();
+    setText('solarVoice',sunRoses[b.target].title+'. '+(gap===null?solarPop(journal.road.mask)+' of seven flowers.':swiftGap(gap)+'.'));
  }
  if(!AC||muted||AC.state!=='running')return;
  if(kind==='fire'){
