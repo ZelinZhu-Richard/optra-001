@@ -203,6 +203,7 @@ function chartLegend(){
  }else{
    rows+=pinRow('lamp','<i class="seal">✦</i>','Summit lamp',STAT.done?'Lit':spotMeters(LAMP));
    if(!STAT.done)rows+=pinRow('road','<i class="seal guideDie"><svg><use href="#iPlane"/></svg></i>','Follow the trail',trip.focus==='road'?'Following':'Guide');
+   if(adv)rows+=finchRow();
    if(facingBook())rows+=facingRow(icon);
    if(adv){
       rows+=quireStopReason()?pinRow('carbon',icon(partyPost.icon,partyPost.ink),partyPost.title,spotMeters(partyPost)):
@@ -217,7 +218,6 @@ function chartLegend(){
      '<span>The Underprint</span><b>'+(journal.deep?'Dive again':'Dive')+'</b></button>';
    if(adv&&canGoBelow())rows+='<button data-turn="yes" class="waterSlip">'+icon('∞','#97452c')+
      '<span>The Endless Letter</span><b>'+(journal.turn?.live?'Resume':'Fly')+'</b></button>';
-   if(adv)rows+=finchRow();
    if(adv&&dest?.type==='rain')rows+=pinRow(dest.id,icon(dest.icon,'#17616b'),'The Rain Letters',spotMeters(dest));
    rows+=MAIL.map((v,i)=>pinRow(v.id,icon(i+1,sealColor(v)),STAT.found.includes(v.id)&&adv?v.place:v.title,
      completed(v.id)?'Delivered':inBag(v.id)&&adv?'Deliver':STAT.found.includes(v.id)?'Found':spotMeters(postBoxFor(v.id)))).join('');

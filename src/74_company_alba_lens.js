@@ -108,18 +108,7 @@ function crewAlbaLens(v,q,dt,aspect,opt={}){
  // A rising hinge behind the hero can overtake the eye in a single
  // stroke. Sample sight lines to *both* chests and lift the dolly
  // just enough that neither one is buried behind the crease.
- let raise=0;
- for(const body of auto?[a,o]:[a]){
-    const edge=crewAlbaUnder(w.pose,body.x,body.z,w.ray);
-    const y0=Math.max(body.y,edge.y-.294)+body.height*.466;
-    for(let i=1;i<=12;i++){
-       const k=i/12,x=lerp(body.x,c.position.x,k),z=lerp(body.z,c.position.z,k);
-       const under=crewAlbaUnder(w.pose,x,z,w.ray);
-       if(under.edge<-.218)continue;
-       const eyeLine=lerp(y0,c.position.y,k);
-       raise=Math.max(raise,(under.y+.196+.481*k-eyeLine)/k);
-    }
- }
+ const raise=crewAlbaClearance(w,a,auto?o:null,c.position,w.ray);
  e.raise=ease(e.raise,raise,13.262);
  c.position.y+=Math.max(raise,e.raise);
  c.position.x+=snap*.068*Math.sin(q.real*.941);
@@ -134,4 +123,19 @@ function crewAlbaLens(v,q,dt,aspect,opt={}){
  e.start=false;
  c.updateProjectionMatrix();c.updateMatrixWorld();
  crewAlbaSight(v,q);return e;
+}
+function crewAlbaClearance(w,a,o,position,ray={}){
+ let raise=0;
+ for(const body of o?[a,o]:[a]){
+    const edge=crewAlbaUnder(w.pose,body.x,body.z,ray);
+    const y0=Math.max(body.y,edge.y-.294)+body.height*.466;
+    for(let i=1;i<=12;i++){
+       const k=i/12,x=lerp(body.x,position.x,k),z=lerp(body.z,position.z,k);
+       const under=crewAlbaUnder(w.pose,x,z,ray);
+       if(under.edge<-.218)continue;
+       const eyeLine=lerp(y0,position.y,k);
+       raise=Math.max(raise,(under.y+.196+.481*k-eyeLine)/k);
+    }
+ }
+ return raise;
 }

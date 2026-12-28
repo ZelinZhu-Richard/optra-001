@@ -26,14 +26,14 @@ function crewAfterDraw(d,sheet,width,height){
     frame.data.set(pixels.subarray(start,start+stride),y*stride);
  }
  c.putImageData(frame,0,0);
- if(!w.plain)crewAfterImprint(c,w.q,width,height,!!d.q.watchTape.older&&d.q.real<=CREW_AFTER_MAX);
+ if(!w.plain)crewAfterImprint(c,w.q,width,height,d.q.alba?crewSkyCanPrint(d.q):!!d.q.watchTape.older&&d.q.real<=CREW_AFTER_MAX);
 }
 function crewAfterPreview(d,w){
  const image=$('crOrbit');
  try{
     crewAfterDraw(d,image,w.tall?540:960,w.tall?960:540);
     const cell=$('crPage').querySelector('[data-cr="watchlens"]');
-    cell.lastChild.nodeValue=CREW_WATCH_LENS[w.lens];
+    cell.lastChild.nodeValue=CREW_WATCH_LENS[w.shutter?3:w.lens];
     $('crAfterTime').textContent=crewTime(w.q.real);
  }catch{
     crewAfterDispose(w);
@@ -53,7 +53,7 @@ async function crewAfterPng(d){
  if(!tape)return {bytes:image,playable:false};
  const bytes=stampPng(image,tape);
  const item=readPaperPng(bytes,CREW_AFTER_BYTES,readPressTape)?.after;
- if(!item||item.end!==q.real)throw Error('Print check');
+ if(!item||item.end!==q.watchTape.end)throw Error('Print check');
  return {bytes,playable:true};
 }
 async function crewAfterSave(d){
@@ -65,7 +65,7 @@ async function crewAfterSave(d){
     if(companyDesk===d&&d.watch===w&&w.print)$('crPage').querySelector('.crAfterTip').textContent=text;
  };
  note('Printing this moment…');
- const name='Deckle-Afterimage-'+w.q.real+(w.tall?'-tall':'')+'.png';
+ const name=(w.q.alba?'Deckle-Second-Sky-':'Deckle-Afterimage-')+w.q.real+(w.tall?'-tall':'')+'.png';
  try{
     const {bytes,playable}=await crewAfterPng(d);
     if(companyDesk!==d||d.watch!==w||!w.print)return;
@@ -73,7 +73,7 @@ async function crewAfterSave(d){
     const a=document.createElement('a');
     a.download=name;a.href=url;document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
-    note(playable?'PNG ready. Drop it on the Deckle title screen to play it.':'Photo ready. The trial was too long for a playable print.');
+    note(playable?'PNG ready. Drop it on the Deckle title screen to play it.':'Photo ready. The performance was too long for a playable print.');
  }catch{note('Couldn’t print. Return to the replay and try again.');}
  finally{w.busy=false;}
 }

@@ -80,8 +80,9 @@ function crewAlbaHUD(d,q,u,margin,top){
  crewGauge(c,left+span*.047,bar+11*s,span*.906,4.74*s,count,warm);
  if(o.coat>=0)crewLozenge(c,left-11*s,bar+5*s,6*s,10*s,crewColorHex(crewDyeFor(o.coat)));
  if(!slim){
-    const sign=wing.round===2?'II   ·   STORM':'I   ·   WAGER';
-    crewLabel(c,sign,margin,top,Math.max(10,11.97*s),crewHUDGold,'left');
+    const a=d.retake,round=wing.round===2?'II':'I';
+    const sign=a?round+'   ·   TAKE '+a.tries:wing.round===2?'II   ·   STORM':'I   ·   WAGER';
+    crewLabel(c,sign,margin,top,Math.max(10,11.97*s),a?'#95fbff':crewHUDGold,'left');
     crewLabel(c,crewTime(wing.duration,true),margin,top+24*s,Math.max(17,21.4*s),crewHUDPaper,'left','Deck');
  }
  if(o.open||p){

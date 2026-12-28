@@ -95,6 +95,9 @@ onWingEvent=(k,q)=>{
  }else goWingEvent(k);
 };
 function aerialGuide(b,bind){
+ if(trip.kind==='wingbeat'&&!b.walk&&!b.beats&&b.age-riseSpan<12){
+    return {target:null,call:bind('Space','Beat','Beat both wings'),cap:'Pale Finch  ·  Free flight',obj:'Beat the wings',icon:''};
+ }
  const post=swiftGuide(b,bind);
  if(post)return post;
  let call='',cap='The Unsent',obj='';

@@ -100,7 +100,7 @@ function crewChange(d,part,focus=''){
  root.classList.toggle('crPleat',!!d.q?.pleat);
  if(shore)Object.assign(view,{rest:crewCarbonRest,mail:crewCarbonCard,atlas:crewCarbonChart});
  if(d.q?.vigil)Object.assign(view,{vigilfilm:crewWatchCard,crane:crewVigilCard,rainhelp:crewVigilGuide,rest:crewVigilRest,result:crewVigilResult});
- else if(d.crane)Object.assign(view,{crane:crewAlbaCard,rainhelp:crewAlbaHelpCard,rest:crewAlbaRest,result:crewAlbaResult});
+ else if(d.crane)Object.assign(view,{vigilfilm:crewWatchCard,crane:crewAlbaCard,rainhelp:crewAlbaHelpCard,rest:crewAlbaRest,result:crewAlbaResult});
  root.classList.toggle('crCity',!!d.q?.port||shore||!!d.q?.pleat);
  root.classList.toggle('crOversea',!!d.q?.pod);
  root.classList.toggle('crIsland',shore);
@@ -380,10 +380,11 @@ function crewFrame(dt){
  }
 }
 function followCompanyLink(){
- if(mode==='title'&&(location.hash==='#crane'||location.hash==='#iro'||location.hash==='#afterimage')){
+ if(mode==='title'&&(location.hash==='#crane'||location.hash==='#secondsky'||location.hash==='#iro'||location.hash==='#afterimage')){
     const d=openCompany(true,'island');
     if(d){
-       crewAlbaOpen(d,'direct',location.hash!=='#crane');
+       crewAlbaOpen(d,'direct',location.hash==='#iro'||location.hash==='#afterimage');
+       if(location.hash==='#secondsky')crewSkyScreen(d);
        if(location.hash==='#afterimage')crewMomentOpen(d);
     }
     return;

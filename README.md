@@ -10,6 +10,8 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 | I want to… | Start here |
 | --- | --- |
+| Find the original flying game | [Beat the wings](#beat-the-wings) · Solo Tuck, the heron and Upstroke |
+| Play the final strike | [Second Sky](#second-sky) · Enter a recorded duel on the moving crane |
 | Watch your own fight | [Countershot](#countershot) · Cut a film, drag to orbit and take over at any instant. |
 | Play a photograph | [Afterimage](#afterimage) · Enter the exact frame, practise three handoffs and change the outcome |
 | Reverse the clock with Iro | [Borrowed Thunder](#borrowed-thunder) · Catch a blow, turn back the hand and replay the fight in 3D |
@@ -52,6 +54,25 @@ Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The down
 * **Courier trials.** Practice a ring flight, a run across floating leaves and a chimney ascent. Earn a stamp and pick up your adventure where you left it.
 * **Daily ascent.** Race through the same weather as everyone else that day, with a fresh forecast at midnight UTC. Times are local. A race leaves your adventure intact.
 * **The Tide Post.** Race through lantern gates at South Bell, aim mirrors at Glasswake and play the wind organ at the Rookery. Learn to leap from crests, skip over water and beat your wings. Listen for a fourth note in the north.
+
+## Beat the wings
+
+Start **Adventure** for Tuck’s original route across Mount Quire. Continue resumes your journey. On Mount Quire with the party, use **H** or **Pause → Go solo** to go back to Tuck. If you are in danger you can return to the last safe landing.
+
+* **Fly immediately.** Choose **More → Beat the wings** or append `#wings` to the game address. You have the helm of the heron. Steer with **WASD** or the left stick. **Space**, **A** or **Beat** lifts both wings. **G** follows the next flock. **E** lets you walk on the moving paper. **Q** takes the helm again or lands. Fly as long as you like. **Leave flight** returns to the title without touching your adventure.
+* **Keep the letter.** Open **M → Map → Pale Finch** on steady ground, even at Flyleaf Beach. Find three seals in [The Unsent](#the-unsent) and catch the three flocks in [The Reply](#the-reply). The letter and the little swift belong to this journey.
+* **Fly the letter itself.** Light the summit lamp and sail to the Rookery. Free the seven kites to learn Upstroke. In a glide press **E**, **Y** on the pad or **Beat** on touch. Land before spending the next stroke.
+* **Practise the timing.** Choose **More → Postcards → A brush of wings**. Rewind, take the controls and beat at the edge of the flock.
+
+## Second Sky
+
+![Calder and Iro meet on Alba’s wing above Mount Quire](second-sky.jpg)
+
+**The Drowned Press → One More Circle → Play trailer** opens a 30-second cut of the duel. You can also append `#secondsky` to the game address. Choose **Take over** or press **T**. The fight waits for you to move or strike. During the story you’ll join at the next moment that accepts input.
+
+* **Play the last strike.** Download the [original playable photograph](06-last-strike.png) and drop it on Deckle’s title screen. On touch use **Saved journeys → Open a playable PNG or MP4**. Take over as Calder and hold **J** or **Attack**. The blue figure repeats the first performance.
+* **Make a different ending.** Win or lose a watch on the crane, open the replay and choose **Highlights**. On the short cut, use the arrows to change scenes or **R** for the full replay. Drag to orbit and press **P** to make a photograph. Reopen an original file to share the exact moment and play either side of it.
+* **Try again.** Pause a practice take to restart the exchange, hide the echo or return to the original replay. You can compare times and damage without changing your best result. The optional films and prints need no extra game files.
 
 ## Countershot
 

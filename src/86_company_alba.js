@@ -23,12 +23,13 @@ function crewAlbaOpen(d,from='',borrow=false){
  return true;
 }
 function crewAlbaPrepare(d,menu=false,again=false){
+ d.retake=null;
  $('company').setAttribute('aria-label','One More Circle');
  const a=d.crane,b=crewReadRecord(d.book);
  b.front=a.lead;b.level=a.level;b.hand=a.hand;
  // The expedition's plate and gear are available. No charges,
  // party wounds or position can cross back over this boundary.
- const field=quirePaper();
+ const field=quirePaper(false,true);
  const paper=readCarbonLedger({visited:true,lead:a.lead});
  const pos={x:0,y:field.bed(0,187),z:187,yaw:0};
  const q=crewCarbonBegin(field,b,paper,pos,{quiet:true});
@@ -53,6 +54,7 @@ function crewAlbaPrepare(d,menu=false,again=false){
     crewChange(d,'crane');
  }else{
     if(!muted)startSound();
+    crewWatchRecord(q);
     if(again||a.practice)w.skip=true;
     crewChange(d,'play');
  }
@@ -74,7 +76,7 @@ function crewAlbaExit(d){
  show('crRain',false);
  Object.assign(camera,{near:park.near,far:park.far,zoom:park.zoom,fov:park.fov});
  camera.clearViewOffset();camera.updateProjectionMatrix();
- if(location.hash==='#crane'||location.hash==='#iro'||location.hash==='#afterimage'){
+ if(location.hash==='#crane'||location.hash==='#secondsky'||location.hash==='#iro'||location.hash==='#afterimage'){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  d.q=park.q;d.crane=null;d.retreat=false;d.suspended=false;
@@ -121,6 +123,7 @@ function crewAlbaCommand(d,action){
     case 'resume':crewUnpause(d);return;
     case 'rainquit':crewAlbaExit(d);return;
     case 'watch':crewWatchOpen(d);return;
+    case 'skyshow':crewSkyScreen(d);return;
     case 'aftershow':crewMomentOpen(d);return;
     case 'afterexample':
        if(d.retake?.drill){crewMomentPage(d,d.retake.drill.index);crewMomentPlay(d);}
@@ -179,11 +182,15 @@ function crewAlbaKey(d,e){
 }
 function crewAlbaChapter(d,dt,aspect){
  if(d.q?.vigil)return crewVigilFrame(d,dt,aspect);
+ if(d.part==='vigilfilm'&&d.watch)return crewWatchFrame(d,dt,aspect);
  const a=d.crane,q=d.q,w=q.alba,v=d.view;
  const play=d.part==='play',cover=d.part==='crane',score=d.part==='result';
  if(!play&&!d.dirty&&(!score&&!cover||CALM||d.age-a.sample<.033))return;
  if(play){
-    crewDriveClock(d,q,dt);
+    if(!d.retake||!crewAfterWait(d,d.retake,dt)){
+       crewDriveClock(d,q,dt);
+       if(d.retake)crewAfterAdvance(d.retake);
+    }
     if(a.mode!==w.mode){
        const status=w.mode;
        a.mode=status;
@@ -200,7 +207,7 @@ function crewAlbaChapter(d,dt,aspect){
           crewChange(d,'result');
        }
     }
-    if(d.part==='play')crewAudioFrame(d,q);
+    if(d.part==='play'&&!d.retake?.hold)crewAudioFrame(d,q);
  }else if((score||cover)&&!CALM){
     const delta=d.age-a.sample;
     a.elapsed+=Math.min(.087,delta)*120*(cover?.531:.737);

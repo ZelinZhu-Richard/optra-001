@@ -3,6 +3,7 @@
    prints and movies bring no trusted camera or target tracks. */
 const CREW_SHOT_SAMPLE=12;
 function crewShotSample(q){
+ if(q.alba)return crewSkySample(q);
  const a=crewLead(q),foes=[];
  let distance=Infinity,subject;
  for(const o of q.foes){
@@ -22,7 +23,7 @@ function crewShotSample(q){
 // change of stance outrank a string of lightning and switch marks.
 function crewShotList(tape){
  const cuts=[{at:tape.start,kind:'start'}];
- const weights={bellRound:9,vigilChange:9,turnBack:8,gearFall:7,perfect:6,fall:5,canopy:5,chorus:4,burst:3,tag:2};
+ const weights={seam:9,conductor:8,feather:8,tell:4,bellRound:9,vigilChange:9,turnBack:8,gearFall:7,perfect:6,fall:5,canopy:5,chorus:4,burst:3,tag:2};
  let prev=tape.start;
  while(tape.end-prev>374){
     let at=prev+258,kind='',price=0;
@@ -112,12 +113,15 @@ function crewShotJoin(a,b){
 }
 function crewShotPlan(tape){
  const samples=tape.pages.flatMap(p=>p.track),cuts=crewShotList(tape);
+ return crewShotChain(cuts,samples,tape.end,crewShotAngles);
+}
+function crewShotChain(cuts,samples,finish,angles){
  let j=0,pool=[];
  for(let i=0;i<cuts.length;i++){
-    const row=cuts[i],end=cuts[i+1]?.at??tape.end;
+    const row=cuts[i],end=cuts[i+1]?.at??finish;
     const first=j;
     while(j<samples.length&&samples[j].tick<end)j++;
-    const options=crewShotAngles(row,end,samples.slice(first,j),i);
+    const options=angles(row,end,samples.slice(first,j),i);
     for(const opt of options){
        if(!pool.length)continue;
        let best=Infinity;

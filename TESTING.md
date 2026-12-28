@@ -17,6 +17,9 @@ The last command exits successfully if the rebuilt game and the published file a
 | Command | Coverage |
 | --- | --- |
 | `node --test test/crew-afterimage.mjs` | Tests the live fork on either side of a block, practice isolation, playable prints on all difficulties, malformed data, echo rig disposal, all three challenges and controller shortcuts. |
+| `npm run test:solo` | Loads a Version 1 Rookery journey, exercises both wingbeats, walks on the flying heron and checks the original island systems. |
+| `npm run test:second-sky` | Replays the moving crane, jumps across scenes, changes the outcome and imports DI2 photographs and movie headers. |
+| `npm run test:sky-year` | For 365 dates at departure and again in rain, rebuilds each demonstration on a different day, then wins with an attack and loses by waiting. |
 | `npm run test:crane` | Checks the moving wing, the letter ending, Storm Relay, nine fighters, both parasols, the clock and 3D replay. |
 | `npm test` | Builds the page. Exercises traversal, fire, weather, saved journeys, duels, sea events, route replay, rendering decisions and controller input. Also runs movement and collision stress cases. |
 | `node --test test/swoop.mjs test/canopy.mjs test/vortex.mjs` | Exercises dive and release, persistence, pins, seam bounds, wet wings, opposed jets and the moving wake. |
@@ -81,6 +84,20 @@ Run `node --test test/quality.mjs test/sightlines.mjs test/crew-clock.mjs`.
 * Simulate absent, late and invalid GPU samples. Check recovery under load and guard against repeated changes in resolution.
 
 In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf Beach view fell from about 922,000 submitted triangles in 3.3.0 to 682,000 in 3.3.1, including shadows. The display stayed near 4 fps during that comparison. These figures describe the measured scene and browser. Check frame delivery on the target device separately.
+
+## Original island and free flight
+
+1. Start an adventure. Walk Tuck to a landmark on Flyleaf Beach, then save and quit. Keep a copy under Saved journeys.
+2. Choose **More → Beat the wings**. Beat once, follow a flock, walk on the wing and take the helm again. Land and relaunch. Pause, choose Fly again and confirm the flock count starts fresh.
+3. Leave flight. Continue the adventure and check Tuck, the route and the inventory. From steady ground choose **Map → Pale Finch**. The three seals still belong to this journey. Return to the island.
+4. Run `node --test test/wingbeat.mjs` to repeat the old three-star Rookery handoff and check the earned Upstroke after a save and reload.
+
+## Second Sky
+
+1. Open the game with `#secondsky`. Try a handoff during dialogue, the midair catch and the last exchange. Do nothing for several seconds before moving. The courier must wait on the selected step.
+2. Open the [last strike](06-last-strike.png) from Saved journeys. Hold J after choosing Take over. Return to Original replay. The new result must leave the first fight intact.
+3. In a new duel, save a portrait and a landscape photograph. Drop each on the title screen and compare time, weather and weapon. Try a cropped image without its controls. It must leave your save alone.
+4. Call the party from Mount Quire. Enter One More Circle while paused, take over a replay, switch away and come back. Leaving the duel should restore the party, its enemies and camera. Go solo to check the original route.
 
 ## One More Circle
 

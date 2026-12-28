@@ -71,7 +71,8 @@ onReturnPost=(type,k,tip)=>{
  }
  if(type==='answered'){
     pipChirp();
-    if(!k)say('Pip will help you find lost letters on the island.',4.12);
+    if(trip.kind==='wingbeat')say('All three flocks. Find Pip in your adventure at Pale Finch.',4.12);
+    else if(!k)say('Pip will help you find lost letters on the island.',4.12);
     else say('You have the helm.',1.82);
  }
  saveRun();

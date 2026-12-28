@@ -3,16 +3,20 @@
    first performance, its awards, or the field waiting on the island. */
 function crewAfterPoint(base,tick){
  const b=base.watchTape;
+ if(b.scenes)return crewSkyPoint(b,tick);
  return clamp(Math.round(tick>=b.end?b.end-240:tick),b.start,b.end-1);
 }
 function crewAfterFork(base,tick){
  const b=base?.watchTape;
- if(!b?.pages.length||!base.outcome||!Number.isFinite(tick))return null;
+ if(!b?.pages.length||!(base.outcome||b.closed)||!Number.isFinite(tick))return null;
  const t=crewAfterPoint(base,tick);
+ if(t<b.start)return null;
  const q=crewWatchSeek(base,null,t);
  if(!q||q.outcome||q.real!==t)return null;
- q.book=structuredClone(base.book);
- q.vigil.practice=true;
+ if(q.vigil){
+    q.book=structuredClone(base.book);
+    q.vigil.practice=true;
+ }
  // The last page may end inside a hold. Split that run rather than
  // letting it grow into the old performance. At an exact boundary
  // capture a fresh page on the first input from the new player.
@@ -29,6 +33,7 @@ function crewAfterFork(base,tick){
  }
  q.watchTape={pages,older:b.older?.slice()||null,marks:b.marks.filter(m=>m.t<=t),
     start:b.start,end:t,clear:true};
+ if(b.scenes)q.watchTape.scenes=b.scenes.filter(s=>s.t<=t);
  crewClear(q);
  return q;
 }
@@ -38,23 +43,26 @@ function crewAfterRace(base,tick){
  const echo=crewWatchSeek(base,null,q.real);
  return {q,echo,base,at:q.real,draw:true,hold:1.35,tries:1};
 }
+function crewAfterWin(q){return q.alba?q.alba.mode==='won':q.outcome==='won';}
+function crewAfterTime(q){return q.alba?q.alba.duration:q.real;}
 function crewAfterCompare(r){
  const {q,base}=r;
- if(q.outcome==='won'){
-    if(base.outcome==='lost')return 'Defeat turned into victory';
-    const dt=q.real-base.real;
+ if(crewAfterWin(q)){
+    if(!crewAfterWin(base))return 'Defeat turned into victory';
+    const dt=crewAfterTime(q)-crewAfterTime(base);
     if(!dt)return 'The same time';
     return (Math.abs(dt)/CREW_HZ).toFixed(2)+' s '+(dt<0?'faster':'slower');
  }
- if(base.outcome==='won')return 'The first run held the clock';
- if(q.vigil.round>base.vigil.round)return 'A bell further';
- if(q.real>base.real)return ((q.real-base.real)/CREW_HZ).toFixed(2)+' s longer';
+ if(crewAfterWin(base))return 'The first run held the clock';
+ if(q.alba?.round>base.alba?.round)return 'You reached the storm';
+ if(q.vigil?.round>base.vigil?.round)return 'A bell further';
+ if(crewAfterTime(q)>crewAfterTime(base))return ((crewAfterTime(q)-crewAfterTime(base))/CREW_HZ).toFixed(2)+' s longer';
  return 'Try a different move';
 }
 function crewAfterAdvance(r){
  // Seek only the short forward gap between display frames. The echo
  // remains in its own world with no combatants, events or camera in
  // common with the new route. No callbacks fire into the real game.
- if(r.echo.real<r.q.real&&!r.echo.outcome)r.echo=crewWatchSeek(r.base,r.echo,r.q.real);
+ if(r.echo.real<r.q.real&&!r.echo.outcome&&r.echo.real<r.base.watchTape.end)r.echo=crewWatchSeek(r.base,r.echo,r.q.real);
  return r.echo;
 }

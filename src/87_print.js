@@ -119,6 +119,9 @@ async function receiveCard(file){
 }
 function followCardLink(){
  const hash=location.hash;
+ if(hash==='#wings'&&mode==='title'&&!document.querySelector('dialog[open]')){
+    startWingbeat(true);return;
+ }
  if(hash==='#hill'&&mode==='title'&&!document.querySelector('dialog[open]')){
     loadCard(postcardActs.findIndex(a=>a.id==='hill'),null,true);return;
  }

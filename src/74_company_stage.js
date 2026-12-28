@@ -69,6 +69,7 @@ function crewShowActors(v,q,options={}){
  if(v.script)v.script.root.visible=false;
  crewHideParty(v);
  crewRaiseLibrary(v,q);
+ if(q.alba)crewAfterHide(v);
  if(q.alba||v.alba)crewAlbaShow(v,q);
  if(q.vigil)crewVigilShow(v,q);
  crewRaiseIndex(v,q);

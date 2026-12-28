@@ -1,7 +1,7 @@
 /* One source, one live take. Retrying rebuilds from the same tick.
    A new fork can replace a take without retaining a tree of scenes. */
 function crewAfterPose(w){
- return {angle:w.angle,tilt:w.tilt,lens:w.lens,rate:w.rate,tall:w.tall,zoom:w.zoom,plain:w.plain};
+ return {reel:w.reel,reelTime:w.reelTime,angle:w.angle,tilt:w.tilt,lens:w.lens,rate:w.rate,tall:w.tall,zoom:w.zoom,plain:w.plain};
 }
 function crewAfterStart(d,again=false){
  const w=d.watch,last=d.retake;
@@ -13,12 +13,17 @@ function crewAfterStart(d,again=false){
  r.pose=again?last.pose:crewAfterPose(w);
  r.draw=last?.draw??true;r.tries=again?last.tries+1:1;
  r.original=last?.original||base;
- r.first=last?.first||{at:r.at,pose:r.pose};
+ r.first=last?.first||{at:base.alba&&w?w.q?.real??r.at:r.at,pose:r.pose};
  crewSilence(d);crewDropHands(d);
  d.watch=null;d.retake=r;d.q=r.q;d.suspended=false;
  crewReadyPortrait(d);crewResetHUD(d);
  const eye=d.view.eye;
  eye.yaw=r.q.controls.yaw;eye.pitch=r.q.controls.pitch;
+ if(r.q.alba){
+    eye.start=true;eye.lastTurn=r.q.alba.bearing;eye.manual=0;
+    d.crane.mode=r.q.alba.mode;
+    d.crane.cut='';
+ }
  d.overlay.cursor=r.q.serial;d.soundSerial=r.q.serial;
  if(!muted)startSound();
  crewChange(d,'play');
@@ -31,6 +36,7 @@ function crewAfterBack(d,first=false){
  crewSilence(d);crewDropHands(d);
  d.watch=null;d.suspended=false;
  d.q=first?r.original:r.base;
+ if(d.q.alba){d.crane.mode=d.q.alba.mode;d.crane.cut='';show('crRain',false);}
  const m=first?r.first:r;
  d.retake=null;
  crewReadyPortrait(d);crewResetHUD(d);
@@ -39,7 +45,9 @@ function crewAfterBack(d,first=false){
 }
 function crewAfterWait(d,r,dt){
  if(!r.hold)return false;
- if(!r.drill)r.hold=Math.max(0,r.hold-dt);
+ // A retake on the crane can begin halfway through a catch or a
+ // warning. Freeze that exact opportunity until the first input.
+ if(!r.drill&&!r.q.alba)r.hold=Math.max(0,r.hold-dt);
  const c=d.controls,stick=crewDevice(c),pad=padUI&&controller.frame;
  if(c.tap||stick.x||stick.y||stick.held||pad&&(Math.abs(pad.sx)+Math.abs(pad.sy)>.21))r.hold=0;
  if(!r.hold){d.carry=0;return false;}

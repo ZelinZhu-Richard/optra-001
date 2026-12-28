@@ -110,18 +110,31 @@ function quireSkyline(x,z,r){
  }
  return top;
 }
-function quirePaper(link=false){
+function quirePaper(link=false,flight=null){
  const puff={};
- return {
+ // The crane is high above camp fires and local vents. Retain the
+ // daily wind and the mountain's ridge lift, independent of a second
+ // viewer's calendar, fire map, save slot or lee cache.
+ const {dx,dz,u,rain,cloud}=flight===true||!flight?SKY:flight;
+ const air=flight?{dx,dz,u,rain,cloud}:null;
+ const gust=(x,y,z)=>{
+    if(!air)return airAt(x,y,z,puff);
+    const factor=u*(1+.18*sat(y/110));
+    puff.x=dx*factor;puff.z=dz*factor;
+    const slope=clamp(bil(GRX,x,z)*dx+bil(GRZ,x,z)*dz,-.6,1.05);
+    puff.y=u*slope*(slope>0?.45:.3)*Math.exp(-Math.max(0,y-bil(SMOOTH,x,z))/25);
+    return puff;
+ };
+ return {air,
    post:LAMP,ready:()=>!!STAT.done&&MAIL.every(m=>STAT.found.includes(m.id)),
    advance:link?quireAdvance:null,follow:link?quireFollow:null,
    radius:tideOpen()?TIDE_LIMIT:239,bed:groundAt,floor:quireFloor,water:waterAt,slope:slopeAt,clip:quireCast,
    grip:hasRainGrip(),reserve:Math.max(1,P.max/100),skyline:quireSkyline,
    hand:quireHand,push:quireShoulder,roof:quireRoof,blocks:nearSurface,
-   lift(x,y,z){return airAt(x,y,z,puff).y;},
+   lift(x,y,z){return gust(x,y,z).y;},
    weather(at,out){
-      const wind=airAt(at.x,at.y+1.1,at.z,puff);
-      out.windX=wind.x;out.windZ=wind.z;out.rain=SKY.rain;out.cloud=SKY.cloud;
+      const wind=gust(at.x,at.y+1.1,at.z);
+      out.windX=wind.x;out.windZ=wind.z;out.rain=(air||SKY).rain;out.cloud=(air||SKY).cloud;
    }
  };
 }

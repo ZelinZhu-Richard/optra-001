@@ -2,7 +2,8 @@
    the court's collision list and fade the double where paths overlap. */
 function crewAfterShow(v,r){
  const q=r.q,e=r.echo;
- const h=crewLead(q),a=crewLead(e);
+ const h=crewLead(q),a=q.alba?crewSkyDouble(q,e):crewLead(e);
+ if(!a)return;
  const fade=r.draw&&!e.outcome?ss(.39,1.82,Math.hypot(h.x-a.x,h.y-a.y,h.z-a.z)):0;
  if(!v.afterimage){
     const pool=v.afterimage=new Map();
@@ -19,7 +20,7 @@ function crewAfterShow(v,r){
     v.sc.add(ghost.mesh);
  }
  ghost.mesh.visible=true;
- crewPose(ghost,a,e.clock*CREW_DT,{floor:e.field.floor,wind:e.climate.windX});
+ crewPose(ghost,a,e.clock*CREW_DT,{floor:q.field.floor,wind:e.climate.windX});
  ghost.show.x*=fade*.661;
 }
 function crewAfterHide(v){

@@ -5,6 +5,7 @@ function crewAlbaTop(d){
  const p=d.crane.parked;
  const title=p.q?.carbon?'Mount Quire':p.q?.port?'Bellwater':p.from==='direct'?'Deckle':'The Press';
  return `<div class="crHeader">${crewButton('rainquit',title,'back','crBack')}<span class="crLine"></span>
+    ${d.part==='crane'&&d.q.alba?crewButton('skyshow','Play trailer','Play','crBack')+crewRound('afteropen','Files','Open a playable print'):''}
     ${crewRound('mute',muted?'Mute':'Sound',muted?'Turn sound on':'Mute sound')}</div>`;
 }
 function crewAlbaCard(d){
@@ -66,6 +67,7 @@ function crewAlbaHelpCard(d){
  </div>`;
 }
 function crewAlbaRest(d){
+ if(d.retake)return crewAfterRest(d);
  const q=d.q,w=q.alba;
  const name=w.mode==='duel'||w.mode==='lift'?'Night watch':'One More Circle';
  return `<div class="crFolio crBreak crRainRest"><div class="crCap">${q.rules.name} &nbsp; · &nbsp; ${crewTime(w.duration,true)}</div>
@@ -83,6 +85,7 @@ function crewAlbaRest(d){
  </div>`;
 }
 function crewAlbaResult(d){
+ if(d.retake)return crewAfterResult(d);
  const q=d.q,w=q.alba,win=w.mode==='won',row=d.book.crane.rows[q.level];
  const a=crewAlbaFlags(w);
  const stamps=CREW_ALBA_BADGES.map(([name,hint],i)=>`<li class="${a&1<<i?'lit':''}" title="${hint}">${name}</li>`).join('');
@@ -97,6 +100,7 @@ function crewAlbaResult(d){
     <div class="crAlbaRecord"><span>${crewTime(w.duration)}</span>${win?w.record?'New best':row.best?'Best &nbsp; '+crewTime(row.best):'':'Phase '+w.round}</div>
     ${win?`<ul>${stamps}</ul>`:`<p>${q.stats.perfect} perfect dodges &nbsp; · &nbsp; ${w.breaks} guard breaks</p>`}
     ${!d.crane.saved?'<p role="status">Record held in this tab. Storage is unavailable.</p>':''}
+    ${q.watchTape?.closed?crewButton('watch','Watch the duel','Play','crFilmOpen'):''}
     ${win?crewVigilReturn(d):crewPrime('rainagain','Try again','Loop')}
     <div class="crRainRow">${crewButton('raindesk','Change party','Company')}
     ${crewButton(win?'rainagain':'rainquit',win?'Rematch':'Leave',win?'Loop':'back')}${win?crewButton('rainquit','Return','right'):''}</div>

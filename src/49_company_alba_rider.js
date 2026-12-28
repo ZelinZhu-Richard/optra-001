@@ -11,6 +11,12 @@ function crewAlbaWatch(q,t=0,bank=0){
     field:{floor:f.floor,ground:f.ground,slide:f.slide,clip:f.clip,before:f.before,after:f.after},
     mode:'ride',onTick:null,landings:0
  };
+ crewAlbaBindField(f,w);
+ return w;
+}
+// The live duel, rewind cursor and playable echo each have their own
+// deformation, ray scratch space and closures over the correct wing.
+function crewAlbaBindField(f,w){
  f.clip=(a,b,r,...args)=>{
     const first=w.field.clip(a,b,r,...args);
     if(first<.00001)return first;
@@ -24,7 +30,6 @@ function crewAlbaWatch(q,t=0,bank=0){
  };
  f.before=crewAlbaBefore;f.after=crewAlbaAfter;
  f.slide=crewAlbaSlide;f.ground=crewAlbaGround;
- return w;
 }
 function crewAlbaClose(q){
  const w=q.alba;

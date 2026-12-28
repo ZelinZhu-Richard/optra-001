@@ -5971,6 +5971,63 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 #turnPhone h2{margin:0;color:inherit;font:600 32px/1.12 var(--serif)}
 #turnPhone p{margin:0;max-width:30ch;font:500 16px/1.5 var(--sans);opacity:.86}
 @keyframes turnPhone{0%,18%{transform:rotate(0)}52%,100%{transform:rotate(90deg)}}
+/* Second Sky */
+.crFilmRun i.crWingCut{height:12px;top:-3px;background:#92f2ff;width:3px}
+#crSkyLine{position:absolute;left:0;right:0;bottom:calc(100% + clamp(4px,2vh,22px));margin:auto;width:fit-content;max-width:88%;padding:.36em 1em;border-radius:5px;font:500 clamp(15px,2.5vh,23px)/1.24 Book;color:#fff8db;background:linear-gradient(90deg,transparent,#081527cd 11%,#081527cd 89%,transparent);text-shadow:0 1px 5px #020918;pointer-events:none}
+#crSkyLine:empty{display:none}
+#company[data-part=vigilfilm]:has(.crSkyReel):not(:has(#crOrbit.crClean)) #crShade{background:linear-gradient(#04102191,transparent 17%,transparent 64%,#051222e8 99%)}
+.crSkyReel{position:relative;width:100%;color:#fff5d8;text-shadow:0 1px 7px #040d21}
+.crSkyDash{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:clamp(5px,1.1vw,17px)}
+.crSkyScene small{font:700 clamp(10px,1.37vw,13px)/1.6 Body;text-transform:uppercase;letter-spacing:.157em;color:#ffdb89}
+#company .crSkyScene h2{font:600 clamp(24px,3.64vw,54px)/1.04 Deck;color:#fff4d9;margin:4px 0 0;letter-spacing:-.023em}
+.crSkyJoin,.crSkyPlay,.crSkyTime,.crSkyProgress{display:flex;align-items:center}
+.crSkyPlay{align-self:center;gap:8px}
+#company .crSkyPlay .crSkyToggle{min-width:85px;justify-content:center;font-weight:700}
+.crSkyJoin{justify-content:end;align-self:center}
+#company .crSkyJoin .crMain{width:clamp(153px,18vw,266px);margin:0}
+.crSkyProgress{gap:4px;margin:clamp(9px,2vh,20px) 0 9px}
+.crSkyProgress i{height:3px;background:#dfe4ff4f}
+.crSkyProgress i::before{content:"";display:block;width:100%;height:100%;background:#ffd784;transform:scaleX(var(--played,0));transform-origin:0}
+.crSkyTime{justify-content:space-between;font:500 clamp(10px,1.24vw,13px)/1.27 Body;font-variant-numeric:tabular-nums}
+@media(max-height:470px),(max-width:661px){
+ #company .crSkyScene h2{font-size:clamp(19px,3.3vw,26px)}
+ .crSkyScene small{font-size:9px;letter-spacing:.082em}
+ .crSkyTime{display:none}
+ .crSkyProgress{gap:2px;margin:7px 0 0}
+ #company .crSkyJoin .crMain{width:138px;height:38px;min-height:36px;font-size:14px;padding:0 12px}
+ .crSkyPlay{gap:3px}
+ #company .crSkyPlay .crSkyToggle{min-width:63px;font-size:13px;padding:0 4px}
+ #company .crSkyHead{gap:7px}
+}
+@media(max-width:556px){
+ .crSkyDash{grid-template-columns:1fr auto;row-gap:8px}
+ .crSkyScene{grid-column:1 / -1}
+ #company .crSkyScene h2{font-size:29px}
+ #company .crSkyHead .crBack{font-size:12px;gap:5px}
+ #company .crSkyPlay .crSkyToggle{min-width:52px}
+ #company .crSkyJoin .crMain{width:123px}
+}
+/* The original courier and the free heron flight. */
+#title #begin:has(#soloFlag:not([hidden])){gap:4%}
+#begin #soloFlag{margin-left:auto;text-transform:uppercase;font-size:.56em;font-weight:750;letter-spacing:.12em;line-height:1;color:#fff1cf;border:1px solid #fff0c574;border-radius:2px;padding:.38em .46em}
+#begin #soloFlag:not([hidden])+svg{margin-left:0}
+#title #extraChoices{container:extra / inline-size;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr)}
+#title #extraChoices :is(#turnDoor,#wingsDoor){grid-column:auto;gap:.62em;min-width:0;padding-right:0;font-size:clamp(13px,min(1.24vw,2vh),18px);text-align:left}
+#title #extraChoices #turnDoor{padding-left:12%;letter-spacing:-.018em}
+@container extra (width < 362px){.fullArticle{display:none}}
+#title #extraChoices #wingsDoor{padding-left:6%;color:#ffeabd}
+#extraChoices :is(#turnDoor,#wingsDoor) svg{flex-shrink:0}
+@media(max-width:1080px),(max-height:626px){
+ #title #extraChoices :is(#turnDoor,#wingsDoor){font-size:13px;gap:6px}
+ #title #extraChoices #turnDoor{padding-left:9%}
+ #title #extraChoices #wingsDoor{padding-left:5%}
+}
+@media(max-width:790px),(max-height:545px){
+ #title #begin:has(#soloFlag:not([hidden])){padding-inline:5.8%;gap:3%}
+ #title #begin #soloFlag{font-size:9px}
+ #title #begin #soloFlag:not([hidden])+svg{display:none}
+ #title #extraChoices :is(#turnDoor,#wingsDoor){font-size:12.5px}
+}
 
 
 </style>
@@ -6025,17 +6082,18 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
       <noscript><style>.menuChoices button,#slowNote{display:none!important}</style><p class="noGraphics">Enable JavaScript to play Deckle.</p></noscript>
       <p id="slowNote">Still waiting? Open Deckle directly in a browser with JavaScript and WebGL 2 enabled.</p>
       <p hidden class="noGraphics" id="bootMessage" role="alert"></p>
-      <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
+      <button class="go start" id="begin" title="Play the original Mount Quire adventure" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><small id="soloFlag" hidden>Solo</small><svg><use href="#iArrow"/></svg></button>
       <nav id="frontList" aria-label="Main menu">
         <button class="secondary" id="folioDoor" title="Open the pop-up book and choose your destination"><svg><use href="#iFolio"/></svg>World atlas</button>
         <button class="secondary" id="companyDoor" title="Explore and fight with eight couriers"><svg><use href="#iCompany"/></svg>The Drowned Press<small>RPG</small></button>
         <div class="moreRow">
           <button class="secondary" id="guide"><svg><use href="#iBook"/></svg>How to play</button>
-          <button class="secondary" id="morePaths" aria-controls="extraChoices" title="Daily ascent, postcards, the film studio and The Endless Letter">More<svg><use href="#iArrow"/></svg></button>
+          <button class="secondary" id="morePaths" aria-controls="extraChoices" title="Beat the wings, The Endless Letter, daily ascent, postcards and film studio">More<svg><use href="#iArrow"/></svg></button>
         </div>
       </nav>
       <nav id="extraChoices" aria-label="More ways to play" hidden>
-        <button class="secondary" id="turnDoor" title="Fly both sides of the world in a minute"><svg><use href="#iLoop"/></svg>The Endless Letter</button>
+        <button class="secondary" id="turnDoor" aria-label="The Endless Letter" title="The Endless Letter · Fly both sides of the world in a minute"><svg><use href="#iLoop"/></svg><span><span class="fullArticle">The </span>Endless Letter</span></button>
+        <button class="secondary" id="wingsDoor" title="Fly the heron over Mount Quire with no time limit. Your journey stays safe."><svg><use href="#iWind"/></svg>Beat the wings</button>
         <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
         <button class="secondary" id="matinee" title="The Lantern Line, The Minute Mail and The Threadstorm"><svg><use href="#iCinema"/></svg>Film studio</button>
         <button class="secondary" id="openCards" title="Play, rewind and take over short flights"><svg><use href="#iCard"/></svg>Postcards</button>
@@ -20365,8 +20423,10 @@ function crewWindMap(i){
    through this format. Every record advances at least one tick. */
 const CREW_AFTER_MAX=180*CREW_HZ;
 const CREW_AFTER_HEADER=40,CREW_AFTER_RUN=44;
-const CREW_AFTER_BYTES=CREW_AFTER_HEADER+CREW_AFTER_RUN*CREW_AFTER_MAX+4;
+const CREW_SKY_HEADER=104,CREW_SKY_MAX=300*CREW_HZ;
+const CREW_AFTER_BYTES=CREW_SKY_HEADER+CREW_AFTER_RUN*CREW_SKY_MAX+4;
 function crewAfterPack(q,w,crc=cardCrc){
+ if(q?.alba)return crewSkyPack(q,w,crc);
  const b=q?.watchTape;
  if(!q?.vigil||!b?.older||!q.outcome||b.end!==q.real||!b.end||b.end>CREW_AFTER_MAX)return null;
  const all=b.older.concat(b.pages.map(p=>p.frames));
@@ -20379,10 +20439,14 @@ function crewAfterPack(q,w,crc=cardCrc){
  v.setFloat64(12,w.angle%TAU);v.setFloat64(20,w.tilt);
  v.setFloat64(28,w.zoom??1);
  v.setUint16(36,count);
- let i=CREW_AFTER_HEADER;
+ return crewAfterWrite(bytes,all,crc);
+}
+function crewAfterWrite(bytes,all,crc){
+ const v=new DataView(bytes.buffer),sky=bytes[2]===2;
+ let i=sky?CREW_SKY_HEADER:CREW_AFTER_HEADER;
  for(const list of all)for(const f of list){
-    v.setUint16(i,f.until|(f.clear?32768:0));
-    v.setUint16(i+2,f.focus);
+    v.setUint16(i,f.until|(!sky&&f.clear?32768:0));
+    v.setUint16(i+2,f.focus|(sky&&f.clear?32768:0)|(sky?f.steer<<12:0));
     v.setUint32(i+4,f.tap);v.setUint32(i+8,f.held);
     v.setFloat64(i+12,f.x);v.setFloat64(i+20,f.y);
     v.setFloat64(i+28,f.yaw);v.setFloat64(i+36,f.pitch);
@@ -20392,6 +20456,7 @@ function crewAfterPack(q,w,crc=cardCrc){
  return bytes;
 }
 function crewAfterRead(bytes,crc=cardCrc){
+ if(bytes instanceof Uint8Array&&bytes[2]===2)return crewSkyRead(bytes,crc);
  if(!(bytes instanceof Uint8Array)||bytes.length<CREW_AFTER_HEADER+CREW_AFTER_RUN+4||
     bytes.length>CREW_AFTER_BYTES||bytes[0]!==68||bytes[1]!==73||bytes[2]!==1||
     bytes[3]>2||bytes[4]>1||bytes[5]>15||bytes[6]>2||bytes[7]>1||bytes[38]||bytes[39])return null;
@@ -20403,22 +20468,31 @@ function crewAfterRead(bytes,crc=cardCrc){
     !(Math.abs(angle)<=TAU&&tilt>=.031&&tilt<=1.241&&zoom>=.65&&zoom<=1.65)||
     bytes.length!==CREW_AFTER_HEADER+count*CREW_AFTER_RUN+4||
     v.getUint32(bytes.length-4)!==crc(bytes,0,bytes.length-4))return null;
- const frames=[];
- let prior=0;
- for(let i=CREW_AFTER_HEADER;i<bytes.length-4;i+=CREW_AFTER_RUN){
-    const tick=v.getUint16(i),until=tick&32767,clear=!!(tick&32768);
-    const focus=v.getUint16(i+2),tap=v.getUint32(i+4),held=v.getUint32(i+8);
-    const x=v.getFloat64(i+12),y=v.getFloat64(i+20),yaw=v.getFloat64(i+28),pitch=v.getFloat64(i+36);
-    if(until<=prior||until>end||focus>1024||tap>=4194304||held>=4194304||
-       (tap||clear)&&until!==prior+1||
-       !(Math.abs(x)<=1&&Math.abs(y)<=1&&Math.abs(yaw)<=128&&Math.abs(pitch)<=2))return null;
-    frames.push({until,clear,focus,tap,held,x,y,yaw,pitch});
-    prior=until;
- }
- if(prior!==end)return null;
+ const frames=crewAfterCommands(v,end,false);
+ if(!frames)return null;
  return {level:bytes[3],glass:bytes[4],hand:bytes[5],lens:bytes[6],tall:!!bytes[7],angle,tilt,zoom,at,end,frames};
 }
-function crewAfterLoad(data){
+function crewAfterCommands(v,end,sky){
+ const frames=[];
+ let prior=0;
+ for(let i=sky?CREW_SKY_HEADER:CREW_AFTER_HEADER;i<v.byteLength-4;i+=CREW_AFTER_RUN){
+    const tick=v.getUint16(i),target=v.getUint16(i+2);
+    const until=sky?tick:tick&32767,clear=!!((sky?target:tick)&32768);
+    const steer=sky?(target>>12)&3:0;
+    const focus=sky?target&0x4fff:target,tap=v.getUint32(i+4),held=v.getUint32(i+8);
+    const x=v.getFloat64(i+12),y=v.getFloat64(i+20),yaw=v.getFloat64(i+28),pitch=v.getFloat64(i+36);
+    if(until<=prior||until>end||focus>1024||tap>=4194304||held>=4194304||
+       (tap||!sky&&clear)&&until!==prior+1||steer===3||steer&&yaw!==0||
+       !(Math.abs(x)<=1&&Math.abs(y)<=1&&Math.abs(yaw)<=128&&Math.abs(pitch)<=2))return null;
+    const cmd={until,clear,focus,tap,held,x,y,yaw,pitch};
+    if(sky)cmd.steer=steer;
+    frames.push(cmd);
+    prior=until;
+ }
+ return prior===end?frames:null;
+}
+function crewAfterLoad(data,world){
+ if(data.sky)return crewSkyLoad(data,world);
  const q=crewVigilBegin(crewReadRecord({hand:data.hand}),data.level,data.glass);
  q.vigil.practice=true;
  if(!crewWatchRecord(q))return null;
@@ -20428,15 +20502,20 @@ function crewAfterFeed(job,budget=241){
  const {q,data}=job;
  while(q.real<data.end&&budget-->0){
     const f=data.frames[job.i];
-    if(!f||q.outcome)return -1;
+    if(!f||q.outcome||q.watchTape?.closed)return -1;
     if(f.clear)crewClear(q);
     q.focus=f.focus;
-    crewSeriesStep(q,f);
+    if(data.sky&&f.steer){
+       const yaw=f.steer===2?crewYaw(crewLead(q),q.alba.keeper):q.controls.yaw;
+       crewSeriesStep(q,{...f,yaw});
+    }else crewSeriesStep(q,f);
     if(q.real===f.until)job.i++;
  }
  if(!q.watchTape)return -1;
  if(q.real<data.end)return q.outcome?-1:0;
- return q.outcome&&job.i===data.frames.length?1:-1;
+ if(job.i!==data.frames.length)return -1;
+ if(data.sky)return crewSkyMatches(q,data)?1:-1;
+ return q.outcome?1:-1;
 }
 
 /* Afterimage. A take shares only the unchanging stage, sealed pages
@@ -20444,16 +20523,20 @@ function crewAfterFeed(job,budget=241){
    first performance, its awards, or the field waiting on the island. */
 function crewAfterPoint(base,tick){
  const b=base.watchTape;
+ if(b.scenes)return crewSkyPoint(b,tick);
  return clamp(Math.round(tick>=b.end?b.end-240:tick),b.start,b.end-1);
 }
 function crewAfterFork(base,tick){
  const b=base?.watchTape;
- if(!b?.pages.length||!base.outcome||!Number.isFinite(tick))return null;
+ if(!b?.pages.length||!(base.outcome||b.closed)||!Number.isFinite(tick))return null;
  const t=crewAfterPoint(base,tick);
+ if(t<b.start)return null;
  const q=crewWatchSeek(base,null,t);
  if(!q||q.outcome||q.real!==t)return null;
- q.book=structuredClone(base.book);
- q.vigil.practice=true;
+ if(q.vigil){
+    q.book=structuredClone(base.book);
+    q.vigil.practice=true;
+ }
  // The last page may end inside a hold. Split that run rather than
  // letting it grow into the old performance. At an exact boundary
  // capture a fresh page on the first input from the new player.
@@ -20470,6 +20553,7 @@ function crewAfterFork(base,tick){
  }
  q.watchTape={pages,older:b.older?.slice()||null,marks:b.marks.filter(m=>m.t<=t),
     start:b.start,end:t,clear:true};
+ if(b.scenes)q.watchTape.scenes=b.scenes.filter(s=>s.t<=t);
  crewClear(q);
  return q;
 }
@@ -20479,24 +20563,27 @@ function crewAfterRace(base,tick){
  const echo=crewWatchSeek(base,null,q.real);
  return {q,echo,base,at:q.real,draw:true,hold:1.35,tries:1};
 }
+function crewAfterWin(q){return q.alba?q.alba.mode==='won':q.outcome==='won';}
+function crewAfterTime(q){return q.alba?q.alba.duration:q.real;}
 function crewAfterCompare(r){
  const {q,base}=r;
- if(q.outcome==='won'){
-    if(base.outcome==='lost')return 'Defeat turned into victory';
-    const dt=q.real-base.real;
+ if(crewAfterWin(q)){
+    if(!crewAfterWin(base))return 'Defeat turned into victory';
+    const dt=crewAfterTime(q)-crewAfterTime(base);
     if(!dt)return 'The same time';
     return (Math.abs(dt)/CREW_HZ).toFixed(2)+' s '+(dt<0?'faster':'slower');
  }
- if(base.outcome==='won')return 'The first run held the clock';
- if(q.vigil.round>base.vigil.round)return 'A bell further';
- if(q.real>base.real)return ((q.real-base.real)/CREW_HZ).toFixed(2)+' s longer';
+ if(crewAfterWin(base))return 'The first run held the clock';
+ if(q.alba?.round>base.alba?.round)return 'You reached the storm';
+ if(q.vigil?.round>base.vigil?.round)return 'A bell further';
+ if(crewAfterTime(q)>crewAfterTime(base))return ((crewAfterTime(q)-crewAfterTime(base))/CREW_HZ).toFixed(2)+' s longer';
  return 'Try a different move';
 }
 function crewAfterAdvance(r){
  // Seek only the short forward gap between display frames. The echo
  // remains in its own world with no combatants, events or camera in
  // common with the new route. No callbacks fire into the real game.
- if(r.echo.real<r.q.real&&!r.echo.outcome)r.echo=crewWatchSeek(r.base,r.echo,r.q.real);
+ if(r.echo.real<r.q.real&&!r.echo.outcome&&r.echo.real<r.base.watchTape.end)r.echo=crewWatchSeek(r.base,r.echo,r.q.real);
  return r.echo;
 }
 
@@ -21601,7 +21688,7 @@ function crewAlbaFlags(w){
 }
 function crewAlbaCredit(book,q){
  const w=q?.alba;
- if(!w||w.mode!=='won'||w.keeper.hp!==0||w.credited)return false;
+ if(!w||w.practice||w.mode!=='won'||w.keeper.hp!==0||w.credited)return false;
  const result=book.crane,row=result.rows[q.level],ticks=Math.max(1,w.duration);
  w.record=!row.best||ticks<row.best;
  w.first=!result.clear;w.signed=w.home&&!result.home;
@@ -21625,6 +21712,12 @@ function crewAlbaWatch(q,t=0,bank=0){
     field:{floor:f.floor,ground:f.ground,slide:f.slide,clip:f.clip,before:f.before,after:f.after},
     mode:'ride',onTick:null,landings:0
  };
+ crewAlbaBindField(f,w);
+ return w;
+}
+// The live duel, rewind cursor and playable echo each have their own
+// deformation, ray scratch space and closures over the correct wing.
+function crewAlbaBindField(f,w){
  f.clip=(a,b,r,...args)=>{
     const first=w.field.clip(a,b,r,...args);
     if(first<.00001)return first;
@@ -21638,7 +21731,6 @@ function crewAlbaWatch(q,t=0,bank=0){
  };
  f.before=crewAlbaBefore;f.after=crewAlbaAfter;
  f.slide=crewAlbaSlide;f.ground=crewAlbaGround;
- return w;
 }
 function crewAlbaClose(q){
  const w=q.alba;
@@ -23980,6 +24072,7 @@ function crewWallPose(q,a){
    prints and movies bring no trusted camera or target tracks. */
 const CREW_SHOT_SAMPLE=12;
 function crewShotSample(q){
+ if(q.alba)return crewSkySample(q);
  const a=crewLead(q),foes=[];
  let distance=Infinity,subject;
  for(const o of q.foes){
@@ -23999,7 +24092,7 @@ function crewShotSample(q){
 // change of stance outrank a string of lightning and switch marks.
 function crewShotList(tape){
  const cuts=[{at:tape.start,kind:'start'}];
- const weights={bellRound:9,vigilChange:9,turnBack:8,gearFall:7,perfect:6,fall:5,canopy:5,chorus:4,burst:3,tag:2};
+ const weights={seam:9,conductor:8,feather:8,tell:4,bellRound:9,vigilChange:9,turnBack:8,gearFall:7,perfect:6,fall:5,canopy:5,chorus:4,burst:3,tag:2};
  let prev=tape.start;
  while(tape.end-prev>374){
     let at=prev+258,kind='',price=0;
@@ -24089,12 +24182,15 @@ function crewShotJoin(a,b){
 }
 function crewShotPlan(tape){
  const samples=tape.pages.flatMap(p=>p.track),cuts=crewShotList(tape);
+ return crewShotChain(cuts,samples,tape.end,crewShotAngles);
+}
+function crewShotChain(cuts,samples,finish,angles){
  let j=0,pool=[];
  for(let i=0;i<cuts.length;i++){
-    const row=cuts[i],end=cuts[i+1]?.at??tape.end;
+    const row=cuts[i],end=cuts[i+1]?.at??finish;
     const first=j;
     while(j<samples.length&&samples[j].tick<end)j++;
-    const options=crewShotAngles(row,end,samples.slice(first,j),i);
+    const options=angles(row,end,samples.slice(first,j),i);
     for(const opt of options){
        if(!pool.length)continue;
        let best=Infinity;
@@ -29988,6 +30084,400 @@ function crewStagDrop(q,a,s){
  crewFreeze(q,3,12,.637);
 }
 
+/* Second Sky. Separate the screenplay from action marks. A pair of
+   close events may share a chapter button, never a missing scene. */
+const CREW_SKY_PAGES=120;
+function crewSkyBegin(q){
+ const b=q.watchTape,w=q.alba;
+ b.older=null;
+ b.scenes=[{t:q.real,mode:w.mode,round:w.round}];
+}
+function crewSkyTrim(b){
+ while(b.scenes.length>1&&b.scenes[1].t<=b.start)b.scenes.shift();
+}
+function crewSkyMark(b,e){
+ if(e.type==='circle'){
+    const old=b.scenes[b.scenes.length-1];
+    b.scenes.push({t:e.at,mode:e.mode,round:e.round});
+    switch(e.mode){
+       case 'duel':return old.mode==='lift'?null:e.round===1?'First crossing':'Into the storm';
+       case 'lift':return 'Caught by the flock';
+       case 'change':return 'The wing turns';
+       case 'home':return 'She beat us home';
+       case 'quiet':return 'The last blow';
+       case 'lost':return 'The last guard';
+       case 'won':case 'retry':b.closed=true;return null;
+    }
+ }
+ if(e.type==='conductor')return 'Ground wire';
+ if(e.type==='seam')return 'Through the seam';
+ if(e.type==='feather')return 'Feather catch';
+ if(e.type==='tell')return CREW_IRO_MOVES[e.kind]?.name;
+ return null;
+}
+function crewSkyRestore(q,result){
+ const w=q.alba,f=result.field;
+ w.field={...result.alba.field};
+ w.onTick=crewAlbaStory;
+ w.practice=true;
+ // A copied stage must not resume, follow or save the parked island.
+ // Static terrain functions are read-only. Moving ones are rebound.
+ q.book=structuredClone(result.book);
+ q.book.hand=q.hand;q.book.port=q.carbon.log;
+ q.field={...f,paper:{...f.paper,advance:null,follow:null},counters:{},nests:structuredClone(f.nests)};
+ crewAlbaBindField(q.field,w);
+}
+
+function crewSkyControl(mode){return mode==='duel'||mode==='lift';}
+// A story shot does not accept fighting inputs. Begin with the next
+// controllable frame or, at the ending, before the decisive exchange.
+function crewSkyPoint(b,tick,lead=240){
+ const t=clamp(Math.round(tick),b.start,b.end);
+ let last=-1;
+ for(let i=0;i<b.scenes.length;i++){
+    const scene=b.scenes[i];
+    if(!crewSkyControl(scene.mode))continue;
+    const start=Math.max(b.start,scene.t),end=b.scenes[i+1]?.t??b.end;
+    if(end<=start)continue;
+    if(t<end)return Math.max(start,t);
+    if(scene.mode==='duel'||last===-1)last=Math.max(start,end-lead);
+ }
+ return last;
+}
+// A dodge changes local time. Keep the echo on the same fold of the
+// live bird even after the old and new wing beats no longer agree.
+function crewSkyDouble(q,e){
+ if(!crewSkyControl(q.alba.mode)||!crewSkyControl(e.alba.mode))return null;
+ const a=crewLead(e),from=e.alba,to=q.alba;
+ const p=crewIroLocal(from,a);
+ const body=crewIroWorld(to,p.x,p.z,p.lift);
+ const turn=angDiff(to.pose.yaw,from.pose.yaw),c=Math.cos(turn),s=Math.sin(turn);
+ return {...a,...body,yaw:angDiff(a.yaw+turn,0),vx:c*a.vx+s*a.vz,vz:c*a.vz-s*a.vx};
+}
+
+/* A house performance built with ordinary controls and the viewer's
+   daily wind. The controller can read tells but gets no special
+   access to damage, energy, enemy plans or the result. */
+function crewSkyDemoBegin(world){
+ const field=(world?.quirePaper||quirePaper)(false,true);
+ const book=crewReadRecord({front:0,hand:0,level:1});
+ const ledger=(world?.readCarbonLedger||readCarbonLedger)({visited:true,lead:0});
+ const q=crewCarbonBegin(field,book,ledger,{x:0,y:field.bed(0,187),z:187,yaw:0},{quiet:true});
+ const w=crewAlbaBegin(q,{arrive:true});
+ w.practice=true;
+ if(!crewWatchRecord(q))return null;
+ return {q,dodge:-1,swap:-170};
+}
+function crewSkyDemoHand(job){
+ const {q}=job,w=q.alba,o=w.keeper,a=crewLead(q),k=CREW_KEY;
+ if(w.mode==='lift')return {tap:w.moment===36?k.cut:0};
+ if(w.mode!=='duel')return {};
+ const p=o.plan,t=q.t,reach=crewRanged(a)&&!o.iro.cover?7.8:1.81;
+ const d=crewGap(a,o),remain=p?.wind-p?.age;
+ const key={y:d>reach?1:0,yaw:crewYaw(a,o),held:d<reach+1.71?k.cut:0};
+ if(q.halt)return key;
+ if(p?.key==='stone'&&remain<11&&remain>-11&&a.ground)key.tap=k.jump;
+ else if(p&&remain>=1&&remain<=13&&t>=job.dodge&&!a.evade){
+    key.tap=k.evade;job.dodge=t+54;
+ }else if(q.real%7===0){
+    if(q.team>=100&&q.signs===15&&!q.sealWait)key.tap=k.chorus;
+    else if(a.energy>=100&&!a.burstWait&&d<5.6)key.tap=k.burst;
+    else if(!a.skill&&d<7)key.tap=k.skill;
+    else if(t>job.swap+145&&!q.tagCool&&a.skill&&q.assist){
+       key.tap=q.stats.switches%4===3?k.handoff:k.next;
+       job.swap=t;
+    }
+ }
+ return key;
+}
+function crewSkyDemoStep(job,n){
+ const q=job.q;
+ while(n-->0&&q.watchTape&&!q.watchTape.closed&&q.real<24000)
+    crewSeriesStep(q,crewSkyDemoHand(job));
+ return q.watchTape?.closed?1:q.real>=24000||!q.watchTape?-1:0;
+}
+
+/* A camera moving with Alba. Express every track in a horizontal
+   frame tangent to her path. This keeps the horizon level even when
+   the two fighters ride opposite halves of a folding wing. */
+function crewSkySample(q){
+ const w=q.alba;
+ if(w.mode!=='duel')return {tick:q.real};
+ const a=crewLead(q),o=w.keeper,p=w.pose,c=p.right.x,s=p.right.z;
+ const vx=o.x-a.x,vz=o.z-a.z,y=o.y-a.y;
+ const x=c*vx+s*vz,z=c*vz-s*vx,d=Math.hypot(x,z);
+ const dx=a.x+vx*.482-p.x,dz=a.z+vz*.482-p.z;
+ const ac=crewAlbaUnder(p,a.x,a.z),oc=crewAlbaUnder(p,o.x,o.z);
+ const an=crewAlbaNormal(p,ac.i),on=crewAlbaNormal(p,oc.i);
+ const slope=n=>(n.x*c+n.z*s)/Math.max(.35,n.y);
+ return {tick:q.real,x,y,z,d,slopeA:slope(an),slopeO:slope(on),
+    cx:dx*c+dz*s,cz:dz*c-dx*s,cy:a.y-p.y+y*.482+(a.height+o.height)*.287,
+    broad:['wheel','ring','pools','shelter','pass'].includes(o.plan?.form)};
+}
+function crewSkyCost(row,samples){
+ let side=0,loss=0,peak=0;
+ const close=row.lens===2;
+ for(const f of samples){
+    const u=(f.tick-row.at)/(row.end-row.at)-.5;
+    const angle=row.heading+row.arc*u,nx=Math.sin(angle),nz=Math.cos(angle);
+    const hor=nz*f.x-nx*f.z,depth=nx*f.x+nz*f.z;
+    const vertical=f.y*Math.cos(row.tilt)+depth*Math.sin(row.tilt);
+    const separation=Math.hypot(hor,vertical*.51);
+    const slope=Math.max(f.slopeA*nx,f.slopeO*nx);
+    // Predict an eclipse, an uphill dolly, or too little space for
+    // the rain pattern before picking the whole sequence of angles.
+    const occlusion=ss(1.62,.44,separation);
+    const off=Math.abs(hor)/Math.max(.01,f.d);
+    const rise=ss(row.tilt-.125,row.tilt+.295,slope);
+    const long=ss(3.7,9.1,f.d+Math.abs(f.y)*.75);
+    const cost=occlusion*4.1+1.6*Math.abs(off-.837)+rise*1.86+
+       (close?long*2.161+(f.broad?.712:0):0);
+    side+=hor/Math.max(.01,f.d);
+    peak=Math.max(peak,cost);loss+=cost;
+ }
+ row.side=side/Math.max(1,samples.length);
+ return loss/Math.max(1,samples.length)+.372*peak;
+}
+function crewSkyAngles(cut,end,samples,index){
+ const {kind,at}=cut,sign=index%2?-1:1;
+ const high=samples.filter(s=>s.broad).length>samples.length*.38;
+ const finish=kind==='finish',detail=finish||['perfect','tag','seam','burst','conductor'].includes(kind);
+ const rows=[];
+ for(let i=0;i<16;i++)for(const lens of [0,2]){
+    const near=lens===2,heading=i*TAU/16;
+    const tilt=near?.142:high?.532:index%3===0?.231:.368;
+    const row={at,end,heading,lens,tilt,arc:(near?.245:.468)*sign,zoom:near?.934:1,
+       drift:finish?.182:sign*(near?.074:.146)};
+    row.cost=crewSkyCost(row,samples)+(near?(detail?-.692:.591):0);
+    rows.push(row);
+ }
+ // True aerials read the fan of spokes and the holes between them.
+ rows.push({at,end,lens:1,heading:.231*sign,arc:sign*.193,tilt:1.292,zoom:1,
+    drift:.201,side:0,cost:finish?20:high?.349:4.721});
+ return rows;
+}
+
+// Aim a fraction of a second ahead at a dash. Filter along Alba's
+// motion, not in world axes. A seek to this cut gives the same lens
+// and aim as uninterrupted play at any frame rate.
+function crewSkyTrack(samples){
+ return samples.map((f,i)=>{
+    let total=0,x=0,y=0,z=0,span=0;
+    for(let j=Math.max(0,i-4);j<=Math.min(samples.length-1,i+5);j++){
+       const s=samples[j],weight=Math.exp(-.209*(j-i-.42)**2);
+       total+=weight;x+=s.cx*weight;y+=s.cy*weight;z+=s.cz*weight;
+       span=Math.max(span,(s.d+.55*Math.abs(s.y))*(1-.034*Math.abs(j-i)));
+    }
+    return {t:f.tick,x:x/total,y:y/total,z:z/total,span};
+ });
+}
+function crewSkyPlan(b){
+ const plan=[],samples=b.pages.flatMap(p=>p.track);
+ for(let i=0;i<b.scenes.length;i++){
+    const scene=b.scenes[i],start=Math.max(b.start,scene.t);
+    const end=b.scenes[i+1]?.t??b.end;
+    if(end<=start)continue;
+    const kind=scene.mode;
+    if(kind!=='duel'){
+       plan.push({at:start,end,story:kind});continue;
+    }
+    const marks=b.marks.filter(e=>e.t>=start&&e.t<end);
+    const track=samples.filter(s=>s.tick>=start&&s.tick<end&&s.d!=null);
+    const cuts=crewShotList({start,end,marks});
+    const keyframes=crewSkyTrack(track);
+    const chain=crewShotChain(cuts,track,end,crewSkyAngles);
+    for(const shot of chain){shot.path=keyframes;plan.push(shot);}
+ }
+ return plan;
+}
+function crewSkyPose(plan,tick,calm=false){
+ let i=plan.length-1;
+ while(i>0&&plan[i].at>tick)i--;
+ const row=plan[i];
+ if(!row||row.story)return {story:true,lens:0,angle:-1.12,tilt:.321,zoom:1};
+ const shot=crewShotPose([row],tick,calm),path=row.path;
+ if(!path.length)return shot;
+ const k=clamp((tick-path[0].t)/CREW_SHOT_SAMPLE,0,path.length-1);
+ const j=Math.floor(k),from=path[j],to=path[j+1]||from;
+ const aim={};
+ for(const key of ['x','y','z','span'])aim[key]=lerp(from[key],to[key],k-j);
+ shot.aim=aim;
+ return shot;
+}
+
+/* DI2 stores only a loaned loadout, five weather values, a shutter
+   and a bounded stream of button samples. Every event, actor, cut,
+   moving wing and ending is reconstructed by the receiving game. */
+const CREW_SKY_WIND=['dx','dz','u','rain','cloud'];
+function crewSkyCanPrint(q){
+ const b=q?.watchTape,first=b?.pages[0]?.state.alba;
+ return !!(b?.closed&&!b.start&&b.end>0&&b.end<=CREW_SKY_MAX&&
+    first?.mode==='arrive'&&first.t===930&&!first.options.bank&&first.options.hp==null&&first.options.wait==null&&q.field.paper?.air);
+}
+// A 120 Hz lock-on can change angle on every step. Encode exact
+// bearings as one of three instructions: literal, hold, face Iro.
+// Only coalesce lossless matches. A hand-aimed shot keeps all 64 bits.
+function crewSkyControls(b){
+ const runs=[];
+ let last;
+ for(const p of b.pages)for(const f of p.frames){
+    const yaw=f.steer?0:f.yaw;
+    if(last&&!f.tap&&!last.tap&&last.clear===f.clear&&last.steer===f.steer&&last.yaw===yaw&&
+       last.x===f.x&&last.y===f.y&&last.pitch===f.pitch&&last.held===f.held&&last.focus===f.focus)
+       last.until=f.until;
+    else{last={...f,yaw};runs.push(last);}
+ }
+ return runs;
+}
+function crewSkyPack(q,w,crc){
+ if(!crewSkyCanPrint(q))return null;
+ const b=q.watchTape,first=b.pages[0].state,z=first.alba;
+ const all=[crewSkyControls(b)],count=all[0].length;
+ if(!count||count>b.end)return null;
+ const bytes=new Uint8Array(CREW_SKY_HEADER+count*CREW_AFTER_RUN+4);
+ const v=new DataView(bytes.buffer);
+ const flags=+!!w.tall+2*+z.home+4*+z.letter+8*+crewAfterWin(q);
+ bytes.set([68,73,2,first.level,first.front,first.hand,w.shutter?3:w.lens,flags]);
+ v.setUint16(8,b.end);v.setUint16(10,clamp(Math.round(w.at),0,b.end));
+ v.setFloat64(12,w.angle%TAU);v.setFloat64(20,w.tilt);v.setFloat64(28,w.zoom??1);
+ v.setUint16(36,count);bytes[38]=q.book.pleat.wing;
+ for(const a of first.roster)bytes[40+crewRole(a)]=a.arm;
+ for(const [i,key] of CREW_SKY_WIND.entries())v.setFloat64(48+i*8,q.field.paper.air[key]);
+ v.setUint32(88,q.stats.damage);v.setUint32(92,q.stats.taken);
+ v.setUint16(96,q.alba.duration);v.setUint16(98,z.keeper.id);
+ v.setUint16(100,q.stats.perfect);
+ return crewAfterWrite(bytes,all,crc);
+}
+function crewSkyRead(bytes,crc){
+ if(bytes.length<CREW_SKY_HEADER+CREW_AFTER_RUN+4||bytes.length>CREW_AFTER_BYTES||
+    bytes[0]!==68||bytes[1]!==73||bytes[2]!==2||bytes[3]>2||
+    bytes[4]>3||bytes[5]>15||bytes[6]>3||bytes[7]>15||bytes[38]>4||
+    bytes[39]||bytes[102]||bytes[103])return null;
+ const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const end=v.getUint16(8),at=v.getUint16(10),count=v.getUint16(36),flags=bytes[7];
+ const angle=v.getFloat64(12),tilt=v.getFloat64(20),zoom=v.getFloat64(28);
+ const duration=v.getUint16(96),id=v.getUint16(98);
+ if(!count||count>end||end>CREW_SKY_MAX||at>end||!duration||duration>=end||!id||id>1024||
+    !(Math.abs(angle)<=TAU&&tilt>=.02&&tilt<=1.5&&zoom>=.65&&zoom<=1.65)||
+    bytes.length!==CREW_SKY_HEADER+count*CREW_AFTER_RUN+4||
+    v.getUint32(bytes.length-4)!==crc(bytes,0,bytes.length-4))return null;
+ const arms=Array.from(bytes.subarray(40,48));
+ if(arms.some((k,i)=>k>=CREW_ROSTER[i].arms.length))return null;
+ const air={};
+ for(const [i,key] of CREW_SKY_WIND.entries())air[key]=v.getFloat64(48+i*8);
+ const {dx,dz,u,rain,cloud}=air;
+ if(!(Math.abs(Math.hypot(dx,dz)-1)<1e-6&&u>=0&&u<=16&&rain>=0&&rain<=1&&cloud>=0&&cloud<=1))return null;
+ const frames=crewAfterCommands(v,end,true);
+ if(!frames)return null;
+ return {sky:true,level:bytes[3],front:bytes[4],hand:bytes[5],lens:bytes[6],tall:!!(flags&1),
+    home:!!(flags&2),letter:!!(flags&4),win:!!(flags&8),wing:bytes[38],arms,air,
+    damage:v.getUint32(88),taken:v.getUint32(92),perfect:v.getUint16(100),duration,id,
+    angle,tilt,zoom,at,end,frames};
+}
+function crewSkyLoad(data,world){
+ const field=(world?.quirePaper||quirePaper)(false,data.air);
+ const book=crewReadRecord({front:data.front,level:data.level,hand:data.hand});
+ // This temporary paper belongs to the fight, never to the viewer.
+ book.arms=data.arms.slice(0,4);book.otherArms=data.arms.slice(4);
+ book.pleat.wing=data.wing;
+ const ledger=(world?.readCarbonLedger||readCarbonLedger)({visited:true,lead:data.front});
+ const q=crewCarbonBegin(field,book,ledger,{x:0,y:field.bed(0,187),z:187,yaw:0},{quiet:true});
+ const w=crewAlbaBegin(q,{arrive:true,letter:data.letter,home:data.home});
+ w.practice=true;
+ if(w.keeper.id!==data.id||!crewWatchRecord(q))return null;
+ return {q,data,i:0};
+}
+function crewSkyMatches(q,d){
+ return q.watchTape.closed&&q.watchTape.end===d.end&&crewAfterWin(q)===d.win&&
+    q.alba.duration===d.duration&&q.stats.damage===d.damage&&
+    q.stats.taken===d.taken&&q.stats.perfect===d.perfect;
+}
+
+/* Condense any watch into a trailer inside the live renderer. Sample
+   time may change speed but always moves forward. Every displayed
+   frame still has one address in the original performance. */
+function crewSkyReel(b){
+ if(!b?.scenes?.length||!b.closed)return null;
+ const moments=[];
+ const ending=b.scenes.find(s=>s.mode==='quiet'||s.mode==='lost');
+ // Stop before the last input chain is committed. The borrowed
+ // striker must still choose to attack, dodge or ring the seal.
+ const stop=crewSkyPoint(b,b.end,288);
+ if(stop<=b.start)return null;
+ const add=(from,to,name,pace=1,speed=0,line=null)=>{
+    const lo=Math.max(b.start,from,moments.at(-1)?.to??0);
+    const hi=Math.min(to,stop);
+    if(hi-lo<24)return;
+    moments.push({from:lo,to:hi,name,weight:(hi-lo)/pace,speed,line});
+ };
+ const at=m=>b.scenes.find(s=>s.mode===m)?.t;
+ const intro=at('arrive');
+ if(intro!=null){
+    // Give each line a complete shot. The wide establishes who Iro is
+    // waiting for, a few seconds earlier than in the unabridged scene.
+    const lines=CREW_ALBA_LINES.arrive;
+    add(intro+89,intro+363,'Mount Quire',.898,0,lines[1]);
+    add(intro+1078,intro+1411,'Iro',1.02,0,lines[2]);
+    add(intro+1412,intro+1727,'The wager',1.176,0,lines[3]);
+ }
+ // Highest-value exchange per window. A perfectly placed strike can
+ // be followed by a second mark within a fraction of a second.
+ const score={conductor:13,perfect:12,chorus:10,seam:8,burst:6,tag:4,tell:3,fall:2};
+ const exchange=(lo,hi,fallback)=>{
+    if(hi-lo<81)return;
+    let best=-Infinity,focus;
+    for(const m of b.marks){
+       if(!score[m.kind]||m.t<lo+57||m.t>=hi-51)continue;
+       const cost=score[m.kind]-Math.abs((m.t-lo)/(hi-lo)-.55)*2;
+       if(cost>best){best=cost;focus=m;}
+    }
+    const t=focus?.t??(lo+hi)*.5;
+    const left=Math.min(hi-210,Math.max(lo,t-169));
+    const from=Math.round(Math.max(lo,left));
+    add(from,Math.min(hi,from+311),focus?.label||fallback,.923,focus?.kind==='perfect'?.69:.47);
+ };
+ const beats=(start,end,n)=>{
+    const count=Math.min(n,Math.floor((end-start)/213));
+    for(let i=0;i<count;i++)exchange(Math.round(lerp(start,end,i/count)),
+       Math.round(lerp(start,end,(i+1)/count)),'Crossing blades');
+ };
+ const start=Math.max(b.start,at('duel')??b.start);
+ const last=Math.max(start,stop-397);
+ const turn=at('change');
+ const split=turn!=null&&turn>=start&&turn+684<=last;
+ if(split){
+    beats(start,turn,3);
+    add(turn,turn+423,'The wing turns',1.147,0,CREW_ALBA_LINES.change[0]);
+    add(turn+424,turn+604,'Into the storm',.814,0,CREW_ALBA_LINES.change[1]);
+ }
+ const second=split?turn+684:start;
+ const rescue=b.scenes.find(s=>s.mode==='lift'&&s.t>=second+258&&s.t<last-203);
+ if(rescue){
+    beats(second,rescue.t,split?1:2);
+    add(rescue.t-12,rescue.t+153,'The flock',.682,.217);
+    beats(rescue.t+153,last,split?1:2);
+ }else beats(second,last,split?2:4);
+ add(last,stop,ending?.mode==='lost'?'One more chance':'The last exchange',.831,.575);
+ if(!moments.length)return null;
+ const duration=Math.min(3600,Math.round(moments.reduce((n,m)=>n+m.weight,0)));
+ const scale=duration/moments.reduce((n,m)=>n+m.weight,0);
+ let elapsed=0;
+ for(const m of moments){
+    m.start=Math.round(elapsed);elapsed+=m.weight*scale;m.end=Math.round(elapsed);
+ }
+ return {moments,duration};
+}
+function crewSkyReelAt(reel,time){
+ const list=reel.moments;
+ let i=list.length-1;
+ while(i>0&&time<list[i].start)i--;
+ const m=list[i],t=sat((time-m.start)/(m.end-m.start));
+ // Slow down around contact. The integral of the speed ramp still
+ // covers the exact original in and out points.
+ const u=t+m.speed*Math.sin(TAU*t)/TAU;
+ return {i,tick:Math.round(lerp(m.from,m.to,u)),name:m.name,line:m.line};
+}
+
 /* Starling Sound. The airfields keep local coordinates, +X is east
    in all three frames. We change frame at the lit banks of fog. The
    flight sim, pilot, roll phase, speed and airflow go right through. */
@@ -31314,17 +31804,19 @@ function crewOpenSigil(q,o,a,h){
  return true;
 }
 
-/* A rolling window of 40 keyframes, 300 original inputs apiece.
+/* Rolling 300-step pages. The clock holds 100 s, the crane 5 min.
    Re-run the actual fight, including hit stop and slow motion. Never
    step the result, store rendered frames, or write to a save file. */
 const CREW_WATCH_BLOCK=300,CREW_WATCH_PAGES=40;
 function crewWatchRecord(q){
- if(!q.vigil||q.real||typeof structuredClone!=='function')return false;
+ if(!(q.vigil||q.alba?.keeper&&q.alba.mode!=='cover')||q.real||typeof structuredClone!=='function')return false;
  q.watchTape={pages:[],older:[],marks:[],clear:false,start:0,end:0};
+ if(q.alba)crewSkyBegin(q);
  return true;
 }
 function crewWatchCapture(q,input){
  const b=q.watchTape;
+ if(b.closed)return;
  if(!b.pages.length||q.real%CREW_WATCH_BLOCK===0){
     // Scene objects and listeners must never cross the simulation
     // boundary. Preserving shared references inside the clone lets
@@ -31332,6 +31824,12 @@ function crewWatchCapture(q,input){
     const {watchTape,onSample,field,book,...state}=q;
     let snap;
     try{
+       if(b.scenes){
+          // The story is advanced in simulation time even if the
+          // live player pressed Skip. Replay one tick at a time.
+          const {field,onTick,...sky}=q.alba;
+          state.alba={...sky,skip:false};
+       }
        snap=structuredClone(state);
     }catch{
        // A future host may not support cloning the current actors.
@@ -31339,7 +31837,7 @@ function crewWatchCapture(q,input){
        q.watchTape=null;return;
     }
     b.pages.push({tick:q.real,state:snap,frames:[],track:[]});
-    if(b.pages.length>CREW_WATCH_PAGES){
+    if(b.pages.length>(b.scenes?CREW_SKY_PAGES:CREW_WATCH_PAGES)){
        // Discard the heavy snapshot. Retain only original inputs for
        // mailing a complete, bounded performance on a photograph.
        const past=b.pages.shift();
@@ -31347,6 +31845,7 @@ function crewWatchCapture(q,input){
        else b.older=null;
     }
     b.start=b.pages[0].tick;
+    if(b.scenes)crewSkyTrim(b);
     while(b.marks.length&&b.marks[0].t<b.start)b.marks.shift();
  }
  const {frames,track}=b.pages[b.pages.length-1];
@@ -31354,23 +31853,30 @@ function crewWatchCapture(q,input){
  const key=input.tap||0,held=input.held||0,x=input.x||0,y=input.y||0;
  const yaw=input.yaw??q.controls.yaw,pitch=input.pitch??q.controls.pitch;
  const last=frames[frames.length-1];
+ const steer=!b.scenes?0:input.yaw==null||input.steer===1&&yaw===q.controls.yaw?1:
+    yaw===crewYaw(crewLead(q),q.alba.keeper)?2:yaw===q.controls.yaw?1:0;
  if(!key&&!b.clear&&last&&!last.tap&&!last.clear&&last.x===x&&last.y===y&&last.held===held&&
-       last.yaw===yaw&&last.pitch===pitch&&last.focus===q.focus)last.until++;
- else frames.push({x,y,tap:key,held,yaw,pitch,focus:q.focus,clear:b.clear,until:q.real+1});
+       last.yaw===yaw&&last.pitch===pitch&&last.focus===q.focus&&(!b.scenes||last.steer===steer))last.until++;
+ else{
+    const run={x,y,tap:key,held,yaw,pitch,focus:q.focus,clear:b.clear,until:q.real+1};
+    if(b.scenes)run.steer=steer;
+    frames.push(run);
+ }
  b.clear=false;b.end=q.real+1;
 }
 function crewWatchMark(q,e){
  const b=q.watchTape;
- if(!b)return;
- const label=e.type==='turnBack'?'Clock reversed':e.type==='gearFall'?'Crown cracked':
+ if(!b||b.closed)return;
+ const sky=b.scenes?crewSkyMark(b,e):null;
+ const label=sky||(e.type==='turnBack'?'Clock reversed':e.type==='gearFall'?'Crown cracked':
     e.type==='bellRound'?e.round===2?'Harrow':'Second bell':e.type==='vigilChange'?'Three bells':
     e.type==='burst'?crewCharacter(e.role??e.slot)?.burst:e.type==='chorus'?e.eight?'Eightfold':'Four signatures':
     e.type==='fall'?crewCharacter(e.role??e.slot)?.name+' fell':e.type==='perfect'?'Perfect dodge':
-    e.type==='canopy'?'Parasol catch':e.type==='tag'&&e.timed?'Timed switch':null;
+    e.type==='canopy'?'Parasol catch':e.type==='tag'&&e.timed?'Timed switch':null);
  if(!label)return;
  const last=b.marks[b.marks.length-1];
  if(last&&e.at-last.t<31){
-    if(['fall','turnBack','gearFall','vigilChange','bellRound'].includes(e.type))b.marks.pop();
+    if(sky||['fall','turnBack','gearFall','vigilChange','bellRound'].includes(e.type))b.marks.pop();
     else return;
  }
  b.marks.push({t:e.at,label,kind:e.type});
@@ -31381,7 +31887,8 @@ function crewWatchRestore(result,page){
  // structuredClone deliberately converts accessors to data. Re-link
  // the shared vitals before any held command or late strike can fire.
  for(let i=0;i<4;i++)crewBindVitals(q.roster[i+4],q.roster[i]);
- crewBindVitals(q.keeper,q.roster[0]);
+ if(q.keeper)crewBindVitals(q.keeper,q.roster[0]);
+ if(q.alba)crewSkyRestore(q,result);
  return q;
 }
 function crewWatchSeek(result,previous,to,bind){
@@ -33266,18 +33773,31 @@ function quireSkyline(x,z,r){
  }
  return top;
 }
-function quirePaper(link=false){
+function quirePaper(link=false,flight=null){
  const puff={};
- return {
+ // The crane is high above camp fires and local vents. Retain the
+ // daily wind and the mountain's ridge lift, independent of a second
+ // viewer's calendar, fire map, save slot or lee cache.
+ const {dx,dz,u,rain,cloud}=flight===true||!flight?SKY:flight;
+ const air=flight?{dx,dz,u,rain,cloud}:null;
+ const gust=(x,y,z)=>{
+    if(!air)return airAt(x,y,z,puff);
+    const factor=u*(1+.18*sat(y/110));
+    puff.x=dx*factor;puff.z=dz*factor;
+    const slope=clamp(bil(GRX,x,z)*dx+bil(GRZ,x,z)*dz,-.6,1.05);
+    puff.y=u*slope*(slope>0?.45:.3)*Math.exp(-Math.max(0,y-bil(SMOOTH,x,z))/25);
+    return puff;
+ };
+ return {air,
    post:LAMP,ready:()=>!!STAT.done&&MAIL.every(m=>STAT.found.includes(m.id)),
    advance:link?quireAdvance:null,follow:link?quireFollow:null,
    radius:tideOpen()?TIDE_LIMIT:239,bed:groundAt,floor:quireFloor,water:waterAt,slope:slopeAt,clip:quireCast,
    grip:hasRainGrip(),reserve:Math.max(1,P.max/100),skyline:quireSkyline,
    hand:quireHand,push:quireShoulder,roof:quireRoof,blocks:nearSurface,
-   lift(x,y,z){return airAt(x,y,z,puff).y;},
+   lift(x,y,z){return gust(x,y,z).y;},
    weather(at,out){
-      const wind=airAt(at.x,at.y+1.1,at.z,puff);
-      out.windX=wind.x;out.windZ=wind.z;out.rain=SKY.rain;out.cloud=SKY.cloud;
+      const wind=gust(at.x,at.y+1.1,at.z);
+      out.windX=wind.x;out.windZ=wind.z;out.rain=(air||SKY).rain;out.cloud=(air||SKY).cloud;
    }
  };
 }
@@ -37792,6 +38312,21 @@ function skyAnchor(){
  if(!paperBird.flight)return null;
  return {x:finch.x,y:finch.h,z:finch.z,yaw:finchYaw,max:P.max,stam:P.max,matches:P.matches,
     safe:[[finch.x,finch.h,finch.z]],state:'ground',vx:0,vy:0,vz:0,wet:0,dive:0};
+}
+
+/* Free flight borrows the real heron. The quest's seals, return letter
+   and courier position are restored only when the adventure is opened. */
+function flyWingbeat(){
+ resetRun();freshJournal();
+ trip.kind='wingbeat';
+ for(let i=0;i<12;i++)oneStep();
+ paperBird.borrowed=true;
+ shiftHeron({tail:1,port:1,starboard:1,neck:1});
+ standAtFinch('heart');
+ Object.assign(unsent,{mask:7,solved:true});
+ if(!leavePerch()||!skipWingRise())return false;
+ paperBird.flight.wait=0;
+ return true;
 }
 
 /* Pip searches the same letters and collision geometry Tuck uses. Only
@@ -70535,7 +71070,8 @@ const drawChoir=(()=>{
    the court's collision list and fade the double where paths overlap. */
 function crewAfterShow(v,r){
  const q=r.q,e=r.echo;
- const h=crewLead(q),a=crewLead(e);
+ const h=crewLead(q),a=q.alba?crewSkyDouble(q,e):crewLead(e);
+ if(!a)return;
  const fade=r.draw&&!e.outcome?ss(.39,1.82,Math.hypot(h.x-a.x,h.y-a.y,h.z-a.z)):0;
  if(!v.afterimage){
     const pool=v.afterimage=new Map();
@@ -70552,7 +71088,7 @@ function crewAfterShow(v,r){
     v.sc.add(ghost.mesh);
  }
  ghost.mesh.visible=true;
- crewPose(ghost,a,e.clock*CREW_DT,{floor:e.field.floor,wind:e.climate.windX});
+ crewPose(ghost,a,e.clock*CREW_DT,{floor:q.field.floor,wind:e.climate.windX});
  ghost.show.x*=fade*.661;
 }
 function crewAfterHide(v){
@@ -71570,18 +72106,7 @@ function crewAlbaLens(v,q,dt,aspect,opt={}){
  // A rising hinge behind the hero can overtake the eye in a single
  // stroke. Sample sight lines to *both* chests and lift the dolly
  // just enough that neither one is buried behind the crease.
- let raise=0;
- for(const body of auto?[a,o]:[a]){
-    const edge=crewAlbaUnder(w.pose,body.x,body.z,w.ray);
-    const y0=Math.max(body.y,edge.y-.294)+body.height*.466;
-    for(let i=1;i<=12;i++){
-       const k=i/12,x=lerp(body.x,c.position.x,k),z=lerp(body.z,c.position.z,k);
-       const under=crewAlbaUnder(w.pose,x,z,w.ray);
-       if(under.edge<-.218)continue;
-       const eyeLine=lerp(y0,c.position.y,k);
-       raise=Math.max(raise,(under.y+.196+.481*k-eyeLine)/k);
-    }
- }
+ const raise=crewAlbaClearance(w,a,auto?o:null,c.position,w.ray);
  e.raise=ease(e.raise,raise,13.262);
  c.position.y+=Math.max(raise,e.raise);
  c.position.x+=snap*.068*Math.sin(q.real*.941);
@@ -71596,6 +72121,21 @@ function crewAlbaLens(v,q,dt,aspect,opt={}){
  e.start=false;
  c.updateProjectionMatrix();c.updateMatrixWorld();
  crewAlbaSight(v,q);return e;
+}
+function crewAlbaClearance(w,a,o,position,ray={}){
+ let raise=0;
+ for(const body of o?[a,o]:[a]){
+    const edge=crewAlbaUnder(w.pose,body.x,body.z,ray);
+    const y0=Math.max(body.y,edge.y-.294)+body.height*.466;
+    for(let i=1;i<=12;i++){
+       const k=i/12,x=lerp(body.x,position.x,k),z=lerp(body.z,position.z,k);
+       const under=crewAlbaUnder(w.pose,x,z,ray);
+       if(under.edge<-.218)continue;
+       const eyeLine=lerp(y0,position.y,k);
+       raise=Math.max(raise,(under.y+.196+.481*k-eyeLine)/k);
+    }
+ }
+ return raise;
 }
 
 /* Signal from Iro. A hundred birds peel off one of the three
@@ -86298,6 +86838,64 @@ function drawCarbonSignal(t,live){
  flag.rotation.set(.087*Math.sin(2.015*t),.221*Math.sin(1.376*t),.14*Math.sin(3.571*t));
 }
 
+/* Frame the moving subjects from a position relative to the crane,
+   including a camera feet above the paper at the height of a strike.
+   Never integrate camera state. The shutter must work in reverse. */
+function crewSkyCamera(v,q,shot,aspect,calm=CALM){
+ const w=q.alba,p=w.pose,a=crewLead(q),o=w.keeper,e=v.eye,c=v.cam;
+ if(shot.story&&w.mode!=='duel'&&crewAlbaFilm(v,q,aspect,!calm)){
+    crewAlbaSight(v,q);return;
+ }
+ const near=shot.lens===2,high=shot.lens===1,guide=shot.aim;
+ const portrait=ss(1.273,.426,aspect);
+ const t=q.real*CREW_DT;
+ const sweep=calm?0:(high?.017:near?.06:.18)*t;
+ const theta=p.yaw+shot.angle+sweep;
+ const nx=Math.sin(theta),nz=Math.cos(theta);
+ let tilt=high?(guide?shot.tilt:1.385):clamp(shot.tilt,.027,1.32);
+ const zoom=shot.zoom||1;
+ const fov=(high?48:near?36:43)+portrait*5.1;
+ const tan=Math.tan(fov*Math.PI/360);
+ const focus=e.at,solo=near&&!guide;
+ if(guide){
+    const c=p.right.x,s=p.right.z;
+    focus.set(p.x+guide.x*c-guide.z*s,p.y+guide.y,p.z+guide.z*c+guide.x*s);
+ }else{
+    const wt=solo?.061:.488;
+    focus.set(lerp(a.x,o.x,wt),lerp(a.y+a.height*.583,o.y+o.height*.593,wt),lerp(a.z,o.z,wt));
+ }
+ const span=guide?.span??crewGap(a,o);
+ const base=high?Math.max(16.5,span*1.072+5.34):
+    near?solo?4.066:5.33+.396*span:7.682+.403*span;
+ const desired=base*(1+.142*portrait)/zoom;
+ const forward=crewV(),right=crewV(nz,0,-nx),up=crewV();
+ c.up.set(0,1,0);
+ let range=desired;
+ for(let pass=0;pass<3;pass++){
+    forward.set(nx*Math.cos(tilt),-Math.sin(tilt),nz*Math.cos(tilt));
+    up.crossVectors(right,forward).negate();
+    // Safe aperture includes a lifted canopy and both feet. In free
+    // close-up the photographer chooses their own crop.
+    const min=solo?0:crewAlbaFrameDistance(a,o,focus,forward,right,up,tan,aspect);
+    range=Math.max(desired,min*(near?.917:1.017));
+    c.position.copy(focus).addScaledVector(forward,-range);
+    const lift=crewAlbaClearance(w,a,solo?null:o,c.position);
+    if(lift<.007)break;
+    if(pass===2){c.position.y+=lift;break;}
+    tilt=Math.min(1.498,Math.atan2(Math.sin(tilt)*range+lift,Math.cos(tilt)*range)+.012);
+ }
+ const dy=shot.print?0:-.051;
+ crewViewSet(v,focus,c.position,aspect,fov,0,dy);
+ if(!calm&&!high&&guide){
+    c.rotateZ(clamp(p.bank*.178,-.064,.064));c.updateMatrixWorld();
+ }
+ e.yaw=crewYaw(c.position,focus);e.cut=near?.389:high?.058:.171;
+ crewAlbaSight(v,q);
+ // A broadcast frames two subjects. The gameplay cutaway for enemies
+ // between a player and the lens would turn Iro into a dotted veil.
+ if(!solo)for(const r of v.foes.values())r.aperture.w=0;
+}
+
 /* Trace the wing tips in world space so a roll actually braids the
    two contrails. Each sample retains the orientation at emission. */
 function crewWingPoint(r,x,y,z){
@@ -86991,6 +87589,7 @@ function crewShowActors(v,q,options={}){
  if(v.script)v.script.root.visible=false;
  crewHideParty(v);
  crewRaiseLibrary(v,q);
+ if(q.alba)crewAfterHide(v);
  if(q.alba||v.alba)crewAlbaShow(v,q);
  if(q.vigil)crewVigilShow(v,q);
  crewRaiseIndex(v,q);
@@ -88654,6 +89253,16 @@ function crewWatchFrameView(v,q,w,aspect){
  return a;
 }
 function crewWatchCamera(v,q,w,aspect){
+ if(q.alba){
+    const old=liveT;
+    try{
+       liveT=q.alba.t*CREW_DT;
+       crewShowActors(v,q);
+       crewSkyCamera(v,q,w.shutter?{...w.shutter,print:true}:w,aspect);
+       crewCarbonView(v,q,0);
+    }finally{liveT=old;}
+    return;
+ }
  crewWatchFrameView(v,q,w,aspect);
  crewShowActors(v,q);
  crewSightline(v,q);
@@ -101096,6 +101705,9 @@ onWingEvent=(k,q)=>{
  }else goWingEvent(k);
 };
 function aerialGuide(b,bind){
+ if(trip.kind==='wingbeat'&&!b.walk&&!b.beats&&b.age-riseSpan<12){
+    return {target:null,call:bind('Space','Beat','Beat both wings'),cap:'Pale Finch  ·  Free flight',obj:'Beat the wings',icon:''};
+ }
  const post=swiftGuide(b,bind);
  if(post)return post;
  let call='',cap='The Unsent',obj='';
@@ -101521,7 +102133,8 @@ onReturnPost=(type,k,tip)=>{
  }
  if(type==='answered'){
     pipChirp();
-    if(!k)say('Pip will help you find lost letters on the island.',4.12);
+    if(trip.kind==='wingbeat')say('All three flocks. Find Pip in your adventure at Pale Finch.',4.12);
+    else if(!k)say('Pip will help you find lost letters on the island.',4.12);
     else say('You have the helm.',1.82);
  }
  saveRun();
@@ -102501,6 +103114,7 @@ function chartLegend(){
  }else{
    rows+=pinRow('lamp','<i class="seal">✦</i>','Summit lamp',STAT.done?'Lit':spotMeters(LAMP));
    if(!STAT.done)rows+=pinRow('road','<i class="seal guideDie"><svg><use href="#iPlane"/></svg></i>','Follow the trail',trip.focus==='road'?'Following':'Guide');
+   if(adv)rows+=finchRow();
    if(facingBook())rows+=facingRow(icon);
    if(adv){
       rows+=quireStopReason()?pinRow('carbon',icon(partyPost.icon,partyPost.ink),partyPost.title,spotMeters(partyPost)):
@@ -102515,7 +103129,6 @@ function chartLegend(){
      '<span>The Underprint</span><b>'+(journal.deep?'Dive again':'Dive')+'</b></button>';
    if(adv&&canGoBelow())rows+='<button data-turn="yes" class="waterSlip">'+icon('∞','#97452c')+
      '<span>The Endless Letter</span><b>'+(journal.turn?.live?'Resume':'Fly')+'</b></button>';
-   if(adv)rows+=finchRow();
    if(adv&&dest?.type==='rain')rows+=pinRow(dest.id,icon(dest.icon,'#17616b'),'The Rain Letters',spotMeters(dest));
    rows+=MAIL.map((v,i)=>pinRow(v.id,icon(i+1,sealColor(v)),STAT.found.includes(v.id)&&adv?v.place:v.title,
      completed(v.id)?'Delivered':inBag(v.id)&&adv?'Deliver':STAT.found.includes(v.id)?'Found':spotMeters(postBoxFor(v.id)))).join('');
@@ -102677,7 +103290,7 @@ function useFacingDesk(b){
    oblique projection. Redrawing it after a fold shows the change in reach. */
 function finchRow(){
  const h=unsent;
- return `<button type="button" data-finch="story"><i class="seal" style="--wax:#166968"><svg><use href="#iPlane"/></svg></i><span>Pale Finch</span><b>${returnPost.read?'Pip & the heron':h.solved?'Revisit':h.mask?countSeals(h.mask)+' / 3 seals':'Fly to the heron'} →</b></button>`;
+ return `<button type="button" data-finch="story"><i class="seal" style="--wax:#166968"><svg><use href="#iPlane"/></svg></i><span>Pale Finch</span><b>${returnPost.read?'Pip & the heron':h.solved?'Beat the wings':h.mask?countSeals(h.mask)+' / 3 seals':'Fly to the heron'} →</b></button>`;
 }
 function drawFinchPlan(){
  const canvas=$('wingPlan'),c=canvas.getContext('2d');
@@ -102789,7 +103402,7 @@ function openWingPage(){
     <div><b>${q.name}</b><p>${sealedWing(q)?q.words:wingHints[i]}</p></div>
     </div>`).join('');
  $('wingLetter').innerHTML=`<div class="cap">Pale Finch   ·   ${n} of 3 seals</div>
-  <h3>The Unsent</h3><p>${n===3?'A letter from the keeper to a child who drew half a bird. You gave it a second wing.':
+  <h3>The Unsent</h3><p>${trip.kind==='wingbeat'?'Take the helm again or explore the folded wings on foot. You can find the three seals in your adventure.':n===3?'A letter from the keeper to a child who drew half a bird. You gave it a second wing.':
   'A folded heron lies over the southern sea. Three lanterns hold pieces of a letter with no address.'}</p>
   <div class="wingSteps">${steps}</div>
   <p>${here?'Use <b>'+action+'</b> to turn the paper. <b>'+back+'</b> takes you back to the last mark on foot.':
@@ -102871,12 +103484,28 @@ function openAerialJournal(b){
  $('wingLetter').innerHTML=`<div class="cap">The Unsent   ·   ${Math.round(b.y)} m</div>
   ${airborneWords(b)}
   <div class="wingSteps">${guide.map(([k,label])=>`<div class="airKey"><b>${k}</b><span>${label}</span></div>`).join('')}</div>
+  ${trip.kind==='wingbeat'?'<p>Free flight leaves your save untouched. In your adventure, open Map and choose Pale Finch to find the three seals.</p>':''}
   <p>${(b.distance/1000).toFixed(2)} km in flight　·　${b.beats} ${b.beats===1?'wingbeat':'wingbeats'}</p>
   <div class="row">
     <button class="alt" data-finch="skyPhoto">Photo mode</button>
     <button class="alt" data-finch="dock">Land at Pale Finch</button>
   </div>`;
 }
+
+function startWingbeat(link=false){
+ if(mode!=='title'&&!(mode==='pause'&&trip.kind==='wingbeat'))return;
+ if(!link)startSound();
+ turnPage();
+ if(!flyWingbeat()){goHome();return;}
+ prepScene();switchTo('play');
+ resetWingCamera();skyLook.first=true;
+ moveCamera(1);
+ if(!link)grabMouse();
+ sayT=sayGap=0;
+ say(padUI?'Steer with the left stick. A beats both wings.':
+    key('Steer with WASD. Press Space for a wingbeat.','Steer with your thumb. Tap Beat to rise.'),4.36);
+}
+$('wingsDoor').onclick=()=>startWingbeat();
 
 function addFlockChart(c,b,m){
  const r=returnPost;
@@ -103632,8 +104261,8 @@ function crewAfterPrintCard(d){
    </div>
    <div class="crAfterTools">
       ${crewButton('watchquit','Replay','back','crBack')}
-      <div class="crWatchMark"><span>${crewIcon('Camera')}</span>Bellwater <i></i> <time id="crAfterTime">${crewTime(w.q.real)}</time></div>
-      <h2>Afterimage</h2>
+      <div class="crWatchMark"><span>${crewIcon('Camera')}</span>${q.alba?'Mount Quire':'Bellwater'} <i></i> <time id="crAfterTime">${crewTime(w.q.real)}</time></div>
+      <h2>${q.alba?'Second Sky':'Afterimage'}</h2>
       <p>Drag the picture to move the camera.</p>
       <div class="crAfterAdjust">
          ${crewButton('watchlens',CREW_WATCH_LENS[w.lens],'Orbit','','aria-label="Change lens"')}
@@ -103647,6 +104276,9 @@ function crewAfterPrintCard(d){
  </div>`;
 }
 function crewAfterNote(q){
+ if(q.alba)return crewSkyCanPrint(q)?
+    'Drop the original PNG on the title screen to watch the duel or join it here.':
+    'Photo only. A playable print holds up to five minutes, including story scenes.';
  return q.watchTape.older&&q.real<=CREW_AFTER_MAX?
     'Drop the original PNG on the title screen to watch the fight or take over here.':
     'Photo only. A playable print holds up to three minutes of fighting.';
@@ -103660,31 +104292,34 @@ function crewAfterImprint(c,q,w,h,playable){
  sky.addColorStop(tall?.686:.558,'#05112400');sky.addColorStop(1,'#040f21f7');
  c.fillStyle=sky;c.fillRect(0,0,w,h);
  const gold='#ffda86',paper='#fff4dc';
- const a=crewLead(q),m=q.vigil;
+ const a=crewLead(q),m=q.vigil,wing=q.alba;
  c.save();
  c.lineWidth=1.53*s;c.strokeStyle='#ffdf9870';c.strokeRect(edge*.58,edge*.58,w-edge*1.16,h-edge*1.16);
  const font=(k,n,f='Body')=>{c.font=k+' '+n*s+'px '+f+',serif';};
  const line=(text,x,y,ink=paper)=>{c.fillStyle=ink;c.fillText(text,x,y);};
  c.shadowColor='#0a0e21ab';c.shadowBlur=9*s;
- font(700,23);line('D E C K L E     /     B E L L W A T E R',edge,edge+31*s,gold);
+ font(700,23);line(wing?'D E C K L E     /     M O U N T   Q U I R E':'D E C K L E     /     B E L L W A T E R',edge,edge+31*s,gold);
  c.textAlign='right';
- line('0'+(m.round+1)+'    ·    '+crewTime(q.real),w-edge,edge+31*s);
+ line('0'+(wing?wing.round:m.round+1)+'    ·    '+crewTime(q.real),w-edge,edge+31*s);
  c.textAlign='left';
  font(600,tall?90:101,'Deck');
- line('Borrowed Thunder',edge,h-edge-70*s);
+ line(wing?'One More Circle':'Borrowed Thunder',edge,h-edge-70*s);
  font(600,tall?29:33,'Book');
- line(crewBio(a).name+'   /   '+q.rules.name+'   /   '+CREW_KEEPER.arms[m.glass][0],edge+3*s,h-edge-14*s,gold);
+ line(crewBio(a).name+'   /   '+q.rules.name+'   /   '+(wing?crewBio(a).arms[a.arm][0]:CREW_KEEPER.arms[m.glass][0]),edge+3*s,h-edge-14*s,gold);
  const r=64*s,cx=w-edge-r,cy=h-edge-r-11*s;
  c.translate(cx,cy);c.lineWidth=1.93*s;c.strokeStyle=gold;
  c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();
  for(let j=0;j<48;j++){
     c.beginPath();c.moveTo(0,r*.961);c.lineTo(0,r*(j%4?.91:.761));c.stroke();c.rotate(TAU/48);
  }
+ if(wing)crewSkySeal(c,r,wing);
+ else{
  c.save();c.rotate(-m.clock);
  c.fillStyle=m.back?'#91fdf9':paper;
  c.beginPath();c.moveTo(0,-r*.87);c.lineTo(r*.085,r*.021);c.lineTo(0,r*.28);c.lineTo(-r*.085,r*.021);c.closePath();c.fill();
  c.restore();
  c.beginPath();c.arc(0,0,r*.102,0,TAU);c.fillStyle=gold;c.fill();
+ }
  if(!tall&&playable){
     c.textAlign='right';font(700,21);
     line('P L A Y A B L E   P R I N T',-r*1.47,-7*s,gold);
@@ -103693,37 +104328,56 @@ function crewAfterImprint(c,q,w,h,playable){
  c.restore();
 }
 
+// A folded crane in a weather dial. Bank the wingtips with the bird.
+function crewSkySeal(c,r,w){
+ c.save();c.scale(r,r);c.rotate(-w.pose.bank*.83);
+ const fold=(ink,...p)=>{
+    c.beginPath();
+    for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);
+    c.closePath();c.fillStyle=ink;c.fill();
+ };
+ fold('#d54d39',-.72,-.23,-.03,.27,-.31,.44);
+ fold('#ffe2a0',-.72,-.23,-.04,-.07,-.03,.27);
+ fold('#fff5df',-.03,.27,-.28,-.73,.31,.1);
+ fold('#f39865',-.28,-.73,.31,.1,.053,-.025);
+ fold('#fff4d5',-.31,.44,.41,-.074,.21,.35);
+ fold('#febe71',-.31,.44,.21,.35,-.069,.505);
+ fold('#ffe1af',.21,.35,.39,-.37,.55,-.354);
+ fold('#ed7e52',.39,-.37,.55,-.354,.761,-.127);
+ c.restore();
+}
+
 function crewAfterResult(d){
  const r=d.retake,q=d.q,o=r.base;
- const name=q.outcome==='won'?'A new ending':'Another chance';
+ const name=crewAfterWin(q)?'A new ending':'Another chance';
  const change=q.stats.taken-o.stats.taken;
  const brief=change?Math.abs(change)+(change<0?' less damage taken':' more damage taken'):'Same damage taken';
  return `${crewAlbaTop(d)}<div class="crCircleLeaf crLeaf crAlbaScore crAfterScore">
-   <div class="crWatchMark"><span>${crewIcon('Backtime')}</span>Afterimage<i></i> Take ${r.tries}</div>
+   <div class="crWatchMark"><span>${crewIcon('Backtime')}</span>${q.alba?'Second Sky':'Afterimage'}<i></i> Take ${r.tries}</div>
    <h2>${name}</h2>
    <p>${crewAfterCompare(r)}. ${brief}. Practice leaves your record intact.</p>
    <div class="crAfterTimes">
-      <div><small>Before</small><b>${crewTime(o.real)}</b><span>${o.outcome==='won'?'Won':'Fell'}</span></div>
-      <div><small>This take</small><b>${crewTime(q.real)}</b><span>${q.outcome==='won'?'Won':'Fell'}</span></div>
+      <div><small>Before</small><b>${crewTime(crewAfterTime(o))}</b><span>${crewAfterWin(o)?'Won':'Fell'}</span></div>
+      <div><small>This take</small><b>${crewTime(crewAfterTime(q))}</b><span>${crewAfterWin(q)?'Won':'Fell'}</span></div>
    </div>
    ${q.watchTape?.pages.length?crewButton('watch','Watch this take','Play','crFilmOpen'):''}
    ${crewPrime('afteragain','Restart at '+crewTime(r.at),'Loop')}
-   <div class="crRainRow">${crewButton('afterback','Original replay','Backtime')}${crewButton('vigilgo','New trial','right')}</div>
+   <div class="crRainRow">${crewButton('afterback','Original replay','Backtime')}${q.alba?crewButton('rainagain','New duel','right'):crewButton('vigilgo','New trial','right')}</div>
  </div>`;
 }
 function crewAfterRest(d){
  const r=d.retake;
  return `<div class="crFolio crBreak crRainRest"><div class="crCap">Practice &nbsp; · &nbsp; Take ${r.tries}</div>
-   <h2>Afterimage</h2>
+   <h2>${d.q.alba?'Second Sky':'Afterimage'}</h2>
    <p>The blue figure follows your first fight. You can change the outcome here without changing your record.</p>
    ${crewPrime('resume','Keep playing','Play')}
    <div class="crAway">
       ${crewButton('afteragain','Restart at '+crewTime(r.at),'Loop')}
       ${crewButton('afterecho',r.draw?'Hide echo':'Show echo','Orbit','','aria-pressed="'+r.draw+'"')}
       ${crewButton('afterback','Original replay','Backtime')}
-      ${crewButton('rainhelp','Iro’s moves','Book')}
+      ${crewButton('rainhelp',d.q.alba?'How to fight':'Iro’s moves','Book')}
       ${crewButton('mute',muted?'Sound off':'Sound on',muted?'Mute':'Sound')}
-      ${crewButton('rainquit','Leave trial','back')}
+      ${crewButton('rainquit',d.q.alba?'Leave duel':'Leave trial','back')}
    </div>
  </div>`;
 }
@@ -103746,8 +104400,11 @@ function crewAfterCount(u,r){
  const radius=28*k,mx=cx-101*k;
  c.strokeStyle='#71f5e4';c.lineWidth=2.4*k;
  c.beginPath();c.arc(mx,cy,radius,-Math.PI*.5,TAU*r.hold/1.35-Math.PI*.5);c.stroke();
- crewLabel(c,r.drill?crewIndex(r.drill.index):String(Math.ceil(r.hold/.45)),mx,cy,32*k,crewHUDPaper,'center','Deck',600);
- crewLabel(c,r.drill?'Your turn':'Take '+r.tries,cx-56*k,cy-10*k,24*k,crewHUDGold,'left','Deck',600);
+ if(r.q.alba){
+    c.fillStyle=crewHUDPaper;
+    c.beginPath();c.moveTo(mx-6*k,cy-11*k);c.lineTo(mx+12*k,cy);c.lineTo(mx-6*k,cy+11*k);c.fill();
+ }else crewLabel(c,r.drill?crewIndex(r.drill.index):String(Math.ceil(r.hold/.45)),mx,cy,32*k,crewHUDPaper,'center','Deck',600);
+ crewLabel(c,r.drill?'Your turn':(r.q.alba?'Practice  ·  ':'')+'Take '+r.tries,cx-56*k,cy-10*k,24*k,crewHUDGold,'left','Deck',600);
  crewLabel(c,r.drill?crewMomentTip(r.drill.index):'Move or strike to start',cx-56*k,cy+15*k,15*k,crewHUDPaper,'left','Body',700,1,215*k);
  c.restore();
 }
@@ -104040,6 +104697,7 @@ function crewAlbaTop(d){
  const p=d.crane.parked;
  const title=p.q?.carbon?'Mount Quire':p.q?.port?'Bellwater':p.from==='direct'?'Deckle':'The Press';
  return `<div class="crHeader">${crewButton('rainquit',title,'back','crBack')}<span class="crLine"></span>
+    ${d.part==='crane'&&d.q.alba?crewButton('skyshow','Play trailer','Play','crBack')+crewRound('afteropen','Files','Open a playable print'):''}
     ${crewRound('mute',muted?'Mute':'Sound',muted?'Turn sound on':'Mute sound')}</div>`;
 }
 function crewAlbaCard(d){
@@ -104101,6 +104759,7 @@ function crewAlbaHelpCard(d){
  </div>`;
 }
 function crewAlbaRest(d){
+ if(d.retake)return crewAfterRest(d);
  const q=d.q,w=q.alba;
  const name=w.mode==='duel'||w.mode==='lift'?'Night watch':'One More Circle';
  return `<div class="crFolio crBreak crRainRest"><div class="crCap">${q.rules.name} &nbsp; · &nbsp; ${crewTime(w.duration,true)}</div>
@@ -104118,6 +104777,7 @@ function crewAlbaRest(d){
  </div>`;
 }
 function crewAlbaResult(d){
+ if(d.retake)return crewAfterResult(d);
  const q=d.q,w=q.alba,win=w.mode==='won',row=d.book.crane.rows[q.level];
  const a=crewAlbaFlags(w);
  const stamps=CREW_ALBA_BADGES.map(([name,hint],i)=>`<li class="${a&1<<i?'lit':''}" title="${hint}">${name}</li>`).join('');
@@ -104132,6 +104792,7 @@ function crewAlbaResult(d){
     <div class="crAlbaRecord"><span>${crewTime(w.duration)}</span>${win?w.record?'New best':row.best?'Best &nbsp; '+crewTime(row.best):'':'Phase '+w.round}</div>
     ${win?`<ul>${stamps}</ul>`:`<p>${q.stats.perfect} perfect dodges &nbsp; · &nbsp; ${w.breaks} guard breaks</p>`}
     ${!d.crane.saved?'<p role="status">Record held in this tab. Storage is unavailable.</p>':''}
+    ${q.watchTape?.closed?crewButton('watch','Watch the duel','Play','crFilmOpen'):''}
     ${win?crewVigilReturn(d):crewPrime('rainagain','Try again','Loop')}
     <div class="crRainRow">${crewButton('raindesk','Change party','Company')}
     ${crewButton(win?'rainagain':'rainquit',win?'Rematch':'Leave',win?'Loop':'back')}${win?crewButton('rainquit','Return','right'):''}</div>
@@ -104220,8 +104881,9 @@ function crewAlbaHUD(d,q,u,margin,top){
  crewGauge(c,left+span*.047,bar+11*s,span*.906,4.74*s,count,warm);
  if(o.coat>=0)crewLozenge(c,left-11*s,bar+5*s,6*s,10*s,crewColorHex(crewDyeFor(o.coat)));
  if(!slim){
-    const sign=wing.round===2?'II   ·   STORM':'I   ·   WAGER';
-    crewLabel(c,sign,margin,top,Math.max(10,11.97*s),crewHUDGold,'left');
+    const a=d.retake,round=wing.round===2?'II':'I';
+    const sign=a?round+'   ·   TAKE '+a.tries:wing.round===2?'II   ·   STORM':'I   ·   WAGER';
+    crewLabel(c,sign,margin,top,Math.max(10,11.97*s),a?'#95fbff':crewHUDGold,'left');
     crewLabel(c,crewTime(wing.duration,true),margin,top+24*s,Math.max(17,21.4*s),crewHUDPaper,'left','Deck');
  }
  if(o.open||p){
@@ -108276,6 +108938,56 @@ function crewSaddleCard(d){
   </div>`;
 }
 
+/* Every segment has a source tick. The large button hands that very
+   state to the player. The rest of the uncut fight is one click away. */
+function crewSkyCard(d){
+ const w=d.watch;
+ const source=d.q===d.crane.skyDemo?'Duel':d.q.imported?'Close':'Result';
+ const track=w.reel.moments.map(m=>`<i style="flex:${m.end-m.start}"></i>`).join('');
+ return `<div id="crOrbit" aria-hidden="true"></div>
+   <header class="crHeader crSkyHead">
+     ${crewButton('watchquit',source,'back','crBack','aria-label="Leave highlights"')}
+     <span class="crLine"></span>
+     ${crewButton('watchfull','Full replay','Orbit','crBack','title="Scrub, change lens or take over (R)"')}
+     ${crewRound('watchphoto','Camera','Print this shot (P)')}
+     ${crewRound('watchsound',muted?'Mute':'Sound',muted?'Turn sound on':'Mute sound')}
+   </header>
+   <div class="crSkyReel">
+     <div id="crSkyLine"></div>
+     <div class="crSkyDash">
+       <div class="crSkyScene"><small id="crSkyNumber"></small><h2 id="crSkyName"></h2></div>
+       <div class="crSkyPlay">
+          ${crewRound('watchprev','back','Previous scene')}
+          ${crewButton('watchplay',w.play?'Pause':'Play','','crSkyToggle','title="Play or pause (Space)"')}
+          ${crewRound('watchnext','right','Next scene')}
+       </div>
+       <div class="crSkyJoin">${crewPrime('watchtake','Take over','Play')}</div>
+     </div>
+     <div class="crSkyProgress" aria-hidden="true">${track}</div>
+     <div class="crSkyTime"><span id="crSkyClock"></span>
+       <span>${padUI?'X to take over   ·   LB and RB for scenes':touchUI?'Tap to hide controls':'T to take over   ·   Arrows change scene   ·   C hides controls'}</span>
+       <span>${crewTime(w.reel.duration)}</span></div>
+   </div>`;
+}
+function crewSkyLabels(w,b){
+ const root=$('crPage'),r=w.reel,i=w.chapter;
+ const line=r.moments[i].line;
+ const text=(e,t)=>{if(e.textContent!==t)e.textContent=t;};
+ const wing=w.q.alba;
+ const end=w.reelTime>=r.duration;
+ text($('crSkyName'),end?'Your turn':r.moments[i].name);
+ text($('crSkyNumber'),'Second Sky   /   '+crewIndex(i)+' of '+crewIndex(r.moments.length-1));
+ text($('crSkyLine'),line?line[3]:'');
+ text($('crSkyClock'),crewTime(Math.floor(w.reelTime)));
+ text(root.querySelector('[data-cr="watchplay"]'),end?'Replay':w.play?'Pause':'Play');
+ text(root.querySelector('[data-cr="watchtake"] b'),crewSkyControl(wing.mode)?'Take over':'Join duel');
+ const dots=root.querySelector('.crSkyProgress').children;
+ for(let j=0;j<dots.length;j++){
+    const m=r.moments[j];
+    dots[j].style.setProperty('--played',String(sat((w.reelTime-m.start)/(m.end-m.start))));
+ }
+}
+
 /* A small brass sight. Keep hit text outside the target, collect
    a cloud of hits into one score, and reserve the lower half of
    the screen for the pilot's controls and a single incoming cue. */
@@ -109434,18 +110146,21 @@ function crewVigilNotice(d,q,e){
 function crewWatchCard(d){
  if(d.watch.print)return crewAfterPrintCard(d);
  if(d.watch.moment!=null)return crewMomentCard(d);
+ if(d.watch.reel)return crewSkyCard(d);
  const b=d.q.watchTape;
- const markers=b.marks.map(e=>`<i style="left:${100*(e.t-b.start)/(b.end-b.start)}%"></i>`).join('');
+ const markers=b.marks.map(e=>`<i class="${e.kind==='circle'?'crWingCut':''}" style="left:${100*(e.t-b.start)/(b.end-b.start)}%"></i>`).join('');
  return `<div id="crOrbit" aria-hidden="true"></div>
    <header class="crHeader">
      <div class="crAfterBar">
-       ${crewButton('watchquit',d.q.imported?'Close':d.q===d.crane.demo?'Moments':'Result','back','crBack','aria-label="Leave replay"')}
+       ${crewButton('watchquit',d.q.imported?'Close':d.q===d.crane.skyDemo?'Duel':d.q===d.crane.demo?'Moments':'Result','back','crBack','aria-label="Leave replay"')}
+       ${b.scenes&&crewSkyPoint(b,b.end)>b.start?crewButton('watchcut','Highlights','Loop','crShutter crSkyCut','title="Play highlights (R)"'):''}
        ${crewButton('watchphoto','Photo','Camera','crShutter','aria-label="Print this moment" title="Print this moment (P)"')}
        ${crewButton('watchtake','<span>Take over</span>','Play','crTakeOver','title="Play from this frame (T)"')}
      </div>
-     <div class="crWatchCredit"><small>${d.q.imported?'A shared print':d.retake?'Practice':'Borrowed Thunder'}</small><b id="crWatchCall"></b></div>
+     <div class="crWatchCredit"><small>${d.q.imported?'A shared print':d.retake?'Practice':d.q.alba?'One More Circle':'Borrowed Thunder'}</small><b id="crWatchCall"></b></div>
    </header>
    <div class="crWatchFilm">
+     ${b.scenes?'<div id="crSkyLine"></div>':''}
      <div class="crFilmRun"><time id="crWatchTime"></time>
        <div><span>${markers}</span><input type="range" min="${b.start}" max="${b.end}" step="1" id="crScrub" aria-label="Replay position"></div>
        <time>${crewTime(b.end)}</time>
@@ -109470,11 +110185,20 @@ function crewWatchLabels(w,b){
     if(dt>=0){if(dt<138)mark=e.label;break;}
  }
  const h=crewLead(w.q);
+ if(b.scenes){
+    const wing=w.q.alba,line=crewAlbaLine(wing);
+    const subtitle=$('crSkyLine');
+    text(subtitle,line?line[3]:'');
+    const shot={arrive:'Over Mount Quire',change:'The wing turns',lift:'The flock',quiet:'First light',
+       lost:'The night watch',home:'Before us',won:'The watch kept',retry:'One more try'};
+    if(wing.mode!=='duel')mark=shot[wing.mode];
+ }
  text($('crWatchCall'),mark||crewBio(h).name);
  text($('crWatchTime'),crewTime(tick));
  const bar=$('crScrub');
  bar.value=tick;bar.setAttribute('aria-valuetext',crewTime(tick));
- text(button('watchtake').querySelector('span'),tick>=b.end?'Last 2 s':'Take over');
+ const point=b.scenes?crewSkyPoint(b,tick):tick;
+ text(button('watchtake').querySelector('span'),point<tick||tick>=b.end?'Last 2 s':point>tick?'Join duel':'Take over');
  text(button('watchplay'),w.play?'Pause':tick===b.end?'Replay':'Play');
  text(button('watchspeed'),CREW_WATCH_SPEED[w.rate]+'×');
  text(button('watchlens'),CREW_WATCH_LENS[w.lens]);
@@ -111097,6 +111821,7 @@ function toggleAudio(){setMuted(!muted);store.set('deckle-muted',muted);syncOpti
 function refreshTitle(){
  turnPage();printDay();const record=saved();
  setText('beginText',record?'Continue adventure':'Start adventure');$('begin').disabled=false;
+ show('soloFlag',!record?.book?.carbon?.active&&!record?.book?.ferry?.away&&!record?.book?.deep?.active);
  show('importOld',!record&&!!legacyAdventure());setText('weatherPlace',record?fileSummary(record).place:'Flyleaf Beach');
  setText('weatherWord',forecast().wind.split(',')[0]);
  const best=store.get(BEST_KEY)?.[DAY.key];
@@ -111104,9 +111829,12 @@ function refreshTitle(){
 }
 function goHome(){
  if(isAdventure()&&mode!=='title'&&mode!=='lastNote')saveRun();
+ const flight=trip.kind==='wingbeat';
+ if(flight&&location.hash==='#wings')try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  saveDesk.leave();switchTo('title');if(AC)AC.resume();
  resetRun();freshJournal();turnPage();resetGuidance();afterDark=0;pendingFestival=0;
  growth.fill(1);drawPlants(true);printPage();refreshTitle();
+ if(flight)skyClothes();
 }
 function prepScene(){
  if(isAdventure()){openVillages();renewMarble();}
@@ -111162,7 +111890,12 @@ function pause(name='atlas'){
  setText('home',adv?(lastSaved?'Save & quit':'Return to title'):trial?'Leave trial':'Leave race');
  setText('restart',adv?'Start over':trial?'Retry trial':'Restart race');
  if(isHeronZone())setText('pauseTitle',airborneShoal?'Over Mount Quire':'The Unsent');
- show('endVisit',paperBird.borrowed);show('restart',!paperBird.borrowed&&!airborneShoal);
+ const free=trip.kind==='wingbeat';
+ if(free){
+    setText('pauseTitle','Beat the wings  ·  Free flight');
+    setText('home','Leave flight');setText('restart','Fly again');
+ }
+ show('endVisit',paperBird.borrowed&&!free);show('restart',free||!paperBird.borrowed&&!airborneShoal);
  show('again',adv&&!!STAT.done&&!paperBird.borrowed&&!airborneShoal);show('replay',adv&&festivalReady()&&!paperBird.borrowed&&!airborneShoal);
  openJournal(trial?'settings':isHeronZone()&&name==='atlas'?'wingPage':name);$('resume').focus({preventScroll:true});
 }
@@ -111308,7 +112041,7 @@ $('openSeaChart').onclick=()=>{
 };
 $('stay').onclick=backToIsland;$('afterWatch').onclick=backToIsland;$('redo').onclick=goHome;
 $('home').onclick=()=>trip.trial>=0?leaveTrial():goHome();
-$('restart').onclick=()=>isAdventure()?( $('restartAsk').showModal(),$('cancelNew').focus() ):trip.trial>=0?selectTrial(trip.trial):begin(false,'daily');
+$('restart').onclick=()=>trip.kind==='wingbeat'?startWingbeat():isAdventure()?( $('restartAsk').showModal(),$('cancelNew').focus() ):trip.trial>=0?selectTrial(trip.trial):begin(false,'daily');
 $('cancelNew').onclick=()=>$('restartAsk').close();
 $('confirmNew').onclick=()=>{$('restartAsk').close();begin(false);};
 $('mute').onclick=$('titleSound').onclick=toggleAudio;
@@ -112566,7 +113299,7 @@ function crewChange(d,part,focus=''){
  root.classList.toggle('crPleat',!!d.q?.pleat);
  if(shore)Object.assign(view,{rest:crewCarbonRest,mail:crewCarbonCard,atlas:crewCarbonChart});
  if(d.q?.vigil)Object.assign(view,{vigilfilm:crewWatchCard,crane:crewVigilCard,rainhelp:crewVigilGuide,rest:crewVigilRest,result:crewVigilResult});
- else if(d.crane)Object.assign(view,{crane:crewAlbaCard,rainhelp:crewAlbaHelpCard,rest:crewAlbaRest,result:crewAlbaResult});
+ else if(d.crane)Object.assign(view,{vigilfilm:crewWatchCard,crane:crewAlbaCard,rainhelp:crewAlbaHelpCard,rest:crewAlbaRest,result:crewAlbaResult});
  root.classList.toggle('crCity',!!d.q?.port||shore||!!d.q?.pleat);
  root.classList.toggle('crOversea',!!d.q?.pod);
  root.classList.toggle('crIsland',shore);
@@ -112846,10 +113579,11 @@ function crewFrame(dt){
  }
 }
 function followCompanyLink(){
- if(mode==='title'&&(location.hash==='#crane'||location.hash==='#iro'||location.hash==='#afterimage')){
+ if(mode==='title'&&(location.hash==='#crane'||location.hash==='#secondsky'||location.hash==='#iro'||location.hash==='#afterimage')){
     const d=openCompany(true,'island');
     if(d){
-       crewAlbaOpen(d,'direct',location.hash!=='#crane');
+       crewAlbaOpen(d,'direct',location.hash==='#iro'||location.hash==='#afterimage');
+       if(location.hash==='#secondsky')crewSkyScreen(d);
        if(location.hash==='#afterimage')crewMomentOpen(d);
     }
     return;
@@ -112880,22 +113614,28 @@ async function crewAfterVisit(data,from=null,valid=()=>true){
     if(!status)await new Promise(next=>requestAnimationFrame(next));
  }while(!status);
  if(status<0||!valid())return false;
- if(from&&(from!==companyDesk||from.part!=='crane'||!from.q?.vigil))return false;
+ if(from&&(from!==companyDesk||from.part!=='crane'||!(from.q?.vigil||from.q?.alba)))return false;
  if(!from&&(mode!=='title'||document.querySelector('dialog[open]')))return false;
  const d=from||openCompany(true,'island');
  if(!d)return false;
- if(!from)crewAlbaOpen(d,'direct',true);
+ if(!from)crewAlbaOpen(d,'direct',!data.sky);
  crewDropHands(d);crewSilence(d);
  const q=job.q;
+ if(!!d.q.alba!==!!q.alba)crewTakeStage(d,q.field);
+ if(q.alba){
+    d.view.cam.far=1700;
+    $('company').setAttribute('aria-label','One More Circle');
+ }else $('company').setAttribute('aria-label','Borrowed Thunder');
  q.imported=true;d.q=q;d.suspended=false;d.retake=null;
- d.crane.glass=data.glass;d.crane.level=data.level;
+ if(!data.sky)d.crane.glass=data.glass;
+ d.crane.level=data.level;
  crewReadyPortrait(d);crewResetHUD(d);
  const {lens,tall,angle,tilt,zoom,at}=data;
  crewWatchOpen(d,{lens,tall,angle,tilt,zoom,at,play:false},true);
  return true;
 }
 function crewAfterPick(d){
- if(d.part!=='crane'||!d.q?.vigil||d.openingPrint)return;
+ if(d.part!=='crane'||!(d.q?.vigil||d.q?.alba)||d.openingPrint)return;
  const f=document.createElement('input'),source=d.q;
  f.type='file';f.accept='.png,.mp4,image/png,video/mp4';
  f.onchange=async()=>{
@@ -112910,7 +113650,7 @@ function crewAfterPick(d){
        if(after&&await crewAfterVisit(after,d,valid))return;
     }catch{}
     finally{d.openingPrint=false;}
-    hint('Choose an original Afterimage PNG or MP4.');
+    hint('Choose an original Deckle duel or trial PNG or MP4.');
  };
  f.click();
 }
@@ -112943,14 +113683,14 @@ function crewAfterDraw(d,sheet,width,height){
     frame.data.set(pixels.subarray(start,start+stride),y*stride);
  }
  c.putImageData(frame,0,0);
- if(!w.plain)crewAfterImprint(c,w.q,width,height,!!d.q.watchTape.older&&d.q.real<=CREW_AFTER_MAX);
+ if(!w.plain)crewAfterImprint(c,w.q,width,height,d.q.alba?crewSkyCanPrint(d.q):!!d.q.watchTape.older&&d.q.real<=CREW_AFTER_MAX);
 }
 function crewAfterPreview(d,w){
  const image=$('crOrbit');
  try{
     crewAfterDraw(d,image,w.tall?540:960,w.tall?960:540);
     const cell=$('crPage').querySelector('[data-cr="watchlens"]');
-    cell.lastChild.nodeValue=CREW_WATCH_LENS[w.lens];
+    cell.lastChild.nodeValue=CREW_WATCH_LENS[w.shutter?3:w.lens];
     $('crAfterTime').textContent=crewTime(w.q.real);
  }catch{
     crewAfterDispose(w);
@@ -112970,7 +113710,7 @@ async function crewAfterPng(d){
  if(!tape)return {bytes:image,playable:false};
  const bytes=stampPng(image,tape);
  const item=readPaperPng(bytes,CREW_AFTER_BYTES,readPressTape)?.after;
- if(!item||item.end!==q.real)throw Error('Print check');
+ if(!item||item.end!==q.watchTape.end)throw Error('Print check');
  return {bytes,playable:true};
 }
 async function crewAfterSave(d){
@@ -112982,7 +113722,7 @@ async function crewAfterSave(d){
     if(companyDesk===d&&d.watch===w&&w.print)$('crPage').querySelector('.crAfterTip').textContent=text;
  };
  note('Printing this moment…');
- const name='Deckle-Afterimage-'+w.q.real+(w.tall?'-tall':'')+'.png';
+ const name=(w.q.alba?'Deckle-Second-Sky-':'Deckle-Afterimage-')+w.q.real+(w.tall?'-tall':'')+'.png';
  try{
     const {bytes,playable}=await crewAfterPng(d);
     if(companyDesk!==d||d.watch!==w||!w.print)return;
@@ -112990,7 +113730,7 @@ async function crewAfterSave(d){
     const a=document.createElement('a');
     a.download=name;a.href=url;document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
-    note(playable?'PNG ready. Drop it on the Deckle title screen to play it.':'Photo ready. The trial was too long for a playable print.');
+    note(playable?'PNG ready. Drop it on the Deckle title screen to play it.':'Photo ready. The performance was too long for a playable print.');
  }catch{note('Couldn’t print. Return to the replay and try again.');}
  finally{w.busy=false;}
 }
@@ -112998,7 +113738,7 @@ async function crewAfterSave(d){
 /* One source, one live take. Retrying rebuilds from the same tick.
    A new fork can replace a take without retaining a tree of scenes. */
 function crewAfterPose(w){
- return {angle:w.angle,tilt:w.tilt,lens:w.lens,rate:w.rate,tall:w.tall,zoom:w.zoom,plain:w.plain};
+ return {reel:w.reel,reelTime:w.reelTime,angle:w.angle,tilt:w.tilt,lens:w.lens,rate:w.rate,tall:w.tall,zoom:w.zoom,plain:w.plain};
 }
 function crewAfterStart(d,again=false){
  const w=d.watch,last=d.retake;
@@ -113010,12 +113750,17 @@ function crewAfterStart(d,again=false){
  r.pose=again?last.pose:crewAfterPose(w);
  r.draw=last?.draw??true;r.tries=again?last.tries+1:1;
  r.original=last?.original||base;
- r.first=last?.first||{at:r.at,pose:r.pose};
+ r.first=last?.first||{at:base.alba&&w?w.q?.real??r.at:r.at,pose:r.pose};
  crewSilence(d);crewDropHands(d);
  d.watch=null;d.retake=r;d.q=r.q;d.suspended=false;
  crewReadyPortrait(d);crewResetHUD(d);
  const eye=d.view.eye;
  eye.yaw=r.q.controls.yaw;eye.pitch=r.q.controls.pitch;
+ if(r.q.alba){
+    eye.start=true;eye.lastTurn=r.q.alba.bearing;eye.manual=0;
+    d.crane.mode=r.q.alba.mode;
+    d.crane.cut='';
+ }
  d.overlay.cursor=r.q.serial;d.soundSerial=r.q.serial;
  if(!muted)startSound();
  crewChange(d,'play');
@@ -113028,6 +113773,7 @@ function crewAfterBack(d,first=false){
  crewSilence(d);crewDropHands(d);
  d.watch=null;d.suspended=false;
  d.q=first?r.original:r.base;
+ if(d.q.alba){d.crane.mode=d.q.alba.mode;d.crane.cut='';show('crRain',false);}
  const m=first?r.first:r;
  d.retake=null;
  crewReadyPortrait(d);crewResetHUD(d);
@@ -113036,7 +113782,9 @@ function crewAfterBack(d,first=false){
 }
 function crewAfterWait(d,r,dt){
  if(!r.hold)return false;
- if(!r.drill)r.hold=Math.max(0,r.hold-dt);
+ // A retake on the crane can begin halfway through a catch or a
+ // warning. Freeze that exact opportunity until the first input.
+ if(!r.drill&&!r.q.alba)r.hold=Math.max(0,r.hold-dt);
  const c=d.controls,stick=crewDevice(c),pad=padUI&&controller.frame;
  if(c.tap||stick.x||stick.y||stick.held||pad&&(Math.abs(pad.sx)+Math.abs(pad.sy)>.21))r.hold=0;
  if(!r.hold){d.carry=0;return false;}
@@ -113223,12 +113971,13 @@ function crewAlbaOpen(d,from='',borrow=false){
  return true;
 }
 function crewAlbaPrepare(d,menu=false,again=false){
+ d.retake=null;
  $('company').setAttribute('aria-label','One More Circle');
  const a=d.crane,b=crewReadRecord(d.book);
  b.front=a.lead;b.level=a.level;b.hand=a.hand;
  // The expedition's plate and gear are available. No charges,
  // party wounds or position can cross back over this boundary.
- const field=quirePaper();
+ const field=quirePaper(false,true);
  const paper=readCarbonLedger({visited:true,lead:a.lead});
  const pos={x:0,y:field.bed(0,187),z:187,yaw:0};
  const q=crewCarbonBegin(field,b,paper,pos,{quiet:true});
@@ -113253,6 +114002,7 @@ function crewAlbaPrepare(d,menu=false,again=false){
     crewChange(d,'crane');
  }else{
     if(!muted)startSound();
+    crewWatchRecord(q);
     if(again||a.practice)w.skip=true;
     crewChange(d,'play');
  }
@@ -113274,7 +114024,7 @@ function crewAlbaExit(d){
  show('crRain',false);
  Object.assign(camera,{near:park.near,far:park.far,zoom:park.zoom,fov:park.fov});
  camera.clearViewOffset();camera.updateProjectionMatrix();
- if(location.hash==='#crane'||location.hash==='#iro'||location.hash==='#afterimage'){
+ if(location.hash==='#crane'||location.hash==='#secondsky'||location.hash==='#iro'||location.hash==='#afterimage'){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  d.q=park.q;d.crane=null;d.retreat=false;d.suspended=false;
@@ -113321,6 +114071,7 @@ function crewAlbaCommand(d,action){
     case 'resume':crewUnpause(d);return;
     case 'rainquit':crewAlbaExit(d);return;
     case 'watch':crewWatchOpen(d);return;
+    case 'skyshow':crewSkyScreen(d);return;
     case 'aftershow':crewMomentOpen(d);return;
     case 'afterexample':
        if(d.retake?.drill){crewMomentPage(d,d.retake.drill.index);crewMomentPlay(d);}
@@ -113379,11 +114130,15 @@ function crewAlbaKey(d,e){
 }
 function crewAlbaChapter(d,dt,aspect){
  if(d.q?.vigil)return crewVigilFrame(d,dt,aspect);
+ if(d.part==='vigilfilm'&&d.watch)return crewWatchFrame(d,dt,aspect);
  const a=d.crane,q=d.q,w=q.alba,v=d.view;
  const play=d.part==='play',cover=d.part==='crane',score=d.part==='result';
  if(!play&&!d.dirty&&(!score&&!cover||CALM||d.age-a.sample<.033))return;
  if(play){
-    crewDriveClock(d,q,dt);
+    if(!d.retake||!crewAfterWait(d,d.retake,dt)){
+       crewDriveClock(d,q,dt);
+       if(d.retake)crewAfterAdvance(d.retake);
+    }
     if(a.mode!==w.mode){
        const status=w.mode;
        a.mode=status;
@@ -113400,7 +114155,7 @@ function crewAlbaChapter(d,dt,aspect){
           crewChange(d,'result');
        }
     }
-    if(d.part==='play')crewAudioFrame(d,q);
+    if(d.part==='play'&&!d.retake?.hold)crewAudioFrame(d,q);
  }else if((score||cover)&&!CALM){
     const delta=d.age-a.sample;
     a.elapsed+=Math.min(.087,delta)*120*(cover?.531:.737);
@@ -115740,6 +116495,83 @@ async function crewLastSave(d){
  finally{p.printing=false;d.dirty=true;}
 }
 
+function crewSkyScreen(d){
+ const a=d.crane;
+ if(!a||!d.q?.alba||a.folding||d.part!=='crane')return;
+ const open=demo=>{
+    crewSilence(d);crewDropHands(d);
+    a.skyDemo=demo;d.q=demo;d.retake=null;d.suspended=false;
+    crewReadyPortrait(d);crewResetHUD(d);
+    crewSkyHighlights(d);
+ };
+ if(a.skyDemo){open(a.skyDemo);return;}
+ const job=crewSkyDemoBegin();
+ if(!job)return;
+ const src=d.q;
+ a.folding=true;
+ const build=()=>{
+    if(companyDesk!==d||d.crane!==a||d.q!==src||d.part!=='crane'){
+       a.folding=false;return;
+    }
+    const start=performance.now();
+    let status;
+    do{status=crewSkyDemoStep(job,96);}while(!status&&performance.now()-start<7);
+    if(!status){
+       const note=$('crPage').querySelector('.crRainInfo');
+       if(note)note.textContent='Gathering the flock…';
+       requestAnimationFrame(build);return;
+    }
+    a.folding=false;
+    if(status<0){crewChange(d,'crane');return;}
+    open(job.q);
+ };
+ build();
+}
+function crewSkyHighlights(d){
+ const reel=crewSkyReel(d.q.watchTape);
+ if(!reel)return;
+ const at=reel.moments[0].from;
+ crewWatchOpen(d,{reel,at,lens:3,rate:2,reelTime:0,play:!CALM&&d.book.cinema!==false},true);
+}
+function crewSkyAdvance(w,dt){
+ if(w.play&&!w.drag)w.reelTime+=Math.min(.1,dt)*120*CREW_WATCH_SPEED[w.rate];
+ const reel=w.reel;
+ if(w.reelTime>=reel.duration){
+    w.reelTime=reel.duration;
+    if(w.play){w.play=false;crewWatchClean(w,false);}
+ }
+ const step=crewSkyReelAt(reel,w.reelTime);
+ w.at=step.tick;w.chapter=step.i;
+}
+function crewSkyAction(d,word){
+ const w=d.watch;
+ if(w.print)return false;
+ if(!w.reel){
+    if(word!=='watchcut'||!d.q.alba)return false;
+    crewSkyHighlights(d);return true;
+ }
+ switch(word){
+    case 'watchcut':case 'watchfull':
+       crewWatchOpen(d,{at:w.q?.real??w.at,lens:w.lens,angle:w.angle,tilt:w.tilt,zoom:w.zoom,play:false},true);
+       return true;
+    case 'watchplay':
+       if(w.reelTime>=w.reel.duration)w.reelTime=0;
+       w.play=!w.play;
+       if(w.play&&!muted)startSound();
+       break;
+    case 'watchprev':case 'watchprior':case 'watchnext':case 'watchstep':{
+       const forward=word==='watchnext'||word==='watchstep',list=w.reel.moments;
+       const i=clamp((w.chapter??0)+(forward?1:-1),0,list.length-1);
+       w.reelTime=forward&&i===w.chapter?w.reel.duration:list[i].start;
+       break;
+    }
+    case 'watchsound':toggleAudio();if(!muted)startSound();crewWatchMount(d,'watchsound');return true;
+    default:return false;
+ }
+ d.dirty=true;
+ return true;
+}
+
 /* Until a ship makes the opposite light, the old shore owns the
    last safe position. Keep its simulation (including the island's
    journal) stopped. The GPU only needs one coast at a time. */
@@ -116039,20 +116871,29 @@ const CREW_WATCH_LENS=['Orbit','Overhead','Close','Director'];
 // The director is an edit over the ordinary lenses. Resolve a shot
 // before a manual adjustment or print, so no new file format is needed.
 function crewWatchFilm(d,w){
+ if(d.q.alba){
+    w.edit??=crewSkyPlan(d.q.watchTape);
+    return crewSkyPose(w.edit,w.q?.real??Math.round(w.at),CALM);
+ }
  w.edit??=crewShotPlan(d.q.watchTape);
  return crewShotPose(w.edit,w.q?.real??Math.round(w.at),CALM);
 }
 function crewWatchFree(d,w){
- if(w.lens===3)Object.assign(w,crewWatchFilm(d,w));
+ if(w.lens===3){
+    const {lens,angle,tilt,zoom}=crewWatchFilm(d,w);
+    Object.assign(w,{lens,angle,tilt,zoom});
+ }
+ w.shutter=null;
 }
 function crewWatchDefault(d){return CALM||d.book.cinema===false?0:3;}
 const CREW_WATCH_SPEED=[.25,.5,1];
 function crewWatchOpen(d,preset={},restore=false){
  const q=d.q,b=q.watchTape;
- if(!q.vigil||!q.outcome||!b?.pages.length||!restore&&d.part!=='result')return;
- const at=Math.max(b.start,b.end-724);
+ if(!b?.pages.length||!(q.vigil&&q.outcome||q.alba&&b.closed)||!restore&&d.part!=='result')return;
+ const finish=b.scenes?.find(s=>s.mode==='lost'||s.mode==='quiet')?.t??b.end;
+ const at=Math.max(b.start,finish-724);
  d.watch={q:null,at,lens:crewWatchDefault(d),rate:1,play:!CALM,angle:-.978,tilt:.291,drag:null,zoom:1,tall:false,plain:false,...preset};
- crewWatchMount(d,d.watch.moment==null?'watchplay':'watchtake');
+ crewWatchMount(d,d.watch.moment==null&&!d.watch.reel?'watchplay':'watchtake');
 }
 function crewWatchClean(w,hide){
  if(w.print||w.moment!=null)return;
@@ -116066,7 +116907,7 @@ function crewWatchMount(d,focus){
  if(!state.play&&d.audio)crewSilence(d);
  crewChange(d,'vigilfilm',focus);
  const bar=$('crScrub'),zoom=$('crAfterZoom');
- if(zoom)zoom.oninput=()=>{state.zoom=Number(zoom.value)/100;d.dirty=true;};
+ if(zoom)zoom.oninput=()=>{state.shutter=null;state.zoom=Number(zoom.value)/100;d.dirty=true;};
  if(bar)bar.oninput=()=>{
     const w=d.watch;
     w.at=clamp(Number(bar.value),b.start,b.end);w.play=false;d.dirty=true;
@@ -116112,14 +116953,17 @@ function crewWatchCommand(d,word){
     crewWatchClean(w,false);
     if(word==='watchquit')return;
  }
- if(crewMomentAction(d,word))return;
+ if(crewMomentAction(d,word)||crewSkyAction(d,word))return;
  switch(word){
     case 'watchclean':crewWatchClean(w,!w.clean);return;
     case 'watchtake':if(!w.print)crewAfterStart(d);return;
     case 'watchphoto':
        if(w.print)return;
        if(!w.q)return;
-       crewWatchFree(d,w);
+       {
+          const shutter=d.q.alba&&w.lens===3?crewWatchFilm(d,w):null;
+          crewWatchFree(d,w);w.shutter=shutter;
+       }
        w.play=false;w.print=true;w.at=w.q.real;w.status='';
        crewWatchMount(d,'watchsave');return;
     case 'watchsave':if(w.print)crewAfterSave(d);return;
@@ -116129,9 +116973,14 @@ function crewWatchCommand(d,word){
        w.status='';crewWatchMount(d,word);return;
     case 'back':case 'watchquit':
        if(w.print){
-          crewAfterDispose(w);w.print=false;crewWatchMount(d,'watchphoto');return;
+          crewAfterDispose(w);w.print=false;
+          if(w.shutter){w.lens=3;w.shutter=null;}
+          crewWatchMount(d,'watchphoto');return;
        }
        if(d.q===d.crane.demo&&w.moment==null){crewMomentPage(d,d.crane.moment);return;}
+       if(d.q.alba&&(d.q.imported||d.q===d.crane.skyDemo)){
+          d.watch=null;crewAlbaPrepare(d,true);return;
+       }
        if(d.q.imported||w.moment!=null){crewVigilSetup(d);return;}
        d.watch=null;crewReadyPortrait(d);crewChange(d,'result','watch');return;
     case 'watchplay':
@@ -116141,7 +116990,7 @@ function crewWatchCommand(d,word){
        if(w.play&&!muted)startSound();
        break;
     case 'watchlens':
-       w.lens=(w.lens+1)%(w.print||w.moment!=null?3:4);break;
+       w.shutter=null;w.lens=(w.lens+1)%(w.print||w.moment!=null?3:4);break;
     case 'watchspeed':w.rate=(w.rate+1)%3;break;
     case 'watchprev':case 'watchnext':{
        if(w.moment!=null)return;
@@ -116172,14 +117021,14 @@ function crewWatchPad(d,f,dt){
  }
  const x=padAim(f.rx||0),y=padAim(f.ry||0);
  if(x||y){
-    if(w.lens===3)crewWatchFree(d,w);
+    if(w.lens===3||w.shutter)crewWatchFree(d,w);
     w.angle+=x*dt*3.43;w.tilt=clamp(w.tilt+y*dt*2.41,.031,1.241);
     d.dirty=true;
  }
  return false;
 }
 function crewWatchKey(d,e){
- const word={KeyC:'watchclean',Space:'watchplay',KeyV:'watchlens',KeyP:'watchphoto',KeyT:'watchtake',KeyS:'watchspeed',Escape:'watchquit',
+ const word={KeyR:d.q.alba?'watchcut':'',KeyC:'watchclean',Space:'watchplay',KeyV:'watchlens',KeyP:'watchphoto',KeyT:'watchtake',KeyS:'watchspeed',Escape:'watchquit',
     ArrowLeft:e.shiftKey?'watchprev':'watchprior',ArrowRight:e.shiftKey?'watchnext':'watchstep'}[e.code];
  if(!word||d.watch.print&&e.target?.id==='crAfterZoom'&&e.code.startsWith('Arrow'))return false;
  e.preventDefault();
@@ -116195,7 +117044,8 @@ function crewWatchFrame(d,dt,aspect){
     w.sway=.098*Math.sin(time*.45)-.177*Math.exp(-time*2.4);
  }else if(!gallery)w.sway=0;
  w.painted=d.age;
- if(w.play&&!w.drag)w.at=Math.min(b.end,w.at+Math.min(dt,.124)*120*CREW_WATCH_SPEED[w.rate]);
+ if(w.reel&&!w.print)crewSkyAdvance(w,dt);
+ else if(w.play&&!w.drag)w.at=Math.min(b.end,w.at+Math.min(dt,.124)*120*CREW_WATCH_SPEED[w.rate]);
  if(w.at>=b.end&&w.play){w.play=false;crewWatchClean(w,false);}
  const v=d.view;
  w.q=crewWatchSeek(d.q,w.q,w.at,q=>crewBindFX(v,q));
@@ -116215,7 +117065,8 @@ function crewWatchFrame(d,dt,aspect){
  if(w.print){crewAfterPreview(d,w);d.dirty=false;return;}
  const shot=w.lens===3?{...crewWatchFilm(d,w),play:w.play}:w;
  crewWatchCamera(v,w.q,shot,aspect);
- if(w.moment==null)crewWatchLabels(w,b);
+ if(w.reel)crewSkyLabels(w,b);
+ else if(w.moment==null)crewWatchLabels(w,b);
  d.dirty=false;
 }
 
@@ -123060,6 +123911,9 @@ async function receiveCard(file){
 }
 function followCardLink(){
  const hash=location.hash;
+ if(hash==='#wings'&&mode==='title'&&!document.querySelector('dialog[open]')){
+    startWingbeat(true);return;
+ }
  if(hash==='#hill'&&mode==='title'&&!document.querySelector('dialog[open]')){
     loadCard(postcardActs.findIndex(a=>a.id==='hill'),null,true);return;
  }
@@ -123511,6 +124365,7 @@ function openingAddress(id,race=false){
   case 'minuteDoor': return 'The Last Post';
   case 'turnDoor': return 'The Endless Letter';
   case 'matinee': return 'Film studio';
+  case 'wingsDoor': return 'Beat the wings';
   case 'openCards': return 'Postcards';
   case 'titleFiles': return 'Saved journeys';
   case 'importOld': return 'Your journey';
@@ -123667,7 +124522,7 @@ function shoulderTurn(right,forward,speed,dt){
 /* The first two leaves share a bookmark. Give both a fixed reading order
    so a change in aspect ratio never strands the controller in a corner. */
 function frontRows(more,cancel){
- const middle=more?[['turnDoor'],['daily','matinee'],['openCards','frontBack']]:
+ const middle=more?[['turnDoor','wingsDoor'],['daily','matinee'],['openCards','frontBack']]:
                      [['folioDoor'],['companyDoor'],['guide','morePaths']];
  return [['begin'],...middle,['minuteDoor'],[...(cancel?['unqueue']:[]),'titleFiles','titleSound','fullscreen']];
 }

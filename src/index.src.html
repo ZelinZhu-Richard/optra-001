@@ -70,17 +70,18 @@
       <noscript><style>.menuChoices button,#slowNote{display:none!important}</style><p class="noGraphics">Enable JavaScript to play Deckle.</p></noscript>
       <p id="slowNote">Still waiting? Open Deckle directly in a browser with JavaScript and WebGL 2 enabled.</p>
       <p hidden class="noGraphics" id="bootMessage" role="alert"></p>
-      <button class="go start" id="begin" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><svg><use href="#iArrow"/></svg></button>
+      <button class="go start" id="begin" title="Play the original Mount Quire adventure" disabled><svg><use href="#iPlane"/></svg><span id="beginText">Folding the island…</span><small id="soloFlag" hidden>Solo</small><svg><use href="#iArrow"/></svg></button>
       <nav id="frontList" aria-label="Main menu">
         <button class="secondary" id="folioDoor" title="Open the pop-up book and choose your destination"><svg><use href="#iFolio"/></svg>World atlas</button>
         <button class="secondary" id="companyDoor" title="Explore and fight with eight couriers"><svg><use href="#iCompany"/></svg>The Drowned Press<small>RPG</small></button>
         <div class="moreRow">
           <button class="secondary" id="guide"><svg><use href="#iBook"/></svg>How to play</button>
-          <button class="secondary" id="morePaths" aria-controls="extraChoices" title="Daily ascent, postcards, the film studio and The Endless Letter">More<svg><use href="#iArrow"/></svg></button>
+          <button class="secondary" id="morePaths" aria-controls="extraChoices" title="Beat the wings, The Endless Letter, daily ascent, postcards and film studio">More<svg><use href="#iArrow"/></svg></button>
         </div>
       </nav>
       <nav id="extraChoices" aria-label="More ways to play" hidden>
-        <button class="secondary" id="turnDoor" title="Fly both sides of the world in a minute"><svg><use href="#iLoop"/></svg>The Endless Letter</button>
+        <button class="secondary" id="turnDoor" aria-label="The Endless Letter" title="The Endless Letter · Fly both sides of the world in a minute"><svg><use href="#iLoop"/></svg><span><span class="fullArticle">The </span>Endless Letter</span></button>
+        <button class="secondary" id="wingsDoor" title="Fly the heron over Mount Quire with no time limit. Your journey stays safe."><svg><use href="#iWind"/></svg>Beat the wings</button>
         <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
         <button class="secondary" id="matinee" title="The Lantern Line, The Minute Mail and The Threadstorm"><svg><use href="#iCinema"/></svg>Film studio</button>
         <button class="secondary" id="openCards" title="Play, rewind and take over short flights"><svg><use href="#iCard"/></svg>Postcards</button>

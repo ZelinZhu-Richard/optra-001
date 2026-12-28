@@ -1,7 +1,7 @@
 /* The first two leaves share a bookmark. Give both a fixed reading order
    so a change in aspect ratio never strands the controller in a corner. */
 function frontRows(more,cancel){
- const middle=more?[['turnDoor'],['daily','matinee'],['openCards','frontBack']]:
+ const middle=more?[['turnDoor','wingsDoor'],['daily','matinee'],['openCards','frontBack']]:
                      [['folioDoor'],['companyDoor'],['guide','morePaths']];
  return [['begin'],...middle,['minuteDoor'],[...(cancel?['unqueue']:[]),'titleFiles','titleSound','fullscreen']];
 }

@@ -138,3 +138,18 @@ function skyAnchor(){
  return {x:finch.x,y:finch.h,z:finch.z,yaw:finchYaw,max:P.max,stam:P.max,matches:P.matches,
     safe:[[finch.x,finch.h,finch.z]],state:'ground',vx:0,vy:0,vz:0,wet:0,dive:0};
 }
+
+/* Free flight borrows the real heron. The quest's seals, return letter
+   and courier position are restored only when the adventure is opened. */
+function flyWingbeat(){
+ resetRun();freshJournal();
+ trip.kind='wingbeat';
+ for(let i=0;i<12;i++)oneStep();
+ paperBird.borrowed=true;
+ shiftHeron({tail:1,port:1,starboard:1,neck:1});
+ standAtFinch('heart');
+ Object.assign(unsent,{mask:7,solved:true});
+ if(!leavePerch()||!skipWingRise())return false;
+ paperBird.flight.wait=0;
+ return true;
+}

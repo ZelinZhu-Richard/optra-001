@@ -66,6 +66,7 @@ function toggleAudio(){setMuted(!muted);store.set('deckle-muted',muted);syncOpti
 function refreshTitle(){
  turnPage();printDay();const record=saved();
  setText('beginText',record?'Continue adventure':'Start adventure');$('begin').disabled=false;
+ show('soloFlag',!record?.book?.carbon?.active&&!record?.book?.ferry?.away&&!record?.book?.deep?.active);
  show('importOld',!record&&!!legacyAdventure());setText('weatherPlace',record?fileSummary(record).place:'Flyleaf Beach');
  setText('weatherWord',forecast().wind.split(',')[0]);
  const best=store.get(BEST_KEY)?.[DAY.key];
@@ -73,9 +74,12 @@ function refreshTitle(){
 }
 function goHome(){
  if(isAdventure()&&mode!=='title'&&mode!=='lastNote')saveRun();
+ const flight=trip.kind==='wingbeat';
+ if(flight&&location.hash==='#wings')try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  saveDesk.leave();switchTo('title');if(AC)AC.resume();
  resetRun();freshJournal();turnPage();resetGuidance();afterDark=0;pendingFestival=0;
  growth.fill(1);drawPlants(true);printPage();refreshTitle();
+ if(flight)skyClothes();
 }
 function prepScene(){
  if(isAdventure()){openVillages();renewMarble();}
@@ -131,7 +135,12 @@ function pause(name='atlas'){
  setText('home',adv?(lastSaved?'Save & quit':'Return to title'):trial?'Leave trial':'Leave race');
  setText('restart',adv?'Start over':trial?'Retry trial':'Restart race');
  if(isHeronZone())setText('pauseTitle',airborneShoal?'Over Mount Quire':'The Unsent');
- show('endVisit',paperBird.borrowed);show('restart',!paperBird.borrowed&&!airborneShoal);
+ const free=trip.kind==='wingbeat';
+ if(free){
+    setText('pauseTitle','Beat the wings  ·  Free flight');
+    setText('home','Leave flight');setText('restart','Fly again');
+ }
+ show('endVisit',paperBird.borrowed&&!free);show('restart',free||!paperBird.borrowed&&!airborneShoal);
  show('again',adv&&!!STAT.done&&!paperBird.borrowed&&!airborneShoal);show('replay',adv&&festivalReady()&&!paperBird.borrowed&&!airborneShoal);
  openJournal(trial?'settings':isHeronZone()&&name==='atlas'?'wingPage':name);$('resume').focus({preventScroll:true});
 }
@@ -277,7 +286,7 @@ $('openSeaChart').onclick=()=>{
 };
 $('stay').onclick=backToIsland;$('afterWatch').onclick=backToIsland;$('redo').onclick=goHome;
 $('home').onclick=()=>trip.trial>=0?leaveTrial():goHome();
-$('restart').onclick=()=>isAdventure()?( $('restartAsk').showModal(),$('cancelNew').focus() ):trip.trial>=0?selectTrial(trip.trial):begin(false,'daily');
+$('restart').onclick=()=>trip.kind==='wingbeat'?startWingbeat():isAdventure()?( $('restartAsk').showModal(),$('cancelNew').focus() ):trip.trial>=0?selectTrial(trip.trial):begin(false,'daily');
 $('cancelNew').onclick=()=>$('restartAsk').close();
 $('confirmNew').onclick=()=>{$('restartAsk').close();begin(false);};
 $('mute').onclick=$('titleSound').onclick=toggleAudio;

@@ -32,6 +32,16 @@ function crewWatchFrameView(v,q,w,aspect){
  return a;
 }
 function crewWatchCamera(v,q,w,aspect){
+ if(q.alba){
+    const old=liveT;
+    try{
+       liveT=q.alba.t*CREW_DT;
+       crewShowActors(v,q);
+       crewSkyCamera(v,q,w.shutter?{...w.shutter,print:true}:w,aspect);
+       crewCarbonView(v,q,0);
+    }finally{liveT=old;}
+    return;
+ }
  crewWatchFrameView(v,q,w,aspect);
  crewShowActors(v,q);
  crewSightline(v,q);

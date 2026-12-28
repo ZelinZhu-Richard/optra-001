@@ -37,7 +37,7 @@ function crewAlbaFlags(w){
 }
 function crewAlbaCredit(book,q){
  const w=q?.alba;
- if(!w||w.mode!=='won'||w.keeper.hp!==0||w.credited)return false;
+ if(!w||w.practice||w.mode!=='won'||w.keeper.hp!==0||w.credited)return false;
  const result=book.crane,row=result.rows[q.level],ticks=Math.max(1,w.duration);
  w.record=!row.best||ticks<row.best;
  w.first=!result.clear;w.signed=w.home&&!result.home;

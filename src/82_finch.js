@@ -2,7 +2,7 @@
    oblique projection. Redrawing it after a fold shows the change in reach. */
 function finchRow(){
  const h=unsent;
- return `<button type="button" data-finch="story"><i class="seal" style="--wax:#166968"><svg><use href="#iPlane"/></svg></i><span>Pale Finch</span><b>${returnPost.read?'Pip & the heron':h.solved?'Revisit':h.mask?countSeals(h.mask)+' / 3 seals':'Fly to the heron'} →</b></button>`;
+ return `<button type="button" data-finch="story"><i class="seal" style="--wax:#166968"><svg><use href="#iPlane"/></svg></i><span>Pale Finch</span><b>${returnPost.read?'Pip & the heron':h.solved?'Beat the wings':h.mask?countSeals(h.mask)+' / 3 seals':'Fly to the heron'} →</b></button>`;
 }
 function drawFinchPlan(){
  const canvas=$('wingPlan'),c=canvas.getContext('2d');
@@ -114,7 +114,7 @@ function openWingPage(){
     <div><b>${q.name}</b><p>${sealedWing(q)?q.words:wingHints[i]}</p></div>
     </div>`).join('');
  $('wingLetter').innerHTML=`<div class="cap">Pale Finch   ·   ${n} of 3 seals</div>
-  <h3>The Unsent</h3><p>${n===3?'A letter from the keeper to a child who drew half a bird. You gave it a second wing.':
+  <h3>The Unsent</h3><p>${trip.kind==='wingbeat'?'Take the helm again or explore the folded wings on foot. You can find the three seals in your adventure.':n===3?'A letter from the keeper to a child who drew half a bird. You gave it a second wing.':
   'A folded heron lies over the southern sea. Three lanterns hold pieces of a letter with no address.'}</p>
   <div class="wingSteps">${steps}</div>
   <p>${here?'Use <b>'+action+'</b> to turn the paper. <b>'+back+'</b> takes you back to the last mark on foot.':
@@ -196,9 +196,25 @@ function openAerialJournal(b){
  $('wingLetter').innerHTML=`<div class="cap">The Unsent   ·   ${Math.round(b.y)} m</div>
   ${airborneWords(b)}
   <div class="wingSteps">${guide.map(([k,label])=>`<div class="airKey"><b>${k}</b><span>${label}</span></div>`).join('')}</div>
+  ${trip.kind==='wingbeat'?'<p>Free flight leaves your save untouched. In your adventure, open Map and choose Pale Finch to find the three seals.</p>':''}
   <p>${(b.distance/1000).toFixed(2)} km in flight　·　${b.beats} ${b.beats===1?'wingbeat':'wingbeats'}</p>
   <div class="row">
     <button class="alt" data-finch="skyPhoto">Photo mode</button>
     <button class="alt" data-finch="dock">Land at Pale Finch</button>
   </div>`;
 }
+
+function startWingbeat(link=false){
+ if(mode!=='title'&&!(mode==='pause'&&trip.kind==='wingbeat'))return;
+ if(!link)startSound();
+ turnPage();
+ if(!flyWingbeat()){goHome();return;}
+ prepScene();switchTo('play');
+ resetWingCamera();skyLook.first=true;
+ moveCamera(1);
+ if(!link)grabMouse();
+ sayT=sayGap=0;
+ say(padUI?'Steer with the left stick. A beats both wings.':
+    key('Steer with WASD. Press Space for a wingbeat.','Steer with your thumb. Tap Beat to rise.'),4.36);
+}
+$('wingsDoor').onclick=()=>startWingbeat();
