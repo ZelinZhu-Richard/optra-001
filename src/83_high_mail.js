@@ -1,7 +1,9 @@
 /* Face a landmark on request. A player with reduced camera motion can
    steer the entire route with the same button, one flower at a time. */
 function highBearing(){
- if(!solarGround()||journal.road?.shown===false)return null;
+ if(!solarGround())return null;
+ if(trip.high?.game)return highTrialTarget(trip.high.game);
+ if(journal.road?.shown===false)return null;
  const b=solarCurrent(),w=highFeet();
  if(w){
     const place=highNext(w);
@@ -25,7 +27,9 @@ function highLabel(q){
 function highCue(w,keys,r,b){
  const log=highLog(),h=trip.high,act=highChoice(w,h);
  const [bow,jump]=keys,use=touchUI?act:keys[2];
- if(r?.held||r?.queued||r?.ride&&!r?.alight)return null;
+ if(r?.held||r?.queued)return null;
+ if(r?.ride&&highStop(b?.target))return [null,'Bound for '+highStop(b.target).title.replace(/^The /,'the ')];
+ if(r?.ride&&!r?.alight)return null;
  const fresh=r?.arrows.findLast(a=>!a.used&&a.age<solarLast-.5);
  if(r?.alight)return [null,'Landing at '+highLabel(highStop(r.berth)).replace(/^The /,'the ')];
  if(!log||!w)return null;
@@ -74,6 +78,11 @@ function highHud(near,win,keys,r,b){
        e.classList.toggle('now',i+1===place.i);
     }
  }
+ if(h?.game)return highTrialHud(h,r,keys);
+ if(!$('highExit').hidden){
+    show('highExit',false);
+    document.body.classList.remove('highTask');
+ }
  return near&&!win&&highCue(w,keys,r,b);
 }
 $('highFace').onclick=()=>{
@@ -81,8 +90,15 @@ $('highFace').onclick=()=>{
  if(p)faceMarker(p);
  canvas.focus({preventScroll:true});
 };
-onHigh=(kind,w)=>{
+onHigh=(kind,w,g)=>{
  if(mode!=='play')return;
+ if(kind==='task'){
+    const a=highTrialTarget(g);
+    if(a)faceMarker(a);
+    setText('solarVoice',highWelcomeWords[w.i]+'. '+(w.i===1?'Release in the gold arc.':''));
+ }
+ if(kind==='shade')setText('solarVoice','The peach was in shade.');
+ if(kind==='picked')setText('solarVoice',g.hit+' of six peaches.');
  if(kind==='step')setText('solarVoice',w.title+'. '+w.hint+'.');
  if(kind==='paper')setText('solarVoice',highRead()?.join('. ')||'');
  if(kind==='letter'||kind==='seal'){
@@ -90,7 +106,52 @@ onHigh=(kind,w)=>{
     if(isAdventure())saveT=6.11;
  }
  if(!AC||muted||AC.state!=='running')return;
+ if(kind==='shade')noise(.217,.076,'lowpass',1521,218,.145);
+ if(kind==='picked')sfx('ringKite',w.x,w.y+5,w.z,.91+g.hit*.133);
  if(kind==='paper')noise(.273,.11,'bandpass',2398,744,.192);
  if(kind==='step')sfx('ringKite',w.x,w.y,w.z,.79);
  if(kind==='letter'||kind==='seal')sfx('lamp');
+};
+
+function highTrialTarget(g){
+ if(g.kind===1)return {...dawnTree(),type:'highpost',title:'The peach dial'};
+ return null;
+}
+function highTrialCue(h,r,keys){
+ const g=h.game,[bow]=keys;
+ if(g.kind===1){
+    const fired=g.bolt&&g.bolt.tip<g.bolt.span;
+    setText('solarName','Dawn Orchard');
+    setText('solarTime',g.hit+' / 6 peaches');
+    if(g.delay)return [null,g.hit===6?'The first mark':g.bolt?.perfect?'White shot':'Peach caught'];
+    if(fired)return [null,'In flight'];
+    if(g.fault>0&&!r?.held)return [null,'In shade  ·  Try the gold arc'];
+    const ready=!!r?.held;
+    const shot=ready?r.aim:dawnShot(g,.73);
+    const now=g.tick+shot.span*120;
+    const arc=dawnOrbit(g,now);
+    if(ready&&arc.lit)return [bow,r.white?'Release on white!':'Release now'];
+    if(ready)return [bow,'Wait for sunlight'];
+    const draw=arc.lit||dawnOrbit(g,now+83).lit;
+    return [bow,draw?'Draw now':'Shoot in the gold arc'];
+ }
+ return null;
+}
+function highTrialHud(h,r,keys){
+ const g=h.game;
+ document.body.classList.toggle('highTask',!!g);
+ show('highExit',!!g);
+ if(!g)return;
+ setText('highExit',touchUI?'Leave':(padUI?'B':'Q')+'  ·  Leave');
+ show('highMarks',false);show('solarStamps',false);
+ solarButton.hidden=!touchUI||g.kind!==1;
+ if(touchUI){
+    show('pGrab',false);show('pDrop',false);
+ }
+ return highTrialCue(h,r,keys);
+}
+$('highExit').onclick=()=>{
+ if(mode!=='play'||!trip.high?.game)return;
+ IN.drop=1;
+ canvas.focus({preventScroll:true});
 };

@@ -57,6 +57,7 @@ function highJournal(){
  const places=highStops.map(w=>`<button data-dock="${w.i}" aria-pressed="${trip.focus===w.id}">${badge(w)} ${w.title}</button>`).join('');
  return `<h3>The lost address</h3><p>${highMission(highPost)}</p>
     <div class="row" id="highList">${places}</div>
+    ${log?.orchard?`<p>Orchard · ${solarTime(log.orchard)}${log.gold&1?' · Six white shots':' · Six white shots earn a gold seal.'}</p>`:''}
     ${highFragments.map(([title,line],i)=>highMark(i+1,log)?`<p><b>${title}</b> · ${line}</p>`:'').join('')}`;
 }
 function highMission(w){

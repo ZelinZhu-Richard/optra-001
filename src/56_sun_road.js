@@ -65,14 +65,18 @@ function solarCopy(v,p,book){
        q.target===b.target||!solarWithin(q.draw,STEP,3))return {};
     r.queued={via:q.via,target:q.target,draw:q.draw};
  }
- const f=v.feet,feet={};
+ const feet=solarFeet(v.feet);
+ return feet?{road:{...r,feet}}:{};
+}
+function solarFeet(f){
+ const feet={};
  for(const [k,min,max] of [['nx',-1,1],['ny',-1,1],['nz',-1,1],['speed',0,72],
       ['airT',0,1e6],['rest',0,1e6],['cool',-1e6,2],['jbuf',-1e6,.14],['coy',-1e6,.25]]){
-    if(!solarWithin(f?.[k],min,max))return {};
+    if(!solarWithin(f?.[k],min,max))return null;
     feet[k]=f[k];
  }
  feet.jumped=!!f.jumped;
- return {road:{...r,feet}};
+ return feet;
 }
 function solarLeaf(){
  const r=trip.road;

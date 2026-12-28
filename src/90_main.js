@@ -229,7 +229,7 @@ function moveCamera(dt) {
   frameThrow(dt,camera.position.x,y,z,CAM.tx-Math.sin(CAM.yaw)*.2,CAM.ty,CAM.tz-Math.cos(CAM.yaw)*.2);
   if(facingPass&&!thought.active)frameCrossing();
   wildFrame(dt);
-  if(trip.high||CAM.postShot)highFrame(dt);
+  if(trip.high||CAM.postShot||CAM.orchard)highFrame(dt);
   if(sink&&Math.abs(CAM.cant)>.0004)camera.rotateZ(CAM.cant);
   TK.root.visible = TK.root.visible && CAM.dist > 1.1;
 }

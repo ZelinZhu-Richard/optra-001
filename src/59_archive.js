@@ -94,6 +94,7 @@ function recordCopy(s){
  return {v:s.v,day:s.day||DAY.key,clock:s.clock,S,P,book,...couriers,...noon,line:readLineTrip(s.line),walkers:readWalkers(s.walkers),heron:readHeronRecord(s.heron,a.done),
     flight:{classRun:speedOK?readFirstClass(s.flight?.classRun,P,book.firstClass):null,
        ...(book.road&&speedOK&&!noon.noon&&s.flight?.road?solarCopy(s.flight.road,P,book.road):{}),
+       ...(book.road&&speedOK&&!noon.noon&&s.flight?.high?highCopy(s.flight.high,P,book.road):{}),
        ...(book.noon&&speedOK&&s.flight?.sun?sunCopy(s.flight.sun,P):{}),fan:readFirefly(s.flight?.fan,book.line),kitSpent:s.flight?.kitSpent===true,vault:s.flight?.vault===true,swoop:speedOK&&P.state==='glide'?readSwoop(s.flight?.swoop,book.swoops):null,chord:book.deep?.q.clear&&speedOK?readChord(s.flight?.chord):null,barrel:book.ray&&speedOK?readBarrel(s.flight?.barrel):null,silk:speedOK?silkRecord(s.flight?.silk):null,airHull:!!a.done&&s.flight?.airHull===true,returnSail:!!a.done&&s.flight?.returnSail===true,spent:usableNumber(s.flight?.spent,0,2),left:usableNumber(s.flight?.left,0,windSpan),
        beat:usableNumber(s.flight?.beat,0,beatSpan),beaten:s.flight?.beaten===true,
        rise:usableNumber(s.flight?.rise,0,mirrorLift),mirrorWait:usableNumber(s.flight?.mirrorWait,0,mirrorRest),skimming:s.flight?.skimming===true,

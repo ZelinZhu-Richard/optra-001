@@ -1,9 +1,9 @@
 /* Both hands keep their actual grips. On an open letter, the bow is
    clipped below the leading edge as in the fight at the sundial. */
-const solarHand=()=>solarSafe()&&solarGround()&&!!(trip.road.held||trip.road.queued||trip.road.kick>0);
+const solarHand=()=>solarSafe()&&solarGround()&&!!(trip.road.held||trip.road.queued||trip.road.kick>0&&(trip.road.arrows.length||trip.high?.game?.bolt));
 function solarNock(){
  const r=trip.road,bow=r.queued?.draw||r.bow;
- const b=r.aim||r.arrows.at(-1);
+ const b=r.aim||trip.high?.game?.bolt||r.arrows.at(-1);
  const point=r.queued?solarPlace(r.queued.target):solarArc(b,Math.min(b.span,.268));
  return {bow,kick:r.kick,white:solarWhite(bow),ring:0,point};
 }

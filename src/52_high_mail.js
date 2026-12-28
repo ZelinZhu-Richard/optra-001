@@ -21,7 +21,8 @@ function highBook(v){
  const letter=!!(seen&1)&&v?.letter===true;
  const marks=letter?integer(v?.marks,7)&(seen>>1):0;
  const gold=integer(v?.gold,7)&marks;
- return {seen,letter,marks,gold};
+ const orchard=marks&1?integer(v?.orchard,86400*120):0;
+ return {seen,letter,marks,gold,orchard:orchard>=720?orchard:0};
 }
 const highLog=()=>journal.road?.high;
 const highMark=(k,log=highLog())=>!!(log?.marks&1<<(k-1));
@@ -44,6 +45,7 @@ function highAssign(w,log=highLog()){
  else trip.focus=next.id;
 }
 function highClear(){
+ highEnd(trip.high);
  trip.high=null;
 }
 function highNew(){
@@ -55,7 +57,7 @@ function highRead(h=trip.high){
 }
 function highOnDeck(w,h=trip.high){
  return !!w&&h&&w.i===h.here&&!h.game&&solarSafe()&&
-    (horiz(P,w)<3.172||horiz(P,highDesk(w))<3.15);
+    (horiz(P,w)<3.172||!w.i&&horiz(P,highDesk(w))<3.15||h.reading>=highLetters.length);
 }
 function highChoice(w=highFeet(),h=trip.high){
  if(!highOnDeck(w,h))return '';
@@ -75,7 +77,7 @@ function highSeal(h,w,star=false){
  if(!w?.i||!log?.letter||!(log.seen&1<<w.i))return;
  log.marks|=1<<(w.i-1);
  if(star)log.gold|=1<<(w.i-1);
- h.game=null;h.reading=highLetters.length+w.i-1;h.notice=0;h.age=0;
+ highEnd(h);h.reading=highLetters.length+w.i-1;h.notice=0;h.age=0;
  highAssign(w,log);onHigh('seal',w);
 }
 function highTurn(w,h){
@@ -96,10 +98,31 @@ function highTurn(w,h){
     h.reading=0;h.age=0;onHigh('paper',w);
     return;
  }
+ if(w.i===1){
+    h.game=dawnGame();
+    solarCancel();
+    onHigh('task',w,h.game);
+ }
+}
+function highEnd(h){
+ if(!h?.game)return;
+ h.game=null;
+ if(trip.road)trip.road.kick=0;
+ solarCancel();
+}
+function highTask(h){
+ const g=h.game,w=highStops[g.kind];
+ if(IN.drop||P.fade>0||P.state==='swim'||horiz(P,w)>w.r+.26||P.y<w.y-.41||P.y>w.y+9.71){
+    highEnd(h);onHigh('leave',w);
+    return;
+ }
+ g.tick++;
+ if(g.kind===1)dawnStep(h,g,w);
 }
 function highMailStep(){
  if(!highOpen()||!solarGround()||P.fade>0){highClear();return;}
  const w=highFeet(),h=trip.high;
+ if(h?.game){highTask(h);return;}
  if(!w&&!h)return;
  if(!w){highClear();return;}
  const u=h||(trip.high=highNew());

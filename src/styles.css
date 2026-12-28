@@ -6546,3 +6546,11 @@ button.noonStamp small{color:#ffcd77}
  #airNote{top:26%;bottom:auto;width:89vw;padding:1.04em}
  #highFace{min-height:40px}
 }
+
+#hud #highExit{position:absolute;top:max(2.84vh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);min-width:0;pointer-events:auto;font:600 .96em/1.19 Body,sans-serif;letter-spacing:0;text-transform:none;border:1px solid #ffeca36b;color:#fff5da;background:#162b3fc2;box-shadow:0 1px 4px #291f3a22;border-radius:1.76em;padding:.6em 1.16em}
+#hud #highExit:focus-visible,#hud #highExit:hover{background:#923e25;color:white}
+.highTask #hud :is(#pCast,#pSun,#pUse,#pWing,#pGift,#pThought,#pPage,#pRoll){display:none!important}
+.touch.highTask #hud #pSolar{left:auto;top:auto;right:max(108px,calc(98px + env(safe-area-inset-right)));bottom:max(16px,calc(5px + env(safe-area-inset-bottom)))}
+@media(max-width:495px){
+ #hud #highExit{left:auto;right:4vw;top:calc(max(2.84vh,env(safe-area-inset-top)) + 3.97em);transform:none;min-height:40px}
+}

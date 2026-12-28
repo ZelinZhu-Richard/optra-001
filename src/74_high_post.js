@@ -68,15 +68,16 @@ function drawHighLand(a,target){
  const sky=a.sky??=makeHighPrint(a.root);
  const t=CALM?0:clock;
  const {lines,shine}=a,c=orielInk;
+ drawDawn(a,sky,trip.high?.game);
  for(const {g,w,kite,bells} of sky.harbours){
     const q=highDock(w),d=distanceTo(q,lines.eye),f=target===w.target;
     const selected=trip.focus===w.id,glint=f?1.64:selected?1.21:1;
     const k=t*1.451+w.i;
     kite.rotation.set(.11*Math.sin(k),.357+k*.42,.112*Math.sin(k*.864));
     kite.scale.setScalar(glint*ss(3.47,8.12,d));
-    kite.visible=d>3.47;
+    kite.visible=d>3.47&&trip.high?.game?.kind!==w.i;
     for(let j=0;j<bells.length;j++)bells[j].rotation.z=.238*Math.cos(k+j*.54);
-    if(d>3.47){
+    if(kite.visible){
        const fade=ss(3.47,11.36,d);
        shine.dot(q.x,q.y,q.z,glint*9.412,f?c.foam:w.light,.31*fade);
        shine.dot(q.x,q.y,q.z,glint*4.2,c.ice,.42*fade);
@@ -115,6 +116,22 @@ function highCounterCat(){
 }
 function highFrame(dt){
  const h=trip.high;
+ const orchard=mode==='play'&&!CALM&&h?.game?.kind===1;
+ if(orchard||CAM.orchard){
+    const a=dawnTree(),own=orchard&&Math.abs(angDiff(CAM.yaw,a.yaw))<.57&&CAM.idle>.14;
+    const u=CAM.orchard=damp(CAM.orchard||0,own?1:0,4.5,dt);
+    if(!own&&u<.001)CAM.orchard=0;
+    if(u>.001&&!CALM&&mode==='play'){
+       const k=u*Math.min(1,camera.aspect/.982);
+       const p=camera.position,c=Math.cos(CAM.yaw),s=Math.sin(CAM.yaw);
+       const target=camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(CAM.dist+7.32).add(p);
+       const extra=2.684*ss(.974,.411,camera.aspect)*u;
+       p.x+=c*2.326*k+s*extra;p.z+=c*extra-s*2.326*k;p.y+=u*.946;
+       target.x+=c*k*.257;target.z-=s*k*.257;
+       target.y+=u*.501;
+       camera.lookAt(target);
+    }
+ }
  const close=mode==='play'&&h?.here===0&&highRead(h)&&!CALM&&CAM.idle>.368&&!CAM.bearing;
  if(!close&&!CAM.postShot)return;
  const shot=CAM.postShot??={k:0,camera:new THREE.Vector3(),target:new THREE.Vector3()};

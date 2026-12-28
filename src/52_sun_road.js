@@ -130,22 +130,22 @@ function solarTarget(p,cam=IN.cam,pitch=IN.pitch){
 // The bow samples the air at the nock. Freeze its acceleration for
 // this shot so the preview, the collision segments and the old wake
 // can all evaluate the same quadratic, even during a gust.
-function solarShot(draw,cam=IN.cam,pitch=IN.pitch,lock){
+function solarShot(draw,cam=IN.cam,pitch=IN.pitch,lock,lead){
  const p=solarOrigin(),air=airAt(p.x,p.y,p.z,{});
  const charge=ss(.04,.57,draw),perfect=solarWhite(draw);
  const speed=54+charge*29+(perfect?12:0);
  const ax=air.x*1.38,az=air.z*1.38,ay=clamp(-16.21+air.y*1.57,-21,6);
  const target=lock??solarTarget(p,cam,pitch);
  let vx,vy,vz,span;
- if(target>=0){
+ if(target>=0||lead){
     // Intercept a moving seed, including drift and the drop of the tip.
-    let d=distanceTo(p,solarPlace(target))/speed;
+    let d=distanceTo(p,lead?lead(0):solarPlace(target))/speed;
     for(let k=0;k<7;k++){
-       const q=solarPlace(target,clock+d),h=.5*d*d;
+       const q=lead?lead(d):solarPlace(target,clock+d),h=.5*d*d;
        vx=(q.x-p.x-h*ax)/d;vy=(q.y-p.y-h*ay)/d;vz=(q.z-p.z-h*az)/d;
        if(k<6)d*=Math.hypot(vx,vy,vz)/speed;
     }
-    span=d+.039;
+    span=lead?d:d+.039;
  }else{
     const slope=clamp(.329+pitch*.861,-.762,1.14);
     vx=-Math.sin(cam)*Math.cos(slope)*speed;vz=-Math.cos(cam)*Math.cos(slope)*speed;
@@ -236,7 +236,7 @@ function solarStep(dt){
  const down=!!IN.sunbow,tap=!!IN.sunTap;
  IN.sunTap=0;
  const r=trip.road??=solarNew();
- const safe=solarSafe();
+ const safe=solarSafe(),game=trip.high?.game;
  r.wait=Math.max(0,r.wait-dt);r.kick=Math.max(0,r.kick-dt);
  r.prize=Math.max(0,r.prize-dt);r.carry=Math.max(0,r.carry-dt);
  r.boost=Math.max(0,r.boost-dt);
@@ -253,7 +253,7 @@ function solarStep(dt){
     if(!knowsBeat())trip.beat=0;
  }
  if(r.queued&&(!safe||r.queued.via!==r.ride||P.state!=='glide'||IN.drop||IN.jump))r.queued=null;
- if(!safe||r.alight||r.wait>0||r.queued||IN.use||IN.wing||IN.cast){
+ if(!safe||r.alight||r.wait>0||r.queued||IN.use||IN.wing||IN.cast||game&&(game.kind!==1||game.delay||game.cool)){
     r.held=r.white=false;r.aim=null;r.bow=0;
  }else{
     if(down||tap){
@@ -261,12 +261,16 @@ function solarStep(dt){
        const w=solarWhite(r.bow);
        if(w&&!r.white)onRoad('white',r);
        r.white=w;
-       r.aim=solarShot(r.bow);
+       r.aim=game?.kind===1?dawnShot(game,r.bow):solarShot(r.bow);
     }
     if(r.held&&!down){
-       solarShoot(r);
+       if(game?.kind===1)dawnFire(game,r);else solarShoot(r);
        r.bow=0;r.held=r.white=false;r.aim=null;
     }
+ }
+ if(P.state==='ground'&&r.aim&&Math.abs(IN.x)+Math.abs(IN.y)<.15){
+    const a=r.aim;
+    P.yaw+=angDiff(Math.atan2(-a.vx,-a.vz),P.yaw)*(1-Math.exp(-dt*13));
  }
  for(let j=r.arrows.length-1;j>=0;j--){
     const b=r.arrows[j];
