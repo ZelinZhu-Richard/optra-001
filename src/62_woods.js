@@ -81,7 +81,7 @@ const woodland=(()=>{
     const scale=h*(.76+hash2(id,32)*.38)*(k===0||k===4?1:.88);
     const mat=new THREE.Matrix4();
     mat.compose(p.set(x,y,z),turn.setFromAxisAngle(UPV,f*38.26),size.set(scale,h,scale));
-    forest[k].members.push({sea:v[5]!==undefined,x,y:y+h*.46,z,r:h*.71,matrix:mat.elements,fx:[hash2(id,1),f*16,hash2(id,8),f]});
+    forest[k].members.push({last:0,sea:v[5]!==undefined,x,y:y+h*.46,z,r:h*.71,matrix:mat.elements,fx:[hash2(id,1),f*16,hash2(id,8),f]});
  }
  const mesh=(sheet,n,shadow)=>{
    const m=fxAttr(new THREE.InstancedMesh(sheetGeo(sheet),main,n),n);
@@ -123,21 +123,31 @@ function placeTrees(lens=camera,clear=null){
  for(const s of sightSheets)sightSelect(s,treeClip,sunlight);
  for(const {trees,tips,shadow,members} of woodland){
    trees.count=tips.count=shadow.shown=0;
+   let changed=0;
    for(const t of members){
-      if(t.sea&&!distantIsles.visible)continue;
       const x=t.x-p.x,y=t.y-p.y,z=t.z-p.z;
       const d2=x*x+y*y+z*z;
-      if(t.sea&&d2>(scene.fog.far+80)*(scene.fog.far+80))continue;
-      if(sightSphere(sunlight,t))shadow.instanceMatrix.array.set(t.matrix,shadow.shown++*16);
-      if(!sightSphere(treeClip,t))continue;
-      pushTree(trees,t);
-      if(d2<(range+t.r)*(range+t.r))pushTree(tips,t);
+      let show=0;
+      const hidden=t.sea&&(!distantIsles.visible||d2>(scene.fog.far+80)*(scene.fog.far+80));
+      if(!hidden){
+         if(sightSphere(sunlight,t))show|=4;
+         if(sightSphere(treeClip,t))show|=d2<(range+t.r)*(range+t.r)?3:1;
+      }
+      // The matrix and pigments of each tree are immutable. The first
+      // membership change in each view is the first slot to repack.
+      changed|=show^t.last;t.last=show;
+      if(show&4){
+         if(changed&4)shadow.instanceMatrix.array.set(t.matrix,shadow.shown*16);
+         shadow.shown++;
+      }
+      if(show&1){if(changed&1)pushTree(trees,t);else trees.count++;}
+      if(show&2){if(changed&2)pushTree(tips,t);else tips.count++;}
    }
    shadow.visible=shadow.shown>0;
-   if(shadow.visible)shadow.instanceMatrix.needsUpdate=true;
+   if(shadow.visible&&(changed&4))shadow.instanceMatrix.needsUpdate=true;
    for(const g of [trees,tips]){
      g.visible=g.count>0;
-     if(g.visible){g.instanceMatrix.needsUpdate=true;g.fx.needsUpdate=true;}
+     if(g.visible&&(changed&(g===trees?1:2))){g.instanceMatrix.needsUpdate=true;g.fx.needsUpdate=true;}
    }
  }
 }
