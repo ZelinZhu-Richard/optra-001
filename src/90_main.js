@@ -182,6 +182,7 @@ function moveCamera(dt) {
     CAM.pitch=damp(CAM.pitch,.08-.19*ss(13,35,P.y),1.27,dt);
   }
   silkCamera(dt);wildTurn(dt);
+  if(mode==='play'&&trip.road)solarLook(CAM,dt,CALM);
   const k = dt > .2 || airborneShoal ? 1 : 1 - Math.exp(-dt * 13); const hy = P.y + (gl ? 1.9 : P.state === 'swim' ? 1.3 : 1.45); CAM.tx += (P.x - CAM.tx) * k; CAM.tz += (P.z - CAM.tz) * k; CAM.ty += (hy - CAM.ty) * (1 - Math.exp(-dt * (P.state === 'ground' ? 9 : 15))); if (Math.hypot(P.x - CAM.tx, hy - CAM.ty, P.z - CAM.tz) > 9) { CAM.tx = P.x; CAM.ty = hy; CAM.tz = P.z; }
   // Keep both boots and the next handhold in view during a climb.
   const onWall=P.state==='climb'||restingOnTab();

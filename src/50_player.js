@@ -125,7 +125,9 @@ function stepPlayer(dt,study=false,shadow=LEE) {
       if(inChoir())choirLift(dt,A,wl);
       if(!study)swoopHands(dt,A);
       const flare=rideEmbers(dt,A,wl);
-      glideVelocity(P,A,dt,wx,wz,wl,flare,IN.sprint,lineRide.carry);
+      const tail=trip.road?.carry;
+      glideVelocity(P,A,dt,wx,wz,wl,flare,IN.sprint,tail?Math.max(tail,lineRide.carry):lineRide.carry);
+      if(!study&&trip.road)solarRide(dt,wx,wz,wl);
       swoopArc(P,trip.swoop);
       barrelPush(P,trip.barrel,dt);
       spend(3 * dt * (A.y > 1.4 ? .45 : 1));

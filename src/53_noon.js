@@ -69,6 +69,7 @@ function placeNoon(){
     fade:0,stun:0,burning:0,match:0,dive:0,jbuf:0,airT:0,coy:0});
 }
 function mountNoon(level,skip){
+ solarClear();
  const n=trip.noon=freshNoon(level);
  trip.sun=null;
  noonRelease();clearHandPress();

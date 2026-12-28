@@ -30,6 +30,10 @@ function mapGoal(id=trip.focus){
  if(id==='mark')return trip.pin;
  if(tideOpen()&&pilotStop(id))return pilotStop(id);
  if(id==='lamp')return LAMP;
+ if(typeof id==='string'&&id.startsWith('sun-rose-')&&knowsRoad()&&journal.road?.shown!==false){
+    const flower=sunRoses.find(p=>p.id===id);
+    if(flower)return {...flower,...solarPlace(flower.i)};
+ }
  if(typeof id==='string'&&id.startsWith('rain'))return rainAddress(id);
  if(id==='road')return roadGuide(P);
  const m=mailFor(id);
