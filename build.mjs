@@ -12,9 +12,18 @@ const fonts=[['Body','dm-sans',500],['Body','dm-sans',700],['Book','cormorant-ga
 const faces=fonts.map(([name,f,w,style='normal'])=>'@font-face{font-family:'+name+';font-style:'+style+';font-weight:'+w+';font-display:swap;src:url(data:font/woff2;base64,'+read('vendor/'+f+'/'+f+'-latin-'+w+'-'+style+'.woff2','base64')+') format("woff2")}').join('\n');
 const license=[...new Set(['three-0.160.0',...fonts.map(q=>q[1])])].map(s=>read('vendor/'+s+'/LICENSE')).join('\n\n');
 const plate=aspect=>'url("data:image/jpeg;base64,'+read('src/art/beach-'+aspect+'.jpg','base64')+'")';
+// The cover, fonts and full cascade arrive together. Keep the byte-heavy
+// images for closed panels after the title markup, before either script.
+const prints=[];
 const styles=read('src/styles.css').replace('/*WIDE*/',()=>plate('wide')).replace('/*TALL*/',()=>plate('tall'))
-.replace(/\/\*PRINT:(lantern|minute|ravel|crew|iro)\*\//g,(_,id)=>'url("data:image/webp;base64,'+read('src/art/'+id+'.webp','base64')+'")');
+.replace(/\/\*PRINT:(lantern|minute|ravel|crew|iro)\*\//g,(_,id)=>{
+ const selector=id==='crew'||id==='iro'?'.crFace':'#programme';
+ const key='--print-'+id;
+ prints.push(selector+'{'+key+':url("data:image/webp;base64,'+read('src/art/'+id+'.webp','base64')+'")}');
+ return 'var('+key+')';
+});
 const html=read('src/index.src.html').replace('/*STYLES*/',()=>faces+'\n'+styles)
+.replace('/*PRINTS*/',()=>prints.join('\n'))
 .replace('/*THREE*/',()=> '/*\n'+license+'\n*/\n'+read('vendor/three-0.160.0/build/three.min.js').replace(/<\/script/ig,'<\\/script'))
 .replace('/*SOURCE*/',()=>src);
 fs.mkdirSync(path.join(root,'dist'),{recursive:true});
