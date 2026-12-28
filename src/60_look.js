@@ -315,7 +315,7 @@ function bladeTuft(){
  ],3));
  return g;
 }
-{
+(function fillMeadow() {
   const base = new THREE.BufferGeometry(); base.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, 0, 0, .3, 0, 1, 0, 0, 0, .3, .5, 0, 0, 0, 1, 0], 3)); base.setAttribute('normal', new THREE.Float32BufferAttribute([-.5, .1, .86, -.5, .1, .86, -.5, .1, .86, .5, .1, .86, .5, .1, .86, .5, .1, .86], 3));
   const inner=bladeTuft(),tuftSide={value:TOUCHY?19:31};
   const mat = inject(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), `uniform float uTuft,uMeadow;uniform vec4 uSwoop,uPass;attribute vec3 iPos,iCol;attribute vec4 iA;uniform sampler2D uState,uNoise;uniform float uTime;uniform vec3 uWind,uMe;varying vec3 vC;varying float vT,vS;`, '', 'varying vec3 vC;varying float vT,vS;', `vec3 c=vC*mix(.39,1.24,vT);c*=vS>0.?1.13:.89;
@@ -361,30 +361,67 @@ function bladeTuft(){
     c+=trace*vec3(.41,.27,.055)*t;c*=mix(.81,1.16,smoothstep(.37,.67,gu));c*=1.-.13*sideLeaf;
     c=mix(c,vec3(.03,.025,.022),ch);c+=vec3(1.,.28,.03)*st.b*ch*(1.-t)*1.4;vC=c;vT=t;vS=normal.x;`);
   };
-  const R = rng(99), CH = 12, W = 2 * HALF / CH, buckets = Array.from({ length: CH * CH }, () => []), pal = { [M_TURF]: [0x9fd06a, 0x5fae62, 0xc3dd7a], [M_STRAW]: [0xf6d166, 0xe0a63f, 0xf9e39a], [M_BLOT]: [0x5f9f8a, 0x8cb77e, 0x3f7f78], [M_SCRAP]: [0xf4e6c4, 0xe8c98d, 0xffffff] }; for (const k in pal) pal[k] = pal[k].map(lin); const mint = lin(0x9fdcb4), dens = TOUCHY ? .45 : 1;
+  const R = rng(99), CH = 12, W = 2 * HALF / CH, pal = { [M_TURF]: [0x9fd06a, 0x5fae62, 0xc3dd7a], [M_STRAW]: [0xf6d166, 0xe0a63f, 0xf9e39a], [M_BLOT]: [0x5f9f8a, 0x8cb77e, 0x3f7f78], [M_SCRAP]: [0xf4e6c4, 0xe8c98d, 0xffffff] }; for (const k in pal) pal[k] = pal[k].map(lin); const mint = lin(0x9fdcb4), dens = TOUCHY ? .45 : 1;
+  // Keep one stream per GPU attribute. Interleaving per-blade arrays
+  // here used to require two slices and three copies per instance.
+  function patch(isle, inlay) {
+    return { isle, inlay, length: 0, capacity: 0, p: null, a: null, c: null, y0: 1e9, y1: -1e9 };
+  }
+  function growPatch(b) {
+    b.capacity = b.capacity ? b.capacity * 2 : 512;
+    const grow = (prior, size) => {
+      const stream = new Float32Array(size * b.capacity);
+      if (prior) stream.set(prior);
+      return stream;
+    };
+    b.p = grow(b.p, 3); b.a = grow(b.a, 4); b.c = grow(b.c, 3);
+  }
+  function blade(b, x, y, z, turn, tall, width, wind, color) {
+    // Test the original doubles, after consuming every random draw.
+    if (b.inlay && y >= 58 && y <= 61 && westernStones.some(a => (a.x - x) ** 2 + (a.z - z) ** 2 < 1.07)) return;
+    if (b.length === b.capacity) growPatch(b);
+    const i = b.length * 3, j = b.length * 4;
+    b.p[i] = x; b.p[i + 1] = y; b.p[i + 2] = z;
+    b.a[j] = turn; b.a[j + 1] = tall; b.a[j + 2] = width; b.a[j + 3] = wind;
+    b.c[i] = color[0]; b.c[i + 1] = color[1]; b.c[i + 2] = color[2];
+    b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y); b.length++;
+  }
+  const buckets = Array.from({ length: CH * CH }, (_, i) =>
+    patch(null, i % CH >= 3 && i % CH <= 4 && (i / CH | 0) >= 3 && (i / CH | 0) <= 5));
   for (let i = 0; i < NC; i++) {
-    const m = cMat[i]; if (!pal[m] || cNY[i] < .7) continue; const n = Math.round({ [M_TURF]: 24, [M_STRAW]: 36, [M_BLOT]: 20, [M_SCRAP]: 26 }[m] * dens);
-    for (let k = 0; k < n; k++) { const x = cellX(i) + (R() - .5) * CELL, z = cellZ(i) + (R() - .5) * CELL, y = groundAt(x, z); if (waterAt(x, z) > y || slopeAt(x, z) < .68 || glyphAt(x, z)||MAIL.some(p=>Math.abs(p.x+.7-x)<3.6&&Math.abs(p.z+.7-z)<3.6)) continue; const u = R(), P0 = pal[m], q = R() < .5 ? mixc(P0[0], P0[1], u) : mixc(P0[0], P0[2], u), c = m === M_TURF ? mixc(q, mint, sat((y - 40) / 70)) : q, tall = m === M_BLOT ? .8 + R() * 1.1 : m === M_STRAW ? .38 + R() * .5 : m === M_SCRAP ? .2 + R() * .35 : .2 + R() * .36; buckets[clamp(Math.floor((z + HALF) / W), 0, CH - 1) * CH + clamp(Math.floor((x + HALF) / W), 0, CH - 1)].push([x, y - .03, z, R() * TAU, tall, .067 + R() * .083, R(), c]); }
+    const m = cMat[i];
+    if (!pal[m] || cNY[i] < .7) continue;
+    const n = Math.round({ [M_TURF]: 24, [M_STRAW]: 36, [M_BLOT]: 20, [M_SCRAP]: 26 }[m] * dens);
+    for (let k = 0; k < n; k++) {
+      const x = cellX(i) + (R() - .5) * CELL, z = cellZ(i) + (R() - .5) * CELL, y = groundAt(x, z);
+      if (waterAt(x, z) > y || slopeAt(x, z) < .68 || glyphAt(x, z) || MAIL.some(p => Math.abs(p.x + .7 - x) < 3.6 && Math.abs(p.z + .7 - z) < 3.6)) continue;
+      const u = R(), P0 = pal[m], q = R() < .5 ? mixc(P0[0], P0[1], u) : mixc(P0[0], P0[2], u);
+      const c = m === M_TURF ? mixc(q, mint, sat((y - 40) / 70)) : q;
+      const tall = m === M_BLOT ? .8 + R() * 1.1 : m === M_STRAW ? .38 + R() * .5 : m === M_SCRAP ? .2 + R() * .35 : .2 + R() * .36;
+      const b = buckets[clamp(Math.floor((z + HALF) / W), 0, CH - 1) * CH + clamp(Math.floor((x + HALF) / W), 0, CH - 1)];
+      blade(b, x, y - .03, z, R() * TAU, tall, .067 + R() * .083, R(), c);
+    }
   }
   for(const isle of ISLES){
-    const b=[],color=coastPaper[isle.aspect],blades=[lin(color[4]),lin(color[5]),lin(color[1])];
+    const b=patch(isle,false),color=coastPaper[isle.aspect],blades=[lin(color[4]),lin(color[5]),lin(color[1])];
     for(let j=0;j<isle.r*isle.r*dens*(isle.id?3.3:1.88);j++){
       const {x,y,z,u,v,t,ny}=onStrand(isle,R);
       if(y<1.42||ny<.77||t<isle.r*.25&&isle.id)continue;
       if(isle.id&&u>0&&Math.abs(v)<1.53+.75*Math.sin(u*.2))continue;
       const tall=.24+R()*.47;
       const col=mixc(blades[0],blades[R()>.39?1:2],.2+R()*.78);
-      b.push([x,y-.043,z,R()*TAU,tall,.104+R()*.09,R(),col]);
+      blade(b,x,y-.043,z,R()*TAU,tall,.104+R()*.09,R(),col);
     }
-    b.isle=isle;buckets.push(b);
+    buckets.push(b);
   }
   buckets.forEach((b, i) => {
-    // Keep the gold inlay visible without perturbing seeded grass elsewhere.
-    if(!b.isle&&i%CH>=3&&i%CH<=4&&(i/CH|0)>=3&&(i/CH|0)<=5){
-       b=b.filter(([x,y,z])=>y<58||y>61||!westernStones.some(a=>(a.x-x)**2+(a.z-z)**2<1.07));
-    }
-    if (!b.length) return; const g = new THREE.InstancedBufferGeometry(); g.attributes = { position: base.attributes.position, normal: base.attributes.normal }; g.instanceCount = b.length; const p = new Float32Array(b.length * 3), a = new Float32Array(b.length * 4), c = new Float32Array(b.length * 3); let y0 = 1e9, y1 = -1e9;
-    b.forEach((q, k) => { p.set(q.slice(0, 3), k * 3); a.set(q.slice(3, 7), k * 4); c.set(q[7], k * 3); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); g.setAttribute('iPos', new THREE.InstancedBufferAttribute(p, 3)); g.setAttribute('iA', new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute('iCol', new THREE.InstancedBufferAttribute(c, 3));
+    if (!b.length) return;
+    const g = new THREE.InstancedBufferGeometry(), { y0, y1 } = b;
+    g.attributes = { position: base.attributes.position, normal: base.attributes.normal };
+    g.instanceCount = b.length;
+    g.setAttribute('iPos', new THREE.InstancedBufferAttribute(b.p.slice(0, b.length * 3), 3));
+    g.setAttribute('iA', new THREE.InstancedBufferAttribute(b.a.slice(0, b.length * 4), 4));
+    g.setAttribute('iCol', new THREE.InstancedBufferAttribute(b.c.slice(0, b.length * 3), 3));
     const cx=b.isle?.x??(i%CH+.5)*W-HALF,cz=b.isle?.z??((i/CH|0)+.5)*W-HALF; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, (y0 + y1) / 2, cz), Math.hypot(b.isle?.extent??W*.72, (y1 - y0) / 2) + 2); const mesh = new THREE.Mesh(g, mat); mesh.receiveShadow = true; mesh.userData = { cx, cz, n: b.length,sea:!!b.isle }; scene.add(mesh);grassChunks.push(mesh);
     const h=new THREE.InstancedBufferGeometry();
     h.attributes={...g.attributes,position:inner.attributes.position,normal:inner.attributes.normal};
@@ -392,7 +429,7 @@ function bladeTuft(){
     const near=new THREE.Mesh(h,mat);near.receiveShadow=true;near.userData=mesh.userData;
     scene.add(near);tufts.push(near);
   });
-}
+})();
 function drawMeadow(lens=camera){
  const range=(TOUCHY?66:104)*Q.far,near=(TOUCHY?19:31)*Q.far;
  const pos=lens.position;
