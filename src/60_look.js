@@ -27,8 +27,31 @@ const mixc = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], 
 
 /* one noise texture, four grains: r fibre, g cloud, b speck, a broad cloud */
 const noiseTex = (() => {
-  const S = 256, d = new Uint8Array(S * S * 4), wrap = (x, y, p, s) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => hash2(((a % p) + p) % p + s, ((b % p) + p) % p - s); return lerp(lerp(h(i, j), h(i + 1, j), u), lerp(h(i, j + 1), h(i + 1, j + 1), u), v); };
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const k = (y * S + x) * 4, u = x / S, v = y / S; d[k] = 255 * (wrap(u * 128, v * 22, 128, 3) * .4 + wrap(u * 24, v * 118, 24, 9) * .3 + wrap(u * 90, v * 90, 90, 5) * .3); d[k + 1] = 255 * (wrap(u * 8, v * 8, 8, 21) * .55 + wrap(u * 17, v * 17, 17, 33) * .3 + wrap(u * 37, v * 37, 37, 41) * .15); d[k + 2] = 255 * hash2(x + 1000, y); d[k + 3] = 255 * (wrap(u * 4, v * 4, 4, 51) * .6 + wrap(u * 9, v * 9, 9, 57) * .4); }
+  const S = 256, d = new Uint8Array(S * S * 4);
+  // Sample each wrapped lattice once. Preserve the exact interpolation,
+  // double precision and layer order before writing a channel to bytes.
+  const mix = new Float64Array(S * S);
+  function layer(width, height, period, seed, weight) {
+    const stride = width + 1, grid = new Float64Array(stride * (height + 1));
+    for (let y = 0; y <= height; y++) for (let x = 0; x <= width; x++)
+      grid[y * stride + x] = hash2(x % period + seed, y % period - seed);
+    for (let y = 0; y < S; y++) {
+      const b = y / S * height, j = Math.floor(b), g = b - j, v = g * g * (3 - 2 * g);
+      for (let x = 0; x < S; x++) {
+        const a = x / S * width, i = Math.floor(a), f = a - i, u = f * f * (3 - 2 * f);
+        const k = j * stride + i, q = k + stride;
+        mix[y * S + x] += lerp(lerp(grid[k], grid[k + 1], u), lerp(grid[q], grid[q + 1], u), v) * weight;
+      }
+    }
+  }
+  function channel(offset) {
+    for (let i = 0; i < mix.length; i++) d[i * 4 + offset] = 255 * mix[i];
+    mix.fill(0);
+  }
+  layer(128, 22, 128, 3, .4); layer(24, 118, 24, 9, .3); layer(90, 90, 90, 5, .3); channel(0);
+  layer(8, 8, 8, 21, .55); layer(17, 17, 17, 33, .3); layer(37, 37, 37, 41, .15); channel(1);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) d[(y * S + x) * 4 + 2] = 255 * hash2(x + 1000, y);
+  layer(4, 4, 4, 51, .6); layer(9, 9, 9, 57, .4); channel(3);
   const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 })();
 /* what the simulation knows, as a picture the shaders can read: wet, burnt, hot, growth */
