@@ -43,13 +43,16 @@ function nightPost(r){
        if(b.tip===b.span){
           const lamp=nightLamps[r.stamp],t=r.tick;
           const hit=!b.blocked&&(b.perfect||nightLit(lamp,t))&&distanceTo(solarArc(b,b.tip),nightLamp(lamp,t))<1.473;
+          let pin=false;
           if(hit){
              const book=supperBook();
+             pin=book.post!==15&&(book.post|1<<lamp.i)===15;
              r.sent|=1<<lamp.i;book.post|=1<<lamp.i;
              if(b.perfect){r.whitePost|=1<<lamp.i;book.white|=1<<lamp.i;}
           }
           r.last=lamp.i;r.flash=hit?162:93;
           onHigh(hit?'reply':'shade-post',lamp,r);
+          if(pin)onHigh('pin',lamp,r);
        }
     }else if((b.age+=STEP)-b.span>.212){r.shot=null;r.stamp=-1;}
     return;

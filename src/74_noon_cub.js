@@ -90,7 +90,7 @@ function littleLion(n){
         trill:close*Math.max(0,Math.sin(t*1.135))**13,look:0};
  }
  if(!n&&highOpen()&&solarGround()&&distanceTo(P,highPost)<81)v=highCounterCat();
- if(!n&&nightFlying())v=nightCat(nightFlying());
+ if(!n&&moraMounted())v=nightCat(moraMounted());
  else if(!n&&supperOpen()&&supperBook().open&&distanceTo(P,supper)<53&&solarGround())v=supperCat();
  if(!v)return;
  if(!rescuedLion){

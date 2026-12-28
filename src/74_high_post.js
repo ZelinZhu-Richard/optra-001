@@ -78,11 +78,12 @@ function drawHighLand(a,target){
     const selected=trip.focus===w.id,glint=f?1.64:selected?1.21:1;
     const k=t*1.451+w.i;
     kite.rotation.set(.11*Math.sin(k),.357+k*.42,.112*Math.sin(k*.864));
-    kite.scale.setScalar(glint*ss(3.47,8.12,d));
-    kite.visible=d>3.47&&trip.high?.game?.kind!==w.i;
+    const pass=moraMounted()?ss(13.41,24.31,distanceTo(q,P)):1;
+    kite.scale.setScalar(glint*ss(3.47,8.12,d)*pass);
+    kite.visible=pass>.001&&d>3.47&&trip.high?.game?.kind!==w.i;
     for(let j=0;j<bells.length;j++)bells[j].rotation.z=highChimeAngle(w,j,trip.high?.game,k);
     if(kite.visible){
-       const fade=ss(3.47,11.36,d);
+       const fade=ss(3.47,11.36,d)*pass;
        shine.dot(q.x,q.y,q.z,glint*9.412,f?c.foam:w.light,.31*fade);
        shine.dot(q.x,q.y,q.z,glint*4.2,c.ice,.42*fade);
        for(let j=0;j<2;j++){

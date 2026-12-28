@@ -29,10 +29,11 @@ function drawNightMail(a,sky){
     const strike=home&&h.knock===j+1?((j===2?118:456)-h.wait):home&&open?311-h.notice:0;
     place.bells[j].rotation.z=CALM?0:.847*Math.sin(strike*.171)*Math.exp(-strike*.029);
  }
- const r=nightFlying();
+ const r=moraMounted();
  if(r){
     const m=sky.night??=makeMora(sky.root);
-    nightMoth(m,r);nightTrackInk(a,r);
+    nightMoth(m,r);
+    if(freeMora())roamInk(a,r,m);else nightTrackInk(a,r);
  }else if(distanceTo(P,supper)<53&&open){
     for(const guest of place.guests)supperTalk(guest,h);
     supperMora(sky.night??=makeMora(sky.root));

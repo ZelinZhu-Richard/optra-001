@@ -1,0 +1,58 @@
+/* The pin is a gift for carrying the four replies. It is never
+   part of an older journey or a visit with empty hands. */
+const moraKey=()=>touchUI?'Mora':padUI?'RT + Y':'O';
+$('callMora').onclick=()=>{
+ if(mode==='play'&&canCallMora())IN.mora=1;
+ canvas.focus({preventScroll:true});
+};
+function moraCallButton(){
+ const showPin=canCallMora();
+ show('callMora',!!showPin);
+ if(!showPin)return;
+ $('callMora').classList.toggle('small',!touchUI&&!highFeet()&&distanceTo(P,noonDial)>=19);
+ show('moraCallKey',!touchUI);
+ setText('moraCallName',touchUI?'Mora':'Call Mora');
+ setText('moraCallKey',moraKey());
+}
+function roamGuide(goal){
+ const jump=touchUI?'Beat':padUI?'A':'Space';
+ const auto=touchUI?(freeMora()?.leg?'Steer':'Guide'):padUI?'Y':'E',glide=touchUI?'Glide':padUI?'B':'Q';
+ const steer=touchUI?'Use the stick to bank, climb or dive.':padUI?'Use the left stick to bank, climb or dive.':'Bank with A / D. Climb or dive with W / S.';
+ const autoOn=!!freeMora()?.leg;
+ const next=autoOn?'Mark another landing to change course. Take the reins':
+    goal?'Guide to '+goal.title.replace(/^The /,'the '):'Guide to a marked sky island or the sundial';
+ const call=freeMora()?'':'Call her under open sky with '+moraKey()+'. ';
+ return call+steer+' '+jump+' gives a burst of speed. '+next+' with '+auto+'. '+glide+' opens your letter.';
+}
+function roamHud(r){
+ const w=r.leg?moraPorts()[r.port]:moraPort();
+ const length=Math.round(distanceTo(P,moraBerth(w))),height=Math.round(P.y);
+ const boost=touchUI?'Beat':padUI?'A':'Space',guide=touchUI?'Guide':padUI?'Y':'E';
+ const turn=touchUI?'Stick':padUI?'Left stick':'A / D';
+ const name=w.title.replace(/^The /,'the ');
+ const ready=r.beat<0?1:sat((r.tick-r.beat)/131);
+ document.body.classList.add('moraPilot','highTask');
+ document.body.classList.remove('onMora','atSupper','supperStory','starDinner','inQuay','inTower','inMora','moraFilm');
+ for(const id of ['airNote','chimeGate','solarDraw','highFace','moraTitle','moraMeasure','pSolar','solarStamps','highMarks','solarWin','solarBeat','pDrop'])show(id,false);
+ show('solarHint',true);show('highExit',true);
+ setText('highExit',touchUI?'Glide':(padUI?'B':'Q')+'  ·  Glide');
+ setText('solarName',r.leg?w.title:'Mora  ·  Free flight');
+ setText('solarTime',r.leg?length+' m  ·  '+['','Climbing','Crossing','Landing'][r.leg]:
+    height+' m up  ·  '+Math.round(Math.hypot(P.speed,P.vy))+' m/s');
+ $('moraCharge').style.setProperty('--fill',ready*100+'%');
+ $('moraCharge').classList.toggle('lit',ready===1);
+ setText('moraCourse',boost+'  ·  '+(ready===1?'Wingbeat':'Resting'));
+ if(touchUI){
+    show('pGrab',true);setText('pGrab',r.leg?'Steer':'Guide');
+    show('pJump',true);setText('pJump','Beat');
+ }
+ let key=guide,cue='Guide to '+name;
+ if(r.leg){if(touchUI)key='Steer';cue='Take the reins';}
+ else if(r.warn){key=null;cue='Fly out from under the roof';}
+ else if(Math.hypot(P.x,P.z)>199){key=null;cue='Turning back towards land';}
+ else if(r.tick<396){key=turn;cue=touchUI||padUI?'Turn, climb or dive':'Turn  ·  W / S climb or dive';}
+ else if(r.tick<782&&r.beat<0){key=boost;cue='Beat for speed';}
+ show('solarKey',!!key);
+ if(key)setText('solarKey',key);
+ setText('solarCue',cue);
+}

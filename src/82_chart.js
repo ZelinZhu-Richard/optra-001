@@ -168,6 +168,9 @@ function chartLegend(){
  if(trip.focus==='mark'&&pin){
    heading=pin.title;
    mission='Your pin is '+spotMeters(pin)+' away. The compass will point to it when you resume.';
+ }else if(freeMora()){
+   const goal=moraPort();
+   heading=goal.title;mission=roamGuide(goal);
  }else if(inMora()){
    heading='Mora, the Long Night';mission=moraGuide();
  }else if(dest?.type==='highpost'){
@@ -213,7 +216,7 @@ function chartLegend(){
    rows+=pinRow('lamp','<i class="seal">✦</i>','Summit lamp',STAT.done?'Lit':spotMeters(LAMP));
    if(!STAT.done)rows+=pinRow('road','<i class="seal guideDie"><svg><use href="#iPlane"/></svg></i>','Follow the trail',trip.focus==='road'?'Following':'Guide');
    if(adv)rows+=finchRow();
-   if(adv)rows+=pinRow(noonDial.id,icon(noonDial.icon,noonDial.ink),'The Lion at Noon',spotMeters(noonDial));
+   if(adv&&!freeMora())rows+=pinRow(noonDial.id,icon(noonDial.icon,noonDial.ink),'The Lion at Noon',spotMeters(noonDial));
    if(facingBook())rows+=facingRow(icon);
    if(adv){
       rows+=quireStopReason()?pinRow('carbon',icon(partyPost.icon,partyPost.ink),partyPost.title,spotMeters(partyPost)):

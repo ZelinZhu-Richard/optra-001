@@ -33,12 +33,22 @@ function nightKeys(r,a){
  if(r.tick<365)return [move,'Guide Mora through the stars'];
  return [null,star.high?'High star ahead':'Hold this line'];
 }
+// The presentation belongs to this particular arrival. A reload keeps
+// the pin and the four handwritten replies without replaying the toast.
+const nightPin=new WeakMap();
 function nightHud(r){
  const a=nightAim(r),log=supperBook(),post=r.back&&log.home;
  document.body.classList.add('onMora','highTask');
- document.body.classList.remove('atSupper','starDinner','supperStory','inMora','moraFilm');
+ document.body.classList.remove('moraPilot','atSupper','starDinner','supperStory','inMora','moraFilm');
  for(const id of ['airNote','highFace','moraTitle','moraMeasure','highMarks','solarWin','solarBeat','pGrab','pDrop'])show(id,false);
  show('solarStamps',true);show('solarHint',true);
+ const gift=r.tick-nightPin.get(r)<483;
+ show('solarWin',!!gift);
+ if(gift){
+    setText('solarLaurel','Four replies delivered');
+    setText('solarBest','Mora’s pin');
+    setText('solarStory','After landing, '+(touchUI?'tap ':'press ')+moraKey()+' to fly freely over Quire.');
+ }
  const star=nightNext(r);
  for(const [i,e] of Array.from(solarTally.children).entries()){
     e.classList.toggle('bloom',!!(log.stars&1<<i));e.classList.toggle('aiming',star?.i===i);
@@ -103,7 +113,14 @@ function supperCue(h,keys,act){
  return [walk,'Return to the landing'];
 }
 function nightSound(kind,w,r){
+ if(kind==='pin'){
+    nightPin.set(r,r.tick);
+    setText('solarVoice','Four replies delivered. After landing, call Mora with '+moraKey()+' to fly freely over Quire.');
+    return;
+ }
  const line={
+    come:'Mora answers. Steer, beat to accelerate or follow your map.',shelter:'Fly under open sky to guide Mora.',
+    offer:'Following the map to '+w.title+'.',perch:'Landed at '+w.title+'.',
     lift:'Fly with Mora. Steer left or right. Beat for high stars.',
     upstroke:'Wings up.','star-eye':'Perfect star.','star-leaf':'Star collected.',
     'star-miss':'Missed star.',moor:w.title+'. Landed.','let-fly':'Open letter.',
@@ -112,9 +129,10 @@ function nightSound(kind,w,r){
     stay:'A place for five. Carry their replies to the High Post.','star-supper':'A night of our own.'
  }[kind];
  if(line)setText('solarVoice',line);
- if(isAdventure()&&['lift','moor','reply','welcome','stay','star-supper'].includes(kind))saveT=6.11;
+ if(kind==='shelter'&&!freeMora())say('Mora needs open sky to take off.',2.13);
+ if(isAdventure()&&['come','offer','perch','lift','moor','reply','welcome','stay','star-supper'].includes(kind))saveT=6.11;
  if(!AC||muted||AC.state!=='running')return;
- if(kind==='lift'||kind==='upstroke')noise(kind==='lift'?1.76:.573,.187,'bandpass',261,1464,.672);
+ if(kind==='come'||kind==='lift'||kind==='upstroke')noise(kind==='upstroke'?.573:1.76,.187,'bandpass',261,1464,.672);
  if(kind==='knock-home'||kind==='welcome')sfx('knock');
  if(kind==='welcome')noise(.769,.149,'bandpass',1404,176,.341);
  if(kind==='star-eye'||kind==='star-leaf')sfx('ringKite',P.x,P.y,P.z,kind==='star-eye'?1.42:1.12);

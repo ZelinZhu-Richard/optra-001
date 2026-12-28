@@ -11,7 +11,7 @@ $('sunRoadDoor').onclick=()=>startRoad();
 
 const solarHeld=new Set();
 function holdSun(key){
- if(mode!=='play'||!solarGround()||!solarSafe())return;
+ if(mode!=='play'||!solarGround()||!solarSafe()||freeMora()||supperSitting())return;
  if(!solarHeld.size)IN.sunTap=1;
  solarHeld.add(key);IN.sunbow=1;
 }
@@ -41,11 +41,11 @@ solarTally.innerHTML=sunRoses.map(q=>`<svg viewBox="-15 -15 30 30" aria-hidden="
  <path d="M0 -14 3.4 -8 10 -10 8 -3.4 14 0 8 3.4 10 10 3.4 8 0 14 -3.4 8 -10 10 -8 3.4 -14 0 -8 -3.4 -10 -10 -3.4 -8Z"/>
  <circle r="4.7"/><path class="solarTick" d="M-5 0-1 4 6 -4"/></svg>`).join('');
 function hideSolarHud(){
- clearSolarOverlay();solarButton.hidden=true;
+ clearSolarOverlay();solarButton.hidden=true;show('callMora',false);
 }
 function clearSolarOverlay(){
  show('sunHud',false);
- document.body.classList.remove('sunFlying','sunLesson','highTask','inQuay','inTower','inMora','moraFilm','onMora','atSupper','starDinner','supperStory');
+ document.body.classList.remove('sunFlying','sunLesson','highTask','inQuay','inTower','inMora','moraFilm','onMora','moraPilot','atSupper','starDinner','supperStory');
 }
 const solarKeys=()=>padUI?[solarPractice()||inMora()||nightFlying()||trip.high?.game?.kind===1?'RB':'RT + RB','A','Y']:touchUI?['Bow','Jump','Beat']:['U','Space','E'];
 const solarTime=t=>t?(t/120).toFixed(2)+' s':'';
@@ -74,12 +74,13 @@ function solarHud(){
  const free=mode==='play'&&solarGround()&&!islandCompany;
  if(!free){
     if(solarHeld.size)clearSunHands();
-    if(!$('sunHud').hidden||!solarButton.hidden)hideSolarHud();
+    if(!$('sunHud').hidden||!solarButton.hidden||!$('callMora').hidden)hideSolarHud();
     return;
  }
  const r=trip.road,book=journal.road,b=solarCurrent(),lesson=solarPractice();
  const focus=trip.focus?.startsWith('sun-rose-')&&journal.road?.shown!==false;
  const near=highRegion();
+ moraCallButton();
  const visible=!!(lesson||near||r?.held||r?.ride||r?.prize||r?.queued||r?.arrows.some(a=>!a.used)||focus&&solarSafe()&&distanceTo(P,mapGoal()||noonDial)<=solarRange);
  solarButton.hidden=!touchUI||!solarSafe();
  if(solarButton.hidden&&[...solarHeld].some(k=>k.startsWith('touch')))clearSunHands();
@@ -96,6 +97,7 @@ function solarHud(){
     document.body.classList.add('sunFlying');
     document.body.classList.toggle('sunLesson',lesson);
  }
+ if(freeMora()){roamHud(freeMora());return;}
  if(nightFlying()){nightHud(nightFlying());return;}
  const mask=book?.mask||0,earned=solarPop(mask),stamp=r?.order?((1<<r.order)-1):mask;
  const win=r?.prize>0&&r.completed;

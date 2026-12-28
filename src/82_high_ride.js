@@ -3,7 +3,7 @@
 function nightAtlas(pin,path){
  if(!supperOpen())return;
  const book=supperBook();
- if(trip.focus===supper.id||nightFlying()||highFeet()===supper){
+ if(!freeMora()&&(trip.focus===supper.id||nightFlying()||highFeet()===supper)){
     const curve=[];
     for(let t=0;t<nightSpan;t+=61){
        const q=nightLine(t);
@@ -22,6 +22,7 @@ function nightAtlas(pin,path){
 }
 function supperGuide(){
  const b=supperBook(),r=nightFlying(),[bow,jump,use]=solarKeys();
+ if(freeMora())return roamGuide();
  if(r){
     const lift=touchUI?'Beat':jump,free=touchUI?'Glide':padUI?'B':'Q';
     const fly='Steer left or right. '+lift+' lifts Mora through the high stars. '+free+' leaves her wing.';
@@ -57,6 +58,7 @@ function supperJournal(log){
     ${b.flights?`<p>${b.flights} ${b.flights===1?'flight':'flights'} · Best crossing ${b.best} / 7</p>`:''}
     ${b.flights&&starNames.length?`<p><b>Missing stars</b> · ${starNames.join(', ')}</p>`:''}
     ${b.home&&!b.secret?`<p>The back of the letter needs three gold seals and seven stars. You have ${solarPop(log.gold)} seals and ${stars} stars.</p>`:''}
+    ${b.post===15?`<p><b>Mora’s gift</b> · ${roamGuide()}</p>`:''}
     ${sent?`<ol>${papers}</ol>`:''}
  </div>`;
 }

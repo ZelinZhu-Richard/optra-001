@@ -6551,7 +6551,7 @@ button.noonStamp small{color:#ffcd77}
 #hud #highExit:focus-visible,#hud #highExit:hover{background:#923e25;color:white}
 .highTask #hud :is(#pCast,#pSun,#pUse,#pWing,#pGift,#pThought,#pPage,#pRoll){display:none!important}
 .touch.highTask #hud #pSolar{left:auto;top:auto;right:max(108px,calc(98px + env(safe-area-inset-right)));bottom:max(16px,calc(5px + env(safe-area-inset-bottom)))}
-@media(max-width:495px){
+@media(max-width:536px){
  #hud #highExit{left:auto;right:4vw;top:calc(max(2.84vh,env(safe-area-inset-top)) + 3.97em);transform:none;min-height:40px}
 }
 
@@ -6686,3 +6686,34 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 #nightLeaf li{padding:.59em 0;border-top:1px dashed #ffeca869;display:flex;flex-wrap:wrap;gap:.24em .61em;align-items:baseline;justify-content:space-between}
 #nightLeaf q{font:italic 1.12em/1.26 Georgia,serif;color:#fff8e4;flex-basis:100%}
 #nightLeaf small{color:#ffda77;letter-spacing:.068em}
+
+/* The pin from the four replies. */
+#hud #callMora{position:absolute;pointer-events:auto;min-width:0;display:flex;align-items:center;gap:.54em;min-height:42px;bottom:calc(max(2.7vh,env(safe-area-inset-bottom)) + 73px);left:max(19px,env(safe-area-inset-left));border:1px solid #97f8e2b8;background:linear-gradient(116deg,#214266f5,#232145ef);box-shadow:0 3px 8px #0a0b305b;color:#fff4c9;border-radius:2em;font:700 clamp(13px,1.71vh,19px)/1.05 Body,sans-serif;text-transform:none;letter-spacing:0;padding:.43em .81em}
+#hud #callMora svg{width:2.14em}
+#hud #callMora.small:not(:hover,:focus-visible) #moraCallName{display:none}
+#hud #callMora.small:not(:hover,:focus-visible){min-height:36px;padding:.33em .68em;background:#162843c7}
+.sunFlying #hud #callMora:not([hidden]){z-index:2}
+.onMora #solarWin{top:19%;width:min(82%,36em);text-shadow:0 1px 6px #071536,0 1px 4px #071536,0 2px 1em #241c42}
+.onMora #solarBest{font-size:clamp(36px,6.821vh,79px)}
+.onMora #solarStory{max-width:23em;text-wrap:balance}
+@media(max-width:615px){.onMora #solarStory{font-size:.86em}}
+#hud #callMora:focus-visible,#hud #callMora:hover{outline:2px solid #ffedb9;outline-offset:3px}
+#hud #callMora kbd{font:inherit;background:none;border-left:1px solid #fff9d555;padding-left:.66em;color:#f8ce76}
+#hud #callMora[hidden],#moraCompass{display:none}
+.touch #hud #callMora{left:max(98px,calc(env(safe-area-inset-left) + 78px));top:32%;bottom:auto;width:66px;height:66px;padding:0;border-radius:50%;flex-direction:column;justify-content:center;font-size:14px;gap:.12em;touch-action:none}
+.moraPilot #hud #moraCompass{position:absolute;display:flex;align-items:center;gap:.63em;top:max(calc(env(safe-area-inset-top) + 3em),calc(2.84vh + 3em));left:max(2.8vw,env(safe-area-inset-left));font-weight:660}
+#moraCharge{display:block;position:relative;width:4.45em;height:.37em;border-radius:.7em;background:#201744c9;box-shadow:0 0 2px #141232}
+#moraCharge:before{content:'';position:absolute;left:0;top:0;width:var(--fill);height:100%;border-radius:inherit;background:#fbad55}
+#moraCharge.lit:before{background:#c0fff9}
+#moraCourse{font-size:.83em;text-shadow:0 1px 3px #08122b,0 0 5px #102333}
+.moraPilot #hud #solarHint{bottom:max(6.43vh,29px);left:50%}
+.moraPilot #hud :is(#strip,#vane,#pRun,#pUse,#pSun,#pRoll,#pCast,#pWing,#pThought,#pPage,#pDrop){display:none!important}
+.touch.moraPilot #hud #pGrab{right:101px;bottom:19px;min-width:0;width:69px;height:69px;font-size:14px;background:#146279}
+@media(max-width:764px){
+ .touch.moraPilot #hud #solarHint{bottom:max(25.6vh,119px);max-width:min(86vw,27em)}
+}
+@media(max-height:491px){
+ .touch.moraPilot #hud #solarHint{bottom:11vh;max-width:37vw;left:46%}
+ .touch #hud #callMora{left:max(96px,calc(env(safe-area-inset-left) + 76px));height:59px;width:59px;font-size:12px}
+ .moraPilot #solarTime{font-size:.91em}
+}

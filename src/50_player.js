@@ -316,8 +316,8 @@ function carryStep() {
 // The saved map and the live ink use the same decimal representation.
 // JSON writes both signs of zero as 0.
 const inkMetre=n=>Number(n.toFixed(1))||0;
-function logStep(dt, x0, y0, z0, boarding=false) {
-  if (STAT.done || paperBird.borrowed) return; STAT.t += dt; const d = Math.hypot(P.x - x0, P.y - y0, P.z - z0), dy = P.y - y0; if (d > 3) return; const st = P.state, U = STAT.up;
+function logStep(dt, x0, y0, z0, boarding=false, flying=false) {
+  if (STAT.done || paperBird.borrowed) return; STAT.t += dt; const d = Math.hypot(P.x - x0, P.y - y0, P.z - z0), dy = P.y - y0; if (d > 3) return; const st = flying?'glide':P.state, U = STAT.up;
   if(boarding){STAT.lantern+=d;U.lantern+=Math.max(0,dy);}else if(onSilkLine()){STAT.silk=(STAT.silk||0)+d;U.silk=(U.silk||0)+Math.max(0,dy);}else if (st === 'climb') { STAT.climb += d; if (dy > 0) U.climb += dy; } else if (st === 'glide') { STAT.glide += d; if (dy > 0) { const h = P.air.hot, l = Math.max(0, P.air.lift), s = h + l || 1; U.hot += dy * h / s; U.wind += dy * l / s; } } else if (st === 'hang') { STAT.lantern += d; if (dy > 0) U.lantern += dy; } else if (st === 'swim') STAT.swim += d; else { STAT.foot += st === 'ground' ? d : 0; if (dy > 0) U.foot += dy; }
   STAT.trackT -= dt; if (STAT.trackT <= 0) {
     STAT.trackT = .5; const m = boarding||caravan.rider?'l':onSilkLine()?'k':{ ground: 'r', air: 'r', climb: 'c', glide: P.air.hot > 2.5 ? 'h' : 'g', swim: 's', hang: 'l' }[st]; STAT.track.push([inkMetre(P.x), inkMetre(P.y), inkMetre(P.z), m,...(STAT.breakLine?[1]:[])]);STAT.breakLine=false;

@@ -6,7 +6,7 @@ function nightNock(r){
  return {bow:r.bow,kick:r.kick,white:r.white,ring:0,point:solarArc(b,b.span)};
 }
 function nightPose(w,r){
- const lean=r.turn/11.93,u=nightLift(r),fly=nightFade(r.tick);
+ const lean=r.turn/11.93,u=nightLift(r),fly=freeMora()?ss(0,98,r.tick):nightFade(r.tick);
  w.kL=-1.287*fly;w.kR=-1.235*fly;w.lLx=.764;w.lRx=.88;w.lLz=-.337;w.lRz=.337;
  w.by=-.187*fly;w.bx=-.31*fly;w.bz=-.24*lean;
  w.tx=-.124*fly;w.hx=.317*fly;w.hy=-.3*lean;
@@ -24,21 +24,22 @@ function nightCat(r){
 function nightMoth(m,r){
  const {body,actor,mat,wings}=m;
  const {tail,legs,head}=body;
- const t=r.tick/120,u=nightFade(r.tick),beat=nightLift(r);
- const q=nightSeat(r),roll=r.turn/-31;
+ const free=!!freeMora(),t=r.tick/120,u=free?ss(0,126,r.tick):nightFade(r.tick),beat=nightLift(r);
+ const pitch=free?r.tilt:nightSeat(r).pitch,roll=r.turn/-31;
  const phase=t*3.12-.866*beat;
  const speed=CALM?.144:1;
- const scale=.816*ss(0,138,r.tick)*ss(nightSpan,nightSpan-138,r.tick);
+ const size=free?roamSize(r):ss(nightSpan,nightSpan-138,r.tick);
+ const scale=.816*ss(0,free?86:138,r.tick)*size;
  actor.visible=scale>.001;
  actor.scale.setScalar(Math.max(.002,scale));
  actor.position.set(P.x,P.y-1.436*scale,P.z);
- actor.rotation.set(-clamp(q.pitch,-.448,.423)*u,P.yaw+Math.PI,roll,'YXZ');
+ actor.rotation.set(-clamp(pitch,-.448,.423)*u,P.yaw+Math.PI,roll,'YXZ');
  body.root.rotation.set(Math.PI*.5+.071*speed*Math.sin(phase),0,0);
  head.root.rotation.set(-.81,.15*Math.sin(t*.619),.27*roll);
  head.eyes.forEach(eye=>eye.scale.y=1);
  head.antennae.forEach((tip,i)=>tip.rotation.set(-.563,(i*2-1)*.287,.056*Math.sin(phase)*speed));
  for(const w of wings){
-    moraWingBeat(w,phase,1,.44,0,CALM);
+    moraWingBeat(w,phase,free?.64+.36*size:1,.44,0,CALM);
     const [base,wrist,tip]=w.bones;
     const flap=CALM?0:beat*.43;
     base.rotation.y-=w.d*(.337+flap);

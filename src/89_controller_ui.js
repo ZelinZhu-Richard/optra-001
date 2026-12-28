@@ -244,11 +244,13 @@ function useController(f,dt,first=false){
     IN[wing?'wing':'use']=1;
  }
  if(tap&PAD.b){
-    if(trip.high?.game||nightFlying()||supperInStory(trip.high)||trip.high?.film)IN.drop=1;
+    if(trip.high?.game||moraMounted()||supperInStory(trip.high)||trip.high?.film)IN.drop=1;
     else if(canBarrel()||f.run&&sunFoot())IN.roll=1;
     else IN.drop=1;
  }
- if(tap&PAD.y)IN.grab=1;
+ if(tap&PAD.y){
+    if(f.run&&canCallMora())IN.mora=1;else IN.grab=1;
+ }
  if(hasFan()){
     if(lift&PAD.lt&&!controller.windCombo)toggleWindSight();
  }else if(tap&PAD.lt)toggleWindSight();

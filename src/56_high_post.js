@@ -26,9 +26,10 @@ function dawnCopy(v){
  return g;
 }
 function highCopy(v,p,road){
- if(v?.ride||v?.here===4){
+ if(v?.ride||v?.roam||v?.here===4){
     if(!p.free||road?.mask!==solarAll||!road.high||!validSpot([p.x,p.y,p.z])||
        !solarWithin(Math.hypot(p.vx,p.vy,p.vz),0,72))return {};
+    if(v.roam)return roamCopy(v,p,road.high);
     return v.ride?nightCopy(v,p,road.high):supperCopy(v,p,road.high);
  }
  if(!v||!p.free||road?.mask!==solarAll||!road.high||
@@ -68,6 +69,7 @@ function restoreHigh(s){
  // The ordinary recovery path starts just above a safe surface. Check
  // the actual floor before resuming a grounded turn on this exact tick.
  if(h.ride){restoreNight(h,s);return;}
+ if(h.roam){restoreRoam(h,s);return;}
  const w=h.here===4?supper:highStops[h.here];
  if(nearSurface(p.x,p.y+1.2,p.z,.324))return;
  if(p.state==='ground'){

@@ -162,7 +162,7 @@ function carbonAnchor(){
 }
 
 function quireStopReason(){
- if(trip.high?.game||nightFlying()||supperInStory(trip.high)||trip.high?.film)return 'Finish this turn before calling the party.';
+ if(trip.high?.game||moraMounted()||supperInStory(trip.high)||trip.high?.film)return 'Finish this turn before calling the party.';
  if(!canUseGifts()||passage||airborneShoal||isHeronZone()||trip.cut||caravan.duty||wildEngaged()||
     caravan.rider||caravan.call||thought.active||paperBird.borrowed||trip.firefly||onSilkLine())
     return 'Finish this crossing before calling the party.';

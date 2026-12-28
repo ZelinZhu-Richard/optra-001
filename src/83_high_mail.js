@@ -1,7 +1,7 @@
 /* Face a landmark on request. A player with reduced camera motion can
    steer the entire route with the same button, one flower at a time. */
 function highBearing(){
- if(!solarGround()||nightFlying()||trip.high?.here===4&&inSupper())return null;
+ if(!solarGround()||moraMounted()||trip.high?.here===4&&inSupper())return null;
  if(supperOpen()){
     const w=highFeet();
     if(w===supper||w===highPost&&!highRead()&&(!trip.focus||[highPost.id,supper.id].includes(trip.focus))){
@@ -60,7 +60,7 @@ function highCue(w,keys,r,b){
  return null;
 }
 function highHud(near,win,keys,r,b){
- document.body.classList.remove('onMora');
+ document.body.classList.remove('onMora','moraPilot');
  const w=highFeet(),coast=highStop(b?.target)||highStop(r?.berth);
  const h=trip.high,reading=highRead(h);
  const action=w&&highChoice(w,h);
@@ -116,7 +116,7 @@ $('highFace').onclick=()=>{
 };
 onHigh=(kind,w,g)=>{
  if(mode!=='play')return;
- if(w===supper||w?.who||kind==='lift'||kind==='moor'||kind==='let-fly')nightSound(kind,w,g);
+ if(kind==='offer'||kind==='perch'||w===supper||w?.who||kind==='lift'||kind==='moor'||kind==='let-fly')nightSound(kind,w,g);
  if(g?.kind===0||kind==='invited')moraSound(kind,w,g);
  if(kind==='task'){
     const a=highTrialTarget(g);
@@ -212,7 +212,7 @@ function highTrialHud(h,r,keys){
  return highTrialCue(h,r,keys);
 }
 $('highExit').onclick=()=>{
- if(mode!=='play'||!trip.high?.game&&!nightFlying()&&!supperInStory(trip.high)&&!trip.high?.film)return;
+ if(mode!=='play'||!trip.high?.game&&!moraMounted()&&!supperInStory(trip.high)&&!trip.high?.film)return;
  IN.drop=1;
  canvas.focus({preventScroll:true});
 };

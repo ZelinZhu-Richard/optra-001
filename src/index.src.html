@@ -459,6 +459,7 @@
       </div>
       <div><span id="solarStamps"></span><span id="highMarks" aria-hidden="true" hidden><i>✿</i><i>◇</i><i>♢</i></span><span id="solarTime"></span></div>
     </div>
+    <div id="moraCompass"><span id="moraCharge"></span><span id="moraCourse"></span></div>
     <div id="moraTitle" hidden><span id="moraChapter"></span><strong id="moraName"></strong><span id="moraSub"></span></div>
     <button type="button" id="highFace" aria-label="Face the next landmark" aria-keyshortcuts="G" hidden>
      <svg viewBox="0 0 24 24" aria-hidden="true" id="highNeedle"><path d="M12 1 21.5 21 12 16 2.5 21Z"/></svg>
@@ -475,6 +476,14 @@
     <div id="solarWin" hidden><small id="solarLaurel"></small><strong id="solarBest"></strong><span id="solarStory"></span></div>
     <span id="solarVoice" role="status" aria-live="polite"></span>
   </section>
+  <button type="button" id="callMora" hidden aria-label="Call Mora for a free flight" aria-keyshortcuts="O">
+   <svg viewBox="0 0 42 36" aria-hidden="true">
+    <path fill="#9afff4" d="M20 16C14 7 5 8 1 3Q0 18 13 19Q7 22 13 33L20 21zm2 0C28 7 37 8 41 3Q42 18 29 19Q35 22 29 33L22 21z"/>
+    <path fill="#28548b" d="M16 14 5 8 9 16 19 18 13 21 14 27 19 20zm10 0 11-6-4 8-10 2 6 3-1 6-5-7z"/>
+    <g fill="#ffdc69"><path d="M21 8 24 18 21 26 18 18Z"/><circle cx="10" cy="13" r="2.7"/><circle cx="32" cy="13" r="2.7"/></g>
+   </svg>
+   <span id="moraCallName">Mora</span><kbd id="moraCallKey">O</kbd>
+  </button>
   <button type="button" id="pSolar" aria-label="Draw the Bow of Hours. Release to shoot." aria-keyshortcuts="U" hidden>
    <svg viewBox="0 0 42 42" aria-hidden="true"><path d="M5 5Q17 4 18 18T37 37L5 5M6 36L34 8m-9 1 9-1-1 9M7 28v7h7"/></svg><span>Bow</span>
   </button>

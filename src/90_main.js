@@ -60,6 +60,9 @@ addEventListener('keydown', e => {
     if(e.code!=='KeyV'){e.preventDefault();return;}
   }
   if(e.code==='KeyV'&&!e.repeat){if(!inMinuteFight())enterPhoto();return;}
+  if(e.code==='KeyO'&&mode==='play'&&moraEarned()){
+    if(!e.repeat)IN.mora=1;e.preventDefault();return;
+  }
   if(e.code==='KeyH'&&mode==='play'&&isAdventure()&&!passage){if(!e.repeat)callIslandCompany();e.preventDefault();return;}
   if(e.code==='KeyU'&&mode==='play'&&solarGround()){
     if(!e.repeat)holdSun(e.code);e.preventDefault();return;
@@ -145,6 +148,7 @@ function readHands(dt) {
 
 /* ---------- the camera ---------- */
 function moveCamera(dt) {
+  if(freeMora()&&mode==='play'){roamFrame(freeMora(),dt);return;}
   if(nightFlying()&&mode==='play'){nightFrame(nightFlying());return;}
   if(inMora()&&mode==='play'){moraFrame(trip.high.game);return;}
   if(inQuayGlass()&&mode==='play'){quayLens();return;}
@@ -393,16 +397,16 @@ function tickFrame(dt) {
   if(!trip.noon&&pendingFestival>0&&(pendingFestival-=dt)<=0){startFilm('festival');return;}
   afterDark=Math.max(0,afterDark-dt);
   readHands(dt);
-  if(IN.grab&&!trip.noon&&noonNear()){IN.grab=0;noonInvite();return;}
-  if(IN.grab&&!trip.noon&&atLineStop()){callLine(false,CALM);}
-  if(IN.grab&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
+  if(IN.grab&&!moraMounted()&&!trip.noon&&noonNear()){IN.grab=0;noonInvite();return;}
+  if(IN.grab&&!moraMounted()&&!trip.noon&&atLineStop()){callLine(false,CALM);}
+  if(IN.grab&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
     if(wildShot(trip.wild)||trip.wild?.phase==='meet'){
        skipWildShot();IN.grab=0;
     }else if(nearWild()){
        IN.grab=0;inviteWild(CALM);
     }
   }
-  if(IN.grab&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
+  if(IN.grab&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
     if(atYesterday()&&yesterdayAvailable()){
        IN.grab=0;openYesterday();return;
     }

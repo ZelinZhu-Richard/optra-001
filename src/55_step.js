@@ -17,7 +17,17 @@ function stepIslandMatter(inParty){
 }
 function playerAndPostStep(){
   if(airborneShoal){migrationStep(STEP);return;}
-  if(nightFlying()){nightFlight(trip.high);journeyStep(STEP);return;}
+  if(IN.mora){
+    IN.mora=0;
+    if(freeMora())IN.drop=1;else moraLaunch();
+  }
+  if(moraMounted()){
+    const {x,y,z}=P;
+    if(freeMora())moraRoam(trip.high);else nightFlight(trip.high);
+    airAt(P.x,P.y+1.4,P.z,P.air);
+    logStep(STEP,x,y,z,false,true);
+    journeyStep(STEP);return;
+  }
   if(IN.fan||trip.firefly)fanStep();
   if(trip.high||highLand&&groupOn[highLand.group])highMailStep();
   if(nightFlying()){journeyStep(STEP);return;}
@@ -41,7 +51,7 @@ function advance(dt) { stepAccum += dt; let n = 0; while (stepAccum >= STEP && n
 const FRESH = { P: JSON.stringify({ ...P, on: null, carry: null }), S: JSON.stringify(STAT) };
 function resetRun() {
   islandCompany=null;P.rainGrip=false;closeVillages();clearJourney(); resetHeron();clearHeronLog(); FIRES.length=0; for(const k of ['on','carry','good','good2','px','py','pz','jumped','squash','badT','goodT','climbing','wedge','wx','wy','wz','pin'])delete P[k];
-  Object.assign(IN,{x:0,y:0,sprint:false,jump:0,drop:0,grab:0,use:0,cam:0,pitch:-.1});
+  Object.assign(IN,{x:0,y:0,sprint:false,jump:0,drop:0,grab:0,use:0,mora:0,cam:0,pitch:-.1});
   Object.assign(P, JSON.parse(FRESH.P)); for (const k in STAT) if (!(k in JSON.parse(FRESH.S))) delete STAT[k]; Object.assign(STAT, JSON.parse(FRESH.S));
   THINGS.length = 0; ROPES.length = 0; for (const o of PLANTS) { Object.assign(o, { heat: 0, wet: 0, burning: 0, fuel: o.fuel0, gone: 0, grow: 1, hot: 0, live: 1 }); groupOn[o.group] = 1; } Object.assign(LAMPWICK, { heat: 0, wet: 0, burning: 0, hot: 0 });
   for (let i = 0; i < NC; i++) { cFuel[i] = MATS[cMat[i]][0]; cWet[i] = cWetMin[i]; cHeat[i] = cFire[i] = cHot[i] = cChar[i] = cRest[i] = cReach[i] = 0; } active = []; flag.fill(0); scorched.fill(0); firesLit = 0; lastLit = -99; PL.length = 0; for (const b of plumeBins) b.length = 0; binsUsed = [];
