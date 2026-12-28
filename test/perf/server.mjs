@@ -1,0 +1,138 @@
+// Local-only instrumented copies. The generated HTML never contains the lab.
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import {fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
+import {gzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {instrument} from './instrument.mjs';
+
+const root=fileURLToPath(new URL('../../',import.meta.url));
+const base='43a771b5a14d5ff1be0315f389c065ea8370851b9e1418b6ab3be5610247b402';
+const out=path.join(root,'test/out/perf'),active=path.join(out,'active.json');
+const port=Number(process.env.PORT||8872),host='127.0.0.1:'+port,origin='http://'+host;
+const [mode='serve',name,suite='all',repeat='10',next='dist/index.html',old=base]=process.argv.slice(2);
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const valid=s=>typeof s==='string'&&/^[\w-]{1,44}$/.test(s);
+const folder=name=>path.join(out,name);
+const config=()=>fs.existsSync(active)?JSON.parse(fs.readFileSync(active,'utf8')):null;
+const id=()=>config()?.name||'';
+const json=x=>JSON.stringify(x,null,2);
+fs.mkdirSync(out,{recursive:true});
+if(mode==='run'){
+ if(!valid(name)||!Number.isInteger(+repeat)||+repeat<1||+repeat>100)throw Error('Use run NAME SUITE COUNT [new] [old]');
+ const tests=suite==='all'?['open','slow','natural','bellwater','press','thread','beach','bench','shots','hash']:suite.split(',');
+ const cases='open slow quick load natural bellwater press thread bellwater-slow press-slow thread-slow beach bench shots hash profile beach-profile'.split(' ');
+ if(!tests.every(test=>cases.includes(test)))throw Error('Cases: '+cases.join(', '));
+ if(tests.length!==1&&tests.some(test=>test.endsWith('profile')))throw Error('Run profiles separately');
+ const runs=Number(repeat),d=folder(name);
+ fs.mkdirSync(d);
+ const builds={};
+ for(const [key,ref] of [['A',old],['B',next]]){
+    if(ref==='-')continue;
+    const bytes=ref.endsWith('.html')?fs.readFileSync(path.resolve(root,ref)):
+       execFileSync('git',['show','--end-of-options',ref+':index.html'],{cwd:root,maxBuffer:32e6});
+    const lab=instrument(bytes.toString(),tests,root,ref);
+    fs.writeFileSync(path.join(d,key+'.html'),lab);
+    builds[key]={ref,digest:sha(bytes),bytes:bytes.length,gzip:gzipSync(bytes).length,instrumentedGzip:gzipSync(lab).length};
+ }
+ if(!Object.keys(builds).length)throw Error('No versions selected');
+ const runsheet=[];
+ for(const kind of tests){
+    const special=['shots','hash'].includes(kind);
+    for(let i=0;i<(special?1:runs);i++){
+       for(const key of Object.keys(builds)){
+          runsheet.push({kind,key,i});
+       }
+    }
+ }
+ const cfg={name,builds,runsheet};
+ fs.writeFileSync(path.join(d,'plan.json'),json(cfg));
+ fs.writeFileSync(active+'.tmp',json(cfg));fs.renameSync(active+'.tmp',active);
+ console.log(name,runsheet.length,'cases',origin,builds);
+}else if(mode==='serve'){
+ const cache=new Map();
+ const shell='<!doctype html><meta charset=utf-8><title>Deckle · Performance</title>'+
+ '<style>body{margin:0;background:#08182c;color:#fff7df;font:15px system-ui}main{padding:18px 24px}h2{margin:0 0 6px;font:600 27px Georgia}p{margin:.5em 0;color:#f3cb81}small{color:#b0d7de}iframe{border:0;position:absolute;transform-origin:top left;display:block}progress{width:100%;accent-color:#e3b557}</style>'+
+ '<main><h2>Deckle</h2><small id="gpu"></small><p id="status">Checking graphics</p><progress id="progress" max="1"></progress></main><div id="stage"></div><script>';
+ const page=job=>{
+    const token=job.name+'-'+job.key;
+    if(cache.has(token))return cache.get(token);
+    if(cache.size>=4)cache.clear();
+    const code=fs.readFileSync(path.join(folder(job.name),job.key+'.html'),'utf8');
+    const body=gzipSync(code);
+    cache.set(token,body);
+    return body;
+ };
+ // Shape the compressed representation. A single request incurs one
+ // 40 ms wait. Send 10,000 bytes per 8 ms after that, on a monotonic clock.
+ function pace(res,b){
+    const t=performance.now()+40,rate=1250;
+    const run=offset=>{
+       if(res.destroyed)return;
+       const end=Math.min(b.length,offset+10000);
+       setTimeout(()=>{
+          if(res.destroyed)return;
+          const part=b.subarray(offset,end);
+          if(end===b.length)return res.end(part);
+          if(res.write(part))run(end);else res.once('drain',()=>run(end));
+       },Math.max(0,t+end/rate-performance.now()));
+    };
+    run(0);
+ }
+ const server=http.createServer(async (req,res)=>{
+    const reply=(status,body='',type='text/plain')=>{
+       res.writeHead(status,{'content-type':type+'; charset=utf-8','cache-control':'no-store'});
+       res.end(body);
+    };
+    try{
+       if(req.headers.host!==host)return reply(403);
+       const {pathname,searchParams:q}=new URL(req.url,origin);
+       if(req.method==='GET'){
+          if(pathname==='/'&&!q.has('case')){
+             const script=fs.readFileSync(new URL('driver.js',import.meta.url),'utf8');
+             return reply(200,shell+script+'</script>','text/html');
+          }
+          if(pathname==='/current')return reply(200,id());
+          if(pathname==='/plan'){
+             const c=config();
+             if(!c)return reply(200,'null');
+             for(const key of Object.keys(c.builds))page({name:c.name,key});
+             return reply(200,JSON.stringify(c));
+          }
+          if(pathname==='/'&&q.has('case')){
+             const c=config(),job=c?.runsheet[Number(q.get('case'))];
+             if(!job||q.get('set')!==c.name)return reply(404);
+             const b=page({name:c.name,...job});
+             res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','content-encoding':'gzip','content-length':b.length});
+             if(job.kind==='slow'||job.kind.endsWith('-slow'))return pace(res,b);
+             return res.end(b);
+          }
+          return reply(404);
+       }
+       if(req.method!=='POST'||req.headers.origin!==origin)return reply(403);
+       const data=[];let size=0;
+       for await(const chunk of req){if((size+=chunk.length)>15e6)return reply(413);data.push(chunk);}
+       const b=Buffer.concat(data);
+       if(pathname==='/info'){
+          const info=JSON.parse(b);console.log('Renderer',info.renderer);
+          fs.writeFileSync(path.join(out,'device.json'),json(info));return reply(204);
+       }
+       const c=config();
+       if(!c||q.get('set')!==c.name)return reply(409);
+       const d=folder(c.name);
+       if(pathname==='/image'){
+          const image=q.get('name');
+          if(!valid(image)||b.readUInt32BE(0)!==0x89504e47)return reply(400);
+          fs.writeFileSync(path.join(d,image+'.png'),b);
+       }else if(pathname==='/result'){
+          const result=JSON.parse(b);
+          fs.appendFileSync(path.join(d,'measurements.jsonl'),JSON.stringify(result)+'\n');
+          console.log(c.name,result.case,result.key,result.kind,result.error||result.ready||result.status||'');
+       }else return reply(404);
+       reply(204);
+    }catch(e){console.error(e);reply(500,'Error');}
+ });
+ server.listen(port,'127.0.0.1',()=>console.log('Open',origin));
+}else throw Error('Choose serve or run');
