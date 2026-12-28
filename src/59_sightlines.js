@@ -44,20 +44,59 @@ function sightSheet(mesh,span){
  const index=new THREE.BufferAttribute(new ids.constructor(capacity*2),1).setUsage(THREE.DynamicDrawUsage);
  index.array.set(ids);index.array.set(ids,capacity);
  g.setIndex(index);g.setDrawRange(0,capacity);
- const s={g,index,runs,capacity,eye:capacity,sun:capacity};
+ let reach=1;
+ for(const {box:{min,max}} of runs)reach=Math.max(reach,-min.x,-min.y,-min.z,max.x,max.y,max.z);
+ const band=()=>({reach,near:[],base:new THREE.Frustum(),ready:false});
+ const s={g,index,runs,capacity,eye:capacity,sun:capacity,viewer:band(),sunlight:band()};
  mesh.onBeforeShadow=()=>{g.setDrawRange(capacity,s.sun);};
  mesh.onAfterShadow=()=>{g.setDrawRange(0,s.eye);};
  sightSheets.push(s);
  return s;
 }
-function sightSelect(s,eye,sun){
- let change=0;
- for(let i=0;i<s.runs.length;i++){
-    const r=s.runs[i];
-    const flag=(eye.intersectsBox(r.box)?1:0)|(sun.intersectsBox(r.box)?2:0);
-    change|=flag^r.last;
-    r.last=flag;
+// The largest change in any plane distance within [-reach,reach]^3
+// is bounded by the weighted sum below. If this stays below 2 metres,
+// only runs within 2 metres of a plane can enter or leave the view.
+function sightStable(band,frustum){
+ if(!band.ready)return false;
+ for(let i=0;i<6;i++){
+    const a=band.base.planes[i],b=frustum.planes[i],v=a.normal,w=b.normal;
+    const move=Math.abs(a.constant-b.constant)+band.reach*(Math.abs(v.x-w.x)+Math.abs(v.y-w.y)+Math.abs(v.z-w.z));
+    if(!(move<1.99))return false;
  }
+ return true;
+}
+function sightFlags(s,band,frustum,bit){
+ const real=frustum instanceof THREE.Frustum;
+ const rebuild=real&&!sightStable(band,frustum);
+ const runs=real&&!rebuild?band.near:s.runs;
+ if(rebuild){band.near.length=0;band.base.copy(frustum);}
+ band.ready=real;
+ let changed=0;
+ for(let i=0;i<runs.length;i++){
+    const r=runs[i];
+    let visible;
+    if(rebuild){
+       // Match Frustum.intersectsBox, retaining the signed margin
+       // to the limiting plane as well as the result.
+       const {min,max}=r.box;
+       let distance=Infinity;
+       for(let j=0;j<6;j++){
+          const p=frustum.planes[j],n=p.normal;
+          const d=n.x*(n.x>0?max.x:min.x)+n.y*(n.y>0?max.y:min.y)+n.z*(n.z>0?max.z:min.z)+p.constant;
+          if(d<distance)distance=d;
+          if(d< -2)break;
+       }
+       visible=distance>=0;
+       if(Math.abs(distance)<=2)band.near.push(r);
+    }else visible=frustum.intersectsBox(r.box);
+    const flag=visible?bit:0;
+    changed|=(flag^r.last)&bit;
+    r.last=(r.last&~bit)|flag;
+ }
+ return changed;
+}
+function sightSelect(s,eye,sun){
+ let change=sightFlags(s,s.viewer,eye,1)|sightFlags(s,s.sunlight,sun,2);
  if(!change&&s.ready)return false;
  // A completely empty first view is a valid selection.
  if(!s.ready){change=3;s.ready=true;}
