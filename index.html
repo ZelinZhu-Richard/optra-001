@@ -8305,7 +8305,7 @@ const newGroup = () => { groupOn.push(1); return groupOn.length - 1; };
 function addSolid(a, b, c, group = 0, oneWay = 0, bed = false, dynamic = false) {
   const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
   const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz); if (l < 1e-7) return;
-  const s = SG.length; SX.push(...a, ...b, ...c); SG.push(group); SFlag.push(oneWay); SNX.push(nx / l); SNY.push(ny / l); SNZ.push(nz / l);
+  const s = SG.length; appendFace(SX, a, b, c); SG.push(group); SFlag.push(oneWay); SNX.push(nx / l); SNY.push(ny / l); SNZ.push(nz / l);
   SLO.push(Math.min(a[1], b[1], c[1])); SHI.push(Math.max(a[1], b[1], c[1]));
   if(dynamic)return s;
   if(Math.min(a[0],b[0],c[0])>HALF||Math.max(a[0],b[0],c[0])<-HALF||
@@ -8429,7 +8429,7 @@ class Sheet {
     this.solid = solid; this.group = 0; this.m = null; }
   at(x, y, z, yaw = 0, pitch = 0, roll = 0) { const a = Math.cos(yaw), b = Math.sin(yaw), c = Math.cos(pitch), d = Math.sin(pitch), e = Math.cos(roll), f = Math.sin(roll); this.m = [x, y, z, a, b, c, d, e, f]; return this; }
   T(v) { if (!this.m) return v; const [x, y, z, a, b, c, d, e, f] = this.m; let px = v[0] * e - v[1] * f, py = v[0] * f + v[1] * e, pz = v[2]; const qy = py * c - pz * d, qz = py * d + pz * c; return [x + px * a + qz * b, y + qy, z - px * b + qz * a]; }
-  tri(a, b, c, col, hide = 0) { a = this.T(a); b = this.T(b); c = this.T(c); this.p.push(...a, ...b, ...c); this.c.push(col); this.h.push(hide); if (this.solid) addSolid(a, b, c, this.group); return this; }
+  tri(a, b, c, col, hide = 0) { a = this.T(a); b = this.T(b); c = this.T(c); appendFace(this.p, a, b, c); this.c.push(col); this.h.push(hide); if (this.solid) addSolid(a, b, c, this.group); return this; }
   quad(a, b, c, d, col) { this.tri(a, b, c, col, 2); return this.tri(a, c, d, col, 4); }
   box(cx, cy, cz, sx, sy, sz, col, top = col) {
     const x0 = cx - sx / 2, x1 = cx + sx / 2, y0 = cy - sy / 2, y1 = cy + sy / 2, z0 = cz - sz / 2, z1 = cz + sz / 2;
@@ -8463,6 +8463,13 @@ class Sheet {
     const t = (1 + Math.sqrt(5)) / 2, V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map((v, i) => { const l = Math.hypot(...v), k = r * (.78 + hash2(seed, i) * .44) / l; return [v[0] * k, v[1] * k * squash, v[2] * k]; });
     [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]].forEach(([a, b, c], i) => this.tri(V[a], V[b], V[c], i % 3 ? col : col2)); return this;
   }
+}
+// Paper and collision use the same packed XYZ triples. Avoid building
+// an iterator and a temporary argument array for every face.
+function appendFace(points, a, b, c) {
+  if (a.length === 3 && b.length === 3 && c.length === 3)
+    points.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+  else points.push(...a, ...b, ...c);
 }
 function earClip(poly) {
   let idx = poly.map((_, i) => i); const out = []; let A = 0; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; A += p[0] * q[1] - q[0] * p[1]; } if (A < 0) idx.reverse();
