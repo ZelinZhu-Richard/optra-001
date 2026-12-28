@@ -106,7 +106,7 @@ function drawNoon(){
  if(orielGlass)tideSheet.material=seaMat;
  const n=trip.noon;
  lateMail(n);coastPost(n);littleLion(n);
- if(n||hourBow)orielBow(n);
+ if(n||hourBow||trip.road)orielBow(n||(trip.road&&solarHand()?solarNock():null));
  if(noonLion)noonLion.mesh.visible=false;
  if(!n||!['play','photo','pause','noonEcho'].includes(mode)){if(noonInk)noonFx(null);return;}
  const b=noonPose(n);

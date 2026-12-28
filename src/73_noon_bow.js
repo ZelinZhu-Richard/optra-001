@@ -58,7 +58,7 @@ function noonBowPose(w,n){
  const dash=n.dash,swipe=ss(.297,.074,n.kick),lift=ss(.04,.634,n.bow);
  const grip=ss(.0,.199,n.bow)+swipe*.416;
  if(P.state==='glide'||P.state==='climb'||P.state==='swim')return;
- const t=noonTarget(n),pi=Math.atan2(t.y-P.y-1.328,horiz(P,t));
+ const t=n.point||noonTarget(n),pi=Math.atan2(t.y-P.y-1.328,horiz(P,t));
  const focus=ss(0,.096,n.bow);
  const step=dash?Math.sin(Math.PI*sat(dash.t/.425)):0;
  const spring=ss(.058,.327,n.ring);

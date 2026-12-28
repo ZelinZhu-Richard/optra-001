@@ -76,7 +76,7 @@ function noonLeave(){
  if(trip.noon)closeNoon('leave');
  if(won){CAM.pitch=-.173;CAM.yaw=P.yaw;CAM.want=6.6;CAM.dist=6.6;}
  saveRun();startSound();resume();
- if(won)say('Sunstep  ·  '+hourGiftTip(),5.68);
+ if(won)say('Sunstep and the Bow of Hours  ·  Open Duels to chart the Sun Road.',5.68);
 }
 function beginHour(){
  if(mode!=='noon')return;
@@ -118,7 +118,7 @@ function hourResult(n,won){
  const q=n.stats;
  const race=hourRival(n.level);
  const result=race&&won?hourVerdict(n,race):won?noonPractice()?'Rehearsal complete. Find the dial on Flyleaf Beach to earn Sunstep.':
-    (n.first?'Sunstep learned. ':'')+hourGiftTip():
+    (n.first?'Sunstep and the Bow of Hours are yours. ':'')+hourGiftTip()+' Hold '+solarKeys()[0]+' to draw a path through the sky.':
     n.wrong==='left'?'Stay close to the brass dial. Slip back towards its centre.':
     (noonAttacks[n.wrong]?.tip||'Keep moving')+'. Slip as the marker closes to send the blow back.';
  return `<p class="hourLore">${result}</p>

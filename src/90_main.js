@@ -61,6 +61,9 @@ addEventListener('keydown', e => {
   }
   if(e.code==='KeyV'&&!e.repeat){if(!inMinuteFight())enterPhoto();return;}
   if(e.code==='KeyH'&&mode==='play'&&isAdventure()&&!passage){if(!e.repeat)callIslandCompany();e.preventDefault();return;}
+  if(e.code==='KeyU'&&mode==='play'&&solarGround()){
+    if(!e.repeat)holdSun(e.code);e.preventDefault();return;
+  }
   if(e.code==='KeyT'&&mode==='play'){if(!e.repeat)toggleWindSight();e.preventDefault();return;}
   if(e.code==='KeyG'&&mode==='play'){if(!e.repeat)faceMarker();e.preventDefault();return;}
   if(mode==='photo'){if(KEY[e.code])down.add(KEY[e.code]);return;}
@@ -75,6 +78,7 @@ addEventListener('keydown', e => {
   if (KEY[e.code]) { down.add(KEY[e.code]); e.preventDefault(); } if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; } if (e.code === 'Space') { IN.jump = 1; e.preventDefault(); } else if (e.code === 'KeyE') IN.grab = 1; else if(e.code==='KeyX')IN.cast=1; else if(e.code==='KeyZ')IN.roll=1; else if(e.code==='KeyR')IN.gust=1; else if(e.code==='KeyJ')IN.slash=1; else if(e.code==='KeyK')IN.wing=1; else if (e.code === 'KeyF') IN.use = 1; else if (e.code === 'KeyQ' || e.code === 'KeyC') IN.drop = 1;
 });
 addEventListener('keyup', e => {
+ if(e.code==='KeyU')releaseSun(e.code);
  if(e.code==='KeyJ'&&noonHolds.has(e.code))holdHour(e.code,false);
  if(e.code==='KeyY')thoughtEnd('key');
  if(mode==='company')crewKeyUp(e);
@@ -95,6 +99,9 @@ const turn = (dx, dy, k) => { if(thought.active||mode==='play'&&noonOpen())retur
 addEventListener('mousemove', e => { if (mode !== 'play' && mode!=='photo') return; if (locked) { if (Math.abs(e.movementX) < 400) turn(e.movementX, e.movementY, .0023); } else if (dragging) turn(e.movementX, e.movementY, .0042); });
 canvas.addEventListener('mousedown', e => {
     if(noonPressMouse(e))return;
+    if(mode==='play'&&!touchUI&&e.button===1&&solarGround()){
+       holdSun('mouse');e.preventDefault();return;
+    }
     if(thought.active)return;
     if(weaving()&&mode==='play')return;
     if(mode==='duel'){
@@ -102,7 +109,7 @@ canvas.addEventListener('mousedown', e => {
       return;
     }
     if(mode==='delivery'&&locked){finishFilm();return;} if ((mode !== 'play'||touchUI)&&mode!=='photo')return; if (locked) { if (e.button === 0) IN[wildEngaged()&&waxReady()?'wing':'use'] = 1; else if (e.button === 2) IN.grab = 1; } else { dragging = { x: e.clientX, y: e.clientY }; if (!dragLook&&mode!=='photo') grabMouse(); } }); $('note').addEventListener('click', () => { noteT = 0; $('note').classList.remove('on'); });
-addEventListener('mouseup', e => { if(e.button===0&&noonHolds.has('mouse'))holdHour('mouse',false);letStrikeGo('mouse'+e.button);dragging = null; }); canvas.addEventListener('contextmenu', e => e.preventDefault()); canvas.addEventListener('wheel', e => { if(thought.active||duel||squallRun||diving||mode==='noonEcho'||mode==='company'||mode==='cinema'||mode==='minute'||mode==='yesterday')return; const album=mode==='photo'&&onLibrary();
+addEventListener('mouseup', e => { if(e.button===1)releaseSun('mouse'); if(e.button===0&&noonHolds.has('mouse'))holdHour('mouse',false);letStrikeGo('mouse'+e.button);dragging = null; }); canvas.addEventListener('contextmenu', e => e.preventDefault()); canvas.addEventListener('wheel', e => { if(thought.active||duel||squallRun||diving||mode==='noonEcho'||mode==='company'||mode==='cinema'||mode==='minute'||mode==='yesterday')return; const album=mode==='photo'&&onLibrary();
  CAM.want = clamp(CAM.want * (1 + Math.sign(e.deltaY) * .1),album?42:3,airborneShoal&&mode==='photo'?265:album?187:13); e.preventDefault(); }, { passive: false });
 /* touch: a stick under the left thumb, look on the right, buttons where the right thumb rests */
 const stick = { id: null, x: 0, y: 0, mx: 0, my: 0 }, look = { id: null, x: 0, y: 0 }; let runLatch = false,flightLatch = false;
@@ -134,7 +141,7 @@ function readHands(dt) {
     runLatch=false;$('pRun').classList.remove('dn');
   }
   if(pad.rx||pad.ry)turn(padAim(pad.rx)*dt*2.98,padAim(pad.ry)*dt*1.97,1);
-  const f = n => down.has(n) ? 1 : 0; IN.x = clamp(f('r') - f('l') + stick.mx + pad.x, -1, 1); IN.y = clamp(f('f') - f('b') + stick.my + pad.y, -1, 1); IN.sprint = pad.run || down.has('run') || (stick.far&&!soaring) || (runLatch && (onSilkLine()||inWingRelay()||Math.hypot(stick.mx, stick.my) > .3)); const u = f('cr') - f('cl'), v = f('cu') - f('cd'); if (u || v) turn(u * dt * 780, -v * dt * 520, .0031); IN.cam = CAM.yaw; IN.pitch = CAM.pitch; IN.lookAtSail=isSailing()&&CAM.idle<.42; }
+  const f = n => down.has(n) ? 1 : 0; IN.x = clamp(f('r') - f('l') + stick.mx + pad.x, -1, 1); IN.y = clamp(f('f') - f('b') + stick.my + pad.y, -1, 1); IN.sprint = (pad.run&&!solarHeld.has('pad')) || down.has('run') || (stick.far&&!soaring) || (runLatch && (onSilkLine()||inWingRelay()||Math.hypot(stick.mx, stick.my) > .3)); const u = f('cr') - f('cl'), v = f('cu') - f('cd'); if (u || v) turn(u * dt * 780, -v * dt * 520, .0031); IN.cam = CAM.yaw; IN.pitch = CAM.pitch; IN.lookAtSail=isSailing()&&CAM.idle<.42; }
 
 /* ---------- the camera ---------- */
 function moveCamera(dt) {
@@ -309,7 +316,7 @@ function draw(dt,priming=false,letterNight=0) {
   if(sendingReply())answerLight(paperBird.flight);
   const personDt=mode==='postcard'&&trip.swallow?0:dt;
   const priorStride=hillStride;
-  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;hillFooting(); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
+  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;hillFooting(); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
   if(mode==='talk')TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
   if(mode==='yesterday')aimSun(yesterdayBay.x,yesterdayBay.y,yesterdayBay.z);
   else aimSun(P.x,P.y,P.z);
@@ -423,7 +430,7 @@ function tickFrame(dt) {
   inkT+=dt;saveT+=dt;
   if(inkT>.35&&P.state==='glide'){inkPage();inkT=0;}
   if(saveT>6&&isAdventure())saveRun();
-  between(()=>{moveCamera(dt);draw(dt);guidance(dt);});
+  between(()=>{moveCamera(dt);draw(dt);guidance(dt);solarHud();});
   if(noonEnded(trip.noon)&&trip.noon.age>=(trip.noon.scene==='won'?noonCurtain:.98))noonResult();
 }
 

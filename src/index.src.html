@@ -83,6 +83,7 @@
         <button class="secondary" id="turnDoor" aria-label="The Endless Letter" title="The Endless Letter · Fly both sides of the world in a minute"><svg><use href="#iLoop"/></svg><span><span class="fullArticle">The </span>Endless Letter</span></button>
         <button class="secondary" id="wingsDoor" title="Fly the heron over Mount Quire with no time limit. Your journey stays safe."><svg><use href="#iWind"/></svg>Beat the wings</button>
         <button class="secondary" id="noonDoor" title="Rehearse the Flyleaf Beach encounter. Your adventure stays safe."><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="15" cy="15" r="9.7"/><path d="M15 1v7m0 14v7M1 15h7m14 0h7M4.8 4.8l4 4m12.4 12.4 4 4m0-20.4-4 4M8.8 21.2l-4 4"/><path d="m15 8-4 7 4 7 4-7Z" fill="currentColor" stroke="none"/></svg>The Lion at Noon<small>Duel</small></button>
+        <button class="secondary" id="sunRoadDoor" title="Try Oriel’s bow on the Sun Road. Your adventure stays safe."><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4Q16 7 16 16T28 28L4 4Zm1 23L27 5M17 7l10-2-2 10"/><path d="M5 20v7h7"/></svg>Sun Road</button>
         <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
         <button class="secondary" id="matinee" title="The Lantern Line, The Minute Mail and The Threadstorm"><svg><use href="#iCinema"/></svg>Film studio</button>
         <button class="secondary" id="openCards" title="Play, rewind and take over short flights"><svg><use href="#iCard"/></svg>Postcards</button>
@@ -449,6 +450,21 @@
 </dialog>
 <div id="hud" hidden>
   <div id="stick" hidden><i><b></b></i></div>
+  <section id="sunHud" aria-label="The Sun Road" hidden>
+    <div id="solarCount">
+      <strong id="solarName">The Sun Road</strong>
+      <div><span id="solarStamps"></span><span id="solarTime"></span></div>
+    </div>
+    <div id="solarHint">
+      <div id="solarDraw" hidden><span></span><i></i><b></b></div>
+      <div id="solarPrompt"><kbd id="solarKey"></kbd><strong id="solarCue"></strong><span id="solarBeat"></span></div>
+    </div>
+    <div id="solarWin" hidden><small id="solarLaurel"></small><strong id="solarBest"></strong><span id="solarStory"></span></div>
+    <span id="solarVoice" role="status" aria-live="polite"></span>
+  </section>
+  <button type="button" id="pSolar" aria-label="Draw the Bow of Hours. Release to shoot." aria-keyshortcuts="U" hidden>
+   <svg viewBox="0 0 42 42" aria-hidden="true"><path d="M5 5Q17 4 18 18T37 37L5 5M6 36L34 8m-9 1 9-1-1 9M7 28v7h7"/></svg><span>Bow</span>
+  </button>
   <section id="noonHUD" aria-label="The Lion at Noon" hidden>
     <div id="hourBattle">
       <div id="hourBoss">

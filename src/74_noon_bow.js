@@ -29,11 +29,11 @@ function orielBow(n){
  }
  const {mesh,j,show}=hourBow;
  const airborne=P.state==='glide',kick=ss(.017,.21,n.kick),lift=ss(0,.238,n.bow),bend=ss(0,.753,n.bow);
- const glow=noonDraw(n)==='white';
+ const glow=n.point?n.white:noonDraw(n)==='white';
  const reveal=n.scene==='entry'?ss(1.743,3.03,n.age):n.scene==='won'?ss(2.37,.726,n.age):1;
  if(!reveal)return;
  mesh.visible=true;show.y=CALM?0:kick*.174;show.z=glow?.537:.19*lift+.16*kick;
- const t=noonTarget(n),goal=crewV(t.x,t.y,t.z);
+ const t=n.point||noonTarget(n),goal=crewV(t.x,t.y,t.z);
  const x=P.x,y=P.y,z=P.z,yaw=P.yaw;
  const c=Math.cos(yaw),s=Math.sin(yaw),right=crewV(c,0,-s),up=crewV(0,1,0);
  const gun=crewV(x,y+1.189,z),aim=goal.clone().sub(gun).normalize();

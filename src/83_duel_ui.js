@@ -36,6 +36,7 @@ function openDuels(){
  $('duels').innerHTML=`<div class="row spread"><h3>The storm letters</h3><span class="cap">${wins} of 3 freed</span></div>
    <p>Three storm letters folded themselves into guardians. Free them to learn new skills, or leave them sleeping and find your own way up.</p>
    ${noonStampRow()}
+   ${solarBookPage()}
    ${wildIntro()}
    ${rayInvitation()}
    <div class="courses courtList">${GUARDIANS.map((g,i)=>{

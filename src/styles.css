@@ -6436,3 +6436,89 @@ button.noonStamp small{color:#ffcd77}
  #echoHeader:has(#echoNext:not([hidden])) #echoTitle{font-size:1.38em}
  #echoHeader:has(#echoNext:not([hidden])) #echoCamera button{font-size:.91em;padding-inline:.52em}
 }
+
+/* A narrow sunlit margin for the bow. The crossing itself stays clear. */
+#title #extraChoices #noonDoor{grid-column:1;min-width:0;padding:0 0 0 12%;gap:.55em;letter-spacing:-.024em}
+#title #extraChoices #noonDoor small{display:none}
+#title #extraChoices #sunRoadDoor{grid-column:2;grid-row:2;min-width:0;gap:.58em;padding-left:6%;padding-right:0;color:#ffdb86;font-size:clamp(13px,min(1.24vw,2.1vh),18px)}
+#title #extraChoices :is(#sunRoadDoor,#noonDoor) svg{flex-shrink:0}
+@container extra (max-width:342px){
+ #title #extraChoices :is(#sunRoadDoor,#noonDoor){font-size:13px;gap:5px}
+ #title #extraChoices #noonDoor{padding-left:7%}
+}
+@container extra (max-width:285px){
+ #title #extraChoices :is(#sunRoadDoor,#noonDoor){font-size:12.5px}
+ #title #extraChoices #noonDoor svg{width:15px;height:15px}
+}
+.sunFlying #helper :is(#objective,#marker,#region,#taskHint),.sunFlying #hud :is(#say,#bag,#note),.sunLesson #hud :is(#pUse,#pWing,#pCast,#pGift,#pSun,#pPage,#pRoll){display:none!important}
+#sunHud{inset:0;color:#fff8e3;pointer-events:none;font:600 clamp(15px,1.87vh,22px)/1.3 Body,system-ui,sans-serif;background:linear-gradient(#09203961,transparent 19%,transparent 77%,#0c133358);text-shadow:0 1px 5px #08122b}
+#solarCount{position:absolute;top:max(2.84vh,env(safe-area-inset-top));left:max(2.8vw,env(safe-area-inset-left));filter:drop-shadow(0 1px 2px #151c39)}
+#solarName{display:block;font-size:.86em;text-transform:uppercase;letter-spacing:.158em;font-weight:760;color:#ffefcc}
+#solarCount>div,#solarStamps{display:flex;align-items:center}
+#solarCount>div{gap:.74em;margin:.13em 0 0 -.14em}
+#solarStamps{gap:.061em}
+#solarStamps svg{width:1.43em;height:1.43em;fill:#15254298;stroke:#ffedc3;stroke-width:1.23}
+#solarStamps circle{stroke:#fbe2aa;stroke-width:1.8}
+#solarStamps .solarTick{display:none}
+#solarStamps .aiming{stroke:#b6fffe;fill:#2b7799}
+#solarStamps .bloom{stroke:#fff3be;fill:#ffb341}
+#solarStamps .bloom circle{fill:#fff1aa;stroke:none}
+#solarStamps .bloom .solarTick{display:block;stroke-width:2.86;stroke:#7b3820;fill:none}
+#solarTime{font-variant-numeric:tabular-nums;font-weight:740;white-space:nowrap}
+#solarHint{position:absolute;bottom:max(10vh,70px);left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:.92em;max-width:84vw}
+#solarPrompt{display:flex;align-items:center;justify-content:center;gap:.68em;padding:.41em 1.36em .41em 1.05em;background:linear-gradient(100deg,#10283aef,#17233fde);min-height:2.29em;clip-path:polygon(.46em 0,100% 0,calc(100% - .58em) 50%,100% 100%,0 100%,0 .46em);text-wrap:balance;text-align:center}
+#solarPrompt kbd{font:700 .95em/1.2 Body,system-ui,sans-serif;white-space:nowrap;color:#372413;text-shadow:none;background:#ffe6a7;padding:.12em .46em .2em;border-radius:.27em;box-shadow:0 .095em 0 #dca55a}
+#solarPrompt strong{font-weight:600}
+#solarBeat{border-left:1px solid #fff6ae8a;color:#8dfff7;padding-left:.68em;white-space:nowrap}
+#solarDraw{height:.41em;background:#3c2647ab;box-shadow:0 0 .5em #122835,inset 0 0 0 1px #fff9d999;width:11.4em;position:relative;border-radius:5px}
+#solarDraw span,#solarDraw b,#solarDraw i{position:absolute;display:block}
+#solarDraw span{width:var(--draw);height:100%;background:#ffab39;border-radius:inherit}
+#solarDraw i{left:44.91%;right:20.34%;height:150%;top:-25%;background:#fff9e1;border-radius:2px}
+#solarDraw b{height:.9em;width:.9em;top:50%;left:var(--draw);transform:translate(-50%,-50%) rotate(45deg);border:2px solid #fff0c6;box-shadow:0 0 5px #76492a;background:#f74a14}
+#solarDraw.white b{background:#96fff3;border-color:#185662;box-shadow:0 0 .88em #c0ffff}
+#solarDraw.white+#solarPrompt{background:#103d4a}
+#solarDraw.white+#solarPrompt kbd{background:#a6fff1;box-shadow:0 .095em 0 #509c96}
+#solarWin{position:absolute;left:50%;top:15%;transform:translateX(-50%);display:grid;text-align:center;justify-items:center;text-shadow:0 1px 2px #081f32,0 2px 7px #1c1835,0 0 1em #191c3a;gap:.16em;width:86%}
+#solarLaurel{color:#ffe9ac;text-transform:uppercase;letter-spacing:.21em;font-weight:720}
+#solarBest{font:italic 600 clamp(42px,7.2vh,84px)/1.083 Book,Georgia,serif}
+#solarStory{font-weight:560}
+#solarVoice{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#hud #pSolar{width:72px;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;border:1px solid #ffe2a0;border-radius:50%;color:#ffe9c0;background:#59321bdf;box-shadow:0 3px 7px #130b295e;left:max(21px,env(safe-area-inset-left));top:32%;font:700 14px/1 Body,system-ui,sans-serif}
+#pSolar svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:2.48;stroke-linejoin:round;stroke-linecap:round;margin-bottom:.12em}
+#hud #pSolar.drawn{background:#b03415;color:#fff5c4}
+#hud #pSolar.white{background:#c0fff5;color:#133a51;border-color:#f9ffed}
+.sunFlying #hud #vane{top:auto;bottom:max(2.7vh,env(safe-area-inset-bottom))}
+.touch.sunFlying #hud #vane{display:none}
+.touch.sunFlying #hud #strip{top:auto;bottom:max(6px,env(safe-area-inset-bottom));width:min(35vw,310px)}
+.touch #solarHint{bottom:max(10vh,50px);max-width:41vw}
+.touch.sunLesson #hud #pSolar{left:auto;top:auto;right:max(112px,calc(100px + env(safe-area-inset-right)));bottom:max(16px,calc(5px + env(safe-area-inset-bottom)))}
+@media (max-height:520px),(max-width:743px){
+ #sunHud{font-size:13px}
+ #solarCount{top:max(3.1vh,env(safe-area-inset-top));left:max(2.6vw,env(safe-area-inset-left))}
+ #solarName{font-size:.795em}
+ #solarStamps svg{width:1.24em;height:1.24em}
+ #solarHint,.touch #solarHint{bottom:max(43px,9.7vh)}
+ #solarBest{font-size:36px}
+ #hud #pSolar{width:62px;height:62px;top:29%;font-size:13px}
+ .touch #solarHint{left:47%;max-width:43vw}
+ #solarPrompt{gap:.47em;padding-right:1em}
+}
+@media (max-width:610px){
+ #sunHud{font-size:12px}
+ .touch #solarHint{left:44%;max-width:39vw}
+ #solarCount>div{gap:.37em}
+ #solarStamps svg{width:1.134em;height:1.134em}
+ #solarBeat{padding-left:.42em}
+}
+
+#solarLeaf{padding:1em 1.28em .66em;margin:12px 0 17px;border:1px solid #be893957;color:#3f302b;background:linear-gradient(120deg,#eabc5236,#ffd47912);clip-path:polygon(0 0,100% 0,100% calc(100% - 1em),calc(100% - 1em) 100%,0 100%)}
+#solarLeaf .cap{color:#854410}
+#solarLeaf h3{margin:.17em 0}
+#solarLeaf p{margin:.53em 0 .77em;font-size:1em}
+#roseMarks{display:flex;align-items:center;gap:clamp(3px,.6vw,10px);flex-wrap:wrap}
+#solarLeaf #roseMarks button{border:1px solid #a35519;background:#fff7c9;color:#903413;width:clamp(30px,6.99vw,41px);height:clamp(30px,6.99vw,41px);padding:0;border-radius:50%;position:relative;min-width:0}
+#solarLeaf #roseMarks .gathered{color:#fbf7c8;background:#1f736a;border-color:#1f736a}
+#solarLeaf #roseMarks [aria-pressed=true]{box-shadow:0 0 0 3px #edb642}
+#solarLeaf #roseMarks button:focus-visible{outline:3px solid #9d3616;outline-offset:2px}
+#solarLeaf .row{flex-wrap:wrap;gap:8px}
+#solarLeaf .row button{padding:.54em .85em;font-size:.92em}

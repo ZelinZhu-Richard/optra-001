@@ -31,7 +31,7 @@ function padMode(on){
 }
 function stopController(pauseGame){
  if(!padUI)return;
- thoughtEnd('pad',true);
+ thoughtEnd('pad',true);if(solarHeld.has('pad'))releaseSun('pad',true);
  padMode(false);controller.probe=0;
  if(!pauseGame)return;
  if(mode==='play')pause('settings');
@@ -251,7 +251,11 @@ function useController(f,dt,first=false){
  if(hasFan()){
     if(lift&PAD.lt&&!controller.windCombo)toggleWindSight();
  }else if(tap&PAD.lt)toggleWindSight();
- if(tap&PAD.rb)IN.cast=1;
+ if(lift&PAD.rb&&solarHeld.has('pad'))releaseSun('pad');
+ if(tap&PAD.rb){
+    if((solarPractice()||f.run&&journal.road?.shown!==false)&&solarGround()&&solarSafe())holdSun('pad');
+    else IN.cast=1;
+ }
  if(tap&PAD.lb)IN[P.state==='glide'||atHelm()?'gust':'slash']=1;
 }
 function senseController(devices,now){

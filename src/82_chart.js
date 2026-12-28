@@ -98,6 +98,7 @@ function chart(){
    MAIL.forEach((m,i)=>pin(m.id,mapGoal(m.id),completed(m.id)?'✓':String(i+1),completed(m.id)?'#166358':sealColor(m)));
  }
  if(!flights&&!sea&&facingBook())facingPins(path,pin);
+ if(!wide&&!flights&&!sea&&currentLayer!=='facing')solarAtlas(pin,path,currentLayer);
  if(trip.pin&&!flights)pin('mark',trip.pin,'×','#ad2719');
  if(!flights&&!atlasPins.some(e=>e.id===trip.focus)){
    const q=mapGoal();
@@ -167,6 +168,9 @@ function chartLegend(){
  if(trip.focus==='mark'&&pin){
    heading=pin.title;
    mission='Your pin is '+spotMeters(pin)+' away. The compass will point to it when you resume.';
+ }else if(dest?.type==='sunrose'||solarPractice()){
+   heading=dest?.type==='sunrose'?dest.title:'The Sun Road';
+   mission=solarGuide();
  }else if(dest?.type==='facing'){
    heading=dest.title;
    mission=pageLead(dest);
@@ -190,6 +194,7 @@ function chartLegend(){
    heading=caravan.duty?'Night Shift':'The Lantern Line';
    mission=lineBrief();
  }
+ rows+=solarLegend(icon,pinRow);
  if(pin)rows+=pinRow('mark',icon('×','#ad2719'),'Your pin',spotMeters(pin));
  if(places&&facingBook())rows+=facingRow(icon);
  if(places){
@@ -225,7 +230,7 @@ function chartLegend(){
  }
  setText('where',heading);setText('mission',mission);
  $('legend').innerHTML=rows;
- setText('saveStatus',!adv?'Leaving the race returns you to your adventure.':lastSaved?'Saved in this browser.':'Progress is in memory. Keep this tab open.');
+ setText('saveStatus',solarPractice()?'Practice flight. Your adventure stays saved.':!adv?'Leaving the race returns you to your adventure.':lastSaved?'Saved in this browser.':'Progress is in memory. Keep this tab open.');
 }
 function redrawChart(){chart();chartLegend();}
 function selectLayer(k){

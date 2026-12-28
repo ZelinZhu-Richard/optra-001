@@ -125,6 +125,7 @@ function followCardLink(){
     if(lesson[1]&&!CALM)hourStudyTake(false,true);
     return;
  }
+ if(hash==='#sunroad'&&mode==='title'&&!document.querySelector('dialog[open]')){startRoad(true);return;}
  if(hash==='#noon'&&mode==='title'&&!document.querySelector('dialog[open]')){borrowNoon();return;}
  if((hash==='#wings'||hash==='#wingrun')&&mode==='title'&&!document.querySelector('dialog[open]')){
     startWingbeat(true);

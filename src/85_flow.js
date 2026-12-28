@@ -7,7 +7,7 @@ let photoOrigin='play',photoCam;
 const isFilm=()=>mode==='ignite'||mode==='festival'||mode==='delivery';
 const releaseMouse=()=>{if(document.pointerLockElement)document.exitPointerLock?.();};
 function clearHands(){
- down.clear();dragging=null;clearHours();
+ down.clear();dragging=null;clearHours();clearSunHands();
  trip.queueWind=trip.queueCut=0;
  Object.assign(IN,{x:0,y:0,fan:0,wing:0,jump:0,use:0,grab:0,drop:0,cast:0,roll:0,gust:0,slash:0,sprint:false});
  Object.assign(stick,{id:null,mx:0,my:0,far:false});look.id=null;runLatch=false;
@@ -20,7 +20,7 @@ function switchTo(next){
  if(next!=='play'&&thought.active)thoughtCancel();
  if(next!=='play'){show('pThought',false);noonQuiet();}
  if(next!=='photo'&&wingGlass.active)closeWindStudy();
- mode=next;noonClothes();liftClothes();if(next!=='play')hideWildHud();setWingEye();CAM.bearing=null;switchCallView(next);
+ mode=next;noonClothes();hideSolarHud();liftClothes();if(next!=='play')hideWildHud();setWingEye();CAM.bearing=null;switchCallView(next);
  resetSightView(next);
  if(next!=='play'){
    stitchAim.root.visible=false;stitchAim.weight=0;stitchAim.frame=null;handCamera.released=-10;
@@ -75,6 +75,7 @@ function refreshTitle(){
 function goHome(){
  if(isAdventure()&&mode!=='title'&&mode!=='lastNote')saveRun();
  const flight=trip.kind==='wingbeat';
+ if(solarPractice()&&location.hash==='#sunroad')try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  if(noonPractice()&&/^#(?:noon|reprise(?:-[1-6])?)$/.test(location.hash))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  if(flight&&['#wings','#wingrun'].includes(location.hash))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  saveDesk.leave();switchTo('title');if(AC)AC.resume();
@@ -138,6 +139,10 @@ function pause(name='atlas'){
  setText('home',adv?(lastSaved?'Save & quit':'Return to title'):trial?'Leave trial':'Leave race');
  setText('restart',adv?'Start over':trial?'Retry trial':'Restart race');
  if(isHeronZone())setText('pauseTitle',airborneShoal?'Over Mount Quire':'The Unsent');
+ if(solarPractice()){
+    setText('pauseTitle','The Sun Road  ·  Free flight');
+    setText('home','Leave flight');setText('restart','Fly again');
+ }
  const free=trip.kind==='wingbeat';
  if(free){
     setText('pauseTitle','Beat the wings  ·  Free flight');
@@ -190,7 +195,7 @@ function startFilm(name){
  if(name!=='delivery')sfx('lamp');
 }
 onLamp=()=>{
- if(mode==='postcard'||inMinuteFight())return;
+ if(mode==='postcard'||inMinuteFight()||solarPractice())return;
  freezePostcard();
  if(isAdventure()){
   trip.focus=STAT.found.find(inBag)||MAIL.find(m=>!completed(m.id))?.id||'none';
@@ -257,7 +262,7 @@ function backToIsland(){
  if(!journal.seen&&STAT.done)say(key('Press M to trace the keeper’s six letters.','Open the map to trace the keeper’s six letters.'),5);
 }
 function enterPhoto(){
- if(!isAdventure()&&!noonPractice()||!['play','pause'].includes(mode))return;
+ if(!isAdventure()&&!noonPractice()&&!solarPractice()||!['play','pause'].includes(mode))return;
  photoOrigin=mode;photoCam={...CAM};
  if(airborneShoal){
    const yaw=birdYaw(paperBird.flight);
@@ -291,7 +296,7 @@ $('openSeaChart').onclick=()=>{
 };
 $('stay').onclick=backToIsland;$('afterWatch').onclick=backToIsland;$('redo').onclick=goHome;
 $('home').onclick=()=>trip.trial>=0?leaveTrial():goHome();
-$('restart').onclick=()=>trip.kind==='wingbeat'?startWingbeat():isAdventure()?( $('restartAsk').showModal(),$('cancelNew').focus() ):trip.trial>=0?selectTrial(trip.trial):begin(false,'daily');
+$('restart').onclick=()=>solarPractice()?startRoad():trip.kind==='wingbeat'?startWingbeat():isAdventure()?( $('restartAsk').showModal(),$('cancelNew').focus() ):trip.trial>=0?selectTrial(trip.trial):begin(false,'daily');
 $('cancelNew').onclick=()=>$('restartAsk').close();
 $('confirmNew').onclick=()=>{$('restartAsk').close();begin(false);};
 $('mute').onclick=$('titleSound').onclick=toggleAudio;
