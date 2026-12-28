@@ -2,10 +2,34 @@
 function startRoad(link=false){
  if(mode!=='title'&&!(solarPractice()&&mode==='pause'))return;
  if(!link)startSound();
+ openRoadPrint();
+ if(!link)grabMouse();
+}
+function openRoadPrint(){
  turnPage();visitRoad();prepScene();switchTo('play');
  CAM.idle=1;CAM.pitch=IN.pitch=.177;CAM.yaw=IN.cam=P.yaw;
  moveCamera(1);draw(0);solarHud();
- if(!link)grabMouse();
+}
+function hourToRoad(){
+ if(mode!=='noon'||hourDesk.page!=='result'||trip.noon?.scene!=='won')return;
+ const loose=noonPractice();
+ if(!loose&&(!isAdventure()||!journal.noon?.wins))return;
+ hourDesk.guide=false;
+ closeNoon('leave');startSound();
+ if(loose){
+    hourDesk.rival=null;
+    if(/^#(?:noon|reprise(?:-[1-6])?)$/.test(location.hash)){
+       try{history.replaceState(history.state,'',location.href.split('#')[0]+'#sunroad');}catch{}
+    }
+    openRoadPrint();grabMouse();
+    return;
+ }
+ // A real victory keeps the courier exactly where the fight ended.
+ // Only the map, the view and the choice of target change.
+ const b=journal.road??=solarBook();
+ b.shown=true;trip.focus=sunRoses[0].id;perchAtDial();
+ CAM.yaw=P.yaw;CAM.pitch=-.126;CAM.want=CAM.dist=6.6;
+ saveRun();resume();faceMarker(mapGoal());solarHud();
 }
 $('sunRoadDoor').onclick=()=>startRoad();
 

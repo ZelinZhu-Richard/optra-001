@@ -117,7 +117,7 @@ function hourButtons(){
 function hourResult(n,won){
  const q=n.stats;
  const race=hourRival(n.level);
- const result=race&&won?hourVerdict(n,race):won?noonPractice()?'Rehearsal complete. Find the dial on Flyleaf Beach to earn Sunstep.':
+ const result=race&&won?hourVerdict(n,race):won?noonPractice()?'Find the dial on Flyleaf Beach to earn Sunstep and the Bow of Hours.':
     (n.first?'Sunstep and the Bow of Hours are yours. ':'')+hourGiftTip()+' Hold '+solarKeys()[0]+' to draw a path through the sky.':
     n.wrong==='left'?'Stay close to the brass dial. Slip back towards its centre.':
     (noonAttacks[n.wrong]?.tip||'Keep moving')+'. Slip as the marker closes to send the blow back.';
@@ -158,7 +158,13 @@ function noonPaper(page){
     </div>
     <div id="hourAlbum" hidden></div>
     <span id="hourPrintNote" role="status" hidden></span>
-    <footer><button id="hourMain">${main}</button><button id="hourClose">${out}</button></footer>`;
+    <footer>
+       ${end&&won?`<button id="hourRoad" title="${practice?'Rehearse the flight without changing your journey':'Keep your gear and mark the first flower'}">
+          <svg viewBox="0 0 36 32" aria-hidden="true"><path d="M2 28Q18 26 26 10M11 27 5 21M15 24 6 17M4 27 4 31M8 26 8 30"/>
+             <path d="M26 1 28 6 34 5 31 10 35 14 29 14 27 20 24 14 18 15 21 10 17 6 24 6Z" fill="#ffbc50"/><circle cx="26" cy="10.5" r="2.1"/></svg>
+          ${practice?'Try':'Fly'} the Sun Road<svg aria-hidden="true"><use href="#iArrow"/></svg></button>`:''}
+       <button id="hourMain">${main}</button><button id="hourClose">${out}</button>
+    </footer>`;
  if(!paused){
     hourOptions();
     $('hourLevel').onclick=e=>{
@@ -167,6 +173,7 @@ function noonPaper(page){
  }
  hourButtons();hourBindings();
  $('hourMain').onclick=beginHour;
+ if($('hourRoad'))$('hourRoad').onclick=hourToRoad;
  $('hourClose').onclick=info?noonBack:noonLeave;
  if(lesson)$('hourStudyOpen').onclick=()=>hourStudyOpen();
  if(info)$('hourSchool').onclick=()=>hourStudyOpen(0);

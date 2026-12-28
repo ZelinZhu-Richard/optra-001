@@ -77,14 +77,23 @@ function noonHomePoint(n){
     scale:Math.max(.001,ss(3.943,4.387,a))*(1.049+bend*.863),joy,crouch:squash,
     trill:ss(1.52,1.713,age)*ss(2.22,1.77,age),look:.218*ss(1.241,1.62,age),u,age};
 }
+// On leaving the results page the cub waits beside the firing line.
+// Keep the perch independent of the courier's subsequent movements.
+let firstPerch=null;
+function perchAtDial(){
+ const q=solarPlace(0),a=Math.atan2(P.x-q.x,P.z-q.z);
+ const c=Math.cos(a),s=Math.sin(a);
+ firstPerch={run:journal.noon,x:P.x+1.633*c-1.38*s,z:P.z-1.633*s-1.38*c};
+}
 function littleLion(n){
  if(rescuedLion)rescuedLion.mesh.visible=rescuedLion.shade.visible=false;
  if(!['play','photo','pause'].includes(mode))return;
  let v=null;
  if(n?.scene==='won'&&n.age>3.943)v=noonHomePoint(n);
  if(!n&&isAdventure()&&journal.noon?.wins&&trip.trial<0&&horiz(P,noonDial)<47&&!onLibrary()){
-    const x=noonDial.x+1.936,z=noonDial.z-.781;
-    const a=Math.atan2(P.x-x,P.z-z),t=clock;
+    const perch=firstPerch?.run===journal.noon&&trip.focus===sunRoses[0].id;
+    const x=perch?firstPerch.x:noonDial.x+1.936,z=perch?firstPerch.z:noonDial.z-.781;
+    const a=Math.atan2(P.x-x,P.z-z),t=CALM?0:clock;
     const r=horiz(P,{x,z}),close=ss(6,2,r);
     v={x,z,y:noonCoast(x,z)+.026,t,yaw:a,phase:t,air:0,run:0,joy:close,
         trill:close*Math.max(0,Math.sin(t*1.135))**13,look:0};

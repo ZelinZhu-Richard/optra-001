@@ -69,9 +69,11 @@ function highHud(near,win,keys,r,b){
  document.body.classList.toggle('atSupper',atSupper);
  document.body.classList.toggle('starDinner',atSupper&&!!h?.film);
  const caller=highBearing();
+ const seek=caller?.type==='sunrose'&&(!b||r?.petal)&&
+    Math.abs(angDiff(Math.atan2(P.x-caller.x,P.z-caller.z),CAM.yaw))>.69;
  const guide=!!(caller&&!letter&&!win&&!r?.alight&&!r?.held&&!r?.queued&&
     (!h?.game||Math.abs(angDiff(Math.atan2(P.x-caller.x,P.z-caller.z),CAM.yaw))>.601)&&
-    (w||CALM||!b&&solarPractice()&&!r?.arrows?.some(a=>!a.used)));
+    (w||CALM||seek||!b&&solarPractice()&&!r?.arrows?.some(a=>!a.used)));
  show('airNote',letter);
  if(letter){
     setText('airHand',reading[0]);

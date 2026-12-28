@@ -6201,6 +6201,16 @@ button.noonStamp small{color:#ffcd77}
 #hourPage .hourFields button[aria-pressed=true]:before{background:#ffdb76}
 #hourPage footer{display:flex;gap:.83em;margin-top:1.23em}
 #hourPage footer button{flex:1;padding:1em .44em;min-height:46px}
+#hourPage footer:has(#hourRoad){flex-wrap:wrap;gap:.61em}
+#hourPage #hourRoad{display:flex;align-items:center;justify-content:center;gap:.71em;flex:0 0 100%;min-height:45px;padding:.46em .8em;background:linear-gradient(114deg,#145461,#12374f);border:1px solid #89ecdc;color:#fff7d4;box-shadow:inset 0 -.2em #092835a3}
+#hourPage #hourRoad svg{width:2em;height:1.84em;fill:none;stroke:#ffedb3;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+#hourPage #hourRoad svg:last-child{width:1.34em;height:1.34em}
+#hourPage #hourRoad:hover,#hourPage #hourRoad:focus-visible{background:#156874;outline:2px solid #ffdc87}
+#hourPage:has(#hourAlbum:not([hidden])) #hourRoad{display:none}
+@media(max-height:425px) and (orientation:landscape){
+ #hourPage footer:has(#hourRoad){gap:.39em}
+ #hourPage #hourRoad{padding:.24em .36em;min-height:36px}
+}
 #hourPage #hourMain{box-shadow:inset 0 -3px #d49336}
 #hourPage #hourMain:hover{background:#ffe8b9}
 #hourPage #hourClose{border:1px solid #f5d38b95}
@@ -6513,6 +6523,13 @@ button.noonStamp small{color:#ffcd77}
 @media (max-width:662px) and (orientation:portrait){
  .touch.sunFlying:not(.highTask) #solarHint{left:50%;bottom:calc(clamp(144px,21.2vh,182px) + env(safe-area-inset-bottom));width:max-content;max-width:88vw}
  .touch.sunFlying:not(.highTask) #solarPrompt{min-height:2.72em;font-size:1.078em}
+ .touch.sunFlying:not(.highTask,.sunLesson) #solarHint{bottom:calc(208px + max(14px,env(safe-area-inset-bottom)))}
+ .touch.sunFlying:not(.highTask,.sunLesson):where(:has(#pSun:not([hidden]))) #hud #solarHint{bottom:calc(231px + max(14px,env(safe-area-inset-bottom)))}
+}
+@media (max-width:662px) and (max-height:776px) and (orientation:portrait){
+ .touch.sunFlying:not(.highTask,.sunLesson) #hud #solarHint{top:max(40.2%,calc(29% + 70px));bottom:auto;transform:translate(-50%,-12%)}
+ .touch.sunLesson:not(.highTask) #hud #solarHint{top:40%;bottom:auto;transform:translate(-50%,-12%)}
+ .touch.sunFlying:not(.highTask) #solarDraw{grid-row:2}
 }
 @media (max-width:690px) and (orientation:landscape){
  .touch.sunFlying:not(.highTask) #solarHint{left:42%;max-width:39vw}
