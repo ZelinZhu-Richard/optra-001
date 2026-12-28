@@ -490,6 +490,16 @@ function bladeTuft(){
     b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y); b.length++;
   }
   const byMail = (x, z, r) => MAIL.some(p => Math.abs(p.x + .7 - x) < r && Math.abs(p.z + .7 - z) < r);
+  // The side leaves collapse exactly to iPos at uTuft. If the
+  // entire bucket lies outside that distance it contributes no pixels.
+  // Use the actual eye for each pass, including the far side of a page.
+  function sideLeaves(renderer, scene, lens, geometry, material) {
+    const p = lens.matrixWorld.elements, { cx, cz, n } = this.userData;
+    const x = Math.max(0, Math.abs(p[12] - cx) - W * .5);
+    const z = Math.max(0, Math.abs(p[14] - cz) - W * .5);
+    const limit = tuftSide.value + .125; // keep a margin around float32 boundaries
+    geometry.instanceCount = material === mat && x * x + z * z > limit * limit ? 0 : n;
+  }
   const buckets = Array.from({ length: CH * CH }, (_, i) =>
     patch(null, i % CH >= 3 && i % CH <= 4 && (i / CH | 0) >= 3 && (i / CH | 0) <= 5));
   for (let i = 0; i < NC; i++) {
@@ -535,6 +545,7 @@ function bladeTuft(){
     h.attributes={...g.attributes,position:inner.attributes.position,normal:inner.attributes.normal};
     h.instanceCount=g.instanceCount;h.boundingSphere=g.boundingSphere;
     const near=new THREE.Mesh(h,mat);near.receiveShadow=true;near.userData=mesh.userData;
+    if (!b.isle) near.onBeforeRender = sideLeaves;
     scene.add(near);tufts.push(near);
   });
 })();
