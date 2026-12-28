@@ -5,10 +5,40 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {stats,column,num,q,spread} from './stats.mjs';
+import {progress} from './pairs.mjs';
 
 const dir=fileURLToPath(new URL('../out/perf/',import.meta.url));
 const names=process.argv.slice(2);
 if(!names.length)throw Error('Pass the name(s) of completed benchmark runs');
+// Name each long task by the stage it began in, so that a stall in one
+// build can be matched with its counterpart in the other.
+function stage(row,t){
+ const context=row.end+row.waitGraphics,warm=context+row.graphics,ready=row.ready;
+ for(const [at,name] of [[row.start,'parse'],[row.end,'startIsland'],[context,'wait'],[warm,'graphics'],
+    [warm+row.ink,'shaders'],[ready,'first draw'],[row.clicked??Infinity,'title'],
+    [row.clicked+row.clickSync,'click'],[row.clicked+row.play,'introduction']])if(t<at)return name;
+ return 'play';
+}
+function stalls(a,b){
+ const groups=[a,b].map(rows=>{
+    const by=new Map();
+    for(const [i,row] of rows.entries())for(const [t,ms] of row.tasks){
+       // A task reported at the boundary starts just before its own mark.
+       const name=stage(row,t+Math.min(ms/2,25));
+       if(!by.has(name))by.set(name,new Map());
+       const runs=by.get(name);runs.set(i,[...(runs.get(i)||[]),ms]);
+    }
+    return by;
+ });
+ for(const name of new Set(groups.flatMap(g=>[...g.keys()]))){
+    const line=groups.map((g,k)=>{
+       const runs=[...(g.get(name)?.values()||[])],n=[a,b][k].length;
+       return 'AB'[k]+' '+runs.length+'/'+n+' runs'+(runs.length?', '+runs.flat().length+' tasks, median longest '+num(q(runs.map(r=>Math.max(...r))))+' max '+num(Math.max(...runs.flat())):'');
+    });
+    const only=groups[1].has(name)&&!groups[0].has(name)&&a.length;
+    console.log('tasks >50 ms in '+name.padEnd(12),line.join('   '),only?'  NEW IN B':'');
+ }
+}
 function proof(a,b,kind){
  for(const row of a){
     const other=b.find(r=>r.view===row.view&&r.width===row.width&&r.touch===row.touch);
@@ -41,7 +71,14 @@ for(const name of names){
     if(r.status==='interrupted')console.log('Interrupted and repeated',r.observation.case,r.observation.error);
  }
  assert.equal(log.at(-1)?.status,'complete','Incomplete suite');
- const rows=log.filter(r=>r.kind);
+ const rows=progress(log);
+ const discarded=log.filter(r=>r.status==='discarded'),pairs=log.filter(r=>r.status==='pair');
+ if(pairs.length||discarded.length){
+    console.log('Valid pairs',pairs.length,'discarded for load',discarded.filter(r=>r.why==='load').length,
+       'restarted after an interruption',discarded.filter(r=>r.why==='interrupted').length,
+       'worst background in a valid pair',Math.max(0,...pairs.map(r=>r.background)),'cores');
+    for(const r of discarded)console.log('  discarded',r.pair.kind,r.pair.i,r.why,r.reason);
+ }
  let pos=0;
  for(const [i,spec] of plan.runsheet.entries()){
     const views=spec.kind==='shots'?3*(plan.sizes?.length||2):['hash','flight'].includes(spec.kind)?2:1;
@@ -60,7 +97,7 @@ for(const name of names){
  for(const kind of new Set(rows.map(r=>r.kind))){
     const select=k=>rows.filter(r=>r.kind===kind&&r.key===k);
     const a=select('A'),b=select('B'),both=[...a,...b];
-    console.log('\n'+kind,'A ×',a.length,'B ×',b.length,'  median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins');
+    console.log('\n'+kind,'A ×',a.length,'B ×',b.length,'  median [Q1–Q3]  decrease  paired savings [Q1–Q3]  95% CI  verdict  wins');
     if(kind==='shots'||kind==='hash'){proof(a,b,kind);continue;}
     if(kind==='flight'){
        for(const row of both){
@@ -109,6 +146,7 @@ for(const name of names){
        continue;
     }
     for(const k of ['cover','ready','init','startupTask','longest','play','clickSync','playGap.p95','playGap.max','playCPU.p95','playCPU.max','nav.received','start','graphics','ink','firstDraw'])stats(a,b,k);
+    if(both[0].tasks)stalls(a,b);
     if(both[0].stalls)for(const group of [a,b].filter(s=>s.length)){
        console.log(group[0].key,'play long tasks',group.flatMap(r=>r.stalls).length,'gaps >50 ms',group.flatMap(r=>r.hitches).length,
           'worst gap',num(Math.max(...column(group,'playGap.max'))));

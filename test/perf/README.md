@@ -32,7 +32,7 @@ The server binds only to loopback. Stop it with Ctrl+C. Its only output files go
 
 ## Comparing revisions
 
-`run NAME SUITE COUNT [B] [A]` compares the committed single file in A (default `43a771b`) against B (default `dist/index.html`). Give either as a Git revision, a path ending in `.html`, or `-` to omit that version. Use a comma-separated subset of the cases in `server.mjs` for shorter runs. Finish one run before starting the next. For instance, these are three separate experiments.
+`run NAME SUITE COUNT [B] [A]` compares the committed single file in A (default `43a771b`) against B (default `dist/index.html`). Give either as a Git revision, a path ending in `.html`, or `-` to omit that version. Use a comma-separated subset of the cases in `server.mjs` for shorter runs. Each timed pair waits for five quiet seconds: no other process at half a core, the rest of the machine below 1.5 cores together and below 2.5 cores in total. The Claude app, the window compositor and this server count as the test's own. Load is logged every second to `load.jsonl`. If anything heavy starts during a pair, both halves are thrown out and repeated on the strength of that log alone. The panel must also draw at a steady display rate just before and after each sample. The report counts discarded pairs and lists every valid range. Its 95% interval is a percentile bootstrap of the median paired difference (10,000 draws, fixed seed); a change counts only when zero is outside. `node --test test/perf/gate.mjs` checks these rules. Finish one run before starting the next. For instance, these are three separate experiments.
 
 ```sh
 node test/perf/server.mjs run grass load,hash 10 HEAD HEAD^

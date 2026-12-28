@@ -4,6 +4,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function post(url,data){
  const res=await fetch(url,{method:'POST',body:data instanceof Blob?data:JSON.stringify(data)});
  if(!res.ok)throw Error('Could not store '+url+' '+res.status);
+ return res;
 }
 function device(){
  const c=document.createElement('canvas');
@@ -28,6 +29,15 @@ function hasFrames(){
     });
     const timer=setTimeout(()=>{cancelAnimationFrame(frame);resolve(false);},750);
  });
+}
+// A covered panel can stay "visible" at one frame a second. Require a
+// steady display rate just before and just after each timing.
+async function cadence(){
+ const times=[];
+ for(let i=0;i<25;i++)times.push(await Promise.race([new Promise(requestAnimationFrame),sleep(400).then(()=>null)]));
+ if(times.includes(null))return 0;
+ const gaps=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b);
+ return gaps[21]>25?0:Math.round(1000/gaps[12]);
 }
 async function control(){
  const info=device(),label=el('status');
@@ -288,6 +298,19 @@ async function run(plan,info){
        if(cursor++<plan.completed)continue;
        if(document.hidden||!(await hasFrames())||document.hidden)return false;
        if((await (await fetch('/current')).text())!==plan.name)return true;
+       const timed=!['shots','hash','flight'].includes(job.kind);
+       let rate=null;
+       if(timed){
+          for(;;){
+             const gate=await (await fetch('/gate?set='+plan.name+'&case='+i)).json();
+             if(gate.go)break;
+             label.textContent='Waiting '+gate.waited+' s for a quiet machine · '+gate.reason;
+             await sleep(1000);
+             if(document.hidden||(await (await fetch('/current')).text())!==plan.name)return false;
+          }
+          rate=await cadence();
+          if(!rate){label.textContent='Waiting for a visible game';return false;}
+       }
        label.textContent='Measuring '+(extra.view||job.kind)+' · '+job.key+' · '+(i+1)+' of '+total;
        const row=await execute(job,i,plan,info,extra);
        if(row.error?.includes('Sample interrupted')){
@@ -295,8 +318,18 @@ async function run(plan,info){
           label.textContent='Waiting for a visible game';
           return false;
        }
-       await post(out,row);
+       row.finishedAt=new Date().toISOString();
+       if(timed){
+          row.rate=rate;row.rateAfter=await cadence();
+          if(!row.error&&!row.rateAfter){
+             await post(out,{status:'interrupted',observation:{...row,error:'Sample interrupted, panel stopped drawing'}});
+             label.textContent='Waiting for a visible game';
+             return false;
+          }
+       }
+       const {again}=await (await post(out,row)).json();
        if(row.error){label.textContent=row.error;return true;}
+       if(again){location.reload();return true;}
        await sleep(250);
     }
     p.value=(i+1)/total;

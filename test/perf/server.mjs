@@ -7,6 +7,8 @@ import {execFileSync} from 'node:child_process';
 import {gzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {instrument} from './instrument.mjs';
+import {watchLoad} from './load.mjs';
+import {special,progress} from './pairs.mjs';
 
 const out=path.join(root,'test/out/perf'),active=path.join(out,'active.json');
 const port=Number(process.env.PORT||8872),host='127.0.0.1:'+port,origin='http://'+host;
@@ -39,8 +41,7 @@ if(mode==='run'){
  if(!Object.keys(builds).length)throw Error('No versions selected');
  const runsheet=[];
  for(const kind of tests){
-    const special=['shots','hash','flight'].includes(kind);
-    for(let i=0;i<(special?1:runs);i++){
+    for(let i=0;i<(special(kind)?1:runs);i++){
        for(const key of Object.keys(builds)){
           runsheet.push({kind,key,i});
        }
@@ -81,6 +82,55 @@ if(mode==='run'){
     };
     run(0);
  }
+ // Timed pairs start in a quiet window. After every timing the load log
+ // decides whether the pair stands. A spoilt pair goes back to its first
+ // version, so neither half is ever matched with a run from another time.
+ let load=null,waiting=null;
+ const logOf=c=>path.join(folder(c.name),'measurements.jsonl');
+ const append=(c,row)=>fs.appendFileSync(logOf(c),JSON.stringify(row)+'\n');
+ const rowsOf=c=>fs.existsSync(logOf(c))?fs.readFileSync(logOf(c),'utf8').trim().split('\n').filter(Boolean).map(line=>JSON.parse(line)):[];
+ const pairOf=(c,{kind,i})=>progress(rowsOf(c)).filter(r=>r.kind===kind&&r.i===i);
+ function gate(c,job){
+    if(special(job.kind))return {go:true};
+    load??=watchLoad(row=>{
+       const now=config();
+       if(now)fs.appendFileSync(path.join(folder(now.name),'load.jsonl'),JSON.stringify(row)+'\n');
+    });
+    // The second half follows at once. Waiting here would separate a pair.
+    if(pairOf(c,job).length||load.quiet){
+       if(waiting)console.log('Quiet after',((Date.now()-waiting)/1000).toFixed(0)+' s');
+       waiting=null;
+       return {go:true};
+    }
+    waiting??=Date.now();
+    return {go:false,waited:Math.round((Date.now()-waiting)/1000),reason:load.reason};
+ }
+ async function record(c,d,row){
+    if(row.status==='interrupted'){
+       append(c,row);
+       const {kind,i}=row.observation;
+       if(special(kind))return true;
+       const n=pairOf(c,{kind,i}).length;
+       append(c,{status:'discarded',pair:{kind,i},rows:n,why:'interrupted',reason:row.observation.error});
+       return true;
+    }
+    append(c,row);
+    if(row.status==='complete'){load?.stop();load=null;}
+    if(!row.kind||row.error||special(row.kind)||!load)return false;
+    await load.next();
+    const pair=pairOf(c,row),from=Date.parse(pair[0].recordedAt);
+    const seen=load.during(from,Date.parse(row.finishedAt));
+    const bad=seen.find(s=>s.heavy);
+    if(!seen.length||seen[0].from>from||bad){
+       append(c,{status:'discarded',pair:{kind:row.kind,i:row.i},rows:pair.length,why:'load',
+          reason:bad?.heavy||'no load samples',at:bad&&new Date(bad.at).toISOString()});
+       console.log('Discarded pair',row.kind,row.i,bad?.heavy);
+       return true;
+    }
+    if(pair.length===Object.keys(c.builds).length)append(c,{status:'pair',pair:{kind:row.kind,i:row.i},
+       samples:seen.length,background:Math.max(...seen.map(s=>s.all))});
+    return false;
+ }
  const server=http.createServer(async (req,res)=>{
     const reply=(status,body='',type='text/plain')=>{
        res.writeHead(status,{'content-type':type+'; charset=utf-8','cache-control':'no-store'});
@@ -102,9 +152,14 @@ if(mode==='run'){
              const f=path.join(folder(c.name),'measurements.jsonl');
              const rows=fs.existsSync(f)?fs.readFileSync(f,'utf8').trim().split('\n').map(line=>JSON.parse(line)):[];
              c.device=rows.find(r=>r.status==='device')?.info;
-             c.completed=rows.filter(r=>r.kind&&!r.error).length;
+             c.completed=progress(rows).length;
              c.finished=rows.at(-1)?.error||(rows.at(-1)?.status==='complete'?'Completed '+c.name:'');
              return reply(200,JSON.stringify(c));
+          }
+          if(pathname==='/gate'){
+             const c=config(),job=c?.runsheet[Number(q.get('case'))];
+             if(!job||q.get('set')!==c.name)return reply(409);
+             return reply(200,JSON.stringify(gate(c,job)));
           }
           if(pathname==='/'&&q.has('case')){
              const c=config(),job=c?.runsheet[Number(q.get('case'))];
@@ -133,8 +188,9 @@ if(mode==='run'){
           fs.writeFileSync(path.join(d,image+'.png'),b);
        }else if(pathname==='/result'){
           const result=JSON.parse(b);
-          fs.appendFileSync(path.join(d,'measurements.jsonl'),JSON.stringify(result)+'\n');
+          const again=await record(c,d,result);
           console.log(c.name,result.case,result.key,result.kind,result.error||result.ready||result.status||'');
+          return reply(200,JSON.stringify({again}));
        }else return reply(404);
        reply(204);
     }catch(e){console.error(e);reply(500,'Error');}
