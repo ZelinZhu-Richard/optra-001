@@ -12,7 +12,7 @@ const highFragments=[
  ['The Last Belfry','Three notes and a pause. The sound of someone knocking.']
 ];
 const highWelcomeWords=[
- 'The sorting house','Wake the orchard','Turn the glass','Ring the hour'
+ 'The sorting house','Wake the orchard','Look through the glass','Ring the hour'
 ];
 let onHigh=()=>{};
 function highBook(v){
@@ -22,7 +22,8 @@ function highBook(v){
  const marks=letter?integer(v?.marks,7)&(seen>>1):0;
  const gold=integer(v?.gold,7)&marks;
  const orchard=marks&1?integer(v?.orchard,86400*120):0;
- return {seen,letter,marks,gold,orchard:orchard>=720?orchard:0};
+ const windowTime=marks&2?integer(v?.window,86400*120):0;
+ return {seen,letter,marks,gold,orchard:orchard>=720?orchard:0,window:windowTime>=620?windowTime:0};
 }
 const highLog=()=>journal.road?.high;
 const highMark=(k,log=highLog())=>!!(log?.marks&1<<(k-1));
@@ -98,8 +99,8 @@ function highTurn(w,h){
     h.reading=0;h.age=0;onHigh('paper',w);
     return;
  }
- if(w.i===1){
-    h.game=dawnGame();
+ if(w.i===1||w.i===2){
+    h.game=w.i===1?dawnGame():quayGame();
     solarCancel();
     onHigh('task',w,h.game);
  }
@@ -118,6 +119,7 @@ function highTask(h){
  }
  g.tick++;
  if(g.kind===1)dawnStep(h,g,w);
+ if(g.kind===2)quayStep(h,g,w);
 }
 function highMailStep(){
  if(!highOpen()||!solarGround()||P.fade>0){highClear();return;}

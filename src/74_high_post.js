@@ -69,6 +69,7 @@ function drawHighLand(a,target){
  const t=CALM?0:clock;
  const {lines,shine}=a,c=orielInk;
  drawDawn(a,sky,trip.high?.game);
+ drawQuay(a,sky,trip.high?.game);
  for(const {g,w,kite,bells} of sky.harbours){
     const q=highDock(w),d=distanceTo(q,lines.eye),f=target===w.target;
     const selected=trip.focus===w.id,glint=f?1.64:selected?1.21:1;

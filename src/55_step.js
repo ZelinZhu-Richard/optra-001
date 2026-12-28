@@ -21,7 +21,8 @@ function playerAndPostStep(){
   if(trip.high||highLand&&groupOn[highLand.group])highMailStep();
   if(trip.road||IN.sunbow||IN.sunTap)solarStep(STEP);
   if(trip.noon)hourRemember(trip.noon);
-  if(!onLibrary())stepPlayer(STEP);
+  if(inQuayGlass())quayWalk();
+  else if(!onLibrary())stepPlayer(STEP);
   if(trip.noon)noonStep(STEP);
   if(trip.road)solarPasses();
   if(caravan.duty)nightStep();

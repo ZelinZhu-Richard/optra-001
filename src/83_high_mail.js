@@ -36,11 +36,12 @@ function highCue(w,keys,r,b){
  if(fresh&&!fresh.blocked)return [jump,'Jump, then open the letter'];
  if(highRead())return [use,act==='Take'?'Take the letter':touchUI?'Keep reading':'Next'];
  if(act==='Read')return [use,log.letter?'Read it again':touchUI?'Oriel’s letter':'Read the letter'];
- if(act==='Begin'||act==='Again')return [use,act==='Again'?'Play again':highWelcomeWords[w.i]];
+ if(act==='Begin')return [use,highWelcomeWords[w.i]];
  if(act==='Return')return [use,'Follow the address'];
  const target=highTarget(solarOrigin(),IN.cam,IN.pitch),q=highNext(w);
  if(q&&q.target===target)return [bow,'Fly to '+q.title.replace(/^The /,'the ')];
  if(q)return [highGuideKey(),'Face '+q.title.replace(/^The /,'the ')];
+ if(act==='Again')return [use,'Play again'];
  if(horiz(P,w)>3.17)return [null,'Go to the centre seal'];
  return null;
 }
@@ -81,7 +82,7 @@ function highHud(near,win,keys,r,b){
  if(h?.game)return highTrialHud(h,r,keys);
  if(!$('highExit').hidden){
     show('highExit',false);
-    document.body.classList.remove('highTask');
+    document.body.classList.remove('highTask','inQuay');
  }
  return near&&!win&&highCue(w,keys,r,b);
 }
@@ -97,6 +98,8 @@ onHigh=(kind,w,g)=>{
     if(a)faceMarker(a);
     setText('solarVoice',highWelcomeWords[w.i]+'. '+(w.i===1?'Release in the gold arc.':''));
  }
+ if(kind==='guide')setText('solarVoice',quayState(g).hint);
+ if(kind==='aligned')setText('solarVoice','Aligned. Join the glass.');
  if(kind==='shade')setText('solarVoice','The peach was in shade.');
  if(kind==='picked')setText('solarVoice',g.hit+' of six peaches.');
  if(kind==='step')setText('solarVoice',w.title+'. '+w.hint+'.');
@@ -106,6 +109,9 @@ onHigh=(kind,w,g)=>{
     if(isAdventure())saveT=6.11;
  }
  if(!AC||muted||AC.state!=='running')return;
+ if(kind==='aligned')tone(846,1062,.213,.043,'sine',0,.51);
+ if(kind==='glass')sfx('ringKite',w.x,w.y,w.z,1.382);
+ if(kind==='slide')noise(.36,.084,'bandpass',672,2832,.47);
  if(kind==='shade')noise(.217,.076,'lowpass',1521,218,.145);
  if(kind==='picked')sfx('ringKite',w.x,w.y+5,w.z,.91+g.hit*.133);
  if(kind==='paper')noise(.273,.11,'bandpass',2398,744,.192);
@@ -123,7 +129,7 @@ function highTrialCue(h,r,keys){
     const fired=g.bolt&&g.bolt.tip<g.bolt.span;
     setText('solarName','Dawn Orchard');
     setText('solarTime',g.hit+' / 6 peaches');
-    if(g.delay)return [null,g.hit===6?'The first mark':g.bolt?.perfect?'White shot':'Peach caught'];
+    if(g.delay)return [null,g.hit===6?'The peach stone':g.bolt?.perfect?'White shot':'Peach caught'];
     if(fired)return [null,'In flight'];
     if(g.fault>0&&!r?.held)return [null,'In shade  ·  Try the gold arc'];
     const ready=!!r?.held;
@@ -135,18 +141,32 @@ function highTrialCue(h,r,keys){
     const draw=arc.lit||dawnOrbit(g,now+83).lit;
     return [bow,draw?'Draw now':'Shoot in the gold arc'];
  }
+ if(g.kind===2){
+    const state=quayState(g),help=!!g.help;
+    const key=touchUI?(state.ready?'Lock':'Hint'):keys[2];
+    const move=touchUI?'Move':padUI?'Left stick':'WASD';
+    const icon=g.glued?'Joined':state.ready?(state.exact?'Perfect fit':'Aligned'):'Walk to align';
+    setText('solarName',state.q.name);
+    setText('solarTime',g.plate+1+' / 3  ·  '+icon);
+    const text=state.ready?'Join the glass':help?state.hint:g.stamp>590?'Get a hint':'Match the gold and blue tips';
+    if(g.glued)return [null,g.plate===2?'The sail sets out':'Glass joined'];
+    return [state.ready||!help&&g.stamp>590?key:move,text];
+ }
  return null;
 }
 function highTrialHud(h,r,keys){
  const g=h.game;
  document.body.classList.toggle('highTask',!!g);
+ document.body.classList.toggle('inQuay',g?.kind===2);
  show('highExit',!!g);
  if(!g)return;
  setText('highExit',touchUI?'Leave':(padUI?'B':'Q')+'  ·  Leave');
  show('highMarks',false);show('solarStamps',false);
  solarButton.hidden=!touchUI||g.kind!==1;
  if(touchUI){
-    show('pGrab',false);show('pDrop',false);
+    const lens=g.kind===2;
+    show('pGrab',lens&&!g.glued);show('pDrop',false);
+    if(lens)setText('pGrab',quayState(g).ready?'Lock':'Hint');
  }
  return highTrialCue(h,r,keys);
 }

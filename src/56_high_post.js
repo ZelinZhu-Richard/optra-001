@@ -37,6 +37,7 @@ function highCopy(v,p,road){
  if(v.game){
     if(!log.letter||v.game.kind!==w.i)return {};
     if(w.i===1)h.game=dawnCopy(v.game);
+    if(w.i===2)h.game=quayCopy(v.game,p);
     if(!h.game)return {};
  }else if(solarInt(v.reading,0,highLetters.length+highFragments.length-1)){
     if(v.reading<highLetters.length){
@@ -71,4 +72,18 @@ function restoreHigh(s){
  Object.assign(P,{x:p.x,y:p.y,z:p.z,yaw:p.yaw,state:p.state,vx:p.vx,vy:p.vy,vz:p.vz},feet);
  STAT.breakLine=!!s.S.breakLine;STAT.trackT=s.S.trackT;
  trip.high=runtime;
+}
+
+function quayCopy(v,p){
+ const g=quayGame(),a=quayEye(p);
+ if(p.state!=='ground'||Math.abs(a.y)>.039||Math.abs(a.x)>7.62||a.z< -5.443||a.z>7.78)return null;
+ for(const [key,limit] of Object.entries({tick:86400*120,plate:2,glued:325,stamp:86400*120,help:369,hints:99999,bright:7})){
+    if(!solarInt(v[key],0,limit))return null;
+    g[key]=v[key];
+ }
+ const mask=(1<<(g.plate+!!g.glued))-1;
+ if(g.tick<g.plate*147||g.stamp>g.tick||g.bright&~mask||
+    g.glued&&(g.help||g.plate<2&&g.glued>147||quayGap(quayPlates[g.plate],a)>1.37))return null;
+ g.ready=v.ready===true;
+ return g;
 }

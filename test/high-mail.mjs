@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {boot} from './core.mjs';
 import {tryRoad} from './sun-road-route.mjs';
 import {toIsland} from './high-post-route.mjs';
-import {takeLetter,advance,use,getPeaches} from './high-mail-route.mjs';
+import {takeLetter,advance,use,getPeaches,standInGlass} from './high-mail-route.mjs';
 
 const w=boot('2027-07-16'),{P,trip,IN}=w;
 const steps=n=>advance(w,n);
@@ -105,4 +105,68 @@ test('corrupt or misplaced rounds disappear without disturbing the address or th
     assert.equal(copy.book.road.high.letter,true);
  }
  assert.ok(P.y>=w.highStops[1].y-.027);
+});
+
+test('each corner in every real glass plane coincides only from the chosen viewpoint',()=>{
+ for(const q of w.quayPlates){
+    const eye={x:q.x,y:0,z:q.z};
+    assert.ok(w.quayGap(q,eye)<1e-12);
+    for(const [x,y] of [...w.quayJoints,[1.041,.412]]){
+       for(const t of [w.quayFront,.606,.784,.989]){
+          const p=w.quayProject(eye,w.quayCut(q,x,y,t));
+          assert.ok(Math.hypot(p.x-x,p.y-y)<1e-12);
+       }
+    }
+    for(const d of [-1,1]){
+       assert.ok(w.quayGap(q,{...eye,x:eye.x+2*d})>q.range);
+       assert.ok(w.quayGap(q,{...eye,z:eye.z+3.13*d})>q.range);
+    }
+ }
+});
+test('use the real boots from an oblique arrival, join all three plates and recover at each lock',()=>{
+ takeLetter(w);
+ const {g,turns}=standInGlass(w,{save:true,stride:8,cam:-1.76});
+ assert.equal(g.hints,0);
+ assert.equal(g.bright,7);
+ assert.deepEqual(turns,[0,1,2]);
+ assert.equal(w.highLog().marks,2);
+ assert.equal(w.highLog().gold,2);
+ assert.equal(w.highLog().window,g.tick);
+ assert.equal(w.highNext()?.i,1);
+ assert.equal(w.highFeet(),w.quayDeck());
+ const r=record();
+ assert.equal(r.book.road.high.window,g.tick);
+ assert.equal(w.loadRecord(r),true);
+ assert.equal(w.highLog().marks,2);
+});
+test('a clue about movement does not solve a plate, and walking cannot run the lens off its deck',()=>{
+ takeLetter(w);toIsland(w,2);steps(120);use(w);
+ assert.ok(w.inQuayGlass());
+ use(w);
+ const g=trip.high.game;
+ assert.equal(g.hints,1);assert.equal(g.plate,0);
+ assert.equal(g.glued,0);assert.equal(g.bright,0);
+ for(const [x,y] of [[-1,0],[0,1],[1,0],[0,-1]]){
+    IN.x=x;IN.y=y;IN.sprint=true;steps(425);
+    assert.equal(w.highFeet(),w.quayDeck());
+    assert.ok(w.inQuayGlass());
+    assert.ok(w.quayEye().z> -5.44);
+ }
+ IN.x=IN.y=0;IN.sprint=false;steps(30);
+ IN.drop=1;steps(1);
+ assert.equal(w.highLog().marks,0);
+ assert.ok(!trip.high.game);
+});
+test('a bogus plate number or impossible join is discarded before any render or simulation',()=>{
+ takeLetter(w);toIsland(w,2);steps(99);use(w);
+ const s=record();assert.equal(s.flight.high.game.plate,0);
+ for(const bad of [{plate:3},{glued:144,ready:true},{bright:7},{stamp:Infinity},{plate:2,glued:368}]){
+    const v=structuredClone(s);
+    Object.assign(v.flight.high.game,bad);
+    const q=w.recordCopy(v);
+    assert.ok(q&&!q.flight.high);
+    assert.equal(w.loadRecord(v),true);steps(10);
+    assert.ok(!w.inQuayGlass());
+    assert.ok(w.highLog().letter);
+ }
 });

@@ -6554,3 +6554,10 @@ button.noonStamp small{color:#ffcd77}
 @media(max-width:495px){
  #hud #highExit{left:auto;right:4vw;top:calc(max(2.84vh,env(safe-area-inset-top)) + 3.97em);transform:none;min-height:40px}
 }
+
+.inQuay #hud :is(#pRun,#pJump,#strip,#vane){display:none!important}
+.inQuay #sunHud{background:radial-gradient(ellipse at 50% 50%,transparent 34%,#0921364d 65%,#10203aa3 86%,#091a34de)}
+.touch.inQuay #hud #pGrab{bottom:max(12vh,env(safe-area-inset-bottom));right:max(5.8vw,env(safe-area-inset-right));width:72px;height:72px}
+.inQuay #solarHint{bottom:max(4.4vh,26px)}
+.inQuay #solarTime{font-size:.93em}
+.touch.inQuay #solarHint{left:50%;max-width:min(58vw,518px)}

@@ -46,6 +46,8 @@ export function runMail(w,options={}){
  takeLetter(w,options);
  const g=getPeaches(w,options);
  assert.equal(g.shots,6);
+ const glass=standInGlass(w,{...options,stride:options.frames||4,save:!options.print});
+ assert.equal(glass.g.bright,7);
  return {peaches:g.white,ticks:g.tick};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
@@ -60,4 +62,40 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
     }catch(e){console.error(day);throw e;}
  }
  console.log({days:n,white,fast:fast/120,slow:slow/120});
+}
+
+export function standInGlass(w,opts={}){
+ const {trip,IN}=w;
+ if(w.highFeet()?.i!==2)toIsland(w,2,opts);
+ advance(w,101);
+ if(!trip.high.game)use(w);
+ let g=trip.high.game;
+ assert.ok(w.inQuayGlass());
+ const step=opts.stride||4;
+ const turns=[];
+ for(let guard=0;guard<3200&&w.inQuayGlass();guard+=step){
+    const r=w.quayState(g);
+    const x=Math.abs(r.dx),z=Math.abs(r.dz);
+    IN.cam=opts.cam??1.315;
+    IN.x=IN.y=0;
+    if(g.glued){
+       if(opts.save&&g.glued>42&&!turns.includes(g.plate)){
+          const s=w.unpackJourney(w.packJourney(w.snapshot()));
+          assert.ok(s.flight?.high?.game?.glued,'the window was not saved');
+          assert.equal(w.loadRecord(s),true);
+          assert.ok(w.inQuayGlass(),'the window was not restored');
+          g=w.trip.high.game;turns.push(g.plate);
+       }
+    }else if(r.exact&&Math.hypot(w.P.vx,w.P.vz)<.45)IN.grab=1;
+    else if(!r.exact){
+       if(x>z)IN.x=Math.sign(r.dx);
+       else IN.y=-Math.sign(r.dz);
+    }
+    advance(w,step);
+ }
+ IN.x=IN.y=0;
+ assert.equal(w.highMark(2),true,'window still broken '+JSON.stringify([g,w.quayEye()]));
+ assert.deepEqual(w.highRead(),w.highFragments[1]);
+ use(w);
+ return {g,turns};
 }
