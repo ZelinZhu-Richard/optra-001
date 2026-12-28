@@ -219,7 +219,7 @@ function chartLegend(){
           '<span>'+action+'</span><b>'+spotMeters(to.q)+' →</b></button>';
     }
  }
- if(solarPractice())rows+=returnRows(icon);
+ if(solarPractice())rows+=returnRows(icon)+sunCinemaRow(icon);
  rows+=solarLegend(icon,pinRow);
  if(pin)rows+=pinRow('mark',icon('×','#ad2719'),'Your pin',spotMeters(pin));
  if(places&&facingBook())rows+=facingRow(icon);

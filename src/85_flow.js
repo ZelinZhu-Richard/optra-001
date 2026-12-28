@@ -1,7 +1,7 @@
 /* The title, journey, film, trial and pause screens share one renderer.
    Only the play state advances the simulation or the race clock. */
 const show=(id,on)=>{$(id).hidden=!on;};
-const screens={noonEcho:'hourStudy',noon:'noonSheet',folio:'foBook',company:'company',ticket:'ticket',minute:'minute',yesterday:'yesterday',loop:'ribbonRide',under:'underprint',cinema:'filmRoom',squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
+const screens={sunshow:'sunShow',noonEcho:'hourStudy',noon:'noonSheet',folio:'foBook',company:'company',ticket:'ticket',minute:'minute',yesterday:'yesterday',loop:'ribbonRide',under:'underprint',cinema:'filmRoom',squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
 let pausedAt=0,filmT=0,filmStart=0,mapT=0,afterDark=0,filmMusic=false,recordMessage='';
 let photoOrigin='play',photoCam;
 const isFilm=()=>mode==='ignite'||mode==='festival'||mode==='delivery';
@@ -73,9 +73,10 @@ function refreshTitle(){
  setText('record',best?'Your best today  ·  '+fmtTime(best):'Set your first time for today.');
 }
 function goHome(){
+ if(solarPractice())leaveSunWeather();
  if(isAdventure()&&mode!=='title'&&mode!=='lastNote')saveRun();
  const flight=trip.kind==='wingbeat';
- if(solarPractice()&&location.hash==='#sunroad')try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+ if(solarPractice()&&['#sunroad','#sunfilm'].includes(location.hash))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  if(noonPractice()&&/^#(?:noon|reprise(?:-[1-6])?)$/.test(location.hash))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  if(flight&&['#wings','#wingrun'].includes(location.hash))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  saveDesk.leave();switchTo('title');if(AC)AC.resume();

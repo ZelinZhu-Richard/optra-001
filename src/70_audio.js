@@ -32,7 +32,9 @@ function sfx(n, x, y, z, k = 1) {
       tone(982,672,.117,.05,'triangle',.136);break;
     case 'ringKite':
       noise(.119,.083,'highpass',4164,1481);
-      tine(scaleFor()(6+k*2),.115,0,1.31);
+      // Bloom, parry and wing cues can carry fractional strength.
+      // Only whole steps address notes on the day's paper roll.
+      tine(scaleFor()(6+Math.round(k*2)),.115,0,1.31);
       tone(443,891,.245,.032,'sine',.05,1);break;
     case 'sail':
       noise(.29,.23,'bandpass',550,2050,.83);

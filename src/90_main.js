@@ -4,6 +4,7 @@ const KEY = { KeyW: 'f', ArrowUp: 'cu', KeyS: 'b', ArrowDown: 'cd', KeyA: 'l', A
 addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey)return;
   if(mode==='title'){frontKey(e);return;}
+  if(mode==='sunshow'){sunFilmKey(e);return;}
   if(noonKey(e))return;
   if(mode==='play'&&thought.active){
     e.preventDefault();
@@ -359,6 +360,7 @@ function frame(now) {
 haltStep=()=>mode!=='play';
 let inkT=0;
 function tickFrame(dt) {
+  if(mode==='sunshow'){sunFilmFrame(dt);return;}
   if(mode==='noonEcho'){hourStudyFrame(dt);return;}
   if(mode==='folio'){folioFrame(dt);return;}
   if(mode==='company'){crewFrame(dt);return;}

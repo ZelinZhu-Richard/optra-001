@@ -400,7 +400,7 @@ function solarPasses(){
     if(!b.target){
        r.order=0;r.ticks=Math.round(b.age/STEP);r.bright=r.feathers=r.finish=0;r.record=false;
     }
-    if(b.target===r.order){
+    if(b.target===r.order&&!borrowedArrows.has(b)){
        if(b.perfect)r.bright|=flag;
        if(b.beat)r.feathers|=flag;
        r.order++;

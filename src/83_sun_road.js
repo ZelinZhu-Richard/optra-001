@@ -6,6 +6,7 @@ function startRoad(link=false){
  if(!link)grabMouse();
 }
 function openRoadPrint(){
+ if(solarPractice())leaveSunWeather();
  turnPage();visitRoad();prepScene();switchTo('play');
  CAM.idle=1;CAM.pitch=IN.pitch=.177;CAM.yaw=IN.cam=P.yaw;
  moveCamera(1);draw(0);solarHud();

@@ -1,4 +1,4 @@
-/* All three films can be opened without a file or a network.
+/* The films can be opened without a file or a network.
    The private ticket on this programme is separate from the island. */
 const TICKET_KEY='deckle-second-ticket-v1';
 let studioLast=null;

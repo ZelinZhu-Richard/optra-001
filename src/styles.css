@@ -6781,3 +6781,74 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 #legend [data-return-stamp]:first-child b{color:#ffdc98}
 #legend [data-return-stamp]:is(:hover,:focus-visible){background:#0a675f;color:#fff4ce}
 #legend [data-return-stamp]:is(:hover,:focus-visible) b{color:#ffdf96}
+
+/* A screening on the Sun Road */
+#programme #sunBill{width:100%;display:flex;align-items:center;gap:15px;padding:12px 17px;margin-top:var(--gap);
+ background:linear-gradient(116deg,#194348,#1b2738 75%);text-align:left;border:1px solid #e8b76175;border-radius:4px}
+#sunBill>svg:first-child{width:30px;color:#ffce79}
+#sunBill>svg:last-child{width:16px;fill:currentColor}
+#sunBill strong{font:600 23px/1.18 var(--serif);color:#fff0c5}
+#sunBill small{display:block;color:#eee7ce;font-size:13px;line-height:1.4}
+#sunBill b{margin-left:auto;color:#ffe1a5;font-size:14px}
+#programme #sunBill:is(:hover,:focus-visible){background:#245355}
+#legend [data-play-sun]{min-height:44px;border:1px solid #bb7d42;padding:.47em .79em;background:#fae5bc;color:#75301e;margin-bottom:5px}
+#sunShow{position:absolute;inset:0;z-index:8;color:#fff5da;font:640 16px/1.3 var(--sans);
+ --edge:clamp(16px,3.46vw,66px);--icon:clamp(44px,6.36vh,56px);
+ background:linear-gradient(#0d1929bd,transparent min(26vh,175px),transparent 64%,#10142bc9);
+ display:flex;flex-direction:column;justify-content:space-between;pointer-events:auto}
+#sunShow header,#sunShow footer{display:flex;align-items:center;gap:clamp(7px,.81vw,16px);
+ padding-inline:max(var(--edge),env(safe-area-inset-left)) max(var(--edge),env(safe-area-inset-right))}
+#sunShow header{padding-top:max(3vh,env(safe-area-inset-top),10px);text-shadow:0 1px 7px #091329}
+#sunShow header div{flex:1}
+#sunSceneNo{display:block;font-size:clamp(10px,1vw,14px);letter-spacing:.17em;text-transform:uppercase;color:#ffe1a2}
+#sunShow h2{font:600 clamp(24px,min(3.62vw,6.8vh),54px)/1.09 var(--serif);margin:.1em 0 0;letter-spacing:-.014em}
+#sunShow button{display:inline-flex;align-items:center;justify-content:center;flex:none;
+ width:var(--icon);height:var(--icon);border:1px solid #ffffff78;border-radius:50%;background:#101e33bf;color:inherit;padding:0}
+#sunShow button:is(:hover,:focus-visible){background:#fbedc9;color:#183140}
+#sunShow button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#sunShow button svg{width:46%;height:46%}
+#sunHold svg{fill:currentColor}
+#sunPrev svg{transform:rotate(180deg)}
+#sunShow footer{padding-bottom:max(1.47vh,env(safe-area-inset-bottom),7px);flex-wrap:wrap}
+#sunCounter{font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #0a1e31;padding-left:.63em}
+#sunShow #sunJoin{margin-left:auto;width:auto;gap:.63em;padding:0 1.31em 0 1.12em;
+ font-size:clamp(14px,1.38vw,19px);font-weight:740;letter-spacing:-.008em;
+ border:0;border-radius:4px;background:#ffe2a3;color:#102943;box-shadow:0 2px 0 #ad6734,0 2px 12px #2317294d}
+#sunShow #sunJoin:is(:hover,:focus-visible){background:#fff3d2}
+#sunShow #sunJoin svg{width:1.4em;fill:#b14a2b}
+#sunJoin kbd{font:700 .82em var(--sans);padding:.12em .31em;border:1px solid #61391989;border-radius:3px}
+#sunCuts{display:flex;flex:1 0 100%;height:29px}
+#sunCuts button{flex:1;height:100%;border:0;border-radius:0;background:none;position:relative}
+#sunCuts button:before{content:"";position:absolute;inset:calc(50% - 2px) min(.24vw,3px);background:#fdf6e972}
+#sunCuts [aria-current=step]:before,#sunCuts .seen:before{background:#ffd990}
+#sunCuts [aria-current=step]:before{background:linear-gradient(90deg,#ffcd79 calc(100% * var(--frame,0)),#ffe8ac8a 0);inset-block:calc(50% - 4px)}
+#sunCuts button:is(:hover,:focus-visible):before{background:#fff;inset-block:calc(50% - 5px)}
+#sunCaptions{position:absolute;left:50%;transform:translateX(-50%);bottom:max(17%,calc(var(--icon) + 71px + env(safe-area-inset-bottom)));
+ width:max-content;max-width:84%;text-align:center;font:italic 600 clamp(19px,2.14vw,33px)/1.2 var(--serif);text-wrap:balance;
+ padding:.29em .75em .41em;background:#101c35d9;color:#fff4d8;border-radius:3px}
+#sunTurning{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+ font:italic 600 clamp(22px,2.44vw,42px) var(--serif);background:#111d30cd;animation:sunWait .24s both}
+@keyframes sunWait{0%,50%{opacity:0}100%{opacity:1}}
+.calm #sunTurning{animation:none}
+@media(max-width:572px),(max-height:436px){
+ #sunShow{--icon:43px;--edge:13px}
+ #sunShow header,#sunShow footer{gap:6px}
+ #sunShow h2{font-size:22px}
+ #sunShow #sunJoin{font-size:14px;padding:0 .91em;gap:.44em}
+ #sunCounter{display:none}
+ #sunCuts{height:24px}
+ #sunSceneNo{font-size:10px;letter-spacing:.12em}
+ #sunShow header{padding-top:max(9px,env(safe-area-inset-top))}
+ #sunShow footer{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+}
+@media(max-width:382px){#sunShow #sunJoin svg,#sunJoin kbd{display:none}#sunShow{--edge:9px}}
+@media(max-height:390px){
+ #sunCaptions{font-size:17px;bottom:max(25%,calc(82px + env(safe-area-inset-bottom)))}
+}
+
+#sunShow.holding #sunCaptions{font:620 clamp(14px,1.44vw,20px)/1.4 var(--sans);padding:.58em 1.06em .62em;max-width:min(84%,35em);background:#091e35e6}
+@media(max-height:395px){#sunShow.holding #sunCaptions{font-size:13px}}
+
+#sunNotice{position:absolute;left:50%;transform:translateX(-50%);top:max(19%,86px);text-align:center;
+ width:max-content;max-width:84%;font-size:clamp(13px,1.31vw,18px);background:#fff0c5;color:#16394e;padding:.66em 1.17em;border-radius:4px}
+@media(max-width:413px){#sunShow h2{font-size:20px}#sunSceneNo{letter-spacing:.058em}}

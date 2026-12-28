@@ -96,6 +96,7 @@ function readTurnMedia(bytes){
  return run;
 }
 function readPressTape(bytes){
+ if(bytes[0]===68&&bytes[1]===83)return {sun:readSunEnvelope(bytes)};
  if(bytes[0]===68&&bytes[1]===78)return {noon:noonPrintRead(bytes)};
  if(bytes[0]===68&&bytes[1]===87)return {wing:wingPrintRead(bytes)};
  if(bytes[0]===68&&bytes[1]===73)return {after:crewAfterRead(bytes)};

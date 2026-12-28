@@ -85,7 +85,7 @@
         <button class="secondary" id="noonDoor" title="Rehearse the Flyleaf Beach encounter. Your adventure stays safe."><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="15" cy="15" r="9.7"/><path d="M15 1v7m0 14v7M1 15h7m14 0h7M4.8 4.8l4 4m12.4 12.4 4 4m0-20.4-4 4M8.8 21.2l-4 4"/><path d="m15 8-4 7 4 7 4-7Z" fill="currentColor" stroke="none"/></svg>The Lion at Noon<small>Duel</small></button>
         <button class="secondary" id="sunRoadDoor" title="Try Oriel’s bow on the Sun Road. Your adventure stays safe."><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4Q16 7 16 16T28 28L4 4Zm1 23L27 5M17 7l10-2-2 10"/><path d="M5 20v7h7"/></svg>Sun Road</button>
         <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
-        <button class="secondary" id="matinee" title="The Lantern Line, The Minute Mail and The Threadstorm"><svg><use href="#iCinema"/></svg>Film studio</button>
+        <button class="secondary" id="matinee" title="The Lantern Line, The Sun Road, The Minute Mail and The Threadstorm"><svg><use href="#iCinema"/></svg>Film studio</button>
         <button class="secondary" id="openCards" title="Play, rewind and take over short flights"><svg><use href="#iCard"/></svg>Postcards</button>
         <button class="secondary" id="frontBack"><svg><use href="#iArrow"/></svg>Back</button>
       </nav>
@@ -156,6 +156,10 @@
       <button id="ticketPractice">Try the first parry</button>
     </div>
   </article>
+  <button id="sunBill"><svg><use href="#iPlane"/></svg>
+    <span><strong>The Sun Road</strong><small>Take over any of 18 scenes</small></span>
+    <b>1:03</b><svg><use href="#iPlay"/></svg>
+  </button>
   <button id="studioLatest" hidden><svg><use href="#iBacktime"/></svg><span>Open your last take</span><b></b><svg><use href="#iNext"/></svg></button>
   <div id="doubleBill">
     <button id="studioMail">
@@ -448,6 +452,25 @@
   <button hidden id="importOld" class="alt">Resume original Deckle save</button>
   <button id="goInfo" class="go">Set out</button>
 </dialog>
+<section id="sunShow" hidden aria-label="The Sun Road, a playable film">
+  <header>
+    <div><small id="sunSceneNo"></small><h2 id="sunSceneName" aria-live="polite"></h2></div>
+    <button id="sunStill" title="Save a playable PNG" aria-label="Save a playable PNG" aria-keyshortcuts="P"><svg><use href="#iCamera"/></svg></button>
+    <button id="sunAudio" aria-label="Enable sound"><svg><use href="#iSound"/></svg></button>
+    <button id="sunLeave" aria-label="Leave the film" aria-keyshortcuts="Escape"><svg><use href="#iX"/></svg></button>
+  </header>
+  <div id="sunCaptions" aria-live="polite" hidden></div>
+  <footer>
+    <button id="sunPrev" aria-label="Previous scene" aria-keyshortcuts="ArrowLeft"><svg><use href="#iNext"/></svg></button>
+    <button id="sunHold" aria-label="Pause" aria-keyshortcuts="Space"><svg><use href="#iHold"/></svg></button>
+    <button id="sunNext" aria-label="Next scene" aria-keyshortcuts="ArrowRight"><svg><use href="#iNext"/></svg></button>
+    <time id="sunCounter" aria-label="Elapsed time"></time>
+    <button id="sunJoin" aria-keyshortcuts="E"><svg><use href="#iPlane"/></svg><span>Play this scene</span><kbd>E</kbd></button>
+    <div id="sunCuts" role="group" aria-label="Scenes"></div>
+  </footer>
+  <small id="sunNotice" role="status" hidden></small>
+  <div id="sunTurning" role="status" hidden>Turning the page…</div>
+</section>
 <div id="hud" hidden>
   <div id="stick" hidden><i><b></b></i></div>
   <section id="sunHud" aria-label="The Sun Road" hidden>
