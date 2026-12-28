@@ -11,6 +11,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | I want to… | Start here |
 | --- | --- |
 | Find the original flying game | [Beat the wings](#beat-the-wings) · Solo Tuck, the heron and Upstroke |
+| Challenge the lion | [The Lion at Noon](#the-lion-at-noon) · Win Sunstep on Flyleaf Beach and pass a friend your duel time |
 | Race a flight | [Wing to Wing](#wing-to-wing) · Free three swifts, land on the heron and send a playable postcard |
 | Play the final strike | [Second Sky](#second-sky) · Enter a recorded duel on the moving crane |
 | Watch your own fight | [Countershot](#countershot) · Cut a film, drag to orbit and take over at any instant. |
@@ -64,6 +65,31 @@ Start **Adventure** for Tuck’s original route across Mount Quire. Continue res
 * **Keep the letter.** Open **M → Map → Pale Finch** on steady ground, even at Flyleaf Beach. Find three seals in [The Unsent](#the-unsent) and catch the three flocks in [The Reply](#the-reply). The letter and the little swift belong to this journey.
 * **Fly the letter itself.** Light the summit lamp and sail to the Rookery. Free the seven kites to learn Upstroke. In a glide press **E**, **Y** on the pad or **Beat** on touch. Land before spending the next stroke.
 * **Practise the timing.** Choose **More → Postcards → A brush of wings**. Rewind, take the controls and beat at the edge of the flock.
+
+## The Lion at Noon
+
+A child sent a letter to the noon bell. Her father’s ship was late. Now a lion stands on the water, holding the sun still.
+
+**Find Oriel in your own adventure.** Walk east of the red flags on Flyleaf Beach and follow the little suns. You can also open **M → Duels → The Lion at Noon** for a bearing. Approach the brass dial with empty hands and press **E**. Tuck can do this from the first beach, before picking up a single letter. You can leave, save midway or come back with all your travel gifts.
+
+Choose **More → The Lion at Noon** or open `#noon` for a rehearsal that leaves the adventure alone. Story gives you ten hearts and one back between acts. Duellist gives you six. Tempest gives you four and asks for closer timing.
+
+| Move | Keyboard or mouse | Controller | Touch |
+| --- | --- | --- | --- |
+| Circle the lion | WASD | Left stick | Stick |
+| Loose an arrow | Hold J or left click, release on white | X | Bow |
+| Slip through a strike | K or right click | B | Slip |
+| Fire Sunfall | R | LB | Rain |
+| Jump, then glide | Space twice | A twice | Jump, Glide |
+| Beat the open letter | E | Y | Beat |
+| Fold the letter | Q | RB | Fold |
+| Use Sunstep after a win | Z on dry ground | RT + B | Sunstep |
+
+Your bow follows the clasp in Oriel’s mane. Watch the shapes on the ground. A last-moment slip sends a strike back. Fill the sun with hits and returns, then launch nine arrows and ride the updraft. Airborne shots hit harder. If you haven’t been to the Rookery yet, you can still borrow its wingbeat inside the duel.
+
+**Win on the island** to keep Sunstep. Jump as the dash turns white to vault over the grass. Press jump again to open your letter. Your Rookery Upstroke, Bellstep and aerial roll still work.
+
+**Race a friend.** Win and choose **Save challenge**. Drop the original PNG or a playable Lion at Noon film onto the title. On a phone, tap the folder and choose **Open a playable PNG or MP4**. Follow the blue diamond on Oriel’s health bar. The clock counts combat alone. Open **Stamps** for the five goals and split times. A challenge contains the difficulty, stamps and hit times. It carries no saved journey.
 
 ## Wing to Wing
 

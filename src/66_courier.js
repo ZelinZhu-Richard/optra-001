@@ -297,11 +297,13 @@ function poseTuck(dt, t) {
   }else if(fanInHand()){
     vermFanPose(w,trip.firefly);w.hy=0;rate=35;
   }
+  if(trip.noon){noonBowPose(w,trip.noon);rate=22;}
+  else if(trip.sun&&trip.sun.tick<105&&knowsSun()){sunTuck(w,trip.sun);rate=27;}
   if (P.match > 0) { w.aRx = 1.35; w.aRz = -.05; w.eR = .35; }
   if (P.burning > 0) { w.aLz = -1.6 + S(t * 24) * .6; w.aRz = 1.6 - S(t * 24) * .6; }
   if (P.stun > 0) { w.tx = -1.1; w.hx = -.6; w.lLx = w.lRx = 1.4; w.kL = w.kR = -2; w.by = -.42; rate = 26; }
   for (const k of jointKeys) A[k] = damp(A[k], w[k], rate, dt);
-  const J = TK.j; J.torso.rotation.set(A.tx, A.ty, A.tz); J.head.rotation.set(A.hx, A.hy - A.ty, 0); for (const [n, s] of [['L', 1], ['R', 1]]) { J['a' + n].rotation.set(A['a' + n + 'x'], 0, A['a' + n + 'z']); J['e' + n].rotation.x = A['e' + n]; J['l' + n].rotation.set(A['l' + n + 'x'], 0, A['l' + n + 'z']); J['k' + n].rotation.x = A['k' + n]; }
+  const J = TK.j; J.torso.rotation.set(A.tx, A.ty, A.tz); J.head.rotation.set(A.hx, A.hy - A.ty, 0); for (const [n, s] of [['L', 1], ['R', 1]]) { J['a' + n].rotation.set(A['a' + n + 'x'], 0, A['a' + n + 'z']); J['e' + n].rotation.set(A['e' + n], 0, 0); J['l' + n].rotation.set(A['l' + n + 'x'], 0, A['l' + n + 'z']); J['k' + n].rotation.x = A['k' + n]; }
   /* crumpling on a hard landing, and springing back */
   if (P.squash) { POSE.sq = 1; P.squash = 0; } POSE.sq = P.stun > .3 ? damp(POSE.sq, .8, 8, dt) : damp(POSE.sq, 0, 7, dt); const q = POSE.sq; TK.body.scale.set(1 + q * .4, 1 - q * .5, 1 + q * .4);
   TK.body.rotation.set(A.bx, 0, A.bz); TK.body.position.y = .76 + A.by - q * .2; TK.root.position.set(P.x, P.y - (st === 'ground' ? .02 : 0), P.z); TK.root.rotation.set(0,P.yaw,0,'XYZ'); const u = tuckMat.userData.u.uFx.value; u.y = damp(u.y, P.wet, 6, dt); u.z = P.burning > 0 ? .35 : 0; u.x = P.burning > 0 ? .13 : damp(u.x, 0, 1, dt);

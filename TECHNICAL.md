@@ -8,6 +8,18 @@ A still from the engine holds the place of the live scene during startup. The fi
 * [Surface sizing](src/88_quality.js) compares physical pixels, scale and logical size before changing the drawing buffer. Updating all three together avoids clearing and reallocating an intermediate surface on each resize.
 * [Portraits](src/74_company_portraits.js) use the same rigs as the battles. The renderer lays out four views in a single strip and reads it back once. The packer reverses the row order for each individual print. [The finished strip](src/art/crew.webp) ships inside the CSS. Opening the party uses a crop of the strip without pausing for a graphics readback.
 
+## The Lion at Noon
+
+The tidal clock lives at (51, 176) on the first island. [The encounter](src/53_noon.js) advances at 120 Hz in the ordinary player step. A curved flight under wind uses the same vertical air, stamina and Upstroke outside and inside the fight. The dial lends Tuck one stroke per landing if the Rookery is still silent. The loan ends on the beach. [Sunstep](src/52_sunstep.js) follows the slope tangent and uses the existing body and ledge solver. Its stronger vault has a 19-tick window.
+
+**Where to slip.** [Six attacks](src/53_noon_pattern.js) produce disks, rings and finite moving bars. Rendering, prediction and contact test the same shapes. Each strike can be spent once. The parry tests both the moving runner and the point where the dash began. [The bow](src/53_noon_shot.js) brackets the first crossing between its expanding flight sphere and a moving target. The target keeps a slower clock during a return. The vane steers under bounded acceleration. A swept closest-approach test in the target frame lets an arrow hit between ticks.
+
+**Above the water.** The lion, brass hands and mask share an [articulated skin](src/74_noon_rig.js). The player’s wrists meet a separate bent bow. The [water pass](src/60_hour_water.js) reuses the animated lion for a low-resolution reflection. [The lens](src/74_noon_camera.js) solves for the player’s feet and the crown in angular space and [the cuts](src/74_noon_cuts.js) follow the bottle, joints, boat and cub. [The score](src/71_noon_audio.js) uses island beats, the attack clock and a separate timing cue.
+
+**A race in less than 1.3 KB.** [One timestamp per point of damage](src/58_noon_print.js) makes a white arrow and five small hits comparable. The 144, 234 and 306 points are natural limits for Story, Duellist and Tempest. One clock advances only during live combat. A binary search locates a rival on the same ribbon, even across a skipped scene. A checksum detects accidental changes. This is a local challenge, with no online authority. Incoming media cannot award a best or unlock Sunstep.
+
+**Saving.** [The optional duel record](src/56_noon_record.js) contains the actual moving targets, projectiles, attack masks, timers and the courier’s feet. Damaged pacing data costs just the challenge print. An unreadable duel leaves the rest of the island available. A rehearsal carries its own trip kind and never becomes an adventure save.
+
 ## Wing to Wing
 
 [The moving wake](src/54_wing_relay.js) carries the glider with the heron’s position and yaw. The sheet normals still follow pitch, roll and individual crease movement. The flight uses the existing letter drag, diving and Rookery lift equations at 120 Hz. Steering assistance supplies a direction, while the player still has to time the rescue beats. The check accepts contact on either side of the input tick. A delivery requires contact with the breast sheet using the same solver as walking. The victory shot follows the exact point where the courier landed.

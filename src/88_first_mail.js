@@ -10,6 +10,7 @@ function openingAddress(id,race=false){
   case 'turnDoor': return 'The Endless Letter';
   case 'matinee': return 'Film studio';
   case 'wingsDoor': return 'Beat the wings';
+  case 'noonDoor': return 'The Lion at Noon';
   case 'openCards': return 'Postcards';
   case 'titleFiles': return 'Saved journeys';
   case 'importOld': return 'Your journey';

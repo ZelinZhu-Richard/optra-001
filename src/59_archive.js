@@ -82,12 +82,17 @@ function recordCopy(s){
      positions:c.positions.map(q=>({id:q.id,x:q.x,z:q.z})),burnt:c.burnt,
      summary:c.summary,forecast:{wind:c.forecast.wind,rain:c.forecast.rain},time:c.time};
  }
+ if(s.v===2&&s.book?.noon){
+    const ledger=readNoonBook(s.book.noon);
+    if(ledger.wins)book.noon=ledger;
+ }
+ const noon=s.v===2&&s.noon&&P.free&&speedOK?copyNoon(s.noon,P):{};
  const mark=s.pin&&inkMark(s.pin.x,s.pin.z,!!a.done);
  const hedge=Array.isArray(s.hedge)?s.hedge.slice(0,32).filter(q=>Array.isArray(q)&&Number.isInteger(q[0])&&Number.isFinite(q[1])).map(q=>[q[0],q[1]]):[];
  const couriers=s.couriers?.edition===1&&typeof crewReadRecord==='function'?{couriers:crewReadRecord(s.couriers)}:{};
- return {v:s.v,day:s.day||DAY.key,clock:s.clock,S,P,book,...couriers,line:readLineTrip(s.line),walkers:readWalkers(s.walkers),heron:readHeronRecord(s.heron,a.done),
+ return {v:s.v,day:s.day||DAY.key,clock:s.clock,S,P,book,...couriers,...noon,line:readLineTrip(s.line),walkers:readWalkers(s.walkers),heron:readHeronRecord(s.heron,a.done),
     flight:{classRun:speedOK?readFirstClass(s.flight?.classRun,P,book.firstClass):null,
-       fan:readFirefly(s.flight?.fan,book.line),kitSpent:s.flight?.kitSpent===true,vault:s.flight?.vault===true,swoop:speedOK&&P.state==='glide'?readSwoop(s.flight?.swoop,book.swoops):null,chord:book.deep?.q.clear&&speedOK?readChord(s.flight?.chord):null,barrel:book.ray&&speedOK?readBarrel(s.flight?.barrel):null,silk:speedOK?silkRecord(s.flight?.silk):null,airHull:!!a.done&&s.flight?.airHull===true,returnSail:!!a.done&&s.flight?.returnSail===true,spent:usableNumber(s.flight?.spent,0,2),left:usableNumber(s.flight?.left,0,windSpan),
+       ...(book.noon&&speedOK&&s.flight?.sun?sunCopy(s.flight.sun,P):{}),fan:readFirefly(s.flight?.fan,book.line),kitSpent:s.flight?.kitSpent===true,vault:s.flight?.vault===true,swoop:speedOK&&P.state==='glide'?readSwoop(s.flight?.swoop,book.swoops):null,chord:book.deep?.q.clear&&speedOK?readChord(s.flight?.chord):null,barrel:book.ray&&speedOK?readBarrel(s.flight?.barrel):null,silk:speedOK?silkRecord(s.flight?.silk):null,airHull:!!a.done&&s.flight?.airHull===true,returnSail:!!a.done&&s.flight?.returnSail===true,spent:usableNumber(s.flight?.spent,0,2),left:usableNumber(s.flight?.left,0,windSpan),
        beat:usableNumber(s.flight?.beat,0,beatSpan),beaten:s.flight?.beaten===true,
        rise:usableNumber(s.flight?.rise,0,mirrorLift),mirrorWait:usableNumber(s.flight?.mirrorWait,0,mirrorRest),skimming:s.flight?.skimming===true,
        surge:usableNumber(s.flight?.surge,0,2.29),crest:s.flight?.crest===true,

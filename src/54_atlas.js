@@ -89,8 +89,8 @@ const crossingPoints=[
 const silkPoints=silkRuns.map(({start:[x,z],ink,name},r)=>({
  ...atLand(x,z),id:'silk'+r,type:'silk',run:r,ink,icon:'◆',title:name+' run'
 }));
-const atlasPlaces=[...crossingPoints,...watchPoints,stormBell,diveBell,passengerBell,partyPost,lineStation,yesterdayPoint,...wildDens,...refillPoints,...balloonPoints,...silkPoints];
-const placeById=id=>atlasPlaces.find(q=>q.id===id&&(!['court','silk','storm','basin','clock','den','line','ferry','party'].includes(q.type)||isAdventure()));
+const atlasPlaces=[...crossingPoints,...watchPoints,stormBell,diveBell,passengerBell,partyPost,lineStation,yesterdayPoint,...wildDens,...refillPoints,...balloonPoints,...silkPoints,noonDial];
+const placeById=id=>atlasPlaces.find(q=>q.id===id&&(!['court','silk','storm','basin','clock','den','line','ferry','party','sundial'].includes(q.type)||isAdventure()));
 const nearBy=(list,p=P)=>list.reduce((a,b)=>distanceTo(p,a)<distanceTo(p,b)?a:b);
 function editMark(q){
  const pin=q&&inkMark(q.x,q.z);if(!pin)return false;

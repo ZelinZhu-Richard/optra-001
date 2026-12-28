@@ -110,7 +110,7 @@ function drawGifts(t){
  const live=(mode==='play'||mode==='photo')&&canUseGifts();
  const ashore=live||mode==='company'&&!!islandCompany;
  drawPassengerFerry(t,ashore);drawCarbonSignal(t,ashore);
- drawGuardianPosts(t,live);drawBellstep(live);
+ drawGuardianPosts(t,live);drawBellstep(live);sunTrail();
  const {blade,slash,gustGroup,dart,wind}=featherGear;
  const cut=live&&trip.cut;
  blade.root.visible=!!cut;

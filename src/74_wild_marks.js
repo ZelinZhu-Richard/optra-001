@@ -1,8 +1,8 @@
 /* Danger is drawn where the ink will land. Drape the print over small
    creases every half metre, then add a moving inner stroke for timing.
    Ribbons, ink shards, and the blade wake share one streaming mesh. */
-function foxPrint(){
- const count=24576,geo=new THREE.BufferGeometry();
+function foxPrint(floor=groundAt,count=24576){
+ const geo=new THREE.BufferGeometry();
  const pos=new THREE.BufferAttribute(new Float32Array(count*3),3).setUsage(THREE.DynamicDrawUsage);
  const colors=new THREE.BufferAttribute(new Float32Array(count*4),4).setUsage(THREE.DynamicDrawUsage);
  geo.setAttribute('position',pos);geo.setAttribute('color',colors);
@@ -22,7 +22,7 @@ function foxPrint(){
  function quad(a,b,c,d,ink,alpha){
     tri(a,b,c,ink,alpha);tri(a,c,d,ink,alpha);
  }
- const raised=(x,z,up)=>wildPoint(x,groundAt(x,z)+up,z);
+ const raised=(x,z,up)=>wildPoint(x,floor(x,z)+up,z);
  function disk(o,r,width,ink,alpha,up=.095,t=1,dash=0,lip=0){
     if(r<=.006||alpha<=0)return;
     const n=clamp(Math.ceil(r*8),28,144);
@@ -65,7 +65,7 @@ function foxPrint(){
     };
     quad(v(0,1),v(.451,0),v(0,-1),v(-.451,0),ink,alpha);
  }
- return {mesh,tri,quad,line,spark,disk,lane,clear(){
+ return {mesh,tri,quad,line,spark,disk,lane,used:()=>k,clear(){
     mesh.visible=false;k=0;
  },finish(){
     if(!k)return;

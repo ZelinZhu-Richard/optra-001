@@ -64,7 +64,8 @@ function stepPlayer(dt) {
   if(caravan.duty?.phase==='rescue')return;
   if(caravan.duty?.phase==='finish'){prepareLine(dt);P.vx=P.vy=P.vz=P.speed=0;logStep(dt,P.x,P.y,P.z);return;}
   if(IN.grab&&atLineStop()&&callLine())return;
-  silkHands(dt);useGifts(dt);rookBeat(dt);mirrorStep(dt);barrelHands();bellHands();
+  if(trip.noon)noonPress(trip.noon,dt);
+  silkHands(dt);useGifts(dt);rookBeat(dt);mirrorStep(dt);if(trip.sun||IN.roll)sunHands();barrelHands();bellHands();
   if(takeHelm(dt))return;
   if(caravan.rider||caravan.awake||P.y>30.9||caravan.grace>0)prepareLine(dt);
   if (P.fade > 0) { const was = P.fade; P.fade -= dt; if (was > .75 && P.fade <= .75) { const s = P.safe[0] || [0, groundAt(0, 187), 187]; P.good = P.good2 = null; STAT.breakLine=true; Object.assign(P, { x: s[0], y: s[1] + .05, z: s[2], vx: 0, vy: 0, vz: 0, burning: 0, heat: 0, scorch: 0, stam: P.max * .6, tired: false, stun: 0, on: null, match: 0 }); if (P.fadeWhy !== 'sea') P.wet = 0; setState('ground'); STAT.falls++; } IN.jump = IN.drop = IN.grab = IN.use = 0; if (P.fade > .75) { P.vx *= .97; P.vz *= .97; } else return; }
@@ -92,7 +93,8 @@ function stepPlayer(dt) {
       const up = -(wx * P.nx + wz * P.nz) / Math.max(.5, P.ny); if (up > 0) sp *= 1 - .38 * Math.min(1, up);
       P.vx = damp(P.vx, wx * sp, wl > .1 ? 11 : 14, dt); P.vz = damp(P.vz, wz * sp, wl > .1 ? 11 : 14, dt); P.vy = -(P.vx * P.nx + P.vz * P.nz) / Math.max(.5, P.ny) - .6; if (wl < .05 && Math.hypot(P.vx, P.vz) < .06) P.vx = P.vy = P.vz = 0; // stand still on a slope
       if (!run && P.rest > .3) { P.stam = Math.min(P.max, P.stam + (P.tired ? 24 : 34) * dt); if (P.tired && P.stam > P.max * .42) P.tired = false; }
-      if (P.jbuf > 0 && (P.coy > 0 || P.airT > 0)) { P.vy = bellSpring(); if(paperBird.launch)inheritStroke(); P.jbuf = 0; P.coy = 0; P.nx = P.nz = 0; P.ny = 1; setState('air'); P.airT = 0; P.jumped = 1; sfx('jump'); }
+      if(trip.sun)sunDrive(dt);
+      if (P.jbuf > 0 && (P.coy > 0 || P.airT > 0)) { P.vy = trip.sun?sunLaunch(bellSpring()):bellSpring(); if(paperBird.launch)inheritStroke(); P.jbuf = 0; P.coy = 0; P.nx = P.nz = 0; P.ny = 1; setState('air'); P.airT = 0; P.jumped = 1; sfx('jump'); }
       break;
     }
     case 'air': {
@@ -112,6 +114,7 @@ function stepPlayer(dt) {
       if(trip.trial<0&&currents[0].heat>0&&horiz(P,GRATE)<6.5&&P.y<GRATE.y+33)trip.thermal=3.6;
       if(trip.thermal>0)liftAtFlyleaf(P,A,trip.thermal);
       windForce(dt,A);catchReflection(A);beatLift(A);
+      if(trip.noon)noonVortex(A,wl);
       if(inChoir())choirLift(dt,A,wl);
       swoopHands(dt,A);
       const flare=rideEmbers(dt,A,wl);
@@ -138,6 +141,7 @@ function stepPlayer(dt) {
   }
   if (inFalls(P.x, P.y + .8, P.z)) { P.vy -= 26 * dt; P.vx += 5 * dt; P.wet = 1; if (P.state === 'climb') { P.cool = .5; setState('air'); } }
 
+  if(trip.noon?.dash)noonDrive(trip.noon.dash,dt);
   /* move, then make sure of the ground */
   if (P.state !== 'climb') { P.x += P.vx * dt; P.y += P.vy * dt; P.z += P.vz * dt; if (P.on && !P.on.gone) { P.x += P.on.vx * dt; P.z += P.on.vz * dt; } FEET.box = null; if(P.z>181&&P.z<185)passHaltPost(); bodyPush(); touchThings(dt); if (P.on) bodyPushSoft(); }
   if(caravan.awake)lineSupport(dt);
@@ -151,6 +155,7 @@ function stepPlayer(dt) {
 
   if (wl > .15 && P.state !== 'climb') { const want = Math.atan2(-wx, -wz); P.yaw += angDiff(want, P.yaw) * (1 - Math.exp(-dt * (P.state === 'glide' ? 3.2 : 13))); }
   else if (P.match > 0 && P.state === 'ground' && P.speed < .5) P.yaw += angDiff(IN.cam, P.yaw) * (1 - Math.exp(-dt * 7)); // hold the flame out where you are looking
+  if(trip.noon)noonFacing(trip.noon,dt);
   P.speed = Math.hypot(P.vx, P.vz); bodyWeather(dt, depth, wLev); carryStep(); if(onSilkLine())checkSilk();
   if(trip.swoop?.fall)aimSwoop(P.air);
   logStep(dt, x0, y0, z0);

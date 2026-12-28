@@ -25,6 +25,7 @@ function padMode(on){
  if(mode==='ferry')setText('airLeap',key('Space  ·  Open letter','Open letter'));
  if(mode==='company')crewControlStyle();
  if(mode==='ticket')ticketUI(ticketDesk);
+ if(mode==='noon')hourBindings();
  if(mode==='play')callKey='';
 }
 function stopController(pauseGame){
@@ -88,6 +89,7 @@ function controllerBack(root){
  else if(mode==='cinema')cinemaBack();
  else if(mode==='squall')stormEscape(squallRun);
  else if(mode==='talk')endTalk();
+ else if(mode==='noon')noonBack();
  else if(mode==='pause')resume();
  else if(mode==='duelReady'||mode==='duelResult')leaveDuel(false);
  else if(mode==='duelPause')resumeDuel();
@@ -218,6 +220,7 @@ function useController(f,dt,first=false){
  }
  if(mode!=='play')return;
  if(tap&(PAD.menu|PAD.view)){pause(tap&PAD.view?'atlas':'settings');return;}
+ if(trip.noon){noonPad(f);return;}
  if(thought.active){
     if(tap&PAD.b)thoughtCancel();
     else if(lift&PAD.rs)thoughtEnd('pad');
@@ -238,7 +241,7 @@ function useController(f,dt,first=false){
     IN[wing?'wing':'use']=1;
  }
  if(tap&PAD.b){
-    if(canBarrel())IN.roll=1;
+    if(canBarrel()||f.run&&sunFoot())IN.roll=1;
     else IN.drop=1;
  }
  if(tap&PAD.y)IN.grab=1;

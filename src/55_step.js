@@ -19,6 +19,7 @@ function playerAndPostStep(){
   if(airborneShoal){migrationStep(STEP);return;}
   if(IN.fan||trip.firefly)fanStep();
   if(!onLibrary())stepPlayer(STEP);
+  if(trip.noon)noonStep(STEP);
   if(caravan.duty)nightStep();
   journeyStep(STEP); seaJournalStep(STEP);wildStep(STEP);followPostscript(STEP);
   if(P.z>330||isHeronZone())onHeron(STEP); if(passage)callStep(STEP); if (trip.trial<0 && !STAT.done && LAMPWICK.burning > .5) { if(P.match>0&&inReachOfWick())P.match=0; STAT.done = STAT.t; STAT.track.push([LAMP.x, P.y, LAMP.z, 'r']); onLamp(); }

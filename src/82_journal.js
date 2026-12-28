@@ -82,7 +82,7 @@ if(typeof ResizeObserver==='function'){
 function track(id){
  if(trip.trial>=0)return;
  if(!mapGoal(id))return;
- trip.focus=trip.focus===id?'none':id;saveRun();
+ trip.focus=trip.focus===id?'none':id;hourDesk.guide=trip.focus===noonDial.id;saveRun();
  const center=mapGoal();if(chartView.zoom>1&&center)chartView=frameMap(chartView.zoom,center.x,center.z);
  if(openPage==='mail')openMail();else redrawChart();
 }

@@ -1,4 +1,5 @@
 /* The cloud bank is drawn in the sky dome. Each layer has a sharp lit lip and a wash of shadow beneath. */
+const solarOccultation=skyDome.material.uniforms.uOriel={value:new THREE.Vector3()};
 const polarInk=skyDome.material.uniforms.uPolar={value:0};
  const polarClock=skyDome.material.uniforms.uPolarTime={value:0};
 skyDome.material.uniforms.uHaze={value:scene.fog.color};
@@ -7,6 +8,7 @@ varying vec3 v;
 uniform vec3 uSky0,uSky1,uSky2,uSun,uSunCol,uHaze;
 uniform sampler2D uNoise;
 uniform float uTime,uDusk,uPolar,uPolarTime;
+uniform vec3 uOriel;
 float grain(vec2 p){return texture2D(uNoise,p).g;}
 void main(){
  vec3 d=normalize(v);float a=atan(d.z,d.x),y=d.y;
@@ -73,6 +75,7 @@ void main(){
     vec3 extra=vec3(1.28,1.41,2.13)*shimmer*(1.-smoothstep(.015,.112,length(spark)));
     c+=uPolar*(lightInk+extra)*smoothstep(.029,.13,y)*(1.-smoothstep(.73,.94,y));
  }
+ ${noonCorona}
  c+=(texture2D(uNoise,vec2(a*6.047887837,y*9.)).r-.5)*.015;
  // Match the sea's far colour. From high up the edge of the water
  // mesh drops below the horizon, so let the haze follow the eye height.
@@ -83,6 +86,7 @@ void main(){
  #include <colorspace_fragment>
 }`;
 function lightIsland(f, title){
+ solarOccultation.value.x=0;
  setDaylight(f);
  const s=U.uSun.value;
  if(title){

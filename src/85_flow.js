@@ -1,13 +1,13 @@
 /* The title, journey, film, trial and pause screens share one renderer.
    Only the play state advances the simulation or the race clock. */
 const show=(id,on)=>{$(id).hidden=!on;};
-const screens={folio:'foBook',company:'company',ticket:'ticket',minute:'minute',yesterday:'yesterday',loop:'ribbonRide',under:'underprint',cinema:'filmRoom',squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
+const screens={noon:'noonSheet',folio:'foBook',company:'company',ticket:'ticket',minute:'minute',yesterday:'yesterday',loop:'ribbonRide',under:'underprint',cinema:'filmRoom',squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
 let pausedAt=0,filmT=0,filmStart=0,mapT=0,afterDark=0,filmMusic=false,recordMessage='';
 let photoOrigin='play',photoCam;
 const isFilm=()=>mode==='ignite'||mode==='festival'||mode==='delivery';
 const releaseMouse=()=>{if(document.pointerLockElement)document.exitPointerLock?.();};
 function clearHands(){
- down.clear();dragging=null;
+ down.clear();dragging=null;clearHours();
  trip.queueWind=trip.queueCut=0;
  Object.assign(IN,{x:0,y:0,fan:0,wing:0,jump:0,use:0,grab:0,drop:0,cast:0,roll:0,gust:0,slash:0,sprint:false});
  Object.assign(stick,{id:null,mx:0,my:0,far:false});look.id=null;runLatch=false;
@@ -18,9 +18,9 @@ function switchTo(next){
  dawnCost=null;
  if(dawnPlate&&['company','cinema','under','loop','duel','folio','ticket','minute','postcard','squall'].includes(next))closeDaybreak();
  if(next!=='play'&&thought.active)thoughtCancel();
- if(next!=='play')show('pThought',false);
+ if(next!=='play'){show('pThought',false);noonQuiet();}
  if(next!=='photo'&&wingGlass.active)closeWindStudy();
- mode=next;liftClothes();if(next!=='play')hideWildHud();setWingEye();CAM.bearing=null;switchCallView(next);
+ mode=next;noonClothes();liftClothes();if(next!=='play')hideWildHud();setWingEye();CAM.bearing=null;switchCallView(next);
  resetSightView(next);
  if(next!=='play'){
    stitchAim.root.visible=false;stitchAim.weight=0;stitchAim.frame=null;handCamera.released=-10;
@@ -75,6 +75,7 @@ function refreshTitle(){
 function goHome(){
  if(isAdventure()&&mode!=='title'&&mode!=='lastNote')saveRun();
  const flight=trip.kind==='wingbeat';
+ if(noonPractice()&&location.hash==='#noon')try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  if(flight&&['#wings','#wingrun'].includes(location.hash))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  saveDesk.leave();switchTo('title');if(AC)AC.resume();
  resetRun();freshJournal();turnPage();resetGuidance();afterDark=0;pendingFestival=0;
@@ -111,6 +112,7 @@ function begin(cont=false,kind='adventure',legacy=false,returning=false){
 }
 function arriveOnIsland(kind,s){
  trip.kind=kind;prepScene();switchTo('play');saveRun();
+ if(s&&trip.noon){moveCamera(1);draw(0);pauseNoon(true);return;}
  if(s&&isAdventure()&&journal.ferry.away){boardForBellwater(true);return;}
  if(s&&journal.deep?.active&&canGoBelow()){inviteDive(true);return;}
  if(s&&isAdventure()&&journal.carbon.active){callIslandCompany(true);return;}
@@ -124,6 +126,7 @@ function arriveOnIsland(kind,s){
 }
 function pause(name='atlas'){
  if(mode!=='play')return;
+ if(trip.noon){pauseNoon();return;}
  if(inMinuteFight()){minuteFightBill();return;}
  if(passage){pauseCall();return;}
  showKeys();
@@ -145,8 +148,10 @@ function pause(name='atlas'){
  openJournal(trial?'settings':isHeronZone()&&name==='atlas'?'wingPage':name);$('resume').focus({preventScroll:true});
 }
 function resume(){
- if(!['pause','course','lastNote','end','photo'].includes(mode))return;
+ if(!['pause','course','lastNote','end','photo','noon'].includes(mode))return;
+ const turn=mode==='pause'&&hourDesk.guide&&trip.focus==='oriel';hourDesk.guide=false;
  switchTo('play');if(AC)AC.resume();grabMouse();
+ if(turn)faceMarker(noonDial);
 }
 function selectTrial(n){
  if(isAdventure())saveRun();
@@ -252,7 +257,7 @@ function backToIsland(){
  if(!journal.seen&&STAT.done)say(key('Press M to trace the keeper’s six letters.','Open the map to trace the keeper’s six letters.'),5);
 }
 function enterPhoto(){
- if(!isAdventure()||!['play','pause'].includes(mode))return;
+ if(!isAdventure()&&!noonPractice()||!['play','pause'].includes(mode))return;
  photoOrigin=mode;photoCam={...CAM};
  if(airborneShoal){
    const yaw=birdYaw(paperBird.flight);

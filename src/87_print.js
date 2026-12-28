@@ -119,6 +119,7 @@ async function receiveCard(file){
 }
 function followCardLink(){
  const hash=location.hash;
+ if(hash==='#noon'&&mode==='title'&&!document.querySelector('dialog[open]')){borrowNoon();return;}
  if((hash==='#wings'||hash==='#wingrun')&&mode==='title'&&!document.querySelector('dialog[open]')){
     startWingbeat(true);
     if(hash==='#wingrun')launchWingRelay();

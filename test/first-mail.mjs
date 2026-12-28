@@ -15,7 +15,7 @@ test('a selection can be changed and withdrawn before the courier leaves',()=>{
  assert.equal(choices.take(),null);
  assert.equal(choices.offer('begin'),false);
  const q=openingOrders();
- for(const id of ['begin','folioDoor','companyDoor','minuteDoor','turnDoor','wingsDoor','matinee','openCards','titleFiles','goInfo','importOld']){
+ for(const id of ['begin','folioDoor','companyDoor','minuteDoor','turnDoor','wingsDoor','noonDoor','matinee','openCards','titleFiles','goInfo','importOld']){
     assert.ok(template.includes('id="'+id+'"'));
     assert.ok(q.offer(id));assert.equal(q.chosen.id,id);
  }

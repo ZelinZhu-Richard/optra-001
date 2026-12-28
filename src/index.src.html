@@ -82,6 +82,7 @@
       <nav id="extraChoices" aria-label="More ways to play" hidden>
         <button class="secondary" id="turnDoor" aria-label="The Endless Letter" title="The Endless Letter · Fly both sides of the world in a minute"><svg><use href="#iLoop"/></svg><span><span class="fullArticle">The </span>Endless Letter</span></button>
         <button class="secondary" id="wingsDoor" title="Fly the heron over Mount Quire with no time limit. Your journey stays safe."><svg><use href="#iWind"/></svg>Beat the wings</button>
+        <button class="secondary" id="noonDoor" title="Rehearse the Flyleaf Beach encounter. Your adventure stays safe."><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="15" cy="15" r="9.7"/><path d="M15 1v7m0 14v7M1 15h7m14 0h7M4.8 4.8l4 4m12.4 12.4 4 4m0-20.4-4 4M8.8 21.2l-4 4"/><path d="m15 8-4 7 4 7 4-7Z" fill="currentColor" stroke="none"/></svg>The Lion at Noon<small>Duel</small></button>
         <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
         <button class="secondary" id="matinee" title="The Lantern Line, The Minute Mail and The Threadstorm"><svg><use href="#iCinema"/></svg>Film studio</button>
         <button class="secondary" id="openCards" title="Play, rewind and take over short flights"><svg><use href="#iCard"/></svg>Postcards</button>
@@ -448,6 +449,51 @@
 </dialog>
 <div id="hud" hidden>
   <div id="stick" hidden><i><b></b></i></div>
+  <section id="noonHUD" aria-label="The Lion at Noon" hidden>
+    <div id="hourBattle">
+      <div id="hourBoss">
+        <div class="hourHead"><span id="hourAct"></span> <strong>Oriel</strong> <span id="hourChapter"></span></div>
+        <div class="hourHealth"><i id="hourHp"></i><b></b><u id="hourRival" hidden></u></div>
+      </div>
+      <div id="hourThreat">
+        <strong id="hourTell"></strong><span id="hourAdvice"></span>
+        <div><i id="hourWhen"></i></div>
+      </div>
+      <div id="hourScout">
+        <div id="hourWheel">
+          <svg viewBox="-50 -50 100 100" aria-hidden="true">
+            <circle r="37" fill="#101d31" fill-opacity=".56" stroke="#ffdf9b" stroke-width="1"/>
+            <circle r="30" fill="none" stroke="#ffdf9b" stroke-opacity=".42"/>
+            <g id="hourRays"></g>
+            <path d="M-19 10 0 -19 19 10 0 5ZM-11 15 0 9 11 15 0 20Z" fill="currentColor"/>
+          </svg>
+          <span id="hourCharge"></span>
+        </div>
+        <div class="hourHand"><div><span>Tuck</span> <span id="hourChain"></span></div>
+          <div id="hourCoat" aria-label="Hearts"></div>
+          <div class="hourBreath"><i id="hourStam"></i></div>
+        </div>
+      </div>
+      <div id="hourFocus">
+         <div class="hourGauge"><i id="hourWind"></i><b id="hourSweet"></b><u id="hourString"></u></div>
+         <span id="hourLoose"></span>
+      </div>
+      <div id="hourFlourish"></div>
+      <div id="hourKeys"></div>
+      <div id="hourTouch">
+        <button data-hour="bow">Bow</button>
+        <button data-hour="step">Slip</button>
+        <button data-hour="volley">Rain</button>
+        <button data-hour="jump">Jump</button>
+        <button data-hour="wing">Beat</button>
+        <button data-hour="fold">Fold</button>
+      </div>
+    </div>
+    <div id="hourFilm" hidden>
+      <div id="hourCaption" aria-live="polite"><span id="hourWhose"></span><strong id="hourWords"></strong></div>
+      <button id="hourSkip">Skip</button>
+    </div>
+  </section>
   <button id="vane" type="button" aria-label="Wind sight" aria-describedby="vT" aria-pressed="false" aria-keyshortcuts="T" title="Trace the wind (T)"></button>
   <div id="decklog" hidden>
     <svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><circle cx="24" cy="24" r="22" stroke="currentColor" opacity=".45"/>
@@ -495,7 +541,7 @@
     </div>
   </div>
   <button id="menu" aria-label="Pause"><i></i></button>
-  <div id="pads" hidden><button id="pRun">Run</button><button id="pGrab">Grab</button><button id="pUse">Match</button><button id="pDrop" hidden>Let go</button><button id="pCast" aria-keyshortcuts="X" hidden>Cast</button><button id="pRoll" aria-keyshortcuts="Z" hidden>Roll</button><button id="pPage" aria-keyshortcuts="B" hidden>Page</button><button id="pGift" hidden></button><button id="pWing" aria-keyshortcuts="K" hidden>Wing</button><button id="pJump">Jump</button></div>
+  <div id="pads" hidden><button id="pRun">Run</button><button id="pSun" hidden aria-keyshortcuts="Z">Sunstep</button><button id="pGrab">Grab</button><button id="pUse">Match</button><button id="pDrop" hidden>Let go</button><button id="pCast" aria-keyshortcuts="X" hidden>Cast</button><button id="pRoll" aria-keyshortcuts="Z" hidden>Roll</button><button id="pPage" aria-keyshortcuts="B" hidden>Page</button><button id="pGift" hidden></button><button id="pWing" aria-keyshortcuts="K" hidden>Wing</button><button id="pJump">Jump</button></div>
   <div id="fps" hidden></div>
 </div>
 <div id="fade" aria-hidden="true"></div>
@@ -853,6 +899,7 @@
     </div>
   </div>
 </section>
+<section hidden id="noonSheet" role="dialog" aria-labelledby="hourTitle"><div id="hourPage"></div></section>
 <section hidden id="duelPanel" role="dialog" aria-label="The storm letters">
   <div class="sheet" id="duelSheet"></div>
 </section>

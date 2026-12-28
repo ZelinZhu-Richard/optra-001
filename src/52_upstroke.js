@@ -3,7 +3,7 @@
    per landing. The lift comes from beating downward after drawing up,
    so folding the page too soon really does cut the stroke short. */
 const beatSpan=1.176;
-const knowsBeat=()=>!passage&&tideOpen()&&ringing('rook');
+const knowsBeat=()=>!!trip.noon||!passage&&tideOpen()&&ringing('rook');
 const canBeat=()=>knowsBeat()&&!trip.beaten&&P.state==='glide'&&P.stam>6&&!P.tired&&
  P.fade<=0&&P.stun<=0&&P.burning<=0&&!P.carry&&!P.on;
 function rookBeat(dt){
@@ -20,6 +20,7 @@ function rookBeat(dt){
  IN.grab=0;trip.beaten=true;trip.beat=beatSpan;
  P.dive=0;P.vy=Math.max(4.33,P.vy);
  spend(5);
+ if(trip.noon)trip.noon.stats.beats++;
  onGift('upstroke');
 }
 function beatLift(air,wake=false){
