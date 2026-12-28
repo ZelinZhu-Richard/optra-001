@@ -186,3 +186,24 @@ test('a dive and a long bank stay above shore, within the chart and resumable',(
  const a=scatter(w,2,5560,271);
  assert.ok(a.saves>=10&&a.fastest<.5&&a.travelled>900);
 });
+
+test('a wing can slide out from beneath the one-way deck of the Dog-Ear',()=>{
+ fly();
+ // The next rise grazes the sheet at y=27.1 from below. Both boots
+ // and the horizontal approach are clear at the current height.
+ Object.assign(P,{x:118.855,y:25.905,z:82.193,yaw:-6.89,vx:0,vy:0,vz:0});
+ Object.assign(w.freeMora(),{tick:3462,beat:3039,turn:-.423,tilt:.57});
+ const start=point();
+ let idle=0;
+ for(let j=0;j<151;j++){
+    Object.assign(IN,{x:-.178,y:-1,sprint:true});
+    const [x,y,z]=point();
+    w.step();
+    const d=Math.hypot(x-P.x,y-P.y,z-P.z);
+    if(d<.0021)idle++;
+    assert.ok(d<.45&&w.freeMora());
+    assert.ok(!w.nearSurface(P.x,P.y+1.193,P.z,.258));
+    if(j===3||j===52){recall(w);assert.ok(!IN.x&&!IN.y&&!IN.sprint);}
+ }
+ assert.ok(idle<8&&Math.hypot(start[0]-P.x,start[2]-P.z)>7);
+});

@@ -119,6 +119,10 @@ function moraRoute(r){
  const vy=r.leg===3?-clamp(h*1.137,1.71,22.63):clamp((moraSky-P.y)*1.74,-6,24.44);
  return {vx:ux*speed,vz:uz*speed,vy};
 }
+function moraClipped(x,y,z){
+ return nearSurface(x,y+P.r,z,P.r*.75)||nearSurface(x,y+1.193,z,.258)||
+    y<groundAt(x,z)-.03||y<waterAt(x,z)-.02;
+}
 function moraGlide(r,target){
  let {vx,vy,vz}=target;
  let height=vy;
@@ -184,9 +188,13 @@ function moraGlide(r,target){
     P.y=y+P.vy*STEP;
     bodyPush();
  }
- const stuck=nearSurface(P.x,P.y+P.r,P.z,P.r*.75)||nearSurface(P.x,P.y+1.193,P.z,.258)||
-    P.y<groundAt(P.x,P.z)-.03||P.y<waterAt(P.x,P.z)-.02;
- if(stuck){
+ const stuck=moraClipped(P.x,P.y,P.z);
+ if(stuck&&!r.leg&&P.y>y&&!moraClipped(P.x,y,P.z)){
+    // At the Dog-Ear the head can reach a one-way deck from below.
+    // Keep the valid horizontal part of the step, then dip the head.
+    // Reversing all three axes here can pin the saddle under the lip.
+    P.y=y;P.vy=-Math.max(5.67,Math.min(14,(moveY-y)*85));
+ }else if(stuck){
     // Back off from the contact. Zeroing the velocity can leave the
     // rider pressing the same seam every frame under a low ceiling.
     P.vx=clamp((x-P.x)*78,-16,16);
