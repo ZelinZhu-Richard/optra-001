@@ -125,7 +125,7 @@ const skySwifts=(()=>{
  const ink=swiftPrint();
  let mural=null;
  function fly(b){
-    if(!b||b.age<riseSpan-.58){
+    if(!b||b.relay||b.age<riseSpan-.58){
        if(mural)mural.update(null);
        swiftExposure(null);
        ink.flush();return;

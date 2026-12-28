@@ -22,8 +22,8 @@ function rookBeat(dt){
  spend(5);
  onGift('upstroke');
 }
-function beatLift(air){
- if(!(trip.beat>0&&knowsBeat()))return;
+function beatLift(air,wake=false){
+ if(!(trip.beat>0&&(wake||knowsBeat())))return;
  const age=beatSpan-trip.beat;
  const k=ss(0,.264,age)*ss(0,.574,trip.beat);
  const lift=Math.max(0,k*28.92-air.y);

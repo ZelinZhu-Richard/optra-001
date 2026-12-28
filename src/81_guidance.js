@@ -83,6 +83,7 @@ function showRegion(dt){
 let markerPoint=null;
 function faceMarker(){
  if(turnForTrain())return;
+ if(mode==='play'&&inWingRelay()){switchRelayGuide();return;}
  if(mode==='play'&&atHelm()){toggleSwiftPilot();return;}
  const q=markerPoint;
  if(!q||mode!=='play'||passage||trip.trial>=0||$('marker').hidden||insidePost()||wantsAim())return;

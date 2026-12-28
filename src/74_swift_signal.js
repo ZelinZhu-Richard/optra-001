@@ -42,7 +42,7 @@ const signalSwifts=(()=>{
  const rot=new THREE.Quaternion(),basis=new THREE.Matrix4(),x=new THREE.Vector3(),y=x.clone(),z=x.clone();
  const align=p=>rot.setFromRotationMatrix(basis.makeBasis(x.set(p.ax,p.ay,p.az),y.set(p.nx,p.ny,p.nz),z.set(p.vx,p.vy,p.vz)));
  return function(b){
-    const active=b&&b.age>=riseSpan&&!b.answer&&!returnPost.quiet&&!returnPost.read;
+    const active=b&&!b.relay&&b.age>=riseSpan&&!b.answer&&!returnPost.quiet&&!returnPost.read;
     path.visible=false;group.visible=!!active;
     if(!active)return;
     const gathered=returnPost.mask===7;

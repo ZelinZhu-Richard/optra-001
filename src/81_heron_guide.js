@@ -95,10 +95,16 @@ onWingEvent=(k,q)=>{
  }else goWingEvent(k);
 };
 function aerialGuide(b,bind){
+ if(b.relay)return wingRelayGuide(b.relay,bind);
  if(trip.kind==='wingbeat'&&!b.walk&&!b.beats&&b.age-riseSpan<12){
     return {target:null,call:bind('Space','Beat','Beat both wings'),cap:'Pale Finch  ·  Free flight',obj:'Beat the wings',icon:''};
  }
  const post=swiftGuide(b,bind);
+ if(canWingRelay(b)&&b.beats&&!b.pursuit&&!b.notice&&b.age-riseSpan<20&&
+    (!post||!nearestSwift(b))&&b.rest<1.8&&returnPost.mask!==7){
+    return {cap:'Pale Finch　·　Optional',obj:'Wing to Wing',icon:'',target:null,
+       call:bind('R','Leap','Leap from the heron')};
+ }
  if(post)return post;
  let call='',cap='The Unsent',obj='';
  if(b.age>=riseSpan){
@@ -122,7 +128,10 @@ function aerialGuide(b,bind){
 }
 function wingPads(){
  const b=paperBird.flight;
- show('pGift',false);show('pUse',!!swiftTarget(b));show('pRun',!!b.walk);
+ if(b.relay){wingRelayPads(b.relay);return;}
+ show('pGift',canWingRelay(b));
+ if(canWingRelay(b)){setText('pGift','Leap');$('pGift').disabled=false;}
+ show('pUse',!!swiftTarget(b));show('pRun',!!b.walk);
  setText('pUse',b.pursuit?'Steer':'Follow');
  show('pDrop',!b.walk);show('pGrab',true);show('pJump',true);
  setText('pGrab',canReply()?'Read':b.walk?'Helm':'Walk');setText('pDrop','Land');

@@ -31,12 +31,14 @@ const drawSlipstream=(()=>{
     if(recordOnly)return;
     stream.clear();
     const bright=windSight.on&&mode==='play';
+    const letterhead=!bright&&(unsent.race?unsent.race.pennant:inWingRelay());
     const bands=bright?3:CALM?1:2,calm=CALM&&!bright;
     const life=bright?1.05:calm?.285:.68;
     const fraction=Math.max(0,wake.time-wake.next+vortexPeriod);
     for(let side=0;side<2;side++)for(let band=0;band<bands;band++){
        const j=band*6+side*3;
-       const hue=band===0?bright?dark[side]:pale[side]:band===2?dark[side]:0xfff9e2;
+       const hue=letterhead?(band===0?0xffec93:side?0xff6f34:0x44e3b7):
+          band===0?bright?dark[side]:pale[side]:band===2?dark[side]:0xfff9e2;
        let x=wake.tip.p[j],y=wake.tip.p[j+1],z=wake.tip.p[j+2];
        let a=0,r=0;
        for(let n=0;n<wake.count;n++){
@@ -48,7 +50,7 @@ const drawSlipstream=(()=>{
           const taper=1-ss(.06,life,age);
           const f=scale*nearEye(X,Y,Z)*taper;
           const opacity=f*(calm?.263:band===0?.97:bright?.784:.47);
-          const size=(band===0?.0208:bright?.0128:.0111)*(.78+.39*scale)*taper;
+          const size=(letterhead&&band===0?.045:band===0?.0208:bright?.0128:.0111)*(.78+.39*scale)*taper;
           if(opacity>.009||a>.009){
              if(band===0&&!calm)stream.line(x,y,z,X,Y,Z,r*2.61,size*2.61,dark[side],a*.24,opacity*.24);
              stream.line(x,y,z,X,Y,Z,r,size,hue,a,opacity);

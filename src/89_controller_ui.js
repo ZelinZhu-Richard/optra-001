@@ -246,7 +246,7 @@ function useController(f,dt,first=false){
     if(lift&PAD.lt&&!controller.windCombo)toggleWindSight();
  }else if(tap&PAD.lt)toggleWindSight();
  if(tap&PAD.rb)IN.cast=1;
- if(tap&PAD.lb)IN[P.state==='glide'?'gust':'slash']=1;
+ if(tap&PAD.lb)IN[P.state==='glide'||atHelm()?'gust':'slash']=1;
 }
 function senseController(devices,now){
  const dt=clamp((now-controller.last)*.001,0,.085);controller.last=now;

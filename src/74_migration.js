@@ -99,6 +99,7 @@ function skyClothes(){
  }
  document.body.classList.toggle('aloft',!!b);
  document.body.classList.toggle('atHelm',!!b&&!b.walk);
+ document.body.classList.toggle('inRelay',!!b?.relay);
 }
 function goWingEvent(k){
  const b=paperBird.flight;

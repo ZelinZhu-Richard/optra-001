@@ -75,7 +75,7 @@ function refreshTitle(){
 function goHome(){
  if(isAdventure()&&mode!=='title'&&mode!=='lastNote')saveRun();
  const flight=trip.kind==='wingbeat';
- if(flight&&location.hash==='#wings')try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+ if(flight&&['#wings','#wingrun'].includes(location.hash))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  saveDesk.leave();switchTo('title');if(AC)AC.resume();
  resetRun();freshJournal();turnPage();resetGuidance();afterDark=0;pendingFestival=0;
  growth.fill(1);drawPlants(true);printPage();refreshTitle();
@@ -119,7 +119,7 @@ function arriveOnIsland(kind,s){
  if(isAdventure()&&!isHeronZone()&&festivalReady()&&!journal.seen)pendingFestival=1.2;
  else if(isAdventure()&&saveDesk.recovered)say('Your last safe copy was restored.',5);
  else if(s&&airborneShoal){
-    if(!sendingReply()&&paperBird.flight.age>=riseSpan)say(paperBird.flight.walk?'Back on the wing.':'Back at the helm.',2.46);
+    if(!inWingRelay()&&!sendingReply()&&paperBird.flight.age>=riseSpan)say(paperBird.flight.walk?'Back on the wing.':'Back at the helm.',2.46);
  }else if(s&&!nearLaunch())say((s.day===DAY.key?'Welcome back to ':'A new wind at ')+niceRegion()+'.',3);
 }
 function pause(name='atlas'){

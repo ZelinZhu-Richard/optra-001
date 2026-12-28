@@ -26,7 +26,7 @@ function floatingLetter(q){
 }
 function clearHeronLog(){
  resetReturnPost();
- Object.assign(unsent,{mask:0,aboard:false,elapsed:0,solved:false,film:0,
+ Object.assign(unsent,{race:null,rival:null,mask:0,aboard:false,elapsed:0,solved:false,film:0,
      recall:'shore',tip:'',intent:'port',climbed:false,tipTime:0,soaked:0,
      bank:0,recover:0,hoist:0,side:'',returnTo:null});
  paperBird.borrowed=false;
@@ -180,6 +180,7 @@ function heronRecord(){
  const r={mask:h.mask,solved:h.solved,elapsed:h.elapsed,fly:migrationRecord(),reply:replyRecord(),
      visiting:paperBird.borrowed,aboard:h.aboard,recall:h.recall,intent:h.intent,
      folds:paperBird.joints.map(b=>[b.t,b.target,b.rate])};
+ if(h.race)r.race={...h.race,trace:copyWingTrace(h.race.trace)};
  const k=stoodOnSheet();
  if(k&&h.aboard&&k.p.ny>.62)r.foot=[k.p.name,k.u,k.v,P.yaw,k.h];
  return r;
@@ -195,6 +196,7 @@ function readHeronRecord(s,lit){
      return [usableNumber(f?.[0],0,1),+(f?.[1]===1),Number.isFinite(f?.[2])?clamp(f[2],-1,1):0];
    })};
  r.reply=readReply(s.reply,r.solved);
+ if(r.solved)r.race=readWingRace(s.race);
  if(r.aboard&&r.solved){
     r.fly=readMigration(s.fly);
     if(r.fly?.answer&&(!r.fly.walk||r.reply.mask!==7))r.fly.answer=0;
@@ -212,7 +214,7 @@ function readHeronRecord(s,lit){
 function restoreBirdShape(s){
  if(!s)return;
  Object.assign(returnPost,s.reply);
- Object.assign(unsent,{mask:s.mask,solved:s.solved,intent:s.intent,elapsed:s.elapsed,
+ Object.assign(unsent,{race:s.race||null,mask:s.mask,solved:s.solved,intent:s.intent,elapsed:s.elapsed,
      hoist:s.mask===7&&!s.solved?1.42:0,recall:s.recall});
  for(const [i,b] of paperBird.joints.entries()){
     [b.t,b.target,b.rate]=s.folds[i];b.value=ss(0,1,b.t);
@@ -232,6 +234,7 @@ function restoreVisit(s,x,y,z){
  standAtFinch(s.recall);
  if(s.fly&&leavePerch(s.fly)){
     if(!paperBird.flight.walk)return;
+    if(s.fly.relay){enterWingRelay(paperBird.flight,s.fly.relay);return;}
     if(!s.foot&&paperBird.flight.answer<=0)paperBird.flight.walk=false;
     if(paperBird.flight.answer){
        const b=paperBird.flight,k=s.foot;

@@ -11,6 +11,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | I want to… | Start here |
 | --- | --- |
 | Find the original flying game | [Beat the wings](#beat-the-wings) · Solo Tuck, the heron and Upstroke |
+| Race a flight | [Wing to Wing](#wing-to-wing) · Free three swifts, land on the heron and send a playable postcard |
 | Play the final strike | [Second Sky](#second-sky) · Enter a recorded duel on the moving crane |
 | Watch your own fight | [Countershot](#countershot) · Cut a film, drag to orbit and take over at any instant. |
 | Play a photograph | [Afterimage](#afterimage) · Enter the exact frame, practise three handoffs and change the outcome |
@@ -63,6 +64,20 @@ Start **Adventure** for Tuck’s original route across Mount Quire. Continue res
 * **Keep the letter.** Open **M → Map → Pale Finch** on steady ground, even at Flyleaf Beach. Find three seals in [The Unsent](#the-unsent) and catch the three flocks in [The Reply](#the-reply). The letter and the little swift belong to this journey.
 * **Fly the letter itself.** Light the summit lamp and sail to the Rookery. Free the seven kites to learn Upstroke. In a glide press **E**, **Y** on the pad or **Beat** on touch. Land before spending the next stroke.
 * **Practise the timing.** Choose **More → Postcards → A brush of wings**. Rewind, take the controls and beat at the edge of the flock.
+
+## Wing to Wing
+
+Let the heron carry you above the island, then jump off. Three young swifts are tangled in the threads of a letter. Catch them and land back on the moving gold seal.
+
+1. From the helm use **R**, **LB** or **Leap**. You can also choose **Wing to Wing** on the map. For a quick practice run, add `#wingrun` to the game address.
+2. Follow the ribbon. Press **Space** or **A** or tap **Beat** when it turns gold. A closer catch rewards patience. Get within six metres for a perfect release.
+3. Move with **WASD** or the left stick whenever you want to take over. **F** or **X** toggles automatic steering. **Shift** or **RT** dives. **Q** or **B** returns you to the helm.
+4. Bring all three swifts to the heart. Earn one star for landing, one for a time of 46 seconds or less and one for three perfect catches.
+
+In the adventure, your best flight leaves a floating outline of the letter to race next time. Your map records your route and the time at each knot. Hide the ghost or your gold wing trails from Pale Finch on the map. In free flight you can try everything, and your results stay in that practice session.
+
+**Save race PNG** prints your fastest flight. Drop the original picture on the title screen or choose **More → Film studio → Open** to race the route without changing a saved adventure. Screenshots and re-encoded video lose the route data.
+
 
 ## Second Sky
 

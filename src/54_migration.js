@@ -12,6 +12,7 @@ function helmsman(b,instant=false){
 }
 function seizeHelm(){
  const b=paperBird.flight;if(!b)return false;
+ if(b.relay)delete b.relay;
  b.walk=false;standAtFinch('heart',birdYaw(b));
  helmsman(b,true);b.wait=.25;
  onWingEvent('helm');return true;
@@ -61,6 +62,11 @@ function migrationStep(dt){
  paperBird.launch=null;
  b.wait=Math.max(0,b.wait-dt);
  const ascent=b.age<riseSpan;
+ if(b.relay||!ascent&&!b.wait&&!IN.drop&&!IN.grab&&IN.gust&&launchWingRelay()){
+    stepWingRelay(b,dt);
+    IN.jump=IN.drop=IN.grab=IN.use=IN.gust=IN.slash=0;
+    return;
+ }
  if(b.answer){
     if(((IN.jump||IN.drop)&&b.answer>.3)||b.answer>=replyTime){
        IN.jump=IN.drop=IN.grab=IN.use=IN.gust=IN.slash=0;
@@ -118,14 +124,19 @@ const flyFields=['x','y','z','heading','pitch','roll','age','speed','cycle','tuc
                  'distance','beats','edgeSide','walk','pursuit','answer','replay'];
 function migrationRecord(){
  const b=paperBird.flight;
- return b?Object.fromEntries(flyFields.map(k=>[k,b[k]])):null;
+ if(!b)return null;
+ const f=Object.fromEntries(flyFields.map(k=>[k,b[k]]));
+ if(b.relay?.home)f.walk=false;
+ else if(b.relay)f.relay=saveWingRelay(b.relay);
+ return f;
 }
 function readMigration(f){
  if(!f||!Number.isFinite(f.age)||f.age<0||f.age>1e9)return null;
  if(f.age<riseSpan)return {age:f.age};
  if(![f.x,f.y,f.z,f.heading,f.speed,f.cycle].every(Number.isFinite)||Math.hypot(f.x,f.z)>airRim+.1||
       f.y<skyFloor(f.x,f.z)-.01||f.y>334.01||f.speed<20||f.speed>55)return null;
- return {age:f.age,x:f.x,y:f.y,z:f.z,heading:angDiff(f.heading,0),
+ const relay=f.walk===true&&!f.answer&&readWingRelay(f.relay);
+ return {...(relay?{relay}:{}),age:f.age,x:f.x,y:f.y,z:f.z,heading:angDiff(f.heading,0),
    speed:f.speed,cycle:usableNumber(f.cycle,0,5e9),tuck:usableNumber(f.tuck,0,1),
    pitch:usableNumber(f.pitch,-.61,.64),roll:usableNumber(f.roll,-.68,.68),
    burst:usableNumber(f.burst,0,1),rest:usableNumber(f.rest,0,2.47),

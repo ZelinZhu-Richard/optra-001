@@ -6005,3 +6005,19 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  #title #begin #soloFlag:not([hidden])+svg{display:none}
  #title #extraChoices :is(#turnDoor,#wingsDoor){font-size:12.5px}
 }
+
+/* Wing to Wing */
+.touch.aloft.atHelm #pads #pGift:not([hidden]){display:flex!important;align-items:center;justify-content:center;right:4px;bottom:105px}
+.inRelay #strip{display:none!important}
+#wingLetter .nestDoor{margin:11px 0 16px;padding-bottom:13px;border-bottom:1px solid #9f6b444b;font:500 14px/1.3 var(--sans)}
+#wingLetter .nestDoor>div{margin-top:7px}
+#wingLetter .nestDoor button.go{display:inline-flex;align-items:center;gap:16px}
+#wingLetter .nestDoor button.go svg{width:20px;height:20px}
+#wingLetter p.nestBest{margin-top:9px;margin-bottom:6px;color:#933622}
+#wingLetter p.nestRules{margin-top:14px}
+.inRelay #objective strong{font-variant-numeric:tabular-nums}
+.inRelay #taskHint kbd{background:#ffdf86;color:#332719}
+.nestLog .row{display:flex;align-items:center}
+#wingLetter .nestLog .alt{padding:8px 10px}
+#wingLetter .nestLog button[data-finch="print"]{background:#154553;color:#fff5d8}
+#wingLetter #nestPrintNote:not(:empty){display:block;font:600 13px/1.36 var(--sans);margin:8px 0 11px}

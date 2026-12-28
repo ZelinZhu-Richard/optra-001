@@ -17,6 +17,7 @@ The last command exits successfully if the rebuilt game and the published file a
 | Command | Coverage |
 | --- | --- |
 | `node --test test/crew-afterimage.mjs` | Tests the live fork on either side of a block, practice isolation, playable prints on all difficulties, malformed data, echo rig disposal, all three challenges and controller shortcuts. |
+| `npm run test:wing` | Exercises the landing, saved flight, chart and race packet, then flies 365 ordinary and 365 three-star rescues. |
 | `npm run test:solo` | Loads a Version 1 Rookery journey, exercises both wingbeats, walks on the flying heron and checks the original island systems. |
 | `npm run test:second-sky` | Replays the moving crane, jumps across scenes, changes the outcome and imports DI2 photographs and movie headers. |
 | `npm run test:sky-year` | For 365 dates at departure and again in rain, rebuilds each demonstration on a different day, then wins with an attack and loses by waiting. |
@@ -91,6 +92,15 @@ In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf 
 2. Choose **More → Beat the wings**. Beat once, follow a flock, walk on the wing and take the helm again. Land and relaunch. Pause, choose Fly again and confirm the flock count starts fresh.
 3. Leave flight. Continue the adventure and check Tuck, the route and the inventory. From steady ground choose **Map → Pale Finch**. The three seals still belong to this journey. Return to the island.
 4. Run `node --test test/wingbeat.mjs` to repeat the old three-star Rookery handoff and check the earned Upstroke after a save and reload.
+
+## Wing to Wing
+
+1. Open `#wings`. Beat the heron’s wings, walk on them and take the helm again. Use R or LB, tap Leap, or open the map and choose Wing to Wing. Check `#wingrun` as a second entrance.
+2. Wait before pressing anything. Check that no swifts come free. Beat on gold, then repeat with all three catches inside six metres. Verify that stars appear only after landing.
+3. Toggle steering with F, X or Follow. Approach the seal by hand and dive with Shift or RT. Open the map, check the chart and turn the best-flight ghost off and on.
+4. Save a race PNG. Open it from the title, race the visitor, exit and continue the existing adventure. Try a picture with damaged route data and check that it awards nothing.
+5. In the adventure, fly from Pale Finch. Quit during a beat and continue in midair. Complete the rescue, switch the gold trails off, collect the original flocks and walk to the tail. Return to the island and check the trail and Upstroke.
+
 
 ## Second Sky
 

@@ -8,6 +8,17 @@ A still from the engine holds the place of the live scene during startup. The fi
 * [Surface sizing](src/88_quality.js) compares physical pixels, scale and logical size before changing the drawing buffer. Updating all three together avoids clearing and reallocating an intermediate surface on each resize.
 * [Portraits](src/74_company_portraits.js) use the same rigs as the battles. The renderer lays out four views in a single strip and reads it back once. The packer reverses the row order for each individual print. [The finished strip](src/art/crew.webp) ships inside the CSS. Opening the party uses a crop of the strip without pausing for a graphics readback.
 
+## Wing to Wing
+
+[The moving wake](src/54_wing_relay.js) carries the glider with the heron’s position and yaw. The sheet normals still follow pitch, roll and individual crease movement. The flight uses the existing letter drag, diving and Rookery lift equations at 120 Hz. Steering assistance supplies a direction, while the player still has to time the rescue beats. The check accepts contact on either side of the input tick. A delivery requires contact with the breast sheet using the same solver as walking. The victory shot follows the exact point where the courier landed.
+
+Two [continuous bands of silk](src/63_relay_silk.js) pass through each other around the swift. Both ends flow from vertices on the outer band. The camera tests the sightline against moving paper, and the glider keeps its original [folding simulation](src/66_courier.js).
+
+[The flight log](src/54_wing_trace.js) stores local coordinates in decimetres eight times per second. At 720 samples it halves the sample rate and keeps every rescue time at the original 120 Hz. A second flight can therefore race the route above a completely different part of the island. The ghost is a reconstruction of the path. It does not replay the whole weather simulation.
+
+[Race cards](src/58_wing_print.js) carry at most 4,340 bytes of route data in the existing playable PNG or MP4 container. The reader checks the coordinate bounds, timing, starting position and landmarks. A visiting route is only a pacer in free flight. It has no authority to award a star, update a best time or replace either adventure slot. [The print](src/86_wing_print.js) draws the route on a fresh sheet and sends only the finished file to the browser.
+
+
 ## Second Sky
 
 The watch takes place on a sheet that banks, folds and travels across Mount Quire. A world-space ghost floats off the sheet as soon as the second player changes hit stop. [The replay](src/49_company_sky.js) first finds the original courier’s coordinates on the recorded wing. It reconstructs that point on today’s wing and rotates the facing and velocity through the difference in headings. The second courier can now stand beside the first one even when their clocks disagree.

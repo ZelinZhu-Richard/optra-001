@@ -121,7 +121,7 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card,turn,yesterday,minute,ticket,folio,post,after}=await openDeckleMedia(file);
+ const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
@@ -133,6 +133,13 @@ async function openAtTitle(file){
     if(req!==titleRequest)return;
     titlePaper('');
     if(opened||!valid())return;
+ }
+ if(wing){
+    startWingbeat();
+    if(trip.kind==='wingbeat'&&atHelm()){
+       unsent.rival=wing;launchWingRelay();moveCamera(1);
+    }
+    return;
  }
  if(post){crewLastOpen(false,post);return;}
  if(folio){folioOpen(folio.page,false,folio);return;}

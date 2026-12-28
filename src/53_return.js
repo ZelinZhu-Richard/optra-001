@@ -177,7 +177,7 @@ function advanceAirPost(b,dt){
 }
 function sendReply(replay=false){
  const b=paperBird.flight;
- if(!b||b.answer||returnPost.mask!==7||b.age<riseSpan||
+ if(!b||b.answer||b.relay||returnPost.mask!==7||b.age<riseSpan||
       (replay?!returnPost.read:!canReply()))return false;
  b.pursuit=false;b.holdTurn=0;b.notice=0;
  b.answer=STEP;

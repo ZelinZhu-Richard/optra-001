@@ -6029,6 +6029,22 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
  #title #extraChoices :is(#turnDoor,#wingsDoor){font-size:12.5px}
 }
 
+/* Wing to Wing */
+.touch.aloft.atHelm #pads #pGift:not([hidden]){display:flex!important;align-items:center;justify-content:center;right:4px;bottom:105px}
+.inRelay #strip{display:none!important}
+#wingLetter .nestDoor{margin:11px 0 16px;padding-bottom:13px;border-bottom:1px solid #9f6b444b;font:500 14px/1.3 var(--sans)}
+#wingLetter .nestDoor>div{margin-top:7px}
+#wingLetter .nestDoor button.go{display:inline-flex;align-items:center;gap:16px}
+#wingLetter .nestDoor button.go svg{width:20px;height:20px}
+#wingLetter p.nestBest{margin-top:9px;margin-bottom:6px;color:#933622}
+#wingLetter p.nestRules{margin-top:14px}
+.inRelay #objective strong{font-variant-numeric:tabular-nums}
+.inRelay #taskHint kbd{background:#ffdf86;color:#332719}
+.nestLog .row{display:flex;align-items:center}
+#wingLetter .nestLog .alt{padding:8px 10px}
+#wingLetter .nestLog button[data-finch="print"]{background:#154553;color:#fff5d8}
+#wingLetter #nestPrintNote:not(:empty){display:block;font:600 13px/1.36 var(--sans);margin:8px 0 11px}
+
 
 </style>
 </head>
@@ -34604,8 +34620,8 @@ function rookBeat(dt){
  spend(5);
  onGift('upstroke');
 }
-function beatLift(air){
- if(!(trip.beat>0&&knowsBeat()))return;
+function beatLift(air,wake=false){
+ if(!(trip.beat>0&&(wake||knowsBeat())))return;
  const age=beatSpan-trip.beat;
  const k=ss(0,.264,age)*ss(0,.574,trip.beat);
  const lift=Math.max(0,k*28.92-air.y);
@@ -36659,7 +36675,7 @@ function advanceAirPost(b,dt){
 }
 function sendReply(replay=false){
  const b=paperBird.flight;
- if(!b||b.answer||returnPost.mask!==7||b.age<riseSpan||
+ if(!b||b.answer||b.relay||returnPost.mask!==7||b.age<riseSpan||
       (replay?!returnPost.read:!canReply()))return false;
  b.pursuit=false;b.holdTurn=0;b.notice=0;
  b.answer=STEP;
@@ -37708,7 +37724,7 @@ function floatingLetter(q){
 }
 function clearHeronLog(){
  resetReturnPost();
- Object.assign(unsent,{mask:0,aboard:false,elapsed:0,solved:false,film:0,
+ Object.assign(unsent,{race:null,rival:null,mask:0,aboard:false,elapsed:0,solved:false,film:0,
      recall:'shore',tip:'',intent:'port',climbed:false,tipTime:0,soaked:0,
      bank:0,recover:0,hoist:0,side:'',returnTo:null});
  paperBird.borrowed=false;
@@ -37862,6 +37878,7 @@ function heronRecord(){
  const r={mask:h.mask,solved:h.solved,elapsed:h.elapsed,fly:migrationRecord(),reply:replyRecord(),
      visiting:paperBird.borrowed,aboard:h.aboard,recall:h.recall,intent:h.intent,
      folds:paperBird.joints.map(b=>[b.t,b.target,b.rate])};
+ if(h.race)r.race={...h.race,trace:copyWingTrace(h.race.trace)};
  const k=stoodOnSheet();
  if(k&&h.aboard&&k.p.ny>.62)r.foot=[k.p.name,k.u,k.v,P.yaw,k.h];
  return r;
@@ -37877,6 +37894,7 @@ function readHeronRecord(s,lit){
      return [usableNumber(f?.[0],0,1),+(f?.[1]===1),Number.isFinite(f?.[2])?clamp(f[2],-1,1):0];
    })};
  r.reply=readReply(s.reply,r.solved);
+ if(r.solved)r.race=readWingRace(s.race);
  if(r.aboard&&r.solved){
     r.fly=readMigration(s.fly);
     if(r.fly?.answer&&(!r.fly.walk||r.reply.mask!==7))r.fly.answer=0;
@@ -37894,7 +37912,7 @@ function readHeronRecord(s,lit){
 function restoreBirdShape(s){
  if(!s)return;
  Object.assign(returnPost,s.reply);
- Object.assign(unsent,{mask:s.mask,solved:s.solved,intent:s.intent,elapsed:s.elapsed,
+ Object.assign(unsent,{race:s.race||null,mask:s.mask,solved:s.solved,intent:s.intent,elapsed:s.elapsed,
      hoist:s.mask===7&&!s.solved?1.42:0,recall:s.recall});
  for(const [i,b] of paperBird.joints.entries()){
     [b.t,b.target,b.rate]=s.folds[i];b.value=ss(0,1,b.t);
@@ -37914,6 +37932,7 @@ function restoreVisit(s,x,y,z){
  standAtFinch(s.recall);
  if(s.fly&&leavePerch(s.fly)){
     if(!paperBird.flight.walk)return;
+    if(s.fly.relay){enterWingRelay(paperBird.flight,s.fly.relay);return;}
     if(!s.foot&&paperBird.flight.answer<=0)paperBird.flight.walk=false;
     if(paperBird.flight.answer){
        const b=paperBird.flight,k=s.foot;
@@ -38187,6 +38206,7 @@ function helmsman(b,instant=false){
 }
 function seizeHelm(){
  const b=paperBird.flight;if(!b)return false;
+ if(b.relay)delete b.relay;
  b.walk=false;standAtFinch('heart',birdYaw(b));
  helmsman(b,true);b.wait=.25;
  onWingEvent('helm');return true;
@@ -38236,6 +38256,11 @@ function migrationStep(dt){
  paperBird.launch=null;
  b.wait=Math.max(0,b.wait-dt);
  const ascent=b.age<riseSpan;
+ if(b.relay||!ascent&&!b.wait&&!IN.drop&&!IN.grab&&IN.gust&&launchWingRelay()){
+    stepWingRelay(b,dt);
+    IN.jump=IN.drop=IN.grab=IN.use=IN.gust=IN.slash=0;
+    return;
+ }
  if(b.answer){
     if(((IN.jump||IN.drop)&&b.answer>.3)||b.answer>=replyTime){
        IN.jump=IN.drop=IN.grab=IN.use=IN.gust=IN.slash=0;
@@ -38293,14 +38318,19 @@ const flyFields=['x','y','z','heading','pitch','roll','age','speed','cycle','tuc
                  'distance','beats','edgeSide','walk','pursuit','answer','replay'];
 function migrationRecord(){
  const b=paperBird.flight;
- return b?Object.fromEntries(flyFields.map(k=>[k,b[k]])):null;
+ if(!b)return null;
+ const f=Object.fromEntries(flyFields.map(k=>[k,b[k]]));
+ if(b.relay?.home)f.walk=false;
+ else if(b.relay)f.relay=saveWingRelay(b.relay);
+ return f;
 }
 function readMigration(f){
  if(!f||!Number.isFinite(f.age)||f.age<0||f.age>1e9)return null;
  if(f.age<riseSpan)return {age:f.age};
  if(![f.x,f.y,f.z,f.heading,f.speed,f.cycle].every(Number.isFinite)||Math.hypot(f.x,f.z)>airRim+.1||
       f.y<skyFloor(f.x,f.z)-.01||f.y>334.01||f.speed<20||f.speed>55)return null;
- return {age:f.age,x:f.x,y:f.y,z:f.z,heading:angDiff(f.heading,0),
+ const relay=f.walk===true&&!f.answer&&readWingRelay(f.relay);
+ return {...(relay?{relay}:{}),age:f.age,x:f.x,y:f.y,z:f.z,heading:angDiff(f.heading,0),
    speed:f.speed,cycle:usableNumber(f.cycle,0,5e9),tuck:usableNumber(f.tuck,0,1),
    pitch:usableNumber(f.pitch,-.61,.64),roll:usableNumber(f.roll,-.68,.68),
    burst:usableNumber(f.burst,0,1),rest:usableNumber(f.rest,0,2.47),
@@ -39099,6 +39129,310 @@ function tinNext(q,control=null){
  q.heave=damp(q.heave,climb,12,dt);
  q.pitch=damp(q.pitch,(tinWave(x,z-.53,q.tide)-tinWave(x,z+.53,q.tide))*.623,6.8,dt);
  q.lean=damp(q.lean,.754*slope-.186*q.vessel,7.66,dt);
+}
+
+/* Wing to Wing · one courier, one moving perch. The wake follows the
+   heron's translation and yaw. Roll, pitch and every crease still move
+   beneath the glider. Distances, drag and collisions live at 120 Hz. */
+const silkNests=[
+ {name:'Knot',a:18,d:-41,h:19,ink:0xffba46},
+ {name:'Loop',a:-23,d:47,h:31,ink:0x3cdddf},
+ {name:'Spool',a:57,d:13,h:46,ink:0xf97669}
+];
+const nestReach=12.5,silkRest=1.94,silkPar=46;
+let onWingRelay=()=>{};
+const inWingRelay=()=>!!paperBird.flight?.relay;
+const canWingRelay=b=>!!b&&!b.walk&&!b.answer&&b.age>=riseSpan;
+function wakePoint(b,a,d,h,out={}){
+ const c=Math.cos(b.heading),s=Math.sin(b.heading);
+ out.x=b.x+c*a-s*d;out.y=b.y+h;out.z=b.z+s*a+c*d;
+ return out;
+}
+// A vertical ray against the same fourteen articulated trapezoids as
+// walking. The air just ahead of a rising wing pushes the letter up.
+function wakeFloor(b,x,z,broad){
+ let y=b.y-4;
+ const margin=broad?9:.18;
+ for(const p of paperBird.pages){
+   if(p.ny<.18||x<p.x0-margin||x>p.x1+margin||z<p.z0-margin||z>p.z1+margin)continue;
+   const dx=x-p.x,dz=z-p.z,dy=-(dx*p.nx+dz*p.nz)/p.ny;
+   const u=dx*p.ax+dy*p.ay+dz*p.az,v=dx*p.vx+dy*p.vy+dz*p.vz;
+   const t=sat(u/p.span),da=u-t*p.span,ds=Math.max(0,Math.abs(v-t*p.sweep)-lerp(p.b0,p.b1,t));
+   const off=Math.hypot(da,ds);
+   if(off>margin)continue;
+   // Avoid extending the plane of a nearly vertical wing past its tip.
+   const land=p.y+dy+(.0004+P.r)/p.ny-P.r;
+   y=Math.max(y,Math.min(land,p.y1+.64)-off*(broad?1.45:0));
+ }
+ return y;
+}
+function silkNest(b,n,t,out={}){
+ const q=silkNests[n];
+ if(!q){
+    const p=paperBird.byName.breast;
+    sheetSpot(p,.5*p.span,P.r+.0004,0,out);out.y-=P.r;
+    return out;
+ }
+ const u=t*(.71+.1*n)+n*2;
+ wakePoint(b,q.a+Math.sin(u)*3.22,q.d+Math.cos(u*.8)*3.82,
+     q.h+2.42*Math.sin(u*1.36),out);
+ out.y=Math.max(out.y,wakeFloor(b,out.x,out.z,true)+8.4);
+ return out;
+}
+function sightRelay(b,r){
+ const k=silkNest(b,r.n,r.time,r.point);
+ const dx=k.x-P.x,dz=k.z-P.z;
+ r.gap=Math.hypot(dx,dz);r.rise=k.y-P.y;
+ r.dist=Math.hypot(r.gap,r.rise);
+ r.near=r.n<3&&r.dist<=nestReach;
+}
+function wingRelayPose(b,r,reset){
+ const c=Math.cos(b.heading),s=Math.sin(b.heading);
+ if(!reset){P.px=P.x;P.py=P.y;P.pz=P.z;}
+ wakePoint(b,r.a,r.d,r.h,P);
+ if(reset){P.px=P.x;P.py=P.y;P.pz=P.z;}
+ P.vx=c*r.va-s*r.vd;P.vy=r.vh;P.vz=s*r.va+c*r.vd;
+ P.yaw=angDiff(birdYaw(b)+r.face,0);P.dive=r.dive;
+ P.speed=Math.hypot(r.va,r.vd);
+ P.airT=r.time;P.flare=.51*ss(0,1.6,r.flare);
+ trip.beat=r.beat;
+ sightRelay(b,r);
+}
+function enterWingRelay(b,r){
+ b.walk=true;b.pursuit=false;b.holdTurn=0;b.notice=0;
+ b.relay=r;r.point={};paperBird.passengers.length=0;
+ setState('glide');
+ wingRelayPose(b,r,true);
+ IN.cam=P.yaw;
+}
+function launchWingRelay(){
+ const b=paperBird.flight;
+ if(!canWingRelay(b))return false;
+ const c=Math.cos(b.heading),s=Math.sin(b.heading);
+ const x=P.x-b.x,z=P.z-b.z;
+ const r={time:0,a:x*c+z*s,d:z*c-x*s,h:P.y-b.y+.25,va:1,vd:-5,vh:8,
+   face:1.11,bank:0,dive:0,n:0,beats:0,centres:0,guide:true,
+   beat:beatSpan,rest:silkRest,queue:0,flare:0,glow:0,home:0};
+ r.trace=newWingTrace();stitchWingTrace(r);
+ enterWingRelay(b,r);
+ onWingRelay('launch',r);
+ return true;
+}
+function switchRelayGuide(){
+ const r=paperBird.flight?.relay;
+ if(!r||r.home)return false;
+ r.guide=!r.guide;onWingRelay('guide',r);
+ return true;
+}
+function catchSilk(b,r,dist){
+ const centred=dist<=6;
+ if(centred)r.centres++;
+ if(r.trace){
+    if(centred)r.trace.eyes|=1<<r.n;
+    r.trace.splits.push(Math.round(r.time/STEP));
+ }
+ r.n++;r.glow=1.72;r.centred=centred;
+ r.flare=1.6;
+ r.beat=beatSpan;r.rest=silkRest;
+ P.vy=Math.max(4.33,r.vh);P.dive=0;
+ onWingRelay(centred?'centre':'freed',r);
+ sightRelay(b,r);
+}
+function finishWingRelay(b,r){
+ if(r.home)return;
+ r.home=STEP;
+ r.beat=r.rest=r.queue=r.flare=0;
+ const time=Math.round(r.time*120)/120;
+ const rank=1+Number(time<=silkPar)+Number(r.centres===3);
+ const old=unsent.race;
+ const race=unsent.race={best:Math.min(old?.best??Infinity,time),
+   rank:Math.max(old?.rank||0,rank),centres:Math.max(old?.centres||0,r.centres),
+   trace:time<=(old?.best??Infinity)?copyWingTrace(r.trace):old.trace,
+   echo:old?.echo!==false,pennant:old?old.pennant:true};
+ r.rank=rank;r.record=race.best===time;
+ trip.beat=0;setState('ground');
+ onWingRelay('home',r);
+}
+function runRelayLanding(b,r,dt){
+ r.home+=dt;
+ const e=Math.max(0,1-ss(.01,.78,r.home));
+ const p=paperBird.byName.breast;
+ const dx=r.a*e,dz=r.d*e;
+ P.px=P.x;P.py=P.y;P.pz=P.z;
+ sheetSpot(p,p.span*.5+dx,P.r+.0004,dz,P);P.y-=P.r;
+ P.nx=p.nx;P.ny=p.ny;P.nz=p.nz;
+ P.vx=P.vy=P.vz=P.speed=0;
+ P.yaw=angDiff(birdYaw(b)+r.face*e,0);
+ if(r.home>4.56||r.home>.44&&(IN.jump||IN.grab||IN.use))seizeHelm();
+}
+function stepWingRelay(b,dt){
+ const r=b.relay;
+ if(IN.drop){seizeHelm();return;}
+ if(IN.use)switchRelayGuide();
+ // The cloth keeps moving between seeing the glint and the next tick.
+ // Accept a catch on either side of that tick, including the inner eye.
+ const seen=r.dist;
+ soarCourse(b,dt);spreadWings(b,dt);advanceAirPost(b,dt);
+ if(r.home){runRelayLanding(b,r,dt);return;}
+ r.time=(Math.round(r.time/STEP)+1)/120;
+ for(const k of ['beat','rest','flare','glow','queue'])r[k]=Math.max(0,r[k]-dt);
+ if(IN.jump||IN.grab)r.queue=.26;
+ // Carry the last point to this frame before steering. The relative
+ // velocity is rotated exactly once even in a bank at the map boundary.
+ const c=Math.cos(b.heading),s=Math.sin(b.heading);
+ const ox=P.x,oy=P.y,oz=P.z;
+ wingRelayPose(b,r,false);
+ const manual=Math.hypot(IN.x,IN.y)>.14,guide=r.guide&&!manual;
+ const q=r.point,dx=q.x-P.x,dz=q.z-P.z;
+ const home=r.n===3;
+ const target=angDiff(Math.atan2(-dx,-dz),birdYaw(b));
+ const face=r.gap>4.4?target:r.face;
+ const turn=angDiff(face,r.face);
+ r.face=angDiff(r.face+turn*(1-Math.exp(-dt*3.9)),0);
+ r.bank=damp(r.bank,clamp(-turn*.5,-.82,.82),4.28,dt);
+ const yaw=P.yaw=angDiff(birdYaw(b)+r.face,0);
+ let wx=0,wz=0;
+ if(manual){
+   const a=Math.min(1,1/Math.hypot(IN.x,IN.y)),cs=Math.cos(IN.cam),sn=Math.sin(IN.cam);
+   wx=(IN.x*cs-IN.y*sn)*a;wz=(-IN.x*sn-IN.y*cs)*a;
+ }else if(guide){
+   const steer=1/Math.max(r.gap,home?7.4:9);
+   wx=dx*steer;wz=dz*steer;
+ }else{wx=-Math.sin(yaw)*.11;wz=-Math.cos(yaw)*.11;}
+ if(!r.rest&&r.queue){
+   r.queue=0;r.beats++;
+   if(r.n<3&&Math.min(seen,r.dist)<=nestReach)catchSilk(b,r,Math.min(seen,r.dist));
+   else{
+      r.beat=beatSpan;r.rest=silkRest;
+      P.vy=Math.max(4.33,P.vy);P.dive=0;
+      onWingRelay('beat',r);
+   }
+ }
+ trip.beat=r.beat;
+ const k=ss(34,82,Math.hypot(r.a,r.d));
+ const air=P.air;
+ air.x=SKY.dx*SKY.u*k*.18;air.z=SKY.dz*SKY.u*k*.18;
+ air.y=air.lift=0;
+ beatLift(air,true);
+ const dive=IN.sprint||guide&&((home&&r.rise<-4)||r.rise<-10);
+ const flare=ss(0,1.6,r.flare)*ss(7,23,r.gap)*.72;
+ glideVelocity(P,air,dt,wx,wz,1,flare,dive,0);
+ // Beyond the outermost feathers the wake curls back in on itself.
+ const rad=Math.hypot(r.a,r.d),pull=ss(76,99,rad)*48/Math.max(1,rad);
+ r.va=c*P.vx+s*P.vz-dt*pull*r.a;
+ r.vd=c*P.vz-s*P.vx-dt*pull*r.d;
+ r.vh=P.vy;r.dive=P.dive;
+ r.a+=dt*r.va;r.d+=dt*r.vd;r.h+=dt*r.vh;
+ const x=b.x+c*r.a-s*r.d,z=b.z+s*r.a+c*r.d;
+ const floor=wakeFloor(b,x,z,true)-b.y;
+ const cushion=home?ss(4,13,r.gap)*5.7:6.4;
+ if(r.h<floor+cushion)r.vh=damp(r.vh,Math.max((floor+cushion-r.h)*2.06,r.vh),4.9,dt);
+ if(r.h<floor){r.h=floor;r.vh=Math.max(0,r.vh);}
+ if(r.h>76)r.vh=Math.min(r.vh,Math.max(-11,(76-r.h)*1.3));
+ wingRelayPose(b,r,false);
+ P.px=ox;P.py=oy;P.pz=oz;
+ stitchWingTrace(r);
+ if(home&&r.gap<7.6&&r.vh<2.4){
+    const hit=sheetContact(P.x,P.y+P.r,P.z,P.r,.12);
+    if(hit?.p===paperBird.byName.breast){
+       // Convert to material coordinates for the entire landing shot.
+       r.a=hit.u-hit.p.span*.5;r.d=hit.v;
+       sheetSpot(hit.p,hit.u,P.r+.0004,hit.v,P);P.y-=P.r;
+       P.nx=hit.p.nx;P.ny=hit.p.ny;P.nz=hit.p.nz;
+       P.vx=P.vy=P.vz=P.speed=0;
+       finishWingRelay(b,r);
+    }
+ }
+}
+function readWingRace(q){
+ if(!q||!Number.isFinite(q.best)||q.best<8||q.best>1e9||
+    !Number.isInteger(q.rank)||q.rank<1||q.rank>3)return null;
+ return {best:q.best,rank:q.rank,trace:readWingTrace(q.trace,q.best,3),echo:q.echo!==false,
+    centres:Number.isInteger(q.centres)?clamp(q.centres,0,3):0,pennant:q.pennant!==false};
+}
+const wakeFields=['time','a','d','h','va','vd','vh','face','bank','dive','n','beats',
+   'centres','guide','beat','rest','queue','flare','glow'];
+function saveWingRelay(r){
+ if(!r||r.home)return null;
+ const data=Object.fromEntries(wakeFields.map(k=>[k,r[k]]));
+ data.trace=copyWingTrace(r.trace);return data;
+}
+function readWingRelay(s){
+ if(!s||typeof s.guide!=='boolean'||!wakeFields.every(k=>k==='guide'||Number.isFinite(s[k])))return null;
+ const r=Object.fromEntries(wakeFields.map(k=>[k,s[k]]));
+ if(![r.n,r.beats,r.centres].every(Number.isInteger)||r.time<0||r.time>1e9||r.n<0||r.n>3||
+    r.beats<r.n||r.centres<0||r.centres>r.n||r.beats>Math.floor(r.time/silkRest)+1||
+    Math.hypot(r.a,r.d)>110||r.h< -6||r.h>82||Math.hypot(r.va,r.vd)>35||Math.abs(r.vh)>64||
+    Math.abs(r.bank)>1||Math.abs(r.face)>Math.PI+.001||r.dive<0||r.dive>1||
+    r.beat<0||r.beat>beatSpan||r.rest<0||r.rest>silkRest||r.queue<0||r.queue>.26||
+    r.flare<0||r.flare>1.6||r.glow<0||r.glow>1.72)return null;
+ r.trace=readWingTrace(s.trace,r.time,r.n);
+ r.centred=!!(r.trace&&r.n&&(r.trace.eyes&(1<<(r.n-1))));
+ r.home=0;
+ return r;
+}
+
+/* A personal flight is stitched onto the moving bird, so a route can
+   be raced in a different wind. Samples live in the wake, not the sky.
+   Halve the sampling rate on very long flights without losing any split. */
+const traceStride=15,traceKnots=720;
+function newWingTrace(){
+ return {stride:traceStride,path:[],splits:[],eyes:0};
+}
+function stitchWingTrace(r){
+ const g=r.trace;if(!g)return;
+ const tick=Math.round(r.time/STEP);
+ if(tick%g.stride)return;
+ if(g.path.length===traceKnots*3){
+    for(let j=0;j<g.path.length;j+=6){
+       const i=j/2;
+       g.path[i]=g.path[j];g.path[i+1]=g.path[j+1];g.path[i+2]=g.path[j+2];
+    }
+    g.path.length/=2;g.stride*=2;
+ }
+ g.path.push(Math.round(r.a*10)||0,Math.round(r.d*10)||0,Math.round(r.h*10)||0);
+}
+function copyWingTrace(g){
+ return g?{stride:g.stride,eyes:g.eyes,path:g.path.slice(),splits:g.splits.slice()}:null;
+}
+function readWingTrace(g,time,n){
+ if(!Number.isFinite(time)||time<0||time>1e9||!Number.isInteger(n)||n<0||n>3||
+    !g||!Array.isArray(g.path)||!Array.isArray(g.splits)||!Number.isSafeInteger(g.stride)||
+    g.stride<traceStride||!Number.isInteger(Math.log2(g.stride/traceStride))||
+    !Number.isInteger(g.eyes)||g.eyes<0||g.eyes>=(1<<n)||g.splits.length!==n)return null;
+ const ticks=Math.round(time/STEP);
+ let stride=traceStride;
+ while(ticks>=stride*traceKnots)stride*=2;
+ if(stride!==g.stride||g.path.length!==3*(1+Math.floor(ticks/stride)))return null;
+ for(let j=0;j<g.path.length;j++){
+    const v=g.path[j];
+    if(!Number.isInteger(v)||(j%3===2?v< -60||v>820:Math.abs(v)>1101))return null;
+ }
+ let prior=0;
+ for(const tick of g.splits){
+    if(!Number.isSafeInteger(tick)||tick<=prior||tick>ticks)return null;
+    prior=tick;
+ }
+ return copyWingTrace(g);
+}
+function tracePlace(g,time,out={}){
+ const path=g.path;
+ const sample=clamp(time/(STEP*g.stride),0,path.length/3-1);
+ const i=Math.floor(sample)*3,j=Math.min(path.length-3,i+3),k=sample-i/3;
+ out.a=lerp(path[i],path[j],k)*.1;
+ out.d=lerp(path[i+1],path[j+1],k)*.1;
+ out.h=lerp(path[i+2],path[j+2],k)*.1;
+ return out;
+}
+function showWingTrace(r){
+ const a=relayOpponent();
+ return !r.home&&a?.echo&&a.trace&&r.time<=a.best?a.trace:null;
+}
+function splitFlight(r){
+ const g=relayOpponent()?.trace,i=r.n-1;
+ if(!g||!r.trace||i<0)return '';
+ const gap=(r.trace.splits[i]-g.splits[i])*STEP;
+ return Math.abs(gap)<.01?'Even':Math.abs(gap).toFixed(1)+' s '+(gap>0?'behind':'ahead');
 }
 
 /* ---------- one tick of the world, and starting over ----------
@@ -41228,6 +41562,7 @@ function readTurnMedia(bytes){
  return run;
 }
 function readPressTape(bytes){
+ if(bytes[0]===68&&bytes[1]===87)return {wing:wingPrintRead(bytes)};
  if(bytes[0]===68&&bytes[1]===73)return {after:crewAfterRead(bytes)};
  if(bytes[0]===68&&bytes[1]===65)return {folio:folioDecode(bytes)};
  if(bytes[0]===68&&bytes[1]===76)return {ticket:ticketUnpack(bytes)};
@@ -41253,6 +41588,52 @@ function joinTurnRecords(mine,latest,baseline){
  const conflict=!!latest.live&&latest.live!==baseline&&latest.live!==mine.live;
  const from=conflict?latest:mine;
  return {slot:{best,live:from.live||null,rival:from.rival||null},conflict};
+}
+
+/* The picture carries only a line through the wake and the times at the
+   three knots. No save, personal details, executable controls or awards.
+   A visitor can pace a practice flight but cannot write a record. */
+const wingPrintHeader=20;
+function wingPrintPack(best,trace){
+ const ticks=Math.round(best/STEP);
+ if(ticks<960||ticks>0xffffffff||!readWingTrace(trace,best,3))return null;
+ const bytes=new Uint8Array(wingPrintHeader+trace.path.length*2);
+ const v=new DataView(bytes.buffer);
+ bytes.set([68,87,1,trace.eyes]);v.setUint32(4,ticks);
+ for(let i=0;i<3;i++)v.setUint32(8+i*4,trace.splits[i]);
+ for(let i=0;i<trace.path.length;i++)v.setInt16(wingPrintHeader+i*2,trace.path[i]);
+ return bytes;
+}
+function wingPrintRead(bytes){
+ if(!(bytes instanceof Uint8Array)||bytes.length<wingPrintHeader+6||
+    bytes.length>wingPrintHeader+traceKnots*6||(bytes.length-wingPrintHeader)%6||
+    bytes[0]!==68||bytes[1]!==87||bytes[2]!==1||bytes[3]>7)return null;
+ const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const ticks=v.getUint32(4);
+ if(ticks<960)return null;
+ const best=ticks/120,g=newWingTrace();
+ g.eyes=bytes[3];
+ while(ticks>=g.stride*traceKnots)g.stride*=2;
+ for(let i=0;i<3;i++)g.splits.push(v.getUint32(8+i*4));
+ for(let i=wingPrintHeader;i<bytes.length;i+=2)g.path.push(v.getInt16(i));
+ if(!readWingTrace(g,best,3))return null;
+ const h=g.path,dt=g.stride*STEP;
+ if(Math.hypot(h[0],h[1])>9||Math.abs(h[2])>27)return null;
+ for(let j=3;j<h.length;j+=3){
+    if(Math.hypot(h[j]-h[j-3],h[j+1]-h[j-2])>10*dt*38+2)return null;
+ }
+ for(const [i,tick] of g.splits.entries()){
+    const q=silkNests[i],p=tracePlace(g,tick*STEP);
+    if(tick-(g.splits[i-1]||0)<120||Math.hypot(q.a-p.a,q.d-p.d)>18+dt*21)return null;
+ }
+ if(Math.hypot(h.at(-3),h.at(-2))>79+dt*380)return null;
+ return {best,trace:g,echo:true};
+}
+function wingPrintRival(){
+ return trip.kind==='wingbeat'?unsent.rival:null;
+}
+function relayOpponent(){
+ return wingPrintRival()||unsent.race;
 }
 
 /* DY / 1. Only control streams, sheet, partner and shutter time travel.
@@ -45506,6 +45887,86 @@ onFacing=(event,from,to,hit,yaw,spark)=>{
  facingCue(event,from,to,hit,spark);
 };
 
+/* Two loops of silk with woven edges. Each loop closes on its first
+   vertex. The narrow rim follows the twist all the way round the cloth. */
+function makeRelayLace(){
+ const g=new THREE.BufferGeometry(),steps=112;
+ const edge=[-1,-.9,-.84,-.74,.54,.74,.86,1],stride=edge.length;
+ const n=4*(steps+1)*stride;
+ const points=new THREE.BufferAttribute(new Float32Array(n*3),3);
+ const dye=new THREE.BufferAttribute(new Float32Array(n*3),3);
+ points.setUsage(THREE.DynamicDrawUsage);dye.setUsage(THREE.DynamicDrawUsage);
+ const indices=[];
+ for(let l=0;l<4;l++)for(let j=0;j<steps;j++){
+    const i=(l*(steps+1)+j)*stride;
+    for(let m=i;m<i+stride-1;m++)indices.push(m,m+1,m+stride,m+1,m+stride+1,m+stride);
+ }
+ g.setIndex(indices);g.setAttribute('position',points);g.setAttribute('color',dye);
+ const mat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,vertexColors:true,
+     transparent:true,depthWrite:false,forceSinglePass:true,fog:false});
+ const fabric=new THREE.Mesh(g,mat);fabric.frustumCulled=false;fabric.renderOrder=6;scene.add(fabric);
+ const colors=[
+   [0x972321,0xffc459,0xffede0,0xe7381f,0xc72419,0x941112,0xffb950,0xab211b],
+   [0x9e4a03,0xfee591,0xffffd8,0xffa322,0xff8618,0xe04f09,0xfff0b2,0xc9500d],
+   [0xbc5415,0xfff1b2,0xffffff,0xffde45,0xffb624,0xf98310,0xffffd4,0xe68612],
+   [0xd26b1f,0xffae28,0xffffda,0xfffcd6,0xffeb92,0xffca65,0xffb742,0xe46419]
+ ].map(row=>row.map(c=>new THREE.Color(c)));
+ function weave(r,fx,fz,t){
+    const q=r.point,hot=r.near,perfect=hot&&r.dist<=6;
+    const fade=ss(1.05,5.3,r.dist);
+    fabric.visible=r.n<3&&fade>.012;
+    if(!fabric.visible)return;
+    mat.opacity=fade;
+    let count=0;
+    for(let l=0;l<2;l++){
+       const color=colors[l?3:perfect?2:hot?1:0];
+       const pace=CALM?.43:1,wind=t*pace*(l?-.89:1.24);
+       const width=l?.146:.328;
+       const scale=(l?.816:.97)*(.72+.31*ss(3.44,25,r.dist));
+       for(let j=0;j<=steps;j++){
+          const u=TAU*j/steps;
+          const ca=Math.cos(u),sa=Math.sin(u);
+          const lace=3*u+wind*1.61+l*2.4,k=Math.sin(lace),lift=Math.cos(lace);
+          const rad=scale*(5.29+k*.54+Math.cos(2*u+wind)*.834);
+          const depth=scale*(lift*1.21+Math.sin(2*u-wind)*.81);
+          const twist=1.23*Math.sin(2*u-wind*.72)+.29*Math.cos(5*u+wind);
+          const side=Math.cos(twist)*width,bow=Math.sin(twist)*width;
+          const light=.79+.2*Math.cos(twist+.31)+.17*Math.sin(u*5-wind);
+          for(let f=0;f<stride;f++){
+             const m=edge[f],d=depth+bow*m,w=rad+side*m;
+             const c=color[f];
+             points.setXYZ(count,q.x-fz*ca*w+fx*d,q.y+sa*w,q.z+fx*ca*w+fz*d);
+             dye.setXYZ(count++,c.r*light,c.g*light,c.b*light);
+          }
+       }
+    }
+    // Continue the two loose ends from material points on the outer
+    // band. The sine travels down each tail from its actual attachment.
+    const color=colors[perfect?2:hot?1:0];
+    for(let i=0;i<2;i++){
+       const sign=i*2-1,index=(i?107:61)*stride+4;
+       const x=points.getX(index),y=points.getY(index),z=points.getZ(index);
+       for(let j=0;j<=steps;j++){
+          const u=j/steps,s=u*15-t*(CALM?1.07:3.41);
+          const turn=Math.cos(s)*1.22;
+          const wave=sign*(u*4.62+Math.sin(s)*u*1.51);
+          const reach=u*(8.38+Math.sin(u*6.24+t)*2.47);
+          const w=(.062+.32*ss(0,.17,u))*(1-u*.96);
+          const bright=.79+.23*Math.cos(2*turn);
+          for(let f=0;f<stride;f++){
+             const h=w*edge[f],lateral=wave+h*Math.cos(turn),d=reach+h*Math.sin(turn);
+             const Y=y-u*7.19+Math.sin(s-t)*u*2+.35*h*sign;
+             const col=color[f];
+             points.setXYZ(count,x-lateral*fz+d*fx,Y,z+lateral*fx+d*fz);
+             dye.setXYZ(count++,col.r*bright,col.g*bright,col.b*bright);
+          }
+       }
+    }
+    points.needsUpdate=dye.needsUpdate=true;
+ }
+ return {weave,hide:()=>{fabric.visible=false;}};
+}
+
 /* Windsocks sewn from paper scales. The mouth is open, with a dark throat
    and two rolled edges. Each gill, fin, pupil and gold border is cut from
    the same sheet. The lower ring at (0,0,0) is the physical cable socket. */
@@ -45773,7 +46234,7 @@ const skySwifts=(()=>{
  const ink=swiftPrint();
  let mural=null;
  function fly(b){
-    if(!b||b.age<riseSpan-.58){
+    if(!b||b.relay||b.age<riseSpan-.58){
        if(mural)mural.update(null);
        swiftExposure(null);
        ink.flush();return;
@@ -93558,6 +94019,7 @@ function skyClothes(){
  }
  document.body.classList.toggle('aloft',!!b);
  document.body.classList.toggle('atHelm',!!b&&!b.walk);
+ document.body.classList.toggle('inRelay',!!b?.relay);
 }
 function goWingEvent(k){
  const b=paperBird.flight;
@@ -94294,12 +94756,14 @@ const drawSlipstream=(()=>{
     if(recordOnly)return;
     stream.clear();
     const bright=windSight.on&&mode==='play';
+    const letterhead=!bright&&(unsent.race?unsent.race.pennant:inWingRelay());
     const bands=bright?3:CALM?1:2,calm=CALM&&!bright;
     const life=bright?1.05:calm?.285:.68;
     const fraction=Math.max(0,wake.time-wake.next+vortexPeriod);
     for(let side=0;side<2;side++)for(let band=0;band<bands;band++){
        const j=band*6+side*3;
-       const hue=band===0?bright?dark[side]:pale[side]:band===2?dark[side]:0xfff9e2;
+       const hue=letterhead?(band===0?0xffec93:side?0xff6f34:0x44e3b7):
+          band===0?bright?dark[side]:pale[side]:band===2?dark[side]:0xfff9e2;
        let x=wake.tip.p[j],y=wake.tip.p[j+1],z=wake.tip.p[j+2];
        let a=0,r=0;
        for(let n=0;n<wake.count;n++){
@@ -94311,7 +94775,7 @@ const drawSlipstream=(()=>{
           const taper=1-ss(.06,life,age);
           const f=scale*nearEye(X,Y,Z)*taper;
           const opacity=f*(calm?.263:band===0?.97:bright?.784:.47);
-          const size=(band===0?.0208:bright?.0128:.0111)*(.78+.39*scale)*taper;
+          const size=(letterhead&&band===0?.045:band===0?.0208:bright?.0128:.0111)*(.78+.39*scale)*taper;
           if(opacity>.009||a>.009){
              if(band===0&&!calm)stream.line(x,y,z,X,Y,Z,r*2.61,size*2.61,dark[side],a*.24,opacity*.24);
              stream.line(x,y,z,X,Y,Z,r,size,hue,a,opacity);
@@ -95627,7 +96091,7 @@ const signalSwifts=(()=>{
  const rot=new THREE.Quaternion(),basis=new THREE.Matrix4(),x=new THREE.Vector3(),y=x.clone(),z=x.clone();
  const align=p=>rot.setFromRotationMatrix(basis.makeBasis(x.set(p.ax,p.ay,p.az),y.set(p.nx,p.ny,p.nz),z.set(p.vx,p.vy,p.vz)));
  return function(b){
-    const active=b&&b.age>=riseSpan&&!b.answer&&!returnPost.quiet&&!returnPost.read;
+    const active=b&&!b.relay&&b.age>=riseSpan&&!b.answer&&!returnPost.quiet&&!returnPost.read;
     path.visible=false;group.visible=!!active;
     if(!active)return;
     const gathered=returnPost.mask===7;
@@ -96778,6 +97242,142 @@ function wildPieces(w,active){
     }
  }
  g.finish();
+}
+
+/* A lens on the letter, at the scale of a courier instead of the whole
+   heron. Frame both ends of the approach, then orbit the home seal. */
+const relayLens={flight:null,slope:0};
+function relayCamera(b,dt){
+ const r=b.relay,l=relayLens;
+ const wide=clamp(1.34/camera.aspect,1,2.6);
+ const pan=r.home?ss(0,3.8,r.home):0;
+ const open=CALM?1:ss(0,1.78,r.time);
+ const chase=CALM?0:ss(0,.85,r.flare);
+ const slope=r.home?-.24:clamp(Math.atan2(r.rise-1.62,Math.max(10,r.gap)),-1.24,.41);
+ const sharp=l.flight!==r||dt>.25;
+ l.flight=r;l.slope=sharp?slope:damp(l.slope,slope,4.7,dt);
+ const yaw=r.home?birdYaw(b)+(CALM?.81:.42+pan*2.53):P.yaw;
+ const d=(r.home?lerp(10,37,pan):10.12+chase*2.68+(1-open)*28)*wide;
+ const tilt=clamp(l.slope-.34,-1.38,.08);
+ const reach=d*Math.cos(tilt),cs=Math.cos(yaw),sn=Math.sin(yaw);
+ const side=r.home?0:d*(CALM?.19:.31)*ss(1.28,.68,-tilt)/Math.sqrt(wide);
+ const x=P.x+reach*sn+cs*side,z=P.z+reach*cs-sn*side;
+ let cy=Math.max(P.y+1.36-d*Math.sin(tilt),wakeFloor(b,x,z,true)+2.36);
+ // A high fold between the lens and Tuck can hide him on a steep bank.
+ for(let j=1;j<4;j++){
+    const v=j*.25;
+    const floor=wakeFloor(b,lerp(P.x,x,v),lerp(P.z,z,v),false);
+    cy=Math.max(cy,P.y+1.12+(floor-P.y-.88)/v);
+ }
+ const y=P.y+(r.home?1.36:d*.166+1.38);
+ camera.position.set(x,cy,z);
+ camera.lookAt(P.x+cs*side*.61,y,P.z-sn*side*.61);
+ if(!CALM&&!r.home)camera.rotateZ(-.128*r.bank-b.roll*.058);
+ camera.fov=r.home?54:CALM?61:61+chase*6+P.dive*4;
+ camera.updateProjectionMatrix();
+ Object.assign(CAM,{yaw,pitch:tilt,tx:P.x,ty:y,tz:P.z,dist:d,bearing:null});
+ skyLook.walkFrom=null;IN.cam=yaw;
+}
+let relayProps=null;
+function glideRelayArt(b){
+ if(!b?.relay){
+    if(relayProps?.live){relayProps.clear();relayProps.live=false;}
+    return;
+ }
+ if(!relayProps)relayProps=makeRelayArt();
+ relayProps.live=true;relayProps.draw(b,b.relay);
+}
+function makeRelayArt(){
+ const ink=swiftPrint(),silk=chaseInk(scene,7,436),light=gleam(0xffba44,21,.53);
+ const tones=[0xef7920,0x018da2,0xd12b3c].map(q=>new THREE.Color(q).convertLinearToSRGB());
+ const tmp={},lace=makeRelayLace();
+ function clear(){lace.hide();light.visible=silk.mesh.visible=false;ink.flush();}
+ function draw(b,r){
+    const t=r.time+r.home,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
+    const rx=-fz,rz=fx,subtle=CALM?.28:1;
+    lace.weave(r,fx,fz,t);
+    silk.clear();
+    light.visible=r.n<3;
+    const p=r.point;
+    if(r.n<3){
+       const hot=r.near,core=hot&&r.dist<=6.4;
+       const pulse=Math.cos(t*4.21)*subtle;
+       light.position.set(p.x,p.y,p.z);
+       light.scale.setScalar((hot?17:23)+pulse*1.81);
+       light.material.opacity=core?.32:hot?.257:.17;
+       light.material.color.setHex(core?0xffff98:hot?0xffb434:0xff6529);
+       const fade=ss(1.4,5.75,r.dist);
+       const scale=.72+.31*ss(3.44,25,r.dist);
+       // The golden eye is the small band for a perfect release.
+       for(let j=0;j<14;j++){
+          const u=t*.42+TAU*j/14,d=6.21*scale+.24*Math.sin(1.5*t+j);
+          const x=p.x+rx*Math.cos(u)*d,z=p.z+rz*Math.cos(u)*d;
+          silk.star(x,p.y+Math.sin(u)*d,z,hot?.134:.081,core?.89:.51,0xfffada,fade*(hot?1:.61),u);
+       }
+       ink.write(p.x,p.y,p.z,Math.min(3.11,1.46+ss(2,24,r.dist)*1.65),
+         -fx+rx*.32,.067,-fz+rz*.32,.19*Math.sin(t*2),tones[r.n],t*5,.058,subtle*.86);
+    }else{
+       light.visible=!r.home;
+       light.position.set(p.x,p.y+.47,p.z);light.scale.setScalar(12);
+       light.material.color.setHex(0xffc965);light.material.opacity=.69;
+       const page=paperBird.byName.breast;
+       for(let j=0;j<42;j++){
+          const u=t*.64+j*TAU/42,d=5.7+.42*Math.cos(t*3.2);
+          sheetSpot(page,14.5+Math.cos(u)*d,.18+.21*Math.sin(3*u+t),Math.sin(u)*d,tmp);
+          silk.star(tmp.x,tmp.y,tmp.z,.11,j%3?.33:.9,0xffeb96,.94,u);
+       }
+    }
+    for(let j=0;j<r.n;j++){
+       const sign=j===1?1:-1,u=t*(1.24+j*.21)+j*2.5;
+       const f=1.14+Math.sin(u)*1.41+(j===2?3.5:0);
+       const side=sign*(j===2?1.4:3.7)+.84*Math.cos(u*.95);
+       const v=r.glow&&j===r.n-1?ss(.0,1.14,r.glow):0;
+       silkNest(b,j,t,tmp);
+       const x=lerp(P.x+f*fx+side*rx,tmp.x,v),z=lerp(P.z+f*fz+side*rz,tmp.z,v);
+       const y=lerp(P.y+(j===2?3.7:1.81)+.64*Math.sin(u*1.77),tmp.y+1.17,v)+Math.sin(v*Math.PI)*4;
+       ink.write(x,y,z,(r.home?1.36:.98)+.77*v,fx,.124*Math.sin(u),fz,.37*Math.sin(u),tones[j],t*8.72+j,.016+.14*v,subtle);
+       silk.trail((s,m)=>{
+          m.x=x-fx*s*3.8;m.y=y+s*Math.sin(u*3+s*6)*.58;m.z=z-fz*s*3.8;
+       },9,.053,silkNests[j].ink,.76);
+       if(v&&!CALM){
+          for(let i=0;i<20;i++){
+             const arc=(i*2.399+t),d=2+9*(1-v);
+             silk.star(tmp.x+Math.sin(arc)*d,tmp.y+d*.68*Math.cos(arc*3.11),tmp.z+Math.cos(arc)*d,
+              .15,.73,0xffefa6,v,arc,3);
+          }
+       }
+    }
+    const ghost=showWingTrace(r);
+    if(ghost)drawGlideEcho(silk,b,r,ghost);
+    silk.finish();ink.flush();
+ }
+ return {clear,draw,live:false};
+}
+
+// A translucent folded envelope races the best flight. The glow gives
+// way to the player on coincident paths and in the knot itself.
+const echoHead={},echoTail={},echoSample={};
+function drawGlideEcho(silk,b,r,route){
+ const sample=(at,out)=>{
+    const q=tracePlace(route,at,echoSample);
+    return wakePoint(b,q.a,q.d,q.h+1.86,out);
+ };
+ const head=sample(r.time,echoHead),prior=sample(r.time-.225,echoTail);
+ const fade=ss(2.5,9,Math.hypot(P.x-head.x,P.z-head.z,P.y+1.86-head.y))*(r.near?.45:.95);
+ if(fade<.012)return;
+ const yaw=Math.atan2(head.z-prior.z,head.x-prior.x),c=Math.cos(yaw),s=Math.sin(yaw);
+ const teal=0x2ddbcf,pearl=0xedffef;
+ const x=head.x,y=head.y,z=head.z;
+ for(const side of [-1,1]){
+    const a=x-c*.84+s*side*1.82,d=z-s*.84-c*side*1.82;
+    silk.line(x+c*1.19,y,z+s*1.19,a,y+.46,d,.18,.31,teal,fade);
+    silk.line(a,y+.46,d,x,y-.36,z,.195,.26,pearl,fade);
+    silk.trail((u,v)=>{
+       sample(r.time-u*1.24,v);
+       v.x+=-c*.84+s*side*1.82;v.z+=-s*.84-c*side*1.82;v.y+=.46;
+    },13,.063,teal,fade*.84);
+ }
+ silk.line(x+c*1.19,y,z+s*1.19,x-.72*c,y-.5,z-.72*s,.064,.12,pearl,fade);
 }
 
 /* ---------- the map: the page Tuck flies on, and the one you get at the end ---------- */
@@ -101146,6 +101746,7 @@ function showRegion(dt){
 let markerPoint=null;
 function faceMarker(){
  if(turnForTrain())return;
+ if(mode==='play'&&inWingRelay()){switchRelayGuide();return;}
  if(mode==='play'&&atHelm()){toggleSwiftPilot();return;}
  const q=markerPoint;
  if(!q||mode!=='play'||passage||trip.trial>=0||$('marker').hidden||insidePost()||wantsAim())return;
@@ -101705,10 +102306,16 @@ onWingEvent=(k,q)=>{
  }else goWingEvent(k);
 };
 function aerialGuide(b,bind){
+ if(b.relay)return wingRelayGuide(b.relay,bind);
  if(trip.kind==='wingbeat'&&!b.walk&&!b.beats&&b.age-riseSpan<12){
     return {target:null,call:bind('Space','Beat','Beat both wings'),cap:'Pale Finch  ·  Free flight',obj:'Beat the wings',icon:''};
  }
  const post=swiftGuide(b,bind);
+ if(canWingRelay(b)&&b.beats&&!b.pursuit&&!b.notice&&b.age-riseSpan<20&&
+    (!post||!nearestSwift(b))&&b.rest<1.8&&returnPost.mask!==7){
+    return {cap:'Pale Finch　·　Optional',obj:'Wing to Wing',icon:'',target:null,
+       call:bind('R','Leap','Leap from the heron')};
+ }
  if(post)return post;
  let call='',cap='The Unsent',obj='';
  if(b.age>=riseSpan){
@@ -101732,7 +102339,10 @@ function aerialGuide(b,bind){
 }
 function wingPads(){
  const b=paperBird.flight;
- show('pGift',false);show('pUse',!!swiftTarget(b));show('pRun',!!b.walk);
+ if(b.relay){wingRelayPads(b.relay);return;}
+ show('pGift',canWingRelay(b));
+ if(canWingRelay(b)){setText('pGift','Leap');$('pGift').disabled=false;}
+ show('pUse',!!swiftTarget(b));show('pRun',!!b.walk);
  setText('pUse',b.pursuit?'Steer':'Follow');
  show('pDrop',!b.walk);show('pGrab',true);show('pJump',true);
  setText('pGrab',canReply()?'Read':b.walk?'Helm':'Walk');setText('pDrop','Land');
@@ -102742,6 +103352,129 @@ function drawWingStudy(){
  wingGlass.ink.draw(wingGlass);
 }
 
+/* Read the knots from the air. Labels always include a verb or distance
+   so a player need never distinguish the two colours to time a beat. */
+function wingRelayGuide(r,bind){
+ const n=r.n,home=n===3;
+ let cap='Wing to Wing　·　'+n+' / 3',obj='',call='';
+ const rival=wingPrintRival();
+ if(rival&&r.time<3.64)cap='Race the letter　·　'+rival.best.toFixed(2)+' s';
+ if(r.home){
+    cap='Wing to Wing　·　'+r.time.toFixed(2)+' s　·　'+'★'.repeat(r.rank)+'☆'.repeat(3-r.rank);
+    obj=rival?r.time<rival.best-.0001?'Ahead of the letter':r.time>rival.best+.0001?'The letter got here first':'Side by side':'All three home';
+    call=r.record?'Best flight　·　'+r.centres+' perfect':r.centres+' perfect　·　'+r.beats+' beats';
+ }else if(r.glow>.51){
+    obj=silkNests[n-1].name+' is free';
+    const split=relayOpponent()?.echo?splitFlight(r):'';
+    call=[r.centred?'Perfect catch':home?'Back to the heart':'Swift freed',split].filter(Boolean).join('　·　');
+ }else if(home){
+    obj=r.gap>10?'Back to the heart':'Land on the seal';
+    call=r.guide?'The swifts will guide you home':bind('Shift','Dive','Descend over the gold seal');
+ }else{
+    const q=silkNests[n];
+    obj='Free '+q.name+'　·　'+Math.round(r.dist)+' m';
+    if(r.near){
+       obj=r.dist<=6?'Perfect range':'Within reach';
+       call=r.rest>.04?'Ready in '+r.rest.toFixed(1)+' s':bind('Space','Beat','Free '+q.name);
+    }else if(r.rise>10&&r.rest<.4&&r.gap<30)call=bind('Space','Beat','Beat to climb');
+    else if(r.rise< -12&&r.gap<26)call=bind('Shift','Dive','Dive to the ribbon');
+    else if(r.guide)call=bind('Space','Beat','Beat when the ribbon turns gold');
+    else call=bind('W A S D','Move','Steer')+'　'+bind('F','Follow','Follow the ribbon');
+ }
+ return {cap,obj,call,target:null,icon:''};
+}
+function wingRelayPads(r){
+ show('pGift',false);show('pUse',!r.home);show('pGrab',false);
+ show('pDrop',true);show('pRun',!r.home);show('pJump',true);
+ setText('pJump',r.home?'Done':r.rest>.05?r.rest.toFixed(1):'Beat');
+ setText('pDrop','Helm');setText('pRun','Dive');setText('pUse',r.guide?'Steer':'Follow');
+}
+function wingRaceRecord(){
+ const h=unsent.race,guest=wingPrintRival(),record=relayOpponent();
+ if(!h&&!guest)return '';
+ return `<div class="nestLog">
+    ${guest?'<p class="nestBest">Visiting letter　·　'+guest.best.toFixed(2)+' s</p>':''}
+    ${h?`<p class="nestBest"><b>${'★'.repeat(h.rank)}${'☆'.repeat(3-h.rank)}　${h.best.toFixed(2)} s</b>　${h.centres} perfect</p>`:''}
+    <div class="row">
+       ${h?.trace?'<button class="alt" data-finch="print">Save race PNG</button>':''}
+       ${h?`<button class="alt" data-finch="pennant" aria-pressed="${h.pennant}">${h.pennant?'Hide':'Show'} gold trails</button>`:''}
+       ${record.trace?`<button class="alt" data-finch="echo" aria-pressed="${record.echo}">${record.echo?'Hide':'Race'} ${guest?'visitor':'best flight'}</button>`:''}
+    </div>
+    <small id="nestPrintNote" role="status"></small>
+ </div>`;
+}
+function wingInvitation(b){
+ if(!canWingRelay(b))return '';
+ return `<div class="nestDoor"><button class="go" data-finch="leap">Wing to Wing <svg><use href="#iPlane"/></svg></button>
+    <div>Leap from the heron to free three swifts.</div>${wingRaceRecord()}</div>`;
+}
+function aerialRelayPage(r){
+ const moves=[
+    [key('Space','Beat'),'Climb or free a swift'],
+    [key('W A S D','Move'),'Steer the letter'],
+    [key('Shift','Dive'),'Dive'],
+    [key('F','Follow'),r.guide?'Switch to manual steering':'Follow the ribbon'],
+    [key('Q','Helm'),'Go back to the helm']
+ ];
+ $('wingLetter').innerHTML=`<div class="cap">Pale Finch　·　${r.n} / 3　·　${r.time.toFixed(2)} s</div>
+    <h3>Wing to Wing</h3>
+    <p>${r.home?'Three small wings in the shelter of two great ones.':r.n===3?'Bring the three swifts home. Land where the two wings meet.':'Beat your letter’s wings when a ribbon turns gold. Get within 6 metres for a perfect catch.'}</p>
+    <div class="row">
+       <button class="go" data-finch="watch">${r.home?'Finish':'Resume flight'}</button>
+       <button class="alt" data-finch="helm">Return to helm</button>
+    </div>
+    <p class="nestRules">One star for landing, one for finishing in ${silkPar} seconds, one for three perfect catches.</p>
+    ${wingRaceRecord()}
+    ${r.home?'':`<div class="wingSteps">${moves.map(([k,v])=>`<div class="airKey"><b>${k}</b><span>${v}</span></div>`).join('')}</div>
+    <button class="alt" data-finch="steering">${r.guide?'Steer myself':'Follow the ribbon'}</button>`}
+    ${trip.kind==='wingbeat'?'<p class="nestRules">Free flight is practice. Fly from Pale Finch in your adventure to keep your stars and gold trails.</p>':''}`;
+}
+function useRelayJournal(k,button){
+ const b=paperBird.flight;
+ if(k==='leap'&&canWingRelay(b)){
+    resume();launchWingRelay();moveCamera(1);return true;
+ }
+ if(k==='helm'&&b?.relay){
+    resume();seizeHelm();moveCamera(1);return true;
+ }
+ const opponent=relayOpponent();
+ if(k==='print'&&unsent.race?.trace){
+    saveWingLetter(button);return true;
+ }
+ if(k==='echo'&&opponent?.trace){
+    opponent.echo=!opponent.echo;
+ }else if(k==='pennant'&&unsent.race){
+    unsent.race.pennant=!unsent.race.pennant;
+ }else if(k==='steering'&&b?.relay){
+    switchRelayGuide();
+ }else return false;
+ const scroll=$('pages').scrollTop;
+ openWingPage();saveRun();$('pages').scrollTop=scroll;
+ return true;
+}
+onWingRelay=(type,r)=>{
+ if(type==='launch'){
+    clearHands();resetGuidance();skyClothes();
+    skyLook.walkFrom=null;skyLook.first=true;
+    saveRun();
+ }else if(type==='guide'){
+    if(mode==='play')say(r.guide?'Following the ribbon.':'Steer the letter yourself.',1.58);
+    return;
+ }else if(type==='freed'||type==='centre'){
+    pipChirp(type==='centre'?.96:.66);
+    for(const q of [P,r.point])puff(q.x,q.y+1.4,q.z,CALM?6:21,'star');
+ }else if(type==='home'){
+    saveRun();sfx('letter');bronzeNote(141,.93);pipChirp(.91);
+    puff(P.x,P.y+1.61,P.z,CALM?7:28,'scrap');
+    return;
+ }
+ if(AC&&!muted&&AC.state==='running'){
+    noise(.78,.15,'lowpass',2014,293,1.35);
+    noise(.38,.09,'bandpass',3881,716,1.13,.12);
+    if(!CALM)tone(122,58,.49,.066,'sine',.1,.78);
+ }
+};
+
 /* The reverse of the ascent map. A compass rose, soundings and four colour
    plates taken from the exact edges that Tuck can walk on. */
 function chartLimit(layer=currentLayer){
@@ -103293,6 +104026,8 @@ function finchRow(){
  return `<button type="button" data-finch="story"><i class="seal" style="--wax:#166968"><svg><use href="#iPlane"/></svg></i><span>Pale Finch</span><b>${returnPost.read?'Pip & the heron':h.solved?'Beat the wings':h.mask?countSeals(h.mask)+' / 3 seals':'Fly to the heron'} →</b></button>`;
 }
 function drawFinchPlan(){
+ const flight=paperBird.flight;
+ const relay=flight?.relay;
  const canvas=$('wingPlan'),c=canvas.getContext('2d');
  const ink='#123f51',teal='#206f72',ivory='#fff1c8',gold='#eeb357',red='#b73e21';
  const line=(points,col,w=3,close=false,fill='')=>{
@@ -103309,6 +104044,10 @@ function drawFinchPlan(){
     c.font=font;c.fillStyle=col;c.textBaseline='middle';c.textAlign='center';c.fillText(message,x,y);
  };
  const project=q=>{
+    if(relay){
+       const x=q.x-flight.x,z=q.z-flight.z,c=Math.cos(flight.heading),s=Math.sin(flight.heading);
+       return relayProjection(x*c+z*s,z*c-x*s,q.y-flight.y);
+    }
     const [u,v]=alongFinch(q.x,q.z);
     return [470+v*5.12,707-u*3.71-(q.y-8)*1.64];
  };
@@ -103333,8 +104072,10 @@ function drawFinchPlan(){
     const x=i%2?918:22,y=i<2?22:866;
     dot(x,y,8,ink);dot(x,y,4,gold);
  }
- const coast=finch.outline.map(([x,y,z])=>project({x,y,z}));
- line(coast,ivory,14,true,'#84a881');line(coast,ink,3,true);
+ if(!relay){
+    const coast=finch.outline.map(([x,y,z])=>project({x,y,z}));
+    line(coast,ivory,14,true,'#84a881');line(coast,ink,3,true);
+ }
  const root=heartSpot();
  for(const p of paperBird.pages){
     const pts=p.corners.map(project);
@@ -103358,6 +104099,10 @@ function drawFinchPlan(){
     }
  }
  dot(...project(root),12,ink,ivory,4);
+ if(relay){
+    drawRelayChart(flight,relay,{c,line,dot,label,project,ink,teal,ivory,gold,red});
+    return;
+ }
  for(const q of wingLetters){
     const set=sealedWing(q),start=project(featherSpot(q)),end=project(floatingLetter(q));
     c.setLineDash([5,8]);line([start,end],ink,3);c.setLineDash([]);
@@ -103408,12 +104153,12 @@ function openWingPage(){
   <p>${here?'Use <b>'+action+'</b> to turn the paper. <b>'+back+'</b> takes you back to the last mark on foot.':
   'Your journey waits here. Open the map on Pale Finch to fly back.'}</p>
   ${here&&h.solved?'<button class="go" data-finch="rise">Take flight <svg><use href="#iPlane"/></svg></button>':''}
-  ${buttons}${pagePip()}${issue?'<p class="wingReason" role="status">'+issue+'</p>':''}`;
+  ${buttons}${pagePip()}${wingRaceRecord()}${issue?'<p class="wingReason" role="status">'+issue+'</p>':''}`;
  drawFinchPlan();
 }
 function useWingJournal(button){
  const k=button.dataset.finch;
- if(swiftJournal(button,k))return;
+ if(useRelayJournal(k,button)||swiftJournal(button,k))return;
  if(k==='story'){
     openJournal('wingPage');
     const f=$('wingLetter').querySelector('button:enabled');
@@ -103451,6 +104196,10 @@ $('endVisit').onclick=()=>{
  say('Back on your route.',2.13);
 };
 function openAerialJournal(b){
+ if(b.relay){
+    $('wingPlan').setAttribute('aria-label','Wing to Wing. Your route above the heron and the three swifts.');
+    drawFinchPlan();aerialRelayPage(b.relay);return;
+ }
  const canvas=$('wingPlan'),c=canvas.getContext('2d');
  const s=888,m=s/1152,x=444+b.x*m,z=444+b.z*m;
  c.save();c.translate(26,0);
@@ -103482,6 +104231,7 @@ function openAerialJournal(b){
    [key('Q','Land'),'Land at Pale Finch']
  ];
  $('wingLetter').innerHTML=`<div class="cap">The Unsent   ·   ${Math.round(b.y)} m</div>
+  ${wingInvitation(b)}
   ${airborneWords(b)}
   <div class="wingSteps">${guide.map(([k,label])=>`<div class="airKey"><b>${k}</b><span>${label}</span></div>`).join('')}</div>
   ${trip.kind==='wingbeat'?'<p>Free flight leaves your save untouched. In your adventure, open Map and choose Pale Finch to find the three seals.</p>':''}
@@ -103794,6 +104544,60 @@ function useWildBook(b){
 $('pause').addEventListener('click',e=>{
  const b=e.target.closest('[data-den]');if(b)useWildBook(b);
 });
+
+/* The chart is drawn on the same stationery as the three seals. A
+   dotted line is the fastest trip, red ink the one in progress. */
+const relayProjection=(a,d,h)=>[470+d*4.17,463-a*4.08-h*1.15];
+function drawRelayChart(b,r,{c,line,dot,label,project,ink,teal,ivory,gold,red}){
+ const echo=showWingTrace(r),trace=r.trace;
+ const crumb=(g,t)=>{
+    const p=tracePlace(g,t);
+    return relayProjection(p.a,p.d,p.h);
+ };
+ function route(g,best){
+    if(!g||g.path.length<6)return;
+    const a=[];
+    for(let i=0;i<g.path.length;i+=3)a.push(relayProjection(g.path[i]*.1,g.path[i+1]*.1,g.path[i+2]*.1));
+    if(best)c.setLineDash([9,14]);
+    line(a,ivory,best?10:11);line(a,best?teal:red,best?6:5);
+    c.setLineDash([]);
+ }
+ route(echo,true);
+ route(trace,false);
+ label('Wing to Wing',228,79,ink,'600 italic 52px Book');
+ label('PALE FINCH     •     FLIGHT LOG',201,125,teal,'700 18px Body');
+ label(r.time.toFixed(2)+' s',783,76,ink,'600 41px Book');
+ label(r.beats+' '+(r.beats===1?'beat':'beats'),785,122,teal,'700 22px Body');
+ for(let n=0;n<silkNests.length;n++){
+    const flown=n<r.n,aim=n===r.n,perfect=trace?.eyes&(1<<n),tick=trace?.splits[n];
+    const [x,y]=tick?crumb(trace,tick*STEP):project(silkNest(b,n,r.time));
+    const hue=flown?teal:aim?red:ink;
+    const side=n===0?-1:1,base=n===1?1:-1;
+    if(aim)dot(x,y,34,ivory,gold,5);
+    dot(x,y,25,hue,ivory,4);
+    label(perfect?'★':flown?'✓':String(n+1),x,y,perfect?gold:ivory,'700 28px Body');
+    const title=silkNests[n].name+(tick?'  '+(tick*STEP).toFixed(1)+' s':'');
+    const tx=clamp(x+side*111,142,794),ty=Math.max(168,y+base*54);
+    c.font='700 25px Body';
+    const w=c.measureText(title).width+32;
+    c.fillStyle=ivory;c.strokeStyle=hue;c.lineWidth=3;
+    c.beginPath();c.roundRect(tx-w/2,ty-21,w,41,9);c.fill();c.stroke();
+    label(title,tx,ty,hue,'700 25px Body');
+ }
+ if(echo){
+    const [ex,ey]=crumb(echo,r.time);
+    dot(ex,ey,10,teal,ivory,4);
+ }
+ const [x,y]=project(P);
+ dot(x,y,15,ink,ivory,4);dot(x,y,8,gold);
+ line([[64,815],[127,815]],ivory,10);line([[64,815],[127,815]],red,5);
+ label('Your flight',212,816,ink,'700 23px Body');
+ if(echo){
+    c.setLineDash([9,12]);line([[349,815],[421,815]],teal,6);c.setLineDash([]);
+    label(wingPrintRival()?'Visitor':'Best',485,816,teal,'700 23px Body');
+ }
+ label(r.centres+' perfect',795,816,red,'700 25px Body');
+}
 
 /* The display in Minnow's lid. The printed instrument scales line up
    with the names on the map. All actions in menus are focusable. */
@@ -111830,7 +112634,7 @@ function refreshTitle(){
 function goHome(){
  if(isAdventure()&&mode!=='title'&&mode!=='lastNote')saveRun();
  const flight=trip.kind==='wingbeat';
- if(flight&&location.hash==='#wings')try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+ if(flight&&['#wings','#wingrun'].includes(location.hash))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  saveDesk.leave();switchTo('title');if(AC)AC.resume();
  resetRun();freshJournal();turnPage();resetGuidance();afterDark=0;pendingFestival=0;
  growth.fill(1);drawPlants(true);printPage();refreshTitle();
@@ -111874,7 +112678,7 @@ function arriveOnIsland(kind,s){
  if(isAdventure()&&!isHeronZone()&&festivalReady()&&!journal.seen)pendingFestival=1.2;
  else if(isAdventure()&&saveDesk.recovered)say('Your last safe copy was restored.',5);
  else if(s&&airborneShoal){
-    if(!sendingReply()&&paperBird.flight.age>=riseSpan)say(paperBird.flight.walk?'Back on the wing.':'Back at the helm.',2.46);
+    if(!inWingRelay()&&!sendingReply()&&paperBird.flight.age>=riseSpan)say(paperBird.flight.walk?'Back on the wing.':'Back at the helm.',2.46);
  }else if(s&&!nearLaunch())say((s.day===DAY.key?'Welcome back to ':'A new wind at ')+niceRegion()+'.',3);
 }
 function pause(name='atlas'){
@@ -117846,7 +118650,7 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card,turn,yesterday,minute,ticket,folio,post,after}=await openDeckleMedia(file);
+ const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
@@ -117858,6 +118662,13 @@ async function openAtTitle(file){
     if(req!==titleRequest)return;
     titlePaper('');
     if(opened||!valid())return;
+ }
+ if(wing){
+    startWingbeat();
+    if(trip.kind==='wingbeat'&&atHelm()){
+       unsent.rival=wing;launchWingRelay();moveCamera(1);
+    }
+    return;
  }
  if(post){crewLastOpen(false,post);return;}
  if(folio){folioOpen(folio.page,false,folio);return;}
@@ -122239,6 +123050,161 @@ function printTurn(r){
  finally{r.printing=false;r.dirty=true;}
 }
 
+/* Airmail. The flight itself is the address. The five colours and the
+   crease pattern mirror the heron you can walk on in Pale Finch. */
+function wingLetterpress(race){
+ const {best,trace:g}=race,cv=document.createElement('canvas');
+ cv.width=1800;cv.height=1120;
+ const c=cv.getContext('2d',{alpha:false}),ran=rng(574033);
+ const navy='#16344a',cream='#fff4dc',gold='#f5b049',teal='#086e72',red='#b8331e';
+ function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
+ function draw(points,fill=null,stroke=null,width=1){
+    c.beginPath();for(const [i,[x,y]] of points.entries())i?c.lineTo(x,y):c.moveTo(x,y);
+    if(fill){c.closePath();c.fillStyle=fill;c.fill();}
+    if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
+ }
+ function disc(x,y,r,col){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=col;c.fill();}
+ function type(text,x,y,font,color=navy,align='left'){
+    c.textBaseline='middle';c.textAlign=align;c.font=font;c.fillStyle=color;c.fillText(text,x,y);
+ }
+ function star(x,y,r,color){
+    draw(Array.from({length:10},(_,i)=>{
+       const a=i*TAU/10,d=i%2?.46*r:r;
+       return [x+Math.sin(a)*d,y-Math.cos(a)*d];
+    }),color);
+ }
+ rect(0,0,1800,1120,cream);
+ airmail(c,1800,1120,19);
+ c.lineCap=c.lineJoin='round';
+ const grad=c.createLinearGradient(0,47,0,1074);
+ grad.addColorStop(0,'#c4dbd2');grad.addColorStop(1,'#88bbb7');
+ rect(52,54,975,1012,grad);
+ c.save();c.beginPath();c.rect(53,55,973,1010);c.clip();
+ for(let i=0;i<750;i++){
+    const x=ran()*975+51,y=ran()*1011+54,v=9+ran()*17;
+    draw([[x-v,y+4],[x-v*.45,y],[x,y+5],[x+v*.49,y],[x+v,y+4]],null,'#11647d19',1.9);
+ }
+ c.save();c.translate(539,563);
+ for(let i=1;i<8;i++){
+    c.beginPath();c.arc(0,0,91*i,0,TAU);c.strokeStyle='#ffffed70';c.lineWidth=i%3===0?3.2:1.4;c.stroke();
+ }
+ for(let i=0;i<72;i++){
+    const a=i*TAU/72,x=Math.sin(a),y=Math.cos(a);
+    draw([[x*419,y*419],[x*458,y*458]],null,i%3?'#1b677252':'#ffffec89',i%3?1.46:3.5);
+ }
+ const white='#fff9dc',body='#1b4257';
+ // The spine divides the jade and vermilion wings.
+ c.save();c.rotate(-.107);c.scale(.934,.934);
+ c.shadowColor='#17385249';c.shadowBlur=12;c.shadowOffsetY=19;
+ for(const sign of [-1,1]){
+    c.save();c.scale(sign,1);
+    draw([[0,-94],[146,-152],[301,-140],[467,-44],[391,50],[158,80],[40,109]],navy);
+    c.restore();
+ }
+ draw([[0,-442],[38,-248],[72,-86],[33,138],[40,368],[0,447],[-40,368],[-33,138],[-72,-86],[-38,-248]],navy);
+ c.shadowColor='transparent';
+ for(const sign of [-1,1]){
+    c.save();c.scale(sign,1);
+    const wing=sign===-1?teal:red,shine=sign===-1?'#168f8b':'#db5330';
+    for(let j=11;j>=0;j--){
+       const x=41+j*32,h=-97-Math.sin(j*.271)*59+j*j*.301;
+       const y=104-j*6+Math.sin(.33*j)*25,l=x+94-j*.44;
+       draw([[x-6,h],[x+33,h-9],[l,y-51],[l+5,y+14],[x+28,y-32]],navy,cream,2.23);
+       draw([[x+2,h+8],[x+34,h],[l+1,y+4],[x+26,y-33]],shine);
+       draw([[x+26,h+12],[l+1,y+4],[x+26,y-33]],wing);
+       draw([[x+14,h+18],[x+26,h+9],[x+40,h+41]],gold);
+       draw([[x+19,h+47],[l-14,y-19],[x+28,y-49]],white);
+    }
+    draw([[20,-63],[159,-113],[302,-103],[440,-54],[300,-44],[198,-51],[56,-17]],white,navy,3);
+    draw([[20,-30],[278,-65],[137,-21],[41,3]],gold);
+    c.restore();
+ }
+ draw([[0,-434],[34,-194],[71,-68],[33,134],[38,362],[0,428],[-38,362],[-33,134],[-71,-68],[-34,-194]],white);
+ for(let i=-4;i<=5;i++){
+    const y=i*55+19;
+    draw([[-29,y-11],[0,y+13],[29,y-11],[0,y+26]],body);
+    disc(0,y-13,5,gold);
+ }
+ draw([[-14,-337],[0,-434],[14,-337]],gold);
+ for(const s of [-1,1]){
+    disc(s*12,-308,7,navy);
+    draw([[s*18,193],[s*5,360],[s*31,330]],teal);
+ }
+ disc(0,0,65,body);disc(0,0,58,gold);disc(0,0,52,body);star(0,0,43,white);
+ c.restore();c.restore();
+ // Faint wind lines point to the three measured interception times.
+ const path=[];
+ for(let j=0;j<g.path.length;j+=3){
+    path.push([539+.466*g.path[j+1],563-.485*g.path[j]-.176*g.path[j+2]]);
+ }
+ path.push([539,563]);
+ draw(path,null,cream,12);
+ draw(path,null,red,6.2);
+ c.setLineDash([4,14]);draw(path,null,'#ffd778',3.2);c.setLineDash([]);
+ for(let i=0;i<3;i++){
+    const q=tracePlace(g,g.splits[i]*STEP),x=539+q.d*4.66,y=563-q.a*4.85-q.h*1.76;
+    disc(x,y,35,cream);disc(x,y,30,red);
+    type('ⅠⅡⅢ'[i],x,y+2,'700 29px Body',cream,'center');
+ }
+ c.restore();c.strokeStyle=navy;c.lineWidth=3.5;c.strokeRect(53,55,973,1010);
+ type('PALE  FINCH     /     05',92,110,'700 25px Body',navy);
+ type('The Unsent',965,1003,'italic 600 47px Book',navy,'right');
+ const x=1100,end=1718;
+ type('D E C K L E     ✦     A I R M A I L',x,114,'700 24px Body',red);
+ type('Wing to Wing',x-5,221,'italic 600 90px Book');
+ type('Three swifts, one letter glider.',x,309,'500 36px Body',teal);
+ rect(x,370,end-x,2,navy);
+ type('TIME  TO  RETURN',x,422,'700 24px Body');
+ type(best.toFixed(2)+' s',x-2,518,'600 116px Book',red);
+ const precision=Number(!!(g.eyes&1))+Number(!!(g.eyes&2))+Number(!!(g.eyes&4));
+ const stars=1+Number(best<=silkPar)+Number(precision===3);
+ for(let i=0;i<3;i++)star(1573+i*59,518,27,i<stars?'#cc7715':'#d9caa4');
+ for(let i=0;i<3;i++){
+    const y=653+i*78;
+    rect(x,y-39,end-x,1.4,'#17495e6c');
+    disc(x+23,y,21,i===1?teal:red);
+    type('ⅠⅡⅢ'[i],x+23,y,'700 20px Body',cream,'center');
+    type(silkNests[i].name,x+67,y+2,'600 36px Book');
+    if(g.eyes&(1<<i))type('Perfect',1425,y,'600 27px Body',teal,'center');
+    type((g.splits[i]*STEP).toFixed(2)+' s',end,y,'600 30px Body',navy,'right');
+ }
+ rect(x,850,end-x,2,navy);
+ type('Race my flight',x,920,'600 49px Book',red);
+ type('Drop this PNG on the Deckle title screen.',x,989,'500 28px Body');
+ for(let j=0;j<16000;j++){
+    const x=ran()*1800,y=ran()*1120;
+    rect(x,y,ran()*3.3+1,ran()*1.7+1,j%2?'#7138120a':'#ffffed16');
+ }
+ return cv;
+}
+
+async function pressWingLetter(race){
+ const packet=wingPrintPack(race.best,race.trace);
+ if(!packet||!wingPrintRead(packet))throw Error('No flight to post');
+ const sheet=wingLetterpress(race);
+ const image=await new Promise(done=>sheet.toBlob(done,'image/png'));
+ if(!image)throw Error('Could not print');
+ const bytes=stampPng(new Uint8Array(await image.arrayBuffer()),packet);
+ if(!readPaperPng(bytes,cardTapeLimit,readPressTape)?.wing)throw Error('Unreadable letter');
+ return new Blob([bytes],{type:'image/png'});
+}
+async function saveWingLetter(button){
+ const a=unsent.race;
+ if(!a?.trace||button.disabled)return;
+ const mark=$('nestPrintNote');
+ button.disabled=true;mark.textContent='Printing your route…';
+ try{
+    const blob=await pressWingLetter(a);
+    if(!mark.isConnected)return;
+    const link=document.createElement('a'),url=URL.createObjectURL(blob);
+    link.download='Deckle-Wing-to-Wing-'+a.best.toFixed(2)+'s.png';link.href=url;
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    mark.textContent='PNG ready. Drop it on the title screen to race this flight.';
+ }catch{mark.textContent='Couldn’t print. Try your next flight.';}
+ finally{button.disabled=false;}
+}
+
 /* Dear Yesterday. The island clock and physics stop exactly where the
    book was opened. Shared tapes run in an unowned copy of the chapter. */
 const yesterdayLoose=()=>mode==='yesterday'&&!!yesterdayDesk?.home;
@@ -123911,8 +124877,10 @@ async function receiveCard(file){
 }
 function followCardLink(){
  const hash=location.hash;
- if(hash==='#wings'&&mode==='title'&&!document.querySelector('dialog[open]')){
-    startWingbeat(true);return;
+ if((hash==='#wings'||hash==='#wingrun')&&mode==='title'&&!document.querySelector('dialog[open]')){
+    startWingbeat(true);
+    if(hash==='#wingrun')launchWingRelay();
+    return;
  }
  if(hash==='#hill'&&mode==='title'&&!document.querySelector('dialog[open]')){
     loadCard(postcardActs.findIndex(a=>a.id==='hill'),null,true);return;
@@ -124934,7 +125902,7 @@ function useController(f,dt,first=false){
     if(lift&PAD.lt&&!controller.windCombo)toggleWindSight();
  }else if(tap&PAD.lt)toggleWindSight();
  if(tap&PAD.rb)IN.cast=1;
- if(tap&PAD.lb)IN[P.state==='glide'?'gust':'slash']=1;
+ if(tap&PAD.lb)IN[P.state==='glide'||atHelm()?'gust':'slash']=1;
 }
 function senseController(devices,now){
  const dt=clamp((now-controller.last)*.001,0,.085);controller.last=now;
@@ -125230,7 +126198,7 @@ for (const [id, k] of [['pJump', 'jump'], ['pWing','wing'], ['pUse', 'use'], ['p
 $('pPage').addEventListener('pointerdown',e=>{
  if(mode==='play'){turnFacing(false);e.preventDefault();}
 });
-$('pGift').addEventListener('pointerdown',e=>{if(mode==='play'){IN[P.state==='glide'?'gust':'slash']=1;e.preventDefault();}});
+$('pGift').addEventListener('pointerdown',e=>{if(mode==='play'){IN[P.state==='glide'||atHelm()?'gust':'slash']=1;e.preventDefault();}});
 function readHands(dt) {
   const pad=controller.frame;
   if(mode==='play'&&weaving()){
@@ -125247,13 +126215,14 @@ function readHands(dt) {
     runLatch=false;$('pRun').classList.remove('dn');
   }
   if(pad.rx||pad.ry)turn(padAim(pad.rx)*dt*2.98,padAim(pad.ry)*dt*1.97,1);
-  const f = n => down.has(n) ? 1 : 0; IN.x = clamp(f('r') - f('l') + stick.mx + pad.x, -1, 1); IN.y = clamp(f('f') - f('b') + stick.my + pad.y, -1, 1); IN.sprint = pad.run || down.has('run') || (stick.far&&!soaring) || (runLatch && (onSilkLine()||Math.hypot(stick.mx, stick.my) > .3)); const u = f('cr') - f('cl'), v = f('cu') - f('cd'); if (u || v) turn(u * dt * 780, -v * dt * 520, .0031); IN.cam = CAM.yaw; IN.pitch = CAM.pitch; IN.lookAtSail=isSailing()&&CAM.idle<.42; }
+  const f = n => down.has(n) ? 1 : 0; IN.x = clamp(f('r') - f('l') + stick.mx + pad.x, -1, 1); IN.y = clamp(f('f') - f('b') + stick.my + pad.y, -1, 1); IN.sprint = pad.run || down.has('run') || (stick.far&&!soaring) || (runLatch && (onSilkLine()||inWingRelay()||Math.hypot(stick.mx, stick.my) > .3)); const u = f('cr') - f('cl'), v = f('cu') - f('cd'); if (u || v) turn(u * dt * 780, -v * dt * 520, .0031); IN.cam = CAM.yaw; IN.pitch = CAM.pitch; IN.lookAtSail=isSailing()&&CAM.idle<.42; }
 
 /* ---------- the camera ---------- */
 function moveCamera(dt) {
   if(lanternCamera(dt))return;
   if(mode==='photo'&&wingGlass.active){examineWing(dt);return;}
   if(mode==='play'&&sendingReply()){answerCamera(paperBird.flight);return;}
+  if(inWingRelay()&&mode==='play'){relayCamera(paperBird.flight,dt);return;}
   if((atHelm()||airborneShoal&&mode==='photo')&&(mode==='photo'||mode==='play')){heronCamera(dt,paperBird.flight);return;}
   if(weaving()&&mode==='play'){loomLens();return;}
   if(onLibrary()&&mode==='play'){libraryCamera(dt,passage);return;}
@@ -125418,7 +126387,7 @@ function draw(dt,priming=false,letterNight=0) {
   if(sendingReply())answerLight(paperBird.flight);
   const personDt=mode==='postcard'&&trip.swallow?0:dt;
   const priorStride=hillStride;
-  poseTuck(personDt, t);hillFooting(); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
+  poseTuck(personDt, t);hillFooting(); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
   if(mode==='talk')TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
   if(mode==='yesterday')aimSun(yesterdayBay.x,yesterdayBay.y,yesterdayBay.z);
   else aimSun(P.x,P.y,P.z);
