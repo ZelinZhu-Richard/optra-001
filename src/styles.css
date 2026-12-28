@@ -6510,6 +6510,13 @@ button.noonStamp small{color:#ffcd77}
  #solarStamps svg{width:1.134em;height:1.134em}
  #solarBeat{padding-left:.42em}
 }
+@media (max-width:662px) and (orientation:portrait){
+ .touch.sunFlying:not(.highTask) #solarHint{left:50%;bottom:calc(clamp(144px,21.2vh,182px) + env(safe-area-inset-bottom));width:max-content;max-width:88vw}
+ .touch.sunFlying:not(.highTask) #solarPrompt{min-height:2.72em;font-size:1.078em}
+}
+@media (max-width:690px) and (orientation:landscape){
+ .touch.sunFlying:not(.highTask) #solarHint{left:42%;max-width:39vw}
+}
 
 #solarLeaf{padding:1em 1.28em .66em;margin:12px 0 17px;border:1px solid #be893957;color:#3f302b;background:linear-gradient(120deg,#eabc5236,#ffd47912);clip-path:polygon(0 0,100% 0,100% calc(100% - 1em),calc(100% - 1em) 100%,0 100%)}
 #solarLeaf .cap{color:#854410}

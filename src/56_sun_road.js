@@ -59,6 +59,11 @@ function solarCopy(v,p,book){
  const b=solarCurrent(r);
  if(r.ride&&(!b||b.used||!b.inside||p.state!=='glide'||
     solarNear(b,{x:p.x,y:p.y+1.542,z:p.z}).d>8))return {};
+ if(v.petal){
+    if(!solarInt(v.petal,1,241)||!b?.taken||b!==r.arrows.at(-1)||b.target<0||b.target>=6||
+       r.latest!==b.target||!(r.flight&1<<b.target)||r.alight||distanceTo(sunRoses[b.target],p)>11.89)return {};
+    r.petal=v.petal;
+ }
  const q=v.queued;
  if(q){
     if(!b||q.via!==b.id||b.taken||b.target<0||!solarInt(q.target,0,6)||

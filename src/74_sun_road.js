@@ -16,7 +16,17 @@ function turningRose(gear,q,target){
  const p=solarPlace(q.i),d=distanceTo(P,p),{root,back,front,rim,mail}=gear;
  const r=trip.road,c=orielInk,{lines,shine}=sunPrint;
  const open=r?.arrows.findLast(b=>b.hit&&b.target===q.i);
- const pointing=target===q.i||trip.focus===q.id;
+ const rest=r?.petal&&solarCurrent(r)?.target===q.i;
+ if(rest){
+    gear.resting=open;
+    gear.tilt=CALM?1:ss(2,93,r.petal);
+ }
+ // Keep the petals flat until the camera has cleared them too.
+ const far=Math.min(d,distanceTo(p,lines.eye));
+ const level=open&&gear.resting===open?gear.tilt*(rest?1:ss(24,10,far)):0;
+ root.quaternion.copy(gear.upright);
+ if(level)root.quaternion.slerp(gear.horizontal,level);
+ const pointing=!rest&&(target===q.i||trip.focus===q.id);
  const sealed=!!(journal.road?.mask&1<<q.i);
  root.visible=journal.road?.shown!==false&&(d<142||pointing||!!open);
  if(!root.visible)return;
@@ -52,6 +62,7 @@ function turningRose(gear,q,target){
  }
  if(d>116&&!pointing)return;
  const v=crewV(),w=crewV(),clear=ss(5.32,11.74,distanceTo(p,lines.eye));
+ if(level>.01)solarPetals(lines,p,level,t);
  const sweep=(a,b,r,width,tint,alpha,count)=>{
     for(let i=0;i<=count;i++){
        const t=lerp(a,b,i/count);
@@ -68,6 +79,21 @@ function turningRose(gear,q,target){
        sweep(a,a+1.295,5.26+spread*2.97,.048,c.gold,.882,16);
        sweep(-a-.947,-a,5.459+spread*2.97,.036,c.light,.617,11);
     }
+ }
+}
+
+function solarPetals(lines,p,level,t){
+ const c=orielInk;
+ for(let k=0;k<18;k++){
+    const a=TAU*k/18-t*.36;
+    const h=(k*.618+t*.38)%1;
+    const d=2.522-.96*h;
+    const angle=a+1.335*h;
+    const x=p.x+Math.sin(angle)*d,z=p.z+Math.cos(angle)*d;
+    const y=p.y+.188+h*3.82;
+    const f=Math.sin(h*Math.PI)*level;
+    lines.star(x,y,z,.081*f,.271*f,k%3?c.gold:c.foam,.937*f,t*.82+a,3);
+    lines.line(x,y,z,x+Math.cos(angle)*.14,y+.173,z-Math.sin(angle)*.14,.027,.016,c.light,.668*f);
  }
 }
 
@@ -89,7 +115,7 @@ function solarWake(b,preview=false){
  const ride=!!trip.road&&trip.road.ride===b.id;
  const burned=b.used&&!ride;
  const speed=Math.hypot(b.vx,b.vy,b.vz);
- const u=ss(solarLast,solarLast-.792,b.age)*(burned?.216:1);
+ const u=ss(solarLast,solarLast-.792,b.age)*(burned?.216:ride&&trip.road.petal?lerp(1,.19,ss(0,105,trip.road.petal)):1);
  const white=b.perfect;
  const col=blocked?c.pink:white?c.foam:c.gold;
  const mark=white?c.ice:c.light;

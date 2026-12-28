@@ -2,7 +2,8 @@
    in the loose flight. No alternate course or pre-recorded motion. */
 function solarGuide(){
  const [bow,jump,beat]=solarKeys();
- return 'Face a flower. Hold '+bow+' and release on white. Press '+jump+' twice to glide. Draw again before you reach the centre. Press '+beat+' once per current for a wingbeat.';
+ const rest=touchUI||padUI?'centre the stick':'let go of the movement keys';
+ return 'Face a flower. Hold '+bow+' and release on white. Press '+jump+' twice to glide. Draw before the centre to fly through, or '+rest+' to rest on the flower. Press '+beat+' once per current for a wingbeat.';
 }
 function solarAtlas(pin,path,current){
  if(freeMora()){

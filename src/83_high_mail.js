@@ -19,7 +19,7 @@ function highBearing(){
     if(highChoice(w))return {...w,...highDesk(w),title:w.i?'Face the landmark':'Face Oriel'};
     return {...w,title:'The postmark'};
  }
- if(b&&b.target>=0&&b.target<6&&!b.taken)return {...sunRoses[b.target+1],...solarPlace(b.target+1)};
+ if(b&&b.target>=0&&b.target<6&&(!b.taken||trip.road.petal))return {...sunRoses[b.target+1],...solarPlace(b.target+1)};
  if(b&&highStop(b.target)&&!b.taken)return {...highStop(b.target),...highDock(highStop(b.target))};
  if(trip.focus?.startsWith('sun-rose-')||trip.focus?.startsWith('high-post-')){
     const p=mapGoal();
@@ -43,7 +43,7 @@ function highCue(w,keys,r,b){
  const fresh=r?.arrows.findLast(a=>!a.used&&a.age<solarLast-.5);
  if(r?.alight)return [null,'Landing at '+highLabel(highStop(r.berth)).replace(/^The /,'the ')];
  if(!log||!w)return null;
- if(fresh&&!fresh.blocked)return [jump,'Jump, then open the letter'];
+ if(fresh&&!fresh.blocked)return [jump,'Press twice to glide'];
  if(act==='Answer')return [use,'Answer the door'];
  if(act==='Keep')return [use,'Keep the invitation'];
  if(act==='Retry')return [use,'Resume the second knot'];

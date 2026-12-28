@@ -33,7 +33,7 @@ function visitRoad(){
 }
 function solarNew(){
  return {id:0,bow:0,held:false,wait:0,kick:0,white:false,arrows:[],aim:null,queued:null,ride:0,
-    berth:0,alight:0,boost:0,fanned:false,carry:0,join:0,flow:0,flight:0,link:0,order:0,ticks:0,bright:0,feathers:0,finish:0,record:false,completed:false,prize:0,latest:-1};
+    berth:0,alight:0,petal:0,boost:0,fanned:false,carry:0,join:0,flow:0,flight:0,link:0,order:0,ticks:0,bright:0,feathers:0,finish:0,record:false,completed:false,prize:0,latest:-1};
 }
 function solarBook(b){
  const whole=(k,max)=>Number.isSafeInteger(k)&&k>=0&&k<=max?k:0;
@@ -69,8 +69,12 @@ function solarOrigin(){
 // reaching the flower. Unmarked arrows never take over the camera.
 function solarBearing(r=trip.road){
  const b=solarCurrent(r);
- if(!b||b.target<0||b.blocked||b.taken)return null;
+ if(!b||b.target<0||b.blocked||b.taken&&!r.petal)return null;
  const p=solarOrigin(),a=solarPlace(b.target),next=b.target+1;
+ if(r.petal){
+    const q=solarPlace(next),d=horiz(p,q);
+    return {yaw:Math.atan2(p.x-q.x,p.z-q.z),pitch:clamp(Math.atan2(q.y-p.y,d)-.274,-.29,.51)};
+ }
  let x=a.x-p.x,y=a.y-p.y,z=a.z-p.z;
  if(highStop(b.target)){
     const h=Math.hypot(x,z),approach=ss(33,5,h);
@@ -108,7 +112,7 @@ function solarTarget(p,cam=IN.cam,pitch=IN.pitch){
  if(linked&&riding.target+1<sunRoses.length){
     const i=riding.target+1,q=solarPlace(i);
     const dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||.1;
-    if((dx*s+dz*c)/l>-.17&&pitch>-.95&&distanceTo(p,q)<119)return i;
+    if((dx*s+dz*c)/l>(trip.road?.petal?-.58:-.17)&&pitch>-.95&&distanceTo(p,q)<119)return i;
  }
  const dock=highTarget(p,cam,pitch);
  if(dock>=0&&(!linked||riding.taken||riding.target>=6))return dock;
@@ -243,7 +247,7 @@ function solarStep(dt){
  r.boost=Math.max(0,r.boost-dt);
  if(r.order&&r.order<7)r.ticks++;
  if(!safe||P.state!=='glide'){
-    r.alight=r.berth=0;
+    r.alight=r.berth=r.petal=0;
     r.ride=r.flow=r.join=r.carry=0;
     if(P.state==='ground'||P.state==='swim'||P.fade>0||P.state==='climb'){
        r.link=r.flight=r.ticks=r.bright=r.feathers=r.order=0;
@@ -277,7 +281,7 @@ function solarStep(dt){
  }
  for(let j=r.arrows.length-1;j>=0;j--){
     const b=r.arrows[j];
-    solarFly(b,dt);
+    if(!r.petal||r.ride!==b.id||b.age<solarLast-1.19)solarFly(b,dt);
     if(b.age>solarLast)r.arrows.splice(j,1);
  }
  if(!r.arrows.length&&!r.bow&&!r.kick&&!r.prize&&!r.carry&&!r.fanned&&!r.flight)trip.road=null;
@@ -299,13 +303,37 @@ function solarExit(r,spent=true){
  const b=solarCurrent(r);
  if(!b)return;
  b.used=spent;
- r.ride=0;r.carry=Math.max(.317,r.carry);r.join=0;
+ r.ride=r.petal=0;r.carry=Math.max(.317,r.carry);r.join=0;
  onRoad('exit',b);
+}
+// A blooming flower holds its own column of warm air. Quick shots
+// keep all their momentum. Take your hands off the stick and you can
+// rest over the open folds, turn the camera and start the next draw.
+// The clock, wind and the world keep moving throughout the stop.
+function solarRest(r,dt,wl){
+ const b=solarCurrent(r);
+ if(!b||b!==r.arrows.at(-1)||wl>.75||IN.sprint||journal.road?.shown===false){
+    solarExit(r);r.petal=0;return false;
+ }
+ const p=solarPlace(b.target),d=distanceTo(P,p);
+ if(d>8.37){solarExit(r);return false;}
+ r.petal=Math.min(r.petal+1,241);
+ const yaw=Math.atan2(P.x-sunRoses[b.target+1].x,P.z-sunRoses[b.target+1].z);
+ if(!r.held)P.yaw+=angDiff(yaw,P.yaw)*(1-Math.exp(-dt*3.61));
+ const brake=1-Math.exp(-dt*11.729);
+ const spring=(delta,v)=>v+brake*(clamp(3.531*delta,-9.1,9.1)-v);
+ P.vx=spring(p.x-P.x,P.vx);
+ P.vz=spring(p.z-P.z,P.vz);
+ P.vy=spring(p.y+1.093-P.y,P.vy);
+ P.stam=Math.min(P.max,P.stam+4.59*dt);
+ r.carry=.638;
+ return true;
 }
 function solarRide(dt,wx,wz,wl){
  const r=trip.road;
  if(!r||!solarSafe()||onSilkLine()||!solarGround()||IN.drop||P.jbuf>0)return;
  if(r.alight&&highAir(r,dt,wx,wz,wl))return;
+ if(r.petal&&solarRest(r,dt,wl))return;
  const p=solarOrigin();
  let a,b;
  for(let i=r.arrows.length-1;i>=0;i--){
@@ -395,6 +423,9 @@ function solarPasses(){
     if(r.queued?.via===b.id){
        const held=r.queued;r.queued=null;
        solarShoot(r,held);break;
+    }
+    if(b.target<6&&r.ride===b.id&&b===r.arrows.at(-1)&&Math.hypot(IN.x,IN.y)<=.75&&!IN.sprint){
+       r.petal=1;onRoad('rest',b);
     }
  }
 }

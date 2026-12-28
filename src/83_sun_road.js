@@ -59,12 +59,17 @@ function solarRequest(r,book,b,keys){
  }
  if(a?.blocked&&a.age<1.8)return [bow,'A shorter current  ·  Aim higher'];
  if(P.state==='ground'||P.state==='air'){
-    if(a&&!a.used&&a.age<solarLast-.5)return [jump,P.state==='air'?'Open the letter':'Jump, then open the letter'];
+    if(a&&!a.used&&a.age<solarLast-.5)return [jump,P.state==='air'?'Again to glide':'Press twice to glide'];
     return [bow,book?.arrows?'Draw a new current':'Hold to draw the bow'];
+ }
+ if(r?.petal&&b){
+    const i=b.target+1;
+    if(solarTarget(solarOrigin())!==i)return [highGuideKey(),'Face the next flower'];
+    return [bow,'Draw for flower '+(i+1)];
  }
  if(r?.queued)return [null,'Next shot ready'];
  if(r?.ride&&b?.target===6)return [null,'Through the last flower'];
- if(r?.ride&&b?.target>=0&&!b.taken)return [bow,'Line up the next shot'];
+ if(r?.ride&&b?.target>=0&&!b.taken)return [bow,'Draw again to fly through'];
  if(r?.ride)return [null,'Ride the current'];
  if(r?.order===7)return ['','Fly on'];
  if(a&&!a.used&&a.age<1.1)return [null,'Glide into the current'];
@@ -135,6 +140,7 @@ onRoad=(kind,b)=>{
  if(kind==='wall')setText('solarVoice','Blocked. Aim higher.');
  if(kind==='catch')setText('solarVoice','Current caught. '+solarKeys()[2]+' to beat your wings.');
  if(kind==='ready')setText('solarVoice','Next shot ready');
+ if(kind==='rest')setText('solarVoice',sunRoses[b.target].title+'. Rest here. Draw for flower '+(b.target+2)+' or steer out to glide.');
  if(['seal','home','finish','again'].includes(kind)){
     setText('solarVoice',sunRoses[b.target].title+'. '+solarPop(journal.road.mask)+' of seven flowers.');
  }

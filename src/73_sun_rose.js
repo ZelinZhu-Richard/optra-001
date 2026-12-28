@@ -80,6 +80,8 @@ function makeSunRoses(parent){
     const prev=sunRoses[q.i-1]||noonDial;
     root.position.set(q.x,q.y,q.z);
     root.lookAt(prev.x,prev.y+1,prev.z);
-    return {root,back,front,rim,mail};
+    const upright=root.quaternion.clone();
+    const horizontal=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2);
+    return {root,back,front,rim,mail,upright,horizontal};
  });
 }
