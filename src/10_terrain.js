@@ -187,10 +187,9 @@ function slopeAt(x,z) {
 
 /* Water level at a point, or -99 where there is none. */
 function waterAt(x, z) {
-  let d = Math.hypot(x - TARN.x, z - TARN.z);
-  if (d < TARN.r + 1 || (x > 84 && x < 95.5 && Math.abs(z - TARN.z) < 3)) return TARN.y;
+  if ((Math.abs(x - TARN.x) < TARN.r + 1 && Math.hypot(x - TARN.x, z - TARN.z) < TARN.r + 1) || (x > 84 && x < 95.5 && Math.abs(z - TARN.z) < 3)) return TARN.y;
   if (x >= 95.5 && x < 99 && Math.abs(z - TARN.z) < 2.6) return TARN.y - .35; // the lip of the falls
-  d = Math.hypot(x - POOL.x, z - POOL.z); if (d < POOL.r + 1) return POOL.y;
+  if (Math.abs(x - POOL.x) < POOL.r + 1 && Math.hypot(x - POOL.x, z - POOL.z) < POOL.r + 1) return POOL.y;
   if (x > 118 && x < 206) { const n = nearest(RIVER, x, z); if (n.d < 5) return Math.max(0, n.y); }
   if (x < -58 && x > -118 && z > 80 && z < 132) for (const p of FENPOOLS) if (Math.hypot(x - p[0], z - p[1]) < p[2] + 1.5) return FENY;
   return 0;
