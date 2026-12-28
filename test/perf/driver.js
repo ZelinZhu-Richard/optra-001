@@ -341,16 +341,55 @@ function gpuMeter(gl,enabled){
    }
  };
 }
+// Diagnostic only. Measure whole Three render passes independently of
+// the normal frame query. Sample draw attribution on one frame so the
+// per-draw wrapper does not affect steady-state CPU timings.
+function passProfile(l,g,gl,enabled){
+ const {stage,label}=l.views(),r=g.renderer,render=r.render,direct=r.renderBufferDirect;
+ const meters={},draws={};
+ let frame=0,inPass=false;
+ r.renderBufferDirect=function(camera,scene,geometry,material,mesh,...args){
+    const info=r.info.render,c=info.calls,t=info.triangles;
+    const v=direct.call(this,camera,scene,geometry,material,mesh,...args);
+    if(info.calls>c){
+       const group=scene===g.scene?label(mesh):'other passes';
+       const row=draws[group]??={calls:0,tris:0};
+       row.calls+=info.calls-c;row.tris+=info.triangles-t;
+    }
+    return v;
+ };
+ r.render=function(view,camera){
+    if(inPass||frame%4!==1)return render.call(this,view,camera);
+    const name=stage(view);
+    const meter=meters[name]??=gpuMeter(gl,enabled);
+    inPass=true;meter.start();
+    try{return render.call(this,view,camera);}
+    finally{meter.end();inPass=false;}
+ };
+ return {
+    start(){frame++;},
+    end(){if(frame===1)r.renderBufferDirect=direct;},
+    read(){for(const m of Object.values(meters))m.read();},
+    get pending(){return Object.values(meters).some(m=>m.pending);},
+    report(o){
+       r.render=render;r.renderBufferDirect=direct;
+       o.geometry=draws;o.passes={};
+       for(const [name,m] of Object.entries(meters))m.report(o.passes[name]={});
+    }
+ };
+}
 async function beach(w,l,o,info){
  const g=l.api,gl=g.renderer.getContext();
  const tag=gl.getExtension('WEBGL_debug_renderer_info');
  o.renderer=gl.getParameter(tag?.UNMASKED_RENDERER_WEBGL||gl.RENDERER);
  const hardware=!/swiftshader|llvmpipe/i.test(o.renderer);
- const gpu=gpuMeter(gl,hardware&&info.timer);
+ const profile=o.kind==='beach-profile';
+ let gpu=profile?null:gpuMeter(gl,hardware&&info.timer);
  const rows=await begin(w,l,o);
  while(rows.at(-1)[0]-rows[0][0]<1500)await liveFrame(w,g);
  if(g.Q.preferred!=='detail')throw Error('Quality must be fixed to detail');
  o.spawn=g.body;
+ if(profile)gpu=passProfile(l,g,gl,hardware&&info.timer);
  const frames=[],cpu=[],calls=[],tris=[];
  let frameNo=0,prev;
  const record=(t,b,c)=>{
@@ -382,7 +421,7 @@ async function beach(w,l,o,info){
  }else{
     // Read past queries after CPU timing. The page's own GPU meter
     // is inactive at fixed quality. Query one frame in four.
-    l.before=()=>{if(frameNo%4===0)gpu.start();};
+    l.before=()=>{if(profile||frameNo%4===0)gpu.start();};
     l.after=(m,t,b,c)=>{
        gpu.end();record(t,b,c);gpu.read();
     };

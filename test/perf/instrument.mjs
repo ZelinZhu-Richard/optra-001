@@ -35,9 +35,37 @@ export function instrument(html,tests,root,ref){
   };
   ${stamp}`);
  if(tests.includes('beach-profile')){
-    const keys='draw drawLantern drawWild drawMeadow drawPlants drawThings drawLetters drawBirds drawWheels drawVillages drawEmbers lineDeck renderWorld moveCamera tickFrame guidance poseTuck advance drawLights drawSails stepThings drawMail drawRibbons drawNight'.split(' ');
+    const keys='draw drawLantern drawWild drawMeadow drawPlants drawThings drawLetters drawBirds drawWheels drawVillages drawEmbers lineDeck renderWorld moveCamera tickFrame guidance poseTuck advance drawLights drawSails stepThings drawMail drawRibbons drawNight placeTrees placeIsles sightSelect throughDaybreak paintState lightIsland aimSun castLee'.split(' ');
     const wrap=keys.map(name=>`${name}=__bench.wrap('${name}',${name});`).join('\n');
-    put(stamp,wrap+'\n'+stamp);
+    put(stamp,wrap+`\n__bench.views=()=>{
+   const byMesh=new Map();
+   function label(m){
+      if(byMesh.has(m))return byMesh.get(m);
+      let key='other';
+      if(m===tideSheet)key='sea';
+      else if(grassChunks.includes(m))key='grass';
+      else if(tufts.includes(m))key='side leaves';
+      else if(woodland.some(t=>t.trees===m||t.tips===m||t.shadow===m))key='trees';
+      else if(m.geometry?.attributes?.aOcc)key='terrain';
+      else if(sightSheets.some(s=>s.g===m.geometry))key='paper';
+      else if(m.material?.map===spotTex)key='contact shadows';
+      for(let p=m;p;p=p.parent){
+         if(p===TK.root)key='courier';
+         if(p===lanternArt?.root)key='lantern';
+      }
+      byMesh.set(m,key);
+      return key;
+   }
+   function stage(view){
+      if(view===scene)return 'world';
+      const shader=view.children[0]?.material?.fragmentShader;
+      if(shader===dayVolume)return 'air';
+      if(shader===dayFilter)return 'filter';
+      if(shader===dayPrint)return 'print';
+      return 'other';
+   }
+   return {label,stage};
+};\n`+stamp);
  }
  if(tests.includes('profile')){
     put(' renderer.compile(subject,camera,scene);',` __bench.linkTimes=[];

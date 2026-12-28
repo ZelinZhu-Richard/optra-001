@@ -67,6 +67,18 @@ for(const name of names){
           const times=sample.map(r=>r.costs||Object.fromEntries(r.marks));
           const sorted=Object.keys(times[0]).map(k=>[k,times.map(t=>t[k])]).sort((x,y)=>q(y[1])-q(x[1]));
           console.log(sample[0].key,sorted.slice(0,24).map(([k,v])=>k+' '+spread(v)).join('\n'));
+          if(kind==='profile'){
+             console.log('Program count',spread(sample.map(r=>r.links.length)),'compile',spread(sample.map(r=>r.compile)));
+             for(const method of Object.keys(sample[0].calls)){
+                console.log(method,'calls',spread(sample.map(r=>r.calls[method][0])),'ms',spread(sample.map(r=>r.calls[method][1])));
+             }
+          }else if(sample[0].passes){
+             for(const stage of Object.keys(sample[0].passes)){
+                const vals=sample.map(r=>r.passes[stage]?.gpu?.p50);
+                if(vals.every(Number.isFinite))console.log('GPU',stage,spread(vals));
+             }
+             console.log('Example frame, including shadow draws',sample[0].geometry);
+          }
        }
        continue;
     }
