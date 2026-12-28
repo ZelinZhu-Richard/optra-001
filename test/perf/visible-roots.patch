@@ -1,0 +1,25 @@
+diff --git a/src/62_woods.js b/src/62_woods.js
+index c704571..02c584a 100644
+--- a/src/62_woods.js
++++ b/src/62_woods.js
+@@ -157,5 +157,19 @@ function renderWorld(stormTime=null,clear=null){
+  if(pastThroughWatch()||renderPages())return;
+  placeTrees(camera,clear);
+  placeIsles();
+- if(!throughDaybreak())renderer.render(scene,camera);
++ // Skip whole hidden props in the main play view. Always update the
++ // courier and the cover rig, whose transforms are read outside drawing.
++ // Visible roots still update all their descendants, including hidden
++ // joints. Three updates the full graph for other views and page passes.
++ const playing=mode==='play'&&scene.matrixWorldAutoUpdate;
++ if(playing){
++    scene.updateWorldMatrix(false,false);
++    for(let i=0;i<scene.children.length;i++){
++       const child=scene.children[i];
++       if(child.visible||child===TK.root||child===coverStage)child.updateMatrixWorld(true);
++    }
++    scene.matrixWorldAutoUpdate=false;
++ }
++ try{if(!throughDaybreak())renderer.render(scene,camera);}
++ finally{if(playing)scene.matrixWorldAutoUpdate=true;}
+ }

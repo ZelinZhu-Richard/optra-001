@@ -1,0 +1,317 @@
+startup02 ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)
+{
+  A: {
+    ref: '43a771b5a14d5ff1be0315f389c065ea8370851b9e1418b6ab3be5610247b402',
+    digest: '626e52e732d9f1a0a3e178fc5502487e72e9bb4779f569055070f719e7330649',
+    bytes: 7860546,
+    gzip: 3161097,
+    instrumentedGzip: 3161583
+  },
+  B: {
+    ref: 'dist/index.html',
+    digest: '84c1c49aa4035ea07aa8f2820f0d305ad835d8c9952f83e0d0c20398ab6c8c44',
+    bytes: 7866123,
+    gzip: 3156647,
+    instrumentedGzip: 3157163
+  }
+}
+
+load A × 10 B × 10   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins
+cover           72 [62–72]                 72 [68–72]                    0.0% 0 [-10–4]  4/10
+ready           849.1 [835–851.5]          539.4 [537.4–553.4]          36.5% 298.9 [290.8–311.3]  10/10
+init            488.5 [486.6–500.2]        272.9 [271.2–286]            44.1% 213.9 [202.4–219.7]  10/10
+startupTask     488.5 [486.3–500]          273 [271–285.5]              44.1% 214 [202.3–220]  10/10
+nav.received    61.2 [51.3–61.9]           61.1 [60.2–61.6]              0.2% -0.35 [-10.4–0.975]  4/10
+start           120.3 [115.9–122.6]        121.9 [120.4–123.4]          -1.4% -2.05 [-6.025–1.675]  3/10
+graphics        36.7 [35.8–38.3]           35.4 [34.9–36.3]              3.4% 1.15 [0.475–1.55]  9/10
+ink             76.6 [75.9–77.6]           76.6 [75.9–77.5]             -0.1% -0.25 [-1.425–0.725]  5/10
+firstDraw       116.8 [113.8–120.4]        30.8 [30–32.5]               73.6% 86.5 [84.1–88.3]  10/10
+
+hash A × 2 B × 2   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins
+fine 49 groups 79089835 bytes
+coarse 49 groups 68629939 bytes
+hash identical
+
+plate01 ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)
+{
+  A: {
+    ref: 'test/out/perf/lights/index.html',
+    digest: '495ef8b2514fc023737976d5116100685b7a9b4c8186ca86fdb4b84650de0e4f',
+    bytes: 7863067,
+    gzip: 3161929,
+    instrumentedGzip: 3162459
+  },
+  B: {
+    ref: 'test/out/perf/plate/index.html',
+    digest: 'f154b6b0741b2aaa511008eea3ff38eba0c93cc89ac690e724573fb366bb494c',
+    bytes: 7863301,
+    gzip: 3155582,
+    instrumentedGzip: 3156090
+  }
+}
+Interrupted and repeated 29 Error: Sample interrupted, tab hidden
+
+load A × 10 B × 10   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins
+cover           70 [68–72]                 72 [51–72]                   -2.9% 2 [-3–19]  5/10
+ready           639.9 [622.1–681.5]        654.4 [616–693.4]            -2.3% -0.85 [-49.275–16.1]  5/10
+init            362.3 [345.9–417.6]        381.7 [339.1–422.3]          -5.4% -1.3 [-29.5–9.7]  4/10
+startupTask     361.5 [346–417]            381.5 [338.8–422.5]          -5.5% -1 [-30.25–9]  4/10
+nav.received    57.1 [54.7–60.8]           62.3 [54.7–64]               -9.0% -3.55 [-8.6–-0.1]  3/10
+start           122.9 [118.5–126.4]        123.9 [120.8–127.5]          -0.9% -0.65 [-8.1–2.775]  4/10
+graphics        36.8 [35.4–37.8]           36.6 [35.3–38]                0.4% 0.05 [-1.125–0.5]  5/10
+ink             78.4 [77.6–80.7]           80.2 [78.3–84.5]             -2.2% -2.95 [-6.025–0.2]  3/10
+firstDraw       32.9 [31.1–34.5]           32.5 [31.1–35.8]              1.2% 1.25 [-0.7–2.825]  6/10
+
+load-slow A × 10 B × 10   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins
+cover           820 [810–823]              580 [570–580]                29.3% 240 [233–247]  10/10
+ready           3131.5 [3126–3140.3]       3125.3 [3116.4–3131.2]        0.2% 8.35 [-1.3–15.6]  7/10
+init            341.4 [337.5–343.1]        338.8 [332.6–341.3]           0.8% 1.95 [-4.325–8.55]  7/10
+startupTask     341 [337.5–342.8]          338.5 [332.3–341]             0.7% 2 [-5–8.5]  7/10
+nav.received    2572.5 [2572.2–2573]       2567.5 [2566.6–2567.7]        0.2% 5 [4.8–5.375]  10/10
+start           2637.1 [2632.7–2638.5]     2635.3 [2630.9–2636.1]        0.1% 2.2 [-3.25–7.525]  6/10
+graphics        41.8 [40.3–44.2]           41.4 [40–42]                  1.1% 0.35 [-1.175–2.125]  5/10
+ink             77.5 [77–78.8]             77.9 [77–78.9]               -0.6% -0.1 [-1.4–0.875]  5/10
+firstDraw       32.6 [31.8–33.3]           31.5 [29.9–32.7]              3.2% 1.1 [0.025–2.95]  7/10
+
+hash A × 2 B × 2   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins
+fine 49 groups 79089835 bytes
+coarse 49 groups 68629939 bytes
+hash identical
+
+shots A × 6 B × 6   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins
+title 1280 WebGL 43a45805c9ffaf201531fe0b6165aebe4735d8361cc2f287148b2d53561e3c1d overlay 44ce6f5a975b9e718f3022abd1dc3b98f5b9752d83beb7600349f6bdde55869b
+title 844 WebGL cdbc61feb4f52cc30740bcf721b73d794408525e3f81c226e86ab0db09b5ccfc overlay e8a9bd839576ac88f6e43acb937da8657c00bcc4080f368931841fa7a07d3462
+beach 1280 WebGL 74b7b9b0aec4ae15688529fcbb3239fbaa7a94b68ecd63391cde03f967d11ef6 overlay ce49a4cc49c96f1b70088a0f4312d9d0a980d7ef801c51abd4fdefeb1a29e148
+beach 844 WebGL 980a94cf0c100b8929c4e56d401926e4504c34c61ee40a4ccd2d0b630b355028 overlay c32c5cac6c910e2bb010e86ef5235c487832ce1b12cf823e5f15ccd2fc75dc70
+bellwater 1280 WebGL fb64849f702a721d4acc952eee49f09734f0def3d34bfde6c8a180a18b8c1161 overlay 5e66a8f81642fa13583256344a042e805616dc56e844cf371638f9d1c2261303
+bellwater 844 WebGL 37ae0a01b8e9f409f7abcfbe0971f377257d583d80f939300f877c51bdc363e5 overlay 724dad320af4b10158a5deec953091416e1fe2e6b9abae3973815f81f59b85ae
+shots identical
+
+coast01 ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)
+{
+  A: {
+    ref: '43a771b5a14d5ff1be0315f389c065ea8370851b9e1418b6ab3be5610247b402',
+    digest: '626e52e732d9f1a0a3e178fc5502487e72e9bb4779f569055070f719e7330649',
+    bytes: 7860546,
+    gzip: 3161097,
+    instrumentedGzip: 3161616
+  },
+  B: {
+    ref: 'test/out/perf/beach/index.html',
+    digest: '605f0869b981bbceb21bd590a940d148802dd33d25d0601056c956194d0518bb',
+    bytes: 7868624,
+    gzip: 3157727,
+    instrumentedGzip: 3158259
+  }
+}
+Interrupted and repeated 7 Error: Sample interrupted, tab hidden
+
+beach A × 10 B × 10   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins
+Fixed quality { ratio: 1.75, far: 1, setting: 'detail', w: 1204, h: 1050 }
+frame.p50       8.3 [8.3–8.3]              8.3 [8.3–8.3]                 0.0% 0 [0–0]  0/10
+frame.p95       9.2 [9.2–9.276]            9.25 [9.2–9.3]               -0.5% 0 [-0.075–0]  5/10
+cpu.p50         2.7 [2.625–2.7]            2.5 [2.4–2.575]               7.4% 0.2 [0.1–0.3]  10/10
+cpu.p95         3 [2.929–3.1]              2.8 [2.725–2.9]               6.7% 0.103 [0.1–0.275]  9/10
+gpu.p50         4.01 [3.901–4.127]         4.107 [4.008–4.229]          -2.4% -0.04 [-0.268–0.198]  5/10
+gpu.p95         5.331 [5.165–5.514]        5.163 [5.077–5.236]           3.2% 0.198 [0.137–0.36]  8/10
+calls.p50       201 [201–201]              199 [199–199]                 1.0% 2 [2–2]  10/10
+calls.p95       201 [201–201]              199 [199–199]                 1.0% 2 [2–2]  10/10
+tris.p50        626214 [626211–626217]     576551 [576549–576555]        7.9% 49660 [49656–49664]  10/10
+tris.p95        626842 [626841–626842]     577177 [577177–577177]        7.9% 49664 [49664–49665]  10/10
+gpuSamples      150 [150–151]              150 [150–150]                 0.0% 0 [0–1]  4/10
+
+bench A × 10 B × 10   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins
+Fixed quality { ratio: 1.75, far: 1, setting: 'detail', w: 1204, h: 1050 }
+cpu.p50         2.1 [2–2.175]              1.95 [1.9–2]                  7.1% 0.15 [0.025–0.275]  7/10
+cpu.p95         2.7 [2.6–2.7]              2.6 [2.525–2.6]               3.7% 0.1 [0.025–0.275]  8/10
+throughput.p50  2.347 [2.338–2.412]        2.209 [2.192–2.25]            5.9% 0.142 [0.112–0.221]  9/10
+throughput.p95  2.521 [2.471–2.613]        2.39 [2.365–2.482]            5.2% 0.153 [0.069–0.177]  8/10
+calls.p50       201 [201–201]              199 [199–199]                 1.0% 2 [2–2]  10/10
+calls.p95       201 [201–201]              199 [199–199]                 1.0% 2 [2–2]  10/10
+tris.p50        625962 [625959–625966]     576295 [576292–576296]        7.9% 49668 [49667–49671]  10/10
+tris.p95        626433 [626431–626436]     576768 [576762–576768]        7.9% 49665 [49661–49676]  10/10
+gpuSamples      0 [0–0]                    0 [0–0]                            0 [0–0]  0/10
+
+hash A × 2 B × 2   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins
+fine 49 groups 79089835 bytes
+coarse 49 groups 68629939 bytes
+hash identical
+
+shots A × 6 B × 6   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins
+title 1280 WebGL 43a45805c9ffaf201531fe0b6165aebe4735d8361cc2f287148b2d53561e3c1d overlay 44ce6f5a975b9e718f3022abd1dc3b98f5b9752d83beb7600349f6bdde55869b
+title 844 WebGL cdbc61feb4f52cc30740bcf721b73d794408525e3f81c226e86ab0db09b5ccfc overlay e8a9bd839576ac88f6e43acb937da8657c00bcc4080f368931841fa7a07d3462
+beach 1280 WebGL 74b7b9b0aec4ae15688529fcbb3239fbaa7a94b68ecd63391cde03f967d11ef6 overlay ce49a4cc49c96f1b70088a0f4312d9d0a980d7ef801c51abd4fdefeb1a29e148
+beach 844 WebGL 980a94cf0c100b8929c4e56d401926e4504c34c61ee40a4ccd2d0b630b355028 overlay c32c5cac6c910e2bb010e86ef5235c487832ce1b12cf823e5f15ccd2fc75dc70
+bellwater 1280 WebGL fb64849f702a721d4acc952eee49f09734f0def3d34bfde6c8a180a18b8c1161 overlay 5e66a8f81642fa13583256344a042e805616dc56e844cf371638f9d1c2261303
+bellwater 844 WebGL 37ae0a01b8e9f409f7abcfbe0971f377257d583d80f939300f877c51bdc363e5 overlay 724dad320af4b10158a5deec953091416e1fe2e6b9abae3973815f81f59b85ae
+shots identical
+
+forest01 ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)
+{
+  A: {
+    ref: 'test/out/perf/beach/index.html',
+    digest: '605f0869b981bbceb21bd590a940d148802dd33d25d0601056c956194d0518bb',
+    bytes: 7868624,
+    gzip: 3157727,
+    instrumentedGzip: 3158259
+  },
+  B: {
+    ref: 'test/out/perf/folder2/index.html',
+    digest: 'b727d933851b44f41bac1345a20b154ba6d73c31018e7d6f0c6e58ef1a271d44',
+    bytes: 7870727,
+    gzip: 3158497,
+    instrumentedGzip: 3159047
+  }
+}
+
+beach A × 10 B × 10   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins
+Fixed quality { ratio: 1.75, far: 1, setting: 'detail', w: 1204, h: 1050 }
+frame.p50       8.3 [8.3–8.3]              8.3 [8.3–8.3]                 0.0% 0 [0–0]  0/10
+frame.p95       9.3 [9.201–9.3]            9.2 [9.05–9.3]                1.1% 0.1 [0–0.1]  8/10
+cpu.p50         2.6 [2.525–2.7]            2.6 [2.425–2.6]               0.0% 0.1 [-0.05–0.175]  7/10
+cpu.p95         3 [2.9–3.075]              2.9 [2.8–2.975]               3.3% 0.1 [0.025–0.3]  7/10
+gpu.p50         4.188 [4.071–4.328]        4.234 [4.079–4.357]          -1.1% 0.003 [-0.112–0.21]  5/10
+gpu.p95         5.166 [5.128–5.256]        5.175 [5.115–5.256]          -0.2% 0.012 [-0.036–0.056]  5/10
+calls.p50       199 [199–199]              199 [199–199]                 0.0% 0 [0–0]  0/10
+calls.p95       199 [199–199]              199 [199–199]                 0.0% 0 [0–0]  0/10
+tris.p50        576552 [576548–576554]     576550 [576550–576553]        0.0% -0.25 [-5.625–4.375]  5/10
+tris.p95        577177 [577177–577178]     577177 [577177–577178]        0.0% 0 [-0.75–0.725]  4/10
+gpuSamples      150.5 [150–151]            150 [150–151]                 0.3% 0 [-0.75–1]  4/10
+
+bench A × 10 B × 10   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins
+Fixed quality { ratio: 1.75, far: 1, setting: 'detail', w: 1204, h: 1050 }
+cpu.p50         2.4 [2.325–2.4]            2.15 [2.1–2.3]               10.4% 0.2 [0.1–0.375]  8/10
+cpu.p95         3.1 [3.025–3.25]           2.9 [2.814–2.975]             6.5% 0.2 [0.1–0.275]  8/10
+throughput.p50  2.576 [2.525–2.635]        2.356 [2.32–2.552]            8.5% 0.217 [0.034–0.301]  7/10
+throughput.p95  2.832 [2.792–2.972]        2.709 [2.626–2.755]           4.3% 0.151 [0.051–0.245]  8/10
+calls.p50       199 [199–199]              199 [199–199]                 0.0% 0 [0–0]  0/10
+calls.p95       199 [199–199]              199 [199–199]                 0.0% 0 [0–0]  0/10
+tris.p50        576294 [576292–576295]     576294 [576293–576295]        0.0% 0.25 [-3.25–2.625]  5/10
+tris.p95        576769 [576768–576773]     576776 [576771–576777]       -0.0% -2.325 [-7.337–-1.013]  2/10
+gpuSamples      0 [0–0]                    0 [0–0]                            0 [0–0]  0/10
+
+shots A × 6 B × 6   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins
+title 1280 WebGL 43a45805c9ffaf201531fe0b6165aebe4735d8361cc2f287148b2d53561e3c1d overlay 44ce6f5a975b9e718f3022abd1dc3b98f5b9752d83beb7600349f6bdde55869b
+title 844 WebGL cdbc61feb4f52cc30740bcf721b73d794408525e3f81c226e86ab0db09b5ccfc overlay e8a9bd839576ac88f6e43acb937da8657c00bcc4080f368931841fa7a07d3462
+beach 1280 WebGL 74b7b9b0aec4ae15688529fcbb3239fbaa7a94b68ecd63391cde03f967d11ef6 overlay ce49a4cc49c96f1b70088a0f4312d9d0a980d7ef801c51abd4fdefeb1a29e148
+beach 844 WebGL 980a94cf0c100b8929c4e56d401926e4504c34c61ee40a4ccd2d0b630b355028 overlay c32c5cac6c910e2bb010e86ef5235c487832ce1b12cf823e5f15ccd2fc75dc70
+bellwater 1280 WebGL fb64849f702a721d4acc952eee49f09734f0def3d34bfde6c8a180a18b8c1161 overlay 5e66a8f81642fa13583256344a042e805616dc56e844cf371638f9d1c2261303
+bellwater 844 WebGL 37ae0a01b8e9f409f7abcfbe0971f377257d583d80f939300f877c51bdc363e5 overlay 724dad320af4b10158a5deec953091416e1fe2e6b9abae3973815f81f59b85ae
+shots identical
+
+hash A × 2 B × 2   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins
+fine 49 groups 79089835 bytes
+coarse 49 groups 68629939 bytes
+hash identical
+
+forestCost ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)
+{
+  A: {
+    ref: 'test/out/perf/beach/index.html',
+    digest: '605f0869b981bbceb21bd590a940d148802dd33d25d0601056c956194d0518bb',
+    bytes: 7868624,
+    gzip: 3157727,
+    instrumentedGzip: 3158802
+  },
+  B: {
+    ref: 'dist/index.html',
+    digest: 'b727d933851b44f41bac1345a20b154ba6d73c31018e7d6f0c6e58ef1a271d44',
+    bytes: 7870727,
+    gzip: 3158497,
+    instrumentedGzip: 3159593
+  }
+}
+
+beach-profile A × 10 B × 10   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  wins
+A tickFrame 2.646 [2.534–2.769]
+draw 2.337 [2.227–2.453]
+renderWorld 1.619 [1.524–1.723]
+throughDaybreak 1.422 [1.363–1.497]
+world with shadows 1.367 [1.301–1.436]
+shadow pass 0.283 [0.277–0.287]
+world matrices 0.254 [0.203–0.274]
+placeTrees 0.184 [0.151–0.21]
+drawLantern 0.179 [0.175–0.182]
+advance 0.141 [0.137–0.151]
+guidance 0.104 [0.102–0.106]
+sightSelect 0.094 [0.074–0.11]
+drawRibbons 0.057 [0.056–0.06]
+drawVillages 0.052 [0.047–0.054]
+stepThings 0.051 [0.049–0.052]
+drawMail 0.026 [0.024–0.028]
+moveCamera 0.025 [0.025–0.027]
+drawWild 0.023 [0.022–0.026]
+drawThings 0.021 [0.02–0.023]
+lineDeck 0.017 [0.016–0.018]
+poseTuck 0.016 [0.015–0.017]
+paintState 0.013 [0.009–0.013]
+placeIsles 0.01 [0.009–0.012]
+drawWheels 0.01 [0.009–0.01]
+GPU world 3.647 [3.347–3.733]
+GPU air 1.5 [1.404–1.541]
+GPU filter 1.28 [1.124–1.388]
+GPU print 1.416 [1.181–1.533]
+Scene nodes and zero-opacity calls { total: 1484, visible: 620, zeroOpacity: 0 }
+Example frame, including shadow draws {
+  'other passes': { calls: 78, tris: 152436 },
+  terrain: { calls: 2, tris: 47246 },
+  sea: { calls: 1, tris: 24648 },
+  other: { calls: 132, tris: 158643 },
+  grass: { calls: 9, tris: 62932 },
+  'side leaves': { calls: 2, tris: 16449 },
+  paper: { calls: 1, tris: 30322 },
+  trees: { calls: 10, tris: 133237 },
+  courier: { calls: 1, tris: 10318 },
+  lantern: { calls: 22, tris: 59992 },
+  'contact shadows': { calls: 11, tris: 31552 }
+}
+B tickFrame 2.551 [2.447–2.654]
+draw 2.242 [2.135–2.333]
+renderWorld 1.528 [1.441–1.586]
+throughDaybreak 1.432 [1.369–1.497]
+world with shadows 1.378 [1.311–1.433]
+shadow pass 0.291 [0.286–0.297]
+world matrices 0.249 [0.205–0.276]
+drawLantern 0.179 [0.178–0.181]
+advance 0.143 [0.141–0.147]
+guidance 0.105 [0.098–0.108]
+placeTrees 0.07 [0.063–0.078]
+drawRibbons 0.058 [0.057–0.06]
+drawVillages 0.051 [0.047–0.057]
+stepThings 0.051 [0.05–0.053]
+moveCamera 0.026 [0.023–0.027]
+drawMail 0.026 [0.025–0.027]
+drawWild 0.024 [0.023–0.028]
+drawThings 0.023 [0.02–0.024]
+poseTuck 0.018 [0.016–0.018]
+sightSelect 0.017 [0.015–0.018]
+lineDeck 0.016 [0.015–0.016]
+paintState 0.014 [0.013–0.016]
+lightIsland 0.011 [0.01–0.011]
+placeIsles 0.01 [0.008–0.01]
+GPU world 3.626 [3.544–3.75]
+GPU air 1.493 [1.476–1.546]
+GPU filter 1.248 [1.226–1.397]
+GPU print 1.372 [1.307–1.555]
+Scene nodes and zero-opacity calls { total: 1484, visible: 620, zeroOpacity: 0 }
+Example frame, including shadow draws {
+  'other passes': { calls: 78, tris: 152436 },
+  terrain: { calls: 2, tris: 47246 },
+  sea: { calls: 1, tris: 24648 },
+  other: { calls: 132, tris: 158645 },
+  grass: { calls: 9, tris: 62932 },
+  'side leaves': { calls: 2, tris: 16449 },
+  paper: { calls: 1, tris: 30322 },
+  trees: { calls: 10, tris: 133237 },
+  courier: { calls: 1, tris: 10318 },
+  lantern: { calls: 22, tris: 59992 },
+  'contact shadows': { calls: 11, tris: 31552 }
+}
+
+2026-12-25 144000 identical ticks air,glide,ground,climb,swim e369a928bf65616613c9e21704ae245e82a3b0c6797074133cbf04dcbcc10880
+2026-12-28 144000 identical ticks air,glide,ground,climb,swim db47428c317842c65368a2382da76eaa0c721f3dffd7e5b4028ff09446c85a6d
+2027-03-11 144000 identical ticks air,glide,ground,climb,swim 019284f46ecdf21550a56798b47933677b30489119d4c18c9ad13277781f03d2
+Ticket 8280 identical ticks
+6 postcards 11392 identical ticks
+Movie 5681 ticks, identical seeks every 17 ticks and at the end
+Duel 4310 ticks, matching route and photo payload
