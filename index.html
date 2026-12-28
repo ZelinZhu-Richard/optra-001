@@ -44720,15 +44720,20 @@ function bladeTuft(){
     b.c[i] = color[0]; b.c[i + 1] = color[1]; b.c[i + 2] = color[2];
     b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y); b.length++;
   }
+  const byMail = (x, z, r) => MAIL.some(p => Math.abs(p.x + .7 - x) < r && Math.abs(p.z + .7 - z) < r);
   const buckets = Array.from({ length: CH * CH }, (_, i) =>
     patch(null, i % CH >= 3 && i % CH <= 4 && (i / CH | 0) >= 3 && (i / CH | 0) <= 5));
   for (let i = 0; i < NC; i++) {
     const m = cMat[i];
     if (!pal[m] || cNY[i] < .7) continue;
     const n = Math.round({ [M_TURF]: 24, [M_STRAW]: 36, [M_BLOT]: 20, [M_SCRAP]: 26 }[m] * dens);
+    const cx = cellX(i), cz = cellZ(i);
+    // Keep the exact exclusion tests only for cells they can reach.
+    const nearMail = byMail(cx, cz, 3.6 + CELL);
+    const nearGlyph = Math.abs(cx - GLYPH.x) < 2 * (GLYPH.w + GLYPH.h) + CELL;
     for (let k = 0; k < n; k++) {
-      const x = cellX(i) + (R() - .5) * CELL, z = cellZ(i) + (R() - .5) * CELL, y = groundAt(x, z);
-      if (waterAt(x, z) > y || slopeAt(x, z) < .68 || glyphAt(x, z) || MAIL.some(p => Math.abs(p.x + .7 - x) < 3.6 && Math.abs(p.z + .7 - z) < 3.6)) continue;
+      const x = cx + (R() - .5) * CELL, z = cz + (R() - .5) * CELL, y = groundAt(x, z);
+      if (waterAt(x, z) > y || slopeAt(x, z) < .68 || (nearGlyph && glyphAt(x, z)) || (nearMail && byMail(x, z, 3.6))) continue;
       const u = R(), P0 = pal[m], q = R() < .5 ? mixc(P0[0], P0[1], u) : mixc(P0[0], P0[2], u);
       const c = m === M_TURF ? mixc(q, mint, sat((y - 40) / 70)) : q;
       const tall = m === M_BLOT ? .8 + R() * 1.1 : m === M_STRAW ? .38 + R() * .5 : m === M_SCRAP ? .2 + R() * .35 : .2 + R() * .36;
