@@ -6,7 +6,7 @@ import os from 'node:os';
 
 // Thresholds in cores, fixed before the first timed run.
 export const limits={one:.5,all:1.5,idle:2.5,settle:5,every:1000};
-const ours=/^\/Applications\/Claude\.app\/|\/WindowServer$/;
+const ours=/^\/Applications\/Claude\.app\/|\/WindowServer$|\/MTLCompilerService$/;
 const seconds=t=>t.split(/[:-]/).reduce((sum,v)=>sum*60+Number(v),0);
 function processes(){
  return new Promise((resolve,reject)=>execFile('ps',['-Ao','pid=,ppid=,time=,comm='],{maxBuffer:8e6},(e,text)=>{
@@ -23,7 +23,8 @@ const busy=()=>os.cpus().reduce((sum,{times:t})=>{
  const work=t.user+t.sys+t.nice+(t.irq||0);
  return [sum[0]+work,sum[1]+work+t.idle];
 },[0,0]);
-// The browser, the window compositor and this server belong to the test.
+// The browser, its Metal shader compiler, the window compositor and this
+// server belong to the test.
 // Everything else counts, including work started by other Claude sessions.
 export function judge(rows,limit=limits){
  const others=rows.filter(r=>!r.own).sort((a,b)=>b.cores-a.cores);

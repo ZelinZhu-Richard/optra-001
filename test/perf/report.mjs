@@ -145,7 +145,12 @@ for(const name of names){
        if(!soft)stats(a,b,'gpuSamples');
        continue;
     }
-    for(const k of ['cover','ready','init','startupTask','longest','play','clickSync','playGap.p95','playGap.max','playCPU.p95','playCPU.max','nav.received','start','graphics','ink','firstDraw'])stats(a,b,k);
+    for(const k of ['cover','ready','init','startupTask','longest','play','clickSync','playGap.p95','playGap.max','playCPU.p50','playCPU.p95','playCPU.max','directCPU','directGap','nav.received','start','graphics','ink','firstDraw'])stats(a,b,k);
+    for(const r of both)assert(r.longTasks,'Long task timing unavailable');
+    if(both[0].programs)console.log('programs before and after the first direct frame',...both.slice(0,1).concat(b.slice(0,1)).map(r=>r.key+' '+r.programs));
+    if(both[0].qualityEnd)for(const group of [a,b].filter(s=>s.length))console.log(group[0].key,'quality after play',
+       [...new Set(group.map(r=>JSON.stringify(r.qualityEnd)))].join(' '));
+    if(new Set(both.map(r=>r.recordedAt.slice(0,10))).size>1)console.log('NOTE the run crosses midnight UTC, so the weather changes between pairs');
     if(both[0].tasks)stalls(a,b);
     if(both[0].stalls)for(const group of [a,b].filter(s=>s.length)){
        console.log(group[0].key,'play long tasks',group.flatMap(r=>r.stalls).length,'gaps >50 ms',group.flatMap(r=>r.hitches).length,

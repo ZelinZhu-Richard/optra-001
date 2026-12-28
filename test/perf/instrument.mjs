@@ -101,7 +101,9 @@ export function instrument(html,tests,root,ref){
        const code=fs.readFileSync(path.join(root,'src',file),'utf8').trimEnd();
        if(!code.trim())continue;
        const at=html.indexOf(code,from);
-       if(at<0)continue;
+       // An older build has other text here. Its time would silently go
+       // to the file before it.
+       if(at<0){console.warn('Not timed separately in '+ref+':',file);continue;}
        marks.push([at,file]);from=at+code.length;
     }
     const a=html.indexOf('const noiseTex = (');

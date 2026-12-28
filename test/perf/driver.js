@@ -21,21 +21,26 @@ function device(){
 }
 // Chromium may report "visible" before an occluded panel resumes
 // frame callbacks. Check the panel before starting a new navigation.
+// One frame a second is enough for the fixed-clock proofs. Timings also
+// need cadence() below.
 // No navigation or game time is paused or subtracted from a result.
 function hasFrames(){
  return new Promise(resolve=>{
     let frame=requestAnimationFrame(()=>{
        frame=requestAnimationFrame(()=>{clearTimeout(timer);resolve(true);});
     });
-    const timer=setTimeout(()=>{cancelAnimationFrame(frame);resolve(false);},750);
+    const timer=setTimeout(()=>{cancelAnimationFrame(frame);resolve(false);},5000);
  });
 }
 // A covered panel can stay "visible" at one frame a second. Require a
 // steady display rate just before and just after each timing.
 async function cadence(){
  const times=[];
- for(let i=0;i<25;i++)times.push(await Promise.race([new Promise(requestAnimationFrame),sleep(400).then(()=>null)]));
- if(times.includes(null))return 0;
+ while(times.length<25){
+    const t=document.hidden?null:await Promise.race([new Promise(requestAnimationFrame),sleep(400).then(()=>null)]);
+    if(t===null)return 0;
+    times.push(t);
+ }
  const gaps=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b);
  return gaps[21]>25?0:Math.round(1000/gaps[12]);
 }
@@ -74,11 +79,15 @@ async function control(){
        });
     }
     await sleep(800);
-    const id=await (await fetch('/current')).text();
+    const id=await (await fetch('/current?rate='+(document.hidden?0:done?1:await cadence()))).text();
     if(id!==name){location.reload();return;}
  }
 }
-control().catch(e=>{el('status').textContent=String(e);});
+control().catch(async e=>{
+ el('status').textContent=String(e);
+ // Come back by itself after the server restarts.
+ for(;;){await sleep(2000);if(await fetch('/current').then(r=>r.ok,()=>false))return location.reload();}
+});
 
 // The instrumented iframe initiates the connection before parsing CSS.
 const stamp=Date.UTC(2026,11,25,16);
@@ -223,10 +232,26 @@ async function observePlay(w,l,o){
  const duration=o.kind==='quick'?1050:10000;
  while(rows.at(-1)[0]-rows[0][0]<duration)await liveFrame(w,l.api);
  l.after=null;
+ const {ratio,far,preferred}=l.api.Q;
+ o.qualityEnd={ratio,far,setting:preferred};
  const delta=rows.map(([t],i)=>i?t-rows[i-1][0]:null).slice(1);
  o.playFrames=rows.length;o.playGap=sample(delta);
  o.playCPU=sample(rows.map(([,b,c])=>c-b));o.hitches=delta.filter(ms=>ms>50);
  o.stalls=o.tasks.filter(([t])=>t>=rows[0][2]&&t<rows[0][2]+duration);
+}
+// The island is drawn straight to the canvas in some views, and when auto
+// quality drops during play. Time the first such frame from normal play.
+async function direct(w,l,o){
+ const rows=await begin(w,l,o),g=l.api;
+ while(rows.at(-1)[0]-rows[0][0]<4000)await liveFrame(w,g);
+ const n=rows.length;
+ o.programs=[g.renderer.info.programs.length];
+ g.Q.far=.782;
+ while(rows.length<n+40)await liveFrame(w,g);
+ l.after=null;
+ o.programs.push(g.renderer.info.programs.length);
+ o.directCPU=Math.max(...rows.slice(n,n+3).map(([,b,c])=>c-b));
+ o.directGap=Math.max(...rows.slice(n,n+4).map(([t],i)=>t-rows[n+i-1][0]));
 }
 async function execute(spec,ix,plan,info,extra={}){
  const {kind}=spec;
@@ -260,6 +285,7 @@ async function execute(spec,ix,plan,info,extra={}){
        await nextFrame(w);await nextFrame(w);
        finish(w,l,o);
        if(['open','slow','quick','natural','natural-slow'].includes(kind))await observePlay(w,l,o);
+       if(kind==='direct')await direct(w,l,o);
        if(['beach','beach-profile','bench'].includes(kind))await beach(w,l,o,info);
        if(['shots','hash'].includes(kind))await proof(w,l,o,plan);
        if(kind==='flight')await flight(w,l.api,o);
@@ -302,14 +328,13 @@ async function run(plan,info){
        let rate=null;
        if(timed){
           for(;;){
-             const gate=await (await fetch('/gate?set='+plan.name+'&case='+i)).json();
+             rate=await cadence();
+             const gate=await (await fetch('/gate?set='+plan.name+'&case='+i+'&rate='+rate)).json();
              if(gate.go)break;
              label.textContent='Waiting '+gate.waited+' s for a quiet machine · '+gate.reason;
              await sleep(1000);
              if(document.hidden||(await (await fetch('/current')).text())!==plan.name)return false;
           }
-          rate=await cadence();
-          if(!rate){label.textContent='Waiting for a visible game';return false;}
        }
        label.textContent='Measuring '+(extra.view||job.kind)+' · '+job.key+' · '+(i+1)+' of '+total;
        const row=await execute(job,i,plan,info,extra);
@@ -359,9 +384,11 @@ function gpuMeter(gl,enabled){
      if(!current)return;
      gl.endQuery(ext.TIME_ELAPSED_EXT);pending.push(current);current=null;
    },
-   read(){
+   // Reading the disjoint flag clears it. Meters that share a context
+   // must be told what the first reader saw.
+   read(lost){
      if(!pending.length)return;
-     if(gl.getParameter(ext.GPU_DISJOINT_EXT)){
+     if(lost??gl.getParameter(ext.GPU_DISJOINT_EXT)){
        disjoint++;while(pending.length)gl.deleteQuery(pending.pop());return;
      }
      while(pending.length&&gl.getQueryParameter(pending[0],gl.QUERY_RESULT_AVAILABLE)){
@@ -415,7 +442,12 @@ function passProfile(l,g,gl,enabled){
  return {
     start(){frame++;},
     end(){if(frame===1)r.renderBufferDirect=direct;},
-    read(){for(const m of Object.values(meters))m.read();},
+    read(){
+       const ext=enabled&&gl.getExtension('EXT_disjoint_timer_query_webgl2');
+       if(!ext||!this.pending)return;
+       const lost=gl.getParameter(ext.GPU_DISJOINT_EXT);
+       for(const m of Object.values(meters))m.read(lost);
+    },
     get pending(){return Object.values(meters).some(m=>m.pending);},
     report(o){
        r.render=render;r.renderBufferDirect=direct;
@@ -549,7 +581,11 @@ async function printStyles(w){
     if(!image.includes('data:image/'))throw Error('Missing embedded art '+name);
     entries[name]=await digest(utf(image));
  };
- await read('wide',d.getElementById('firstPrint'));
+ // The game drops its cover 650 ms after ready, which a busy machine can
+ // reach during the array hashes. The same rule styles a fresh one.
+ let cover=d.getElementById('firstPrint');
+ if(!cover){cover=d.createElement('div');cover.id='firstPrint';d.getElementById('view').append(cover);}
+ await read('wide',cover);
  for(const id of ['reelOne','studioMail','studioStorm'])await read(id,d.getElementById(id),'::before');
  const face=d.createElement('span');
  face.className='crFace';face.style.cssText='--cell:0%;--spread:800%';
@@ -561,7 +597,8 @@ async function printStyles(w){
  const frame=w.frameElement;
  frame.width=390;frame.height=844;
  frame.getBoundingClientRect();
- await read('tall',d.getElementById('firstPrint'));
+ if(!cover.isConnected)d.getElementById('view').append(cover);
+ await read('tall',cover);
  if(entries.wide===entries.tall)throw Error('Cover did not change in portrait');
  return entries;
 }

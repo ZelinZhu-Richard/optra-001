@@ -23,8 +23,8 @@ fs.mkdirSync(out,{recursive:true});
 if(mode==='run'){
  if(!valid(name)||!Number.isInteger(+repeat)||+repeat<1||+repeat>100)throw Error('Use run NAME SUITE COUNT [new] [old]');
  const tests=suite==='all'?['open','slow','natural','natural-slow','bellwater','press','thread',
-    'bellwater-slow','press-slow','thread-slow','beach','bench','shots','hash','flight']:suite.split(',');
- const cases='open slow quick load load-slow natural natural-slow bellwater press thread bellwater-slow press-slow thread-slow beach bench shots hash flight profile beach-profile'.split(' ');
+    'bellwater-slow','press-slow','thread-slow','direct','beach','bench','shots','hash','flight']:suite.split(',');
+ const cases='open slow quick load load-slow natural natural-slow bellwater press thread bellwater-slow press-slow thread-slow direct beach bench shots hash flight profile beach-profile'.split(' ');
  if(!tests.every(test=>cases.includes(test)))throw Error('Cases: '+cases.join(', '));
  if(tests.length!==1&&tests.some(test=>test.endsWith('profile')))throw Error('Run profiles separately');
  const runs=Number(repeat),d=folder(name);
@@ -42,9 +42,11 @@ if(mode==='run'){
  const runsheet=[];
  for(const kind of tests){
     for(let i=0;i<(special(kind)?1:runs);i++){
-       for(const key of Object.keys(builds)){
-          runsheet.push({kind,key,i});
-       }
+       // Alternate which version leads, so that steady drift and any
+       // carry-over from the previous page cancel across the pairs.
+       const order=Object.keys(builds);
+       if(i%2)order.reverse();
+       for(const key of order)runsheet.push({kind,key,i});
     }
  }
  const cfg={name,builds,runsheet};
@@ -57,6 +59,10 @@ if(mode==='run'){
  const shell='<!doctype html><meta charset=utf-8><title>Deckle · Performance</title>'+
  '<style>body{margin:0;background:#08182c;color:#fff7df;font:15px system-ui}main{padding:18px 24px}h2{margin:0 0 6px;font:600 27px Georgia}p{margin:.5em 0;color:#f3cb81}small{color:#b0d7de}iframe{border:0;position:absolute;transform-origin:top left;display:block}progress{width:100%;accent-color:#e3b557}</style>'+
  '<main><h2>Deckle</h2><small id="gpu"></small><p id="status">Checking graphics</p><progress id="progress" max="1"></progress></main><div id="stage"></div><script>';
+ // Cross-origin isolation gives both builds the browser's fine clock.
+ // Without it every CPU time falls on a 0.1 ms step.
+ const isolated={'cache-control':'no-store','cross-origin-opener-policy':'same-origin',
+    'cross-origin-embedder-policy':'require-corp','cross-origin-resource-policy':'same-origin'};
  const page=job=>{
     const token=job.name+'-'+job.key;
     if(cache.has(token))return cache.get(token);
@@ -90,8 +96,15 @@ if(mode==='run'){
  const append=(c,row)=>fs.appendFileSync(logOf(c),JSON.stringify(row)+'\n');
  const rowsOf=c=>fs.existsSync(logOf(c))?fs.readFileSync(logOf(c),'utf8').trim().split('\n').filter(Boolean).map(line=>JSON.parse(line)):[];
  const pairOf=(c,{kind,i})=>progress(rowsOf(c)).filter(r=>r.kind===kind&&r.i===i);
- function gate(c,job){
-    if(special(job.kind))return {go:true};
+ let drawing=null;
+ function panel(rate){
+    if(!Number.isFinite(rate)||!!rate===drawing)return;
+    drawing=!!rate;
+    console.log(drawing?'Panel visible':'Panel hidden',new Date().toISOString());
+ }
+ function gate(c,job,rate){
+    panel(rate);
+    if(!rate)return {go:false,waited:0,reason:'panel not drawing'};
     load??=watchLoad(row=>{
        const now=config();
        if(now)fs.appendFileSync(path.join(folder(now.name),'load.jsonl'),JSON.stringify(row)+'\n');
@@ -132,8 +145,8 @@ if(mode==='run'){
     return false;
  }
  const server=http.createServer(async (req,res)=>{
-    const reply=(status,body='',type='text/plain')=>{
-       res.writeHead(status,{'content-type':type+'; charset=utf-8','cache-control':'no-store'});
+   const reply=(status,body='',type='text/plain')=>{
+       res.writeHead(status,{...isolated,'content-type':type+'; charset=utf-8'});
        res.end(body);
     };
     try{
@@ -144,7 +157,7 @@ if(mode==='run'){
              const script=fs.readFileSync(new URL('driver.js',import.meta.url),'utf8');
              return reply(200,shell+script+'</script>','text/html');
           }
-          if(pathname==='/current')return reply(200,id());
+          if(pathname==='/current'){panel(q.has('rate')?Number(q.get('rate')):NaN);return reply(200,id());}
           if(pathname==='/plan'){
              const c=config();
              if(!c)return reply(200,'null');
@@ -159,13 +172,13 @@ if(mode==='run'){
           if(pathname==='/gate'){
              const c=config(),job=c?.runsheet[Number(q.get('case'))];
              if(!job||q.get('set')!==c.name)return reply(409);
-             return reply(200,JSON.stringify(gate(c,job)));
+             return reply(200,JSON.stringify(gate(c,job,Number(q.get('rate')))));
           }
           if(pathname==='/'&&q.has('case')){
              const c=config(),job=c?.runsheet[Number(q.get('case'))];
              if(!job||q.get('set')!==c.name)return reply(404);
              const b=page({name:c.name,...job});
-             res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','content-encoding':'gzip','content-length':b.length});
+             res.writeHead(200,{...isolated,'content-type':'text/html; charset=utf-8','content-encoding':'gzip','content-length':b.length});
              if(job.kind==='slow'||job.kind.endsWith('-slow'))return pace(res,b);
              return res.end(b);
           }

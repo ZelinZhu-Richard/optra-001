@@ -26,7 +26,12 @@ export function verdict([low,high]){
 export const range=a=>num(Math.min(...a))+'–'+num(Math.max(...a));
 export function stats(a,b,key){
  const x=column(a,key),y=column(b,key);
- if(![...x,...y].every(Number.isFinite))return;
+ if(![...x,...y].some(Number.isFinite))return;
+ // Never drop a metric because one run lacks it.
+ if(![...x,...y].every(Number.isFinite)){
+    console.log(key.padEnd(15),'MISSING in A runs',x.flatMap((v,i)=>Number.isFinite(v)?[]:[i]).join(',')||'-','B runs',y.flatMap((v,i)=>Number.isFinite(v)?[]:[i]).join(',')||'-');
+    return;
+ }
  const delta=x.map((v,i)=>v-y[i]);
  const improvement=a.length&&b.length&&q(x)>0?((1-q(y)/q(x))*100).toFixed(1)+'%':'';
  const paired=a.length&&b.length,ci=paired&&interval(delta);
