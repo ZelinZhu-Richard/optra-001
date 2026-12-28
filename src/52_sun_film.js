@@ -26,6 +26,17 @@ function sunFootage(index){
  const [title,tick,frames,speed]=sunScenes[index];
  return {title,tick,frames,speed,at:sunScenes.slice(0,index).reduce((n,q)=>n+q[2],0)};
 }
+// The slider measures simulation ticks within one shot. Its right
+// stop is the final playable tick, or the exact end of the film.
+function sunCutLimit(cut){
+ return cut.frames*cut.speed-(cut.at+cut.frames===sunLength?0:1);
+}
+function sunCutStep(cut,frame){
+ return clamp(Math.floor((frame-cut.at)*cut.speed),0,sunCutLimit(cut));
+}
+function sunCutFrame(cut,tick){
+ return cut.at+clamp(Math.floor(tick),0,sunCutLimit(cut))/cut.speed;
+}
 function sunSection(frame){
  let i=0;
  while(i<sunScenes.length-1&&frame>=sunScenes[i][2])frame-=sunScenes[i++][2];

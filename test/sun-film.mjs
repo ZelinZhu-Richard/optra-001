@@ -161,3 +161,23 @@ test('an audible flower, parry or wingbeat always plays a real note of the day',
     if(Number.isInteger(x))assert.equal(notes[0],pitch(6+x*2));
  }
 });
+
+test('the paused slider reaches each playable tick in its own shot, including the last frame',()=>{
+ let times=0;
+ for(const [i] of w.sunScenes.entries()){
+    const shot=w.sunFootage(i),end=w.sunCutLimit(shot);
+    assert.equal(w.sunCutFrame(shot,-1),shot.at);
+    assert.equal(w.sunCutFrame(shot,end+1),w.sunCutFrame(shot,end));
+    for(let n=0;n<=end;n++){
+       const frame=w.sunCutFrame(shot,n);
+       assert.equal(w.sunSection(frame),i);
+       assert.equal(w.sunCutStep(shot,frame),n);
+       assert.equal(w.sunCutStep(shot,frame+.001),n);
+       assert.equal(w.readSunEnvelope(w.sunEnvelope(frame)).frame,frame);
+       times++;
+    }
+ }
+ assert.equal(times,w.sunScenes.reduce((n,s)=>n+s[2]*s[3],1));
+ const last=w.sunFootage(w.sunScenes.length-1);
+ assert.equal(w.sunCutFrame(last,w.sunCutLimit(last)),w.sunLength);
+});

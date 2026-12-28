@@ -27,6 +27,8 @@ function sunDirection(d){
  if(k===6)return jump+' clears a low wave. '+(touchUI?'Parry':hand)+' returns the high one.';
  if(k<=10){
     const g=trip.high?.game;
+    if(g?.state==='rise')return 'When Mora opens her wings, draw with '+bow+'.';
+    if(g?.state==='shift')return 'Watch for two waves. Jump the low one. Return the high one.';
     if(g?.state==='open')return 'Get close and press '+(touchUI?'Cut':hand)+' to cut the knot.';
     if(g?.state==='lens')return 'Stand in gold and fire '+bow+' through the seal.';
     return 'Shoot with '+bow+'. '+jump+' clears red waves. '+(touchUI?'Parry':hand)+' returns blue ones.';
@@ -34,9 +36,43 @@ function sunDirection(d){
  if(k<=12)return 'Steer through the stars. Press '+(touchUI?'Beat':jump)+' for the high ones.';
  if(k===13)return 'Deliver a reply by firing '+bow+' at the moving lantern.';
  if(k===14)return 'Follow the bell or steer away to fly wherever you like.';
- if(nacreFight()?.state==='open')return 'Release '+bow+' on white to cut the glowing clasp.';
- if(nacreFight()?.state==='free')return 'Dive and beat your wings for a pearl wake.';
+ const dredge=nacreFight();
+ if(dredge?.state==='open')return dredge.shot?'Watch the arrow. Draw again if a clasp remains.':'Release '+bow+' on white to cut the glowing clasp.';
+ if(dredge?.state==='back')return 'Hook returned. Draw with '+bow+' when the clasp opens.';
+ if(dredge?.state==='free')return 'Dive and beat your wings for a pearl wake.';
+ if(dredge?.state==='fight'){
+    const v=nacreAttack(dredge);
+    if(v.left>0){
+       const [key,cue]=nacreCue(dredge,v);
+       return (key?key+'  ·  ':'')+cue;
+    }
+ }
  return 'Return the hook with '+(touchUI?'Guard':hand)+'. Then fire '+bow+' at the clasp.';
+}
+function findSunMoment(tick){
+ const d=sunReel;
+ if(!d||!Number.isFinite(tick))return;
+ if(!d.held)holdSunFilm(true);
+ const frame=sunCutFrame(d.cut,tick);
+ if(d.frame===frame)return;
+ d.frame=frame;d.dirty=d.seeking=true;
+ sunBillText(d);
+}
+function stepSunMoment(direction){
+ const d=sunReel;
+ if(d)findSunMoment(sunCutStep(d.cut,d.frame)+direction);
+}
+function showSunMoment(d){
+ show('sunLoupe',d.held);
+ if(!d.held)return;
+ const slider=$('sunSlide'),c=d.cut;
+ const now=sunCutStep(c,d.frame),end=sunCutLimit(c);
+ if(+slider.max!==end)slider.max=end;
+ if(+slider.value!==now)slider.value=now;
+ const t=(now/(c.speed*30)).toFixed(2);
+ const reading=t+' seconds into '+c.title;
+ if(slider.getAttribute('aria-valuetext')!==reading)slider.setAttribute('aria-valuetext',reading);
+ setText('sunInstant',t+' s');
 }
 function sunBillText(d){
  const k=d.shot;
@@ -80,6 +116,7 @@ function sunBillText(d){
  $('sunStill').disabled=d.seeking||!!d.printing;
  join.disabled=d.seeking;show('sunTurning',d.seeking);
  $('sunShow').classList.toggle('holding',d.held);
+ showSunMoment(d);
 }
 function startSunFilm(link=false,postcard=null){
  const resumePrint=mode==='pause'&&solarPractice()&&openPage==='atlas';
@@ -126,7 +163,7 @@ function sunFilmFrame(dt){
  if(k!==d.shot){
     d.shot=k;d.cut=sunFootage(k);d.dirty=true;
  }
- const cut=d.cut,target=cut.tick+Math.floor((d.frame-cut.at)*cut.speed);
+ const cut=d.cut,target=cut.tick+sunCutStep(cut,d.frame);
  if(target<d.tick){printFlight(d);prepScene();}
  // A cut still plays all intervening inputs. Carry long seeks across
  // display frames. No music, camera triggers or skipped scene dialogue
@@ -195,6 +232,10 @@ function leaveSunFilm(){
 function sunFilmKey(e){
  if(e.code==='Tab'||e.altKey||e.isComposing)return;
  if(e.code==='Enter'&&e.target?.tagName==='BUTTON')return;
+ if(e.target===$('sunSlide')&&/^(Arrow|Home|End|Page)/.test(e.code))return;
+ if(e.code==='Comma'||e.code==='Period'){
+    e.preventDefault();stepSunMoment((e.code==='Comma'?-1:1)*(e.shiftKey?12:1));return;
+ }
  const fn={KeyP:pressSunScene,Space:()=>holdSunFilm(!sunReel.held),KeyE:joinSunFilm,Escape:leaveSunFilm,
     ArrowLeft:()=>turnSunFilm(sunReel.shot-1),ArrowRight:()=>turnSunFilm(sunReel.shot+1)}[e.code];
  if(!fn)return;
@@ -205,9 +246,15 @@ function sunFilmPad(f){
  else if(f.tap&PAD.y)joinSunFilm();
  else if(f.tap&PAD.x)pressSunScene();
  else if(f.tap&(PAD.a|PAD.menu))holdSunFilm(!sunReel.held);
- else if(f.tap&PAD.lb||f.nav==='left')turnSunFilm(sunReel.shot-1);
- else if(f.tap&PAD.rb||f.nav==='right')turnSunFilm(sunReel.shot+1);
+ else if(f.tap&PAD.lb)turnSunFilm(sunReel.shot-1);
+ else if(f.tap&PAD.rb)turnSunFilm(sunReel.shot+1);
+ else if(f.nav==='left'||f.nav==='right'){
+    const n=f.nav==='left'?-1:1;
+    if(sunReel.held)stepSunMoment(n);
+    else turnSunFilm(sunReel.shot+n);
+ }
 }
+$('sunSlide').oninput=e=>findSunMoment(e.target.valueAsNumber);
 $('sunBill').onclick=()=>studioPlay(()=>startSunFilm());
 $('sunJoin').onclick=joinSunFilm;
 $('sunLeave').onclick=leaveSunFilm;

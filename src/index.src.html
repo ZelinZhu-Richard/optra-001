@@ -156,7 +156,42 @@
       <button id="ticketPractice">Try the first parry</button>
     </div>
   </article>
-  <button id="sunBill"><svg><use href="#iPlane"/></svg>
+  <button id="sunBill">
+    <svg class="moraBill" aria-hidden="true" viewBox="-244 -90 488 180">
+      <circle r="76" fill="#271939" stroke="#fce1a5" stroke-width="3"/>
+      <circle r="83" stroke="#ffda99"/>
+      <path id="moraSpark" d="M0-12 3-3 9 0 3 3 0 12-3 3-9 0-3-3Z" fill="#fff4c9"/>
+      <g id="moraLeaf">
+        <path stroke="#ffda86" d="M111 0H233M115-19 208-44M115 19 208 44M99-47 174-82M99 47 174 82"/>
+        <use href="#moraSpark" x="189"/>
+        <use href="#moraSpark" transform="translate(134 -51)scale(.6)"/>
+        <use href="#moraSpark" transform="translate(147 47)scale(.4)"/>
+        <path d="M11 1 60 6 75 39 68 66 38 73 15 49Z" fill="#462a70" stroke="#ffa680" stroke-width="2"/>
+        <path d="M11 1 59 12 68 51 38 66Z" fill="#af64da"/>
+        <path d="M11 1 46 9 36 53Z" fill="#fe9c6c"/>
+        <circle cx="47" cy="41" r="18" fill="#291440" stroke="#d02d64" stroke-width="5"/>
+        <circle cx="47" cy="41" r="12" fill="#703674" stroke="#ffcf77" stroke-width="4"/>
+        <use href="#moraSpark" transform="translate(47 41)scale(.65)"/>
+        <path d="M9 8 27-44 83-79 116-71 126-38 98 1 63 16Z" fill="#151536" stroke="#ffcb7f" stroke-width="3"/>
+        <path d="M10 4 27-44 83-79Z" fill="#4960a8"/>
+        <path d="M10 4 27-44 55-62Z" fill="#573e99"/>
+        <path d="M10 4 83-79 112-62Z" fill="#278eac"/>
+        <path d="M10 4 85-61 62 4Z" fill="#4437a6"/>
+        <path d="M10 4 63 16 98 1Z" fill="#845bdd"/>
+        <path d="M63 16 98 1 126-38Z" fill="#2abcc9"/>
+        <path d="M12 2 48-49 25-4M38-7 94-55 74-21" fill="#8ee9e8"/>
+        <circle cx="89" cy="-39" r="26" fill="#25103c" stroke="#ffd16f" stroke-width="3"/>
+        <circle cx="89" cy="-39" r="20" stroke="#7153cb" stroke-width="6"/>
+        <circle cx="89" cy="-39" r="12" stroke="#65f1e5" stroke-width="4"/>
+        <use href="#moraSpark" transform="translate(89 -39)scale(.77)"/>
+        <path d="M2-16Q6-52 31-68" stroke="#ffcd78" stroke-width="3"/>
+        <circle cx="31" cy="-68" r="4" fill="#ffeead"/>
+      </g>
+      <use href="#moraLeaf" transform="scale(-1 1)"/>
+      <path d="M0-32 12-19 17 8 0 61-17 8-12-19Z" fill="#391447" stroke="#ffb367" stroke-width="3"/>
+      <path d="M0-10 11 9 0 35-11 9Z" fill="#f76255"/>
+      <use href="#moraSpark" y="9"/>
+    </svg>
     <span><strong>The Sun Road</strong><small>Take over any of 18 scenes</small></span>
     <b>1:03</b><svg><use href="#iPlay"/></svg>
   </button>
@@ -461,6 +496,11 @@
   </header>
   <div id="sunCaptions" aria-live="polite" hidden></div>
   <footer>
+    <label id="sunLoupe" hidden>
+      <span>Scene time</span>
+      <input id="sunSlide" type="range" min="0" step="1" value="0" aria-label="Find a moment in this scene">
+      <span id="sunInstant"></span>
+    </label>
     <button id="sunPrev" aria-label="Previous scene" aria-keyshortcuts="ArrowLeft"><svg><use href="#iNext"/></svg></button>
     <button id="sunHold" aria-label="Pause" aria-keyshortcuts="Space"><svg><use href="#iHold"/></svg></button>
     <button id="sunNext" aria-label="Next scene" aria-keyshortcuts="ArrowRight"><svg><use href="#iNext"/></svg></button>
