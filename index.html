@@ -12983,6 +12983,12 @@ const NC = N * N, cMat = new Uint8Array(NC), cH = new Float32Array(NC), cNY = ne
 const cellOf = (x, z) => clamp(Math.floor((z + HALF) / CELL), 0, N - 1) * N + clamp(Math.floor((x + HALF) / CELL), 0, N - 1);
 const cellX = i => (i % N + .5) * CELL - HALF, cellZ = i => ((i / N | 0) + .5) * CELL - HALF;
 (() => {
+  // Preserve the original direction and rounding of all eight probes.
+  // Opposite angles can have different low bits, so evaluate each once.
+  const walls = Array.from({length: 8}, (_, k) => {
+    const b = k / 8 * TAU;
+    return { x: Math.cos(b) * 7.8, z: Math.sin(b) * 7.8 };
+  });
   for (let i = 0; i < NC; i++) {
     const x = cellX(i), z = cellZ(i), t = i * 2, h = cH[i] = groundAt(x, z), ny = cNY[i] = Math.min(T_NY[t], T_NY[t + 1]), w = waterAt(x, z), r = Math.hypot(x - MX, z - MZ), a = (Math.atan2(z - MZ, x - MX) / DEG + 360) % 360;
     let m = M_TURF, base = 0;
@@ -13005,8 +13011,12 @@ const cellX = i => (i % N + .5) * CELL - HALF, cellZ = i => ((i / N | 0) + .5) *
     // The radius includes the far corner of a cell at the edge of reach.
     if (m!==M_NONE&&MAIL.some(t=>(t.x-x)**2+(t.z-z)**2<(3.36+CELL*.72)**2))m=M_CARD;
     /* walls on opposite sides make a chimney */
-    const W8 = []; for (let k = 0; k < 8; k++) { const b = k / 8 * TAU; W8.push(groundAt(x + Math.cos(b) * 7.8, z + Math.sin(b) * 7.8) > h + 8); }
-    let pairs = 0; for (let k = 0; k < 4; k++) if (W8[k] && W8[k + 4]) pairs++; cConf[i] = pairs === 0 ? 0 : pairs === 1 ? .75 : 1; for (const [cx, cz, cr, v, cap] of CONF) if (Math.hypot(x - cx, z - cz) < cr) { cConf[i] = v; cCap[i] = cap; }
+    let pairs = 0;
+    for (let k = 0; k < 4; k++) {
+      const a = walls[k], b = walls[k + 4];
+      if (groundAt(x + a.x, z + a.z) > h + 8 && groundAt(x + b.x, z + b.z) > h + 8) pairs++;
+    }
+    cConf[i] = pairs === 0 ? 0 : pairs === 1 ? .75 : 1; for (const [cx, cz, cr, v, cap] of CONF) if (Math.hypot(x - cx, z - cz) < cr) { cConf[i] = v; cCap[i] = cap; }
     cMat[i] = m; cFuel[i] = MATS[m][0]; cWet[i] = cWetMin[i] = base; cCover[i] = Math.max(cConf[i] * .5, under(x, h + .5, z) ? .97 : 0);
   }
 })();
