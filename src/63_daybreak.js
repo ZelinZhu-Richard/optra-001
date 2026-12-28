@@ -246,24 +246,31 @@ function closeDaybreak(){
  if(dawnPlate)dawnPlate.dispose();
  dawnPlate=null;
 }
-function throughDaybreak(){
- dawnCost=null;
- if(dawnDisabled||renderer.getRenderTarget()||!renderer.extensions.has('EXT_color_buffer_float'))return false;
- const w=canvas.width,h=canvas.height;
+function bindDaybreak(w,h){
+ if(dawnDisabled||renderer.getRenderTarget()||!renderer.extensions.has('EXT_color_buffer_float'))return 0;
  const level=daybreakLevel(Q,w,h,mode==='postcard'&&trip.firstPost?'play':mode);
  if(!level||!w||!h){
     if(Q.preferred==='speed'||Q.far<.789)closeDaybreak();
-    return false;
+    return 0;
  }
  try{
     const sheet=dawnPlate??(dawnPlate=daybreakPlate());
     sheet.fit(w,h,level);renderer.setRenderTarget(sheet.main);
+    return level;
+ }catch(e){disableDaybreak(e);return 0;}
+}
+function disableDaybreak(e){
+ renderer.setRenderTarget(null);closeDaybreak();dawnDisabled=true;dawnCost=null;
+ console.warn('Island light unavailable. Using direct daylight.',e);
+}
+function throughDaybreak(){
+ dawnCost=null;
+ const w=canvas.width,h=canvas.height,level=bindDaybreak(w,h);
+ if(!level)return false;
+ try{
     renderer.render(scene,camera);
     dawnCost={level,calls:renderer.info.render.calls+(level>1?6:4),tris:renderer.info.render.triangles+(level>1?12:8)};
-    sheet.finish(w,h,level);
+    dawnPlate.finish(w,h,level);
     return true;
- }catch(e){
-    renderer.setRenderTarget(null);closeDaybreak();dawnDisabled=true;dawnCost=null;
-    console.warn('Island light unavailable. Using direct daylight.',e);return false;
- }
+ }catch(e){disableDaybreak(e);return false;}
 }

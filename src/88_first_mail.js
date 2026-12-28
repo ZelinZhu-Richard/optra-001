@@ -79,7 +79,14 @@ async function warmIsland(paper){
  const matrix=new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
  const frustum=new THREE.Frustum().setFromProjectionMatrix(matrix);
  const subject=openingMaterials(scene,camera,frustum);
- renderer.compile(subject,camera,scene);
+ // Three keys each program by the output color space. Compile for the
+ // same target as the first frame, including the direct-light fallback.
+ const level=bindDaybreak(canvas.width,canvas.height);
+ try{
+    renderer.compile(subject,camera,scene);
+ }finally{
+    if(level)renderer.setRenderTarget(null);
+ }
  const programs=renderer.info.programs.slice();
  await prepareFirstInk(programs,{
     stop:()=>paper.otherShore()||noPicture,
