@@ -8,6 +8,22 @@ A still from the engine holds the place of the live scene during startup. The fi
 * [Surface sizing](src/88_quality.js) compares physical pixels, scale and logical size before changing the drawing buffer. Updating all three together avoids clearing and reallocating an intermediate surface on each resize.
 * [Portraits](src/74_company_portraits.js) use the same rigs as the battles. The renderer lays out four views in a single strip and reads it back once. The packer reverses the row order for each individual print. [The finished strip](src/art/crew.webp) ships inside the CSS. Opening the party uses a crop of the strip without pausing for a graphics readback.
 
+## The Sun Road
+
+[Each arrow](src/52_sun_road.js) leaves a path through the same world the courier walks on. A ray can stop on the island before it reaches a flower. On contact the letter goes with the current, and one beat of its wings buys more lift. The next arrow can be waiting at the end of this flight. [Floors in the sky](src/52_high_post.js) appear only once the rosette is complete. A fresh island, an earlier recording and a trial keep their original terrain.
+
+[The High Post](src/52_high_mail.js) records three clues. Their individual games use an arrow in flight, the intersection of a sight line with four panes and the arrival of a wave at the courier. The minute hand that answers the bell also returns Mora’s attacks. Each of [her four wings](src/73_high_mora_wings.js) carries its colour panels, veins and eyespots on the same joints. After the fight, the pilot and Oriel travel on that same creature. In [the fight over Windrow Shore](src/52_high_nacre.js), an incoming hook can be sent back to expose a cable clasp. The shot has to reach the opening before it shuts.
+
+[Practice bookmarks](src/82_sun_bookmark.js) and [the silver swift](src/52_sun_swift.js) live only for that practice journal. The swift follows samples of your best complete run. Long rests reduce the sample density as the buffer fills. The seven splits and the last point stay exact. Returning at a flower keeps the stamps but cancels the clock.
+
+### A film you can enter
+
+[The camera sheet](src/52_sun_film.js) names eighteen starting ticks, durations and rates. [One flight](test/sun-film-take.mjs) drives all of them. The recording starts on Flyleaf Beach, reaches both bosses by playing and keeps changes to the input axes as doubles. The one map choice is a tick that selects Nacre. The projector plays the intervening steps even across a cut. At a backward seek it starts from the beginning. Long seeks yield to the display, and sound stays off while crossing skipped time.
+
+Pausing opens a slider measured in simulation ticks. The regular shots advance four ticks per film frame. Slow shots advance two. Each position fits a quarter-frame address. [Taking control](src/86_sun_film.js) drops pending inputs and borrowed race times while preserving the pose, weather and any strike already in flight. Returning to the map can bring the same moment back. Leaving restores the island’s daily weather.
+
+[The PNG](src/58_sun_print.js) identifies a moment with 18 bytes, including edition, time and checksums. A movie also carries the action stream. The reader compares the entire message with the game’s own edition before accepting it. Imported pixels, actions and text never drive the game. A picture can identify a moment without importing a save.
+
 ## The Borrowed Second
 
 [One short ring per duel](src/53_noon_study.js) keeps up to 360 ticks immediately before Tuck moves. The exact contact frame is captured separately, before the last heart or the collision shape disappears. A change of act breaks the history at the cinematic cut. The ring and the latest hit belong to the encounter through a weak reference. No replay is written to the save.

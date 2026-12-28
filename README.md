@@ -11,6 +11,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | I want to… | Start here |
 | --- | --- |
 | Find the original flying game | [Beat the wings](#beat-the-wings) · Solo Tuck, the heron and Upstroke |
+| Ride a giant moth and parry a flying hook | [The Sun Road](#the-sun-road) · Five sky islands and an eighteen-scene film you can play |
 | Fly over an eclipse | [The Borrowed Second](#the-borrowed-second) · Study the last hit or practise all six attacks |
 | Challenge the lion | [The Lion at Noon](#the-lion-at-noon) · Win Sunstep on Flyleaf Beach and pass a friend your duel time |
 | Race a flight | [Wing to Wing](#wing-to-wing) · Free three swifts, land on the heron and send a playable postcard |
@@ -66,6 +67,34 @@ Start **Adventure** for Tuck’s original route across Mount Quire. Continue res
 * **Keep the letter.** Open **M → Map → Pale Finch** on steady ground, even at Flyleaf Beach. Find three seals in [The Unsent](#the-unsent) and catch the three flocks in [The Reply](#the-reply). The letter and the little swift belong to this journey.
 * **Fly the letter itself.** Light the summit lamp and sail to the Rookery. Free the seven kites to learn Upstroke. In a glide press **E**, **Y** on the pad or **Beat** on touch. Land before spending the next stroke.
 * **Practise the timing.** Choose **More → Postcards → A brush of wings**. Rewind, take the controls and beat at the edge of the flock.
+
+## The Sun Road
+
+Oriel remembers the blue door, the green sail and the sound of three knocks. He has forgotten the way home. Fire an arrow into the sky over Flyleaf Beach and fly the line you draw.
+
+* **Adventure.** Win [The Lion at Noon](#the-lion-at-noon) at the sundial. Choose **Fly the Sun Road** or return to the beach later with the Bow of Hours. Your adventure keeps the letters you deliver.
+* **Practice.** Choose **More → Sun Road** or open `#sunroad`. You can try the entire journey here. The stamps and race times on this practice sheet last until you leave.
+* **The film.** Choose **More → Film studio → The Sun Road** or open `#sunfilm`. Skip between eighteen scenes with **← →**, pause with **Space** and press **E** to play at that exact instant. On a controller use the bumpers, A and Y. Open the map to go **Back to the film**. With reduced motion the film starts paused. Use the slider while paused. **Comma** and **period**, or left and right on the D-pad, step through a parry one instant at a time.
+
+![Mora unfolds her wings in front of the eclipsed sun over the High Post](sun-road.png)
+
+**You can play this picture.** [Download the original PNG](sun-road.png?raw=1) and drop it on Deckle’s title screen, or use **Film studio → Open PNG or MP4**. To send your own moment, pause the film and press **P**, the camera button or X on a controller. Send the original file. Some sites strip the scene marker.
+
+### From the sundial to the High Post
+
+1. Hold **U** and release when the bow flashes white. Press **Space** to jump and again to open the letter. On touch use **Bow** and **Jump**. On a controller use **RB** in practice or **RT + RB** in the adventure, then **A** twice.
+2. Press **E** for an extra wingbeat on a current. **G** faces the next flower. You can draw the next arrow before reaching it, or rest there and aim again.
+3. If you fall, **M** opens the map. In practice you can rejoin at a stamp. For a time, start at the sundial and cross all seven flowers in order. Choose **Race your best** to fly against the silver swift. The gaps at the flowers come from your own previous crossings.
+
+### Beyond the seventh flower
+
+Read the letter at the counter. Visit Dawn Orchard, the Glass Quay and the Last Belfry in any order. Shoot a falling peach, line up the stained glass and learn to answer a bell with the minute hand. Bring your three clues back to the High Post.
+
+When the sky goes dark, jump the low waves, return the high ones and watch for the knot. Follow the invitation. There is another seat at the table for a courier with three gold marks and seven stars.
+
+Deliver four replies in the air. Then call Mora with **O**. Steer with **A/D**, climb or dive with **W/S**, beat with **Space** and guide her toward a marked landing with **E**. Try circling a pin you put on the map yourself. Over Windrow Shore a submerged bell calls for help. Leave room for a dive.
+
+[How the film keeps track of each action](TECHNICAL.md#the-sun-road) · [Flight and replay tests](TESTING.md#the-sun-road)
 
 ## The Borrowed Second
 

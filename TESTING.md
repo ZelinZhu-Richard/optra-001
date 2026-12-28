@@ -95,6 +95,32 @@ In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf 
 3. Leave flight. Continue the adventure and check Tuck, the route and the inventory. From steady ground choose **Map → Pale Finch**. The three seals still belong to this journey. Return to the island.
 4. Run `node --test test/wingbeat.mjs` to repeat the old three-star Rookery handoff and check the earned Upstroke after a save and reload.
 
+## The Sun Road
+
+`npm test` includes the Sun Road, the High Post, Mora, Nacre and the playable film. To exercise each route for a year of weather seeds, use the following commands. Use a smaller day count for a quick flight.
+
+```sh
+node test/sun-road-route.mjs 365
+node test/petal-route.mjs 365
+node test/sun-bookmark-route.mjs 365
+node test/sun-swift-route.mjs 365
+node test/high-post-route.mjs 365
+node test/high-mail-route.mjs 365
+node test/mora-route.mjs 365 --reload
+node test/supper-route.mjs 365 --reload
+node test/mora-roam-route.mjs 365
+node test/mora-survey-route.mjs 365
+node test/nacre-route.mjs 365
+node test/nacre-route.mjs 365 --wake
+node --test test/sun-film.mjs
+```
+
+* At `#sunroad`, fire through all seven flowers with sound enabled, then take **Race your best** on the map. Check that the silver swift leaves on your first shot. Return to a stamp, finish a partial flight and check that it cannot replace the full time.
+* Win a real duel at the sundial, then fly the same course. Reload at an island, during a battle and in flight. Try the three clues in different orders. Visit the fifth address twice, once with the three gold marks and seven stars.
+* Open `#sunfilm` with reduced motion on. Check that it starts paused. On each shot, scrub to both ends, step backward and forward, take control and use the map to go back. Repeat on a narrow touch screen and with a controller. Test the parry before and after a committed swing. Check that the camera, island weather and previous save return after leaving.
+* Open the original [sample still](sun-road.png) from the title. Save another at a different instant and reopen it. A damaged marker should be refused. With sound enabled, listen to the first flower, a high parry and a star crossing.
+* `node test/sun-film-take.mjs` drives the continuous recording again. The film test compares it byte for byte with the source and checks the exact positions during projection. The optional `--print` flag **rewrites** the recording. Changing it would require an explicit decision about compatibility with earlier prints.
+
 ## The Borrowed Second
 
 1. Open `#reprise-6`, watch the wing example and take over. Start a jump as the count ends. Unfold in the air and beat once. The shadow should pass below the open letter. The example alone should leave all six marks blank.
