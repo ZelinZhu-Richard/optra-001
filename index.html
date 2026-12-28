@@ -44292,13 +44292,52 @@ const LAMB = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: tr
   const T = N * N * 2, pos = new Float32Array(T * 9), nor = new Float32Array(T * 9), col = new Float32Array(T * 9), dst = new Float32Array(T * 9), fld = new Float32Array(T * 9), ao = new Float32Array(T * 3);
   /* shade gathers where the ground closes in */
   const occ = new Float32Array(NV * NV); for (let j = 0; j < NV; j++) for (let i = 0; i < NV; i++) { let s = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 1], [-2, -1], [1, -2], [-1, 2]]) { const u = clamp(i + a, 0, N), v = clamp(j + b, 0, N); s += clamp((VY[v * NV + u] - VY[j * NV + i]) / (Math.hypot(a, b) * CELL), 0, 1.6); } occ[j * NV + i] = sat(s / 7.5); }
-  const edge = new Map(), key = (a, b) => a < b ? a * NV * NV + b : b * NV * NV + a;
-  for (let t = 0; t < T; t++) for (const [a, b] of [[T_A[t], T_B[t]], [T_B[t], T_C[t]], [T_C[t], T_A[t]]]) { const k = key(a, b), e = edge.get(k); if (e === undefined) edge.set(k, t); else edge.set(k, e + (t + 1) * 1e6); }
+  // The sheet only connects adjacent grid vertices, even where their
+  // positions are jittered. Use four slots at the lower vertex index
+  // for horizontal, vertical and the two possible diagonal edges.
+  const edge = new Int32Array(NV * NV * 4);
+  function slot(a, b) {
+    const d = Math.abs(b - a);
+    return 4 * Math.min(a, b) + (d === 1 ? 0 : d === NV ? 1 : d === NV - 1 ? 2 : 3);
+  }
+  // Each edge has one or two faces. Sum one-based indices so that
+  // subtracting the current face leaves zero along the boundary.
   for (let t = 0; t < T; t++) {
-    const v = [T_A[t], T_B[t], T_C[t]], ci = t >> 1, cx = (VX[v[0]] + VX[v[1]] + VX[v[2]]) / 3, cy = (VY[v[0]] + VY[v[1]] + VY[v[2]]) / 3, cz = (VZ[v[0]] + VZ[v[1]] + VZ[v[2]]) / 3, c = groundTint(cx, cy, cz, T_NY[t], cMat[ci], Math.hypot(cx - MX, cz - MZ));
-    const P3 = v.map(k => [VX[k], VY[k], VZ[k]]), len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), L = [len(P3[1], P3[2]), len(P3[2], P3[0]), len(P3[0], P3[1])], s = (L[0] + L[1] + L[2]) / 2, A = Math.sqrt(Math.max(1e-6, s * (s - L[0]) * (s - L[1]) * (s - L[2])));
-    const F = [[v[1], v[2]], [v[2], v[0]], [v[0], v[1]]].map(([a, b]) => { const e = edge.get(key(a, b)); if (e < 1e6) return 0; const t0 = e % 1e6, t1 = Math.floor(e / 1e6) - 1, o = t0 === t ? t1 : t0, w = [T_A[o], T_B[o], T_C[o]].find(q => q !== a && q !== b), dot = T_NX[t] * T_NX[o] + T_NY[t] * T_NY[o] + T_NZ[t] * T_NZ[o], side = (VX[w] - VX[a]) * T_NX[t] + (VY[w] - VY[a]) * T_NY[t] + (VZ[w] - VZ[a]) * T_NZ[t], k = sat((1 - dot) * 3.2); return side < 0 ? .1 + .9 * k : -(.05 + .95 * k); });
-    for (let q = 0; q < 3; q++) { const o = t * 9 + q * 3; pos[o] = P3[q][0]; pos[o + 1] = P3[q][1]; pos[o + 2] = P3[q][2]; nor[o] = T_NX[t]; nor[o + 1] = T_NY[t]; nor[o + 2] = T_NZ[t]; col[o] = c[0]; col[o + 1] = c[1]; col[o + 2] = c[2]; dst[o + q] = 2 * A / L[q]; fld[o] = F[0]; fld[o + 1] = F[1]; fld[o + 2] = F[2]; ao[t * 3 + q] = occ[v[q]]; }
+    const a = T_A[t], b = T_B[t], c = T_C[t];
+    edge[slot(a, b)] += t + 1;
+    edge[slot(b, c)] += t + 1;
+    edge[slot(c, a)] += t + 1;
+  }
+  function fold(t, a, b) {
+    const o = edge[slot(a, b)] - (t + 1) - 1;
+    if (o < 0) return 0;
+    let w = T_A[o];
+    if (w === a || w === b) w = T_B[o];
+    if (w === a || w === b) w = T_C[o];
+    const dot = T_NX[t] * T_NX[o] + T_NY[t] * T_NY[o] + T_NZ[t] * T_NZ[o];
+    const side = (VX[w] - VX[a]) * T_NX[t] + (VY[w] - VY[a]) * T_NY[t] + (VZ[w] - VZ[a]) * T_NZ[t];
+    const k = sat((1 - dot) * 3.2);
+    return side < 0 ? .1 + .9 * k : -(.05 + .95 * k);
+  }
+  function lengthOf(a, b) {
+    return Math.hypot(VX[a] - VX[b], VY[a] - VY[b], VZ[a] - VZ[b]);
+  }
+  for (let t = 0; t < T; t++) {
+    const a = T_A[t], b = T_B[t], c = T_C[t];
+    const cx = (VX[a] + VX[b] + VX[c]) / 3, cy = (VY[a] + VY[b] + VY[c]) / 3, cz = (VZ[a] + VZ[b] + VZ[c]) / 3;
+    const color = groundTint(cx, cy, cz, T_NY[t], cMat[t >> 1], Math.hypot(cx - MX, cz - MZ));
+    const ab = lengthOf(a, b), bc = lengthOf(b, c), ca = lengthOf(c, a);
+    const s = (bc + ca + ab) / 2, area = Math.sqrt(Math.max(1e-6, s * (s - bc) * (s - ca) * (s - ab)));
+    const fa = fold(t, b, c), fb = fold(t, c, a), fc = fold(t, a, b);
+    dst[t * 9] = 2 * area / bc; dst[t * 9 + 4] = 2 * area / ca; dst[t * 9 + 8] = 2 * area / ab;
+    for (let q = 0; q < 3; q++) {
+      const o = t * 9 + q * 3, v = q === 0 ? a : q === 1 ? b : c;
+      pos[o] = VX[v]; pos[o + 1] = VY[v]; pos[o + 2] = VZ[v];
+      nor[o] = T_NX[t]; nor[o + 1] = T_NY[t]; nor[o + 2] = T_NZ[t];
+      col[o] = color[0]; col[o + 1] = color[1]; col[o + 2] = color[2];
+      fld[o] = fa; fld[o + 1] = fb; fld[o + 2] = fc;
+      ao[t * 3 + q] = occ[v];
+    }
   }
   const g = new THREE.BufferGeometry(); for (const [n, a, k] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['aDist', dst, 3], ['aFold', fld, 3], ['aOcc', ao, 1]]) g.setAttribute(n, new THREE.BufferAttribute(a, k));
   const mat = inject(LAMB(), 'attribute vec3 aDist,aFold;attribute float aOcc;varying vec3 vW,vD,vF,vNw;varying float vO;', 'vW=position;vD=aDist;vF=aFold;vNw=normal;vO=aOcc;', FOLDS + shoreFront + `varying vec3 vW,vD,vF,vNw;varying float vO;float wetK=0.;vec3 glow=vec3(0.);`, `
