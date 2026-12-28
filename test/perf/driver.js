@@ -27,7 +27,19 @@ async function control(){
  const plan=await (await fetch('/plan')).json();
  if(plan&&last!==plan.name){
     sessionStorage.setItem('last',plan.name);
-    try{await run(plan,info);}catch(e){
+    // A background copy of the panel can also see a new run. Let
+    // only the foreground panel claim it, even after changing tabs.
+    while(document.hidden&&localStorage.getItem('claimed')!==plan.name){
+       await sleep(900);
+       if((await (await fetch('/current')).text())!==plan.name){location.reload();return;}
+    }
+    try{
+       await navigator.locks.request('deckle-bench',async()=>{
+          if(localStorage.getItem('claimed')===plan.name||document.hidden)return;
+          localStorage.setItem('claimed',plan.name);
+          await run(plan,{...info,visible:document.visibilityState});
+       });
+    }catch(e){
        label.textContent=String(e);
        if((await (await fetch('/current')).text())===plan.name)
           await post('/result?set='+plan.name,{error:String(e),stack:String(e.stack)});
@@ -204,6 +216,7 @@ async function execute(spec,ix,plan,info,extra={}){
        timer=setTimeout(()=>fail(Error('Page timeout, active tab required')),90000);
     });
     window.attach=child=>{w=child;l=setup(child,o,{ready,fail});return l;};
+    if(document.hidden)throw Error('Sample interrupted, tab hidden');
     frame.src='/?set='+plan.name+'&case='+ix+hash;
     await Promise.race([problem,(async()=>{
        await started;
@@ -216,7 +229,7 @@ async function execute(spec,ix,plan,info,extra={}){
        o.cover=o.element||o.lcp||null;
        if(o.ready==null||o.init<=0)throw Error('No ready sample');
        o.startupTask=Math.max(0,...o.tasks.filter(([t])=>t<o.ready).map(([,ms])=>ms));
-       if(o.hidden)throw Error('Sample interrupted, tab hidden');
+       if(o.hidden||document.hidden||w.document.hidden)throw Error('Sample interrupted, tab hidden');
     })()]);
  }catch(e){o.error=String(e);o.stack=e?.stack;}
  finally{
