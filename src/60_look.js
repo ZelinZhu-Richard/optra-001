@@ -186,9 +186,30 @@ const LAMB = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: tr
    noisy front with a bright rim. */
 function sheetGeo(S) {
   const n = S.p.length / 3, p = new Float32Array(S.p), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), dst = new Float32Array(n * 3), cache = {};
+  // Work from the rounded positions in p. Keeping each triangle in
+  // scalars avoids temporary points, mapped vectors and a closure per face.
   for (let t = 0; t < n / 3; t++) {
-    const o = t * 9, A = [p[o], p[o + 1], p[o + 2]], B = [p[o + 3], p[o + 4], p[o + 5]], C = [p[o + 6], p[o + 7], p[o + 8]], u = B.map((v, i) => v - A[i]), v = C.map((q, i) => q - A[i]), x = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...x) || 1, c = cache[S.c[t]] || (cache[S.c[t]] = lin(S.c[t])), D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) || 1, H = [l / D(B, C), l / D(C, A), l / D(A, B)], hide = S.h ? S.h[t] : 0;
-    for (let q = 0; q < 3; q++) for (let k = 0; k < 3; k++) { nor[o + q * 3 + k] = x[k] / l; col[o + q * 3 + k] = c[k]; dst[o + q * 3 + k] = hide & (1 << k) ? 9 : k === q ? H[k] : 0; }
+    const o = t * 9;
+    const ax = p[o], ay = p[o + 1], az = p[o + 2];
+    const bx = p[o + 3], by = p[o + 4], bz = p[o + 5];
+    const cx = p[o + 6], cy = p[o + 7], cz = p[o + 8];
+    const ux = bx - ax, uy = by - ay, uz = bz - az;
+    const vx = cx - ax, vy = cy - ay, vz = cz - az;
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+    const l = Math.hypot(x, y, z) || 1;
+    const c = cache[S.c[t]] || (cache[S.c[t]] = lin(S.c[t]));
+    const ha = l / (Math.hypot(bx - cx, by - cy, bz - cz) || 1);
+    const hb = l / (Math.hypot(cx - ax, cy - ay, cz - az) || 1);
+    const hc = l / (Math.hypot(ax - bx, ay - by, az - bz) || 1);
+    const hide = S.h ? S.h[t] : 0;
+    for (let q = 0; q < 3; q++) {
+      const i = o + q * 3;
+      nor[i] = x / l; nor[i + 1] = y / l; nor[i + 2] = z / l;
+      col[i] = c[0]; col[i + 1] = c[1]; col[i + 2] = c[2];
+      dst[i] = hide & 1 ? 9 : q === 0 ? ha : 0;
+      dst[i + 1] = hide & 2 ? 9 : q === 1 ? hb : 0;
+      dst[i + 2] = hide & 4 ? 9 : q === 2 ? hc : 0;
+    }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aDist', new THREE.BufferAttribute(dst, 3)); return g;
 }
