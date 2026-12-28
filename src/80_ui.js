@@ -74,7 +74,7 @@ const HINTS = {
   hands: [() => key('Hands full. E puts it down.', 'Hands full. Grab puts it down.'), 3], hot: [() => 'Too hot to hold.', 3], onfire: [() => key('On fire! Q to roll on the ground, or find water.','On fire! Tap Roll on the ground, or find water.'), 3], burnletter: [() => 'The letter will not open while you burn.', 2], breath: [() => 'Out of breath. You let the glass go.', 2], weight: [() => 'Solid glass. It would take you straight to the bottom.', 2], lantern: [() => key('A paper lantern. F lights it. Hold on.', 'A paper lantern. Match lights it. Hold on.'), 3], crumple: [() => key('F throws it.', 'Match throws it.'), 1], tube: [() => 'A card tube. It rolls, floats and burns for a long time.', 1], parcel: [() => key('F throws it. Solid enough to stand on.', 'Match throws it. Solid enough to stand on.'), 1]
 };
 const said = {}; let sayT = 0, sayLast = '', sayGap = 0;
-function hint(id) { const h = HINTS[id]; if (!h || mode !== 'play') return; if ((said[id] || 0) >= h[1] || (sayLast === id && sayT > 0) || sayGap > 0 && sayT > 0) return; said[id] = (said[id] || 0) + 1; sayLast = id; say(h[0](), 4.2); }
+function hint(id) { if(hourDetached)return;const h = HINTS[id]; if (!h || mode !== 'play') return; if ((said[id] || 0) >= h[1] || (sayLast === id && sayT > 0) || sayGap > 0 && sayT > 0) return; said[id] = (said[id] || 0) + 1; sayLast = id; say(h[0](), 4.2); }
 function say(t, s = 3) { $('say').textContent = t; $('say').classList.add('on'); sayT = s; sayGap = 1.4; }
 let promptObj = null, promptT = 0;
 function hintsTick(dt) {

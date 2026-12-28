@@ -6333,6 +6333,133 @@ button.noonStamp small{color:#ffcd77}
  #hourAlbum>div{padding:.21em 0}
 }
 
+/* The borrowed second */
+#hourPage #hourStudyOpen{color:#ffe497}
+#hourStudyOpen:before{content:'↶';font-size:1.21em}
+#hourStudy{position:fixed;inset:0;z-index:23;color:#fff4d4;pointer-events:none;font:600 clamp(13px,min(1.56vw,2.04vh),20px)/1.22 var(--sans);
+ --paper:#fff3ce;--foil:#ffdc82;--cyan:#92f8ff;--left:max(env(safe-area-inset-left),4vw);--right:max(env(safe-area-inset-right),4vw);
+ --top:max(env(safe-area-inset-top),3.8vh);--bottom:max(env(safe-area-inset-bottom),4vh);--leading:var(--foil);
+ background:linear-gradient(180deg,#061329b8,transparent 26%,transparent 56%,#0c142e7a 69%,#09152bf2 89%,#081629 100%);
+ text-shadow:0 .08em .16em #090f22aa}
+#hourStudy *{box-sizing:border-box}
+#hourStudy button,#hourStudy input{pointer-events:auto;touch-action:none;margin:0;cursor:pointer}
+#hourStudy button{
+ color:var(--paper);background:#0b1d34a8;border:1px solid #ffeab776;border-radius:.3em;
+ font:700 .93em/1.08 var(--sans);padding:.87em 1.17em;min-height:42px;white-space:nowrap;letter-spacing:.012em}
+#hourStudy button:focus-visible,#echoTime:focus-within{outline:2px solid #ffe8a6;outline-offset:.22em}
+#hourStudy button:hover{background-color:#284362}
+#hourStudy button:active{transform:translateY(1px)}
+#echoHeader{position:absolute;top:var(--top);left:var(--left);right:var(--right);display:flex;justify-content:space-between;align-items:flex-start}
+.echoHead{display:flex;align-items:center;gap:.94em}
+.echoHead svg{width:3.64em;height:3.64em;fill:var(--foil);color:var(--foil);filter:drop-shadow(0 2px 5px #200f16a1)}
+#echoStep{font-weight:700;text-transform:uppercase;font-size:.72em;letter-spacing:.19em;color:var(--foil)}
+#echoTitle{font:600 2.39em/1.14 var(--serif);letter-spacing:-.023em}
+#echoTable{position:absolute;inset:auto var(--right) var(--bottom) var(--left);margin-inline:auto;max-width:61em}
+#echoCue{text-align:center;color:var(--paper);filter:drop-shadow(0 1px 5px #081428)}
+#echoHeadline{display:block;color:var(--leading);font:600 2.24em/1.08 var(--serif);letter-spacing:-.028em}
+#echoHint{display:block;font-size:.91em;font-weight:580;margin:.36em 0 0}
+#echoLine{display:flex;align-items:center;gap:1.3em;margin:.48em 0 .76em;font-variant-numeric:tabular-nums}
+#echoBefore,#echoEnd{flex:0 0 3.8em;text-align:center;color:var(--paper);letter-spacing:.04em;font-size:.92em}
+#echoBefore{text-align:right}
+#echoEnd{text-align:left;color:#ffbaa6}
+#echoTime{position:relative;flex:1;min-width:80px;height:2.27em}
+#echoRule,#echoWill{position:absolute;inset:50% 0 auto;transform:translateY(-50%);height:.49em;background:#f6e8c34a}
+#echoRule{background:repeating-linear-gradient(90deg,#ffebbc8c 0 1px,transparent 1px calc(2.5%));border-block:1px solid #ffeab74d;height:.78em}
+#echoWill{background:transparent}
+#echoWill i{display:block;height:.88em;top:50%;transform:translateY(-50%);position:absolute;background:#7ce4ea}
+#echoWill i.gold{background:#ffce65;box-shadow:0 0 .7em #ffb00099}
+#echoSeek{width:100%;height:100%;position:absolute;inset:0;opacity:0}
+#echoPin{position:absolute;top:50%;height:1.55em;width:.98em;transform:translate(-50%,-50%);background:#fffad8;
+ clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);filter:drop-shadow(0 2px 2px #121525)}
+#echoPin:after{content:'';position:absolute;inset:28%;background:#0a1d36;transform:rotate(45deg)}
+#echoFoot{display:flex;align-items:center;gap:.64em;justify-content:center}
+#hourStudy #echoTry{background:#f6ca70;color:#251c1e;border-color:var(--foil);min-width:7em;box-shadow:inset 0 -3px #c28041}
+#hourStudy #echoDrive{background:#ffedbd;color:#17213b;border-color:var(--paper);box-shadow:inset 0 -3px #c8a66a}
+#hourStudy.gold #echoTry{background:#ffe6a4;box-shadow:0 0 1.1em #fbae528c,inset 0 -3px #c98a40}
+#hourStudy.blue{--leading:var(--cyan)}
+#hourStudy.gold{--leading:#fff3a8}
+#hourStudy.finished #echoTry{display:none}
+#hourStudy.forking #echoTable{bottom:10vh}
+#hourStudy.driving{background:transparent}
+#hourStudy.driving .echoHead{font-size:.82em}
+#hourStudy.driving #echoHeader{top:max(12vh,env(safe-area-inset-top))}
+#echoSplash{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font:italic 600 clamp(42px,7.9vh,110px)/1.08 var(--serif);color:#fff0c0;white-space:nowrap;filter:drop-shadow(0 4px 8px #172538)}
+.hourTaking #menu{display:none!important}
+@media(max-height:540px),(max-width:820px){
+ #hourStudy{--bottom:max(3vh,env(safe-area-inset-bottom));--top:max(12px,env(safe-area-inset-top));font-size:clamp(12px,1.79vw,15px)}
+ #echoTable{max-width:49em}
+ #echoHeader .echoHead svg{width:3em;height:3em}
+ #echoTitle{font-size:1.92em}
+ #echoStep{font-size:.68em}
+ #echoHeadline{font-size:1.83em}
+ #echoHint{font-size:.93em;margin:.21em 0 0}
+ #echoFoot{gap:.42em}
+ #hourStudy button{min-height:39px;font-size:.95em;padding:.69em .82em}
+ #echoLine{gap:.77em;margin:.16em 0 .35em}
+ #echoTime{height:2.04em}
+ #hourStudy.driving .echoHead{display:none}
+ #hourStudy.driving #echoHeader{top:var(--top);justify-content:flex-end}
+}
+@media(max-width:610px){
+ #hourStudy{--left:max(13px,env(safe-area-inset-left));--right:max(13px,env(safe-area-inset-right))}
+ #hourStudy button{padding:.53em .7em}
+ #hourStudy #echoTry{min-width:5.3em}
+}
+@media(orientation:portrait){
+ #hourStudy{font-size:clamp(14px,3.62vw,17px);--bottom:max(3.6vh,env(safe-area-inset-bottom))}
+ #echoHead{gap:.5em}
+ #echoTable{max-width:27em}
+ #echoHeadline{font-size:2.05em}
+ #echoLine{gap:.62em;margin:.75em 0 .64em}
+ #echoFoot{flex-wrap:wrap;gap:.49em}
+ #echoFoot button{min-width:4.4em;flex:1;min-height:45px}
+ #echoFoot #echoTry,#echoFoot #echoDrive{flex:1 1 39%}
+ #hourStudy.driving #echoHeader{top:13vh}
+}
+
+#echoCamera{display:flex;gap:.62em}
+#hourStudy #echoWide[aria-pressed=true]{background:#fff0c5;color:#132539}
+@media(max-height:460px){
+ #hourStudy{background:linear-gradient(180deg,#071330ab,transparent 23%,transparent 53%,#0c162e7a 62%,#09152bf2 88%,#081629 100%)}
+ #echoHeadline{font-size:1.64em}
+ #echoTable{bottom:max(2vh,env(safe-area-inset-bottom))}
+ #echoHint{margin-top:.18em}
+ #echoLine{margin:.06em 0 .21em}
+}
+@media(max-width:490px){
+ #echoHeader .echoHead svg{display:none}
+ #echoCamera{gap:.31em}
+ #echoStep{font-size:.599em;letter-spacing:.082em}
+ #echoTitle{font-size:1.59em}
+}
+@media(max-width:370px){
+ #echoHeader button{font-size:.86em;padding:.34em .52em}
+}
+
+#hourPage #hourSchool{color:#ffe497}
+#echoMarks{filter:drop-shadow(0 0 2px #433127)}
+#hourStudy #echoNext{border-color:#ffe58ab5;color:#ffe8a6}
+@media(max-width:690px) and (orientation:portrait){
+ #echoHeader:has(#echoNext:not([hidden])){flex-direction:column;gap:.9em}
+ #echoHeader:has(#echoNext:not([hidden])) #echoCamera{gap:.61em}
+}
+@media(max-width:640px) and (orientation:landscape){
+ #echoHeader:has(#echoNext:not([hidden])) .echoHead svg{display:none}
+ #echoHeader:has(#echoNext:not([hidden])) #echoTitle{font-size:1.55em}
+ #echoHeader:has(#echoNext:not([hidden])) #echoCamera{gap:.34em}
+ #echoHeader:has(#echoNext:not([hidden])) #echoCamera button{padding-inline:.58em}
+}
+#hourStudy #echoShow{color:#ffefce;border-color:#fff3dbba}
+@media(max-width:875px) and (orientation:landscape){
+ #echoHeader:has(#echoNext:not([hidden])) #echoCamera{gap:.34em}
+ #echoHeader:has(#echoNext:not([hidden])) #echoCamera button{padding-inline:.58em}
+}
+@media(max-width:580px) and (orientation:landscape){
+ #echoHeader:has(#echoNext:not([hidden])) #echoStep{font-size:.6em;letter-spacing:.04em}
+ #echoHeader:has(#echoNext:not([hidden])) #echoTitle{font-size:1.38em}
+ #echoHeader:has(#echoNext:not([hidden])) #echoCamera button{font-size:.91em;padding-inline:.52em}
+}
+
 
 </style>
 </head>
@@ -7214,6 +7341,41 @@ button.noonStamp small{color:#ffcd77}
       <button id="rayAngle">Pilot view</button><button id="rayReturn">Back</button>
     </div>
   </div>
+</section>
+<section hidden id="hourStudy" role="region" aria-labelledby="echoTitle">
+ <div id="echoHeader">
+   <div class="echoHead">
+     <svg viewBox="-30 -30 60 60" aria-hidden="true">
+       <circle r="26" fill="none" stroke="currentColor" stroke-width="1.5"/>
+       <circle r="22" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="1.4 4.36"/>
+       <g id="echoMarks"></g>
+       <path fill="currentColor" id="echoNeedle" d="M0 -21 3 0 0 5 -3 0Z"/>
+       <circle r="3" fill="#fff0c9"/>
+     </svg>
+     <div><span id="echoStep">The borrowed second</span><h2 id="echoTitle"></h2></div>
+   </div>
+   <div id="echoCamera"><button id="echoShow" hidden title="Watch an example (E)">Example</button><button id="echoNext" hidden title="Next stroke (N) · Pick any stroke with 1 to 6">Next</button><button id="echoWide" aria-pressed="false" title="Overhead view (C). Drag on the scene to orbit.">Overhead</button><button id="echoExit">Back</button></div>
+ </div>
+ <div id="echoSplash" hidden></div>
+ <div id="echoTable">
+   <div id="echoCue" aria-live="polite"><strong id="echoHeadline"></strong><span id="echoHint"></span></div>
+   <div id="echoLine">
+     <span id="echoBefore"></span>
+     <div id="echoTime">
+       <div id="echoRule"></div><div id="echoWill"></div>
+       <i id="echoPin"></i>
+       <input type="range" min="0" value="0" step="1" id="echoSeek" aria-label="Moment before the blow">
+     </div>
+     <span id="echoEnd">Hit</span>
+   </div>
+   <div id="echoFoot">
+     <button id="echoWatch">Play</button>
+     <button id="echoRate" aria-label="Playback speed">½×</button>
+     <button id="echoFind">Find return</button>
+     <button id="echoTry">Slip</button>
+     <button id="echoDrive">Take over</button>
+   </div>
+ </div>
 </section>
 <section hidden id="noonSheet" role="dialog" aria-labelledby="hourTitle"><div id="hourPage"></div></section>
 <section hidden id="duelPanel" role="dialog" aria-label="The storm letters">
@@ -12941,8 +13103,8 @@ function buildPlumes() {
   }
   for (const o of [...PLANTS, ...THINGS, LAMPWICK]) if (o.hot > .08 && !(o.held)) addPlume(o.x, o.y - .5, o.z, o.hot * (o.pl || .8), (o.kind === 'lamp' ? 40 : o.kind === 'tree' ? 26 : 13 + 3 * o.r), .06, o.kind === 'tree' ? 3.2 : 1.8);
 }
-function airAt(x, y, z, o,sky=SKY) {
-  const g = groundAt(x, z), lee = bil(LEE, x, z), ex = .22 + .78 * ss(-1, 7, y - lee), U = sky.u, low = .5 + .5 * sat((y - Math.max(0, g)) / 9), hi = 1 + .18 * sat(y / 110);
+function airAt(x, y, z, o,sky=SKY,shadow=LEE) {
+  const g = groundAt(x, z), lee = bil(shadow, x, z), ex = .22 + .78 * ss(-1, 7, y - lee), U = sky.u, low = .5 + .5 * sat((y - Math.max(0, g)) / 9), hi = 1 + .18 * sat(y / 110);
   o.x = sky.dx * U * ex * low * hi; o.z = sky.dz * U * ex * low * hi; o.expo = ex;
   const slope = clamp(bil(GRX, x, z) * sky.dx + bil(GRZ, x, z) * sky.dz, -.6, 1.05), over = y - bil(SMOOTH, x, z);
   o.lift = U * slope * (slope > 0 ? .45 * ex : .3) * Math.exp(-Math.max(0, over) / 25); o.hot = 0;
@@ -32681,9 +32843,9 @@ function crewWritFactor(q,o){
 /* ---------- Tuck, courier ----------
    One strip of pleats pays for climbing, gliding, sprinting and swimming. Tuck soaks,
    dries, catches fire and rides warm air by the same numbers as everything else. */
-const IN = { fan: 0, roll: 0, x: 0, y: 0, sprint: false, jump: 0, drop: 0, grab: 0, use: 0, cam: 0, pitch: -.1 };
+let IN = { fan: 0, roll: 0, x: 0, y: 0, sprint: false, jump: 0, drop: 0, grab: 0, use: 0, cam: 0, pitch: -.1 };
 const PLEAT = 12.5;
-const P = {
+let P = {
   x: 0, y: 0, z: 187, vx: 0, vy: 0, vz: 0, r: .42, yaw: 0, state: 'ground', stam: 8 * PLEAT, max: 8 * PLEAT, tired: false, wet: 0, heat: 0, burning: 0, scorch: 0, tumble: 0,
   coy: 0, push: 0, cool: 0, leap: 0, stun: 0, jbuf: 0, airT: 0, rest: 0, side: 1, lx: 0, ly: 0, nx: 0, ny: 1, nz: 0, wnx: 0, wny: 0, wnz: 1, mantle: 0, on: null, carry: null, matches: 3, match: 0, hx: 0, hy: 0, hz: 0,
   bank: 0, flare: 0, feathered: false, fade: 0, fadeWhy: '', safe: [], safeT: 0, dive: 0, air: { x: 0, y: 0, z: 0, lift: 0, hot: 0, expo: 1 }, speed: 0, step: 0, ground: 'card', slick: 0, moved: 0
@@ -32738,16 +32900,23 @@ function douseCoat(){
   if(trip.cut)trip.cut=null;
   puff(P.x,P.y+.55,P.z,10,'scrap');sfx('douse');
 }
-function stepPlayer(dt) {
-  if(caravan.call)return lineLift(dt);
-  if(caravan.duty||caravan.rider&&IN.grab)nightHands();
-  if(caravan.duty?.phase==='rescue')return;
-  if(caravan.duty?.phase==='finish'){prepareLine(dt);P.vx=P.vy=P.vz=P.speed=0;logStep(dt,P.x,P.y,P.z);return;}
-  if(IN.grab&&atLineStop()&&callLine())return;
-  if(trip.noon)noonPress(trip.noon,dt);
-  silkHands(dt);useGifts(dt);rookBeat(dt);mirrorStep(dt);if(trip.sun||IN.roll)sunHands();barrelHands();bellHands();
-  if(takeHelm(dt))return;
-  if(caravan.rider||caravan.awake||P.y>30.9||caravan.grace>0)prepareLine(dt);
+function stepPlayer(dt,study=false,shadow=LEE) {
+  // A rehearsal of a single blow keeps the motion solver, while the
+  // post office, loose things, awards and route stay with the live Tuck.
+  if(study){
+    if(P.fade>0)return;
+    noonPress(trip.noon,dt);rookBeat(dt);IN.grab=IN.use=0;
+  }else{
+    if(caravan.call)return lineLift(dt);
+    if(caravan.duty||caravan.rider&&IN.grab)nightHands();
+    if(caravan.duty?.phase==='rescue')return;
+    if(caravan.duty?.phase==='finish'){prepareLine(dt);P.vx=P.vy=P.vz=P.speed=0;logStep(dt,P.x,P.y,P.z);return;}
+    if(IN.grab&&atLineStop()&&callLine())return;
+    if(trip.noon)noonPress(trip.noon,dt);
+    silkHands(dt);useGifts(dt);rookBeat(dt);mirrorStep(dt);if(trip.sun||IN.roll)sunHands();barrelHands();bellHands();
+    if(takeHelm(dt))return;
+    if(caravan.rider||caravan.awake||P.y>30.9||caravan.grace>0)prepareLine(dt);
+  }
   if (P.fade > 0) { const was = P.fade; P.fade -= dt; if (was > .75 && P.fade <= .75) { const s = P.safe[0] || [0, groundAt(0, 187), 187]; P.good = P.good2 = null; STAT.breakLine=true; Object.assign(P, { x: s[0], y: s[1] + .05, z: s[2], vx: 0, vy: 0, vz: 0, burning: 0, heat: 0, scorch: 0, stam: P.max * .6, tired: false, stun: 0, on: null, match: 0 }); if (P.fadeWhy !== 'sea') P.wet = 0; setState('ground'); STAT.falls++; } IN.jump = IN.drop = IN.grab = IN.use = 0; if (P.fade > .75) { P.vx *= .97; P.vz *= .97; } else return; }
   const c = Math.cos(IN.cam), s = Math.sin(IN.cam); let mx = IN.x, my = IN.y, wl = Math.hypot(mx, my); if (wl > 1) { mx /= wl; my /= wl; wl = 1; } if (P.stun > 0 || P.fade > 0) { P.stun -= dt; mx = my = wl = 0; IN.jump = IN.grab = IN.use = 0; }
   const wx = c * mx - s * my, wz = -s * mx - c * my;
@@ -32757,8 +32926,8 @@ function stepPlayer(dt) {
   if (IN.grab && !deliver(activeDelivery())) { if (P.carry) letGo(0); else pickUp(); } if (IN.use && !lightGrate()) useHands();
   const lamp = P.carry && P.carry.kind === 'lantern' && P.carry.burning > .3 ? P.carry : null, heavy = P.carry && P.carry.kind === 'weight';
   const g = groundAt(P.x, P.z), wLev = waterAt(P.x, P.z), wet = wLev > g + .05, depth = wet ? wLev - P.y : -1;
-  airAt(P.x, P.y + 1.4, P.z, P.air); const A = P.air;
-  if(caravan.awake)lineAir(A);
+  airAt(P.x, P.y + 1.4, P.z, P.air,SKY,shadow); const A = P.air;
+  if(!study&&caravan.awake)lineAir(A);
 
   if (depth > 1.02 && !heavy && P.state !== 'swim' && P.state !== 'climb' && !P.on && !(P.state === 'hang')) { if (P.vy < -4) sfx('splash', P.x, wLev, P.z, Math.min(1, -P.vy / 14)); puff(P.x, wLev, P.z, 8, 'drop'); setState('swim'); }
   if (lamp && P.state !== 'hang' && P.state !== 'swim' && P.state !== 'climb') setState('hang');
@@ -32796,13 +32965,13 @@ function stepPlayer(dt) {
       windForce(dt,A);catchReflection(A);beatLift(A);
       if(trip.noon)noonVortex(A,wl);
       if(inChoir())choirLift(dt,A,wl);
-      swoopHands(dt,A);
+      if(!study)swoopHands(dt,A);
       const flare=rideEmbers(dt,A,wl);
       glideVelocity(P,A,dt,wx,wz,wl,flare,IN.sprint,lineRide.carry);
       swoopArc(P,trip.swoop);
       barrelPush(P,trip.barrel,dt);
       spend(3 * dt * (A.y > 1.4 ? .45 : 1));
-      if(P.stam<=0)lendFolds();
+      if(!study&&P.stam<=0)lendFolds();
       if (P.jbuf > 0 || IN.drop) { P.jbuf = 0; setState('air'); P.airT = .1; } else if (P.stam <= 0 || P.burning > .6) { setState('air'); if (P.burning > 0) hint('burnletter'); }
       break;
     }
@@ -32823,8 +32992,8 @@ function stepPlayer(dt) {
 
   if(trip.noon?.dash)noonDrive(trip.noon.dash,dt);
   /* move, then make sure of the ground */
-  if (P.state !== 'climb') { P.x += P.vx * dt; P.y += P.vy * dt; P.z += P.vz * dt; if (P.on && !P.on.gone) { P.x += P.on.vx * dt; P.z += P.on.vz * dt; } FEET.box = null; if(P.z>181&&P.z<185)passHaltPost(); bodyPush(); touchThings(dt); if (P.on) bodyPushSoft(); }
-  if(caravan.awake)lineSupport(dt);
+  if (P.state !== 'climb') { P.x += P.vx * dt; P.y += P.vy * dt; P.z += P.vz * dt; if (P.on && !P.on.gone) { P.x += P.on.vx * dt; P.z += P.on.vz * dt; } FEET.box = null; if(!study&&P.z>181&&P.z<185)passHaltPost(); bodyPush(); if(!study)touchThings(dt); if (P.on) bodyPushSoft(); }
+  if(!study&&caravan.awake)lineSupport(dt);
   settle(dt, wx, wz, wl);
   /* never inside anything: if either ball is mostly swallowed, step back to where both were clear */
   { const a = nearSurface(P.x, P.y + P.r, P.z, P.r) ? NEAR.d : 1; skipOneWay = true; const b = nearSurface(P.x, P.y + 1.2, P.z, .34) ? NEAR.d : 1; skipOneWay = false; if (a > P.r * .8 && b > .27) { P.badT = 0; if ((P.goodT = (P.goodT || 0) - dt) < 0) { P.goodT = .1; P.good2 = P.good; P.good = [P.x, P.y, P.z]; } } else if (a < P.r * .5 || b < .15) { P.badT = (P.badT || 0) + dt; if (P.badT > .12 && P.good2) { [P.x, P.y, P.z] = P.good2; P.vx = P.vz = 0; P.vy = -1; P.badT = 0; P.cool = .3; setState('air'); P.airT = .1; } } }
@@ -32836,7 +33005,12 @@ function stepPlayer(dt) {
   if (wl > .15 && P.state !== 'climb') { const want = Math.atan2(-wx, -wz); P.yaw += angDiff(want, P.yaw) * (1 - Math.exp(-dt * (P.state === 'glide' ? 3.2 : 13))); }
   else if (P.match > 0 && P.state === 'ground' && P.speed < .5) P.yaw += angDiff(IN.cam, P.yaw) * (1 - Math.exp(-dt * 7)); // hold the flame out where you are looking
   if(trip.noon)noonFacing(trip.noon,dt);
-  P.speed = Math.hypot(P.vx, P.vz); bodyWeather(dt, depth, wLev); carryStep(); if(onSilkLine())checkSilk();
+  P.speed = Math.hypot(P.vx, P.vz);
+  if(study){
+    wetCoat(dt,depth,cellOf(P.x,P.z));
+    IN.jump=IN.drop=IN.grab=IN.use=0;return;
+  }
+  bodyWeather(dt, depth, wLev); carryStep(); if(onSilkLine())checkSilk();
   if(trip.swoop?.fall)aimSwoop(P.air);
   logStep(dt, x0, y0, z0);
   if(journal.pages?.far)stepFacing(x0,y0,z0);
@@ -32903,12 +33077,19 @@ function climbStep(dt, mx, my, wl, c, s) {
 }
 
 /* soaking, drying, catching fire */
-function bodyWeather(dt, depth, wLev) {
-  const i = cellOf(P.x, P.z), up = P.y - cH[i]; let q = 0;
+// Water adds weight to an unfolded letter. A replay needs exactly
+// the same absorption, shelter and drying even with pickups disabled.
+function wetCoat(dt,depth,i) {
+  const up = P.y - cH[i]; let q = 0;
   if (depth > .9) P.wet = 1; else if (SKY.rain > .02 && !under(P.x, P.y + 1, P.z)) P.wet = Math.min(1, P.wet + SKY.rain * dt * .075);
   if (cFire[i] > .15 && up < 2.4) q += cFire[i] * (up < 1.1 ? 1.15 : 1.15 * (1 - (up - 1.1) / 1.3)) * (P.state === 'glide' ? .5 : 1);
   let warm = cHot[i] * .5; for (const f of FIRES) { if (f.me || f.hand || f.o === P.carry && f.o) continue; const d = Math.hypot(f.x - P.x, f.y - P.y - .7, f.z - P.z); if (d < f.r + .75) q += f.k * 1.1; if (d < 5) warm = Math.max(warm, f.k * (1 - d / 5)); }
   P.wet = Math.max(0, P.wet - dt * (.016 + .0022 * SKY.u + warm * .22) * (depth > .3 ? 0 : 1)); if (q > 0 && P.wet > 0) { const u = Math.min(P.wet, q * dt * .16); P.wet -= u; q = 0; }
+  return q;
+}
+function bodyWeather(dt, depth, wLev) {
+  const i = cellOf(P.x, P.z);
+  let q=wetCoat(dt,depth,i);
   if(P.tumble>0)q=0;
   if (P.burning > 0) {
     P.burning -= dt; P.scorch += dt; if (q > .3) P.burning = Math.max(P.burning, 1.6); if (P.wet > .4 || depth > .5) { P.burning = 0; sfx('hiss', P.x, P.y, P.z); } if (P.burning <= 0) { P.burning = 0; P.heat = 0; } if (P.scorch > 5) { fold('fire'); STAT.singed++; }
@@ -37231,6 +37412,7 @@ function noonFend(n,m,t){
     }else {n.stats.dodges++;onNoon('dodge',n,t);}
     return;
  }
+ hourContact(n,m,t);
  n.coat--;n.stats.hurt++;n.streak=0;n.wrong=m.kind;n.grace=1.18;n.ring=.35;
  onNoon('hurt',n,t);
  if(!n.coat)noonChange(n,'lost');
@@ -37429,6 +37611,229 @@ function noonVortex(a,wl){
  const k=still*.78+.112;
  a.x=lerp(a.x,dx*pull+dz*.024+Math.sin(P.yaw)*(1-wl)*1.6,k)+dx*.062*suction;
  a.z=lerp(a.z,dz*pull-dx*.024+Math.cos(P.yaw)*(1-wl)*1.6,k)+dz*.062*suction;
+}
+
+/* The Borrowed Second
+   The last three seconds live only as long as the lion. Capture each
+   instant before the courier moves and keep the final contact before
+   the strike consumes its mark. No camera matrices or pictures. */
+const hourFrameCount=360,hourArchive=new WeakMap();
+let hourDetached=false;
+const hourLast=n=>n&&hourArchive.get(n)?.last||null;
+
+function hourCopyFight(n){
+ // Trail points, locked teeth and fleck anchors never move after they
+ // are laid down. The arrays and flight integrators do change every tick.
+ return {...n,stats:{...n.stats},chimes:null,
+    move:n.move?{...n.move,teeth:n.move.teeth.slice()}:null,
+    dash:n.dash?{...n.dash}:null,
+    flying:n.flying.map(b=>({...b,trail:b.trail.slice()})),
+    flecks:n.flecks.map(f=>({...f}))};
+}
+function hourCopyBody(p){
+ return {...p,on:null,carry:null,safe:[],air:{...p.air}};
+}
+function hourInstant(n){
+ return {p:hourCopyBody(P),n:hourCopyFight(n),keys:{...IN},clock,lee:leeAngle,
+    beat:trip.beat,beaten:trip.beaten,roost:trip.roost,thermal:trip.thermal};
+}
+function hourRemember(n){
+ if(!noonActive(n))return;
+ let r=hourArchive.get(n);
+ if(!r){
+    r={frames:new Array(hourFrameCount),cursor:0,count:0,last:null,wind:new Map()};
+    hourArchive.set(n,r);
+ }
+ // A new act starts after a cut. It has no continuous motion history.
+ if(r.act!==n.act){r.act=n.act;r.count=0;}
+ if(P.on||P.carry||P.fade>0||P.burning>0||P.match>0){
+    r.count=0;return;
+ }
+ // The wind shadow is recomputed only after a .12 radian shift.
+ // One 91 kB field per change, shared by every tick under that sky.
+ const old=r.frames[r.cursor]?.lee;
+ r.frames[r.cursor]=hourInstant(n);
+ if(!r.wind.has(leeAngle))r.wind.set(leeAngle,LEE.slice());
+ if(old!==undefined&&old!==leeAngle&&r.wind.has(old)&&!r.frames.some(f=>f?.lee===old))r.wind.delete(old);
+ r.cursor=(r.cursor+1)%hourFrameCount;
+ r.count=Math.min(r.count+1,hourFrameCount);
+}
+function hourContact(n,m,t){
+ const r=hourArchive.get(n);
+ if(!r||!r.count||P.on||P.carry||P.fade>0)return;
+ const from=(r.cursor+hourFrameCount-r.count)%hourFrameCount;
+ const frames=Array.from({length:r.count},(_,j)=>r.frames[(from+j)%hourFrameCount]);
+ const at=hourInstant(n);
+ at.n.move.hit&=~(1<<t.key);
+ const len=frames.length,first=frames.findIndex(b=>b.n.act===n.act&&b.n.turn===n.turn&&b.n.move?.kind===m.kind);
+ // Include the pose at contact so the viewer can drag all the way up
+ // to the exact swept hit, even if this was the last heart.
+ frames.push(at);
+ const prior=frames.findLastIndex(b=>b.n.stats.hurt<n.stats.hurt);
+ const start=Math.max(0,len-216,prior+1,first<0?0:Math.min(first,len-120));
+ r.last={frames,wind:new Map(r.wind),len,start,level:n.level,kind:m.kind,turn:n.turn,act:n.act,key:t.key,clock,
+    lethal:n.coat===1,point:{x:P.x,y:P.y,z:P.z},shape:{...t}};
+}
+// A private pair of actors temporarily borrows the simulation functions.
+// There is no island step here. Weather is sampled at the recorded time.
+// All references, callbacks and the real clock return before this yields.
+function hourWith(frame,body,onEvent=()=>{}){
+ const p=P,book=trip,keys=IN,t=clock,sky={...SKY};
+ const hit=onNoon,gift=onGift,detached=hourDetached;
+ try{
+    hourDetached=true;P=frame.p;IN=frame.keys;
+    trip={kind:'noon',trial:-1,focus:'none',beat:frame.beat,roost:frame.roost,beaten:frame.beaten,
+       noon:frame.n,thermal:frame.thermal,barrel:null,chord:null,cut:null,firefly:null,swoop:null,sun:null,
+       silk:false,swallow:false,reflection:0,skimming:false,queueWind:0,queueCut:0};
+    onNoon=onEvent;onGift=k=>onEvent(k,frame.n);
+    clock=frame.clock;readWeather(clock);
+    return body(frame.n,P,trip);
+ }finally{
+    P=p;trip=book;IN=keys;clock=t;Object.assign(SKY,sky);
+    onNoon=hit;onGift=gift;hourDetached=detached;
+ }
+}
+function hourFork(reel,tick=reel.start,probe=false){
+ const i=clamp(Math.trunc(tick),0,reel.len-1),src=reel.frames[i];
+ const frame={...src,n:hourCopyFight(src.n),p:hourCopyBody(src.p),keys:{...src.keys}};
+ return {reel,at:i,from:i,frame,answer:'',end:-1,pressed:-1,events:[],ready:false,probe};
+}
+function hourPlayTick(run,controls=null,tap=false){
+ const {frame:a,reel:r,at}=run;
+ if(run.ready)return run.answer;
+ const n=a.n;
+ const original=r.frames[at];
+ a.keys={x:0,y:0,sprint:false,nock:0,cam:0,pitch:0,...(controls||at<r.len&&original?.keys)};
+ if(tap)a.keys.wing=1;
+ a.clock=original&&at<r.len?original.clock:r.clock+(at-r.len+1)*STEP;
+ const accept=(k,b,s)=>{
+    if(k==='step'&&run.pressed<0)run.pressed=at;
+    run.events.push({at,k});
+    if(run.answer)return;
+    const same=b.act===r.act&&b.turn===r.turn&&s?.key===r.key;
+    if(k==='hurt'||k==='lost'){
+       run.answer='hit';
+       if(k==='hurt'&&!run.probe){
+          // Keep the shadow's own contact shape. A defeat clears it on
+          // the next line of the fight, before the next paint.
+          run.stop=hourInstant(b);
+          if(run.stop.n.move)run.stop.n.move.hit&=~(1<<s.key);
+       }
+    }
+    else if(same&&k==='parry')run.answer='returned';
+    else if(same&&k==='dodge')run.answer='slipped';
+    else if(k==='won'||k==='turn')run.answer='broken';
+ };
+ hourWith(a,(n,p,q)=>{
+    stepPlayer(STEP,true,r.wind.get((original||r.frames[r.len]).lee));
+    noonStep(STEP);
+    a.beat=q.beat;a.roost=q.roost;a.beaten=q.beaten;a.thermal=q.thermal;
+ },accept);
+ run.at++;
+ // A ring can arrive late if Tuck runs with it. Do not declare an escape
+ // simply because the original impact time has passed.
+ if(!run.answer&&run.at>=r.len){
+    const zone=n.move&&n.act===r.act&&n.turn===r.turn&&noonPattern(n).find(x=>x.key===r.key);
+    if(!zone||zone.age>zone.span||zone.spent)run.answer='clear';
+ }
+ if(!run.answer&&run.at>r.len+600)run.answer='late';
+ if(run.answer&&run.end<0)run.end=run.at;
+ if(run.end>=0){
+    const tail=run.answer==='returned'?89:run.answer==='hit'?0:42;
+    if(run.at>=run.end+tail||!noonActive(n))run.ready=true;
+ }
+ return run.answer;
+}
+function hourProbe(reel,at){
+ if(at<0||at>=reel.len)return '';
+ const b=reel.frames[at];
+ if(b.n.step>0||b.p.stun>0||!['ground','glide','air'].includes(b.p.state))return '';
+ const branch=hourFork(reel,at,true);
+ // Only insert Slip. Leave the direction, jump, beats, aimed shots
+ // and later actions as played. Bail out as soon as the blow resolves.
+ // Once this dodge expires, a later press must not get the credit.
+ const last=at+Math.ceil(noonRules[reel.level].grace/STEP);
+ while(!branch.answer&&branch.at<last)hourPlayTick(branch,null,branch.at===at);
+ if(branch.pressed!==at)return '';
+ return branch.answer==='returned'?'gold':branch.answer==='slipped'?'blue':'';
+}
+function hourBands(probes){
+ const out=[];
+ for(let i=0;i<probes.length;i++){
+    const tag=probes[i];if(!tag)continue;
+    const last=out.at(-1);
+    if(last?.tag===tag&&last.to===i)last.to++;
+    else out.push({tag,from:i,to:i+1});
+ }
+ return out;
+}
+// An incremental scan. The viewer can start playback immediately even
+// on a small phone. The last frame is the first candidate tested.
+function hourTrace(reel){
+ // A four-metre slip into the oncoming minute hand or ring can
+ // meet the strike well before it would have caught the old path.
+ const lead=reel.shape.speed?4.276/Math.abs(reel.shape.speed):0;
+ const first=Math.max(0,reel.len-1-Math.ceil((noonRules[reel.level].grace+lead)/STEP));
+ return {reel,first,next:reel.len-1,probes:new Array(reel.len).fill(''),bands:[],done:false,
+    step(count=1){
+       if(this.done)return;
+       for(;count>0&&this.next>=first;count--,this.next--)
+          this.probes[this.next]=hourProbe(reel,this.next);
+       this.done=this.next<first;this.bands=hourBands(this.probes);
+    }};
+}
+// Six strokes. Set the lion down just before a particular move in his
+// normal order. He casts, winds up and hits an idle Tuck. The very same
+// ring captures this demonstration, including moving waves and shadows.
+// Only the demonstration is given a full sun to try a volley.
+const hourStrokes=['paw','roar','ray','teeth','scythe','eclipse'];
+function hourDrill(level,index){
+ const kind=hourStrokes[index];
+ if(!Number.isInteger(index)||!kind||!Number.isInteger(level)||!noonRules[level])return null;
+ const n=freshNoon(level);
+ n.act=index===5?2:index>=3?1:0;
+ noonBattle(n);
+ n.turn=noonOrder[n.act].indexOf(kind);
+ n.next=.68;n.time=noonEntry+18.7*n.act;n.coat=1;n.charge=12;n.chimes=null;
+ const start={p:JSON.parse(FRESH.P),n,keys:{x:0,y:0,sprint:false,nock:0,cam:Math.PI,pitch:.054},
+    beat:0,beaten:false,roost:0,thermal:0,clock};
+ return hourWith(start,()=>{
+    placeNoon();
+    for(let i=0;i<960&&noonActive(n);i++){
+       clock+=STEP;readWeather(clock);
+       hourRemember(n);stepPlayer(STEP,true);noonStep(STEP);
+    }
+    const reel=hourLast(n);
+    return reel?.kind===kind?reel:null;
+ });
+}
+
+// An example is an ordinary hand, expressed in 120 Hz inputs. Replay it
+// from the same instant that Take over offers. The player can try the
+// route or find another. Examples never earn a mark on the clock.
+function hourExample(run){
+ const t=run.at-run.from,until=run.reel.len-run.at;
+ switch(run.reel.kind){
+    case 'paw':return {x:+(until>54),nock:+(t<84)};
+    case 'ray':return {x:until<=88&&until>1?-1:0,sprint:true};
+    case 'teeth':return {x:+(until>0),sprint:true,gust:+(t===54)};
+    case 'roar':return {jump:+(until===56)};
+    case 'scythe':return {jump:+(until===135||until===106),grab:+(until===80)};
+    case 'eclipse':return {jump:+(t===0||t===33),grab:+(t===68)};
+ }
+}
+// Draw the first third of a second of a proposed slip in world space.
+// Keep the controller direction, ceiling and colliders from that frame.
+function hourPath(reel,at){
+ const b=hourFork(reel,at,true),points=[];
+ for(let i=0;i<=40;i++){
+    if(i%4===0){
+       const {x,y,z}=b.frame.p;points.push({x,y,z});
+    }
+    if(b.ready||i===40)break;
+    hourPlayTick(b,null,!i);
+ }
+ return b.pressed===at?points:[];
 }
 
 /* The Long Fold is the low-climbing route. A player may ask a paper swallow
@@ -39042,7 +39447,7 @@ seaCalls.set('hush',{
 });
 
 /* These state changes run in the simulation, independent of any display or sound. */
-const trip={kind:'adventure',silk:false,swallow:false,firstPost:false,focus:'lamp',pin:null,trial:-1,thermal:0,gate:0,result:null,armed:false,returning:false};
+let trip={kind:'adventure',silk:false,swallow:false,firstPost:false,focus:'lamp',pin:null,trial:-1,thermal:0,gate:0,result:null,armed:false,returning:false};
 const currents=[
  {site:GRATE,heat:0,high:61,width:7.1,strength:15},
  {site:UPDRAFT,unlock:'spindle',high:65,width:7.6,strength:14},
@@ -40441,6 +40846,7 @@ function stepIslandMatter(inParty){
 function playerAndPostStep(){
   if(airborneShoal){migrationStep(STEP);return;}
   if(IN.fan||trip.firefly)fanStep();
+  if(trip.noon)hourRemember(trip.noon);
   if(!onLibrary())stepPlayer(STEP);
   if(trip.noon)noonStep(STEP);
   if(caravan.duty)nightStep();
@@ -45938,7 +46344,7 @@ function pushTree(mesh,tree){
 function placeTrees(lens=camera,clear=null){
  const fox=trip.wild;
  if(clear)canopyFox.value.set(clear.x,clear.y,clear.z,clear.w);
- else if(trip.noon&&(mode==='play'||mode==='photo'||mode==='pause')){
+ else if(trip.noon&&(mode==='play'||mode==='photo'||mode==='pause'||mode==='noonEcho')){
     const b=noonPose(trip.noon);
     canopyFox.value.set(b.x,b.y,b.z,2.716);
  }
@@ -47767,7 +48173,7 @@ const smokes = [], smokeMesh = (() => {
   const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), 150); m.frustumCulled = false; for (let i = 0; i < 150; i++) m.setColorAt(i, tmpA.set(0xffffff)); scene.add(m); return m;
 })(), ROLL = new THREE.Quaternion(), ZV = new THREE.Vector3(0, 0, 1);
 const BITK = { ash: { c: [0x2d2624, 0x4a3f3a, 0x15100f], s: .13, l: 3.2, g: 1.2, d: 1.6, v: 1.6 }, scrap: { c: [INK.paper, INK.cream, 0xe9d3a4], s: .16, l: 2, g: 5, d: 2.2, v: 3.4 }, drop: { c: [0xe9fbfa, 0x9adfe0, 0x67bfc9], s: .12, l: .9, g: 15, d: .4, v: 4.6 }, spout: { c: [0xffffff, 0xd9f1f2, 0x9adfe0], s: .42, l: 1.9, g: 9, d: .5, v: 8.5 }, ember: { c: [0xff8a2a, 0xffd25a, 0xff5a26], s: .1, l: 2.4, g: -1, d: 1.2, v: .8 }, dust: { c: [0xe8d2a6, 0xd9b98a], s: .1, l: .6, g: 4, d: 2, v: 1.4 }, star: { c: [0xfff3c4, 0xffd25a, INK.rose], s: .2, l: 1.8, g: -.6, d: 1.6, v: 3 } };
-function puff(x, y, z, n, type) { if(mode==='postcard'&&cardDesk.seeking)return;const K = BITK[type]; if (type === 'spout') { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = .6 + Math.random() * 1.6; BITS.push({ x, y, z, vx: Math.cos(a) * v, vy: K.v * (.7 + Math.random() * .5), vz: Math.sin(a) * v, K, t: 0, l: K.l, s: K.s * (.5 + Math.random()), c: K.c[i % 3], r: Math.random() * 6, w: 4, type: 'drop' }); } return; } for (let i = 0; i < n && BITS.length < 455; i++) { const a = Math.random() * TAU, u = Math.random(), v = K.v * (.4 + u); BITS.push({ x, y, z, vx: Math.cos(a) * v * .7, vy: v * (.3 + Math.random() * .8), vz: Math.sin(a) * v * .7, K, t: 0, l: K.l * (.6 + Math.random() * .7), s: K.s * (.6 + Math.random() * .8), c: K.c[Math.floor(Math.random() * K.c.length)], r: Math.random() * 6, w: (Math.random() - .5) * 9, type }); } }
+function puff(x, y, z, n, type) { if(hourDetached)return;if(mode==='postcard'&&cardDesk.seeking)return;const K = BITK[type]; if (type === 'spout') { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = .6 + Math.random() * 1.6; BITS.push({ x, y, z, vx: Math.cos(a) * v, vy: K.v * (.7 + Math.random() * .5), vz: Math.sin(a) * v, K, t: 0, l: K.l, s: K.s * (.5 + Math.random()), c: K.c[i % 3], r: Math.random() * 6, w: 4, type: 'drop' }); } return; } for (let i = 0; i < n && BITS.length < 455; i++) { const a = Math.random() * TAU, u = Math.random(), v = K.v * (.4 + u); BITS.push({ x, y, z, vx: Math.cos(a) * v * .7, vy: v * (.3 + Math.random() * .8), vz: Math.sin(a) * v * .7, K, t: 0, l: K.l * (.6 + Math.random() * .7), s: K.s * (.6 + Math.random() * .8), c: K.c[Math.floor(Math.random() * K.c.length)], r: Math.random() * 6, w: (Math.random() - .5) * 9, type }); } }
 const BA = {};
 function drawBits(dt) {
   let n = 0; for (let i = BITS.length - 1; i >= 0; i--) { const b = BITS[i]; b.t += dt; if (b.t > b.l) { BITS.splice(i, 1); continue; } const K = b.K, k = Math.exp(-K.d * dt); let wx = SKY.dx * SKY.u * .5, wz = SKY.dz * SKY.u * .5, wy = 0; if (b.type === 'ember' && (i & 3) === (frameNo & 3)) { airAt(b.x, b.y, b.z, BA); b.ax = BA.x; b.ay = BA.y; b.az = BA.z; } if (b.ax !== undefined) { wx = b.ax; wy = b.ay * .8; wz = b.az; } if (b.type === 'drop') wx = wz = 0; b.vx = wx + (b.vx - wx) * k; b.vz = wz + (b.vz - wz) * k; b.vy = wy + (b.vy - wy) * k - K.g * dt; b.x += (b.vx + (b.type === 'drop' ? 0 : Math.sin(b.t * 6 + b.r) * .5)) * dt; b.y += b.vy * dt; b.z += b.vz * dt; E3.set(b.r + b.t * b.w, b.r * 2, b.t * b.w * .7); Q4.setFromEuler(E3); const s = b.s * Math.min(1, (b.l - b.t) * 3); M4.compose(V3.set(b.x, b.y, b.z), Q4, S3.setScalar(s)); bitMesh.setMatrixAt(n, M4); bitMesh.setColorAt(n++, tmpA.set(b.c)); if (n >= 460) break; }
@@ -49499,7 +49905,7 @@ function moveScarf(dt){
  if(made)scarf.m.material.emissiveIntensity=P.rainGrip?2.45:1;
  // The older recordings are free to seek in either direction. Keep
  // their original winding function and its two checkpoint variables.
- const live=['play','photo','dispatch','pause'].includes(mode)&&!inMinuteFight()&&!hillClassic;
+ const live=['play','photo','dispatch','pause','noonEcho'].includes(mode)&&!inMinuteFight()&&!hillClassic;
  if(live){
     scarf.m.geometry=travelCloth;
     const torso=TK.j.torso;
@@ -51470,6 +51876,7 @@ function noise(dur, vol, type, f0, f1, q = 1, at = 0) { const t = AC.currentTime
 function tone(f0, f1, dur, vol, type = 'sine', at = 0, wet = 0) { const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0004, t + dur); o.connect(g); g.connect(OUT); if (wet) g.connect(WET); o.start(t); o.stop(t + dur + .05); }
 const tine = (f, vol, at = 0, len = 1.5) => { tone(f, f, len, vol, 'sine', at, 1); tone(f * 2.005, f * 2.005, len * .5, vol * .22, 'sine', at, 1); tone(f * 6.27, f * 6.27, .09, vol * .26, 'sine', at); };
 function sfx(n, x, y, z, k = 1) {
+  if(hourDetached)return;
   if(mode==='postcard'&&cardDesk.seeking)return;
   if (!AC || muted || AC.state !== 'running') return; let v = k; if (x !== undefined) { const d = Math.hypot(x - P.x, y - P.y, z - P.z); v *= 1 / (1 + d * d / 90); if (v < .015) return; } const r = .92 + Math.random() * .16;
   switch (n) {
@@ -96259,7 +96666,7 @@ function hourArm(d,p,pole){
 }
 function orielBow(n){
  if(hourBow)hourBow.mesh.visible=false;
- if(!n||!TK.root.visible||!['play','photo','pause'].includes(mode)||['swim','climb'].includes(P.state))return;
+ if(!n||!TK.root.visible||!['play','photo','pause','noonEcho'].includes(mode)||['swim','climb'].includes(P.state))return;
  if(!hourBow){
     hourBow=crewTailor('Bow of Hours',hourBowCut,0x72f8ff);
     scene.add(hourBow.mesh);
@@ -96322,7 +96729,7 @@ const orielDays=[
  [0x6365ae,0x343572,0x141237,0x4354a8,0xf3d9ff,0xcceeef,0xa17bfa,2.88,1.74,.914]
 ];
 function noonLight(n){
- if(!n||!['play','photo','pause'].includes(mode))return;
+ if(!n||!['play','photo','pause','noonEcho'].includes(mode))return;
  const restored=n.scene==='won'?ss(.21,4.869,n.age):0;
  const u=n.scene==='turn'?ss(.19,2.623,n.age):restored;
  const fade=n.scene==='entry'?ss(0,2.03,n.age):n.scene==='won'?ss(8.699,6.412,n.age):1;
@@ -96907,7 +97314,7 @@ function drawNoon(){
  lateMail(n);coastPost(n);littleLion(n);
  if(n||hourBow)orielBow(n);
  if(noonLion)noonLion.mesh.visible=false;
- if(!n||!['play','photo','pause'].includes(mode)){if(noonInk)noonFx(null);return;}
+ if(!n||!['play','photo','pause','noonEcho'].includes(mode)){if(noonInk)noonFx(null);return;}
  const b=noonPose(n);
  orielPlay(noonLion??=orielRig(),n,b);
  reverseHour(noonLion,n,b);
@@ -97124,8 +97531,103 @@ function noonFx(n,b){
     noonDarts(g,f,l,n);
     noonDodgeArt(g,f,l,n);
     noonBowLight(g,f,l,n);
+    if(mode==='noonEcho')hourStudyInk(g,f,l);
  }
  g.finish();f.finish();l.finish();
+}
+
+/* The last stroke viewed from just above the wrist. Both the old
+   footprints and the impact point are measured in world space. */
+function hourStudyCamera(n,a){
+ const r=a.reel,b=noonPose(n),at=hourCursor(a);
+ const portrait=ss(1.41,.596,camera.aspect),compact=ss(1.966,2.48,camera.aspect);
+ const u=CALM?.5:ss(0,r.len,at);
+ const yaw=Math.atan2(P.x-b.x,P.z-b.z);
+ const side=(r.shape.dx<0||r.point.x>noonDial.x)?-1:1;
+ const turn=a.orbit+side*(.138+.216*u)*(1-.52*portrait)*(1-a.tall);
+ const level=P.y-noonCoast(P.x,P.z);
+ const d=lerp(11.48-2.368*u+2.869*portrait+ss(.1,7.411,level)*2.125,6.62+portrait*2.93,a.tall);
+ const x=P.x+d*Math.sin(yaw+turn),z=P.z+d*Math.cos(yaw+turn);
+ const y=Math.max(P.y+lerp(3.848+.49*u+portrait*1.934,18.46+portrait*4.814,a.tall),noonCoast(x,z)+1.281);
+ camera.position.set(x,y,z);
+ // Set the pitch in screen space. The feet must clear the timeline even
+ // at the bottom of a glide, on a short screen and at an oblique angle.
+ const half=camera.aspect<1?.675:lerp(.556,.667,ss(410,904,$('view').clientHeight));
+ const heading=yaw+turn;
+ // Keep Oriel's eyes above the incoming paw in the low view. Solve
+ // the two framing angles for a lens length without moving the feet.
+ const feet=Math.atan2(P.y-y,d),lo=2*half-1,hi=.866;
+ const distance=(x-b.x)*Math.sin(heading)+(z-b.z)*Math.cos(heading);
+ const gap=clamp(Math.atan2(b.y+5.6-y,Math.max(d+4,distance))-feet,0,1.2);
+ const k=Math.tan(gap),min=2*k/(lo+hi+Math.sqrt((lo+hi)**2+4*lo*hi*k*k));
+ const widen=(1-a.tall)*ss(.59,.87,Math.cos(turn))*ss(13,5,level);
+ const base=62.349-6.921*u+portrait*17.344+compact*6.309;
+ const field=lerp(base,clamp(2*Math.atan(min)/DEG,base,76.94+portrait*11),widen);
+ camera.fov=lerp(field,58.24+portrait*12.491,a.tall);
+ const pitch=feet+Math.atan(lo*Math.tan(camera.fov*DEG*.5));
+ camera.rotation.set(pitch,heading,0,'YXZ');camera.updateProjectionMatrix();
+ Object.assign(CAM,{yaw:heading,dist:d,pitch});
+}
+function hourStudyInk(g,f,l){
+ const a=hourReader;
+ if(!a||hourHolding())return;
+ const r=a.reel,t=hourCursor(a),v=r.point,seek=hourNeedle(a);
+ const returned=a.run?.answer==='returned',gold=0xffcf61,blue=0x50edff;
+ const ink=returned||seek==='gold'?gold:seek==='blue'?blue:0xff6956;
+ const pulse=ss(r.len-111,r.len,t);
+ const alpha=a.phase==='watch'||a.phase==='still'?1:.483;
+ const route=(i,j,color)=>{
+    const p=r.frames[i].p,q=r.frames[j].p;
+    if(horiz(p,q)<.009&&Math.abs(p.y-q.y)<.008)return;
+    f.line(p.x,p.y+.133,p.z,q.x,q.y+.133,q.z,.039,.039,color,.78*alpha);
+    f.line(p.x,p.y+.148,p.z,q.x,q.y+.148,q.z,.098,.098,color,.21*alpha);
+ };
+ for(let i=0;i<r.len;i+=6){
+    const tag=a.analysis.probes[i];
+    route(i,Math.min(r.len,i+6),tag==='gold'?gold:tag==='blue'?blue:0xffedba);
+ }
+ // A struck-through circle marks where the original hit landed. Paint
+ // the ground and a second wafer in the air for airborne attacks.
+ const off=Math.max(.124,v.y-noonCoast(v.x,v.z)+.088);
+ g.disk(v,.821,.064,ink,.916*alpha,.162);
+ g.disk(v,1.214-.218*pulse,.044,0xfff6d1,.774*alpha,.175,1,12);
+ if(off>.441)f.line(v.x,noonCoast(v.x,v.z),v.z,v.x,v.y+.089,v.z,.024,.036,ink,.818*alpha);
+ for(let j=0;j<24;j++){
+    const k=TAU*j/24,s=Math.sin(k),c=Math.cos(k);
+    const x=v.x+s*.771,z=v.z+c*.771,y=v.y+.135;
+    const d=j%6===0?.412:.132;
+    f.line(x,y,z,x+s*d,y,z+c*d,.032,.008,ink,.887*alpha);
+ }
+ if(seek&&a.phase!=='done'&&!a.run?.demo){
+    if(hourWatching()&&a.pathAt===t)hourFootprint(f,a.path,ink);
+    l.dot(P.x,P.y+.68,P.z,3.762,ink,.317);
+    for(let j=0;j<16;j++){
+       const k=TAU*j/16,tau=TAU*(j+.719)/16;
+       f.line(P.x+.85*Math.sin(k),P.y+.36,P.z+.85*Math.cos(k),P.x+.85*Math.sin(tau),P.y+.36,P.z+.85*Math.cos(tau),.035,.036,ink,.96);
+    }
+ }
+}
+
+function hourFootprint(f,points,ink){
+ if(!points||points.length<4)return;
+ for(let i=2;i<points.length;i++){
+    const p=points[i-1],q=points[i];
+    if(horiz(p,q)<.006)continue;
+    const end=i===points.length-1;
+    f.line(p.x,p.y+.182,p.z,q.x,q.y+.182,q.z,.094,.094,0x10264a,.65);
+    f.line(p.x,p.y+.339,p.z,q.x,q.y+.339,q.z,.076,.076,ink,.995);
+    if(!end)continue;
+    const prev=points[i-3];
+    const d=horiz(q,prev);
+    if(d<.02)continue;
+    const x=(q.x-prev.x)/d,z=(q.z-prev.z)/d;
+    for(const k of [-1,1]){
+       const u=q.x-x*.68+z*k*.493,v=q.z-z*.68-x*k*.493;
+       const y=Math.max(q.y,noonCoast(u,v))+.215;
+       f.line(u,y,v,q.x,q.y+.203,q.z,.066,.102,0x152447,.721);
+       f.line(u,y+.159,v,q.x,q.y+.377,q.z,.061,.11,ink,1);
+    }
+ }
 }
 
 /* Oriel walks with the water rather than on a painted shadow. The lips
@@ -105011,7 +105513,7 @@ const HINTS = {
   hands: [() => key('Hands full. E puts it down.', 'Hands full. Grab puts it down.'), 3], hot: [() => 'Too hot to hold.', 3], onfire: [() => key('On fire! Q to roll on the ground, or find water.','On fire! Tap Roll on the ground, or find water.'), 3], burnletter: [() => 'The letter will not open while you burn.', 2], breath: [() => 'Out of breath. You let the glass go.', 2], weight: [() => 'Solid glass. It would take you straight to the bottom.', 2], lantern: [() => key('A paper lantern. F lights it. Hold on.', 'A paper lantern. Match lights it. Hold on.'), 3], crumple: [() => key('F throws it.', 'Match throws it.'), 1], tube: [() => 'A card tube. It rolls, floats and burns for a long time.', 1], parcel: [() => key('F throws it. Solid enough to stand on.', 'Match throws it. Solid enough to stand on.'), 1]
 };
 const said = {}; let sayT = 0, sayLast = '', sayGap = 0;
-function hint(id) { const h = HINTS[id]; if (!h || mode !== 'play') return; if ((said[id] || 0) >= h[1] || (sayLast === id && sayT > 0) || sayGap > 0 && sayT > 0) return; said[id] = (said[id] || 0) + 1; sayLast = id; say(h[0](), 4.2); }
+function hint(id) { if(hourDetached)return;const h = HINTS[id]; if (!h || mode !== 'play') return; if ((said[id] || 0) >= h[1] || (sayLast === id && sayT > 0) || sayGap > 0 && sayT > 0) return; said[id] = (said[id] || 0) + 1; sayLast = id; say(h[0](), 4.2); }
 function say(t, s = 3) { $('say').textContent = t; $('say').classList.add('on'); sayT = s; sayGap = 1.4; }
 let promptObj = null, promptT = 0;
 function hintsTick(dt) {
@@ -114724,8 +115226,9 @@ function clearHours(){
  for(const b of $('hourTouch').children)b.classList.remove('held');
 }
 function hourAction(which,source){
- if(mode!=='play'||!trip.noon)return false;
- if(!noonActive(trip.noon)){
+ const practicing=hourHolding();
+ if(!practicing&&(mode!=='play'||!trip.noon))return false;
+ if(!practicing&&!noonActive(trip.noon)){
     if(noonEnded(trip.noon))noonResult();
     else skipNoon();
     return false;
@@ -114740,6 +115243,7 @@ function hourAction(which,source){
 const hourKeys={KeyJ:'bow',KeyK:'step',KeyR:'volley',Space:'jump',KeyE:'wing',KeyQ:'fold',KeyC:'fold'};
 function noonKey(e){
  const k=e.code;
+ if(mode==='noonEcho')return hourStudyKey(e);
  if(mode==='noon'){
     if(k==='Escape'||k==='KeyM'||k==='KeyP'){
        e.preventDefault();if(!e.repeat)noonBack();
@@ -114776,14 +115280,15 @@ function noonPad({tap,lift}){
     }
  }
 }
-function noonRead(pad){
+function noonRead(pad,actor=P){
  const f=(a,b)=>+(down.has(a)||down.has(b));
  IN.x=clamp(f('r','cr')-f('l','cl')+stick.mx+pad.x,-1,1);
  IN.y=clamp(f('f','cu')-f('b','cd')+stick.my+pad.y,-1,1);
- IN.sprint=pad.run||down.has('run')||stick.far&&P.state!=='glide';
+ IN.sprint=pad.run||down.has('run')||stick.far&&actor.state!=='glide';
  IN.lookAtSail=false;
 }
 function noonPressMouse(e){
+ if(mode==='noonEcho')return hourStudyMouse(e);
  if(mode!=='play'||!trip.noon||touchUI)return false;
  if(e.button===0||e.button===2)hourAction(e.button===0?'bow':'step','mouse');
  e.preventDefault();
@@ -114796,7 +115301,7 @@ function noonWire(){
       node.classList.remove('held');
    };
    node.addEventListener('pointerdown',e=>{
-      if(mode!=='play'||!trip.noon)return;
+      if(!hourHolding()&&(mode!=='play'||!trip.noon))return;
       e.preventDefault();
       try{node.setPointerCapture(e.pointerId);}catch{}
       node.classList.add('held');hourAction(node.dataset.hour,e.pointerId);
@@ -115079,6 +115584,7 @@ function noonPaper(page){
  const main=info?'Ring the sundial':end?'Try again':'Resume';
  const out=practice?'Back to title':info&&hourDesk.book?'Back to duels':info||end?'Back to the beach':'Leave duel';
  const borrow=practice&&hourDesk.rival;
+ const lesson=!info&&!won&&hourLast(n);
  const lore=borrow?'A challenge from the sundial. Break all three seals faster than the blue mark. Only time in combat counts.':'A child asked the noon bell to wait for her father’s ship. Oriel has held the sun still ever since. Break the three seals in his mane.';
  const controls=`<div class="hourLevels" id="hourLevel" role="group" aria-label="Difficulty">${noonRules.map((r,i)=>`<button data-hour-level="${i}">${r.name}</button>`).join('')}</div>
     <div id="hourTip"></div>`;
@@ -115091,6 +115597,8 @@ function noonPaper(page){
        <button id="hourSound"></button><button id="hourMotion"></button>
        ${end&&won&&hourFinish(n)?'<button id="hourPrint">Save challenge</button>':''}
        ${end||info?'<button id="hourStamps" aria-expanded="false" aria-controls="hourAlbum">Stamps</button>':''}
+       ${info?'<button id="hourSchool" title="Try each of Oriel’s six attacks">Six strokes</button>':''}
+       ${lesson?'<button id="hourStudyOpen">Study hit</button>':''}
        ${paused?'<button id="hourPhoto">Photo</button>':''}
        ${paused&&!practice?'<button id="hourSave">Save &amp; quit</button>':''}
     </div>
@@ -115106,6 +115614,8 @@ function noonPaper(page){
  hourButtons();hourBindings();
  $('hourMain').onclick=beginHour;
  $('hourClose').onclick=info?noonBack:noonLeave;
+ if(lesson)$('hourStudyOpen').onclick=()=>hourStudyOpen();
+ if(info)$('hourSchool').onclick=()=>hourStudyOpen(0);
  if($('hourPrint'))$('hourPrint').onclick=e=>saveNoonLetter(e.currentTarget,hourFinish(n));
  if($('hourStamps'))$('hourStamps').onclick=hourAlbum;
  if(borrow&&info)setText('hourMain','Start challenge');
@@ -115168,6 +115678,403 @@ function hourAlbum(){
  el.hidden=false;
  $('noonSheet').scrollTop=0;
 }
+
+/* The Borrowed Second. Watching the stored actors costs no simulation
+   steps. Gold changes a single input. Take over replaces all the hands
+   from the chosen tick until that particular strike is settled. */
+let hourReader=null;
+const hourHolding=()=>mode==='noonEcho'&&['drive','ready'].includes(hourReader?.phase);
+const hourWatching=()=>mode==='noonEcho'&&['watch','still','done'].includes(hourReader?.phase);
+const hourCursor=a=>clamp(Math.floor(a.at),0,a.reel.len);
+const hourNeedle=a=>a.analysis.probes[hourCursor(a)]||'';
+function hourStudyOpen(index=-1){
+ if(mode!=='noon')return;
+ const reel=index<0?hourLast(trip.noon):hourDrill(hourDesk.level,index);
+ if(!reel)return;
+ hourReader={index,page:hourDesk.page,level:hourDesk.level,slow:.5,
+    marks:Array(hourStrokes.length).fill(''),over:false,tall:0,lens:{...CAM},art:liveT};
+ switchTo('noonEcho');startSound();
+ hourStudyLoad(reel,index);
+}
+function hourStudyNext(index){
+ const a=hourReader;
+ if(!hourWatching()||a.index<0)return;
+ const i=(index+hourStrokes.length)%hourStrokes.length;
+ const reel=hourDrill(a.level,i);
+ if(reel){clearHands();hourStudyLoad(reel,i);}
+}
+function hourStudyLoad(reel,index){
+ const a=hourReader;
+ Object.assign(a,{reel,index,at:0,selected:false,run:null,analysis:hourTrace(reel),
+    phase:'watch',acc:0,tempo:0,tone:'',trial:0,holds:0,orbit:0,drag:null,pathAt:-1,path:null});
+ hourStudyMarks();
+ $('echoSeek').max=reel.len;
+ setText('echoTitle',noonAttacks[reel.kind].name);
+ $('echoWill').replaceChildren();$('echoWatch').focus({preventScroll:true});
+ hourStudyDisplay('watch');hourStudyFrame(0);
+}
+function hourStudyMarks(){
+ const a=hourReader;
+ $('echoMarks').innerHTML=a.index<0?'':a.marks.map((m,i)=>{
+    const fill=m==='gold'?'#ffcf6e':m==='blue'?'#7ce4ea':'#132840';
+    const edge=a.index===i?'#fffbd4':'#e9bd78';
+    return '<circle transform="rotate('+i*60+')" cx="0" cy="-23" r="'+(a.index===i?4.7:3.3)+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="1.4"/>';
+ }).join('');
+}
+function hourStudyClose(){
+ const a=hourReader;
+ if(!a||mode!=='noonEcho')return;
+ hourReader=null;liveT=a.art;noonQuiet();clearHands();
+ Object.assign(CAM,a.lens);noonLens.owner=null;
+ document.body.classList.remove('hourTaking');
+ // Restore the original lens and island before putting the letter back.
+ switchTo('play');moveCamera(1);draw(0);
+ noonPaper(a.page);
+ if(a.page==='result'&&hourDesk.level!==a.level){
+    hourDesk.level=a.level;hourOptions();
+ }
+ $(a.index>=0?'hourSchool':'hourStudyOpen')?.focus({preventScroll:true});
+}
+function hourStudyDisplay(phase){
+ const a=hourReader;a.phase=phase;
+ const live=hourHolding(),view=hourWatching();
+ const panel=$('hourStudy');
+ panel.classList.toggle('driving',live);
+ panel.classList.toggle('forking',phase==='insert');
+ panel.classList.toggle('finished',phase==='done');
+ panel.classList.remove('gold','blue');
+ document.body.classList.toggle('hourTaking',live);
+ document.body.classList.toggle('noonLive',live);
+ show('hud',live);show('noonHUD',live);
+ show('echoTable',!live);show('echoSplash',phase==='ready');
+ show('echoLine',view);show('echoFoot',view);
+ show('echoWide',view);show('echoNext',view&&a.index>=0);show('echoShow',view&&a.index>=0);
+ if(live){stampInk=bowKeys='';a.drag=null;}
+ const label=a.index>=0?noonRules[a.level].name+'  ·  Stroke '+(a.index+1)+'/6':'The borrowed second';
+ setText('echoStep',live?'Your turn':phase==='insert'?a.run.demo?'Example  ·  '+(a.index+1)+'/6':'A different ending':label);
+ hourStudyLabels();
+}
+function hourStudyLabels(){
+ const a=hourReader;
+ if(!a)return;
+ const pad=padUI;
+ const word=(id,x,k)=>setText(id,(pad?k+'  ·  ':'')+x);
+ word('echoExit',a.index>=0?'Dial':'Back','Menu');
+ word('echoNext','Next','↓');
+ word('echoShow','Example','LT');
+ word('echoWide',a.over?'Low view':'Overhead','RB');
+ $('echoWide').setAttribute('aria-pressed',String(a.over));
+ word('echoWatch',a.phase==='watch'?'Pause':a.phase==='done'||a.at>=a.reel.len?'Replay':'Play','A');
+ word('echoRate',a.slow===1?'1×':a.slow===.5?'½×':'¼×','LB');
+ const t=a.analysis,canReturn=!t.done||t.bands.some(b=>b.tag==='gold');
+ word('echoFind',canReturn?'Find return':t.bands.length?'Find slip':'See hit','Y');
+ word('echoTry',!pad&&!touchUI?'K  ·  Slip':'Slip','B');
+ word('echoDrive','Take over','X');
+}
+function hourStudySeek(tick,selected=true){
+ const a=hourReader;
+ if(!a)return;
+ clearHands();
+ a.at=clamp(tick,0,a.reel.len);a.selected=selected;a.run=null;
+ a.tone='';a.acc=0;hourStudyDisplay('still');
+}
+function hourStudyToggle(){
+ const a=hourReader;
+ if(a.phase==='watch'){hourStudySeek(a.at);return;}
+ if(a.phase==='done'||a.at>=a.reel.len)hourStudySeek(0,false);
+ a.selected=false;hourStudyDisplay('watch');
+}
+function hourStudyRate(){
+ const a=hourReader;
+ a.slow=a.slow===1?.25:a.slow===.5?1:.5;
+ hourStudyLabels();
+}
+function hourStudyBands(){
+ const a=hourReader,bands=a.analysis.bands,len=a.reel.len;
+ $('echoWill').innerHTML=bands.map(b=>`<i class="${b.tag}" style="left:${b.from*100/len}%;width:${(b.to-b.from)*100/len}%"></i>`).join('');
+ if(a.analysis.done)hourStudyLabels();
+}
+function hourStudyFind(){
+ const a=hourReader,t=a.analysis;
+ if(!t.done){t.step(a.reel.len);hourStudyBands();}
+ const b=t.bands.findLast(b=>b.tag==='gold')||t.bands.at(-1);
+ hourStudySeek(b?Math.floor((b.from+b.to-1)/2):a.reel.len);
+}
+function hourStudyTake(insert,demo=false){
+ const a=hourReader;
+ if(!a||!hourWatching()||demo&&a.index<0)return;
+ if(insert&&(a.phase==='done'||a.at>=a.reel.len)){
+    hourStudyFind();return;
+ }
+ const start=insert?Math.min(hourCursor(a),a.reel.len-1):
+    !demo&&a.selected&&a.at<a.reel.len?hourCursor(a):a.reel.start;
+ clearHands();a.at=start;a.acc=0;a.selected=false;
+ a.run=hourFork(a.reel,start);a.run.insert=insert;a.run.demo=demo;
+ if(!demo)a.trial++;
+ a.tone='';
+ a.tempo=.82;
+ hourStudyDisplay(insert||demo?'insert':'ready');
+ canvas.focus({preventScroll:true});
+ if(insert)hourStudyAdvance(1);
+}
+function hourStudyAdvance(steps){
+ const a=hourReader,run=a.run,live=a.phase==='drive';
+ for(let j=0;j<steps&&run&&!run.ready;j++){
+    const next=live?IN:run.demo?hourExample(run):null;
+    const firing=run.insert&&run.at===run.from;
+    const count=run.events.length;
+    hourPlayTick(run,next,firing);
+    if(live)IN.wing=IN.jump=IN.grab=IN.drop=IN.slash=IN.gust=0;
+    a.at=Math.min(a.reel.len,run.at);
+    if(!muted){
+       for(let i=count;i<run.events.length;i++){
+          const k=run.events[i].k;
+          if(['step','parry','dodge','hurt','burst','draw','crown'].includes(k))hourBand(()=>noonNote(k,run.frame.n));
+          if(k==='upstroke')sfx('open');
+       }
+    }
+ }
+ if(run?.ready){
+    if(run.answer==='returned')a.holds++;
+    if(a.index>=0&&!run.demo){
+       if(run.answer==='returned')a.marks[a.index]='gold';
+       else if(!a.marks[a.index]&&['slipped','clear','broken'].includes(run.answer))a.marks[a.index]='blue';
+       hourStudyMarks();
+    }
+    clearHands();hourStudyDisplay('done');
+ }
+}
+function hourStudyCue(){
+ const a=hourReader,r=a.reel,at=hourCursor(a),now=hourNeedle(a);
+ let title='',tip='';
+ if(a.phase==='done'){
+    const run=a.run,answer=run.answer;
+    title=({returned:'Sent back',slipped:'Safe slip',broken:'Seal broken',hit:'Hit again',clear:'Clear of the strike',late:'Out of time'})[answer];
+    if(answer==='returned'){
+       tip='A perfect return. '+(a.holds>1?a.holds+' in this practice.':'Try the same move at full speed.');
+    }else if(answer==='slipped')tip='Wait a little longer to send it back.';
+    else if(answer==='broken')tip='Your arrow caught the clasp first.';
+    else if(answer==='clear')tip='You moved beyond its reach.';
+    else{
+       const gold=a.analysis.bands.findLast(b=>b.tag==='gold');
+       const early=run.insert&&gold&&run.pressed>=0&&run.pressed<gold.from;
+       tip=early?'Slip '+Math.round((gold.from-run.pressed)*1000/120)+' ms later to reach gold.':noonAttacks[r.kind].tip+'.';
+    }
+    if(run.demo)tip=answer==='clear'?'Try it with Take over.':'Try a different route with Take over.';
+    else if(a.index>=0&&a.marks[a.index]&&['returned','slipped','clear','broken'].includes(answer)){
+       const done=a.marks.filter(Boolean).length,all=a.marks.every(x=>x==='gold');
+       tip=all?'Six perfect returns. Head to the dial for the duel.':done===6?
+          'All six clear. Turn the blue strokes gold with a perfect return.':
+          done+' of 6 clear. '+(answer==='returned'?'Try the next stroke.':'Slip on gold to return the strike.');
+    }
+ }else if(a.phase==='insert'){
+    if(a.run.demo)[title,tip]=hourExampleCue(a.run);
+    else{
+       title=a.run.answer==='returned'?'Returned':'Your slip';
+       tip='One different move';
+    }
+ }else if(at===r.len){
+    title='The point of impact';
+    tip=a.analysis.bands.some(b=>b.tag==='gold')?'Find the gold moment, then press Slip.':noonAttacks[r.kind].tip+'. Try taking over.';
+ }else if(now==='gold'){
+    title='Return now';tip='Slip to send the light back.';
+ }else if(now==='blue'){
+    title='Safe to slip';tip=a.analysis.bands.some(b=>b.tag==='gold'&&b.to>at)?'Wait for gold to send it back.':'Slip now to avoid the strike.';
+ }else{
+    title=noonAttacks[r.kind].tip;
+    const t=a.analysis;
+    tip=t.done&&!t.bands.length?'Slip was unavailable. Take over and move earlier.':
+       t.done&&!t.bands.some(b=>b.tag==='gold')?'Slip on blue to dodge. Take over to change course.':
+       a.index>=0?'Take over to move, or use Slip on gold.':'Slip on gold to return the strike.';
+ }
+ const root=$('hourStudy');
+ root.classList.toggle('gold',now==='gold'||a.phase==='done'&&a.run.answer==='returned');
+ root.classList.toggle('blue',now==='blue');
+ if(a.phase==='watch'&&now==='gold'&&a.tone!=='gold')hourBand(()=>noonNote('draw',r.frames[at].n));
+ a.tone=now;
+ setText('echoHeadline',title);setText('echoHint',tip);
+ setText('echoBefore',((r.len-at)/120).toFixed(2)+' s');
+ $('echoSeek').value=at;
+ $('echoSeek').setAttribute('aria-valuetext',((r.len-at)/120).toFixed(2)+' seconds before impact'+(now==='gold'?', return now':''));
+ $('echoPin').style.left=100*at/r.len+'%';
+}
+function hourStudyFrame(dt){
+ const a=hourReader;
+ if(!a)return;
+ if(!a.analysis.done){
+    a.analysis.step(8);hourStudyBands();
+ }
+ if(a.phase==='watch'){
+    a.at+=dt*a.slow*120;
+    if(a.at>=a.reel.len)hourStudySeek(a.reel.len,false);
+ }else if(a.phase==='ready'){
+    a.tempo-=dt;
+    setText('echoSplash',a.tempo>.42?'Ready':'Take over');
+    if(a.tempo<=0)hourStudyDisplay('drive');
+ }else if(a.phase==='drive'||a.phase==='insert'){
+    const free=a.phase==='drive';
+    if(free)noonRead(controller.frame,a.run.frame.p);
+    const tempo=a.run.demo&&a.run.at>a.reel.len+53?1:a.slow;
+    a.acc+=dt*(free?1:tempo)*120;
+    const ticks=Math.floor(a.acc);a.acc-=ticks;
+    hourStudyAdvance(Math.min(ticks,16));
+ }
+ const at=hourCursor(a),sample=a.run?.stop||a.run?.frame||a.reel.frames[at];
+ const live=hourHolding();
+ a.tall=CALM?+a.over:damp(a.tall,+a.over,10,dt);
+ if(!live)hourStudyCue();
+ if(hourWatching()&&a.phase!=='done'&&hourNeedle(a)&&a.pathAt!==at){
+    a.pathAt=at;a.path=hourPath(a.reel,at);
+ }
+ $('echoNeedle').setAttribute('transform','rotate('+at*360/a.reel.len+')');
+ hourWith(sample,n=>{
+    if(live){noonCamera(n,dt);noonHud(n);}
+    else hourStudyCamera(n,a);
+    const step=live?dt:a.phase==='done'||a.phase==='still'?0:dt*a.slow;
+    liveT=a.art+sample.clock-a.reel.clock;
+    draw(step);
+ });
+}
+function hourStudyBlur(){
+ if(!hourReader)return;
+ if(hourReader.phase==='watch')hourStudySeek(hourReader.at,false);
+ else if(hourHolding()||hourReader.phase==='insert')hourStudySeek(hourReader.run.from);
+ clearHands();
+}
+
+function hourExampleCue(run){
+ const t=run.at-run.from,until=run.reel.len-run.at;
+ const [jump,beat,shot,rain,right,left]=padUI?['A','Y','X','LB','Stick right','Stick left']:
+    touchUI?['Jump','Beat','Bow','Rain','Stick right','Stick left']:
+    ['Space','E','J','R','D','Shift + A'];
+ switch(run.reel.kind){
+    case 'paw':return t<84?['Draw on the move',right+'  ·  Hold '+shot]:
+       ['Release on white','Let go of '+shot+' to strike the clasp.'];
+    case 'roar':return until>56?['Watch the ring','Let it draw close.']:['Jump the ring',jump+'  ·  One jump is enough.'];
+    case 'ray':return until>88?['Wait for the sun lance','A thin line tracks your feet.']:
+       ['Run across the stripe',left+'  ·  Move as the light locks.'];
+    case 'teeth':return t<54?['Run past the suns',right+'  ·  Stay ahead of the gold.']:
+       ['Call down Sunfall',rain+'  ·  Spend a full sun while you move.'];
+    case 'scythe':case 'eclipse':{
+       const early=run.reel.kind==='eclipse',at=early?t:135-until;
+       if(at<0)return ['Watch the sweep','Give the hand time to swing.'];
+       if(at<(early?33:29))return ['Jump',jump+'  ·  Leave the sand.'];
+       if(at<(early?68:55))return ['Unfold the letter',jump+' again  ·  Start gliding.'];
+       return ['Beat your wings',beat+'  ·  Pull up over the light.'];
+    }
+ }
+}
+
+function hourStudyKey(e){
+ const k=e.code;
+ if(k==='F11'||k==='Tab')return true;
+ if((k==='Space'||k==='Enter')&&e.target?.tagName==='BUTTON'&&!hourHolding())return true;
+ e.preventDefault();
+ if(padUI)padMode(false);
+ if(touchUI&&!TOUCHY&&store.get('deckle-touch')!==true)setTouch(false);
+ if(k==='Escape'||k==='KeyM'){
+    if(!e.repeat)hourStudyClose();
+    return true;
+ }
+ if(hourHolding()){
+    if(KEY[k])down.add(KEY[k]);
+    else if(!e.repeat&&hourKeys[k])hourAction(hourKeys[k],k);
+    return true;
+ }
+ if(!hourWatching())return true;
+ if(k==='ArrowLeft'||k==='ArrowRight'){
+    const by=(k==='ArrowLeft'?-1:1)*(e.shiftKey?12:1);
+    hourStudySeek(hourCursor(hourReader)+by);
+    return true;
+ }
+ if(e.repeat)return true;
+ if(hourReader.index>=0){
+    if(k==='KeyE')hourStudyTake(false,true);
+    else if(/^Digit[1-6]$/.test(k))hourStudyNext(+k.at(-1)-1);
+    else if(k==='KeyN'||k==='ArrowDown')hourStudyNext(hourReader.index+1);
+    else if(k==='ArrowUp')hourStudyNext(hourReader.index-1);
+ }
+ switch(k){
+   case 'Home':hourStudySeek(0);break;
+   case 'End':hourStudySeek(hourReader.reel.len);break;
+   case 'Space':case 'Enter':hourStudyToggle();break;
+   case 'KeyK':hourStudyTake(true);break;
+   case 'KeyT':hourStudyTake(false);break;
+   case 'KeyF':hourStudyFind();break;
+   case 'KeyV':hourStudyRate();break;
+   case 'KeyC':hourStudyView();break;
+ }
+ return true;
+}
+function hourStudyMouse(e){
+ if(touchUI)return true;
+ if(e.button===0||e.button===2){
+    if(hourHolding())hourAction(e.button===0?'bow':'step','mouse');
+    else if(hourWatching()&&e.button===2)hourStudyTake(true);
+ }
+ e.preventDefault();return true;
+}
+function hourStudyPad(f,dt){
+ const a=hourReader;
+ if(f.tap&(PAD.menu|PAD.view)){hourStudyClose();return;}
+ if(hourHolding()){
+    if(f.lift&PAD.x)holdHour('pad',false);
+    for(const [i,b] of [PAD.x,PAD.b,PAD.lb,PAD.a,PAD.y,PAD.rb].entries()){
+       if(f.tap&b)hourAction(noonActions[i],'pad');
+    }
+    return;
+ }
+ if(!hourWatching())return;
+ if(Math.abs(f.rx)>.12)a.orbit+=f.rx*dt*2.431;
+ if(a.index>=0&&f.tap&PAD.lt)hourStudyTake(false,true);
+ else if(a.index>=0&&f.tap&(PAD.up|PAD.down))hourStudyNext(a.index+(f.tap&PAD.down?1:-1));
+ else if(f.tap&PAD.rb)hourStudyView();
+ else if(f.tap&PAD.a)hourStudyToggle();
+ else if(f.tap&PAD.b)hourStudyTake(true);
+ else if(f.tap&PAD.x)hourStudyTake(false);
+ else if(f.tap&PAD.y)hourStudyFind();
+ else if(f.tap&PAD.lb)hourStudyRate();
+ else if(f.tap&(PAD.left|PAD.right))hourStudySeek(hourCursor(a)+(f.tap&PAD.left?-1:1));
+ else if(Math.abs(f.x)>.23)hourStudySeek(a.at+f.x*dt*184);
+}
+$('echoExit').onclick=hourStudyClose;
+$('echoShow').onclick=()=>hourStudyTake(false,true);
+$('echoNext').onclick=()=>hourStudyNext(hourReader.index+1);
+$('echoWatch').onclick=hourStudyToggle;
+$('echoRate').onclick=hourStudyRate;
+$('echoFind').onclick=hourStudyFind;
+$('echoSeek').oninput=e=>hourStudySeek(+e.target.value);
+$('echoDrive').onclick=()=>hourStudyTake(false);
+$('echoTry').onpointerdown=e=>{
+ if(e.button!==0)return;
+ e.preventDefault();hourStudyTake(true);
+};
+$('echoTry').onclick=e=>{if(!e.detail)hourStudyTake(true);};
+
+function hourStudyView(){
+ const a=hourReader;
+ if(!a||hourHolding())return;
+ a.over=!a.over;a.orbit=0;
+ hourStudyLabels();
+}
+$('echoWide').onclick=hourStudyView;
+canvas.addEventListener('pointerdown',e=>{
+ if(!hourWatching()||e.button!==0)return;
+ hourReader.drag={x:e.clientX,y:e.clientY,id:e.pointerId,from:hourReader.orbit,moved:false};
+ try{canvas.setPointerCapture(e.pointerId);}catch{}
+});
+canvas.addEventListener('pointermove',e=>{
+ const a=hourReader,b=a?.drag;
+ if(!b||e.pointerId!==b.id||!hourWatching())return;
+ if(Math.hypot(e.clientX-b.x,e.clientY-b.y)<5&&!b.moved)return;
+ b.moved=true;a.orbit=b.from-(e.clientX-b.x)*TAU/Math.max(490,canvas.clientWidth);
+});
+for(const k of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(k,e=>{
+ const a=hourReader,b=a?.drag;
+ if(!b||e.pointerId!==b.id)return;
+ a.drag=null;
+ if(k==='pointerup'&&!b.moved&&hourWatching())hourStudyToggle();
+});
 
 /* The Threadstorm. The same ink carries the challenge from the
    journal into the sky. All controls are ordinary focusable buttons. */
@@ -116493,7 +117400,7 @@ bindFlightLook(canvas);
 /* The title, journey, film, trial and pause screens share one renderer.
    Only the play state advances the simulation or the race clock. */
 const show=(id,on)=>{$(id).hidden=!on;};
-const screens={noon:'noonSheet',folio:'foBook',company:'company',ticket:'ticket',minute:'minute',yesterday:'yesterday',loop:'ribbonRide',under:'underprint',cinema:'filmRoom',squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
+const screens={noonEcho:'hourStudy',noon:'noonSheet',folio:'foBook',company:'company',ticket:'ticket',minute:'minute',yesterday:'yesterday',loop:'ribbonRide',under:'underprint',cinema:'filmRoom',squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
 let pausedAt=0,filmT=0,filmStart=0,mapT=0,afterDark=0,filmMusic=false,recordMessage='';
 let photoOrigin='play',photoCam;
 const isFilm=()=>mode==='ignite'||mode==='festival'||mode==='delivery';
@@ -116567,7 +117474,7 @@ function refreshTitle(){
 function goHome(){
  if(isAdventure()&&mode!=='title'&&mode!=='lastNote')saveRun();
  const flight=trip.kind==='wingbeat';
- if(noonPractice()&&location.hash==='#noon')try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+ if(noonPractice()&&/^#(?:noon|reprise(?:-[1-6])?)$/.test(location.hash))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  if(flight&&['#wings','#wingrun'].includes(location.hash))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  saveDesk.leave();switchTo('title');if(AC)AC.resume();
  resetRun();freshJournal();turnPage();resetGuidance();afterDark=0;pendingFestival=0;
@@ -128999,6 +129906,12 @@ async function receiveCard(file){
 }
 function followCardLink(){
  const hash=location.hash;
+ const lesson=/^#reprise(?:-([1-6]))?$/.exec(hash);
+ if(lesson&&mode==='title'&&!document.querySelector('dialog[open]')){
+    borrowNoon();hourStudyOpen(lesson[1]?Number(lesson[1])-1:0);
+    if(lesson[1]&&!CALM)hourStudyTake(false,true);
+    return;
+ }
  if(hash==='#noon'&&mode==='title'&&!document.querySelector('dialog[open]')){borrowNoon();return;}
  if((hash==='#wings'||hash==='#wingrun')&&mode==='title'&&!document.querySelector('dialog[open]')){
     startWingbeat(true);
@@ -129806,6 +130719,7 @@ function padMode(on){
  if(mode==='company')crewControlStyle();
  if(mode==='ticket')ticketUI(ticketDesk);
  if(mode==='noon')hourBindings();
+ if(mode==='noonEcho')hourStudyLabels();
  if(mode==='play')callKey='';
 }
 function stopController(pauseGame){
@@ -129814,6 +130728,7 @@ function stopController(pauseGame){
  padMode(false);controller.probe=0;
  if(!pauseGame)return;
  if(mode==='play')pause('settings');
+ else if(mode==='noonEcho')hourStudyBlur();
  else if(mode==='company')crewBackground();
  else if(mode==='ticket')ticketHold();
  else if(mode==='minute')holdMinute();
@@ -129949,6 +130864,7 @@ function menuPad(root,f,dt,first){
 const FENCE_PAD=[['cut',PAD.x|PAD.rb],['heavy',PAD.y|PAD.rt],['gale',PAD.lb|PAD.lt],['roll',PAD.a],['mend',PAD.b]];
 function useController(f,dt,first=false){
  const {tap,held,lift}=f,close=tap&(PAD.menu|PAD.b),ok=tap&PAD.a;
+ if(mode==='noonEcho'){hourStudyPad(f,dt);return;}
  if(mode==='tin'){tinPad(f);return;}
  const panel=controllerMenu();
  if(panel){menuPad(panel,f,dt,first);return;}
@@ -130298,7 +131214,7 @@ addEventListener('keyup', e => {
  if(mode==='tin')tinDesk.held.delete(e.code);
  if(mode==='postcard'){cardDesk.held.delete(e.code);if(e.code==='KeyR'){cardDesk.rewind=false;cardInfo();}}
  if(duel){letStrikeGo(e.code);if(duelWalk[e.code])down.delete(duelWalk[e.code]);} if (KEY[e.code]) down.delete(KEY[e.code]); });
-addEventListener('blur', () => { down.clear(); if(mode==='company')crewBackground(); if(mode==='ticket')ticketBackground(); if(mode==='minute')holdMinute(); if(mode==='yesterday')pauseYesterday(); if(mode==='loop')pauseTurn(); if(mode==='under')pauseWater(); if(mode==='cinema')holdCinema(); if(mode==='squall')bindStormPause(); if(mode==='tin')holdTin(); if (mode === 'play') pause();else if(mode==='postcard')holdCard();else if(duel)lostContestFocus();else if(mode==='ferry')holdFlight(true); }); document.addEventListener('visibilitychange', () => { if(document.hidden&&mode==='company')crewBackground();else if(document.hidden&&mode==='ticket')ticketBackground();else if(document.hidden&&mode==='minute')holdMinute();else if(document.hidden&&mode==='yesterday')pauseYesterday();else if(document.hidden&&mode==='loop')pauseTurn();else if(document.hidden&&mode==='under')pauseWater();else if(document.hidden&&mode==='cinema')holdCinema();else if(document.hidden&&mode==='squall')bindStormPause();else if (document.hidden && mode === 'play') pause();else if(document.hidden&&mode==='postcard')holdCard();else if(document.hidden&&duel)lostContestFocus();else if(document.hidden&&mode==='ferry')holdFlight(true); });
+addEventListener('blur', () => { down.clear(); if(mode==='noonEcho')hourStudyBlur(); if(mode==='company')crewBackground(); if(mode==='ticket')ticketBackground(); if(mode==='minute')holdMinute(); if(mode==='yesterday')pauseYesterday(); if(mode==='loop')pauseTurn(); if(mode==='under')pauseWater(); if(mode==='cinema')holdCinema(); if(mode==='squall')bindStormPause(); if(mode==='tin')holdTin(); if (mode === 'play') pause();else if(mode==='postcard')holdCard();else if(duel)lostContestFocus();else if(mode==='ferry')holdFlight(true); }); document.addEventListener('visibilitychange', () => { if(document.hidden&&mode==='company')crewBackground();else if(document.hidden&&mode==='ticket')ticketBackground();else if(document.hidden&&mode==='minute')holdMinute();else if(document.hidden&&mode==='yesterday')pauseYesterday();else if(document.hidden&&mode==='loop')pauseTurn();else if(document.hidden&&mode==='under')pauseWater();else if(document.hidden&&mode==='cinema')holdCinema();else if(document.hidden&&mode==='squall')bindStormPause();else if (document.hidden && mode === 'play') pause();else if(document.hidden&&mode==='postcard')holdCard();else if(document.hidden&&duel)lostContestFocus();else if(document.hidden&&mode==='ferry')holdFlight(true); });
 /* mouse: pointer lock where allowed, otherwise hold and drag */
 /* Esc then a quick click makes browsers refuse for a second: only fall back to dragging if a lock has never worked */
 let locked = false, everLocked = false, dragging = null; const noLock = () => { if (!everLocked) dragLook = true; }, grabMouse = () => { if (padUI || touchUI || dragLook || locked || weaving() || noonOpen()) return; try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(noLock); } catch (e) { noLock(); } };
@@ -130314,7 +131230,7 @@ canvas.addEventListener('mousedown', e => {
       return;
     }
     if(mode==='delivery'&&locked){finishFilm();return;} if ((mode !== 'play'||touchUI)&&mode!=='photo')return; if (locked) { if (e.button === 0) IN[wildEngaged()&&waxReady()?'wing':'use'] = 1; else if (e.button === 2) IN.grab = 1; } else { dragging = { x: e.clientX, y: e.clientY }; if (!dragLook&&mode!=='photo') grabMouse(); } }); $('note').addEventListener('click', () => { noteT = 0; $('note').classList.remove('on'); });
-addEventListener('mouseup', e => { if(e.button===0&&noonHolds.has('mouse'))holdHour('mouse',false);letStrikeGo('mouse'+e.button);dragging = null; }); canvas.addEventListener('contextmenu', e => e.preventDefault()); canvas.addEventListener('wheel', e => { if(thought.active||duel||squallRun||diving||mode==='company'||mode==='cinema'||mode==='minute'||mode==='yesterday')return; const album=mode==='photo'&&onLibrary();
+addEventListener('mouseup', e => { if(e.button===0&&noonHolds.has('mouse'))holdHour('mouse',false);letStrikeGo('mouse'+e.button);dragging = null; }); canvas.addEventListener('contextmenu', e => e.preventDefault()); canvas.addEventListener('wheel', e => { if(thought.active||duel||squallRun||diving||mode==='noonEcho'||mode==='company'||mode==='cinema'||mode==='minute'||mode==='yesterday')return; const album=mode==='photo'&&onLibrary();
  CAM.want = clamp(CAM.want * (1 + Math.sign(e.deltaY) * .1),album?42:3,airborneShoal&&mode==='photo'?265:album?187:13); e.preventDefault(); }, { passive: false });
 /* touch: a stick under the left thumb, look on the right, buttons where the right thumb rests */
 const stick = { id: null, x: 0, y: 0, mx: 0, my: 0 }, look = { id: null, x: 0, y: 0 }; let runLatch = false,flightLatch = false;
@@ -130549,6 +131465,7 @@ function frame(now) {
 haltStep=()=>mode!=='play';
 let inkT=0;
 function tickFrame(dt) {
+  if(mode==='noonEcho'){hourStudyFrame(dt);return;}
   if(mode==='folio'){folioFrame(dt);return;}
   if(mode==='company'){crewFrame(dt);return;}
   if(mode==='ticket'){ticketFrame(dt);return;}

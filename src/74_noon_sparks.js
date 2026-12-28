@@ -118,6 +118,7 @@ function noonFx(n,b){
     noonDarts(g,f,l,n);
     noonDodgeArt(g,f,l,n);
     noonBowLight(g,f,l,n);
+    if(mode==='noonEcho')hourStudyInk(g,f,l);
  }
  g.finish();f.finish();l.finish();
 }

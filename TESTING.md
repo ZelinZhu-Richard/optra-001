@@ -17,6 +17,7 @@ The last command exits successfully if the rebuilt game and the published file a
 | Command | Coverage |
 | --- | --- |
 | `node --test test/crew-afterimage.mjs` | Tests the live fork on either side of a block, practice isolation, playable prints on all difficulties, malformed data, echo rig disposal, all three challenges and controller shortcuts. |
+| `npm run test:study` | Compare movement tick by tick across 365 daily skies. Check the blue and gold timings, the wing, all six examples and the untouched journey. |
 | `npm run test:noon` | Check the six attacks, challenge media, save recovery and Sunstep, then walk from spawn to victory and back through an archive on 365 dates. |
 | `npm run test:wing` | Exercises the landing, saved flight, chart and race packet, then flies 365 ordinary and 365 three-star rescues. |
 | `npm run test:solo` | Loads a Version 1 Rookery journey, exercises both wingbeats, walks on the flying heron and checks the original island systems. |
@@ -93,6 +94,13 @@ In an in-app browser comparison at the same 688 × 600 render size, the Flyleaf 
 2. Choose **More → Beat the wings**. Beat once, follow a flock, walk on the wing and take the helm again. Land and relaunch. Pause, choose Fly again and confirm the flock count starts fresh.
 3. Leave flight. Continue the adventure and check Tuck, the route and the inventory. From steady ground choose **Map → Pale Finch**. The three seals still belong to this journey. Return to the island.
 4. Run `node --test test/wingbeat.mjs` to repeat the old three-star Rookery handoff and check the earned Upstroke after a save and reload.
+
+## The Borrowed Second
+
+1. Open `#reprise-6`, watch the wing example and take over. Start a jump as the count ends. Unfold in the air and beat once. The shadow should pass below the open letter. The example alone should leave all six marks blank.
+2. Try each stroke on each difficulty. Change the speed and camera. Find a gold moment. Look for the projected arrow and use Slip. Switch strokes and come back. Your gold mark should remain until you return to the dial. Check a short touch screen and a connected pad.
+3. Walk to Oriel in an adventure. Pause after a real hit. Try the return and resume. Check that only live hits affect hearts, awards and the posted race. Repeat after losing the final heart. Check that exiting goes back to the defeat screen.
+4. Open the saved game. The fight, bow, selected difficulty and earned marks should survive. In-memory study footage and practice progress should be gone. Finish the fight and confirm that original movement and Upstroke still work.
 
 ## The Lion at Noon
 

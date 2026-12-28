@@ -18,6 +18,7 @@ function stepIslandMatter(inParty){
 function playerAndPostStep(){
   if(airborneShoal){migrationStep(STEP);return;}
   if(IN.fan||trip.firefly)fanStep();
+  if(trip.noon)hourRemember(trip.noon);
   if(!onLibrary())stepPlayer(STEP);
   if(trip.noon)noonStep(STEP);
   if(caravan.duty)nightStep();

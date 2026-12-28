@@ -89,6 +89,7 @@ function noonFend(n,m,t){
     }else {n.stats.dodges++;onNoon('dodge',n,t);}
     return;
  }
+ hourContact(n,m,t);
  n.coat--;n.stats.hurt++;n.streak=0;n.wrong=m.kind;n.grace=1.18;n.ring=.35;
  onNoon('hurt',n,t);
  if(!n.coat)noonChange(n,'lost');

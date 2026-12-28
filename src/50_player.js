@@ -1,9 +1,9 @@
 /* ---------- Tuck, courier ----------
    One strip of pleats pays for climbing, gliding, sprinting and swimming. Tuck soaks,
    dries, catches fire and rides warm air by the same numbers as everything else. */
-const IN = { fan: 0, roll: 0, x: 0, y: 0, sprint: false, jump: 0, drop: 0, grab: 0, use: 0, cam: 0, pitch: -.1 };
+let IN = { fan: 0, roll: 0, x: 0, y: 0, sprint: false, jump: 0, drop: 0, grab: 0, use: 0, cam: 0, pitch: -.1 };
 const PLEAT = 12.5;
-const P = {
+let P = {
   x: 0, y: 0, z: 187, vx: 0, vy: 0, vz: 0, r: .42, yaw: 0, state: 'ground', stam: 8 * PLEAT, max: 8 * PLEAT, tired: false, wet: 0, heat: 0, burning: 0, scorch: 0, tumble: 0,
   coy: 0, push: 0, cool: 0, leap: 0, stun: 0, jbuf: 0, airT: 0, rest: 0, side: 1, lx: 0, ly: 0, nx: 0, ny: 1, nz: 0, wnx: 0, wny: 0, wnz: 1, mantle: 0, on: null, carry: null, matches: 3, match: 0, hx: 0, hy: 0, hz: 0,
   bank: 0, flare: 0, feathered: false, fade: 0, fadeWhy: '', safe: [], safeT: 0, dive: 0, air: { x: 0, y: 0, z: 0, lift: 0, hot: 0, expo: 1 }, speed: 0, step: 0, ground: 'card', slick: 0, moved: 0
@@ -58,16 +58,23 @@ function douseCoat(){
   if(trip.cut)trip.cut=null;
   puff(P.x,P.y+.55,P.z,10,'scrap');sfx('douse');
 }
-function stepPlayer(dt) {
-  if(caravan.call)return lineLift(dt);
-  if(caravan.duty||caravan.rider&&IN.grab)nightHands();
-  if(caravan.duty?.phase==='rescue')return;
-  if(caravan.duty?.phase==='finish'){prepareLine(dt);P.vx=P.vy=P.vz=P.speed=0;logStep(dt,P.x,P.y,P.z);return;}
-  if(IN.grab&&atLineStop()&&callLine())return;
-  if(trip.noon)noonPress(trip.noon,dt);
-  silkHands(dt);useGifts(dt);rookBeat(dt);mirrorStep(dt);if(trip.sun||IN.roll)sunHands();barrelHands();bellHands();
-  if(takeHelm(dt))return;
-  if(caravan.rider||caravan.awake||P.y>30.9||caravan.grace>0)prepareLine(dt);
+function stepPlayer(dt,study=false,shadow=LEE) {
+  // A rehearsal of a single blow keeps the motion solver, while the
+  // post office, loose things, awards and route stay with the live Tuck.
+  if(study){
+    if(P.fade>0)return;
+    noonPress(trip.noon,dt);rookBeat(dt);IN.grab=IN.use=0;
+  }else{
+    if(caravan.call)return lineLift(dt);
+    if(caravan.duty||caravan.rider&&IN.grab)nightHands();
+    if(caravan.duty?.phase==='rescue')return;
+    if(caravan.duty?.phase==='finish'){prepareLine(dt);P.vx=P.vy=P.vz=P.speed=0;logStep(dt,P.x,P.y,P.z);return;}
+    if(IN.grab&&atLineStop()&&callLine())return;
+    if(trip.noon)noonPress(trip.noon,dt);
+    silkHands(dt);useGifts(dt);rookBeat(dt);mirrorStep(dt);if(trip.sun||IN.roll)sunHands();barrelHands();bellHands();
+    if(takeHelm(dt))return;
+    if(caravan.rider||caravan.awake||P.y>30.9||caravan.grace>0)prepareLine(dt);
+  }
   if (P.fade > 0) { const was = P.fade; P.fade -= dt; if (was > .75 && P.fade <= .75) { const s = P.safe[0] || [0, groundAt(0, 187), 187]; P.good = P.good2 = null; STAT.breakLine=true; Object.assign(P, { x: s[0], y: s[1] + .05, z: s[2], vx: 0, vy: 0, vz: 0, burning: 0, heat: 0, scorch: 0, stam: P.max * .6, tired: false, stun: 0, on: null, match: 0 }); if (P.fadeWhy !== 'sea') P.wet = 0; setState('ground'); STAT.falls++; } IN.jump = IN.drop = IN.grab = IN.use = 0; if (P.fade > .75) { P.vx *= .97; P.vz *= .97; } else return; }
   const c = Math.cos(IN.cam), s = Math.sin(IN.cam); let mx = IN.x, my = IN.y, wl = Math.hypot(mx, my); if (wl > 1) { mx /= wl; my /= wl; wl = 1; } if (P.stun > 0 || P.fade > 0) { P.stun -= dt; mx = my = wl = 0; IN.jump = IN.grab = IN.use = 0; }
   const wx = c * mx - s * my, wz = -s * mx - c * my;
@@ -77,8 +84,8 @@ function stepPlayer(dt) {
   if (IN.grab && !deliver(activeDelivery())) { if (P.carry) letGo(0); else pickUp(); } if (IN.use && !lightGrate()) useHands();
   const lamp = P.carry && P.carry.kind === 'lantern' && P.carry.burning > .3 ? P.carry : null, heavy = P.carry && P.carry.kind === 'weight';
   const g = groundAt(P.x, P.z), wLev = waterAt(P.x, P.z), wet = wLev > g + .05, depth = wet ? wLev - P.y : -1;
-  airAt(P.x, P.y + 1.4, P.z, P.air); const A = P.air;
-  if(caravan.awake)lineAir(A);
+  airAt(P.x, P.y + 1.4, P.z, P.air,SKY,shadow); const A = P.air;
+  if(!study&&caravan.awake)lineAir(A);
 
   if (depth > 1.02 && !heavy && P.state !== 'swim' && P.state !== 'climb' && !P.on && !(P.state === 'hang')) { if (P.vy < -4) sfx('splash', P.x, wLev, P.z, Math.min(1, -P.vy / 14)); puff(P.x, wLev, P.z, 8, 'drop'); setState('swim'); }
   if (lamp && P.state !== 'hang' && P.state !== 'swim' && P.state !== 'climb') setState('hang');
@@ -116,13 +123,13 @@ function stepPlayer(dt) {
       windForce(dt,A);catchReflection(A);beatLift(A);
       if(trip.noon)noonVortex(A,wl);
       if(inChoir())choirLift(dt,A,wl);
-      swoopHands(dt,A);
+      if(!study)swoopHands(dt,A);
       const flare=rideEmbers(dt,A,wl);
       glideVelocity(P,A,dt,wx,wz,wl,flare,IN.sprint,lineRide.carry);
       swoopArc(P,trip.swoop);
       barrelPush(P,trip.barrel,dt);
       spend(3 * dt * (A.y > 1.4 ? .45 : 1));
-      if(P.stam<=0)lendFolds();
+      if(!study&&P.stam<=0)lendFolds();
       if (P.jbuf > 0 || IN.drop) { P.jbuf = 0; setState('air'); P.airT = .1; } else if (P.stam <= 0 || P.burning > .6) { setState('air'); if (P.burning > 0) hint('burnletter'); }
       break;
     }
@@ -143,8 +150,8 @@ function stepPlayer(dt) {
 
   if(trip.noon?.dash)noonDrive(trip.noon.dash,dt);
   /* move, then make sure of the ground */
-  if (P.state !== 'climb') { P.x += P.vx * dt; P.y += P.vy * dt; P.z += P.vz * dt; if (P.on && !P.on.gone) { P.x += P.on.vx * dt; P.z += P.on.vz * dt; } FEET.box = null; if(P.z>181&&P.z<185)passHaltPost(); bodyPush(); touchThings(dt); if (P.on) bodyPushSoft(); }
-  if(caravan.awake)lineSupport(dt);
+  if (P.state !== 'climb') { P.x += P.vx * dt; P.y += P.vy * dt; P.z += P.vz * dt; if (P.on && !P.on.gone) { P.x += P.on.vx * dt; P.z += P.on.vz * dt; } FEET.box = null; if(!study&&P.z>181&&P.z<185)passHaltPost(); bodyPush(); if(!study)touchThings(dt); if (P.on) bodyPushSoft(); }
+  if(!study&&caravan.awake)lineSupport(dt);
   settle(dt, wx, wz, wl);
   /* never inside anything: if either ball is mostly swallowed, step back to where both were clear */
   { const a = nearSurface(P.x, P.y + P.r, P.z, P.r) ? NEAR.d : 1; skipOneWay = true; const b = nearSurface(P.x, P.y + 1.2, P.z, .34) ? NEAR.d : 1; skipOneWay = false; if (a > P.r * .8 && b > .27) { P.badT = 0; if ((P.goodT = (P.goodT || 0) - dt) < 0) { P.goodT = .1; P.good2 = P.good; P.good = [P.x, P.y, P.z]; } } else if (a < P.r * .5 || b < .15) { P.badT = (P.badT || 0) + dt; if (P.badT > .12 && P.good2) { [P.x, P.y, P.z] = P.good2; P.vx = P.vz = 0; P.vy = -1; P.badT = 0; P.cool = .3; setState('air'); P.airT = .1; } } }
@@ -156,7 +163,12 @@ function stepPlayer(dt) {
   if (wl > .15 && P.state !== 'climb') { const want = Math.atan2(-wx, -wz); P.yaw += angDiff(want, P.yaw) * (1 - Math.exp(-dt * (P.state === 'glide' ? 3.2 : 13))); }
   else if (P.match > 0 && P.state === 'ground' && P.speed < .5) P.yaw += angDiff(IN.cam, P.yaw) * (1 - Math.exp(-dt * 7)); // hold the flame out where you are looking
   if(trip.noon)noonFacing(trip.noon,dt);
-  P.speed = Math.hypot(P.vx, P.vz); bodyWeather(dt, depth, wLev); carryStep(); if(onSilkLine())checkSilk();
+  P.speed = Math.hypot(P.vx, P.vz);
+  if(study){
+    wetCoat(dt,depth,cellOf(P.x,P.z));
+    IN.jump=IN.drop=IN.grab=IN.use=0;return;
+  }
+  bodyWeather(dt, depth, wLev); carryStep(); if(onSilkLine())checkSilk();
   if(trip.swoop?.fall)aimSwoop(P.air);
   logStep(dt, x0, y0, z0);
   if(journal.pages?.far)stepFacing(x0,y0,z0);
@@ -223,12 +235,19 @@ function climbStep(dt, mx, my, wl, c, s) {
 }
 
 /* soaking, drying, catching fire */
-function bodyWeather(dt, depth, wLev) {
-  const i = cellOf(P.x, P.z), up = P.y - cH[i]; let q = 0;
+// Water adds weight to an unfolded letter. A replay needs exactly
+// the same absorption, shelter and drying even with pickups disabled.
+function wetCoat(dt,depth,i) {
+  const up = P.y - cH[i]; let q = 0;
   if (depth > .9) P.wet = 1; else if (SKY.rain > .02 && !under(P.x, P.y + 1, P.z)) P.wet = Math.min(1, P.wet + SKY.rain * dt * .075);
   if (cFire[i] > .15 && up < 2.4) q += cFire[i] * (up < 1.1 ? 1.15 : 1.15 * (1 - (up - 1.1) / 1.3)) * (P.state === 'glide' ? .5 : 1);
   let warm = cHot[i] * .5; for (const f of FIRES) { if (f.me || f.hand || f.o === P.carry && f.o) continue; const d = Math.hypot(f.x - P.x, f.y - P.y - .7, f.z - P.z); if (d < f.r + .75) q += f.k * 1.1; if (d < 5) warm = Math.max(warm, f.k * (1 - d / 5)); }
   P.wet = Math.max(0, P.wet - dt * (.016 + .0022 * SKY.u + warm * .22) * (depth > .3 ? 0 : 1)); if (q > 0 && P.wet > 0) { const u = Math.min(P.wet, q * dt * .16); P.wet -= u; q = 0; }
+  return q;
+}
+function bodyWeather(dt, depth, wLev) {
+  const i = cellOf(P.x, P.z);
+  let q=wetCoat(dt,depth,i);
   if(P.tumble>0)q=0;
   if (P.burning > 0) {
     P.burning -= dt; P.scorch += dt; if (q > .3) P.burning = Math.max(P.burning, 1.6); if (P.wet > .4 || depth > .5) { P.burning = 0; sfx('hiss', P.x, P.y, P.z); } if (P.burning <= 0) { P.burning = 0; P.heat = 0; } if (P.scorch > 5) { fold('fire'); STAT.singed++; }

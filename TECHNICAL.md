@@ -8,6 +8,16 @@ A still from the engine holds the place of the live scene during startup. The fi
 * [Surface sizing](src/88_quality.js) compares physical pixels, scale and logical size before changing the drawing buffer. Updating all three together avoids clearing and reallocating an intermediate surface on each resize.
 * [Portraits](src/74_company_portraits.js) use the same rigs as the battles. The renderer lays out four views in a single strip and reads it back once. The packer reverses the row order for each individual print. [The finished strip](src/art/crew.webp) ships inside the CSS. Opening the party uses a crop of the strip without pausing for a graphics readback.
 
+## The Borrowed Second
+
+[One short ring per duel](src/53_noon_study.js) keeps up to 360 ticks immediately before Tuck moves. The exact contact frame is captured separately, before the last heart or the collision shape disappears. A change of act breaks the history at the cinematic cut. The ring and the latest hit belong to the encounter through a weak reference. No replay is written to the save.
+
+The [viewer](src/83_noon_study.js) can replay positions without stepping the world. To try another answer, it borrows the real movement, bow and hazard code with private copies of the courier and the fight. A `finally` block restores the live controls, callbacks, weather and actors before yielding. A step also samples the [weight of the wet letter](src/50_player.js). Terrain shelter changes only when the wind shifts far enough. Each distinct wind field in the recording is kept once. Loose objects and world fires stay in the paused island.
+
+Each painted interval is tested one tick at a time. The candidate changes a single Slip press and keeps the other recorded inputs. The scan looks further back for moving fronts because rushing into a wave changes its arrival time. A successful counter also has to intercept the correct tooth or shadow. The [direction marker](src/74_noon_study.js) follows the first 40 ticks of the resulting motion. Take over replaces all the hands from a chosen tick and asks the same collision code for the answer.
+
+Six strokes places a private courier at the dial and uses the lion’s normal casting order, health rules and timing. Its demonstrations are ordinary steering, bow, jump and wing inputs. Training gives Tuck one heart and a full sun. Only a player-controlled solution can earn a mark. The marks last for that visit.
+
 ## The Lion at Noon
 
 The tidal clock lives at (51, 176) on the first island. [The encounter](src/53_noon.js) advances at 120 Hz in the ordinary player step. A curved flight under wind uses the same vertical air, stamina and Upstroke outside and inside the fight. The dial lends Tuck one stroke per landing if the Rookery is still silent. The loan ends on the beach. [Sunstep](src/52_sunstep.js) follows the slope tangent and uses the existing body and ledge solver. Its stronger vault has a 19-tick window.

@@ -107,7 +107,7 @@ function pushTree(mesh,tree){
 function placeTrees(lens=camera,clear=null){
  const fox=trip.wild;
  if(clear)canopyFox.value.set(clear.x,clear.y,clear.z,clear.w);
- else if(trip.noon&&(mode==='play'||mode==='photo'||mode==='pause')){
+ else if(trip.noon&&(mode==='play'||mode==='photo'||mode==='pause'||mode==='noonEcho')){
     const b=noonPose(trip.noon);
     canopyFox.value.set(b.x,b.y,b.z,2.716);
  }

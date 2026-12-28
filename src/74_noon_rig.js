@@ -108,7 +108,7 @@ function drawNoon(){
  lateMail(n);coastPost(n);littleLion(n);
  if(n||hourBow)orielBow(n);
  if(noonLion)noonLion.mesh.visible=false;
- if(!n||!['play','photo','pause'].includes(mode)){if(noonInk)noonFx(null);return;}
+ if(!n||!['play','photo','pause','noonEcho'].includes(mode)){if(noonInk)noonFx(null);return;}
  const b=noonPose(n);
  orielPlay(noonLion??=orielRig(),n,b);
  reverseHour(noonLion,n,b);

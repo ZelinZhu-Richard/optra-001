@@ -13,8 +13,9 @@ function clearHours(){
  for(const b of $('hourTouch').children)b.classList.remove('held');
 }
 function hourAction(which,source){
- if(mode!=='play'||!trip.noon)return false;
- if(!noonActive(trip.noon)){
+ const practicing=hourHolding();
+ if(!practicing&&(mode!=='play'||!trip.noon))return false;
+ if(!practicing&&!noonActive(trip.noon)){
     if(noonEnded(trip.noon))noonResult();
     else skipNoon();
     return false;
@@ -29,6 +30,7 @@ function hourAction(which,source){
 const hourKeys={KeyJ:'bow',KeyK:'step',KeyR:'volley',Space:'jump',KeyE:'wing',KeyQ:'fold',KeyC:'fold'};
 function noonKey(e){
  const k=e.code;
+ if(mode==='noonEcho')return hourStudyKey(e);
  if(mode==='noon'){
     if(k==='Escape'||k==='KeyM'||k==='KeyP'){
        e.preventDefault();if(!e.repeat)noonBack();
@@ -65,14 +67,15 @@ function noonPad({tap,lift}){
     }
  }
 }
-function noonRead(pad){
+function noonRead(pad,actor=P){
  const f=(a,b)=>+(down.has(a)||down.has(b));
  IN.x=clamp(f('r','cr')-f('l','cl')+stick.mx+pad.x,-1,1);
  IN.y=clamp(f('f','cu')-f('b','cd')+stick.my+pad.y,-1,1);
- IN.sprint=pad.run||down.has('run')||stick.far&&P.state!=='glide';
+ IN.sprint=pad.run||down.has('run')||stick.far&&actor.state!=='glide';
  IN.lookAtSail=false;
 }
 function noonPressMouse(e){
+ if(mode==='noonEcho')return hourStudyMouse(e);
  if(mode!=='play'||!trip.noon||touchUI)return false;
  if(e.button===0||e.button===2)hourAction(e.button===0?'bow':'step','mouse');
  e.preventDefault();
@@ -85,7 +88,7 @@ function noonWire(){
       node.classList.remove('held');
    };
    node.addEventListener('pointerdown',e=>{
-      if(mode!=='play'||!trip.noon)return;
+      if(!hourHolding()&&(mode!=='play'||!trip.noon))return;
       e.preventDefault();
       try{node.setPointerCapture(e.pointerId);}catch{}
       node.classList.add('held');hourAction(node.dataset.hour,e.pointerId);

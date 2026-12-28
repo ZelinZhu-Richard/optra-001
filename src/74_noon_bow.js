@@ -22,7 +22,7 @@ function hourArm(d,p,pole){
 }
 function orielBow(n){
  if(hourBow)hourBow.mesh.visible=false;
- if(!n||!TK.root.visible||!['play','photo','pause'].includes(mode)||['swim','climb'].includes(P.state))return;
+ if(!n||!TK.root.visible||!['play','photo','pause','noonEcho'].includes(mode)||['swim','climb'].includes(P.state))return;
  if(!hourBow){
     hourBow=crewTailor('Bow of Hours',hourBowCut,0x72f8ff);
     scene.add(hourBow.mesh);

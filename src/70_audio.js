@@ -22,6 +22,7 @@ function noise(dur, vol, type, f0, f1, q = 1, at = 0) { const t = AC.currentTime
 function tone(f0, f1, dur, vol, type = 'sine', at = 0, wet = 0) { const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0004, t + dur); o.connect(g); g.connect(OUT); if (wet) g.connect(WET); o.start(t); o.stop(t + dur + .05); }
 const tine = (f, vol, at = 0, len = 1.5) => { tone(f, f, len, vol, 'sine', at, 1); tone(f * 2.005, f * 2.005, len * .5, vol * .22, 'sine', at, 1); tone(f * 6.27, f * 6.27, .09, vol * .26, 'sine', at); };
 function sfx(n, x, y, z, k = 1) {
+  if(hourDetached)return;
   if(mode==='postcard'&&cardDesk.seeking)return;
   if (!AC || muted || AC.state !== 'running') return; let v = k; if (x !== undefined) { const d = Math.hypot(x - P.x, y - P.y, z - P.z); v *= 1 / (1 + d * d / 90); if (v < .015) return; } const r = .92 + Math.random() * .16;
   switch (n) {

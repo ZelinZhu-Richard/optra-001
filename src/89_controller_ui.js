@@ -26,6 +26,7 @@ function padMode(on){
  if(mode==='company')crewControlStyle();
  if(mode==='ticket')ticketUI(ticketDesk);
  if(mode==='noon')hourBindings();
+ if(mode==='noonEcho')hourStudyLabels();
  if(mode==='play')callKey='';
 }
 function stopController(pauseGame){
@@ -34,6 +35,7 @@ function stopController(pauseGame){
  padMode(false);controller.probe=0;
  if(!pauseGame)return;
  if(mode==='play')pause('settings');
+ else if(mode==='noonEcho')hourStudyBlur();
  else if(mode==='company')crewBackground();
  else if(mode==='ticket')ticketHold();
  else if(mode==='minute')holdMinute();
@@ -169,6 +171,7 @@ function menuPad(root,f,dt,first){
 const FENCE_PAD=[['cut',PAD.x|PAD.rb],['heavy',PAD.y|PAD.rt],['gale',PAD.lb|PAD.lt],['roll',PAD.a],['mend',PAD.b]];
 function useController(f,dt,first=false){
  const {tap,held,lift}=f,close=tap&(PAD.menu|PAD.b),ok=tap&PAD.a;
+ if(mode==='noonEcho'){hourStudyPad(f,dt);return;}
  if(mode==='tin'){tinPad(f);return;}
  const panel=controllerMenu();
  if(panel){menuPad(panel,f,dt,first);return;}

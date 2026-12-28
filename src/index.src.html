@@ -899,6 +899,41 @@
     </div>
   </div>
 </section>
+<section hidden id="hourStudy" role="region" aria-labelledby="echoTitle">
+ <div id="echoHeader">
+   <div class="echoHead">
+     <svg viewBox="-30 -30 60 60" aria-hidden="true">
+       <circle r="26" fill="none" stroke="currentColor" stroke-width="1.5"/>
+       <circle r="22" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="1.4 4.36"/>
+       <g id="echoMarks"></g>
+       <path fill="currentColor" id="echoNeedle" d="M0 -21 3 0 0 5 -3 0Z"/>
+       <circle r="3" fill="#fff0c9"/>
+     </svg>
+     <div><span id="echoStep">The borrowed second</span><h2 id="echoTitle"></h2></div>
+   </div>
+   <div id="echoCamera"><button id="echoShow" hidden title="Watch an example (E)">Example</button><button id="echoNext" hidden title="Next stroke (N) · Pick any stroke with 1 to 6">Next</button><button id="echoWide" aria-pressed="false" title="Overhead view (C). Drag on the scene to orbit.">Overhead</button><button id="echoExit">Back</button></div>
+ </div>
+ <div id="echoSplash" hidden></div>
+ <div id="echoTable">
+   <div id="echoCue" aria-live="polite"><strong id="echoHeadline"></strong><span id="echoHint"></span></div>
+   <div id="echoLine">
+     <span id="echoBefore"></span>
+     <div id="echoTime">
+       <div id="echoRule"></div><div id="echoWill"></div>
+       <i id="echoPin"></i>
+       <input type="range" min="0" value="0" step="1" id="echoSeek" aria-label="Moment before the blow">
+     </div>
+     <span id="echoEnd">Hit</span>
+   </div>
+   <div id="echoFoot">
+     <button id="echoWatch">Play</button>
+     <button id="echoRate" aria-label="Playback speed">½×</button>
+     <button id="echoFind">Find return</button>
+     <button id="echoTry">Slip</button>
+     <button id="echoDrive">Take over</button>
+   </div>
+ </div>
+</section>
 <section hidden id="noonSheet" role="dialog" aria-labelledby="hourTitle"><div id="hourPage"></div></section>
 <section hidden id="duelPanel" role="dialog" aria-label="The storm letters">
   <div class="sheet" id="duelSheet"></div>

@@ -100,7 +100,7 @@ function moveScarf(dt){
  if(made)scarf.m.material.emissiveIntensity=P.rainGrip?2.45:1;
  // The older recordings are free to seek in either direction. Keep
  // their original winding function and its two checkpoint variables.
- const live=['play','photo','dispatch','pause'].includes(mode)&&!inMinuteFight()&&!hillClassic;
+ const live=['play','photo','dispatch','pause','noonEcho'].includes(mode)&&!inMinuteFight()&&!hillClassic;
  if(live){
     scarf.m.geometry=travelCloth;
     const torso=TK.j.torso;

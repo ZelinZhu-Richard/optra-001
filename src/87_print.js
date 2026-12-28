@@ -119,6 +119,12 @@ async function receiveCard(file){
 }
 function followCardLink(){
  const hash=location.hash;
+ const lesson=/^#reprise(?:-([1-6]))?$/.exec(hash);
+ if(lesson&&mode==='title'&&!document.querySelector('dialog[open]')){
+    borrowNoon();hourStudyOpen(lesson[1]?Number(lesson[1])-1:0);
+    if(lesson[1]&&!CALM)hourStudyTake(false,true);
+    return;
+ }
  if(hash==='#noon'&&mode==='title'&&!document.querySelector('dialog[open]')){borrowNoon();return;}
  if((hash==='#wings'||hash==='#wingrun')&&mode==='title'&&!document.querySelector('dialog[open]')){
     startWingbeat(true);

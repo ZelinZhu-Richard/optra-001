@@ -128,8 +128,8 @@ function buildPlumes() {
   }
   for (const o of [...PLANTS, ...THINGS, LAMPWICK]) if (o.hot > .08 && !(o.held)) addPlume(o.x, o.y - .5, o.z, o.hot * (o.pl || .8), (o.kind === 'lamp' ? 40 : o.kind === 'tree' ? 26 : 13 + 3 * o.r), .06, o.kind === 'tree' ? 3.2 : 1.8);
 }
-function airAt(x, y, z, o,sky=SKY) {
-  const g = groundAt(x, z), lee = bil(LEE, x, z), ex = .22 + .78 * ss(-1, 7, y - lee), U = sky.u, low = .5 + .5 * sat((y - Math.max(0, g)) / 9), hi = 1 + .18 * sat(y / 110);
+function airAt(x, y, z, o,sky=SKY,shadow=LEE) {
+  const g = groundAt(x, z), lee = bil(shadow, x, z), ex = .22 + .78 * ss(-1, 7, y - lee), U = sky.u, low = .5 + .5 * sat((y - Math.max(0, g)) / 9), hi = 1 + .18 * sat(y / 110);
   o.x = sky.dx * U * ex * low * hi; o.z = sky.dz * U * ex * low * hi; o.expo = ex;
   const slope = clamp(bil(GRX, x, z) * sky.dx + bil(GRZ, x, z) * sky.dz, -.6, 1.05), over = y - bil(SMOOTH, x, z);
   o.lift = U * slope * (slope > 0 ? .45 * ex : .3) * Math.exp(-Math.max(0, over) / 25); o.hot = 0;

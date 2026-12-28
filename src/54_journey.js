@@ -1,5 +1,5 @@
 /* These state changes run in the simulation, independent of any display or sound. */
-const trip={kind:'adventure',silk:false,swallow:false,firstPost:false,focus:'lamp',pin:null,trial:-1,thermal:0,gate:0,result:null,armed:false,returning:false};
+let trip={kind:'adventure',silk:false,swallow:false,firstPost:false,focus:'lamp',pin:null,trial:-1,thermal:0,gate:0,result:null,armed:false,returning:false};
 const currents=[
  {site:GRATE,heat:0,high:61,width:7.1,strength:15},
  {site:UPDRAFT,unlock:'spindle',high:65,width:7.6,strength:14},

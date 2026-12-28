@@ -7,7 +7,7 @@ const orielDays=[
  [0x6365ae,0x343572,0x141237,0x4354a8,0xf3d9ff,0xcceeef,0xa17bfa,2.88,1.74,.914]
 ];
 function noonLight(n){
- if(!n||!['play','photo','pause'].includes(mode))return;
+ if(!n||!['play','photo','pause','noonEcho'].includes(mode))return;
  const restored=n.scene==='won'?ss(.21,4.869,n.age):0;
  const u=n.scene==='turn'?ss(.19,2.623,n.age):restored;
  const fade=n.scene==='entry'?ss(0,2.03,n.age):n.scene==='won'?ss(8.699,6.412,n.age):1;

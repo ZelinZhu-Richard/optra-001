@@ -11,6 +11,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | I want to… | Start here |
 | --- | --- |
 | Find the original flying game | [Beat the wings](#beat-the-wings) · Solo Tuck, the heron and Upstroke |
+| Fly over an eclipse | [The Borrowed Second](#the-borrowed-second) · Study the last hit or practise all six attacks |
 | Challenge the lion | [The Lion at Noon](#the-lion-at-noon) · Win Sunstep on Flyleaf Beach and pass a friend your duel time |
 | Race a flight | [Wing to Wing](#wing-to-wing) · Free three swifts, land on the heron and send a playable postcard |
 | Play the final strike | [Second Sky](#second-sky) · Enter a recorded duel on the moving crane |
@@ -65,6 +66,30 @@ Start **Adventure** for Tuck’s original route across Mount Quire. Continue res
 * **Keep the letter.** Open **M → Map → Pale Finch** on steady ground, even at Flyleaf Beach. Find three seals in [The Unsent](#the-unsent) and catch the three flocks in [The Reply](#the-reply). The letter and the little swift belong to this journey.
 * **Fly the letter itself.** Light the summit lamp and sail to the Rookery. Free the seven kites to learn Upstroke. In a glide press **E**, **Y** on the pad or **Beat** on touch. Land before spending the next stroke.
 * **Practise the timing.** Choose **More → Postcards → A brush of wings**. Rewind, take the controls and beat at the edge of the flock.
+
+## The Borrowed Second
+
+**Take a hit, then try one change.** In [The Lion at Noon](#the-lion-at-noon), pause after Oriel hits you and choose **Study hit**. You can also use it after a defeat. Watch up to three seconds at half speed. Drag to orbit. On a controller use the right stick.
+
+* Pick **Find return** to land on a gold moment. The arrow follows the path of a slip from there. Press **K**, right-click, **B** on a pad or **Slip** on touch. The rest of your recorded movement continues around that one input. Blue saves a heart. Gold also sends the strike back.
+* Pick **Take over** to move, shoot, jump and fly in real time. Start from a point you selected or let the clock give you up to 1.8 seconds of warning. **Back** returns to the same pause or defeat screen. Nothing you do here changes the duel. The last hit is kept in memory until you retry, leave or reload.
+* For a fresh lesson, pick **More → The Lion at Noon → Six strokes**. Choose a difficulty at the dial. Watch **Example** on each strike and then take the controls. Earn six blue or gold marks in one visit. Only your own attempts can earn a mark.
+
+**Try the eclipse.** Open `#reprise-6` for the wing example. When you take over, jump, unfold the letter in the air and beat once to climb over the shrinking shadow. Use **Space, Space, E**, **A, A, Y** or **Jump, Jump, Beat**. The duel lends you Upstroke even if you have yet to sail to the Rookery.
+
+| When watching | Keyboard | Controller |
+| --- | --- | --- |
+| Play or pause | Space | A |
+| Move through the recording | ← →, Shift for 12 ticks | D-pad left or right, or left stick |
+| Find a response | F | Y |
+| Overhead view | C | RB |
+| Change speed | V | LB |
+| Take over | T | X |
+| Example in Six strokes | E | LT |
+| Change stroke | 1–6, ↑ ↓ or N | D-pad up or down |
+| Return | Esc | Menu |
+
+Use `#reprise` to start on the lion’s paw. Add a number from `-1` to `-6` for a specific example. If you prefer reduced motion, choose **Example** when ready.
 
 ## The Lion at Noon
 

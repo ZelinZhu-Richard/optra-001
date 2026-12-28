@@ -138,6 +138,7 @@ function noonPaper(page){
  const main=info?'Ring the sundial':end?'Try again':'Resume';
  const out=practice?'Back to title':info&&hourDesk.book?'Back to duels':info||end?'Back to the beach':'Leave duel';
  const borrow=practice&&hourDesk.rival;
+ const lesson=!info&&!won&&hourLast(n);
  const lore=borrow?'A challenge from the sundial. Break all three seals faster than the blue mark. Only time in combat counts.':'A child asked the noon bell to wait for her father’s ship. Oriel has held the sun still ever since. Break the three seals in his mane.';
  const controls=`<div class="hourLevels" id="hourLevel" role="group" aria-label="Difficulty">${noonRules.map((r,i)=>`<button data-hour-level="${i}">${r.name}</button>`).join('')}</div>
     <div id="hourTip"></div>`;
@@ -150,6 +151,8 @@ function noonPaper(page){
        <button id="hourSound"></button><button id="hourMotion"></button>
        ${end&&won&&hourFinish(n)?'<button id="hourPrint">Save challenge</button>':''}
        ${end||info?'<button id="hourStamps" aria-expanded="false" aria-controls="hourAlbum">Stamps</button>':''}
+       ${info?'<button id="hourSchool" title="Try each of Oriel’s six attacks">Six strokes</button>':''}
+       ${lesson?'<button id="hourStudyOpen">Study hit</button>':''}
        ${paused?'<button id="hourPhoto">Photo</button>':''}
        ${paused&&!practice?'<button id="hourSave">Save &amp; quit</button>':''}
     </div>
@@ -165,6 +168,8 @@ function noonPaper(page){
  hourButtons();hourBindings();
  $('hourMain').onclick=beginHour;
  $('hourClose').onclick=info?noonBack:noonLeave;
+ if(lesson)$('hourStudyOpen').onclick=()=>hourStudyOpen();
+ if(info)$('hourSchool').onclick=()=>hourStudyOpen(0);
  if($('hourPrint'))$('hourPrint').onclick=e=>saveNoonLetter(e.currentTarget,hourFinish(n));
  if($('hourStamps'))$('hourStamps').onclick=hourAlbum;
  if(borrow&&info)setText('hourMain','Start challenge');
