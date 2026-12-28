@@ -64,3 +64,66 @@ for(const day of daily){
  }
  console.log(day,n,'identical ticks',Array.from(states).join(','),trace.digest('hex'));
 }
+
+// Hand the new engine data actually written by the reference revision.
+// The existing tests also cover corruption, truncation and recovery.
+const source=before('2026-12-28'),target=boot('2026-12-28');
+const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
+function press(bytes,kind){
+ const movie=Buffer.concat([source.movieLabel(bytes),source.isoBox('moov')]);
+ const photo=source.stampPng(pixel,bytes);
+ const viaFilm=target.readMovieNegative(movie,target.readPressTape);
+ const viaPhoto=target.readPaperPng(photo,target.cardTapeLimit,target.readPressTape);
+ assert(viaFilm?.[kind]&&viaPhoto?.[kind],kind);
+ assert.deepStrictEqual(viaFilm,viaPhoto);
+ return viaFilm[kind];
+}
+function checkTick(label){
+ for(const field of ['clock','P','SKY','STAT']){
+    assert.deepStrictEqual(comparable(source[field]),comparable(target[field]),label+' '+field);
+ }
+}
+const original=source.firstTicket(3900),ticket=press(source.ticketPack(original),'ticket');
+assert.deepStrictEqual(original,ticket);
+const older=source.ticketStart(original),newer=target.ticketStart(ticket);
+while(older.tick<older.end){
+ assert(source.ticketTick(older)&&target.ticketTick(newer));
+ checkTick('Ticket '+older.tick);
+ for(const k of ['rider','duty'])assert.deepStrictEqual(comparable(source.caravan[k]),comparable(target.caravan[k]));
+}
+assert.deepStrictEqual(older.events,newer.events);
+assert.deepStrictEqual(source.ticketPack(source.ticketRecord(older)),target.ticketPack(target.ticketRecord(newer)));
+console.log('Ticket',older.tick,'identical ticks');
+let flown=0;
+for(const [i,act] of source.postcardActs.entries()){
+ const film=source.makePostcard(i),bytes=source.packCard(i,film.words,1104);
+ const card=press(bytes,'card');
+ assert.equal(card.index,i);
+ assert.deepStrictEqual(card.words,film.words);
+ const replay=target.makePostcard(i,card.words);
+ while(film.tick<act.length){
+    film.advance();replay.advance();flown++;
+    checkTick('Postcard '+act.id+' '+film.tick);
+    assert.deepStrictEqual(film.score,replay.score);
+    if(film.tick%120===0)for(const k of fields)assert(raw(source[k]).equals(raw(target[k])),act.id+' '+k);
+ }
+ assert.deepStrictEqual(bytes,target.packCard(i,replay.words,1104));
+}
+console.log(source.postcardActs.length,'postcards',flown,'identical ticks');
+const {book,edit}=source.unrollFilm(source.firstMatinee);
+const negative=source.packFilm(book,edit,2840),copy=press(negative,'film');
+assert.deepStrictEqual(copy,{book,edit,shutter:2840});
+assert.deepStrictEqual(target.packFilm(copy.book,copy.edit,copy.shutter),negative);
+for(let t=0;t<=book.end;t+=17)assert.deepStrictEqual(source.seekChase(book,t),target.seekChase(copy.book,t));
+assert.deepStrictEqual(source.seekChase(book,book.end),target.seekChase(copy.book,book.end));
+console.log('Movie',book.end,'ticks, identical seeks every 17 ticks and at the end');
+fs.copyFileSync(path.join(root,'test/noon-route.mjs'),path.join(dir,'test/noon-route.mjs'));
+const {lionRoute:oldRoute}=await import(pathToFileURL(path.join(dir,'test/noon-route.mjs')));
+const {lionRoute}=await import('../noon-route.mjs');
+const fight=fn=>fn('2026-12-28',1,497,5);
+const prior=fight(oldRoute),current=fight(lionRoute);
+assert.deepStrictEqual(current.trail,prior.trail);
+const duel=source.hourFinish(prior.n),packet=source.noonPrintPack(duel);
+assert.deepStrictEqual(press(packet,'noon'),duel);
+assert.deepStrictEqual(target.noonPrintPack(target.hourFinish(current.n)),packet);
+console.log('Duel',duel.ticks,'ticks, matching route and photo payload');

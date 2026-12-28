@@ -27,6 +27,7 @@ export function instrument(html,tests,root,ref){
  const capture=tests.some(t=>['shots','hash'].includes(t));
  put(stamp,`__bench.api={
     canvas,Q,HOLD,frame,tickFrame,draw,coverCamera,moveCamera,
+    release(){HOLD.on=true;if(AC&&AC.state!=='closed')AC.close().catch(()=>{});},
     get clock(){return clock}, get mode(){return mode},get part(){return companyDesk?.part},
     get renderer(){return renderer},get cost(){return dawnCost},
     get scene(){return scene},get grass(){return grassChunks},get body(){return [P.x,P.y,P.z,P.yaw]},

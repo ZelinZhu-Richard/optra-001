@@ -105,7 +105,7 @@ function setup(w,o,control){
  watch('paint',e=>{if(e.name==='first-contentful-paint')o.fcp=e.startTime;});
  watch('element',e=>{
     if(e.identifier==='deckle-cover'&&e.renderTime>0){
-       o.element=e.renderTime;paints.push(['background',e.renderTime]);
+       o.element??=e.renderTime;paints.push(['background',e.renderTime]);
     }
  });
  watch('largest-contentful-paint',e=>{
@@ -219,7 +219,8 @@ async function observePlay(w,l,o){
 }
 async function execute(spec,ix,plan,info,extra={}){
  const {kind}=spec;
- const o={...spec,case:ix,...extra};
+ const o={...spec,case:ix,...extra,recordedAt:new Date().toISOString(),
+    heap:performance.memory?.usedJSHeapSize};
  const frame=document.createElement('iframe');
  const resize=dimensions(frame,o.width||688,o.height||600);
  window.addEventListener('resize',resize);
@@ -261,7 +262,9 @@ async function execute(spec,ix,plan,info,extra={}){
     clearTimeout(timer);
     document.removeEventListener('visibilitychange',inactive);
     l?.close();l?.cleanup();
-    l?.api?.renderer?.getContext()?.getExtension('WEBGL_lose_context')?.loseContext();
+    const renderer=l?.api?.renderer;
+    const context=renderer?.getContext()?.getExtension('WEBGL_lose_context');
+    l?.api?.release?.();renderer?.dispose();context?.loseContext();
     window.removeEventListener('resize',resize);
     frame.remove();delete window.attach;
  }
@@ -292,6 +295,12 @@ async function run(plan,info){
        await sleep(250);
     }
     p.value=(i+1)/total;
+    // Dispose the parent realm too. Large embedded pages and event
+    // listeners from an earlier frame must not accumulate across trials.
+    if(cursor>plan.completed&&i+1<total){
+       location.reload();
+       return true;
+    }
  }
  label.textContent='Completed '+plan.name;
  await post(out,{status:'complete'});
