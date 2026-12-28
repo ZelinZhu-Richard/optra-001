@@ -392,6 +392,7 @@ function solarPasses(){
     const book=journal.road,flag=1<<b.target;
     const first=!(book.mask&flag),prior=book.mask===solarAll;
     book.mask|=flag;
+    if(solarPractice()&&b.target<6)pressStop(sunRoses[b.target],b);
     r.flight|=flag;r.link=solarPop(r.flight);
     // Only a continuous circuit from the harbour to the last petal
     // counts for time. A flower still comes home in any order.

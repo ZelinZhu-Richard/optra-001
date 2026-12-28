@@ -219,6 +219,7 @@ function chartLegend(){
           '<span>'+action+'</span><b>'+spotMeters(to.q)+' →</b></button>';
     }
  }
+ if(solarPractice())rows+=returnRows(icon);
  rows+=solarLegend(icon,pinRow);
  if(pin)rows+=pinRow('mark',icon('×','#ad2719'),'Your pin',spotMeters(pin));
  if(places&&facingBook())rows+=facingRow(icon);
@@ -255,7 +256,7 @@ function chartLegend(){
  }
  setText('where',heading);setText('mission',mission);
  $('legend').innerHTML=rows;
- setText('saveStatus',solarPractice()?'Practice flight. Your adventure stays saved.':!adv?'Leaving the race returns you to your adventure.':lastSaved?'Saved in this browser.':'Progress is in memory. Keep this tab open.');
+ setText('saveStatus',solarPractice()?roadBookmarks()?'Practice stamps last until you leave. Only a full flight earns a time.':'Practice flight. Your adventure stays saved.':!adv?'Leaving the race returns you to your adventure.':lastSaved?'Saved in this browser.':'Progress is in memory. Keep this tab open.');
 }
 function redrawChart(){chart();chartLegend();}
 function selectLayer(k){

@@ -163,6 +163,7 @@ function highMailStep(){
     u.here=w.i;u.age=0;u.notice=285;
     u.reading=-1;
     if(w.id===trip.focus||solarPractice()&&!trip.focus?.startsWith('high-post-'))highAssign(w,log);
+    if(solarPractice())pressStop(w);
     onHigh('step',w);
  }
  if(!highOnDeck(w,u)){u.reading=-1;return;}

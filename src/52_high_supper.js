@@ -120,6 +120,7 @@ function supperVisit(h){
  h.game=null;h.reading=-1;h.notice=0;
  const log=supperBook();log.visited=true;
  trip.focus=supper.id;
+ if(solarPractice())pressStop(supper);
  onHigh('step',supper);
 }
 function supperStep(h){

@@ -84,6 +84,9 @@ function solarRequest(r,book,b,keys){
  if(a?.blocked&&a.age<1.8)return [bow,'A shorter current  ·  Aim higher'];
  if(P.state==='ground'||P.state==='air'){
     if(a&&!a.used&&a.age<solarLast-.5)return [jump,P.state==='air'?'Again to glide':'Press twice to glide'];
+    if(solarPractice()&&!highFeet()&&horiz(P,noonDial)>12&&roadPage()){
+       return [touchUI?'Map':padUI?'View':'M','Rejoin at a stamp'];
+    }
     return [bow,book?.arrows?'Draw a new current':'Hold to draw the bow'];
  }
  if(r?.petal&&b){

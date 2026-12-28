@@ -6761,3 +6761,9 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  .inNacre #hud #moraTitle{bottom:27vh}
  .inNacre #sunHud #chimeGate{width:61vw}
 }
+
+#legend [data-return-stamp]{min-height:43px;padding:.48em .76em;border:1px solid #bc7839;background:#fce6bd;color:#683222;margin:0 0 5px}
+#legend [data-return-stamp]:first-child{background:#135069;border-color:#144862;color:#fff8e3}
+#legend [data-return-stamp]:first-child b{color:#ffdc98}
+#legend [data-return-stamp]:is(:hover,:focus-visible){background:#0a675f;color:#fff4ce}
+#legend [data-return-stamp]:is(:hover,:focus-visible) b{color:#ffdf96}

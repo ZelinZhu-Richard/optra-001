@@ -141,7 +141,7 @@ function pause(name='atlas'){
  if(isHeronZone())setText('pauseTitle',airborneShoal?'Over Mount Quire':'The Unsent');
  if(solarPractice()){
     setText('pauseTitle','The Sun Road  ·  Free flight');
-    setText('home','Leave flight');setText('restart','Fly again');
+    setText('home','Leave flight');setText('restart',roadBookmarks()?'Restart practice':'Fly again');
  }
  const free=trip.kind==='wingbeat';
  if(free){
