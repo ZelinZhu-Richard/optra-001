@@ -301,10 +301,19 @@ U.uReef=(()=>{
  const size=1024,d=new Uint8Array(size*size);
  for(const q of ISLES){
    const width=Math.ceil(q.extent)+1;
-   for(let z=q.z-width;z<=q.z+width;z++)for(let x=q.x-width;x<=q.x+width;x++){
-     if(x<-512||x>=512||z<-512||z>=512)continue;
-     const v=reefBed(x+.5,z+.5);
-     if(v> -13.5)d[(z+512)*size+x+512]=Math.round(255*sat((v+13.5)/17));
+   const x0=Math.max(-512,q.x-width),x1=Math.min(511,q.x+width);
+   const z0=Math.max(-512,q.z-width),z1=Math.min(511,q.z+width);
+   // Visit the same texel centres in groups that share a sounding bin.
+   for(let j=Math.floor(z0/SEA_CELL);j<=Math.floor(z1/SEA_CELL);j++){
+     for(let i=Math.floor(x0/SEA_CELL);i<=Math.floor(x1/SEA_CELL);i++){
+       const bin=reefCells.get(reefKey(i,j));
+       if(!bin?.floor.length)continue;
+       const right=Math.min(x1,(i+1)*SEA_CELL-1),bottom=Math.min(z1,(j+1)*SEA_CELL-1);
+       for(let z=Math.max(z0,j*SEA_CELL);z<=bottom;z++)for(let x=Math.max(x0,i*SEA_CELL);x<=right;x++){
+         const v=reefBed(x+.5,z+.5,bin);
+         if(v> -13.5)d[(z+512)*size+x+512]=Math.round(255*sat((v+13.5)/17));
+       }
+     }
    }
  }
  const tex=new THREE.DataTexture(d,size,size,THREE.RedFormat);

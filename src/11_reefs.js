@@ -30,8 +30,7 @@ function gatherReef(x,y,z,r){
    }
  }
 }
-function reefFace(x,z){
- const bin=reefCells.get(reefKey(Math.floor(x/SEA_CELL),Math.floor(z/SEA_CELL)));
+function reefFace(x,z,bin=reefCells.get(reefKey(Math.floor(x/SEA_CELL),Math.floor(z/SEA_CELL)))){
  if(!bin)return -1;
  for(const s of bin.floor){
    const k=s*9,ax=SX[k],az=SX[k+2],bx=SX[k+3],bz=SX[k+5],cx=SX[k+6],cz=SX[k+8];
@@ -41,8 +40,8 @@ function reefFace(x,z){
  }
  return -1;
 }
-function reefBed(x,z){
- const s=reefFace(x,z);
+function reefBed(x,z,bin){
+ const s=reefFace(x,z,bin);
  if(s<0)return -13.5;
  const k=s*9;
  return SX[k+1]-(SNX[s]*(x-SX[k])+SNZ[s]*(z-SX[k+2]))/SNY[s];
