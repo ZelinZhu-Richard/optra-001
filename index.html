@@ -12999,6 +12999,7 @@ const cellX = i => (i % N + .5) * CELL - HALF, cellZ = i => ((i / N | 0) + .5) *
     const z = cellZ(j * N);
     return SHELTER.filter(s => Math.abs(z - s.z) <= s.r);
   });
+  const neighbours = [[CELL, 0], [-CELL, 0], [0, CELL], [0, -CELL]];
   for (let i = 0; i < NC; i++) {
     const x = cellX(i), z = cellZ(i), t = i * 2, h = cH[i] = groundAt(x, z), ny = cNY[i] = Math.min(T_NY[t], T_NY[t + 1]), w = waterAt(x, z), r = Math.hypot(x - MX, z - MZ), a = (Math.atan2(z - MZ, x - MX) / DEG + 360) % 360;
     let m = M_TURF, base = 0;
@@ -13015,7 +13016,13 @@ const cellX = i => (i % N + .5) * CELL - HALF, cellZ = i => ((i / N | 0) + .5) *
       if (Math.hypot(x - 0, z - 42) < 5) m = M_CARD;
     }
     if (Math.hypot(x - POST.x, z - POST.z) < 1) m = M_SCRAP; else if (Math.hypot(x - POST.x, z - POST.z - 2.5) < 8.6) m = M_CARD;
-    for (const [q, s] of [[CELL, 0], [-CELL, 0], [0, CELL], [0, -CELL]]) if (h > .8 && waterAt(x + q, z + s) > groundAt(x + q, z + s) + .1 && waterAt(x + q, z + s) > h - 3) base = Math.max(base, .5);
+    if (h > .8) for (const [q, s] of neighbours) {
+      const level = waterAt(x + q, z + s);
+      if (level > h - 3 && level > groundAt(x + q, z + s) + .1) {
+        base = Math.max(base, .5);
+        break;
+      }
+    }
     if (x > 88 && x < 109 && Math.abs(z - POOL.z) < 8.5 && h < 60) base = 1;
     // Every doorstep has a cleared apron of fireproof path around it.
     // The radius includes the far corner of a cell at the edge of reach.
