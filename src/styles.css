@@ -6561,3 +6561,27 @@ button.noonStamp small{color:#ffcd77}
 .inQuay #solarHint{bottom:max(4.4vh,26px)}
 .inQuay #solarTime{font-size:.93em}
 .touch.inQuay #solarHint{left:50%;max-width:min(58vw,518px)}
+
+body:not(.inTower) #chimeGate{display:none}
+#chimeGate{height:.7em;position:relative;background:#102345dc;border-radius:1em;width:min(20em,37vw);box-shadow:inset 0 0 .1em #0a223e,0 .12em .38em #0d153f89}
+#chimeGate i,#chimeGate b,#chimeGate span{position:absolute;height:100%;border-radius:1em;display:block}
+#chimeGate i{width:var(--hand);left:0;background:#36cbca}
+#chimeGate.hot i{background:#ee5735}
+#chimeGate b{left:var(--from);right:var(--to);height:127%;top:-13%;background:#fffde6;box-shadow:0 0 .47em #ffe68299}
+#chimeGate span{left:var(--hand);top:50%;transform:translate(-50%,-50%) rotate(45deg);border:.144em solid white;background:#115f74;width:1.25em;height:1.25em;border-radius:.142em}
+#chimeGate.hot span{background:#ac391c}
+#chimeGate.strike{box-shadow:0 0 0 .108em white,0 2px .829em #fff5ba}
+.inTower #hud #vane{display:none}
+.inTower #hud #solarHint{bottom:max(6.4vh,49px);gap:.78em}
+@media(min-width:520px){
+ .inTower #hud #highExit{left:auto;right:max(19.1vw,160px);transform:none}
+}
+@media(max-height:485px){
+ .inTower #hud #solarHint{bottom:max(30px,env(safe-area-inset-bottom));gap:.67em}
+}
+.touch.inTower #hud #pGrab{right:94px;bottom:14px;height:67px;width:67px;background:#156672eb}
+.touch.inTower #hud #pRun{bottom:94px}
+@media(max-width:510px){
+ .touch.inTower #hud #pGrab{bottom:3vh;right:94px}
+ .touch.inTower #hud #solarHint{bottom:26vh;left:50%;max-width:72vw}
+}

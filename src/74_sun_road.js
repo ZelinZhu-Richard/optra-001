@@ -144,6 +144,7 @@ function solarWake(b,preview=false){
  }
 }
 function drawSunRoad(){
+ drawMinuteHand();
  if(sunPrint)sunPrint.root.visible=false;
  if(!knowsRoad()||trip.noon||passage||airborneShoal||islandCompany||
     !['play','photo','pause'].includes(mode))return;

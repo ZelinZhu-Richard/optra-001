@@ -70,6 +70,7 @@ function drawHighLand(a,target){
  const {lines,shine}=a,c=orielInk;
  drawDawn(a,sky,trip.high?.game);
  drawQuay(a,sky,trip.high?.game);
+ drawBelfry(a,trip.high?.game);
  for(const {g,w,kite,bells} of sky.harbours){
     const q=highDock(w),d=distanceTo(q,lines.eye),f=target===w.target;
     const selected=trip.focus===w.id,glint=f?1.64:selected?1.21:1;
@@ -77,7 +78,7 @@ function drawHighLand(a,target){
     kite.rotation.set(.11*Math.sin(k),.357+k*.42,.112*Math.sin(k*.864));
     kite.scale.setScalar(glint*ss(3.47,8.12,d));
     kite.visible=d>3.47&&trip.high?.game?.kind!==w.i;
-    for(let j=0;j<bells.length;j++)bells[j].rotation.z=.238*Math.cos(k+j*.54);
+    for(let j=0;j<bells.length;j++)bells[j].rotation.z=highChimeAngle(w,j,trip.high?.game,k);
     if(kite.visible){
        const fade=ss(3.47,11.36,d);
        shine.dot(q.x,q.y,q.z,glint*9.412,f?c.foam:w.light,.31*fade);
@@ -117,6 +118,8 @@ function highCounterCat(){
 }
 function highFrame(dt){
  const h=trip.high;
+ const tower=mode==='play'&&h?.game?.kind===3;
+ if(tower||CAM.tower)belfryFrame(tower,dt);
  const orchard=mode==='play'&&!CALM&&h?.game?.kind===1;
  if(orchard||CAM.orchard){
     const a=dawnTree(),own=orchard&&Math.abs(angDiff(CAM.yaw,a.yaw))<.57&&CAM.idle>.14;

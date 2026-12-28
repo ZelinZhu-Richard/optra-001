@@ -48,20 +48,22 @@ export function runMail(w,options={}){
  assert.equal(g.shots,6);
  const glass=standInGlass(w,{...options,stride:options.frames||4,save:!options.print});
  assert.equal(glass.g.bright,7);
- return {peaches:g.white,ticks:g.tick};
+ const bells=soundBells(w,{...options,save:!options.print});
+ assert.equal(bells.g.misses,0);
+ return {peaches:g.white,ticks:g.tick,bells:bells.g.bright,reloads:bells.saves};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const n=Number(process.argv[2]||6),w=boot();
- let white=0,fast=Infinity,slow=0;
+ let white=0,fast=Infinity,slow=0,chimes=0,reloads=0;
  for(let i=0;i<n;i++){
     const day=new Date(Date.UTC(2027,0,i+1)).toISOString().slice(0,10);
     try{
        const q=runMail(w,{day,time:i*429.21%3611,draw:[84,9,68,124,49][i%5],frames:[1,2,4,8][i%4],
           print:i%13===0,beat:i%3!==1,lead:[3,19,15,32,21][i%5]});
-       white+=q.peaches;fast=Math.min(fast,q.ticks);slow=Math.max(slow,q.ticks);
+       white+=q.peaches;chimes+=q.bells;reloads+=q.reloads;fast=Math.min(fast,q.ticks);slow=Math.max(slow,q.ticks);
     }catch(e){console.error(day);throw e;}
  }
- console.log({days:n,white,fast:fast/120,slow:slow/120});
+ console.log({days:n,white,chimes,reloads,fast:fast/120,slow:slow/120});
 }
 
 export function standInGlass(w,opts={}){
@@ -98,4 +100,35 @@ export function standInGlass(w,opts={}){
  assert.deepEqual(w.highRead(),w.highFragments[1]);
  use(w);
  return {g,turns};
+}
+
+export function soundBells(w,opts={}){
+ const {trip,IN,P}=w;
+ if(w.highFeet()?.i!==3)toIsland(w,3,opts);
+ advance(w,85);
+ if(!trip.high.game)use(w);
+ let g=trip.high.game;
+ assert.ok(w.inBelfry());
+ const prior=new Set(),saves=new Set(),pace=opts.frames||2;
+ for(let i=0;i<5100&&w.inBelfry();i+=pace){
+    const a=w.belfryWave(g),q=a.q;
+    if(opts.save&&!saves.has(g.next)&&((g.next%3===0&&P.state==='air'&&a.until<19)||
+       (g.next%3===1&&g.wait&&g.wait<=34)||(g.next%3===2&&a.q.high&&g.cut>=6&&!g.wait))){
+       const s=w.unpackJourney(w.packJourney(w.snapshot()));
+       assert.ok(s.flight?.high?.game,'clock not saved '+JSON.stringify([g,P.state,P.y]));
+       assert.ok(w.loadRecord(s));assert.ok(w.inBelfry(),'clock gone '+P.state+' '+g.next+' '+P.y);
+       assert.deepEqual(trip.high.game,g);
+       saves.add(g.next);g=trip.high.game;
+    }
+    if(!g.wait&&!prior.has(g.next)&&a.until<=(q.high?(opts.counter||21):(opts.jump||57))){
+       if(q.high)IN.grab=1;
+       else IN.jump=1;
+       prior.add(g.next);
+    }
+    advance(w,pace);
+ }
+ assert.equal(w.highMark(3),true,'no chime '+JSON.stringify([g,P.state,P.y,P.x,P.z]));
+ assert.deepEqual(w.highRead(),w.highFragments[2]);
+ use(w);
+ return {g,saves:saves.size};
 }

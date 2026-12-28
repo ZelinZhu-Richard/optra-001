@@ -42,7 +42,7 @@ solarTally.innerHTML=sunRoses.map(q=>`<svg viewBox="-15 -15 30 30" aria-hidden="
  <circle r="4.7"/><path class="solarTick" d="M-5 0-1 4 6 -4"/></svg>`).join('');
 function hideSolarHud(){
  show('sunHud',false);solarButton.hidden=true;
- document.body.classList.remove('sunFlying','sunLesson','highTask','inQuay');
+ document.body.classList.remove('sunFlying','sunLesson','highTask','inQuay','inTower');
 }
 const solarKeys=()=>padUI?[solarPractice()||trip.high?.game?.kind===1?'RB':'RT + RB','A','Y']:touchUI?['Bow','Jump','Beat']:['U','Space','E'];
 const solarTime=t=>t?(t/120).toFixed(2)+' s':'';

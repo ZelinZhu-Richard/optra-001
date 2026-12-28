@@ -59,6 +59,7 @@ function highJournal(){
     <div class="row" id="highList">${places}</div>
     ${log?.orchard?`<p>Orchard · ${solarTime(log.orchard)}${log.gold&1?' · Six white shots':' · Six white shots earn a gold seal.'}</p>`:''}
     ${log?.window?`<p>Glass Quay · ${solarTime(log.window)}${log.gold&2?' · Perfect fit':' · Lock three exact fits without hints for a gold seal.'}</p>`:''}
+    ${log?.chime?`<p>Last Belfry · ${solarTime(log.chime)}${log.gold&4?' · The golden hour':' · Clear all nine knocks with six perfect and no misses for gold.'}</p>`:''}
     ${highFragments.map(([title,line],i)=>highMark(i+1,log)?`<p><b>${title}</b> · ${line}</p>`:'').join('')}`;
 }
 function highMission(w){

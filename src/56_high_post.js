@@ -38,6 +38,7 @@ function highCopy(v,p,road){
     if(!log.letter||v.game.kind!==w.i)return {};
     if(w.i===1)h.game=dawnCopy(v.game);
     if(w.i===2)h.game=quayCopy(v.game,p);
+    if(w.i===3)h.game=belfryCopy(v.game,p);
     if(!h.game)return {};
  }else if(solarInt(v.reading,0,highLetters.length+highFragments.length-1)){
     if(v.reading<highLetters.length){
@@ -85,5 +86,26 @@ function quayCopy(v,p){
  if(g.tick<g.plate*147||g.stamp>g.tick||g.bright&~mask||
     g.glued&&(g.help||g.plate<2&&g.glued>147||quayGap(quayPlates[g.plate],a)>1.37))return null;
  g.ready=v.ready===true;
+ return g;
+}
+
+function belfryCopy(v,p){
+ const g=belfryGame();
+ for(const [k,max] of Object.entries({tick:86400*120,next:8,age:1100,grace:10,wait:181,
+    cut:57,bright:9,misses:1e6,chain:9,retries:99,swings:1e6})){
+    if(!solarInt(v[k],0,max))return null;
+    g[k]=v[k];
+ }
+ g.passed=v.passed===true;g.perfect=v.perfect===true;
+ if(g.tick<g.age||g.tick<g.next*52+g.age||g.chain>g.next+g.passed||g.retries>g.misses||
+    g.bright>g.next+g.passed||g.passed&&!g.wait||g.perfect&&!g.passed||
+    g.grace&&(g.wait||!highKnocks[g.next].high)||!!g.wait!==!!v.returning)return null;
+ if(g.wait){
+    const {x,y,z,tick}=v.returning;
+    const max=g.passed?(g.next===8?181:(g.next+1)%3===0?108:52):111;
+    if(!solarInt(tick,0,g.tick)||g.tick-tick+g.wait!==max||!validSpot([x,y,z])||
+       horiz(highBelfry(),{x,z})>14||y!==belfryWave(g,p).start.y)return null;
+    g.returning={x,y,z,tick};
+ }
  return g;
 }

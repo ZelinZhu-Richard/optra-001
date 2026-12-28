@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {boot} from './core.mjs';
 import {tryRoad} from './sun-road-route.mjs';
 import {toIsland} from './high-post-route.mjs';
-import {takeLetter,advance,use,getPeaches,standInGlass} from './high-mail-route.mjs';
+import {takeLetter,advance,use,getPeaches,standInGlass,soundBells} from './high-mail-route.mjs';
 
 const w=boot('2027-07-16'),{P,trip,IN}=w;
 const steps=n=>advance(w,n);
@@ -168,5 +168,78 @@ test('a bogus plate number or impossible join is discarded before any render or 
     assert.equal(w.loadRecord(v),true);steps(10);
     assert.ok(!w.inQuayGlass());
     assert.ok(w.highLog().letter);
+ }
+});
+
+function startTower(){
+ takeLetter(w);
+ toIsland(w,3);
+ steps(114);use(w);
+ assert.ok(w.inBelfry());
+ return trip.high.game;
+}
+test('the nine knocks can be played first, across jumping, swinging and impact saves',()=>{
+ takeLetter(w);
+ const {g,saves}=soundBells(w,{save:true,frames:8});
+ assert.ok(saves>=7);
+ assert.equal(g.next,9);assert.equal(g.bright,9);assert.equal(g.misses,0);
+ assert.equal(w.highLog().marks,4);assert.equal(w.highLog().gold,4);
+ assert.equal(w.highLog().chime,g.tick);
+ assert.equal(w.highNext(),w.highPost);
+ const packet=record();assert.equal(w.loadRecord(packet),true);
+ assert.equal(w.highLog().gold,4);
+});
+test('a knock crosses sooner when the courier walks towards its actual bell',()=>{
+ const g=startTower(),a=w.belfryWave(g);
+ const near=w.belfryWave(g,{x:P.x,z:P.z-1.48,y:P.y});
+ assert.ok(a.until-near.until>24);
+ IN.cam=0;IN.y=1;steps(19);IN.y=0;
+ const q=w.belfryWave(g);
+ assert.ok(q.until<a.until-23);
+ assert.equal(w.highLog().marks,0);
+});
+test('a miss repeats one knock, with an extended approach on the third try',()=>{
+ const g=startTower();
+ const fire=()=>{while(!g.wait)w.step();};
+ fire();
+ assert.equal(g.misses,1);assert.ok(!g.passed);
+ const span=g.age;
+ steps(g.wait);
+ assert.equal(g.next,0);assert.equal(g.age,0);
+ fire();
+ assert.equal(g.misses,2);assert.equal(g.next,0);
+ steps(g.wait);
+ assert.ok(w.belfryWave(g).until>span+35);
+ while(w.belfryWave(g).until>53)w.step();
+ IN.jump=1;steps(56);
+ assert.ok(g.passed);assert.equal(g.retries,0);
+ steps(g.wait+1);assert.equal(g.next,1);
+ fire();
+ assert.equal(g.misses,3);assert.equal(g.next,1);
+ IN.drop=1;steps(1);assert.ok(!w.inBelfry());
+ assert.equal(w.highLog().marks,0);
+});
+test('countering a raised wave late earns the knock without a perfect. A premature swing can miss.',()=>{
+ const g=startTower();
+ for(let i=0;i<2;i++){
+    while(w.belfryWave(g).until>52)w.step();
+    IN.jump=1;steps(60);
+    assert.ok(g.passed);steps(g.wait);
+ }
+ assert.equal(g.next,2);
+ while(w.belfryWave(g).until>79)w.step();
+ IN.grab=1;steps(92);
+ assert.ok(g.wait&&!g.passed);
+ steps(g.wait);
+ while(!g.grace)w.step();
+ steps(5);IN.grab=1;steps(1);
+ assert.equal(g.passed,true);
+ assert.equal(g.perfect,false);
+ assert.equal(w.highLog().marks,0);
+ const s=record();assert.ok(s.flight.high?.game?.returning);
+ for(const corrupt of [{next:9},{grace:11},{cut:61},{bright:8},{returning:{tick:-7}}]){
+    const wrong=structuredClone(s);
+    Object.assign(wrong.flight.high.game,corrupt);
+    assert.ok(!w.recordCopy(wrong).flight.high);
  }
 });

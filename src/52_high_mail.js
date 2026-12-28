@@ -23,7 +23,8 @@ function highBook(v){
  const gold=integer(v?.gold,7)&marks;
  const orchard=marks&1?integer(v?.orchard,86400*120):0;
  const windowTime=marks&2?integer(v?.window,86400*120):0;
- return {seen,letter,marks,gold,orchard:orchard>=720?orchard:0,window:windowTime>=620?windowTime:0};
+ const chime=marks&4?integer(v?.chime,86400*120):0;
+ return {seen,letter,marks,gold,chime:chime>=720?chime:0,orchard:orchard>=720?orchard:0,window:windowTime>=620?windowTime:0};
 }
 const highLog=()=>journal.road?.high;
 const highMark=(k,log=highLog())=>!!(log?.marks&1<<(k-1));
@@ -99,8 +100,8 @@ function highTurn(w,h){
     h.reading=0;h.age=0;onHigh('paper',w);
     return;
  }
- if(w.i===1||w.i===2){
-    h.game=w.i===1?dawnGame():quayGame();
+ if(w.i){
+    h.game=w.i===1?dawnGame():w.i===2?quayGame():belfryGame();
     solarCancel();
     onHigh('task',w,h.game);
  }
@@ -114,12 +115,13 @@ function highEnd(h){
 function highTask(h){
  const g=h.game,w=highStops[g.kind];
  if(IN.drop||P.fade>0||P.state==='swim'||horiz(P,w)>w.r+.26||P.y<w.y-.41||P.y>w.y+9.71){
-    highEnd(h);onHigh('leave',w);
+    IN.drop=0;highEnd(h);onHigh('leave',w);
     return;
  }
  g.tick++;
  if(g.kind===1)dawnStep(h,g,w);
  if(g.kind===2)quayStep(h,g,w);
+ if(g.kind===3)belfryStep(h,g,w);
 }
 function highMailStep(){
  if(!highOpen()||!solarGround()||P.fade>0){highClear();return;}

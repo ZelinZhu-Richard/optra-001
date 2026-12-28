@@ -52,6 +52,7 @@ function highHud(near,win,keys,r,b){
  const letter=!!(reading&&w);
  const caller=highBearing();
  const guide=!!(caller&&!letter&&!win&&!r?.alight&&!r?.held&&!r?.queued&&
+    (!h?.game||Math.abs(angDiff(Math.atan2(P.x-caller.x,P.z-caller.z),CAM.yaw))>.601)&&
     (w||CALM||!b&&solarPractice()&&!r?.arrows?.some(a=>!a.used)));
  show('airNote',letter);
  if(letter){
@@ -82,7 +83,7 @@ function highHud(near,win,keys,r,b){
  if(h?.game)return highTrialHud(h,r,keys);
  if(!$('highExit').hidden){
     show('highExit',false);
-    document.body.classList.remove('highTask','inQuay');
+    document.body.classList.remove('highTask','inQuay','inTower');
  }
  return near&&!win&&highCue(w,keys,r,b);
 }
@@ -100,6 +101,9 @@ onHigh=(kind,w,g)=>{
  }
  if(kind==='guide')setText('solarVoice',quayState(g).hint);
  if(kind==='aligned')setText('solarVoice','Aligned. Join the glass.');
+ if(kind==='tell')setText('solarVoice',highKnocks[g.next].high?'High wave. Parry.':'Low wave. Jump.');
+ if(kind==='repeat')setText('solarVoice','Missed. Try this knock again.');
+ if(kind==='return'||kind==='over')setText('solarVoice',g.perfect?'Perfect knock.':'Knock returned.');
  if(kind==='shade')setText('solarVoice','The peach was in shade.');
  if(kind==='picked')setText('solarVoice',g.hit+' of six peaches.');
  if(kind==='step')setText('solarVoice',w.title+'. '+w.hint+'.');
@@ -112,6 +116,11 @@ onHigh=(kind,w,g)=>{
  if(kind==='aligned')tone(846,1062,.213,.043,'sine',0,.51);
  if(kind==='glass')sfx('ringKite',w.x,w.y,w.z,1.382);
  if(kind==='slide')noise(.36,.084,'bandpass',672,2832,.47);
+ if(kind==='swing')noise(.231,.115,'bandpass',484,2449,.133);
+ if(kind==='knock')noise(.555,.171,'lowpass',448,88,.81);
+ if(kind==='tell')tone(389,highKnocks[g.next].high?941:112,.273,.09,'sine',0,.36);
+ if(kind==='repeat')noise(.42,.155,'lowpass',931,131,.27);
+ if(kind==='return'||kind==='over')sfx('ringKite',w.x,w.y,w.z,g.perfect?1.57:1.25);
  if(kind==='shade')noise(.217,.076,'lowpass',1521,218,.145);
  if(kind==='picked')sfx('ringKite',w.x,w.y+5,w.z,.91+g.hit*.133);
  if(kind==='paper')noise(.273,.11,'bandpass',2398,744,.192);
@@ -121,6 +130,9 @@ onHigh=(kind,w,g)=>{
 
 function highTrialTarget(g){
  if(g.kind===1)return {...dawnTree(),type:'highpost',title:'The peach dial'};
+ if(g.kind===3){
+    const w=highBelfry();return {...w,z:w.z-15.51,y:w.y-1.42,title:'The three bells'};
+ }
  return null;
 }
 function highTrialCue(h,r,keys){
@@ -141,6 +153,7 @@ function highTrialCue(h,r,keys){
     const draw=arc.lit||dawnOrbit(g,now+83).lit;
     return [bow,draw?'Draw now':'Shoot in the gold arc'];
  }
+ if(g.kind===3)return belfryCue(g,keys);
  if(g.kind===2){
     const state=quayState(g),help=!!g.help;
     const key=touchUI?(state.ready?'Lock':'Hint'):keys[2];
@@ -158,6 +171,7 @@ function highTrialHud(h,r,keys){
  const g=h.game;
  document.body.classList.toggle('highTask',!!g);
  document.body.classList.toggle('inQuay',g?.kind===2);
+ document.body.classList.toggle('inTower',g?.kind===3);
  show('highExit',!!g);
  if(!g)return;
  setText('highExit',touchUI?'Leave':(padUI?'B':'Q')+'  ·  Leave');
@@ -167,6 +181,7 @@ function highTrialHud(h,r,keys){
     const lens=g.kind===2;
     show('pGrab',lens&&!g.glued);show('pDrop',false);
     if(lens)setText('pGrab',quayState(g).ready?'Lock':'Hint');
+    if(g.kind===3){show('pGrab',true);setText('pGrab','Parry');}
  }
  return highTrialCue(h,r,keys);
 }
@@ -175,3 +190,27 @@ $('highExit').onclick=()=>{
  IN.drop=1;
  canvas.focus({preventScroll:true});
 };
+
+function belfryCue(g,keys){
+ const a=belfryWave(g),q=a.q;
+ const count=g.next+Number(g.passed);
+ setText('solarName','The Last Belfry');
+ setText('solarTime',count+' / 9 knocks  ·  '+g.bright+' perfect');
+ const meter=$('chimeGate');
+ meter.hidden=!!g.wait;
+ meter.classList.toggle('hot',!q.high);
+ meter.classList.toggle('strike',a.ready);
+ const first=q.high?32:71,last=q.high?-9:16;
+ meter.style.setProperty('--from',((156-first)*100/176)+'%');
+ meter.style.setProperty('--to',((last+20)*100/176)+'%');
+ meter.style.setProperty('--hand',(sat((156-a.until)/176)*100)+'%');
+ const parry=touchUI?'Parry':keys[2],jump=keys[1];
+ if(g.wait){
+    if(!g.passed)return q.high?[parry,'Try the high wave again']:[jump,'Try the low wave again'];
+    if(count===9)return [null,'All three bells'];
+    return [null,g.perfect?'Perfect knock':q.high?'Sent back':'Cleared'];
+ }
+ if(q.high&&a.guard&&a.until<23)return [null,'Guard up'];
+ if(!q.high&&a.jumping&&a.until<44)return [null,'Over the wave'];
+ return q.high?[parry,a.ready?'Parry now':'High wave  ·  Parry on white']:[jump,a.ready?'Jump now':'Low wave  ·  Jump on white'];
+}
