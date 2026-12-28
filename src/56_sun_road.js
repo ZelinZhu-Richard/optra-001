@@ -4,7 +4,7 @@
 const solarWithin=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
 const solarInt=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
 function solarBoltCopy(b){
- if(!b||!solarInt(b.id,1,1e9)||!solarInt(b.target,-1,6)||
+ if(!b||!solarInt(b.id,1,1e9)||!solarInt(b.target,-1,10)||
     !validSpot([b.x,b.y,b.z])||!solarWithin(b.age,0,solarLast)||
     !solarWithin(b.span,0,3.5)||!solarWithin(b.tip,0,Math.min(b.age,b.span))||
     b.tip!==Math.min(b.age,b.span))return null;
@@ -18,7 +18,9 @@ function solarBoltCopy(b){
  for(const k of ['perfect','hit','blocked','used','beat','inside','taken'])a[k]=b[k]===true;
  if(a.hit&&(a.target<0||a.blocked||a.tip!==a.span)||a.blocked&&a.tip!==a.span||
     a.taken&&(!a.hit||!a.inside)||a.beat&&!a.inside)return null;
- if(a.hit&&distanceTo(solarArc(a,a.tip),sunRoses[a.target])>4.6)return null;
+ const dock=highStop(a.target);
+ if(a.hit&&distanceTo(solarArc(a,a.tip),dock?highDock(dock):sunRoses[a.target])>4.6)return null;
+ if(b.welcome===true&&a.target===highPost.target)a.welcome=true;
  return a;
 }
 function solarCopy(v,p,book){
@@ -30,7 +32,7 @@ function solarCopy(v,p,book){
  let last=0;
  for(const raw of v.arrows){
     const b=solarBoltCopy(raw);
-    if(!b||b.id<=last||b.id>r.id||b.taken&&!(book.mask&1<<b.target))return {};
+    if(!b||b.id<=last||b.id>r.id||(highStop(b.target)?book.mask!==solarAll:b.taken&&!(book.mask&1<<b.target)))return {};
     last=b.id;r.arrows.push(b);
  }
  for(const [k,max] of Object.entries({wait:.379,kick:.276,boost:beatSpan,carry:.638,join:solarLast,flow:1,prize:5.87})){
@@ -45,8 +47,15 @@ function solarCopy(v,p,book){
  if(!solarInt(v.latest,-1,6)||r.link!==solarPop(r.flight)||r.link>book.best||
     (r.flight&~book.mask)||((r.bright|r.feathers|(1<<r.order)-1)&~r.flight)||
     r.order===7&&(!book.time||r.ticks!==r.finish))return {};
+ r.completed=v.completed===true&&book.mask===solarAll&&r.prize>0;
  r.latest=v.latest;r.record=v.record===true&&r.finish===book.time&&!!r.finish;
  r.fanned=v.fanned===true&&p.state==='glide'&&r.arrows.some(b=>b.beat);
+ if(v.alight){
+    const destination=highStop(v.berth);
+    if(!destination||p.state!=='glide'||book.mask!==solarAll||!solarWithin(v.alight,0,5.1)||
+       distanceTo(p,destination)>30||!r.arrows.some(b=>b.taken&&b.target===v.berth))return {};
+    r.alight=v.alight;r.berth=v.berth;
+ }
  const b=solarCurrent(r);
  if(r.ride&&(!b||b.used||!b.inside||p.state!=='glide'||
     solarNear(b,{x:p.x,y:p.y+1.542,z:p.z}).d>8))return {};

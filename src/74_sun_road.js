@@ -150,6 +150,7 @@ function drawSunRoad(){
  const r=trip.road,a=sunPrint??=makeSunPrint();
  a.root.visible=true;a.lines.clear();a.shine.clear();a.obstacle=false;
  const target=r?.aim?.target??r?.queued?.target??solarCurrent()?.target??-1;
+ drawHighLand(a,target);
  for(const q of sunRoses)turningRose(a.roses[q.i],q,target);
  if(r){
     for(const b of r.arrows)solarWake(b);

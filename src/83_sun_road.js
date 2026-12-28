@@ -90,7 +90,7 @@ function solarHud(){
  }
  if(!visible)return;
  const mask=book?.mask||0,earned=solarPop(mask),stamp=r?.order?((1<<r.order)-1):mask;
- const win=r?.prize>0&&(r.order===7||mask===solarAll&&r.link>0);
+ const win=r?.prize>0&&r.completed;
  const again=r?.flight&&r.order>0&&book?.time;
  setText('solarName',lesson?'Sun Road  ·  Practice':'The Sun Road');
  setText('solarTime',r?.order?solarTime(r.ticks):earned+' / 7');
@@ -109,9 +109,9 @@ function solarHud(){
  const keys=solarKeys(),[key,call]=solarRequest(r,book,b,keys);
  show('solarHint',!win&&solarSafe());
  show('solarDraw',!!r?.held);
+ $('solarDraw').classList.toggle('white',!!r?.white);
  if(r?.held){
     $('solarDraw').style.setProperty('--draw',Math.min(100,100*r.bow/1.18)+'%');
-    $('solarDraw').classList.toggle('white',r.white);
  }
  show('solarKey',!!key);
  if(key)setText('solarKey',key);

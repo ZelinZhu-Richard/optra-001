@@ -33,7 +33,7 @@ function visitRoad(){
 }
 function solarNew(){
  return {id:0,bow:0,held:false,wait:0,kick:0,white:false,arrows:[],aim:null,queued:null,ride:0,
-    boost:0,fanned:false,carry:0,join:0,flow:0,flight:0,link:0,order:0,ticks:0,bright:0,feathers:0,finish:0,record:false,prize:0,latest:-1};
+    berth:0,alight:0,boost:0,fanned:false,carry:0,join:0,flow:0,flight:0,link:0,order:0,ticks:0,bright:0,feathers:0,finish:0,record:false,completed:false,prize:0,latest:-1};
 }
 function solarBook(b){
  const whole=(k,max)=>Number.isSafeInteger(k)&&k>=0&&k<=max?k:0;
@@ -53,6 +53,7 @@ function solarCancel(){
  IN.sunbow=IN.sunTap=0;
 }
 function solarPlace(i,t=clock){
+ if(highStop(i))return highDock(highStop(i));
  const p=sunRoses[i],a=t*(.427+i*.019)+i*1.243;
  return {x:p.x+2.062*Math.sin(a),y:p.y+1.426*Math.sin(1.58*a+.3),z:p.z+1.79*Math.cos(a)};
 }
@@ -69,6 +70,11 @@ function solarBearing(r=trip.road){
  if(!b||b.target<0||b.blocked||b.taken)return null;
  const p=solarOrigin(),a=solarPlace(b.target),next=b.target+1;
  let x=a.x-p.x,y=a.y-p.y,z=a.z-p.z;
+ if(highStop(b.target)){
+    const h=Math.hypot(x,z),approach=ss(33,5,h);
+    return {yaw:h<5.6?Math.atan2(-b.vx,-b.vz):Math.atan2(-x,-z),
+       pitch:lerp(clamp(Math.atan2(y,h)-.31,-.26,.26),-.603,approach)};
+ }
  if(next<sunRoses.length){
     const q=solarPlace(next),k=ss(32,5,distanceTo(p,a))*.365;
     x+=k*(q.x-a.x);y+=k*(q.y-a.y);z+=k*(q.z-a.z);
@@ -76,7 +82,14 @@ function solarBearing(r=trip.road){
  return {yaw:Math.atan2(-x,-z),pitch:clamp(Math.atan2(y,Math.hypot(x,z))-.283,-.29,.51)};
 }
 function solarLook(c,dt,still){
- if(still||c.idle<.41||!trip.road?.ride)return;
+ if(still||c.idle<.41)return;
+ const r=trip.road;
+ if(r?.alight){
+    const w=highStop(r.berth);
+    if(w)c.pitch=damp(c.pitch,lerp(-.169,-.736,ss(1,12,P.y-w.y)),4.134,dt);
+    return;
+ }
+ if(!r?.ride)return;
  const aim=solarBearing();
  if(!aim)return;
  const k=ss(.41,.73,c.idle),limit=dt*2.17*k;
@@ -95,6 +108,8 @@ function solarTarget(p,cam=IN.cam,pitch=IN.pitch){
     const dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||.1;
     if((dx*s+dz*c)/l>-.17&&pitch>-.95&&distanceTo(p,q)<119)return i;
  }
+ const dock=highTarget(p,cam,pitch);
+ if(dock>=0&&(!linked||riding.taken||riding.target>=6))return dock;
  let best=-1,score=0;
  for(const q of sunRoses){
     if(linked&&q.i===riding.target)continue;
@@ -200,7 +215,7 @@ function solarShoot(r,queued=null){
  const guide=solarCurrent(r);
  // An early release stores the shot in the string. The arrow leaves
  // Tuck's hand at the actual crossing. It never starts ahead of him.
- if(!queued&&guide&&!guide.blocked&&guide.target>=0&&!guide.taken&&b.target>=0&&b.target!==guide.target){
+ if(!queued&&guide&&!guide.blocked&&guide.target>=0&&guide.target<6&&!guide.taken&&b.target>=0&&b.target!==guide.target){
     r.queued={via:guide.id,target:b.target,draw:r.bow};
     onRoad('ready',r.queued);
     return;
@@ -226,6 +241,7 @@ function solarStep(dt){
  r.boost=Math.max(0,r.boost-dt);
  if(r.order&&r.order<7)r.ticks++;
  if(!safe||P.state!=='glide'){
+    r.alight=r.berth=0;
     r.ride=r.flow=r.join=r.carry=0;
     if(P.state==='ground'||P.state==='swim'||P.fade>0||P.state==='climb'){
        r.link=r.flight=r.ticks=r.bright=r.feathers=r.order=0;
@@ -236,7 +252,7 @@ function solarStep(dt){
     if(!knowsBeat())trip.beat=0;
  }
  if(r.queued&&(!safe||r.queued.via!==r.ride||P.state!=='glide'||IN.drop||IN.jump))r.queued=null;
- if(!safe||r.wait>0||r.queued||IN.use||IN.wing||IN.cast){
+ if(!safe||r.alight||r.wait>0||r.queued||IN.use||IN.wing||IN.cast){
     r.held=r.white=false;r.aim=null;r.bow=0;
  }else{
     if(down||tap){
@@ -281,6 +297,7 @@ function solarExit(r,spent=true){
 function solarRide(dt,wx,wz,wl){
  const r=trip.road;
  if(!r||!solarSafe()||onSilkLine()||!solarGround()||IN.drop||P.jbuf>0)return;
+ if(r.alight&&highAir(r,dt,wx,wz,wl))return;
  const p=solarOrigin();
  let a,b;
  for(let i=r.arrows.length-1;i>=0;i--){
@@ -333,6 +350,7 @@ function solarPasses(){
     if(b.target<0||!b.hit||b.taken||!b.inside)continue;
     const q=solarPlace(b.target);
     if(distanceTo(q,p)>5.017)continue;
+    if(highStop(b.target)){highArrive(r,b);break;}
     b.taken=true;
     const book=journal.road,flag=1<<b.target;
     const first=!(book.mask&flag),prior=book.mask===solarAll;
@@ -357,10 +375,15 @@ function solarPasses(){
     }
     book.best=Math.max(r.link,book.best);
     P.stam=Math.min(P.max,P.stam+12.52);
-    r.prize=!prior&&book.mask===solarAll||r.order===7?5.87:2.86;r.latest=b.target;
+    r.completed=!prior&&book.mask===solarAll||r.order===7;
+    r.prize=r.completed?4.15:2.86;r.latest=b.target;
     const next=solarNext();
     if(trip.focus===sunRoses[b.target].id)trip.focus=next?.id||'lamp';
     onRoad(!prior&&book.mask===solarAll?'home':r.order===7?'finish':first?'seal':'again',b);
+    if(book.mask===solarAll){
+       if(!prior)openHighLand();
+       if(b.target===6){highWelcome(r);break;}
+    }
     if(r.queued?.via===b.id){
        const held=r.queued;r.queued=null;
        solarShoot(r,held);break;
