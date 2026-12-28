@@ -383,6 +383,7 @@ const seaMat = waterMat(), inkMat = waterMat(new THREE.Vector4(.05, .1, .2, .42)
   seaMat.vertexShader=tideShader;
   const sea=tideSheet=new THREE.Mesh(seaGeometry(),seaMat);
   sea.frustumCulled=false;
+  sea.onBeforeRender=tideRows;
   scene.add(sea);
   const disc = (x, y, z, r, m) => { const q = new THREE.Mesh(new THREE.CircleGeometry(r, 40).rotateX(-Math.PI / 2), m); q.position.set(x, y, z); scene.add(q); };
   disc(TARN.x, TARN.y, TARN.z, TARN.r + 1.4, inkMat); disc(POOL.x, POOL.y, POOL.z, POOL.r + 1.2, poolMat); for (const [x, z, r] of FENPOOLS) disc(x, FENY, z, r + 1.4, poolMat);

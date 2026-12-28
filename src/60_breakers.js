@@ -1,6 +1,22 @@
 /* The ocean is a continuous sheet under the camera. Dense folds at the
    centre grade into distant haze. A uniform grid in world space at the bow
    keeps the hull and the painted surface in phase when the camera moves. */
+// The ordinary tide shader follows the eye in XZ. When all four
+// corner rays point along the same Z half-axis, the opposite half is
+// behind the camera at every depth. Keep a whole extra row at the seam.
+function tideRows(renderer,scene,lens,geometry,material){
+ const count=geometry.index.count,row=geometry.userData.rowIndices;
+ if(material===seaMat&&lens.isPerspectiveCamera){
+    const p=lens.projectionMatrix.elements,m=lens.matrixWorld.elements;
+    const spread=Math.abs(m[2]/p[0])+Math.abs(m[6]/p[5]);
+    if(!p[8]&&!p[9]&&Math.abs(m[10])>spread+.001){
+       const half=count/2;
+       geometry.setDrawRange(m[10]>0?0:half-row,half+row);
+       return;
+    }
+ }
+ geometry.setDrawRange(0,count);
+}
 function seaGeometry(){
  const n=TOUCHY?62:78,inner=TOUCHY?27:41,spacing=TOUCHY?1.56:1.017;
  const knots=[];
@@ -16,7 +32,8 @@ function seaGeometry(){
  }
  const g=new THREE.BufferGeometry();
  g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
- g.setIndex(indices);g.computeBoundingSphere();return g;
+ g.setIndex(indices);g.computeBoundingSphere();
+ g.userData.rowIndices=6*(width-1);return g;
 }
 const glslSwell=`
  uniform float uTideClock,uTideScale;
