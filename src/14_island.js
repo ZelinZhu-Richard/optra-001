@@ -2,7 +2,7 @@
 const STATIC = new Sheet(), SHELTER = [], TABS = [], CONF = [], RESTS = [];
 const LAMP = { x: MX, z: MZ, y: 0 };
 const shelter = (x, z, r, y, group = 0) => SHELTER.push({ x, z, r, y, group });
-const under = (x, y, z) => { for (const s of SHELTER) if (y < s.y && groupOn[s.group] && (x - s.x) ** 2 + (z - s.z) ** 2 < s.r * s.r) return true; return false; };
+const under = (x, y, z, roofs = SHELTER) => { for (const s of roofs) if (y < s.y && groupOn[s.group] && (x - s.x) ** 2 + (z - s.z) ** 2 < s.r * s.r) return true; return false; };
 
 /* the lamp house on the Colophon */
 {

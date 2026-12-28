@@ -14,6 +14,11 @@ const cellX = i => (i % N + .5) * CELL - HALF, cellZ = i => ((i / N | 0) + .5) *
     const b = k / 8 * TAU;
     return { x: Math.cos(b) * 7.8, z: Math.sin(b) * 7.8 };
   });
+  // Only roofs intersecting this row can shelter one of its cells.
+  const roofs = Array.from({length: N}, (_, j) => {
+    const z = cellZ(j * N);
+    return SHELTER.filter(s => Math.abs(z - s.z) <= s.r);
+  });
   for (let i = 0; i < NC; i++) {
     const x = cellX(i), z = cellZ(i), t = i * 2, h = cH[i] = groundAt(x, z), ny = cNY[i] = Math.min(T_NY[t], T_NY[t + 1]), w = waterAt(x, z), r = Math.hypot(x - MX, z - MZ), a = (Math.atan2(z - MZ, x - MX) / DEG + 360) % 360;
     let m = M_TURF, base = 0;
@@ -42,7 +47,7 @@ const cellX = i => (i % N + .5) * CELL - HALF, cellZ = i => ((i / N | 0) + .5) *
       if (groundAt(x + a.x, z + a.z) > h + 8 && groundAt(x + b.x, z + b.z) > h + 8) pairs++;
     }
     cConf[i] = pairs === 0 ? 0 : pairs === 1 ? .75 : 1; for (const [cx, cz, cr, v, cap] of CONF) if (Math.hypot(x - cx, z - cz) < cr) { cConf[i] = v; cCap[i] = cap; }
-    cMat[i] = m; cFuel[i] = MATS[m][0]; cWet[i] = cWetMin[i] = base; cCover[i] = Math.max(cConf[i] * .5, under(x, h + .5, z) ? .97 : 0);
+    cMat[i] = m; cFuel[i] = MATS[m][0]; cWet[i] = cWetMin[i] = base; cCover[i] = Math.max(cConf[i] * .5, under(x, h + .5, z, roofs[i / N | 0]) ? .97 : 0);
   }
 })();
 const isTrack = i => cMat[i] === M_CARD && cNY[i] > .8;
