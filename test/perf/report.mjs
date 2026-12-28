@@ -4,26 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
+import {stats,column,num} from './stats.mjs';
 
 const dir=fileURLToPath(new URL('../out/perf/',import.meta.url));
 const names=process.argv.slice(2);
 if(!names.length)throw Error('Pass the name(s) of completed benchmark runs');
-function quantile(vals,p){
- const a=vals.slice().sort((x,y)=>x-y),i=(a.length-1)*p,j=Math.floor(i);
- return a[j]+(a[Math.min(j+1,a.length-1)]-a[j])*(i-j);
-}
-const q=(a,p=.5)=>quantile(a,p);
-const num=x=>Number(x.toFixed(x>10000?0:x>=10?1:3));
-const spread=a=>num(q(a))+' ['+num(q(a,.25))+'–'+num(q(a,.75))+']';
-const column=(rows,key)=>rows.map(row=>key.split('.').reduce((d,k)=>d?.[k],row));
-function stats(a,b,key){
- const x=column(a,key),y=column(b,key);
- if(![...x,...y].every(Number.isFinite))return;
- const delta=x.map((v,i)=>v-y[i]);
- const improvement=a.length&&b.length&&q(x)>0?((1-q(y)/q(x))*100).toFixed(1)+'%':'';
- const diff=a.length&&b.length?spread(delta)+'  '+delta.filter(v=>v>0).length+'/'+a.length:'';
- console.log(key.padEnd(15),...(a.length?[spread(x).padEnd(26)]:[]),...(b.length?[spread(y).padEnd(26)]:[]),improvement.padStart(7),diff);
-}
 function proof(a,b,kind){
  for(const row of a){
     const other=b.find(r=>r.view===row.view&&r.width===row.width&&r.touch===row.touch);
@@ -61,9 +46,10 @@ for(const name of names){
        const row=rows[pos++];
        assert(row&&row.case===i&&row.key===spec.key&&row.kind===spec.kind&&row.i===spec.i,'Missing observation '+i);
        if(row.hidden)throw Error('Tab hidden in sample '+i);
-       if(['bellwater','press','thread'].includes(spec.kind)){
+       const route=spec.kind.replace('-slow','');
+       if(['bellwater','press','thread'].includes(route)){
           assert.equal(row.route,'company');
-          assert.equal(row.destination,{bellwater:'mail',press:'hub',thread:'thread'}[spec.kind]);
+          assert.equal(row.destination,{bellwater:'mail',press:'hub',thread:'thread'}[route]);
        }
     }
  }

@@ -2,14 +2,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
-import {fileURLToPath} from 'node:url';
+import {root,baseline as base} from './sources.mjs';
 import {execFileSync} from 'node:child_process';
 import {gzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {instrument} from './instrument.mjs';
 
-const root=fileURLToPath(new URL('../../',import.meta.url));
-const base='43a771b5a14d5ff1be0315f389c065ea8370851b9e1418b6ab3be5610247b402';
 const out=path.join(root,'test/out/perf'),active=path.join(out,'active.json');
 const port=Number(process.env.PORT||8872),host='127.0.0.1:'+port,origin='http://'+host;
 const [mode='serve',name,suite='all',repeat='10',next='dist/index.html',old=base]=process.argv.slice(2);
@@ -23,7 +21,7 @@ fs.mkdirSync(out,{recursive:true});
 if(mode==='run'){
  if(!valid(name)||!Number.isInteger(+repeat)||+repeat<1||+repeat>100)throw Error('Use run NAME SUITE COUNT [new] [old]');
  const tests=suite==='all'?['open','slow','natural','bellwater','press','thread','beach','bench','shots','hash']:suite.split(',');
- const cases='open slow quick load natural bellwater press thread bellwater-slow press-slow thread-slow beach bench shots hash profile beach-profile'.split(' ');
+ const cases='open slow quick load load-slow natural bellwater press thread bellwater-slow press-slow thread-slow beach bench shots hash profile beach-profile'.split(' ');
  if(!tests.every(test=>cases.includes(test)))throw Error('Cases: '+cases.join(', '));
  if(tests.length!==1&&tests.some(test=>test.endsWith('profile')))throw Error('Run profiles separately');
  const runs=Number(repeat),d=folder(name);
@@ -99,6 +97,11 @@ if(mode==='run'){
              const c=config();
              if(!c)return reply(200,'null');
              for(const key of Object.keys(c.builds))page({name:c.name,key});
+             const f=path.join(folder(c.name),'measurements.jsonl');
+             const rows=fs.existsSync(f)?fs.readFileSync(f,'utf8').trim().split('\n').map(line=>JSON.parse(line)):[];
+             c.device=rows.find(r=>r.status==='device')?.info;
+             c.completed=rows.filter(r=>r.kind&&!r.error).length;
+             c.finished=rows.at(-1)?.error||(rows.at(-1)?.status==='complete'?'Completed '+c.name:'');
              return reply(200,JSON.stringify(c));
           }
           if(pathname==='/'&&q.has('case')){

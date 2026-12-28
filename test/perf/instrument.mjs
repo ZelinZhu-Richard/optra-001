@@ -39,6 +39,30 @@ export function instrument(html,tests,root,ref){
     put(stamp,wrap+'\n'+stamp);
  }
  if(tests.includes('profile')){
+    put(' renderer.compile(subject,camera,scene);',` __bench.linkTimes=[];
+ const compileAt=performance.now();
+ renderer.compile(subject,camera,scene);
+ __bench.compile=performance.now()-compileAt;`);
+    put('    entries[i].getUniforms();',`    const linkAt=performance.now();
+    entries[i].getUniforms();
+    __bench.linkTimes.push(performance.now()-linkAt);`);
+    put('  const before=performance.now();\n  if(!startPress()',`  __bench.calls={};
+  const before=performance.now();
+  if(!startPress()`);
+    put('  attachRuntime();fit();',`  const gl=renderer.getContext();
+  for(const method of ['getUniformLocation','getActiveUniform','getActiveAttrib','getAttribLocation','getProgramParameter','linkProgram','compileShader','bufferData','texImage2D','texSubImage2D','texStorage2D','drawElements','drawArrays']){
+     const orig=gl[method];
+     const tally=__bench.calls[method]=[0,0,0];
+     gl[method]=function(...args){
+        if(!printedCover)return orig.apply(this,args);
+        const start=performance.now();
+        const result=orig.apply(this,args);
+        const dt=performance.now()-start;
+        tally[0]++;tally[1]+=dt;tally[2]=Math.max(tally[2],dt);
+        return result;
+     };
+  }
+  attachRuntime();fit();`);
     // Individual file timings are diagnostic. Never include these marks
     // in a comparative startup, frame or hash run.
     const files=fs.readdirSync(path.join(root,'src')).filter(f=>/^\d\d_.*\.js$/.test(f)).sort();
@@ -56,7 +80,7 @@ export function instrument(html,tests,root,ref){
        ['const stateData = new','state/depth'],
        ['{ const srgb = v =>','ground tint'],
        ['  const T = N * N * 2, pos','occlusion'],
-       ['  const edge = new Map()','edges'],
+       ['  const edge = new ','edges'],
        ['  for (let t = 0; t < T; t++) {','facets'],
        ['  const g = new THREE.BufferGeometry(); for (const [n, a, k] of','ground mesh'],
        ['U.uReef=','reef'],

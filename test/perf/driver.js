@@ -19,36 +19,35 @@ function device(){
  return info;
 }
 async function control(){
- const info=device();el('gpu').textContent=info.renderer;
+ const info=device(),label=el('status');
+ el('gpu').textContent=info.renderer;
  await post('/info',info);
- const last=sessionStorage.getItem('last')||'';
- const label=el('status');label.textContent='Ready to measure';
+ label.textContent='Ready to measure';
  el('progress').value=0;
- const plan=await (await fetch('/plan')).json();
- if(plan&&last!==plan.name){
-    sessionStorage.setItem('last',plan.name);
-    // A background copy of the panel can also see a new run. Let
-    // only the foreground panel claim it, even after changing tabs.
-    while(document.hidden&&localStorage.getItem('claimed')!==plan.name){
-       await sleep(900);
-       if((await (await fetch('/current')).text())!==plan.name){location.reload();return;}
-    }
-    try{
-       await navigator.locks.request('deckle-bench',async()=>{
-          if(localStorage.getItem('claimed')===plan.name||document.hidden)return;
-          localStorage.setItem('claimed',plan.name);
-          await run(plan,{...info,visible:document.visibilityState});
-       });
-    }catch(e){
-       label.textContent=String(e);
-       if((await (await fetch('/current')).text())===plan.name)
-          await post('/result?set='+plan.name,{error:String(e),stack:String(e.stack)});
-    }
- }
+ let name=(await (await fetch('/current')).text()),done=false;
  for(;;){
+    if(name&&!done&&!document.hidden){
+       await navigator.locks.request('deckle-bench',{ifAvailable:true},async lock=>{
+          if(!lock||document.hidden)return;
+          // Read the cursor only once we hold the lock. The server
+          // counts completed samples, so a new tab can resume safely.
+          const plan=await (await fetch('/plan')).json();
+          if(!plan||name!==plan.name)return;
+          if(plan.finished){
+             label.textContent=plan.finished;done=true;return;
+          }
+          try{
+             done=await run(plan,{...info,visible:document.visibilityState});
+          }catch(e){
+             label.textContent=String(e);done=true;
+             if((await (await fetch('/current')).text())===plan.name)
+                await post('/result?set='+plan.name,{error:String(e),stack:String(e.stack)});
+          }
+       });
+    }
     await sleep(800);
     const id=await (await fetch('/current')).text();
-    if(id&&id!==sessionStorage.getItem('last')){location.reload();return;}
+    if(id!==name){location.reload();return;}
  }
 }
 control().catch(e=>{el('status').textContent=String(e);});
@@ -162,6 +161,7 @@ function finish(w,l,o){
     quality:{ratio:l.api.Q.ratio,far:l.api.Q.far,setting:l.api.Q.preferred,w:l.api.canvas.width,h:l.api.canvas.height},
     route:l.api.mode,destination:l.api.part});
  if(l.marks.length){
+    o.compile=l.compile;o.links=l.linkTimes;o.calls=l.calls;
     o.marks=l.marks.map(({file,t},i)=>[file,(l.marks[i+1]?.t||l.end)-t]);
  }
 }
@@ -207,7 +207,7 @@ async function execute(spec,ix,plan,info,extra={}){
  window.addEventListener('resize',resize);
  const route=extra.view||kind.replace('-slow','');
  const hash=['bellwater','press','thread'].includes(route)?'#'+route:'';
- let w,l,timer;
+ let w,l,timer,inactive;
  try{
     let ready,fail;
     const started=new Promise((yes,no)=>{ready=yes;fail=no;});
@@ -216,6 +216,8 @@ async function execute(spec,ix,plan,info,extra={}){
        timer=setTimeout(()=>fail(Error('Page timeout, active tab required')),90000);
     });
     window.attach=child=>{w=child;l=setup(child,o,{ready,fail});return l;};
+    inactive=()=>{if(document.hidden)fail(Error('Sample interrupted, tab hidden'));};
+    document.addEventListener('visibilitychange',inactive);
     if(document.hidden)throw Error('Sample interrupted, tab hidden');
     frame.src='/?set='+plan.name+'&case='+ix+hash;
     await Promise.race([problem,(async()=>{
@@ -234,6 +236,7 @@ async function execute(spec,ix,plan,info,extra={}){
  }catch(e){o.error=String(e);o.stack=e?.stack;}
  finally{
     clearTimeout(timer);
+    document.removeEventListener('visibilitychange',inactive);
     l?.close();l?.cleanup();
     l?.api?.renderer?.getContext()?.getExtension('WEBGL_lose_context')?.loseContext();
     window.removeEventListener('resize',resize);
@@ -244,31 +247,32 @@ async function execute(spec,ix,plan,info,extra={}){
 async function run(plan,info){
  const out='/result?set='+plan.name,label=el('status'),p=el('progress');
  const total=plan.runsheet.length;
- await post(out,{status:'device',info});
+ if(!plan.device)await post(out,{status:'device',info});
+ else if(info.renderer!==plan.device.renderer||info.dpr!==plan.device.dpr)
+    throw Error('Graphics device changed during run');
+ let cursor=0;
  for(const [i,job] of plan.runsheet.entries()){
     const variants=job.kind==='shots'?['title','beach','bellwater'].flatMap(route=>[[1280,720],[844,390]].map(([width,height])=>({view:route,width,height}))):job.kind==='hash'?[{touch:false},{touch:true}]:[{}];
     for(const extra of variants){
+       if(cursor++<plan.completed)continue;
+       if(document.hidden)return false;
+       if((await (await fetch('/current')).text())!==plan.name)return true;
        label.textContent='Measuring '+(extra.view||job.kind)+' · '+job.key+' · '+(i+1)+' of '+total;
-       for(let attempt=1;;attempt++){
-          if(document.hidden){
-             while(document.hidden)await sleep(300);
-             if((await (await fetch('/current')).text())!==plan.name)return;
-          }
-          const row=await execute(job,i,plan,info,extra);
-          if(attempt<4&&row.error?.includes('Sample interrupted')){
-             await post(out,{status:'interrupted',attempt,observation:row});
-             await sleep(500);continue;
-          }
-          await post(out,row);
-          if(row.error){label.textContent=row.error;return;}
-          break;
+       const row=await execute(job,i,plan,info,extra);
+       if(row.error?.includes('Sample interrupted')){
+          await post(out,{status:'interrupted',observation:row});
+          label.textContent='Waiting for a visible game';
+          return false;
        }
+       await post(out,row);
+       if(row.error){label.textContent=row.error;return true;}
        await sleep(250);
     }
     p.value=(i+1)/total;
  }
  label.textContent='Completed '+plan.name;
  await post(out,{status:'complete'});
+ return true;
 }
 
 function gpuMeter(gl,enabled){

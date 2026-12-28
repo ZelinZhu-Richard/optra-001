@@ -1,32 +1,19 @@
 // Standalone replay comparison. Never writes to a checkout under test.
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import {fileURLToPath,pathToFileURL} from 'node:url';
+import {pathToFileURL} from 'node:url';
 import {boot} from '../core.mjs';
 import {rngOf} from '../rng.mjs';
 
-const root=fileURLToPath(new URL('../../',import.meta.url));
-const git=(args,options)=>execFileSync('git',args,{cwd:root,maxBuffer:32e6,...options});
-const ref=process.argv[2]||'43a771b5a14d5ff1be0315f389c065ea8370851b9e1418b6ab3be5610247b402';
-const base=git(['rev-parse','--verify','--end-of-options',ref+'^{commit}']).toString().trim();
-const dir=path.join(root,'test/out/perf',base);
-const core=git(['show',base+':test/core.mjs']).toString();
-const files=Array.from(core.matchAll(/'(\d\d_[\w-]+\.js)'/g),m=>m[1]);
-assert(files.length>20,'Missing reference engine');
+import {sources,baseline,root} from './sources.mjs';
+const {sha,core,files,code}=sources(process.argv[2]||baseline);
+const dir=path.join(root,'test/out/perf',sha);
 fs.mkdirSync(path.join(dir,'src'),{recursive:true});
 fs.mkdirSync(path.join(dir,'test'),{recursive:true});
 fs.writeFileSync(path.join(dir,'test/core.mjs'),core);
-const data=git(['cat-file','--batch'],{input:files.map(f=>base+':src/'+f+'\n').join('')});
-let at=0;
-for(const name of files){
- const end=data.indexOf(10,at),[,type,n]=data.toString('utf8',at,end).split(' ');
- assert.equal(type,'blob',name);at=end+1;
- fs.writeFileSync(path.join(dir,'src',name),data.subarray(at,at+Number(n)));
- at+=Number(n)+1;
-}
+for(const f of files)fs.writeFileSync(path.join(dir,'src',f),code[f]);
 const {boot:before}=await import(pathToFileURL(path.join(dir,'test/core.mjs')));
 const raw=a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength);
 const fields='cH cMat cConf cCover cWet cChar cRest cFire cFuel cHot cHeat cReach flag LEE SMOOTH'.split(' ');
