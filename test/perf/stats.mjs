@@ -4,7 +4,7 @@ function quantile(vals,p){
 }
 export const q=(a,p=.5)=>quantile(a,p);
 export const num=x=>Number(x.toFixed(x>10000?0:x>=10?1:3));
-const spread=a=>num(q(a))+' ['+num(q(a,.25))+'–'+num(q(a,.75))+']';
+export const spread=a=>num(q(a))+' ['+num(q(a,.25))+'–'+num(q(a,.75))+']';
 export const column=(rows,key)=>rows.map(row=>key.split('.').reduce((d,k)=>d?.[k],row));
 export function stats(a,b,key){
  const x=column(a,key),y=column(b,key);

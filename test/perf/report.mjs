@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
-import {stats,column,num} from './stats.mjs';
+import {stats,column,num,q,spread} from './stats.mjs';
 
 const dir=fileURLToPath(new URL('../out/perf/',import.meta.url));
 const names=process.argv.slice(2);
@@ -20,7 +20,10 @@ function proof(a,b,kind){
     }else{
        console.log(row.touch?'coarse':'fine',Object.keys(row.arrays).length,'groups',
           Object.values(row.arrays).reduce((n,e)=>n+e.size,0),'bytes');
-       if(b.length)assert.deepStrictEqual(row.arrays,other?.arrays);
+       if(b.length){
+          assert.deepStrictEqual(row.arrays,other?.arrays);
+          assert.deepStrictEqual(row.prints,other?.prints);
+       }
     }
  }
  if(a.length&&b.length)console.log(kind,'identical');
@@ -68,7 +71,7 @@ for(const name of names){
        continue;
     }
     if(['beach','bench'].includes(kind)){
-       const soft=/swiftshader|llvmpipe/i.test(info.renderer);
+       const soft=both.some(r=>/swiftshader|llvmpipe/i.test(r.renderer||info.renderer));
        for(const r of both){
           assert.equal(r.renderer,info.renderer);
           assert.deepEqual(r.quality,both[0].quality);assert.equal(r.quality.setting,'detail');

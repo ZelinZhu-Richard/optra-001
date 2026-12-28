@@ -18,15 +18,33 @@ function device(){
  gl.getExtension('WEBGL_lose_context')?.loseContext();
  return info;
 }
+// Chromium may report "visible" before an occluded panel resumes
+// frame callbacks. Check the panel before starting a new navigation.
+// No navigation or game time is paused or subtracted from a result.
+function hasFrames(){
+ return new Promise(resolve=>{
+    let frame=requestAnimationFrame(()=>{
+       frame=requestAnimationFrame(()=>{clearTimeout(timer);resolve(true);});
+    });
+    const timer=setTimeout(()=>{cancelAnimationFrame(frame);resolve(false);},750);
+ });
+}
 async function control(){
  const info=device(),label=el('status');
  el('gpu').textContent=info.renderer;
  await post('/info',info);
  label.textContent='Ready to measure';
  el('progress').value=0;
- let name=(await (await fetch('/current')).text()),done=false;
+ const name=await (await fetch('/current')).text();
+ let done=false,waiting=false;
  for(;;){
-    if(name&&!done&&!document.hidden){
+    if(name&&!done&&!document.hidden&&!(await hasFrames())){
+       if(!waiting)await post('/info',{...info,visible:document.visibilityState,waitingForFrames:true});
+       label.textContent='Waiting for animation frames';
+       waiting=true;
+    }else if(name&&!done&&!document.hidden){
+       if(waiting)await post('/info',{...info,visible:document.visibilityState,waitingForFrames:false});
+       waiting=false;
        await navigator.locks.request('deckle-bench',{ifAvailable:true},async lock=>{
           if(!lock||document.hidden)return;
           // Read the cursor only once we hold the lock. The server
@@ -213,7 +231,12 @@ async function execute(spec,ix,plan,info,extra={}){
     const started=new Promise((yes,no)=>{ready=yes;fail=no;});
     const problem=new Promise((_,no)=>{
        const f=fail;fail=e=>{f(e);no(e);};
-       timer=setTimeout(()=>fail(Error('Page timeout, active tab required')),90000);
+       timer=setTimeout(()=>{
+          o.timeout={state:w?.document.readyState,visibility:w?.document.visibilityState,
+             start:l?.start,end:l?.end,warm:l?.warm,first:l?.first,
+             width:w?.innerWidth,height:w?.innerHeight};
+          fail(Error('Page timeout, active tab required'));
+       },90000);
     });
     window.attach=child=>{w=child;l=setup(child,o,{ready,fail});return l;};
     inactive=()=>{if(document.hidden)fail(Error('Sample interrupted, tab hidden'));};
@@ -255,7 +278,7 @@ async function run(plan,info){
     const variants=job.kind==='shots'?['title','beach','bellwater'].flatMap(route=>[[1280,720],[844,390]].map(([width,height])=>({view:route,width,height}))):job.kind==='hash'?[{touch:false},{touch:true}]:[{}];
     for(const extra of variants){
        if(cursor++<plan.completed)continue;
-       if(document.hidden)return false;
+       if(document.hidden||!(await hasFrames())||document.hidden)return false;
        if((await (await fetch('/current')).text())!==plan.name)return true;
        label.textContent='Measuring '+(extra.view||job.kind)+' · '+job.key+' · '+(i+1)+' of '+total;
        const row=await execute(job,i,plan,info,extra);
@@ -422,11 +445,37 @@ async function snapshot(g){
 function tapSpace(w,canvas){
  for(const name of ['keydown','keyup'])canvas.dispatchEvent(new w.KeyboardEvent(name,{key:' ',code:'Space',bubbles:true,cancelable:true}));
 }
+// Compare resolved images, including the art behind closed dialogs.
+// This runs after array capture, never during startup measurements.
+async function printStyles(w){
+ const d=w.document,entries={};
+ const read=async(name,node,pseudo=null)=>{
+    const image=w.getComputedStyle(node,pseudo).backgroundImage;
+    if(!image.includes('data:image/'))throw Error('Missing embedded art '+name);
+    entries[name]=await digest(utf(image));
+ };
+ await read('wide',d.getElementById('firstPrint'));
+ for(const id of ['reelOne','studioMail','studioStorm'])await read(id,d.getElementById(id),'::before');
+ const face=d.createElement('span');
+ face.className='crFace';face.style.cssText='--cell:0%;--spread:800%';
+ d.body.append(face);
+ await read('crew',face,'::after');
+ face.classList.add('crIroPrint');
+ await read('iro',face,'::after');
+ face.remove();
+ const frame=w.frameElement;
+ frame.width=390;frame.height=844;
+ frame.getBoundingClientRect();
+ await read('tall',d.getElementById('firstPrint'));
+ if(entries.wide===entries.tall)throw Error('Cover did not change in portrait');
+ return entries;
+}
 async function proof(w,l,o,plan){
  const g=l.api;
  if(!g.HOLD.on)throw Error('Fixed clock is not active');
  if(o.kind==='hash'){
     o.arrays=await snapshot(g);
+    o.prints=await printStyles(w);
     return;
  }
  await w.document.fonts.ready;
