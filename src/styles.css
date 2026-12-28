@@ -6624,3 +6624,65 @@ body.inMora #sunHud #chimeGate:not([hidden]){display:block}
  .touch.moraFilm #moraTitle{bottom:27vh}
  .touch.inMora #chimeGate{width:min(16em,63vw)}
 }
+
+/* Mora’s crossing */
+.onMora #hud :is(#pRun,#pDrop,#pGrab,#strip,#vane),
+.starDinner #hud :is(#pUse,#pJump,#pRun,#strip,#vane,#highFace){display:none!important}
+body.onMora #sunHud #chimeGate:not([hidden]){display:block}
+.onMora #hud #solarHint{bottom:max(5.1vh,23px)}
+.onMora #hud #highExit{left:auto;right:max(19vw,156px);transform:none}
+.touch.onMora #hud #pSolar{bottom:22px;right:100px}
+@media(max-width:536px){
+ .onMora #hud #highExit{right:4vw}
+ .touch.onMora #hud #solarHint{bottom:max(19vh,109px);left:50%;max-width:82vw}
+ .touch.onMora #hud #chimeGate{width:61vw}
+}
+
+/* A place at the table */
+.atSupper #hud #solarHint{bottom:max(3vh,17px)}
+.atSupper #hud :is(#vane,#strip){display:none}
+.touch.atSupper #hud #pGrab{width:68px;height:68px;right:91px;bottom:88px;background:#165479ef}
+.touch.atSupper #hud #solarHint{bottom:max(29px,env(safe-area-inset-bottom));max-width:44vw;left:48%}
+.supperStory #hud :is(#pUse,#pWing,#pJump,#pRun,#pCast,#pThought,#pSun,#pPage,#pRoll,#pGift,#stick),
+.starDinner #hud :is(#pSun,#pPage,#pRoll,#pGift,#stick){display:none!important}
+@media(max-width:550px){
+ .touch.atSupper #hud #solarHint{left:31%;max-width:49vw;bottom:max(29px,env(safe-area-inset-bottom))}
+ .atSupper #hud #solarPrompt{clip-path:none;border-radius:.3em;padding-inline:.65em}
+ .atSupper #hud #pGrab{right:91px;bottom:77px}
+ .touch.supperStory #hud #pGrab,.touch.starDinner #hud #pGrab{right:16px;bottom:28px}
+}
+
+.supperStory #hud :is(#solarCount,#highFace),.starDinner #hud :is(#solarCount,#solarHint){display:none!important}
+.supperStory #hud #airNote{top:auto;bottom:max(12vh,64px);width:min(34em,79vw);text-wrap:balance}
+.touch.supperStory #hud #solarHint{display:none}
+@media(max-height:515px){
+ .supperStory #hud #airNote{bottom:max(15vh,53px);width:min(70vw,37em)}
+ .touch.supperStory #hud #airNote{bottom:max(5vh,20px);width:min(65vw,37em)}
+ .touch.supperStory #hud #pGrab,.touch.starDinner #hud #pGrab{right:max(2vw,env(safe-area-inset-right));bottom:max(21px,env(safe-area-inset-bottom))}
+}
+@media(max-width:540px){
+ .supperStory #hud #airNote{bottom:max(17vh,99px);width:89vw}
+}
+
+#supperFinal{display:none}
+.starDinner #supperFinal{position:absolute;bottom:5vh;display:grid;left:50%;transform:translateX(-50%);gap:.18em;width:min(86vw,47em);text-align:center;justify-items:center;text-shadow:0 .13em .44em #0e0824,0 1px 2px #141333;filter:drop-shadow(0 1px 4px #190d37a6)}
+#supperSeal{font:760 clamp(10px,min(1.82vh,2.64vw),17px)/1.11 Body,sans-serif;color:#ffe5a5;letter-spacing:.249em;text-transform:uppercase;display:flex;gap:1em;align-items:center}
+#supperSeal::before,#supperSeal::after{content:'';width:3.77em;height:1px;background:linear-gradient(90deg,transparent,#ffe5a5)}
+#supperSeal::after{transform:rotate(180deg)}
+#supperTitle{font:italic 500 clamp(24px,min(6.82vh,9.53vw),79px)/1.14 Georgia,serif}
+.starDinner #sunHud{background:linear-gradient(transparent 69%,#0d0b2d83)}
+.starDinner #hud #highExit,.supperStory #hud #highExit{left:max(2.46vw,env(safe-area-inset-left));right:auto;top:max(2.84vh,env(safe-area-inset-top));transform:none}
+@media(max-aspect-ratio:4/5){
+ .starDinner #supperFinal{top:max(16vh,73px);bottom:auto}
+ .starDinner #sunHud{background:linear-gradient(#160d4283,transparent 36%)}
+}
+
+#nightLeaf{margin:1em 0;padding:.9em 1.1em;background:linear-gradient(123deg,#1e3152,#35466c);color:#ffefc7;clip-path:polygon(.63em 0,100% 0,100% calc(100% - .63em),calc(100% - .63em) 100%,0 100%,0 .63em)}
+#solarLeaf #nightLeaf :is(h3,p){color:inherit}
+#solarLeaf #nightLeaf .cap{color:#ffc56d}
+#nightLeaf [data-dock]{background:#fff3cd;color:#203752;min-width:0;max-width:100%;padding:.67em .97em}
+#nightLeaf [data-dock][aria-pressed=true]{background:#ffc978}
+#nightLeaf ol{padding:0;margin:.77em 0 .17em;list-style:none}
+#nightLeaf li{padding:.59em 0;border-top:1px dashed #ffeca869;display:flex;flex-wrap:wrap;gap:.24em .61em;align-items:baseline;justify-content:space-between}
+#nightLeaf q{font:italic 1.12em/1.26 Georgia,serif;color:#fff8e4;flex-basis:100%}
+#nightLeaf small{color:#ffda77;letter-spacing:.068em}

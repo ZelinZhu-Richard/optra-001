@@ -1,7 +1,15 @@
 /* Face a landmark on request. A player with reduced camera motion can
    steer the entire route with the same button, one flower at a time. */
 function highBearing(){
- if(!solarGround())return null;
+ if(!solarGround()||nightFlying()||trip.high?.here===4&&inSupper())return null;
+ if(supperOpen()){
+    const w=highFeet();
+    if(w===supper||w===highPost&&!highRead()&&(!trip.focus||[highPost.id,supper.id].includes(trip.focus))){
+       const m=supperLocation();
+       if(m&&horiz(P,m)>2.763)return {...m,type:'highpost',title:m===supperDoor?'Face the door':m===supperSeat?'Face the table':'Face the landing'};
+       return null;
+    }
+ }
  if(trip.high?.game)return highTrialTarget(trip.high.game);
  if(journal.road?.shown===false)return null;
  const b=solarCurrent(),w=highFeet();
@@ -28,6 +36,8 @@ function highCue(w,keys,r,b){
  const log=highLog(),h=trip.high,act=highChoice(w,h);
  const [bow,jump]=keys,use=touchUI?act:keys[2];
  if(r?.held||r?.queued)return null;
+ if(w===supper)return supperCue(h,keys,act);
+ if(act==='Ride')return [use,'Fly home with Mora'];
  if(r?.ride&&highStop(b?.target))return [null,'Bound for '+highStop(b.target).title.replace(/^The /,'the ')];
  if(r?.ride&&!r?.alight)return null;
  const fresh=r?.arrows.findLast(a=>!a.used&&a.age<solarLast-.5);
@@ -50,10 +60,14 @@ function highCue(w,keys,r,b){
  return null;
 }
 function highHud(near,win,keys,r,b){
+ document.body.classList.remove('onMora');
  const w=highFeet(),coast=highStop(b?.target)||highStop(r?.berth);
  const h=trip.high,reading=highRead(h);
  const action=w&&highChoice(w,h);
  const letter=!!(reading&&w);
+ const atSupper=w===supper;
+ document.body.classList.toggle('atSupper',atSupper);
+ document.body.classList.toggle('starDinner',atSupper&&!!h?.film);
  const caller=highBearing();
  const guide=!!(caller&&!letter&&!win&&!r?.alight&&!r?.held&&!r?.queued&&
     (!h?.game||Math.abs(angDiff(Math.atan2(P.x-caller.x,P.z-caller.z),CAM.yaw))>.601)&&
@@ -85,11 +99,14 @@ function highHud(near,win,keys,r,b){
     }
  }
  if(h?.game)return highTrialHud(h,r,keys);
- if(!$('highExit').hidden){
+ if(document.body.classList.contains('highTask')||!$('highExit').hidden&&!atSupper){
     show('highExit',false);
     show('moraTitle',false);show('moraMeasure',false);show('chimeGate',false);
     document.body.classList.remove('highTask','inQuay','inTower','inMora','moraFilm');
  }
+ document.body.classList.toggle('supperStory',atSupper&&supperInStory(h));
+ if(atSupper&&!supperInStory(h)&&!h?.film)show('highExit',false);
+ if(atSupper&&h?.here===4)supperHud(h);
  return near&&!win&&highCue(w,keys,r,b);
 }
 $('highFace').onclick=()=>{
@@ -99,6 +116,7 @@ $('highFace').onclick=()=>{
 };
 onHigh=(kind,w,g)=>{
  if(mode!=='play')return;
+ if(w===supper||w?.who||kind==='lift'||kind==='moor'||kind==='let-fly')nightSound(kind,w,g);
  if(g?.kind===0||kind==='invited')moraSound(kind,w,g);
  if(kind==='task'){
     const a=highTrialTarget(g);
@@ -194,7 +212,7 @@ function highTrialHud(h,r,keys){
  return highTrialCue(h,r,keys);
 }
 $('highExit').onclick=()=>{
- if(mode!=='play'||!trip.high?.game)return;
+ if(mode!=='play'||!trip.high?.game&&!nightFlying()&&!supperInStory(trip.high)&&!trip.high?.film)return;
  IN.drop=1;
  canvas.focus({preventScroll:true});
 };

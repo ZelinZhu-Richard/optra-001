@@ -98,6 +98,7 @@ function moveScarf(dt){
  const made=hemMask();
  scarf.m.material=hemFabric(made);
  if(made)scarf.m.material.emissiveIntensity=P.rainGrip?2.45:1;
+ if(supperSitting()){supperScarf();return;}
  // The older recordings are free to seek in either direction. Keep
  // their original winding function and its two checkpoint variables.
  const live=['play','photo','dispatch','pause','noonEcho'].includes(mode)&&!inMinuteFight()&&!hillClassic;
@@ -248,6 +249,8 @@ function poseTuck(dt, t) {
   if (st === 'ground') {
     if (sp > .4) { POSE.ph += dt * (3.6 + sp * 1.45); const p = POSE.ph, m = clamp(sp / 6, .35, 1.35); w.lLx = S(p) * .85 * m; w.lRx = -S(p) * .85 * m; w.kL = -(.25 + .95 * Math.max(0, C(p))) * m; w.kR = -(.25 + .95 * Math.max(0, -C(p))) * m; w.aLx = -S(p) * .8 * m; w.aRx = S(p) * .8 * m; w.eL = w.eR = .5 + .7 * sat(m - .5); w.tx = -.1 - .2 * m; w.ty = S(p) * .12 * m; w.by = Math.abs(C(p)) * .06 * m - .03; w.hx = .1 * m; } else { w.by = S(t * 1.8) * .012 - .012; w.tx = -.02; w.aLx = S(t * 1.8) * .05; w.aRx = -S(t * 1.8) * .05; w.hy = S(t * .6) * .3 * (S(t * .23) > .3 ? 1 : 0); w.kL = w.kR = -.06; }
     if (P.tired) { w.tx -= .4; w.hx -= .2; w.aLx += .4; w.aRx += .4; }
+  } else if (st==='air'&&nightFlying()){
+    nightPose(w,nightFlying());rate=24;
   } else if (st==='air'&&onSilkLine()){
     rate=18;
     const lean=clamp(sp/26,0,1),flex=S(t*4.1)*.18;
@@ -301,6 +304,7 @@ function poseTuck(dt, t) {
   else if((inBelfry()||inMora())&&minuteGrip()){minutePose(w,minuteGrip());rate=32;}
   else if(trip.road&&solarHand()){noonBowPose(w,solarNock());rate=22;}
   else if(trip.sun&&trip.sun.tick<105&&knowsSun()){sunTuck(w,trip.sun);rate=27;}
+  if(supperSitting()){supperPose(w);rate=21;}
   if (P.match > 0) { w.aRx = 1.35; w.aRz = -.05; w.eR = .35; }
   if (P.burning > 0) { w.aLz = -1.6 + S(t * 24) * .6; w.aRz = 1.6 - S(t * 24) * .6; }
   if (P.stun > 0) { w.tx = -1.1; w.hx = -.6; w.lLx = w.lRx = 1.4; w.kL = w.kR = -2; w.by = -.42; rate = 26; }
@@ -309,6 +313,10 @@ function poseTuck(dt, t) {
   /* crumpling on a hard landing, and springing back */
   if (P.squash) { POSE.sq = 1; P.squash = 0; } POSE.sq = P.stun > .3 ? damp(POSE.sq, .8, 8, dt) : damp(POSE.sq, 0, 7, dt); const q = POSE.sq; TK.body.scale.set(1 + q * .4, 1 - q * .5, 1 + q * .4);
   TK.body.rotation.set(A.bx, 0, A.bz); TK.body.position.y = .76 + A.by - q * .2; TK.root.position.set(P.x, P.y - (st === 'ground' ? .02 : 0), P.z); TK.root.rotation.set(0,P.yaw,0,'XYZ'); const u = tuckMat.userData.u.uFx.value; u.y = damp(u.y, P.wet, 6, dt); u.z = P.burning > 0 ? .35 : 0; u.x = P.burning > 0 ? .13 : damp(u.x, 0, 1, dt);
+  if(supperSitting()){
+    const q=supperPoint(0,-12.471,.405);
+    TK.root.position.set(q.x,q.y,q.z);TK.root.rotation.set(0,-Math.PI*.5,0);
+  }
   if(rollPose()>0){
     const b=trip.barrel,h=rollSwell(),phase=ss(0,1,rollPose());
     const angle=-b.side*(CALM?.34*h:TAU*phase);

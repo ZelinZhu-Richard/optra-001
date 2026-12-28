@@ -244,7 +244,7 @@ function useController(f,dt,first=false){
     IN[wing?'wing':'use']=1;
  }
  if(tap&PAD.b){
-    if(trip.high?.game)IN.drop=1;
+    if(trip.high?.game||nightFlying()||supperInStory(trip.high)||trip.high?.film)IN.drop=1;
     else if(canBarrel()||f.run&&sunFoot())IN.roll=1;
     else IN.drop=1;
  }
@@ -254,7 +254,7 @@ function useController(f,dt,first=false){
  }else if(tap&PAD.lt)toggleWindSight();
  if(lift&PAD.rb&&solarHeld.has('pad'))releaseSun('pad');
  if(tap&PAD.rb){
-    if((solarPractice()||inMora()||trip.high?.game?.kind===1||f.run&&journal.road?.shown!==false)&&solarGround()&&solarSafe())holdSun('pad');
+    if((solarPractice()||inMora()||nightFlying()||trip.high?.game?.kind===1||f.run&&journal.road?.shown!==false)&&solarGround()&&solarSafe())holdSun('pad');
     else IN.cast=1;
  }
  if(tap&PAD.lb)IN[P.state==='glide'||atHelm()?'gust':'slash']=1;

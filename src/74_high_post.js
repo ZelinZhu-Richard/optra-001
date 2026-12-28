@@ -72,6 +72,7 @@ function drawHighLand(a,target){
  drawQuay(a,sky,trip.high?.game);
  drawBelfry(a,trip.high?.game);
  drawMora(a,sky,trip.high?.game);
+ drawNightMail(a,sky);
  for(const {g,w,kite,bells} of sky.harbours){
     const q=highDock(w),d=distanceTo(q,lines.eye),f=target===w.target;
     const selected=trip.focus===w.id,glint=f?1.64:selected?1.21:1;
@@ -118,6 +119,7 @@ function highCounterCat(){
     crouch:a===1?.59:0,look:a===2?.437:.061};
 }
 function highFrame(dt){
+ if(trip.high?.here===4)supperFrame(dt);
  const h=trip.high;
  const tower=mode==='play'&&h?.game?.kind===3;
  if(tower||CAM.tower)belfryFrame(tower,dt);

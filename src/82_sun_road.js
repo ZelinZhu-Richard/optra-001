@@ -13,6 +13,7 @@ function solarAtlas(pin,path,current){
  path(trail,'#fff8dcee',8);path(trail,'#be5a20',4,[12,7]);
  const mask=journal.road?.mask||0;
  if(highOpen()){
+    nightAtlas(pin,path);
     for(const w of highStops){
        const a=w.i?highPost:points[6];
        path([[a.x,a.z],[w.x,w.z]],'#57325f',4,[8,6]);
@@ -30,7 +31,9 @@ function solarLegend(icon,pinRow){
  const a=solarNext()||sunRoses[0];
  const rows=pinRow(a.id,icon(a.icon,a.ink),'The Sun Road',solarPop(journal.road?.mask||0)+' / 7');
  if(!highOpen())return rows;
- return rows+highStops.map(w=>pinRow(w.id,icon(w.icon,w.ink),w.title,
+ const house=supperOpen()?pinRow(supper.id,icon(supper.icon,supper.ink),supper.title,
+    highFeet()===supper?'Here':solarPop(supperBook().stars)+' / 7 stars'):'';
+ return rows+house+highStops.map(w=>pinRow(w.id,icon(w.icon,w.ink),w.title,
     w.i&&highMark(w.i)?'Clue found':w===highFeet()?'Here':spotMeters(w))).join('');
 }
 function solarBookPage(){
@@ -61,6 +64,7 @@ function highJournal(){
  const places=highStops.map(w=>`<button data-dock="${w.i}" aria-pressed="${trip.focus===w.id}">${badge(w)} ${w.title}</button>`).join('');
  return `<h3>The lost address</h3><p>${highMission(highPost)}</p>
     <div class="row" id="highList">${places}</div>
+    ${supperJournal(log)}
     ${log?.mora?.wins?`<p>Mora · ${log.mora.wins} cleared${log.mora.time?' · '+solarTime(log.mora.time):''}${log.mora.clean?' · No wounds':''}</p>`:''}
     ${log?.orchard?`<p>Orchard · ${solarTime(log.orchard)}${log.gold&1?' · Six white shots':' · Six white shots earn a gold seal.'}</p>`:''}
     ${log?.window?`<p>Glass Quay · ${solarTime(log.window)}${log.gold&2?' · Perfect fit':' · Lock three exact fits without hints for a gold seal.'}</p>`:''}
@@ -71,10 +75,11 @@ function highMission(w){
  const log=highLog(),[bow,jump,grab]=solarKeys();
  if(!log?.letter)return 'A letter for Oriel is waiting at the High Post. Stand on the seal or go to the counter. '+(touchUI?'Tap Read.':'Press '+grab+' to read.');
  const here=highFeet();
+ if(inMora())return moraGuide();
+ if(supperOpen()&&(w===supper||nightFlying()||here===supper||w===highPost&&here===highPost))return supperGuide();
  const near=w===here&&w.i&&!highMark(w.i);
  if(near)return w.hint+'. On the centre seal, '+(touchUI?'tap Begin.':'press '+grab+' to begin.');
  if(here&&distanceTo(P,highDock(w))>solarRange)return 'This kite is out of reach. Travel via the High Post or the Glass Quay.';
- if(inMora())return moraGuide();
  if(log.mora?.second)return 'One knot left. Return to the centre of the High Post to pick up where you left off.';
  if(log.mora?.wins)return log.mora.invited?'Bring the invitation to the High Post.':'Finish reading Oriel’s letter at the High Post.';
  if(log.marks===7)return 'All three clues are on the letter. Bring it back to Oriel.';
@@ -91,9 +96,12 @@ $('duels').addEventListener('click',e=>{
     return;
  }
  if(action.hasAttribute('data-dock')&&highOpen()){
-    const w=highStops[Number(action.dataset.dock)];
+    const index=Number(action.dataset.dock);
+    const w=index===4&&supperOpen()?supper:highStops[index];
     if(!w)return;
-    ledger.shown=true;trip.focus=w.id;saveRun();resume();faceMarker(highBearing()||w);return;
+    ledger.shown=true;trip.focus=w.id;saveRun();resume();
+    if(!nightFlying()&&!supperSitting())faceMarker(highBearing()||w);
+    return;
  }
  const q=sunRoses[Number(action.dataset.rose)];
  if(!q)return;

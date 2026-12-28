@@ -41,10 +41,13 @@ solarTally.innerHTML=sunRoses.map(q=>`<svg viewBox="-15 -15 30 30" aria-hidden="
  <path d="M0 -14 3.4 -8 10 -10 8 -3.4 14 0 8 3.4 10 10 3.4 8 0 14 -3.4 8 -10 10 -8 3.4 -14 0 -8 -3.4 -10 -10 -3.4 -8Z"/>
  <circle r="4.7"/><path class="solarTick" d="M-5 0-1 4 6 -4"/></svg>`).join('');
 function hideSolarHud(){
- show('sunHud',false);solarButton.hidden=true;
- document.body.classList.remove('sunFlying','sunLesson','highTask','inQuay','inTower','inMora','moraFilm');
+ clearSolarOverlay();solarButton.hidden=true;
 }
-const solarKeys=()=>padUI?[solarPractice()||inMora()||trip.high?.game?.kind===1?'RB':'RT + RB','A','Y']:touchUI?['Bow','Jump','Beat']:['U','Space','E'];
+function clearSolarOverlay(){
+ show('sunHud',false);
+ document.body.classList.remove('sunFlying','sunLesson','highTask','inQuay','inTower','inMora','moraFilm','onMora','atSupper','starDinner','supperStory');
+}
+const solarKeys=()=>padUI?[solarPractice()||inMora()||nightFlying()||trip.high?.game?.kind===1?'RB':'RT + RB','A','Y']:touchUI?['Bow','Jump','Beat']:['U','Space','E'];
 const solarTime=t=>t?(t/120).toFixed(2)+' s':'';
 function solarRequest(r,book,b,keys){
  const [bow,jump]=keys,a=r?.arrows.at(-1);
@@ -84,12 +87,16 @@ function solarHud(){
     solarButton.classList.toggle('white',!!r?.white);
     solarButton.classList.toggle('drawn',!!r?.held);
  }
- if(visible===$('sunHud').hidden){
-    show('sunHud',visible);
-    document.body.classList.toggle('sunFlying',visible);
+ if(!visible){
+    if(!$('sunHud').hidden)clearSolarOverlay();
+    return;
+ }
+ if($('sunHud').hidden){
+    show('sunHud',true);
+    document.body.classList.add('sunFlying');
     document.body.classList.toggle('sunLesson',lesson);
  }
- if(!visible)return;
+ if(nightFlying()){nightHud(nightFlying());return;}
  const mask=book?.mask||0,earned=solarPop(mask),stamp=r?.order?((1<<r.order)-1):mask;
  const win=r?.prize>0&&r.completed;
  const again=r?.flight&&r.order>0&&book?.time;

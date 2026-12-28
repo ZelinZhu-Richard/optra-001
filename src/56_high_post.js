@@ -26,6 +26,11 @@ function dawnCopy(v){
  return g;
 }
 function highCopy(v,p,road){
+ if(v?.ride||v?.here===4){
+    if(!p.free||road?.mask!==solarAll||!road.high||!validSpot([p.x,p.y,p.z])||
+       !solarWithin(Math.hypot(p.vx,p.vy,p.vz),0,72))return {};
+    return v.ride?nightCopy(v,p,road.high):supperCopy(v,p,road.high);
+ }
  if(!v||!p.free||road?.mask!==solarAll||!road.high||
     !['ground','air','glide'].includes(p.state)||!solarInt(v.here,0,3))return {};
  const log=road.high,w=highStops[v.here],feet=solarFeet(v.feet);
@@ -62,11 +67,12 @@ function restoreHigh(s){
  if(!h)return;
  // The ordinary recovery path starts just above a safe surface. Check
  // the actual floor before resuming a grounded turn on this exact tick.
- const w=highStops[h.here];
+ if(h.ride){restoreNight(h,s);return;}
+ const w=h.here===4?supper:highStops[h.here];
  if(nearSurface(p.x,p.y+1.2,p.z,.324))return;
  if(p.state==='ground'){
     const depth=rayHit(p.x,p.y+.278,p.z,0,-1,0,.517);
-    if(distanceTo(P,p)>.39||Math.abs(depth-.278)>.068||RAY.solid!==highLand.group||
+    if(distanceTo(P,p)>.39||Math.abs(depth-.278)>.068||RAY.solid!==(w===supper?supperLand.land:highLand.group)||
        h.feet.ny<.537||Math.abs(p.y-w.y)>.26)return;
  }else if(p.state==='glide'){
     if(P.state!=='glide'||distanceTo(p,P)>.01)return;

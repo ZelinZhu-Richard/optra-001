@@ -17,8 +17,13 @@ function stepIslandMatter(inParty){
 }
 function playerAndPostStep(){
   if(airborneShoal){migrationStep(STEP);return;}
+  if(nightFlying()){nightFlight(trip.high);journeyStep(STEP);return;}
   if(IN.fan||trip.firefly)fanStep();
   if(trip.high||highLand&&groupOn[highLand.group])highMailStep();
+  if(nightFlying()){journeyStep(STEP);return;}
+  if(supperInStory(trip.high)||trip.high?.film){
+    solarClear();supperRest(trip.high);journeyStep(STEP);return;
+  }
   if(trip.road||IN.sunbow||IN.sunTap)solarStep(STEP);
   if(trip.noon)hourRemember(trip.noon);
   if(inMora())moraWalk();

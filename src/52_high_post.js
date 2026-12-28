@@ -12,8 +12,9 @@ const highPost=highStops[0];
 const highStop=t=>highStops[t-sunRoses.length];
 const highDock=p=>({x:p.x,y:Math.max(p.y+8.87,158.62),z:p.z});
 const highOpen=()=>knowsRoad()&&solarFull();
-const highUnder=(p=P,extra=0)=>highStops.find(q=>Math.abs(p.y-q.y)<.58+extra&&horiz(p,q)<q.r+.18+extra);
-const highRegion=()=>highOpen()&&P.y>124&&P.x<2&&highStops.some(q=>horiz(P,q)<q.r+41);
+const highUnder=(p=P,extra=0)=>supperOpen()&&bySupper(p,extra)?supper:highStops.find(q=>Math.abs(p.y-q.y)<.58+extra&&horiz(p,q)<q.r+.18+extra);
+const highRegion=()=>highOpen()&&(P.y>124&&P.x<2&&highStops.some(q=>horiz(P,q)<q.r+41)||
+ supperOpen()&&(nightFlying()||distanceTo(P,supper)<51));
 const highFeet=()=>highOpen()&&P.state==='ground'&&highUnder();
 // The tall part of each skyline sits outside the landing circle and
 // away from the approach from the Post. Positive local Z faces inward.
@@ -50,10 +51,12 @@ function highBuildings(w,s){
 }
 let highLand=null;
 function closeHighLand(){
+ closeSupper();
  if(highLand)groupOn[highLand.group]=0;
 }
 function openHighLand(){
  if(!highOpen())return;
+ if(supperOpen())openSupper();
  if(highLand){groupOn[highLand.group]=1;return;}
  const group=newGroup();
  const worlds=highStops.map(w=>{

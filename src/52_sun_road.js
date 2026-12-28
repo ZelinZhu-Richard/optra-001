@@ -50,6 +50,7 @@ function solarClear(){
  trip.road=null;IN.sunbow=IN.sunTap=0;
 }
 function solarCancel(){
+ if(nightFlying()?.held)Object.assign(trip.high.ride,nightString());
  if(trip.road)Object.assign(trip.road,{bow:0,held:false,aim:null,white:false});
  IN.sunbow=IN.sunTap=0;
 }

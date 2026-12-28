@@ -30,6 +30,7 @@ function mapGoal(id=trip.focus){
  if(id==='mark')return trip.pin;
  if(tideOpen()&&pilotStop(id))return pilotStop(id);
  if(id==='lamp')return LAMP;
+ if(id===supper.id&&supperOpen())return supper;
  if(typeof id==='string'&&id.startsWith('high-post-')&&highOpen())return highStops.find(p=>p.id===id)||null;
  if(typeof id==='string'&&id.startsWith('sun-rose-')&&knowsRoad()&&journal.road?.shown!==false){
     const flower=sunRoses.find(p=>p.id===id);
