@@ -13,6 +13,25 @@ function stairScale(kind){
        strip(0,-3.24,2.411,-4.615,0x771c30);
        strip(2.411,-4.615,0,-6.66,0x290f24);
        strip(.29,-3.226,.394,-3.271,0xffb733);
+       // Fold the torn ends shut. An open tube would expose the
+       // underside of the next row as a false floor over the gap.
+       for(const u of [0,1]){
+          const tip=p(0,-3.546,u);
+          const contour=[[0,-.002],[1.535,-.002],[2.95,-.002],[3.633,.017],[3.938,.004],
+             [4.091,-.113],[4.327,-.664],[3.717,-3.484],[2.649,-5.012],[0,-6.326]];
+          for(let j=1;j<contour.length;j++){
+             const a=contour[j-1],b=contour[j];
+             s.tri(tip,p(...a,u),p(...b,u),j%2?0x092745:0x103154);
+          }
+          const f=u?.984:.016;
+          const fold=(x,y)=>p(x,y,f);
+          s.quad(fold(0,-.038),fold(3.955,-.038),fold(3.98,-.204),fold(0,-.178),foil);
+          s.tri(fold(0,-.263),fold(1.746,-.296),fold(0,-1.694),jade);
+          s.tri(fold(1.936,-.314),fold(3.848,-.279),fold(2.856,-1.039),0x026973);
+          const gem=(x,y)=>p(x,y,u?.973:.027);
+          s.tri(gem(2.287,-.314),gem(3.426,-.279),gem(2.856,-.715),glass);
+          s.tri(gem(0,-.365),gem(.498,-.994),gem(0,-1.51),d<0?pale:foil);
+       }
        continue;
     }
     // An ivory keel, lacquered flank and a double line of foil.
@@ -54,10 +73,13 @@ function stairScale(kind){
     s.tri(p(4.183,-1.866,.98),p(5.662,-.914,.353),p(5.16,-2.254,-.021),0x08566a);
     if(edge||launch){
        const claw=p(5.135,3.671,.44),foot=p(3.91,-.174,.309),knee=p(4.49,1.549,.613);
-       s.tri(foot,knee,p(4.629,-.321,.726),0x9d3413);
+       const toe=p(4.552,-.297,.786),heel=p(4.088,-.185,.966);
+       const shin=p(4.801,1.053,.417),ridge=p(4.068,.886,.893);
+       s.quad(foot,knee,shin,toe,0x9d3413).tri(foot,heel,knee,0xdd6316);
+       s.quad(heel,ridge,knee,toe,0xb64418).tri(heel,toe,ridge,0x882213);
        s.tri(knee,foot,p(4.021,.65,.458),foil);
-       s.tri(knee,claw,p(4.884,1.331,.362),0xf87714);
-       s.tri(knee,claw,p(4.131,1.213,.52),pale);
+       s.tri(knee,claw,shin,0xf87714).tri(shin,claw,ridge,0xd55c14);
+       s.tri(knee,claw,ridge,pale).tri(heel,p(4.413,1.187,.886),ridge,foil);
     }
     if(launch||bridge){
        s.quad(p(0,.064,.861),p(1.26,.051,.29),p(1.26,.053,.113),p(0,.068,.577),pale);
@@ -76,14 +98,17 @@ function stairSlice(parent,kind,n){
     geo.setAttribute(name,a);return a;
  });
  const mat=new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,
-    uniforms:{stamp:{value:0}},vertexShader:`
+    uniforms:{stamp:{value:0},stepAt:{value:new THREE.Vector4()}},vertexShader:`
        attribute vec4 lo,hi,sideA,sideB;
        uniform float stamp;
+       uniform vec4 stepAt;
        varying vec3 ink;
+       varying vec3 shade;
        void main(){
           float f=-position.z;
           vec4 b=mix(lo,hi,f),v=mix(sideA,sideB,f);
           float lane=position.x;
+          shade=vec3((vec2(b.w,lane)-stepAt.xy)*vec2(1.,1.27)*stepAt.z,stepAt.w);
           float y=position.y-.023*lane*lane;
           float sail=clamp((abs(lane)-4.19)*.44,0.,1.);
           y+=sail*(.44+.531*sin(3.185*stamp-b.w*.336+sign(lane)));
@@ -102,8 +127,10 @@ function stairSlice(parent,kind,n){
           gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
        }`,
     fragmentShader:`varying vec3 ink;
+       varying vec3 shade;
        void main(){
-          gl_FragColor=vec4(ink,1.);
+          float contact=clamp(1.-dot(shade.xy,shade.xy),0.,1.);
+          gl_FragColor=vec4(ink*(1.-shade.z*contact*contact),1.);
           #include <colorspace_fragment>
        }`});
  const mesh=new THREE.Mesh(geo,mat);parent.add(mesh);
@@ -156,8 +183,10 @@ function stairPaintShell(shell,q,front,depart=0){
     const end=Math.min(front,lerp(a.start,a.end,fold));
     cross(end,stairGrow(end,q.tick),right,hi,i);
  }
+ const lift=stairJump(q),contact=depart||q.slip?0:ss(73,stairMount,q.tick)*.74/(1+lift);
  for(const b of bins){
     b.mesh.visible=b.mesh.geometry.instanceCount>0;
+    b.mesh.material.uniforms.stepAt.value.set(q.s-.069,q.x,1.038/(1+.281*lift),contact);
     b.mesh.material.uniforms.stamp.value=CALM?0:t;
     for(const a of b.columns)a.needsUpdate=true;
  }
