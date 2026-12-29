@@ -510,6 +510,8 @@ function guidance(dt){
  if(outreach&&flyleafTakeoff(trip.classRun)){
     if(sayLast==='flying'){sayT=0;$('say').classList.remove('on');}
     call=flyleafSteer();
+    const welcome=wingmateInvite(trip.classRun);
+    if(welcome)({target,cap,obj,icon}=welcome);
  }
  const classNote=outreach&&firstClassPrompt(trip.classRun);
  if(classNote){

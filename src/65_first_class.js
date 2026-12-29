@@ -74,14 +74,15 @@ function drawFirstClass(t){
  glow.visible=false;
  let h=0,b=0,k=0;
  if(run){
+    const flash=wingmate?.q===run?wingmateFlash(run):run.flash;
     for(let i=0;i<classCount;i++){
        const g=run.gates[i],hot=i===run.next;
-       const caught=i===run.next-1&&run.flash>0&&run.bits&1<<i;
+       const caught=i===run.next-1&&flash>0&&run.bits&1<<i;
        if(i<run.next&&!caught)continue;
        const x=g.x,y=g.y+1.234,z=g.z;
        const pulse=CALM?1:Math.sin(t*4.6+i);
        const start=ss(0,63,run.tick-i*9);
-       const finish=caught?1-run.flash/.59:0;
+       const finish=caught?1-flash/.59:0;
        const r=g.r*start*(1+.42*ss(0,.6,finish));
        if(r<.06)continue;
        q.setFromUnitVectors(front,n.set(-g.nx,-g.ny,-g.nz));
@@ -181,7 +182,7 @@ function classMark(c){
 /* This little flight strip is the only moving part of the seal prompt.
    Sector hysteresis keeps the key from blinking at a diagonal. */
 let classSector=-1,classLeg=null;
-function classStrip(q){
+function classStrip(q,w){
  const angle=(q.guide??0)+CAM.yaw;
  const turn=Math.PI/4;
  if(q!==classLeg||Math.abs(angDiff(angle,turn*classSector))>turn*.639){
@@ -190,9 +191,11 @@ function classStrip(q){
  const dirs=['W','W + D','D','S + D','S','S + A','A','W + A'];
  const k=padUI?'LS':touchHints()?'Steer':dirs[classSector];
  let icons='';
+ const ring=w&&wingmateCue(w,q.tick);
  for(let i=0;i<classCount;i++){
     const name=q.bits&1<<i?'hit':i<q.next?'past':i===q.next?'aim':'';
-    icons+='<b class="'+name+'"></b>';
+    const pair=(w?.bits&1<<i)?' paired':i===q.next&&ring?' silver':'';
+    icons+='<b class="'+name+pair+'"></b>';
  }
  const s=classSector*45;
  return '<span class="classStrip"><span class="classString" aria-hidden="true">'+icons+
@@ -209,11 +212,11 @@ function classLegend(b){
 }
 function firstClassPrompt(q){
  if(!q?.gates||!classAvailable()||trip.focus==='road'||trip.focus==='mark')return null;
- const star=q.hit===5;
+ const star=q.hit===5,w=wingmateOf(q);
  if(q.end){
     if(!q.hit)return null;
     const prize=star?'Golden wake earned':q.hit>=3?'Wing stamp earned':'Stamina restored';
-    return {cap:'First Class  ·  '+q.hit+' / 5',obj:prize,call:'',icon:'',target:null};
+    return {cap:'First Class  ·  '+q.hit+' / 5',obj:prize,call:w?wingmateMessage(w):'',icon:'',target:null};
  }
  const target=q.gates[q.next];
  if(!target)return null;
@@ -223,11 +226,12 @@ function firstClassPrompt(q){
  const outside=(target.x-P.x)*-Math.sin(CAM.yaw)+(target.z-P.z)*-Math.cos(CAM.yaw)<d*.55;
  const call=q.tick<236&&!q.hit?'Optional · Gold seals restore stamina':
    q.hit===3&&q.bits===7&&q.since<1.23&&!journal.firstClass.perfect?'Wing stamp earned · Two more for gold':'';
- return {cap:'First Class  ·  '+q.hit+' / 5',obj:classStrip(q),call,icon:'✦',target:outside?target:null};
+ return {cap:'First Class  ·  '+q.hit+' / 5',obj:classStrip(q,w),call:w?wingmateMessage(w):call,icon:'✦',target:outside?target:null};
 }
 onFirstClass=(what,q)=>{
  const reel=mode==='postcard'&&trip.firstPost;
  if(!reel&&mode!=='play'||reel&&cardDesk.seeking)return;
+ if(!reel&&mode==='play')wingmateEvent(what,q);
  if(what==='change'){
     printPage();
     if(reel&&cardDesk.rendering)return;

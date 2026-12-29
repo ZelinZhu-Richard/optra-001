@@ -32,19 +32,33 @@ function replySound(f,q){
        }else if(silver){
           noise(.155,.096,'highpass',514,3683,1);
           tine(scaleFor()(9),.049,.014,.649);
-       }else if(v.blue){
-          // A hollow call through the reeds.
-          tone(346,686,.311,sky?.044:.086,'sine',0,.72);
-          tone(692,478,.429,sky?.03:.042,'sine',.205,.57);
-          noise(.537,.061,'bandpass',446,1844,3.8);
-       }else{
-          // Three bubbles under Marble's gills.
-          for(let i=0;i<3;i++){
-             const at=i*.089;
-             tone(383+i*122,1026+i*257,.094,sky?.046:.081,'sine',at,.48);
-             noise(.09,.056,'bandpass',2183,942,1.48,at);
-          }
-       }
+       }else replyCallVoice(v.blue,sky);
     }finally{OUT=out;}
+ });
+}
+function replyCallVoice(blue,sky){
+ if(blue){
+    // A hollow call through the reeds.
+    tone(346,686,.311,sky?.044:.086,'sine',0,.72);
+    tone(692,478,.429,sky?.03:.042,'sine',.205,.57);
+    noise(.537,.061,'bandpass',446,1844,3.8);
+ }else{
+    // Three bubbles under Marble's gills.
+    for(let i=0;i<3;i++){
+       const at=i*.089;
+       tone(383+i*122,1026+i*257,.094,sky?.046:.081,'sine',at,.48);
+       noise(.09,.056,'bandpass',2183,942,1.48,at);
+    }
+ }
+}
+function wingmateSound(w,what){
+ hillVoices(()=>{
+    if(what==='call'){replyCallVoice(w.side<0,false);return;}
+    const star=w.paired;
+    if(star===3||star===5){
+       noise(.417,.084,'bandpass',1728,421,1.41);
+       replyCallVoice(w.side<0,true);
+    }
+    tine(scaleFor()(7+w.q.hit),star===5?.061:.031,.111,.584);
  });
 }
