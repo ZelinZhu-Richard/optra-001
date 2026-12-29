@@ -265,6 +265,26 @@ dialog{color:var(--ink)}dialog::backdrop,.over{background:#07192791;backdrop-fil
 #region.on{opacity:1;transform:translate(-50%,-5px)}
 #taskHint,#say{font-size:15px;color:#fff5d7;padding:9px 16px;border-radius:4px;box-shadow:0 4px 18px #0e19252b;background:#102538cf;border:1px solid #fae2b24d;bottom:max(84px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;text-align:center;clip-path:none;max-width:min(82vw,474px);backdrop-filter:blur(6px)}
 #taskHint:empty{display:none}
+#taskHint:has(.liftSteps){padding:7px 13px;background:#13243bee;box-shadow:0 3px 21px #0a142c33}
+.liftSteps{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;font-weight:700}
+.liftSteps>i{color:#ffe5a2;font:700 22px/1 Body,sans-serif}
+.liftSteps kbd{margin-right:2px}
+.liftSteps:not(.second) span:last-child,.liftSteps.second span:first-child{color:#e1dac7;font-weight:500}
+.liftSteps:not(.second) span:last-child kbd{background:#21304d;color:#fff7e2;border:1px solid #ffeab3a6;padding:3px 7px;box-shadow:none}
+.liftSteps.second i{color:#9cfff1;font-style:normal}
+.liftSteps.second kbd,.touch:has(.liftSteps.second) #pads #pJump{background:#c1fff7!important;color:#132544;box-shadow:0 0 0 2px #fffce5,0 0 12px #31dab7ac}
+.touch:has(.liftSteps:not(.second)) #pads #pJump{box-shadow:0 0 0 2px #fff4c5,0 0 12px #ffd34f}
+@media (max-width:360px),(max-height:500px){
+ #taskHint:has(.liftSteps){padding:6px 9px;max-width:92vw}
+ .liftSteps{gap:6px;font-size:12px}
+ .liftSteps kbd{font-size:12px}
+}
+@media (max-width:500px), (min-height:511px) and (max-width:700px){
+ .touch #helper #taskHint:has(.liftSteps):not(:empty){bottom:clamp(81px,26vh - 63px,169px);left:clamp(84px,100vw - 232px,50%)}
+}
+@media (max-width:358px){
+ #helper:has(.liftSteps) #objective strong{font-size:15px}
+}
 kbd{display:inline-block;font:700 13px/1.32 Body,sans-serif;min-width:24px;padding:4px 8px;margin-right:6px;border-radius:4px;box-shadow:0 2px 0 #b8996c;background:#fff0c6;color:#2f302e}
 #hud #vane{left:max(19px,env(safe-area-inset-left));top:max(17px,env(safe-area-inset-top));filter:drop-shadow(0 1px 3px #00172b32)}
 #vane svg{width:46px;height:46px}

@@ -4,7 +4,7 @@ function silkGuide(f,bind){
  const q=lineRide,held=skyfish[q.id],wake=P.air.silk>.23&&P.state==='glide'&&P.air.run>=0;
  const n=held?.r??f?.r??(wake?P.air.run:q.group),run=silkRuns[n];
  const pinned=trip.focus==='silk'+n;
- if(!canUseSilk())return;
+ if(!canUseSilk()||firstUpdraft())return;
  const at=P.state==='ground'&&silkPoints.find(p=>distanceTo(P,p)<4.5&&journal.silk&1<<p.run);
  if(at&&!held&&!P.carry&&!P.match&&!activeDelivery())return {cap:at.title,obj:'Wind restored',target:null,icon:'◆',call:bind('Space','Jump','Jump, then glide into the current')};
  if(!run)return;

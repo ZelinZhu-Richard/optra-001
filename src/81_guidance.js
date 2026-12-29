@@ -29,6 +29,28 @@ function saveStamp(n){
 function setText(id,t){const e=$(id);if(e.textContent!==t)e.textContent=t;}
 const niceRegion=()=>airborneShoal?'Above the island':isHeronZone()?'Pale Finch':REGION(P.x,P.y,P.z).replace(/^the /,'The ');
 const nearLaunch=()=>trip.trial<0&&horiz(P,GRATE)<15&&P.y<GRATE.y+7;
+// Keep the firing and unfolding gesture in view until the first launch.
+// A pinned detour, an actual kite cast, or leaving the column wins.
+function firstUpdraft(){
+ return currents[0].heat>0&&trip.trial<0&&isAdventure()&&!STAT.done&&!STAT.glide&&
+    (trip.focus==='lamp'||trip.focus==='none')&&!P.match&&!P.carry&&!P.burning&&!P.tired&&
+    P.stam>2&&P.y<GRATE.y+7&&(P.state==='air'||P.state==='ground')&&
+    !lineRide.mask&&!onSilkLine()&&horiz(P,GRATE)<6.5;
+}
+function updraftStep(p){
+ if(p.state!=='air')return 1;
+ // The first tenth of a second accepts a buffered press. On descent the
+ // last .85 m already bank the next jump, so retire the Open cue there.
+ if(p.vy>=.5)return 2;
+ const g=groundAt(p.x,p.z),sea=waterAt(p.x,p.z);
+ return p.y-(sea>g+.05?sea:g)<.85?1:2;
+}
+function updraftCall(){
+ const air=updraftStep(P)===2,touch=touchHints();
+ const jump=air?'<i aria-hidden="true">✓</i> Jump':touch?'<kbd>Jump</kbd>':'<kbd>'+key('Space','Jump')+'</kbd> Jump';
+ const fly=touch?'<kbd>Open</kbd>':'<kbd>'+key('Space','Open')+'</kbd> Glide';
+ return '<span class="liftSteps'+(air?' second':'')+'"><span>'+jump+'</span><i aria-hidden="true">›</i><span>'+fly+'</span></span>';
+}
 const sealColor=m=>'#'+m.color.toString(16).padStart(6,'0');
 const wax=m=>`<i class="seal" aria-label="${m.seal} seal" style="--wax:${sealColor(m)}">${sealDrawing(m)}</i>`;
 function readNote(m,reply=false){
@@ -351,7 +373,8 @@ function guidance(dt){
    if(currents[0].heat<=0){
       if(P.state==='ground')call=!P.matches?'Walk over a red matchbook to refill':
          distanceTo(P,GRATE)<6.8?sayKey('F','Match',sparkGuide?'Light the grate':'Light the launch grate'):sayKey('W A S D','Move','Approach the brass grate');
-   }else if(P.state==='ground'){
+   }else if(firstUpdraft())call=updraftCall();
+   else if(P.state==='ground'){
       call=sayKey('Space','Jump',first?touchHints()?'Jump, then tap Open':'Jump, then tap again to glide':'Jump into the rising air');
    }else if(P.state==='air')call=sayKey('Space','Open',first?'Unfold now!':'Unfold your letter');
    else if(P.state==='glide'&&trip.thermal>0&&!said.flying)call=sayKey('W A S D','Move',touchHints()?'Drag left side to steer':'Steer your letter');

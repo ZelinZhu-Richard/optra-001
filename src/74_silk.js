@@ -85,7 +85,7 @@ function silkCamera(dt){
  const q=lineRide,linked=onSilkLine(),glide=P.state==='glide';
  const show=mode==='play'&&canUseSilk()&&!wantsAim();
  const frame=show&&P.state==='ground'&&!CALM&&CAM.idle>.6&&CAM.pitch>-.42&&
-      !readyGrate()&&silkTarget(CAM.yaw);
+      !readyGrate()&&!firstUpdraft()&&silkTarget(CAM.yaw);
  const lift=frame&&!(journal.silk&1<<frame.r)&&
     (trip.focus==='silk'+frame.r||['lamp','none'].includes(trip.focus)&&!said.firstKite)&&
     Math.abs(angDiff(Math.atan2(P.x-frame.x,P.z-frame.z),CAM.yaw))<.79&&horiz(P,frame)>13;
