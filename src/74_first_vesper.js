@@ -103,3 +103,21 @@ function sparkOffering(a,q,lens){
  }
  lines.finish();shine.finish();
 }
+
+/* Draw even with the timing sight. Track the beak instead of the
+   centre of the body. At the last instant she reaches for the paper
+   herself if Tuck waits. This is also where the two barbs will land. */
+function sparkGuard(q,h,lens){
+ if(q.t<22.36||q.saveAge>=.237||CALM)return;
+ const frame=ss(22.36,23.665,q.t),close=ss(24.47,27.917,q.t);
+ const reach=q.save<0?ss(.001,.218,q.saveAge):0;
+ const slim=1-ss(.43,1.327,lens.aspect);
+ h.head.rotation.y+=q.side*(.328*close+.214*reach);
+ h.head.rotation.x-=.283*reach;
+ const from=sparkBeak(h),to=from.clone().applyMatrix4(lens.matrixWorldInverse);
+ const half=-to.z*Math.tan(lens.fov*.5*DEG);
+ const x=(.597+.086*slim-.137*close-.133*reach)*Math.min(1.733,lens.aspect);
+ to.x=q.side*half*x;
+ to.y=half*(.566-.338*close+.262*slim-.231*reach);
+ h.root.position.addScaledVector(to.applyMatrix4(lens.matrixWorld).sub(from),frame);
+}

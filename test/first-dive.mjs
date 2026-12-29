@@ -8,20 +8,20 @@ const read=key=>fs.readFileSync(new URL('../src/'+key+'.js',import.meta.url),'ut
 const game=boot('2026-12-29');
 const kit=rigBoot({
  terrain:game,source:[
-    'const {sparkPlace,sparkPoint,sparkStrike,sparkMarks,sparkBasis,sparkLiftStart,sparkHeight,sparkParting,sparkLand,sparkSplice}=terrain,scene=new THREE.Scene(),paper=()=>new THREE.MeshBasicMaterial();',
+    'const {sparkPlace,sparkPoint,sparkStrike,sparkMarks,sparkBasis,sparkLiftStart,sparkWindow,sparkHeight,sparkParting,sparkLand,sparkSplice}=terrain,scene=new THREE.Scene(),paper=()=>new THREE.MeshBasicMaterial();',
     read('12_solids').split('const SX =')[0],read('66_courier').split('/* A narrow silk')[0],
     read('73_first_packet'),read('73_first_dive'),read('74_first_light'),
     read('74_storm_ink'),read('74_first_crescent'),read('74_first_catch'),read('74_first_vesper'),
     read('73_guardians').split('/* Carmine')[0],read('61_seals'),read('72_court').split('function paintDie')[0],
     read('61_horizon').match(/function model\([\s\S]*?\n\}/)[0],
     read('61_horizon').match(/function gleam\([\s\S]*?function contact\([\s\S]*?\n\}/)[0],
-    read('74_wick_comet'),read('74_first_bonds'),
+    read('74_wick_comet'),read('74_first_bonds'),read('73_blackfin'),read('74_blackfin'),read('74_first_ink'),
     `const court={root:scene},beamTex=null,spotTex=null;
      const roundFilm={bird:new THREE.Group(),wings:[new THREE.Group(),new THREE.Group()],halo:{material:{}}};
      const camera=new THREE.PerspectiveCamera(58,1,.08,1000);
-     const P={},hawk=makeHawk();
-     const a={root:scene,hawk,thread:{root:{}},flare:new THREE.Sprite(),
-        ribbons:Array.from({length:6},()=>({tip:crewV(),ribbon:{}}))};
+     const P={},hawk=makeHawk(),waveAt=()=>0,clock=0,SKY={u:0,rain:0};
+     const a={root:scene,hawk,thread:sparkSeal(scene),flare:new THREE.Sprite(),
+        ribbons:Array.from({length:3},()=>({tip:crewV(),ribbon:{}}))};
      function escort(q,aspect){
         camera.aspect=aspect;
         const p=sparkPlace(q);
@@ -32,6 +32,14 @@ const kit=rigBoot({
         }
         if(a.gift)a.gift.root.visible=false;
         sparkOffering(a,q,camera);
+        return a;
+     }
+     function strike(q,aspect){
+        const p=sparkPlace(q);
+        camera.aspect=aspect;
+        sparkCamera(q,p);sparkVesper(q,a,p);
+        sparkSongbird(q,a,p);sparkBlackfin(q,a,p);
+        sparkSnatch(q,a,p,roundFilm,camera);
         return a;
      }
      const closeEnvelope=()=>({fire:{}});
@@ -77,7 +85,7 @@ const kit=rigBoot({
      }
      const flash=()=>crescentInk?.root.visible?crescentInk:null;`
  ].join('\n'),
- exports:['pose','plungeStow','plungeSilk','roundFilm','camera','flash','hawk','sparkCupAge','sparkSleeve','spray','J','sparkPass','escort','sparkBeak']
+ exports:['pose','plungeStow','plungeSilk','roundFilm','camera','flash','hawk','sparkCupAge','sparkSleeve','spray','J','sparkPass','escort','sparkBeak','strike','finCurl','finHook','finBarb','finAperture']
 });
 const {THREE,crewV:V,pose,camera}=kit;
 const at=node=>node.getWorldPosition(V());
@@ -275,5 +283,78 @@ test('Vesper looks back on cue and the fifth star’s light lands on the correct
     assert.ok(kit.sparkBeak(hawk).project(camera).distanceTo(pos)<1e-7);
     assert.equal(gift.root.children[1].geometry.instanceCount,n);
     assert.equal(gift.lines.used(),m);
+ }
+});
+
+test('Blackfin reaches around the catch ring, the barbs strike both wings and the swallow escapes',()=>{
+ const {sparkStrike,sparkNew,sparkStep}=game;
+ const {bird}=kit.roundFilm;
+ const seen=[];
+ let arms=0,closed=0;
+ for(const side of [-1,1])for(const grade of [-1,1,2])for(const bank of [-1,0,1]){
+    const q=sparkNew();
+    const at=sparkStrike-(grade===2?.181:1.32);
+    while(q.saveAge<.255&&!q.ended){
+       sparkStep(q,{steer:q.t<9?side:q.t>22?bank:0,dive:-bank,tap:grade>0&&q.t>=at&&!q.save});
+       if(q.t<23.88||q.tick%11!==0&&!q.save||q.hold>0)continue;
+       const before=structuredClone(q);
+       for(const aspect of [.348,.44,.86,1.177,1.71,2.52]){
+          const a=kit.strike(q,aspect);
+          const note=[q.t,q.saveAge,grade,side,aspect,bank].join(' / ');
+          const pos=bird.position.clone().project(camera);
+          const beak=kit.sparkBeak(a.hawk).project(camera);
+          assert.ok(Math.abs(pos.x)<.844&&Math.abs(pos.y)<.791,note+' bird '+pos.toArray());
+          assert.ok(Math.abs(beak.x)<.821&&Math.abs(beak.y)<.855,note+' beak '+beak.toArray());
+          const {blots:v,eel}=a;
+          if(q.saveAge>=.237||q.t<24.054){
+             assert.ok(!v?.root.visible);continue;
+          }
+          assert.ok(v.root.visible&&v.lines.used()<387);
+          const sparks=v.root.children[1].geometry;
+          assert.ok(sparks.instanceCount<56);
+          if(!q.save&&q.t>=24.372&&q.t<26.518){
+             const eye=eel.j.crown.localToWorld(V(0,.56,1.51)).project(camera);
+             assert.ok(Math.abs(eye.x)<.74&&Math.abs(eye.y)<.74,note);
+             assert.ok(eye.distanceTo(pos)>.312,note);
+          }
+          if(!q.save&&q.t>25.76){
+             const z=-bird.position.clone().applyMatrix4(camera.matrixWorldInverse).z;
+             const scale=z*Math.tan(camera.fov*Math.PI/360);
+             for(const d of [-1,1]){
+                const start=kit.finBarb(a,d);
+                const curve=kit.finCurl(q,start,bird.position,d,camera);
+                assert.ok(curve(0).distanceTo(start)<1e-8);
+                for(let j=0;j<=24;j++){
+                   const b=curve(j/24).project(camera);
+                   const r=Math.hypot((b.x-pos.x)*aspect,b.y-pos.y)*scale;
+                   assert.ok(r>4.86*kit.finAperture(q.t),note+' radius '+r);
+                }
+                arms++;
+             }
+          }
+          if(q.saveAge>=.229){
+             if(grade<0)assert.ok(beak.distanceTo(pos)<1e-6);
+             for(const d of [-1,1]){
+                const hook=kit.finHook(a.hawk,d);
+                let near=1e6;
+                for(let i=0;i<sparks.instanceCount;i++){
+                   const p=V().fromBufferAttribute(sparks.attributes.anchor,i);
+                   near=Math.min(near,p.distanceTo(hook));
+                }
+                assert.ok(near<.0001,note+' hook '+near);
+             }
+             closed++;
+          }
+          if(q.tick%44===0||q.saveAge>=.229)seen.push([before,aspect,pos,v.lines.used()]);
+       }
+       assert.deepEqual(q,before);
+    }
+    assert.equal(q.save,grade);
+ }
+ assert.ok(arms>5000&&closed===108);
+ for(const [q,aspect,pos,n] of seen.reverse()){
+    const a=kit.strike(q,aspect);
+    assert.ok(bird.position.clone().project(camera).distanceTo(pos)<1e-7);
+    assert.equal(a.blots.lines.used(),n);
  }
 });

@@ -140,7 +140,6 @@ function sparkBuild(){
  });
  const herald=crewManta(1);root.add(herald.mesh);herald.mesh.visible=herald.mesh.castShadow=false;
  const ribbons=[0,1,2].map(i=>sparkSpool(root,i));
- for(const c of [0x231533,0x6b193e,0xff641f])ribbons.push(sparkRibbon(root,c,36));
  const thread=sparkSeal(root);thread.star.visible=false;
  const flare=gleam(0xffe2a3,10,0,root);
  return {root,cloud:sparkBanks(root),folds:sparkFolds(root),hawk,marks,glints,sails,rays,herald,ribbons,thread,flare,sparkQ:new THREE.Quaternion()};
@@ -390,7 +389,8 @@ function sparkVesper(q,a,p){
  sparkEscort(q,hawk,camera);
  if(sparkClose(q))sparkShield(q,hawk,p,slim);
  else if(q.saveAge>=2.184)sparkDragged(q,hawk,p);
- sparkBind(hawk,t,ss(.412,1.483,q.saveAge),0,false);
+ else sparkGuard(q,hawk,camera);
+ sparkBind(hawk,t,ss(.211,1.478,q.saveAge),0,false);
 }
 function sparkSongbird(q,a,p){
  const t=q.t,cut=ss(23.44,26.81,t),catching=q.save?ss(1,.61,q.impact):0;
@@ -425,33 +425,19 @@ function sparkSongbird(q,a,p){
  s.wings[0].rotation.z=-flap;s.wings[1].rotation.z=flap;
  s.halo.material.opacity=.65-cut*.127-.31*catching;
  const m=a.thread;
- m.root.visible=t>23.47&&t<29.1&&catching<.83;
- const crush=ss(24.611,sparkStrike,t),tear=q.save?1-q.impact:0;
+ m.root.visible=t>23.47&&t<29.1&&catching<.83&&q.saveAge<.057;
+ const tear=q.save?ss(.002,.244,q.saveAge):0;
  if(m.root.visible){
     m.root.position.copy(bird.position);m.root.quaternion.copy(camera.quaternion);
-    m.root.scale.setScalar((finAperture(t)+tear*3.32)*(1-ss(.035,.485,tear)));
+    m.root.scale.setScalar(finAperture(t)+tear*.834);
     m.hoop.rotation.z=t*1.8;m.rays.rotation.z=-t*1.36;
     m.hoop.material.color.setHex(sparkWindow(q)===2?0xffffff:0xff5525);
-    m.light.material.opacity=.692-.377*ss(24.687,26,t);
+    m.light.material.opacity=.361-.172*ss(24.687,26,t);
     finClock(q,m);
  }
  a.flare.position.copy(bird.position);
- a.flare.scale.setScalar(7.88+23*q.impact);
- a.flare.material.opacity=q.impact*q.impact*.876;
- for(let i=3;i<6;i++){
-    const {ribbon,p:v,segments:n}=a.ribbons[i];
-    const u=ss(23.92,25.44,t)*ss(.4,.037,tear);
-    ribbon.visible=u>0;if(!ribbon.visible)continue;
-    for(let j=0;j<=n;j++){
-       const f=j/n,ang=TAU*(1-f)*(.59+crush*.33)+i*2.1+t*1.52+Math.sin(f*9.2+t*.43)*.33;
-       const r=(2.81*(1-crush)+1.05+tear*19.71)*(.49+f)+f*f*14.94;
-       const dx=r*Math.cos(ang),dy=r*Math.sin(ang),wide=(.093+.5*f+.064*Math.sin(f*25+t))*u;
-       const pos=sparkPoint(p,side*(1-.48*slim)+dx,y+dy,dist+f*26);
-       v.setXYZ(j*2,pos.x,pos.y,pos.z);
-       v.setXYZ(j*2+1,pos.x-p.fz*wide*Math.cos(ang),pos.y+wide*Math.sin(ang),pos.z+p.fx*wide*Math.cos(ang));
-    }
-    v.needsUpdate=true;
- }
+ a.flare.scale.setScalar(6.75+13.84*q.impact);
+ a.flare.material.opacity=q.impact*q.impact*(.751-.542*ss(.013,.138,q.saveAge));
 }
 function shortBird(t){return .36*ss(0,.827,t)*ss(6.3,1.74,t);}
 function sparkStreams(q,a,p){
@@ -517,7 +503,8 @@ function sparkPaint(q,dt){
  if(sparkFlight?.board?.poster)morrowLens(q,p);
  a.cloud(q,camera);
  sparkClocks(q,a);sparkSteer(q,a,p);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
- sparkSongbird(q,a,p);crescentWake(sparkFlight);sparkBlackfin(q,a,p);sparkStreams(q,a,p);
+ sparkSongbird(q,a,p);crescentWake(sparkFlight);sparkBlackfin(q,a,p);
+ sparkSnatch(q,a,p,roundFilm,camera);sparkStreams(q,a,p);
  morrowDraw(a,q,p,sparkFlight?.race);
  const saved=P,beat=trip.beat;
  // Render through the same joint, scarf and cloth solvers as the climb.
@@ -599,7 +586,6 @@ function sparkFree(q,p,a,s){
  s.wings[0].rotation.z=-flap;s.wings[1].rotation.z=flap;
  s.halo.material.opacity=.706;
  a.thread.root.visible=false;
- for(let j=3;j<6;j++)a.ribbons[j].ribbon.visible=false;
  a.flare.visible=true;a.flare.position.copy(bird.position);
  a.flare.scale.setScalar(6.39+2.41*(1-u));a.flare.material.opacity=ss(.61,.031,u)*.517;
 }

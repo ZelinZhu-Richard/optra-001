@@ -15,6 +15,19 @@ function finPursuit(q,p,bird,aspect){
  const come=(16.164+5.247*slim-3.411*twitch)/Math.hypot(fx,fz);
  const end=crewV(bird.x+fx*come,bird.y+1.816-.731*twitch,bird.z+fz*come);
  pos.lerp(end,lunge);
+ // Show the mask in profile as it breaches. The lower jaw comes
+ // around to frame the spark only when the player can strike.
+ const show=CALM?0:ss(21.718,23.178,t)*ss(27.943,27.143,t);
+ const circle=ss(24.284,27.361,t);
+ if(show){
+    const head=pos.clone().applyMatrix4(camera.matrixWorldInverse);
+    const sky=ss(23.327,24.391,t);
+    head.z*=1-sky*(.287-.187*circle);
+    const half=-head.z*Math.tan(camera.fov*DEG/2);
+    head.x=-d*(.614-.312*circle)*half*Math.min(1.732,aspect);
+    head.y=lerp(head.y,(.466+.09*slim-.172*circle)*half,sky);
+    pos.lerp(head.applyMatrix4(camera.matrixWorld),show);
+ }
  const right=crewV(-p.fz,0,p.fx);
  pos.addScaledVector(right,-d*6.93*snap);
  pos.y+=.472*Math.cos(t*5.667)+snap*6.784;
@@ -23,7 +36,7 @@ function finPursuit(q,p,bird,aspect){
  eye.y+=17.43*(1-breach)-5.79*ss(22.418,23.428,t)*(1-swim);
  eye.y+=.261*lunge+snap*14.53;
  const roll=d*(.76*(1-breach)+.432*(1-swim)-.212*Math.cos(t*2.742)+snap*.86);
- const size=(2.94+.157*swim)*(1-.158*slim);
+ const size=(2.94+.157*swim+.327*show)*(1-.158*slim);
  const open=ss(24.133,27.017,t);
  const gape=(.09+open*.869+.03*Math.sin(t*14.552))*(1-.981*ss(0,.094,q.saveAge));
  return {pos,eye,roll,size,gape,flare:breach*(1-snap),sweep:d*(.556+.602*Math.sin(1.66*t)),sink:1.361-.39*swim,snap};
