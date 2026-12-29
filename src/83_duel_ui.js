@@ -33,22 +33,23 @@ const GUARDIAN_HINTS=['Catch a gust in flight.','Cut through thorns and string.'
 const DUEL_TIPS=['Longer warnings, gentler hits and three patches.','The standard duel, with two patches.','Faster attacks, harsher hits and a single patch.'];
 function openDuels(){
  const wins=GUARDIANS.filter(g=>journal.duels[g.id]).length;
+ const call=!journal.duels.kite&&!freeMora()&&canChallenge(0)&&journal.wick?.fall;
  $('duels').innerHTML=`<div class="row spread"><h3>The storm letters</h3><span class="cap">${wins} of 3 freed</span></div>
-   <p>Three storm letters folded themselves into guardians. Free them to learn new skills, or leave them sleeping and find your own way up.</p>
-   ${wakePass()}
-   ${noonStampRow()}
-   ${solarBookPage()}
-   ${wildIntro()}
-   ${rayInvitation()}
+   <p>Three letters became guardians. Free them to learn new skills, or find your own way up.</p>
+   ${call?firstPostInvite(call):wakePass()}
    <div class="courses courtList">${GUARDIANS.map((g,i)=>{
       const can=canChallenge(i),won=journal.duels[g.id];
       return `<article class="${can?'':'asleep'}">
        ${guardianStamp(i)}<div class="cap">${won?'Seal earned':can?g.title:'Sealed'}</div>
        <h3>${g.name}</h3>
        <p>${can?`<b>${g.gift}</b> · ${GUARDIAN_HINTS[i]}`:'Free Vesper and Carmine to wake the watch dragon.'}</p>
-       ${can?`<button class="alt" data-contest="${i}">${won?'Rematch':!i&&journal.wick?.fall?'Free':'Face'} ${g.name}</button>`:'<span class="quietLock">Two seals needed</span>'}
+       ${call&&!i?'<button class="alt" data-hawk-post>Mark Vesper’s post</button>':can?`<button class="alt" data-contest="${i}">${won?'Rematch':!i&&journal.wick?.fall?'Free':'Face'} ${g.name}</button>`:'<span class="quietLock">Two seals needed</span>'}
        </article>`;
    }).join('')}</div>
+   ${noonStampRow()}
+   ${solarBookPage()}
+   ${wildIntro()}
+   ${rayInvitation()}
    <p class="fine">The three guardian duels pause the island. Fox rescues happen on the trail. Gifts stay in this adventure.</p>`;
 }
 function fightControls(){

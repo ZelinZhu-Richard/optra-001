@@ -234,7 +234,7 @@ function chartLegend(){
  }else{
    rows+=pinRow('lamp','<i class="seal">✦</i>','Summit lamp',STAT.done?'Lit':spotMeters(LAMP));
    if(!STAT.done)rows+=pinRow('road','<i class="seal guideDie"><svg><use href="#iPlane"/></svg></i>','Follow the trail',trip.focus==='road'?'Following':'Guide');
-   if(adv)rows+=finchRow();
+   if(adv)rows+=firstPostRow()+finchRow();
    if(adv&&!freeMora())rows+=pinRow(noonDial.id,icon(noonDial.icon,noonDial.ink),'The Lion at Noon',spotMeters(noonDial));
    if(facingBook())rows+=facingRow(icon);
    if(adv){

@@ -86,7 +86,7 @@ function faceMarker(direct=null){
  if(turnForTrain())return;
  if(mode==='play'&&inWingRelay()){switchRelayGuide();return;}
  if(mode==='play'&&atHelm()){toggleSwiftPilot();return;}
- const guide=direct===noonDial||(direct&&direct===trip.pin)||direct?.type==='sunrose'||direct?.type==='highpost'||direct===nacreSite?direct:!direct&&knowsRoad()?highBearing():null;
+ const guide=direct===noonDial||direct?.type==='court'||(direct&&direct===trip.pin)||direct?.type==='sunrose'||direct?.type==='highpost'||direct===nacreSite?direct:!direct&&knowsRoad()?highBearing():null;
  const q=guide||markerPoint;
  if(!q||mode!=='play'||passage||trip.trial>=0||!guide&&$('marker').hidden||insidePost()||wantsAim())return;
  const d=Math.hypot(P.x-q.x,P.z-q.z);
@@ -336,6 +336,8 @@ function guidance(dt){
      P.wet>.38?'Rest here to dry off':
      PLANTS.some(q=>q.kind==='thicket'&&q.burning&&horiz(q,GATE)<4)?'Stand clear while the thorns burn':
      sayKey('F','Match','Light a match to clear the thorns');
+  }else if(target===watchPoints[0]&&adv&&!journal.duels.kite&&journal.wick?.fall&&P.state==='ground'&&horiz(P,target)<30&&!P.match&&!P.carry){
+   call='Look for the seal with bound wings';
   }else if(target===noonDial&&P.state==='ground'){
    call=P.carry?sayKey('Q','Drop','Set down your parcel'):P.match>0?'Put away your match to ring the dial':'Follow the little suns  ·  '+Math.ceil(horiz(P,noonDial))+' m';
   }else if(target?.type==='den'&&P.state==='ground'&&!P.carry&&P.match<=0){
