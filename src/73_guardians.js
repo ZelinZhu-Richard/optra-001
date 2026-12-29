@@ -40,7 +40,37 @@ function bodyGroup(){
  root.visible=false;
  return {root,body};
 }
-function makeHawk(){
+/* The reverse side of a torn address is the same blue as the feather
+   in Tuck's hat. Open the outer vanes only after their cord gives way. */
+function hawkRelease(bone,amount){
+ if(amount<=.001){
+    if(bone.sky)bone.sky.visible=false;
+    return;
+ }
+ if(!bone.sky){
+    const {wing,d}=bone;
+    const s=new Sheet(false).at(0,0,0);
+    for(let i=0;i<9;i++){
+       const u=i/8;
+       const x=d*(3.697-u*2.57+.142*Math.sin(i*2.121)),z=1.037+u*2.841;
+       for(const edge of [-1,1]){
+          const a=[d*(.617-.29*u),.106-.209*u+.153*edge,u*1.723+.29];
+          const y=.125-u*.658+edge*.117;
+          const b=[x,y,z];
+          vane(s,a,b,.384,.046*edge,i%2?0x3186d6:0x3379bb,edge<0?0x135192:0x46c5ee,i%2?0xffdf7a:0xd5ffff);
+          const tip=(p,h)=>[lerp(x,a[0],p)+d*h*u,lerp(y,a[1],p)+edge*.022,z+(a[2]-z)*p-(1-u)*h];
+          s.tri(b,tip(.234,-.143),tip(.168,.114),i%3?0x77fbff:0xffdc7e);
+       }
+    }
+    bone.sky=jointModel(wing,s,0,0,0,0x07304e);
+    bone.sky.castShadow=bone.sky.receiveShadow=false;
+ }
+ const m=bone.sky;
+ m.visible=true;
+ m.scale.set(.034+.966*amount,.753+.247*amount,.15+.85*amount);
+ m.rotation.y=(1-amount)*.62*bone.d;
+}
+function makeHawk(free=false){
  const {root,body}=bodyGroup();
  const bones=[],eyes=[],tail=branch(body,0,.03,.61);
  const S=new Sheet(false).at(0,0,0),blue=0x345086,night=0x18253e,ink=0x212853,scarlet=0xe74222;
@@ -112,7 +142,9 @@ function makeHawk(){
       toes.plate([u,-.6,-.35],[u,-.815,-.288],[u,-.76,-.19],.044,0x452437);
    }
    jointModel(foot,toes);
-   bones.push({arm,wing,foot,d});
+   const joint={arm,wing,foot,d};
+    if(free)hawkRelease(joint,1);
+    bones.push(joint);
  }
  const shadow=contact(root,6.34,5.16,.72);
  return {root,body,head,eyes,shadow,feathers:bones,move(d,t,v){

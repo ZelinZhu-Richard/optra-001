@@ -20,7 +20,7 @@ function wickCompany(v,q){
        root.add(m);m.material.emissive.setHex(0x581f0e);
     }
     if(verse===2){
-       a.hawk=makeHawk();root.add(a.hawk.root);
+       a.hawk=makeHawk(true);root.add(a.hawk.root);
        a.hawk.root.visible=true;a.hawk.shadow.visible=false;
        a.young=[false,true].map(g=>keep(root,crewLetterwingRig(g)));
     }

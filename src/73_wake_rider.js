@@ -3,7 +3,7 @@
    Its tip is also the end constraint on the swoop, after all the banking,
    IK and the hawk's own stroke have been applied. */
 function wakeMount(v){
- const root=v.mount=branch(v.sea),hawk=v.hawk=makeHawk();
+ const root=v.mount=branch(v.sea),hawk=v.hawk=makeHawk(true);
  hawk.shadow.visible=false;hawk.root.visible=true;
  root.add(hawk.root);
  hawk.root.traverse(o=>{

@@ -168,17 +168,19 @@ function cutHud(d,t,read){
  setText('gustText',p.ink>=100?(padUI?'LB · Gust ready':touchUI?'Gust ready':'R · Gust ready'):'Gust '+Math.floor(p.ink)+'%');
  setText('combatClock',fmtTime(d.real));
  const hasWind=b.state==='wind',open=b.state==='stagger',turning=b.state==='change';
+ const freeing=turning&&!d.index&&journal.wick?.fall&&!journal.duels.kite&&!CALM;
  const busy=p.stun>0||p.action&&SWORD_MOVES[p.action].span-p.age>.145;
  const active=hasWind||open||turning||b.state==='strike';
  show('windRead',active);
  if(active){
    const warning=INK_MOVES[b.move]?.name||'';
-   setText('windName',open?'Seal open':turning?'Second fold':warning);
+   setText('windName',open?'Seal open':freeing?'One wing free':turning?'Second fold':warning);
    meter('windLevel',b.state==='strike'?1:(open?1-b.age/b.duration:b.age/b.duration));
    $('windRead').classList.toggle('fixed',hasWind&&b.duration-b.age<=Math.min(.53,b.duration*.5));
  }
  let hint=d.answerUntil>d.real?d.answer:'';
- if(open&&p.action==='finish')hint='';
+ if(freeing)hint=b.age>.449?'Cut the last thread':'';
+ else if(open&&p.action==='finish')hint='';
  else if(open)hint=betweenDuelists(d)-card.radius<3.8?(padUI?'X  ·  Finishing cut':touchUI?'Cut now':'J  ·  Finishing cut'):'Move close and cut';
  else if(patchKept(d,t))hint='Interrupted · Patch kept';
  else if(!hint&&p.action==='gale')hint=gustReceipt(d,t);

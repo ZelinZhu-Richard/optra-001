@@ -37,7 +37,7 @@ function giftTrace(v,r,point,n,t,ink){
 }
 function giftVisitor(v,index,age){
  if(!v.allies[index]){
-    const actor=index===2?makeWyrm():makeHawk();
+    const actor=index===2?makeWyrm():makeHawk(true);
     actor.shadow.visible=false;
     v.root.add(actor.root);v.allies[index]=actor;
     actor.root.traverse(o=>{

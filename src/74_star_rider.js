@@ -4,7 +4,7 @@
 let starEscort=null,starLensStart=null;
 function starBird(){
  if(starEscort)return starEscort;
- const root=branch(scene),mount=branch(root),b=makeHawk();
+ const root=branch(scene),mount=branch(root),b=makeHawk(true);
  mount.add(b.root);b.root.visible=true;b.shadow.visible=false;
  const seat=branch(b.body,0,.928,.163);
  wakeSaddle(seat);
