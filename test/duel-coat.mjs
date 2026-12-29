@@ -232,3 +232,72 @@ test('a held combo hits on its own schedule and a pose can be revisited after an
     close(tip,point(a.blade.glow));close(hand,point(a.coat.j.hand1));
  }
 });
+
+test('the stroke runs to the tip and keeps its length even between distant samples',()=>{
+ const a=actor.arc,mesh=a.mesh;
+ const {position:pos,uv}=mesh.geometry.attributes;
+ const row=i=>V().fromBufferAttribute(pos,i);
+ const span=Math.hypot(.16,.013,1.91);
+ for(const hz of [12,20,30,60,90,144]){
+    for(const [action,m] of Object.entries(moves)){
+       if(!m.damage)continue;
+       a.clear();
+       let count=0;
+       const d=newDuel(1);
+       d.p.action=action;
+       for(let j=0;j<=hz*m.span;j++){
+          const t=j/hz;
+          d.time=2+t;d.p.age=t;
+          d.p.x=t;d.p.yaw=t*1.41;
+          const blade=ready(d).blade.root;
+          if(!mesh.visible)continue;
+          count++;
+          const n=1+mesh.geometry.drawRange.count/6;
+          assert.ok(n<=pos.count/2);
+          if(uv.getX(0)===0){
+             close(row(0),mesh.worldToLocal(point(blade)),.000002);
+             close(row(1),mesh.worldToLocal(blade.localToWorld(V(.16,.013,-1.91))),.000002);
+          }
+          for(let k=0;k<n;k++){
+             const v=uv.getX(2*k);
+             assert.ok(v<=1&&v>=0);
+             assert.equal(v,uv.getX(2*k+1));
+             if(k>0)assert.ok(v>uv.getX(2*k-2));
+             const size=row(2*k).distanceTo(row(2*k+1))/span;
+             assert.ok(size>=.99999&&size<1.54001);
+          }
+          const state=pos.array.slice(),rows=mesh.geometry.drawRange.count;
+          ready(d);
+          assert.deepEqual(pos.array,state);
+          assert.equal(mesh.geometry.drawRange.count,rows);
+       }
+       assert.ok(count>=1,action+' at '+hz);
+       d.p.action='';d.time+=.21;
+       assert.ok(!ready(d).arc.mesh.visible);
+    }
+ }
+});
+test('a seek, new attack, return to court or reduced motion leaves no connecting stroke',()=>{
+ const soft=kit.courtTest(true);
+ const d=newDuel();
+ const sample=(t,age,key='heavy')=>{
+    d.p.age=age;d.time=t;d.p.action=key;
+    assert.equal(soft.ready(d).arc.mesh.visible,false);
+    return ready(d).arc.mesh.visible;
+ };
+ actor.arc.clear();
+ assert.equal(sample(5,.405),false);
+ assert.equal(sample(5.08,.485),true);
+ assert.equal(sample(4,.426),false);
+ assert.equal(sample(4.031,.457),true);
+ assert.equal(sample(4.042,.107,'first'),false);
+ assert.equal(sample(4.094,.159,'first'),true);
+ actor.arc.clear();
+ assert.equal(sample(4.111,.176,'first'),false);
+ assert.equal(sample(4.124,.189,'first'),true);
+ assert.equal(sample(4.231,.296,'first'),true); // fading without more samples
+ assert.equal(sample(4.284,.349,'first'),false);
+ assert.equal(sample(5.11,.386),false);
+ assert.equal(sample(5.14,.416),true);
+ assert.equal(sample(5.26,.536),false);
+});

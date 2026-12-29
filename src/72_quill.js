@@ -97,7 +97,7 @@ function courtCourier(parent,source=TK){
  const doll=courierDoll(parent,source);
  const {root}=doll;
  const foot=contact(parent,2.34,1.76,.89);
- const blade=makeQuill(root),arc=ribbonTrail(parent,30,0xffc733);
+ const blade=makeQuill(root),arc=courtRibbon(parent);
  const light=gleam(0xffbd36,2.68,.7,root);light.position.y=1.16;
  return {...doll,foot,blade,arc,light};
 }
@@ -182,5 +182,5 @@ function poseFencer(d,t,actor=fightingTuck){
  light.material.opacity=.54+.11*bob;
  liftHem(actor,flow,t);
  if(actor===fightingTuck)courtCoat(d,t,actor,form);
- arc.sample(blade.root,t,trail&&!CALM,tint);
+ arc.sample(blade.root,t,trail,tint,move,p.age);
 }

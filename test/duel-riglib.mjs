@@ -19,7 +19,7 @@ export function duelKit(extra='',out=[]){
      read('61_horizon').match(/function gleam\([\s\S]*?function contact\([\s\S]*?\n\}/)[0],
      read('66_courier').split('/* A narrow silk')[0],
      read('72_court').split('function flatModel')[0],
-     read('72_quill'),read('73_first_plume'),read('74_first_plume'),read('74_duel_tracing'),read('74_duel_coat'),read('74_duel_steps'),read('74_duel_swing'),
+     read('72_quill'),read('73_first_plume'),read('74_first_plume'),read('74_duel_tracing'),read('74_duel_coat'),read('74_duel_steps'),read('74_duel_swing'),read('74_duel_nib'),
      `function testCoat(classic=false){hillClassic=classic;}
       function ready(d){
          poseFencer(d,d.time);
