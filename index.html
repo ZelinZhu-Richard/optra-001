@@ -109953,44 +109953,6 @@ function courtReply(d,u){
  for(const eye of a.eyes)eye.material.opacity+=.336*jump;
 }
 
-/* The heel of the feather meets the incoming ink. The wrist leads,
-   both boots stay on the paper, then the shoulder unwinds as the
-   letter takes off. One pose at the actual catch on any difficulty. */
-function courtParryPose(actor,d){
- const {body,j}=actor,{p,parry:e}=d;
- const {wind,span}=SWORD_MOVES.parry;
- const lead=e?.lead||.15;
- const hold=ss(0,Math.min(.136,lead*.76),p.age);
- const close=ss(Math.max(0,lead-.191),lead,p.age);
- const turn=ss(wind+.019,wind+.211,p.age);
- const weight=hold*ss(span,wind+.133,p.age);
- const load=weight*(1-turn),drive=weight*turn;
- const pressure=ss(wind+.143,wind,p.age)*weight*close;
- body.position.y-=load*.107+.039*drive;
- body.position.z+=.066*pressure-.093*drive;
- j.torso.rotation.set(.04+load*.192-drive*.18,-.26-.433*load+.842*drive,.079*load-.133*drive);
- j.head.rotation.set(-.136-load*.074,.13+.292*load-.529*drive,.012-load*.066);
- j.aL.rotation.x+=1.027*weight;j.aR.rotation.x+=.918*weight;
- j.kL.rotation.x-=.474*load;j.lL.rotation.x+=.387*load;
- j.kR.rotation.x-=.433*drive;j.lR.rotation.x+=.361*drive;
- return {weight,parry:true,over:true,sweep:.49*close+.51*turn,close,turn};
-}
-function courtParryGrip(actor,form){
- const blade=actor.blade.root;
- const {close,turn,weight}=form;
- const hand=crewV(.383-.066*close-.641*turn,1.21-.154*close+.306*turn,-.188-.192*close+.084*turn);
- blade.position.lerp(hand,weight);
- const center=crewV(.339*(1-close)-.571*turn,1.22+.427*(1-close)+.704*turn,-.784+.28*turn);
- const dir=center.sub(hand).normalize();
- const angle=new THREE.Quaternion().setFromUnitVectors(crewV(0,0,-1),dir);
- angle.multiply(new THREE.Quaternion().setFromAxisAngle(crewV(0,0,1),.294+close*.651-turn*.922));
- blade.quaternion.slerp(angle,weight);
- if(hillClassic||actor!==fightingTuck){
-    courtPlainHand(actor,1,blade.position,weight);
-    courtPlainHand(actor,-1,courtSecondGrip(blade),weight);
- }
-}
-
 /* Swing to the side for the return. Keep feet and face inside the
    normal solver. Reading the moving camera never feeds back to aim. */
 function courtParryLens(d,dt,fov){
@@ -110942,6 +110904,44 @@ function courtPlainHand(actor,d,p,w){
  elbow.quaternion.setFromUnitVectors(crewDown,target.clone().sub(mid).normalize())
     .premultiply(arm.quaternion.clone().invert());
  elbow.scale.set(1/scale,mid.distanceTo(target)/.258/scale,1/scale);
+}
+
+/* The heel of the feather meets the incoming ink. The wrist leads,
+   both boots stay on the paper, then the shoulder unwinds as the
+   letter takes off. One pose at the actual catch on any difficulty. */
+function courtParryPose(actor,d){
+ const {body,j}=actor,{p,parry:e}=d;
+ const {wind,span}=SWORD_MOVES.parry;
+ const lead=e?.lead||.15;
+ const hold=ss(0,Math.min(.136,lead*.76),p.age);
+ const close=ss(Math.max(0,lead-.191),lead,p.age);
+ const turn=ss(wind+.019,wind+.211,p.age);
+ const weight=hold*ss(span,wind+.133,p.age);
+ const load=weight*(1-turn),drive=weight*turn;
+ const pressure=ss(wind+.143,wind,p.age)*weight*close;
+ body.position.y-=load*.107+.039*drive;
+ body.position.z+=.066*pressure-.093*drive;
+ j.torso.rotation.set(.04+load*.192-drive*.18,-.26-.433*load+.842*drive,.079*load-.133*drive);
+ j.head.rotation.set(-.136-load*.074,.13+.292*load-.529*drive,.012-load*.066);
+ j.aL.rotation.x+=1.027*weight;j.aR.rotation.x+=.918*weight;
+ j.kL.rotation.x-=.474*load;j.lL.rotation.x+=.387*load;
+ j.kR.rotation.x-=.433*drive;j.lR.rotation.x+=.361*drive;
+ return {weight,parry:true,over:true,sweep:.49*close+.51*turn,close,turn};
+}
+function courtParryGrip(actor,form){
+ const blade=actor.blade.root;
+ const {close,turn,weight}=form;
+ const hand=crewV(.383-.066*close-.641*turn,1.21-.154*close+.306*turn,-.188-.192*close+.084*turn);
+ blade.position.lerp(hand,weight);
+ const center=crewV(.339*(1-close)-.571*turn,1.22+.427*(1-close)+.704*turn,-.784+.28*turn);
+ const dir=center.sub(hand).normalize();
+ const angle=new THREE.Quaternion().setFromUnitVectors(crewV(0,0,-1),dir);
+ angle.multiply(new THREE.Quaternion().setFromAxisAngle(crewV(0,0,1),.294+close*.651-turn*.922));
+ blade.quaternion.slerp(angle,weight);
+ if(hillClassic||actor!==fightingTuck){
+    courtPlainHand(actor,1,blade.position,weight);
+    courtPlainHand(actor,-1,courtSecondGrip(blade),weight);
+ }
 }
 
 /* The hawk loads each stroke differently. Her bill still points down
