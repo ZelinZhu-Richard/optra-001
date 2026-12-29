@@ -150,4 +150,41 @@ test('the full width of both wings clears the cliffs and stays inside Quire',()=
        assert.ok(!w.nearSurface(a.x,a.y+1.1,a.z,.339));
     }
  }
+ // Allow for the widest wing at full tilt near the waterfall. Check
+ // the space between the ceiling and the lowest tip as well as the tips.
+ for(let n=834;n<1455;n+=2){
+    for(let j=-18;j<=18;j++){
+       const a=w.northSpot(q,n,j*.5663,0);
+       for(let i=-16;i<=16;i++){
+          assert.ok(!w.nearSurface(a.x,a.y+1.1+i*.485,a.z,.67));
+       }
+    }
+ }
+});
+
+test('every position of the moving Lantern Line clears the entire steering plane',t=>{
+ // A weather/launch delay can put any carriage on either crossing.
+ // Project the railway into the local axes of each live cross-section,
+ // including the full climb, dive and diagonal range, not just its centre.
+ const q=w.northNew(v,1);
+ let min=1e6,where=0,step=0;
+ const rail=w.lineCourse.dots;
+ for(let i=1;i<rail.length;i++)step=Math.max(step,rail[i].s-rail[i-1].s);
+ assert.ok(step<1);
+ for(let n=1;n<=w.northEnd;n++){
+    const p=w.northRoute(q,n),c=Math.cos(p.yaw),s=Math.sin(p.yaw);
+    const e=w.northSpot(q,n,6.23,4.842);
+    const w1=Math.hypot(e.x-p.x,e.z-p.z),w2=e.y-p.y;
+    for(const a of rail){
+       const x=a.x-p.x,z=a.z-p.z;
+       if(Math.abs(x)>42||Math.abs(z)>42)continue;
+       const across=Math.max(0,Math.abs(x*c-z*s)-w1);
+       const along=x*s+z*c;
+       const high=Math.max(0,Math.abs(a.y-p.y)-w2);
+       const r=across*across+along*along+high*high;
+       if(r<min){min=r;where=n;}
+    }
+ }
+ t.diagnostic('Closest sample '+Math.sqrt(min).toFixed(2)+' m at tick '+where);
+ assert.ok(Math.sqrt(min)-step>18);
 });
