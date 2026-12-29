@@ -27,6 +27,16 @@ function vesperHunt(d,t,beat){
  body.rotation.x+=.293*pass;
  body.rotation.z+=.453*cross;
  head.rotation.y-=.572*cross;head.rotation.x-=.473*pass;
+ // She braces on the back foot to give the quill room to come down.
+ // Keep the pinions behind the bill until the wing clears the seal.
+ const broken=!CALM&&d.events.findLast(e=>e.type==='sealbreak'&&e.t<=t);
+ const lift=CALM?0:p.action==='finish'&&!p.spent?ss(.016,.302,p.age):
+    broken?ss(.62,.194,t-broken.t):0;
+ if(lift){
+    body.position.z+=.718*lift;
+    body.rotation.x+=.133*lift;
+    head.rotation.x+=.186*lift;
+ }
  for(const {arm,wing,foot,d:s} of h.feathers){
     // The pinions pull aft in a stoop, lead with the outside of
     // the left wing in a sweep, and rake forward to throw quills.
@@ -34,6 +44,8 @@ function vesperHunt(d,t,beat){
     arm.rotation.y-=s*(.083*fore+.549*plunge-.291*brake-.241*pass);
     wing.rotation.y-=s*(.149*plunge-.221*brake-.252*pass);
     wing.rotation.z+=s*(.209*plunge-.731*brake-.243*pass);
+    arm.rotation.y-=s*.568*lift;
+    wing.rotation.z+=s*.314*lift;
     foot.rotation.x+=.52*plunge+.248*fore-.432*brake-.395*pass;
     if(sweep){
        arm.rotation.y+=.619*sight-.58*heel;

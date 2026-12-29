@@ -60,10 +60,12 @@ function shotOverShoulder(d,dt,cut=false){
  const side=1.11-.68*narrow+lean*.93;
  const high=4.78+far*2.16+lift+narrow*1.8+turned*4.69-lean*1.94;
  const focus=clamp(.49*dist,1.684,8.41);
- const cutIn=!CALM&&p.action==='finish'?Math.sin(Math.PI*ss(0,1,p.age/SWORD_MOVES.finish.span)):0;
- // Let the eye move across the line only while the finishing cut
- // owns both hands. The bearing used by the player's stick never turns.
- const stamp=p.action==='finish'&&!CALM?ss(.009,.51,p.age)*ss(1.045,.583,p.age):0;
+ // Hold the angle long enough to see the other wing cross. The
+ // bearing used by the player's stick never turns with the lens.
+ const seal=!CALM&&d.events.findLast(e=>e.type==='sealbreak');
+ const hold=seal?ss(1.337,.51,d.time-seal.t):0;
+ const cutIn=Math.max(hold*.806,!CALM&&p.action==='finish'?Math.sin(Math.PI*ss(0,1,p.age/SWORD_MOVES.finish.span)):0);
+ const stamp=Math.max(hold*.824,p.action==='finish'&&!CALM?ss(.009,.51,p.age)*ss(1.045,.583,p.age):0);
  const swing=stamp*(.943-.293*narrow)*(d.index===1?.69:1);
  const along=Math.cos(shot.yaw+swing),across=Math.sin(shot.yaw+swing);
  const dv=1.36*cutIn+1.087*stamp,accent=CALM?0:Math.min(.491,p.hurt*.75+b.flash*.63);
@@ -74,7 +76,7 @@ function shotOverShoulder(d,dt,cut=false){
  const ry=1.25+cutIn*.19+far*.39+turned*.31;
  const k=cut?1:1-Math.exp(-dt*(turned>.22?18:12.4)),aim=cut?1:1-Math.exp(-dt*19.4);
  shot.eye.lerp(courtEye.set(tx,ty,tz),k);shot.look.lerp(courtLook.set(rx,ry,rz),aim);
- shot.fov=lerp(shot.fov,54.5+narrow*13+far*2+turned*(CALM?3.84:8.12)-cutIn*4.7-lean*6.74,k);
+ shot.fov=lerp(shot.fov,54.5+narrow*13+far*2+turned*(CALM?3.84:8.12)-cutIn*(8.21-3.51*narrow)-lean*6.74,k);
  courtEye.copy(shot.eye);courtLook.copy(shot.look);
  return shot.fov;
 }
@@ -83,7 +85,7 @@ function shotOverShoulder(d,dt,cut=false){
 // This is a camera correction only. The stick still uses the duel yaw.
 const courtForward=new THREE.Vector3(),courtRight=new THREE.Vector3(),courtUp=new THREE.Vector3();
 const courtFoot=new THREE.Vector3(),courtFace=new THREE.Vector3();
-function courtRoom(d,dt,fov){
+function courtRoom(d,dt,fov,third){
  const shot=duel.shot,p=d.p,b=d.b;
  const front=courtForward.copy(courtLook).sub(courtEye).normalize();
  const right=courtRight.set(-front.z,0,front.x).normalize();
@@ -97,8 +99,18 @@ function courtRoom(d,dt,fov){
  // x + width*z]. Back up just enough that the two intervals overlap.
  const k=Math.tan(fov*Math.PI/360),x=.794*k*camera.aspect,y=.671*k;
  const apart=(u,v,r,s)=>.5*((Math.abs(u-v)+r)/s-az-bz);
- const need=Math.max(apart(ax,bx,1.683,x),apart(ay,by,2.135,y),
+ let need=Math.max(apart(ax,bx,1.683,x),apart(ay,by,2.135,y),
     6.16-az,Math.max(7.41,1.12/x)-bz);
+ let perch=0,reach=0;
+ if(third){
+    const v=third.at.clone().sub(courtEye);
+    perch=v.dot(right);reach=v.dot(front);
+    const extra=Math.max(
+       ((Math.abs(ax-perch)+.563+third.radius)/x-az-reach)*.5,
+       ((Math.abs(bx-perch)+1.12+third.radius)/x-bz-reach)*.5,
+       third.radius/x-reach);
+    need=lerp(need,Math.max(need,extra),third.weight);
+ }
  const room=Math.max(0,need)+Math.max(0,2.72-Math.abs(need))**2/10.88;
  const pull=shot.room=Math.max(room,damp(shot.room||0,room,CALM?3.92:5.16,dt));
  const side=(u,v,lens,edge,lip,aim=0)=>{
@@ -109,7 +121,12 @@ function courtRoom(d,dt,fov){
  // with a dead zone to preserve the composition on a straight approach.
  const lean=Math.abs(ax/(az+pull)-bx/(bz+pull))/x;
  const mid=(ax*(bz+pull)+bx*(az+pull))/(az+bz+2*pull);
- const truck=side(ax,bx,x,.563,1.12,mid*ss(.147,1.14,lean));
+ let truck=side(ax,bx,x,.563,1.12,mid*ss(.147,1.14,lean));
+ if(third){
+    const span=Math.max(0,(reach+pull)*x-third.radius);
+    const step=clamp(truck,perch-span,perch+span);
+    truck=side(ax,bx,x,.563,1.12,lerp(truck,step,third.weight));
+ }
  const rise=side(ay,by,y,.937,1.198);
  courtEye.addScaledVector(front,-pull).addScaledVector(right,truck).addScaledVector(up,rise);
  courtLook.addScaledVector(front,-pull).addScaledVector(right,truck).addScaledVector(up,rise);
@@ -132,7 +149,7 @@ function faceGuardian(d,t,spread=1){
 function foldInkTime(d){
  return d.time+(duel.study?.phase==='print'?duel.study.age:0);
 }
-function pointCourtCamera(d,dt,slide=0){
+function pointCourtCamera(d,dt,slide=0,third){
  const front=mode==='duelReady'||mode==='duelResult';
  const reel=mode==='duelReel',intro=reel&&duel.reel==='arrival';
  const reveal=reel&&duel.reel==='free',review=reel&&duel.reel==='review';
@@ -199,7 +216,7 @@ function pointCourtCamera(d,dt,slide=0){
  }
  if(mode==='duel'){
     if(d.p.action==='dive'&&d.dive?.jump)fov=courtDiveLens(d,fov);
-    courtRoom(d,dt,fov);
+    courtRoom(d,dt,fov,third);
  }
  camera.position.copy(courtEye).add(court.root.position);
  camera.lookAt(courtLook.add(court.root.position));
@@ -261,7 +278,7 @@ function drawCourt(d,dt,u=0){
     else for(const feather of guardians[0].feathers)hawkRelease(feather,clear?1:ss(.151,.717,freed));
  }
  settleGuardian(d,entry,freed);
- pointCourtCamera(d,dt,u);
+ pointCourtCamera(d,dt,u,mode==='duel'&&!duel.study?crossShoulder(d,northSide()):null);
  lightIsland(d.card.light,false);
  courtSky(d,reel&&duel.reel==='arrival'?t-duel.span:t,freed,front);
  const dark=U.uDusk.value;

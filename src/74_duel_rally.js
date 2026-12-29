@@ -122,6 +122,7 @@ function rallyPaper(v,m,t,gate){
 function courtRally(d,t,live,offer){
  if(rallyWings){
     rallyWings.root.visible=false;
+    if(rallyWings.birds)for(const bird of rallyWings.birds)bird.visible=false;
     if(rallyWings.stars)rallyWings.stars.pin.visible=false;
  }
  if(!live)return;
@@ -135,6 +136,10 @@ function courtRally(d,t,live,offer){
  v.lines.clear();v.shine.clear();
  const m=arc||rallyPerch(d,gate,northSide());
  rallyPaper(v,m,t,gate);
+ if(!CALM){
+    const source=gate?.source||d.events.find(e=>e.id===arc.e.source);
+    if(source?.type==='sealbreak')courtCross(v,d,t,m,source);
+ }
  if(arc){
     const {hit,e}=arc;
     if(hit&&t-hit.t<.436){
