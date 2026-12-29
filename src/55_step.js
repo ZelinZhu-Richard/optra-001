@@ -29,6 +29,14 @@ function playerAndPostStep(){
     if(q.tick===slingSpan)onSling('post',q);
     return;
   }
+  if(trip.redStar||IN.slash&&redBoard()){
+    const {x,y,z}=P,q=trip.redStar;
+    redStep(q);
+    airAt(P.x,P.y+1.4,P.z,P.air);
+    logStep(STEP,x,y,z,false,true);journeyStep(STEP);
+    if(q.tick===redEnd)onRedStar('land',q);
+    return;
+  }
   if(trip.wish||IN.grab&&wishBoard()){
     const {x,y,z}=P,q=trip.wish;
     wishStep();

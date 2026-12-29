@@ -87,6 +87,8 @@ function recordCopy(s){
     if(light)book.wick=light;
     const wish=s.book.wick.wish;
     if(book.wick?.fall&&S.delivered.includes('parcel')&&Number.isInteger(wish)&&wish>=0&&wish<=7)book.wick.wish=wish;
+    const red=redKnown(book,S)&&redRecord(s.book.wick.red);
+    if(red)book.wick.red=red;
     const north=northKnown(book,S)&&northRecord(s.book.wick.north);
     if(north)(book.wick??={}).north=north;
     const stair=stairKnown(book)&&stairRecord(s.book.wick.stair);
@@ -103,6 +105,7 @@ function recordCopy(s){
  const couriers=s.couriers?.edition===1&&typeof crewReadRecord==='function'?{couriers:crewReadRecord(s.couriers)}:{};
  return {v:s.v,day:s.day||DAY.key,clock:s.clock,S,P,book,...couriers,...noon,line:readLineTrip(s.line),walkers:readWalkers(s.walkers),heron:readHeronRecord(s.heron,a.done),
     flight:{classRun:speedOK?readFirstClass(s.flight?.classRun,P,book.firstClass):null,
+       ...(speedOK&&!noon.noon&&s.flight?.redStar&&redCopy(s.flight,P,book,S)?{redStar:{from:s.flight.redStar.from.slice(),tape:s.flight.redStar.tape}}:{}),
        ...(speedOK&&!noon.noon&&s.flight?.wish&&wishCopy(s.flight,P,book,S)?{wish:{from:s.flight.wish.from.slice(),tape:s.flight.wish.tape}}:{}),
        ...(speedOK&&!noon.noon&&s.flight?.sling?slingCopy(s.flight.sling,P,book):{}),
        ...(speedOK&&!noon.noon&&s.flight?.stair&&!s.flight.north&&!s.flight.star&&!s.flight.sling&&!s.flight.silk?
