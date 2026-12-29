@@ -2,7 +2,7 @@
    The sea frame turns along the channel. The lens orbits within that
    frame so the paper quill can be photographed from either side. */
 function wakeStage(){
- const sc=branch(scene),sea=branch(sc),v={sc,sea,home:wickBorrowCamera(),eel:finRig(),
+ const sc=branch(scene),sea=branch(sc),v={sc,sea,folds:[],home:wickBorrowCamera(),eel:finRig(),
     lines:chaseInk(sea,31,4432),shine:chaseGlows(sea,33,538),cues:chaseInk(sea,39,828,true)};
  sea.add(v.eel.mesh);wakeMount(v);
  v.knots=[0,1,2].map(i=>wakeSeal(sea,i));
@@ -137,6 +137,11 @@ function wakePicture(v,q){
  const surge=k.calm?.091:Math.min(1,k.danger*.41+k.intro+k.snap+ss(140,213,k.end)*ss(381,236,k.end));
  finBreakers(v,v.fin,k.time,{surge});
  wakeBonds(v,q,k);
+ for(const mesh of v.folds)mesh.visible=false;
+ const h=wakeHit(q);
+ if(h&&h.a.kind!=='quill')wakeBarrier(v,q,k,h);
+ if(h?.beat)wakeNeedle(v,q,k,h);
+ wakeRebound(v,q,k);wakeCutCue(v,q,k);
  v.lines.finish();v.shine.finish();v.cues.finish();
  const skim=U.uSkim.value.x;
  U.uSkim.value.x=0;

@@ -6,7 +6,7 @@ import {rigBoot} from './crew-riglib.mjs';
 const W=boot();
 const read=f=>fs.readFileSync(new URL('../src/'+f+'.js',import.meta.url),'utf8');
 const ink=['53_blackwater','53_wake_line','73_blackfin','73_wake_rider','73_wick_rider',
- '74_storm_ink','74_wick_comet','74_wake_sea','74_blackfin','74_edge','74_wake_knots'].map(read);
+ '74_storm_ink','74_wick_comet','74_wake_sea','74_blackfin','74_edge','74_wake_knots','74_wake_bell','74_wake_gates','74_wake_wave'].map(read);
 const lib=rigBoot({
  source:[
   read('72_court').split('function flatModel')[0],
@@ -20,7 +20,8 @@ const lib=rigBoot({
    const stampWax=()=>{},wickBorrowCamera=()=>({}),waveAt=()=>0;`,
   ...ink
  ].join('\n'),exports:['camera','wakeStage','wakeLine','wakeBird','wakeMonster','wakeMask','wakeBonds',
- 'wakePilot','wakeLens','wakeNew','wakeAim','wakeStep','wakeStrike','wakeLength','finBreakers']
+ 'wakePilot','wakeLens','wakeNew','wakeAim','wakeStep','wakeStrike','wakeLength','finBreakers',
+ 'wakeNeed','wakeHit','wakeCutWindow','wakePaths','wakeSafe','wakeBarrier','wakeNeedle','wakeRebound','wakeCutCue','wakeSongs']
 });
 const v=lib.wakeStage(),{camera}=lib;
 function frame(q,aspect,calm){
@@ -78,4 +79,57 @@ test('washing the ink off never repaints the prologue or changes the chain of jo
  q.state='ride';frame(q,1.8,false);
  assert.equal(v.fin,v.eel);assert.equal(v.white.mesh.visible,false);
  assert.deepEqual(before,source.array);
+});
+
+test('a lunge carries through the next warning and the dive, with no jump in any phase',()=>{
+ for(const side of [-1,1])for(const level of [0,1,2])for(const aspect of [.406,1.86]){
+    const q=lib.wakeNew(level,side);
+    let prev=null;
+    for(let i=0;i<120*95;i++){
+       const h=lib.wakeHit(q),leap=h?.beat&&h.d<=21&&h.ready;
+       const steer=h&&!h.beat?(h.a.which*.948-q.x)*4.1:0;
+       lib.wakeStep(q,{steer,beat:leap||lib.wakeCutWindow(q)===2,dive:q.state==='ride'&&q.charge===lib.wakeNeed(q)});
+       const k=lib.wakeLine(q,aspect),p=lib.wakeMonster(q,k);
+       if(prev){
+          const length=Math.hypot(p.x-prev.x,p.y-prev.y,p.z-prev.z);
+          assert.ok(length<.61,'head travelled '+length+' in '+q.state+' on '+q.t);
+          assert.ok(Math.abs(p.size-prev.size)<.09);
+          assert.ok(Math.abs(p.roll-prev.roll)<.06);
+       }
+       prev=p;
+       if(q.state==='won')break;
+    }
+    assert.equal(q.state,'won');
+ }
+});
+test('the two sheets of ink, safe openings and timing cues agree with the live hit tests',()=>{
+ for(const [phase,song] of lib.wakeSongs.entries())for(let bar=0;bar<song.length;bar++){
+    for(const level of [0,2]){
+       const q=Object.assign(lib.wakeNew(level),{state:'ride',at:4024,phase,bar,x:-.677,knots:phase});
+       lib.wakeStep(q);
+       const a=q.lane,{shut,gold}=lib.wakePaths(a);
+       if(a.kind!=='quill'&&a.kind!=='wave'){
+          for(const target of gold)assert.ok(lib.wakeSafe(a,target));
+          for(let i=-100;i<=100;i++){
+             const x=i/100;
+             assert.equal(lib.wakeSafe(a,x),!shut.some(([l,r])=>l<=x&&x<=r));
+          }
+       }
+       for(const d of [117,73,13,1]){
+          q.at=a.end-d;
+          const {k}=frame(q,.424,false),h=lib.wakeHit(q);
+          v.lines.clear();v.shine.clear();v.cues.clear();
+          lib.wakeBonds(v,q,k);
+          if(h.a.kind!=='quill')lib.wakeBarrier(v,q,k,h);
+          if(h.beat)lib.wakeNeedle(v,q,k,h);
+          v.lines.finish();v.shine.finish();v.cues.finish();
+          assert.ok(v.lines.used()<4432&&v.cues.used()<828);
+          if(d===1)assert.equal(v.cues.used()>0,!!h.beat);
+          for(const layer of [v.lines,v.cues]){
+             const pos=layer.mesh.geometry.attributes.position;
+             assert.ok(pos.array.subarray(0,layer.used()*12).every(Number.isFinite));
+          }
+       }
+    }
+ }
 });

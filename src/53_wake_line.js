@@ -18,44 +18,41 @@ function wakeLine(q,aspect,calm=false){
  const snap=cut<0?0:ss(-12,0,strike)*ss(117,0,strike);
  const wash=ss(43,334,end);
  const arc=ss(19,160,rise);
- const danger=ss(165,34,d)*ss(-26,6,d);
- const swell=door?danger:0;
- const laneSign=lane?.side||0;
+ const {danger,swell,slant,spit}=wakeLean(q);
  const recoil=q.last?.grade>0?ss(27,44,q.at-q.last.when)*ss(96,41,q.at-q.last.when):0;
  const intro=1-ss(85,344,rise),drift=ss(24,127,lost);
  return {time,slim,calm,track,angle,x:251*Math.sin(angle),z:251*Math.cos(angle),yaw:angle-q.side*Math.PI/2,
     rise,intro,end,lost,drift,cut,d,door,strike,side,act,storm,east,focus,rush,snap,wash,
-    arc,danger,swell,laneSign,recoil};
+    arc,danger,swell,slant,spit,recoil};
 }
 function wakeMonster(q,k){
- const {time:t,focus,cut,strike,side,snap,slim,arc,danger,swell,laneSign,recoil,intro,end,wash}=k;
- const hiss=q.lane?.kind==='wave'?1:0;
+ const {time:t,focus,cut,strike,side,snap,slim,arc,danger,swell,slant,spit,recoil,intro,end,wash}=k;
  const push=ss(14,59,strike)*ss(194,71,strike);
- const inky=1-wash;
+ const flow=lerp(side,[-1,q.side,q.side][q.phase],ss(293,461,cut));
  const glide=ss(84,289,end),leap=ss(111,289,end)*ss(554,311,end);
  const plunge=ss(22,119,end)*ss(256,139,end);
  const wake=ss(182,363,end);
  const x=(8.23-4.126*slim)*Math.sin(t*.914+.34)*wakeSway(k);
- const y=14.566+2.412*Math.cos(t*1.967)+1.803*q.phase;
+ const y=14.566+2.412*Math.cos(t*1.967)+1.803*k.act;
  const z=-37.61-2.985*Math.cos(1.839*t);
  const aim=ss(26,124,cut)*ss(367,222,cut);
- const a=lerp(x,-side*3.67,aim)-laneSign*5.626*swell;
+ const a=lerp(x,-side*3.67,aim)-slant*5.626;
  const h=lerp(y,14.17+q.phase*1.147,aim);
  const b=lerp(z,-28.32,aim);
  return {
     x:lerp(a,side*(9.221-4.349*slim+.864*Math.cos(end*.01731)),glide)+intro*12*q.side,
     y:lerp(h,9.356+5.156*leap+Math.cos(end*.012)*1.384,glide)-32.232*plunge
-       -29.651*(1-arc)+6.18*intro*arc-6.112*swell+6.24*push+1.81*recoil+1.672*hiss*danger,
+       -29.651*(1-arc)+6.18*intro*arc-6.112*swell+6.24*push+1.81*recoil+1.672*spit,
     z:lerp(b,-20.126+30.435*wake-2.558*Math.cos(end*.011),glide)+6.17*intro+12.319*swell+3.271*danger-5.23*push,
-    yaw:lerp(-a*.018,-side*.154,aim)+laneSign*.428*swell+ss(165,367,end)*side*(Math.PI+.26+.191*Math.cos(end*.0093)),
+    yaw:lerp(-a*.018,-side*.154,aim)+slant*.428+ss(165,367,end)*side*(Math.PI+.26+.191*Math.cos(end*.0093)),
     pitch:lerp(.162+.18*danger+.117*Math.sin(t*2.877),-.037,aim)
        -1.23*(1-arc)-.818*push-.31*recoil-.246*wash+.136*leap+.616*ss(42,114,end)*ss(281,175,end),
-    roll:side*(.229*Math.cos(t*1.846)-.389*push)+.54*laneSign*swell-.49*intro*q.side,
-    size:(3.786+q.phase*.231+.437*focus)*(1-.219*slim)*(1-.441*ss(77,177,end)),
+    roll:flow*(.229*Math.cos(t*1.846)-.389*push)+.54*slant-.49*intro*q.side,
+    size:(3.786+k.act*.231+.437*focus)*(1-.219*slim)*(1-.441*ss(77,177,end)),
     gape:(.169+.082*Math.cos(5.723*t)+danger*.59+.196*intro)*(1-.66*focus)*(1-.907*wash),
     flare:.787+.164*Math.sin(t*2.814)+.215*snap,
-    sweep:side*(.58+.668*Math.sin(t*1.922))+.484*wash,sink:1.337-.263*wash,
-    kick:Math.max(snap,.771*recoil),glow:inky
+    sweep:flow*(.58+.668*Math.sin(t*1.922))+.484*wash,sink:1.337-.263*wash,
+    kick:Math.max(snap,.771*recoil)
  };
 }
 function wakeSway(k){

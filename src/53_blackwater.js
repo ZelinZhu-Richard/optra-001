@@ -28,10 +28,25 @@ function wakeNew(level=1,side=1){
     state:'rise',stateAt:0,dive:0,impact:0,bruise:0,skill:0,open:0,hit:0,
     lash:0,rescue:0,ready:0,boost:0,heal:0,blind:0,chain:0,high:0,good:0,
     marks:0,points:0,perfect:0,parries:0,dodges:0,misses:0,damage:0,
-    lane:null,bar:0,last:null,block:0,start:0,finish:0,counted:false};
+    lane:null,ebb:null,bar:0,last:null,block:0,start:0,finish:0,counted:false};
 }
 function wakePhase(q,state){
  q.state=state;q.stateAt=q.at;q.t=0;
+}
+// Keep the end of a lunge even when a second volley is already armed or a
+// full gauge cancels the forecast. Only the current lane can deal damage.
+function wakeLean(q){
+ const a=q.lane,d=a?a.end-q.at:999;
+ const force=a?ss(165,34,d)*ss(-79,6,d)*ss(0,43,q.at-a.start):0;
+ const swell=a&&!wakeQuill(a)?force:0;
+ const echo=q.ebb,fade=echo?ss(79,0,q.at-echo.when):0;
+ const add=(n,v)=>v+(fade?echo[n]*fade*(1-force):0);
+ return {danger:add('danger',force),swell:add('swell',swell),
+    slant:add('slant',swell*(a?.side||0)),spit:add('spit',a?.kind==='wave'?force:0)};
+}
+function wakeCast(q,lane){
+ if(q.lane)q.ebb={...wakeLean(q),when:q.at};
+ q.lane=lane;
 }
 function wakeAim(q){
  const song=wakeSongs[q.phase],rules=wakeRules[q.level];
@@ -39,17 +54,18 @@ function wakeAim(q){
  const length=Math.round(beats*rules.tempo);
  const side=kind==='left'?-1:kind==='right'?1:0;
  const which=kind==='part'?(q.x<0?-1:q.x>0?1:q.side):side;
- q.lane={kind,side,which,start:q.at,end:q.at+length,length,
+ wakeCast(q,{kind,side,which,start:q.at,end:q.at+length,length,
     lock:kind==='quill'?Math.min(length-17,Math.round(139*rules.tempo)):length,
-    x:q.x,locked:false,done:false};
+    x:q.x,locked:false,done:false});
  q.bar++;
 }
 function wakeQuill(a){
  return a?.kind==='quill'||a?.kind==='wave';
 }
+const wakeGates={part:.487,eye:.399,edge:.224};
 function wakeSafe(a,x){
  // Two doors at the ends of a split wave, one door at the eye.
- return a.kind==='part'?Math.abs(x)>=.487:a.kind==='eye'?Math.abs(x)<.399:a.side*x>.224;
+ return a.kind==='part'?Math.abs(x)>=wakeGates.part:a.kind==='eye'?Math.abs(x)<wakeGates.eye:a.side*x>wakeGates.edge;
 }
 function wakeGold(a,x){
  return Math.abs(x-(a.kind==='part'?Math.sign(x):a.side)*.703);
@@ -155,7 +171,7 @@ function wakeRide(q,input,emit){
  if(!q.lane||q.lane.done&&q.at>q.lane.end+rule.grace)wakeAim(q);
  if(q.charge===wakeNeed(q)&&(input.dive||q.block>0)){
     wakePhase(q,'dive');
-    q.lane=null;q.charge=0;q.ready=0;q.skill=0;q.block=0;
+    wakeCast(q,null);q.charge=0;q.ready=0;q.skill=0;q.block=0;
     q.dive=q.x;q.roll=q.bank;q.hit=0;q.boost=1;
     emit('dive');return;
  }
