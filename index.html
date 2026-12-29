@@ -8598,6 +8598,15 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
 #duelSheet #fencePace[aria-pressed=true]{color:#114562;border-color:#39756e;background:#daf4e7}
 #duelSheet #fencePace:focus-visible{outline:3px solid #287677;outline-offset:1px}
 
+/* Wingmates */
+.classString .aim.silver{
+ background:#e4ffff;border-color:#83ecff;outline-color:#f5ffff;box-shadow:0 0 8px #a0f2ff
+}
+.classString .paired{position:relative}
+.classString .paired:after{
+ content:"";position:absolute;inset:0;background:#b6ffff;border:1px solid #22475c;transform:translate(33%,33%)
+}
+
 
 </style>
 </head>
@@ -57764,14 +57773,15 @@ function drawFirstClass(t){
  glow.visible=false;
  let h=0,b=0,k=0;
  if(run){
+    const flash=wingmate?.q===run?wingmateFlash(run):run.flash;
     for(let i=0;i<classCount;i++){
        const g=run.gates[i],hot=i===run.next;
-       const caught=i===run.next-1&&run.flash>0&&run.bits&1<<i;
+       const caught=i===run.next-1&&flash>0&&run.bits&1<<i;
        if(i<run.next&&!caught)continue;
        const x=g.x,y=g.y+1.234,z=g.z;
        const pulse=CALM?1:Math.sin(t*4.6+i);
        const start=ss(0,63,run.tick-i*9);
-       const finish=caught?1-run.flash/.59:0;
+       const finish=caught?1-flash/.59:0;
        const r=g.r*start*(1+.42*ss(0,.6,finish));
        if(r<.06)continue;
        q.setFromUnitVectors(front,n.set(-g.nx,-g.ny,-g.nz));
@@ -57871,7 +57881,7 @@ function classMark(c){
 /* This little flight strip is the only moving part of the seal prompt.
    Sector hysteresis keeps the key from blinking at a diagonal. */
 let classSector=-1,classLeg=null;
-function classStrip(q){
+function classStrip(q,w){
  const angle=(q.guide??0)+CAM.yaw;
  const turn=Math.PI/4;
  if(q!==classLeg||Math.abs(angDiff(angle,turn*classSector))>turn*.639){
@@ -57880,9 +57890,11 @@ function classStrip(q){
  const dirs=['W','W + D','D','S + D','S','S + A','A','W + A'];
  const k=padUI?'LS':touchHints()?'Steer':dirs[classSector];
  let icons='';
+ const ring=w&&wingmateCue(w,q.tick);
  for(let i=0;i<classCount;i++){
     const name=q.bits&1<<i?'hit':i<q.next?'past':i===q.next?'aim':'';
-    icons+='<b class="'+name+'"></b>';
+    const pair=(w?.bits&1<<i)?' paired':i===q.next&&ring?' silver':'';
+    icons+='<b class="'+name+pair+'"></b>';
  }
  const s=classSector*45;
  return '<span class="classStrip"><span class="classString" aria-hidden="true">'+icons+
@@ -57899,11 +57911,11 @@ function classLegend(b){
 }
 function firstClassPrompt(q){
  if(!q?.gates||!classAvailable()||trip.focus==='road'||trip.focus==='mark')return null;
- const star=q.hit===5;
+ const star=q.hit===5,w=wingmateOf(q);
  if(q.end){
     if(!q.hit)return null;
     const prize=star?'Golden wake earned':q.hit>=3?'Wing stamp earned':'Stamina restored';
-    return {cap:'First Class  ·  '+q.hit+' / 5',obj:prize,call:'',icon:'',target:null};
+    return {cap:'First Class  ·  '+q.hit+' / 5',obj:prize,call:w?wingmateMessage(w):'',icon:'',target:null};
  }
  const target=q.gates[q.next];
  if(!target)return null;
@@ -57913,11 +57925,12 @@ function firstClassPrompt(q){
  const outside=(target.x-P.x)*-Math.sin(CAM.yaw)+(target.z-P.z)*-Math.cos(CAM.yaw)<d*.55;
  const call=q.tick<236&&!q.hit?'Optional · Gold seals restore stamina':
    q.hit===3&&q.bits===7&&q.since<1.23&&!journal.firstClass.perfect?'Wing stamp earned · Two more for gold':'';
- return {cap:'First Class  ·  '+q.hit+' / 5',obj:classStrip(q),call,icon:'✦',target:outside?target:null};
+ return {cap:'First Class  ·  '+q.hit+' / 5',obj:classStrip(q,w),call:w?wingmateMessage(w):call,icon:'✦',target:outside?target:null};
 }
 onFirstClass=(what,q)=>{
  const reel=mode==='postcard'&&trip.firstPost;
  if(!reel&&mode!=='play'||reel&&cardDesk.seeking)return;
+ if(!reel&&mode==='play')wingmateEvent(what,q);
  if(what==='change'){
     printPage();
     if(reel&&cardDesk.rendering)return;
@@ -58919,6 +58932,111 @@ function flyGuide(t,dt){
  arrow(p.x,15.689,p.z,p.yaw);
  arrow(-.34,62.068,-94.7,Math.PI/2);
  model(s,{crease:.03});
+}
+
+/* Wingmates. The existing five seals are the clock. A second rider
+   crosses each one on the forecast tick, whether or not Tuck follows.
+   Nothing here advances a wing, edits a seal or enters the save. */
+const wingmateWindow=24;
+function wingmatePlace(side,p,t){
+ const wake=ss(.44,1.585,t),lift=ss(1.506,2.859,t),away=ss(2.783,4.171,t);
+ const x=side*(3.443+.218*(1-wake)+.188*lift-.388*away);
+ const y=-5.02+6.573*wake+.893*lift+.45*away+.246*Math.sin(6.416*t)*(1-away);
+ const z=1.372-2.851*wake-.14*lift-.761*away;
+ return {x:p.x+x,y:p.y+y,z:p.z+z};
+}
+function wingmatePoint(g,side){
+ // Inside the rim, on the shoulder the pilot chose at dawn. The
+ // offset lies in the plane of the gold seal even on a rising bend.
+ const h=Math.hypot(g.nx,g.nz),r=side*g.r*.526;
+ const up=g.r*.319;
+ return {x:g.x+(-g.nz*r-g.nx*g.ny*up)/h,
+    y:g.y+1.234+h*up,z:g.z+(g.nx*r-g.nz*g.ny*up)/h,tick:g.due};
+}
+function wingmateCourse(q,p,side){
+ const first={...wingmatePlace(side,p,4.2),tick:0};
+ const road=[first,...q.gates.map(g=>wingmatePoint(g,side))];
+ const ends=road.length-1;
+ for(let i=0;i<=ends;i++){
+    const a=road[Math.max(0,i-1)],b=road[Math.min(ends,i+1)];
+    const k=1/(b.tick-a.tick);
+    road[i].slope={x:(b.x-a.x)*k,y:(b.y-a.y)*k,z:(b.z-a.z)*k};
+ }
+ return {q,side,road,paired:0,bits:0,latest:-1,turn:null,last:-1,final:road[ends].tick};
+}
+function wingmateAlong(w,n){
+ const r=w.road;
+ let i=1;
+ while(i<r.length-1&&n>r[i].tick)i++;
+ const a=r[i-1],b=r[i],ticks=b.tick-a.tick;
+ const u=(n-a.tick)/ticks,v=1-u;
+ const point=key=>u>1?b[key]+b.slope[key]*(n-b.tick):u<0?a[key]+a.slope[key]*n:
+    lerp(a[key],b[key],ss(0,1,u))+u*v*ticks*(v*a.slope[key]-u*b.slope[key]);
+ return {x:point('x'),y:point('y'),z:point('z')};
+}
+function wingmateScore(w,q){
+ const i=q.next-1;
+ if(!w||w.q!==q||i<0||i>=q.gates.length||w.last>=i)return false;
+ w.last=i;
+ const delta=q.tick-q.gates[i].due;
+ if(!(q.bits&1<<i)||Math.abs(delta)>wingmateWindow)return false;
+ w.paired++;w.bits|=1<<i;w.latest=q.tick;
+ if(w.paired===3)w.turn=q.tick;
+ return true;
+}
+function wingmateClock(q){
+ return q.gates?q.tick+Math.max(0,(q.end-STEP)*120):q.armed;
+}
+// Class time stops on the finish line. The rim can keep unfolding
+// while the result is up, without advancing a stopped clock.
+function wingmateFlash(q){
+ return Math.max(0,q.flash-Math.max(0,q.end-STEP));
+}
+function wingmateCue(w,n){
+ const goal=w.road[w.q.next+1];
+ if(!goal)return false;
+ return Math.abs(goal.tick-n)<=wingmateWindow;
+}
+function wingmateTumble(w,n){
+ return w.turn==null?0:ss(.044,1.148,(n-w.turn)*STEP);
+}
+function wingmateTravel(w,n,p){
+ if(n===0)return wingmateClimb(w.side,p,4.2);
+ const here=wingmateAlong(w,n),a=wingmateAlong(w,n-3),b=wingmateAlong(w,n+3);
+ const dx=b.x-a.x,dz=b.z-a.z;
+ const side=w.side,begin=ss(0,66,n),t=n*STEP;
+ const yaw=Math.atan2(-dx,-dz);
+ const pitch=Math.atan2(b.y-a.y,Math.hypot(dx,dz));
+ const turn=wingmateTumble(w,n);
+ const lift=Math.sin(turn*Math.PI);
+ const age=(n-w.final)*STEP,finish=ss(.013,1.536,age);
+ // Lift over a real wing in a crosswind. Heading stays tangent to
+ // the road. Only the courier gets to change their own line.
+ const gap=Math.hypot(here.x-p.x,here.z-p.z);
+ const rise=ss(4.336,2.276,gap)*ss(-2.41,1.53,here.y-p.y+1)*ss(0,18,n);
+ here.y+=rise*Math.max(0,p.y+4.266-here.y)+1.261*lift;
+ here.y+=12.167*finish;
+ const off=side*(.971*lift+6.824*finish);
+ here.x+=Math.cos(yaw)*off;here.z-=Math.sin(yaw)*off;
+ const start=wingmateClimb(side,p,4.2);
+ return {at:here,side,
+    yaw:lerp(start.yaw,yaw,begin)+side*.511*finish,
+    pitch:lerp(start.pitch,pitch*.862+.116*Math.sin(t*4.216),begin)+.716*finish,
+    bank:lerp(start.bank,.22*side*Math.sin(t*3.157),begin)-side*turn*TAU-.813*finish*side,
+    span:lerp(start.span,side<0?2.984:3.531,ss(0,97,n))*ss(1.714,.921,age)*ss(45,26,gap),
+    drive:lerp(start.drive,.36,begin)+lift*.617,
+    glow:w.latest>=0?ss(.47,0,(n-w.latest)*STEP):start.glow*(1-begin),
+    steer:lerp(start.steer,-.41*side*lift,begin)};
+}
+function wingmateClimb(side,p,t){
+ const rise=ss(.358,1.359,t),look=ss(1.067,1.846,t)*ss(3.672,2.228,t);
+ const reach=ss(2.461,4.162,t),blue=side<0;
+ const span=blue?4.72-1.196*reach:3.428+.969*reach;
+ return {side,at:wingmatePlace(side,p,t),span:span*ss(.461,1.162,t),
+    yaw:side*((blue?2.831:2.271)*look+.427*(1-rise)),
+    pitch:.15+(1-rise)*.833+.015*look+.094*Math.sin(t*4.373)*(1-reach),
+    bank:side*((blue?.163:-.136)+(blue?.393:.225)*look-.294*reach),
+    drive:.923-.69*rise+.37*reach,glow:.214+.326*look,steer:side*(.59*look-.184)};
 }
 
 /* ---------- Tuck in paper ---------- */
@@ -64010,20 +64128,34 @@ function replySound(f,q){
        }else if(silver){
           noise(.155,.096,'highpass',514,3683,1);
           tine(scaleFor()(9),.049,.014,.649);
-       }else if(v.blue){
-          // A hollow call through the reeds.
-          tone(346,686,.311,sky?.044:.086,'sine',0,.72);
-          tone(692,478,.429,sky?.03:.042,'sine',.205,.57);
-          noise(.537,.061,'bandpass',446,1844,3.8);
-       }else{
-          // Three bubbles under Marble's gills.
-          for(let i=0;i<3;i++){
-             const at=i*.089;
-             tone(383+i*122,1026+i*257,.094,sky?.046:.081,'sine',at,.48);
-             noise(.09,.056,'bandpass',2183,942,1.48,at);
-          }
-       }
+       }else replyCallVoice(v.blue,sky);
     }finally{OUT=out;}
+ });
+}
+function replyCallVoice(blue,sky){
+ if(blue){
+    // A hollow call through the reeds.
+    tone(346,686,.311,sky?.044:.086,'sine',0,.72);
+    tone(692,478,.429,sky?.03:.042,'sine',.205,.57);
+    noise(.537,.061,'bandpass',446,1844,3.8);
+ }else{
+    // Three bubbles under Marble's gills.
+    for(let i=0;i<3;i++){
+       const at=i*.089;
+       tone(383+i*122,1026+i*257,.094,sky?.046:.081,'sine',at,.48);
+       noise(.09,.056,'bandpass',2183,942,1.48,at);
+    }
+ }
+}
+function wingmateSound(w,what){
+ hillVoices(()=>{
+    if(what==='call'){replyCallVoice(w.side<0,false);return;}
+    const star=w.paired;
+    if(star===3||star===5){
+       noise(.417,.084,'bandpass',1728,421,1.41);
+       replyCallVoice(w.side<0,true);
+    }
+    tine(scaleFor()(7+w.q.hit),star===5?.061:.031,.111,.584);
  });
 }
 
@@ -116489,6 +116621,7 @@ function wearHillCoat(t){
     }else if(mode==='firstLight'&&sparkClose(sparkFlight.q)&&P.state==='glide'){
        sparkCup(hillRig,sparkFlight.q,roundFilm,sparkStage);
     }
+    if(trip.classRun)wingmateLook(hillRig);
     if(plumeLanding()){
        const age=sparkFlight.q.t-sparkLand;
        hillRig.j.head.rotation.z+=.155*Math.sin(age*6.17)*ss(1.217,.541,age);
@@ -129863,6 +129996,296 @@ function drawGlideEcho(silk,b,r,route){
  silk.line(x+c*1.19,y,z+s*1.19,x-.72*c,y-.5,z-.72*s,.064,.12,pearl,fade);
 }
 
+/* A seal shared with a wingmate wakes its centre swallow. In the wind
+   it trails an actual corner of the canopy, so a bank or a beat moves
+   the whole formation. Three friends stay for the rest of the glide. */
+let wingmateFlock=null,wingmateNest=null;
+function wingmateHatch(w){
+ const g=w.q.gates[w.last],index=w.paired-1;
+ const d=index%2?w.side:-w.side;
+ w.swallows??=[];
+ w.swallows.push({born:clock,side:d,rank:Math.floor(index/2),x:g.x,y:g.y+1.234,z:g.z});
+ wingmateFlock=w;
+}
+function wingmateNestArt(){
+ const root=branch(scene);
+ return {root,pairs:[kindredFlight(root,-1),kindredFlight(root,1)],
+    pins:[0,1].map(i=>letter.table.indexOf(3*(leafNZ*leafCols+i*leafNX))),
+    lines:chaseInk(root,13,492),shine:chaseGlows(root,14,67)};
+}
+function wingmateBird(corner,bird,elapsed,twist,gold,leave,t){
+ const d=bird.side,k=bird.rank;
+ const arrival=ss(.014,.627,elapsed);
+ const angle=5.61*t-1.523*k+.238*d;
+ const spin=twist*TAU,flip=Math.sin(Math.PI*twist);
+ const along=-.327-1.034*k+.27*Math.cos(.811*angle)-6.477*leave;
+ const distance=(.686+.903*k+.122*Math.cos(angle)+.874*flip+4.11*leave)*d;
+ const rise=.241-.194*k+.177*Math.sin(angle)+1.113*flip+4.461*leave;
+ const arc=Math.sin(Math.PI*arrival);
+ const pt=letter.grp.localToWorld(crewV(distance,rise,along).add(corner));
+ const size=(gold?.439:.376)*(1-k*.096)*ss(0,.233,elapsed)*(1-leave);
+ pt.x=lerp(bird.x,pt.x,arrival)+d*arc*1.21;
+ pt.y=lerp(bird.y,pt.y,arrival)+1.521*arc;
+ pt.z=lerp(bird.z,pt.z,arrival);
+ const roll=.187*Math.cos(angle)+.284*arc*d+d*spin;
+ return {pt,size,yaw:-.401*arc*d+.064*d*Math.cos(.643*angle),
+    pitch:.081*Math.sin(angle)+.464*arc+.44*leave,roll,flap:.126+.734*Math.sin(angle*2.387)};
+}
+function wingmateFlight(){
+ if(wingmateNest)wingmateNest.root.visible=false;
+ const w=wingmateFlock;
+ if(!w)return;
+ if(w.book!==journal||clock<w.start||P.state!=='glide'||P.fade||!isAdventure()||CALM||
+    trip.trial>=0||P.on||trip.cut||passage||airborneShoal||trip.classRun&&trip.classRun!==w.q){
+    wingmateFlock=null;return;
+ }
+ if(wingGlass.active||!['play','pause','photo'].includes(mode)||!TK.root.visible||letter.open<.69)return;
+ const q=w.q;
+ if(w.paired<3&&(q.end||!trip.classRun))w.bye??=clock;
+ const leave=w.bye==null?0:ss(.348,1.439,clock-w.bye);
+ if(leave>=1){wingmateFlock=null;return;}
+ const v=wingmateNest??=wingmateNestArt(),slot=+(w.side>0);
+ const {flock,flap}=v.pairs[slot];
+ v.pairs[1-slot].flock.visible=false;
+ v.root.visible=flock.visible=true;
+ v.lines.clear();v.shine.clear();
+ const t=clock-w.start,tint=slot?0xffca82:0x81faff;
+ const gold=w.paired===5;
+ const corners=v.pins.map(i=>crewV().fromBufferAttribute(letter.mesh.geometry.attributes.position,i));
+ const basis=letter.grp.getWorldQuaternion(new THREE.Quaternion());
+ const cheer=w.swallows[2]?.born;
+ for(let i=0;i<w.swallows.length;i++){
+    const b=w.swallows[i],age=clock-b.born;
+    const phase=cheer==null?0:ss(.092,.913,clock-cheer-.067*i);
+    const form=wingmateBird(corners[+(b.side>0)],b,age,phase,gold,leave,t);
+    const {pt:p,size,pitch,yaw,roll}=form;
+    const spin=Q4.setFromEuler(E3.set(pitch,yaw,roll,'YXZ')).premultiply(basis);
+    setInst(flock,i,p.x,p.y,p.z,spin,Math.max(.00001,size));
+    flap.setX(i,form.flap);
+    const k=ss(0,.287,age)*(1-leave);
+    const flare=ss(.555,.181,age)+.326*Math.sin(phase*Math.PI);
+    v.shine.dot(p.x,p.y+.024,p.z,1.213+1.261*flare,gold?0xffde71:tint,.291*k+.4*flare);
+    if(flare>.02)v.lines.star(p.x,p.y,p.z,.063,.414*flare,0xffffd6,flare,t*7.81);
+    const h=b.trail??=[];
+    if(h.length&&(clock-h[0].t>.146||clock<h[0].t||h[0].pt.distanceTo(p)>3.48))h.length=0;
+    if(!h.length||clock-h[0].t>.008)h.unshift({t:clock,pt:p});
+    if(h.length>34)h.pop();
+    let alpha=k,last=p;
+    for(const mark of h){
+       const a=clock-mark.t;
+       if(a>.24)break;
+       const rate=k*ss(.24,0,a);
+       wickStitch(v,last,mark.pt,.035*alpha,.035*rate,tint,alpha*.796,rate*.796);
+       last=mark.pt;alpha=rate;
+    }
+ }
+ flock.count=w.swallows.length;
+ flock.instanceMatrix.needsUpdate=flap.needsUpdate=true;
+ v.lines.finish();v.shine.finish();
+}
+
+/* Flyleaf. Start close enough to see who has followed the letter,
+   then open the frame for the real turn. The camera used to resolve
+   the controls, the wind and the train never moves with this shot. */
+let wingmate=null,wingmateArt=null,wingmateCut=null;
+function wingmateSide(){
+ if(!isAdventure()||trip.trial>=0||!canUseGifts()||CALM||!classAvailable()||
+    trip.star||trip.sling||trip.north||trip.stair||trip.noon||wildEngaged()||
+    inMora()||inQuayGlass()||P.burning||P.stun>0||thought.active)return 0;
+ const side=journal.wick?.fall?.side;
+ return side===1||side===-1?side:0;
+}
+function wingmateOf(q){
+ return wingmate&&wingmate.q===q&&wingmate.side===wingmateSide()?wingmate:null;
+}
+function wingmateEvent(event,q){
+ if(event==='begin'){
+    const side=wingmateSide(),prior=wingmate;
+    wingmate=side?wingmateCourse(q,P,side):null;
+    if(wingmate){
+       wingmate.start=clock-4.2;
+       wingmate.book=journal;
+    }
+    if(wingmate&&prior?.q&&!prior.q.gates){
+       wingmate.start=prior.start;
+       wingmate.free=prior.free;wingmate.framed=prior.framed;
+    }
+    return;
+ }
+ if(event!=='caught'&&event!=='missed')return;
+ const w=wingmateOf(q);
+ if(!wingmateScore(w,q))return;
+ wingmateHatch(w);
+ wingmateSound(w,'pair');
+}
+function wingmateRead(){
+ const q=trip.classRun;
+ if(!q||wingmate?.q!==q)wingmate=null;
+ if(!q)return;
+ if(!q.gates&&!wingmate&&q.armed<51&&trip.thermal>0){
+    const side=wingmateSide();
+    if(side)wingmate={q,side,start:clock-q.armed*STEP,heard:false};
+ }
+ const w=wingmateOf(q);
+ if(!w||q.gates)return;
+ if(!w.heard&&q.armed>=104){
+    w.heard=true;
+    if(q.armed<126)wingmateSound(w,'call');
+ }
+}
+function wingmateFrame(w,q){
+ const n=wingmateClock(q);
+ if(!q.gates)return wingmateClimb(w.side,P,Math.min(n*STEP,4.2));
+ return wingmateTravel(w,n,P);
+}
+function wingmateShot(t,aspect,yaw,side){
+ const close=ss(.39,1.63,t)*ss(3.991,2.515,t);
+ const lean=ss(.217,1.47,t)*ss(3.694,2.093,t);
+ const open=ss(2.386,4.147,t);
+ const bank=ss(.041,.816,t)*ss(3.819,2.431,t);
+ const slim=ss(1.357,.549,aspect);
+ const axis=yaw+side*(.119+.082*(1-slim))*lean;
+ const pitch=lerp(.109-.17*bank+.227*close,-.21,open);
+ const aimX=side*lerp(1.847,1.648,slim)*bank,aimY=1.683+.396*open+.186*close;
+ const radius=Math.max(lerp(4.732,3.014,close)+.74*open,(4.144+.69*lean)/aspect);
+ return {axis,pitch,aimX,aimY,radius,tilt:side*.053*lean};
+}
+// Folding the letter can remove the whole course on one tick. Hand
+// back to the island from the last actual eye, relative to Tuck.
+function wingmateRelease(c){
+ const t=clock-c.tick;
+ if(t<0||t>.371||c.book!==journal||CALM||P.fade||P.on||trip.cut||
+    P.state!=='air'&&P.state!=='glide')return;
+ const eye=crewV(P.x,P.y+1.43,P.z);
+ const delta=c.delta,span=delta.length();
+ const dir=delta.clone().normalize();
+ const room=rayHit(eye.x,eye.y,eye.z,dir.x,dir.y,dir.z,span+.16);
+ const u=ss(.371,0,t)*ss(.862,1,room/span);
+ if(u<.001)return;
+ camera.position.lerp(eye.add(delta),u);
+ camera.quaternion.slerp(c.turn,u);
+ wingmateCut=c;
+}
+function wingmateLens(dt){
+ const release=wingmateCut;
+ wingmateCut=null;
+ wingmateRead();
+ const w=wingmate,q=trip.classRun;
+ if(!w||!wingmateOf(q)){
+    if(release)wingmateRelease(release);
+    return;
+ }
+ const t=clock-w.start;
+ if(t<0||t>8.91)return;
+ const fall=q.gates?ss(2.016,.073,q.tick*STEP):ss(6.83,4.66,t);
+ const enter=ss(.004,.642,t);
+ if(t>.107&&(CAM.idle<.1||CAM.bearing||wantsAim()))w.free=true;
+ const hands=!w.free&&Math.abs(CAM.pitch)<.427&&Math.abs(angDiff(CAM.yaw,0))<.891&&
+    !wingmateBusy()&&P.dive<.18&&!trip.cut;
+ if(hands)w.framed=damp(w.framed??1,1,4.58,dt);
+ else w.framed=damp(w.framed??0,0,13.6,dt);
+ const k=fall*enter*w.framed;
+ if(k<.001)return;
+ const aspect=camera.aspect;
+ const {axis,pitch,aimX,aimY,radius,tilt}=wingmateShot(t,aspect,CAM.yaw,w.side);
+ const dist=radius/Math.tan(.5*camera.fov*DEG);
+ const eye=crewV(P.x+aimX,P.y+aimY,P.z);
+ const x=Math.sin(axis)*Math.cos(pitch),z=Math.cos(axis)*Math.cos(pitch);
+ const origin=crewV(P.x,P.y+1.43,P.z);
+ const offset=crewV(x,-Math.sin(pitch),z).multiplyScalar(dist).add(eye).sub(origin);
+ const reach=offset.length();
+ offset.normalize();
+ const hit=rayHit(origin.x,origin.y,origin.z,offset.x,offset.y,offset.z,reach+.13);
+ const safe=k*ss(.743,.999,hit/reach);
+ if(safe<.001)return;
+ const at=origin.addScaledVector(offset,Math.min(reach,hit-.13));
+ at.y=Math.max(at.y,groundAt(at.x,at.z)+.332,.41);
+ const prev=camera.quaternion.clone(),pos=camera.position.clone();
+ camera.position.copy(at);camera.lookAt(eye);
+ camera.rotateZ(tilt);
+ camera.position.lerpVectors(pos,at,safe);
+ camera.quaternion.copy(prev.slerp(camera.quaternion,safe));
+ wingmateCut={book:journal,tick:clock,turn:camera.quaternion.clone(),
+    delta:camera.position.clone().sub(crewV(P.x,P.y+1.43,P.z))};
+}
+function wingmateBusy(){
+ return CAM.castAim>.015||CAM.silk>.02||CAM.cliff>.14||CAM.dist<4.23||CAM.want<5.16||CAM.want>9.14;
+}
+/* Leave a little wake at each cheek, so the turn can still be read
+   across the red roofs of the Lantern Line. */
+function wingmateBuild(){
+ const root=branch(scene);
+ return {root,pair:[],lines:chaseInk(root,13,862),shine:chaseGlows(root,14,93)};
+}
+function wingmateWake(v,r,w,a,time){
+ const hue=w.side<0?0x59ecff:0xff5a1f;
+ const stamp=w.q;
+ const coat=w.paired>=3?0xffd35a:0xfff3bb;
+ if(v.w!==w||!v.prev||time<v.prev||time-v.prev>.156){
+    v.history=[[],[]];v.w=w;
+ }
+ v.prev=time;
+ for(let i=0;i<2;i++){
+    const h=v.history[i],p=replyCheek(r,w.side,i*2-1);
+    if(!h.length||time-h[0].time>.008)h.unshift({time,p});
+    if(h.length>84)h.pop();
+    let b=p,alpha=1;
+    for(const point of h){
+       const age=time-point.time;
+       if(age>.619)break;
+       const k=ss(.607,.141,age);
+       const color=i?hue:coat,len=w.paired>=3?.043:.028;
+       wickStitch(v,b,point.p,len*alpha,len*k,color,.86*alpha,.86*k);
+       wickStitch(v,b,point.p,.012*alpha,.012*k,0xfff8dd,alpha,k);
+       b=point.p;alpha=k;
+    }
+    v.shine.dot(p.x,p.y,p.z,.731+a.glow,hue,.37+.446*a.glow);
+ }
+ if(!stamp.gates)return;
+ const n=wingmateClock(stamp);
+ for(let j=0;j<stamp.gates.length;j++){
+    const g=stamp.gates[j],dt=(n-g.due)*STEP;
+    if(dt<-.64||dt>.86||n<7)continue;
+    const match=w.bits&1<<j,k=ss(-.625,-.223,dt)*ss(.749,.183,dt);
+    const center=w.road[j+1],rise=ss(0,.697,dt);
+    const silver=Math.abs(n-g.due)<=wingmateWindow;
+    const c=match?0xffea96:silver?0xe6ffff:hue;
+    const rad=.213+.921*ss(.047,-.591,dt)+rise*(match?4.96:1.561);
+    const side=crewV(-g.nz,0,g.nx).normalize(),up=crewV(g.nx,g.ny,g.nz).cross(side).normalize();
+    for(let i=0;i<14;i++){
+       const t=i*TAU/14+.812*dt,b=1-ss(.26,.74,dt);
+       const p=crewV(center.x,center.y,center.z).addScaledVector(side,rad*Math.cos(t)).addScaledVector(up,rad*Math.sin(t));
+       const h=(match?.244:.137)*k;
+       v.lines.star(p.x,p.y,p.z,h*.228,h*(i%2?1:.53),c,b*k,t+dt*3.3);
+       v.shine.dot(p.x,p.y,p.z,.688,c,b*k*(i%2?.521:.265));
+    }
+ }
+}
+function wingmateDraw(){
+ const q=trip.classRun;
+ if(wingmateArt)wingmateArt.root.visible=false;
+ if(!q||wingGlass.active||!['play','pause','photo'].includes(mode))return;
+ const w=wingmateOf(q);
+ if(!w)return;
+ const pose=wingmateFrame(w,q);
+ if(pose.span<.026)return;
+ const v=wingmateArt||(wingmateArt=wingmateBuild());
+ const i=+(pose.side<0),side=pose.side;
+ v.root.visible=true;
+ if(v.pair[1-i])v.pair[1-i].mesh.visible=false;
+ const r=v.pair[i]||(v.pair[i]=replySchool(v.root,side));
+ const t=clock-w.start;
+ const {at,yaw,pitch,bank,span,drive,glow,steer}=pose;
+ const eye=crewV(at.x,at.y,at.z),near=camera.position.distanceTo(eye);
+ const alpha=mode==='photo'?1:ss(.98,3.53,near);
+ const size=span*alpha;
+ if(size<.023){v.root.visible=false;return;}
+ replyGuide(r,side,eye,yaw,pitch,bank,size,t,drive,glow,steer,false);
+ v.lines.clear();v.shine.clear();
+ wingmateWake(v,r,w,pose,t);
+ v.lines.finish();v.shine.finish();
+}
+
 /* ---------- the map: the page Tuck flies on, and the one you get at the end ---------- */
 const MODE = { k: { n: 'by kite', c:'#a33371' }, a: { n: 'by Nightjar', c:'#763568' }, r: { n: 'on foot', c: '#23375f' }, c: { n: 'climbing', c: '#d8402c' }, g: { n: 'gliding', c: '#2489a8' }, h: { n: 'on hot air', c: '#ee7a18' }, l: { n: 'by lantern', c: '#c79300' }, s: { n: 'swimming', c: '#3fa79a' } };
 const mapCache = {};
@@ -134847,6 +135270,8 @@ function guidance(dt){
  if(outreach&&flyleafTakeoff(trip.classRun)){
     if(sayLast==='flying'){sayT=0;$('say').classList.remove('on');}
     call=flyleafSteer();
+    const welcome=wingmateInvite(trip.classRun);
+    if(welcome)({target,cap,obj,icon}=welcome);
  }
  const classNote=outreach&&firstClassPrompt(trip.classRun);
  if(classNote){
@@ -136828,6 +137253,46 @@ onWingRelay=(type,r)=>{
     if(!CALM)tone(122,58,.49,.066,'sine',.1,.78);
  }
 };
+
+/* The gold seals still light on every catch. The smaller silver
+   lozenges distinguish the ones flown together, even without colour. */
+function wingmateInvite(q){
+ const w=wingmateOf(q);
+ if(!w||q.gates||q.armed<134||q.armed>602)return null;
+ const name=w.side<0?'Lune':'Marble';
+ return {target:null,icon:'',cap:'First Class',obj:q.armed<333?'Fly with '+name:'Three seals together'};
+}
+function wingmateMessage(w){
+ const q=w.q,c=w.paired;
+ if(q.end){
+    if(c===5)return 'All five together!';
+    if(c>=3)return c+' swallows at your side';
+    return '';
+ }
+ if(!q.hit&&q.tick<215)return 'Gold seals restore stamina';
+ if(q.since>.955||!q.next)return '';
+ if(w.bits&1<<(q.next-1)){
+    if(c===3)return 'Your flock will follow you';
+    return ['','One seal together','Two seals together','','Four seals together'][c]||'';
+ }
+ if(q.hit===3&&q.bits===7)return 'Wing stamp earned';
+ if(q.bits&1<<(q.next-1))return c>=3?'Seal caught':'Stay close to '+(w.side<0?'Lune':'Marble');
+ return '';
+}
+function wingmateLook(r){
+ const q=trip.classRun;
+ if(!q||q.gates||!wingmateOf(q))return;
+ const t=q.armed*STEP,k=ss(1.17,1.784,t)*ss(3.386,2.513,t);
+ if(!k)return;
+ const d=wingmate.side,h=r.j.head;
+ const p=wingmatePlace(d,P,t);
+ const v=h.worldToLocal(crewV(p.x,p.y,p.z));
+ const yaw=clamp(Math.atan2(-v.x,-v.z),-1.086,1.086);
+ h.rotation.y+=yaw*k;
+ h.rotation.z-=.157*d*k;
+ h.rotation.x+=.103*k;
+ crewHillGaze(r,crewV(p.x,p.y,p.z),k);
+}
 
 /* The reverse of the ascent map. A compass rose, soundings and four colour
    plates taken from the exact edges that Tuck can walk on. */
@@ -148743,6 +149208,8 @@ function switchTo(next){
  if(giftParty&&next!=='play'&&next!=='photo'&&next!=='pause')giftParty.root.visible=false;
  if(dawnPlate&&['company','cinema','under','loop','duel','folio','ticket','minute','postcard','squall','blackwater'].includes(next))closeDaybreak();
  if(slingCurtain)slingCurtain.root.visible=false;
+ if(wingmateArt)wingmateArt.root.visible=false;
+ if(wingmateNest)wingmateNest.root.visible=false;
  if(next!=='play')slingReturn=null;
  if(next!=='play'&&slingDressed)slingUndress();
  if(slingStage&&next!=='play'&&next!=='photo'&&next!=='pause')slingStage.root.visible=false;
@@ -165423,6 +165890,7 @@ function moveCamera(dt) {
   if(trip.high||CAM.postShot||CAM.orchard||CAM.tower)highFrame(dt);
   if(sink&&Math.abs(CAM.cant)>.0004)camera.rotateZ(CAM.cant);
   if(slingReturn&&mode==='play')slingReturnLens(dt);
+  if(mode==='play'&&(trip.classRun||wingmate||wingmateCut))wingmateLens(dt);
   TK.root.visible = TK.root.visible && CAM.dist > 1.1;
 }
 
@@ -165518,7 +165986,7 @@ function draw(dt,priming=false,letterNight=0) {
   const personDt=mode==='postcard'&&trip.swallow?0:dt;
   const priorStride=hillStride;
   readLedge();
-  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;if(onRoofs())roofPose(passage);else hillFooting(); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);roofDraw();drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);sparkFirstFire();ledgeBird();skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);slingDraw();postExchange();wickKeepsake(t);pocketDraw();plumeWear(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
+  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;if(onRoofs())roofPose(passage);else hillFooting(); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);roofDraw();drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);wingmateDraw();wingmateFlight();if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);sparkFirstFire();ledgeBird();skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);slingDraw();postExchange();wickKeepsake(t);pocketDraw();plumeWear(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
   if(mode==='talk'||mode==='play'&&inQuayGlass())TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
   if(mode==='yesterday')aimSun(yesterdayBay.x,yesterdayBay.y,yesterdayBay.z);
   else aimSun(P.x,P.y,P.z);

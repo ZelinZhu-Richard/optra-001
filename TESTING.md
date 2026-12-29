@@ -116,6 +116,12 @@ Run `node --test test/packet.mjs test/first-dive.mjs test/first-wakes.mjs test/f
 3. Open **Photo** on both coats. Look for the red edges of the feather. Return to **Duels**, free Vesper, return to the beach and check the blue feather. Save, quit, continue, glide and use Tailwind. Check the glow again with reduced motion on.
 4. Skip a new opening before the catch. The hat should be bare. Repeat with a studio flight over an existing adventure and verify the saved hat still matches the original flight.
 
+### Wingmates
+
+Run `node --test test/wingmates.mjs test/wingmates-rig.mjs`. Check the course endpoints and tangent on both sides in sixteen flights across the seasons, both edges of the 24-tick window, missed and repeated crossings, a stopped finish clock, the opening frame at six aspect ratios, the flock in a photograph, and identical saves and motion with and without the companion.
+
+In an adventure, take the two different turns at dawn on separate runs. Light the grate and open the letter. Turn away with the camera or fold midway up the thermal. On another launch, follow the companion’s turns. Each shared seal gains a silver diamond and a bird. At three, look for the roll. During a glide open **V**, enter the Wind Table with **T**, then return with **T** and **V**. Check the flock size, seal count and remaining stamina. Finish the course, glide beyond the result, then fold. Repeat with reduced motion and check for an ordinary takeoff and the same gold seals.
+
 ### Vesper’s Thread
 
 1. Start a new Adventure with full motion. Choose **Help Vesper** just as the beach comes into view. Repeat after landing while still by the unlit grate. Check **F**, **E**, **X** and **Y** on their respective devices and both touch buttons. Verify the match route still launches and that walking away leaves you free.

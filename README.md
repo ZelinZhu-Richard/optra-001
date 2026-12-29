@@ -11,6 +11,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | I want to… | Start here |
 | --- | --- |
 | Catch a falling spark | [Catch the Light](#catch-the-light) · Bank through a flock, beat the wings and save the last light |
+| Fly with the swallows | [Wingmates](#wingmates) · Light the grate and beat five seals beside Lune or Marble |
 | Save the hawk on landing | [Vesper’s Thread](#vespers-thread) · Swing across the beach and roll through Blackfin’s ink |
 | Race a friend | [Race the Dawn](#race-the-dawn) · Fly against a letter, learn a turn and send a playable PNG |
 | Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
@@ -86,6 +87,16 @@ Keep steering through the turn. Your partner will show you how to reach the high
 Watch for the feather that falls from Vesper’s wing. Tuck pins it to his hat on Flyleaf Beach. Open **Journal → Duels** whenever you want to help her. Free Vesper and the feather turns sky blue. Use **Tailwind** in a glide to see it shine.
 
 To start up the mountain, strike a match at the grate. Jump and tap Jump again to open your letter. If you miss the lift, watch the little gold swallow. Try following the five gold seals or drop onto the moving train. You can come back for another run whenever you like.
+
+### Wingmates
+
+![Marble surfaces beside the open letter as the train passes over Flyleaf](wingmates.jpg)
+
+That friend from your first turn knows a way up the mountain. On Flyleaf Beach **F** lights the grate. **Jump twice** in the rising paper and fly inland. On a controller use **X**, **A**, **A** and the stick. On a phone tap **Light**, **Jump**, **Jump** and steer.
+
+Follow Lune or Marble through the five gold seals. Listen for the answering call and look for the small silver diamonds. Cross a seal together to wake the paper swallow inside it. Get three and your friend rolls over to lead the flock. The swallows will stay with you until you fold the letter. Get all five to see their tails turn gold.
+
+You can still catch a seal on your own. It gives you the same stamina, and the first three still earn the Wing stamp.
 
 ### Vesper’s Thread
 

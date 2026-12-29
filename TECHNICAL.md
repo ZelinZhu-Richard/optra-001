@@ -60,6 +60,12 @@ Six [wind-up scenes](src/74_theatre_stage.js) share a brass binding. A transform
 
 [The camera](src/74_duel_camera.js) leads a committed pass and solves for room around both fighters in the tilted view. A [second impression](src/74_duel_tracing.js) uses the original twelve pieces of the miniature or each vertex’s actual joint on the travelling coat. Both share one small texture. A depth comparison prints the hidden parts of the silhouette through a passing wing. The copy uses the original perspective projection, including film offsets, and leaves the depth buffer intact.
 
+### Wingmates
+
+`65_wingmates.js` reads the First Class forecast. Each shoulder point is inside the existing disk and in its plane. Time along the spline is measured in 120 Hz steps, with the velocity at a joint taken from its two neighbours. A clearance offset lifts the model when the letter banks underneath. Only the existing catch event can wake a bird, within 24 ticks either side of that seal’s forecast. The flock lives entirely outside the run, with a reference to the course that created it. Its wing tips follow the actual cloth anchors. Closing the glider ends the formation.
+
+`74_wingmates.js` composes a close view at takeoff after the normal camera has updated. A wall test shortens the shot. Orbiting or zooming hands the view back to the pilot. None of this changes the camera state used by steering. The player’s head turns toward a point in local bone space. The Wind Table hides the companion and birds while it works on a separate wing. The ordinary photograph keeps them. Reduced motion, solo routes and recorded trials retain their original flights.
+
 ### Vesper’s Thread
 
 The [swing](src/52_sling.js) takes 384 island ticks. A saved swing needs a matching origin on Flyleaf Beach, a plausible roll tick and the same reconstructed three-dimensional position. A release above the ground hands its velocity to the glider. Reaching the post opens an ordinary duel on the chosen difficulty. The separate dawn race and the original thermal route keep their own input paths.
