@@ -8607,6 +8607,18 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
  content:"";position:absolute;inset:0;background:#b6ffff;border:1px solid #22475c;transform:translate(33%,33%)
 }
 
+/* Use the existing Wing, Cut and Heavy targets throughout the vault. */
+#duelLens[data-wing=ride] :is(#fenceTip,#wingButton),
+#duelLens[data-wing=rise] #fenceTip{
+ background:#0c3349f7;color:#cefffa;box-shadow:0 0 0 1px #99fff4bd,0 4px 15px #07172e4d
+}
+#duelLens[data-wing=crest] :is(#fenceTip,[data-fence="cut"],[data-fence="heavy"]){
+ color:#311c0f;background:#ffdf85;text-shadow:none;font-weight:800;
+ box-shadow:0 0 0 2px #8a390f,0 0 0 3px #ffefa8,0 3px 15px #581c0c59
+}
+#duelLens #strokeNum.dive.answer::before{content:"Star Dive";white-space:nowrap}
+#duelLens #strokeNum.dive.star{color:#fff3b7;text-shadow:0 2px 5px #763418,1px 0 3px #763418,-1px 0 3px #763418}
+
 
 </style>
 </head>
@@ -16162,6 +16174,7 @@ const SWORD_MOVES={
  heavy:{wind:.49,span:.918,damage:31,guard:35,reach:2.45,step:1.48},
  gale:{wind:.205,span:.66,damage:43,guard:42,reach:12,step:.48},
  finish:{wind:.4,span:1.08,damage:72,guard:0,reach:3.25,step:2.16},
+ dive:{wind:.717,span:1.134,damage:29,guard:14,reach:2.413},
  mend:{wind:.53,span:.84},
  roll:{wind:.019,span:.569}
 };
@@ -17325,6 +17338,7 @@ function callDuel(d,text,length=.86){
 /* A short queue makes taps reliable. A second tap cannot interrupt a committed swing. */
 function orderDuel(d,key){
  if(!d||d.outcome)return;
+ if(d.dive&&starDivePress(d,key))return;
  d.input.press=key;d.input.until=d.real+(key==='roll'?.24:.188);
 }
 function loosenGrip(d){
@@ -17332,7 +17346,7 @@ function loosenGrip(d){
 }
 function beginAction(d,key){
  const {p,b,rules}=d;
- if(p.action||p.stun>0||!key)return;
+ if(p.action||p.stun>0||!key||key==='dive')return;
  const gap=betweenDuelists(d)-d.card.radius;
  const finisher=b.state==='stagger'&&gap<3.8;
  if((key==='cut'||key==='heavy')&&finisher)key='finish';
@@ -17372,10 +17386,10 @@ function releaseGuardian(d){
 // The camera, sound and death reel share the impact object. Keep the
 // point where the charged blade started outside the recorded duel.
 const counterStrokes=new WeakMap(),clearedInk=new WeakMap();
-function wound(d,key,strength){
- const {p,b,card,rules}=d,move=SWORD_MOVES[key];
+function wound(d,key,strength,move=SWORD_MOVES[key]){
+ const {p,b,card,rules}=d;
  if(d.outcome||b.state==='change')return;
- const heavy=key==='finish'||key==='heavy'||key==='gale';
+ const heavy=key==='finish'||key==='heavy'||key==='gale'||key==='dive';
  const charged=p.reward>0;
  const multiplier=(charged?1.46:1)*strength*rules.force;
  const guarded=(b.state==='wind'||b.state==='strike')&&!p.reward;
@@ -17459,7 +17473,11 @@ function duelPlayer(d,dt){
  for(const k of ['stun','iframes','hurt','reward'])if(p[k]>0)p[k]=Math.max(0,p[k]-dt);
  if(input.until<d.real)input.press='';
  let action=p.action;
- if(action&&p.age>=SWORD_MOVES[action].span)p.action='';
+ if(action&&p.age>=SWORD_MOVES[action].span){
+    if(action==='dive')delete d.dive;
+    p.action='';
+ }
+ if(d.dive&&!p.action)starDiveLaunch(d);
  beginAction(d,input.press||input.held);
  action=p.action;
  const dx=p.x,dz=p.z;
@@ -17472,6 +17490,8 @@ function duelPlayer(d,dt){
     const t=ss(0,.48,p.age+dt),step=(t-p.step)*4.85;
     p.x+=step*p.rollX;p.z+=step*p.rollZ;p.step=t;
     p.vx=p.vz=0;
+ }else if(action==='dive'){
+    starDiveStep(d,dt);
  }else if(action){
     const move=SWORD_MOVES[action];
     p.vx=p.vz=0;
@@ -17854,7 +17874,7 @@ function counterCue(d,read){
 const rallySpan=1.225,rallyGold=.419,rallyFade=.827;
 function rallyGate(d){
  const {b,events,time}=d;
- if(d.outcome||d.rally||b.state==='stagger'||b.state==='change'||d.p.stun>0)return null;
+ if(d.outcome||d.rally||d.dive&&!d.p.spent||b.state==='stagger'||b.state==='change'||d.p.stun>0)return null;
  const last=d.pair?.last??-Infinity;
  // Leave time for the wing to clear the ink before another invitation.
  if(time-last<1.37)return null;
@@ -17877,7 +17897,7 @@ function rallyGate(d){
 // player's attention. Close early enough to read the next windup.
 function rallyClear(d,gate,read,coach,answer,open){
  const {p,b}=d;
- if(read||answer||p.hurt>0||p.action==='roll'||p.action==='finish'&&p.age<.754)return false;
+ if(read||answer||p.hurt>0||p.action==='roll'||p.action==='dive'&&p.age<1.022||p.action==='finish'&&p.age<.754)return false;
  if(coach==='forward'||coach==='release'||coach==='wait'||coach==='mend')return false;
  if(b.state!=='rest'&&b.state!=='recover')return false;
  if(open)return true;
@@ -18202,6 +18222,113 @@ function threadGap(d,read){
  const b=d.b;
  if(b.state==='wind')return .53+.47*ss(.453,b.duration,b.duration-b.age);
  return 1;
+}
+
+/* Star Dive. A perfect fold can buy one flight on the rising wing.
+   Queue it while still rolling. The launch waits for the last tick
+   of the roll, and the first stroke in the air owns the landing. */
+const starDiveOpen=.238,starDiveClose=.413;
+function starDiveGrade(age){
+ return age>=starDiveOpen&&age<=starDiveClose?2:1;
+}
+function starDiveOffer(d,side=1){
+ const {p,b,input}=d;
+ if(d.outcome||d.dive||d.rally||p.reward<.976||!p.blink||p.hurt>0||p.stun>0||
+    p.action&&p.action!=='roll'||input.held||input.press&&input.until>=d.real)return false;
+ if(b.state==='stagger'||b.state==='change'||b.state==='free')return false;
+ if(side!==1&&side!==-1||betweenDuelists(d)>d.card.radius+19.25)return false;
+ // A second ray can catch a perfect roll on the way out. A long
+ // rush can also carry the guardian beyond an airborne cut. Check
+ // the same path and the live ink on an independent court first.
+ const last=d.events.findLast(e=>e.type==='perfect'||e.type==='hurt');
+ if(last?.type!=='perfect')return false;
+ const trial=duelPicture(d);
+ loosenGrip(trial);
+ trial.dive={side,jump:null,stroke:null};
+ for(let i=0;i<396&&!trial.outcome&&trial.dive;i++){
+    if(trial.dive.jump&&!trial.dive.stroke&&trial.p.age>=starDiveOpen)starDivePress(trial,'cut');
+    duelStep(trial);
+    if(trial.p.hp<d.p.hp)return false;
+    if(trial.dive?.jump&&trial.p.spent){
+       return trial.events.some(e=>e.dive===trial.dive.jump.id);
+    }
+ }
+ return false;
+}
+function starDiveCall(d,side){
+ if(!starDiveOffer(d,side))return false;
+ // All leaves of d.dive are immutable. A replay can land an earlier
+ // jump with a different input without changing the original frame.
+ d.dive={side,jump:null,stroke:null};
+ return true;
+}
+function starDivePress(d,key){
+ const {p,dive}=d;
+ if(!dive||p.spent||key!=='cut'&&key!=='heavy')return false;
+ if(!dive.stroke){
+    const age=dive.jump?p.age:0;
+    const stroke=duelEvent(d,'crest',p,starDiveGrade(age),key);
+    d.dive={...dive,stroke};
+ }
+ return true;
+}
+function starDiveLaunch(d){
+ const {p,b,dive}=d;
+ if(!p.reward||p.stun>0||p.hurt>0||b.state==='stagger'||b.state==='change'){
+    delete d.dive;return;
+ }
+ const yaw=toward(p,b),side=dive.side;
+ const jump=duelEvent(d,'soar',p,1,side<0?'Lune':'Marble');
+ jump.yaw=yaw;jump.side=side;
+ d.dive={...dive,jump};
+ p.action='dive';p.age=0;p.spent=0;p.step=0;p.combo=0;p.swings++;
+ p.yaw=yaw;p.vx=p.vz=0;
+ p.iframes=Math.max(p.iframes,SWORD_MOVES.dive.wind+.105);
+ d.slow=Math.max(d.slow,1.128);
+}
+function starDiveLine(jump,b,radius,age){
+ // The wing climbs abeam of the player, then glides toward a point
+ // on the near rim. A retreating guardian can outrun the last metre.
+ const {side,yaw}=jump;
+ const u=sat(age/SWORD_MOVES.dive.wind);
+ const flight=ss(.028,1,u),bend=side*Math.sin(u*Math.PI);
+ const angle=yaw+side*.543*ss(.086,.911,u),r=.83*radius+2.467;
+ const dx=b.x+r*Math.sin(angle)-jump.x,dz=b.z+r*Math.cos(angle)-jump.z;
+ const reach=Math.min(1,18.761/Math.max(.1,Math.hypot(dx,dz)));
+ const curl=bend*(1.579+.516*Math.sin(3.612*u));
+ const away=Math.abs(bend)*1.376*(1-.63*flight);
+ const x=jump.x+Math.cos(yaw)*curl+Math.sin(yaw)*away+dx*flight*reach;
+ const z=jump.z-Math.sin(yaw)*curl+Math.cos(yaw)*away+dz*flight*reach;
+ return {x,z};
+}
+function starDiveStep(d,dt){
+ const {p,b,dive,card}=d;
+ const {jump,stroke}=dive;
+ if(p.spent)return;
+ const move=SWORD_MOVES.dive,age=p.age+dt;
+ if(!stroke&&p.age<starDiveOpen&&age>=starDiveOpen)duelEvent(d,'highbell',p);
+ const at=starDiveLine(jump,b,card.radius,age);
+ inRing(at);
+ p.x=at.x;p.z=at.z;
+ p.yaw=toward(p,b);
+ if(age<move.wind)return;
+ p.spent=1;
+ const dist=betweenDuelists(d)-card.radius;
+ if(!stroke||dist>move.reach+.08||b.state==='change'){
+    p.reward=0;
+    duelEvent(d,'alight',p,1,stroke?'away':'land');
+    return;
+ }
+ const force=stroke.k===2?1.64:1;
+ const edge=stroke.text==='heavy'?{...move,damage:16,guard:36}:move;
+ d.record.cuts++;
+ wound(d,'dive',force,edge);
+ const hit=d.events.findLast(e=>e.id>jump.id&&e.type==='hit');
+ if(hit&&hit.t===d.time){
+    hit.dive=jump.id;hit.stroke=stroke.text;hit.gold=stroke.k===2;
+    d.dives={hits:(d.dives?.hits||0)+1,gold:(d.dives?.gold||0)+Number(hit.gold)};
+    if(hit.gold)d.stop=Math.max(.104,d.stop);
+ }
 }
 
 /* The Drowned Press. Distances in metres, time in integer 120 Hz
@@ -64198,6 +64325,19 @@ function markSound(d,e){
  if(!AC||muted||AC.state!=='running')return;
  const f=scaleFor(),pitch=f(1+d.index);
  switch(e.type){
+  case 'soar':
+    replyCallVoice(e.side<0,true);
+    noise(.841,.137,'bandpass',284,2577,.43);
+    tone(137,486,.527,.061,'sine',0,e.side*.42);
+    break;
+  case 'highbell':
+    tine(f(10),.101,0,.353);tine(f(14),.071,.042,.431);break;
+  case 'crest':
+    sweepQuill(e.k===2?.918:.56,.029);
+    if(e.k===2)tine(f(13),.122,.032,.424);
+    break;
+  case 'alight':
+    noise(.238,.149,'lowpass',1058,141,.6);break;
   case 'rally':{
     const pan=e.side*.41;
     noise(.226,.086,'bandpass',712,4221,.48);
@@ -64220,6 +64360,12 @@ function markSound(d,e){
     sweepQuill(e.k*.8,Math.max(0,SWORD_MOVES[e.text].wind-.119));break;
   case 'hit':
   case 'sealbreak':
+    if(e.dive){
+       const heavy=e.stroke==='heavy';
+       noise(.317,.171,'lowpass',heavy?1758:3871,174,.86);
+       tone(heavy?123:198,41,.379,e.gold?.229:.127,'sine',.021);
+       if(e.gold)tine(f(13),.106,.127,.63);
+    }
     if(e.wing){tine(f(7),.102,0,.53);if(e.k>1)tine(f(12),.134,.044,.73);}
     noise(.081,.38*e.k,'bandpass',2798,769,.4);
     tone(340/e.k,64,.155,.161*e.k,'sine');
@@ -66105,12 +66251,18 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
    mend=courtDarn(actor,p);
  }else if(cut){
    const q=form=cutPose(move,progress);
+   if(move==='dive'&&d.dive?.jump)courtDiveShape(d,q);
    courtFollow(actor,d,q);
+   if(q.dive)courtDivePose(actor,d,q);
    angle=lerp(1.26,q.angle,q.weight);
    pitch=lerp(pitch,q.pitch,q.weight);
    twist=lerp(.36,q.roll,q.weight);
    trail=q.sweep>.015&&progress<(move==='wheel'?.94:.79);flow=.94;
    tint=move==='gale'?0x22fafd:move==='finish'?0xff6b18:0xffad1d;
+   if(q.dive){
+      trail=!!d.dive.stroke&&p.age>.388&&p.age<.912;
+      tint=q.dive.gold?0xffda36:q.dive.slam?0xff7846:0x55f4ff;
+   }
  }
  if(p.stun>0&&!ended)courtStumble(actor,p);
  if(ended){
@@ -66121,7 +66273,7 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
  cloth.emissive.setRGB((CALM?.078:.42)*hurt,.047*hurt,.012*hurt);
  blade.root.visible=move!=='mend'&&!roll;
  inHand(blade,actor,angle,pitch,twist);
- const reach=move==='finish'?.54:move==='heavy'?.25:move==='wheel'?.143:0;
+ const reach=form?.dive?.gold?.087+.423*ss(.462,.695,p.age):move==='finish'?.54:move==='heavy'?.25:move==='wheel'?.143:0;
  const extension=reach*(form?.weight||0);
  blade.root.scale.setScalar(1+extension);
  if(form)courtGrip(actor,d,form);
@@ -66129,7 +66281,7 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
  else if(oath?.weight)courtSalute(actor,oath);
  blade.blade.material.emissive.setHex(p.reward>0?0x994015:cut?0x5f290c:0x261905);
  blade.glow.material.opacity=p.reward>0?1:cut?.86:.4;
- blade.glow.scale.setScalar(p.reward>0?1.91:cut?1.05:.52);
+ blade.glow.scale.setScalar(form?.dive?.high>.02?.784:p.reward>0?1.91:cut?1.05:.52);
  light.visible=!!(p.hurt>0||p.reward>0||move==='mend'||move==='gale');
  light.material.color.setHex(p.hurt>0?0xe03215:move==='mend'?0x62e48e:move==='gale'?0x21ecfd:0xffb53e);
  light.material.opacity=.54+.11*bob;
@@ -106845,7 +106997,8 @@ function courtRoom(d,dt,fov){
  const front=courtForward.copy(courtLook).sub(courtEye).normalize();
  const right=courtRight.set(-front.z,0,front.x).normalize();
  const up=courtUp.crossVectors(right,front);
- const a=courtFoot.set(p.x,1.016,p.z).sub(courtEye);
+ const raised=p.action==='dive'&&d.dive?.jump?courtDiveAir(p.age):0;
+ const a=courtFoot.set(p.x,1.016+raised,p.z).sub(courtEye);
  const h=d.index===0?2.072:d.index===1?1.676:2.424;
  const g=courtFace.set(b.x,h,b.z).sub(courtEye);
  const ax=a.dot(right),ay=a.dot(up),az=a.dot(front),bx=g.dot(right),by=g.dot(up),bz=g.dot(front);
@@ -106953,7 +107106,10 @@ function pointCourtCamera(d,dt,slide=0){
        }
     }
  }
- if(mode==='duel')courtRoom(d,dt,fov);
+ if(mode==='duel'){
+    if(d.p.action==='dive'&&d.dive?.jump)fov=courtDiveLens(d,fov);
+    courtRoom(d,dt,fov);
+ }
  camera.position.copy(courtEye).add(court.root.position);
  camera.lookAt(courtLook.add(court.root.position));
  camera.fov=fov;camera.updateProjectionMatrix();camera.updateMatrixWorld();
@@ -107003,6 +107159,7 @@ function drawCourt(d,dt,u=0){
  swallow.root.visible=swallow.bits.visible=rainMesh.visible=coverStage.visible=titleDust.visible=false;
  const beat=poseGuardian(d,t,entry,freed);
  if(!d.index)vesperHunt(d,t,beat);
+ if(!front&&!CALM&&d.dive?.jump)courtDiveAnswer(d,t,guardians[d.index]);
  if(reel&&duel.reel==='arrival'&&!CALM)courtReply(d,u);
  const rescue=!front&&!duel.study&&journal.wick?.fall&&(!journal.duels.kite||duel.score?.first);
  const clear=mode==='duelResult'&&duel.d.outcome==='won';
@@ -107124,6 +107281,287 @@ function courtPlume(actor,d,t,bound=false){
  r.mesh.scale.setScalar(size);
  plumeFlex(r,run,motion,curl);
  r.show.z=CALM?0:Math.max(ss(0,.297,p.reward),p.action==='gale'?.947:0);
+}
+
+/* The wing carries the weight on the way up. Separate at the crest.
+   The boots and the last quill sweep reach floor level on the very
+   tick the contest tests the distance to the seal. */
+function courtDiveAir(age){
+ const up=ss(.037,.359,age),down=ss(.392,SWORD_MOVES.dive.wind,age);
+ const spring=ss(.317,.448,age)*ss(.69,.448,age);
+ return (CALM?1.274:3.638)*(up*(1-down)+.143*spring);
+}
+function courtDiveShape(d,f){
+ const {dive,p}=d,{stroke,side}=dive;
+ const t=p.age,high=ss(.011,.219,t)*ss(.694,.481,t);
+ const leap=ss(.303,.463,t)*ss(.691,.463,t);
+ const slam=stroke?.text==='heavy',gold=stroke?.k===2;
+ const k=CALM?.268:1;
+ f.over=!!slam;
+ f.dive={high,leap,slam,gold,side};
+ f.force=slam?1:gold?.82:.73;
+ f.angle=lerp(f.angle,slam?.331:2.49,high);
+ f.roll=lerp(f.roll,slam?1.22:1.352,high);
+ f.pitch=lerp(f.pitch,slam?1.374:.291,high);
+ f.waist-=.27*high;
+ f.bank+=k*side*(.463*high-.578*leap);
+ f.tilt+=.084*high-.318*leap;
+ // Do not show a full cut for a rider who never drew the blade.
+ if(!stroke)f.weight*=ss(.739,.532,t);
+ else if(!slam)f.spin=-side*.317*k*leap;
+}
+function courtDivePose(a,d,f){
+ const {j,root,body}=a;
+ const {high,leap,slam,side}=f.dive;
+ const t=d.p.age;
+ const spring=ss(.018,.141,t)*ss(.383,.141,t);
+ const weight=ss(.529,.709,t)*ss(.994,.734,t);
+ root.position.y=courtDiveAir(t);
+ body.position.y+=.078*high-.097*spring-.141*weight;
+ body.rotation.x+=.211*leap;
+ j.head.rotation.x-=.347*high;
+ if(!slam){
+    j.aL.rotation.x=lerp(j.aL.rotation.x,1.184+.247*leap,high);
+    j.aL.rotation.y=-.385*high;
+    j.aL.rotation.z=lerp(j.aL.rotation.z,-.793,high);
+    j.eL.rotation.x-=.387*high;
+ }
+ for(const s of [-1,1]){
+    const leg=j[s<0?'lL':'lR'],knee=j[s<0?'kL':'kR'];
+    leg.rotation.x+=.481*spring+(s===side?.723:-.268)*leap;
+    knee.rotation.x-=.683*spring+(s===side?.941:.478)*leap;
+ }
+}
+function courtDiveLens(d,fov){
+ if(CALM)return fov;
+ const {p,b,dive}=d;
+ const age=p.age,side=dive.side;
+ const k=ss(.003,.263,age)*ss(1.123,.682,age);
+ const narrow=ss(1.113,.451,camera.aspect);
+ const apex=ss(.062,.312,age)*ss(.71,.479,age);
+ const reach=betweenDuelists(d);
+ const high=courtDiveAir(age);
+ const a=dive.jump.yaw+side*(1.154+.731*apex-.627*narrow);
+ const radius=7.554+1.142*narrow+Math.max(0,reach-3.51)*.143;
+ // Keep the two subjects separated horizontally as we rise. A phone
+ // gets a more end-on view with the rider above the guardian instead.
+ const x=lerp(p.x,b.x,.44),z=lerp(p.z,b.z,.44);
+ courtEye.lerp(crewV(x+Math.sin(a)*radius,1.381+high*.434+1.633*narrow,z+Math.cos(a)*radius),k);
+ courtLook.lerp(crewV(x,1.479+.602*high,z),k);
+ return lerp(fov,45.11+8.512*narrow+3.843*apex,k);
+}
+/* Bring in the same animal that led the courier through the clouds.
+   Pin the real skin on the brow of the carp or the crown of
+   the ray to the rider's soles. The mount peels away at push-off. */
+function courtDiveWing(d,t,call){
+ const {p,dive}=d,side=dive?.side||call;
+ const a=dive?.jump?p.age:0;
+ const invite=d.events.findLast(e=>e.type==='perfect');
+ const from=invite?ss(.023,.309,t-invite.t):1;
+ const catchUp=ss(.004,.152,a),loose=ss(.316,.689,a);
+ const yaw=dive?.jump?dive.jump.yaw+angDiff(p.yaw,dive.jump.yaw)*.814:p.yaw;
+ const c=Math.cos(yaw),s=Math.sin(yaw);
+ const f=CALM?.341:1;
+ const reach=side*((1.687+1.101*f*(1-from))*(1-catchUp)-f*4.651*loose);
+ const back=(-.414+.261*Math.sin(t*6.32)*f)*(1-catchUp)+6.618*loose;
+ const ride=courtDiveAir(a);
+ const slip=ss(.329,.449,a);
+ const height=ride-.027*catchUp+1.271*(1-catchUp)-.92*slip+loose*(1.016+1.914*f);
+ const at=crewV(p.x+c*reach+s*back,height,p.z-s*reach+c*back);
+ const scale=(.334+.666*from)*ss(.683,.487,a)*lerp(2.154,side<0?4.963:4.563,catchUp);
+ const angle=yaw+side*(.924*(1-catchUp)-.28*catchUp+2.514*loose);
+ const pitch=f*(.213*(1-catchUp)+.219*Math.sin(a*8.293)-.347*slip+.681*loose);
+ const bank=side*f*(.37*(1-catchUp)-.126*catchUp+.049*Math.sin(t*3.157)+.964*loose);
+ return {at,scale,side,angle,pitch,bank,catchUp,loose,a};
+}
+function courtDiveCrown(r,side){
+ return side<0?r.root.localToWorld(crewV(...crewRayPoint(1,0,.436))):
+    r.mesh.localToWorld(crewV(...carpRibs(18,0,.123)).setZ(0).applyMatrix4(r.bones[6]));
+}
+function courtDiveRide(v,d,m,t){
+ const {root,lines,shine}=v,{side,at,angle,pitch,bank,a,scale}=m;
+ const i=+(side<0);
+ if(v.pair[1-i])v.pair[1-i].mesh.visible=false;
+ const r=v.pair[i]??=replySchool(root,side);
+ const ready=!!d.dive?.jump&&starDiveGrade(a)===2;
+ const wave=.331+.653*ss(.006,.18,a);
+ replyGuide(r,side,at,angle,pitch,bank,scale,t,wave,ready?.762:.121,side*.133,CALM);
+ if(!r.mesh.visible)return;
+ const anchor=root.worldToLocal(courtDiveCrown(r,side));
+ r.mesh.position.addScaledVector(at.clone().sub(anchor),m.catchUp);
+ r.mesh.updateMatrixWorld(true);
+ if(CALM)return;
+ const k=ss(0,.147,a)*ss(.667,.387,a);
+ const hot=d.dive?.stroke?.k===2||ready;
+ for(const u of [-1,1]){
+    const start=root.worldToLocal(replyCheek(r,side,u));
+    const hue=hot?edgeGold:edgePearl;
+    const flight=(f,p)=>{
+       const curl=side*f*f*(1.407+.31*m.loose),twist=1.418*f*Math.sin(2.88*f+t*4.33);
+       const x=u*f*.77+curl+.119*twist;
+       const z=2.186*f;
+       p.x=start.x+Math.sin(angle)*z+Math.cos(angle)*x;
+       p.z=start.z+Math.cos(angle)*z-Math.sin(angle)*x;
+       p.y=start.y+twist*.264-f*(1.23+.831*m.loose);
+    };
+    lines.trail(flight,17,.077*k,hue[0],k*.761);
+    lines.trail(flight,17,.048*k,hue[2],k);
+    shine.dot(start.x,start.y,start.z,1.182,hue[2],.473*k);
+ }
+}
+function courtDiveHalo(v,d,t){
+ const {dive,p}=d;
+ if(!dive?.jump||p.spent)return;
+ const a=p.age,drew=dive.stroke;
+ const weight=ss(.023,.116,a)*ss(.555,.417,a);
+ if(!weight)return;
+ const {lines,shine}=v;
+ const hot=drew?drew.k===2:starDiveGrade(a)===2;
+ const hue=hot?edgeGold:edgePearl;
+ const y=courtDiveAir(a)+1.041;
+ const plane=edgePlane(lines,p.x,y,p.z,1);
+ const gap=CALM?0:.813*ss(starDiveOpen,0,a);
+ const size=1.372+gap;
+ const fade=weight*(drew?.169:1);
+ for(let j=0;j<4;j++){
+    const theta=j*Math.PI/2+(CALM?0:.429*dive.side*a);
+    const point=(angle,r=size)=>plane(r*Math.cos(angle),r*Math.sin(angle),.429);
+    const head=point(theta,size-.239);
+    for(const s of [-1,1]){
+       for(let i=0;i<7;i++){
+          const k=i/7,ang=theta+s*(.067+.593*k);
+          const from=point(ang),to=point(ang+s*.081);
+          const r=(.077+.043*Number(hot))*(1-k*.913)*weight;
+          lines.line(...from,...to,r,r*.78,hue[0],fade);
+          lines.line(...from,...to,r*.57,r*.41,hue[2],fade);
+       }
+       const corner=point(theta+s*.097),base=point(theta,size+.239);
+       lines.line(...head,...corner,0,.081,hue[0],fade);
+       lines.line(...corner,...base,.081,0,hue[0],fade);
+       lines.line(...corner,...head,.047,0,hue[3],fade);
+       lines.line(...corner,...base,.047,0,hue[3],fade);
+    }
+    if(hot){
+       lines.star(...point(theta),.091,.314,hue[3],fade,theta);
+       shine.dot(...point(theta),1.891,hue[2],.31*fade);
+    }
+ }
+}
+function courtDivePrint(d,t,offer){
+ const v=rallyWings??=rallyRig(court.root);
+ v.root.visible=true;
+ v.lines.clear();v.shine.clear();
+ const m=courtDiveWing(d,t,offer);
+ courtDiveRide(v,d,m,t);
+ courtDiveHalo(v,d,t);
+ courtDiveStars(v,d,t);
+ v.lines.finish();v.shine.finish();
+}
+
+/* Let the eye and the leading shoulder follow the crest before
+   the blade lands. Use only axes set by poseGuardian on every draw. */
+function courtDiveAnswer(d,t,h){
+ const {p,dive,b}=d;
+ if(b.state==='free'||b.state==='change')return;
+ const watch=ss(.059,.293,p.age)*ss(.693,.43,p.age);
+ const turn=clamp(angDiff(toward(b,p),b.yaw),-.707,.707);
+ const e=d.events.findLast(e=>e.dive===dive.jump.id);
+ const age=e?t-e.t:-1;
+ const hard=e?.stroke==='heavy';
+ const hit=e?(e.gold?1:.61)*edgeFlex(age):0;
+ const side=dive.side;
+ const sink=hit*(hard?.614:.206);
+ const sweep=side*hit*(hard?.183:.439);
+ if(d.index===0){
+    h.body.position.y+=.214*watch-sink;
+    h.head.rotation.x+=.61*watch-sink*.618;
+    h.head.rotation.y+=watch*turn+sweep;
+    h.body.rotation.z+=sweep*.717;
+    for(const {wing,arm,d:s} of h.feathers){
+       arm.rotation.z+=s*(.188*watch+.37*sink);
+       arm.rotation.y-=s*.257*watch;
+       wing.rotation.z+=s*(.099*watch-.954*edgeFlex(age-.122)*(s===side?1:.471));
+    }
+ }else if(d.index===1){
+    h.body.rotation.x+=.231*watch-sink*.49;
+    h.body.rotation.z+=.673*sweep;
+    h.body.position.y-=sink*.53;
+    for(const {arm,claw,s,thumb} of h.arms){
+       const lead=s===side?1:.48;
+       arm.rotation.z+=s*lead*(.733*watch-.663*hit);
+       thumb.rotation.z+=s*(.368*watch-.452*edgeFlex(age-.124));
+       claw.rotation.y+=lead*sweep*.422;
+    }
+ }else{
+    h.body.position.y+=.291*watch-sink;
+    h.skull.rotation.y+=turn*watch+sweep;
+    h.skull.rotation.x+=.438*watch-sink*.62;
+    h.mane.rotation.copy(h.skull.rotation);
+    h.jaw.rotation.x-=.216*watch+.366*edgeFlex(age-.077);
+ }
+}
+
+/* The stars stamped on the letter at dawn catch the light again on
+   a gold stroke. Pin them to the player on the way down and release
+   them from the frozen point of contact, even on a reversed frame. */
+function courtDiveStamps(root){
+ const pin=new THREE.InstancedMesh(sheetGeo(sparkDie()),
+    new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}),6);
+ pin.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+ pin.frustumCulled=false;
+ root.add(pin);
+ return {pin,stamp:new THREE.Object3D(),dies:[pin.geometry,sheetGeo(sparkDie(true))]};
+}
+function courtDiveStars(v,d,t){
+ const dawn=journal.wick?.fall,air=d.dive;
+ if(CALM||!air?.jump||air.stroke?.k!==2||!dawn?.caught)return;
+ const b=dawn.side<0;
+ const hit=d.events.findLast(e=>e.dive===air.jump.id);
+ const since=hit?t-hit.t:0,cut=air.stroke.text==='cut';
+ const birth=ss(0,.086,t-air.stroke.t);
+ const fold=ss(.533,.709,d.p.age);
+ const k=birth*ss(.302,.171,since);
+ if(k<.002)return;
+ const {pin,stamp,dies}=v.stars??=courtDiveStamps(v.root);
+ pin.geometry=dies[+b];
+ const {p}=d;
+ const at=hit?crewV(hit.x,1.208,hit.z):
+    crewV(p.x,courtDiveAir(p.age)+1.016,p.z);
+ if(!hit){
+    const q=fightingTuck.blade.root;
+    const tip=v.root.worldToLocal(q.localToWorld(crewV(.16,.013,-1.91)));
+    at.lerp(tip,fold);
+ }
+ const plane=edgePlane(v.lines,at.x,at.y,at.z,1);
+ const fly=1-(1-sat(since/.326))**3;
+ const count=pin.count=Math.min(6,dawn.caught);
+ pin.visible=true;
+ for(let j=0;j<count;j++){
+    const s=(j%2?-1:1)*air.side,row=j>>1;
+    const wedge=1.54+row*.146;
+    const alpha=.672-row*.536+(1-birth)*.297;
+    const x=s*lerp(wedge*Math.cos(alpha),.212+row*.152,fold);
+    const y=lerp(wedge*Math.sin(alpha),.373-row*.284,fold);
+    const reach=(cut?4.17-row*.653:2.16+row*.621)*fly;
+    const lift=(cut?(1-row)*1.311+.803*s:1.142-row*1.293)*fly;
+    const pt=f=>plane(x+s*reach*f,y+lift*f,.37+.388*f);
+    const pos=hit?pt(1):plane(x,y,.287);
+    const turn=hit?since:t-air.stroke.t;
+    stamp.position.set(...pos);
+    stamp.quaternion.copy(camera.quaternion);
+    stamp.rotateY(s*.64*Math.sin(14.724*turn));
+    stamp.rotateZ(s*(.13+turn*2.39+row*.143));
+    stamp.scale.setScalar(k*(.139+.056*fly+.022*Math.cos(t*41+j)));
+    stamp.updateMatrix();pin.setMatrixAt(j,stamp.matrix);
+    if(hit&&fly){
+       const c=b?edgePearl:edgeGold;
+       v.lines.line(...pt(.113),...pos,0,.146*k,c[0],0,k);
+       v.lines.line(...pt(.148),...pos,0,.11*k,c[2],0,k);
+       v.lines.line(...pt(.173),...pos,0,.043*k,c[3],0,k);
+       v.shine.dot(...pos,1.922,c[2],.68*k);
+    }
+ }
+ pin.instanceMatrix.needsUpdate=true;
 }
 
 /* The previous impression. As the new roll clears the hit, the original
@@ -107265,11 +107703,11 @@ function courtImpacts(d,t,read,live,u){
        if(age<0||age>.554)continue;
        if(e.type==='hit'||e.type==='block'||e.type==='sealbreak'){
           const finish=e.type==='sealbreak',heavy=e.k>1.2,glance=e.type==='block';
-          const tilt=hand==='second'?-.643:hand==='wheel'?.114:heavy?-1.126:.762;
+          const tilt=e.dive?(e.stroke==='heavy'?-1.514:-.631):hand==='second'?-.643:hand==='wheel'?.114:heavy?-1.126:.762;
           const reach=finish?1.286:heavy?.896:glance?.431:.622;
           const counter=counterStrokes.get(e);
-          const col=glance?edgeRose:counter||hand==='gale'?edgePearl:edgeGold;
-          if(counter&&!CALM)courtReturn(a,e,counter,age);
+          const col=glance?edgeRose:e.dive&&e.gold?edgeGold:counter||hand==='gale'?edgePearl:edgeGold;
+          if(counter&&!e.dive&&!CALM)courtReturn(a,e,counter,age);
           edgeBlow(a,e.x,finish?1.522:1.231,e.z,age,reach,col,tilt,heavy||!!counter);
           if(finish&&!CALM&&age<.375)edgeSplit(lines,edgePlane(lines,e.x,1.463,e.z,1.23),.517,2.77,age,edgePearl);
        }
@@ -107285,7 +107723,7 @@ function courtImpacts(d,t,read,live,u){
        const k=.832+.168*Math.cos(CALM?0:10.82*t);
        const q=fightingTuck.blade.root;
        court.root.worldToLocal(q.localToWorld(gripPoint.set(.16,.015,-1.903)));
-       shine.dot(gripPoint.x,gripPoint.y,gripPoint.z,2.86,0x65fff5,u*k);
+       shine.dot(gripPoint.x,gripPoint.y,gripPoint.z,p.action==='dive'?1.178:2.86,0x65fff5,u*k);
     }
  }
  if(!CALM&&mode==='duelReel'&&duel.reel==='arrival')courtOathInk(a,d,u);
@@ -108536,8 +108974,13 @@ function rallyPaper(v,m,t,gate){
  else if(r.mesh.visible)rallySilks(v,m,r,t);
 }
 function courtRally(d,t,live,offer){
- if(rallyWings)rallyWings.root.visible=false;
+ if(rallyWings){
+    rallyWings.root.visible=false;
+    if(rallyWings.stars)rallyWings.stars.pin.visible=false;
+ }
  if(!live)return;
+ const boarding=mode==='duel'&&duel.spring;
+ if((d.dive&&!offer)||boarding)return courtDivePrint(d,t,boarding?northSide():0);
  const arc=rallyArc(d,t);
  const gate=arc||!offer?null:rallyGate(d);
  if(!arc&&!gate)return;
@@ -108876,6 +109319,11 @@ function courtBoots(r,p,pose,lost=false){
     const z=-d*reach+step.z-cut*lead*(.052+.099*weight)+.102*cut*(1-weight);
     const foot=j['foot'+d];
     const aim=lost?crewV(d*.197,.108,d===1?-.321:.289):crewV(x,w,z);
+    if(pose?.dive){
+       const {leap,side}=pose.dive;
+       aim.y+=(d===side?.427:.289)*leap;
+       aim.z+=(d===side?-.249:.483)*leap;
+    }
     const local=aim.sub(mesh.position).applyQuaternion(inverse);
     foot.position.lerp(local,settle);
     const tilt=-stepUp*1.575;
@@ -108993,13 +109441,30 @@ function courtGripPath(f){
 }
 function courtGrip(actor,d,f){
  const blade=actor.blade.root;
- blade.position.lerp(courtGripPath(f),f.weight);
+ const goal=courtGripPath(f);
+ if(f.dive&&!f.over)goal.lerp(crewV(.402,1.064,.296),f.dive.high);
+ blade.position.lerp(goal,f.weight);
  // The point of a folded quill is off centre. Align the actual point
  // with the seal, including the extra reach of a heavy and a finisher.
  const max=SWORD_MOVES[f.key].reach;
  const range=betweenDuelists(d)-.83*d.card.radius;
  const height=f.key==='finish'?1.46:1.208;
- const line=crewV(0,height,-clamp(range,1.341,max+.436)).sub(blade.position).normalize();
+ const line=crewV(0,height,-clamp(range,1.341,max+.436)).sub(blade.position);
+ if(f.dive&&f.aim>0){
+    // Meet the rim with the tip, letting a foreshortened blade fold
+    // back into its grip if a landing hits the edge of the court.
+    const strike=d.events.findLast(e=>e.dive===d.dive.jump.id);
+    if(strike){
+       // The opponent takes its own step after impact. Pin this
+       // frame to the actual contact that the spark also uses.
+       const point=actor.root.parent.localToWorld(crewV(strike.x,height,strike.z));
+       line.copy(actor.root.worldToLocal(point)).sub(blade.position);
+    }
+    const half=Math.hypot(.16,.013)*blade.scale.x;
+    const reach=Math.sqrt(Math.max(.04,line.lengthSq()-half*half));
+    blade.scale.z=lerp(blade.scale.z,reach/1.91,f.aim);
+ }
+ line.normalize();
  const tip=crewV(.16,.013,-1.91).multiply(blade.scale).normalize().applyQuaternion(blade.quaternion);
  const turn=new THREE.Quaternion().setFromUnitVectors(tip,line);
  blade.quaternion.slerp(turn.multiply(blade.quaternion),f.aim);
@@ -145501,13 +145966,13 @@ function cutHud(d,t,read){
  const lens=$('duelLens');
  lens.classList.toggle('slip',slip);
  lens.classList.toggle('gilt',slip&&exact);
- const answer=counterCue(d,read);
+ const answer=d.dive?'':counterCue(d,read);
  if(slip)hint=touchUI?'Dodge now':(padUI?'A':'Space')+'   ·   Dodge now';
  else if(read?.queued)hint='Dodge ready';
  else if(answer)hint=counterCall(answer);
  if(lens.dataset.counter!==answer)lens.dataset.counter=answer;
  if(answer)lens.style.setProperty('--returning',sat(p.reward/2.04));
- const coach=duel.thread?threadLesson(d,read,answer):'';
+ const coach=duel.thread&&!d.dive?threadLesson(d,read,answer):'';
  if(lens.dataset.thread!==coach)lens.dataset.thread=coach;
  breathWatch(duel,read);
  if(coach)hint=threadTip(duel,coach,read);
@@ -145541,7 +146006,7 @@ function cutHud(d,t,read){
     popup.style.transform='translate(-50%,-50%) rotate('+tilt*pop*7+'deg) scale('+
        ((strong?1.177:1)+pop*.32)+')';
     popup.style.opacity=1-ss(.31,.62,age);
-    popup.className=event.type+(event.wing?' pair':'')+(strong?' force':'')+(counterStrokes.has(event)?' answer':'');
+    popup.className=event.type+(event.dive?(event.gold?' dive star':' dive'):'')+(event.wing?' pair':'')+(strong?' force':'')+(counterStrokes.has(event)?' answer':'');
     setText('strokeNum',(event.type==='mend'?'+':'')+event.text);
  }
 }
@@ -147356,24 +147821,60 @@ function rallyKey(){
  return padUI?'D-pad ↑':touchUI?'Wing':'X';
 }
 function rallyCard(){
- return `<div class="rallyCard"><dt>${rallyKey()}</dt><dd>After a combo or heavy hit, call ${northName()} on gold.</dd></div>`;
+ return `<div class="rallyCard"><dt>${rallyKey()}</dt><dd>Ride after a perfect fold. Call ${northName()} after a combo or heavy hit.</dd></div>`;
 }
 function rallyLine(d){
  const q=d.pair;
- if(!q)return '';
- return `<div class="rallyLine">${northName()} · ${q.cuts} twin cut${q.cuts===1?'':'s'} · ${q.gold} on gold</div>`;
+ const h=d.dives;
+ if(!q&&!h)return '';
+ const twins=q?`${q.cuts} twin cut${q.cuts===1?'':'s'}`:'';
+ const dives=h?`${h.hits} dive${h.hits===1?'':'s'}`:'';
+ const label=[northName(),twins,dives].filter(Boolean).join(' · ');
+ return `<div class="rallyLine">${label} · ${(q?.gold||0)+(h?.gold||0)} on gold</div>`;
 }
 function rallySignal(d,read,coach,answer){
- const gate=rallyGate(d);
+ const lift=duel.spring=d.p.reward>0&&!read?.now&&!read?.queued&&starDiveOffer(d,northSide());
+ const gate=lift?null:rallyGate(d);
  const shown=!!gate&&rallyClear(d,gate,read,coach,answer,duel.offer===gate.source);
  duel.offer=shown?gate.source:null;
  const button=$('wingButton'),lens=$('duelLens');
- show('wingButton',shown);
- const mark=shown?gate.grade===2?'gold':'call':'';
+ show('wingButton',shown||lift);
+ const air=!!d.dive&&!d.p.spent;
+ const s=d.dive?.stroke;
+ const light=s?s.k===2:d.dive?.jump&&starDiveGrade(d.p.age)===2;
+ const mark=lift?'ride':air?(light?'crest':'rise'):shown?gate.grade===2?'gold':'call':'';
  if(lens.dataset.wing!==mark)lens.dataset.wing=mark;
+ if(lift){
+    button.setAttribute('aria-label','Ride '+northName());
+    return starDiveInvite(answer);
+ }
+ if(air)return starDiveTip(d);
  if(!shown)return '';
  button.setAttribute('aria-label','Call '+northName());
  return rallyKey()+'   ·   '+(gate.grade===2?'Twin Cut now':gate.age<rallyGold?northName()+' on gold':'Call '+northName());
+}
+
+function starDiveInvite(answer){
+ const lift=rallyKey();
+ if(answer==='cut'||answer==='heavy'||answer==='gale'){
+    const button=answer==='cut'?(padUI?'X':touchUI?'Cut':'J'):
+       answer==='heavy'?(padUI?'Y':touchUI?'Heavy':'K'):(padUI?'LB':touchUI?'Gust':'R');
+    return (answer==='cut'?'Hold ':'')+button+'   ·   '+lift+' ride';
+ }
+ return lift+'   ·   Ride '+northName();
+}
+function starDiveTip(d){
+ const {jump,stroke}=d.dive;
+ const tap=touchUI&&!padUI;
+ const choice=tap?'Cut or Heavy':padUI?'X or Y':'J or K';
+ if(stroke){
+    const heavy=stroke.text==='heavy';
+    if(stroke.k===2)return heavy?'Star Dive  ·  Heavy':'Star Dive  ·  Cut';
+    return heavy?'Heavy dive':'Diving cut';
+ }
+ if(!jump||d.p.age<starDiveOpen)return choice+' on gold';
+ if(d.p.age>starDiveClose)return choice+' to strike';
+ return choice+' now!';
 }
 
 /* The Threadstorm. The same ink carries the challenge from the
@@ -154735,7 +155236,9 @@ function fightFrame(dt){
 function requestStrike(code,action){
  if(!duel||mode!=='duel'||!action)return;
  if(action==='rally'){
-    if(duel.offer&&!duel.study)rallyCall(duel.d,northSide());
+    if(duel.study)return;
+    if(duel.spring)starDiveCall(duel.d,northSide());
+    else if(duel.offer)rallyCall(duel.d,northSide());
     return;
  }
  if(duel.study){foldStudyAction(action);return;}

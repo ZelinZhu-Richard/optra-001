@@ -129,6 +129,12 @@ In an adventure, take the two different turns at dawn on separate runs. Light th
 3. Follow the diamonds into the dive. Dodge in place, hold Cut on the counter, release and try the next attack. Pause, resume and retry at a different difficulty. Watch one wing go blue at the phase change and the other on the final hit. Lose once and check the last three seconds, practice and retry.
 4. Follow Vesper to the orange kites, land at the second post and deliver the parcel. Confirm the blue feathers on the flight and after reloading. Check reduced motion, daily play and Race the Dawn separately.
 
+### Star Dive
+
+Run `node --test test/star-dive.mjs test/star-dive-rig.mjs`. The tests cover a queued flight, a trailing projectile, phase changes, the edges of gold, both strikes and an empty landing, a real guard break and a finishing blow. They run moving fights at all three difficulties and replay the poses backward. They check both hands against the grip, the blade against the hit, the animal under the boots, zero to six dawn stars, both coats and camera tracking through a rush at different screen shapes.
+
+Take the red thread after dawn. Roll on silver, call **Ride** while turning, pause on the way up and resume. Wait for gold and press **Cut**. Try **Heavy** against a nearly full seal and cut again once it opens. Check **Wing** and **Cut** on a short phone and D-pad up and **Y** on a controller. Try a ground counter, an ordinary Twin Cut, a rematch, the guided loss replay and Calm camera. Return to the same point on the island.
+
 ### Twin Cut
 
 Run `npm run test:duet`. The tests include missed and connected swings, early and late calls, timing through a perfect fold, live quills, interrupted openings, a phase change, a final hit, copies of a flight in progress and both companion rigs.

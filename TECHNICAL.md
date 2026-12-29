@@ -74,6 +74,12 @@ The [thread](src/74_sling.js) takes its endpoints from the hand and the wing aft
 
 The [silver cue](src/45_silver.js) checks the existing [forecast](src/45_foresight.js) against an actual roll on a copy of the current duel. It preserves the stick direction, queue, attack commitments, arena rim and any projectiles still in flight. The roll has to survive before the cue appears. A change of direction can change the answer. Neither the forecast nor the lesson writes into the recorded fight.
 
+### Star Dive
+
+`45_star_dive.js` checks each invitation on a private copy of the 120 Hz duel. It runs out the roll, the incoming ink, the moving guardian and the proposed strike. This rejects a second ray that would interrupt takeoff, an unreachable target or a change of phase. The actual ride commits only when the player calls the wing. The first Cut or Heavy owns the strike. The two choices trade damage for guard pressure. A ride with no stroke spends the counter and closes the gap.
+
+Duel pictures share immutable launch and stroke events. The dive takes its height from the age of the action. The two mounts use different points on their moving backs. The quill tip meets the recorded contact even if the target takes another step on the impact tick. The stars use the same foil geometry and the same saved count as the letter. The side view narrows on tall screens. Calm camera keeps a low arc with the ordinary lens and the same timing, sound and damage. No new adventure fields are saved.
+
 ### Twin Cut
 
 [The invitation](src/45_rally.js) reads the connected stroke from the guardian’s recent events. A plain copy can distinguish a charged hit from the ordinary damage of the same stroke. The [cue](src/83_rally.js) checks the time left in recovery, the next roll and the player’s current commitment before it appears. Its clock stops with the impact and slows with a perfect fold.

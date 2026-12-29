@@ -15,6 +15,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Save the hawk on landing | [Vesper’s Thread](#vespers-thread) · Swing across the beach and roll through Blackfin’s ink |
 | Race a friend | [Race the Dawn](#race-the-dawn) · Fly against a letter, learn a turn and send a playable PNG |
 | Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
+| Turn a dodge into a dive | [Star Dive](#star-dive) · Vault off a wing and cut on gold |
 | Call the friend you met at dawn | [Twin Cut](#twin-cut) · Follow a counter with a second strike |
 | Free a guardian | [The Three Seals](#the-three-seals) · Roll through the ink and crack a seal with the quill |
 | Fly from the hawk’s post to the lantern maker | [The Hawk and the Star](#the-hawk-and-the-star) · Catch three kites and cut four lanterns free |
@@ -107,6 +108,22 @@ On landing you can light the grate with **F**, take the red thread with **E**, o
 **E** pulls you toward the hawk. Wait for the two diamonds to meet and press **Space** on silver. If you miss, Vesper shields you. Press **Q** to let go at any time. On a controller, use **Y**, **A** and **B**. On a phone, tap **Help**, **Roll** or **Let go**.
 
 When Vesper dives, roll on silver again. Hold **J** to cut while she recovers. Release it before the next attack. Each wing turns blue when you break its binding. Pause with **P** to check the controls, retry on another difficulty or walk back onto the island. You can also reach her post on foot or through **M → Duels**.
+
+### Star Dive
+
+![Tuck rides Marble with the quill raised toward Vesper under the evening sun](star-dive.jpg)
+
+Dodge on silver. When **Ride** appears, press **X** and let your friend catch you as the roll ends. Wait for the ring to turn gold, then choose your stroke.
+
+| In the air | Keyboard | Controller | Touch |
+| --- | --- | --- | --- |
+| Ride after a perfect fold | X | D-pad up | Wing |
+| Cut for damage | J | X | Cut |
+| Heavy to crack the seal | K | Y | Heavy |
+
+The first stroke counts. An early or late press still strikes. Leave the quill sheathed and you’ll land without dealing damage. On gold, the stars you caught at dawn fly out of the quill. If the seal opens, follow up with a finishing cut. If the guardian is still recovering, look for [Twin Cut](#twin-cut).
+
+Against Vesper, try a cutting dive through the first opening, call your friend back, then use a heavy dive after the next perfect fold. You can always keep the charge for a ground counter instead.
 
 ### Twin Cut
 
