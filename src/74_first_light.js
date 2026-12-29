@@ -520,7 +520,7 @@ function sparkPaint(q,dt){
  a.cloud(q,camera);
  sparkClocks(q,a);sparkSteer(q,a,p);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
  sparkSongbird(q,a,p);crescentWake(sparkFlight);sparkBlackfin(q,a,p);
- sparkSnatch(q,a,p,roundFilm,camera);sparkStreams(q,a,p);
+ sparkSnatch(q,a,p,roundFilm,camera);sparkStreams(q,a,p);kindredDraw(q,a);
  morrowDraw(a,q,p,sparkFlight?.race);
  const saved=P,beat=trip.beat;
  // Render through the same joint, scarf and cloth solvers as the climb.

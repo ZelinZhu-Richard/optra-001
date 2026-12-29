@@ -149,7 +149,10 @@ function sparkKey(e){
  }
  if(c==='Tab')return;
  if(e.target?.matches('button')&&['Space','Enter'].includes(c))return;
- if(KEY[c]){down.add(KEY[c]);e.preventDefault();return;}
+ if(KEY[c]){
+    if(['l','r','cl','cr'].includes(KEY[c]))f.arrows=c.startsWith('Arrow');
+    down.add(KEY[c]);e.preventDefault();return;
+ }
  if(e.repeat){if(action)e.preventDefault();return;}
  if(sparkCanLight(f)&&c==='KeyF')sparkMatch();
  else if(c==='KeyE'&&sparkCanLight(f)&&!CALM)sparkPull();
@@ -182,11 +185,14 @@ function sparkPad(f){
  else if(f.tap&PAD.y&&sparkCanLight(r)&&!CALM)sparkPull();
  else if(f.tap&(PAD.a|PAD.x|PAD.y))sparkTap();
 }
-function sparkWords(q){
+function sparkWords(q,input){
  const t=q.t,slim=camera.aspect<.73,window=sparkWindow(q),visit=t>=sparkLand;
  const rise=t>18.736&&t<20.5,high=t>=sparkLiftStart&&t<sparkLiftEnd;
  const match=sparkCanLight(sparkFlight);
- const fork=t>5.51&&t<sparkParting,helm=q.open&&t-q.opened>.95&&t<sparkParting;
+ const fork=t>5.51&&t<sparkParting;
+ const coach=!sparkFlight.race&&!sparkFlight.drill&&(t>8.867&&t<11.19||t>20.93&&t<22.81&&q.caught<4);
+ const helm=q.open&&t-q.opened>.95&&(t<sparkParting||coach);
+ const tip=helm&&pilotCue(q,input,fork,padUI,touchUI,CALM);
  // Present Unfold the moment the swallow leaves the seal. Space,
  // Y / A or a tap already latches the first possible opening here.
  const reach=t>=-.581&&t<0&&!CALM&&!sparkFlight.drill;
@@ -218,11 +224,10 @@ function sparkWords(q){
  if(pair)setTextSlingKey();
  show('sparkHelm',helm&&!touchUI);
  if(helm&&!touchUI){
-    const cue=$('sparkHelm'),key=padUI?'Stick':'A',action=fork?'Choose a path':'Steer through the star';
-    if(cue.firstElementChild.textContent!==key)cue.firstElementChild.textContent=key;
-    cue.children[1].hidden=padUI;
-    if(cue.lastElementChild.textContent!==action)cue.lastElementChild.textContent=action;
-    cue.style.opacity=ss(.95,1.27,t-q.opened)*ss(sparkParting,sparkParting-.26,t);
+    const cue=$('sparkHelm');
+    pilotLabel(cue,tip,padUI,sparkFlight.arrows);
+    cue.style.opacity=coach?(t<12?ss(8.867,9.145,t)*ss(11.19,10.96,t):ss(20.93,21.137,t)*ss(22.81,22.55,t)):
+       ss(.95,1.27,t-q.opened)*ss(sparkParting,sparkParting-.26,t);
  }
  if(heading){
     const place=$('sparkPlace');
@@ -259,7 +264,7 @@ function sparkWords(q){
     setText('sparkHint',match?'':!q.open?'Catch it, Tuck!':t>24?window===2?'Now!':window?'Catch on silver':'Watch the ring close':
        reply?(q.beat?'':reply===2?'Now!':t<replySilver?(CALM?'On silver':'Watch the lights meet'):'Together!'):
        rise?(q.beat?'':high?'Now!':t<sparkLiftStart?'High star ahead':''):
-       helm?(fork?'Choose a path':'Drag left side to steer'):'');
+       helm?tip.words:'');
  }
  const fade=Math.max(ss(.49,-.04,t)*ss(-.64,-.01,t)*.28,q.hit*.19,q.impact*.51);
  $('sparkWash').style.opacity=CALM?0:fade;
@@ -304,7 +309,7 @@ function sparkFrame(dt){
  }else{
     sparkPaint(q,dt);sparkScore(q);
  }
- sparkWords(q);
+ sparkWords(q,input);
  if(f.race?.meet)morrowLap(f);
 }
 $('sparkReel').onclick=()=>studioPlay(()=>sparkTitle());
