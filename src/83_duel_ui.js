@@ -160,7 +160,8 @@ function cutHud(d,t,read){
    $('windRead').classList.toggle('fixed',hasWind&&b.duration-b.age<=Math.min(.53,b.duration*.5));
  }
  let hint=d.answerUntil>d.real?d.answer:'';
- if(open)hint=betweenDuelists(d)-card.radius<3.8?(padUI?'X  ·  Finishing cut':touchUI?'Cut now':'J  ·  Finishing cut'):'Move close and cut';
+ if(open&&p.action==='finish')hint='';
+ else if(open)hint=betweenDuelists(d)-card.radius<3.8?(padUI?'X  ·  Finishing cut':touchUI?'Cut now':'J  ·  Finishing cut'):'Move close and cut';
  else if(!hint&&d.real<8.62&&!journal.duels[card.id])hint=firstFightHint(d);
  else if(!hint&&!hasWind&&p.ink===100&&d.record.gales===0&&d.real<50)hint=padUI?'LB  ·  Gust clears flying ink':touchUI?'Gust clears flying ink':'R  ·  Gust clears flying ink';
  // The old attack bar measures a wind-up. This cue follows the attack
@@ -193,7 +194,9 @@ function cutHud(d,t,read){
  const popup=$('strokeNum');show('strokeNum',!!event&&!CALM);
  if(event&&!CALM){
     const age=t-event.t;
-    const a=duel.floatAt.set(event.x,1.64+1.53*ss(0,.62,age),event.z).add(court.root.position).project(camera);
+    const lift=event.type==='sealbreak'?2.913+1.064*ss(0,.62,age):
+        b.state==='stagger'?2.292+1.775*ss(0,.62,age):1.64+1.53*ss(0,.62,age);
+    const a=duel.floatAt.set(event.x,lift,event.z).add(court.root.position).project(camera);
     const strong=event.k>1&&event.type!=='block',tilt=event.id%2?1:-1;
     const pop=ss(0,.147,age)*ss(.513,.15,age);
     popup.style.left=clamp((1+a.x)*50+tilt*(2.453+ss(0,.62,age)*3.144),5,95)+'%';

@@ -30,6 +30,7 @@ function courtImpacts(d,t,read,live,u){
  const a=courtFoil??={lines:chaseInk(court.root,18,1248),shine:chaseGlows(court.root,19,28)};
  const {lines,shine}=a;
  lines.clear();shine.clear();
+ courtWaxPrint(a,d,t,live);
  if(live){
     courtWarning(a,d,read);
     let hand='';

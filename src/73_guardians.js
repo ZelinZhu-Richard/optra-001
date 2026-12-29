@@ -251,6 +251,12 @@ function makeCrab(){
     const {wind,attack,breakdown,phase,release,intro}=v;
     const {b}=d;
     const stomp=['stamp','press','double'].includes(b.move);
+    // Unfold the wax arms when the guard is broken. The two halves
+    // stay wide during the follow-through before the shell shuts.
+    const last=b.state==='recover'||b.state==='change'||b.state==='free'?
+       d.events.findLast(e=>e.type==='sealbreak'):null;
+    const pinned=b.state==='stagger'&&d.p.action==='finish'?ss(0,.249,b.age):0;
+    const open=last?ss(.678,.314,t-last.t):Math.max(pinned,breakdown);
     const impulse=v.recoil?.k||0,side=v.recoil?.side||1;
     const clock=b.step*2.87+t*1.21+(b.move==='scuttle'?attack*19:0);
     const breath=Math.sin(t*3.08);
@@ -275,12 +281,13 @@ function makeCrab(){
        const lift=(1.16+Math.sin(5.71*t+s)*.09)*wind;
        const chop=b.move==='pincer'?attack:0;
        arm.rotation.z=s*(.075+.092*Math.sin(t*2.3+s)+lift+.43*phase-.51*breakdown-.29*attack);
-       arm.rotation.y=s*(.104+chop*1.19-.41*wind+.19*breakdown);
+       arm.rotation.y=s*(.104+chop*1.19-.41*wind-1.228*open);
+       arm.rotation.z+=s*.31*open;
        elbow.rotation.x=.05+.142*breath+.67*wind-.271*attack;
-       claw.rotation.z=-s*(.046+.21*wind-.28*attack);
-       claw.rotation.y=-s*(.12+chop*.61);
+       claw.rotation.z=-s*(.046+.21*wind-.28*attack-.417*open);
+       claw.rotation.y=-s*(.12+chop*.61-.494*open);
        const swing=impulse*(s===side?1:.5);
-       claw.rotation.z+=s*swing*.836;arm.rotation.y+=s*swing*.63;
+       claw.rotation.z+=s*swing*.836;arm.rotation.y+=s*swing*(.63-.957*open);
        elbow.rotation.x+=.395*swing;
        thumb.rotation.z=s*(.25+.12*Math.sin(t*2.11+s)+.513*wind-.41*attack);
     }

@@ -55,10 +55,15 @@ function shotOverShoulder(d,dt,cut=false){
  const high=4.78+far*2.16+lift+narrow*1.8+turned*4.69;
  const focus=clamp(.49*dist,1.684,8.41);
  const cutIn=!CALM&&p.action==='finish'?Math.sin(Math.PI*ss(0,1,p.age/SWORD_MOVES.finish.span)):0;
- const dv=1.36*cutIn,accent=CALM?0:Math.min(.491,p.hurt*.75+b.flash*.63);
+ // Let the eye move across the line only while the finishing cut
+ // owns both hands. The bearing used by the player's stick never turns.
+ const stamp=p.action==='finish'&&!CALM?ss(.009,.51,p.age)*ss(1.045,.583,p.age):0;
+ const swing=stamp*(.943-.293*narrow)*(d.index===1?.69:1);
+ const along=Math.cos(shot.yaw+swing),across=Math.sin(shot.yaw+swing);
+ const dv=1.36*cutIn+1.087*stamp,accent=CALM?0:Math.min(.491,p.hurt*.75+b.flash*.63);
  const offsetX=side+accent*Math.sin(51*d.time);
- const tx=p.x+x*(radius-dv)+offsetX*z,tz=p.z+z*(radius-dv)-offsetX*x;
- const ty=high-cutIn*.81+accent*Math.sin(d.time*47);
+ const tx=p.x+across*(radius-dv)+offsetX*along,tz=p.z+along*(radius-dv)-offsetX*across;
+ const ty=high-cutIn*.81-stamp*1.536+accent*Math.sin(d.time*47);
  const rx=lerp(p.x-x*focus,b.x,turned*.44),rz=lerp(p.z-z*focus,b.z,turned*.44);
  const ry=1.25+cutIn*.19+far*.39+turned*.31;
  const k=cut?1:1-Math.exp(-dt*(turned>.22?18:12.4)),aim=cut?1:1-Math.exp(-dt*19.4);

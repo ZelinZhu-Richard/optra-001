@@ -6,7 +6,7 @@ import {duelKit} from './duel-riglib.mjs';
 const read=unit=>fs.readFileSync(new URL('../src/'+unit+'.js',import.meta.url),'utf8');
 const reel=duelKit([
  read('72_court').match(/function flatModel\([\s\S]*?\n\}/)[0],read('74_duel_gift'),
- read('73_guardians'),read('74_edge'),read('74_duel_edge'),
+ read('73_guardians'),read('74_edge'),read('74_duel_edge'),read('74_storm_ink'),read('74_duel_wax'),
  read('74_duel_camera').split('const escapeArrow=')[0],
  `let mode='duel',duel={};
  const canvas={clientWidth:1008,clientHeight:590};
@@ -28,6 +28,13 @@ const reel=duelKit([
     pointCourtCamera(d,0,u||0);
     scene.updateMatrixWorld(true);
  }
+ const ink={lines:chaseInk(court.root,18,1248),shine:chaseGlows(court.root,19,28)};
+ function mark(d,t=d.time,live=true){
+    const {lines,shine}=ink;
+    lines.clear();shine.clear();courtWaxPrint(ink,d,t,live);
+    lines.finish();shine.finish();scene.updateMatrixWorld(true);
+    return courtWax[d.index];
+ }
  function receipt(u,first=true){
     const d=duel.d;
     mode='duelReel';duel.reel='free';duel.sceneT=d.time+3.73*u;
@@ -43,7 +50,7 @@ const reel=duelKit([
     return prizeFolds[d.index];
  }
  `
-].join('\n'),['guardians','stage','arrive','courtOath','courtOathLens','poseGuardian','receipt','giftCut','courtSealTarget','quillSeat']);
+].join('\n'),['guardians','stage','arrive','courtOath','courtOathLens','poseGuardian','receipt','giftCut','courtSealTarget','quillSeat','courtWaxMoment','mark','ink']);
 const {crewV:V}=reel;
 const point=o=>o.getWorldPosition(V());
 function lens(c){
@@ -188,5 +195,84 @@ test('the quill never crosses the eyes and the seal stays inside the picture thr
        }
     }
     assert.deepEqual(d,state);
+ }
+});
+
+test('the two halves use the real die, the last hittable point and the frozen clock',()=>{
+ for(const rig of [reel,reel.courtTest(true)])for(let i=0;i<3;i++){
+    const d=rig.newDuel(i),{b,p}=d;
+    b.state='stagger';b.age=.476;b.duration=2.64;
+    b.z=p.z-d.card.radius-1.91;
+    const twin=structuredClone(d);
+    rig.stage(d,420,840);rig.arrive(null);
+    for(const state of [d,twin])rig.orderDuel(state,'cut');
+    let closed=false,held=false,split=false;
+    for(let j=0;j<225;j++){
+       rig.duelStep(d);rig.duelStep(twin);
+       const wax=rig.mark(d),cue=rig.courtWaxMoment(d,d.time);
+       assert.deepEqual(d,twin);
+       if(!wax?.root.visible)continue;
+       const eye=point(wax.root).project(rig.camera);
+       const aim=rig.court.root.localToWorld(V(cue.x,cue.y,cue.z)).project(rig.camera);
+       assert.ok(Math.hypot(eye.x-aim.x,eye.y-aim.y)<1e-6);
+       assert.ok(rig.ink.lines.used()<=96);
+       assert.equal(wax.bits.length,2);
+       for(const {m,side} of wax.bits){
+          const pos=m.geometry.attributes.position;
+          assert.ok(m.position.x*side>0);
+          for(let k=0;!closed&&k<pos.count;k++)assert.ok(pos.getX(k)*side>-.00001);
+       }
+       if(d.stop>0){
+          const e=d.events.findLast(e=>e.type==='sealbreak');
+          assert.equal(e.x,cue.x);assert.equal(e.z,cue.z);
+          assert.equal(cue.split,0);held=true;
+       }
+       if(cue.split>.1)split=true;
+       closed=true;
+    }
+    assert.equal(split,rig===reel);assert.ok(held);
+    assert.ok(!rig.mark(d).root.visible);
+    const proof=rig.courtWaxMoment(twin,twin.time);
+    assert.equal(proof,undefined);
+ }
+});
+
+test('a seal can close without a finisher, disappear on exit and reopen during a review',()=>{
+ const q=reel,d=q.newDuel();
+ Object.assign(d.b,{state:'stagger',age:.761,duration:2.447});
+ q.stage(d,941,653);q.arrive(null);
+ const v=q.mark(d),copy=structuredClone(d);
+ assert.ok(v.root.visible);
+ const m=v.root.matrixWorld.toArray();
+ const ring=q.ink.lines.used();
+ d.b.age=2.21;
+ assert.ok(q.mark(d).root.visible&&q.ink.lines.used()<ring);
+ q.mark(d,d.time,false);assert.ok(!v.root.visible);
+ for(let j=0;j<42;j++)q.duelStep(d);
+ assert.equal(q.courtWaxMoment(d,d.time),undefined);
+ assert.ok(!q.mark(d).root.visible);
+ assert.ok(q.mark(copy).root.visible);
+ assert.deepEqual(m,v.root.matrixWorld.toArray());
+});
+
+test('Carmine opens both arms clear of Tuck and the stamp even for a last-instant cut',()=>{
+ const q=reel,c=q.camera;
+ const claws=q.guardians[1].arms.map(a=>a.arm);
+ for(const [w,h] of screens)for(const left of [1.24,.01]){
+    const d=q.newDuel(1),{p,b}=d;
+    b.z=p.z-d.card.radius-.641;
+    Object.assign(b,{state:'stagger',move:'pincer',duration:2.64,age:2.64-left});
+    q.stage(d,w,h);
+    q.orderDuel(d,'cut');
+    for(let j=0;j<=118;j++){
+       q.duelStep(d);q.arrive(null);
+       const wax=q.mark(d);
+       if(j<25)continue;
+       const points=[point(q.fightingTuck.coat.j.head),point(wax.root)];
+       for(const v of points){
+          const ray=new q.THREE.Raycaster(c.position,v.clone().sub(c.position).normalize(),0,c.position.distanceTo(v));
+          assert.equal(ray.intersectObjects(claws,true).length,0,`${w}x${h} ${left}s + ${j}`);
+       }
+    }
  }
 });
