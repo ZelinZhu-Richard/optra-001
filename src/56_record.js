@@ -70,6 +70,7 @@ function snapshot(){
      vx:a.vx,vy:a.vy,vz:a.vz,dive:a.dive,free:!a.carry&&!a.burning&&!a.fade&&!a.on},
    currents:currents.map(v=>v.heat||0),thermal:trip.thermal,
    flight:{classRun:a===P&&isAdventure()?readFirstClass(trip.classRun,P,journal.firstClass):null,
+      ...(a===P&&trip.wish?{wish:northLeaf(trip.wish)}:{}),
       ...(a===P&&trip.sling?{sling:{...trip.sling}}:{}),
       ...(a===P&&trip.stair?{stair:{...trip.stair,from:trip.stair.from.slice()}}:{}),
       ...(a===P&&trip.north?{north:northLeaf(trip.north)}:{}),
@@ -276,6 +277,7 @@ function loadRecord(s){
  if(s.flight?.sling)slingRestore(s);
  if(s.flight?.north)northRestore(s);
  if(s.flight?.stair)stairRestore(s);
+ if(s.flight?.wish)wishRestore(s);
  castLee(true);
  return true;
 }

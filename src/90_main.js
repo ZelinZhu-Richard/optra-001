@@ -136,7 +136,7 @@ $('pPage').addEventListener('pointerdown',e=>{
 $('pGift').addEventListener('pointerdown',e=>{if(mode==='play'){IN[P.state==='glide'||atHelm()?'gust':'slash']=1;e.preventDefault();}});
 function readHands(dt) {
   const pad=controller.frame;
-  if(mode==='play'&&(trip.stair||trip.north||trip.star||trip.sling||onRoofs()||unsent.crossing)){
+  if(mode==='play'&&(islandFlight()||onRoofs()||unsent.crossing)){
     const held=(a,b)=>down.has(a)||down.has(b)?1:0;
     IN.x=clamp(held('r','cr')-held('l','cl')+stick.mx+pad.x,-1,1);
     IN.y=trip.stair||trip.north||onRoofs()?clamp(held('f','cu')-held('b','cd')+stick.my+pad.y,-1,1):0;
@@ -438,7 +438,7 @@ function tickFrame(dt) {
   if(solarPractice())dt=firstBeatTime(dt);
   if(unsent.crossing&&CALM)otherLand(unsent.crossing);
   else if(unsent.crossing||trip.classRun?.end)otherCast();
-  if(trip.sling)IN.grab=0;
+  if(trip.sling||trip.wish)IN.grab=0;
   else if(IN.grab&&!IN.jump&&!IN.use&&!IN.cast&&slingOffer())slingStart();
   if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&noonNear()){IN.grab=0;noonInvite();return;}
   if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&atLineStop()){callLine(false,CALM);}

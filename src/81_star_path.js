@@ -40,7 +40,7 @@ function starTicketButton(){
  </button>`;
 }
 function starBlocked(){
- return !!(trip.sling||trip.stair||trip.north||trip.star||trip.noon||freeMora()||caravan.call||caravan.rider||islandCompany);
+ return !!(islandFlight()||trip.noon||freeMora()||caravan.call||caravan.rider||islandCompany);
 }
 
 function starAtArch(){

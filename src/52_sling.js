@@ -11,7 +11,7 @@ function slingReady(){
     STAT.t<40&&!STAT.struck&&!STAT.glide&&!STAT.done&&!STAT.found.length&&!STAT.falls&&
     P.state==='ground'&&!P.on&&!P.carry&&!P.tired&&!P.fade&&!P.burning&&!P.match&&P.tumble<=0&&
     P.stun<=0&&P.stam>8&&slingBeach(P.x,P.z)&&readyGrate()?.site===GRATE&&
-    !trip.sling&&!trip.stair&&!trip.north&&!trip.star&&!trip.noon&&!trip.high?.game&&!trip.road?.held&&!trip.firefly&&
+    !islandFlight()&&!trip.noon&&!trip.high?.game&&!trip.road?.held&&!trip.firefly&&
     !trip.cut&&!trip.wing&&!passage&&!islandCompany&&!wildEngaged()&&!moraMounted()&&
     !onSilkLine()&&!lineRide.mask&&!caravan.call&&!caravan.rider&&!paperBird.borrowed&&
     !airborneShoal&&!thought.active&&['lamp','none','court0'].includes(trip.focus));

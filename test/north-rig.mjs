@@ -13,6 +13,7 @@ const kit=duelKit([
  read('73_bath_render').split('function saltPaint')[0],
  read('27_waterway').split('function marbleHead')[0],
  read('75_turn_fish').split('function marbleLive')[0],read('73_first_reply'),
+ read('52_powers').match(/const islandFlight=.+/)[0],
  read('52_star_flight'),read('74_star_lanterns'),read('52_north'),
  read('74_north_rider'),read('74_north_dragon'),read('74_north_ink'),read('74_north_porch'),
  read('81_north'),read('71_north'),read('71_star_flight'),

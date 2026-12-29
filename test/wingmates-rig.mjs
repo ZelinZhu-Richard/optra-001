@@ -18,6 +18,7 @@ const kit=rigBoot({
     read('75_turn_fish').split('function marbleLive')[0],
     read('73_first_reply'),read('74_storm_ink'),
     read('74_wick_comet').match(/function wickStitch[^}]+}/)[0],
+    read('52_powers').match(/const islandFlight=.+/)[0],
     read('74_first_kindred'),read('65_wingmates'),read('74_wingmate_birds'),read('74_wingmates'),
     `const camera=new THREE.PerspectiveCamera(74,1,.087,910),scene=new THREE.Scene();
      const CAM={idle:4,want:6.6,dist:12.8,castAim:0,silk:0,cliff:0,yaw:0,pitch:0};

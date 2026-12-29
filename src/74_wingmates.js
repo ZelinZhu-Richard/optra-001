@@ -4,7 +4,7 @@
 let wingmate=null,wingmateArt=null,wingmateCut=null;
 function wingmateSide(){
  if(!isAdventure()||trip.trial>=0||!canUseGifts()||CALM||!classAvailable()||
-    trip.star||trip.sling||trip.north||trip.stair||trip.noon||wildEngaged()||
+    islandFlight()||trip.noon||wildEngaged()||
     inMora()||inQuayGlass()||P.burning||P.stun>0||thought.active)return 0;
  const side=journal.wick?.fall?.side;
  return side===1||side===-1?side:0;

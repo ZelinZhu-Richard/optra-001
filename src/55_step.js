@@ -7,7 +7,7 @@ function oneStep() {
      IN.grab=0;stepIslandMatter(false);otherStep(unsent.crossing);return;
   }
   if(IN.roll&&(passage||airborneShoal||isHeronZone()))IN.roll=0;
-  if(!trip.stair&&!trip.north&&!trip.star&&!trip.sling&&!airborneShoal&&(passage||IN.grab)&&callBeforeInput())return;
+  if(!islandFlight()&&!airborneShoal&&(passage||IN.grab)&&callBeforeInput())return;
   if(!airborneShoal&&IN.drop&&isHeronZone()&&foldedLetterInput())return;
   stepIslandMatter(false);
   playerAndPostStep();
@@ -27,6 +27,14 @@ function playerAndPostStep(){
     airAt(P.x,P.y+1.4,P.z,P.air);
     logStep(STEP,x,y,z);journeyStep(STEP);
     if(q.tick===slingSpan)onSling('post',q);
+    return;
+  }
+  if(trip.wish||IN.grab&&wishBoard()){
+    const {x,y,z}=P,q=trip.wish;
+    wishStep();
+    airAt(P.x,P.y+1.4,P.z,P.air);
+    logStep(STEP,x,y,z,true);journeyStep(STEP);
+    if(q.tick===wishEnd)onWish('land',q);
     return;
   }
   if(trip.stair||IN.grab&&stairBoard()){

@@ -22,6 +22,7 @@ const source=[
     const say=()=>{},touchHints=()=>false,key=k=>k;
     for(const id of ['kite','seal','wyrm'])journal.duels[id]={wins:1};
     journal.wick={fall:{side:1},north:{lit:63,rides:1}};`,
+   read('52_powers').match(/const islandFlight=.+/)[0],
    read('52_star_flight'),read('52_north'),read('52_stair'),read('52_stair_path'),read('52_stair_post'),
    read('73_bath_light').match(/const pearlPaint=.+/)[0],
    read('73_bath_render').split('function saltPaint')[0],

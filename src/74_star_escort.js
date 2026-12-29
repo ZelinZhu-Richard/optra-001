@@ -2,7 +2,7 @@
    sound of the reel she leaves the perch, flying alongside the kite
    line until the last swing. All these bearings use the island clock. */
 function starCallOut(){
- if(!hasGift('kite')||trip.stair||trip.north||trip.star||trip.tailwind>0||trip.noon||trip.firefly||passage||airborneShoal||
+ if(!hasGift('kite')||islandFlight()||trip.tailwind>0||trip.noon||trip.firefly||passage||airborneShoal||
     caravan.rider||caravan.call||islandCompany||moraMounted()||wildEngaged()||P.on||P.fade||
     isHeronZone()||trip.wing||trip.cut||P.burning)return false;
  if(onSilkLine())return lineRide.group===0;
