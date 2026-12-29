@@ -55,6 +55,7 @@ function foldStudyFrame(dt){
     s.played=e.id;
     if(e.type!=='free'&&e.type!=='fall')markSound(s.d,e);
  }
+ secondRingSound(s);
  drawCourt(s.d,dt);
 }
 $('foldHit').addEventListener('pointerdown',e=>{

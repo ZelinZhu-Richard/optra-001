@@ -80,7 +80,7 @@ function releaseGuardian(d){
 }
 // The camera, sound and death reel share the impact object. Keep the
 // point where the charged blade started outside the recorded duel.
-const counterStrokes=new WeakMap();
+const counterStrokes=new WeakMap(),clearedInk=new WeakMap();
 function wound(d,key,strength){
  const {p,b,card,rules}=d,move=SWORD_MOVES[key];
  if(d.outcome||b.state==='change')return;
@@ -121,8 +121,12 @@ function releaseSwing(d){
  }
  const move=SWORD_MOVES[key],gap=betweenDuelists(d)-d.card.radius;
  if(key==='gale'){
+   // Keep the position of each erased mark for the dispersal. A replay
+   // already borrows the event object, so no frame or event field changes.
+   const quills=d.shots.map(({x,z,angle,dx,dz})=>({x,z,angle:angle??Math.atan2(-dx,-dz)}));
+   const rings=d.seals.filter(s=>s.kind==='wave').map(({x,z,r,age})=>({x,z,r,age}));
    d.shots.length=0;d.seals=d.seals.filter(s=>s.kind!=='wave');
-   duelEvent(d,'gale',p,1);
+   clearedInk.set(duelEvent(d,'gale',p,1),{quills,rings});
  }
  const angle=Math.abs(angDiff(toward(p,b),p.yaw));
  if(gap<=move.reach+.08&&(angle<1.6||key==='wheel'||key==='gale'||key==='finish')){

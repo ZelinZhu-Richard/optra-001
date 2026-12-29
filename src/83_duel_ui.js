@@ -128,6 +128,16 @@ function counterCall(c){
  const [button,pad,move]=c==='cut'?['J','X','Cut']:c==='heavy'?['K','Y','Heavy']:['R','LB','Gust'];
  return (padUI?pad:touchUI?move:button)+'  ·  '+(c==='cut'||touchUI?'Counter':move+' counter');
 }
+function gustReceipt(d,t){
+ const e=d.events.findLast(e=>e.type==='gale'&&t>=e.t);
+ if(!e||t-e.t>.721)return '';
+ const marks=clearedInk.get(e);
+ if(!marks)return '';
+ const n=marks.quills.length,r=marks.rings.length;
+ if(n&&r)return 'Quills and rings cleared';
+ if(n)return n===1?'Quill scattered':n+' quills scattered';
+ return r>1?r+' rings cleared':r?'Ring cleared':'';
+}
 function cutHud(d,t,read){
  const {p,b,card}=d;
  const meter=(id,u)=>{$(id).style.transform='scaleX('+sat(u)+')';};
@@ -151,6 +161,7 @@ function cutHud(d,t,read){
  setText('gustText',p.ink>=100?(padUI?'LB · Gust ready':touchUI?'Gust ready':'R · Gust ready'):'Gust '+Math.floor(p.ink)+'%');
  setText('combatClock',fmtTime(d.real));
  const hasWind=b.state==='wind',open=b.state==='stagger',turning=b.state==='change';
+ const busy=p.stun>0||p.action&&SWORD_MOVES[p.action].span-p.age>.145;
  const active=hasWind||open||turning||b.state==='strike';
  show('windRead',active);
  if(active){
@@ -162,8 +173,9 @@ function cutHud(d,t,read){
  let hint=d.answerUntil>d.real?d.answer:'';
  if(open&&p.action==='finish')hint='';
  else if(open)hint=betweenDuelists(d)-card.radius<3.8?(padUI?'X  ·  Finishing cut':touchUI?'Cut now':'J  ·  Finishing cut'):'Move close and cut';
- else if(!hint&&d.real<8.62&&!journal.duels[card.id])hint=firstFightHint(d);
- else if(!hint&&!hasWind&&p.ink===100&&d.record.gales===0&&d.real<50)hint=padUI?'LB  ·  Gust clears flying ink':touchUI?'Gust clears flying ink':'R  ·  Gust clears flying ink';
+ else if(!hint&&p.action==='gale')hint=gustReceipt(d,t);
+ else if(!busy&&!hint&&d.real<8.62&&!journal.duels[card.id])hint=firstFightHint(d);
+ else if(!busy&&!hint&&!hasWind&&p.ink===100&&d.record.gales===0&&d.real<50)hint=padUI?'LB  ·  Gust clears flying ink':touchUI?'Gust clears flying ink':'R  ·  Gust clears flying ink';
  // The old attack bar measures a wind-up. This cue follows the attack
  // itself, including a moving wave after the wind-up has disappeared.
  const slip=!!read?.now,exact=!!read?.exact;

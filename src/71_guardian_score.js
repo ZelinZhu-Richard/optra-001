@@ -42,7 +42,6 @@ function markSound(d,e){
   case 'cast':
     paperDrum(1.37);
     noise(.532,.231,'bandpass',3114,251,.7);
-    if(e.text==='double')paperDrum(1.03,1.08);
     break;
   case 'roll':
     noise(.285,.18,'bandpass',1765,496,.81);
@@ -73,10 +72,19 @@ function markSound(d,e){
   case 'stagger':
     for(let i=0;i<5;i++)noise(.146,.22,'bandpass',2151+i*421,240,.9,.033*i);
     tone(302,87,.32,.148,'triangle');break;
-  case 'gale':
+  case 'gale':{
+    const marks=clearedInk.get(e);
+    if(marks){
+       for(let i=0;i<Math.min(5,marks.quills.length);i++){
+          noise(.068,.097,'highpass',6218,3309,.731,.031*i);
+          tone(1981-i*73,3167+i*193,.089,.011,'triangle',.03*i);
+       }
+       if(marks.rings.length)noise(.341,.182,'bandpass',2366,96,.927);
+    }
     noise(.701,.22,'bandpass',419,2191,.7);
     tone(130,638,.447,.058,'sine',0,.5);
     paperVoice(2,5,0,1.02,.095,.24);break;
+  }
   case 'hurt':
     noise(.264,.31,'lowpass',2187,107,1.3);
     tone(197,61,.248,.189,'triangle');break;
@@ -91,11 +99,22 @@ function markSound(d,e){
     tine(f(4),.079,.11,1.66);break;
  }
 }
+// Carmine's second wave can be scattered before it leaves the stamp.
+// Listen for the surviving wave on the duel clock, including hit-stop.
+function secondRingSound(state){
+ const {d}=state;
+ const cast=d.events.findLast(e=>e.type==='cast'&&e.text==='double');
+ if(!cast||state.echo===cast.id||d.time-cast.t<.838)return;
+ if(!d.seals.some(s=>s.move==='double'&&s.age>=0&&s.age<.193))return;
+ state.echo=cast.id;
+ if(AC&&!muted&&AC.state==='running')paperDrum(1.03);
+}
 function duelSound(state,dt){
  const d=state.d;
  for(const e of d.events)if(e.id>state.played){
    state.played=e.id;markSound(d,e);
  }
+ secondRingSound(state);
  if(!AC||muted||AC.state!=='running'||d.outcome)return;
  const t=AC.currentTime;
  const pace=(d.b.phase?.865:1)*[.276,.316,.252][d.index];

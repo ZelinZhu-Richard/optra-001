@@ -22,8 +22,12 @@ function forecastInk(d,t){
    ||d.events.some(e=>['gale','perfect','roll','sealbreak','stagger','turn','free'].includes(e.type)&&t-e.t<1.21);
  mesh.visible=!!live;
  if(!live){inkLayer.at=-1;return;}
- if(t>=inkLayer.at&&t-inkLayer.at<.013)return;
- inkLayer.at=t;
+ // When hit-stop freezes the clock, never hold a vanished threat
+ // on the floor. A new mark can land one tick after the last drawing.
+ if(t>=inkLayer.at&&t-inkLayer.at<.013&&inkLayer.next===d.next&&
+    inkLayer.shots===shots.length&&inkLayer.seals===seals.length)return;
+ inkLayer.at=t;inkLayer.next=d.next;
+ inkLayer.shots=shots.length;inkLayer.seals=seals.length;
  const red='#db301c',gold='#ffcd60',pearl='#fff7c8',deep='#65122d',ink='#2d173c';
  const a0=-b.angle-Math.PI/2;
  const progress=sat(b.age/b.duration),fixed=b.duration-b.age<=Math.min(.53,b.duration*.5);

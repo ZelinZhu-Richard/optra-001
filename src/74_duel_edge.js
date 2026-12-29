@@ -33,6 +33,7 @@ function courtImpacts(d,t,read,live,u){
  courtWaxPrint(a,d,t,live);
  if(live){
     courtWarning(a,d,read);
+    courtGust(a,d,t);
     let hand='';
     for(const e of d.events){
        const age=t-e.t;
