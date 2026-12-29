@@ -58,6 +58,58 @@ function courtGripPath(f){
     1.016+side*(.213*lead-.093*follow)+.104*aim+(key==='gale'?.237*follow:0),
     -.344-.231*aim+.063*follow);
 }
+// During a rush the charge can carry the guardian all the way through
+// the courier. Put the fleck on the near fold of the quill instead of
+// reversing the wrist to meet a point behind the player. Use the
+// recorded start so it stays put when the two bodies separate.
+function courtRim(from,point,yaw=point.yaw){
+ const s=Math.sin(yaw),c=Math.cos(yaw);
+ const v=(from.x-point.x)*s+(from.z-point.z)*c;
+ if(v>=.669)return point;
+ return {x:point.x-s*(.669-v),z:point.z-c*(.669-v)};
+}
+/* A flash belongs to the blow that made it. Use the actual point even
+   if the opponent moved on the rest of this tick, and never turn the
+   quill to follow a companion's hit. Before the cut, lead the same
+   shoulder for a continuous wind-up. No state is carried between poses. */
+function courtContact(actor,d,f){
+ if(!f.aim||f.key==='gale'||f.key==='dive')return;
+ const swing=d.events.findLast(e=>e.type==='swing');
+ if(!swing||swing.text!==f.key)return;
+ let x,z;
+ if(d.p.spent){
+    const e=d.events.findLast(e=>e.id>swing.id&&!e.wing&&
+       (e.type==='hit'||e.type==='block'||e.type==='sealbreak'));
+    if(!e)return;
+    ({x,z}=courtRim(swing,e));
+ }else{
+    const a=toward(d.p,d.b),r=.83*d.card.radius;
+    if(betweenDuelists(d)-d.card.radius>SWORD_MOVES[f.key].reach+.08||
+       (f.key!=='finish'&&f.key!=='wheel'&&Math.abs(angDiff(a,d.p.yaw))>=1.6))return;
+    ({x,z}=courtRim(d.p,{x:d.b.x+r*Math.sin(a),z:d.b.z+r*Math.cos(a)},a));
+ }
+ const at=crewV(x,f.key==='finish'?1.522:1.231,z);
+ return actor.root.worldToLocal(actor.root.parent.localToWorld(at));
+}
+// Intersect the raised gold ridge in makeQuill with a sphere about
+// the hilt. Rotating the resulting point through the flash keeps the
+// entire feather in the shot on a very close cut.
+function courtFeather(blade,at,amount){
+ const grip=blade.position,scale=blade.scale;
+ const inside=ss(.978,.178,grip.distanceTo(at));
+ grip.z+=inside*.28*amount;
+ const d2=grip.distanceToSquared(at);
+ const tip=crewV(.16,.013,-1.91).multiply(scale);
+ if(d2>tip.lengthSq()){
+    const reach=Math.sqrt(d2-tip.x*tip.x-tip.y*tip.y);
+    scale.z=lerp(scale.z,reach/1.91,amount);
+    tip.z=-1.91*scale.z;
+ }
+ const base=crewV(0,.064,-.23).multiply(scale);
+ const dir=tip.sub(base),a=dir.lengthSq(),b=base.dot(dir);
+ const v=(Math.sqrt(Math.max(0,b*b+a*(d2-base.lengthSq())))-b)/a;
+ return base.addScaledVector(dir,sat(v));
+}
 function courtGrip(actor,d,f){
  const blade=actor.blade.root;
  const goal=courtGripPath(f);
@@ -65,6 +117,7 @@ function courtGrip(actor,d,f){
  blade.position.lerp(goal,f.weight);
  // The point of a folded quill is off centre. Align the actual point
  // with the seal, including the extra reach of a heavy and a finisher.
+ const at=courtContact(actor,d,f);
  const max=SWORD_MOVES[f.key].reach;
  const range=betweenDuelists(d)-.83*d.card.radius;
  const height=f.key==='finish'?1.46:1.208;
@@ -83,8 +136,10 @@ function courtGrip(actor,d,f){
     const reach=Math.sqrt(Math.max(.04,line.lengthSq()-half*half));
     blade.scale.z=lerp(blade.scale.z,reach/1.91,f.aim);
  }
+ const tip=at?courtFeather(blade,at,f.aim):crewV(.16,.013,-1.91).multiply(blade.scale);
+ if(at)line.copy(at).sub(blade.position);
  line.normalize();
- const tip=crewV(.16,.013,-1.91).multiply(blade.scale).normalize().applyQuaternion(blade.quaternion);
+ tip.normalize().applyQuaternion(blade.quaternion);
  const turn=new THREE.Quaternion().setFromUnitVectors(tip,line);
  blade.quaternion.slerp(turn.multiply(blade.quaternion),f.aim);
  if(hillClassic||actor!==fightingTuck){

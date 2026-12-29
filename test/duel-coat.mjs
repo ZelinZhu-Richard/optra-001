@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {duelKit} from './duel-riglib.mjs';
+import {run} from './duel_bench.mjs';
 
 const kit=duelKit();
 const {newDuel,SWORD_MOVES:moves,ready,scene,court,fightingTuck:actor,journal,crewV:V,camera}=kit;
@@ -350,4 +351,83 @@ test('a hit on a committed arc keeps both gloves on the quill and preserves aim'
        }
     }
  }
+});
+
+const blades=['first','second','wheel','heavy','finish'];
+function through(rig,a,hit){
+ const blade=a.blade.root;
+ const from=blade.localToWorld(V(0,.064,-.23)),tip=blade.localToWorld(V(.16,.013,-1.91));
+ const at=rig.court.root.localToWorld(V(hit.x,hit.type==='sealbreak'?1.522:1.231,hit.z));
+ const line=tip.sub(from);
+ const u=line.dot(at.clone().sub(from))/line.lengthSq();
+ assert.ok(u>=0&&u<=1+1e-9,'outside the raised edge '+u);
+ close(at,from.addScaledVector(line,u));
+ return u;
+}
+test('the raised gold ridge goes through the hit on every shoulder, including held and off-hand cuts',t=>{
+ let n=0;
+ for(const key of blades)for(let i=0;i<3;i++)for(let step=0;step<=33;step++){
+    const m=moves[key];
+    const gap=.46+((key==='finish'?3.78:m.reach+m.step*.87)-.46)*step/33;
+    const yaw=-1.73+i*2.66+step*.23;
+    const d=newDuel(i),{p,b,card}=d;
+    b.x=b.z=0;b.duration=5;
+    if(key==='finish')b.state='stagger';
+    Object.assign(p,{x:Math.sin(yaw)*(card.radius+gap),z:Math.cos(yaw)*(card.radius+gap),
+       yaw,comboUntil:.54,combo:Math.max(0,blades.indexOf(key)%3)});
+    kit.orderDuel(d,key==='heavy'||key==='finish'?'heavy':'cut');
+    for(let j=0;j<100&&!p.spent;j++)kit.duelStep(d);
+    assert.equal(p.action,key);
+    const e=d.events.find(x=>['hit','block','sealbreak'].includes(x.type));
+    if(!e)continue;
+    n++;
+    const record=structuredClone(d);
+    for(const classic of [true,false]){
+       kit.testCoat(classic);
+       const a=ready(d);
+       through(kit,a,e);
+       const grip=point(a.blade.root);
+       close(grip,classic?a.j.eR.localToWorld(V(0,-.258,0)):point(a.coat.j.hand1));
+       if(key==='heavy'||key==='finish'){
+          const rear=classic?a.j.eL.localToWorld(V(0,-.258,0)):point(a.coat.j['hand-1']);
+          close(rear,a.blade.root.localToWorld(V(0,0,.137)));
+       }
+    }
+    assert.deepEqual(d,record);
+    d.events.push({...e,id:d.next+1,type:'hit',wing:e.id,x:p.x+7,z:p.z-8});
+    through(kit,ready(d),e);
+ }
+ assert.equal(n,493);
+ t.diagnostic(n+' contacts, both coats and a separate companion flash');
+});
+
+test('during a rush the wrist stays on its side of the hilt when the two bodies overlap',t=>{
+ const rig=duelKit('', ['courtRim']);
+ let n=0,throughCharge=0,worst=0;
+ for(const kind of ['pace','mash','smash','trained','reader'])for(let i=0;i<3;i++)for(let level=0;level<3;level++){
+    let last;
+    run(i,level,kind,42,.138,d=>{
+       if(last?.t===d.time)return;
+       const {p}=d;
+       if(!blades.includes(p.action)){last=null;return;}
+       if(Math.abs(p.age-moves[p.action].wind)>.045)return;
+       const a=rig.ready(d),q=a.blade.root.getWorldQuaternion(new rig.THREE.Quaternion());
+       const e=d.events.findLast(e=>e.t===d.time&&['hit','block','sealbreak'].includes(e.type));
+       if(e){
+          const s=d.events.findLast(e=>e.type==='swing');
+          const at=rig.courtRim(s,e);
+          if(at!==e){
+             throughCharge++;
+             assert.ok(Math.hypot(at.x-s.x,at.z-s.z)>=.66899);
+             assert.ok(Math.hypot(e.x-s.x,e.z-s.z)<1.6);
+          }
+          through(rig,a,{...e,...at});
+          n++;
+       }
+       if(last&&last.age<p.age&&d.time-last.t<.012)worst=Math.max(worst,q.angleTo(last.q));
+       last={q,t:d.time,age:p.age};
+    });
+ }
+ assert.ok(worst<.445&&throughCharge>0&&n>1400);
+ t.diagnostic(n+' moving hits, '+throughCharge+' charges and a maximum turn of '+worst.toFixed(3)+' radians');
 });

@@ -35,10 +35,10 @@ function courtImpacts(d,t,read,live,u){
     courtWarning(a,d,read);
     courtGust(a,d,t);
     courtStitch(a,d.p);
-    let hand='';
+    let hand='',swing;
     for(const e of d.events){
        const age=t-e.t;
-       if(e.type==='swing')hand=e.text;
+       if(e.type==='swing'){hand=e.text;swing=e;}
        if(age<0||age>.554)continue;
        if(e.type==='hit'||e.type==='block'||e.type==='sealbreak'){
           const finish=e.type==='sealbreak',heavy=e.k>1.2,glance=e.type==='block';
@@ -47,7 +47,8 @@ function courtImpacts(d,t,read,live,u){
           const counter=counterStrokes.get(e);
           const col=glance?edgeRose:e.dive&&e.gold?edgeGold:counter||hand==='gale'?edgePearl:edgeGold;
           if(counter&&!e.dive&&!CALM)courtReturn(a,e,counter,age);
-          edgeBlow(a,e.x,finish?1.522:1.231,e.z,age,reach,col,tilt,heavy||!!counter);
+          const at=swing&&!e.dive&&!e.wing&&hand!=='gale'?courtRim(swing,e):e;
+          edgeBlow(a,at.x,finish?1.522:1.231,at.z,age,reach,col,tilt,heavy||!!counter);
           if(finish&&!CALM&&age<.375)edgeSplit(lines,edgePlane(lines,e.x,1.463,e.z,1.23),.517,2.77,age,edgePearl);
        }
        if(e.type==='hurt')courtBruise(a,d,e,age);
