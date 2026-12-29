@@ -11,6 +11,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | I want to… | Start here |
 | --- | --- |
 | Catch a falling spark | [Catch the Light](#catch-the-light) · Bank through a flock, beat the wings and save the last light |
+| Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
 | Ride Vesper | [Below the Ink](#below-the-ink) · Turn Blackfin’s attacks and dive for the knots |
 | Take the clerk a lantern | [A Light to Take Home](#a-light-to-take-home) · Pick three memories and a flight home |
 | Find the original flying game | [Beat the wings](#beat-the-wings) · Solo Tuck, the heron and Upstroke |
@@ -49,6 +50,16 @@ The night clerk gave you her last light. It's falling faster than you are.
 On a new **Start adventure**, press **Space** to unfold your letter. Turn with **A** and **D** or the arrow keys. Bank left to fly among the giant rays of the Blue Choir or right to follow the red sails of the Sun Fleet. **E** beats your wings. Thread the six stars, then beat on silver to catch the spark before Blackfin does. The stars you bring to the beach will find their way back into the sky.
 
 On a controller, use **A** to unfold, the left stick to turn and **Y** to beat. On a phone, drag on the left and tap the wing on the right. **P** pauses the flight. **Esc** lands immediately. With reduced motion on, the adventure starts on the island. For a practice run, choose **More → Film studio → Catch the Light** or open `#firstlight`. The studio also has the original prologue, **The Dispatch**. Both studio flights leave your adventure alone.
+
+At Flyleaf Beach, strike a match at the grate. Jump and tap Jump again to open your letter. If you miss the lift, watch the little gold swallow. Try following the five gold seals or drop onto the moving train. You can come back for another run whenever you like.
+
+### The keeper’s round
+
+Open **M → Letters**. Each of the six lost letters has its own paper scene. Try the riddle on the cover first. If you want a hint, choose **Open scene → Show me**. Drag to turn the book. Wind the gold dot backwards to catch a missing step. With reduced motion on, advance one step at a time.
+
+Use **← →** to wind and **A D** to change letters. On a controller, turn the book with the right stick and change letters with **LB / RB**. Select the slider to wind with the D-pad.
+
+Choose **Track this letter** to follow its seal. Look for the same seal on Tuck’s satchel after you pick it up. The cream marker now points to the recipient. You can carry all six in any order. Each pickup adds a stamina pleat and each delivery changes the island.
 
 ### Below the Ink
 

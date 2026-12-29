@@ -83,6 +83,15 @@ The Node tests run the game’s fixed-step simulation. They supply steering and 
 4. Return one letter and check the postmark. Light the lamp. From **Home flight** select three memories, take off, pause and leave before giving the lantern. Check the record again. Deliver it, read the reply, reload, and check the stamp order on the bag. Repeat with another order, then put the lantern away.
 5. Repeat on a narrow phone viewport and with a controller. Check focus after leaving a sheet, turning sound back on, changing motion preferences and disconnecting the controller.
 
+### The keeper’s round
+
+1. In **Letters**, open all six covers. Pause a scene, wind it to the end and back, and turn it with a drag. Resize a paused book. On reduced motion, the first press of **Show me** should give instruction one and wait.
+2. Choose a different letter, then close. Check focus, scroll position and the paused clock. Reopen, track a letter and check the first camera turn against the selected address. Airborne and reduced motion sessions keep their own heading.
+3. Pick up several letters. Check the wax, the spare seals along the bag and the new direction of the marker. Try both coats, Pip, the travel lantern, the camera and a small touch screen. Deliver in a different order. A letter that has arrived should leave the bag.
+4. Try the grate without a second tap, then follow the retry. Turn the camera before steering and check the hint again. Fall from a train roof, open the letter and check the gold bird.
+
+The scene and satchel checks run with `npm run test:light`. The longer `npm run test:flight` checks the launch across a year of weather.
+
 ## First paint
 
 Use `node --test test/first-mail.mjs test/quality.mjs test/crew-rig.mjs` for the title queue, visible meshes, slow shader reads, pixel ratio changes and portrait strip. On a cold page, try **How to play** during loading. Choose one destination and then another, then cancel with the cross next to the loading bar. No journey starts. Try again and let the selection stand. Check the queued destination opens once. Look at all four faces in **Party & weapons**. Test `/#press` and `/#bellwater` directly, with the same save.

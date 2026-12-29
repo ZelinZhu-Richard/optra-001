@@ -6,6 +6,14 @@ The opening runs above the playable island. Its [120 Hz flight](src/52_first_lig
 
 The opening hands the adventure a route, a catch result and two star counts. [Quire’s lamp](src/74_watch.js) brings the same companions and stars back. A [second encounter](src/53_blackwater.js) uses separate timing windows for banking, turning quills and diving. The rig follows the same joints on Blackfin for the visible knots and the closing dive. Pausing releases held inputs. Neither flight advances island weather or its recording clock.
 
+[The beach handoff](src/65_first_handoff.js) turns a world-space launch direction into an eight-way hint using the current camera bearing. It can show a two-tap retry after an early landing. The [high drop cue](src/74_open_sky.js) measures clearance over terrain and water before offering to open the letter.
+
+### The keeper’s round
+
+Six [wind-up scenes](src/74_theatre_stage.js) share a brass binding. A transform in the material clips the two rising layers to the tilted book. The gears, courier joints, matches, waterfall, stamps and moving shelves are functions of the same nine-second playhead. Seeking back does not simulate the island. [Closing the book](src/86_theatre.js) releases its meshes and materials. Tracking from the last page resolves the live address again before the next compass draw.
+
+[The satchel](src/74_satchel.js) selects one front envelope and a bit mask of remaining seals from the adventure’s existing found and delivered lists. Before settling under the straps, the folded envelope travels from its pickup position past the camera to a moving joint on either coat. The [compass](src/81_letter_pin.js), [postage](src/61_postage.js) and [hem](src/61_seals.js) press the same six dies. Nothing is written into the input archive.
+
 ### Reading the blow
 
 [Contact forecasts](src/45_foresight.js) use the shapes of the real attacks. When a roll earns a counter, the game plays a short branch of the fight on a copy to check reach and remaining bonus time before naming a move. A weak reference to the successful hit supplies the visual accent. No flags need to be added to the original event stream.
