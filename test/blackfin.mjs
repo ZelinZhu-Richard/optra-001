@@ -104,3 +104,15 @@ test('the silver chime and impact each fire once per flight at their actual simu
     }
  }
 });
+
+test('the greeting sounds once as Vesper banks in and stays quiet on a late start',()=>{
+ const calls=[];
+ const play=new Function('core','record',read('71_blackfin')+`
+ const hillVoices=f=>f(),noise=()=>{},tone=()=>{},guardianVoice=record,
+    tine=()=>{},sparkWindow=core.sparkWindow,scaleFor=()=>()=>320;
+ return finSound;`)(core,(i,w)=>calls.push([i,w]));
+ const f={heard:1};
+ for(const t of [15.903,16.01,16.11,16.151,16.2,16.45,16.512])play(f,{t});
+ play({heard:1},{t:18.43});
+ assert.deepEqual(calls,[[0,.566]]);
+});

@@ -387,6 +387,7 @@ function sparkVesper(q,a,p){
  hawk.move({b:{phase:0,move:'stoop'}},t,{wind:.44*dive*(1-clash),attack:.34*clash*(1-soar),
     breakdown:0,charge:0,phase:0,release:0,intro:0});
  hawk.body.position.y-=2.09;
+ sparkEscort(q,hawk,camera);
  if(sparkClose(q))sparkShield(q,hawk,p,slim);
  else if(q.saveAge>=2.184)sparkDragged(q,hawk,p);
  sparkBind(hawk,t,ss(.412,1.483,q.saveAge),0,false);
@@ -508,6 +509,7 @@ function sparkPaint(q,dt){
  finShut();packetStow();
  const a=sparkStage||(sparkStage=sparkBuild());
  a.root.visible=true;
+ if(a.gift)a.gift.root.visible=false;
  for(const m of roundFilm.letters)m.visible=false;
  roundFilm.slips.visible=false;
  const p=sparkPlace(q),t=q.t;
@@ -588,7 +590,7 @@ function sparkFree(q,p,a,s){
  const b=sparkPoint(p,dx,h,.453+.475*Math.sin(u*Math.PI));
  sparkFloat(bird,b);
  if(assist){
-    const beak=a.hawk.body.localToWorld(crewV(0,.42,-1.982));
+    const beak=sparkBeak(a.hawk);
     bird.position.lerp(beak,assist);
  }
  bird.rotation.set(-.224+.438*k,p.yaw+w*(k-.52),.385*Math.sin(u*6.47),'YXZ');

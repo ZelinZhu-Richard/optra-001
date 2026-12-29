@@ -1,0 +1,105 @@
+/* The keeper's hawk. Join the same air current as the player, look
+   back and show the upstroke a fraction before the high star. Work in
+   the moving camera's frame so the two birds still fly together on a
+   phone, including when the pilot banks away from the mark. */
+function sparkEscort(q,h,lens){
+ const {root,head}=h,t=q.t,d=q.side;
+ const near=ss(13.57,15.473,t)*ss(24.418,22.29,t);
+ if(!near||CALM)return;
+ const enter=ss(14.692,16.07,t);
+ const turn=ss(15.528,17.093,t)*ss(19.45,18.221,t);
+ const lift=ss(19.31,20.286,t),swoop=ss(20.408,21.316,t);
+ const arc=ss(21.13,22.889,t);
+ const narrow=1-ss(.467,1.27,lens.aspect);
+ const depth=18.088-6.548*turn-3.43*enter+arc*6.755;
+ const y=depth*Math.tan(lens.fov*.5*DEG);
+ const x=y*Math.min(1.897,lens.aspect);
+ const along=1.48-.71*enter-(.112-.091*narrow)*turn+.012*lift-.275*arc;
+ const rise=.367+.637*(1-enter)-.382*turn-(.561-.192*turn)*narrow*(1-arc)
+    +.238*lift-.044*swoop+.133*arc;
+ const at=crewV(d*x*along,y*rise,-depth).applyMatrix4(lens.matrixWorld);
+ root.position.lerp(at,near);
+ const reach=ss(18.74,19.541,t)*ss(20.532,19.771,t);
+ const wing=ss(0,.272,t-sparkLiftStart)*ss(.8,.29,t-sparkLiftStart);
+ const face=d*(.674-.487*enter+1.36*turn+.29*arc);
+ const bank=d*(.427-.19*enter-.72*turn-.13*wing-.673*arc);
+ const angle=new THREE.Quaternion().setFromEuler(new THREE.Euler(
+    .18-.344*turn+.217*reach-.421*wing-.216*swoop,face,bank,'YXZ'));
+ angle.premultiply(lens.quaternion);
+ root.quaternion.slerp(angle,near);
+ root.scale.setScalar(lerp(root.scale.x,(.115+.058*turn-.044*arc)*y*(1-.448*narrow-.128*turn*narrow),near));
+ head.rotation.y+=d*(.912*turn+.478*reach+.521*arc)*near;
+ head.rotation.x+=(turn*.257-.37*reach+.149*wing)*near;
+ for(const {arm,wing:tip,foot,d:side} of h.feathers){
+    const up=.081*turn+.612*reach-1.08*wing;
+    foot.rotation.x-=near*(.572+.319*lift);
+    arm.rotation.z+=side*up*near;
+    tip.rotation.z+=side*(.268*reach-.591*wing)*near;
+ }
+}
+function sparkBeak(h){
+ return h.head.localToWorld(crewV(0,-.269,-1.267));
+}
+
+/* Vesper lends her beat. The white feather lands on the actual corner
+   of the letter when the high ring turns silver. The light out on the
+   far edge follows the player's own beat, including an early downstroke. */
+function sparkOffering(a,q,lens){
+ const t=q.t,side=q.side,age=t-sparkLiftStart;
+ if(CALM||t<=18.19||t>=20.93||!q.open)return;
+ if(!a.gift){
+    const root=branch(a.root);
+    a.gift={root,lines:chaseInk(root,10,296,false,lens),shine:chaseGlows(root,11,29)};
+ }
+ const {root,lines,shine}=a.gift;
+ root.visible=true;
+ lines.clear();shine.clear();
+ const wing=a.hawk.feathers[+(side<0)].wing;
+ const start=wing.localToWorld(crewV(-1.64*side,.212,.828));
+ const end=a.ribbons[+(side>0)].tip;
+ const height=ss(.27,1.34,lens.aspect);
+ const launch=ss(18.24,sparkLiftStart,t);
+ const shineIn=ss(18.19,18.423,t)*ss(.619,.007,age);
+ const trail=ss(18.31,18.71,t)*ss(.293,-.062,age);
+ const pearl=0xfffbd2,gold=0xffad3e,ice=0x85fdfb;
+ const s=new THREE.Vector3().setFromMatrixColumn(lens.matrixWorld,1);
+ const u=new THREE.Vector3().setFromMatrixColumn(lens.matrixWorld,0);
+ const path=(v,j)=>{
+    const a=v*7.314-t*8+j*.713,r=Math.sin(v*Math.PI);
+    return start.clone().lerp(end,v)
+       .addScaledVector(s,r*(-1.341*height-.88+j*.237*Math.cos(a)))
+       .addScaledVector(u,r*(.927*side*height+j*.241*Math.sin(a)));
+ };
+ if(trail>.002){
+    for(let j=-1;j<=1;j++){
+       let last=start;
+       for(let i=1;i<=34;i++){
+          const v=i/34*launch,f=i/34,k=ss(0,.213,f);
+          const point=path(v,j);
+          const w=(j?.012:.026)*(.73+.574*f);
+          lines.line(last.x,last.y,last.z,point.x,point.y,point.z,w,w,
+             j<0?ice:j?gold:pearl,k*trail*(j?.69:.989));
+          last=point;
+       }
+    }
+ }
+ const bead=path(launch,0);
+ if(shineIn>.001){
+    const {x,y,z}=bead;
+    shine.dot(x,y,z,2.361,launch>.74?ice:gold,.928*shineIn);
+    lines.star(x,y,z,.064,.471,pearl,shineIn,1.77*t,3);
+    for(let i=1;i<=8;i++){
+       const p=path(Math.max(0,launch-i*.041),i%2?1:-1);
+       const k=shineIn*(1-i*.1)*launch;
+       lines.star(p.x,p.y,p.z,.032*k,.162*k,pearl,k,2.36*t-i);
+       shine.dot(p.x,p.y,p.z,.76,ice,k*.875);
+    }
+ }
+ const answer=q.flow*ss(-.12,.33,age)*ss(20.93,20.163,t);
+ if(answer>.001)for(let j=0;j<2;j++){
+    const {x,y,z}=a.ribbons[j].tip;
+    shine.dot(x,y,z,2.94,ice,.668*answer);
+    lines.star(x,y,z,.046,.291,0xd3ffff,answer,t*3.17,3);
+ }
+ lines.finish();shine.finish();
+}

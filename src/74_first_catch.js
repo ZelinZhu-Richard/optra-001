@@ -56,7 +56,7 @@ function sparkCup(r,q,s,stage){
  const seat=palm.localToWorld(crewV(.067*d,.128,-.197));
  const settle=ss(.183,.427,t);
  seat.y+=.176*(1-settle)+.004*Math.cos(t*17);
- if(pass)bird.position.copy(stage.hawk.body.localToWorld(crewV(0,.42,-1.982)));
+ if(pass)bird.position.copy(sparkBeak(stage.hawk));
  const handoff=pass?sparkPass(bird.position,seat,touch,camera):touch;
  bird.position.lerp(seat,handoff);
  const arc=Math.sin(touch*Math.PI);

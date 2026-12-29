@@ -249,7 +249,10 @@ function foldLetter(dt) {
  L.mesh.material.userData.u.uPageWeather.value.set(surface.soak,ss(0,12,P.air.hot),P.flare,ss(4,25,s.airspeed));
  drawBridle(reach?{hand:catchQ.side>0?TK.j.eR:TK.j.eL,reach}:null);
  sparkStars(L);
- if(mode==='firstLight'&&sparkStage?.root.visible)sparkWakes(sparkStage,sparkFlight.q,L,roundFilm.bird,camera);
+ if(mode==='firstLight'&&sparkStage?.root.visible){
+    sparkWakes(sparkStage,sparkFlight.q,L,roundFilm.bird,camera);
+    sparkOffering(sparkStage,sparkFlight.q,camera);
+ }
 }
 
 /* ---------- posing ---------- */

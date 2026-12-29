@@ -31,6 +31,7 @@ function finSound(f,q){
  const heard=f.heard||0,t=q.t;
  let now=0;
  if(t>=-1.918)now|=1;
+ if(t>=16.012)now|=64;
  if(t>=21.926)now|=2;
  if(t>=24.67)now|=4;
  if(t>=26.356)now|=8;
@@ -41,6 +42,7 @@ function finSound(f,q){
  f.heard=heard|now;
  hillVoices(()=>{
     if(strike&1)finHorn(.749,.72,1.41);
+    if(strike&64&&t<16.451)guardianVoice(0,.566);
     if(strike&2){
        noise(1.294,.23,'highpass',420,2970,.816);
        noise(1.87,.312,'bandpass',376,1261,.81,.137);

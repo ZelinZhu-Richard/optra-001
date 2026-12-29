@@ -8,15 +8,32 @@ const read=key=>fs.readFileSync(new URL('../src/'+key+'.js',import.meta.url),'ut
 const game=boot('2026-12-29');
 const kit=rigBoot({
  terrain:game,source:[
-    'const {sparkPlace,sparkPoint,sparkStrike,sparkMarks,sparkBasis}=terrain,scene=new THREE.Scene(),paper=()=>new THREE.MeshBasicMaterial();',
+    'const {sparkPlace,sparkPoint,sparkStrike,sparkMarks,sparkBasis,sparkLiftStart,sparkHeight,sparkParting,sparkLand,sparkSplice}=terrain,scene=new THREE.Scene(),paper=()=>new THREE.MeshBasicMaterial();',
     read('12_solids').split('const SX =')[0],read('66_courier').split('/* A narrow silk')[0],
     read('73_first_packet'),read('73_first_dive'),read('74_first_light'),
-    read('74_storm_ink'),read('74_first_crescent'),read('74_first_catch'),
-    `const roundFilm={bird:new THREE.Group(),wings:[new THREE.Group(),new THREE.Group()],halo:{material:{}}};
+    read('74_storm_ink'),read('74_first_crescent'),read('74_first_catch'),read('74_first_vesper'),
+    read('73_guardians').split('/* Carmine')[0],read('61_seals'),read('72_court').split('function paintDie')[0],
+    read('61_horizon').match(/function model\([\s\S]*?\n\}/)[0],
+    read('61_horizon').match(/function gleam\([\s\S]*?function contact\([\s\S]*?\n\}/)[0],
+    read('74_wick_comet'),read('74_first_bonds'),
+    `const court={root:scene},beamTex=null,spotTex=null;
+     const roundFilm={bird:new THREE.Group(),wings:[new THREE.Group(),new THREE.Group()],halo:{material:{}}};
      const camera=new THREE.PerspectiveCamera(58,1,.08,1000);
-     const P={},hawk={root:new THREE.Group(),body:new THREE.Group()};
-     hawk.root.add(hawk.body);hawk.body.position.y=-.5;
-     const a={hawk,thread:{root:{}},flare:new THREE.Sprite(),ribbons:Array.from({length:6},()=>({ribbon:{}}))};
+     const P={},hawk=makeHawk();
+     const a={root:scene,hawk,thread:{root:{}},flare:new THREE.Sprite(),
+        ribbons:Array.from({length:6},()=>({tip:crewV(),ribbon:{}}))};
+     function escort(q,aspect){
+        camera.aspect=aspect;
+        const p=sparkPlace(q);
+        sparkCamera(q,p);sparkVesper(q,a,p);
+        for(const d of [-1,1]){
+           const tip=sparkPoint(p,d*1.65,2.2+.21*q.h,-1);
+           a.ribbons[+(d>0)].tip.copy(tip);
+        }
+        if(a.gift)a.gift.root.visible=false;
+        sparkOffering(a,q,camera);
+        return a;
+     }
      const closeEnvelope=()=>({fire:{}});
      const E3=new THREE.Euler(),Q4=new THREE.Quaternion();
      function spray(q){
@@ -38,7 +55,7 @@ const kit=rigBoot({
         P.yaw=p.yaw-q.vx*.023;
         sparkCamera(q,p);crescentHide();
         if(close){
-           sparkShield(q,hawk,p,1-ss(.53,1.24,aspect));
+           sparkVesper(q,a,p);
            Object.assign(w,{tx:0,ty:0,hx:.35,hy:0,bx:-.66-angle*.5-.136*q.flow,bz:0,
               aRx:3.094,aLx:3.094,aRz:.451,aLz:-.451,eL:.26,eR:.26,lRx:0,lLx:0,kL:0,kR:0});
            sparkCupPose(w,q);
@@ -60,7 +77,7 @@ const kit=rigBoot({
      }
      const flash=()=>crescentInk?.root.visible?crescentInk:null;`
  ].join('\n'),
- exports:['pose','plungeStow','plungeSilk','roundFilm','camera','flash','hawk','sparkCupAge','sparkSleeve','spray','J','sparkPass']
+ exports:['pose','plungeStow','plungeSilk','roundFilm','camera','flash','hawk','sparkCupAge','sparkSleeve','spray','J','sparkPass','escort','sparkBeak']
 });
 const {THREE,crewV:V,pose,camera}=kit;
 const at=node=>node.getWorldPosition(V());
@@ -162,7 +179,7 @@ test('Vesper starts with the swallow on an assist, then the real glove brings it
           assert.ok(Math.abs(pos.x)<.934&&Math.abs(pos.y)<.894,reason);
           assert.ok(Math.abs(face.x)<.858&&Math.abs(face.y)<.79,reason);
           if(save<0&&q.saveAge<=.572){
-             const start=hawk.body.localToWorld(V(0,.42,-1.982));
+             const start=hawk.head.localToWorld(V(0,-.269,-1.267));
              assert.ok(start.distanceTo(bird.position)<1e-7);
           }
           if(reach){
@@ -205,4 +222,58 @@ test('the burst crossing the rescue lens never throws a large diamond over the f
     }
  }
  assert.ok(n>500);
+});
+
+test('Vesper looks back on cue and the fifth star’s light lands on the correct corner',()=>{
+ const frames=[];
+ let links=0,answers=0;
+ for(const side of [-1,1])for(const beat of [true,false]){
+    const q=game.sparkNew();
+    let first=true;
+    while(q.t<21.7){
+       const tap=beat&&first&&q.t>=game.sparkLiftStart;
+       if(tap)first=false;
+       game.sparkStep(q,{tap,steer:q.t<8.6?side:side*Math.sin(q.t*3.177),dive:Math.sin(4*q.t)});
+       if(q.t<15.99)continue;
+       const before=structuredClone(q);
+       for(const aspect of [.363,.44,.6,.838,1.073,1.417,1.81,2.531]){
+          const a=kit.escort(q,aspect),{hawk,gift}=a;
+          const pos=kit.sparkBeak(hawk).project(camera);
+          const note=[q.t,side,aspect,pos.x,pos.y].join(' / ');
+          assert.ok(Math.abs(pos.x)<.99&&Math.abs(pos.y)<.841,note);
+          if(q.t>=16.775&&q.t<=18.31){
+             const look=V(0,0,-1).transformDirection(hawk.head.matrixWorld);
+             const eye=camera.position.clone().sub(at(hawk.head)).normalize();
+             assert.ok(look.dot(eye)>.475,note+' / '+look.dot(eye));
+             assert.ok(pos.x*side>.235,note);
+          }
+          const on=q.t>18.19&&q.t<20.93;
+          assert.equal(!!gift?.root.visible,on);
+          if(!on)continue;
+          assert.ok(gift.lines.used()<296);
+          const geo=gift.root.children[1].geometry;
+          if(q.t>game.sparkLiftStart&&q.t<game.sparkLiftStart+.11){
+             const jewel=V().fromBufferAttribute(geo.attributes.anchor,0);
+             assert.ok(jewel.distanceTo(a.ribbons[+(side>0)].tip)<.0001);
+             links++;
+          }
+          if(q.t>20.287&&q.t<20.41){
+             assert.equal(geo.instanceCount,beat?2:0);
+             for(let i=0;beat&&i<2;i++){
+                const glow=V().fromBufferAttribute(geo.attributes.anchor,i);
+                assert.ok(glow.distanceTo(a.ribbons[i].tip)<.0001);answers++;
+             }
+          }
+          if(q.tick%32===0)frames.push([before,aspect,pos,geo.instanceCount,gift.lines.used()]);
+       }
+       assert.deepEqual(q,before);
+    }
+ }
+ assert.ok(links>100&&answers>100);
+ for(const [q,aspect,pos,n,m] of frames.reverse()){
+    const {hawk,gift}=kit.escort(q,aspect);
+    assert.ok(kit.sparkBeak(hawk).project(camera).distanceTo(pos)<1e-7);
+    assert.equal(gift.root.children[1].geometry.instanceCount,n);
+    assert.equal(gift.lines.used(),m);
+ }
 });
