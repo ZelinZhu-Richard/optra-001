@@ -45,7 +45,9 @@ function starRivets(v,p,t){
  }
 }
 function starCourier(v,post,t,free,carry,done){
- const b=v.crab,station=starWalkPath(free,carry,done,t);
+ // A courier can take the letter on a glide before meeting Carmine.
+ // His seal still holds him at the court until it has actually broken.
+ const b=v.crab,station=starWalkPath(free,free&&carry,free&&done,t);
  const old=v.step;
  const reset=!old||old.book!==journal||clock-old.clock>.879||clock<old.clock;
  const live=free&&starAtArch();

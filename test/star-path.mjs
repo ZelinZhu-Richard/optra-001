@@ -215,3 +215,20 @@ test('the village frame leaves look controls, yaw, the game body and Calm mode a
     assert.ok(angle<.0004);
  }
 });
+
+test('snatching the Star before the duel never pulls a bound Carmine away from his seal',()=>{
+ const post=world.guardiansHome[1];
+ for(const calm of [false,true]){
+    const k=makeKit(calm);
+    Object.assign(k.P,{x:128.2,z:86.9,y:18.6,state:'glide'});
+    k.STAT.found=['parcel'];
+    for(let i=0;i<249;i++){
+       const v=k.run(i/30,i>120),p=v.crab.root.position;
+       assert.ok(Math.hypot(p.x-post.x,p.z-post.z)<3);
+       assert.ok(Math.hypot(p.x-k.P.x,p.z-k.P.z)>20);
+    }
+    k.journal.duels.seal={wins:1};
+    const p=k.run(13,true).crab.root.position;
+    assert.ok(Math.hypot(p.x-post.x,p.z-post.z)>20);
+ }
+});
