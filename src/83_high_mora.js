@@ -42,6 +42,7 @@ function moraCue(g,r,keys){
  }
  if(b==='open'){
     if(g.struck)return [null,'Knot cut'];
+    if(g.age<62&&g.last===8)return [null,'Returned!   ·   Knot exposed'];
     if(distanceTo(solarOrigin(),moraCore(g))<=4.9)return [hand,touchUI?'The knot is open':'Cut the knot now'];
     return [move,'Get close for a cut'];
  }
@@ -55,6 +56,7 @@ function moraCue(g,r,keys){
     meter.style.setProperty('--to',(last+20)*100/176+'%');
     meter.style.setProperty('--hand',sat((156-a.until)/176)*100+'%');
     if(a.high&&g.cut&&g.cut<=41&&a.until<=41-g.cut)return [null,'Guard up'];
+    if(a.high&&g.cut&&a.until>41-g.cut&&a.until<=47-g.cut)return [null,'Early   ·   Parry on white'];
     if(!a.high&&P.y-highPost.y>.48&&a.until<42)return [null,'Over the wave'];
     if(a.high)return [hand,a.ready?(touchUI?'Now!':'Parry now'):(touchUI?'High wave  ·  On white':'High wave  ·  Parry on white')];
     return [jump,a.ready?(touchUI?'Now!':'Jump now'):(touchUI?'Low wave  ·  On white':'Low wave  ·  Jump on white')];

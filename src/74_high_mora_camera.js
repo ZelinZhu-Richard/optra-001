@@ -38,6 +38,14 @@ function moraFrame(g){
     const h=ss(0,114,a)*ss(514,423,a);
     eye[1]+=.314*h;aim[1]-=.682*h;
  }
+ if(!CALM){
+    // One lens punch at the guard, another when an exposed knot parts.
+    const age=(31-g.burst)/120;
+    const force=g.last===21?1.18:g.last===8?.94:0;
+    const recoil=(g.burst?force*edgeFlex(age):0)-.526*edgeFlex((49-g.flinch)/120);
+    fov-=4.148*recoil;eye[1]-=.352*recoil;
+    aim[1]+=.088*recoil;
+ }
  const x=moraPoint(...eye),y=moraPoint(...aim);
  camera.position.set(x.x,x.y,x.z);camera.lookAt(y.x,y.y,y.z);
  if(Math.abs(camera.fov-fov)>.001){camera.fov=fov;camera.updateProjectionMatrix();}

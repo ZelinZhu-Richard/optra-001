@@ -38,6 +38,12 @@ function minuteGrip(){
  const g=trip.high?.game;
  if(!g||g.kind!==3&&g.kind!==0||P.carry||P.state==='glide')return null;
  if(g.kind===0&&(!['battle','open'].includes(g.state)||trip.road&&(trip.road.held||trip.road.kick>0)))return null;
+ // On a parry that exposes the knot the active swing is already over.
+ // Follow through with the same hand during the first frames of the fall.
+ if(g.kind===0&&g.state==='open'&&g.last===8&&!g.cut&&g.age<34){
+    const v=ss(34,1,g.age);
+    return {u:.51+.49*(1-v),weight:v,angle:-1.073-.65*v,high:true};
+ }
  const u=g.cut/57;
  const weight=ss(0,.178,u)*ss(1,.563,u);
  const angle=1.525-3.283*ss(.021,.571,u);
@@ -129,6 +135,15 @@ function drawBelfry(a,g){
        const p=point(h,fire.dist,floor),b=point(h,2.126,floor);
        lines.line(...p,...b,.026,.077,bright,warm*.361,warm*.827);
     }
+ }
+ if(q.high&&!g.wait&&fire.until<69){
+    const k=ss(69,32,fire.until);
+    edgeGuard(a,P.x,P.y+1.13,P.z,.894,k*(fire.guard?1:.512),fire.ready&&!fire.guard);
+ }
+ if(g.wait&&g.returning){
+    const v=g.returning;
+    edgeBlow(a,v.x,v.y+.12,v.z,(g.tick-v.tick)/120,q.high?.824:.587,
+       !g.passed?edgeRose:g.perfect?edgeGold:edgePearl,q.high?.577:-.124,q.high&&g.passed);
  }
  if(g.wait&&g.passed){
     const u=ss(0,39,g.tick-g.returning.tick),v=g.returning;

@@ -8,6 +8,14 @@ function nacreFrame(r,g){
  let x=-1.547+.469*body.x,y=10.183+1.93*tall+.497*body.y,z=41.376+13.4*tall;
  let tx=.372+body.x*.31,ty=4.412+.301*body.y,tz=6.347;
  let roll=0,fov=51.9+16.312*tall;
+ // Aim between rider and clasp. Leave the lower strip for the timing cue.
+ if(!free){
+    ty-=4.517-1.43*tall;
+    if(!rise&&g.state==='back'){
+       const bend=edgeFlex(g.age/120);
+       roll-=.038*bend;fov-=bend*(g.bright?4.26:3.136);
+    }
+ }
  if(!CALM&&rise&&age<374){
     // Cut behind Mora before her raised wing passes the eye lens.
     if(age<182){
@@ -96,12 +104,16 @@ function nacreIron(d,g,part,active){
  const dir=part===0?-1:1,high=part===1;
  const slip=ss(.193,.971,fall),down=fall*fall;
  const point=[x+dir*8.38*slip,y+3*fall-19*down,z+2.944*fall];
+ const age=(47-g.flash)/120;
+ const spring=active&&g.good&&g.flash?edgeFlex(age):0;
+ point[2]-=spring*1.231;
  mesh.position.set(...point);
- mesh.rotation.set(.074*Math.sin(t)+fall*3.4,dir*(.147+fall*1.617),part+(CALM?0:t*.294)+fall*2.956);
+ mesh.rotation.set(.074*Math.sin(t)+fall*3.4+spring*.82,dir*(.147+fall*1.617),part+(CALM?0:t*.294)+fall*2.956);
  mesh.scale.setScalar(1-slip*.999);
  mesh.material.userData.u.uFx.value.z=active?(open?.218:.076):0;
  const end=[dir*(high?19:27),high?47:-23,-10];
  nacreChain(lines,point,end,32,high?.951:4.312,1.276,false,1-slip);
+ if(g.flash&&g.good)edgeBlow(d,x,y,z+.547,age,cut?2.52:1.521,edgeGold,dir*.737,cut);
  if(cut){
     const k=ss(151,28,g.age);
     const n=CALM?7:39;
@@ -159,7 +171,11 @@ function nacreRedLine(d,g){
     hook.material.userData.u.uFx.value.z=back?.411:.086;
     shine.dot(x,y,z,5.714,col,alpha);
     if(u>.037)nacreChain(lines,[q.x,q.y,q.z],[x,y,z],Math.ceil(17*u),u*.7,.713,back,alpha);
-    if(back)return;
+    if(back){
+       edgeBlow(d,0,.352,22.623,g.age/120,1.712,g.bright?edgeGold:edgePearl,.718);
+       return;
+    }
+    if(caught&&left>0)edgeGuard(d,0,.171,22.973,1.46,ss(58,41,g.guard),left<19);
     const radius=lerp(5.461,.832,v);
     const cue=caught?c.pearl:soon?c.milk:c.red;
     for(let i=0;i<4;i++){

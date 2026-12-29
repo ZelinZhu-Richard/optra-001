@@ -120,6 +120,7 @@ $('highFace').onclick=()=>{
 };
 onHigh=(kind,w,g)=>{
  if(mode!=='play')return;
+ edgeSound(kind,g);
  if(w===nacreSite)return nacreSound(kind,g);
  if(kind==='offer'||kind==='watch'||kind==='circle'||kind==='perch'||w===supper||w?.who||kind==='lift'||kind==='moor'||kind==='let-fly')nightSound(kind,w,g);
  if(kind==='let-fly'&&g?.leg===4&&moraMarked()&&!CALM)faceMarker(moraMarked());

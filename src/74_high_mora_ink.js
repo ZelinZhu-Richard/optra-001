@@ -56,11 +56,6 @@ function moraTrail(a,g,q){
     lines.star(x,highPost.y+height,z,.043+veil*.064,.156+veil*.28,i%3?ember:c.light,
        (.55+.428*veil)*moraFlourish(u),spin,2);
  }
- if(g.returning){
-    const p=g.returning,u=ss(0,47,g.tick-p.tick),s=moraFlourish(u);
-    const h=lerp(p.x,x,u),j=lerp(p.y,y,u)+2.82*s,l=lerp(p.z,z,u);
-    lines.star(h,j,l,.19,.722,c.frost,s,t,3);shine.dot(h,j,l,4.824,c.glass,s);
- }
  if(b==='open'){
     const warm=moraFlourish(g.age/514);
     const p={...q,y:lightPost.y+.021};
@@ -188,5 +183,66 @@ function moraKeyhole(a,g,q){
     const v=solarOrigin();
     lines.line(v.x,v.y,v.z,glass.x,glass.y,glass.z,.053,.029,col,.427,.76);
     lines.line(glass.x,glass.y,glass.z,q.x,q.y,q.z,.028,.061,col,.72,.52);
+ }
+}
+
+/* Keep the return visible across the instant when poise breaks. The
+   boss can leave battle on the same tick as the hit, clearing returning.
+   The unique eight-thread cut survives on the ordinary burst clock. */
+function moraRiposte(a,g,q){
+ const t=(31-g.burst)/120,player=solarOrigin();
+ const v=g.state==='battle'&&moraWarning(g);
+ if(v?.high&&!v.passed&&v.until<72){
+    const braced=g.cut&&g.cut+Math.max(0,Math.ceil(v.until))<=41;
+    edgeGuard(a,player.x,player.y,player.z,.931,ss(72,31,v.until)*(braced?1:.49),v.ready&&!braced);
+ }
+ if(g.state==='battle'&&moraVerse[moraFigure(g)]&&!g.inv&&P.state==='air'){
+    const row=moraVerse[moraFigure(g)];
+    for(let j=0;j<row.length;j++){
+       const wave=moraWave(g,j);
+       if(wave.high||!wave.passed||wave.until< -39)continue;
+       const u=ss(38,0,-wave.until);
+       for(const dir of [-1,1]){
+          const start=moraLocal(P);
+          const p=moraPoint(start.x+.17*dir,start.y+.124,start.v);
+          const t=moraPoint(start.x+dir*(2.32-1.2*u),start.y+.193+.623*u,start.v+.313);
+          a.lines.line(p.x,p.y,p.z,t.x,t.y,t.z,.092*u,0,0xffda63,u);
+          a.shine.dot(p.x,p.y,p.z,2.19,0xffcd52,u*.741);
+       }
+    }
+ }
+ if(g.flinch>0){
+    edgeBlow(a,player.x,player.y,player.z,(49-g.flinch)/120,.73,edgeRose,-.441,false);
+ }
+ const riposte=g.last===8,cleave=g.last===21;
+ if(!g.last||(!g.burst&&!(riposte&&g.state==='open'&&g.age<63)))return;
+ const age=g.burst?t:g.age/120;
+ if(riposte){
+    const from=g.returning||player;
+    edgeBlow(a,from.x,from.y,from.z,age,1.024,edgePearl,.536);
+    const time=age*5.63;
+    const at=u=>{
+       const f=ss(0,1,u);
+       return {x:lerp(from.x,q.x,f),y:lerp(from.y,q.y,f)+1.393*moraFlourish(f),
+          z:lerp(from.z,q.z,f)};
+    };
+    for(const d of [-1,1]){
+       let prev;
+       for(let i=0;i<=13;i++){
+          const u=i/13,k=time-.571*u;
+          if(k<0||k>1)continue;
+          const b=at(k),r=.453*moraFlourish(k)*d;
+          const dx=r*Math.cos(k*7.71),dy=r*Math.sin(k*7.71);
+          const p=[b.x+dx*moraC,b.y+dy,b.z+dx*moraS];
+          if(prev)a.lines.line(...prev,...p,.134*(1-u),.082*(1-u),d>0?0x97ffff:0xffe56a,1);
+          prev=p;
+       }
+    }
+    const m=at(time);
+    a.shine.dot(m.x,m.y,m.z,6.32,0x85ffff,moraFlourish(time));
+    edgeBlow(a,q.x,q.y,q.z,age-.142,1.763,edgePearl,-.537);
+ }else{
+    const s=cleave?1.366:g.last>=5?1.092:.656;
+    edgeBlow(a,q.x-.38*moraS,q.y,q.z+.38*moraC,age,s,edgeGold,cleave?-.92:.4,cleave);
  }
 }
