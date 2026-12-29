@@ -1,5 +1,23 @@
 # Inside Deckle
 
+## Catch the Light
+
+The opening runs above the playable island. Its [120 Hz flight](src/52_first_light.js) samples a curved flight path with a local steering axis. The two branches share end tangents. A [moving lens](src/74_first_light.js) can lead a turn without steering the player. During the catch, [Blackfin](src/73_blackfin.js) bends a skinned paper body through the water. The [wake](src/74_blackfin.js) samples the intersections of the ribs with the sea. The last shot matches the ordinary beach camera and restores it on exit. **F** at the landing sends one use to the existing simulation. The first match, the updraft and the launch are the same ones available on a walk from shore.
+
+The opening hands the adventure a route, a catch result and two star counts. [Quire’s lamp](src/74_watch.js) brings the same companions and stars back. A [second encounter](src/53_blackwater.js) uses separate timing windows for banking, turning quills and diving. The rig follows the same joints on Blackfin for the visible knots and the closing dive. Pausing releases held inputs. Neither flight advances island weather or its recording clock.
+
+### Reading the blow
+
+[Contact forecasts](src/45_foresight.js) use the shapes of the real attacks. When a roll earns a counter, the game plays a short branch of the fight on a copy to check reach and remaining bonus time before naming a move. A weak reference to the successful hit supplies the visual accent. No flags need to be added to the original event stream.
+
+[The camera](src/74_duel_camera.js) leads a committed pass and solves for room around both fighters in the tilted view. At close range a [second impression](src/74_duel_tracing.js) draws all twelve posed garments into one small texture. A depth comparison prints the hidden parts of the silhouette through a passing wing. The copy uses the original perspective projection, including film offsets, and leaves the depth buffer intact.
+
+### A Light to Take Home
+
+[The clerk](src/53_wick.js) reads the original activity records. Each qualifying memory has a stable name. Its stamp, location and escort are derived at the desk. Only the selected names and delivery record need to travel with the adventure. Existing progress can count without replaying a quest. All 4,896 orders of three different stamps use the same [flight rules](src/53_wick_glide.js).
+
+At the house, [both sets of arms](src/73_wick_passing.js) solve for a single moving handle. The handoff [commits the delivery](src/86_wick_door.js). A second lantern fits on Tuck’s bag. It uses the same three engraved marks, in order, as the lamp the clerk is holding.
+
 ## The printed cover
 
 A still from the engine holds the place of the live scene during startup. The field guide works as soon as the title has read the save. [The title](src/88_first_mail.js) keeps one pending destination. A different button replaces that choice. Cancelling it leaves the clock and the save untouched.

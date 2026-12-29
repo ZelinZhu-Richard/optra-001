@@ -10,6 +10,9 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 | I want to… | Start here |
 | --- | --- |
+| Catch a falling spark | [Catch the Light](#catch-the-light) · Bank through a flock, beat the wings and save the last light |
+| Ride Vesper | [Below the Ink](#below-the-ink) · Turn Blackfin’s attacks and dive for the knots |
+| Take the clerk a lantern | [A Light to Take Home](#a-light-to-take-home) · Pick three memories and a flight home |
 | Find the original flying game | [Beat the wings](#beat-the-wings) · Solo Tuck, the heron and Upstroke |
 | Ride a giant moth and parry a flying hook | [The Sun Road](#the-sun-road) · Five sky islands and an eighteen-scene film you can play |
 | Fly over an eclipse | [The Borrowed Second](#the-borrowed-second) · Study the last hit or practise all six attacks |
@@ -39,13 +42,33 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 The engineering notes cover [fighting on moving paper](TECHNICAL.md#one-more-circle), [the folding harbour](TECHNICAL.md#the-folding-harbour), [flying in formation with giant paper rays](TECHNICAL.md#starling-sound), [air battles around a moving clockwork owl](TECHNICAL.md#the-skylark), [a ribbon that cuts in three dimensions](TECHNICAL.md#the-red-thread), [folding a scene into a book](TECHNICAL.md#the-living-atlas), [moving combat](TECHNICAL.md#the-walking-archive), [walking on a train in flight](TECHNICAL.md#walking-on-a-flying-train), [flight geometry](TECHNICAL.md#flying-on-both-sides-of-one-sheet), [sonar](TECHNICAL.md#a-ping-in-the-underprint) and [how a movie becomes a playable level](TECHNICAL.md#the-movie-carries-the-controls).
 
+## Catch the Light
+
+The night clerk gave you her last light. It's falling faster than you are.
+
+On a new **Start adventure**, press **Space** to unfold your letter. Turn with **A** and **D** or the arrow keys. Bank left to fly among the giant rays of the Blue Choir or right to follow the red sails of the Sun Fleet. **E** beats your wings. Thread the six stars, then beat on silver to catch the spark before Blackfin does. The stars you bring to the beach will find their way back into the sky.
+
+On a controller, use **A** to unfold, the left stick to turn and **Y** to beat. On a phone, drag on the left and tap the wing on the right. **P** pauses the flight. **Esc** lands immediately. With reduced motion on, the adventure starts on the island. For a practice run, choose **More → Film studio → Catch the Light** or open `#firstlight`. The studio also has the original prologue, **The Dispatch**. Both studio flights leave your adventure alone.
+
+### Below the Ink
+
+Follow the red ribbon to Vesper or open **M → Duels**. When the hawk dives, dodge through the stripe. A perfect fold opens a counter. Follow the prompt for a strike that can reach in time. Free Vesper to learn **Tailwind** and ride together against Blackfin.
+
+In **Duels → Blackfin**, steer through the gaps and press **E** on silver to turn a quill or clear a wave. When the gauge fills, press **Space** to dive. Time the cut at the knot. There are three to free. On **Story**, Vesper can steer and you can hold **E** to guard. Look out to sea from Flyleaf after the rescue.
+
+### A Light to Take Home
+
+Open **M → Clerk’s letter**. A letter brought to a doorstep, a seat on a train or a flight with Pale Finch can each leave a postmark. **Memories** shows where to find the others. A journey you started on an older version can already have enough.
+
+Light the summit lamp and choose any three of eighteen memories. Open **Home flight**, turn the lantern and arrange the three stamps. Their order decides who flies beside you. Take the light to the sorting house and put it in the clerk’s hands. You can choose a different company for the next flight or take a little copy of the lantern on your travels.
+
 ## Play
 
 **3.0.1 save fix.** It’s safe to close The Drowned Press when you enter it directly from the title. If you closed version 3.0 there and your island looks reset, check the recovery point in Saved journeys before beginning a new adventure.
 
 Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The downloaded file runs offline. While the scene loads, choose a destination or read **How to play**. Cancel a pending selection with **Esc** or the cross beside the progress bar. To play from a link, serve the repository root on a static web host. The GitHub file viewer displays the source.
 
-1. Choose **Start adventure**. Moving or pressing **F** takes you straight through the opening.
+1. Choose **Start adventure**. Press **Space** to unfold, **A** or **D** to steer and **E** to beat. **Esc** takes you straight to the beach.
 2. At the red flags, press **F** to light the grate. Press **Space** to jump, then **Space** again to open the letter. Let the hot air lift you, then steer.
 3. Press **G** to look toward your marker. If you prefer to hike, open **M → Map → Follow the trail** and look for a gold swallow.
 4. At the summit, save a postcard or watch your flight. Choose **Keep exploring** to sail, deliver the mail or return to a challenge.

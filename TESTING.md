@@ -16,6 +16,7 @@ The last command exits successfully if the rebuilt game and the published file a
 
 | Command | Coverage |
 | --- | --- |
+| `npm run test:light` | Checks both opening routes, the launch, three guardians, Blackfin, the summit, all 4,896 lantern orders and the clerk’s handoff. |
 | `node --test test/crew-afterimage.mjs` | Tests the live fork on either side of a block, practice isolation, playable prints on all difficulties, malformed data, echo rig disposal, all three challenges and controller shortcuts. |
 | `npm run test:study` | Compare movement tick by tick across 365 daily skies. Check the blue and gold timings, the wing, all six examples and the untouched journey. |
 | `npm run test:noon` | Check the six attacks, challenge media, save recovery and Sunstep, then walk from spawn to victory and back through an archive on 365 dates. |
@@ -73,6 +74,14 @@ The last command exits successfully if the rebuilt game and the published file a
 | `node test/year.mjs 2026-12-25 7 guide,walk` | Runs just the first week on two routes. |
 
 The Node tests run the game’s fixed-step simulation. They supply steering and action inputs. Some focused tests place the player or hazards at a specific point. The six full expeditions start at the beach. No GPU, browser, audio device or real controller is involved in those runs.
+
+## Catch the Light
+
+1. On a fresh adventure, try each turn after unfolding. Fly once without hitting the final beat and once with a clean catch. Pause on the approach, switch away and come back. Land, light the grate and jump twice. Check that the letter rises and a single match is spent.
+2. Return through **Continue**, reduced motion, **More → Film studio** and `#firstlight`. The recording and save belong to the adventure. A studio flight should leave them alone. Check the old opening under **The Dispatch**.
+3. In **Duels**, let each guardian's rush cross Tuck. Check the brief print through the nearest wing, roll, counter, defeat replay, retry, victory and return. Once Vesper is free, fly against Blackfin. Lose, retry, cut the last knot and return to the same place. Check for a visitor at sea.
+4. Return one letter and check the postmark. Light the lamp. From **Home flight** select three memories, take off, pause and leave before giving the lantern. Check the record again. Deliver it, read the reply, reload, and check the stamp order on the bag. Repeat with another order, then put the lantern away.
+5. Repeat on a narrow phone viewport and with a controller. Check focus after leaving a sheet, turning sound back on, changing motion preferences and disconnecting the controller.
 
 ## First paint
 
