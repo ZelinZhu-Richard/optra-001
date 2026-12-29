@@ -83,7 +83,7 @@ function sparkCloudSheet(root,banks,watch=false){
  mat.forceSinglePass=true;
  const m=new THREE.Mesh(g,mat);root.add(m);m.frustumCulled=false;m.renderOrder=-3;
  return (q,c)=>{
-    const t=q.t,blue=+(q.side<0)*(watch?1:ss(8.41,12.4,t)),veil=watch?ss(2.61,5.253,t):ss(18.77,12.712,t);
+    const t=q.t,blue=+(q.side<0)*(watch?1:ss(8.41,12.4,t)),veil=q.overCourt?1:watch?ss(2.61,5.253,t):ss(18.77,12.712,t);
     m.visible=veil>0;
     if(!m.visible)return;
     color.value.setHex(watch?0x4d2447:0xad7e84).lerp(tmpB.setHex(watch?0x192146:0x6c76a6),blue);

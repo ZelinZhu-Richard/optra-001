@@ -63,6 +63,26 @@ function fillDifficulty(){
  for(const b of $('fightLevel').querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.level===level));
  setText('levelTip',DUEL_TIPS[level]+(best?' Best '+fmtRace(best)+'.':''));
 }
+// The same six positions are used by the words on the flight and
+// the moons on the court. A rematch can finish an old letter.
+function dragonAddress(d,page,summit){
+ if(d.index!==2||!page)return;
+ const n=northCount(page.lit);
+ if(n===6)return {
+    intro:'“'+northWords.join(' ')+'” A tiny claw print under the seal. To the keeper of Mount Quire.',
+    call:'“'+northWords.join(' ')+'”',
+    reply:summit?'A second feather lands in your hat. “I saw your lamp all the way from here.”':
+       'He tucks a second feather in your hat. “Will I see the lamp from here?”'
+ };
+ return {
+    intro:!n?'Six words blew out to sea. Each one you bring back will light a moon over the Back Pages.':
+       n===1?'One moon shines for the word you saved. Five more words are still on the wind.':
+       n===5?'Five words, five moons. One more word is still on the wind.':
+       ['','','Two','Three','Four'][n]+' of the six moons shine for the words you saved. The rest of the letter is still on the wind.',
+    call:'The Dragon’s Letter  ·  '+n+' / 6',
+    reply:'A second feather settles in your hat. Fly from the lantern maker’s to find the missing words.'
+ };
+}
 function duelPaper(next){
  if((duel.correction&&next==='duelResult')||(duel.study&&next==='duelPause')){foldStudyPaper(next);return;}
  const {d}=duel,{card,index,record,rules}=d;
@@ -72,13 +92,14 @@ function duelPaper(next){
  const first=duel.score?.first;
  const active=info||paused;
  const fall=d.index===0&&journal.wick?.fall;
+ const note=dragonAddress(d,journal.wick?.north,journal.summit);
  const rescue=fall&&!journal.duels.kite?
-    (fall.save<0?'Vesper caught your spark.':'Vesper shielded your letter.')+' The ink bound her wings. Cut her free.':card.intro;
- const thank=fall?'The feather in your hat turns sky blue. Vesper remembers you.':card.reply;
+    (fall.save<0?'Vesper caught your spark.':'Vesper shielded your letter.')+' The ink bound her wings. Cut her free.':note?.intro||card.intro;
+ const thank=fall?'The feather in your hat turns sky blue. Vesper remembers you.':note?.reply||card.reply;
  const plan=duel.review?.plan;
  const lesson=plan&&(plan.wait!=null?'Let go of Attack after your swing. Give yourself room to roll '+plan.fold.move.name+'.':
     'You can roll '+plan.fold.move.name+' through '+(INK_MOVES[record.lastMove]?.name||'this strike')+'. Try the timing before the next duel.');
- const lore=info?rescue:paused?'The island is waiting exactly where you left it.':won?(first?thank:'The guardian folds back into a letter. Your seal shines a little brighter.'):lesson||INK_MOVES[record.lastMove]?.advice||card.tip;
+ const lore=info?rescue:paused?'The island is waiting exactly where you left it.':won?(first||note?thank:'The guardian folds back into a letter. Your seal shines a little brighter.'):lesson||INK_MOVES[record.lastMove]?.advice||card.tip;
  const instructions=key(card.power,card.power.replace('Press R','Tap Gust').replace('Press J','Tap Cut'));
  const details=active?card.tip:won?instructions:record.punished&&SWORD_MOVES[record.punished]?
    'A committed move can’t be cancelled. Wait for the opening, then strike.':'Keep a patch for when the guardian is recovering. You can retry immediately.';
@@ -96,8 +117,10 @@ function duelPaper(next){
   ${won?`<span class="fightBest">${!record.damage?'Untouched  ·  ':''}${duel.score?.faster&&!first?'New best':'Best'} on ${rules.name}  ·  ${fmtRace(journal.duels[card.id].best[d.level])}</span>`:''}
   ${paused?`<div class="row duelPref"><button class="alt" id="fenceMute">${muted?'Sound off':'Sound on'}</button><button class="alt" id="fenceCalm">${CALM?'Calm camera':'Full motion'}</button><button class="alt" data-duel="retry">Retry</button></div>`:''}
   ${duel.thread&&!info&&!won?threadRetry(d):''}
-  ${!index&&journal.duels.kite&&(won||info)?'<button class="rideHawk" data-duel="blackfin">Fly with Vesper · Blackfin <svg><use href="#iArrow"/></svg></button>':''}
+  <div class="courtChoices">
+  ${!index&&journal.duels.kite&&(won||info)?'<button class="rideHawk" data-duel="blackfin" aria-label="Fly to Blackfin with Vesper"><span>Fly to Blackfin<span> with Vesper</span></span> <svg><use href="#iArrow"/></svg></button>':''}
   <button id="duelMain" class="go" data-duel="${info?'start':paused?'resume':won?'leave':'retry'}">${info?'Draw the quill':paused?'Resume duel':won?'Back to the island':'Try again'} <svg><use href="#iArrow"/></svg></button>
+  </div>
   <div class="row underDuel"><button data-duel="list">All duels</button>${won?'<button data-duel="retry">Rematch</button>':'<button data-duel="leave">Back to the island</button>'}</div>`;
  if(info)fillDifficulty();
  $('duelPanel').scrollTop=0;$('duelMain').focus({preventScroll:true});

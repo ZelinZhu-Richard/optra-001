@@ -242,6 +242,7 @@ function drawCourt(d,dt,u=0){
  if(reel&&duel.reel==='arrival'&&!CALM)courtReply(d,u);
  pointCourtCamera(d,dt,u);
  lightIsland(d.card.light,false);
+ courtSky(d,reel&&duel.reel==='arrival'?t-duel.span:t,freed,front);
  const dark=U.uDusk.value;
  keyLight.intensity=1.2+dark*.94;
  if(d.index===2){hemi.intensity*=1.28;sun.intensity*=1.18;}

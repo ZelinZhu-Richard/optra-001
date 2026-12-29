@@ -140,7 +140,7 @@ const court=(()=>{
     const aura=gleam(0xffb342,5.86,.38,anchor);aura.position.y=length;
     lanterns.push({anchor,m,length});
  }
- return {root,rim,floor,map,face,index:-1,lanterns};
+ return {root,rim,floor,map,face,index:-1,lanterns,inlay:courtInlay(floor.material)};
 })();
 function moveCourt(index){
  if(court.index!==index){
