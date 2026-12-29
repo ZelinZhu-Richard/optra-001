@@ -238,6 +238,7 @@ function drawCourt(d,dt,u=0){
  const read=mode==='duel'?duelDanger(d):null;
  courtImpacts(d,t,read,mode==='duel'||review,u);
  showFold(d,review?duel.review:null);
+ courtTracing(d,mode==='duel'||review);
  if(mode==='duel')cutHud(d,t,read);
  renderWorld();
 }
