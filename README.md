@@ -20,6 +20,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
 | Turn a dodge into a dive | [Star Dive](#star-dive) · Vault off a wing and cut on gold |
 | Call the friend you met at dawn | [Twin Cut](#twin-cut) · Follow a counter with a second strike |
+| Surf on a wax seal | [The Red Wake](#the-red-wake) · Catch a letter on silver and call your wing on gold |
 | Swing past the dragon | [A Light for Carmine](#a-light-for-carmine) · Catch three lights and read the warden’s claws |
 | Catch a broken seal | [Crosscut](#crosscut) · Call a friend through the two halves on gold |
 | Free a guardian | [The Three Seals](#the-three-seals) · Roll through the ink and crack a seal with the quill |
@@ -171,6 +172,16 @@ Your first turn at dawn brings a friend to the duels. Blue Choir brings Lune, th
 Roll through Vesper’s dive, then **hold J** to counter. Watch your shoulder while she recovers. When the ring turns gold, press **X** to send your friend across the quill. A gold strike does more damage, cracks more of the seal and scatters flying quills along the way. On a phone tap **Wing**. On a controller use **D-pad up** or click the right stick.
 
 Look for another opening after the third cut in a combo, a heavy hit, Gust or a finisher. Your own swing still has to finish. If the seal opens, get close and cut.
+
+### The Red Wake
+
+![Tuck catches a black envelope on the tip of the quill above the surf outside Flyleaf](the-red-wake.jpg)
+
+Deliver the **Star**, ride the little lantern and free Carmine before Vesper. Let the crab wave you off. Press **J** beside him to ride his red seal back to Flyleaf, or **E** for another duel. Once both wardens are free, mark Vesper on the map to ride again from Carmine’s post.
+
+Carve with **A** and **D**. Each pair of shears guards a little bird. Press **J** on silver to catch the black letter, then **X** on gold to send it back with Lune or Marble. On a controller use the left stick, **LB** and **RB**. On touch, tap **Ride**, then use the button that changes from **Deflect** to **Wing**. A missed letter flies past you. The birds you save circle Vesper’s post when you land.
+
+Press **Space** to leave early on your glider. Land on the seal to keep your rescues.
 
 ### A Light for Carmine
 

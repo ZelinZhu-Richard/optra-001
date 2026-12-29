@@ -8291,10 +8291,10 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 #starWrit,#starLead{left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;text-align:center;color:#fff5d4}
 #starWrit{top:max(19px,env(safe-area-inset-top));text-shadow:0 1px 4px #081126,0 2px 18px #171230}
 #starCount{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 8px;width:162px;height:27px;filter:drop-shadow(0 2px 3px #251738b0)}
-.wishBack #starCount i:last-child{display:none}
+:is(.wishBack,.redBack) #starCount i:last-child{display:none}
 @media(min-aspect-ratio:6/5) and (min-width:650px){
- .wishBack #starWrit{left:max(12vw,156px);max-width:280px}
- .wishBack #starVerse{font-size:clamp(19px,2.13vw,28px)}
+ :is(.wishBack,.redBack) #starWrit{left:max(12vw,156px);max-width:280px}
+ :is(.wishBack,.redBack) #starVerse{font-size:clamp(19px,2.13vw,28px)}
 }
 #starCount:before,#starCount:after{content:"";flex:1;border-bottom:1px solid #ffedae}
 #starCount i{display:block;width:17px;height:17px;transform:rotate(45deg);background:#202038d6;border:1.5px solid #fff2c7;box-shadow:0 0 0 1px #2b1a4269;position:relative}
@@ -8314,6 +8314,13 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 #starThread i b{background:#ffcf4a;width:43.69%;left:50%;height:7px}
 #starThread>b{left:var(--hawk);width:19px;height:19px;transform:translate(-50%,-50%) rotate(45deg);background:#ffffde;border:2px solid #462535;box-shadow:0 0 0 1px #fff6be}
 #starBail,#starWord{white-space:pre}
+.redBack #starThread{background:linear-gradient(90deg,#10172bdf 62.57%,#91edff 62.57%);box-shadow:0 0 0 1px #173754ac}
+.redBack #starThread.answering{background:linear-gradient(90deg,#10172bdf 58.96%,#ffbf21 58.96%)}
+.redBack #starThread i{display:none}
+.redBack #starThread>b{height:16px;width:16px}
+body.redBack #hud #pGrab[data-star-cue=silver],.redBack #starLead[data-cue=silver] #starWord{
+ color:#0b2643;background:#acffff;border-color:#efffff;box-shadow:0 0 0 3px #134664b0,0 0 23px #91e7ff
+}
 #starWord{display:inline-block;background:#12243cec;border:1px solid #f6d29d94;box-shadow:0 2px 14px #07132536;border-radius:4px;min-width:138px;padding:8px 15px}
 #starBail{display:block;letter-spacing:.036em;font-size:12px;margin-top:6px;text-shadow:0 1px 3px #172642,0 1px 7px #0a1c28fc}
 .touch #pads #pGrab.takeHawk{right:78px;bottom:96px;background:#a0311be8}
@@ -8331,7 +8338,7 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
 @media(orientation:portrait) and (max-width:710px){
  .starBack #helper #mapButton{left:max(11px,env(safe-area-inset-left));right:auto}
  .touch #starLead{bottom:calc(126px + env(safe-area-inset-bottom))}
- .touch.wishBack #starLead{bottom:calc(91px + env(safe-area-inset-bottom))}
+ .touch:is(.wishBack,.redBack) #starLead{bottom:calc(91px + env(safe-area-inset-bottom))}
 }
 @media(max-height:512px){
  #starWrit{top:max(6px,env(safe-area-inset-top))}
@@ -39538,7 +39545,7 @@ function northStep(){
 /* Gifts work in the persistent adventure only. Count feathers spent, not
    feathers available, so winning on a mountainside grants the gift at once. */
 const windSpan=1.58,quillSpan=.628,quillLaunch=.097,quillImpact=.288;
-const islandFlight=()=>!!(trip.sling||trip.wish||trip.stair||trip.north||trip.star);
+const islandFlight=()=>!!(trip.sling||trip.redStar||trip.wish||trip.stair||trip.north||trip.star);
 const canUseGifts=()=>isAdventure()&&trip.trial<0;
 const hasGift=id=>canUseGifts()&&!!journal.duels[id];
 const maxGusts=()=>hasGift('wyrm')?2:hasGift('kite')?1:0;
@@ -39553,7 +39560,7 @@ function resetGifts(){
  clearSilk();clearMirror();trip.beat=trip.roost=0;trip.beaten=false;
  trip.firefly=null;IN.fan=0;
  Object.assign(trip,{spent:0,tailwind:0,resting:0,cut:null,queueWind:0,queueCut:0});
- trip.classRun=trip.wish=trip.stair=trip.north=trip.star=trip.sling=null;
+ trip.classRun=trip.redStar=trip.wish=trip.stair=trip.north=trip.star=trip.sling=null;
  trip.sun=trip.swoop=trip.brush=trip.chord=trip.barrel=null;IN.roll=IN.gust=IN.slash=0;
 }
 function callTailwind(){
@@ -39954,6 +39961,191 @@ function quireLeave(q,retreat=false){
 const carbonSignal=atLand(4.81,182.14);
 function atCarbonSignal(){
  return canUseGifts()&&distanceTo(P,carbonSignal)<3.32&&!activeDelivery()&&!pickupTarget()&&!quireStopReason();
+}
+
+/* The Red Wake. Quillcut parts the line on the warden's stamp.
+   The stamp skips out beyond the eastern headland, back to Flyleaf.
+   All distances use the island's axes and all times are 120 Hz ticks. */
+const redRoute=[
+ [91,139.027,17.6,61.955,1.448,16,4.92],
+ [204,149,27,74,16,.5,21],
+ [359,168,14,105,6,-17,24],
+ [501,165,1.146,136,-14,-.81,22],
+ [671,137,.952,158,-19,0,13],
+ [862,111,.973,183,-23,0,11],
+ [1036,77,.887,189,-24,0,7],
+ [1226,49,.928,209,-19,.14,11],
+ [1375,25,1.07,211,-16,.49,-13],
+ [1532,16,9.71,193,-2.36,1.4,-21],
+ [1707,14.29,groundAt(14.29,175.645),175.645,-.393,-1,-2]
+];
+const redEnd=redRoute.at(-1)[0];
+const redBeats=[516,879,1247];
+const redLate=12,redGold=79,redLast=134,redRound=201;
+let onRedStar=()=>{};
+function redBoat(p,side){
+ return {launch:[0,p.x,p.y,p.z,0,0,0],tick:0,side,lane:0,drift:0,
+    marks:redBeats.map((at,i)=>({at,side:i===1?-side:side,cut:0,hit:0,wing:0,free:0})),
+    next:0,lit:0,gold:0,tape:''};
+}
+function redDeflect(left){
+ return left>104||left< -redLate?0:left<=49?2:1;
+}
+function redAnswer(age){
+ return age<37||age>redLast?0:age<redGold?1:2;
+}
+function redSpot(q,n=q.tick,lane=q.lane){
+ const b=starRoute(q,n,redRoute),k=ss(272,480,n)*ss(1502,1275,n);
+ if(n<136){
+    const yaw=Math.atan2(q.launch[1]-137,q.launch[3]-62);
+    const point=starRoute(q,136,redRoute);
+    b.yaw=yaw+angDiff(point.yaw,yaw)*ss(23,136,n);
+ }
+ const drift=lane*k;
+ b.x+=Math.cos(b.yaw)*drift;b.z-=Math.sin(b.yaw)*drift;
+ // The impulse belongs to the returning stroke. A fast wing sends
+ // us higher even if the preceding defence was early.
+ for(const m of q.marks){
+    if(!m.wing||n<m.wing||n>m.wing+119)continue;
+    const u=ss(0,119,n-m.wing);
+    b.y+=(redAnswer(m.wing-m.hit)===2?3.117:1.569)*Math.sin(u*Math.PI);
+ }
+ return b;
+}
+function redStrike(q,i,slash,cast){
+ const m=q.marks[i];
+ if(!m)return;
+ const n=q.tick,left=m.at-n;
+ if(left===151)return 'incoming';
+ if(left<=-redRound){
+    q.next++;return;
+ }
+ if(!m.cut){
+    if(slash&&redDeflect(left)){
+       m.cut=n;m.hit=Math.max(n+8,m.at+1);
+       return 'cut';
+    }
+    return left===-redLate-1?'miss':undefined;
+ }
+ const age=n-m.hit;
+ if(!age)return redDeflect(m.at-m.cut)===2?'silver':'check';
+ if(!m.wing){
+    if(cast&&redAnswer(age)){
+       m.wing=n;m.free=n+42;return 'send';
+    }
+    return age===redLast+1?'flyby':undefined;
+ }
+ if(n===m.free){
+    q.lit|=1<<i;
+    const gold=redDeflect(m.at-m.cut)===2&&redAnswer(m.wing-m.hit)===2;
+    if(gold)q.gold|=1<<i;
+    return gold?'double':'free';
+ }
+}
+function redMove(q,x,slash,cast){
+ q.tick++;
+ // Rail pressure tends to the stick, even while a riposte is in
+ // flight. The five metre stop protects the skiff from the bank.
+ q.drift+=((4.967*x-q.lane)*14.23-q.drift*7.022)*STEP;
+ const a=q.lane+q.drift*STEP;
+ q.lane=clamp(a,-5.111,5.111);
+ if(a!==q.lane)q.drift=0;
+ return redStrike(q,q.next,slash,cast);
+}
+function redStroke(q,u){
+ return redMove(q,(u%15-7)/7,!!(Math.floor(u/15)&1),u>=30);
+}
+function redKnown(book,s){
+ return wishKnown(book,s)&&book.wick.wish!==undefined&&!!book.duels.seal?.wins;
+}
+function redDock(p){
+ if(distanceTo(p,guardiansHome[1])>=3.24)return false;
+ const soles=p.y-groundAt(p.x,p.z);
+ return soles>=-.017&&soles<.173;
+}
+function redReady(){
+ if(!canUseGifts()||!redKnown(journal,STAT)||hasGift('kite')&&trip.focus!=='court0')return false;
+ return P.state==='ground'&&!P.carry&&!P.on&&!P.tired&&P.stam>0&&!P.burning&&!P.match&&
+    !P.fade&&P.stun<=0&&P.tumble<=0&&redDock(P)&&northFree()&&!trip.classRun&&
+    ['court0','court1','none','lamp'].includes(trip.focus)&&!activeDelivery()&&!pickupTarget()&&
+    !streetTalker()&&!nearWild()&&!quillTarget();
+}
+function redBoard(){
+ if(IN.jump||IN.drop||IN.cast||IN.use||IN.grab||IN.mora||!redReady())return false;
+ const q=redBoat(P,northSide());
+ lineHands();clearSilk();
+ trip.thermal=trip.tailwind=0;trip.swoop=trip.barrel=null;
+ trip.redStar=q;onRedStar('rise',q);
+ return true;
+}
+function redScore(q){
+ const old=journal.wick.red;
+ journal.wick.red={
+    lit:(old?.lit||0)|q.lit,gold:(old?.gold||0)|q.gold,
+    best:Math.max(old?.best||0,starCount(q.lit))
+ };
+}
+function redStep(q){
+ const leave=IN.jump||IN.drop;
+ // One sample holds fifteen steering positions and the two buttons.
+ const u=Math.round((clamp(IN.x,-1,1)+1)*7)+(IN.slash?15:0)+(IN.cast?30:0);
+ lineHands();IN.mora=0;
+ if(leave){
+    trip.redStar=null;
+    setState('glide');P.vy=Math.max(-9,P.vy);P.cool=.12;
+    onRedStar('glide',q);return;
+ }
+ q.tape+=starAlphabet[u];
+ const signal=redStroke(q,u);
+ starBody(q,P,redSpot(q));
+ if(signal)onRedStar(signal,q);
+ if(q.tick===redEnd){
+    redScore(q);
+    trip.redStar=null;
+    setState('ground');P.airT=P.cool=P.speed=P.vx=P.vy=P.vz=P.jumped=0;
+    P.safeT=0;
+    if(['lamp','none','court1'].includes(trip.focus))trip.focus='court0';
+ }
+}
+function redRecord(r){
+ if(!r||![r.lit,r.gold,r.best].every(Number.isInteger))return;
+ const {lit,gold,best}=r;
+ if(lit<0||lit>7||gold<0||gold>7||(gold&~lit)||best<0||best>starCount(lit)||!!lit!==!!best)return;
+ return {lit,gold,best};
+}
+/* Both button edges, including simultaneous ones, travel with the
+   steering tape. Never accept a supplied score for an airborne star. */
+function redRead(v,book,before){
+ if(!Array.isArray(v?.from)||v.from.length!==3||!v.from.every(Number.isFinite)||
+    typeof v.tape!=='string'||!v.tape.length||v.tape.length>=redEnd)return;
+ const [x,y,z]=v.from;
+ if(!redDock({x,y,z}))return;
+ const q=redBoat({x,y,z},northSide(book));
+ q.tape=v.tape;
+ for(let i=0;i<q.tape.length;i++){
+    const u=starAlphabet.indexOf(q.tape[i]);
+    if(u<0||u>=60)return;
+    if(before&&i===q.tape.length-1)Object.assign(before,redSpot(q));
+    redStroke(q,u);
+ }
+ return q;
+}
+function redCopy(v,p,book,s,before){
+ if(!v?.redStar||v.wish||v.sling||v.star||v.stair||v.north||v.silk||v.classRun||
+    !p.free||p.state!=='air'||p.stam<=0||!redKnown(book,s))return;
+ const q=redRead(v.redStar,book,before);
+ if(q&&distanceTo(p,redSpot(q))<1e-6)return q;
+}
+function redRestore(s){
+ if(!canUseGifts()||P.on||P.carry||!northFree())return;
+ const before={},q=redCopy(s.flight,s.P,journal,STAT,before);
+ if(!q)return;
+ const p=redSpot(q);
+ if(p.y<groundAt(p.x,p.z)-.03||nearSurface(p.x,p.y+1.07,p.z,.326))return;
+ clearSilk();trip.redStar=q;
+ starBody(q,before,p);
+ airAt(P.x,P.y+1.4,P.z,P.air);
+ STAT.breakLine=!!s.S.breakLine;STAT.trackT=s.S.trackT||0;
 }
 
 /* A reflection in still or moving water makes a second letter.
@@ -49740,6 +49932,14 @@ function playerAndPostStep(){
     if(q.tick===slingSpan)onSling('post',q);
     return;
   }
+  if(trip.redStar||IN.slash&&redBoard()){
+    const {x,y,z}=P,q=trip.redStar;
+    redStep(q);
+    airAt(P.x,P.y+1.4,P.z,P.air);
+    logStep(STEP,x,y,z,false,true);journeyStep(STEP);
+    if(q.tick===redEnd)onRedStar('land',q);
+    return;
+  }
   if(trip.wish||IN.grab&&wishBoard()){
     const {x,y,z}=P,q=trip.wish;
     wishStep();
@@ -50449,6 +50649,7 @@ function snapshot(){
      vx:a.vx,vy:a.vy,vz:a.vz,dive:a.dive,free:!a.carry&&!a.burning&&!a.fade&&!a.on},
    currents:currents.map(v=>v.heat||0),thermal:trip.thermal,
    flight:{classRun:a===P&&isAdventure()?readFirstClass(trip.classRun,P,journal.firstClass):null,
+      ...(a===P&&trip.redStar?{redStar:northLeaf(trip.redStar)}:{}),
       ...(a===P&&trip.wish?{wish:northLeaf(trip.wish)}:{}),
       ...(a===P&&trip.sling?{sling:{...trip.sling}}:{}),
       ...(a===P&&trip.stair?{stair:{...trip.stair,from:trip.stair.from.slice()}}:{}),
@@ -50657,6 +50858,7 @@ function loadRecord(s){
  if(s.flight?.north)northRestore(s);
  if(s.flight?.stair)stairRestore(s);
  if(s.flight?.wish)wishRestore(s);
+ if(s.flight?.redStar)redRestore(s);
  castLee(true);
  return true;
 }
@@ -52919,6 +53121,8 @@ function recordCopy(s){
     if(light)book.wick=light;
     const wish=s.book.wick.wish;
     if(book.wick?.fall&&S.delivered.includes('parcel')&&Number.isInteger(wish)&&wish>=0&&wish<=7)book.wick.wish=wish;
+    const red=redKnown(book,S)&&redRecord(s.book.wick.red);
+    if(red)book.wick.red=red;
     const north=northKnown(book,S)&&northRecord(s.book.wick.north);
     if(north)(book.wick??={}).north=north;
     const stair=stairKnown(book)&&stairRecord(s.book.wick.stair);
@@ -52935,6 +53139,7 @@ function recordCopy(s){
  const couriers=s.couriers?.edition===1&&typeof crewReadRecord==='function'?{couriers:crewReadRecord(s.couriers)}:{};
  return {v:s.v,day:s.day||DAY.key,clock:s.clock,S,P,book,...couriers,...noon,line:readLineTrip(s.line),walkers:readWalkers(s.walkers),heron:readHeronRecord(s.heron,a.done),
     flight:{classRun:speedOK?readFirstClass(s.flight?.classRun,P,book.firstClass):null,
+       ...(speedOK&&!noon.noon&&s.flight?.redStar&&redCopy(s.flight,P,book,S)?{redStar:{from:s.flight.redStar.from.slice(),tape:s.flight.redStar.tape}}:{}),
        ...(speedOK&&!noon.noon&&s.flight?.wish&&wishCopy(s.flight,P,book,S)?{wish:{from:s.flight.wish.from.slice(),tape:s.flight.wish.tape}}:{}),
        ...(speedOK&&!noon.noon&&s.flight?.sling?slingCopy(s.flight.sling,P,book):{}),
        ...(speedOK&&!noon.noon&&s.flight?.stair&&!s.flight.north&&!s.flight.star&&!s.flight.sling&&!s.flight.silk?
@@ -55871,6 +56076,10 @@ function placeTrees(lens=camera,clear=null){
     const b=noonPose(trip.noon);
     canopyFox.value.set(b.x,b.y,b.z,2.716);
  }
+ else if(trip.redStar&&['play','photo','pause'].includes(mode)){
+    const p=guardiansHome[0],k=ss(1583,1707,trip.redStar.tick);
+    canopyFox.value.set(lerp(P.x,p.x,k),lerp(P.y+.66,p.y+3.354,k),lerp(P.z,p.z,k),lerp(.941,1.064,k));
+ }
  else if(trip.wish&&(mode==='play'||mode==='photo'||mode==='pause')){
     const b=wishBob(trip.wish);
     canopyFox.value.set(b.x,b.y,b.z,lerp(1.521,.872,ss(1181,1264,trip.wish.tick)));
@@ -55881,9 +56090,13 @@ function placeTrees(lens=camera,clear=null){
  }
  else if(fox&&(mode==='play'||mode==='photo')&&(wildBusy(fox)||fox.phase==='free'||wildNear(P,fox)<20))
     canopyFox.value.set(fox.x,fox.y+1.76,fox.z,1);
+ else if(journal.wick?.red&&trip.focus==='court0'&&(mode==='play'||mode==='photo'||mode==='pause')&&horiz(P,guardiansHome[0])<12){
+    const p=guardiansHome[0];
+    canopyFox.value.set(p.x,p.y+3.354,p.z,1.064*ss(12,5,horiz(P,p)));
+ }
  else if(mode!=='play'&&mode!=='photo'||!starWardLens(canopyFox.value))canopyFox.value.w=0;
  canopyMotion.value=CALM?.16:1;
- canopyLens.value=clear||mode==='play'||mode==='company'&&!!islandCompany||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1+(trip.north||trip.star||trip.wish?1:letter.open):0;
+ canopyLens.value=clear||mode==='play'||mode==='company'&&!!islandCompany||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1+(trip.north||trip.star||trip.wish||trip.redStar?1:letter.open):0;
  lens.updateMatrixWorld();
  treeClip.setFromProjectionMatrix(treeMatrix.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse));
  const p=lens.position,range=(TOUCHY?42:60)*Q.far;
@@ -61860,6 +62073,7 @@ function soundscape(dt) {
   if(mode==='play'&&hillStride&&P.state==='ground')stepAcc=0;
   else if (P.state === 'ground' && P.speed > .8) { stepAcc += P.speed * dt; if (stepAcc > 1.55) { stepAcc = 0; const i = cellOf(P.x, P.z); sfx(cWet[i] > .4 ? 'stepwet' : cMat[i] === M_TURF || cMat[i] === M_STRAW || cMat[i] === M_SAND ? 'stepsoft' : 'step', undefined, 0, 0, .6 + P.speed * .06); if (P.speed > 7) puff(P.x, P.y + .06, P.z, 1, 'dust'); } } else if (P.state === 'climb') { stepAcc += Math.hypot(P.vx, P.vy, P.vz) * dt; if (stepAcc > .85) { stepAcc = 0; sfx('grip'); } } else if (P.state === 'swim') { stepAcc += P.speed * dt; if (stepAcc > 1.7) { stepAcc = 0; sfx('splash', undefined, 0, 0, .16); puff(P.x, P.y + 1, P.z, 2, 'drop'); } }
   if(trip.stair){stairScore(trip.stair);return;}
+  if(trip.redStar){redMusic(trip.redStar);return;}
   if(trip.wish){wishScore(trip.wish);return;}
   if(trip.north){northScore(trip.north);return;}
   if(trip.star){starScore(trip.star);return;}
@@ -65674,6 +65888,75 @@ function northScore(q){
     if(crossed(g.at-northEarly))hillVoices(()=>paperVoice(2,9,0,.329,.096,side));
  }
  if(m?.grade&&crossed(m.at+76))hillVoices(()=>paperVoice(5,10,0,.293,.067,-q.side*.418));
+ ear.was=n;
+}
+
+/* The quill answers in metal and the wing in paper. The timing
+   calls stay clear of the music and alternate across the deck. */
+let redEar=null;
+function redSound(event,q){
+ if(event==='land'||event==='glide'){
+    redEar=null;hillQuiet();
+ }
+ hillVoices(()=>{
+    const m=q.marks[q.next],pan=(m?.side||q.side)*.641;
+    const d=[6,8,10][q.next];
+    switch(event){
+    case 'rise':
+       noise(.158,.175,'lowpass',1472,213,.881);
+       noise(1.377,.185,'bandpass',326,3254,.81);
+       tone(74,337,.649,.112);
+       paperVoice(4,3,.053,1.763,.077,pan);break;
+    case 'incoming':
+       noise(.639,.103,'bandpass',1162,3701,1.12);
+       paperVoice(2,d-3,0,.487,.107,pan);break;
+    case 'cut':
+       noise(.196,.129,'highpass',4295,1218,.97);break;
+    case 'silver':case 'check':
+       tone(129,48,.164,.187);
+       noise(.229,.184,'bandpass',4922,966,1.02);
+       paperVoice(1,d+2,0,.971,.133,pan*.237);
+       if(event==='silver')paperVoice(5,d+5,.063,.941,.063,-pan);
+       break;
+    case 'send':
+       noise(.35,.175,'bandpass',319,3732,.852);
+       tone(162,558,.263,.068,'triangle');break;
+    case 'free':case 'double':
+       noise(.311,.122,'highpass',1665,5325,.989);
+       paperVoice(0,d,0,1.393,.103,pan);
+       paperVoice(2,d+2,.07,1.077,.091,-pan*.754);
+       if(event==='double')paperVoice(1,d+5,.141,1.432,.084,pan);
+       break;
+    case 'flyby':case 'miss':
+       noise(.328,.104,'lowpass',1821,206,.977);break;
+    case 'glide':sfx('snap');break;
+    case 'land':
+       tone(136,51,.197,.087);noise(.276,.116,'lowpass',683,119,.739);
+       paperVoice(3,0,0,1.727,.092,0);
+       for(let i=0;i<3;i++)if(q.lit&1<<i)paperVoice(0,3+2*i,.113+i*.126,2.264,.074,(i-1)*.531);
+       if(q.gold===7)paperVoice(1,12,.498,2.314,.072,0);
+       break;
+    }
+ });
+}
+function redMusic(q){
+ const n=q.tick,j=Math.floor(n/43),m=q.marks[q.next];
+ const ear=redEar?.q===q?redEar:redEar={q,j:j-1,line:tuneLine(),was:n-1};
+ const swept=ss(456,539,n)*ss(1511,1395,n);
+ const lean=Math.min(1,Math.abs(q.drift)/12);
+ setLoop('hiss',.044+swept*(.045+.04*lean),1941+849*lean);
+ if(j!==ear.j){
+    const bar=starBar(q,ear.line,j);
+    hillVoices(()=>{
+       for(const p of bar)paperVoice(p.v,p.d,0,p.len,p.gain*.836,p.side*q.side);
+    });
+    ear.j=j;
+ }
+ if(m){
+    const crossed=t=>ear.was<t&&n>=t;
+    if(!m.cut&&crossed(m.at-49))hillVoices(()=>paperVoice(1,9,0,.497,.102,m.side*.568));
+    if(m.hit&&!m.wing&&crossed(m.hit+redGold))hillVoices(()=>paperVoice(2,11,0,.482,.11,-m.side*.396));
+ }
  ear.was=n;
 }
 
@@ -115848,7 +116131,10 @@ function drawGifts(t){
      dart.scale.set(scale,scale,scale);
    }
  }else slash.clear();
- starRideArt(live,t);starWardDraw(live);northRider(live);stairPlay(live);
+ starRideArt(live,t);
+ starWardDraw(live,live&&(trip.redStar?trip.redStar.tick<185:journal.wick?.wish!==undefined&&redReady()));
+ northRider(live);stairPlay(live);
+ if(live&&trip.redStar)redPose(trip.redStar);
  if(live&&trip.wish)wishPose(trip.wish);
  if(live&&trip.sling)slingPose(trip.sling);
  const gust=live&&P.state==='glide'?trip.tailwind:0;
@@ -122237,6 +122523,506 @@ function postLantern(host,sent,t){
  b.light.material.opacity=.667+a*.069;
 }
 
+/* Turn Carmine's broken seal into a broad fluted stamp, pressed face
+   upward so the rescued flock leaves three pinpricks of light. */
+function redRaft(parent){
+ const plate=new Sheet(false);
+ plate.ring(40,.946,-.224,1.194,-.156,0x2a173a,0x811025)
+    .disc(40,.949,-.225,0x56152a,-1)
+    .ring(40,1.194,-.156,1.235,-.128,0xff9c14,0xffdf55)
+    .ring(40,1.235,-.128,1.259,-.032,0x9a1225,0xf53813)
+    .ring(40,1.259,-.032,1.193,0,0xff6624,0xffac23)
+    .disc(40,1.194,0,0xb50719,1)
+    .disc(40,1.126,.005,0xffc535,1)
+    .disc(40,1.098,.009,0xe32311,1)
+    .disc(40,.946,.013,0x9b0924,1)
+    .disc(40,.911,.017,0xde1d12,1);
+ stampWax(plate,'Star',.916,.024,0xffce4c);
+ stampWax(plate,'Star',.729,.03,0xf35a18);
+ stampWax(plate,'Star',.566,.036,0xffea8c);
+ for(let i=0;i<30;i++){
+    const a=i*TAU/30,x=Math.sin(a),z=Math.cos(a);
+    plate.at(1.225*x,-.079,1.225*z,a).box(0,0,0,.137,.104,.156,0xf42612,0xff631e);
+    plate.at(1.026*x,.017,1.026*z,a).box(0,0,0,.044,.018,.073,0xffd446);
+ }
+ for(let i=-1;i<=1;i++){
+    plate.at(.44*i,.032,1.019-.104*i*i).ring(8,.142,-.032,.107,.021,0x861221,0xffcf48)
+       .disc(8,.106,.022,0x381833,1);
+ }
+ return flatModel(plate,parent);
+}
+function redAction(q){
+ const n=q.tick,m=q.marks[q.next];
+ const guard=m?.cut?ss(-1,10,n-m.cut)*ss(175,133,n-m.hit):0;
+ const block=m?.hit?ss(-2,12,n-m.hit)*ss(63,19,n-m.hit):0;
+ const send=m?.wing?ss(0,29,n-m.wing)*ss(96,43,n-m.wing):0;
+ return {guard:guard*(1-send),block,send};
+}
+function redSurf(q){
+ const n=q.tick,drift=clamp(q.drift/14,-1,1);
+ const k=ss(417,491,n)*ss(1465,1372,n),wave={};
+ const route=starRoute(q,n,redRoute);
+ const ride=k*ss(1.622,.917,P.y);
+ const depth=seaLevel(P.x,P.z,wave),c=Math.cos(P.yaw),s=Math.sin(P.yaw);
+ const tilt=CALM?0:ride;
+ const pitch=.246*Math.sin(route.pitch)*ss(0,77,n)*ss(1705,1622,n)+
+    tilt*Math.atan(-s*wave.dx-c*wave.dz);
+ const bank=(CALM?-.066:-.263)*drift*k+tilt*Math.atan(c*wave.dx-s*wave.dz);
+ const y=P.y+(depth-.493)*ride;
+ return {pitch,bank,y,drift,ride};
+}
+function redPose(q){
+ const {body,root,j}=TK,n=q.tick,{pitch,bank,y,drift,ride}=redSurf(q);
+ const {guard,send,block}=redAction(q);
+ const crouch=ss(0,21,n)*ss(73,26,n)+ss(408,501,n)*ss(577,520,n)+ss(1589,1677,n)*ss(1708,1682,n);
+ const bend=.297+.381*crouch+.176*block+.247*guard+.056*ride;
+ root.rotation.set(pitch,P.yaw,bank,'YXZ');
+ root.position.set(P.x,y,P.z);
+ body.scale.set(1,1,1);body.position.y=.721-.219*bend;
+ body.rotation.set(-.167-.173*crouch+.197*block,.466-.493*guard+.392*send,0,'ZXY');
+ j.torso.rotation.set(-.076+.031*guard,-.613+.819*guard-.466*send,-.168*drift+.084*send);
+ j.head.rotation.set(.249+.174*crouch,.167-.341*guard,-.056*drift);
+ j.aL.rotation.set(-.732+.842*guard+1.726*send,.062,-1.034+.293*guard-.314*drift);
+ j.eL.rotation.set(.37+.451*guard,.316,.228);
+ j.aR.rotation.set(-.19+1.021*guard+.614*send,0,.897-.514*guard+.434*send);
+ j.eR.rotation.set(.531+.704*guard-.263*send,0,-.181);
+ for(const d of [-1,1]){
+    const s=d>0?'R':'L';
+    j['l'+s].rotation.set(.186+.622*bend-.306*d,-.13*d,d*.287);
+    j['k'+s].rotation.set(-1.176*bend,0,0);
+ }
+ // Keep the lower sole on the stamping plane as the knees compress.
+ const sole=k=>root.worldToLocal(k.localToWorld(crewV(0,-.386,-.045))).y;
+ body.position.y+=.055-Math.min(sole(j.kR),sole(j.kL));
+}
+function redQuill(v,q){
+ const {guard,send,block}=redAction(q),n=q.tick;
+ const hand=hillRig?.worn?hillRig.j.hand1.localToWorld(crewV(.01,0,-.019)):
+    TK.j.eR.localToWorld(crewV(0,-.263,-.018));
+ const blade=v.blade.root,size=ss(0,67,n)*ss(1697,1581,n);
+ blade.visible=size>.001;
+ blade.position.copy(hand);
+ blade.rotation.set(.166+.393*guard+.192*block+.463*send,
+    -1.652+1.747*guard-.657*send,-.531-.228*guard+.421*send,'YXZ');
+ blade.quaternion.premultiply(TK.root.quaternion);
+ blade.scale.setScalar(size);
+ v.sweep.sample(blade,n*STEP,!CALM&&(guard>.01&&guard<.99||send>.01),send?0xffbc1a:0x58ecff);
+ return blade.localToWorld(crewV(.16,.013,-1.91));
+}
+
+/* There is a much smaller red bird under each pair of shears.
+   The two blades open as the postmark leaves its beak. */
+function redShears(parent){
+ const root=branch(parent),s=new Sheet(false),wings=[];
+ const tip=[0,-.133,-1.487],forehead=[0,.479,-.767],tail=[0,.021,1.113];
+ const chin=[0,-.548,-.317],stern=[0,-.146,.824];
+ for(const d of [-1,1]){
+    const brow=[d*.42,.216,-.433],cheek=[d*.227,-.18,-.754];
+    s.tri(forehead,brow,tail,0x333963).tri(brow,chin,tail,0x161731)
+       .tri(chin,brow,cheek,0x450d28).tri(forehead,brow,cheek,0x19172b)
+       .tri(tip,forehead,cheek,0xffb529).tri(tip,chin,cheek,0xbd2221)
+       .tri([0,.117,-1.199],[d*.46,.322,-.595],[d*.256,.041,-.833],0x111425)
+       .tri([d*.153,.146,-1.079],[d*.338,.207,-.777],[d*.242,.078,-.894],0xff4328)
+       .tri(brow,[d*.825,.873,.579],forehead,0x0b1121)
+       .tri(brow,[d*.763,.763,.591],[d*.525,.424,.092],0xbd151f)
+       .tri(stern,[d*.426,0,.557],[d*.886,.034,2.243],0x0c1834)
+       .tri(stern,[d*.886,.034,2.243],tail,0xf74d21);
+    const arm=branch(root),hinge=branch(arm),cover=new Sheet(false),foil=new Sheet(false);
+    const a=[0,.096,-.38],b=[d*1.607,.302,-.748],c=[d*1.211,.061,.473];
+    cover.tri(a,b,c,0x19152e).tri(a,c,tail,0x0b1029)
+       .tri([0,.117,-.348],[d*1.587,.328,-.727],[d*1.038,.292,-.384],0xc4281e)
+       .tri([d*.532,.149,.419],[d*1.371,.107,.158],[d*1.339,.003,1.283],0x9c1724);
+    flatModel(cover,arm);
+    hinge.position.set(d*1.369,.16,-.142);
+    for(let j=0;j<5;j++){
+       const reach=2.479-j*.335,z=-.637+.257*j;
+       const joint=[-.179*d,.04,z],point=[d*reach,.38-j*.168,z+.684+j*.207];
+       const feather=[.444*d,.009,z+.386];
+       foil.tri(joint,point,feather,j%2?0x171832:0x242649)
+          .tri(joint,[d*(reach-.229),point[1]-.054,point[2]-.155],point,j===0?0xc2ecff:0xff542b)
+          .tri(joint,[-d*.319,-.018,z+.377],feather,0x120e29);
+    }
+    foil.at(0,.063,.015).ring(12,.356,-.053,.283,.142,0x954033,0xffbf3d)
+       .disc(12,.284,.143,0x821126).disc(8,.162,.15,0xffde72);
+    flatModel(foil,hinge);
+    wings.push({d,arm,hinge});
+ }
+ flatModel(s,root);
+ return {root,wings};
+}
+function redLetter(parent){
+ const paper=new Sheet(false);
+ paper.box(0,0,0,1.263,.751,.065,0x141531,0x401638);
+ for(const s of [-1,1]){
+    paper.tri([.63*s,-.374,.041],[.63*s,.359,.041],[0,-.049,.043],0x6d1331)
+       .tri([.62*s,.363,.052],[0,-.124,.061],[0,.363,.057],0x272641)
+       .tri([.623*s,.357,.065],[0,-.142,.071],[0,-.069,.073],0xffbc3b);
+ }
+ paper.at(0,-.034,.061,0,Math.PI*.5).ring(10,.183,0,.167,.063,0x861a2a,0xff522a)
+    .disc(10,.17,.064,0xdc2416);
+ stampWax(paper,'Star',.157,.069,0xffffa6);
+ return flatModel(paper,parent);
+}
+function redFrame(yaw,x,y,forward){
+ const c=Math.cos(yaw),s=Math.sin(yaw);
+ return crewV(P.x+x*c-forward*s,P.y+y,P.z-x*s-forward*c);
+}
+function redHead(q,m,n=q.tick){
+ const u=n-m.at,d=m.side,reach=ss(-254,-44,u);
+ const flee=m.wing?0:ss(m.hit?117:9,m.hit?201:173,u);
+ const wide=ss(1.331,.493,camera.aspect);
+ const flap=CALM?0:Math.sin(3.761*u*STEP);
+ const x=d*(lerp(6.283,3.617,reach)+flee*8.783+.366*flap)*(1-.399*wide);
+ const y=lerp(4.969,3.854,reach)+flee*7.271+.316*flap;
+ const z=lerp(26,9.796,reach)+2.335*flee;
+ return redFrame(redBearing(q),x,y,z);
+}
+function redHunt(v,q,m){
+ const n=q.tick,age=n-m.at,a=m.hit?n-m.hit:-1;
+ const head=redHead(q,m),{wings,root}=v.foe;
+ const send=m.wing?ss(m.wing,m.free,n):0;
+ const flap=CALM?.442:Math.cos(age*.047);
+ const panic=ss(-117,-33,age)*ss(63,0,age);
+ const fall=m.wing?n-m.free:-1;
+ const end=fall<0?1:ss(26,0,fall);
+ const f=ss(-245,-166,age)*ss(201,168,age)*end;
+ root.visible=f>.001;
+ if(!root.visible)return head;
+ const yaw=redBearing(q)+Math.PI;
+ const turn=ss(55,171,age)*(m.hit?ss(151,97,a):1)*(m.wing?0:1);
+ root.position.copy(head);
+ root.scale.setScalar(f*(1.095-.216*ss(1.333,.5,camera.aspect)));
+ root.rotation.set(-.148+.193*panic+.311*send+.14*flap,
+    yaw-.316*m.side+turn*m.side*1.53,(-.091+.229*flap)*m.side,'YXZ');
+ for(const {arm,hinge,d} of wings){
+    arm.rotation.z=d*(.284+.457*flap+.384*panic+.531*send);
+    hinge.rotation.z=d*(-.659+.276*flap-.29*send);
+    hinge.rotation.y=-d*(.197+.376*panic+.517*send);
+    const rivet=hinge.localToWorld(crewV(0,.16,.01));
+    v.shine.dot(rivet.x,rivet.y,rivet.z,2.2*f,0xff611c,.848);
+ }
+ const cut=root.localToWorld(crewV(0,-.136,-1.493));
+ v.shine.dot(cut.x,cut.y,cut.z,4.193*f,0xff3514,.772);
+ return head;
+}
+
+/* The same letter travels all the way out and back. The grip,
+   tip, rebound and wing all use the posed blade, in world space. */
+function redBurst(v,p,u,color,radius){
+ if(u<0||u>=1)return;
+ const r=radius*Math.sin(u*1.58);
+ const s=radius*(1-u);
+ v.shine.dot(p.x,p.y,p.z,4.133*s,color,.821);
+ if(CALM)return;
+ const facing=camera.quaternion;
+ const a=crewV(),b=crewV();
+ for(let j=0;j<17;j++){
+    const angle=j*2.39991+u*.514;
+    const dx=Math.cos(angle),dy=Math.sin(angle),z=.081*Math.sin(j*4.11);
+    const w=(.41+.71*hash2(711,j))*r;
+    a.set(dx*w*.627,dy*w*.627,z).applyQuaternion(facing).add(p);
+    b.set(dx*w,dy*w,z*2).applyQuaternion(facing).add(p);
+    wickStitch(v,a,b,.026*s,.002,j%2?color:0xfff5bf,1-u);
+    if(!(j%3))v.lines.star(b.x,b.y,b.z,.029*s,.104*s,color,1-u,angle);
+ }
+}
+function redReply(v,q,m,head,tip){
+ const n=q.tick,yaw=redBearing(q),left=m.at-n;
+ const hit=m.hit||m.at+1,d=n-hit;
+ const travel=ss(-151,-2,d),u=ss(0,28,d);
+ const pass=m.wing?ss(m.wing,m.free,n):0;
+ const charge=m.hit?ss(0,redGold,d):0;
+ const silver=redDeflect(left)===2||m.cut&&redDeflect(m.at-m.cut)===2;
+ const mark=charge===1?0xffc628:charge||silver?0x81fbff:0xff4f1e;
+ const letter=v.letter;
+ if(d>=0&&m.hit)redBurst(v,tip,d/38,silver?0xa4ffff:0xffae27,silver?1.487:.858);
+ if(m.wing&&n>=m.free){
+    redBurst(v,head,(n-m.free)/67,0xffd044,q.gold&1<<q.next?3.941:2.618);
+    return;
+ }
+ const hold=m.hit?ss(redLast+23,redLast,d):ss(39,4,d);
+ const size=ss(-168,-132,d)*hold;
+ if(size<.005)return;
+ const goal=tip.clone();
+ if(!m.cut)goal.copy(redFrame(yaw,m.side*.854,1.488,1.191));
+ if(!m.hit&&d>0)goal.lerp(redFrame(yaw,m.side*6.107,1.766,-4.871),ss(0,46,d));
+ const at=goal.clone().lerp(head,1-travel);
+ const curve=Math.sin(Math.PI*travel);
+ at.y+=1.291*curve;
+ if(d>0&&m.hit){
+    at.y+=u*(.341+.316*charge);
+    at.lerp(head,pass);
+    at.y+=Math.sin(Math.PI*pass)*1.18;
+ }
+ const ink=charge===1?0xffba27:0xc9fcff;
+ if(m.hit&&d>=0&&pass<1)wickStitch(v,tip,at,.028,.052,ink,.88);
+ if(!CALM||pass>0){
+    const link=d<0?head:tip;
+    const from=at.clone().lerp(link,pass?.527:.337);
+    wickStitch(v,from,at,.001,.127,mark,.14,.79);
+ }
+ const scale=size*(.713+.248*curve+.163*charge);
+ letter.visible=true;
+ letter.position.copy(at);letter.scale.setScalar(scale);
+ letter.rotation.set(.129,yaw,(CALM?.08:clamp(d*.023,-1.656,.497)+pass*3.14)*m.side,'YXZ');
+ v.shine.dot(at.x,at.y,at.z,scale*5.777,mark,.877);
+ // Hold a silver crescent at the point of interception. Its ends
+ // touch at the end of the window, matching the lower gauge.
+ const ring=charge?1-.429*charge:1+.976*ss(1,106,left);
+ const strength=ss(125,84,left)*ss(.788,.107,pass)*size;
+ if(strength>0){
+    const radius=CALM?.727:.891*ring;
+    const vec=a=>crewV(Math.cos(a)*radius,Math.sin(a)*radius,0).applyQuaternion(camera.quaternion).add(at);
+    for(let j=0;j<22;j++){
+       const ang=j*TAU/22;
+       const a=vec(ang),b=vec(ang+TAU/22*.957);
+       wickStitch(v,a,b,.027,.022,mark,strength*(silver||charge===1?.934:.474));
+       if(j%11===0)v.lines.star(a.x,a.y,a.z,.044,.162,ink,strength,0);
+    }
+ }
+}
+function redAlly(v,q,m,head,tip){
+ const n=q.tick,d=n-m.hit,side=q.side;
+ if(!m.hit||d<0)return;
+ const sweep=m.wing?ss(0,42,n-m.wing):0;
+ const follow=m.wing?ss(0,72,n-m.free):0;
+ const fly=m.wing?ss(72,16,n-m.free):ss(189,105,d);
+ if(fly<=0)return;
+ const wing=ss(0,69,d),yaw=redBearing(q);
+ const wide=ss(1.138,.497,camera.aspect);
+ const bank=(1-.313*wide)*(-m.side);
+ const up=CALM?0:.287*Math.sin(d*.059);
+ const p=redFrame(yaw,bank*(2.934+1.38*(1-wing)),1.477+up+wing*.792,2.338+wing*2);
+ const g=tip.clone().lerp(head,.88);g.y+=.222;
+ p.lerp(g,sweep);
+ p.y+=1.194*Math.sin(sweep*Math.PI);
+ p.lerp(redFrame(yaw,bank*7.478,9.387,18.227),follow);
+ const face=yaw+m.side*(.381-.961*sweep+.997*follow);
+ const span=fly*wing*(3.897+.911*sweep)*(1-.192*wide)*(side<0?1:1.216);
+ const r=v.allies[side]??=replySchool(v.root,side);
+ replyGuide(r,side,p,face,.167+.391*follow,bank*(.227-.883*sweep),span,n*STEP,
+    .63,.27+.73*sweep,.518*m.side,CALM);
+ const tail=replyTail(r,side);
+ v.shine.dot(tail.x,tail.y,tail.z,span*.728,side<0?0x33edff:0xffb726,.534);
+}
+function redLoose(v,i,at,yaw,bank,f,t,gold){
+ const bird=v.birds[i]??=crossBird(v.root);
+ bird.position.copy(at);
+ bird.scale.setScalar(f);bird.visible=f>.003;
+ bird.rotation.set(.158,yaw,bank,'YXZ');
+ const flap=CALM?.416:.271+.719*Math.cos(t*11.763+i*1.924);
+ for(const {s,leaf} of bird.wings)leaf.rotation.z=flap*s;
+ v.shine.dot(at.x,at.y,at.z,f*4.716,gold?0xffbc12:0xff7041,.56);
+}
+function redFlock(v,q){
+ const n=q.tick,yaw=redBearing(q);
+ for(let i=0;i<3;i++){
+    const m=q.marks[i],d=m.side,age=n-m.free;
+    if(!(q.lit&1<<i))continue;
+    const drift=ss(0,122,age),end=ss(1511,1706,n);
+    const span=i===2?5.456:3.91,wide=ss(1.193,.461,camera.aspect);
+    const p=redFrame(yaw,d*span*(1-.39*wide),
+       1.092+i*.341+end*1.809+(CALM?0:.312*Math.cos(n*.037+i)),
+       1.496+i*1.773+end*4.733);
+    if(age<122){
+       const from=redHead(q,m);p.lerp(from,1-drift);
+       p.y+=1.537*Math.sin(drift*Math.PI);
+    }
+    let size=ss(0,19,age)*(.584+.482*(1-drift)),face=yaw+.173*d;
+    const join=ss(1602,1707,n);
+    if(join){
+       const nest=redNest(i);
+       p.lerp(nest.p,join);
+       face+=angDiff(nest.yaw,face)*join;
+       size=lerp(size,.442,join);
+    }
+    redLoose(v,i,p,face,lerp(.247*d,-.312,join),size,clock,!!(q.gold&1<<i));
+ }
+}
+
+/* Clear the eaves before looking along the arc. The approach to each
+   bird is measured in the same frame, including on a phone. */
+let redStart=null;
+function redBearing(q,n=q.tick){
+ const fore=starRoute(q,n+74,redRoute),aft=starRoute(q,n-29,redRoute);
+ const thru=aft.yaw+angDiff(fore.yaw,aft.yaw)*.567;
+ const coast=2.68+angDiff(thru,2.68);
+ return lerp(lerp(2.589,coast,ss(26,212,n)),.39,ss(1563,1707,n));
+}
+function redAim(q){
+ const n=q.tick,yaw=redBearing(q);
+ const start=redStart?.q===q?redStart:null;
+ const hand=ss(0,61,n),end=ss(1541,redEnd,n);
+ const mix=(key,b)=>start?lerp(start[key],b,hand):b;
+ const rise=ss(7,113,n)*ss(258,161,n);
+ const surf=ss(309,503,n)*ss(1518,1397,n);
+ const wide=ss(1.28,.476,camera.aspect);
+ const m=q.marks[q.next],age=m?.hit?n-m.hit:-1;
+ const stop=age>0&&!CALM?ss(0,13,age)*ss(59,16,age):0;
+ const dive=ss(103,261,n)*ss(483,322,n);
+ const pitch=mix('pitch',lerp(CALM?-.203: -.16+.246*rise-.273*dive+.097*surf,-.231,end));
+ const fov=mix('fov',CALM?58:55+6*surf+5.6*dive-3.22*stop+wide*2);
+ const gap=6.371+.837*surf+1.616*wide+1.342*dive-.66*stop;
+ const frame=(2.218+.493*surf)/(Math.max(.292,camera.aspect)*Math.tan(fov*DEG*.5));
+ const dist=mix('dist',lerp(Math.max(gap,frame),Math.max(CAM.want,5.28),end));
+ const bend=angDiff(redBearing(q,n+44),redBearing(q,n-44));
+ const turn=clamp(q.drift/16,-1,1);
+ const bank=CALM?0:clamp(.071*turn-.109*bend,-.096,.096)*surf;
+ const forward=lerp(.52+surf*.927,.09,end);
+ const ahead=CALM?yaw:yaw+.313*rise-.123*dive;
+ const heading=start?start.yaw+(angDiff(2.589,start.yaw)+ahead-2.589)*hand:ahead;
+ // Keep the star above the return cue, even in the trough of a wave.
+ const h=lerp(1.324+.249*wide-(.409-.075*wide)*surf+.117*rise,1.482+.517*wide,end);
+ const at=crewV(P.x-mix('x',Math.sin(yaw)*forward),
+    P.y+mix('y',h),P.z-mix('z',Math.cos(yaw)*forward));
+ return {at,dist,pitch,bank,yaw:heading,fov};
+}
+function redLens(q){
+ const {at,dist,yaw,pitch,bank,fov}=redAim(q);
+ const span=dist*Math.cos(pitch);
+ const x=at.x+Math.sin(yaw)*span,z=at.z+Math.cos(yaw)*span;
+ const y=Math.max(groundAt(x,z)+.745,at.y-Math.sin(pitch)*dist);
+ Object.assign(CAM,{tx:at.x,ty:at.y,tz:at.z,yaw,pitch,dist,fov,
+    idle:0,silk:0,castAim:0,cant:0,bearing:null});
+ camera.position.set(x,y,z);
+ camera.lookAt(at);if(bank)camera.rotateZ(bank);
+ camera.fov=fov;camera.updateProjectionMatrix();
+}
+onRedStar=(event,q)=>{
+ redSound(event,q);
+ if(event==='rise'){
+    redStart={q,yaw:CAM.yaw,pitch:CAM.pitch,dist:CAM.dist,fov:camera.fov,
+       x:P.x-CAM.tx,y:CAM.ty-P.y,z:P.z-CAM.tz};
+ }else if(event==='land'||event==='glide'){
+    redStart=null;
+    if(event==='land')saveRun();
+ }
+};
+
+/* After the Star is delivered, Carmine can ferry a return letter
+   across the real swells. The little birds stay at Vesper's post. */
+let redStage=null;
+function redRig(){
+ const root=branch(scene);
+ return {root,board:redRaft(root),foe:redShears(root),letter:redLetter(root),allies:{},birds:[],
+    blade:makeQuill(root),sweep:ribbonTrail(root,16,0xffcc4d),
+    lines:chaseInk(root,10,971),shine:chaseGlows(root,11,114)};
+}
+function redWake(v,q){
+ const {board}=v,n=q.tick;
+ const w=ss(0,22,n)*ss(redEnd,1665,n);
+ const {ride,drift}=redSurf(q);
+ board.visible=true;
+ board.position.copy(TK.root.position);board.quaternion.copy(TK.root.quaternion);
+ board.scale.setScalar(w);
+ if(n<38){
+    const u=ss(0,38,n);
+    board.position.lerp(redPromise(),1-u);
+    board.scale.setScalar(lerp(.299,1,u));
+    board.rotateX(1.166*(1-u));
+ }
+ for(let j=-1;j<=1;j++){
+    const lit=q.lit&1<<(j+1);
+    if(!lit)continue;
+    const p=board.localToWorld(crewV(.44*j,.093,1.019-.104*j*j));
+    const col=q.gold&lit?0xffe238:0x95fff9;
+    v.shine.dot(p.x,p.y,p.z,1.411*w,col,.913);
+    v.lines.star(p.x,p.y,p.z,.036*w,.128*w,col,1,.459);
+ }
+ const glow=board.position;
+ v.shine.dot(glow.x,glow.y,glow.z,4.183*w,0xff4b14,.581);
+ if(CALM||n<38)return;
+ // Trace the previous bends of the coast, allowing the two ends of
+ // the silk to lay back as we lean over. White spray hugs the waves.
+ const heat=ss(38,117,n)*ss(1689,1587,n);
+ for(const d of [-1,1]){
+    const hook=board.localToWorld(crewV(d*.971,-.092,.779));
+    let a=hook,b=hook;
+    for(let j=1;j<=16;j++){
+       const t=j/16;
+       const follow=redSpot(q,n-34*t,q.lane-drift*1.52*t);
+       const x=follow.x+Math.cos(follow.yaw)*d*(.974+.529*t);
+       const z=follow.z-Math.sin(follow.yaw)*d*(.974+.529*t);
+       const y=Math.max(follow.y-.174-.466*ride,seaLevel(x,z)+.199);
+       const p=crewV(x,y+.187*Math.sin(n*.124-t*12.41),z).lerp(hook,ss(.131,0,t));
+       const g=(1-t)*ss(1.738,4.236,camera.position.distanceTo(p));
+       wickStitch(v,a,p,.108*g+.011,.107*g,0xf32715,heat*g);
+       wickStitch(v,a,p,.035*g,.029*g,0xffd136,heat*g);
+       a=p;
+       if(ride>.002){
+          const X=x+Math.cos(follow.yaw)*d*2.694*t,Z=z-Math.sin(follow.yaw)*d*2.694*t;
+          const foam=crewV(X,seaLevel(X,Z)+.089,Z);
+          wickStitch(v,b,foam,.199*g,.157*g,0xd3ffff,g*ride);
+          b=foam;
+       }
+    }
+    if(ride>.001)for(let j=0;j<32;j++){
+       const t=(n*.015+hash2(77,j))%1,dt=t*(1-t)*4;
+       const h=hash2(j,73),k=d*(1.147+t*(1.133+2.743*h));
+       const p=redFrame(P.yaw,k,0,-.164-t*(2.342+2.928*hash2(543,j)));
+       p.y=seaLevel(p.x,p.z)+.169+dt*(.853+h*.769+d*drift*.46);
+       const f=ride*(1-t)*(.63+.637*h);
+       v.lines.star(p.x,p.y,p.z,.063*f,.136*f,0xe4ffff,f,-d*.59);
+    }
+ }
+}
+function redPromise(){
+ const b=duelPosts[1].warden?.crab;
+ if(b?.root.visible)return b.bolt.localToWorld(crewV(0,2.863,-.251));
+ return crewV(137,groundAt(137,64.7)+1.929,64.7);
+}
+function redGift(v){
+ const t=CALM?.722:clock,p=redPromise();
+ p.y+=.133*Math.sin(t*3.149);
+ v.board.visible=true;v.board.position.copy(p);v.board.scale.setScalar(.299);
+ v.board.rotation.set(1.166,Math.atan2(P.x-p.x,P.z-p.z),.147*Math.sin(t*2.251),'YXZ');
+ v.shine.dot(p.x,p.y,p.z,2.914,0xff9918,.711);
+}
+function redNest(i){
+ const home=guardiansHome[0],t=CALM?.611:clock;
+ const a=t*.798+i*TAU/3;
+ const x=home.x+2.674*Math.cos(a),z=home.z+2.674*Math.sin(a);
+ const y=home.y+3.214+.446*Math.sin(a*3.431+i)+i*.311;
+ return {p:crewV(x,y,z),yaw:Math.PI-a,t};
+}
+function redArrived(v,record){
+ const fade=ss(25,16,horiz(P,guardiansHome[0]));
+ for(let i=0;i<3;i++){
+    if(!(record.lit&1<<i))continue;
+    const {p,yaw,t}=redNest(i);
+    const size=fade*ss(1.307,4.465,camera.position.distanceTo(p));
+    redLoose(v,i,p,yaw,-.312,.442*size,t,!!(record.gold&1<<i));
+ }
+}
+function redDraw(){
+ const live=mode==='play'||mode==='photo';
+ const q=live&&trip.redStar;
+ const offer=live&&!q&&canUseGifts()&&horiz(P,guardiansHome[1])<4&&redReady();
+ const home=live&&!q&&journal.wick?.red?.lit&&canUseGifts()&&horiz(P,guardiansHome[0])<25;
+ if(!q&&!offer&&!home){if(redStage)redStage.root.visible=false;return;}
+ const v=redStage??=redRig();
+ v.root.visible=true;
+ v.board.visible=v.blade.root.visible=v.foe.root.visible=v.letter.visible=false;
+ for(const bird of v.birds)if(bird)bird.visible=false;
+ for(const r of Object.values(v.allies))r.mesh.visible=false;
+ if(q!==v.last||!q||q.tick<v.tick||CALM)v.sweep.clear();
+ v.last=q;v.tick=q?.tick||0;
+ v.lines.clear();v.shine.clear();
+ if(offer)redGift(v);
+ else if(home)redArrived(v,journal.wick.red);
+ else if(q){
+    redWake(v,q);
+    const tip=redQuill(v,q),m=q.marks[q.next];
+    if(m&&m.at-q.tick<247){
+       const head=redHunt(v,q,m);
+       redReply(v,q,m,head,tip);
+       redAlly(v,q,m,head,tip);
+    }
+    redFlock(v,q);
+ }
+ v.lines.finish();v.shine.finish();
+}
+
 /* Project the live, bending map onto its reflection in the sea.
    The two surfaces use the same swell, depth field and tide clock. */
 const drawMirror=(()=>{
@@ -126420,14 +127206,14 @@ function starRivets(v,p,t){
     v.lines.star(tip.x,tip.y,tip.z,k*.27,k,0xffcc52,.941,t*.464);
  }
 }
-function starCourier(v,post,t,free,carry,done){
+function starCourier(v,post,t,free,carry,done,farewell){
  // A courier can take the letter on a glide before meeting Carmine.
  // His seal still holds him at the court until it has actually broken.
- const b=v.crab,station=starWalkPath(free,free&&carry,free&&done,t);
+ const b=v.crab,station=farewell?starWalkPath(false,false,false,t):starWalkPath(free,free&&carry,free&&done,t);
  const old=v.step;
  const reset=!old||old.book!==journal||clock-old.clock>.879||clock<old.clock;
  const live=free&&starAtArch();
- const face=P.state==='ground'&&(!free||!live||done);
+ const face=farewell||P.state==='ground'&&(!free||!live||done);
  const dt=reset?0:clock-old.clock;
  const p=reset?crewV(station.x,station.y,station.z):old.p;
  if(!reset){
@@ -126440,7 +127226,7 @@ function starCourier(v,post,t,free,carry,done){
  const angle=face?Math.atan2(p.x-P.x,p.z-P.z):free?station.yaw:0;
  const yaw=reset?angle:old.yaw+angDiff(angle,old.yaw)*(1-Math.exp(-dt*6.94));
  const scared=ss(1.823,3.08,range);
- const size=free?.202:.493+.113*scared;
+ const size=farewell?.323:free?.202:.493+.113*scared;
  const shatter=free&&!old?.free&&!reset&&!CALM?clock:reset?-10:old.shatter;
  const split=ss(.843,.027,clock-shatter);
  const ripple=ss(0,.328,t%4.71)*ss(1.401,.664,t%4.71);
@@ -126458,6 +127244,10 @@ function starCourier(v,post,t,free,carry,done){
  b.move({b:{phase:0,state:'approach',move:'scuttle',step:0}},t*(free?2.268:.781),
     {attack:CALM?0:run*.132,wind,breakdown:split*.31,phase:0,release:0,intro:0});
  for(const {s,arm,thumb} of b.arms){
+    if(farewell&&s<0){
+       arm.rotation.z-=.942+(CALM?0:.48*Math.sin(12.331*t));
+       arm.rotation.x+=.735;
+    }
     arm.rotation.z+=s*(free?.343:.196)*ripple;
     thumb.rotation.x+=.057*Math.cos(t*4.8+s);
  }
@@ -126507,7 +127297,7 @@ function starLanternWalk(v,book,t,freed,done){
     v.shine.dot(at.x,at.y,at.z,9.624*size,tint,.591);
  }
 }
-function starWardDraw(live){
+function starWardDraw(live,farewell=false){
  const post=duelPosts[1],p=post.p;
  const handing=mode==='delivery'&&waking?.id==='parcel'&&journal.wick?.coast?.lit&&!CALM;
  const active=handing||live&&post.base.visible&&horiz(P,p)<67&&
@@ -126524,7 +127314,7 @@ function starWardDraw(live){
     return;
  }
  if(v.seal)v.seal.visible=false;
- starCourier(v,post,t,free,path,done);
+ starCourier(v,post,t,free,path,done,free&&farewell);
  if(distance<18||!free&&distance<38&&v.crab.root.visible||trip.star&&distance<29)post.top.visible=false;
  starLanternWalk(v,trip.star?null:journal.wick?.coast,t,free,done);
  if(free&&!done)starString(v,t);
@@ -138374,6 +139164,8 @@ function guidance(dt){
  if(slingDressed)slingUndress();
  if(trip.stair)return stairGuide(trip.stair);
  if(stairDressed)stairPutAway();
+ if(trip.redStar)return redGuide(trip.redStar);
+ if(redDressed)redUndress();
  if(trip.wish)return wishGuide(trip.wish);
  if(wishDressed)wishUndress();
  if(trip.north)return northGuide(trip.north);
@@ -138607,7 +139399,7 @@ function guidance(dt){
     target=null;cap='Vesper';obj=beside?'The Marginal Hawk':'Follow the red threads';
     if(!beside)call='';
  }
- const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(starOffer(fish,sayKey)||starDoorWord(sayKey)||saffronDelivery(sayKey)||wishOffer(sayKey)||stairWordAt(sayKey)||northWordAt(sayKey)||roofWordAt(sayKey));
+ const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(redOffer(sayKey)||starOffer(fish,sayKey)||starDoorWord(sayKey)||saffronDelivery(sayKey)||wishOffer(sayKey)||stairWordAt(sayKey)||northWordAt(sayKey)||roofWordAt(sayKey));
  if(route&&regionTime){regionTime=0;$('region').classList.remove('on');}
  if(route&&sayT>0){sayT=0;sayLast='';$('say').classList.remove('on');}
  const silkHint=route||!hawk&&silkGuide(fish,sayKey);
@@ -138722,7 +139514,8 @@ function drawFeathers(){
  const bell=bellFooting(),phase=bell?bellPhase():-Infinity,b=trip.chord;
  const charged=bell&&canRingBell(),leaping=charged&&bellInTune(phase);
  const beat=!bell?'':!charged?'rest':leaping?'leap':!b?'call':phase>0?'listen':Math.ceil((bellWait-b.tick)/120);
- const next=[beat,+roll,+available,n,left,+ready,+flying,+touchUI,+padUI,+hasGift('seal'),P.state,+!!P.carry,+(P.match>0),+!!trip.cut].join('|');
+ const ride=touchUI&&journal.wick?.wish!==undefined&&redReady();
+ const next=[beat,+ride,+roll,+available,n,left,+ready,+flying,+touchUI,+padUI,+hasGift('seal'),P.state,+!!P.carry,+(P.match>0),+!!trip.cut].join('|');
  if(gustKey===next)return;
  gustKey=next;
  const badge=$('feathers');
@@ -138752,7 +139545,7 @@ function drawFeathers(){
  const ground=hasGift('seal')&&P.state==='ground'&&!P.carry&&P.match<=0;
  show('pGift',touchUI&&!canDouse()&&(ground||flying&&n>0));
  $('pGift').disabled=ground?!!trip.cut:!ready;
- setText('pGift',ground?'Cut':'Gust');
+ setText('pGift',ground?ride?'Ride':'Cut':'Gust');
 }
 onGift=type=>{
  if(mode!=='play')return;
@@ -139575,6 +140368,93 @@ onOtherWing=(event,q)=>{
  }
  otherVoice(event,q);
 };
+
+/* The Red Wake. Keep the duel beside the departure option. The
+   landing is on the original beach, in reach of Vesper's post. */
+let redDressed=false;
+function redOffer(bind){
+ if(!canUseGifts()||!redKnown(journal,STAT))return;
+ const cap='The Red Wake',icon='★';
+ if(redReady()){
+    const tap=touchHints()&&!padUI;
+    const call=bind('J','Ride',tap?'To Vesper':'Ride to Vesper')+' &nbsp; '+bind('E','Duel','Rematch');
+    return {cap,obj:'Carmine’s star',call,icon,target:null};
+ }
+ if(!northCleared()||!journal.wick.red||!northFree()||P.state!=='ground'||P.stun||P.on||
+    P.fade||P.carry||P.match||P.burning||pickupTarget()||activeDelivery()||nearWild()||
+    streetTalker()||horiz(P,guardiansHome[1])>18||journal.wick.north||
+    !['court1','court2','lamp','none'].includes(trip.focus))return;
+ const hint=nearestGuardian()===1?' &nbsp; '+bind('E','Duel','Rematch'):'';
+ return {cap:'The Back Pages',obj:'Follow '+northName(),icon:'☾',target:lanternLaunch,
+    call:'To the rising lanterns'+hint};
+}
+function redCommand(q){
+ const m=q.marks[q.next];
+ return m?.hit&&!m.wing&&q.tick>=m.hit&&q.tick-m.hit<=redLast?'cast':'slash';
+}
+function redPrompt(q){
+ const n=q.tick,i=q.next,m=q.marks[i];
+ if(!m)return {word:n<1564?starCount(q.lit)+' of 3 birds free':'Vesper is waiting'};
+ if(n<333)return {word:n<139?'Bring the star to Vesper':padUI?'Left stick   ·   Carve':touchHints()?'Steer with the stick':'A   D   ·   Carve'};
+ const left=m.at-n,age=n-m.hit;
+ const touch=touchHints()&&!padUI;
+ const press=k=>touch?'':key(k,'')+'   ·   ';
+ if(m.wing){
+    if(n<m.free)return {word:northName()+' is coming'};
+    return {word:q.gold&1<<i?'Perfect return':'Bird freed',cue:q.gold&1<<i?'gold':'cut'};
+ }
+ if(!m.cut&&left< -redLate)return {word:left< -108?'Meet the next strike':'Slipped past'};
+ if(!m.cut){
+    const grade=redDeflect(left);
+    return {word:press('J')+(grade===2?'Deflect now':'Deflect on silver'),cue:grade===2?'silver':'',
+       time:left<=151?(151-left)/163:null};
+ }
+ if(age<0)return {word:'Blade ready'};
+ if(age>redLast)return {word:i===2?'The star is safe':'Watch the next bird'};
+ const gold=redAnswer(age)===2;
+ return {word:press('X')+(gold?'Wing now':'Wing on gold'),cue:gold?'gold':'',time:age/redLast,wing:true};
+}
+function redUndress(){
+ redDressed=false;
+ document.body.classList.remove('redBack','starBack');
+ show('starLead',false);show('starWrit',false);
+ $('starThread').classList.remove('answering');
+ delete $('starLead').dataset.cue;
+ delete $('pGrab').dataset.starCue;
+}
+function redGuide(q){
+ if(!redDressed){
+    redDressed=true;document.body.classList.add('starBack','redBack');
+    resetGuidance();hideWildHud();wickPutAway();markerPoint=null;
+    show('starWrit',true);show('starLead',true);
+    $('pGrab').classList.remove('takeHawk');
+ }
+ prevRegion=niceRegion();
+ const n=q.tick,{word,cue='',time,wing}=redPrompt(q);
+ if(touchUI){
+    show('pGrab',true);show('pJump',true);
+    setText('pJump','Glide');setText('pGrab',redCommand(q)==='cast'?'Wing':'Deflect');
+ }
+ const bar=$('starCount'),box=$('starThread');
+ const label=starCount(q.lit)+' of 3 birds free';
+ if(bar.getAttribute('aria-label')!==label)bar.setAttribute('aria-label',label);
+ for(let j=0;j<3;j++){
+    const slot=bar.children[j],bit=1<<j;
+    const kind=q.gold&bit?'pure':q.lit&bit?'free':j===q.next?'target':j<q.next?'lost':'';
+    if(slot.className!==kind)slot.className=kind;
+ }
+ const lead=$('starLead');
+ if(lead.dataset.cue!==cue)lead.dataset.cue=cue;
+ if($('pGrab').dataset.starCue!==cue)$('pGrab').dataset.starCue=cue;
+ setText('starVerse',n<246?'The Red Wake':n>1513&&n<1658?'Flyleaf Beach':'');
+ setText('starWord',word);
+ setText('starBail',touchHints()&&!padUI?'':key('Space','Glide')+'   Glide away');
+ box.hidden=time==null||CALM;
+ if(!box.hidden){
+    box.style.setProperty('--hawk',time*100+'%');
+    box.classList.toggle('answering',!!wing);
+ }
+}
 
 /* The reply is optional. The pinned swift supplies the bearing. The
    wingbeat always reaches the birds you actually fly up alongside. */
@@ -152909,7 +153789,10 @@ function switchTo(next){
  if(next!=='play'&&slingDressed)slingUndress();
  if(slingStage&&next!=='play'&&next!=='photo'&&next!=='pause')slingStage.root.visible=false;
  if(next!=='play')$('pGrab').classList.remove('slingOffer');
+ if(redStage&&!['play','photo','pause'].includes(next))redStage.root.visible=false;
+ if(next!=='play'&&redEar){hillQuiet();redEar=null;}
  if(wishStage&&!['play','photo','pause','delivery'].includes(next))wishStage.root.visible=false;
+ if(next!=='play'&&redDressed)redUndress();
  if(next!=='play'&&wishDressed)wishUndress();
  if(next!=='play'&&starDressed)starUndress();
  if(next!=='play'&&otherDressed)otherPutAway();
@@ -169466,7 +170349,7 @@ const moveStick = e => { const dx = (e.clientX - stick.x) / 56, dy = (e.clientY 
 $('stick').addEventListener('pointerdown', e => { if (stick.id !== null) return; stick.id = e.pointerId; stick.x = e.clientX; stick.y = e.clientY; const i = $('stick').firstElementChild, r = $('stick').getBoundingClientRect(); i.style.left = e.clientX - r.left + 'px'; i.style.top = e.clientY - r.top + 'px'; i.classList.add('on'); try { $('stick').setPointerCapture(e.pointerId); } catch (_) { /* synthetic events have no capture */ } moveStick(e); e.preventDefault(); });
 $('stick').addEventListener('pointermove', e => { if (e.pointerId === stick.id) moveStick(e); }); const endStick = e => { if (e.pointerId !== stick.id) return; stick.id = null; stick.mx = stick.my = 0; stick.far = false; $('stick').firstElementChild.classList.remove('on'); }; for (const n of ['pointerup', 'pointercancel']) $('stick').addEventListener(n, endStick);
 canvas.addEventListener('pointerdown', e => { if(thought.active)return; if(mode==='dispatch'){finishDispatch();e.preventDefault();return;} if(weaving()&&mode==='play')return; if(mode==='duel'&&e.pointerType==='touch'&&!touchUI)setTouch(true);if(e.pointerType==='mouse'||(mode!=='play'&&mode!=='photo'))return; if (!touchUI) setTouch(true); if (look.id === null) { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; } }); canvas.addEventListener('pointermove', e => { if (e.pointerId !== look.id) return; turn(e.clientX - look.x, e.clientY - look.y, .0062); look.x = e.clientX; look.y = e.clientY; }); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => { if (e.pointerId === look.id) look.id = null; });
-for (const [id, k] of [['pJump', 'jump'], ['pWing','wing'], ['pUse', 'use'], ['pGrab', 'grab'], ['pDrop', 'drop'],['pCast','cast'],['pSun','roll'],['pRoll','roll']]) { const b = $(id); b.addEventListener('pointerdown', e => { IN[id==='pRoll'&&bellFooting()?'drop':k] = id==='pGrab'&&lineWaiting()?3:1; b.classList.add('dn'); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); }
+for (const [id, k] of [['pJump', 'jump'], ['pWing','wing'], ['pUse', 'use'], ['pGrab', 'grab'], ['pDrop', 'drop'],['pCast','cast'],['pSun','roll'],['pRoll','roll']]) { const b = $(id); b.addEventListener('pointerdown', e => { IN[id==='pGrab'&&trip.redStar?redCommand(trip.redStar):id==='pRoll'&&bellFooting()?'drop':k] = id==='pGrab'&&lineWaiting()?3:1; b.classList.add('dn'); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); }
 { const b = $('pRun'); b.addEventListener('pointerdown', e => { runLatch = !runLatch; b.classList.toggle('dn', runLatch); e.preventDefault(); }); }
 $('pPage').addEventListener('pointerdown',e=>{
  if(mode==='play'){turnFacing(false);e.preventDefault();}
@@ -169503,6 +170386,7 @@ function moveCamera(dt) {
   if(unsent.crossing&&mode==='play'){otherLens(unsent.crossing);return;}
   if(trip.sling&&mode==='play'){slingLens(trip.sling);return;}
   if(trip.stair&&mode==='play'){stairLens(trip.stair);return;}
+  if(trip.redStar&&mode==='play'){redLens(trip.redStar);return;}
   if(trip.wish&&mode==='play'){wishLens(trip.wish);return;}
   if(trip.north&&mode==='play'){northLens(trip.north);return;}
   if(trip.star&&mode==='play'){starLens(trip.star);return;}
@@ -169701,7 +170585,7 @@ function draw(dt,priming=false,letterNight=0) {
   const personDt=mode==='postcard'&&trip.swallow?0:dt;
   const priorStride=hillStride;
   readLedge();
-  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;if(onRoofs())roofPose(passage);else hillFooting(); if((mode==='play'||mode==='photo')&&saffronDistance()<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);roofDraw();drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);wingmateDraw();wingmateFlight();otherDraw();if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);sparkFirstFire();ledgeBird();skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);slingDraw();wishDraw();postExchange();wickKeepsake(t);pocketDraw();plumeWear(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
+  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;if(onRoofs())roofPose(passage);else hillFooting(); if((mode==='play'||mode==='photo')&&saffronDistance()<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);roofDraw();drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);wingmateDraw();wingmateFlight();otherDraw();if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);sparkFirstFire();ledgeBird();skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);slingDraw();wishDraw();redDraw();postExchange();wickKeepsake(t);pocketDraw();plumeWear(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
   if(mode==='talk'||mode==='play'&&inQuayGlass())TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
   if(mode==='yesterday')aimSun(yesterdayBay.x,yesterdayBay.y,yesterdayBay.z);
   else aimSun(P.x,P.y,P.z);
@@ -169778,7 +170662,7 @@ function tickFrame(dt) {
   if(solarPractice())dt=firstBeatTime(dt);
   if(unsent.crossing&&CALM)otherLand(unsent.crossing);
   else if(unsent.crossing||trip.classRun?.end)otherCast();
-  if(trip.sling||trip.wish)IN.grab=0;
+  if(trip.sling||trip.wish||trip.redStar)IN.grab=0;
   else if(IN.grab&&!IN.jump&&!IN.use&&!IN.cast&&slingOffer())slingStart();
   if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&noonNear()){IN.grab=0;noonInvite();return;}
   if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&atLineStop()){callLine(false,CALM);}

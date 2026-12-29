@@ -166,6 +166,12 @@ Run `npm run test:duet`. The tests include missed and connected swings, early an
 3. Try a heavy hit against Carmine, then a Gust against Palimpsest. A gold pass can knock quills out of the air. Open a seal and finish it with a normal cut. Lose a round and practice the final dodge. The Wing action should stay out of the lesson.
 4. Check the short and tall phone layouts in both orientations, plus Calm camera. Leaving a victory, a loss or a lesson must return the courier and the island clock to the original point.
 
+### The Red Wake
+
+Run `node --test test/red-star.mjs test/red-star-rig.mjs`. The suites cover both wingmates, missed and early responses, trick inputs, glide exits, mid-counter saves, invalid scores, launch clearance, 39 lateral paths, grip, footing and projection at four screen shapes with both motion settings.
+
+From a new dawn, reach the Star on Saffron, deliver it, ride the maker’s lantern, then free Carmine. Exit the result. Check that **J** rides and **E** still rematches. Wait for silver, press **J**, then wait for gold and press **X**. Check for a rescued bird and a gold mark. Pause, resume and finish the ride. Check the birds at the beach, the return of the Cut button on touch and **E** to challenge Vesper. Repeat with a miss and a glide exit.
+
 ### A Light for Carmine
 
 Run `node --test test/wish.mjs test/wish-rig.mjs`. The first suite checks 1,209 launch positions, 25 swing angles, all eight sets of catches from both sides, restoring the bridle between physics steps, a victory from the map, jumping out and damaged tapes. The second projects the actual meshes through the flight and duel cameras. It checks steering the wrong way on a 320-pixel phone, sound placement across pauses, stamp visibility, reduced motion and practice.

@@ -112,6 +112,12 @@ Only the new call input adds a launch. It takes no slot in the sword queue. The 
 
 The launch and running totals are replaced as whole values, so an independent dodge forecast can resolve an in-flight attack without touching the original. A recorded hit stores the approach angle and point of contact. Those determine the outgoing path even if the opponent turns after impact. No extra adventure or movie fields are required.
 
+### The Red Wake
+
+[The return path](src/52_red_star.js) crosses the east coast in 1,707 simulation ticks. A damped steering axis offsets the courier from the tangent. The mask of birds saved, the perfect returns and the best flight live in the optional `wick.red` journal entry. At sea the optional `flight.redStar` records the launch and one character per tick. It combines fifteen stick values with two independent button edges. Recovery replays the inputs and checks the derived position against the saved courier before accepting the ride.
+
+[The board](src/74_red_board.js) reads the derivatives of the ocean swells and fits the stamp to the lower boot after posing. Both coats put the hilt in the right hand. [The return](src/74_red_ink.js) meets the blade in world coordinates. Each wingmate uses its existing moving skeleton. [The lens](src/74_red_lens.js) takes the turn ahead of the player and leaves room under the stamp for the timing cue. In Calm the seals and key words still indicate both timing windows without camera bank, spray, blade trails or a moving gauge.
+
 ### A Light for Carmine
 
 [The bridle](src/52_wish.js) follows a Hermite path above the east coast. A damped pendulum swings across its tangent. Each 120 Hz step integrates angular speed before angle, clips the swing at its two end stops and tests the boots against a fixed wick in world space. The launch and landing taper the visible lever arm to zero. The first turn of the dawn flight mirrors the three target positions. Every result lands within the same duel radius.
