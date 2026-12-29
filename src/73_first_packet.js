@@ -52,20 +52,23 @@ function packetCuff(S){
  }
  crewCrest(S,0,0,-.178,-.069,.035);
 }
+function packetGlove(g,d){
+ const palm=g.joint('root','palm'+d,0,0,0,S=>packetPalm(S,d));
+ for(let k=0;k<5;k++){
+    const thumb=k===4;
+    const r=thumb?.041:[.0276,.0275,.0255,.0228][k];
+    for(let j=0;j<3;j++){
+       g.joint(palm,'part'+d+'/'+k+'/'+j,0,0,0,S=>packetKnuckle(S,r*(1-j*.043),j===2,thumb));
+    }
+ }
+}
 function packetRig(){
  const rig=crewTailor('the-last-packet',g=>{
     g.joint(null,'root');
     for(const d of [-1,1]){
-       const palm=g.joint('root','palm'+d,0,0,0,S=>packetPalm(S,d));
+       packetGlove(g,d);
        g.joint('root','sleeve'+d,0,0,0,packetCuff);
        g.joint('root','upper'+d,0,0,0,S=>crewSleeve(S,0,d));
-       for(let k=0;k<5;k++){
-          const thumb=k===4;
-          const r=thumb?.041:[.0276,.0275,.0255,.0228][k];
-          for(let j=0;j<3;j++){
-             g.joint(palm,'part'+d+'/'+k+'/'+j,0,0,0,S=>packetKnuckle(S,r*(1-j*.043),j===2,thumb));
-          }
-       }
     }
  },crewDye[0].base);
  rig.mesh.castShadow=rig.mesh.receiveShadow=false;

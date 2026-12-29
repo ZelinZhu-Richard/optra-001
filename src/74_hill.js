@@ -9,6 +9,7 @@ function wearHillCoat(t){
     TK.body.add(hillRig.mesh);
  }
  if(!hillRig)return;
+ if(hillRig.plunge?.mesh.visible)plungeStow(hillRig);
  if(hillRig.worn!==used){
     for(const m of TK.pieces)m.visible=!used;
     hillRig.mesh.visible=hillRig.worn=used;
@@ -22,7 +23,10 @@ function wearHillCoat(t){
  if(still)hillWatch(hillRig,time);
  else{
     if(hillStride)crewHillStand(hillRig,hillStride);
-    if(mode==='firstLight'&&!sparkFlight.q.open&&P.state==='air')crewHillGaze(hillRig,roundFilm.bird.position,1);
+    if(mode==='firstLight'&&!sparkFlight.q.open&&P.state==='air'){
+       if(CALM)crewHillGaze(hillRig,roundFilm.bird.position,1);
+       else plungeChase(hillRig,sparkFlight.q,roundFilm.bird.position,camera);
+    }
     if((mode==='dispatch'||mode==='firstLight')&&!finchCut.active&&filmT>=dispatchBeach)dispatchPerch(hillRig);
  }
 }

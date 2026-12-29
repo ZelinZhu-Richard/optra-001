@@ -138,6 +138,7 @@ function moveScarf(dt){
   v.setXYZ(i,x+c*dw,y+dy,z-s*dw);
   v.setXYZ(i+SCN+1,x-c*dw,y-dy,z+s*dw);
  }
+ if(mode==='firstLight'&&!CALM&&!hillClassic&&sparkFlight.q.t>=0)plungeSilk(v,SCN,H,sparkFlight.q,a);
  v.needsUpdate=true;scarf.m.geometry.computeVertexNormals();
 }
 /* Contact with the floor is readable even when the shadow map is distant. */
