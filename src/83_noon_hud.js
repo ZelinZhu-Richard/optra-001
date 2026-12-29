@@ -88,6 +88,7 @@ function hourReadAttack(n,keys){
  }else if(noonCrown(n)&&!n.shower){
     title='Sunfall';tip=touchUI?'Tap Rain for nine arrows':keys[2]+'  ·  Rain nine arrows';
  }
+ $('hourTouch').classList.toggle('returnReady',warn);
  const block=$('hourThreat');
  block.hidden=!title;
  if(title){
@@ -109,10 +110,12 @@ function noonHud(n){
  if(aim){
     const pct=n.bow/1.039,white=noonDraw(n)==='white';
     $('hourFocus').classList.toggle('white',white);
+    $('hourTouch').classList.toggle('loose',white);
     $('hourString').style.left=100*pct+'%';
     $('hourWind').style.transform='scaleX('+pct+')';
     setText('hourLoose',white?'Release':pct>noonRule(n).white[1]/1.039?'Full draw':'Draw');
  }
+ if(!aim)$('hourTouch').classList.remove('loose');
  const last=n.flecks[n.flecks.length-1];
  const bloom=n.slow>0?'Returned':n.shower>.454?'Sunfall':n.ring>.031?'−1 heart':
     last&&last.age<.392&&last.kind==='white'?'Perfect  +'+last.damage:'';

@@ -7052,3 +7052,14 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 #duelLens.slip #fencePads [data-fence="roll"]{background:#086377;box-shadow:0 0 0 3px #a6f8ff}
 #duelLens.slip.gilt #fenceTip,#duelLens.slip.gilt #fencePads [data-fence="roll"]{
  color:#301623;background:#fff5c6;outline:2px solid #552336;box-shadow:0 0 0 4px #fedb68,0 3px 22px #ffaf479c;text-shadow:none}
+
+/* Leave Tuck's silhouette and the paw print clear while drawing. */
+#hourBattle #hourFocus{left:30.5%;width:clamp(135px,18vw,306px)}
+#hourTouch.returnReady [data-hour=step],#hourTouch.loose [data-hour=bow]{
+ background:#fff4bf;color:#531e28;box-shadow:0 0 0 2px #8f2c26,0 0 1em #fff3bd;text-shadow:none}
+@media (max-aspect-ratio:1/1){
+ #hourBattle #hourFocus{left:24.5%;bottom:31%;width:min(36vw,220px)}
+}
+@media (max-height:530px) and (orientation:landscape){
+ #hourBattle #hourFocus{left:26%;bottom:22%;width:min(23vw,194px)}
+}

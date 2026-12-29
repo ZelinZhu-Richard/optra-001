@@ -116,9 +116,59 @@ function noonFx(n,b){
     noonSurf(g,f,l,n,b);noonSunSign(g,f,l,n,b);
     noonFloor(g,f,l,n);
     noonDarts(g,f,l,n);
+    noonHandsOfLight(f,l,n,b);
     noonDodgeArt(g,f,l,n);
     noonBowLight(g,f,l,n);
     if(mode==='noonEcho')hourStudyInk(g,f,l);
  }
  g.finish();f.finish();l.finish();
+}
+
+/* Two hands close around the moving clasp, reaching it on the very tick
+   the bow enters white. Releasing the string leaves the centre clear for
+   the flight and the impact. The target remains the real brass joint. */
+function noonHandsOfLight(f,l,n,b){
+ if(!noonActive(n))return;
+ const a={lines:f,shine:l};
+ if(n.bow>0){
+    const [lo,hi]=noonRule(n).white;
+    const hold=n.bow>=lo,bright=hold&&n.bow<=hi;
+    const k=ss(.012,.126,n.bow);
+    const width=bright?1:hold?.52:.74;
+    const p=noonClasp(n,b),ring=edgePlane(f,p.x,p.y,p.z,1);
+    const sun=bright?0xfffcd5:hold?0xef7b47:0xfece67;
+    const radius=2.09+(CALM?0:1.168*ss(lo,0,n.bow));
+    const start=hold?ss(lo,hi,n.bow):ss(0,lo,n.bow);
+    for(const d of [-1,1]){
+       const notch=(v,r)=>ring(d*r*Math.sin(v*Math.PI),r*Math.cos(v*Math.PI),.162);
+       for(let j=0;j<32;j++){
+          const mid=(j+.5)/32;
+          const c=hold?mid>=start:mid<=start;
+          if(!c)continue;
+          const o=notch(j/32,radius),q=notch((j+1)/32,radius);
+          f.line(...o,...q,.134,.134,0x5c2230,.907*k);
+          f.line(...o,...q,.099*width,.099*width,sun,k);
+       }
+       if(!hold||bright){
+          f.line(...notch(start,radius+.663),...notch(start,radius-.373),.062,.237,sun,k);
+          const tip=notch(start,radius);
+          l.dot(...tip,1.826,sun,k*.79);
+       }
+       for(let i=1;i<6;i++){
+          const u=i/6;
+          f.line(...notch(u,radius+.176),...notch(u,radius+.376),.077,.089,sun,k);
+       }
+    }
+ }
+ if(n.slow>0&&n.dash?.returned){
+    const m=n.dash;
+    edgeBlow(a,m.x,m.y+1.064,m.z,.393-n.slow,1.184,edgePearl,-.623);
+ }
+ // Let the ordinary shower read as a stream. Only a single well-timed
+ // arrow or a strike sent back tears the gilding off the dial.
+ for(const h of n.flecks){
+    if(h.kind!=='return'&&h.kind!=='white')continue;
+    const ret=h.kind==='return';
+    edgeBlow(a,h.x,h.y,h.z,h.age,ret?2.26:1.611,ret?edgePearl:edgeGold,ret?-.712:.612,ret);
+ }
 }

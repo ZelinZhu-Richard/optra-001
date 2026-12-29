@@ -68,7 +68,13 @@ function orielPlay(r,n,b){
  u.uDeep.value.setHex(0xff3894).lerp(tmpA.setHex(0x3cbdea),ss(1,2,act));
  j.mask.position.set(b.x,b.y,b.z);j.mask.rotation.set(b.pitch,b.yaw,b.roll,'YXZ');
  j.mask.scale.setScalar(scale);orielStride(j,n,b);r.threads(j,b);
- j.portrait.rotation.x=j.portrait.rotation.y=0;
+ // Ripple from the side that took the hit. The hour hand and clasp
+ // remain pinned to noonPose so the arrow and its target always meet.
+ const note=n.flecks.findLast(p=>p.kind==='white'||p.kind==='return');
+ const rebound=note?edgeFlex(note.age)*(note.kind==='return'?1:.592):0;
+ const side=Math.sin(b.angle);
+ j.portrait.rotation.x=-.183*rebound;
+ j.portrait.rotation.y=-.185*side*rebound;
  const hail=n.scene==='entry'?ss(1.61,2.45,n.age)*ss(4.31,3.044,n.age):0;
  j.mouth.rotation.x=.042+.631*hail+.014*breathe+.634*b.jaw+.318*b.paw+.649*b.twist;
  for(const d of [-1,1]){
@@ -77,14 +83,15 @@ function orielPlay(r,n,b){
     eye.scale.y=Math.max(.036,1-.96*Math.max(blink,home)+.29*b.jaw-.29*b.hurt);
     arch.rotation.z=d*(.011+.134*b.hurt-.176*b.twist-.235*home);
     arch.position.y=.436+.282*b.jaw+.041*breathe-.072*blink;
-    ear.rotation.set(-.043+.076*breathe-.273*b.reach,d*.267,-d*(.347-.15*b.twist+.131*b.hurt));
+    ear.rotation.set(-.043+.076*breathe-.273*b.reach,d*.267,-d*(.347-.15*b.twist+.131*b.hurt+rebound*.29));
  }
  for(let row=0;row<3;row++){
     const len=row===0?24:18;
     for(let i=0;i<len;i++){
        const bone=j['ray'+row+'p'+i],angle=(i+(row===1?.5:0))*TAU/len;
        const wave=Math.sin(t*2.25-angle*3+row*.728),snag=Math.cos(t*1.456+angle*4-row*.16);
-       const depth=.568*b.twist+.15*b.reach+.164*b.hurt;
+       const shock=note?edgeFlex(note.age-row*.034)*(1+Math.cos(b.angle-angle))*.5:0;
+       const depth=.568*b.twist+.15*b.reach+.164*b.hurt+.479*shock;
        bone.rotation.set(-.79*home+.031+.113*wave-.097*row*.5-depth*.573,.071*snag,-angle+.043*snag+.123*b.curl,'ZXY');
        bone.scale.y=1+.043*wave+depth*.181+.51*home;
     }
