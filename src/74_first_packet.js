@@ -12,6 +12,7 @@ function packetShow(cover,t,slim){
  packetPose(firstPacket,cover,camera,t,v,slim);
 }
 function packetStow(){
+ crescentHide();
  if(firstPacket?.mesh.visible){
     firstPacket.mesh.visible=false;
     closeEnvelope(5).grip.set(0,0);

@@ -179,7 +179,7 @@ function sparkWords(q){
  const rise=t>18.736&&t<20.5,high=t>=sparkLiftStart&&t<sparkLiftEnd;
  const match=sparkCanLight(sparkFlight);
  const fork=t>5.51&&t<sparkParting,helm=q.open&&t-q.opened>.95&&t<sparkParting;
- const prompt=match||t>=0&&t<sparkLand&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
+ const prompt=match||t>=0&&t<sparkLand&&!q.queued&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
  const line=sparkFlight.drill?'':t<0?'Six letters lost. One last spark.':
     t>=11.85&&t<15.34?'The night clerk gave us her last light.':
     t>=15.81&&t<18.38?'Vesper! Follow that spark.':
@@ -256,6 +256,9 @@ function sparkFrame(dt){
     dive:has('f','cu')-has('b','cd')+f.dragY+(padUI?f.padY:0),tap:f.tap};
  f.clock+=Math.min(.1,dt);
  while(f.clock>=STEP&&!q.ended){
+    if(input.tap&&!q.open&&!q.queued&&q.t<.42){
+       f.stamp=q.t;sparkAccent(q,'wake');
+    }
     if(f.tape)morrowWrite(f.tape,input);
     sparkStep(q,input,(e,g)=>sparkAccent(q,e,g));
     if(f.tape&&q.t>=sparkLand)f.flight=morrowRemember(morrowCards,f);

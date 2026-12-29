@@ -9,22 +9,25 @@ const source=[
  `const {MAIL}=terrain,LETTERS=MAIL,mailFor=id=>MAIL.find(m=>m.id===id);
   const camera=new THREE.PerspectiveCamera(58,1.7,.068,1000),scene=new THREE.Scene();
   const LAMP=crewV(1,103,-4),finchCut={},Q4=new THREE.Quaternion(),E3=new THREE.Euler(),AC=null;
-  let filmT,mode='firstLight';
+  let filmT,mode='firstLight',sparkFlight={rehearsal:true,q:{t:0}};
   const mat=new THREE.SpriteMaterial(),swallow={root:new THREE.Group()};
   swallow.root.add(new THREE.Group(),new THREE.Group(),new THREE.Sprite(mat));
   const letterMeshes=MAIL.map(()=>new THREE.Mesh()),flock=()=>({instanceMatrix:{},material:LAMB({})});
   function draw(){scene.updateMatrixWorld(true);}
-  function setInst(){}function hillDownbeat(){}function finShore(){}function dispatchBirth(){}
+  function setInst(){}function hillDownbeat(){}function finShore(){}
   function setText(){}const $=()=>({style:{}});
   function place(v,aspect=1.7,first=true){
-    filmT=dispatchCut*v;camera.aspect=aspect;
+    filmT=dispatchCut*v;camera.aspect=aspect;sparkFlight.q.t=(v-1)*2.27;
     dispatchFrame(0,first);
     return firstPacket;
-  }`,
- ...['61_seals','61_postage','69_dispatch','73_first_packet','74_first_packet'].map(read)
+  }
+  const probe=()=>crescentInk;
+  function tap(v){sparkFlight.stamp=(v-1)*2.27;}
+  `,
+ ...['61_seals','61_postage','68_afterflight','69_dispatch','73_first_packet','74_storm_ink','74_first_crescent','74_first_packet'].map(read)
 ].join('\n');
 const Q=rigBoot({source,terrain:{MAIL:boot().MAIL},exports:[
- 'camera','scene','place','packetStow','roundFilm','packetFace','dispatchCut','closeEnvelope'
+ 'camera','scene','place','probe','tap','packetStow','roundFilm','packetFace','dispatchCut','closeEnvelope'
 ]});
 const {place,camera,crewV:V,roundFilm,packetFace,dispatchCut}=Q;
 const cover=roundFilm.letters[5];
@@ -105,4 +108,32 @@ test('seeking, retrying and skipping cannot leave a hand or a thumbprint on anot
  assert.deepEqual(art.grip.toArray(),[0,0]);
  assert.equal(place(0).mesh.visible,true);
  for(let i=0;i<5;i++)assert.deepEqual(Q.closeEnvelope(i).grip.toArray(),[0,0]);
+});
+
+test('the thread can run from glove to seal to bird in either direction, even across an early tap',()=>{
+ const art=Q.closeEnvelope(5);
+ for(const aspect of [.421,1.72]){
+    const frames=[];
+    for(const tap of [.02,.388,.833]){
+       Q.tap(tap);
+       for(let i=0;i<119;i++){
+          const v=tap+i/610;
+          if(v>=1)break;
+          place(v,aspect);
+          const {root,ink}=Q.probe(),g=ink.mesh.geometry;
+          assert.ok(root.visible&&g.drawRange.count>0&&g.drawRange.count<g.index.count);
+          const data=g.attributes.position.array.slice(0,ink.used()*12);
+          assert.ok(data.every(Number.isFinite));
+          if(v>.78)assert.ok(roundFilm.bird.visible);
+          if(i===0)assert.ok(art.fire.value>1);
+          if(i===9)frames.push({tap,v,data});
+       }
+    }
+    Q.packetStow();assert.equal(art.fire.value,0);assert.equal(Q.probe().root.visible,false);
+    for(const {v,tap,data} of frames.reverse()){
+       Q.tap(tap);place(v,aspect);
+       const {ink}=Q.probe();
+       assert.deepEqual(ink.mesh.geometry.attributes.position.array.slice(0,ink.used()*12),data);
+    }
+ }
 });

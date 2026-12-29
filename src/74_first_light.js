@@ -526,7 +526,7 @@ function sparkPaint(q,dt){
  if(sparkFlight?.board?.poster)morrowLens(q,p);
  a.cloud(q,camera);
  sparkClocks(q,a);sparkSteer(q,a,p);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
- sparkSongbird(q,a,p);sparkBlackfin(q,a,p);sparkStreams(q,a,p);
+ sparkSongbird(q,a,p);crescentWake(sparkFlight);sparkBlackfin(q,a,p);sparkStreams(q,a,p);
  morrowDraw(a,q,p,sparkFlight?.race);
  const saved=P,beat=trip.beat;
  // Render through the same joint, scarf and cloth solvers as the climb.

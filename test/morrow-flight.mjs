@@ -17,11 +17,11 @@ function camera(race=false){
  const lerp=(a,b,t)=>a+(b-a)*t,sat=v=>Math.max(0,Math.min(1,v));
  const sparkFlight={q:sparkNew(),paused:false,tape:morrowTape(),clock:0,tap:false,dragX:0,dragY:0,padX:0,padY:0,
     race:race?{run:morrowGuide(-1,false),meet:{}}:null};
- const sparkEnd=()=>{done=true;},blank=()=>{},
+ const accents=[],sparkEnd=()=>{done=true;},blank=()=>{},
     sparkWords=blank,sparkPaint=blank,sparkScore=blank,
-    dispatchFrame=blank,finSound=blank,sparkAccent=blank,morrowLap=blank;
+    dispatchFrame=blank,finSound=blank,sparkAccent=(q,event)=>accents.push([event,q.tick]),morrowLap=blank;
  `+frame+`
- return {f:sparkFlight,cards:morrowCards,down,sparkFrame,done:()=>done,pad:on=>padUI=on};`)(g,race);
+ return {f:sparkFlight,cards:morrowCards,down,accents,sparkFrame,done:()=>done,pad:on=>padUI=on};`)(g,race);
 }
 test('a real opening, recorded across mixed input devices, stays bit-identical through landing',()=>{
  const a=camera(),{f,cards,down}=a;
@@ -79,5 +79,24 @@ test('a stuttering render cannot round a racing split to the next frame or repla
     assert.deepEqual(f.race.stars,run.splits.map(k=>k.tick));
     assert.deepEqual(g.morrowRead(g.morrowPack(run)),run);
     assert.equal(f.tape,null);
+ }
+});
+
+test('an early launch answers on the first accepted tick even under button repeats',()=>{
+ for(const t of [-2.27,-1.44,-.323,.095,.41,.415,.472,1.215,3.11]){
+    const a=camera(true),{f,accents}=a;
+    while(f.q.t<t)a.sparkFrame(1/120);
+    const at=f.q.t,tick=f.q.tick;
+    const ref=structuredClone(f.q);
+    let first=true;
+    do{
+       f.tap=true;a.sparkFrame(1/120);
+       g.sparkStep(ref,{tap:first});first=false;
+       assert.deepEqual(f.q,ref);
+    }while(!ref.open);
+    const delayed=at<.42;
+    assert.equal(f.stamp,delayed?at:undefined);
+    assert.deepEqual(accents.filter(([s])=>s==='wake'),delayed?[['wake',tick]]:[]);
+    assert.deepEqual(accents.filter(([s])=>s==='unfold'),[['unfold',ref.tick]]);
  }
 });

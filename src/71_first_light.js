@@ -3,7 +3,10 @@
 function sparkAccent(q,event,grade){
  hillVoices(()=>{
     const s=scaleFor(),side=q.x*.067;
-    if(event==='fall'){
+    if(event==='wake'){
+       noise(.123,.071,'bandpass',620,3350,.782);
+       tine(s(10),.066,0,.941);tine(s(12),.048,.055,.67);
+    }else if(event==='fall'){
        noise(1.76,.152,'bandpass',2100,361,.76);tone(144,46,.942,.176);
     }else if(event==='unfold'||event==='beat'){
        const open=event==='unfold';
