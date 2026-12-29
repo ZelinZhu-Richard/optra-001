@@ -69,6 +69,7 @@ function wakeShow(f){
 }
 function wakeEvent(f,event,key){
  const q=f.q;
+ wakeAccent(q,event,key);
  if(event==='break'&&q.knots===3&&!f.verdict){
     f.verdict=wakeSave(q,journal);
     if(f.verdict)saveRun();
@@ -93,7 +94,7 @@ function wakeFrame(dt){
     wakeStep(f.q,input,(e,k)=>wakeEvent(f,e,k));f.clock-=STEP;
     input.beat=f.beat=input.dive=f.dive=false;
  }
- if(f.part==='play')wakeShow(f);
+ if(f.part==='play'){wakeScore(f);wakeShow(f);}
 }
 function wakeMove(delta){
  const f=wakeTrip;
