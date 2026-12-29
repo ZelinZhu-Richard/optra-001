@@ -266,7 +266,9 @@ function guidance(dt){
     call=sayKey('E','Clock','Turn the clock');
   }
   else if(atCarbonSignal()){
-    target=null;cap='The Carbon Fleet';obj='Four couriers';
+    if(target!==watchPoints[0]){
+       target=null;cap='The Carbon Fleet';obj='Four couriers';
+    }
     call=sayKey('E','Party','Call the party');
   }
   else if(atPassengerBell()){
