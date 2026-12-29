@@ -83,6 +83,15 @@ The Node tests run the game’s fixed-step simulation. They supply steering and 
 4. Return one letter and check the postmark. Light the lamp. From **Home flight** select three memories, take off, pause and leave before giving the lantern. Check the record again. Deliver it, read the reply, reload, and check the stamp order on the bag. Repeat with another order, then put the lantern away.
 5. Repeat on a narrow phone viewport and with a controller. Check focus after leaving a sheet, turning sound back on, changing motion preferences and disconnecting the controller.
 
+### Race the Dawn
+
+Run `node --test test/morrow.mjs test/morrow-flight.mjs test/morrow-rig.mjs` to check the input loop, both flight paths, the local rack, rewinds, holds, media and the foil glider. The closest pair differs by one tick. Both times round to 23.43 seconds, so the results should use three decimal places.
+
+1. Start a new adventure, reach the beach and return to the title. In **Film studio → Race the Dawn**, go back one rival to **Your flight** on a fresh tab. Compare the path, six marks and rescue with the opening. Try both built-in rivals and change course at the fork. Check the score when the other pilot goes out of view.
+2. On a result, rewind **Replay** and jump to every star, then the spark. Change speed, use a drag and tap **Try star**. Let go at the countdown. Repeat with reduced motion and with a controller. The score from the full run should survive. Blur the tab, check playback has paused, then go back through the results to the title.
+3. Print a result PNG and a frame from replay. Drop each original on the title screen. Verify both play against **Guest** and **See frame** on the second reaches the selected tick. Test a copied race link on a hosted copy, close it, then try a truncated fragment. Confirm the title can still resume the same adventure and that importing did not set a personal best.
+4. On a phone, check the buttons over the fork, the countdown, the replay slider and the edges of the result in both orientations. A desktop keyboard should reach each active control with Tab.
+
 ### The keeper’s round
 
 1. In **Letters**, open all six covers. Pause a scene, wind it to the end and back, and turn it with a drag. Resize a paused book. On reduced motion, the first press of **Show me** should give instruction one and wait.

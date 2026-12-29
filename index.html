@@ -8006,6 +8006,248 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  #note:has(.addressFlag) .prose{font-size:15px}
 }
 
+/* Race the Dawn. Draw the letterpress type over a live plate of the
+   chosen flight. The paper score slips stay off the free flight HUD. */
+#sparkProgramme #morrowReel{grid-column:1/-1;background:linear-gradient(107deg,#291937,#4b2a60 51%,#a45675)}
+#sparkProgramme #morrowReel .sparkPrint{width:35%;left:70%;height:128%}
+#sparkFlight.atMorrow>:not(#morrowBoard){display:none!important}
+#morrowBoard{--ivory:#fff6df;--gold:#ffdb8b;--navy:#13182c;--line:#ffedca63;
+ --gutter:clamp(28px,5.6vw,122px);--fold:clamp(364px,32.5vw,511px);--bar:clamp(17px,4vh,59px);
+ inset:0;pointer-events:auto;touch-action:pan-y;overflow:auto;overscroll-behavior:contain;isolation:isolate;
+ text-shadow:0 2px 9px #1015277a;color:var(--ivory);font:500 16px/1.34 var(--sans);
+ background:linear-gradient(90deg,#0d1228ed,#161831da 23%,#2e1d3744 55%,#17153300 78%),
+ linear-gradient(0deg,#0413299e,transparent 27%,transparent 83%,#1713324f)}
+#morrowBoard>*{box-sizing:border-box}
+#morrowBoard header{position:absolute;z-index:3;top:max(var(--bar),env(safe-area-inset-top));
+ inset-inline:max(3.1vw,env(safe-area-inset-left)) max(3.1vw,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center}
+#sparkFlight #morrowBoard button{--fill:transparent;display:inline-flex;gap:9px;align-items:center;
+ justify-content:center;min-height:44px;padding:0 13px;border:1px solid transparent;box-shadow:none;
+ background:var(--fill);color:inherit;cursor:pointer;font:650 clamp(14px,1.1vw,18px)/1.13 var(--sans);border-radius:6px}
+#sparkFlight #morrowBoard button:hover{filter:brightness(1.15);border-color:var(--gold)}
+#sparkFlight #morrowBoard button:active{filter:brightness(.89)}
+#sparkFlight #morrowBoard button:focus-visible,#sparkFlight #morrowBoard button.sel,#morrowSlide:focus-visible{outline:3px solid #fcde97;outline-offset:3px}
+#morrowBoard svg{width:18px;height:18px;flex:none}
+#sparkFlight #morrowBoard header button{--fill:#0f162a86;border-radius:24px;min-width:44px;border-color:#fff3d44d}
+#sparkFlight #morrowBoard #morrowAudio{padding:0}
+#morrowBack svg,#morrowPrev svg{transform:rotate(180deg)}
+#morrowBill{position:relative;display:flex;flex-direction:column;justify-content:center;width:var(--fold);min-height:100%;
+ margin-left:max(var(--gutter),env(safe-area-inset-left));padding-block:max(94px,calc(var(--bar) + 66px)) max(39px,env(safe-area-inset-bottom));gap:clamp(21px,5vh,68px)}
+#morrowBoard small{display:flex;align-items:center;gap:10px;font:700 clamp(11px,.87vw,14px)/1.1 var(--sans);letter-spacing:.166em;color:var(--gold);text-transform:uppercase}
+#morrowRoute svg{width:17px;transform:rotate(24deg)}
+#morrowHead{margin:clamp(9px,2.3vh,28px) 0 .174em -3px;font:600 clamp(78px,min(8.34vw,12.45vh),153px)/.85 var(--serif);letter-spacing:-.047em}
+#morrowHead em{display:block;color:var(--gold);font-style:italic;font-size:1.249em;letter-spacing:-.058em}
+#morrowRules{margin:0;width:96%;color:#fff8ed;font:500 clamp(15px,min(1.25vw,2.31vh),21px)/1.42 var(--sans);text-wrap:pretty}
+#morrowFold{display:grid;gap:clamp(10px,1.71vh,24px)}
+#morrowPick{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:clamp(8px,1.2vw,18px);padding:clamp(9px,1.77vh,23px) 0;
+ border-block:1px solid var(--line);background:linear-gradient(90deg,transparent,#180e2d53,transparent)}
+#morrowPick strong,#morrowCast b,#morrowTitle b{display:block;font:600 clamp(27px,2.57vw,44px)/1.04 var(--serif);letter-spacing:-.015em}
+#morrowPick small{font-size:clamp(10px,.8vw,12px);letter-spacing:.128em;margin-bottom:5px}
+#morrowStats{text-align:right;font:600 clamp(14px,1.05vw,18px)/1.3 var(--sans);font-variant-numeric:tabular-nums}
+#morrowStats b{display:block;font-size:1.286em;color:var(--gold)}
+#sparkFlight #morrowBoard #morrowPick button{padding:0;min-width:40px}
+#morrowWhy{font:500 clamp(13px,1vw,17px)/1.35 var(--sans);text-align:center;text-wrap:balance}
+#morrowActions,#morrowMore{display:flex;align-items:center;gap:12px}
+#sparkFlight #morrowBoard #morrowActions button{border:1px solid var(--line);min-height:clamp(49px,6.88vh,71px);
+ font:700 clamp(16px,1.34vw,22px)/1 var(--sans);--fill:#101a32a6;padding-inline:19px}
+#sparkFlight #morrowBoard #morrowActions #morrowGo,#sparkFlight #morrowBoard #morrowTry{flex:1;--fill:linear-gradient(#ffe3a3,#ffc966);color:#27192a;
+ border-color:#ffedc6;box-shadow:0 5px 21px #3913333b}
+#morrowGo svg{width:22px;height:22px}
+#morrowMore{justify-content:center;gap:4px;margin:-6px}
+#sparkFlight #morrowBoard #morrowMore button{font-size:clamp(13px,1vw,17px);gap:6px;padding:0 9px}
+#morrowCast{position:absolute;text-align:right;bottom:max(5.4vh,env(safe-area-inset-bottom));right:max(4vw,env(safe-area-inset-right))}
+#morrowCast small{justify-content:flex-end;margin-bottom:5px}
+#morrowCast b{font-style:italic;font-size:clamp(28px,3vw,54px)}
+#morrowNote{position:fixed;left:50%;top:13%;transform:translateX(-50%);background:#131a33f2;color:#fff7e6;
+ border:1px solid var(--line);border-radius:7px;padding:11px 18px;text-align:center;max-width:83vw;z-index:5;pointer-events:none;font:600 15px/1.35 var(--sans)}
+#morrowBoard.result #morrowHead{line-height:.94;font-size:clamp(66px,min(6.96vw,11.1vh),132px);text-wrap:balance}
+#morrowScores{display:grid;gap:12px;border-block:1px solid var(--line);padding:18px 2px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#morrowScores>div{display:grid;grid-template-columns:1fr auto 3.42em 4.13em;gap:9px;align-items:center;font-size:clamp(14px,1.19vw,17px)}
+#morrowScores strong{font:600 clamp(20px,1.69vw,26px)/1.06 var(--serif)}
+#morrowScores>div:first-child,#morrowScores b{color:var(--gold)}
+#morrowScores :is(b,span){text-align:right}
+#morrowScores>div>div{display:flex;gap:5px}
+#morrowScores i{width:9px;height:9px;transform:rotate(45deg);border:1px solid #fff9d6a8;box-sizing:border-box}
+#morrowScores i:last-child{border-radius:50%;margin-left:4px;--gold:#a6efff}
+#morrowScores i[data-points="2"]{background:var(--gold);border-color:#fff9d6}
+#morrowScores i[data-points="1"]{background:linear-gradient(45deg,var(--gold) 52%,transparent 55%)}
+@media(min-width:611px) and (max-height:501px) and (orientation:landscape){
+ #sparkProgramme #morrowReel{min-height:39px;padding-block:4px}
+ #sparkProgramme #morrowReel small{display:none}
+}
+@media(max-width:928px),(max-height:668px){
+ #morrowBoard{--fold:335px;--gutter:4vw;--bar:12px}
+ #morrowBoard header{inset-inline:3vw}
+ #morrowHead,#morrowBoard.result #morrowHead{font-size:clamp(57px,min(9.8vw,11vh),74px)}
+ #morrowBill{gap:20px;padding-block:72px 23px}
+ #morrowRules{font-size:15px}
+ #morrowPick{padding:10px 0;gap:8px}
+ #morrowFold{gap:11px}
+ #sparkFlight #morrowBoard #morrowMore button{font-size:13px;padding-inline:6px}
+ #morrowScores>div{gap:6px}
+}
+@media(max-width:670px) and (max-aspect-ratio:1.02){
+ #morrowBoard{--fold:min(91vw,425px);background:linear-gradient(180deg,#0e1527b3,transparent 17%,#0d142a08 26%,#11132dcb 52%,#0c1429fc 88%)}
+ #morrowBill{margin:auto;justify-content:flex-end;align-items:stretch;text-align:center;gap:2.41vh;
+ padding-block:max(104px,32vh) max(4.2vh,env(safe-area-inset-bottom))}
+ #morrowCast{display:none}
+ #morrowRoute{justify-content:center;margin-top:7px}
+ #morrowHead,#morrowBoard.result #morrowHead{font-size:clamp(43px,min(13.71vw,7.95vh),78px);margin:1.54vh auto 1.67vh;line-height:.99}
+ #morrowHead em{display:inline;font-size:1.087em}
+ #morrowRules{font-size:clamp(14px,3.94vw,17px);margin:auto;line-height:1.35;text-wrap:balance}
+ #morrowPick{text-align:left}
+ #morrowScores{text-align:left;padding:13px 3px;gap:9px}
+ #morrowPick strong{font-size:clamp(23px,7.44vw,34px)}
+ #sparkFlight #morrowBoard #morrowActions button{padding:0 10px}
+ #sparkFlight #morrowBoard header{inset-inline:max(4vw,env(safe-area-inset-left)) max(4vw,env(safe-area-inset-right))}
+ #morrowWhy{font-size:clamp(12px,3.2vw,14px)}
+}
+@media(max-width:359px){
+ #morrowPick{gap:4px}
+ #morrowScores>div{font-size:12px;gap:4px}
+ #morrowScores strong{font-size:18px}
+ #morrowScores i{width:7px;height:7px}
+ #morrowScores>div>div{gap:4px}
+ #morrowFold{gap:8px}
+ #sparkFlight #morrowBoard #morrowMore button{font-size:12px;padding:0 4px}
+}
+@media(min-aspect-ratio:1.021) and (max-height:541px){
+ #morrowBoard{--fold:clamp(300px,49vw,377px);--bar:8px}
+ #morrowCast{display:none}
+ #morrowBill{padding-block:58px max(8px,env(safe-area-inset-bottom));gap:9px}
+ #morrowBoard #morrowRoute{display:none}
+ #morrowHead,#morrowBoard.result #morrowHead{font-size:clamp(38px,10.6vh,55px);margin:0 0 7px}
+ #morrowHead em{display:inline;font-size:1.02em}
+ #morrowRules{font-size:13px;line-height:1.23;width:100%}
+ #morrowPick{padding:6px 0}
+ #morrowPick strong{font-size:24px}
+ #morrowFold{gap:7px}
+ #sparkFlight #morrowBoard #morrowActions button{min-height:43px}
+ #morrowScores{gap:5px;padding-block:6px}
+ #morrowWhy{font-size:12px}
+ #sparkFlight #morrowBoard #morrowMore button{min-height:36px;font-size:12px}
+}
+
+#sparkFlight.inMorrow #sparkMarks{display:none}
+#sparkFlight.inMorrow #sparkChime{top:max(calc(var(--top) + 65px),calc(env(safe-area-inset-top) + 66px));font-size:12px}
+#morrowLap{left:max(var(--edge),env(safe-area-inset-left));top:max(var(--top),env(safe-area-inset-top));
+ display:grid;grid-template-columns:1fr 1fr;width:clamp(184px,15vw,268px);box-sizing:border-box;
+ align-items:center;gap:4px;border-radius:5px;background:linear-gradient(103deg,#0e172dcf,#270e35ba);
+ border:1px solid #ffeac05e;padding:5px 10px 6px;text-shadow:none;text-align:center;
+ font:600 clamp(13px,1vw,17px)/1.07 var(--sans);font-variant-numeric:tabular-nums}
+#morrowLap span{display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap}
+#morrowLap span+span{color:#f7d8ff;border-left:1px solid #ffebcb61;padding-left:11px}
+#morrowLap span:first-child{color:#ffe796}
+#morrowLap b{font:600 clamp(23px,1.88vw,32px)/1.08 var(--serif);padding-bottom:.089em}
+#morrowLap i{font-style:normal}
+#morrowLap small{grid-column:1/-1;height:1.11em;font-size:.87em;letter-spacing:.011em;opacity:.95}
+#morrowLap[data-lead="you"] span:first-child b,#morrowLap[data-lead="other"] span:last-of-type b{text-shadow:0 0 10px currentColor}
+@media(max-width:530px),(max-height:450px){
+ #morrowLap{padding:4px 5px 6px;width:157px;font-size:12px;gap:2px}
+ #morrowLap span{gap:6px}
+ #morrowLap span+span{padding-left:7px}
+ #morrowLap b{font-size:19px}
+ #sparkFlight.inMorrow #sparkChime{top:max(calc(var(--top) + 53px),calc(env(safe-area-inset-top) + 54px));font-size:10px}
+}
+@media(max-width:379px){
+ #sparkFlight.inMorrow #sparkSkip span{display:none}
+ #sparkFlight.inMorrow #sparkTools{right:max(5px,env(safe-area-inset-right))}
+ #morrowLap{left:max(5px,env(safe-area-inset-left));width:138px;font-size:11px}
+}
+@media(max-width:320px){
+ #sparkFlight.inMorrow #sparkTools button{height:33px;min-width:33px}
+}
+
+#morrowBoard.viewing{overflow:hidden;background:linear-gradient(#06122ab3,transparent 18%,transparent 58%,#080e22b0 75%,#080d20 100%);--bar:clamp(10px,3.45vh,40px)}
+#morrowTitle{text-align:center;position:absolute;left:50%;transform:translateX(-50%);width:max-content}
+#morrowTitle small{justify-content:center;margin-bottom:4px}
+#morrowTitle b{font-size:clamp(22px,2.26vw,39px)}
+#morrowViewer{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;text-align:center}
+#morrowTools{width:min(837px,90vw);display:grid;gap:clamp(6px,1.49vh,22px);padding-bottom:max(3.73vh,env(safe-area-inset-bottom))}
+#morrowHands{position:absolute;top:calc(max(var(--bar),env(safe-area-inset-top)) + 51px);left:max(3.1vw,env(safe-area-inset-left));display:flex;align-items:center;
+ gap:8px;text-shadow:0 1px 3px #031425,0 1px 6px #031425;font:600 clamp(13px,1.14vw,19px)/1.03 var(--sans)}
+#morrowHands span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#0f172989;border:1px solid var(--line)}
+#morrowHands i{display:block;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px #ffc886}
+#morrowHands em{font-style:normal;color:var(--gold)}
+#morrowHint{display:flex;align-items:center;justify-content:center;gap:13px;font-size:clamp(14px,1.18vw,19px);line-height:1.2;
+ text-shadow:0 0 9px #06172d,0 2px 5px #06172d,0 0 2px #0e101d;text-wrap:balance}
+#morrowHint b{color:var(--gold);font:600 clamp(21px,1.86vw,32px)/1.11 var(--serif);white-space:nowrap}
+#morrowMarks,#morrowSeek{display:flex;align-items:center;justify-content:center;gap:clamp(7px,1.3vw,21px)}
+#sparkFlight #morrowBoard #morrowMarks button{gap:9px;padding:0 12px;border-radius:27px;min-width:48px;--fill:#0a132888;border-color:#fff3df46}
+#sparkFlight #morrowBoard #morrowMarks button[aria-pressed="true"]{--fill:#382540;border-color:var(--gold);color:var(--gold)}
+#morrowMarks i{height:12px;width:12px;transform:rotate(45deg);border:1px solid #fff0bf9c;box-sizing:border-box}
+#morrowMarks button:last-child i{border-radius:50%;--gold:#bef9ff}
+#morrowMarks [data-points="2"] i{background-color:var(--gold);box-shadow:0 0 12px #efba678f}
+#morrowMarks [data-points="1"] i{background:linear-gradient(45deg,var(--gold) 50%,transparent 51%)}
+#morrowSlide{flex:1;width:100%;min-width:40px;height:33px;box-sizing:border-box;border:solid transparent;border-width:13px 0;cursor:pointer;touch-action:none;
+ appearance:none;accent-color:var(--gold);background:linear-gradient(90deg,var(--gold) var(--play),#fff0d550 var(--play)) padding-box;border-radius:9px}
+#morrowSlide::-webkit-slider-thumb{appearance:none;width:18px;height:18px;background:#fff4d6;border-radius:50%;box-shadow:0 2px 8px #0006}
+#morrowTime{font-size:14px;letter-spacing:.033em;min-width:4.9em;color:var(--ivory);font-weight:600;font-variant-numeric:tabular-nums}
+#sparkFlight #morrowBoard #morrowSeek button{width:44px;padding:0;--fill:#0e193378;border-color:#fff1d777}
+#sparkFlight #morrowBoard #morrowSeek #morrowRate{width:55px}
+#sparkFlight #morrowBoard #morrowSeek #morrowTry{flex:none;--fill:linear-gradient(#ffe3a3,#ffc966);width:auto;min-width:127px;padding:0 14px;white-space:nowrap}
+#morrowCount{top:max(14vh,77px);left:50%;transform:translateX(-50%);color:#fff6dd;background:#101a32d6;
+ text-align:center;border-block:1px solid #f2cb7fba;white-space:nowrap;font:600 clamp(25px,3vw,48px)/1.07 var(--serif);padding:7px 23px}
+@media(max-width:630px){
+ #morrowTools{width:94vw;gap:1vh;padding-bottom:max(2.74vh,env(safe-area-inset-bottom))}
+ #morrowHint{flex-direction:column;gap:4px;margin:0 auto 5px;font-size:14px;max-width:96%}
+ #morrowHands{top:calc(var(--bar) + 57px)}
+ #morrowHands span{width:40px;height:40px}
+ #morrowTitle b{font-size:21px}
+ #sparkFlight #morrowBoard.viewing header{inset-inline:3vw}
+ #sparkFlight #morrowBoard.viewing header button{padding:0 10px;gap:2px;font-size:13px}
+ #morrowSeek{display:grid;grid-template-columns:44px 55px 1fr 44px;gap:5px 8px}
+ #morrowSlide{grid-column:1/4;grid-row:1;margin:2px 11px;width:calc(100% - 30px)}
+ #morrowTime{grid-column:4;grid-row:1;justify-self:end;font-size:13px}
+ #morrowMarks{gap:2px}
+ #sparkFlight #morrowBoard #morrowMarks button{flex:1;min-width:0;padding:0 5px;gap:6px;font-size:13px}
+ #morrowMarks i{width:9px;height:9px}
+ #sparkFlight #morrowBoard #morrowMarks button:last-child{flex:1.58}
+}
+@media(max-width:360px){
+ #sparkFlight #morrowBoard #morrowSeek #morrowTry{font-size:13px;padding-inline:3px;min-width:0}
+ #morrowSeek{gap:3px 5px}
+ #morrowMarks i{height:8px;width:8px}
+ #morrowMarks button:last-child span,#sparkFlight #morrowBoard.viewing #morrowBack span{display:none}
+ #sparkFlight #morrowBoard #morrowMarks button:last-child{flex:1}
+}
+@media(max-height:518px) and (orientation:landscape){
+ #morrowTools{display:flex;flex-direction:column;align-items:center;gap:2px;width:98%;padding-bottom:max(7px,env(safe-area-inset-bottom))}
+ #morrowHint{flex-direction:row;gap:9px;margin:0;font-size:13px}
+ #morrowHint b{font-size:18px}
+ #morrowSeek,#morrowMarks{display:flex;gap:7px}
+ #morrowSeek{width:min(93%,664px)}
+ #morrowTitle b{font-size:20px}
+ #morrowTime{font-size:12px}
+ #morrowSlide{margin:0 5px}
+ #sparkFlight #morrowBoard #morrowMarks button{padding:0 8px;min-height:35px;flex:none}
+ #sparkFlight #morrowBoard #morrowSeek button{min-height:36px}
+ #morrowCount{top:11%;font-size:21px}
+ #morrowHands{top:calc(var(--bar) + 52px);flex-direction:column;gap:2px}
+}
+@media(max-height:556px) and (orientation:portrait){
+ #morrowBoard #morrowRoute{display:none}
+ #morrowBill{padding-block:26vh max(11px,env(safe-area-inset-bottom));gap:7px}
+ #morrowHead,#morrowBoard.result #morrowHead{font-size:clamp(36px,12vw,49px);margin:6px 0}
+ #morrowRules{line-height:1.26}
+ #morrowPick{padding-block:7px}
+}
+@media(max-width:336px){
+ #morrowActions{gap:7px}
+ #sparkFlight #morrowBoard #morrowActions button{font-size:14px;padding-inline:7px;gap:6px}
+ #morrowMore svg{display:none}
+ #morrowMore{margin:0;gap:8px}
+ #sparkFlight #morrowBoard #morrowMore button{flex:1;white-space:nowrap;padding:0 2px}
+}
+@media(max-height:355px) and (orientation:landscape){
+ #morrowBoard{--fold:min(320px,70vw)}
+ #morrowBoard:not(.viewing){background:linear-gradient(90deg,#0a1428f1,#0c122acf 43%,#39223448 74%,transparent)}
+ #morrowBill{gap:6px}
+ #morrowFold{gap:5px}
+ #morrowScores{padding-block:5px}
+ #morrowPick{padding:3px 0}
+ #morrowHead,#morrowBoard.result #morrowHead{font-size:35px;margin:0 0 4px}
+}
+
 
 </style>
 </head>
@@ -8213,6 +8455,17 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
           <circle cx="77" cy="40" r="14" fill="#b74220"/><circle cx="77" cy="40" r="11" stroke="#ffdb83" stroke-width="1.2" fill="#842822"/>
           <path d="M78 32a8 8 0 1 0 6 11 8 8 0 0 1-6-11Zm4 2 1 2 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#ffdc7e"/>
         </g>
+      </svg><svg><use href="#iPlay"/></svg></button>
+    <button id="morrowReel"><span>Race the Dawn<small>Chase a rival or a friend</small></span>
+      <svg class="sparkPrint" aria-hidden="true" viewBox="0 0 185 70">
+        <circle cx="91" cy="46" r="46" fill="#ba6087"/><circle cx="91" cy="46" r="37" fill="#ffbe74"/>
+        <path fill="#ee8583" d="M44 43h83l-33 3-26-1ZM55 53l48-3 55 3-97 3Z"/>
+        <path fill="#451f60" d="M8 37l55-14 39 16-42-8Z M12 35 61 50 54 33 82 34 54 29Z"/>
+        <path fill="#dfa9ff" d="M8 37l41-21 28 3 28 14-52-5Z M54 30l26 4-21 10Z"/>
+        <path fill="#fff9df" d="M73 47 147 6 185 12 154 16 133 35Z M75 49l54-11-5 13Z"/>
+        <path fill="#ff812e" d="m75 49 55-15 24-18-25 23ZM124 51l5-12 4-4-3 13Z"/>
+        <path fill="#72305c" d="M124 51l6-12 16 7 7-23 28-11-35 42Z"/>
+        <path fill="#fffde0" d="m86 4 3 8 9 3-9 2-3 8-3-8-9-2 9-3ZM34 6l2 5 5 1-5 2-2 5-2-5-5-2 5-1Z"/>
       </svg><svg><use href="#iPlay"/></svg></button>
   </div>
   <button id="studioLatest" hidden><svg><use href="#iBacktime"/></svg><span>Open your last take</span><b></b><svg><use href="#iNext"/></svg></button>
@@ -8681,6 +8934,63 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
     <div id="sparkHint"></div>
   </div>
   <div id="sparkStick" hidden aria-hidden="true"><i></i></div>
+  <div id="morrowLap" hidden role="img">
+    <span>You <b></b></span><span><i></i> <b></b></span>
+    <small></small>
+  </div>
+  <div id="morrowCount" hidden aria-live="polite"></div>
+  <section id="morrowBoard" hidden aria-label="Race the Dawn">
+    <header>
+      <button id="morrowBack"><svg><use href="#iNext"/></svg><span>Title</span></button>
+      <div id="morrowTitle"><small></small><b></b></div>
+      <button id="morrowAudio" aria-label="Mute"><svg><use href="#iSound"/></svg></button>
+    </header>
+    <div id="morrowBill">
+      <div id="morrowCopy">
+        <small id="morrowRoute">Mount Quire <svg><use href="#iPlane"/></svg> Flyleaf Beach</small>
+        <h2 id="morrowHead">Race the <em>Dawn</em></h2>
+        <p id="morrowRules">Catch six stars and a spark. Most points wins. Ties go to the fastest at star six.</p>
+      </div>
+      <div id="morrowFold">
+        <div id="morrowPick" aria-live="polite">
+          <button id="morrowPrev" aria-label="Previous rival"><svg><use href="#iNext"/></svg></button>
+          <div><small id="morrowRank"></small><strong id="morrowName"></strong></div>
+          <div id="morrowStats"><b></b><span></span></div>
+          <button id="morrowNext" aria-label="Next rival"><svg><use href="#iNext"/></svg></button>
+        </div>
+        <div id="morrowScores" hidden></div>
+        <div id="morrowWhy"></div>
+        <nav id="morrowActions">
+          <button id="morrowGo"><svg><use href="#iPlane"/></svg><span>Race</span></button>
+          <button id="morrowWatch"><svg><use href="#iPlay"/></svg><span>Watch</span></button>
+        </nav>
+        <nav id="morrowMore">
+          <button id="morrowLearn"><svg><use href="#iLoop"/></svg><span></span></button>
+          <button id="morrowStill"><svg><use href="#iCamera"/></svg>Race PNG</button>
+          <button id="morrowLink"><svg><use href="#iSend"/></svg>Copy link</button>
+        </nav>
+      </div>
+    </div>
+    <aside id="morrowCast"><small></small><b></b></aside>
+    <div id="morrowViewer" hidden>
+      <div id="morrowHands" aria-hidden="true">
+        <span><i></i></span><b></b><em></em>
+      </div>
+      <div id="morrowTools">
+        <div id="morrowHint" aria-live="polite"><b></b><span></span></div>
+        <div id="morrowMarks" role="group" aria-label="Jump to a star or the spark"></div>
+        <div id="morrowSeek">
+          <button id="morrowPlay" aria-label="Play"><svg><use href="#iPlay"/></svg></button>
+          <button id="morrowRate" aria-label="Playback speed">1×</button>
+          <input type="range" id="morrowSlide" aria-label="Time in flight" min="0" max="6000" step="1" value="0">
+          <output id="morrowTime" for="morrowSlide" aria-live="off"></output>
+          <button id="morrowTry"><svg><use href="#iPlane"/></svg><span>Try this star</span></button>
+          <button id="morrowPrint" aria-label="Download this frame as a playable race PNG"><svg><use href="#iCamera"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div id="morrowNote" role="status" hidden></div>
+  </section>
   <div id="sparkBreak" hidden>
     <small>Prologue</small>
     <h2>Catch the Light</h2>
@@ -42624,6 +42934,207 @@ function newMigration(){
     distance:0,walk:false,rising:false,wait:0,beats:0};
 }
 
+/* Race the Dawn. A rival runs on the courier's own 120 Hz clock.
+   Record the values the flight actually consumes, after adding the
+   different hands, before stepping the spark. A held input only needs
+   one run. Nothing in the island's tape, save or clock is borrowed. */
+const morrowLimit=6000,morrowStride=24;
+function morrowTape(){
+ return {ticks:0,runs:[]};
+}
+function morrowWrite(tape,input){
+ const steer=clamp(input.steer||0,-1,1),dive=clamp(input.dive||0,-1,1);
+ const tap=!!input.tap;
+ const prev=tape.runs[tape.runs.length-1];
+ if(tape.ticks>=morrowLimit)return;
+ tape.ticks++;
+ if(prev&&prev.steer===steer&&prev.dive===dive&&prev.tap===tap)prev.until++;
+ else tape.runs.push({steer,dive,tap,until:tape.ticks});
+}
+function morrowPoints(q){
+ // Each centre and a catch on silver are worth two. A rim or an
+ // earlier catch is one. Vesper can still bring the spark home.
+ return q.caught+q.perfect+Math.max(0,q.save);
+}
+function morrowClone(q){
+ return {...q,marks:q.marks.slice()};
+}
+function morrowIndex(tape){
+ if(!tape||!Number.isInteger(tape.ticks)||tape.ticks<1||tape.ticks>morrowLimit)return null;
+ const q=sparkNew(),checkpoints=[],splits=[];
+ let at=0,ring=0,opening=0,catchAt=0;
+ for(let k=0;k<tape.ticks;k++){
+    const run=tape.runs[at];if(!run||run.until<=k||q.t>=sparkLand)return null;
+    if(k%morrowStride===0)checkpoints.push({at,q:morrowClone(q)});
+    sparkStep(q,run);
+    if(q.open&&!opening)opening=q.tick;
+    if(q.next>ring){
+       splits.push({tick:q.tick,x:q.x,h:sparkHeight(q),mark:q.marks[ring],score:morrowPoints(q)});
+       ring++;
+    }
+    if(q.save&&!catchAt)catchAt=q.tick;
+    if(run.until===q.tick)at++;
+ }
+ if(q.t<sparkLand||ring!==6||!catchAt||at!==tape.runs.length)return null;
+ return {tape,checkpoints,splits,opening,catchAt,last:q,score:morrowPoints(q),time:splits[5].tick};
+}
+function morrowSeek(run,tick,head=null){
+ const n=clamp(Math.round(tick),0,run.tape.ticks);
+ if(!head||head.run!==run||head.q.tick>n||head.q.tick+morrowStride<n){
+    const a=run.checkpoints[Math.min(Math.floor(n/morrowStride),run.checkpoints.length-1)];
+    head={run,q:morrowClone(a.q),at:a.at};
+ }
+ while(head.q.tick<n){
+    const cmd=run.tape.runs[head.at];
+    sparkStep(head.q,cmd);
+    if(head.q.tick===cmd.until)head.at++;
+ }
+ return head;
+}
+function morrowCompare(a,b){
+ return a.score-b.score||b.time-a.time;
+}
+function morrowTime(ticks,precision=2){
+ return (ticks/120).toFixed(precision)+' s';
+}
+function morrowGuide(side,quick){
+ const tape=morrowTape(),q=sparkNew();
+ // Two post runners. Lark leaves the high star as a chance to pass.
+ // Starling flies the centres and dives at the edges of each current.
+ const outside=quick?[0,0,0,0,0,0]:[0,2.52,-2.78,2.9,-5.28,2.5];
+ const beats=quick?[4,5.64,8.29,10.75,13.9,15.42,17.3,19.96,22.2]:[11.64,17.45];
+ let next=0;
+ while(q.t<sparkLand&&q.tick<morrowLimit){
+    const i=q.next,t=q.t;
+    const tx=i<6?(sparkMarks[i][1]-outside[i])*(i===1?side:1):0;
+    const dx=tx-q.x-.109*q.vx;
+    const steer=Math.abs(dx)>.576?Math.sign(dx):0;
+    const dive=quick&&i<6&&sparkMarks[i][0]-t>1.02?1:0;
+    let tap=!q.open&&t>.957||!q.save&&t>sparkStrike-(quick?.118:.398);
+    if(t>=beats[next]){tap=true;next++;}
+    const cmd={steer,dive,tap};
+    morrowWrite(tape,cmd);sparkStep(q,cmd);
+ }
+ return morrowIndex(tape);
+}
+
+/* A rack of race cards for this visit only. Imports and practice never
+   enter the standings. The ordinary opening leaves only a folded tape,
+   so no second simulation runs on the way down to Flyleaf Beach. */
+function morrowRack(){
+ return {first:null,last:null,best:null,mail:null};
+}
+function morrowRemember(rack,f){
+ if(f.drill||!f.tape||f.tape.ticks!==f.q.tick||f.q.t<sparkLand)return null;
+ const tape=f.tape;f.tape=null;
+ if(!f.race){
+    rack.first={tape};return null;
+ }
+ const run=morrowIndex(tape);
+ if(!run)return null;
+ rack.last=run;
+ if(!rack.best||morrowCompare(run,rack.best)>0)rack.best=run;
+ return run;
+}
+function morrowPilots(rack,side){
+ const list=[];
+ if(rack.first&&!rack.first.last)rack.first=morrowIndex(rack.first.tape);
+ function add(name,label,run,kind){
+    if(!run||list.some(item=>item.run===run))return;
+    list.push({name,label,run,kind});
+ }
+ add('Lark','Post runner',morrowGuide(side,false),'lark');
+ add('Starling','Champion',morrowGuide(-side,true),'starling');
+ add('Guest','From a letter',rack.mail,'guest');
+ add('Your flight','From the opening',rack.first,'solo');
+ add('Your best','This visit',rack.best,'best');
+ add('Last run','This visit',rack.last,'recent');
+ return list;
+}
+function morrowStars(run){
+ return [...run.last.marks,Math.max(0,run.last.save)];
+}
+function morrowLine(run,i){
+ return i===6?run.catchAt:run.splits[i].tick;
+}
+function morrowStation(i){
+ return i===6?'The spark':i===4?'High star':i===1?'The fork':'Star '+(i+1);
+}
+function morrowTip(run){
+ const marks=morrowStars(run);
+ return marks.indexOf(Math.min(...marks));
+}
+// The ghost still flies on the same clock when the two routes separate.
+// Show only the points actually collected at this instant.
+function morrowLead(run,tick){
+ if(tick>=run.catchAt)return run.score;
+ for(let i=5;i>=0;i--)if(tick>=run.splits[i].tick)return run.splits[i].score;
+ return 0;
+}
+function morrowAdvice(run,i,beat='E',dive='W'){
+ if(i===6)return run.last.save===2?'On silver. Both points are yours.':
+    run.last.save>0?'Wait for silver before you tap '+beat+'.':'Tap '+beat+' as the ring closes on the spark.';
+ const split=run.splits[i],target=sparkMarks[i];
+ const offset=split.x-target[1]*(i===1?run.last.side:1),height=split.h-target[2];
+ if(split.mark===2)return i===5?'Clean centre. The clock stops here.':
+    i===4?'Right on the beat. The lift carried you through.':'Clean centre. '+(dive==='W'?'Hold W':dive==='stick up'?'Push up':'Drag up')+' to dive between stars.';
+ if(!i&&!run.last.manual&&!run.last.guided&&!run.last.beats)return 'Unfold the letter yourself to score a clean centre.';
+ if(i===4&&height<-.886){
+    const snap=morrowSeek(run,split.tick).q;
+    return snap.beat>0&&snap.flow<.39&&snap.beat>1?'Beat a little earlier. Aim for the silver wings.':
+       'Keep a beat ready. Tap '+beat+' as the wings turn silver.';
+ }
+ if(Math.abs(offset)>=Math.abs(height)*.79)return 'Pass a little farther '+(offset<0?'right':'left')+'. Let go to hold your line.';
+ return height>0?'Come in lower. Save your beat for the next stretch.':'Ease out of the dive a little earlier.';
+}
+// A tick is shorter than a hundredth. Show thousandths if the two
+// clocks would round to the same time for two different arrivals.
+function morrowPrecision(run,other){
+ return run.time!==other.time&&morrowTime(run.time)===morrowTime(other.time)?3:2;
+}
+function morrowLesson(run,other){
+ if(run.score<14)return {i:morrowTip(run)};
+ // Separate time lost in one stretch from the total at that split.
+ let delta=0,i=-1;
+ for(let j=0;j<6;j++){
+    const span=r=>r.splits[j].tick-(j?r.splits[j-1].tick:0);
+    const lost=span(run)-span(other);
+    if(lost>delta){i=j;delta=lost;}
+ }
+ return {i,delta};
+}
+function morrowDecision(run,other){
+ const d=morrowCompare(run,other);
+ if(!d)return {title:'Dead heat',why:'Level on points and time'};
+ const gap=Math.abs(run.score-other.score);
+ const title=d>0?'You won':gap>2?'Rival won':'Just behind';
+ const why=gap?gap+' point'+(gap===1?'':'s')+' apart':'Tied on points · '+morrowTime(Math.abs(run.time-other.time),morrowPrecision(run,other))+' apart';
+ return {title,why};
+}
+
+// Start on the far side of the previous star with exactly the bank,
+// carry and remaining wing cooldown that the recording had there.
+function morrowTakeoff(run,i){
+ return i?run.splits[i-1].tick+6:Math.ceil(sparkLaunch*120)+1;
+}
+function morrowSight(run,i){
+ const start=morrowTakeoff(run,i);
+ return i===0?Math.max(start,run.opening-32):Math.max(start,morrowLine(run,i)-(i===6?79:i===4?183:118));
+}
+function morrowCurrent(run,tick){
+ for(let i=0;i<6;i++)if(tick<=run.splits[i].tick+81)return i;
+ return 6;
+}
+function morrowHand(head){
+ const {tape}=head.run;
+ const before=tape.runs[head.at-1];
+ return before?.until===head.q.tick?before:tape.runs[head.at];
+}
+function morrowSignal(q){
+ return !q.open?'Falling':q.t-q.opened<.32?'Unfold':q.save&&q.saveAge<.88?(q.save<0?'Vesper':'Catch'):
+    q.beat>beatSpan-.326?'Beat':'';
+}
+
 /* The Lion at Noon. There is no combat copy of Flyleaf Beach. The dial,
    the lion, the marks that forecast its attacks and Tuck all inhabit the
    same metre frame. The rehearsed visit uses a separate trip kind. */
@@ -48611,6 +49122,90 @@ const minuteLetter=[
  'I left the light on.'
 ];
 
+/* DZ 1. Ticks to landing, then length, tap and two axes per hold.
+   DZ 2 adds a shutter tick after landing time for a frame from replay.
+   Most keyboard steering fits in one byte. A partial stick deflection
+   keeps all 64 bits. No positions, scores, arbitrary text or save data.
+   Scores and cue points are earned again by running the flight. */
+const morrowBytes=11+17*morrowLimit,morrowLinkLimit=1740;
+function morrowFlag(x){
+ return !x?0:x===1?1:x===-1?2:3;
+}
+function morrowShutter(ticks,value){
+ return Number.isInteger(value)&&value>Math.ceil(sparkLaunch*120)&&value<ticks;
+}
+function morrowPack(run,frame=run.shutter){
+ const {runs,ticks}=run.tape;
+ const shot=frame!=null;
+ if(shot&&!morrowShutter(ticks,frame))return null;
+ let cost=shot?11:9,at=0;
+ for(const cmd of runs){
+    cost+=1+(cmd.until-at>7?2:0)+(morrowFlag(cmd.steer)===3?8:0)+(morrowFlag(cmd.dive)===3?8:0);
+    at=cmd.until;
+ }
+ if(cost>morrowBytes||at!==ticks||ticks>morrowLimit)return null;
+ const bytes=new Uint8Array(cost),data=new DataView(bytes.buffer);
+ bytes.set([68,90,shot?2:1]);data.setUint16(3,ticks);
+ if(shot)data.setUint16(5,frame);
+ let p=shot?7:5;at=0;
+ for(const cmd of runs){
+    const x=morrowFlag(cmd.steer),y=morrowFlag(cmd.dive),n=cmd.until-at;
+    bytes[p++]=Math.min(n-1,7)<<5|x<<3|y<<1|+cmd.tap;
+    if(n>7){data.setUint16(p,n);p+=2;}
+    if(x===3){data.setFloat64(p,cmd.steer);p+=8;}
+    if(y===3){data.setFloat64(p,cmd.dive);p+=8;}
+    at=cmd.until;
+ }
+ data.setUint32(p,cardCrc(bytes,0,p));
+ return bytes;
+}
+function morrowRead(bytes){
+ if(!(bytes instanceof Uint8Array)||bytes.length<10||bytes.length>morrowBytes||
+    bytes[0]!==68||bytes[1]!==90||bytes[2]!==1&&bytes[2]!==2)return null;
+ const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const n=data.getUint16(3),end=bytes.length-4;
+ if(!n||n>morrowLimit||data.getUint32(end)!==cardCrc(bytes,0,end))return null;
+ const shot=bytes[2]===2,frame=shot?data.getUint16(5):null;
+ if(shot&&!morrowShutter(n,frame))return null;
+ const tape=morrowTape();
+ let p=shot?7:5,prev=null;
+ const axis=code=>{
+    if(code!==3)return code===2?-1:code;
+    if(p+8>end)return NaN;
+    const f=data.getFloat64(p);p+=8;
+    return f&&Math.abs(f)<1?f:NaN;
+ };
+ while(p<end){
+    const cmd=bytes[p++];
+    let span=1+(cmd>>5);
+    if(span===8){
+       if(p+2>end)return null;
+       span=data.getUint16(p);p+=2;
+       if(span<8)return null;
+    }
+    const steer=axis(cmd>>3&3),dive=axis(cmd>>1&3),tap=!!(cmd&1);
+    if(!Number.isFinite(steer+dive)||tape.ticks+span>n)return null;
+    if(prev&&prev.steer===steer&&prev.dive===dive&&prev.tap===tap)return null;
+    tape.ticks+=span;
+    prev={steer,dive,tap,until:tape.ticks};tape.runs.push(prev);
+ }
+ const run=tape.ticks===n?morrowIndex(tape):null;
+ if(shot&&run)run.shutter=frame;
+ return run;
+}
+function morrowCode(run){
+ const bytes=morrowPack(run);
+ return bytes&&bytes.length<=morrowLinkLimit*3/4?cardLinkCode(bytes):'';
+}
+function morrowOpenCode(code){
+ if(typeof code!=='string'||code.length>morrowLinkLimit||!/^[A-Za-z0-9_-]+$/.test(code))return null;
+ try{
+    const chars=atob(code.replaceAll('-','+').replaceAll('_','/'));
+    const bytes=Uint8Array.from(chars,c=>c.charCodeAt(0));
+    return cardLinkCode(bytes)===code?morrowRead(bytes):null;
+ }catch{return null;}
+}
+
 /* A local MP4 writer for the fixed-rate recorder. WebCodecs supplies
    length-prefixed AVC and raw AAC. A small private UUID box holds the
    playable original, outside the media samples. A normal video player
@@ -49639,6 +50234,7 @@ function readTurnMedia(bytes){
  return run;
 }
 function readPressTape(bytes){
+ if(bytes[0]===68&&bytes[1]===90)return {dawn:morrowRead(bytes)};
  if(bytes[0]===68&&bytes[1]===83)return {sun:readSunEnvelope(bytes)};
  if(bytes[0]===68&&bytes[1]===78)return {noon:noonPrintRead(bytes)};
  if(bytes[0]===68&&bytes[1]===87)return {wing:wingPrintRead(bytes)};
@@ -104590,9 +105186,12 @@ function sparkPaint(q,dt){
  for(const m of roundFilm.letters)m.visible=false;
  roundFilm.slips.visible=false;
  const p=sparkPlace(q),t=q.t;
- sparkCamera(q,p);a.cloud(q,camera);
+ sparkCamera(q,p);
+ if(sparkFlight?.board?.poster)morrowLens(q,p);
+ a.cloud(q,camera);
  sparkClocks(q,a);sparkSteer(q,a,p);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
  sparkSongbird(q,a,p);sparkBlackfin(q,a,p);sparkStreams(q,a,p);
+ morrowDraw(a,q,p,sparkFlight?.race);
  const saved=P,beat=trip.beat;
  // Render through the same joint, scarf and cloth solvers as the climb.
  // Restore the real courier before any event or automatic save can see him.
@@ -110344,6 +110943,189 @@ function goWingEvent(k){
     noise(1.08,.18,'lowpass',2058,320,1.73);
     tone(111,51,.875,.096,'sine',0,.78);
  }
+}
+
+/* The second courier. Keep the real position of the other flight even
+   where the two paths coincide. Part the ink at the player's wing and
+   at the camera rather than nudging either pilot off the route. */
+function morrowFoil(m){
+ m.userData.u.uFork={value:new THREE.Vector4(0,0,0,0)};
+ // Use the creases and original pigments to separate dark indigo folds
+ // from lit silk. One stipple sample per pixel keeps the skin depth, so
+ // looking through two wings never adds their colours together.
+ m.transparent=false;m.depthWrite=true;
+ return inject(m,
+    'attribute vec3 aFinish;attribute vec3 aDist; varying vec3 vRib,vFoil;',
+    'vRib=aDist;vFoil=aFinish;',
+     `uniform vec4 uGuard,uCompanion,uFork,uShow; varying vec3 vRib,vFoil;vec3 lamp;
+    float leaveClear(vec4 g,vec3 eye,vec2 curve){
+       if(g.w<.01||eye.z>g.z+.61)return 1.;
+       vec2 arc=(-eye.xy/max(.1,eye.z)-g.xy)*g.z;
+       return smoothstep(.41,1.,length(arc*curve) / g.w);
+    }`,
+    `vec2 grain=floor(gl_FragCoord.xy);
+    float seed=fract(52.982*fract(dot(grain,vec2(.06711056,.00583715))));
+    float open=uShow.x*smoothstep(1.81,4.66,vViewPosition.z);
+    open*=leaveClear(uGuard,vViewPosition,vec2(.75,1.));
+    open*=min(leaveClear(uCompanion,vViewPosition,vec2(1.)),leaveClear(uFork,vViewPosition,vec2(1.)));
+    if(seed>=open)discard;
+    vec3 light=diffuseColor.rgb;
+    float value=dot(light,vec3(.29,.58,.13));
+    vec3 paper=mix(vec3(.031,.011,.16),vec3(.251,.062,.714),smoothstep(.021,.334,value));
+    paper=mix(paper,vec3(.754,.363,.867),smoothstep(.28,.693,value));
+    vec3 rim=1.-smoothstep(vec3(.001),vec3(.0016)+.642*fwidth(vRib),vRib);
+    float seam=max(max(rim.x,rim.y),rim.z);
+    float lit=smoothstep(.24,.95,vFoil.x);
+    float shine=pow(max(0.,1.-abs(dot(normalize(vNormal),normalize(vViewPosition)))),3.);
+    paper=mix(paper,vec3(.802,.723,.989),lit*.391);
+    diffuseColor.rgb=paper*.857;
+    lamp=.267*paper+vec3(.823,.352,.73)*(lit*.281+shine*.13+.312*seam);`,
+    'totalEmissiveRadiance+=lamp;');
+}
+function morrowGlass(parent){
+ const root=branch(parent);
+ const actor=crewActor(0,{x:0,y:0,z:0,yaw:0},null,1);
+ const pilot=crewRig(0,0,true),sail=crewGliderRig(0,3);
+ root.add(pilot.mesh,sail.mesh);
+ for(const r of [pilot,sail]){
+    const m=r.mesh.material;
+    morrowFoil(m);
+    r.mesh.castShadow=r.mesh.receiveShadow=false;
+    r.mesh.renderOrder=16;
+ }
+ const ink=chaseInk(root,18,176),shine=chaseGlows(root,19,36);
+ return {root,actor,pilot,sail,ink,shine,
+    clear:[pilot.aperture,pilot.secondAperture,pilot.mesh.material.userData.u.uFork.value]};
+}
+function morrowBody(a,q,p,visibility){
+ const t=q.t,elapsed=q.open?t-q.opened:0;
+ const yaw=p.yaw-q.vx*.023;
+ Object.assign(a,{x:p.x,y:p.y,z:p.z,yaw,glide:q.open,sail:Math.max(0,elapsed*87),fade:visibility,
+    ground:false,flight:97,stride:t*2.76,vx:p.fx*20-p.fz*q.vx,vz:p.fz*20+p.fx*q.vx,vy:q.vh+p.slope*17});
+ return a;
+}
+function morrowPose(v,q,p,visibility){
+ const {actor:a,pilot:r,sail:w}=v;
+ const t=q.t,drawn=ss(.018,.384,q.open?t-q.opened:0);
+ morrowBody(a,q,p,visibility);
+ crewPose(r,a,t,{wind:.46});
+ r.root.rotation.z=q.bank*.393;
+ r.root.rotation.x=-1.18*(1-drawn)-.131*drawn+.148*q.flow;
+ w.mesh.visible=q.open;
+ if(q.open){
+    crewSailPose(w,a,r,t);
+    w.show.set(visibility*drawn,0,.456,1);
+ }
+ r.show.w=1;
+}
+function morrowFaint(q,b,eye){
+ const range=Math.hypot(q.x-b.x,q.y-b.y,q.z-b.z);
+ const depth=Math.hypot(eye.x-b.x,eye.y-b.y,eye.z-b.z);
+ const across=Math.abs((b.x-q.x)*q.fz-(b.z-q.z)*q.fx);
+ const behind=(q.x-b.x)*q.fx+(q.z-b.z)*q.fz;
+ const overtake=ss(-.51,1.11,behind)*ss(4.5,.7,across);
+ return (1-.822*overtake)*ss(.674,3.264,range)*ss(2.461,5.567,depth)*ss(133,82,range);
+}
+function morrowEdges(w){
+ return [-1,1].map(d=>w.j['flap'+d].localToWorld(new THREE.Vector3(d*.57,0,.656)));
+}
+function morrowTrail(v,race){
+ const wake=[];
+ let walk=null;
+ for(let t=0;t<race.run.tape.ticks;t+=5){
+    walk=morrowSeek(race.run,t,walk);
+    const q=walk.q;
+    if(q.open&&q.t<27){
+       const p=sparkPlace(q);
+       crewSailFold(v.sail,morrowBody(v.actor,q,p,1),q.t);
+       wake.push(morrowEdges(v.sail));
+    }else wake.push(null);
+ }
+ return wake;
+}
+// Keep both fork targets legible, including when a trail runs right
+// across a star. Use the same field of view for pigment and light.
+function morrowWindow(g,at,w,lift=0){
+ const center=compassPoint.set(at.x,at.y+lift,at.z).applyMatrix4(camera.matrixWorldInverse);
+ const d=Math.max(.01,-center.z);
+ g.set(center.x/d,center.y/d,d,d>.4?w:0);
+}
+function morrowClear(v,p,q){
+ const [coat,gate,fork]=v.clear;
+ morrowWindow(coat,p,1.676,1.36);
+ gate.w=fork.w=0;
+ if(q.next<6){
+    const left=sparkMarks[q.next][0]-q.t,w=ss(4.94,3.93,left)*(2.03+ss(1,3,left)*.612);
+    if(w){
+       morrowWindow(gate,sparkTarget(q.next,q.next===1?-1:q.side),w);
+       if(q.next===1)morrowWindow(fork,sparkTarget(1,1),w);
+    }
+ }
+ const wing=v.sail;
+ wing.aperture.copy(coat);wing.secondAperture.copy(gate);
+ wing.mesh.material.userData.u.uFork.value.copy(fork);
+}
+function morrowLight(v,at){
+ const eye=compassPoint.copy(at).applyMatrix4(camera.matrixWorldInverse);
+ const d=-eye.z;
+ let a=ss(2.4,6.72,d);
+ if(a)for(const g of v.clear){
+    if(g.w<.01||d>g.z+.61)continue;
+    const r=Math.hypot((eye.x/d-g.x)*(g===v.clear[0]?.75:1),eye.y/d-g.y)*g.z/g.w;
+    a*=ss(.41,1,r);
+ }
+ return a;
+}
+function morrowStreak(v,race,head,alpha){
+ const {q}=head;
+ const edge=morrowEdges(v.sail),{ink,shine}=v;
+ for(let k=0;k<2;k++){
+    let a=edge[k],start=alpha*morrowLight(v,a);
+    const base=.64+.31*q.flow;
+    shine.dot(a.x,a.y,a.z,1.73,0xffabf3,start*base);
+    ink.star(a.x,a.y,a.z,.021,.192+.11*q.flow,0xfff5db,start,.31);
+    const last=Math.floor((q.tick-1)/5);
+    for(let i=0;i<21;i++){
+       const b=race.trail[last-i]?.[k];
+       if(!b)break;
+       const age=(q.tick-5*(last-i))/105,t=1-age;
+       const end=alpha*t*morrowLight(v,b);
+       const w=.019*t*(1+q.rush*.62),wave=.834+.16*Math.cos(13*age-7*q.t);
+       ink.line(a.x,a.y,a.z,b.x,b.y,b.z,w*1.53,w*1.52,0x542791,start*.82,end*.82);
+       ink.line(a.x,a.y,a.z,b.x,b.y,b.z,w*.81,w*.75,0xffaae9,start*wave,end*wave);
+       if((last-i)%3===0)shine.dot(b.x,b.y,b.z,1.247,0xeb77ef,end*.384);
+       a=b;start=end;
+    }
+ }
+}
+function morrowDraw(a,q,p,race){
+ let v=a.rival;
+ if(v)v.root.visible=false;
+ if(!race||q.t<1.45||q.t>=25.96)return;
+ if(!v)v=a.rival=morrowGlass(a.root);
+ const head=race.head=morrowSeek(race.run,q.tick,race.head);
+ const other=head.q,mark=sparkPlace(other);
+ const strength=ss(1.45,2.65,q.t)*ss(25.96,24.571,q.t)*ss(28,25,other.t);
+ const alpha=morrowFaint(p,mark,camera.position)*strength;
+ if(alpha<.015)return;
+ v.root.visible=true;
+ v.ink.clear();v.shine.clear();
+ if(!race.trail&&!CALM)race.trail=morrowTrail(v,race);
+ morrowClear(v,p,q);
+ morrowPose(v,other,mark,alpha);
+ if(other.open&&!CALM)morrowStreak(v,race,head,alpha);
+ v.ink.finish();v.shine.finish();
+}
+
+// Frame the title in the empty half of the sky. Stay in the lens used
+// by the flight, including the tight shot of the outstretched hand.
+function morrowLens(q,p){
+ const slim=innerWidth<=670&&innerHeight>innerWidth*.98;
+ const framing=slim?0:.147*ss(.74,1.276,camera.aspect)+.061;
+ const half=Math.tan(camera.fov*Math.PI/360);
+ camera.rotateY(Math.atan(2*framing*half*camera.aspect));
+ if(slim)camera.rotateX(-Math.atan(.42*half));
+ camera.updateMatrixWorld();
 }
 
 /* The slip in the bottle is a real rolled sheet, bound with red silk.
@@ -143357,7 +144139,7 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing,noon,sun}=await openDeckleMedia(file);
+ const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing,noon,sun,dawn}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
@@ -143370,6 +144152,7 @@ async function openAtTitle(file){
     titlePaper('');
     if(opened||!valid())return;
  }
+ if(dawn){morrowOpen(dawn);return;}
  if(sun){startSunFilm(false,sun);return;}
  if(noon){borrowNoon(noon);return;}
  if(wing){
@@ -143404,18 +144187,19 @@ $('title').addEventListener('drop',e=>{
 
 /* The prologue can also be flown from Film studio. A rehearsal owns neither
    the adventure's save desk nor a slot in the postcard library. */
+const morrowCards=morrowRack();
 let sparkFlight=null;
-function sparkTitle(reel=false,link=false){
+function sparkTitle(reel=false,link=false,board=null){
  if(mode!=='title')return;
  startSound();resetRun();freshJournal();trip.kind=reel?'dispatchReel':'sparkReel';
  prepScene();
  if(reel){startDispatch();return;}
- sparkStart(true,link);
+ sparkStart(true,link,board?{board}:null);
 }
-function sparkStart(rehearsal=false,link=false){
+function sparkStart(rehearsal=false,link=false,options=null){
  const q=sparkNew(),r=roundFilm;
- sparkFlight={q,rehearsal,paused:false,bound:false,guide:0,
-    clock:0,tap:false,hand:null,padX:0,padY:0,dragX:0,dragY:0};
+ sparkFlight={q,rehearsal,tape:morrowTape(),paused:false,bound:false,guide:0,
+    clock:0,tap:false,hand:null,padX:0,padY:0,dragX:0,dragY:0,...options};
  filmT=0;r.beat=-1;r.rustled=false;
  moveCamera(1);r.home.copy(camera.position);r.back.copy(camera.quaternion);
  switchTo('firstLight');canvas.focus({preventScroll:true});beginHillScore();
@@ -143423,6 +144207,8 @@ function sparkStart(rehearsal=false,link=false){
  show('sparkBreak',false);show('sparkStick',false);
  $('sparkTools').inert=$('sparkControl').inert=false;
  if(sparkStage)for(const w of sparkStage.ribbons)w.history=null;
+ morrowClothes(sparkFlight);
+ if(sparkFlight.board){morrowBill(sparkFlight.board);return;}
  sparkFrame(0);sparkSoundIcon();
  if(link||CALM)sparkPause(true,true);
 }
@@ -143434,7 +144220,9 @@ function sparkRelease(){
 }
 function sparkEnd(skip=false){
  if(!sparkFlight)return;
- const {rehearsal,q}=sparkFlight;
+ const {rehearsal,q,race,board}=sparkFlight;
+ if(race?.meet&&!board){morrowFinish(sparkFlight,skip);return;}
+ if(board)morrowLeave(board);
  sparkRelease();sparkFlight=null;finShut();
  if(sparkStage)sparkStage.root.visible=false;
  for(const m of roundFilm.letters)m.visible=false;
@@ -143445,7 +144233,7 @@ function sparkEnd(skip=false){
  camera.position.copy(roundFilm.home);camera.quaternion.copy(roundFilm.back);
  camera.fov=58;camera.updateProjectionMatrix();
  if(rehearsal){
-    if(location.hash==='#firstlight')try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+    if(location.hash==='#firstlight'||board&&/^#dawn(?:-|$)/.test(location.hash))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
     goHome();return;
  }
  switchTo('play');
@@ -143468,16 +144256,18 @@ function sparkKeys(){
  const steer=padUI?'Move the stick':touchUI?'Drag on the left':'Use A and D or the arrow keys';
  const action=padUI?'press Y':touchUI?'tap the wing button':'press E';
  const open=padUI?'Press A':touchUI?'Tap Unfold':'Press Space';
- setText('sparkGuide',open+' to open the letter. '+steer+' through the stars and '+action+' to beat your wings. Catch the spark when the ring closes.');
+ setText('sparkGuide',open+' to open the letter. '+steer+' through the stars and '+action+' to beat your wings. Catch the spark when the ring closes.'+(sparkFlight.race?' '+morrowGuideText():''));
 }
 function sparkPause(on,first=false){
- const f=sparkFlight;if(!f||f.paused===on)return;
+ const f=sparkFlight;if(!f)return;
+ if(f.board){if(on)morrowHold(f.board);return;}
+ if(f.paused===on)return;
  f.paused=on;sparkRelease();show('sparkBreak',on);
  $('sparkTools').inert=$('sparkControl').inert=on;
  if(on){
     hillQuiet();silenceWeather();sparkKeys();
     setText('sparkResume',first?'Take flight':'Resume');
-    setText('sparkOut',f.rehearsal?'Back to title':'Land on the beach');
+    setText('sparkOut',f.race?'Back to race':f.rehearsal?'Back to title':'Land on the beach');
     setText('sparkRetry','Fly again');show('sparkRetry',!first);
     f.guide=0;sparkMenu(0);
  }else{
@@ -143493,6 +144283,7 @@ function sparkMenu(delta){
 }
 function sparkBeginAgain(){
  if(!sparkFlight)return;
+ if(sparkFlight.race?.meet){morrowStart(sparkFlight.race.meet,sparkFlight.drill?.i);return;}
  const practice=sparkFlight.rehearsal;
  if(sparkStage)sparkStage.root.visible=false;
  closeFolds();letter.open=0;letter.grp.visible=false;
@@ -143500,7 +144291,7 @@ function sparkBeginAgain(){
  if(sparkFlight.paused)sparkPause(false);
 }
 function sparkTap(){
- if(!sparkFlight||sparkFlight.paused)return;
+ if(!sparkFlight||sparkFlight.paused||sparkFlight.board||sparkFlight.drill?.count>0)return;
  sparkFlight.tap=true;
  if(AC?.state!=='running')startSound();
 }
@@ -143523,6 +144314,7 @@ function sparkActionPress(){
 }
 function sparkKey(e){
  const f=sparkFlight;if(!f)return;
+ if(f.board){morrowKey(f.board,e);return;}
  const c=e.code,action=['Space','Enter','KeyE'].includes(c);
  if(f.paused){
     if(e.repeat)return;
@@ -143553,6 +144345,7 @@ function sparkKey(e){
 }
 function sparkPad(f){
  const r=sparkFlight;if(!r)return;
+ if(r.board){morrowPad(r.board,f);return;}
  if(r.paused){
     if(f.tap&(PAD.b|PAD.menu))sparkPause(false);
     else if(f.tap&PAD.a){
@@ -143574,14 +144367,14 @@ function sparkWords(q){
  const match=sparkCanLight(sparkFlight);
  const fork=t>5.51&&t<sparkParting,helm=q.open&&t-q.opened>.95&&t<sparkParting;
  const prompt=match||t>=0&&t<sparkLand&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
- const line=t<0?'Six letters lost. One last spark.':
+ const line=sparkFlight.drill?'':t<0?'Six letters lost. One last spark.':
     t>=11.85&&t<15.34?'The night clerk gave us her last light.':
     t>=15.81&&t<18.38?'Vesper! Follow that spark.':
     t>=22.9&&t<25.44?'Blackfin’s after the spark!':
     q.save&&q.saveAge>1.418&&t<30.892?'The ink caught Vesper!':
     q.save&&q.saveAge>.245&&q.saveAge<=1.418?q.save===2?'A perfect catch!':q.save>0?'You caught it!':'Vesper caught it!':
     visit&&!match&&t<37.72?'Carry the light back to the summit.':'';
- const heading=t>8.66&&t<11.86?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
+ const heading=sparkFlight.drill?'':t>8.66&&t<11.86?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
  const showScore=q.open&&t-q.opened>.725&&t<26.2||t>29.16&&t<34.3&&!sparkClose(q);
  $('sparkWord').classList.toggle('overHand',t>=0&&t<sparkLand&&(!q.save&&touchUI||prompt));
  if(touchUI)show('sparkStick',!!sparkFlight.hand&&q.open&&!q.save&&!visit);
@@ -143641,15 +144434,24 @@ function sparkWords(q){
  $('sparkFlight').style.setProperty('--bar',(letterbox*(slim?2.8:5.17)).toFixed(2)+'vh');
 }
 function sparkFrame(dt){
- const f=sparkFlight;if(!f||f.paused)return;
+ const f=sparkFlight;if(!f)return;
+ if(f.board){morrowBoardFrame(f,dt);return;}
+ if(f.paused||f.drill&&morrowWait(f,dt))return;
  const q=f.q;
  const has=(a,b)=>+(down.has(a)||down.has(b));
  const input={steer:has('r','cr')-has('l','cl')+f.dragX+(padUI?f.padX:0),
     dive:has('f','cu')-has('b','cd')+f.dragY+(padUI?f.padY:0),tap:f.tap};
  f.clock+=Math.min(.1,dt);
  while(f.clock>=STEP&&!q.ended){
+    if(f.tape)morrowWrite(f.tape,input);
     sparkStep(q,input,(e,g)=>sparkAccent(q,e,g));
+    if(f.tape&&q.t>=sparkLand)f.flight=morrowRemember(morrowCards,f);
+    if(f.race&&q.next&&!f.race.stars?.[q.next-1]){
+       f.race.stars=f.race.stars||[];f.race.stars[q.next-1]=q.tick;
+    }
     input.tap=f.tap=false;f.clock-=STEP;
+    if(f.drill&&morrowDone(f))return;
+    if(f.race?.meet&&!f.drill&&q.t>=sparkLand){sparkEnd();return;}
  }
  if(q.ended){sparkEnd();return;}
  finSound(f,q);
@@ -143664,6 +144466,7 @@ function sparkFrame(dt){
     sparkPaint(q,dt);sparkScore(q);
  }
  sparkWords(q);
+ if(f.race?.meet)morrowLap(f);
 }
 $('sparkReel').onclick=()=>studioPlay(()=>sparkTitle());
 $('postReel').onclick=()=>studioPlay(()=>sparkTitle(true));
@@ -143677,7 +144480,7 @@ $('sparkAction').onpointerdown=e=>{
  e.preventDefault();if(e.pointerType==='touch'&&!touchUI)setTouch(true);sparkActionPress();
 };
 $('sparkHands').onpointerdown=e=>{
- const f=sparkFlight;if(!f||f.paused)return;
+ const f=sparkFlight;if(!f||f.paused||f.board)return;
  e.preventDefault();
  if(e.pointerType==='touch'&&!touchUI)setTouch(true);
  if(e.clientX>innerWidth*.52&&e.pointerType==='touch'){sparkTap();return;}
@@ -145406,6 +146209,634 @@ function minuteFightLeave(){
  minuteClearStage();
  goHome();skyClothes();onSim(0);minuteReturn();
 }
+
+/* The race desk lives inside the same prologue as the opening, with a
+   separate clock and no way to write an adventure or a film slot. */
+function morrowOpen(mail=null){
+ if(mode!=='title')return;
+ if(mail)morrowCards.mail=mail;
+ const pilots=morrowPilots(morrowCards,-1);
+ const pick=mail?pilots.findIndex(x=>x.run===mail):0;
+ const d={pilots,pick,finish:null,viewer:null,head:null,poster:true,dirty:true};
+ sparkTitle(false,false,d);
+}
+function morrowClothes(f){
+ const board=!!f.board,race=!!f.race;
+ $('sparkFlight').classList.toggle('atMorrow',board);
+ $('sparkFlight').classList.toggle('inMorrow',race);
+ show('morrowBoard',board);show('morrowCount',false);show('morrowLap',false);
+ const skip=$('sparkSkip');
+ skip.firstElementChild.textContent=race?'Exit':'Skip';
+ skip.setAttribute('aria-label',race?'Exit race':'Skip opening');
+ skip.querySelector('use').setAttribute('href',race?'#iNext':'#iSkip');
+ $('sparkBreak').querySelector('small').textContent=race?'Race the Dawn':'Prologue';
+ $('sparkBreak').querySelector('h2').textContent=f.drill?morrowStation(f.drill.i):race?'Against '+f.race.name:'Catch the Light';
+}
+function morrowLeave(d){
+ morrowClearNotice(d);show('morrowBoard',false);
+ $('sparkFlight').classList.remove('atMorrow','inMorrow');
+}
+function morrowAudio(){
+ const b=$('morrowAudio');
+ b.querySelector('use').setAttribute('href',muted?'#iMute':'#iSound');
+ b.setAttribute('aria-label',muted?'Sound on':'Mute sound');
+}
+function morrowPilot(d){
+ return d.pilots[d.pick];
+}
+function morrowCard(d){
+ return d.finish?.run||morrowPilot(d).run;
+}
+function morrowExit(d){
+ morrowClearNotice(d);
+ if(d.viewer){morrowCloseView(d);return;}
+ if(d.finish){
+    const kind=morrowPilot(d).kind,run=morrowPilot(d).run;
+    // The previous best is still an opponent on the results page,
+    // even when it was beaten. Refresh only on leaving that page.
+    d.pilots=morrowPilots(morrowCards,-1);
+    d.pick=d.pilots.findIndex(a=>a.run===run||a.kind===kind);
+    if(d.pick<0)d.pick=0;
+    d.finish=null;morrowBill(d);return;
+ }
+ sparkEnd(true);
+}
+function morrowSelect(d,step){
+ if(d.finish||d.viewer)return;
+ d.pick=(d.pick+step+d.pilots.length)%d.pilots.length;
+ morrowBill(d,true);
+}
+function morrowRow(name,run,precision){
+ const row=document.createElement('div');
+ const label=document.createElement('strong'),marks=document.createElement('div');
+ label.textContent=name;
+ const stars=morrowStars(run);
+ marks.setAttribute('role','img');
+ marks.setAttribute('aria-label',stars.slice(0,6).join(', ')+' points through the stars and '+stars[6]+' on the catch');
+ for(const n of stars){
+    const dot=document.createElement('i');dot.dataset.points=n;marks.append(dot);
+ }
+ const score=document.createElement('b'),time=document.createElement('span');
+ score.textContent=run.score+' pts';time.textContent=morrowTime(run.time,precision);
+ row.append(label,marks,score,time);
+ return row;
+}
+function morrowBill(d,keep=false){
+ morrowClearNotice(d);
+ const pilot=morrowPilot(d),result=d.finish,run=morrowCard(d),q=run.last;
+ const rival=pilot.name,win=result&&morrowDecision(run,pilot.run);
+ const who=rival==='Your flight'?'your flight':rival==='Your best'?'your best':rival==='Last run'?'your last run':rival;
+ d.poster=true;d.dirty=true;d.head=null;
+ d.viewer=null;d.playing=false;
+ sparkFlight.race=null;
+ show('morrowBill',true);show('morrowViewer',false);show('morrowTitle',false);
+ show('morrowPick',!result);show('morrowScores',!!result);show('morrowCast',true);
+ $('morrowBoard').classList.toggle('result',!!result);
+ $('morrowBoard').classList.remove('viewing');
+ $('morrowBack').lastElementChild.textContent=result?'Rivals':'Title';
+ $('morrowBack').setAttribute('aria-label',result?'Back to rivals':'Back to title');
+ if(result){
+    setText('morrowHead',win.title==='Rival won'&&pilot.kind!=='best'&&pilot.kind!=='recent'?rival+' won':win.title);
+    setText('morrowRules',win.why);
+    const precision=morrowPrecision(run,pilot.run);
+    $('morrowScores').replaceChildren(morrowRow('You',run,precision),morrowRow(rival,pilot.run,precision));
+    const {i,delta}=morrowLesson(run,pilot.run);
+    d.lesson=i;
+    const timing=delta&&run.time>pilot.run.time&&pilot.run.score===14;
+    setText('morrowWhy',timing?rival+' gained '+morrowTime(delta,precision)+' on the way to star '+(i+1)+'.':
+       run.score===14?'Six centres and a silver catch.':morrowAdvice(run,i,padUI?'Y':touchUI?'the wing':'E',padUI?'stick up':touchUI?'a swipe up':'W'));
+    $('morrowLearn').lastElementChild.textContent='Try '+(i===6?'the spark':'star '+(i+1));
+ }else{
+    $('morrowHead').innerHTML='Race the <em>Dawn</em>';
+    setText('morrowRules','Catch six stars and a spark. Most points wins. Ties go to the fastest at star six.');
+    setText('morrowRank',pilot.label);setText('morrowName',rival);
+    $('morrowStats').firstElementChild.textContent=run.score+' / 14';
+    $('morrowStats').lastElementChild.textContent=morrowTime(run.time);
+    setText('morrowWhy','Centre or silver catch +2    ·    Rim or early catch +1');
+ }
+ $('morrowGo').lastElementChild.textContent=result?'Race again':'Race '+who;
+ $('morrowWatch').lastElementChild.textContent=result?'Replay':run.shutter?'See frame':'Watch';
+ show('morrowLearn',!!result&&d.lesson>=0&&(run.score<14||pilot.run.score===14&&pilot.run.time<run.time));
+ const local=!!result||!['starling','lark'].includes(pilot.kind);
+ show('morrowMore',local);
+ const link=local&&/^https?:$/.test(location.protocol)&&morrowCode(run);
+ show('morrowLink',!!link);
+ $('morrowLink').title='Copy a link to race this flight';
+ $('morrowStill').title='Download a playable race PNG';
+ const cast=$('morrowCast');
+ cast.firstElementChild.textContent=result?'Your flight':'The course';
+ cast.lastElementChild.textContent=sparkLanes[+(q.side<0)];
+ d.tick=morrowPosterTime(run,d);
+ morrowAudio();
+ morrowBoardFrame(sparkFlight,0);
+ if(!keep)morrowFocus($('morrowGo'));
+}
+function morrowPosterTime(run,d){
+ // A plate from the selected courier's actual line, with the foreground
+ // framed for the letterpress title. Show the catch on the return page.
+ if(d.finish)return run.catchAt-25;
+ return run.last.side<0?run.splits[1].tick-183:run.splits[2].tick-77;
+}
+function morrowBoardFrame(f,dt){
+ const d=f.board;
+ if(d.playing&&dt>0)morrowAdvance(d,dt);
+ const size=canvas.width+'x'+canvas.height;
+ if(!d.dirty&&d.size===size)return;
+ const run=morrowCard(d);
+ const tick=clamp(Math.round(d.tick),Math.ceil(sparkLaunch*120)+1,run.tape.ticks-1);
+ const before=d.head?.q.tick;
+ const old=d.viewer&&d.playing&&d.head?{...d.head.q}:null;
+ const snap=d.size!==size||!d.head||d.poster||tick<before||tick-before>19;
+ d.head=morrowSeek(run,tick,d.head);
+ d.size=size;d.dirty=false;
+ f.q=d.head.q;
+ if(snap)morrowResetPose(f.q);
+ morrowPaint(f.q,snap?.2:(tick-before)/120);
+ if(d.viewer){morrowMeter(d);morrowListen(d,old);}
+}
+function morrowResetPose(q){
+ if(sparkStage)for(const w of sparkStage.ribbons)w.history=null;
+ closeFolds();letter.open=+q.open;POSE.sq=0;
+ for(const k of jointKeys)POSE.a[k]=0;
+}
+function morrowPaint(q,delta){
+ const was=liveT;
+ try{
+    liveT=q.tick/120-delta;
+    sparkPaint(q,delta);
+ }finally{liveT=was;}
+}
+function morrowHold(d){
+ if(d.playing){d.playing=false;morrowPlayIcon(d);}
+}
+function morrowFocus(el){
+ const board=$('morrowBoard');
+ for(const e of board.querySelectorAll('.sel'))e.classList.remove('sel');
+ if(padUI)el.classList.add('sel');
+ el.focus({preventScroll:true});
+ el.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function morrowClearNotice(d){
+ clearTimeout(d.note);show('morrowNote',false);
+}
+function morrowNotice(d,message){
+ if(d!==sparkFlight?.board)return;
+ clearTimeout(d.note);
+ setText('morrowNote',message);show('morrowNote',true);
+ d.note=setTimeout(()=>{if(d===sparkFlight?.board)show('morrowNote',false);},4350);
+}
+$('morrowReel').onclick=()=>studioPlay(()=>morrowOpen());
+$('morrowAudio').onclick=()=>{toggleAudio();morrowAudio();};
+$('morrowBack').onclick=()=>morrowExit(sparkFlight.board);
+$('morrowPrev').onclick=()=>morrowSelect(sparkFlight.board,-1);
+$('morrowNext').onclick=()=>morrowSelect(sparkFlight.board,1);
+$('morrowGo').onclick=()=>morrowStart(sparkFlight.board);
+$('morrowWatch').onclick=()=>morrowReview(sparkFlight.board);
+$('morrowLearn').onclick=()=>{
+ const d=sparkFlight.board;
+ morrowReview(d,d.lesson);
+};
+
+/* A single-star lesson is a branch with no tape and no finish line.
+   Accept steering during the count. Discard a held beat from the menu. */
+function morrowWait(f,dt){
+ const d=f.drill;
+ if(d.count<=0)return false;
+ const size=canvas.width+'x'+canvas.height;
+ if(d.size!==size){
+    morrowResetPose(f.q);morrowPaint(f.q,.2);sparkWords(f.q);morrowLap(f);
+    d.size=size;
+ }
+ d.count=Math.max(0,d.count-Math.min(.1,dt));
+ const beat=Math.ceil(d.count/.55);
+ if(beat!==d.pulse){
+    d.pulse=beat;
+    show('morrowCount',!!beat);
+    setText('morrowCount',beat?morrowStation(d.i)+'   ·   '+beat:'');
+    hillVoices(()=>tine(scaleFor()(beat?5:9),.044,0,.45));
+ }
+ return true;
+}
+function morrowDone(f){
+ const {q,drill:d}=f;
+ const grade=d.i===6?(q.save?Math.max(0,q.save):null):q.marks[d.i]??null;
+ if(grade===null)return false;
+ if(d.result===null){
+    d.result=grade;d.until=q.tick+(d.i===6?124:86);
+    setText('morrowCount',morrowGrade(d.i,grade));
+    show('morrowCount',true);
+ }
+ if(q.tick<d.until)return false;
+ morrowFinish(f,false);return true;
+}
+function morrowGrade(i,n){
+ return i===6?['Vesper caught it','Early catch · 1','Silver catch · 2'][n]:
+    ['Missed','Rim · 1','Centre · 2'][n];
+}
+function morrowShowTrial(d,score){
+ const v=d.viewer;
+ const i=v.station,was=morrowStars(morrowCard(d))[i];
+ const hint=$('morrowHint');
+ hint.firstElementChild.textContent=morrowGrade(i,score);
+ hint.lastElementChild.textContent=score>was?'Up '+(score-was)+' in practice. Race again to make it count.':
+    score===2?'Clean pass. Pick another star or race again.':'Practice only. Try again or watch the approach.';
+ v.trial=true;
+}
+function morrowNodes(){
+ return Array.from($('morrowBoard').querySelectorAll('button:enabled,input:enabled')).filter(b=>b.getClientRects().length);
+}
+function morrowNav(dir,tab=false){
+ const list=morrowNodes();
+ if(!list.length)return;
+ const from=list.indexOf(document.activeElement);
+ if(tab){
+    const i=(from+dir+list.length)%list.length;
+    morrowFocus(list[i]);return;
+ }
+ const target=padTarget(list.map(b=>b.getBoundingClientRect()),from,dir);
+ morrowFocus(list[target]);
+}
+function morrowKey(d,e){
+ const code=e.code,move=KEY[code];
+ const v=d.viewer,focus=document.activeElement;
+ const lateral=move==='cl'||move==='cr'||move==='l'||move==='r';
+ const step=move==='cl'||move==='l'?-1:1;
+ if(code==='Tab')morrowNav(e.shiftKey?-1:1,true);
+ else if(e.repeat&&!move)return;
+ else if(code==='Escape')morrowExit(d);
+ else if(v&&(code==='KeyP'||code==='Space'&&!focus.matches('button')))morrowToggle(d);
+ else if(v&&/^Digit[1-7]$/.test(code))morrowJump(d,Number(code[5])-1);
+ else if(v&&code==='KeyR')morrowStart(d,v.station);
+ else if(!v&&code==='KeyR')morrowStart(d);
+ else if(v&&lateral)morrowSeekTo(d,d.tick+step*(e.shiftKey?1:30));
+ else if(lateral&&!d.finish)morrowSelect(d,step);
+ else if(move)morrowNav(lateral?(step>0?'right':'left'):move==='f'||move==='cu'?'up':'down');
+ else if((code==='Enter'||code==='Space')&&!focus.matches('button')){
+    if(v)morrowToggle(d);else morrowStart(d);
+ }else return;
+ e.preventDefault();
+}
+function morrowPad(d,f){
+ const {nav,tap}=f,v=d.viewer;
+ if(tap&PAD.b){morrowExit(d);return;}
+ if(tap&(PAD.lb|PAD.rb)){
+    const step=tap&PAD.lb?-1:1;
+    if(v)morrowJump(d,v.station+step);
+    else morrowSelect(d,step);
+    return;
+ }
+ if(v&&tap&(PAD.x|PAD.menu)){morrowToggle(d);return;}
+ if(v&&tap&PAD.y){morrowStart(d,v.station);return;}
+ if(tap&PAD.a){
+    const b=document.activeElement;
+    if($('morrowBoard').contains(b)&&b.matches('button'))b.click();
+    else if(v)morrowToggle(d);
+    else morrowStart(d);
+    return;
+ }
+ if(nav){
+    if(v&&document.activeElement===$('morrowSlide')&&(nav==='left'||nav==='right')){
+       morrowSeekTo(d,d.tick+(nav==='right'?30:-30));
+    }else morrowNav(nav);
+ }
+}
+
+/* The race print. The illustration is only ink. Another copy of the
+   game reads the controls, builds its own models and awards the points. */
+function morrowPrint(run){
+ const sheet=document.createElement('canvas');
+ const tall=canvas.height>canvas.width;
+ const w=sheet.width=tall?1160:1800,pad=39,top=94;
+ const k=Math.min((w-pad*2)/canvas.width,(tall?2480:1715)/canvas.height);
+ const h=Math.round(k*canvas.height),width=Math.round(k*canvas.width),x0=(w-width)/2;
+ const base=top+h,bottom=sheet.height=base+(tall?392:327);
+ const ctx=sheet.getContext('2d',{alpha:false});
+ const cream='#fff1d5',navy='#152843',plum='#5c3563',rose='#b13d34',gold='#ffbe62';
+ function text(s,x,y,f,ink=navy,cap=w,align='left'){
+    ctx.fillStyle=ink;ctx.textAlign=align;ctx.textBaseline='middle';
+    ctx.font=f;ctx.fillText(s,x,y,cap);
+ }
+ function ring(x,y,r,ink,line,dash=[]){
+    ctx.strokeStyle=ink;ctx.lineWidth=line;ctx.setLineDash(dash);ctx.beginPath();
+    ctx.arc(x,y,r,0,TAU);ctx.stroke();ctx.setLineDash([]);
+ }
+ function star(x,y,size,points,ink){
+    ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);
+    ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.strokeRect(-size,-size,2*size,2*size);
+    if(points){
+       ctx.fillStyle=ink;ctx.beginPath();
+       ctx.moveTo(-size,-size);ctx.lineTo(-size,size);ctx.lineTo(size,size);
+       if(points===2)ctx.lineTo(size,-size);
+       ctx.fill();
+    }
+    ctx.restore();
+ }
+ ctx.fillStyle=cream;ctx.fillRect(0,0,w,bottom);
+ for(let i=-1;i*66<w;i++){
+    ctx.fillStyle=[navy,rose,plum][(i+3)%3];
+    const x=i*66;
+    for(const y of [0,bottom-15]){
+       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+34,y);ctx.lineTo(x+17,y+15);ctx.lineTo(x-17,y+15);ctx.fill();
+    }
+ }
+ const lane=run.last.side<0?'BLUE CHOIR':'SUN FLEET';
+ text('D E C K L E     /     A I R   M A I L',pad,55,'700 29px Body',rose,425);
+ text('MOUNT QUIRE    /    '+lane+'    /    FLYLEAF BEACH',w-pad,55,'700 25px Body',navy,w-553,'right');
+ ctx.drawImage(canvas,x0,top,width,h);
+ ctx.strokeStyle=navy;ctx.lineWidth=3;ctx.strokeRect(x0,top,width,h);
+ // Punch a seven-stop score line. Half a diamond is a rim.
+ const xx=pad+15,yy=base+(tall?196:185);
+ text('Race the Dawn',xx-4,base+88,'italic 600 '+(tall?97:110)+'px Book',plum,tall?658:741);
+ const stars=morrowStars(run);
+ for(let i=0;i<7;i++)star(xx+20+i*55+(i===6?16:0),yy,14,stars[i],i===6?rose:navy);
+ text('STAR SIX',xx+432,yy,'700 23px Body',rose);
+ text(morrowTime(run.time),xx+561,yy-1,'700 39px Body',navy,203);
+ const line=tall?base+263:base+245;
+ text('Open the original PNG in Deckle to race this flight.',xx,line+19,'600 '+(tall?35:34)+'px Body',navy,w-376);
+ // A perforated postal seal with an independent inner score ring.
+ ctx.save();ctx.translate(w-(tall?181:217),base+(tall?176:154));ctx.rotate(-.128);
+ if(tall)ctx.scale(.874,.874);
+ ctx.fillStyle=plum;ctx.beginPath();ctx.arc(0,0,121,0,TAU);ctx.fill();
+ ring(0,0,120,plum,14,[8,6]);ring(0,0,111,gold,3);ring(0,0,102,cream,2,[2,7]);
+ text('F L I G H T',0,-68,'700 19px Body',gold,136,'center');
+ text(String(run.score),0,-7,'600 106px Book',cream,149,'center');
+ text('OF  14',0,69,'700 21px Body',gold,113,'center');
+ for(const side of [-1,1])star(side*84,-4,4,2,gold);
+ ctx.restore();
+ if(!tall){
+    ctx.save();ctx.translate(w-472,base+132);ctx.rotate(-.15);
+    for(let i=0;i<4;i++){
+       const y=i*19;
+       ctx.strokeStyle=plum;ctx.lineWidth=3.4;
+       ctx.beginPath();ctx.moveTo(-112,y);
+       ctx.bezierCurveTo(-71,y-27,-42,y+25,0,y);
+       ctx.bezierCurveTo(54,y-27,84,y+25,117,y);ctx.stroke();
+    }
+    ctx.restore();
+ }
+ return sheet;
+}
+async function morrowPng(d){
+ const run=morrowCard(d);
+ morrowHold(d);
+ d.dirty=true;morrowBoardFrame(sparkFlight,0);
+ const data=morrowPack(run,d.viewer?d.head.q.tick:run.shutter);
+ const page=morrowPrint(run);
+ const img=await new Promise(done=>page.toBlob(done,'image/png'));
+ if(!img||!data)throw Error('No print');
+ const bytes=stampPng(new Uint8Array(await img.arrayBuffer()),data);
+ const check=readPaperPng(bytes,morrowBytes,readPressTape)?.dawn;
+ if(!check||check.score!==run.score||check.time!==run.time)throw Error('Unplayable print');
+ return new Blob([bytes],{type:'image/png'});
+}
+async function morrowSend(d){
+ if(!d||d.printing)return;
+ d.printing=true;
+ morrowNotice(d,'Printing a playable PNG…');
+ const run=morrowCard(d);
+ try{
+    const file=await morrowPng(d);
+    if(sparkFlight?.board!==d||run!==morrowCard(d))return;
+    const a=document.createElement('a'),url=URL.createObjectURL(file);
+    a.href=url;a.download='Deckle-Race-the-Dawn-'+run.score+'pts-'+run.time+'.png';
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    morrowNotice(d,'Share the original PNG. Open it on Deckle’s title screen to race.');
+ }catch{morrowNotice(d,'Couldn’t print this flight. Please try again.');}
+ finally{d.printing=false;}
+}
+async function morrowCopyLink(d){
+ if(!d||!/^https?:$/.test(location.protocol))return;
+ const code=morrowCode(morrowCard(d));if(!code)return;
+ const link=location.origin+location.pathname+'#dawn-'+code;
+ try{
+    await navigator.clipboard.writeText(link);
+    morrowNotice(d,'Race link copied. It includes this flight’s controls.');
+ }catch{morrowNotice(d,'Couldn’t copy a link here. Share the race PNG instead.');}
+}
+$('morrowStill').onclick=$('morrowPrint').onclick=()=>morrowSend(sparkFlight?.board);
+$('morrowLink').onclick=()=>morrowCopyLink(sparkFlight?.board);
+
+/* Fly the same dispatch. The rival never steers for the player, and a
+   late tap, a skip or a rewind cannot be counted as a full race. */
+function morrowStart(d,i){
+ const pilot=morrowPilot(d);
+ const practice=Number.isInteger(i),run=morrowCard(d);
+ const race={...pilot,meet:d};
+ let drill=null;
+ if(practice){
+    const start=morrowTakeoff(run,i);
+    drill={i,start,count:1.65,result:null};
+    race.run=run;race.name=d.finish?'Replay':pilot.name;
+ }
+ startSound();morrowHold(d);morrowLeave(d);
+ sparkRelease();finShut();closeFolds();letter.open=0;letter.grp.visible=false;
+ // The trail is only an array of wing joints. Bake it before the first
+ // camera move, not the first time a rival comes up beside the letter.
+ if(!CALM&&sparkStage){
+    const v=sparkStage.rival||(sparkStage.rival=morrowGlass(sparkStage.root));
+    race.trail=morrowTrail(v,race);
+ }
+ const extra=drill?{race,drill,q:morrowSeek(run,drill.start).q,tape:null}:{race};
+ sparkStart(true,false,extra);
+ // Entering the race or a single-star practice was explicit.
+ if(sparkFlight.paused)sparkPause(false);
+}
+function morrowFinish(f,skip){
+ const d=f.race.meet;
+ sparkRelease();finShut();hillQuiet();silenceWeather();
+ closeFolds();letter.open=0;letter.grp.visible=false;
+ if(f.drill){
+    const v=d.viewer;
+    sparkFlight={...f,board:d,drill:null,race:null,paused:false};
+    morrowClothes(sparkFlight);
+    const score=f.drill.result;
+    morrowReview(d,f.drill.i,v.rate);
+    if(score!==null)morrowShowTrial(d,score);
+    else morrowFocus($('morrowTry'));
+    return;
+ }
+ if(!skip&&f.flight)d.finish={run:f.flight};
+ sparkStart(true,false,{board:d});
+ if(!skip&&f.flight){
+    const victory=morrowCompare(f.flight,morrowPilot(d).run)>0;
+    const last=f.flight.score;
+    hillVoices(()=>{
+       noise(.388,.049,'bandpass',1800,231,.643);
+       const line=victory?[1,5,8,12]:[1,5,4];
+       line.forEach((k,j)=>paperVoice(j,k,.093*j,j===line.length-1?2.47:.932,.074,j%2?.27:-.27));
+       if(last===14)tine(scaleFor()(15),.08,.351,1.41);
+    });
+ }else if(!skip)morrowNotice(d,'The flight ended early. Fly again for a time.');
+}
+function morrowLap(f){
+ const {race:r,q,drill}=f;
+ const on=q.t>=0&&(!sparkClose(q)||q.saveAge>1.63)&&q.t<34.37;
+ show('morrowLap',on);
+ if(!on)return;
+ const i=q.next-1;
+ const ours=morrowPoints(q),theirs=morrowLead(r.run,q.tick);
+ const lap=$('morrowLap'),a=lap.children[0],b=lap.children[1],legend=lap.lastElementChild;
+ const name=drill?'Replay':r.name;
+ if(a.lastElementChild.textContent!==String(ours))a.lastElementChild.textContent=ours;
+ if(b.firstElementChild.textContent!==name)b.firstElementChild.textContent=name;
+ if(b.lastElementChild.textContent!==String(theirs))b.lastElementChild.textContent=theirs;
+ const lead=ours===theirs?'level':ours>theirs?'you':'other';
+ if(lap.dataset.lead!==lead){
+    lap.dataset.lead=lead;
+ }
+ const label='You '+ours+' points. '+name+' '+theirs+'.';
+ if(lap.getAttribute('aria-label')!==label)lap.setAttribute('aria-label',label);
+ let split=drill?'Practice':q.t<4.66?'Most points wins':'';
+ if(!drill&&i>=0&&r.stars?.[i]){
+    const cut=r.run.splits[i].tick;
+    if(q.tick>=cut&&q.tick-Math.max(r.stars[i],cut)<202){
+       const gap=r.stars[i]-cut;
+       split=gap===0?'Same time':morrowTime(Math.abs(gap))+(gap<0?' faster':' slower');
+    }else if(q.next===6)split=morrowTime(r.stars[5])+' at star six';
+ }
+ if(legend.textContent!==split)legend.textContent=split;
+}
+function morrowGuideText(){
+ const action=padUI?'Y':touchUI?'wing':'E';
+ const dive=padUI?'Push up':touchUI?'Drag up':'Hold W';
+ return dive+' to dive. '+(touchUI?'Tap the wing':'Press '+action)+' on silver for the high star.';
+}
+
+/* The scoring clock starts at the seal. The viewer starts where Tuck
+   leaves it. Hands, diamonds and sound all read the same flight. */
+function morrowReview(d,station,rate=1){
+ morrowClearNotice(d);
+ const f=sparkFlight,run=morrowCard(d),solo=!d.finish;
+ const pilot=morrowPilot(d);
+ const picked=Number.isInteger(station);
+ d.tick=picked?morrowSight(run,station):run.shutter||morrowTakeoff(run,0);
+ d.poster=false;d.dirty=true;d.head=null;
+ d.viewer={rate,station:-1};
+ d.playing=!picked&&!run.shutter&&!CALM;f.board=d;
+ f.race=solo?null:{run:pilot.run};
+ if(f.race&&!CALM&&sparkStage){
+    const v=sparkStage.rival||(sparkStage.rival=morrowGlass(sparkStage.root));
+    f.race.trail=morrowTrail(v,f.race);
+ }
+ show('morrowBill',false);show('morrowViewer',true);show('morrowTitle',true);show('morrowCast',false);
+ $('morrowBoard').classList.add('viewing');
+ $('morrowBack').lastElementChild.textContent=solo?'Rivals':'Result';
+ $('morrowBack').setAttribute('aria-label',solo?'Back to rivals':'Back to result');
+ const title=$('morrowTitle');
+ title.firstElementChild.textContent=solo?pilot.name:'Your flight';
+ title.lastElementChild.textContent=sparkLanes[+(run.last.side<0)];
+ const slide=$('morrowSlide');
+ slide.min=morrowTakeoff(run,0);
+ slide.max=run.tape.ticks-1;
+ setText('morrowRate',rate+'×');
+ const rack=$('morrowMarks');
+ rack.replaceChildren();
+ morrowStars(run).forEach((grade,i)=>{
+    const b=document.createElement('button');
+    b.dataset.points=grade;
+    b.setAttribute('aria-label',morrowStation(i)+' · '+grade+' of 2 points');
+    b.innerHTML='<i aria-hidden="true"></i><span>'+(i===6?'Catch':String(i+1))+'</span>';
+    b.onclick=()=>morrowJump(d,i);
+    rack.append(b);
+ });
+ morrowPlayIcon(d);
+ morrowBoardFrame(f,0);
+ morrowFocus($(picked?'morrowTry':'morrowPlay'));
+}
+function morrowCloseView(d){
+ morrowHold(d);
+ const f=sparkFlight;
+ f.race=null;
+ morrowBill(d,true);morrowFocus($('morrowWatch'));
+}
+function morrowPlayIcon(d){
+ const b=$('morrowPlay');
+ b.setAttribute('aria-label',d.playing?'Pause':'Play');
+ b.querySelector('use').setAttribute('href',d.playing?'#iHold':'#iPlay');
+ if(!d.playing){hillQuiet();silenceWeather();}
+}
+function morrowSeekTo(d,tick){
+ morrowClearNotice(d);morrowHold(d);
+ d.viewer.trial=false;d.viewer.station=-1;
+ d.tick=clamp(Math.round(tick),morrowTakeoff(morrowCard(d),0),morrowCard(d).tape.ticks-1);
+ d.dirty=true;
+ morrowBoardFrame(sparkFlight,0);
+}
+function morrowJump(d,i){
+ const to=clamp(i,0,6);
+ morrowSeekTo(d,morrowSight(morrowCard(d),to));
+}
+function morrowToggle(d){
+ const run=morrowCard(d);
+ d.playing=!d.playing;
+ if(d.playing){
+    morrowClearNotice(d);d.viewer.station=-1;d.viewer.trial=false;
+    startSound();
+    if(d.tick>=run.tape.ticks-1){
+       d.tick=morrowTakeoff(run,0);
+       d.dirty=true;d.head=null;
+    }
+ }
+ morrowPlayIcon(d);
+}
+function morrowRate(d){
+ const rates=[1,.5,.25];
+ const v=d.viewer;
+ v.rate=rates[(rates.indexOf(v.rate)+1)%rates.length];
+ setText('morrowRate',v.rate+'×');
+}
+function morrowAdvance(d,dt){
+ const end=morrowCard(d).tape.ticks-1;
+ d.tick=Math.min(end,d.tick+Math.min(.1,dt)*120*d.viewer.rate);
+ d.dirty=d.dirty||d.head?.q.tick!==Math.round(d.tick);
+ if(d.tick===end)morrowHold(d);
+}
+function morrowMeter(d){
+ const {q,run}=d.head,v=d.viewer;
+ const input=morrowHand(d.head),grip=$('morrowHands');
+ const i=morrowCurrent(run,q.tick);
+ const time=morrowTime(q.tick);
+ const slide=$('morrowSlide');
+ slide.value=q.tick;slide.setAttribute('aria-valuetext',time+' · '+morrowPoints(q)+' points');
+ slide.style.setProperty('--play',((q.tick-slide.min)/(slide.max-slide.min)*100).toFixed(3)+'%');
+ setText('morrowTime',time);
+ grip.firstElementChild.firstElementChild.style.transform='translate('+16*input.steer+'px,'+-16*input.dive+'px)';
+ const sign=morrowSignal(q);
+ grip.lastElementChild.textContent=sign;
+ grip.lastElementChild.hidden=!sign;
+ grip.children[1].textContent=!q.open?'':Math.abs(input.steer)>.15?(input.steer<0?'Left':'Right'):
+    Math.abs(input.dive)>.15?(input.dive>0?'Dive':'Climb'):'Glide';
+ const hands=padUI?'pad':touchUI?'touch':'key';
+ if(v.trial||i===v.station&&hands===v.hands)return;
+ v.hands=hands;v.station=i;
+ const rack=$('morrowMarks');
+ Array.from(rack.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ const guide=$('morrowHint');
+ guide.firstElementChild.textContent=morrowStation(i);
+ guide.lastElementChild.textContent=morrowAdvice(run,i,padUI?'Y':touchUI?'the wing':'E',padUI?'stick up':touchUI?'a swipe up':'W');
+ const b=$('morrowTry');
+ b.lastElementChild.textContent=i===6?'Try catch':'Try star '+(i+1);
+ b.setAttribute('aria-label','Practise '+morrowStation(i));
+}
+function morrowListen(d,old){
+ if(!old||!d.playing)return;
+ const q=d.head.q;
+ if(q.tick<=old.tick)return;
+ if(!old.open&&q.open)sparkAccent(q,'unfold');
+ if(!old.beat&&q.beat&&!q.save)sparkAccent(q,'beat');
+ if(!old.side&&q.side)sparkAccent(q,'turn',q.side);
+ if(old.next<q.next&&q.marks[old.next])sparkAccent(q,'thread',q.marks[old.next]);
+ if(!old.save&&q.save)sparkAccent(q,q.save<0?'assist':'rescue',q.save);
+ sparkScore(q);
+}
+$('morrowSlide').oninput=e=>morrowSeekTo(sparkFlight.board,Number(e.target.value));
+$('morrowPlay').onclick=()=>morrowToggle(sparkFlight.board);
+$('morrowRate').onclick=()=>morrowRate(sparkFlight.board);
+$('morrowTry').onclick=()=>{
+ const d=sparkFlight.board;
+ morrowStart(d,d.viewer.station);
+};
 
 /* A two-plate sundial print. Every stroke is local. A letter needs no
    screen capture, stored name, camera, video decoder or network. */
@@ -151495,6 +152926,11 @@ function followCardLink(){
     borrowNoon();hourStudyOpen(lesson[1]?Number(lesson[1])-1:0);
     if(lesson[1]&&!CALM)hourStudyTake(false,true);
     return;
+ }
+ if(/^#dawn(?:-|$)/.test(hash)&&mode==='title'&&!document.querySelector('dialog[open]')){
+    const mail=hash==='#dawn'?null:morrowOpenCode(hash.slice(6));
+    if(hash!=='#dawn'&&!mail){titlePaper('This race link is incomplete. Ask for the original PNG.');return;}
+    morrowOpen(mail);return;
  }
  if(hash==='#firstlight'&&mode==='title'&&!document.querySelector('dialog[open]')){sparkTitle(false,true);return;}
  if(hash==='#sunfilm'&&mode==='title'&&!document.querySelector('dialog[open]')){startSunFilm(true);return;}

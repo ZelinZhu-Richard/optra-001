@@ -11,6 +11,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | I want to… | Start here |
 | --- | --- |
 | Catch a falling spark | [Catch the Light](#catch-the-light) · Bank through a flock, beat the wings and save the last light |
+| Race a friend | [Race the Dawn](#race-the-dawn) · Fly against a letter, learn a turn and send a playable PNG |
 | Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
 | Ride Vesper | [Below the Ink](#below-the-ink) · Turn Blackfin’s attacks and dive for the knots |
 | Take the clerk a lantern | [A Light to Take Home](#a-light-to-take-home) · Pick three memories and a flight home |
@@ -52,6 +53,17 @@ On a new **Start adventure**, press **Space** to unfold your letter. Turn with *
 On a controller, use **A** to unfold, the left stick to turn and **Y** to beat. On a phone, drag on the left and tap the wing on the right. **P** pauses the flight. **Esc** lands immediately. With reduced motion on, the adventure starts on the island. For a practice run, choose **More → Film studio → Catch the Light** or open `#firstlight`. The studio also has the original prologue, **The Dispatch**. Both studio flights leave your adventure alone.
 
 At Flyleaf Beach, strike a match at the grate. Jump and tap Jump again to open your letter. If you miss the lift, watch the little gold swallow. Try following the five gold seals or drop onto the moving train. You can come back for another run whenever you like.
+
+### Race the Dawn
+
+Open **More → Film studio → Race the Dawn** or `#dawn`. Choose **Lark** for a first race or **Starling** for a perfect line. If you just flew the opening, turn the selector to **Your flight** to chase your own letter. The violet glider can take the other route. You’ll still see both scores.
+
+A clean centre earns two points and a rim earns one. Catch the spark on silver for two more, early for one, or let Vesper carry it. The higher total wins. On equal points the clock stops at the sixth star. Hold **W**, push the stick forward or drag up to dive between stars. Leave room to level out.
+
+* **Learn a turn.** Choose **Watch** or **Replay**, then pick a diamond or the catch. Slow the flight down, drag the time marker or use **← →** to step. Hold **Shift** with the arrows for single ticks. Choose **Try star** or press **R** to fly that approach yourself. A practice pass leaves the race result alone.
+* **On a controller**, use the shoulders to change rivals or stars. In the viewer, **X** pauses or plays and **Y** starts a practice pass. **B** goes back.
+* **Send a challenge.** Choose **Race PNG** or use the camera in the viewer to pick a frame. Drop the original PNG on another Deckle title screen or open it from **Film studio**. The recipient can race the flight or choose **See frame** for the moment you printed. Image compressors can strip the controls. Share the original file.
+* **Keep a flight.** Your opening, latest race and best race stay in this tab until you reload. Keep the PNG for later. Compact flights also offer **Copy link** when the game is served over HTTP or HTTPS.
 
 ### The keeper’s round
 

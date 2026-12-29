@@ -8,6 +8,14 @@ The opening hands the adventure a route, a catch result and two star counts. [Qu
 
 [The beach handoff](src/65_first_handoff.js) turns a world-space launch direction into an eight-way hint using the current camera bearing. It can show a two-tap retry after an early landing. The [high drop cue](src/74_open_sky.js) measures clearance over terrain and water before offering to open the letter.
 
+### Race the Dawn
+
+[The recorder](src/53_morrow.js) reads the combined steering, dive and edge-triggered button immediately before each opening step. Consecutive equal controls share an end tick. A solo flight leaves a tape in memory at touchdown. The studio indexes it on demand. A race replays both pilots on the same 120 Hz tick even when their airspeeds differ. [The results desk](src/53_morrow_post.js) compares integer points first and the tick at the sixth star second. The rescue happens in slow motion after the timer stops.
+
+[The print](src/58_morrow_print.js) begins with DZ, a version and an unsigned 16-bit landing tick. Version 2 adds a 16-bit shutter after that tick. A control byte holds the run length, two axis selectors and a tap. Longer holds add two bytes. Each partial axis adds a big-endian float64. The reader checks the CRC, length, finite axes and canonical runs, then requires the last input to bring the courier to land. It derives every star, split and score from the controls. Each checkpoint 24 ticks apart owns its own set of marks. [The viewer](src/86_morrow_view.js) and a single-star lesson can branch from one without editing it. A practice attempt never owns a recording.
+
+[The second courier](src/74_morrow.js) uses the company’s character and wing skeletons. A pair of trails follows sampled world-space wing joints. Three camera-space openings in the foil shader leave the local courier and both paths through the fork visible. The pilots keep their physical coordinates, including during an overtake. Reduced motion removes the trails and opens the viewer paused.
+
 ### The keeper’s round
 
 Six [wind-up scenes](src/74_theatre_stage.js) share a brass binding. A transform in the material clips the two rising layers to the tilted book. The gears, courier joints, matches, waterfall, stamps and moving shelves are functions of the same nine-second playhead. Seeking back does not simulate the island. [Closing the book](src/86_theatre.js) releases its meshes and materials. Tracking from the last page resolves the live address again before the next compass draw.
