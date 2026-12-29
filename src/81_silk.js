@@ -1,3 +1,21 @@
+/* Give a clear cast priority over advice about the current, but
+   never displace a real kite. Touch needs a moving stick to dive. */
+function saffronCallout(f,bind){
+ if(f)return;
+ const l=saffronPost();
+ if(!l)return;
+ const reach=saffronHook(CAM.yaw),touch=touchHints()&&!padUI;
+ const cap='The fourth cast',obj='Star letter',icon='★';
+ if(reach)return {cap,obj,icon,target:null,
+    call:bind('X','Hook',touch?'Catch the Star':'Hook the Star letter')};
+ const x=l.x-P.x,z=l.z-P.z,d=Math.hypot(x,z);
+ if(d>57||d<2.594||-Math.sin(CAM.yaw)*x-Math.cos(CAM.yaw)*z<.487*d||
+    x*P.vx+z*P.vz< -2||P.feathered||hasEmbers())return;
+ if(P.y>l.y+7.52&&P.y<l.y+38.45&&P.airT>0&&P.airT<4.1&&d<51){
+    return {cap,obj,icon,target:null,call:bind('Shift','Dive',touch?'Move and dive':'Dive to the arch')};
+ }
+}
+
 /* The next fish is a suggestion while exploring and the only marker
    during a swing. The pinned destination remains exactly as it was. */
 function silkGuide(f,bind){
@@ -20,6 +38,8 @@ function silkGuide(f,bind){
        third?'Glide · gold for speed':'Release and glide');
    return {cap,obj,call,target:f?fishPin(f):null,icon:'◇'};
  }
+ const cast=saffronCallout(f,bind);
+ if(cast)return cast;
  if(q.group===n&&q.carry>0&&P.state==='air')
    return {cap:run.name+' run',obj:'',call:bind('Space','Open','Unfold your letter'),target:null,icon:'◇'};
  if(wake&&!(q.mask&&q.mask!==7&&f)){
@@ -39,13 +59,14 @@ function fishPin(f){
  return e;
 }
 function silkPads(f){
- const held=onSilkLine(),showCast=!!f||held&&lineRide.mask!==7;
+ const held=onSilkLine(),hook=!held&&!f&&saffronHook(CAM.yaw);
+ const showCast=!!f||!!hook||held&&lineRide.mask!==7;
  const board=held&&starCatch();
  $('pGrab').classList.toggle('takeHawk',board);
  show('pCast',showCast);
  if(showCast){
-    setText('pCast',held?'Next':'Cast');
-    $('pCast').classList.toggle('lit',!!f);
+    setText('pCast',hook?'Hook':held?'Next':'Cast');
+    $('pCast').classList.toggle('lit',!!f||!!hook);
  }
  if(held){
     show('pUse',false);show('pGrab',board);show('pDrop',true);show('pGift',false);
@@ -69,6 +90,9 @@ onSilk=(e,f)=>{
        if(trip.focus==='silk'+f.r)trip.focus=STAT.done?'none':'lamp';
        saveRun();
     }
+ }else if(e==='snag'){
+    sfx('spool');
+    if(mode==='play'&&!CALM)saffronReel(f);
  }else if(e==='arc')sfx('flare');
  else if(e==='release')sfx('snap');
  else if(e==='miss'&&mode==='play'&&!onSilkLine()&&P.fade<=0&&sayT<=0){
@@ -82,4 +106,29 @@ function silkInstructions(r){
  const start=silkRuns[r].where,end=['the Dog-Ear','the Spindle','the summit'][r];
  if(journal.silk&1<<r)return 'A wind current now runs from '+start+' to '+end+'. At the diamond, jump and glide. Let go of the controls to ride the current.';
  return 'From '+start+', follow the carp toward '+end+'. '+key('Press X','Tap Cast')+' for each kite. Link all three without landing to restore the wind.';
+}
+
+function saffronAddress(){
+ if(mode!=='play'||trip.focus!=='parcel'||!(journal.silk&1)||!inBag('parcel')||
+   !canUseGifts()||hasGift('seal')||!canUseSilk()||P.carry||P.tired||P.match||P.on||
+   P.fade||P.stun>0||P.burning||P.tumble>0||trip.cut||starBlocked()||
+   (P.state!=='ground'&&P.state!=='glide')||horiz(P,DOGEAR)>53||activeDelivery()||
+   nearestGuardian()>=0||wildEngaged()||nearWild()||pickupTarget())return;
+ return starParcelPath();
+}
+function saffronDelivery(bind){
+ const path=saffronAddress();
+ if(!path)return;
+ const {stage,target}=path,door=stage==='door';
+ const d=horiz(P,target),looking=Math.abs(angDiff(Math.atan2(P.x-target.x,P.z-target.z),CAM.yaw));
+ const obj=door?'The lantern maker':'Between the pillars';
+ const touch=touchHints()&&!padUI;
+ let call='';
+ if(saffronReelTime()<0&&lineRide.carry<=0){
+    if(d>4.23&&looking>.876)call=bind('G','Look',door?(touch?'The door':'Face the lantern maker'):'Face the arch');
+    else if(P.state==='ground')call=CALM?door?'Walk to the lantern maker':'Walk between the pillars':'Follow the carp';
+    else if(P.y-target.y>11&&!IN.sprint&&!hasEmbers()&&!P.feathered)call=bind('Shift','Dive',touch?'Move and dive':'Dive toward the lanterns');
+    else if(d>5.7)call=bind('W','Move',door?'Glide to the door':'Glide between the pillars');
+ }
+ return {target,cap:'Special handling',obj,icon:'★',call};
 }

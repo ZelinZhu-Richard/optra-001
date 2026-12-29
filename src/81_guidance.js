@@ -101,6 +101,9 @@ function resetGuidance(){
  $('taskHint').textContent='';$('objective').textContent='';
  $('marker').hidden=true;$('fade').style.opacity='0';
 }
+function saffronReading(){
+ return noteT>0&&trip.focus==='parcel'&&inBag('parcel')&&(journal.silk&1);
+}
 function saffronArrival(){
  return !CALM&&lineRide.group===0&&lineRide.mask===7&&lineRide.last===2&&
     P.state==='glide'&&lineRide.carry>0;
@@ -108,7 +111,7 @@ function saffronArrival(){
 function showRegion(dt){
  // Let the crossing finish before naming a district. Announce the
  // place we actually arrived in, not the one left behind on the rope.
- if((!CALM&&lineRide.group===0&&onSilkLine())||saffronArrival()){
+ if((!CALM&&lineRide.group===0&&onSilkLine())||saffronArrival()||saffronReelTime()>=0||saffronReading()){
     regionClock=regionTime=0;$('region').classList.remove('on');return;
  }
  const loc=niceRegion();regionTime=Math.max(0,regionTime-dt);
@@ -220,6 +223,7 @@ function shipLog(){
  $('decklog').classList.toggle('crest',crest);
 }
 function guidance(dt){
+ saffronOpen();
  sunControl();
  if(trip.noon||passage)wickPutAway();
  if(trip.noon)return noonHud(trip.noon);
@@ -431,7 +435,7 @@ function guidance(dt){
      sayKey('F','Match','Burn through the string above the parcel');
   }else if(readyGrate()?.site===LOFT_HEAT)call=P.matches?sayKey('F','Match','Light the chimney'):'Find a red matchbook or climb the chimney';
   else if(P.state==='glide'&&trip.thermal>0&&!said.flying)call=sayKey('W A S D','Move','Steer your letter');
-  else if(saffronArrival())call='';
+  else if(saffronArrival()||saffronReelTime()>=0||saffronReading())call='';
   else if(P.state==='glide'&&STAT.glide>28&&ledge.open===null&&!said.flying&&!trip.classRun?.gates&&!flyleafTakeoff(trip.classRun)){said.flying=1;say(canUseGifts()?key('Shift dives. Release over land on green to swoop.','Tap Dive while moving, then Lift on green to swoop.'):key('Shift to dive. Space folds the letter.','Tap Dive to descend. Shut folds the letter.'),4.6);}
   else if(canBarrel()&&rollReady()&&!said.airRoll&&!trip.classRun?.gates){said.airRoll=1;say(key('Steer and press Z for a burst of speed.','Steer and tap Roll for a burst of speed.'),4);}
   else if(feathersLeft()&&P.state==='glide'&&!said.feather&&trip.tailwind<=0&&!trip.classRun?.gates){said.feather=1;tailwindHint=key('R calls a Tailwind.','Tap Gust to call a Tailwind.');sayLast='tailwind';say(tailwindHint,4);}
@@ -462,7 +466,7 @@ function guidance(dt){
     target=null;cap='Vesper';obj=beside?'The Marginal Hawk':'Follow the red threads';
     if(!beside)call='';
  }
- const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(starOffer(fish,sayKey)||starDoorWord(sayKey)||stairWordAt(sayKey)||northWordAt(sayKey)||roofWordAt(sayKey));
+ const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(starOffer(fish,sayKey)||starDoorWord(sayKey)||saffronDelivery(sayKey)||stairWordAt(sayKey)||northWordAt(sayKey)||roofWordAt(sayKey));
  if(route&&regionTime){regionTime=0;$('region').classList.remove('on');}
  if(route&&sayT>0){sayT=0;sayLast='';$('say').classList.remove('on');}
  const silkHint=route||!hawk&&silkGuide(fish,sayKey);
@@ -503,7 +507,12 @@ function guidance(dt){
     if(sayT>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';}
     call=touchUI?sayKey('Space','Jump',bellInTune(bellPhase())?'Now':'On gold'):'';
  }
- const catchLine=swoopCall();
+ // A diving courier has time to hand the envelope over before
+ // lifting away. Keep the same controls all the way to the door.
+ const handoff=P.state==='glide'&&lineRide.group===0&&lineRide.mask===7&&
+    trip.focus==='parcel'&&inBag('parcel')&&!hasGift('seal')&&horiz(P,DOGEAR)<53;
+ const catchLine=handoff?'':swoopCall();
+ if(handoff&&activeDelivery()?.id==='parcel')call=sayKey('E','Deliver','Deliver the Star');
  if(catchLine){
    if(sayT>0){$('say').classList.remove('on');sayT=0;sayLast='';}
    call=catchLine;

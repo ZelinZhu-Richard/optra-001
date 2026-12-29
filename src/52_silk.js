@@ -158,6 +158,34 @@ function checkSilk(){
  }
  if(!q.lit&&q.age>.19&&d<=14.25)markEye(f);
 }
+/* The fourth cast only comes from the last Saffron eye. Keep the
+   ordinary kite decision first. The hook can reach the letter itself
+   but cannot drag the parcel, the string or the glider through a wall. */
+function saffronPost(){
+ const q=lineRide;
+ if(q.group!==0||q.mask!==7||q.last!==2||q.id!==-1||P.state!=='glide'||
+    !isAdventure()||!canUseSilk()||P.airT>8.65||P.on||P.carry||P.fade||P.tired||
+    P.match>0||P.tumble>0||P.stun>0||P.burning||trip.cut||skiff.catching||
+    trip.high?.game||trip.noon||trip.sun||STAT.found.includes('parcel'))return null;
+ const post=LETTERS.find(l=>l.id==='parcel');
+ return post?.held&&ROPES[0]&&!ROPES[0].cut?post:null;
+}
+function saffronHook(yaw=IN.cam){
+ const l=saffronPost();
+ if(!l||lineRide.lock>0||P.stam<8)return null;
+ const x=l.x-P.x,z=l.z-P.z,y=l.y-P.y-silkHeight,d=Math.hypot(x,y,z);
+ if(d>silkRange||d<1.9||(-x*Math.sin(yaw)-z*Math.cos(yaw))<.136*Math.hypot(x,z))return null;
+ return silkClear(P,l)?l:null;
+}
+function saffronSnag(){
+ if(IN.jump||IN.drop||IN.grab||IN.use)return false;
+ const l=saffronHook();
+ if(!l)return false;
+ lineRide.queue=0;
+ collectLetter(l);
+ onSilk('snag',l);
+ return true;
+}
 function silkHands(dt){
  const q=lineRide,pressed=IN.cast;
  IN.cast=0;
@@ -183,7 +211,8 @@ function silkHands(dt){
     const f=silkTarget();
     if(f){
        castSilk(f);IN.jump=IN.drop=IN.use=IN.grab=0;
-    }else if(q.queue<=dt)onSilk('miss');
+    }else if(pressed&&saffronSnag())return;
+    else if(q.queue<=dt)onSilk('miss');
  }
 }
 /* Keep the actual velocity through the first fold. A strong sideways

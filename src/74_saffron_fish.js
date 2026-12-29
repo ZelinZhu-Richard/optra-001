@@ -73,6 +73,7 @@ function saffronSchool(){
    `
  });
  root.add(fish);root.visible=false;
+ const note=saffronSeal(root);
  const p={},a={},next={},tail={},tip={};
  const rotation=new THREE.Euler(0,0,0,'YZX'),tilt=new THREE.Quaternion();
  let n=0;
@@ -98,17 +99,21 @@ function saffronSchool(){
        Object.assign(tip,tail);
     }
  }
- function draw(){
-    root.visible=false;
+ function draw(target,age,guide){
+    root.visible=note.visible=false;
     if(CALM||mode!=='play'||!isAdventure()||!canUseSilk()||P.fade||!TK.root.visible)return;
     const q=lineRide,t=clock,first=saffronView.glance;
     const pulled=q.group===0&&q.id>=0&&P.state==='air';
     const flying=q.group===0&&q.last===2&&q.mask===7&&P.state==='glide'&&q.carry>0;
-    if(!pulled&&!flying&&first<=.005)return;
+    const hook=!target&&saffronHook(CAM.yaw);
+    if(!pulled&&!flying&&first<=.005&&!hook&&age<0&&!guide)return;
     root.visible=true;ink.clear();glow.clear();n=0;
     if(pulled)saffronLeap(P,q,swim,t);
     else if(flying)saffronBloom(P,q,swim);
-    else saffronCall(eyeAt(skyfish[0],t,a),swim,t,first);
+    else if(first>.005)saffronCall(eyeAt(skyfish[0],t,a),swim,t,first);
+    if(guide)saffronGuide(guide.target,P,swim,t);
+    if(hook)saffronWink(hook,ink,glow);
+    if(age>=0)saffronCord(note,age,swim,ink,glow);
     ink.finish();glow.finish();
     fish.count=n;fish.visible=!!n;
     if(n)fish.instanceMatrix.needsUpdate=fish.fx.needsUpdate=true;
@@ -116,10 +121,12 @@ function saffronSchool(){
  return {draw,root};
 }
 let saffronKites;
-function saffronDraw(){
- if(saffronView.glance>.005||lineRide.group===0){
+function saffronDraw(target){
+ const age=saffronReelTime();
+ const guide=!CALM&&P.state==='ground'&&saffronAddress();
+ if(saffronView.glance>.005||lineRide.group===0||age>=0||guide){
     if(!saffronKites)saffronKites=saffronSchool();
-    saffronKites.draw();
+    saffronKites.draw(target,age,guide);
  }else if(saffronKites)saffronKites.root.visible=false;
 }
 

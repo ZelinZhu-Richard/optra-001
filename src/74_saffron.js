@@ -1,7 +1,7 @@
 /* Silk crosses the Lantern Line at the second Saffron eye. Slip
    under the beard on an approach from the beach. The train and its
    collision beds always follow the original line. */
-const saffronView={rise:0,glance:0,yaw:0,tilt:0,bank:0,book:null,at:-1};
+const saffronView={rise:0,glance:0,yaw:0,tilt:0,bank:0,dip:0,book:null,at:-1};
 
 function saffronCross(p,front){
  if(p.x< -19||p.x>92||p.z<71||p.z>174)return 0;
@@ -81,7 +81,7 @@ function saffronLens(dt){
  const v=saffronView,r=lineRide;
  const off=CALM||mode!=='play'||!isAdventure()||!canUseSilk()||P.fade||caravan.rider;
  if(off||journal!==v.book||v.at>clock||clock-v.at>.51){
-    v.rise=v.glance=v.yaw=v.tilt=v.bank=0;
+    v.rise=v.glance=v.yaw=v.tilt=v.bank=v.dip=0;
  }
  v.book=journal;v.at=clock;
  if(off)return;
@@ -135,10 +135,25 @@ function saffronLens(dt){
        camera.rotateX(.109*arc);
        camera.fov+=5.41*arc;camera.updateProjectionMatrix();
     }
+    const age=saffronReelTime(),l=age>=0?saffronLetter:saffronPost();
+    let need=0;
+    if(l){
+       const x=l.x-P.x,z=l.z-P.z,d=Math.hypot(x,z);
+       const face=(-Math.sin(CAM.yaw)*x-Math.cos(CAM.yaw)*z)/Math.max(.01,d);
+       const slope=Math.atan2(P.y+1.24-l.y,d);
+       const call=ss(.585,1.429,P.airT)*(age<0?1:ss(.907,.321,age));
+       need=loose*call*ss(.067,.564,face)*ss(58,31,d)*
+          clamp((slope-.357)*1.142,0,.858);
+    }
+    v.dip+=clamp(damp(v.dip,need,8.27,dt)-v.dip,-1.826*dt,1.824*dt);
+    if(v.dip>.004){
+       saffronUnder(camera,P,-v.dip,-.06);
+       camera.fov+=v.dip*9.671;camera.updateProjectionMatrix();
+    }
     saffronCorner(camera,P,loose);
- }
+ }else v.dip=0;
 }
-function saffronUnder(lens,p,amount){
+function saffronUnder(lens,p,amount,zoom=.414){
  const anchor=crewV(p.x,p.y+1.241,p.z);
  const right=crewV(1,0,0).applyQuaternion(lens.quaternion);
  const from=lens.position.clone().sub(anchor);
@@ -146,7 +161,7 @@ function saffronUnder(lens,p,amount){
  const turn=Math.min(.761*amount,Math.max(0,.99+Math.asin(clamp(from.y/arm,-1,1))));
  const arc=new THREE.Quaternion().setFromAxisAngle(right,turn);
  const goal=from.applyQuaternion(arc).normalize();
- const reach=arm*(1-.414*Math.abs(amount));
+ const reach=arm*(1-zoom*Math.abs(amount));
  const hit=rayHit(anchor.x,anchor.y,anchor.z,goal.x,goal.y,goal.z,reach+.36);
  const room=ss(.578,.999,(hit-.263)/reach);
  if(!room)return;
@@ -171,6 +186,7 @@ function saffronCorner(lens,p,hands){
  const enter=ss(13.5,3.64,d)*ss(.85,2.52,d)*ss(-3.67,2.57,u)*ss(15.89,8.41,u)*
     ss(8.15,14.49,h)*ss(33.76,26.48,h)*hands;
  if(enter<=0)return;
+ // Solve the plane of the sloping paper triangle for local depth.
  const lip=2.35+(4-u)*19.25/87.48+(27.23-h)*11.9/87.48;
  const behind=lerp(ss(1.74,-1.07,d-lip),ss(-.029,-.404,d-lip),ss(-.81,2.391,u));
  const side=lerp(-2.5,-9.53,behind),zoom=lerp(11.2,1.21,behind);

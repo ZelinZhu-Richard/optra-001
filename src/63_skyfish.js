@@ -112,7 +112,7 @@ const fishArt=(()=>{
  return function(target){
    const show=mode!=='title'&&mode!=='dispatch'&&mode!=='route'&&mode!=='ferry'&&!isFilm()&&canUseSilk();
    const q=lineRide,t=clock;
-   saffronDraw();
+   saffronDraw(target);
    for(let r=0;r<3;r++){
       const m=shoals[r];m.visible=false;
       if(!show)continue;

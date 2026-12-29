@@ -9,8 +9,8 @@ const game=boot('2026-12-29');
 function makeArt(w){
  const {lens,THREE}=rigBoot({terrain:w,source:[
     'const lens=(()=>{',
-    'const {STEP,P,IN,lineRide,caravan,skyfish,silkVelocity,eyeAt,groundAt,rayHit,lineDistance,lineAllowed,lineAxes,lineBasis,lineWrap,linePoint,lineCourse,dragonSpan,canUseSilk,DOGEAR,trip}=terrain;',
-    'let journal,clock,CALM=false,mode="play";const G=17,CAM={},said={};',
+    'const {STEP,P,IN,lineRide,caravan,skyfish,silkVelocity,eyeAt,groundAt,rayHit,lineDistance,lineAllowed,lineAxes,lineBasis,lineWrap,linePoint,saffronPost,lineCourse,dragonSpan,canUseSilk,DOGEAR,trip}=terrain;',
+    'let journal,clock,CALM=false,mode="play";const G=17,CAM={},said={},saffronReelTime=()=>-1;',
     'const camera=new THREE.PerspectiveCamera(58,1,.081,911);',
     'const isAdventure=()=>terrain.trip.kind==="adventure",wantsAim=()=>false,firstUpdraft=()=>false,firstPostNear=()=>false;',
     read('74_saffron'),
@@ -218,4 +218,201 @@ test('one escort per brass eye and a great carp on a gold release only',t=>{
  }
  assert.equal(peak,67);
  t.diagnostic(fish+' three-dimensional fish and wake samples, '+peak+' fish at the crest');
+});
+
+function arrive(w){
+ start(w);
+ const {P:p,IN:h,lineRide:q}=w;
+ h.y=1;h.sprint=false;
+ let next=-1,release=-1;
+ for(let i=0;i<1700;i++){
+    if(i%4===0){
+       if(q.id>=0){
+          const f=w.skyfish[q.id],a=f.heading-h.cam;
+          h.cam+=Math.atan2(Math.sin(a),Math.cos(a))*(1-Math.exp(-w.STEP*4*2.69));
+       }else if(p.state==='glide'&&p.air.silk>.22){
+          const a=Math.atan2(-p.air.x,-p.air.z)-h.cam;
+          h.cam+=Math.atan2(Math.sin(a),Math.cos(a))*(1-Math.exp(-w.STEP*4*2.66));
+       }
+       if(release<0&&q.mask!==7&&p.z<174.52&&w.silkTarget()&&next<0)next=i+64;
+       if(next===i){h.cast=1;h.y=0;next=-1;}
+       if(q.mask===7&&w.sweetArc()&&release<0)release=i+32;
+       if(i===release){assert.ok(w.sweetArc());h.jump=1;}
+       if(release>=0&&i>=release+40)h.sprint=true;
+       if(release>=0&&i>=release+124&&!w.silkTarget()&&w.saffronHook())return;
+    }
+    w.step();
+ }
+ assert.fail('expected an unblocked fourth cast');
+}
+
+test('cast from the real glide, save in the air and deliver only the Star from the hanging parcel',()=>{
+ const w=boot('2026-12-29');
+ arrive(w);
+ const {P:p,IN:h,STAT:s,lineRide:q}=w,post=w.saffronHook();
+ assert.equal(post.id,'parcel');
+ assert.equal(q.mask,7);
+ assert.equal(w.silkTarget(),null);
+ assert.equal(w.saffronHook(h.cam+Math.PI),null);
+ const d=w.silkDist(p,post);
+ assert.ok(d>11&&d<=w.silkRange);
+ const old=p.max,cord=w.ROPES[0],before=w.packJourney(w.snapshot());
+ const save=boot('2026-12-29');
+ assert.ok(save.loadRecord(save.unpackJourney(before)));
+ assert.equal(save.STAT.found.includes('parcel'),false);
+ assert.equal(save.saffronHook(h.cam)?.id,'parcel');
+ assert.equal(cord.t.letter,'parcel');
+ h.cast=1;w.step();
+ assert.equal(q.id,-1);
+ assert.equal(q.queue,0);
+ assert.equal(p.state,'glide');
+ assert.equal(p.max,old+12.5);
+ assert.deepEqual(s.found,['parcel']);
+ assert.equal(w.ROPES[0],cord);assert.ok(!cord.cut);
+ assert.equal(cord.t.letter,null);assert.equal(post.held,0);
+ assert.equal(w.saffronHook(),null);
+ const record=w.packJourney(w.snapshot());
+ assert.ok(save.loadRecord(save.unpackJourney(record)));
+ assert.deepEqual(save.STAT.found,['parcel']);
+ assert.equal(save.P.max,old+12.5);
+ // The old pickup also leaves the box on its string in play. Loading
+ // an already collected Star puts the box away in either case.
+ const walk=boot('2026-12-29');
+ start(walk);
+ const l=walk.postBoxFor('parcel');
+ Object.assign(walk.P,{x:l.x,y:l.y-.8,z:l.z,state:'air',vx:0,vy:0,vz:0});
+ walk.step();
+ assert.deepEqual(walk.STAT.found,['parcel']);
+ assert.ok(!walk.ROPES[0].cut);
+ const bag=walk.packJourney(walk.snapshot());
+ assert.ok(walk.loadRecord(walk.unpackJourney(bag)));
+ assert.deepEqual(save.STAT.found,walk.STAT.found);
+ assert.equal(save.P.max,walk.P.max);
+ assert.equal(save.ROPES[0].cut,walk.ROPES[0].cut);
+ assert.equal(save.ROPES[0].t.letter,walk.ROPES[0].t.letter);
+ assert.equal(save.postBoxFor('parcel').held,walk.postBoxFor('parcel').held);
+ assert.equal(save.saffronHook(),null);
+ for(let i=0;i<7;i++){h.cast=1;w.step();}
+ assert.deepEqual(s.found,['parcel']);assert.equal(p.max,old+12.5);
+ const m=save.MAIL.find(k=>k.id==='parcel');
+ Object.assign(save.P,{x:m.x,y:m.y,z:m.z,state:'ground'});
+ assert.ok(save.deliver(m));assert.equal(save.deliver(m),false);
+ assert.deepEqual(save.STAT.delivered,['parcel']);
+ assert.ok(w.loadRecord(w.unpackJourney(save.packJourney(save.snapshot()))));
+ assert.deepEqual(w.STAT.delivered,['parcel']);
+ assert.deepEqual(w.STAT.found,['parcel']);
+ assert.equal(w.P.max,old+12.5);
+ assert.equal(w.deliver(m),false);
+});
+
+test('the Star leaves ordinary casts, other modes, blocked sight and hands alone',()=>{
+ const w=boot('2026-12-29');
+ arrive(w);
+ const {P:p,IN:h,lineRide:q,trip,DOGEAR:d}=w,l=w.saffronHook();
+ const restore=(source,changes)=>{
+    for(const [key,v] of Object.entries(changes)){
+       const old=Object.getOwnPropertyDescriptor(source,key);
+       source[key]=v;
+       assert.equal(w.saffronHook(),null,key);
+       if(old)Object.defineProperty(source,key,old);
+       else delete source[key];
+       assert.equal(w.saffronHook(),l,key);
+    }
+ };
+ restore(p,{on:true,tired:true,carry:{},stam:7.94,fade:.1,match:1,tumble:.4,stun:.43,
+    burning:.29,state:'air',airT:8.651});
+ restore(q,{id:0,mask:3,last:1,group:1,lock:.01});
+ restore(trip,{kind:'daily',sun:{},sling:{},north:{},star:{},cut:1,trial:1,high:{game:{}},noon:{}});
+ trip.silk=true;
+ restore(trip,{kind:'postcard'});
+ restore(w.ROPES[0],{cut:1});
+ restore(l,{held:0});
+ h.cam=d.yaw;
+ Object.assign(p,{x:d.x+Math.sin(h.cam)*8,y:57,z:d.z+Math.cos(h.cam)*8});
+ assert.ok(w.silkDist(p,l)<w.silkRange);
+ assert.ok(!w.silkClear(p,l));
+ assert.equal(w.saffronHook(),null);
+ p.y=32;
+ assert.ok(w.silkClear(p,l));
+ assert.equal(w.saffronHook(),l);
+ p.z+=60;
+ assert.equal(w.saffronHook(),null);
+ Object.assign(p,{x:95,y:31,z:115});h.cam=-.31;
+ assert.equal(w.saffronHook(),l);
+ assert.equal(w.silkTarget().key,2);
+ h.cast=1;w.step();
+ assert.equal(q.id,2);
+ assert.deepEqual(w.STAT.found,[]);
+ assert.ok(l.held);
+});
+
+test('a fresh button is required and other hand actions never spend it on the letter',()=>{
+ const w=boot('2026-12-29');
+ arrive(w);
+ const {IN:h,lineRide:q}=w;
+ const record=w.packJourney(w.snapshot());
+ for(const key of ['queue','drop','grab','jump','use']){
+    assert.ok(w.loadRecord(w.unpackJourney(record)));
+    h.sprint=true;h.cam=-.918;
+    assert.equal(w.saffronHook()?.id,'parcel');
+    if(key==='queue')q.queue=.25;
+    else h[key]=h.cast=1;
+    w.step();
+    assert.deepEqual(w.STAT.found,[],key);
+ }
+});
+
+test('the return arc closes on the live hand and opens a single note even after a late frame',t=>{
+ const {a,THREE}=rigBoot({terrain:game,source:[
+    'const {lineWrap,groundAt}=terrain;',
+    'const camera=new THREE.PerspectiveCamera(),hand=new THREE.Group(),TK={j:{eR:hand}};',
+    'let clock=0,journal={},noteT=8.5,enabled=true,n=0,STAT={found:["parcel"]};',
+    'const $=()=>({classList:{add(){enabled=true;n++},remove(){enabled=false}}}),inBag=()=>true;',
+    read('72_court').split('function paintDie')[0],
+    read('74_saffron_star'),
+    'const a={camera,hand,saffronSeal,saffronReel,saffronCord,saffronWink,saffronGuide,reset(){journal={}},open(t){clock=t;saffronOpen();return [saffronReelTime(),enabled,n]}};'
+ ].join('\n'),exports:['a']});
+ const letter=a.saffronSeal(new THREE.Group()),l={x:128,y:21,z:86};
+ const p=a.hand.position;
+ p.set(108,40,96);
+ a.camera.position.set(90,45,99);a.camera.lookAt(p);
+ a.saffronReel(l);
+ assert.deepEqual(a.open(0),[0,false,0]);
+ assert.ok(!letter.visible);
+ assert.ok(letter.geometry.attributes.position.array.every(Number.isFinite));
+ let strokes=0,dots=0,swimmers=0,visible=0;
+ const finite=(...v)=>assert.ok(v.every(Number.isFinite));
+ const ink={line(...v){finite(...v);strokes++;}},glow={dot(...v){finite(...v);dots++;}};
+ const swim=(point,u,size,side,heat,tail)=>{
+    finite(u,size,side,heat,tail);
+    for(const k of [u,u-tail,u+.001]){
+       const v={};point(k,v);finite(v.x,v.y,v.z);
+    }
+    swimmers++;
+ };
+ a.saffronWink(l,ink,glow);
+ assert.equal(strokes,40);
+ for(let i=0;i<=147;i++){
+    const age=i/120;
+    p.set(108+age*14,40-age*7,96-age*8);
+    a.saffronCord(letter,age,swim,ink,glow);
+    if(letter.visible){
+       visible++;
+       letter.updateMatrixWorld();
+       finite(...letter.matrixWorld.elements);
+       if(i===24)assert.ok(letter.position.distanceTo(l)<.001);
+       if(i===118)assert.ok(letter.position.distanceTo(p)<1.2);
+    }
+ }
+ assert.ok(visible>80&&swimmers>160);
+ assert.equal(dots,297);
+ assert.equal(a.open(.903)[1],false);
+ assert.deepEqual(a.open(1.47),[-1,true,1]);
+ assert.deepEqual(a.open(1.48),[-1,true,1]);
+ a.saffronReel(l);a.reset();
+ assert.deepEqual(a.open(2.48),[-1,false,1]);
+ const before=swimmers;
+ for(let i=0;i<300;i++)a.saffronGuide({x:114,z:91},l,swim,i/60);
+ assert.equal(swimmers-before,1500);
+ t.diagnostic(strokes+' segments, '+visible+' visible letter poses and '+swimmers+' fish');
 });
