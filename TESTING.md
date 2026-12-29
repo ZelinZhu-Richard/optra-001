@@ -109,6 +109,15 @@ Run `node --test test/packet.mjs test/first-dive.mjs test/first-wakes.mjs test/f
 3. Follow the diamonds into the dive. Dodge in place, hold Cut on the counter, release and try the next attack. Pause, resume and retry at a different difficulty. Watch one wing go blue at the phase change and the other on the final hit. Lose once and check the last three seconds, practice and retry.
 4. Follow Vesper to the orange kites, land at the second post and deliver the parcel. Confirm the blue feathers on the flight and after reloading. Check reduced motion, daily play and Race the Dawn separately.
 
+### Twin Cut
+
+Run `npm run test:duet`. The tests include missed and connected swings, early and late calls, timing through a perfect fold, live quills, interrupted openings, a phase change, a final hit, copies of a flight in progress and both companion rigs.
+
+1. Take either fork of Catch the Light. Help Vesper on arrival. Roll on silver. Hold Cut to counter. During recovery, press **X** when the ring at your shoulder turns gold. Repeat on the other fork and check that the companion changes.
+2. Try **Wing** on a phone, then **D-pad up** and the right stick on a controller. The prompt should yield to a dodge and leave both shoulders free for normal combat. Pause during a pass, resume, and miss one invitation. Confirm a single hit per successful call.
+3. Try a heavy hit against Carmine, then a Gust against Palimpsest. A gold pass can knock quills out of the air. Open a seal and finish it with a normal cut. Lose a round and practice the final dodge. The Wing action should stay out of the lesson.
+4. Check the short and tall phone layouts in both orientations, plus Calm camera. Leaving a victory, a loss or a lesson must return the courier and the island clock to the original point.
+
 ### The Three Seals
 
 Run `node --test test/duel-coat.mjs test/duel-reel.mjs test/duel-wind.mjs test/duel-patch.mjs test/duel-room.mjs test/duel-practice.mjs test/foresight.mjs` for the two outfits, grip, hit, camera, dispersal, healing, rewind and practice checks.

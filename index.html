@@ -8450,6 +8450,65 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
 #duels .wakePass.northCall{background:linear-gradient(112deg,#241d42,#123858 71%,#066e77);border-color:#132546}
 #duels .wakePass.northCall small{color:#9df4e6}
 
+/* Twin Cut · the companion's opening on the guardian clock. */
+#duelSheet .rallyCard{grid-column:1/-1;display:flex;gap:7px;align-items:baseline;color:#214953}
+#duelSheet .rallyCard dt{flex-shrink:0}
+#duelSheet .rallyLine{font-size:.91em;font-weight:700;color:#883a24;margin-top:7px}
+#fencePads #wingButton{width:55px;height:55px;bottom:4px;right:139px}
+#duelLens[data-wing=call] :is(#fenceTip,#wingButton){
+ color:#ddffff;background:#0a3549f2;box-shadow:0 0 0 1px #85eae7b0,0 3px 11px #11213773
+}
+#duelLens[data-wing=gold] :is(#fenceTip,#wingButton){
+ color:#351708;background:#ffe294;text-shadow:none;font-weight:800;
+ box-shadow:0 0 0 2px #8a390f,0 0 0 3px #ffefa8,0 3px 15px #581c0c59
+}
+#duelLens #strokeNum.pair{color:#98fdff;text-shadow:0 1px 4px #003351,-1px -1px 2px #035878}
+#duelLens #strokeNum.pair.force{color:#fffac3;text-shadow:0 2px 6px #aa3716,-1px -1px 2px #5b0b05}
+
+/* Leave the guardian's face above the duel card on short phones. */
+@media(max-aspect-ratio:9/10) and (min-height:520px) and (max-height:745px){
+ #duelPanel:has(.rallyCard,.rallyLine){padding-top:max(19vh,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ #duelSheet:has(.rallyCard,.rallyLine){padding:14px 15px 7px}
+ #duelSheet:has(.rallyCard,.rallyLine) .fightResult{padding:7px 0;margin:9px 0}
+ #duelSheet:has(.rallyCard,.rallyLine) .fightBest{margin-top:6px}
+ #duelSheet:has(.rallyCard,.rallyLine) .rideHawk{padding:7px 11px;font-size:14px}
+ #duelSheet:has(.rallyCard,.rallyLine) .underDuel button{font-size:12px}
+}
+@media(max-aspect-ratio:9/10) and (min-height:520px) and (max-height:610px){
+ #duelSheet .rallyCard{font-size:11.5px}
+ #duelSheet:has(.rallyCard,.rallyLine) .lore{font-size:16px}
+ #duelSheet:has(.rallyCard,.rallyLine) .fightHow{gap:3px 6px}
+}
+@media(max-height:540px){
+ #duelSheet:has(.rallyLine) .fightResult{margin:6px 0;padding:6px 0}
+ #duelSheet:has(.rallyLine) .fightResult b{font-size:25px}
+ #duelSheet:has(.rallyLine) .fightBest{font-size:12px;margin-top:2px}
+ #duelSheet:has(.rallyLine) .rallyLine{margin-top:3px;font-size:12px}
+ #duelSheet:has(.rallyLine,.rallyCard) .rideHawk{padding:5px 9px;margin:5px 0;font-size:14px}
+ #duelSheet:has(.rallyLine) #duelMain{margin-block:5px 3px}
+}
+@media(max-height:410px) and (min-width:650px){
+ #duelSheet:has(.rallyLine) .fightResult div{display:flex;align-items:baseline;justify-content:center;gap:4px;font-size:11px}
+ #duelSheet:has(.rallyLine) .fightResult b{font-size:21px}
+ #duelSheet:has(.rallyLine) .lore{font-size:15px}
+}
+@media(min-aspect-ratio:4/3) and (max-height:410px){
+ #duelPanel:has(.rallyCard,.rallyLine){padding-block:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom))}
+ #duelSheet:has(.rallyCard,.rallyLine){padding:11px 14px 4px;width:min(61vw,422px);font-size:13px}
+ #duelSheet:has(.rallyCard,.rallyLine) h2{font-size:27px;margin:1px 0 3px}
+ #duelSheet:has(.rallyCard,.rallyLine) .cap{font-size:10px;letter-spacing:.13em}
+ #duelSheet:has(.rallyCard) #fightLevel{margin:4px 0 2px;padding:2px}
+ #duelSheet:has(.rallyCard) .fightHow{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 7px;padding-block:5px;margin-block:5px;font:11px/1.2 var(--sans)}
+ #duelSheet:has(.rallyCard) .rallyCard{font-size:12px}
+ #duelSheet:has(.rallyCard,.rallyLine) .resultLine,#duelSheet #levelTip{font-size:12px;line-height:1.23}
+ #duelSheet:has(.rallyCard) .duelPref{margin-top:6px}
+ #duelSheet:has(.rallyCard,.rallyLine) #duelMain{margin:6px 0 1px;font-size:14px;min-height:35px;padding:5px 9px}
+ #duelSheet:has(.rallyCard,.rallyLine) .underDuel button{font-size:12px;min-height:30px}
+}
+@media(min-aspect-ratio:4/3) and (max-height:375px){
+ #duelSheet:has(.rallyCard,.rallyLine) .lore{font-size:14px}
+}
+
 
 </style>
 </head>
@@ -9802,6 +9861,7 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
     <span><kbd>K</kbd> Heavy</span><span><kbd>R</kbd> Gust</span><span><kbd>E</kbd> Mend</span>
   </div>
   <div id="fencePads">
+    <button id="wingButton" data-fence="rally" hidden>Wing</button>
     <button data-fence="mend">Mend</button><button data-fence="heavy">Heavy</button>
     <button data-fence="cut">Cut</button><button data-fence="gale">Gust</button><button data-fence="roll">Dodge</button>
   </div>
@@ -17236,7 +17296,11 @@ function wound(d,key,strength){
    b.guard=0;setBeat(d,'recover',.86);callDuel(d,'The seal breaks');return;
  }
  if(b.state==='stagger')return;
- b.guard=Math.min(card.poise,b.guard+move.guard*strength);
+ addGuardCrack(d,move.guard*strength);
+}
+function addGuardCrack(d,force){
+ const {b,card,rules}=d;
+ b.guard=Math.min(card.poise,b.guard+force);
  if(b.guard>=card.poise){
     setBeat(d,'stagger',2.64*rules.space);
     d.record.stagger++;d.seals.length=0;d.shots.length=0;
@@ -17523,6 +17587,7 @@ function duelStep(d,raw=DUEL_DT){
  if(d.slow>0)d.slow-=raw;
  d.time+=dt;
  duelPlayer(d,dt);
+ if(d.rally&&!d.outcome)rallyStep(d);
  if(!d.outcome)inkOpponent(d,dt);
  if(!d.outcome)moveInk(d,dt);
  separateBodies(d);
@@ -17642,6 +17707,100 @@ function counterCue(d,read){
  if(p.ink>=100&&counterTrial(d,'gale'))return 'gale';
  if(p.reward>end+.502&&counterTrial(d,'heavy'))return 'heavy';
  return p.reward>.312&&betweenDuelists(d)>d.card.radius+2.32?'close':'fold';
+}
+
+/* Twin Cut. A friend answers a committed hit. Read the player's attack
+   back from the same short tape as the review, without buffering a
+   sword input or adding events to an ordinary duel. */
+const rallySpan=1.225,rallyGold=.419,rallyFade=.827;
+function rallyGate(d){
+ const {b,events,time}=d;
+ if(d.outcome||d.rally||b.state==='stagger'||b.state==='change'||d.p.stun>0)return null;
+ const last=d.pair?.last??-Infinity;
+ // Leave time for the wing to clear the ink before another invitation.
+ if(time-last<1.37)return null;
+ let stroke='',source=null;
+ for(const e of events){
+    if(e.type==='swing')stroke=e.text;
+    if(e.type==='hurt'||e.type==='stagger'||e.type==='turn'){source=null;continue;}
+    if(source||time-e.t>rallySpan||e.t-last<1.07||e.wing)continue;
+    if(e.type!=='sealbreak'&&e.type!=='hit'&&e.type!=='block')continue;
+    // On a normal cut only a perfect reply can exceed the base hit.
+    // This also works on a plain copy, without the renderer’s WeakMap.
+    const base=SWORD_MOVES[stroke]?.damage;
+    if(e.k>1||stroke==='wheel'||base&&Number(e.text)>Math.round(base*d.rules.force))source=e;
+ }
+ if(!source)return null;
+ const age=time-source.t;
+ return {source,age,grade:age>=rallyGold&&age<=rallyFade?2:1};
+}
+// A roll, a release instruction and a committed finisher all own the
+// player's attention. Close early enough to read the next windup.
+function rallyClear(d,gate,read,coach,answer,open){
+ const {p,b}=d;
+ if(read||answer||p.hurt>0||p.action==='roll'||p.action==='finish'&&p.age<.754)return false;
+ if(coach==='forward'||coach==='release'||coach==='wait'||coach==='mend')return false;
+ if(b.state!=='rest'&&b.state!=='recover')return false;
+ if(open)return true;
+ // Only start if the player can still reach gold and has time to react.
+ const room=b.duration-b.age+(b.state==='recover'?d.rules.space*(b.phase?.36:.52):0);
+ return room>Math.max(.43,rallyGold-gate.age+.293)&&gate.age<rallyFade-.221;
+}
+function rallyShoulder(p,b,side,age){
+ const yaw=toward(p,b),x=Math.cos(yaw),z=-Math.sin(yaw);
+ const slide=side*(1.451+.513*Math.cos(3.474*age));
+ const stride=.242-.891*ss(.036,.943,age);
+ return {x:p.x+x*slide-z*stride,z:p.z+z*slide+x*stride,yaw};
+}
+function rallyCall(d,side){
+ if(side!==-1&&side!==1)return false;
+ const gate=rallyGate(d);
+ if(!gate)return false;
+ const {age,grade}=gate,start=rallyShoulder(d.p,d.b,side,age);
+ const e=duelEvent(d,'rally',start,grade,side<0?'Lune':'Marble');
+ e.side=side;e.lead=age;e.source=gate.source.id;
+ e.span=.303+clamp((betweenDuelists(d)-d.card.radius)*.014,.017,.172);
+ // Keep the launch immutable. A forecast or a death reel can finish this
+ // strike on its own copy, independently of the live courier.
+ d.rally=e;
+ return true;
+}
+function rallyDive(e,b,radius,u){
+ const yaw=toward(e,b),side=e.side;
+ const c=Math.cos(yaw),s=Math.sin(yaw);
+ const sweep=side*(1.984*Math.sin(Math.PI*u)-.608*u);
+ const f=u*(1.36-.36*u);
+ return {x:lerp(e.x,b.x+s*radius*.836,f)+c*sweep,
+    z:lerp(e.z,b.z+c*radius*.836,f)-s*sweep,yaw};
+}
+function rallyStep(d){
+ const {rally:e,b,card}=d,bright=e.k===2;
+ const u=sat((d.time-e.t)/e.span),at=rallyDive(e,b,card.radius,u);
+ if(bright&&d.shots.length){
+    d.shots=d.shots.filter(s=>{
+       if(Math.hypot(s.x-at.x,s.z-at.z)>1.824)return true;
+       duelEvent(d,'scatter',s,1,e.text);return false;
+    });
+ }
+ if(u<1)return;
+ delete d.rally;
+ if(b.state==='change'){
+    duelEvent(d,'lift',at,1,e.text).wing=e.id;return;
+ }
+ // This is the friend's stroke. Preserve the player's combo, healing,
+ // stored perfect fold, charge, strike queue and right to a finisher.
+ const damage=Math.round((bright?18:8)*d.rules.force);
+ b.hp=Math.max(0,b.hp-damage);b.flash=.154;
+ const hit=duelEvent(d,'hit',at,bright?1.41:1,String(damage));
+ hit.wing=e.id;hit.yaw+=e.side*.814;
+ d.record.hits++;
+ d.pair={last:e.t,cuts:(d.pair?.cuts||0)+1,gold:(d.pair?.gold||0)+Number(bright)};
+ d.stop=Math.max(d.stop,bright?.059:.034);
+ if(!b.hp){releaseGuardian(d);return;}
+ if(b.state!=='stagger'){
+    b.guardHold=3.85;
+    addGuardCrack(d,bright?17:7);
+ }
 }
 
 /* One more fold. Follow the player's last inputs up to the exact moment
@@ -62954,6 +63113,15 @@ function markSound(d,e){
  if(!AC||muted||AC.state!=='running')return;
  const f=scaleFor(),pitch=f(1+d.index);
  switch(e.type){
+  case 'rally':{
+    const pan=e.side*.41;
+    noise(.226,.086,'bandpass',712,4221,.48);
+    tone(369,1252,.146,.038,'sine',0,pan);
+    tine(f(e.k===2?9:5),.073,.031,.37);
+    break;
+  }
+  case 'scatter':
+    noise(.086,.037,'highpass',7216,2353,.58);break;
   case 'warning':
     guardianVoice(d.index,.69);break;
   case 'cast':
@@ -62967,6 +63135,7 @@ function markSound(d,e){
     sweepQuill(e.k*.8,Math.max(0,SWORD_MOVES[e.text].wind-.119));break;
   case 'hit':
   case 'sealbreak':
+    if(e.wing){tine(f(7),.102,0,.53);if(e.k>1)tine(f(12),.134,.044,.73);}
     noise(.081,.38*e.k,'bandpass',2798,769,.4);
     tone(340/e.k,64,.155,.161*e.k,'sine');
     tine(pitch*2.01,.072*e.k,0,.226);
@@ -105488,7 +105657,8 @@ function faceGuardian(d,t,spread=1){
  const point=[2.49,2.27,2.86][d.index];
  portraitEye.set(x+Math.sin(yaw)*range,point+range*(.138+pan*.21),z+Math.cos(yaw)*range);
  portraitLook.set(x,point,z);
- courtFraming(narrow?0:(mini?-.255:-.207)*spread,narrow?.308*spread:0);
+ const up=.308+.072*ss(743,579,innerHeight);
+ courtFraming(narrow?0:(mini?-.255:-.207)*spread,narrow?up*spread:0);
 }
 function foldInkTime(d){
  return d.time+(duel.study?.phase==='print'?duel.study.age:0);
@@ -105545,6 +105715,18 @@ function pointCourtCamera(d,dt,slide=0){
        courtLook.z-=impulse*hit.side*.129*Math.sin(duel.shot.yaw);
     }
     fov+=slip*4.827;
+    if(!duel.study&&(d.rally||d.pair)){
+       const call=d.events.findLast(e=>e.type==='rally');
+       if(call?.k===2){
+          const age=d.time-call.t;
+          const pass=ss(0,call.span*.832,age)*ss(.517+call.span,call.span*.714,age);
+          const sway=pass*(.941+.543*ss(.631,1.51,camera.aspect))*call.side;
+          courtEye.x+=Math.cos(duel.shot.yaw)*sway;
+          courtEye.z-=Math.sin(duel.shot.yaw)*sway;
+          courtEye.y-=pass*.893;
+          fov-=pass*2.462;
+       }
+    }
  }
  if(mode==='duel')courtRoom(d,dt,fov);
  camera.position.copy(courtEye).add(court.root.position);
@@ -105628,6 +105810,8 @@ function drawCourt(d,dt,u=0){
  if(mode==='duel'){
     if(duel.study)foldCoach(duel.study);else cutHud(d,t,read);
  }
+ courtRally(d,t,!duel.study&&(mode==='duel'||review||victory&&!receive&&!!d.pair),
+    mode==='duel'&&duel.offer);
  renderWorld();
 }
 
@@ -106439,6 +106623,160 @@ function courtStitch({lines,shine},p){
     }
  }
  if(p.spent)shine.dot(p.x,1.438,p.z,2.803,0x36ffac,.74*fall);
+}
+
+/* The two high fliers fold down to court size. Bring an invitation in
+   from the side, follow the exact intercept curve, then draw its exit
+   from the saved contact, even when the guardian has since moved. */
+let rallyWings;
+function rallyRig(parent){
+ const root=branch(parent);
+ return {root,pair:[],lines:chaseInk(root,15,512),shine:chaseGlows(root,16,48)};
+}
+function rallyArc(d,t){
+ const e=d.events.findLast(e=>e.type==='rally');
+ if(!e||t>e.t+e.span+.68)return;
+ const hit=d.events.findLast(h=>h.wing===e.id);
+ const end=hit?hit.t:e.t+e.span;
+ const f=sat((t-e.t)/(end-e.t)),after=Math.max(0,t-end);
+ const {side}=e;
+ // A hit stays anchored to its own shoulder normal, not the next
+ // facing of a creature already in recoil.
+ const radius=d.card.radius;
+ let b=d.b;
+ if(hit){
+    const yaw=hit.yaw-(hit.type==='hit'?side*.814:0);
+    const l=.608*side;
+    b={x:hit.x-Math.sin(yaw)*radius*.836+Math.cos(yaw)*l,
+       z:hit.z-Math.cos(yaw)*radius*.836-Math.sin(yaw)*l};
+ }
+ const yaw=toward(e,b),c=Math.cos(yaw),s=Math.sin(yaw);
+ const point=(u,k)=>{
+    const a=rallyDive(e,b,radius,u);
+    const lift=.533*Math.sin(u*Math.PI);
+    const y=lerp(rallyHeight(e.lead),1.331,u)+lift;
+    if(!k)return crewV(a.x,y,a.z);
+    const bank=side*(k*7.67+1.447*ss(0,.58,k));
+    const fly=k*(1.461+3.143*ss(0,.56,k));
+    return crewV(a.x-c*bank-s*fly,y+k*4.13+2.542*k*k,a.z+s*bank-c*fly);
+ };
+ const tail=u=>point(sat((u-e.t)/(end-e.t)),Math.max(0,u-end));
+ const at=tail(t),next=tail(t+.003);
+ const dir=toward(at,next);
+ const yaw0=e.yaw+side*.941;
+ const angle=yaw0+angDiff(dir,yaw0)*ss(0,.367,f);
+ const pitch=.351*Math.cos(f*Math.PI)+ss(0,.223,after);
+ const bank=side*(.427-1.361*Math.sin(Math.PI*f)+ss(.04,.53,after)*.51);
+ return {at,side,angle,pitch,bank,e,hit,tail,after,f};
+}
+function rallyHeight(t){
+ return 1.384+.289*Math.sin(t*5.18-.272);
+}
+function rallyPerch(d,gate,side){
+ const {age}=gate;
+ const a=rallyShoulder(d.p,d.b,side,age);
+ const at=crewV(a.x,rallyHeight(age),a.z);
+ return {at,side,angle:a.yaw+side*.941,
+   pitch:.113+.181*Math.sin(6.74*age),bank:side*.427,age};
+}
+function rallyDial(v,m,hot){
+ const {lines,shine}=v,{at,age,side}=m;
+ const open=ss(0,.136,age)*ss(rallySpan,1.076,age);
+ const plane=edgePlane(lines,at.x,at.y,at.z,1);
+ const ink=hot?edgeGold:edgePearl;
+ const reach=.856+(CALM?0:.361*(1-ss(0,rallyGold,age)));
+ const turn=side*(CALM?0:.81*age);
+ for(let k=0;k<4;k++){
+    const base=k*Math.PI*.5;
+    for(let i=0;i<10;i++){
+       const a=turn+base+.127+i*.131,b=a+.131;
+       const p=plane(reach*Math.cos(a),reach*Math.sin(a),-.094);
+       const q=plane(reach*Math.cos(b),reach*Math.sin(b),-.094);
+       const width=(hot?.054:.032)*open*(.33+.67*Math.sin(Math.PI*(i+.5)/10));
+       lines.line(...p,...q,width,width,ink[0],open*.91);
+       lines.line(...p,...q,width*.63,width*.63,ink[hot?3:2],open);
+    }
+    const a=turn+base,tip=r=>plane(r*Math.cos(a),r*Math.sin(a),-.03);
+    lines.line(...tip(reach-.142),...tip(reach),0,.083*open,ink[2],open);
+    lines.line(...tip(reach+.171),...tip(reach),0,.083*open,ink[3],open);
+ }
+ shine.dot(at.x,at.y,at.z,hot?3.19:2.28,ink[2],open*(hot?.58:.27));
+}
+function rallySilks(v,m,r,t){
+ const {e,tail,side,after}=m,{lines,shine,root}=v;
+ const gold=e.k===2,k=ss(.668,.293,after);
+ const ink=side<0?edgePearl:edgeGold;
+ const point=root.worldToLocal(replyTail(r,side));
+ const fire=gold?0xffd85d:ink[2];
+ shine.dot(point.x,point.y,point.z,1.73,fire,.511*k);
+ if(CALM)return;
+ for(const dir of [-1,1]){
+    const cheek=root.worldToLocal(replyCheek(r,side,dir));
+    const sample=(u,p)=>{
+       const stamp=tail(t-.284*u);
+       const curl=(1-u)*Math.sin(u*7.89+8.11*t);
+       const w=1-ss(0,.472,u);
+       p.x=stamp.x+(cheek.x-m.at.x)*w+dir*.146*curl*u;
+       p.y=stamp.y+(cheek.y-m.at.y)*w+dir*(u*.434+.116*curl*u);
+       p.z=stamp.z+(cheek.z-m.at.z)*w+dir*.137*curl*u;
+    };
+    const w=k*ss(0,.091,t-e.t);
+    for(const [width,col] of [[.125,ink[0]],[.091,dir<0?ink[2]:fire],[.029,ink[3]]]){
+       lines.trail(sample,14,width*w,col,w);
+    }
+ }
+ for(let i=0;i<13;i++){
+    const u=(i*.382+t*2.22)%1,at=tail(t-u*.328);
+    const w=.102*k*(1-u)*ss(0,.141,t-e.t);
+    lines.star(at.x+Math.sin(8*i)*.607*u,at.y+Math.cos(13*i)*.706*u,at.z,w*.42,w*1.638,
+       i%2?ink[3]:fire,k,t+i);
+ }
+}
+function rallyPaper(v,m,t,gate){
+ const {at,side,e,after}=m,call=!!e;
+ const index=+(side<0);
+ if(v.pair[1-index])v.pair[1-index].mesh.visible=false;
+ const r=v.pair[index]??=replySchool(v.root,side);
+ const scale=call?ss(.618,.288,after):ss(.003,.219,gate.age)*ss(rallySpan,1.063,gate.age);
+ const hot=(call?e.k:gate.grade)===2;
+ const span=(side<0?2.126:1.931)*scale*(call?1.038+.148*Math.sin(Math.PI*m.f):1);
+ const drive=call?.912:.29,glow=hot?.947:call?.63:.254;
+ replyGuide(r,side,at,m.angle,CALM?.08:m.pitch,CALM?.126*side:m.bank,span,t,
+    drive,glow,side*(call?.58:1)*.674,CALM);
+ if(!call)rallyDial(v,m,hot);
+ else if(r.mesh.visible)rallySilks(v,m,r,t);
+}
+function courtRally(d,t,live,offer){
+ if(rallyWings)rallyWings.root.visible=false;
+ if(!live)return;
+ const arc=rallyArc(d,t);
+ const gate=arc||!offer?null:rallyGate(d);
+ if(!arc&&!gate)return;
+ const v=rallyWings??=rallyRig(court.root);
+ v.root.visible=true;
+ v.lines.clear();v.shine.clear();
+ const m=arc||rallyPerch(d,gate,northSide());
+ rallyPaper(v,m,t,gate);
+ if(arc){
+    const {hit,e}=arc;
+    if(hit&&t-hit.t<.436){
+       const k=ss(.433,.036,t-hit.t);
+       const col=e.side<0?edgePearl:edgeGold;
+       if(!CALM){
+          const plane=edgePlane(v.lines,hit.x,1.322,hit.z,1);
+          edgeSplit(v.lines,plane,e.side*.902,e.k===2?2.64:1.80,t-hit.t,col);
+          if(e.k===2)edgeSplit(v.lines,plane,-e.side*.865,1.937,t-hit.t,edgeGold);
+       }
+       v.shine.dot(hit.x,1.322,hit.z,3.15,col[2],.47*k);
+    }
+    for(const s of d.events){
+       if(s.type!=='scatter'||s.t<e.t||t-s.t>.34)continue;
+       const age=t-s.t,w=ss(.34,.042,age);
+       v.lines.star(s.x,1.124,s.z,.123*w,.609*w,0xffed92,w,2.113*age);
+       v.shine.dot(s.x,1.124,s.z,1.414,0x62ffea,w*.713);
+    }
+ }
+ v.lines.finish();v.shine.finish();
 }
 
 /* A charged cut opens into two paper wings. The wake starts where
@@ -140568,7 +140906,7 @@ function fightControls(){
  return `<dl class="fightHow">${(padUI?PAD_COMBAT:touchUI?
   [['Left stick','Move and circle'],['Dodge','Roll through a hit'],['Cut','Hold for a combo'],['Heavy','Crack the seal'],['Gust','Spend the blue bar'],['Mend','Use a patch']]:
   [['WASD','Move and circle'],['Space','Dodge through a hit'],['J / left click','Hold for a combo'],['K / right click','Heavy cut'],['R','Gust at full blue bar'],['E','Use a patch']])
-  .map(([control,action])=>`<div><dt>${control}</dt><dd>${action}</dd></div>`).join('')}</dl>`;
+  .map(([control,action])=>`<div><dt>${control}</dt><dd>${action}</dd></div>`).join('')}${rallyCard()}</dl>`;
 }
 function fillDifficulty(){
  const {card,level}=duel.d,best=journal.duels[card.id]?.best[level];
@@ -140604,6 +140942,7 @@ function duelPaper(next){
     <div><b>${record.hits}</b>hits</div><div><b>${record.perfect}</b>perfect folds</div><div><b>${record.stagger}</b>seals opened</div>
    </div>`}
   ${!active&&!won&&duel.review?.plan?foldStudyInvite():`<div class="resultLine">${won?`<b>${first?'Learned':'Ability'} · ${card.gift}</b> `:''}${details}</div>`}
+  ${!active?rallyLine(d):''}
   ${won?`<span class="fightBest">${!record.damage?'Untouched  ·  ':''}${duel.score?.faster&&!first?'New best':'Best'} on ${rules.name}  ·  ${fmtRace(journal.duels[card.id].best[d.level])}</span>`:''}
   ${paused?`<div class="row duelPref"><button class="alt" id="fenceMute">${muted?'Sound off':'Sound on'}</button><button class="alt" id="fenceCalm">${CALM?'Calm camera':'Full motion'}</button><button class="alt" data-duel="retry">Retry</button></div>`:''}
   ${duel.thread&&!info&&!won?threadRetry(d):''}
@@ -140713,6 +141052,8 @@ function cutHud(d,t,read){
  const coach=duel.thread?threadLesson(d,read,answer):'';
  if(lens.dataset.thread!==coach)lens.dataset.thread=coach;
  if(coach)hint=threadTip(duel,coach,read);
+ const call=rallySignal(d,read,coach,answer);
+ if(call)hint=call;
  setText('fenceTip',hint);show('fenceTip',!!hint);
  if(!CALM){
     const loss=(id,meter,amount)=>{const e=$(id);
@@ -140741,7 +141082,7 @@ function cutHud(d,t,read){
     popup.style.transform='translate(-50%,-50%) rotate('+tilt*pop*7+'deg) scale('+
        ((strong?1.177:1)+pop*.32)+')';
     popup.style.opacity=1-ss(.31,.62,age);
-    popup.className=event.type+(strong?' force':'')+(counterStrokes.has(event)?' answer':'');
+    popup.className=event.type+(event.wing?' pair':'')+(strong?' force':'')+(counterStrokes.has(event)?' answer':'');
     setText('strokeNum',(event.type==='mend'?'+':'')+event.text);
  }
 }
@@ -140901,6 +141242,7 @@ function foldStudyPaper(next){
  $('duelPanel').scrollTop=0;$('duelMain').focus({preventScroll:true});
 }
 function foldCoach(s){
+ show('wingButton',false);delete $('duelLens').dataset.wing;
  const q=$('foldCoach'),{move}=s.fold,tap=touchUI&&!padUI;
  const guided=s.phase==='held',reply=s.phase==='reply',lead=s.phase==='lead',print=s.phase==='print';
  const label=({cut:'Cut',heavy:'Heavy',gale:'Gust'})[s.reply];
@@ -142548,6 +142890,32 @@ for(const k of ['pointerup','pointercancel','lostpointercapture'])canvas.addEven
  a.drag=null;
  if(k==='pointerup'&&!b.moved&&hourWatching())hourStudyToggle();
 });
+
+/* Keep the six existing controls in place. The seventh pad occupies
+   the open corner between Gust and Dodge for one reply only. */
+function rallyKey(){
+ return padUI?'D-pad ↑':touchUI?'Wing':'X';
+}
+function rallyCard(){
+ return `<div class="rallyCard"><dt>${rallyKey()}</dt><dd>After a combo or heavy hit, call ${northName()} on gold.</dd></div>`;
+}
+function rallyLine(d){
+ const q=d.pair;
+ if(!q)return '';
+ return `<div class="rallyLine">${northName()} · ${q.cuts} twin cut${q.cuts===1?'':'s'} · ${q.gold} on gold</div>`;
+}
+function rallySignal(d,read,coach,answer){
+ const gate=rallyGate(d);
+ const shown=!!gate&&rallyClear(d,gate,read,coach,answer,duel.offer===gate.source);
+ duel.offer=shown?gate.source:null;
+ const button=$('wingButton'),lens=$('duelLens');
+ show('wingButton',shown);
+ const mark=shown?gate.grade===2?'gold':'call':'';
+ if(lens.dataset.wing!==mark)lens.dataset.wing=mark;
+ if(!shown)return '';
+ button.setAttribute('aria-label','Call '+northName());
+ return rallyKey()+'   ·   '+(gate.grade===2?'Twin Cut now':gate.age<rallyGold?northName()+' on gold':'Call '+northName());
+}
 
 /* The Threadstorm. The same ink carries the challenge from the
    journal into the sky. All controls are ordinary focusable buttons. */
@@ -149701,7 +150069,7 @@ function crewWatchFrame(d,dt,aspect){
    weather, camera and ascent clock remain intact until the courier returns. */
 let duel=null;
 const DUEL_KEY='deckle-duel-level';
-const duelActions={KeyJ:'cut',KeyK:'heavy',KeyR:'gale',Space:'roll',KeyE:'mend'};
+const duelActions={KeyX:'rally',KeyJ:'cut',KeyK:'heavy',KeyR:'gale',Space:'roll',KeyE:'mend'};
 const duelWalk={KeyA:'l',KeyD:'r',KeyW:'f',KeyS:'b',ArrowLeft:'l',ArrowRight:'r',ArrowUp:'f',ArrowDown:'b'};
 const strikeButtons=[...$('fencePads').querySelectorAll('button')];
 function clearFence(){
@@ -149863,6 +150231,10 @@ function fightFrame(dt){
 }
 function requestStrike(code,action){
  if(!duel||mode!=='duel'||!action)return;
+ if(action==='rally'){
+    if(duel.offer&&!duel.study)rallyCall(duel.d,northSide());
+    return;
+ }
  if(duel.study){foldStudyAction(action);return;}
  if(action==='cut'||action==='heavy'){
    duel.held.set(code,action);duel.d.input.held=action;
@@ -160292,7 +160664,7 @@ function menuPad(root,f,dt,first){
  if(dest!==from)padFocus(nodes[dest]);
  else if(nav==='down'||nav==='up')scrollFromPad(focus,(nav==='down'?1:-1)*125);
 }
-const FENCE_PAD=[['cut',PAD.x|PAD.rb],['heavy',PAD.y|PAD.rt],['gale',PAD.lb|PAD.lt],['roll',PAD.a],['mend',PAD.b]];
+const FENCE_PAD=[['cut',PAD.x|PAD.rb],['heavy',PAD.y|PAD.rt],['gale',PAD.lb|PAD.lt],['roll',PAD.a],['mend',PAD.b],['rally',PAD.up|PAD.rs]];
 function useController(f,dt,first=false){
  const {tap,held,lift}=f,close=tap&(PAD.menu|PAD.b),ok=tap&PAD.a;
  if(mode==='firstLight'){sparkPad(f);return;}

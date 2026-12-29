@@ -54,6 +54,14 @@ The [thread](src/74_sling.js) takes its endpoints from the hand and the wing aft
 
 The [silver cue](src/45_silver.js) checks the existing [forecast](src/45_foresight.js) against an actual roll on a copy of the current duel. It preserves the stick direction, queue, attack commitments, arena rim and any projectiles still in flight. The roll has to survive before the cue appears. A change of direction can change the answer. Neither the forecast nor the lesson writes into the recorded fight.
 
+### Twin Cut
+
+[The invitation](src/45_rally.js) reads the connected stroke from the guardian’s recent events. A plain copy can distinguish a charged hit from the ordinary damage of the same stroke. The [cue](src/83_rally.js) checks the time left in recovery, the next roll and the player’s current commitment before it appears. Its clock stops with the impact and slows with a perfect fold.
+
+Only the new call input adds a launch. It takes no slot in the sword queue. The caller and the [drawing](src/74_duel_rally.js) start from the same shoulder and evaluate the same curved flight against a moving guardian. On gold the wing removes quills within 1.824 metres of the curve at each 120 Hz step. Both impacts can open a seal. During a phase change the wing flies away without dealing damage.
+
+The launch and running totals are replaced as whole values, so an independent dodge forecast can resolve an in-flight attack without touching the original. A recorded hit stores the approach angle and point of contact. Those determine the outgoing path even if the opponent turns after impact. No extra adventure or movie fields are required.
+
 ### The Three Seals
 
 [Foot placement](src/74_duel_steps.js) uses distance travelled, the sideways component of the stride and the impulse already stored on a hit. A two-link solve plants each boot. A second solve wraps the gloves around the [off-centre quill](src/74_duel_swing.js) as its point crosses the target. The [brushstroke](src/74_duel_nib.js) samples rotations between frames to preserve the blade’s length and cuts the trail on a seek. A [wax die](src/74_duel_wax.js) uses the stagger clock and splits only on a finishing hit.

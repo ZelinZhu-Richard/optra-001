@@ -14,6 +14,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Save the hawk on landing | [Vesper’s Thread](#vespers-thread) · Swing across the beach and roll through Blackfin’s ink |
 | Race a friend | [Race the Dawn](#race-the-dawn) · Fly against a letter, learn a turn and send a playable PNG |
 | Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
+| Call the friend you met at dawn | [Twin Cut](#twin-cut) · Follow a counter with a second strike |
 | Free a guardian | [The Three Seals](#the-three-seals) · Roll through the ink and crack a seal with the quill |
 | Fly from the hawk’s post to the lantern maker | [The Hawk and the Star](#the-hawk-and-the-star) · Catch three kites and cut four lanterns free |
 | Return the dragon’s ink | [The Dragon’s Letter](#the-dragons-letter) · Ride the friend you met at dawn and uncover a missing sentence |
@@ -77,6 +78,16 @@ On landing you can light the grate with **F**, take the red thread with **E**, o
 **E** pulls you toward the hawk. Wait for the two diamonds to meet and press **Space** on silver. If you miss, Vesper shields you. Press **Q** to let go at any time. On a controller, use **Y**, **A** and **B**. On a phone, tap **Help**, **Roll** or **Let go**.
 
 When Vesper dives, roll on silver again. Hold **J** to cut while she recovers. Release it before the next attack. Each wing turns blue when you break its binding. Pause with **P** to check the controls, retry on another difficulty or walk back onto the island. You can also reach her post on foot or through **M → Duels**.
+
+### Twin Cut
+
+![Marble sweeps across Tuck’s quill under the chin of Palimpsest](twin-cut.jpg)
+
+Your first turn at dawn brings a friend to the duels. Blue Choir brings Lune, the ray. Sun Fleet brings Marble, the carp. Marble will also meet you if you skipped dawn.
+
+Roll through Vesper’s dive, then **hold J** to counter. Watch your shoulder while she recovers. When the ring turns gold, press **X** to send your friend across the quill. A gold strike does more damage, cracks more of the seal and scatters flying quills along the way. On a phone tap **Wing**. On a controller use **D-pad up** or click the right stick.
+
+Look for another opening after the third cut in a combo, a heavy hit, Gust or a finisher. Your own swing still has to finish. If the seal opens, get close and cut.
 
 ### The Three Seals
 
