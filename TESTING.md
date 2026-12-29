@@ -118,6 +118,14 @@ Run `npm run test:duet`. The tests include missed and connected swings, early an
 3. Try a heavy hit against Carmine, then a Gust against Palimpsest. A gold pass can knock quills out of the air. Open a seal and finish it with a normal cut. Lose a round and practice the final dodge. The Wing action should stay out of the lesson.
 4. Check the short and tall phone layouts in both orientations, plus Calm camera. Leaving a victory, a loss or a lesson must return the courier and the island clock to the original point.
 
+### The Sky Courts
+
+Run `node --test test/sky-courts.mjs`. The tests cover moving cable ends, flight paths, rigid and skinned transforms, all 64 word patterns, paused time, the response to a recorded strike and returning to each court.
+
+1. Open a duel at the beach, the Dog-Ear and the Back Pages in the same book. Return in reverse order. Look for a single horizon, a clean edge around the warnings and the same island time and position after each exit.
+2. Ride from the lantern maker twice. Miss a word on the first ride and a different one on the second. Check the moons against both rides. Try the final duel before and after lighting the lamp.
+3. Watch a loss, then practice the timing. Pause, change to Calm and watch the background during a change of phase. The fleet, cables and stars should stay still. On a short screen, try the difficulty buttons, rematch and the flight from the hawk’s post.
+
 ### The Three Seals
 
 Run `node --test test/duel-coat.mjs test/duel-reel.mjs test/duel-wind.mjs test/duel-patch.mjs test/duel-room.mjs test/duel-practice.mjs test/foresight.mjs` for the two outfits, grip, hit, camera, dispersal, healing, rewind and practice checks.

@@ -8509,6 +8509,57 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
  #duelSheet:has(.rallyCard,.rallyLine) .lore{font-size:14px}
 }
 
+#duelSheet .courtChoices{display:contents}
+@media(max-height:539px),(max-aspect-ratio:9/10) and (max-height:920px){
+ #duelSheet .courtChoices:has(.rideHawk){display:grid;grid-template-columns:1fr 1.1fr;column-gap:7px;margin-block:7px 4px}
+ #duelSheet .courtChoices:has(.rideHawk) :is(.rideHawk,#duelMain){min-width:0;min-height:39px;margin:0;padding:6px 3px;font-size:14px;gap:4px}
+ #duelSheet .courtChoices .rideHawk span span{display:none}
+}
+@media(max-width:375px),(max-height:365px){
+ #duelSheet .courtChoices:has(.rideHawk) :is(.rideHawk,#duelMain){font-size:13px}
+ #duelSheet .courtChoices:has(.rideHawk) svg{display:none}
+}
+@media(max-aspect-ratio:9/10) and (min-height:746px) and (max-height:920px){
+ #duelPanel:has(.rallyCard){padding-top:max(24vh,env(safe-area-inset-top))}
+}
+@media(max-aspect-ratio:9/10) and (min-height:520px) and (max-height:610px){
+ #duelPanel:has(.rallyCard){padding-top:max(15vh,env(safe-area-inset-top))}
+ #duelSheet:has(.rallyCard) #levelTip{font-size:12px;line-height:1.22}
+ #duelSheet:has(.rallyCard) .fightHow{margin-block:5px;padding-block:5px;line-height:1.17}
+ #duelSheet:has(.rallyCard) .resultLine{line-height:1.23}
+}
+@media(min-aspect-ratio:4/3) and (max-height:365px){
+ #duelSheet:has(.rallyCard) #fightLevel button{padding-block:4px}
+ #duelSheet:has(.rallyCard) .fightHow{padding-block:3px;margin-block:4px}
+ #duelSheet:has(.rallyCard) #levelTip{line-height:1.13}
+ #duelSheet:has(.rallyCard) #duelMain{margin-top:4px}
+ #duelSheet .courtChoices:has(.rideHawk){margin-block:4px 1px}
+ #duelSheet .courtChoices:has(.rideHawk) :is(.rideHawk,#duelMain){min-height:34px}
+}
+
+/* Keep the level picker, the ride and the island exit together when
+   the duel card sits beside the guardian on a short display. */
+@media(min-aspect-ratio:9/10) and (min-height:541px) and (max-height:810px){
+ #duelPanel:has(.rallyCard,.rallyLine){padding-block:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom))}
+ #duelSheet:has(.rallyCard,.rallyLine){width:clamp(352px,48vw,424px);padding:20px 23px 11px}
+ #duelSheet:has(.rallyCard,.rallyLine) h2{font-size:clamp(34px,5.35vh,42px);margin:3px 0 6px}
+ #duelSheet:has(.rallyCard,.rallyLine) .lore{font-size:19px}
+ #duelSheet:has(.rallyCard) #fightLevel{margin:10px 0 3px}
+ #duelSheet:has(.rallyCard) .fightHow{gap:5px 10px;padding-block:9px;margin-block:10px}
+ #duelSheet:has(.rallyCard,.rallyLine) #duelMain{margin:9px 0 3px}
+ #duelSheet:has(.rallyCard,.rallyLine) .rideHawk{padding:9px 11px;margin:9px 0 0}
+}
+@media(min-aspect-ratio:9/10) and (min-height:476px) and (max-height:630px){
+ #duelPanel:has(.rallyCard,.rallyLine){padding-block:max(7px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-bottom))}
+ #duelSheet:has(.rallyCard,.rallyLine){width:clamp(348px,52vw,418px);padding:14px 17px 6px}
+ #duelSheet:has(.rallyCard,.rallyLine) h2{font-size:32px;margin:2px 0 4px}
+ #duelSheet:has(.rallyCard,.rallyLine) .lore{font-size:17px}
+ #duelSheet:has(.rallyCard) .fightHow{gap:4px 9px;margin-block:7px;padding-block:7px;font-size:12.5px;line-height:1.26}
+ #duelSheet:has(.rallyCard,.rallyLine) .resultLine{font-size:13px;line-height:1.3}
+ #duelSheet:has(.rallyCard,.rallyLine) .rideHawk{padding:7px 10px;margin:7px 0 0}
+ #duelSheet:has(.rallyCard,.rallyLine) #duelMain{margin-block:7px 2px;padding:8px 10px;min-height:40px}
+}
+
 
 </style>
 </head>
@@ -64747,7 +64798,7 @@ const court=(()=>{
     const aura=gleam(0xffb342,5.86,.38,anchor);aura.position.y=length;
     lanterns.push({anchor,m,length});
  }
- return {root,rim,floor,map,face,index:-1,lanterns};
+ return {root,rim,floor,map,face,index:-1,lanterns,inlay:courtInlay(floor.material)};
 })();
 function moveCourt(index){
  if(court.index!==index){
@@ -105780,6 +105831,7 @@ function drawCourt(d,dt,u=0){
  if(reel&&duel.reel==='arrival'&&!CALM)courtReply(d,u);
  pointCourtCamera(d,dt,u);
  lightIsland(d.card.light,false);
+ courtSky(d,reel&&duel.reel==='arrival'?t-duel.span:t,freed,front);
  const dark=U.uDusk.value;
  keyLight.intensity=1.2+dark*.94;
  if(d.index===2){hemi.intensity*=1.28;sun.intensity*=1.18;}
@@ -106113,6 +106165,180 @@ function quillSeals(blade,duels,pending=-1){
  }
 }
 
+/* The Sun Fleet and Blue Choir arrive from opposite sides. The fleet
+   keeps clear of Blackfin's inside orbit and the two breaks in the
+   rigging. Position comes from duel time, including the rewatched dive. */
+function courtFleet(root){
+ const ships=courtCopies(root,courtFlagship(),15,0x431d26);
+ const rays=[0,1,2].map(i=>{
+    const r=crewManta(i);
+    root.add(r.mesh);r.mesh.castShadow=r.mesh.receiveShadow=false;
+    return r;
+ });
+ return {ships,rays,flags:chaseInk(root,-2,236)};
+}
+function courtSail(i,t,phase,clear){
+ const side=i%3-1;
+ const row=Math.floor(i/3);
+ const main=side===0;
+ const base=TAU*row/5+2.837+.047*t;
+ const a=base+side*.247;
+ const r=94+Math.abs(side)*23+4.96*Math.sin(.257*t+i);
+ const y=(main?-.76:side<0?-6.9:7.81)+4.23*Math.sin(.427*t+row*2.713+i*.715);
+ const size=main?2.11:1.16;
+ return {x:r*Math.sin(a),y:y-4.76*phase+clear*(12.27+side*3.593),z:r*Math.cos(a),
+   yaw:a-1.337+side*.214,pitch:.064*Math.cos(t*.426+i),bank:.13*Math.sin(t*.683+row)+.077*phase,size};
+}
+function courtChoir(i,t,phase,clear){
+ const a=i*TAU/3+3.553-.058*t+phase*.239;
+ const r=72.3+4.81*Math.cos(.46*t+i);
+ const wave=t*.712+i*1.161;
+ return {x:r*Math.sin(a),y:5.96+6.624*Math.cos(wave)+phase*3.16+clear*7.292,z:r*Math.cos(a),
+    yaw:a+1.327,pitch:-.149-.31*Math.sin(wave),bank:.392-.237*Math.cos(wave),size:.539-.061*i,pulse:.116+.472*clear};
+}
+function courtFleetStep(v,t,phase,clear){
+ v.flags.clear();
+ for(let i=0;i<15;i++){
+    const m=courtSail(i,t,phase,clear);
+    setInst(v.ships,i,m.x,m.y,m.z,Q4.setFromEuler(E3.set(m.pitch,m.yaw,m.bank,'YXZ')),m.size);
+    if(i%3===1)courtPennant(v.flags,m,Q4,t,i);
+ }
+ v.flags.finish();
+ v.ships.instanceMatrix.needsUpdate=true;
+ v.rays.forEach((r,i)=>crewRayPose(r,courtChoir(i,t,phase,clear),t));
+}
+
+/* From below, the Sun Fleet shows the folded keel, the lights of
+   the cabin and a pennant streaming from the top of the forward mast. */
+function courtFlagship(){
+ const s=sparkJunk();
+ const gold=0xffc354,leaf=0xffea9b,navy=0x201c3f,blue=0x27526b,teal=0x027c88;
+ for(const side of [-1,1]){
+    const beam=(u,k)=>[side*k*Math.sin(Math.PI*u),-1.52+6.1*(u-.45)**2,12*u-6];
+    for(let i=0;i<12;i++){
+       const u=i/12,v=(i+1)/12;
+       const bilge=t=>[0,beam(t,0)[1]-.86*Math.sin(Math.PI*t),12*t-6];
+       const plank=i%2?blue:navy;
+       if(!i)s.tri(beam(u,.84),beam(v,.84),bilge(v),plank);
+       else if(i===11)s.tri(beam(u,.84),beam(v,.84),bilge(u),plank);
+       else s.quad(beam(u,.84),beam(v,.84),bilge(v),bilge(u),plank);
+       spar(s,bilge(u),bilge(v),.077,gold,0xa72b14);
+       const p=t=>beam(t,.861);
+       spar(s,p(u),p(v),.085,leaf,gold);
+       if(i<2||i>=10)continue;
+       const rail=t=>[side*1.528*Math.sin(Math.PI*t),-.306+6.1*(t-.45)**2,12*t-6];
+       const low=t=>[side*1.312*Math.sin(Math.PI*t),-.814+6.1*(t-.45)**2,12*t-6];
+       s.quad(rail(u+.012),rail(v),low(v),low(u+.012),i%3?leaf:teal);
+       spar(s,rail(u),rail(v),.061,gold);
+    }
+    for(const z of [-4.95,4.95]){
+       spar(s,[0,8.24,-.92],[side*1.311,.9,z],.039,navy);
+       spar(s,[0,5.46,3.047],[side*1.217,.94,z],.032,blue);
+    }
+    vane(s,[0,-.117,-5.81],[side*1.37,1.946,-7.423],.527,.354,gold,teal,leaf);
+    vane(s,[side*.571,.66,5],[side*1.138,2.947,7.445],.684,.412,navy,teal,gold);
+ }
+ jewel(s,0,-2.441,.257,.651,.716,.693,leaf,gold,7);
+ spar(s,[0,-1.14,-4.85],[0,1.613,-7.43],.193,gold,blue);
+ jewel(s,0,1.716,-7.436,.321,.531,.321,leaf,gold,6);
+ return s;
+}
+function courtPennant(lines,m,q,t,j){
+ const width=(.513+.083*Math.cos(t))*m.size;
+ const point=u=>{
+    const beat=4*t+j-8.1*u;
+    const d=crewV(.718*u*Math.cos(beat),8.561+u*(.873*Math.sin(beat)-.346),-.92+u*9.16);
+    return d.applyQuaternion(q).multiplyScalar(m.size).add(m);
+ };
+ let prev=point(0);
+ for(let i=1;i<=14;i++){
+    const at=point(i/14),k=1-.343*i/14;
+    const w=k*width,h=i===14?0:w;
+    lines.line(prev.x,prev.y,prev.z,at.x,at.y,at.z,w,h,0x76281a,.876);
+    lines.line(prev.x,prev.y,prev.z,at.x,at.y,at.z,w*.81,h*.81,j%2?0x14838b:0xf45216,.954);
+    lines.line(prev.x,prev.y,prev.z,at.x,at.y,at.z,w*.297,h*.297,0xffdf88,.96);
+    prev=at;
+ }
+}
+
+/* Fold a band of inlaid foil into the edge of the printed paper.
+   All distances here are in metres from the centre of the postmark.
+   This lives on the existing floor, below every attack and foot shadow. */
+function courtInlay(material){
+ const u={beat:{value:new THREE.Vector4()},sunset:{value:new THREE.Vector4()}};
+ material.userData.u={uCourtBeat:u.beat,uCourtLight:u.sunset};
+ inject(material,
+    'varying vec2 vStation;',
+    'vStation=position.xz;',
+    `varying vec2 vStation;
+     uniform vec4 uCourtBeat,uCourtLight;
+     float courtPen(float v, float w, float a){
+       return 1.-smoothstep(max(0.,w-a),w+a,abs(v));
+     }`,
+    `{
+      vec2 p=vStation;
+      float t=uCourtLight.x;
+      float turn=uCourtLight.z, clear=uCourtLight.w;
+      float kind=uCourtLight.y;
+      vec3 ink=kind<.5?vec3(.016,.092,.147):kind<1.5?vec3(.218,.027,.039):vec3(.011,.061,.116);
+      vec3 foil=kind>1.5?vec3(.182,.841,.719):vec3(1.,.558,.113);
+      vec3 tip=kind>1.5?vec3(.784,1.,.975):vec3(1.,.94,.641);
+      float r=length(p);
+      float az=atan(p.x+.00008,p.y+.00012);
+      float a=az*.159154943;
+      float aa=clamp(fwidth(r)*.63,.012,.132);
+      // Moving shade on the backing paper. Keep the printed grain in the light.
+      vec2 uv=p*vec2(.009,.021)+vec2(.064,.135)+vec2(-.0071,.0013)*t;
+      float cloud=.718*texture2D(uNoise,uv).g+.282*texture2D(uNoise,2.26*uv.yx).g;
+      float shade=smoothstep(.427,.681,cloud);
+      float sunlit=1.-smoothstep(4.4,17.9,r);
+      vec3 paper=diffuseColor.rgb;
+      paper*=mix(vec3(1.),vec3(.563,.653,.842),shade*(.391+turn*.134+.375*(1.-sunlit)));
+      paper*=.83+.17*sunlit;
+      if(kind>.5&&kind<1.5)paper*=mix(vec3(.724,.811,1.57),vec3(1.,1.,1.37),sunlit);
+      // Twelve fans, each with three leaves and a brass pin.
+      float v=abs(fract(a*12.)-.5);
+      float w=abs(fract(a*36.)-.5);
+      float scallop=13.26+1.766*smoothstep(.063,.486,v);
+      float leaf=scallop-.466+.853*w;
+      float outer=1.-smoothstep(15.62,15.84,r);
+      float band=smoothstep(scallop-aa,scallop+aa,r)*outer;
+      float tongue=courtPen(r-leaf,.046,aa)+courtPen(r-scallop,.071,aa);
+      float glint=pow(.5+.5*cos(az*6.+t*.773),4.);
+      float dash=abs(fract(a*96.)-.5);
+      float stitch=courtPen(r-15.412,.093,aa)*(1.-smoothstep(.21,.383,dash));
+      float fold=courtPen(r-15.132,.036,aa)+courtPen(r-15.682,.045,aa);
+      float pin=abs(14.361-r)+6.132*v;
+      float barb=abs(12.29-r)+v*6.742;
+      float line=clamp(tongue+stitch+fold+courtPen(pin-.552,.045,aa),0.,1.);
+      float gold=clamp(courtPen(barb-.473,.059,aa)+courtPen(pin,.321,aa)+stitch,0.,1.);
+      float stroke=courtPen(barb,.594,aa);
+      paper=mix(paper,ink,.716*band);
+      paper=mix(paper,ink,.507*stroke+.27*courtPen(r-11.58,.031,aa));
+      paper=mix(paper,foil,.799*line);
+      paper=mix(paper,tip,.861*gold);
+      float flash=uCourtBeat.w;
+      vec2 q=p-uCourtBeat.xy;
+      float age=uCourtBeat.z;
+      float distanceFromHit=length(q);
+      float kiss=flash*(1.-smoothstep(.03,.784,age));
+      float corner=1.-smoothstep(.1,7.,distanceFromHit);
+      float pulse=1.-smoothstep(.3,2.87,abs(distanceFromHit-age*36.2));
+      float shine=(.172*glint+.54*pulse*flash+.39*clear)*line;
+      // Only the existing gold leaf carries the travelling highlight.
+      diffuseColor.rgb=paper;
+      totalEmissiveRadiance+=tip*(.083*line+shine*.576+kiss*.194*corner*corner);
+    }`);
+ return u;
+}
+function courtStrike(u,d,t,phase,clear,front){
+ u.sunset.value.set(t,d.index,phase,clear);
+ const hit=CALM||front?null:d.events.findLast(e=>e.type==='hit'||e.type==='perfect'||e.type==='sealbreak');
+ if(!hit||t-hit.t>.961){u.beat.value.w=0;return;}
+ const w=hit.type==='perfect'||hit.type==='sealbreak'?1:hit.k>1?.741:.351;
+ u.beat.value.set(hit.x,hit.z,Math.max(0,t-hit.t),w);
+}
+
 /* A model of the thing the guardian leaves in Tuck's keeping. Each gift
    is creased from a single sheet, down to the teeth of the little seal. */
 function giftFold(index){
@@ -106321,6 +106547,275 @@ function courtWindCut({lines,shine},from,hit,age){
     }
  }
  shine.dot(hit.x,1.243,hit.z,3.06,0xc5fffd,.513*spread);
+}
+
+/* Above the Dog-Ear the post office is still working after sunset.
+   The lane between two eaves is a loaded cable. Lamps hang at regular
+   intervals along the sag and drift with the paper that supports them. */
+function courtRoof(s,y,w,h){
+ const deep=0x122344,gold=0xffb03e,dark=0x803320;
+ for(let j=0;j<4;j++){
+    s.at(0,y,0,j*Math.PI/2);
+    const pt=(x,u,b=0)=>{
+       const r=w*u;
+       return [x*r,h*(1-u)**2+.242*h*(1-u)+.268*h*(x*u)**4+b,r];
+    };
+    for(let i=-3;i<3;i++){
+       const a=i/3,b=(i+1)/3;
+       for(let k=0;k<3;k++){
+          const u=k/3,v=(k+1)/3;
+          const tile=i%2?0x21455c:0x176671;
+          if(k)s.quad(pt(a,u),pt(a,v),pt(b,v),pt(b,u),tile);
+          else s.tri(pt(a,0),pt(a,v),pt(b,v),tile);
+       }
+       s.quad(pt(a,1),pt(b,1),pt(b,1,-.207),pt(a,1,-.207),gold);
+       s.quad(pt(a,1,-.207),pt(b,1,-.207),[b*w*.67,-.614,w*.67],[a*w*.67,-.614,w*.67],deep);
+       s.quad([a*w*.67,-.614,w*.67],[b*w*.67,-.614,w*.67],
+          [b*w*.67,-.739,w*.67],[a*w*.67,-.739,w*.67],dark);
+    }
+    for(let i=0;i<4;i++)spar(s,pt(1,i/4,.058),pt(1,(i+1)/4,.058),.081,gold,dark);
+    const tip=pt(1,1);
+    vane(s,tip,[tip[0]*1.124,tip[1]+1.243,tip[2]*1.124],.261,.143,deep,gold,gold);
+    const x=w*.904,top=.12*h;
+    s.box(x,top-.527,x,.074,1.272,.074,deep);
+    jewel(s,x,top-1.369,x,.306,.521,.306,0xffc14f,0xf53614,5);
+ }
+}
+function courtPressHouse(tall){
+ const s=new Sheet(false).at(0,0,0);
+ const brass=0xed9b2d,bright=0xffc562,wood=0x912f23,shade=0x301d34;
+ steppedSpire(s,10,[[.175,-13],[2.517,-10,brass,wood,.14],[4.213,-6,wood,shade,.09],
+    [5.42,-1.213,0xb5341f,wood,.031],[6.23,-.793,brass,wood],[6.23,-.227,wood],[6.011,.084,brass,bright]]);
+ s.disc(10,6.016,.082,0x623139);
+ const count=tall?3:1;
+ for(let f=0;f<count;f++){
+    const y=4.917*f,r=3.92-.749*f,w=r+2.16,h=tall&&f===2?5.11:3.47;
+    const open=f===count-1;
+    s.at(0,y,0);
+    s.box(0,1.841,0,2*r,3.706,2*r,shade);
+    for(let j=0;j<4;j++){
+       s.at(0,y,0,j*Math.PI/2);
+       s.box(0,.734,r+.138,2*r,.51,.49,wood,brass);
+       s.box(0,2.172,r,2*r*.887,1.704,.236,open?0xffad32:0xf37726);
+       for(let k=-3;k<=3;k++){
+          const x=k*r/3;
+          s.box(x,1.896,r+.15,k%3?.143:.319,3.776,.338,k%3?shade:wood);
+       }
+       s.box(0,2.567,r+.319,2*r,.099,.176,wood);
+       s.box(0,3.287,r+.185,2*r,.262,.446,brass);
+       s.box(0,.483,r+.497,2*r+1.093,.24,1.182,wood,brass);
+    }
+    courtRoof(s,y+3.976,w,h);
+    if(open){
+       const tip=y+3.976+1.242*h;
+       s.at(0,tip,0);
+       steppedSpire(s,6,[[.688,-.512],[.324,.321,brass],[.363,.657,bright],[.143,1.43,wood],[.036,2.87,brass]]);
+       jewel(s,0,1.33,0,.45,.51,.45,bright,brass,6);
+    }
+ }
+ return s;
+}
+function courtBeacon(){
+ const s=new Sheet(false).at(0,0,0);
+ steppedSpire(s,6,[[.067,-1.44],[.103,-.9,0xb42716],[.47,-.84,0x6d2416],[.47,-.679,0x48162b],
+    [.692,-.359,0xff3513,0xe7451c],[.692,.35,0xffc253,0xffad34,.106],
+    [.47,.68,0xff5821],[.487,.85,0xffae3d],[.086,.906,0x451631]]);
+ return s;
+}
+function courtRoofs(parent){
+ const halls=courtCopies(parent,courtPressHouse(true),9,0x4f2e59);
+ halls.material.color.setHex(0xbaceed);
+ const stalls=courtCopies(parent,courtPressHouse(false),13,0x714162);
+ stalls.material.color.setHex(0xc2cde7);
+ const lights=courtCopies(parent,courtBeacon(),144,0xff5005);
+ const lines=chaseInk(parent,-2,165),shine=chaseGlows(parent,-1,150);
+ return {halls,stalls,lights,lines,shine};
+}
+function courtEave(i,t,phase){
+ const az=TAU/9*(i+.04)+.228;
+ const r=72.7+10*Math.sin(i*2.613);
+ const w=1.13+Math.cos(i*2.714)*.189;
+ const y=-12.1+5.641*Math.cos(2.813*i)+1.119*Math.sin(t*.47+i)+4.814*phase;
+ return {x:r*Math.sin(az),z:r*Math.cos(az),y,top:y+21.3*w,az,w};
+}
+function courtCable(a,b,f,t){
+ const bow=Math.cosh(1.184)-Math.cosh((f-.5)*2.368);
+ const gust=Math.cos(t*1.64-3.52*f+a.az);
+ return {x:lerp(a.x,b.x,f)+bow*(1.21+.416*gust),y:lerp(a.top,b.top,f)-bow*(12.46+.24*gust),
+    z:lerp(a.z,b.z,f)+bow*.936*gust};
+}
+function courtRoofStep(v,t,phase,clear){
+ const {lights,lines,shine,halls,stalls}=v;
+ lines.clear();shine.clear();
+ let n=0;
+ function light(p,k,sw,fly){
+    const y=p.y-.96*k;
+    setInst(lights,n++,p.x,y,p.z,Q4.setFromEuler(E3.set(.152*sw,p.x,-sw*.231,'YXZ')),k);
+    shine.dot(p.x,y,p.z,k*(fly?11.12:8.436),fly?0xffab2a:0xff7e1a,.774);
+ }
+ for(let i=0;i<9;i++){
+    const a=courtEave(i,t,phase),b=courtEave((i+1)%9,t,phase);
+    setInst(halls,i,a.x,a.y,a.z,Q4.setFromEuler(E3.set(0,a.az+.293,0)),a.w);
+    let p=courtCable(a,b,0,t);
+    for(let j=1;j<=16;j++){
+       const q=courtCable(a,b,j/16,t);
+       lines.line(p.x,p.y,p.z,q.x,q.y,q.z,.071,.071,0x581726,.96);
+       if(!(j%2)&&j<16)light(q,j===8?1.341:.971,Math.cos(t*1.21+1.46*i-j*.54),false);
+       p=q;
+    }
+ }
+ for(let i=0;i<13;i++){
+    const az=TAU/13*i,r=104+13*Math.sin(i*7.334);
+    setInst(stalls,i,Math.sin(az)*r,-7.7-6.91*Math.cos(az*5)+.573*Math.cos(i*1.34+t),Math.cos(az)*r,
+       Q4.setFromEuler(E3.set(0,az-.251,0)),1.36);
+ }
+ for(let i=0;i<81;i++){
+    const a=i*2.39996,r=42.36+hash2(i,314)*61.1;
+    const h=(hash2(14,i)+t*.01761+phase*.099+clear*.061)%1;
+    const w=ss(.046,.248,h)*ss(.93,.79,h);
+    if(w<.001)continue;
+    const f=a+.036*Math.sin(t*.311+i);
+    const p={x:r*Math.sin(f),z:r*Math.cos(f),y:lerp(-29,28,h)};
+    light(p,w*(.536+.746*hash2(21,i)),Math.sin(t*1.241+i),true);
+ }
+ lights.count=n;
+ for(const mesh of [lights,halls,stalls])mesh.instanceMatrix.needsUpdate=true;
+ lines.finish();shine.finish();
+}
+
+/* Six brass armillaries over the Back Pages. Palimpsest's words and
+   the bells answered on the flight light different parts of each one. */
+function courtBrass(outer){
+ const s=new Sheet(false).at(0,0,0);
+ const dark=0x172447,side=0x983f1e,light=0xffcb63,edge=0xffeba3;
+ const steps=outer?60:42;
+ const point=(a,r,y=0)=>[Math.sin(a)*r,y,Math.cos(a)*r];
+ for(let j=0;j<steps;j++){
+    const a=TAU*j/steps,b=TAU*(j+1)/steps;
+    const band=(x,y,w,h,c)=>s.quad(point(a,x,y),point(b,x,y),point(b,w,h),point(a,w,h),c);
+    band(7.83,-.237,7.83,.134,side);
+    band(7.83,.134,7.96,.216,edge);
+    band(7.96,.216,8.47,.216,j%4?light:side);
+    band(8.47,.216,8.57,.138,edge);
+    band(8.57,.138,8.57,-.183,j%4?side:light);
+    band(8.57,-.183,7.83,-.237,light);
+    if(outer){
+       const mark=j%5===0;
+       const apex=point(a,mark?10.06:9.16);
+       s.tri(point(a-.027,8.56),point(a,8.293,.359),apex,edge);
+       s.tri(point(a,8.293,.359),point(a+.027,8.56),apex,light);
+       if(mark){
+          const p=point(a,8.222);
+          jewel(s,...p,.317,.298,.31,0x86fff6,dark,5);
+       }
+    }
+ }
+ if(outer){
+    for(const k of [-1,1]){
+       spar(s,[k*7.05,0,0],[k*11.1,0,0],.189,light,side);
+       jewel(s,k*10.24,0,0,.596,.451,.418,light,side);
+       jewel(s,k*11.462,0,0,.518,.486,.477,0x9bffff,0x058888);
+    }
+ }
+ return s;
+}
+function courtMoonRig(root){
+ const cage=courtCopies(root,courtBrass(true),6,0x684227);
+ const dial=courtCopies(root,courtBrass(false),12,0x825927);
+ // An actual sphere with illuminated limb, night side and a moving
+ // terminator. Use local normals so the crescent holds its place when
+ // the eye moves from Tuck's shoulder to the dragon's face.
+ const balls=new THREE.SphereGeometry(1,30,18);
+ const phase=new THREE.InstancedBufferAttribute(new Float32Array(18),3);
+ balls.setAttribute('letter',phase);
+ const skin=new THREE.ShaderMaterial({
+    uniforms:{fibre:U.uNoise},
+    vertexShader:`attribute vec3 letter;
+       varying vec3 n,glint;
+       void main(){
+          n=normal;glint=letter;
+          gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+       }`,
+    fragmentShader:`uniform sampler2D fibre;
+       varying vec3 n,glint;
+       void main(){
+          vec3 p=normalize(n);
+          float lit=glint.x,gold=glint.y;
+          vec3 sun=normalize(vec3(.714,.42,mix(-.87,.771,lit)+glint.z*.237));
+          float h=dot(p,sun);
+          float limb=pow(1.-abs(p.z),2.);
+          float paper=texture2D(fibre,p.xy*.157).g;
+          float crescent=smoothstep(-.037,.037,h+paper*.079);
+          vec3 light=mix(vec3(.231,.972,1.18),vec3(1.53,.892,.371),gold);
+          vec3 col=mix(vec3(.014,.012,.089),vec3(.041,.14,.17),lit);
+          col=mix(col,light*(.842+.334*h+.22*paper),crescent);
+          col+=vec3(.451,.782,1.)*.78*limb;
+          gl_FragColor=vec4(col,1.);
+          #include <colorspace_fragment>
+       }`});
+ const orb=new THREE.InstancedMesh(balls,skin,6);
+ orb.frustumCulled=false;root.add(orb);
+ const lines=chaseInk(root,1,417);
+ const shine=chaseGlows(root,2,41);
+ return {cage,dial,orb,phase,lines,shine};
+}
+function courtNight(i,t,turn,page){
+ const a=TAU/6*(i+.57);
+ const w=i%3===0?1.107:i%2?.716:.936;
+ const r=73+12.98*Math.sin(i*2.17);
+ const h=1.971*Math.sin(i*1.61+t*.313);
+ const y=h+7.53+Math.cos(i*4.353)*(3.24-2.41*turn);
+ const lit=!!(page?.lit&1<<i),echo=lit&&!!(page.echo&1<<i),gold=lit&&!!(page.gold&1<<i);
+ const arc=i*5.437+t*.252+.726*turn;
+ const tilt=.471-.362*turn;
+ const spin=i*.692+.139*t;
+ const yaw=a+Math.PI;
+ return {x:Math.sin(a)*r,y,z:Math.cos(a)*r,yaw,w,spin,tilt,arc,lit,gold,echo};
+}
+function courtMoonStep(v,t,turn,page){
+ const {cage,dial,orb,phase,lines,shine}=v;
+ lines.clear();shine.clear();
+ for(let i=0;i<6;i++){
+    const m=courtNight(i,t,turn,page);
+    const {x,y,z,w,yaw,arc,tilt,spin,lit,gold,echo}=m;
+    const put=(mesh,index,p,a,b,r)=>setInst(mesh,index,x,y,z,Q4.setFromEuler(E3.set(p,a,b,'YXZ')),w*r);
+    put(orb,i,0,yaw,0,3.18+.871*lit);
+    phase.setXYZ(i,lit?1:0,gold?1:0,Math.cos(spin));
+    put(cage,i,1.114+tilt*.458,yaw,Math.cos(spin)*.681,1);
+    put(dial,i*2,.219,yaw+spin,tilt+.273,.843);
+    put(dial,i*2+1,tilt+.163,yaw-1.134,.971+.072*Math.cos(arc),.723);
+    const cyan=0x66fcff,warm=0xffce59;
+    shine.dot(x,y,z,35*w,gold?warm:cyan,lit?.797:.237);
+    const bead=a=>{
+       const h=Math.sin(a)*12.59*w,b=Math.cos(a)*.34*w;
+       return [x+h*Math.cos(yaw)+b*Math.sin(yaw),
+          y+Math.cos(a)*11.261*w,z-h*Math.sin(yaw)+b*Math.cos(yaw)];
+    };
+    for(let j=0;j<24;j++){
+       const a=TAU*j/24;
+       const p=bead(a),q=bead(a+.17);
+       const tone=echo?warm:0x77dae7;
+       lines.line(...p,...q,.058*w,.058*w,tone,lit?.723:.384);
+       if(!(j%3)){
+          const tip=bead(a+.212);
+          lines.line(...q,...tip,.186*w,0,tone,.89);
+       }
+    }
+    if(echo){
+       const pin=bead(arc);
+       const plane=edgePlane(lines,...pin,w);
+       for(let k=0;k<8;k++){
+          const a=k*TAU/8-.22,r=k%2?1.246:2.37;
+          const end=plane(Math.cos(a)*r,Math.sin(a)*r,.09);
+          lines.line(...pin,...end,.441*w,0,warm,1);
+          lines.line(...pin,...end,.139*w,0,0xfffeed,1);
+       }
+       shine.dot(...pin,12*w,warm,.913);
+    }
+ }
+ for(const mesh of [cage,dial,orb])mesh.instanceMatrix.needsUpdate=true;
+ phase.needsUpdate=true;
+ lines.finish();shine.finish();
 }
 
 /* A quill leaves two hairlines at the point and a wash behind the vanes.
@@ -106811,6 +107306,78 @@ function courtReturn(a,e,from,age){
     lines.trail(swept,16,.026*power,edgePearl[3],fade);
  }
  shine.dot(e.x,1.353,e.z,3.168,0xffdf7a,fade*.64);
+}
+
+/* The three courts hang over real points on the island. Keep their
+   horizons in that same space. Every prop is parented to the arena, so
+   the instant a duel ends, even a letter in flight leaves with it. */
+const skyCourts=[];
+function courtCopies(root,s,n,shine=0){
+ const m=flock(s,n,{shadow:false,crease:.116});
+ root.add(m);m.material.emissive.setHex(shine);
+ m.receiveShadow=false;
+ return m;
+}
+function courtBank(root,index){
+ const [x,y,z]=GUARDIANS[index].sky,banks=[];
+ for(let j=0;j<59;j++){
+    const a=TAU*j*.381966+index;
+    const k=hash2(j,998),g=hash2(j,158+index),r=99+164*g;
+    const w=(.081+.182*k)*r;
+    banks.push({x:x+Math.sin(a)*r,y:y-r*(.028+.118*hash2(index+373,j)),
+       z:z+Math.cos(a)*r,w,h:w*(.212+.131*g),weight:.63+.337*g,g,eye:0});
+ }
+ return sparkCloudSheet(root,banks,index===2);
+}
+function courtDistance(index){
+ const root=branch(court.root);
+ const cloud=courtBank(root,index);
+ const home=index===0?courtFleet(root):index===1?courtRoofs(root):courtMoonRig(root);
+ return {root,cloud,home};
+}
+function courtWash(d,phase,clear,t){
+ const i=d.index;
+ const palette=[
+   [0xffd99d,0xee896c,0x2959a4,0xffb383,0xf9f2ff,0x98708b],
+   [0xffac87,0xb34976,0x392561,0x8f5791,0xffdaa3,0x90536d],
+   [0x7767be,0x253f91,0x091343,0x434683,0x9ceaff,0x6864a1]
+ ][i];
+ const light=[U.uSky0.value,U.uSky1.value,U.uSky2.value,scene.fog.color,hemi.color,hemi.groundColor];
+ const dusk=[0xeba491,0x9d5075,0x1d225b,0xb17694,0xe2dbff,0x935578];
+ for(let j=0;j<6;j++){
+    const ink=tmpA.setHex(palette[j]);
+    if(i<2)ink.lerp(tmpB.setHex(dusk[j]),phase*(i?.58:.34));
+    else ink.lerp(tmpB.setHex(0x164b70),.216*phase);
+    ink.lerp(tmpB.setHex([0xffebb2,0xffba7b,0x5279b8,0xf3b297,0xffffee,0xb093aa][j]),clear*.86);
+    light[j].lerp(ink,j<4?.86:.49);
+ }
+ polarInk.value=i===2?(.713+.239*phase)*(1-clear):0;
+ polarClock.value=CALM?0:t;
+ if(i===1){
+    hemi.color.lerp(tmpA.setHex(0xbccaff),.39);
+    sun.color.lerp(tmpA.setHex(0xffd696),.36);
+ }
+ if(i===2){
+    U.uSunCol.value.lerp(tmpA.setHex(0x89cbff),.714*(1-clear));
+    sun.color.lerp(tmpA.setHex(0xaee9ff),.61*(1-clear));
+ }
+}
+function courtSky(d,t,freed,front){
+ const i=d.index;
+ const v=skyCourts[i]??=courtDistance(i);
+ for(const a of skyCourts)if(a)a.root.visible=a===v;
+ const q=CALM?0:t;
+ const phase=d.b.phase?(d.b.state==='change'?ss(.081,1.87,d.b.age):1):0;
+ const clear=front&&duel.d.outcome==='won'?1:ss(.21,.98,freed);
+ courtWash(d,phase,clear,q);
+ courtStrike(court.inlay,d,q,phase,clear,front);
+ const n=11.3*Math.sin(q*.052)+3.63*Math.sin(q*.14);
+ v.cloud({t:n,side:i===2?-1:1,overCourt:true},camera);
+ // In Calm the light can change, but the horizon must stay still.
+ const turn=CALM?0:phase,lift=CALM?0:clear;
+ if(i===0)courtFleetStep(v.home,q,turn,lift);
+ if(i===1)courtRoofStep(v.home,q,turn,lift);
+ if(i===2)courtMoonStep(v.home,q,turn,journal.wick?.north);
 }
 
 /* Blackfin pulls the same two barbs it cast over the Sound. Follow a
@@ -109506,7 +110073,7 @@ function sparkCloudSheet(root,banks,watch=false){
  mat.forceSinglePass=true;
  const m=new THREE.Mesh(g,mat);root.add(m);m.frustumCulled=false;m.renderOrder=-3;
  return (q,c)=>{
-    const t=q.t,blue=+(q.side<0)*(watch?1:ss(8.41,12.4,t)),veil=watch?ss(2.61,5.253,t):ss(18.77,12.712,t);
+    const t=q.t,blue=+(q.side<0)*(watch?1:ss(8.41,12.4,t)),veil=q.overCourt?1:watch?ss(2.61,5.253,t):ss(18.77,12.712,t);
     m.visible=veil>0;
     if(!m.visible)return;
     color.value.setHex(watch?0x4d2447:0xad7e84).lerp(tmpB.setHex(watch?0x192146:0x6c76a6),blue);
@@ -140913,6 +141480,26 @@ function fillDifficulty(){
  for(const b of $('fightLevel').querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.level===level));
  setText('levelTip',DUEL_TIPS[level]+(best?' Best '+fmtRace(best)+'.':''));
 }
+// The same six positions are used by the words on the flight and
+// the moons on the court. A rematch can finish an old letter.
+function dragonAddress(d,page,summit){
+ if(d.index!==2||!page)return;
+ const n=northCount(page.lit);
+ if(n===6)return {
+    intro:'“'+northWords.join(' ')+'” A tiny claw print under the seal. To the keeper of Mount Quire.',
+    call:'“'+northWords.join(' ')+'”',
+    reply:summit?'A second feather lands in your hat. “I saw your lamp all the way from here.”':
+       'He tucks a second feather in your hat. “Will I see the lamp from here?”'
+ };
+ return {
+    intro:!n?'Six words blew out to sea. Each one you bring back will light a moon over the Back Pages.':
+       n===1?'One moon shines for the word you saved. Five more words are still on the wind.':
+       n===5?'Five words, five moons. One more word is still on the wind.':
+       ['','','Two','Three','Four'][n]+' of the six moons shine for the words you saved. The rest of the letter is still on the wind.',
+    call:'The Dragon’s Letter  ·  '+n+' / 6',
+    reply:'A second feather settles in your hat. Fly from the lantern maker’s to find the missing words.'
+ };
+}
 function duelPaper(next){
  if((duel.correction&&next==='duelResult')||(duel.study&&next==='duelPause')){foldStudyPaper(next);return;}
  const {d}=duel,{card,index,record,rules}=d;
@@ -140922,13 +141509,14 @@ function duelPaper(next){
  const first=duel.score?.first;
  const active=info||paused;
  const fall=d.index===0&&journal.wick?.fall;
+ const note=dragonAddress(d,journal.wick?.north,journal.summit);
  const rescue=fall&&!journal.duels.kite?
-    (fall.save<0?'Vesper caught your spark.':'Vesper shielded your letter.')+' The ink bound her wings. Cut her free.':card.intro;
- const thank=fall?'The feather in your hat turns sky blue. Vesper remembers you.':card.reply;
+    (fall.save<0?'Vesper caught your spark.':'Vesper shielded your letter.')+' The ink bound her wings. Cut her free.':note?.intro||card.intro;
+ const thank=fall?'The feather in your hat turns sky blue. Vesper remembers you.':note?.reply||card.reply;
  const plan=duel.review?.plan;
  const lesson=plan&&(plan.wait!=null?'Let go of Attack after your swing. Give yourself room to roll '+plan.fold.move.name+'.':
     'You can roll '+plan.fold.move.name+' through '+(INK_MOVES[record.lastMove]?.name||'this strike')+'. Try the timing before the next duel.');
- const lore=info?rescue:paused?'The island is waiting exactly where you left it.':won?(first?thank:'The guardian folds back into a letter. Your seal shines a little brighter.'):lesson||INK_MOVES[record.lastMove]?.advice||card.tip;
+ const lore=info?rescue:paused?'The island is waiting exactly where you left it.':won?(first||note?thank:'The guardian folds back into a letter. Your seal shines a little brighter.'):lesson||INK_MOVES[record.lastMove]?.advice||card.tip;
  const instructions=key(card.power,card.power.replace('Press R','Tap Gust').replace('Press J','Tap Cut'));
  const details=active?card.tip:won?instructions:record.punished&&SWORD_MOVES[record.punished]?
    'A committed move can’t be cancelled. Wait for the opening, then strike.':'Keep a patch for when the guardian is recovering. You can retry immediately.';
@@ -140946,8 +141534,10 @@ function duelPaper(next){
   ${won?`<span class="fightBest">${!record.damage?'Untouched  ·  ':''}${duel.score?.faster&&!first?'New best':'Best'} on ${rules.name}  ·  ${fmtRace(journal.duels[card.id].best[d.level])}</span>`:''}
   ${paused?`<div class="row duelPref"><button class="alt" id="fenceMute">${muted?'Sound off':'Sound on'}</button><button class="alt" id="fenceCalm">${CALM?'Calm camera':'Full motion'}</button><button class="alt" data-duel="retry">Retry</button></div>`:''}
   ${duel.thread&&!info&&!won?threadRetry(d):''}
-  ${!index&&journal.duels.kite&&(won||info)?'<button class="rideHawk" data-duel="blackfin">Fly with Vesper · Blackfin <svg><use href="#iArrow"/></svg></button>':''}
+  <div class="courtChoices">
+  ${!index&&journal.duels.kite&&(won||info)?'<button class="rideHawk" data-duel="blackfin" aria-label="Fly to Blackfin with Vesper"><span>Fly to Blackfin<span> with Vesper</span></span> <svg><use href="#iArrow"/></svg></button>':''}
   <button id="duelMain" class="go" data-duel="${info?'start':paused?'resume':won?'leave':'retry'}">${info?'Draw the quill':paused?'Resume duel':won?'Back to the island':'Try again'} <svg><use href="#iArrow"/></svg></button>
+  </div>
   <div class="row underDuel"><button data-duel="list">All duels</button>${won?'<button data-duel="retry">Rematch</button>':'<button data-duel="leave">Back to the island</button>'}</div>`;
  if(info)fillDifficulty();
  $('duelPanel').scrollTop=0;$('duelMain').focus({preventScroll:true});
@@ -150139,7 +150729,8 @@ function reelShot(key){
  setCourtScreen('duelReel');
  setText('duelReelHead',arrival?d.rules.name+'  ·  '+d.card.home:review?'Last three seconds':'The storm letters');
  setText('duelReelName',arrival?d.card.name:review?INK_MOVES[d.record.lastMove]?.name||d.card.name:d.card.name+' is free');
- const call=duel.thread?(duel.thread.grade?'Cut the ink binding her wings.':'She shielded you. Cut her free.') : d.card.title;
+ const call=duel.thread?(duel.thread.grade?'Cut the ink binding her wings.':'She shielded you. Cut her free.') :
+    dragonAddress(d,journal.wick?.north,journal.summit)?.call||d.card.title;
  setText('duelReelLine',arrival?call:review?'Watch the ink.':duel.score?.first?d.card.gift+' learned':'The seal holds.');
  $('duelReelScrub').hidden=!review;
  $('duelReelFoot').style.opacity=arrival&&!CALM?'0':'';

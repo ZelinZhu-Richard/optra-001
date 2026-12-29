@@ -62,6 +62,12 @@ Only the new call input adds a launch. It takes no slot in the sword queue. The 
 
 The launch and running totals are replaced as whole values, so an independent dodge forecast can resolve an in-flight attack without touching the original. A recorded hit stores the approach angle and point of contact. Those determine the outgoing path even if the opponent turns after impact. No extra adventure or movie fields are required.
 
+### The Sky Courts
+
+Each [horizon](src/74_duel_skies.js) is built on its first visit and stays under the court’s scene node. The [ships](src/74_duel_fleet.js) follow a slower orbit than Blackfin’s. Jointed rays travel in the opposite direction. [Lantern cables](src/74_duel_lanterns.js) follow a catenary between the moving spires. The [six brass clocks](src/74_duel_moons.js) take their lunar phase, colour and orbiting star directly from the three existing word masks. Two instanced meshes carry the eighteen rings. A third draws the moons from local normals so their crescents stay lit on a camera cut.
+
+The [foil](src/74_duel_floor.js) sits on the printed paper below the warnings. The response travels from a stored contact through the border. The duel clock drives the court, including the distance travelled by a pennant in a replay. In Calm the horizon stays fixed, the leaf stays still and the light can change.
+
 ### The Three Seals
 
 [Foot placement](src/74_duel_steps.js) uses distance travelled, the sideways component of the stride and the impulse already stored on a hit. A two-link solve plants each boot. A second solve wraps the gloves around the [off-centre quill](src/74_duel_swing.js) as its point crosses the target. The [brushstroke](src/74_duel_nib.js) samples rotations between frames to preserve the blade’s length and cuts the trail on a seek. A [wax die](src/74_duel_wax.js) uses the stagger clock and splits only on a finishing hit.

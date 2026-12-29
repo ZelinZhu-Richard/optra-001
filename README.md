@@ -89,6 +89,14 @@ Roll through Vesper’s dive, then **hold J** to counter. Watch your shoulder wh
 
 Look for another opening after the third cut in a combo, a heavy hit, Gust or a finisher. Your own swing still has to finish. If the seal opens, get close and cut.
 
+### The Sky Courts
+
+![Palimpsest beneath the aurora and six brass clocks](sky-courts.jpg)
+
+Look past Vesper’s ropes. The Sun Fleet and the Blue Choir have followed you from dawn. Above the Dog-Ear, watch the lanterns leave the roofs as Carmine breaks the first seal.
+
+At the Back Pages, each word you save on [The Dragon’s Letter](#the-dragons-letter) lights a moon. A perfect return turns it gold. Ring the bell and a star travels around it. You can bring the words back over several flights. Read the address on the letter when the sixth moon shines.
+
 ### The Three Seals
 
 ![Tuck raises a gold quill as Vesper glides over the court on Flyleaf Beach](three-seals.jpg)
