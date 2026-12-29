@@ -4,7 +4,7 @@
 const rallySpan=1.225,rallyGold=.419,rallyFade=.827;
 function rallyGate(d){
  const {b,events,time}=d;
- if(d.outcome||d.rally||d.dive&&!d.p.spent||b.state==='stagger'||b.state==='change'||d.p.stun>0)return null;
+ if(d.outcome||d.rally||d.rebound||d.p.action==='parry'||d.dive&&!d.p.spent||b.state==='stagger'||b.state==='change'||d.p.stun>0)return null;
  const last=d.pair?.last??-Infinity;
  // Leave time for the wing to clear the ink before another invitation.
  if(time-last<1.37)return null;
@@ -12,7 +12,7 @@ function rallyGate(d){
  for(const e of events){
     if(e.type==='swing')stroke=e.text;
     if(e.type==='hurt'||e.type==='stagger'||e.type==='turn'){source=null;continue;}
-    if(source||time-e.t>rallySpan||e.t-last<1.07||e.wing)continue;
+    if(source||time-e.t>rallySpan||e.t-last<1.07||e.wing||e.back)continue;
     if(e.type!=='sealbreak'&&e.type!=='hit'&&e.type!=='block')continue;
     // On a normal cut only a perfect reply can exceed the base hit.
     // This also works on a plain copy, without the renderer’s WeakMap.
