@@ -12,17 +12,35 @@ const vermInk={
 // inside a moving car. Open a scalloped aperture in the painted layer
 // only. The roof remains solid underfoot and still casts its own shadow.
 const vermEyeLine={value:new THREE.Vector4()};
-function vermWindow(){
+const vermMail={value:[new THREE.Vector4(),new THREE.Vector4()]};
+function vermWindow(course){
+ const openings=vermMail.value;
+ for(const w of openings)w.set(0,0,0,0);
  const v=vermEyeLine.value;
  if(mode!=='play'||(P.state!=='glide'&&P.state!=='air')||caravan.rider||caravan.duty||caravan.call){v.w=0;return;}
  camera.updateMatrixWorld();
  v.set(P.x,P.y+1.47,P.z,1).applyMatrix4(camera.matrixWorldInverse);
  v.z=-v.z;
  v.w=P.state==='glide'?3.2:2.04;
+ if(!course?.gates||course.end||P.state!=='glide')return;
+ // Include the second seal before a crossing. Its aperture is already
+ // travelling with the carriage when the nearer seal drops out.
+ for(let i=0;i<2;i++){
+    const g=course.gates[course.next+i];if(!g)continue;
+    const x=g.x-P.x,y=g.y-P.y,z=g.z-P.z;
+    const before=x*g.nx+y*g.ny+z*g.nz;
+    if(before<=0||before>26)continue;
+    const w=openings[i];
+    w.set(g.x,g.y+1.234,g.z,1).applyMatrix4(camera.matrixWorldInverse);
+    w.z=-w.z;
+    const visible=Math.max(0,Math.min(1,(w.z-2.3)/5));
+    const k=Math.min(1,before/3,(26-before)/8)*visible;
+    w.w=(g.r+1.22)*k*k*(3-2*k);
+ }
 }
 const vermSight=`
  float lip=0.;
- if(uCarEye.w>0. && carLayer && vViewPosition.z<uCarEye.z+6.7){
+ if(uCarEye.w>0. && carLayer && vViewPosition.z<max(uCarEye.z+6.7,max(uMailSeal[0].z,uMailSeal[1].z)+2.1)){
     float z=vViewPosition.z;
     vec2 across=-vViewPosition.xy-uCarEye.xy*(z/max(.113,uCarEye.z));
     vec2 oval=across*vec2(.802,1.);
@@ -31,13 +49,28 @@ const vermSight=`
     float radius=length(vec3(oval,tail*.841));
     float width=1.811+uCarEye.w*clamp(z/max(.21,uCarEye.z),0.,1.);
     float delta=radius-width+.078*abs(sin(angle*17.))+.057*(nB.r-.5);
+    for(int lane=0;lane<2;lane++){
+       vec4 seal=uMailSeal[lane];
+       if(seal.w>.03 && z<seal.z+2.1){
+          float f=z/max(.2,seal.z);
+          vec2 rib=seal.xy*f-uCarEye.xy*(z/max(.113,uCarEye.z));
+          float u=clamp(dot(across,rib)/max(.01,dot(rib,rib)),0.,1.);
+          float end=max(0.,z-seal.z);
+          float reach=seal.w*min(1.,f);
+          float throat=width*clamp(1.-tail*.138,0.,1.);
+          float span=mix(min(throat,reach+.831),reach,u);
+          float gap=length(vec3(across-rib*u,end*3.6))-span;
+          float blend=max(1.211-abs(gap-delta),0.);
+          delta=mix(delta,min(gap,delta)-.206*blend*blend,smoothstep(.03,1.05,seal.w));
+       }
+    }
     if(delta<0.)discard;
     lip=(1.-smoothstep(.027,.076,delta))+.249*exp(-delta*3.1);
     lip+=.5*(1.-smoothstep(.012,.05,abs(delta-.24)));
  }
 `;
 function vermMaterial(inst=false,rolling=false){
- const m=paper({inst,crease:.174,fragment:'uniform vec4 uCarEye;',extra:`
+ const m=paper({inst,crease:.174,fragment:'uniform vec4 uCarEye,uMailSeal[2];',extra:`
    bool carLayer=true;
    ${vermSight}
    vec3 ink=diffuseColor.rgb;
@@ -54,6 +87,7 @@ function vermMaterial(inst=false,rolling=false){
    glow+=vec3(.086,.015,.002)*ink.r*(.52+uDusk*.8)+lip*vec3(1.17,.443,.043);
  `});
  m.userData.u.uCarEye=rolling?vermEyeLine:{value:new THREE.Vector4()};
+ m.userData.u.uMailSeal=vermMail;
  return m;
 }
 function vermCut(parent,mat,fn,x=0,y=0,z=0,shade=true){

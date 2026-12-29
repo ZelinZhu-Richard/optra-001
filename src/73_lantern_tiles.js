@@ -15,7 +15,7 @@ function vermTiles(parent,run){
    'attribute vec2 tile;varying vec2 eaves;','eaves=tile;',`
     varying vec2 eaves;
     uniform vec3 litStops,uMe;
-    uniform vec4 hem,traveller,uCarEye;
+    uniform vec4 hem,traveller,uCarEye,uMailSeal[2];
     vec3 foil=vec3(0.);
     float border(float d,float h,float px){return 1.-smoothstep(h-px*.55,h+px*.55,abs(d));}
     float notch(vec2 p,float r,float px){return border(abs(p.x)+abs(p.y)-r,.032,px);}
@@ -125,11 +125,11 @@ function vermTiles(parent,run){
     foil+=lip*vec3(1.17,.443,.043);
     diffuseColor.rgb=base*exposure;
    `,'totalEmissiveRadiance+=foil*(1.+uDusk);');
- m.userData.u={uCarEye:vermEyeLine,litStops:{value:lit},hem:{value:sweep},traveller:{value:flare}};
+ m.userData.u={uCarEye:vermEyeLine,uMailSeal:vermMail,litStops:{value:lit},hem:{value:sweep},traveller:{value:flare}};
  const roof=new THREE.Mesh(g,m);roof.frustumCulled=false;
  roof.receiveShadow=roof.castShadow=true;parent.add(roof);
  return bed=>{
-    vermWindow();
+    vermWindow(trip.classRun);
     for(let i=0;i<bed.verts.length;i++){
        const v=bed.verts[i];
        pos.setXYZ(i,v.x,v.y,v.z);

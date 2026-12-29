@@ -30,3 +30,34 @@ test('boarding closes the sightline treatment and retains the intact scene for p
  for(const state of ['ground','hang','swim','climb'])assert.equal(view('play',{...point,state}).w,0);
  assert.ok(view('play',{...point,state:'air'}).w>0);
 });
+
+test('on a First Class crossing both approaching seals line up in the carriage window',()=>{
+ const {camera,point}=lens();
+ const mail=new Function('THREE','camera','P','mode','caravan',source+`
+    return course=>{vermWindow(course);return vermMail.value.map(w=>w.clone());};`);
+ const window=mail(THREE,camera,point,'play',{});
+ const gate=(x,y,z)=>Object.freeze({x:point.x+x,y:point.y+y,z:point.z-z,nx:0,ny:0,nz:-1,r:4.47});
+ const near=gate(-3,-1,6),next=gate(9,-3,17);
+ const course=Object.freeze({next:0,gates:Object.freeze([near,next])});
+ for(const angle of [-.31,.73,-.44]){
+    camera.rotateY(angle);
+    const pairs=window(course);
+    for(const [i,g] of course.gates.entries()){
+       const c=pairs[i];
+       assert(c.w>g.r);
+       const target=new THREE.Vector3(g.x,g.y+1.234,g.z);
+       const p=new THREE.Vector3(c.x,c.y,-c.z).applyMatrix4(camera.matrixWorld);
+       assert.ok(p.distanceTo(target)<1e-6);
+    }
+    const [newAim,spare]=window({...course,next:1});
+    assert(newAim.equals(pairs[1]));
+    assert.equal(spare.w,0);
+ }
+ const closed=pairs=>assert(pairs.every(w=>!w.w));
+ for(const variant of [null,{},{...course,end:1},{gates:[gate(0,0,-9),gate(1,0,27)],next:0}])
+    closed(window(variant));
+ for(const mode of ['photo','pause','ticket','postcard'])closed(mail(THREE,camera,point,mode,{})(course));
+ for(const key of ['call','duty','rider'])closed(mail(THREE,camera,point,'play',{[key]:{}})(course));
+ closed(mail(THREE,camera,{...point,state:'air'},'play',{})(course));
+ camera.rotateY(Math.PI);closed(window(course));
+});
