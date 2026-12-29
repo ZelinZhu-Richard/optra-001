@@ -126,3 +126,29 @@ test('letting the previous stroke finish creates a real opening without cancelli
  const {tape}=practice(0,1,'still');
  assert.equal(p.foldPlan(tape.slice(-2),null),null);
 });
+
+test('every silver input frame accepts the displayed direction even when the attack sequence changes',()=>{
+ let frames=0,beats=0;
+ for(const i of [0,1,2])for(const l of [0,1,2])for(const t of ['still','mash','smash','pace']){
+    const {tape,fold}=practice(i,l,t,1),plan=p.foldPlan(tape,fold);
+    if(!plan)continue;
+    const ref=p.foldPractice(plan.tape,plan.fold,true),[begin,end]=ref.gate;
+    assert.ok(begin<=plan.fold.when&&end>=plan.fold.when);
+    assert.ok(begin>ref.start&&end<ref.last.real);
+    const {x,y}=plan.fold.move;
+    const before=JSON.stringify(plan.tape);
+    for(const frame of plan.tape){
+       if(frame.real<begin||frame.real>end)continue;
+       const s={...ref,d:p.duelPicture(frame)};
+       assert.ok(p.foldAttempt(s,'roll',x,y));
+       finish(s);
+       assert.equal(s.damage,s.d.record.damage);
+       assert.ok(['answer','clear'].includes(s.reason));
+       assert.ok(s.d.events.some(e=>e.type==='roll'&&e.id>frame.next));
+       frames++;
+    }
+    assert.equal(JSON.stringify(plan.tape),before);
+    beats++;
+ }
+ assert.ok(beats>=18&&frames>=250);
+});

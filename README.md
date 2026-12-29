@@ -54,6 +54,8 @@ On a controller, use **A** to unfold, the left stick to turn and **Y** to beat. 
 
 Follow the red ribbon to Vesper or open **M → Duels**. When the hawk dives, dodge through the stripe. A perfect fold opens a counter. Follow the prompt for a strike that can reach in time. Free Vesper to learn **Tailwind** and ride together against Blackfin.
 
+After a defeat, **Practise this dodge** lets you step into the last few seconds. The orange silhouette is your first attempt. Follow the arrow or press Dodge alone for the guided pass. If you can reach the guardian, try the counter. Choose **Try at speed** to steer for yourself and dodge when the ring turns silver. You can retry the full duel at any time. Practice awards no seals or records.
+
 In **Duels → Blackfin**, steer through the gaps and press **E** on silver to turn a quill or clear a wave. When the gauge fills, press **Space** to dive. Time the cut at the knot. There are three to free. On **Story**, Vesper can steer and you can hold **E** to guard. Look out to sea from Flyleaf after the rescue.
 
 ### A Light to Take Home

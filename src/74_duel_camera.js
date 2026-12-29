@@ -116,6 +116,9 @@ function faceGuardian(d,t,spread=1){
  portraitLook.set(x,point,z);
  courtFraming(narrow?0:(mini?-.255:-.207)*spread,narrow?.308*spread:0);
 }
+function foldInkTime(d){
+ return d.time+(duel.study?.phase==='print'?duel.study.age:0);
+}
 function pointCourtCamera(d,dt,slide=0){
  const front=mode==='duelReady'||mode==='duelResult';
  const reel=mode==='duelReel',intro=reel&&duel.reel==='arrival';
@@ -157,12 +160,14 @@ function pointCourtCamera(d,dt,slide=0){
    courtLook.set(x,.56,z);
    courtFraming(0,.036);fov=tight?59:51;
  }else{
-   courtFraming(0,0);fov=shotOverShoulder(d,dt,duel.cut);duel.cut=false;
+   courtFraming(0,0);
+   fov=duel.study&&!duel.study.timed?foldLens(duel.study,d,dt,duel.cut):shotOverShoulder(d,dt,duel.cut);
+   duel.cut=false;
  }
  if(mode==='duel'&&!CALM){
-    const hit=courtRecoil(d,d.time);
+    const hit=courtRecoil(d,foldInkTime(d));
     const step=d.events.findLast(e=>e.type==='perfect');
-    const slip=step?edgeFlex(d.time-step.t):0;
+    const slip=step?edgeFlex(foldInkTime(d)-step.t):0;
     if(hit){
        const impulse=hit.k;
        fov-=impulse*3.651;
@@ -236,10 +241,13 @@ function drawCourt(d,dt,u=0){
  forecastInk(d,t);
  courtSparks(d,t);
  const read=mode==='duel'?duelDanger(d):null;
- courtImpacts(d,t,read,mode==='duel'||review,u);
- showFold(d,review?duel.review:null);
+ courtImpacts(d,duel.study?foldInkTime(d):t,read,mode==='duel'||review,u);
+ showFold(d,review?duel.review:duel.study);
+ foldImpression(duel.study,d);
  courtTracing(d,mode==='duel'||review);
- if(mode==='duel')cutHud(d,t,read);
+ if(mode==='duel'){
+    if(duel.study)foldCoach(duel.study);else cutHud(d,t,read);
+ }
  renderWorld();
 }
 

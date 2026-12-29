@@ -64,6 +64,7 @@ function fillDifficulty(){
  setText('levelTip',DUEL_TIPS[level]+(best?' Best '+fmtRace(best)+'.':''));
 }
 function duelPaper(next){
+ if((duel.correction&&next==='duelResult')||(duel.study&&next==='duelPause')){foldStudyPaper(next);return;}
  const {d}=duel,{card,index,record,rules}=d;
  const info=next==='duelReady',paused=next==='duelPause',won=d.outcome==='won';
  const top=info?card.title:paused?'Duel paused':won?rules.name+'  ·  Seal earned':rules.name+'  ·  Last impression';
@@ -74,7 +75,10 @@ function duelPaper(next){
  const rescue=fall&&!journal.duels.kite?
     (fall.save<0?'Vesper caught your spark.':'Vesper shielded your letter.')+' The ink bound her wings. Cut her free.':card.intro;
  const thank=fall?'The ink lets go. This time, Vesper gives you a feather to keep.':card.reply;
- const lore=info?rescue:paused?'The island is waiting exactly where you left it.':won?(first?thank:'The guardian folds back into a letter. Your seal shines a little brighter.'):INK_MOVES[record.lastMove]?.advice||card.tip;
+ const plan=duel.review?.plan;
+ const lesson=plan&&(plan.wait!=null?'Let go of Attack after your swing. Give yourself room to roll '+plan.fold.move.name+'.':
+    'You can roll '+plan.fold.move.name+' through '+(INK_MOVES[record.lastMove]?.name||'this strike')+'. Try the timing before the next duel.');
+ const lore=info?rescue:paused?'The island is waiting exactly where you left it.':won?(first?thank:'The guardian folds back into a letter. Your seal shines a little brighter.'):lesson||INK_MOVES[record.lastMove]?.advice||card.tip;
  const instructions=key(card.power,card.power.replace('Press R','Tap Gust').replace('Press J','Tap Cut'));
  const details=active?card.tip:won?instructions:record.punished&&SWORD_MOVES[record.punished]?
    'A committed move can’t be cancelled. Wait for the opening, then strike.':'Keep a patch for when the guardian is recovering. You can retry immediately.';
@@ -87,7 +91,7 @@ function duelPaper(next){
   ${active?fightControls():`<div class="fightResult">
     <div><b>${record.hits}</b>hits</div><div><b>${record.perfect}</b>perfect folds</div><div><b>${record.stagger}</b>seals opened</div>
    </div>`}
-  <div class="resultLine">${won?`<b>${first?'Learned':'Ability'} · ${card.gift}</b> `:''}${details}</div>
+  ${!active&&!won&&duel.review?.plan?foldStudyInvite():`<div class="resultLine">${won?`<b>${first?'Learned':'Ability'} · ${card.gift}</b> `:''}${details}</div>`}
   ${won?`<span class="fightBest">${!record.damage?'Untouched  ·  ':''}${duel.score?.faster&&!first?'New best':'Best'} on ${rules.name}  ·  ${fmtRace(journal.duels[card.id].best[d.level])}</span>`:''}
   ${paused?`<div class="row duelPref"><button class="alt" id="fenceMute">${muted?'Sound off':'Sound on'}</button><button class="alt" id="fenceCalm">${CALM?'Calm camera':'Full motion'}</button><button class="alt" data-duel="retry">Retry</button></div>`:''}
   ${!index&&journal.duels.kite&&(won||info)?'<button class="rideHawk" data-duel="blackfin">Fly with Vesper · Blackfin <svg><use href="#iArrow"/></svg></button>':''}

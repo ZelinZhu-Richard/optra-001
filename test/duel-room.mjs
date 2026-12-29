@@ -7,14 +7,14 @@ import {rigBoot} from './crew-riglib.mjs';
 const read=file=>fs.readFileSync(new URL('../src/'+file+'.js',import.meta.url),'utf8');
 const {THREE}=rigBoot();
 const frameRig=new Function('THREE','CALM',
-    ['00_util','42_bestiary','44_duel','74_edge','74_duel_edge'].map(read).join('\n')+
+    ['00_util','42_bestiary','44_duel','45_review','45_foresight','45_rehearsal','74_edge','74_duel_edge','74_duel_echo'].map(read).join('\n')+
     '\n'+read('74_duel_camera').split('const escapeArrow=')[0]+`
  const camera=new THREE.PerspectiveCamera(58,1,.15,1400),court={root:new THREE.Group()},mode='duel',duel={};
  function start(){
    duel.cut=true;
    duel.shot={eye:new THREE.Vector3(),look:new THREE.Vector3(),yaw:0,fov:54};
  }
- return {duel,start,camera,pointCourtCamera};
+ return {duel,start,camera,pointCourtCamera,takePicture,findFold,foldPlan,foldPractice,foldAttempt,foldPracticeStep,toward};
  `);
 
 test('the shoulder shot keeps both fighters in frame across a rush, a roll and a turnaround',()=>{
@@ -133,4 +133,43 @@ test('distance, result sheets and an interrupted draw never leak a second courie
  assert.equal(a.print.visible,false);
  assert.equal(r.frames,2);assert.equal(r.clears,1);
  assert.equal(a,g.trace);
+});
+
+test('a narrow guided view has room for the arrow, Tuck, the lost impression and the guardian',()=>{
+ const pos=new THREE.Vector3();
+ for(const calm of [false,true]){
+    const g=frameRig(THREE,calm),{duel,camera}=g;
+    for(let i=0;i<3;i++)for(let lv=0;lv<3;lv++)for(const tactic of ['still','smash','mash']){
+       const tape=[];run(i,lv,tactic,1,0,d=>g.takePicture(tape,d));
+       const plan=g.foldPlan(tape,g.findFold(tape));
+       if(!plan)continue;
+       for(const aspect of [16/9,.394,.7]){
+          g.start();camera.aspect=aspect;
+          const s=duel.study=g.foldPractice(plan.tape,plan.fold);
+          s.axis=g.toward(s.d.p,s.d.b);
+          const check=(x,y,z,key,bound=.85)=>{
+             pos.set(x,y,z).project(camera);
+             assert.ok(Math.abs(pos.x)<bound&&Math.abs(pos.y)<.75&&Math.abs(pos.z)<1,
+                [key,calm,i,lv,tactic,aspect,s.phase,pos.x,pos.y]);
+          };
+          const view=()=>{
+             g.pointCourtCamera(s.d,1/60);
+             const {p,b}=s.d;
+             check(p.x,1,p.z,'player');
+             check(b.x,[2.072,1.676,2.424][i],b.z,'guardian');
+          };
+          view();
+          for(const [x,z] of plan.fold.path)check(x,.16,z,'arrow',.925);
+          g.foldAttempt(s,'roll');
+          for(let k=0;k<650&&s.phase!=='done';k++){
+             if(s.phase==='reply')g.foldAttempt(s,s.reply);
+             g.foldPracticeStep(s);
+             if(k%2===1)view();
+             const t=s.d.real-s.last.real;
+             if(t>=0&&t<.22)check(s.last.p.x,.78,s.last.p.z,'original',.969);
+          }
+          assert.equal(s.phase,'done');
+       }
+    }
+ }
 });

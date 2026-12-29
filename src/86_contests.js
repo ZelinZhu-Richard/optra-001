@@ -8,7 +8,7 @@ const duelWalk={KeyA:'l',KeyD:'r',KeyW:'f',KeyS:'b',ArrowLeft:'l',ArrowRight:'r'
 const strikeButtons=[...$('fencePads').querySelectorAll('button')];
 function clearFence(){
  if(!duel)return;
- loosenGrip(duel.d);
+ if(!duel.study)loosenGrip(duel.d);
  duel.held.clear();strikeButtons.forEach(el=>el.classList.remove('dn'));
 }
 function contestState(index,level){
@@ -22,7 +22,7 @@ function contestState(index,level){
 }
 function setCourtScreen(type){
  clearFence();
- switchTo(type);
+ switchTo(type);foldSheetOpen();
  if(['duelReady','duelPause','duelResult'].includes(type))duelPaper(type);
  if(type==='duel'||type==='duelReel')canvas.focus({preventScroll:true});
 }
@@ -40,7 +40,7 @@ function leaveDuel(list=false){
  if(!duel)return;
  clearFence();clearHands();
  court.root.visible=false;camera.clearViewOffset();
- duel=null;
+ duel=null;foldSheetOpen();
  switchTo('play');
  // Do not change time of day, the courier's state, or the user's camera.
  camera.fov=CAM.fov;camera.updateProjectionMatrix();moveCamera(0);draw(0);
@@ -66,7 +66,7 @@ function reelShot(key){
  duel.sceneT=arrival?0:d.time;
  if(review){
    const fold=findFold(tape),frame=fold?inkFrameAt(tape,fold.when):tape.at(-1);
-   duel.review={fold,yaw:toward(frame.p,frame.b),start:Math.max(tape[0].real,d.real-3)};
+   duel.review={fold,plan:foldPlan(tape,fold),yaw:toward(frame.p,frame.b),start:Math.max(tape[0].real,d.real-3)};
  }
  inkLayer.at=-1;fightingTuck.arc.clear();
  setCourtScreen('duelReel');
@@ -133,6 +133,7 @@ function fightFrame(dt){
     return;
  }
  if(mode!=='duel')return;
+ if(duel.study){foldStudyFrame(dt);return;}
  const {d,tape}=duel;
  duel.accum+=dt;
  d.input.x=clamp((+down.has('r'))-(+down.has('l'))+stick.mx+controller.frame.x,-1,1);
@@ -148,6 +149,7 @@ function fightFrame(dt){
 }
 function requestStrike(code,action){
  if(!duel||mode!=='duel'||!action)return;
+ if(duel.study){foldStudyAction(action);return;}
  if(action==='cut'||action==='heavy'){
    duel.held.set(code,action);duel.d.input.held=action;
  }
@@ -201,6 +203,9 @@ $('duelSheet').addEventListener('click',e=>{
    setText('fenceCalm',CALM?'Calm camera':'Full motion');return;
  }
  switch(b.dataset.duel){
+   case 'guided':startFoldStudy(false);break;
+   case 'timed':startFoldStudy(true);break;
+   case 'finishStudy':finishFoldStudy();break;
    case 'retry':startContest(true);break;
    case 'start':startContest();break;
    case 'blackfin':wakeInvite();break;

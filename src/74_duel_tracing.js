@@ -2,9 +2,8 @@
    the lens. Print the posed joints into a small window around Tuck, then
    stamp only the fragments hidden behind a nearer sheet of paper. */
 let courtTrace=null;
-function makeCourtTrace(actor,host){
- const parts=[],xyz=[],joint=[],tint=[],window=new THREE.Vector4(),depth={value:1};
- const stamp=new THREE.Scene(),geo=new THREE.BufferGeometry();
+function courtPrintRig(actor){
+ const parts=[],xyz=[],joint=[],tint=[],geo=new THREE.BufferGeometry();
  actor.body.traverse(o=>{
     if(!o.isMesh||o.material!==actor.cloth)return;
     const {position:p,color:c}=o.geometry.attributes;
@@ -17,6 +16,11 @@ function makeCourtTrace(actor,host){
  geo.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
  geo.setAttribute('part',new THREE.Float32BufferAttribute(joint,1));
  geo.setAttribute('ink',new THREE.Float32BufferAttribute(tint,1));
+ return {parts,geo};
+}
+function makeCourtTrace(actor,host){
+ const {parts,geo}=courtPrintRig(actor);
+ const window=new THREE.Vector4(),depth={value:1},stamp=new THREE.Scene();
  const target=new THREE.WebGLRenderTarget(192,192,{stencilBuffer:false,generateMipmaps:false});
  const paper=new THREE.ShaderMaterial({
     side:THREE.DoubleSide,uniforms:{uParts:{value:parts.map(p=>p.matrixWorld)},uFrame:{value:window},uPlane:depth},

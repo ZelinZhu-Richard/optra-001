@@ -24,14 +24,38 @@ function foldPlan(tape,fold){
  }
  return null;
 }
+function foldRollStep(d){
+ duelStep(d);
+ if(d.p.action==='roll'||!d.input.press)d.input.x=d.input.y=0;
+}
+// A waiting player sees silver only at tested input frames. Search outward
+// from the centre of the proposed dodge in case two hazards overlap.
+function foldInterval(tape,fold){
+ const end=tape.at(-1).real+.42;
+ const index=tape.findIndex(f=>f.real===fold.when);
+ const edge=step=>{
+    let at=fold.when;
+    for(let i=index+step;tape[i]&&Math.abs(tape[i].real-fold.when)<=.226;i+=step){
+       const d=duelPicture(tape[i]),{damage}=d.record;
+       const from=d.next;
+       const s={d,fold,phase:'lead'};
+       foldAttempt(s,'roll',fold.move.x,fold.move.y);
+       while(!d.outcome&&d.real<end&&d.record.damage===damage)foldRollStep(d);
+       if(d.record.damage!==damage||!d.events.some(e=>e.id>from&&e.type==='roll'))break;
+       at=tape[i].real;
+    }
+    return at;
+ };
+ return [edge(-1),edge(1)];
+}
 function foldPractice(tape,fold,timed=false){
  const last=tape.at(-1);
  if(!fold||last?.outcome!=='lost')return null;
  const anchor=inkFrameAt(tape,fold.when);
  if(anchor.real!==fold.when||anchor.outcome)return null;
  const start=timed?inkFrameAt(tape,fold.when-1.45):anchor;
- const d=duelPicture(start);
- return {tape,fold,timed,last,d,phase:timed?'lead':'held',start:start.real,at:start.real,age:0,
+ const d=duelPicture(start),gate=timed?foldInterval(tape,fold):[fold.when,fold.when];
+ return {tape,fold,timed,last,d,gate,phase:timed?'lead':'held',start:start.real,at:start.real,age:0,
     played:d.next,action:'',delay:0,from:0,damage:0,perfect:false,reply:'',steps:0,reason:'',hit:0};
 }
 function foldAttempt(s,key,x=0,y=0){
@@ -47,7 +71,7 @@ function foldAttempt(s,key,x=0,y=0){
  // direction key always takes precedence. At speed use duel inputs,
  // including the usual backwards roll if the stick is centred.
  if(s.phase==='held'&&Math.hypot(x,y)<.2)({x,y}=s.fold.move);
- s.delay=d.real-s.fold.when;
+ s.delay=d.real-s.fold.when;s.enter=d.real;
  s.damage=d.record.damage;s.folds=d.record.perfect;
  s.from=d.next;s.action=d.p.action;s.age=0;s.phase='roll';
  loosenGrip(d);d.input.x=x;d.input.y=y;
@@ -93,7 +117,7 @@ function foldPracticeStep(s){
  }
  const d=s.d;
  if(s.phase==='approach')d.input.y=1;
- duelStep(d);
+ if(s.phase==='roll')foldRollStep(d);else duelStep(d);
  if(s.phase==='approach'){
     if(--s.steps===0){s.phase='reply';s.age=0;loosenGrip(d);}
     return;
@@ -104,9 +128,9 @@ function foldPracticeStep(s){
     else if(d.outcome||s.age>1.37)foldPracticeEnd(s,'clear');
     return;
  }
- if(d.p.action==='roll'||!d.input.press)d.input.x=d.input.y=0;
  if(d.record.damage!==s.damage||d.outcome==='lost'){
-    const miss=s.action&&s.action!=='roll'?'busy':s.delay<-.09?'early':s.delay>.09?'late':'aim';
+    const pressed=s.fold.when+s.delay;
+    const miss=s.action&&s.action!=='roll'&&pressed<s.gate[0]?'busy':pressed<s.gate[0]?'early':pressed>s.gate[1]?'late':'aim';
     foldPracticeEnd(s,miss);return;
  }
  if(d.outcome||d.real>=s.last.real+.42)foldPracticeReply(s);

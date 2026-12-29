@@ -10,6 +10,8 @@ The opening hands the adventure a route, a catch result and two star counts. [Qu
 
 [Contact forecasts](src/45_foresight.js) use the shapes of the real attacks. When a roll earns a counter, the game plays a short branch of the fight on a copy to check reach and remaining bonus time before naming a move. A weak reference to the successful hit supplies the visual accent. No flags need to be added to the original event stream.
 
+[The rehearsal](src/45_rehearsal.js) branches from the last three seconds in memory. For a held attack it can test releasing the button just before the next swing. The current strike must play out. The lesson only opens if the same fatal move still lands close to the recorded time and a roll can avoid it. For the timed pass, the game tries adjacent frames with the same direction and lights the ring for the continuous safe interval. [A translucent copy](src/74_duel_echo.js) of the lost pose is drawn against the new roll. A practice branch never reaches the real win or save handler.
+
 [The camera](src/74_duel_camera.js) leads a committed pass and solves for room around both fighters in the tilted view. At close range a [second impression](src/74_duel_tracing.js) draws all twelve posed garments into one small texture. A depth comparison prints the hidden parts of the silhouette through a passing wing. The copy uses the original perspective projection, including film offsets, and leaves the depth buffer intact.
 
 ### A Light to Take Home
