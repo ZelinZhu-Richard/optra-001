@@ -125,3 +125,25 @@ function wakeRebound(v,q,k){
  if(age>=41)edgeBlow(v,v.target.x,v.target.y,v.target.z,(age-41)*STEP,
     2.19-.513*k.slim,ink,-q.side*.652,true);
 }
+
+/* The late strokes are the two clear notes in wakeScore. Radiate
+   from the actual bead under the rim, in the space of the rider. */
+function wakeResonance(v,k){
+ const age=k.end-(k.end>=592?592:370);
+ if(age<0||age>111)return;
+ const {x,y,z}=v.clapper,f=age/111,h=ss(1,.14,f);
+ v.shine.dot(x,y,z,3.588,0xfff29a,.517*h);
+ if(k.calm)return;
+ const at=edgePlane(v.lines,x,y,z,1);
+ for(const side of [-1,1])for(let j=0;j<2;j++){
+    const u=f-j*.22;if(u<0)continue;
+    const r=.416+4.61*(1-(1-u)**2);
+    let p;
+    for(let i=0;i<=12;i++){
+       const a=(i-6)*.063,c=Math.sin(i*Math.PI/12);
+       const t=at(r*side*Math.cos(a),r*.833*Math.sin(a));
+       if(i)v.lines.line(...p,...t,.041*c,.041*c,j?0xfff6ad:0xc3ffea,h*.86);
+       p=t;
+    }
+ }
+}

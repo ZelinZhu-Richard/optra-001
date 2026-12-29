@@ -133,3 +133,17 @@ test('the two sheets of ink, safe openings and timing cues agree with the live h
     }
  }
 });
+
+test('the night bell stays on the jaw and in the frame through the entire reveal',()=>{
+ const point=new lib.THREE.Vector3();
+ for(const side of [-1,1])for(const aspect of [.373,.75,1,1.778,2.5]){
+    const q=Object.assign(lib.wakeNew(1,side),{state:'dawn',phase:2,knots:3});
+    for(let t=291;t<527;t+=3){
+       q.t=t;q.at=4761+t;frame(q,aspect,false);
+       const pin=v.fin.j.throat;
+       assert.equal(pin.parent,v.fin.j.chin);
+       point.copy(v.clapper);v.sea.localToWorld(point);point.project(camera);
+       assert.ok(Math.abs(point.x)<.79&&Math.abs(point.y)<.83&&point.z<1,'bell '+[side,aspect,t,point.x,point.y]);
+    }
+ }
+});

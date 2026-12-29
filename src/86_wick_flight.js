@@ -44,7 +44,7 @@ function wickReset(){
  const q=wickNew(f.q.names,journal.wick.fall,f.q.assist);q.calm=CALM;
  Object.assign(f,{q,stamp:-1,arrive:0,gift:-1,part:'sky',clock:0,hit:null,lastNote:null});
  if(!f.view)f.view=wickFlightView(q);
- f.opened=false;f.view.wake=null;
+ f.opened=false;f.rang=false;f.view.wake=null;
  show('wickDoorText',false);show('wickReceipt',false);
  if(f.paused)wickPause(false);
  wickShowFlight(f);

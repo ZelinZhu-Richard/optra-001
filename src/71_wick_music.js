@@ -55,6 +55,9 @@ function wickAirScore(f){
  hillVoices(()=>{
     const n=a%8,bar=Math.floor(a/8);
     const leg=Math.min(2,q.phase);
+    if(q.names[leg]==='surf'&&f.view?.companies?.[leg]?.fin&&t-leg*20.5>=18&&!f.rang){
+       f.rang=true;wakeToll(3,.618);
+    }
     const refrain=leg*6;
     const bass=[0,0,-2,0,2,-1,-2,1,-2,-1,0,-2][bar%12];
     const weight=(1-.47*focus)*stop;

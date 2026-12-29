@@ -20,12 +20,17 @@ function wakeMask(v,q,k,m){
  r.mesh.position.set(m.x,m.y,m.z);r.mesh.rotation.set(m.pitch,m.yaw,m.roll,'YXZ');
  r.mesh.scale.setScalar(m.size);
  finBend(r,k.time,m.gape,m.flare,m.sweep,m.sink,m.kick);
- if(free){r.j.chin.rotation.x=-.019+.034*Math.cos(k.time*4);r.j.crown.rotation.x=-.012;r.show.z=.207;}
+ if(free){
+    const jaw=-.019+.034*Math.cos(k.time*4);
+    r.j.throat.rotation.x+=r.j.chin.rotation.x-jaw;
+    r.j.chin.rotation.x=jaw;r.j.crown.rotation.x=-.012;r.show.z=.207;
+ }
  r.mesh.updateMatrixWorld(true);
  const joint=(key,x,y,z)=>v.sea.worldToLocal(r.j[key].localToWorld(crewV(x,y,z)));
  v.seals=[joint('crown',1.297,.461,1.351),joint('crown',-1.297,.461,1.351),joint('crown',0,.814,1.976)];
  v.target=v.seals[q.phase];
- v.mouth=joint('throat',0,.019,1.74);
+ v.mouth=free?joint('throat',0,-.69,0):joint('throat',0,.019,1.74);
+ if(free)v.clapper=joint('throat',0,-1.14,0);
 }
 function wakeLens(v,q,k,p,m){
  const {time:t,slim,calm,intro,cut,side,drift,focus,end}=k;
@@ -81,7 +86,13 @@ function wakeLens(v,q,k,p,m){
  if(end>0){
     const watch=ss(69,274,end);
     const reverse=end>=291&&!calm;
-    if(reverse){
+    if(reverse&&end<527){
+       const a=ss(291,537,end),b=v.mouth;
+       eye.copy(b).add(crewV(-side*(4.894-4.76*a),-1.176-1.53*a,-7.861-3.723*h-4.211*a));
+       look.copy(b).add(crewV(-side*(.86-.702*h),.314+2.17*a,0));
+       fov=43.836+11.181*h;
+       roll=-side*.047*(1-a);
+    }else if(reverse){
        const push=ss(364,553,end)*ss(983,737,end),pan=ss(324,1093,end);
        eye.set(side*(-4.216+8.416*pan)*(1-.63*h),5.917+1.913*pan,-15.16+2.637*push-8.11*h);
        look.set(side*(2.476-h*.522),7.323+2.347*push+4.6*ss(490,331,end),2.972);
@@ -158,6 +169,7 @@ function wakePicture(v,q,poster=false){
  const surge=k.calm?.091:Math.min(1,k.danger*.41+k.intro+k.snap+ss(140,213,k.end)*ss(381,236,k.end));
  finBreakers(v,v.fin,k.time,{surge});
  wakeBonds(v,q,k);
+ if(k.end>0)wakeResonance(v,k);
  for(const mesh of v.folds)mesh.visible=false;
  const h=wakeHit(q);
  if(h&&h.a.kind!=='quill')wakeBarrier(v,q,k,h);

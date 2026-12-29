@@ -51,6 +51,11 @@ function finJaw(s,sign,free=false){
     }
  }
  if(down){
+    if(free){
+       s.gilt(.906).line([[0,-.232,1.927],[0,-.455,1.869],[0,-.552,1.761],[0,-.355,1.611]],
+          [.091,.071,.063,.057],0xdc5125,6);
+       s.gilt(0).jewel(0,-.265,1.914,.107,.114,.077,0x602739,8,4);
+    }
     for(const d of [-1,1]){
        crewLeafFold(s,[0,-.33,1.877],[d*.604,-.266,1.671],[d*.383,-1.023,.146],
           [0,-.79,.473],finLake,finBlack,[0,-.087,.198]);
@@ -172,7 +177,8 @@ function finRig(free=false){
     g.joint(null,'root');
     g.joint('root','crown',0,0,0,s=>finJaw(s,1,free));
     g.joint('root','chin',0,0,0,s=>finJaw(s,-1,free));
-    g.joint('root','throat',0,0,0,s=>{
+    g.joint(free?'chin':'root','throat',0,0,0,s=>{
+       if(free)return finBell(s);
        s.jewel(0,0,0,1.209,1.006,.718,finBlack,12,6);
        for(let i=0;i<4;i++){
           const x=.188*(4-i)+.143;
@@ -192,6 +198,7 @@ function finRig(free=false){
     finSpine(g);
     if(free)finRinse(g.s);
  },free?0x1590a8:0xe33314);
+ r.free=free;
  r.mesh.castShadow=r.mesh.receiveShadow=false;
  return r;
 }
@@ -203,8 +210,15 @@ function finBend(r,t,gape,flare,sweep,sink,kick=0){
  const wave=Math.cos(2.704*t);
  j.crown.rotation.x=-.071-.326*gape-.153*kick;
  j.chin.rotation.x=.104+.911*gape-.216*kick;
- j.throat.rotation.z=1.242*t;
- j.throat.scale.setScalar(.92+.117*gape);
+ if(r.free){
+    const bell=j.throat;
+    bell.position.set(0,-.408,1.813);
+    bell.rotation.set(-.236-j.chin.rotation.x-.716*r.mesh.rotation.x+.093*Math.cos(t*2.75),.118*Math.sin(t),.316*Math.sin(4.967*t)-.762*r.mesh.rotation.z);
+    bell.scale.setScalar(.968);
+ }else{
+    j.throat.rotation.z=1.242*t;
+    j.throat.scale.setScalar(.92+.117*gape);
+ }
  for(const d of [-1,1]){
     j['ear'+d].rotation.set(-.223+.171*wave,
        d*(.689-.964*flare-.24*gape-.114*wave),d*(.317-.231*flare+.113*wave),'YXZ');
@@ -241,4 +255,34 @@ function finRinse(s){
     [finRed,0xff9637],[finWine,0x125e69],[finBone,0xfff4d5],[finAmber,0xffd65e],
     [0x360d23,0x653055],[0x54112a,0x992741]]);
  for(let i=0;i<s.c.length;i++)s.c[i]=dye.get(s.c[i])??s.c[i];
+}
+
+/* Freed from the knot, the black spindle at the throat unfolds into
+   the bell from the clerk's boat. One bone carries both sides. */
+function finBell(s){
+ const ink=0x561e2c,dark=0x9e4121,light=0xffdc75;
+ s.gilt(1.281).hoop([0,-.123,0],[0,0,1],.133,.042,light,12,5);
+ s.gilt(.31).jewel(0,-.268,0,.182,.096,.144,ink,10,4);
+ const row=[[.097,-.243],[.294,-.382],[.361,-.786],[.48,-.926],[.49,-1.006],[.434,-1.044],[.266,-.663]];
+ const point=(j,k)=>{
+    const a=TAU*(k+.5)/12;
+    return [row[j][0]*Math.sin(a),row[j][1],row[j][0]*Math.cos(a)];
+ };
+ for(let i=0;i<12;i++){
+    for(let j=0;j<6;j++){
+       const c=[light,i%3?0xffae31:0xff8227,dark,light,0xe38c47,ink][j];
+       const a=point(j,i),b=point(j+1,i),t=point(j,i+1),u=point(j+1,i+1);
+       s.gilt(j===1?.678:j===3?1.727:.231).tri(a,b,t,c).tri(t,b,u,j===1&&i%2?0xffca5d:c);
+    }
+ }
+ s.gilt(.096).rod([0,-.623,0],[0,-1.097,0],.053,.07,ink,6);
+ s.gilt(1.236).jewel(0,-1.121,0,.145,.171,.144,0x5cfff8,9,5);
+ for(const d of [-1,1]){
+    const p=(x,y,h=0)=>[d*x,-.586+y,d*(.342+h-.121*y)];
+    for(const [w,c,h] of [[.177,ink,.008],[.119,0xfff8dc,.039]]){
+       s.gilt(h>.01?1.432:0);
+       for(const k of [-1,1])s.tri(p(0,w,h),p(k*w*.692,0,h),p(0,-w,h),c);
+    }
+ }
+ s.gilt(0);
 }

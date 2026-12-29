@@ -89,7 +89,8 @@ function wakeScore(f){
        return;
     }
     if(end){
-       if(step===4||step===16)wakeToll(3,step===4?.993:.713);
+       if(step===4)wakeToll(0,.68);
+       if(step===10||step===16)wakeToll(3,step===10?.993:.713);
        const voice=[3,0,1,2,4,5][step%6],bar=Math.floor(step/6);
        const root=[-2,1,-1,0,0][bar];
        if(root===undefined)return;
