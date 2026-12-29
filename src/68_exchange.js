@@ -41,6 +41,7 @@ function playExchange(){
  letter.grp.visible=false;
  const h=lerp(y+1.05,m.y+host.person.position.y+host.person.scale.y*.995,u);
  p.position.set(x+lerp(.43,1.46,u),h+lift*.54,z-lerp(.18,1.03,u));
- p.rotation.set(-.24+lift*.31,.34+lift*.46,-.17+.27*u+lift*.52);
+ p.rotation.set(-.24+lift*.31,.34+lift*.46,-.17+.27*u+lift*.52,'XYZ');
+ postPaper(host,p,t,x,y,z);
  tagLight.position.copy(p.position);tagLight.position.z+=.4;tagLight.intensity=.75+lift*.6;
 }

@@ -81,23 +81,24 @@ function wickOutercoat(s){
  s.lathe([[.383,.229,.169],[.414,.252,.178],[.458,.173,.126],[.488,.117,.111],
     [.526,.095,.079],[.586,.069,.067]],16,(_,k)=>[crewGold,p.trim,p.lace,p.dark,p.skin][k-1]);
 }
-function wickClerkRig(){
- const p=wickUniform;
- const r=crewTailor('night-clerk',g=>{
+function wickClerkRig(dress=null){
+ const p=dress?.p||wickUniform,i=dress?.face??1;
+ const r=crewTailor(dress?.id||'night-clerk',g=>{
     g.joint(null,'root');g.joint('root','hip');
-    g.joint('root','chest',0,0,0,wickOutercoat);
+    g.joint('root','chest',0,0,0,dress?.coat||wickOutercoat);
     g.joint('chest','neck',0,.65,-.012);
-    g.joint('neck','head',0,0,0,s=>{crewSculptFace(s,1,p);wickCurls(s);});
-    g.joint('head','cap',0,0,0,wickNightcap);
-    g.joint('cap','bob',.305,.311,-.012,s=>{
+    g.joint('neck','head',0,0,0,s=>{crewSculptFace(s,i,p);(dress?.hair||wickCurls)(s);});
+    g.joint('head','cap',0,0,0,dress?.cap||wickNightcap);
+    if(dress?.bob)g.joint('cap','bob',0,0,0,dress.bob);
+    else g.joint('cap','bob',.305,.311,-.012,s=>{
        s.line([[0,0,0],[.009,-.054,0],[.016,-.094,0]],.006,crewGold);
        s.jewel(.016,-.094,0,.04,.043,.04,crewGold,9,5);
        s.jewel(.02,-.135,0,.02,.037,.019,p.trim);
     });
-    g.joint('head','mouth',0,-.116,-.1445,s=>crewMouth(s,1,p));
+    g.joint('head','mouth',0,-.116,-.1445,s=>crewMouth(s,i,p));
     for(const d of [-1,1]){
-       g.joint('head','eye'+d,d*.066,-.018,-.1484,s=>crewEyes(s,1,d,p));
-       g.joint('head','brow'+d,d*.066,.039,-.149,s=>crewBrow(s,1,d,p));
+       g.joint('head','eye'+d,d*.066,i===0?-.021:-.018,-.1484,s=>crewEyes(s,i,d,p));
+       g.joint('head','brow'+d,d*.066,.039,-.149,s=>crewBrow(s,i,d,p));
        g.joint('root','upper'+d,0,0,0,s=>{
           s.lathe([[-.316,.073],[-.237,.091],[-.12,.086],[-.071,.107],[-.031,.112],
              [.005,.094],[.057,.064],[.068,.023]],12,(_,k)=>k===3?crewOld:k===4?p.dark:p.base);
@@ -106,7 +107,7 @@ function wickClerkRig(){
           s.lathe([[-.305,.057],[-.281,.082],[-.24,.094],[-.221,.094],
              [-.053,.076],[.05,.068]],12,(_,k)=>[crewGold,p.dark,crewOld,p.base,p.deep][k-1]);
        });
-       g.joint('root','hand'+d,0,0,0,s=>crewPalm(s,0,d));
+       g.joint('root','hand'+d,0,0,0,s=>dress?dress.palm(s,d):crewPalm(s,0,d));
        g.joint('root','thigh'+d,0,0,0,s=>s.lathe([[-.369,.076],[0,.102]],10,p.dark));
        g.joint('root','knee'+d,0,0,0,s=>s.lathe([[-.379,.066],[-.202,.081],[-.166,.094],
           [-.149,.094],[.019,.081]],11,(_,k)=>k===3?crewOld:k<3?0x4d2832:p.dark));
@@ -117,7 +118,7 @@ function wickClerkRig(){
        });
     }
  },0xffbf75);
- r.i=r.role=1;
- r.j.head.scale.setScalar(1.137);
+ r.i=r.role=i;
+ r.j.head.scale.setScalar(dress?.head||1.137);
  return r;
 }

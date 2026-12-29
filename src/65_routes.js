@@ -129,7 +129,7 @@ function drawMail(t){
   const {m,post,lamp,glow}=host;
   post.visible=trip.trial<0;
   const v=m.openness;
-  greet(host,t);
+  greet(host,t);postGreet(host,t);
   lamp.position.y=3.4+Math.sin(t*1.88+m.x)*.12+v*.5;
   lamp.rotation.y=t*.26;
   lamp.material.emissive.setHex(0xffa322).multiplyScalar(v*.85+.13);
