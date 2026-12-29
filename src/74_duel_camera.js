@@ -11,19 +11,44 @@ function courtFraming(dx,dy){
  const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;
  camera.setViewOffset(w,h,w*dx,h*dy,w,h);
 }
+// The crossing is already committed once a dodge or rush has begun.
+// Lead just those motions. Do not predict a change of direction from
+// the player's stick, or a wind-up that might yet turn into a stagger.
+function courtBearing(d,shot,dist){
+ const {p,b}=d;
+ const crossing=b.state==='strike'&&INK_MOVES[b.move]?.shape==='rush';
+ const rolling=p.action==='roll'&&p.age<.48;
+ const now=dist>.92?toward(p,b):shot.yaw;
+ if(!rolling&&!crossing)return now;
+ const lead=CALM?.178:.159;
+ const run=rolling?4.85*(ss(0,.48,p.age+lead)-p.step):0;
+ const advance=crossing?(ss(0,.93,(b.age+lead)/b.duration)-ss(0,.93,b.age/b.duration))*b.reach:0;
+ const x=p.x-b.x+run*p.rollX+Math.sin(b.angle)*advance;
+ const z=p.z-b.z+run*p.rollZ+Math.cos(b.angle)*advance;
+ const d2=Math.hypot(x,z);
+ if(d2<.63)return now;
+ const delta=angDiff(Math.atan2(x,z),now);
+ const move=ss(.63,2.43,d2)*ss(0,.096,Math.max(rolling?p.age:0,crossing?b.age:0));
+ return now+delta*move;
+}
 function shotOverShoulder(d,dt,cut=false){
  const {b,p}=d,shot=duel.shot;
  const dist=betweenDuelists(d);
- const target=dist>.92?toward(p,b):shot.yaw;
- const mismatch=angDiff(target,shot.yaw);
- if(cut)shot.yaw=target;
+ const target=courtBearing(d,shot,dist);
+ let mismatch=angDiff(target,shot.yaw);
+ if(cut){shot.yaw=target;shot.spin=shot.room=shot.turn=0;}
  else{
-   const max=(CALM?2.96:4.67)*dt;
-   shot.yaw+=clamp(mismatch*(1-Math.exp(-dt*9.7)),-max,max);
+   const max=CALM?2.99:4.294;
+   // Commit the first turn across the pole when the silhouettes meet.
+   if(Math.abs(mismatch)>2.691&&shot.spin*mismatch<-.74)mismatch-=Math.sign(mismatch)*TAU;
+   const speed=clamp(8.63*mismatch,-max,max);
+   shot.spin=damp(shot.spin||0,speed,26,dt);
+   shot.yaw+=shot.spin*dt;
  }
  const z=Math.cos(shot.yaw),x=Math.sin(shot.yaw);
  const narrow=ss(.93,.43,camera.aspect);
- const turned=ss(.44,2.31,Math.abs(mismatch)),far=ss(4,23,dist);
+ const turn=ss(.34,2.186,Math.abs(mismatch)),far=ss(4,23,dist);
+ const turned=shot.turn=damp(shot.turn||0,turn,turn>shot.turn?(CALM?6:12):(CALM?3.94:5.71),dt);
  const lift=CALM?1.65:0;
  const radius=7.81+far*1.24+narrow*1.66+lift*.41;
  const side=1.11-.68*narrow;
@@ -38,9 +63,44 @@ function shotOverShoulder(d,dt,cut=false){
  const ry=1.25+cutIn*.19+far*.39+turned*.31;
  const k=cut?1:1-Math.exp(-dt*(turned>.22?18:12.4)),aim=cut?1:1-Math.exp(-dt*19.4);
  shot.eye.lerp(courtEye.set(tx,ty,tz),k);shot.look.lerp(courtLook.set(rx,ry,rz),aim);
- shot.fov=lerp(shot.fov,54.5+narrow*13+far*2+turned*9.8-cutIn*4.7,k);
+ shot.fov=lerp(shot.fov,54.5+narrow*13+far*2+turned*(CALM?3.84:8.12)-cutIn*4.7,k);
  courtEye.copy(shot.eye);courtLook.copy(shot.look);
  return shot.fov;
+}
+// The shoulder rig keeps turning during a pass. Slide a second, local
+// frame along its own rails so neither combatant can run off the film.
+// This is a camera correction only. The stick still uses the duel yaw.
+const courtForward=new THREE.Vector3(),courtRight=new THREE.Vector3(),courtUp=new THREE.Vector3();
+const courtFoot=new THREE.Vector3(),courtFace=new THREE.Vector3();
+function courtRoom(d,dt,fov){
+ const shot=duel.shot,p=d.p,b=d.b;
+ const front=courtForward.copy(courtLook).sub(courtEye).normalize();
+ const right=courtRight.set(-front.z,0,front.x).normalize();
+ const up=courtUp.crossVectors(right,front);
+ const a=courtFoot.set(p.x,1.016,p.z).sub(courtEye);
+ const h=d.index===0?2.072:d.index===1?1.676:2.424;
+ const g=courtFace.set(b.x,h,b.z).sub(courtEye);
+ const ax=a.dot(right),ay=a.dot(up),az=a.dot(front),bx=g.dot(right),by=g.dot(up),bz=g.dot(front);
+ // At depth z each side admits a horizontal interval [x - width*z,
+ // x + width*z]. Back up just enough that the two intervals overlap.
+ const k=Math.tan(fov*Math.PI/360),x=.794*k*camera.aspect,y=.671*k;
+ const apart=(u,v,r,s)=>.5*((Math.abs(u-v)+r)/s-az-bz);
+ const need=Math.max(apart(ax,bx,1.683,x),apart(ay,by,2.135,y),
+    6.16-az,Math.max(7.41,1.12/x)-bz);
+ const room=Math.max(0,need)+Math.max(0,2.72-Math.abs(need))**2/10.88;
+ const pull=shot.room=Math.max(room,damp(shot.room||0,room,CALM?3.92:5.16,dt));
+ const side=(u,v,lens,edge,lip,aim=0)=>{
+    const near=lens*(az+pull)-edge,far=lens*(bz+pull)-lip;
+    return clamp(aim,Math.max(u-near,v-far),Math.min(u+near,v+far));
+ };
+ // Pan toward the angular midpoint before either reaches the crop,
+ // with a dead zone to preserve the composition on a straight approach.
+ const lean=Math.abs(ax/(az+pull)-bx/(bz+pull))/x;
+ const mid=(ax*(bz+pull)+bx*(az+pull))/(az+bz+2*pull);
+ const truck=side(ax,bx,x,.563,1.12,mid*ss(.147,1.14,lean));
+ const rise=side(ay,by,y,.937,1.198);
+ courtEye.addScaledVector(front,-pull).addScaledVector(right,truck).addScaledVector(up,rise);
+ courtLook.addScaledVector(front,-pull).addScaledVector(right,truck).addScaledVector(up,rise);
 }
 function faceGuardian(d,t,spread=1){
  const a=camera.aspect,narrow=a<=.9&&innerHeight>=520;
@@ -112,6 +172,7 @@ function pointCourtCamera(d,dt,slide=0){
     }
     fov+=slip*4.827;
  }
+ if(mode==='duel')courtRoom(d,dt,fov);
  camera.position.copy(courtEye).add(court.root.position);
  camera.lookAt(courtLook.add(court.root.position));
  camera.fov=fov;camera.updateProjectionMatrix();camera.updateMatrixWorld();
