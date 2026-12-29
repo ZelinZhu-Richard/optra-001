@@ -117,3 +117,51 @@ test('a changed, unfinished, overlong or noncanonical race cannot set a score',(
  assert.equal(morrowRead(seal(original.slice(),d=>d.setUint8(5,254))),null);
  assert.equal(morrowRead(seal(original.slice(),d=>d.setUint8(2,0))),null);
 });
+
+test('the post runners and the local rack keep skips, training runs and borrowed scores separate',()=>{
+ const R=g.morrowRack();
+ const practice=morrowGuide(-1,false),perfect=morrowGuide(1,true);
+ assert.equal(g.morrowPilots(R,1).length,2);
+ const fresh=run=>({tape:run.tape,q:run.last});
+ for(const attempt of [{...fresh(practice),drill:{}},{...fresh(perfect),q:morrowSeek(perfect,777).q},
+     {...fresh(perfect),q:{...perfect.last,tick:perfect.last.tick+2}}]){
+    g.morrowRemember(R,attempt);assert.deepEqual(R,g.morrowRack());
+ }
+ const first=fresh(practice);
+ assert.equal(g.morrowRemember(R,first),null);
+ assert.equal(first.tape,null);
+ assert.equal(R.first.tape,practice.tape);assert.equal(R.first.last,undefined);
+ const deck=g.morrowPilots(R,1);
+ assert.deepEqual(deck.map(a=>a.kind),['lark','starling','solo']);
+ assert.deepEqual(deck[2].run.last,practice.last);
+ assert.ok(R.first.last);
+ assert.equal(R.last,null);assert.equal(R.best,null);
+ R.mail=perfect;
+ const race=run=>g.morrowRemember(R,{...fresh(run),race:{run:perfect}});
+ const a=race(practice);
+ assert.equal(R.best,a);assert.equal(R.last,a);
+ assert.equal(g.morrowPilots(R,-1).length,5);
+ const b=race(perfect);assert.equal(R.best,b);
+ const c=race(practice);assert.equal(R.last,c);assert.equal(R.best,b);
+ assert.equal(R.mail,perfect);assert.equal(g.morrowPilots(R,-1).length,6);
+ assert.equal(g.morrowDecision(a,c).title,'Dead heat');
+ assert.equal(g.morrowDecision(b,a).title,'You won');
+ assert.equal(g.morrowDecision(c,b).title,'Just behind');
+ assert.ok(g.morrowDecision(b,{...b,time:b.time-1}).why.includes('0.01 s'));
+});
+test('a split never awards points for a future star or a rescue nobody has flown yet',()=>{
+ for(const run of [morrowGuide(1,true),morrowGuide(-1,false)]){
+    const stars=g.morrowStars(run);
+    for(let i=0;i<=6;i++){
+       assert.ok(g.morrowStation(i)&&g.morrowAdvice(run,i));
+       const tick=g.morrowLine(run,i);
+       assert.equal(g.morrowLead(run,tick)-g.morrowLead(run,tick-1),stars[i]);
+    }
+    assert.equal(stars[g.morrowTip(run)],Math.min(...stars));
+    let head=null;
+    for(let t=0;t<=run.tape.ticks;t++){
+       head=morrowSeek(run,t,head);
+       assert.equal(g.morrowLead(run,t),morrowPoints(head.q));
+    }
+ }
+});

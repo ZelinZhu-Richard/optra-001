@@ -1,5 +1,6 @@
 /* The prologue can also be flown from Film studio. A rehearsal owns neither
    the adventure's save desk nor a slot in the postcard library. */
+const morrowCards=morrowRack();
 let sparkFlight=null;
 function sparkTitle(reel=false,link=false){
  if(mode!=='title')return;
@@ -10,7 +11,7 @@ function sparkTitle(reel=false,link=false){
 }
 function sparkStart(rehearsal=false,link=false){
  const q=sparkNew(),r=roundFilm;
- sparkFlight={q,rehearsal,paused:false,bound:false,guide:0,
+ sparkFlight={q,rehearsal,tape:morrowTape(),paused:false,bound:false,guide:0,
     clock:0,tap:false,hand:null,padX:0,padY:0,dragX:0,dragY:0};
  filmT=0;r.beat=-1;r.rustled=false;
  moveCamera(1);r.home.copy(camera.position);r.back.copy(camera.quaternion);
@@ -244,7 +245,9 @@ function sparkFrame(dt){
     dive:has('f','cu')-has('b','cd')+f.dragY+(padUI?f.padY:0),tap:f.tap};
  f.clock+=Math.min(.1,dt);
  while(f.clock>=STEP&&!q.ended){
+    if(f.tape)morrowWrite(f.tape,input);
     sparkStep(q,input,(e,g)=>sparkAccent(q,e,g));
+    if(f.tape&&q.t>=sparkLand)f.flight=morrowRemember(morrowCards,f);
     input.tap=f.tap=false;f.clock-=STEP;
  }
  if(q.ended){sparkEnd();return;}
