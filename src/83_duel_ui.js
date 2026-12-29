@@ -118,6 +118,12 @@ function firstFightHint(d){
  if(!p.action&&b.state==='recover')return padUI?'Hold X for a combo':touchUI?'Hold Cut for a combo':'Hold J for a combo';
  return '';
 }
+function counterCall(c){
+ if(c==='close')return 'Close in to counter';
+ if(c==='fold')return 'Perfect fold';
+ const [button,pad,move]=c==='cut'?['J','X','Cut']:c==='heavy'?['K','Y','Heavy']:['R','LB','Gust'];
+ return (padUI?pad:touchUI?move:button)+'  ·  '+(c==='cut'||touchUI?'Counter':move+' counter');
+}
 function cutHud(d,t,read){
  const {p,b,card}=d;
  const meter=(id,u)=>{$(id).style.transform='scaleX('+sat(u)+')';};
@@ -159,11 +165,12 @@ function cutHud(d,t,read){
  const lens=$('duelLens');
  lens.classList.toggle('slip',slip);
  lens.classList.toggle('gilt',slip&&exact);
+ const answer=counterCue(d,read);
  if(slip)hint=touchUI?'Dodge now':(padUI?'A':'Space')+'   ·   Dodge now';
  else if(read?.queued)hint='Dodge ready';
- else if(p.reward>0&&!open&&p.action!=='roll'&&!read&&p.action!=='finish'){
-    hint=betweenDuelists(d)>card.radius+3.437?'Close in to counter':(touchUI?'Cut':padUI?'X':'J')+'   ·   Counter for extra damage';
- }
+ else if(answer)hint=counterCall(answer);
+ if(lens.dataset.counter!==answer)lens.dataset.counter=answer;
+ if(answer)lens.style.setProperty('--returning',sat(p.reward/2.04));
  setText('fenceTip',hint);show('fenceTip',!!hint);
  if(!CALM){
     const loss=(id,meter,amount)=>{const e=$(id);
@@ -190,7 +197,7 @@ function cutHud(d,t,read){
     popup.style.transform='translate(-50%,-50%) rotate('+tilt*pop*7+'deg) scale('+
        ((strong?1.177:1)+pop*.32)+')';
     popup.style.opacity=1-ss(.31,.62,age);
-    popup.className=event.type+(strong?' force':'');
+    popup.className=event.type+(strong?' force':'')+(counterStrokes.has(event)?' answer':'');
     setText('strokeNum',(event.type==='mend'?'+':'')+event.text);
  }
 }

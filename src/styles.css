@@ -562,7 +562,7 @@ kbd{display:inline-block;font:700 13px/1.32 Body,sans-serif;min-width:24px;paddi
 #fenceKeys{bottom:max(22px,env(safe-area-inset-bottom));right:max(22px,env(safe-area-inset-right));display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px 14px;border-radius:4px;background:#13273fcc;padding:9px 13px;font-size:13px;font-weight:700}
 #fenceKeys span{white-space:nowrap;display:flex;align-items:center;gap:6px}
 #fenceKeys kbd{display:inline-flex;justify-content:center;align-items:center;min-width:24px;height:23px;border:1px solid #ffebbe80;border-radius:4px;padding-inline:5px;font:700 12px/1.1 var(--sans);color:#ffe6b2;background:#112636a6;box-shadow:none;text-shadow:none;margin:0}
-#fenceTip{left:50%;bottom:19%;width:max-content;max-width:85vw;transform:translateX(-50%);padding:7px 15px;background:#12263be8;border-radius:3px;color:#fff6d7;font-size:14px;font-weight:700;text-align:center}
+#fenceTip{left:50%;bottom:max(14.3%,117px);width:max-content;max-width:85vw;transform:translateX(-50%);padding:7px 15px;background:#12263be8;border-radius:3px;color:#fff6d7;font-size:14px;font-weight:700;text-align:center}
 #strokeNum{position:absolute;transform:translate(-50%,-50%);font:600 27px/1 Deck,Georgia,serif;color:#fff7bb;text-shadow:0 2px 3px #501703,-1px -1px 1px #612a10}
 #strokeNum.sealbreak{font-size:39px;color:#ffdb5b}
 #strokeNum.hurt{color:#ffd0ad;text-shadow:0 2px 3px #711009,-1px -1px 2px #c13f1c}
@@ -602,7 +602,7 @@ kbd{display:inline-block;font:700 13px/1.32 Body,sans-serif;min-width:24px;paddi
  #cutAway{right:10px;padding:5px 12px}
  #tuckScore{left:max(12px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:144px;padding:8px 10px}
  #tuckScore .combatName{font-size:12px}
- .touch #fenceTip{bottom:26%;font-size:13px}
+ .touch #fenceTip{bottom:max(21.4%,181px);font-size:13px}
  #fencePads{transform:scale(.91)}
  #fenceTip{font-size:13px}
 }
@@ -7079,6 +7079,15 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  1px 0 1px #4b1b0d,-1px 0 2px #492111}
 #strokeNum.force{color:#ffefad;font-weight:bold}
 #strokeNum.block{font-size:22px;color:#dfb9ae}
+#strokeNum.answer{color:#cdfffb;text-shadow:0 2px 3px #083748,-1px -1px 2px #0c4d69,1px 0 4px #05333d}
+#strokeNum.answer::before{content:"Counter";position:absolute;left:50%;bottom:100%;transform:translateX(-50%);color:#fbffeb;font:800 10px/1.4 Body,sans-serif;text-transform:uppercase;letter-spacing:.09em;padding:1px 5px;background:#063342eb;border-radius:2px}
+#duelLens[data-counter]:not([data-counter=""]) #fenceTip{background:#092b3ff7;color:#adfff6;padding-bottom:10px;overflow:hidden}
+#duelLens[data-counter]:not([data-counter=""]) #fenceTip::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:#79fff5;transform-origin:left;transform:scaleX(var(--returning))}
+#duelLens[data-counter=cut] :is(#fencePads button[data-fence=cut],#fenceKeys span:nth-child(3) kbd),
+#duelLens[data-counter=heavy] :is(#fencePads button[data-fence=heavy],#fenceKeys span:nth-child(4) kbd),
+#duelLens[data-counter=gale] :is(#fencePads button[data-fence=gale],#fenceKeys span:nth-child(5) kbd){
+ color:#123143;background:#a2ffec;box-shadow:0 0 0 2px #fffdda,0 0 17px #26dfef
+}
 #duelLens.slip #fenceTip{background:#092b3f;color:#a0f8ff;outline:2px solid #64e7ff;letter-spacing:.025em}
 #duelLens.slip #fencePads [data-fence="roll"]{background:#086377;box-shadow:0 0 0 3px #a6f8ff}
 #duelLens.slip.gilt #fenceTip,#duelLens.slip.gilt #fencePads [data-fence="roll"]{

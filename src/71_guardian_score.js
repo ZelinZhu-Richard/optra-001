@@ -54,6 +54,12 @@ function markSound(d,e){
     noise(.081,.38*e.k,'bandpass',2798,769,.4);
     tone(340/e.k,64,.155,.161*e.k,'sine');
     tine(pitch*2.01,.072*e.k,0,.226);
+    if(counterStrokes.has(e)){
+       // The answering stroke catches the same chime as the fold.
+       tine(f(10),.107,0,.482);tine(f(7)*2,.067,.053,.467);
+       noise(.143,.162,'bandpass',6743,1285,.71,.037);
+       tone(167,48,.218,.114,'sine',.045);
+    }
     if(e.type==='sealbreak'){
        paperDrum(1.2,.13);
        for(let j=0;j<4;j++)tine(f(j+4),.094,j*.074,.98);

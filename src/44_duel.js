@@ -78,11 +78,15 @@ function releaseGuardian(d){
  b.hp=0;d.outcome='won';setBeat(d,'free',4);
  d.seals.length=d.shots.length=0;duelEvent(d,'free',b,2.1);loosenGrip(d);
 }
+// The camera, sound and death reel share the impact object. Keep the
+// point where the charged blade started outside the recorded duel.
+const counterStrokes=new WeakMap();
 function wound(d,key,strength){
  const {p,b,card,rules}=d,move=SWORD_MOVES[key];
  if(d.outcome||b.state==='change')return;
  const heavy=key==='finish'||key==='heavy'||key==='gale';
- const multiplier=(p.reward>0?1.46:1)*strength*rules.force;
+ const charged=p.reward>0;
+ const multiplier=(charged?1.46:1)*strength*rules.force;
  const guarded=(b.state==='wind'||b.state==='strike')&&!p.reward;
  const factor=guarded?(key==='gale'?1:key==='heavy'?.77:d.index===1?.34:.54):1;
  const damage=Math.round(move.damage*multiplier*factor);
@@ -95,6 +99,7 @@ function wound(d,key,strength){
  const spark=duelEvent(d,key==='finish'?'sealbreak':guarded&&!heavy?'block':'hit',b,heavy?1.47:1,String(damage));
  const near=toward(p,b);
  spark.yaw=near;spark.x+=Math.sin(near)*card.radius*.83;spark.z+=Math.cos(near)*card.radius*.83;
+ if(charged)counterStrokes.set(spark,{x:p.x,z:p.z,key});
  if(!b.hp){releaseGuardian(d);return;}
  b.guardHold=3.85;
  if(key==='finish'){

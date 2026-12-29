@@ -79,3 +79,36 @@ function duelDanger(d){
  return {...a,edge,can,queued,now:can&&!queued&&a.left<=Math.min(d.rules.dodge-.016,.284),
     exact:can&&a.left<=edge};
 }
+
+// A distance test alone suggests cutting behind a retreating wing.
+// Try a single press on a disposable frame instead, with all the same
+// commitment, roll momentum, hit stops, missiles and bonus expiry.
+function counterTrial(d,key){
+ const q=duelPicture(d),first=q.p.swings;
+ loosenGrip(q);orderDuel(q,key);
+ for(let i=0;i<138&&!q.outcome&&q.p.reward>0;i++){
+    duelStep(q);
+    if(q.record.damage>d.record.damage)return false;
+    if(q.record.hits>d.record.hits){
+       const impact=q.events.findLast(e=>e.id>d.next&&counterStrokes.has(e));
+       return !!impact;
+    }
+    if(q.p.swings===first&&!q.input.press||q.p.swings>first&&q.p.spent)break;
+ }
+ return false;
+}
+function counterCue(d,read){
+ const {p,b}=d;
+ if(d.outcome||!p.reward||b.state==='stagger'||b.state==='change'||p.stun>0||read)return '';
+ if(d.input.press&&d.input.until>=d.real)return 'fold';
+ if(p.action&&p.action!=='roll'&&!p.spent)return 'fold';
+ const end=p.action?Math.max(0,SWORD_MOVES[p.action].span-p.age):0;
+ const slow=Math.max(0,d.slow);
+ const wait=Math.max(0,d.stop)+Math.min(end/.34,slow)+Math.max(0,end-.34*slow);
+ if(wait>.153)return 'fold';
+ if(p.reward<end+.112)return '';
+ if(counterTrial(d,'cut'))return 'cut';
+ if(p.ink>=100&&counterTrial(d,'gale'))return 'gale';
+ if(p.reward>end+.502&&counterTrial(d,'heavy'))return 'heavy';
+ return p.reward>.312&&betweenDuelists(d)>d.card.radius+2.32?'close':'fold';
+}

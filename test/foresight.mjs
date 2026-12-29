@@ -105,3 +105,57 @@ test('the foil strike is finite, rewindable, compact and quiet in reduced motion
     assert.equal(still.edgeFlex(t),0);
  }
 });
+
+const proof=new Function(source(['00_util','42_bestiary','44_duel','45_review','45_foresight'])+
+ '\nreturn {counterCue,counterTrial,counterStrokes,duelStep,duelPicture,orderDuel,loosenGrip}')();
+function tryCounter(d,key){
+ const q=proof.duelPicture(d);
+ proof.loosenGrip(q);proof.orderDuel(q,key);
+ for(let n=0;!q.outcome&&n<154&&q.record.hits===d.record.hits;n++)proof.duelStep(q);
+ if(q.record.hits===d.record.hits)return;
+ const impact=q.events.findLast(e=>proof.counterStrokes.has(e));
+ assert.ok(impact&&impact.id>d.next,key+' at '+d.real);
+ assert.equal(q.record.damage,d.record.damage,'safe while committing');
+ const charged=proof.counterStrokes.get(impact);
+ assert.equal(Number(impact.text),Math.round(D.SWORD_MOVES[charged.key].damage*1.46*d.rules.force));
+ assert.equal(q.p.reward,0);
+ return q;
+}
+test('show only a counter that lands before its bonus expires, for every input and reach',()=>{
+ const load=source(['83_duel_ui']);
+ const call=new Function('padUI','touchUI',load.slice(load.indexOf('function counterCall'),load.indexOf('function cutHud'))+
+    '\nreturn counterCall;');
+ for(const [button,pad,touch,gap,ink] of [['cut','X','Cut',1.62,15],['gale','LB','Gust',8,100],['heavy','Y','Heavy',3.14,58]]){
+   const d=D.newDuel();
+   Object.assign(d.p,{z:d.b.z+d.card.radius+gap,reward:1.37,ink});
+   const before=structuredClone(d),cue=proof.counterCue(d,null);
+   assert.equal(cue,button);
+   assert.ok(call(true,false)(cue).startsWith(pad+' '));
+   assert.ok(call(false,true)(cue).startsWith(touch+' '));
+   const returned=tryCounter(d,cue);
+   assert.ok(returned);
+   assert.deepEqual(d,before);
+   assert.deepEqual(proof.duelPicture(returned),returned);
+   assert.equal(proof.counterCue(d,{now:true}),'');
+   d.p.reward=.077;
+   assert.equal(proof.counterCue(d,null),'');
+   assert.equal(proof.counterTrial(d,button),false);
+ }
+});
+test('counter probes leave the complete recorded fights unchanged on all nine courts',()=>{
+ const seen=new Set();
+ for(const i of [0,1,2])for(const level of [0,1,2]){
+    const {d:plain}=run(i,level,'trained',83);
+    let last=-1;
+    const {d:watched}=run(i,level,'trained',83,0,d=>{
+       const hint=proof.counterCue(d,duelDanger(d));
+       if(!['cut','heavy','gale'].includes(hint)||last+.14>d.real)return;
+       last=d.real;
+       seen.add(i);
+       assert.ok(tryCounter(d,hint));
+    });
+    assert.ok(plain&&watched);
+    assert.deepEqual(watched,plain);
+ }
+ assert.equal(seen.size,3);
+});

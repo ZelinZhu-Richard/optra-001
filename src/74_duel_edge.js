@@ -41,8 +41,10 @@ function courtImpacts(d,t,read,live,u){
           const finish=e.type==='sealbreak',heavy=e.k>1.2,glance=e.type==='block';
           const tilt=hand==='second'?-.643:hand==='wheel'?.114:heavy?-1.126:.762;
           const reach=finish?1.286:heavy?.896:glance?.431:.622;
-          const col=glance?edgeRose:hand==='gale'?edgePearl:edgeGold;
-          edgeBlow(a,e.x,finish?1.522:1.231,e.z,age,reach,col,tilt,heavy);
+          const counter=counterStrokes.get(e);
+          const col=glance?edgeRose:counter||hand==='gale'?edgePearl:edgeGold;
+          if(counter&&!CALM)courtReturn(a,e,counter,age);
+          edgeBlow(a,e.x,finish?1.522:1.231,e.z,age,reach,col,tilt,heavy||!!counter);
           if(finish&&!CALM&&age<.375)edgeSplit(lines,edgePlane(lines,e.x,1.463,e.z,1.23),.517,2.77,age,edgePearl);
        }
        if(e.type==='hurt')edgeBlow(a,e.x,1.017,e.z,age,.712,edgeRose,-.36,false);
@@ -69,6 +71,6 @@ function courtRecoil(d,t){
  const age=hit?t-hit.t:1;
  if(age<0||age>.671)return null;
  const side=Math.sin(hit.yaw-d.b.yaw);
- const weight=hit.type==='sealbreak'?1.32:hit.type==='block'?.191:hit.k>1?.868:.463;
+ const weight=hit.type==='sealbreak'?1.32:counterStrokes.has(hit)?1.138:hit.type==='block'?.191:hit.k>1?.868:.463;
  return {age,weight,k:edgeFlex(age)*weight,side:Math.abs(side)>.24?Math.sign(side):hit.id%2?1:-1};
 }
