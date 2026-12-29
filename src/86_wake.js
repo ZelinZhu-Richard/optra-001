@@ -164,6 +164,11 @@ $('wakeCalm').onclick=()=>{
  CALM=!CALM;store.set('deckle-calm',CALM);
  syncOptions();wakeBindings();if(wakeTrip)wakeShow(wakeTrip);
 };
+$('wakeWatch').onclick=()=>{
+ const w=journal.wick?.wake;
+ if(!w||wakeTrip?.part!=='ready')return;
+ w.show=!w.show;saveRun();sfx('pick');wakeBindings();
+};
 $('wakeAudio').onclick=()=>{toggleAudio();wakeBindings();};
 $('wakeSound').onclick=()=>{toggleAudio();wakeBindings();canvas.focus({preventScroll:true});};
 $('wakeLevels').onclick=e=>{

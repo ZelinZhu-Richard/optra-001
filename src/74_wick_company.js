@@ -11,7 +11,10 @@ function wickCompany(v,q){
     const root=branch(v.sc);
     root.visible=false;
     const a={root,verse,i,d:i===1?-1:1,color:wickVoice(q.names[i]).color};
-    if(verse===0)a.rays=[5,1,3].map(id=>keep(root,crewManta(id)));
+    if(verse===0){
+       if(q.names[i]==='surf'&&journal.wick?.wake)a.fin=keep(root,finRig(true));
+       a.rays=[5,1,3].map((id,j)=>!j&&a.fin?null:keep(root,crewManta(id)));
+    }
     if(verse===1){
        const m=a.sails=flock(sparkJunk(),16,{shadow:false});
        root.add(m);m.material.emissive.setHex(0x581f0e);
@@ -48,7 +51,10 @@ function wickFellow(a,q,u,n,slim){
  const step=wide*close*(1-.4*meet)+exit*36;
  const x=step*d;
  const s=lerp(1,.413,slim);
- const up=3.041+ss(7.73,3.413,lane)*2.826+(1-arrive)*7.42+n*2.014+24.5*exit;
+ // After the last salute the company climbs over the ridge north of
+ // Quire. Let them gain height before they turn back inland.
+ const up=3.041+ss(7.73,3.413,lane)*2.826+(1-arrive)*7.42+n*2.014+24.5*exit+
+    (i===2?ss(19.983,21.527,u)*37:0);
  const h=up+(a.verse===1?-5.169:a.verse===0?1.242:0)+2.84*Math.sin(.74*y)+clamp(b.slope,-.82,.713)*afar*(1-meet*.831)+high*5.164;
  const normal=turn*.733+a.d*meet*.529;
  const yaw=b.yaw+normal;
@@ -69,7 +75,9 @@ function wickCompanions(v,q){
     const {salute}=a.t=wickOverture(u);
     const at=n=>wickFellow(a,q,u,n,slim);
     const f=at(0);
+    if(a.fin)wakeInTheSky(a,f,t,salute);
     if(a.rays)for(const [i,r] of a.rays.entries()){
+       if(!r)continue;
        const p=i?at(i):f;
        crewRayPose(r,{...p,size:p.size*(i?.671:.728),pulse:.46+.23*Math.sin(p.beat)},t);
     }

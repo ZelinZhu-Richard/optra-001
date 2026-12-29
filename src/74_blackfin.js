@@ -103,8 +103,8 @@ function finBreakers(v,r,t,atSea=null){
  const over=(atSea?1:ss(21.69,22.451,t)*ss(26.312,24.046,t))*Math.min(1,radius*.8);
  if(over<.002)return;
  const wash=atSea?atSea.surge:ss(22.021,22.568,t)*ss(24.356,22.424,t);
- const tint=0x8bd4ff,white=0xfffae4,ink=0x11162b;
- if(atSea){
+ const tint=0x8bd4ff,white=0xfffae4,ink=atSea?.island?0x2095af:0x11162b;
+ if(atSea&&!atSea.island){
     b.y=waveAt(b.x,b.z,t+17,.5,.5,8)+.276;
     v.sea.worldToLocal(b);
  }else b.y=waveAt(b.x,b.z,clock,SKY.u,SKY.rain,8)+.276;

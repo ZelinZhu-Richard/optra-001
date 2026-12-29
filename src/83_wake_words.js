@@ -27,6 +27,12 @@ function wakeBindings(){
  $('wakeSound').setAttribute('aria-label',muted?'Sound on':'Mute sound');
  $('wakeSound').querySelector('use').setAttribute('href',muted?'#iMute':'#iSound');
  if(f.part==='play')return;
+ const watch=journal.wick?.wake;
+ show('wakeWatch',f.part==='ready'&&!!watch);
+ if(watch){
+    setText('wakeWatch',watch.show?'Hide Blackfin at sea':'Show Blackfin at sea');
+    $('wakeWatch').setAttribute('aria-pressed',String(watch.show));
+ }
  for(const [i,b] of Array.from($('wakeLevels').children).entries())b.setAttribute('aria-pressed',String(i===f.level));
  const gentle=!f.level,tap=touchHints();
  const best=journal.wick?.wake?.best[f.level];
@@ -65,7 +71,7 @@ function wakeMenu(f,part){
     const mark=won?[(f.verdict?.faster?'New best':'Sea glass'),(!q.damage?'Untouched':''),
        (q.marks===3?'Three silver cuts':'')].filter(Boolean).join('  ·  '):'';
     $('wakeStats').innerHTML=`<div>${records.map(([n,h])=>`<span><b>${n}</b>${h}</span>`).join('')}</div>`+
-       (won?`<p>${mark}</p><p>Look for her off Flyleaf Beach. Choose Sea glass in the clerk’s letter to take her home.</p>`:'');
+       (won?`<p>${mark}</p><p>${journal.wick?.wake?.show?'Look for her off Flyleaf Beach. ':''}Choose Sea glass in the clerk’s letter to take her home.</p>`:'');
  }
  $('wakeStart').firstElementChild.textContent=won?'Back to the island':lost?'Fly again':pause?'Resume':'Ride with Vesper';
  show('wakeExit',!won);show('wakeList',!pause);show('wakeRetry',pause||won);

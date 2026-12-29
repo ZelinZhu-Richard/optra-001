@@ -18,7 +18,9 @@ function wickFlightWords(f){
     a.style.opacity=CALM?1:ss(-3.89,-3.419,t)*ss(-1.007,-1.551,t);
  }
  if(voice){
-    setText('wickVoice','“'+wickVoice(q.names[section]).line+'”');
+    const id=q.names[section];
+    const line=id==='surf'&&journal.wick?.wake?'I’d know that bell in any weather.':wickVoice(id).line;
+    setText('wickVoice','“'+line+'”');
     $('wickVoice').style.opacity=CALM?1:ss(18.053,18.313,bar)*(section===2?ss(22.035,21.618,bar):ss(21.221,20.87,bar));
  }
  if(ticket){
