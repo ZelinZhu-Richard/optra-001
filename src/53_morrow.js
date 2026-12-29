@@ -58,8 +58,8 @@ function morrowSeek(run,tick,head=null){
 function morrowCompare(a,b){
  return a.score-b.score||b.time-a.time;
 }
-function morrowTime(ticks){
- return (ticks/120).toFixed(2)+' s';
+function morrowTime(ticks,precision=2){
+ return (ticks/120).toFixed(precision)+' s';
 }
 function morrowGuide(side,quick){
  const tape=morrowTape(),q=sparkNew();

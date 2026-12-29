@@ -146,7 +146,7 @@ test('the post runners and the local rack keep skips, training runs and borrowed
  assert.equal(R.mail,perfect);assert.equal(g.morrowPilots(R,-1).length,6);
  assert.equal(g.morrowDecision(a,c).title,'Dead heat');
  assert.equal(g.morrowDecision(b,a).title,'You won');
- assert.equal(g.morrowDecision(c,b).title,'Just behind');
+ assert.equal(g.morrowDecision(c,b).title,'Rival won');
  assert.ok(g.morrowDecision(b,{...b,time:b.time-1}).why.includes('0.01 s'));
 });
 test('a split never awards points for a future star or a rescue nobody has flown yet',()=>{
@@ -164,4 +164,90 @@ test('a split never awards points for a future star or a rescue nobody has flown
        assert.equal(g.morrowLead(run,t),morrowPoints(head.q));
     }
  }
+});
+
+test('a selected shutter survives the title reader, links and resending, and cannot change the result',()=>{
+ const run=morrowGuide(1,true),first=g.morrowTakeoff(run,0);
+ for(const t of [first,run.opening,run.splits[2].tick-71,run.time,run.catchAt+25,run.tape.ticks-1]){
+    const data=morrowPack(run,t);
+    const {dawn}=g.readPressTape(data);
+    assert.deepEqual(dawn,{...run,shutter:t});
+    assert.deepEqual(morrowSeek(dawn,dawn.shutter).q,morrowSeek(run,t).q);
+    assert.deepEqual(morrowPack(dawn),data);
+    assert.deepEqual(morrowOpenCode(morrowCode(dawn)),dawn);
+    const bad=data.slice();bad[5]^=1;
+    assert.equal(morrowRead(bad),null);
+ }
+ for(const t of [0,first-1,run.tape.ticks,6000,65535]){
+    assert.equal(morrowPack(run,t),null);
+    const bytes=morrowPack(run,run.time),view=new DataView(bytes.buffer);
+    view.setUint16(5,t);
+    view.setUint32(bytes.length-4,g.cardCrc(bytes,0,bytes.length-4));
+    assert.equal(morrowRead(bytes),null);
+ }
+ assert.equal(morrowPack(run,first+.1),null);
+ assert.equal(morrowPack(run,NaN),null);
+});
+test('a practice takeoff keeps the real hand, bank, lift, velocity and cooldown just after the last star',()=>{
+ for(const run of [morrowGuide(-1,true),morrowGuide(-1,false),morrowGuide(1,false),flight(flick),
+    flight(q=>({steer:1,dive:-1,tap:q.tick===1})),flight(()=>({steer:0,dive:1})),flight(()=>({}))]){
+    const pristine=morrowPack(run);
+    for(let i=0;i<7;i++){
+       const start=g.morrowTakeoff(run,i),finish=g.morrowLine(run,i);
+       const lens=g.morrowSight(run,i);
+       assert.ok(start<=lens&&lens<finish);
+       assert.equal(g.morrowCurrent(run,lens),i);
+       const q=morrowSeek(run,start).q;
+       assert.equal(q.next,i);assert.equal(q.save,0);
+       assert.ok(q.t>0);
+       let at=run.tape.runs.findIndex(v=>v.until>start),head=null;
+       for(let tick=start+1;tick<=finish;tick++){
+          head=morrowSeek(run,tick,head);
+          const hand=g.morrowHand(head);
+          assert.equal(hand,run.tape.runs[at]);
+          if(hand.until===tick)at++;
+          sparkStep(q,hand);
+          assert.equal(q.beat,head.q.beat);
+          assert.equal(q.bank,head.q.bank);
+       }
+       assert.deepEqual(q,morrowSeek(run,finish).q);
+       assert.equal(i===6?Math.max(q.save,0):q.marks[i],g.morrowStars(run)[i]);
+       assert.ok(g.morrowAdvice(run,i).length<90);
+       q.marks.push(-1);q.x=9999;
+    }
+    assert.deepEqual(morrowPack(run),pristine);
+    assert.deepEqual(run,morrowIndex(run.tape));
+ }
+});
+
+test('a one-tick finish is legible and points to the exact stretch where the rival got away',()=>{
+ const rival=morrowGuide(1,true);
+ function trim(k){
+    const inputs=structuredClone(rival.tape.runs);
+    for(const cmd of inputs)if(cmd.dive)cmd.dive=1-k*.003;
+    let i=0;
+    return flight(q=>{
+       if(inputs[i]?.until===q.tick)i++;
+       return inputs[i]||{};
+    });
+ }
+ const a=trim(7),b=trim(8);
+ assert.equal(a.score,14);assert.equal(b.score,14);
+ assert.equal(b.time-a.time,1);
+ assert.equal(g.morrowTime(a.time),g.morrowTime(b.time));
+ const places=g.morrowPrecision(a,b);
+ assert.equal(places,3);
+ assert.notEqual(g.morrowTime(a.time,places),g.morrowTime(b.time,places));
+ assert.equal(morrowCompare(a,b),1);
+ assert.ok(g.morrowDecision(a,b).why.includes('0.008 s'));
+ const {i,delta}=g.morrowLesson(b,a);
+ let last=0;
+ for(let j=0;j<6;j++){
+    const diff=b.splits[j].tick-a.splits[j].tick;
+    assert.ok(delta>=diff-last);
+    if(j===i)assert.equal(delta,diff-last);
+    last=diff;
+ }
+ assert.ok(delta>0&&i>=0&&i<6);
+ assert.equal(g.morrowLesson(a,a).i,-1);
 });

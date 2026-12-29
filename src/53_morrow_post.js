@@ -57,7 +57,7 @@ function morrowAdvice(run,i,beat='E',dive='W'){
  const split=run.splits[i],target=sparkMarks[i];
  const offset=split.x-target[1]*(i===1?run.last.side:1),height=split.h-target[2];
  if(split.mark===2)return i===5?'Clean centre. The clock stops here.':
-    i===4?'Right on the beat. The lift carried you through.':'Clean centre. Dive with '+dive+' between stars to save time.';
+    i===4?'Right on the beat. The lift carried you through.':'Clean centre. '+(dive==='W'?'Hold W':dive==='stick up'?'Push up':'Drag up')+' to dive between stars.';
  if(!i&&!run.last.manual&&!run.last.guided&&!run.last.beats)return 'Unfold the letter yourself to score a clean centre.';
  if(i===4&&height<-.886){
     const snap=morrowSeek(run,split.tick).q;
@@ -67,11 +67,50 @@ function morrowAdvice(run,i,beat='E',dive='W'){
  if(Math.abs(offset)>=Math.abs(height)*.79)return 'Pass a little farther '+(offset<0?'right':'left')+'. Let go to hold your line.';
  return height>0?'Come in lower. Save your beat for the next stretch.':'Ease out of the dive a little earlier.';
 }
+// A tick is shorter than a hundredth. Show thousandths if the two
+// clocks would round to the same time for two different arrivals.
+function morrowPrecision(run,other){
+ return run.time!==other.time&&morrowTime(run.time)===morrowTime(other.time)?3:2;
+}
+function morrowLesson(run,other){
+ if(run.score<14)return {i:morrowTip(run)};
+ // Separate time lost in one stretch from the total at that split.
+ let delta=0,i=-1;
+ for(let j=0;j<6;j++){
+    const span=r=>r.splits[j].tick-(j?r.splits[j-1].tick:0);
+    const lost=span(run)-span(other);
+    if(lost>delta){i=j;delta=lost;}
+ }
+ return {i,delta};
+}
 function morrowDecision(run,other){
  const d=morrowCompare(run,other);
  if(!d)return {title:'Dead heat',why:'Level on points and time'};
- const title=d>0?'You won':'Just behind';
  const gap=Math.abs(run.score-other.score);
- const why=gap?gap+' point'+(gap===1?'':'s')+' apart':'Tied on points · '+morrowTime(Math.abs(run.time-other.time))+' apart';
+ const title=d>0?'You won':gap>2?'Rival won':'Just behind';
+ const why=gap?gap+' point'+(gap===1?'':'s')+' apart':'Tied on points · '+morrowTime(Math.abs(run.time-other.time),morrowPrecision(run,other))+' apart';
  return {title,why};
+}
+
+// Start on the far side of the previous star with exactly the bank,
+// carry and remaining wing cooldown that the recording had there.
+function morrowTakeoff(run,i){
+ return i?run.splits[i-1].tick+6:Math.ceil(sparkLaunch*120)+1;
+}
+function morrowSight(run,i){
+ const start=morrowTakeoff(run,i);
+ return i===0?Math.max(start,run.opening-32):Math.max(start,morrowLine(run,i)-(i===6?79:i===4?183:118));
+}
+function morrowCurrent(run,tick){
+ for(let i=0;i<6;i++)if(tick<=run.splits[i].tick+81)return i;
+ return 6;
+}
+function morrowHand(head){
+ const {tape}=head.run;
+ const before=tape.runs[head.at-1];
+ return before?.until===head.q.tick?before:tape.runs[head.at];
+}
+function morrowSignal(q){
+ return !q.open?'Falling':q.t-q.opened<.32?'Unfold':q.save&&q.saveAge<.88?(q.save<0?'Vesper':'Catch'):
+    q.beat>beatSpan-.326?'Beat':'';
 }
