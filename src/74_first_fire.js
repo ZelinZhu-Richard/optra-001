@@ -3,7 +3,7 @@
    at the first seal. It can be ignored. It has no physics or map pin. */
 let sparkGuide=null,sparkYard=null;
 function sparkLandmark(q){
- const p=dispatchSweep(1,P,crewV());
+ const p=roundFilm.bird.position.clone();
  sparkGuide={book:journal,p,at:clock,side:q.side,n:q.caught,lit:null,flying:null,last:clock,tail:[]};
 }
 function sparkYardArt(){

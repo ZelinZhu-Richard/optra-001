@@ -83,7 +83,10 @@ function dispatchFrame(dt,bookend=false,poseDt=dt){
    camera.lookAt(-7+f*28,68-27*f,-31+f*46);
    camera.rotateZ(.071-.141*f-.061*Math.sin(f*TAU));camera.fov=46+(12+3.2*slim)*f;
  }else{
-   dispatchOrbit((t-dispatchBeach)/(dispatchEnd-dispatchBeach),r,camera,P);
+   // The real match prompt can lead straight into play. Already be in
+   // position when it appears, while the bird is still free to fly.
+   const f=bookend&&!sparkFlight.rehearsal?sparkBeachLens(sparkFlight.q.t):(t-dispatchBeach)/(dispatchEnd-dispatchBeach);
+   dispatchOrbit(bookend&&CALM?1:f,r,camera,P);
  }
  camera.updateProjectionMatrix();camera.updateMatrixWorld();
  const h=Math.tan(camera.fov*DEG*.5),w=h*Math.min(1.57,camera.aspect);

@@ -102,8 +102,11 @@ function sparkTap(){
 }
 // The last orbit is on the beach already. A match lit here has exactly
 // the same cost and result as a match lit on the next ordinary frame.
+function sparkAshore(){
+ return mode==='firstLight'&&!sparkFlight.rehearsal&&sparkFlight.q.t>=sparkStrike+.266;
+}
 function sparkCanLight(f){
- return f&&!f.rehearsal&&f.q.t>=36.884;
+ return f&&!f.rehearsal&&f.q.t>=sparkLight;
 }
 function sparkMatch(){
  const f=sparkFlight;
@@ -231,7 +234,7 @@ function sparkWords(q){
  const fade=Math.max(ss(.49,-.04,t)*ss(-.64,-.01,t)*.28,q.hit*.19,q.impact*.51);
  $('sparkWash').style.opacity=CALM?0:fade;
  const letterbox=ss(1,-.17,t)+ss(32,35.1,t)*ss(38,36.6,t);
- $('sparkGrade').style.setProperty('--bar',(letterbox*(slim?2.8:5.17)).toFixed(2)+'vh');
+ $('sparkFlight').style.setProperty('--bar',(letterbox*(slim?2.8:5.17)).toFixed(2)+'vh');
 }
 function sparkFrame(dt){
  const f=sparkFlight;if(!f||f.paused)return;

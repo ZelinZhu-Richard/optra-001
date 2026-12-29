@@ -270,3 +270,26 @@ test('throughout the silver cue a level beat can take the high star cleanly',()=
     assert.ok(count>=75);
  }
 });
+
+test('Tuck is already in the play camera on every frame that accepts an early match',()=>{
+ const source=fs.readFileSync(new URL('../src/68_afterflight.js',import.meta.url),'utf8');
+ const utils=fs.readFileSync(new URL('../src/00_util.js',import.meta.url),'utf8');
+ const orbit=new Function(utils+'\n'+source+'\nreturn dispatchOrbit;')();
+ const p=new THREE.Vector3(0,2.67,187);
+ for(const aspect of [16/9,688/600,390/844]){
+    const c=new THREE.PerspectiveCamera(58,aspect,.15,1400);
+    c.position.set(0,4.5,193.61);c.lookAt(0,4,187);
+    const shot={home:c.position.clone(),back:c.quaternion.clone()};
+    let last;
+    for(let i=0;i<417;i++){
+       const t=sparkLand+i/120;
+       orbit(w.sparkBeachLens(t),shot,c,p);
+       if(last)assert.ok(last.angleTo(c.quaternion)<.041,'no hard cut at '+t);
+       last=c.quaternion.clone();
+       if(t<w.sparkLight)continue;
+       assert(c.position.distanceTo(shot.home)<1e-6);
+       assert(c.quaternion.angleTo(shot.back)<1e-6);
+       assert.equal(c.fov,58);
+    }
+ }
+});

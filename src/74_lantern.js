@@ -25,7 +25,7 @@ function makeLanternArt(){
  return {root,head,draw,get run(){return run;}};
 }
 function drawLantern(){
- const visible=lineAllowed()&&(mode==='postcard'||mode==='play'||mode==='photo'||mode==='pause'||mode==='map'||mode==='talk');
+ const visible=lineAllowed()&&(mode==='postcard'||mode==='play'||mode==='photo'||mode==='pause'||mode==='map'||mode==='talk'||sparkAshore());
  if(visible&&!lanternArt)lanternArt=makeLanternArt();
  if(!lanternArt)return;
  lanternArt.root.visible=visible;

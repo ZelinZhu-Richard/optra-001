@@ -1,7 +1,7 @@
 /* The night clerk's last spark. This is a little flight in the actual sky
    above Quire. All clocks, controls and scores are its own. It never feeds
    inputs to step(), changes a ticket, or borrows a second from the climb. */
-const sparkLaunch=2.27,sparkParting=8.4,sparkStrike=27.75,sparkLand=34.6,sparkHome=38;
+const sparkLaunch=2.27,sparkParting=8.4,sparkStrike=27.75,sparkLand=34.6,sparkLight=36.884,sparkHome=38;
 const sparkLanes=['The Sun Fleet','The Blue Choir'];
 const sparkMarks=[
  // Time on the air current, lateral offset, lift. Yellow centres score a clean thread.
@@ -16,6 +16,9 @@ const sparkSpine=[
  [28.9,35,13.4,294],[31.8,0,17.8,243],[33.15,0,10.2,212],
  [34.6,0,groundAt(0,187),187],[36,0,2.65,168]
 ];
+function sparkBeachLens(t){
+ return sat((t-sparkLand)/(sparkLight-sparkLand));
+}
 function sparkSplice(t,side){
  const k=sparkSpine;let i=1;
  while(i<k.length-3&&t>k[i+1][0])i++;

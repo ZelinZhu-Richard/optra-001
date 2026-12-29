@@ -56,7 +56,7 @@ function hillWatch(r,t){
 
 let hillStride=null;
 function hillFooting(){
- const free=(mode==='play'||mode==='photo'||mode==='pause'||mode==='dispatch'&&!finchCut.active);
+ const free=(mode==='play'||mode==='photo'||mode==='pause'||mode==='dispatch'&&!finchCut.active||sparkAshore());
  if(!free||hillClassic||supperSitting()||P.state!=='ground'||P.tumble||P.stun||POSE.sq>.11||
     P.on||caravan.rider||airborneShoal||isSailing()||loftedSkiff()||inMinuteFight()||
     trip.cut||wildEngaged()||trip.kind==='minute'||isHeronZone()){
