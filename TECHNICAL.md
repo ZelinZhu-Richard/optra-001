@@ -86,6 +86,14 @@ The render pass reconstructs interrupted attacks from the most recent warning, c
 
 `74_duel_talons` gives each of Vesper’s five attacks its own silhouette. The glints follow the tips of the actual primaries. The bank above a perfect roll and the burst of paper are evaluated from the impact time. They can play backward with no running particle history. Calm omits the camera approach, the extra bank and the glints.
 
+### The Rooftop Express
+
+`54_roof_route.js` samples a curved path between two actual shores. A 394-tick climb joins Edda’s moving deck. The runner walks in the frame of the library, with independent pitch, roll, height and heading in the world. `54_roof_run.js` resolves walls, top faces, a buffered jump, an airborne wingbeat and a ribbon over the intervening roofs. A missed jump pulls the courier to the last safe page. The deck waits for an explicit departure at its compass. On a long crossing, steps 83 through 143 inclusive of a 182-step breath accept one extra stroke. A 519-tick glide clears the sextant and sets the courier down facing the next instrument.
+
+The same `libraryPlan` positions the library and its fifteen pairs of hinged covers. The rooftop instance records spire ranges as it binds, then folds them below the printed surface with a position morph. A view-space cutaway in that instance keeps the courier visible past higher buildings. Shadows, markers, the ribbon and the little gold whale share the deck transform. Photo mode can pull back to the full whale. Reduced motion keeps a level view.
+
+`54_roof_trip.js` uses the Tide Post passage and holds its save anchor on land until disembarkation. `seaJournalStep` handles discovery. The original instruments still own every chime. Scores on a crossing, including Blot’s three gold pages, are local to that ride. No extra fields enter the journey, summit track or replay formats.
+
 ### The Dragon Stair
 
 The [fixed step](src/52_stair.js) tracks distance along a [335 metre curve](src/52_stair_path.js), lateral offset, lift and which of six tears the courier has crossed. Adjacent plates share the same moving endpoints. The [instanced paper](src/74_stair_shell.js), planted boots and [camera](src/74_stair_lens.js) sample the same bank and camber. Twenty-four joints follow a separate curve from the last plate to the moving skull. The jumping surface ends at the tip of the last scale. Landing and gliding return the courier to the ordinary island.

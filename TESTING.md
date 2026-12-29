@@ -140,6 +140,12 @@ Run `node --test test/breath.mjs test/guardian-ground.mjs test/duel-room.mjs tes
 2. Pause during a windup. Try Full speed, Story and Tempest. Check the pause menu, loss review, practice and retry. The longer pause on silver belongs to this rescue. A rematch from the journal runs at normal speed.
 3. Repeat with touch, controller and Calm camera. Check the boots, the rim of the wing, the released blue feathers and the first turn after the dive. Follow Vesper to Blackfin or return to the same island.
 
+### The Rooftop Express
+
+Run `node --test test/roofs.mjs test/roofs-rig.mjs`. Walk from Flyleaf, strike a match on Mount Quire, take every page in gold and beat all four original instruments before riding home. Check partial charts, the return trip, protected modes, a fall, restart, a different date on reload, both limits of the silver window and every available ribbon jump. The rendering tests use real spire vertices, boot and shadow placement, the four shrine exits and sightlines during approach and release.
+
+In Adventure, light the lamp, follow **Find Edda** and leave the shrine using forward alone. Turn the camera by hand to cancel the guide. Board, jump, beat and miss a book. Try the ribbon. Photograph the whole library from pause, resume on the same page, then land on all three shining books by hand on a fresh ride. Watch Blot follow the letter to South Bell. On the long leg from Glasswake try a crossing with and without silver beats. Repeat with reduced motion, the stick and a narrow touch display.
+
 ### The Dragon Stair
 
 Run `npm run test:stair`. The rig tests project each hairpin at wide and tall aspect ratios, check moving vertices against the ground and player, and cover both rescue animals, the old coat, lamp prompts and the returning lights. The route test runs 365 dates. It supplies the three duel results as fixtures and drives the island legs, two reloads per date and the final match.

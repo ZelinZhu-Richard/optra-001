@@ -19,6 +19,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Fly from the hawk’s post to the lantern maker | [The Hawk and the Star](#the-hawk-and-the-star) · Catch three kites and cut four lanterns free |
 | Return the dragon’s ink | [The Dragon’s Letter](#the-dragons-letter) · Ride the friend you met at dawn and uncover a missing sentence |
 | Race along a dragon’s back | [The Dragon Stair](#the-dragon-stair) · Leap over tears in the paper and carry the answer to Mount Quire |
+| Take the library to sea | [The Rooftop Express](#the-rooftop-express) · Run across Edda’s books and read Blot a bedtime story |
 | Chase Blackfin | [Below the Ink](#below-the-ink) · Turn Blackfin’s attacks and dive for the knots |
 | Take the clerk a lantern | [A Light to Take Home](#a-light-to-take-home) · Pick three memories and a flight home |
 | Find the original flying game | [Beat the wings](#beat-the-wings) · Solo Tuck, the heron and Upstroke |
@@ -115,6 +116,18 @@ Look for another opening after the third cut in a combo, a heavy hit, Gust or a 
 In Story, the moment stays generous. In Duellist it gets shorter after the first four attacks. You can switch to **Full speed** in the pause menu. Tempest and regular rematches are already at full speed. The timer includes the extra time you take.
 
 Calm camera keeps the prompt and the ring at your feet, without the camera drop or flying scraps.
+
+### The Rooftop Express
+
+![The books on Edda’s back unfolding above Mount Quire](rooftop-express.jpg)
+
+Remember [the whale you met at dawn](#eddas-breath)? Light the lamp in Adventure and follow the gold bookmark outside the shrine. Choose **Find Edda** on your route card for a turn toward the right door, or walk there yourself. Press **E** to board.
+
+Edda has fifteen rooftops and a bedtime story for Blot. Jump onto the three shining pages in order. **Space** jumps and a second tap beats your wings. **F** pulls the camera back. On a phone use **Jump** and **View**, or use **A** and **X** on a controller.
+
+Take as long as you like. The binding catches a fall. For a hand with a jump, press **E** for the ribbon (**Y** on a controller). Earn gold on all three pages with your own jumps and look over the bow as you glide away.
+
+At the brass compass press **E** to leave. On long crossings, beat on silver to help Edda swim faster. Walk up to the instrument on shore to play it. Each ringing post offers a ride to the next, all the way to Hushlight and back to Mount Quire. You can still sail the whole route yourself.
 
 ### The Dragon Stair
 
