@@ -57,14 +57,16 @@ function slingBody(q){
     dive:0,bank:0,flare:0,airT:q.tick*STEP,cool:.14,coy:0,push:0,jumped:1,jbuf:0});
  P.speed=Math.hypot(P.vx,P.vz);
 }
+function slingRelease(){
+ trip.sling=null;
+ if(P.y-groundAt(P.x,P.z)>1.16){setState('glide');P.vy=Math.max(-9,P.vy);}
+ else if(P.state!=='ground')P.vy=clamp(P.vy,-3,3);
+}
 function slingStep(q){
  const roll=IN.jump,release=IN.drop;
  lineHands();IN.mora=0;
  if(release){
-    trip.sling=null;
-    if(P.y-groundAt(P.x,P.z)>1.16){setState('glide');P.vy=Math.max(-9,P.vy);}
-    else if(P.state!=='ground')P.vy=clamp(P.vy,-3,3);
-    onSling('release',q);return;
+    slingRelease();onSling('release',q);return;
  }
  const n=++q.tick;
  if(n===slingEarly)onSling('cue',q);

@@ -94,6 +94,7 @@ function duelPaper(next){
   ${!active&&!won&&duel.review?.plan?foldStudyInvite():`<div class="resultLine">${won?`<b>${first?'Learned':'Ability'} · ${card.gift}</b> `:''}${details}</div>`}
   ${won?`<span class="fightBest">${!record.damage?'Untouched  ·  ':''}${duel.score?.faster&&!first?'New best':'Best'} on ${rules.name}  ·  ${fmtRace(journal.duels[card.id].best[d.level])}</span>`:''}
   ${paused?`<div class="row duelPref"><button class="alt" id="fenceMute">${muted?'Sound off':'Sound on'}</button><button class="alt" id="fenceCalm">${CALM?'Calm camera':'Full motion'}</button><button class="alt" data-duel="retry">Retry</button></div>`:''}
+  ${duel.thread&&!info&&!won?threadRetry(d):''}
   ${!index&&journal.duels.kite&&(won||info)?'<button class="rideHawk" data-duel="blackfin">Fly with Vesper · Blackfin <svg><use href="#iArrow"/></svg></button>':''}
   <button id="duelMain" class="go" data-duel="${info?'start':paused?'resume':won?'leave':'retry'}">${info?'Draw the quill':paused?'Resume duel':won?'Back to the island':'Try again'} <svg><use href="#iArrow"/></svg></button>
   <div class="row underDuel"><button data-duel="list">All duels</button>${won?'<button data-duel="retry">Rematch</button>':'<button data-duel="leave">Back to the island</button>'}</div>`;
@@ -195,6 +196,9 @@ function cutHud(d,t,read){
  else if(answer)hint=counterCall(answer);
  if(lens.dataset.counter!==answer)lens.dataset.counter=answer;
  if(answer)lens.style.setProperty('--returning',sat(p.reward/2.04));
+ const coach=duel.thread?threadLesson(d,read,answer):'';
+ if(lens.dataset.thread!==coach)lens.dataset.thread=coach;
+ if(coach)hint=threadTip(duel,coach,read);
  setText('fenceTip',hint);show('fenceTip',!!hint);
  if(!CALM){
     const loss=(id,meter,amount)=>{const e=$(id);

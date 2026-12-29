@@ -524,8 +524,9 @@ function guidance(dt){
  else if(trip.sun?.vault&&trip.sun.tick-trip.sun.vault<82&&P.state==='air'&&knowsSun())call=sayKey('Space','Open','Glide from the vault');
  const thread=!page&&!rail&&!rescue&&slingOffer();
  if(thread){
-    call=sayKey('F','Match','Light the grate')+' &nbsp; '+sayKey('E','Help','Help Vesper');
-    if(touchUI){setText('pGrab','Vesper');setText('pUse','Light');}
+    call=touchHints()&&!padUI?'<span class="threadButtons"><kbd>Light</kbd> the grate &nbsp; <kbd>Help</kbd> Vesper</span>':
+       sayKey('F','Match','Light the grate')+' &nbsp; '+sayKey('E','Help','Help Vesper');
+    if(touchUI){setText('pGrab','Help');setText('pUse','Light');}
  }
  $('pGrab').classList.toggle('slingOffer',!!thread);
  if(callKey!==call){callKey=call;$('taskHint').innerHTML=call;}

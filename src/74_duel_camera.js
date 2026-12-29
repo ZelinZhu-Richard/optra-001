@@ -247,7 +247,7 @@ function drawCourt(d,dt,u=0){
  else fightingTuck.arc.clear();
  forecastInk(d,t);
  courtSparks(d,t);
- const read=mode==='duel'?duelDanger(d):null;
+ const read=mode==='duel'?(duel.study?duelDanger(d):silverRead(d)):null;
  courtImpacts(d,duel.study?foldInkTime(d):t,read,mode==='duel'||review,u);
  showFold(d,review?duel.review:duel.study);
  foldImpression(duel.study,d);

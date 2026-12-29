@@ -54,10 +54,6 @@ onSling=(action,q)=>{
     slingOff();
     if(slingDressed)slingUndress();
     if(action!=='post'||journal.duels.kite||!canChallenge(0)||nearestGuardian()!==0)return;
-    inviteGuardian(0);
-    if(mode==='duelReady'&&duel){
-       startContest();
-       duel.thread={grade:slingGrade(q),age:0};
-    }
+    inviteGuardian(0,{grade:slingGrade(q)});
  }
 };

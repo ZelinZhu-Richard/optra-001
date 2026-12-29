@@ -8355,3 +8355,43 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
  .touch.onThread #hud #pJump{width:72px!important;height:72px!important;bottom:4px}
  .touch.onThread #hud #pDrop{right:82px;bottom:9px;width:64px;height:64px}
 }
+
+/* Carry the two diamonds into Vesper's dive. Use the existing tip,
+   leaving the attack bar and the player's feet visible. */
+#duelLens:is([data-thread=wait],[data-thread=silver]) #fenceTip{
+ background:#141f36ed;color:#fff5d6;border:1px solid #fff3dbb8;overflow:visible
+}
+#duelLens:is([data-thread=wait],[data-thread=silver]) #fenceTip::before,
+#duelLens:is([data-thread=wait],[data-thread=silver]) #fenceTip::after{
+ content:"";position:absolute;width:12px;height:12px;border:2px solid #fff6df;top:-17px;
+ left:calc(50% - var(--silver-gap));background:#bf3b20;transform:translateX(-50%) rotate(45deg);
+ box-shadow:0 0 4px #0c0c27;transform-origin:center;border-radius:1px
+}
+#duelLens:is([data-thread=wait],[data-thread=silver]) #fenceTip:after{left:calc(50% + var(--silver-gap))}
+#duelLens.slip[data-thread=silver] #fenceTip,
+#duelLens.slip[data-thread=silver] #fencePads [data-fence=roll],
+#duelLens.slip[data-thread=silver] #fenceTip::before,
+#duelLens.slip[data-thread=silver] #fenceTip::after{
+ background:#ddfeff;color:#112043;box-shadow:0 0 21px #27cadd;text-shadow:none;outline-color:white
+}
+#duelLens[data-thread=cut] #fencePads [data-fence=cut],
+#duelLens[data-thread=heavy] #fencePads [data-fence=heavy],
+#duelLens[data-thread=mend] #fencePads [data-fence=mend],
+#duelLens[data-thread=gust] #fencePads [data-fence=gale]{
+ box-shadow:0 0 0 2px #fff9d8,0 0 16px #ffc641
+}
+#duelLens[data-thread]:not([data-thread=""]) #fenceTip{font-weight:750}
+#duelSheet .otherDuel{margin-top:7px;flex-wrap:wrap}
+#duelSheet .otherDuel button{flex:1 1 auto}
+@media(min-height:575px) and (min-width:701px){
+ #duelLens[data-thread]:not([data-thread=""]) #fenceTip{
+    width:max-content;max-width:31vw;font-size:clamp(15px,1.36vw,21px);padding:9px 15px
+ }
+}
+
+.touch:has(#taskHint .threadButtons) #pads #pUse,
+.touch #taskHint .threadButtons kbd:first-child{background:#93321ef2;color:#fff3d1;box-shadow:0 0 0 1px #ffeaa9}
+.touch #taskHint .threadButtons kbd:last-child{background:#182f56ed;color:white;box-shadow:0 0 0 1px #b3ebff}
+@media(max-width:380px){
+ .touch #helper #taskHint:has(.threadButtons){padding:6px 9px;max-width:96vw;font-size:13px}
+}
