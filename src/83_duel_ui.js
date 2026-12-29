@@ -138,7 +138,7 @@ function firstFightHint(d){
  const roll=padUI?'A':touchUI?'Dodge':'Space';
  if(d.seals.some(q=>q.kind==='wave'&&!q.hit))
     return touchUI&&!padUI?'Dodge through the ring':roll+'  ·  Roll through the moving ring';
- if(d.shots.length)return 'Move between the flying quills';
+ if(d.shots.length&&(!d.returns||duelContact(d)))return 'Move between the flying quills';
  if(b.state==='wind'){
    const shape=INK_MOVES[b.move].shape;
    if(shape==='rush')return duel.thread?silverWait():'Step off the stripe before the dive';
@@ -235,6 +235,11 @@ function cutHud(d,t,read){
  if(coach)hint=threadTip(duel,coach,read);
  const call=rallySignal(d,read,coach,answer);
  if(call)hint=call;
+ else if(d.parry&&!p.spent&&p.action==='parry')hint=d.parry.lead<=parrySilver?'Return to sender!':'Sending back';
+ else if(!read?.queued&&!slip&&!answer&&parryFree(d)&&!open){
+    const ink=parryComing(d);
+    if(ink)hint=INK_MOVES[ink].shape==='wave'?'Watch the moving ring':'Watch the quills';
+ }
  setText('fenceTip',hint);show('fenceTip',!!hint);
  if(!CALM){
     const loss=(id,meter,amount)=>{const e=$(id);
@@ -263,7 +268,7 @@ function cutHud(d,t,read){
     popup.style.transform='translate(-50%,-50%) rotate('+tilt*pop*7+'deg) scale('+
        ((strong?1.177:1)+pop*.32)+')';
     popup.style.opacity=1-ss(.31,.62,age);
-    popup.className=event.type+(event.dive?(event.gold?' dive star':' dive'):'')+(event.wing?' pair':'')+(strong?' force':'')+(counterStrokes.has(event)?' answer':'');
+    popup.className=event.type+(event.dive?(event.gold?' dive star':' dive'):'')+(event.wing||event.back?' pair':'')+(strong?' force':'')+(counterStrokes.has(event)?' answer':'');
     setText('strokeNum',(event.type==='mend'?'+':'')+event.text);
  }
 }

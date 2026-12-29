@@ -170,6 +170,7 @@ function requestStrike(code,action){
     if(duel.study)return;
     if(duel.spring)starDiveCall(duel.d,northSide());
     else if(duel.offer)rallyCall(duel.d,northSide());
+    else if(duel.guard)parryCall(duel.d,northSide());
     return;
  }
  if(duel.study){foldStudyAction(action);return;}

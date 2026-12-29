@@ -10,6 +10,9 @@ function vesperHunt(d,t,beat){
  const fore=dive?sight:0,plunge=dive?attack:0;
  const brake=dive&&b.state==='strike'?ss(.46,.731,beat.progress)*ss(1,.76,beat.progress):0;
  const heel=sweep?attack:0;
+ const sent=cast&&!CALM&&d.events.findLast(e=>e.type==='rebound'&&e.t<=t);
+ const back=sent?ss(.49,.31,t-sent.t):0;
+ const split=cast?Math.max(back,!CALM&&d.parry?ss(0,.074,t-d.parry.t):0):0;
  const {body,head,tail}=h;
  body.position.y+=.269*fore+.422*brake+(fall?.487:storm?.174:0)*sight;
  body.rotation.x-=.181*fore+.12*plunge-.293*brake;
@@ -57,8 +60,10 @@ function vesperHunt(d,t,beat){
        arm.rotation.y+=s*(fall?.496:-.907)*sight;
        foot.rotation.x+=.53*sight-.61*attack;
     }else if(cast){
-       arm.rotation.y+=s*(1.094*attack-.421*sight);
-       wing.rotation.y+=s*(.764*attack-.332*sight);
+       // When the volley comes back, clear the path to her breast.
+       arm.rotation.y+=s*((1.094-1.162*split)*attack-.421*sight);
+       arm.rotation.z+=s*.536*split*attack;
+       wing.rotation.y+=s*((.764-.91*split)*attack-.332*sight);
        wing.rotation.z+=s*(.432*sight-.584*attack);
     }
  }

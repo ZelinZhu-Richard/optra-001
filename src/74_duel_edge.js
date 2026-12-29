@@ -45,9 +45,9 @@ function courtImpacts(d,t,read,live,u){
           const tilt=e.dive?(e.stroke==='heavy'?-1.514:-.631):hand==='second'?-.643:hand==='wheel'?.114:heavy?-1.126:.762;
           const reach=finish?1.286:heavy?.896:glance?.431:.622;
           const counter=counterStrokes.get(e);
-          const col=glance?edgeRose:e.dive&&e.gold?edgeGold:counter||hand==='gale'?edgePearl:edgeGold;
+          const col=glance?edgeRose:e.dive&&e.gold?edgeGold:counter||e.back||hand==='gale'?edgePearl:edgeGold;
           if(counter&&!e.dive&&!CALM)courtReturn(a,e,counter,age);
-          const at=swing&&!e.dive&&!e.wing&&hand!=='gale'?courtRim(swing,e):e;
+          const at=swing&&!e.dive&&!e.wing&&!e.back&&hand!=='gale'?courtRim(swing,e):e;
           edgeBlow(a,at.x,finish?1.522:1.231,at.z,age,reach,col,tilt,heavy||!!counter);
           if(finish&&!CALM&&age<.375)edgeSplit(lines,edgePlane(lines,e.x,1.463,e.z,1.23),.517,2.77,age,edgePearl);
        }
@@ -95,15 +95,15 @@ function courtRecoil(d,t){
     if(hit.type!=='hit'&&hit.type!=='sealbreak'&&hit.type!=='block')continue;
     const age=t-hit.t;
     if(age>.941)continue;
-    const key=hit.type==='sealbreak'?'finish':hit.dive?'dive':hit.wing?'wing':hand;
-    const launch=hit.dive||hit.wing;
+    const key=hit.type==='sealbreak'?'finish':hit.dive?'dive':hit.wing?'wing':hit.back?'back':hand;
+    const launch=hit.dive||hit.wing||hit.back;
     const from=launch?d.events.find(e=>e.id===launch)?.side:0;
     const lateral=from?-from*.798:key==='second'?.97:key==='first'?-.97:
        key==='wheel'?-.884:key==='heavy'?-.294:key==='finish'?-.146:0;
     const rim=Math.sin(hit.yaw-d.b.yaw);
     const bend=lerp(lateral,Math.sign(rim),ss(.19,.856,Math.abs(rim)));
     const fall=key==='finish'?1:key==='heavy'?.873:key==='dive'?hit.stroke==='heavy'?.946:.629:
-       key==='first'?.412:key==='second'?-.661:key==='gale'?-.38:key==='wing'?-.261:.073;
+       key==='first'?.412:key==='second'?-.661:key==='gale'?-.38:key==='wing'?-.261:key==='back'?-.865:.073;
     const weight=hit.type==='sealbreak'?1.32:counterStrokes.has(hit)?1.138:hit.type==='block'?.191:hit.k>1?.868:.463;
     pulses.push({age,weight,bend,fall});
  }

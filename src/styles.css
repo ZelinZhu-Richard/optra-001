@@ -8602,6 +8602,14 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
 #duelLens[data-wing=rise] #fenceTip{
  background:#0c3349f7;color:#cefffa;box-shadow:0 0 0 1px #99fff4bd,0 4px 15px #07172e4d
 }
+#duelLens[data-wing=brace] :is(#fenceTip,#wingButton){
+ color:#f4fffd;background:#0c3549f7;box-shadow:0 0 0 2px #93dee3,0 4px 15px #07172e4d
+}
+#duelLens[data-wing=return] :is(#fenceTip,#wingButton){
+ color:#071d38;background:#c6ffff;font-weight:800;text-shadow:none;outline:2px solid #0b4864;
+ box-shadow:0 0 0 4px #e7ffff,0 3px 16px #29f4ff80
+}
+#duelLens:is([data-wing=return],[data-wing=brace]) #wingButton{font-size:11px;padding:0}
 #duelLens[data-wing=crest] :is(#fenceTip,[data-fence="cut"],[data-fence="heavy"]){
  color:#311c0f;background:#ffdf85;text-shadow:none;font-weight:800;
  box-shadow:0 0 0 2px #8a390f,0 0 0 3px #ffefa8,0 3px 15px #581c0c59

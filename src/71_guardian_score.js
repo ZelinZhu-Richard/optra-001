@@ -70,6 +70,18 @@ function markSound(d,e){
     break;
   case 'alight':
     noise(.238,.149,'lowpass',1058,141,.6);break;
+  case 'plant':
+    noise(.122,.097,'highpass',6314,2433,.68);
+    tone(274,595,.119,.059,'triangle',0,-e.side*.38);break;
+  case 'rebound':{
+    const sharp=e.k===2;
+    noise(.136,.169,'bandpass',5341,651,.81);
+    tone(188,52,.198,sharp?.167:.12,'sine',0,e.side*.43);
+    tine(f(sharp?12:8),.113,0,.592);
+    if(sharp)tine(f(17),.081,.054,.43);
+    sweepQuill(sharp?.912:.672,.086);
+    break;
+  }
   case 'rally':{
     const pan=e.side*.41;
     noise(.226,.086,'bandpass',712,4221,.48);
@@ -97,6 +109,11 @@ function markSound(d,e){
        noise(.317,.171,'lowpass',heavy?1758:3871,174,.86);
        tone(heavy?123:198,41,.379,e.gold?.229:.127,'sine',.021);
        if(e.gold)tine(f(13),.106,.127,.63);
+    }
+    if(e.back){
+       noise(.196,.128,'bandpass',2531,372,.54);
+       tone(159,47,.316,.14,'sine',.016);
+       tine(f(8),.093,.063,.486);
     }
     if(e.wing){
        tine(f(7),.102,0,.53);

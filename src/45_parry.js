@@ -45,7 +45,7 @@ function parryCatch(d,move){
  const silver=p.age<=parrySilver;
  const e=duelEvent(d,'rebound',p,silver?2:1,move);
  e.side=a.side;e.source=a.id;e.beat=p.age;
- e.yaw=toward(p,b);
+ p.yaw=e.yaw=toward(p,b);
  e.x-=Math.sin(e.yaw)*.784;e.z-=Math.cos(e.yaw)*.784;
  e.span=.273+clamp((betweenDuelists(d)-d.card.radius)*.014,.044,.37);
  d.rebound=e;

@@ -151,6 +151,10 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
    angle=1.71;pitch=-.05;flow=1;
  }else if(move==='mend'){
    mend=courtDarn(actor,p);
+ }else if(move==='parry'){
+   form=courtParryPose(actor,d);
+   trail=form.sweep>.32&&form.sweep<.975&&!CALM;
+   flow=.87;tint=0x59fff2;
  }else if(cut){
    const q=form=cutPose(move,progress);
    if(move==='dive'&&d.dive?.jump)courtDiveShape(d,q);
@@ -178,7 +182,8 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
  const reach=form?.dive?.gold?.087+.423*ss(.462,.695,p.age):move==='finish'?.54:move==='heavy'?.25:move==='wheel'?.143:0;
  const extension=reach*(form?.weight||0);
  blade.root.scale.setScalar(1+extension);
- if(form)courtGrip(actor,d,form);
+ if(form?.parry)courtParryGrip(actor,form);
+ else if(form)courtGrip(actor,d,form);
  if(oath?.thanks)courtReceive(actor,oath);
  else if(oath?.weight)courtSalute(actor,oath);
  blade.blade.material.emissive.setHex(p.reward>0?0x994015:cut?0x5f290c:0x261905);

@@ -4,16 +4,23 @@ function rallyKey(){
  return padUI?'D-pad ↑':touchUI?'Wing':'X';
 }
 function rallyCard(){
- return `<div class="rallyCard"><dt>${rallyKey()}</dt><dd>Ride after a perfect fold. Call ${northName()} after a combo or heavy hit.</dd></div>`;
+ return `<div class="rallyCard"><dt>${rallyKey()}</dt><dd>Ride a perfect fold. Call ${northName()} after a combo or heavy hit. Return quills and rings on silver.</dd></div>`;
 }
 function rallyLine(d){
  const q=d.pair;
  const h=d.dives;
- if(!q&&!h)return '';
+ const n=d.returns?.count;
+ if(!q&&!h)return n?`<div class="rallyLine">${n} sent back · ${d.returns.silver} on silver</div>`:'';
  const twins=q?`${q.cuts} twin cut${q.cuts===1?'':'s'}`:'';
  const dives=h?`${h.hits} dive${h.hits===1?'':'s'}`:'';
  const label=[northName(),twins,dives].filter(Boolean).join(' · ');
- return `<div class="rallyLine">${label} · ${(q?.gold||0)+(h?.gold||0)} on gold</div>`;
+ return `<div class="rallyLine">${label} · ${(q?.gold||0)+(h?.gold||0)} on gold${n?' · '+n+' sent back':''}</div>`;
+}
+function parryComing(d){
+ const {b}=d;
+ if(b.state==='wind'&&parryInk(b.move)&&b.duration-b.age>.512)return b.move;
+ const a=duelContact(d);
+ return a&&parryInk(a.move)?a.move:'';
 }
 function rallySignal(d,read,coach,answer){
  const lift=duel.spring=d.p.reward>0&&!read?.now&&!read?.queued&&starDiveOffer(d,northSide());
@@ -21,12 +28,21 @@ function rallySignal(d,read,coach,answer){
  const shown=!!gate&&rallyClear(d,gate,read,coach,answer,duel.offer===gate.source);
  duel.offer=shown?gate.source:null;
  const button=$('wingButton'),lens=$('duelLens');
- show('wingButton',shown||lift);
+ const guard=duel.guard=!lift&&!shown&&read?.move?parryOffer(d,northSide(),read):0;
+ show('wingButton',!!(shown||lift||guard));
+ const label=guard?'Return':'Wing';
+ if(button.textContent!==label)button.textContent=label;
  const air=!!d.dive&&!d.p.spent;
  const s=d.dive?.stroke;
  const light=s?s.k===2:d.dive?.jump&&starDiveGrade(d.p.age)===2;
- const mark=lift?'ride':air?(light?'crest':'rise'):shown?gate.grade===2?'gold':'call':'';
+ const mark=guard?(guard===2?'return':'brace'):lift?'ride':air?(light?'crest':'rise'):shown?gate.grade===2?'gold':'call':'';
  if(lens.dataset.wing!==mark)lens.dataset.wing=mark;
+ if(guard){
+    const ring=INK_MOVES[read.move].shape==='wave';
+    button.setAttribute('aria-label',ring?'Return the ring':'Return a quill');
+    const action=touchUI&&!padUI?'Return':rallyKey()+'   ·   Return';
+    return action+(guard===2?' now!':' on silver');
+ }
  if(lift){
     button.setAttribute('aria-label','Ride '+northName());
     return starDiveInvite(answer);

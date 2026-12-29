@@ -78,7 +78,7 @@ function courtContact(actor,d,f){
  if(!swing||swing.text!==f.key)return;
  let x,z;
  if(d.p.spent){
-    const e=d.events.findLast(e=>e.id>swing.id&&!e.wing&&
+    const e=d.events.findLast(e=>e.id>swing.id&&!e.wing&&!e.back&&
        (e.type==='hit'||e.type==='block'||e.type==='sealbreak'));
     if(!e)return;
     ({x,z}=courtRim(swing,e));

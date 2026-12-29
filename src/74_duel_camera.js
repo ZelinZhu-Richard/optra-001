@@ -235,6 +235,7 @@ function pointCourtCamera(d,dt,slide=0,third,claws){
  }
  if(mode==='duel'){
     if(d.p.action==='dive'&&d.dive?.jump)fov=courtDiveLens(d,fov);
+    if(!CALM&&!duel.study&&(d.parry||d.rebound||duel.shot.parry))fov=courtParryLens(d,dt,fov);
     courtRoom(d,dt,fov,third,claws);
  }
  camera.position.copy(courtEye).add(court.root.position);
@@ -330,6 +331,7 @@ function drawCourt(d,dt,u=0){
  }
  courtRally(d,t,!duel.study&&(mode==='duel'||review||victory&&!receive&&!!d.pair),
     mode==='duel'&&duel.offer);
+ courtParry(d,t,read,!duel.study&&(mode==='duel'||review||victory&&!receive));
  renderWorld();
 }
 
