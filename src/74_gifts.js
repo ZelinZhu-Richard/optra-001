@@ -55,16 +55,21 @@ function drawGuardianPosts(t,visible){
  for(const [i,post] of duelPosts.entries()){
    const {p,base,top,coin,wings,aura,stem,gilt,stone}=post;
    const k=horiz(p,P);
-   base.visible=visible&&k<84;
+   const arriving=!i&&sparkAshore()&&sparkFlight.q.t>=33.257;
+   base.visible=arriving||visible&&k<84;
    if(!base.visible)continue;
    const card=GUARDIANS[i],unlocked=canChallenge(i),earned=!!journal.duels[card.id];
    const u=CALM?1:t;
-   if(!i)sparkTiePost(post,!!journal.wick?.fall&&!earned&&k<52);
-   top.visible=k>1.2||P.y<p.y+.21;
+   const tethered=!i&&(arriving||journal.wick?.fall&&!earned);
+   const emblem=tethered?ss(46,57,k):1;
+   if(!i)sparkTiePost(post,tethered&&emblem>0);
+   if(post.hawk)post.hawk.root.visible=false;
+   if(emblem<1)beachHawk(post,t,k,arriving);
+   top.visible=emblem>0&&(k>1.2||P.y<p.y+.21);
    top.position.y=3.26+.142*Math.sin(u*2.06+i)+ss(5.5,1,k)*.841;
    top.rotation.y=CALM?i*1.77:i*2.36+t*.662;
    top.rotation.z=.077*Math.sin(u*1.57+i);
-   top.scale.setScalar(earned?.88:unlocked?1:.748);
+   top.scale.setScalar(emblem*(earned?.88:unlocked?1:.748));
    for(const [j,m] of wings.entries())m.rotation.z=(j?1:-1)*(.16+.241*Math.cos(2.34*u));
    coin.material.emissive.setHex(earned?0xa3530c:unlocked?0x3b1b08:0);
    stone.material.emissive.setHex(earned?0x8c3c0b:0);

@@ -26,6 +26,13 @@ function sfx(n, x, y, z, k = 1) {
   if(mode==='postcard'&&cardDesk.seeking)return;
   if (!AC || muted || AC.state !== 'running') return; let v = k; if (x !== undefined) { const d = Math.hypot(x - P.x, y - P.y, z - P.z); v *= 1 / (1 + d * d / 90); if (v < .015) return; } const r = .92 + Math.random() * .16;
   switch (n) {
+    case 'hawkCry':
+      for(const [at,base,vol] of [[0,1279,.083],[.168,1687,.104]]){
+        tone(base*.61,base,.083,vol*v,'sine',at,.18);
+        tone(base,base*.648,.294,vol*v,'sine',at+.044,.36);
+        noise(.28,.14*v,'bandpass',base*1.68,base*.91,4.53,at+.026);
+      }
+      break;
     case 'spool':
       noise(.269,.17,'bandpass',410,3861,.98);tone(164,891,.136,.049,'sine');
       for(let i=0;i<7;i++)noise(.038,.12,'highpass',754+191*i,2971,1.2,i*.025);

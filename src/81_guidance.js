@@ -380,7 +380,7 @@ function guidance(dt){
      PLANTS.some(q=>q.kind==='thicket'&&q.burning&&horiz(q,GATE)<4)?'Stand clear while the thorns burn':
      sayKey('F','Match','Light a match to clear the thorns');
   }else if(target===watchPoints[0]&&adv&&!journal.duels.kite&&journal.wick?.fall&&P.state==='ground'&&horiz(P,target)<30&&!P.match&&!P.carry){
-   call='Look for the seal with bound wings';
+   call='Follow the red threads to Vesper';
   }else if(target===noonDial&&P.state==='ground'){
    call=P.carry?sayKey('Q','Drop','Set down your parcel'):P.match>0?'Put away your match to ring the dial':'Follow the little suns  ·  '+Math.ceil(horiz(P,noonDial))+' m';
   }else if(target?.type==='den'&&P.state==='ground'&&!P.carry&&P.match<=0){
@@ -433,7 +433,14 @@ function guidance(dt){
   else if(adv&&!STAT.done&&clock>23&&clock<33&&!said.map&&sayT<=0){said.map=1;say(key('M opens your map. Six lost letters are waiting.','Tap the map to find the six lost letters.'),5);}
 
  }
- const fish=silkTarget(CAM.yaw),silkHint=silkGuide(fish,sayKey);
+ const hawk=!page&&firstPostNear();
+ if(hawk){
+    firstPostVoice();
+    const beside=nearestGuardian()===0;
+    target=null;cap='Vesper';obj=beside?'The Marginal Hawk':'Follow the red threads';
+    if(!beside)call='';
+ }
+ const fish=silkTarget(CAM.yaw),silkHint=!hawk&&silkGuide(fish,sayKey);
  if(silkHint)({target,obj,cap,call,icon}=silkHint);
  const local=streetTalker();
  if(local&&!nearWild())call=sayKey('E','Talk','Speak to '+local.who.name);
@@ -509,7 +516,7 @@ function guidance(dt){
  else if(trip.sun?.vault&&trip.sun.tick-trip.sun.vault<82&&P.state==='air'&&knowsSun())call=sayKey('Space','Open','Glide from the vault');
  if(callKey!==call){callKey=call;$('taskHint').innerHTML=call;}
  if(objectiveKey!==cap+obj){objectiveKey=cap+obj;$('objective').innerHTML=obj?`<small>${cap}</small><strong>${obj}</strong>`:'';}
- wickReceipt(dt,trial||page||silkHint||catchLine||rescue||classNote||rail||ledge.start!==null);
+ wickReceipt(dt,trial||page||hawk||silkHint||catchLine||rescue||classNote||rail||ledge.start!==null);
  if(target===LAMP&&STAT.done&&adv)target=null;
  if(!silkHint&&!page&&trip.focus==='mark')icon='×';else if(target?.icon)icon=target.icon;
  if(!silkHint&&!page&&trip.focus==='road'&&target){icon='✦';if(target.behind<11&&target.total-target.at<10)target=LAMP;}

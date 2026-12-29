@@ -90,3 +90,22 @@ function firstPostWoodcut(){
    <path fill="url(#postNight)" d="M0 0H470V192H0Z"/>
  </svg>`;
 }
+
+/* The first kite can also be cast from the path to Vesper. Make room
+   for her call there, until the player pins a destination or casts. */
+function firstPostNear(){
+ if(!journal.wick?.fall||journal.duels.kite||!canUseGifts()||P.state!=='ground'||P.on||
+    P.fade||P.stun>0||P.burning||P.carry||P.match>0||P.tumble>0||trip.noon||lineRide.mask||
+    !['lamp','none','court0'].includes(trip.focus))return false;
+ const p=guardiansHome[0];
+ const d=distanceTo(P,p);
+ if(d>10.508||activeDelivery()||atCarbonSignal()||atLineStop()||pickupTarget()||readyGrate())return false;
+ return d<3.24||Math.cos(CAM.yaw-Math.atan2(P.x-p.x,P.z-p.z))>.654;
+}
+const hawkCalls=new WeakMap();
+function firstPostVoice(){
+ if(hawkCalls.has(journal))return;
+ hawkCalls.set(journal,true);
+ const p=guardiansHome[0];
+ sfx('hawkCry',p.x,p.y+3.76,p.z);
+}
