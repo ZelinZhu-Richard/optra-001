@@ -96,15 +96,18 @@ function finSurface(r,out){
  }
  return 0;
 }
-function finBreakers(v,r,t){
+function finBreakers(v,r,t,atSea=null){
  const c=v.lines,w=v.shine;
  const b=crewV(),radius=finSurface(r,b);
  if(radius<.05)return;
- const over=ss(21.69,22.451,t)*ss(26.312,24.046,t)*Math.min(1,radius*.8);
+ const over=(atSea?1:ss(21.69,22.451,t)*ss(26.312,24.046,t))*Math.min(1,radius*.8);
  if(over<.002)return;
- const wash=ss(22.021,22.568,t)*ss(24.356,22.424,t);
+ const wash=atSea?atSea.surge:ss(22.021,22.568,t)*ss(24.356,22.424,t);
  const tint=0x8bd4ff,white=0xfffae4,ink=0x11162b;
- b.y=waveAt(b.x,b.z,clock,SKY.u,SKY.rain,8)+.276;
+ if(atSea){
+    b.y=waveAt(b.x,b.z,t+17,.5,.5,8)+.276;
+    v.sea.worldToLocal(b);
+ }else b.y=waveAt(b.x,b.z,clock,SKY.u,SKY.rain,8)+.276;
  for(let j=0;j<4;j++){
     let a;
     for(let i=0;i<=54;i++){

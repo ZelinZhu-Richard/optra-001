@@ -21,7 +21,7 @@ function finIvory(s,sign){
  }
  s.gilt(0);
 }
-function finJaw(s,sign){
+function finJaw(s,sign,free=false){
  const down=sign<0,tip=down?.74:1;
  const row=(a,i)=>{
     const w=[1.19,1.26,.963,.2][i];
@@ -56,19 +56,22 @@ function finJaw(s,sign){
           [0,-.79,.473],finLake,finBlack,[0,-.087,.198]);
        s.line([[0,-.288,1.932],[d*.689,-.24,1.846],[d*1.226,-.225,1.112]],[.033,.052,.018],finAmber,5);
     }
- }else finMask(s);
- finIvory(s,sign);
+ }else finMask(s,free);
+ if(!free)finIvory(s,sign);
 }
-function finMask(s){
+function finMask(s,free=false){
  for(const d of [-1,1]){
     const p=(a,b,c)=>[a*d,b,c];
     const A=p(.234,.277,1.989),B=p(.772,.647,1.777);
     const C=p(1.556,1.122,.892),D=p(1.217,.227,1.057);
     crewLeafFold(s,A,B,C,D,finWine,finNight,[d*.136,-.124,.13]);
+    if(free)finKindEye(s,d);
+    else{
     const eye1=p(.292,.363,2.022),eye2=p(1.369,.888,1.29),eye3=p(.949,.326,1.67);
     s.gilt(1.97).tri(eye1,eye2,eye3,finRed);
     s.gilt(3.8).tri(p(.368,.391,2.023),p(1.284,.797,1.45),p(.859,.391,1.819),finBone);
     s.gilt(.1).tri(p(.743,.57,1.94),p(.816,.384,1.945),p(.848,.633,1.885),finBlack);
+    }
     const low=p(.198,.409,2.06),arch=p(.596,.835,1.755),high=p(1.94,1.418,.366);
     crewLeafFold(s,low,arch,high,p(.941,.701,1.698),finLake,finBlack,[d*.07,.154,.144]);
     s.gilt(1.36).line([low,p(1.087,.81,1.592),high],[.021,.054,.016],finAmber,4);
@@ -164,11 +167,11 @@ function finSpine(g){
     },(x,y,p)=>p<z+.44);
  }
 }
-function finRig(){
- const r=crewTailor('blackfin',g=>{
+function finRig(free=false){
+ const r=crewTailor(free?'brightfin':'blackfin',g=>{
     g.joint(null,'root');
-    g.joint('root','crown',0,0,0,s=>finJaw(s,1));
-    g.joint('root','chin',0,0,0,s=>finJaw(s,-1));
+    g.joint('root','crown',0,0,0,s=>finJaw(s,1,free));
+    g.joint('root','chin',0,0,0,s=>finJaw(s,-1,free));
     g.joint('root','throat',0,0,0,s=>{
        s.jewel(0,0,0,1.209,1.006,.718,finBlack,12,6);
        for(let i=0;i<4;i++){
@@ -187,7 +190,8 @@ function finRig(){
        });
     }
     finSpine(g);
- },0xe33314);
+    if(free)finRinse(g.s);
+ },free?0x1590a8:0xe33314);
  r.mesh.castShadow=r.mesh.receiveShadow=false;
  return r;
 }
@@ -217,4 +221,24 @@ function finBend(r,t,gape,flare,sweep,sink,kick=0){
     b.position.copy(back);
     back.add(step.set(0,0,-finPitch).applyQuaternion(b.quaternion));
  }
+}
+
+/* The reply is printed on the other side of the very same sheet. */
+function finKindEye(s,d){
+ const at=(u,v,w=0)=>[d*(.881+.774*u+.59*w),.544+v,1.832-.582*u+.807*w];
+ for(let i=0;i<16;i++){
+    const a=i*TAU/16,b=(i+1)*TAU/16;
+    const dot=(q,r,h)=>at(Math.cos(q)*r,Math.sin(q)*r*.898,h);
+    for(const [r,h,c] of [[.309,.01,0xf8b941],[.237,.028,0x122b38],[.193,.054,0x429899],[.151,.067,0x142243]]){
+       s.gilt(.134).tri(dot(a,r,h),dot(b,r,h),at(0,0,h+.012),c);
+    }
+ }
+ s.gilt(1.536).jewel(...at(-.062,.082,.095),.044,.042,.036,0xffffff,6,3);
+ s.gilt(0);
+}
+function finRinse(s){
+ const dye=new Map([[finBlack,0xe3eee1],[finLake,0x41baae],[finNight,0x247b98],[finEdge,0xefd885],
+    [finRed,0xff9637],[finWine,0x125e69],[finBone,0xfff4d5],[finAmber,0xffd65e],
+    [0x360d23,0x653055],[0x54112a,0x992741]]);
+ for(let i=0;i<s.c.length;i++)s.c[i]=dye.get(s.c[i])??s.c[i];
 }

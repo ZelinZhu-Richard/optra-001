@@ -1,14 +1,17 @@
 /* Night mail uses the frozen island, just as the Storm Bell does. The
    lens, the sky and the actors belong to the trip to the window. There
    is no need to move the real courier or borrow the island clock. */
+function wickBorrowCamera(){
+ return {p:camera.position.clone(),q:camera.quaternion.clone(),up:camera.up.clone(),
+       fov:camera.fov,zoom:camera.zoom,near:camera.near,far:camera.far,day:dayT,
+       pos:keyLight.position.clone(),color:keyLight.color.clone(),intensity:keyLight.intensity};
+}
 function wickFlightView(q){
  const sc=branch(scene),bird=branch(sc);
  const v={sc,bird,stock:folioStock(),prints:new Map(),swift:wickSwiftRig(),rider:crewHillRig(),
     lines:chaseInk(sc,41,3260),shine:chaseGlows(sc,45,650),
     silk:[0xb61223,0xf12f18,0xffaa2b].map(a=>sparkRibbon(bird,a,24)),
-    home:{p:camera.position.clone(),q:camera.quaternion.clone(),up:camera.up.clone(),
-       fov:camera.fov,zoom:camera.zoom,near:camera.near,far:camera.far,day:dayT,
-       pos:keyLight.position.clone(),color:keyLight.color.clone(),intensity:keyLight.intensity}};
+    home:wickBorrowCamera()};
  bird.add(v.swift.mesh,v.rider.mesh);
  v.counter=crewMothRig('tailor');sc.add(v.counter.mesh);
  v.lamp=wickLamp(v,bird);
@@ -22,6 +25,9 @@ function wickRemoveFlight(v){
  crewDropRig(v.rider);crewDropRig(v.swift);crewDropRig(v.counter);
  for(const r of v.passengers)crewDropRig(r);
  wickClearStage(v);
+ wickRestoreCamera(h);
+}
+function wickRestoreCamera(h){
  camera.position.copy(h.p);camera.quaternion.copy(h.q);camera.up.copy(h.up);
  camera.fov=h.fov;camera.zoom=h.zoom;camera.near=h.near;camera.far=h.far;
  camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
@@ -56,6 +62,11 @@ function wickScenery(q,p,v){
  const t=12+q.time;
  U.uTime.value=t;U.uRain.value=0;
  U.uMe.value.set(p.x,p.y,p.z);U.uWind.value.set(.53,-.69,11.25);
+ wickQuietShore(v,t);
+ wickFlightSky(q,p);
+ breathe(t);seabirds(t,false);
+}
+function wickQuietShore(v,t){
  if(!v.hidden){
     turnInk.mesh.visible=TK.root.visible=scarf.m.visible=tuckFoot.visible=letter.grp.visible=false;
     featherGear.dart.visible=featherGear.gustGroup.visible=false;
@@ -64,8 +75,6 @@ function wickScenery(q,p,v){
     drawLantern();drawSunRoad();fallLeaves.hide();drawWild();
     v.hidden=true;
  }
- wickFlightSky(q,p);
- breathe(t);seabirds(t,false);
 }
 function wickFlightPicture(q,v){
  const p=wickHorizon(q);

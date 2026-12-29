@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {boot} from './core.mjs';
+import {rigBoot} from './crew-riglib.mjs';
+const W=boot();
+const read=f=>fs.readFileSync(new URL('../src/'+f+'.js',import.meta.url),'utf8');
+const ink=['53_blackwater','53_wake_line','73_blackfin','73_wake_rider','73_wick_rider',
+ '74_storm_ink','74_wick_comet','74_wake_sea','74_blackfin','74_edge','74_wake_knots'].map(read);
+const lib=rigBoot({
+ source:[
+  read('72_court').split('function flatModel')[0],
+  read('72_quill').split('const gripPoint')[0].split('function inHand')[0],
+  read('73_guardians').split('/* Carmine wears')[0],
+  read('74_first_light').split('function sparkBuild')[0],
+  `const scene=new THREE.Scene(),court={root:scene},STEP=1/120;
+   const camera=new THREE.PerspectiveCamera(58,1,.12,1400);
+   const model=(s,o,p)=>{const a=new THREE.Mesh(sheetGeo(s),LAMB());p.add(a);return a;};
+   const gleam=(h,w,a,p)=>contact(p),contact=p=>{const x=branch(p);x.material={};return x;};
+   const stampWax=()=>{},wickBorrowCamera=()=>({}),waveAt=()=>0;`,
+  ...ink
+ ].join('\n'),exports:['camera','wakeStage','wakeLine','wakeBird','wakeMonster','wakeMask','wakeBonds',
+ 'wakePilot','wakeLens','wakeNew','wakeAim','wakeStep','wakeStrike','wakeLength','finBreakers']
+});
+const v=lib.wakeStage(),{camera}=lib;
+function frame(q,aspect,calm){
+ camera.aspect=aspect;
+ const k=lib.wakeLine(q,aspect,calm),p=lib.wakeBird(q,k),m=lib.wakeMonster(q,k);
+ v.sea.position.set(k.x,0,k.z);v.sea.rotation.y=k.yaw;v.sea.updateMatrixWorld(true);
+ lib.wakeMask(v,q,k,m);lib.wakePilot(v,q,k,p);lib.wakeLens(v,q,k,p,m);
+ const screen=x=>v.sea.localToWorld(x.clone()).project(camera);
+ return {k,p,m,target:screen(v.target),actor:screen(v.mount.position)};
+}
+test('all three real quill tips land flush with the moving seal, on either bearing and in Calm',()=>{
+ for(const side of [-1,1])for(const phase of [0,1,2])for(const calm of [false,true])
+ for(const aspect of [.382,.75,1,1.777,2.4]){
+    const q=Object.assign(lib.wakeNew(2,side),{phase,state:'dive',knots:phase});
+    for(const at of [1001,2187,4764,7328,10355]){
+       Object.assign(q,{t:lib.wakeStrike,at,impact:1});
+       const {target,actor}=frame(q,aspect,calm);
+       assert.ok(v.target.distanceTo(v.nib)<1e-10);
+       assert.ok(Math.abs(target.x)<.988&&Math.abs(target.y)<.922,'contact '+[side,phase,aspect,calm,target.x,target.y]);
+       assert.ok(Math.abs(actor.x)<1&&Math.abs(actor.y)<1,'mount '+[side,phase,aspect,calm,actor.x,actor.y]);
+    }
+ }
+});
+test('the track stays in open water around the whole circumference, including the outside wing',()=>{
+ for(const side of [-1,1])for(let at=0;at<10000;at+=10){
+    const q=Object.assign(lib.wakeNew(1,side),{at});
+    const k=lib.wakeLine(q,2.14,false);
+    for(const across of [-15,0,15]){
+       const x=k.x+Math.cos(k.yaw)*across,z=k.z-Math.sin(k.yaw)*across;
+       assert.ok(W.groundAt(x,z)<0);
+    }
+ }
+});
+test('each dive, bank and recovery clears the sea and keeps the camera off the hawk',()=>{
+ for(const side of [-1,1])for(const phase of [0,1,2])for(const aspect of [.433,1.91]){
+    const q=Object.assign(lib.wakeNew(1,side),{phase,state:'dive',knots:phase,x:side});
+    for(let t=0;t<lib.wakeLength;t+=6){
+       Object.assign(q,{t,at:2001+t});
+       frame(q,aspect,false);
+       assert.ok(camera.position.y>1&&v.mount.position.y>1);
+       assert.ok(camera.position.distanceTo(v.mount.getWorldPosition(lib.crewV()))>1.7);
+       assert.ok(camera.projectionMatrix.elements.every(Number.isFinite));
+       for(const f of v.silk)assert.ok(f.p.array.every(Number.isFinite));
+    }
+ }
+});
+test('washing the ink off never repaints the prologue or changes the chain of joints',()=>{
+ const q=lib.wakeNew();const source=v.eel.mesh.geometry.attributes.color;
+ const before=source.array.slice();
+ Object.assign(q,{state:'dawn',t:541,at:5838,phase:2,knots:3});
+ frame(q,1.8,false);
+ assert.deepEqual(Object.keys(v.white.j),Object.keys(v.eel.j));
+ assert.notEqual(source,v.white.mesh.geometry.attributes.color);
+ assert.equal(v.fin,v.white);assert.equal(v.eel.mesh.visible,false);
+ q.state='ride';frame(q,1.8,false);
+ assert.equal(v.fin,v.eel);assert.equal(v.white.mesh.visible,false);
+ assert.deepEqual(before,source.array);
+});
