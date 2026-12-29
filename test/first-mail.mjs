@@ -192,3 +192,31 @@ test('a menu change cancels an earlier destination selected while warming',()=>{
     assert.equal(send(change),false);assert.equal(box.finish(),null);
  }
 });
+
+test('the field guide starts where Start adventure will place Tuck, and updates with the device',()=>{
+ const src=read('src/85_flow.js'),ui=read('src/80_ui.js');
+ const wire=src.slice(src.indexOf('function turnGuide('),src.indexOf("$('daily').onclick="));
+ const draw=ui.slice(ui.indexOf('const keyHTML'),ui.indexOf('const extra=ringing'));
+ const els={},$=id=>els[id]??={classList:{add(){}},showModal(){},setAttribute(){}};
+ const vm=new Function('$',`let resume=false,tap=false,padUI=false,CALM=false;
+   const saved=()=>resume,legacyAdventure=()=>null,touchHints=()=>tap,
+     show=(id,b)=>$(id).hidden=!b,setText=(id,t)=>$(id).textContent=t,
+     PAD_LIST=[],TOUCHLIST=[],KEYLIST=[];
+   ${draw}};
+   ${wire}
+   return (r,c,p,t)=>{resume=r;CALM=c;padUI=p;tap=t;$('guide').onclick();}`)($);
+ for(const [pad,tap,open,beat,match] of [[false,false,'Space','E','F'],[true,false,'A','Y','X'],[false,true,'Unfold','Beat','Match']]){
+    vm(false,false,pad,tap);
+    assert.equal(els.guideSky.hidden,false);
+    assert.ok(els.freefall.innerHTML.startsWith('<dt>'+open+'</dt>'));
+    assert.ok(els.freefall.innerHTML.includes('<dt>'+beat+'</dt>'));
+    assert.ok(els.takeoff.innerHTML.startsWith('<dt>'+match+'</dt>'));
+    $('turnGuide').onclick();assert.equal(els.fieldControls.hidden,false);
+    for(const [save,calm] of [[1,0],[0,1],[1,1]]){
+       vm(save,calm,pad,tap);
+       assert.ok(els.guideSky.hidden);assert.ok(els.fieldControls.hidden);
+       assert.equal(els.goInfo.textContent,save?'Continue adventure':'Start adventure');
+    }
+ }
+ assert.ok(template.indexOf('id="freefall"')<template.indexOf('id="takeoff"'));
+});

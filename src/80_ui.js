@@ -20,21 +20,26 @@ const keyHTML = L => L.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
 const showKeys = () => {
  const tap=touchHints();
  const common=padUI?PAD_LIST:tap?TOUCHLIST:KEYLIST;
+ $('freefall').innerHTML=keyHTML([
+   [padUI?'A':tap?'Unfold':'Space','Open your letter as you fall.'],
+   [padUI?'Stick':tap?'Drag':'A · D',tap?'Steer on the left.':'Steer through the stars.'],
+   [padUI?'Y':tap?'Beat':'E','Beat your wings. Catch the spark on silver.']
+ ]);
  $('takeoff').innerHTML=keyHTML(padUI?[
-   ['X','Light the grate between the flags.'],
+   ['X','Light the grate by the flags.'],
    ['A','Jump, then press again to glide.'],
-   ['Left stick','Steer. Right stick turns the camera.'],
-   ['View','Follow the trail, find mail or face a guardian.']
+   ['Stick','Move left stick. Look with right.'],
+   ['View','Find mail, trails and duels.']
  ]:tap?[
-   ['Match','Light the grate between the flags.'],
-   ['Jump','Jump, then tap Open in the air.'],
-   ['Stick','Steer. Drag on the right to look.'],
-   ['Map','Follow the trail, find mail or face a guardian.']
+   ['Match','Light the grate by the flags.'],
+   ['Jump','Jump, then tap Open.'],
+   ['Stick','Move. Look on the right.'],
+   ['Map','Find mail, trails and duels.']
  ]:[
-   ['F','Light the grate between the flags.'],
+   ['F','Light the grate by the flags.'],
    ['Space','Jump, then press again to glide.'],
    ['W A S D','Steer. Use the mouse or arrows to look.'],
-   ['M','Follow the trail, find mail or face a guardian.']
+   ['M','Find mail, trails and duels.']
  ]);
  const extra=ringing('glass')?[padUI?['X over water','Mirror Skip · use it while gliding low']:tap?['Skip','bounce your glider off open water']:['F over water','Mirror Skip · use it while gliding low']]:[];
  if(ringing('rook'))extra.push(padUI?['Y in flight','Upstroke · beat your wings once per flight']:tap?['Beat','lift your letter once per flight']:['E in flight','Upstroke · beat your wings once per flight']);

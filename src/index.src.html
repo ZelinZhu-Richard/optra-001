@@ -500,10 +500,16 @@
         <div class="cap">Field guide</div><h2 id="primerTitle">How to play</h2>
         <div id="steps">
           <p>You’re Tuck, the island courier. Light the lamp on Mount Quire. Any way up will do.</p>
-          <h3>Your first flight</h3>
-          <dl class="keys" id="takeoff"></dl>
-          <p class="fine">Push against a wall to climb. Rest to refill your stamina. Shelter under a roof to strike a match in the rain.</p>
+          <div id="guideSky" hidden>
+            <h3>Catch the light</h3>
+            <dl class="keys" id="freefall"></dl>
+          </div>
+          <div>
+            <h3>Flyleaf Beach</h3>
+            <dl class="keys" id="takeoff"></dl>
+          </div>
         </div>
+        <p id="climbHint" class="fine">Push against a wall to climb. Rest to refill your stamina. Shelter under a roof to strike a match in the rain.</p>
         <div id="fieldControls" hidden><dl class="keys" id="keysA"></dl></div>
         <button id="turnGuide" type="button" aria-controls="fieldControls" aria-expanded="false">All controls</button>
       </div>

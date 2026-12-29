@@ -962,8 +962,12 @@ body.onLibrary #taskHint{max-width:min(84vw,540px)}
  .primer:has(#turnGuide[aria-expanded="true"]) .firstPrint figcaption{font-size:10px}
  .primer:has(#turnGuide[aria-expanded="true"]) .primerText{padding-top:12px}
 }
-#takeoff{margin:0 0 12px;gap:7px 14px}
-#takeoff dt{align-self:start;border:1px solid #98462355;background:#e6bb7124;color:#962e1c;padding:1px 5px;font-size:12px;border-radius:3px;text-align:center}
+#takeoff,#freefall{margin:0 0 12px;gap:7px 14px}
+#takeoff dt,#freefall dt{align-self:start;border:1px solid #98462355;background:#e6bb7124;color:#962e1c;padding:1px 5px;font-size:12px;border-radius:3px;text-align:center}
+#steps:has(#guideSky:not([hidden])) h3{margin:10px 0 6px;font-size:23px}
+#steps #guideSky h3{padding-top:0}
+#steps:not([hidden]):has(#guideSky:not([hidden]))+#climbHint{display:none}
+#steps:has(#guideSky:not([hidden])) .keys{grid-template-columns:4.7em 1fr}
 #turnGuide{background:none;padding:8px 1px 6px;color:#9c321c;text-decoration:underline;text-underline-offset:3px;font-weight:700;font-size:14px}
 #turnGuide:hover{color:var(--teal)}
 #info.illustrated #goInfo,#info.illustrated #importOld{margin:9px 0 0 calc(var(--leaf) + var(--gutter));width:calc(100% - var(--leaf) - var(--gutter));min-height:42px;padding-block:10px}
@@ -981,7 +985,7 @@ body.onLibrary #taskHint{max-width:min(84vw,540px)}
  #info.illustrated #closeInfo{top:9px;right:8px;width:36px;height:36px}
  .primer p{font-size:14px}
  #steps h3,#fieldControls{clear:both;padding-top:8px}
- #takeoff{gap:6px 10px}
+ #takeoff,#freefall{gap:6px 10px}
  #info.illustrated #goInfo,#info.illustrated #importOld{margin:5px 0 0;width:100%}
 }
 @media(max-width:391px){
@@ -1000,10 +1004,21 @@ body.onLibrary #taskHint{max-width:min(84vw,540px)}
  .primer h3{font-size:21px;margin:7px 0}
  #info .primer h2{font-size:29px;margin:0 0 5px}
  #steps h3{padding-top:0}
- #takeoff{gap:4px 10px;margin-bottom:8px}
+ #takeoff,#freefall{gap:4px 10px;margin-bottom:8px}
  #info.illustrated #goInfo{margin-top:1px}
 }
 
+@media(max-width:391px){
+ #steps:has(#guideSky:not([hidden])) .keys{gap:5px 9px;grid-template-columns:3.8em 1fr;line-height:1.27;margin-bottom:6px}
+ #steps:has(#guideSky:not([hidden])) h3{padding-top:0}
+}
+@media(max-height:458px) and (min-width:570px){
+ #info.illustrated:has(#guideSky:not([hidden])){--leaf:19%;--gutter:19px;padding:14px 22px}
+ #steps:has(#guideSky:not([hidden])){display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+ #steps:has(#guideSky:not([hidden])) p{grid-column:1/-1}
+ #steps:has(#guideSky:not([hidden])) h3{font-size:20px;margin:6px 0 5px}
+ #steps:has(#guideSky:not([hidden])) .keys{grid-template-columns:max-content 1fr;gap:4px 8px;line-height:1.19;font-size:13px;margin:0}
+}
 /* Bound pages. Keep the index and the way back in reach in either orientation. */
 #pause{
  display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);

@@ -351,7 +351,15 @@ function turnGuide(open){
  $('info').scrollTop=0;setText('primerTitle',open?'Controls':'How to play');
 }
 $('turnGuide').onclick=()=>turnGuide($('fieldControls').hidden);
-$('guide').onclick=()=>{$('info').classList.add('illustrated');$('info').setAttribute('aria-label','Field guide');turnGuide(false);show('how',true);show('racing',false);show('importOld',!saved()&&!!legacyAdventure());setText('goInfo',saved()?'Continue adventure':'Start adventure');$('info').showModal();$('info').scrollTop=0;};
+$('guide').onclick=()=>{
+ const resume=!!saved();
+ $('info').classList.add('illustrated');$('info').setAttribute('aria-label','Field guide');
+ turnGuide(false);show('how',true);show('racing',false);
+ show('guideSky',!resume&&!CALM);showKeys();
+ show('importOld',!resume&&!!legacyAdventure());
+ setText('goInfo',resume?'Continue adventure':'Start adventure');
+ $('info').showModal();$('info').scrollTop=0;
+};
 $('daily').onclick=()=>{$('info').classList.remove('illustrated');$('info').setAttribute('aria-label','Daily ascent');refreshTitle();show('how',false);show('importOld',false);show('racing',true);setText('goInfo','Start race');$('info').showModal();};
 $('importOld').onclick=()=>{$('info').close();begin(true,'adventure',true);};
 $('closeInfo').onclick=()=>$('info').close();
