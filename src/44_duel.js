@@ -106,7 +106,11 @@ function wound(d,key,strength){
    b.guard=0;setBeat(d,'recover',.86);callDuel(d,'The seal breaks');return;
  }
  if(b.state==='stagger')return;
- b.guard=Math.min(card.poise,b.guard+move.guard*strength);
+ addGuardCrack(d,move.guard*strength);
+}
+function addGuardCrack(d,force){
+ const {b,card,rules}=d;
+ b.guard=Math.min(card.poise,b.guard+force);
  if(b.guard>=card.poise){
     setBeat(d,'stagger',2.64*rules.space);
     d.record.stagger++;d.seals.length=0;d.shots.length=0;
@@ -393,6 +397,7 @@ function duelStep(d,raw=DUEL_DT){
  if(d.slow>0)d.slow-=raw;
  d.time+=dt;
  duelPlayer(d,dt);
+ if(d.rally&&!d.outcome)rallyStep(d);
  if(!d.outcome)inkOpponent(d,dt);
  if(!d.outcome)moveInk(d,dt);
  separateBodies(d);
