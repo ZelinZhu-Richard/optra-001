@@ -187,11 +187,12 @@ function sparkPad(f){
  else if(f.tap&PAD.y&&sparkCanLight(r)&&!CALM)sparkPull();
  else if(f.tap&(PAD.a|PAD.x|PAD.y))sparkTap();
 }
-function sparkWords(q,input){
+function sparkWords(q,input,guide=null){
  const t=q.t,slim=camera.aspect<.73,window=sparkWindow(q),visit=t>=sparkLand;
  const rise=t>18.736&&t<20.5,high=t>=sparkLiftStart&&t<sparkLiftEnd;
  const match=sparkCanLight(sparkFlight);
  const fork=t>5.51&&t<sparkParting;
+ const lesson=pilotLesson(q,guide,sparkFlight.pair?.window);
  const coach=!sparkFlight.race&&!sparkFlight.drill&&(t>8.867&&t<11.19||t>20.93&&t<22.81&&q.caught<4);
  const breath=t>=0&&t<5.83&&!CALM&&!sparkFlight.drill&&sparkFlight.spray;
  const correct=breath&&eddaOffLine(q,breath);
@@ -199,8 +200,8 @@ function sparkWords(q,input){
  // When the first star still belongs to the sextant, it is not
  // yet a steering target. Let the silver downbeat finish first.
  const wait=breath&&!breath.grade&&breath.stage<2.432;
- const helm=q.open&&t-q.opened>(correct?.811:.95)&&!call&&!wait&&(t<sparkParting||coach);
- const tip=helm&&pilotCue(q,input,fork,padUI,touchUI,CALM);
+ const helm=q.open&&t-q.opened>(correct?.811:.95)&&!call&&!wait&&(t<sparkParting||coach||!!lesson);
+ const tip=helm&&pilotCue(q,input,fork,padUI,touchUI,CALM,guide?.line);
  // Present Unfold the moment the swallow leaves the seal. Space,
  // Y / A or a tap already latches the first possible opening here.
  const reach=t>=-.581&&t<0&&!CALM&&!sparkFlight.drill;
@@ -217,7 +218,8 @@ function sparkWords(q,input){
        q.save<0?'My turn to catch you, Vesper.':'I’ll come back for you, Vesper.':'';
  const heading=sparkFlight.drill?'':t>8.66&&t<11.23?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
  const showScore=q.open&&t-q.opened>.725&&t<26.2||t>29.16&&t<34.3&&!sparkClose(q);
- $('sparkWord').classList.toggle('overHand',t>=0&&t<sparkLand&&(!q.save&&touchUI||prompt));
+ const learning=t>=11.23&&t<25.44&&!CALM&&!sparkFlight.race&&!sparkFlight.drill&&pilotLearning(q);
+ $('sparkWord').classList.toggle('overHand',t>=0&&t<sparkLand&&(!q.save&&touchUI||prompt||learning));
  if(touchUI)show('sparkStick',!!sparkFlight.hand&&q.open&&!q.save&&!visit);
  show('sparkPlace',!!heading);show('sparkWord',!!line);
  show('sparkControl',prompt);show('sparkFork',fork);show('sparkMarks',showScore);show('sparkChime',showScore);
@@ -234,8 +236,8 @@ function sparkWords(q,input){
  if(helm&&!touchUI){
     const cue=$('sparkHelm');
     pilotLabel(cue,tip,padUI,sparkFlight.arrows);
-    cue.style.opacity=coach?(t<12?ss(8.867,9.145,t)*ss(11.19,10.96,t):ss(20.93,21.137,t)*ss(22.81,22.55,t)):
-       ss(.95,1.27,t-q.opened)*ss(sparkParting,sparkParting-.26,t);
+    cue.style.opacity=lesson||(coach?(t<12?ss(8.867,9.145,t)*ss(11.19,10.96,t):ss(20.93,21.137,t)*ss(22.81,22.55,t)):
+       ss(.95,1.27,t-q.opened)*ss(sparkParting,sparkParting-.26,t));
  }
  if(heading){
     const place=$('sparkPlace');
@@ -299,6 +301,7 @@ function sparkFrame(dt){
        if(e==='beat'){f.reply?.beat(q);f.spout?.beat(q);}
        sparkAccent(q,e,g);
     });
+    pilotListen(f,q,input);
     if(f.tape&&q.t>=sparkLand)f.flight=morrowRemember(morrowCards,f);
     if(f.race&&q.next&&!f.race.stars?.[q.next-1]){
        f.race.stars=f.race.stars||[];f.race.stars[q.next-1]=q.tick;
@@ -309,6 +312,7 @@ function sparkFrame(dt){
  }
  if(q.ended){sparkEnd();return;}
  finSound(f,q);
+ const guide=f.thread;
  if(q.t<0||q.t>=sparkLand){
     if(sparkStage)sparkStage.root.visible=false;
     const opening=q.t<0;
@@ -317,9 +321,9 @@ function sparkFrame(dt){
     if(!opening&&roundFilm.beat!==2){letter.open=0;closeFolds();POSE.sq=.57;}
     dispatchFrame(0,true,dt);
  }else{
-    sparkPaint(q,dt);sparkScore(q);
+    sparkPaint(q,dt,guide);sparkScore(q);
  }
- sparkWords(q,input);
+ sparkWords(q,input,guide);
  if(f.race?.meet)morrowLap(f);
 }
 $('sparkReel').onclick=()=>studioPlay(()=>sparkTitle());

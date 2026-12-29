@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import {boot} from './core.mjs';
 
 const stage=fs.readFileSync(new URL('../src/86_first_light.js',import.meta.url),'utf8');
+const guideCode=['00_util','81_first_steer','81_first_thread'].map(file=>
+ fs.readFileSync(new URL('../src/'+file+'.js',import.meta.url),'utf8')).join('\n');
 const frame=stage.slice(stage.indexOf('function sparkFrame('),stage.indexOf("$('sparkReel').onclick"));
 const g=boot('2026-12-30');
 function camera(race=false){
@@ -14,7 +16,8 @@ function camera(race=false){
  const down=new Set(),morrowCards=morrowRack(),STEP=1/120;
  let padUI=false,filmT=0,done=false;
  const roundFilm={beat:2},dispatchCut=2.27,dispatchBeach=7,dispatchEnd=9,sparkStage=null;
- const lerp=(a,b,t)=>a+(b-a)*t,sat=v=>Math.max(0,Math.min(1,v));
+ const {sparkMarks,sparkLean}=g,CALM=false,pilotNote=()=>{};
+ ${guideCode}
  const sparkFlight={q:sparkNew(),paused:false,tape:morrowTape(),clock:0,tap:false,dragX:0,dragY:0,padX:0,padY:0,
     race:race?{run:morrowGuide(-1,false),meet:{}}:null};
  const accents=[],sparkEnd=()=>{done=true;},blank=()=>{},
@@ -26,7 +29,7 @@ function camera(race=false){
 test('a real opening, recorded across mixed input devices, stays bit-identical through landing',()=>{
  const a=camera(),{f,cards,down}=a;
  const check=g.sparkNew(),tape=g.morrowTape();
- let tick=0,frames=0;
+ let tick=0,frames=0,guided=0;
  while(!a.done()){
     const t=f.q.t;
     const pad=frames%5>=2;
@@ -50,11 +53,15 @@ test('a real opening, recorded across mixed input devices, stays bit-identical t
        hand.tap=false;
     }
     assert.deepEqual(f.q,check);
+    if(f.thread?.show){
+       assert.equal(f.thread.i,check.next);
+       guided++;
+    }
     if(check.t<g.sparkLand)assert.equal(cards.first,null);
     else assert.equal(f.tape,null);
     if(++frames>1800)assert.fail('failed to reach the beach');
  }
- assert.ok(f.q.ended);assert.equal(f.race,null);
+ assert.ok(guided>95);assert.ok(f.q.ended);assert.equal(f.race,null);
  assert.deepEqual(cards.first,{tape});assert.equal(cards.best,null);
  const solo=g.morrowPilots(cards,1).find(p=>p.kind==='solo').run;
  assert.deepEqual(solo,g.morrowIndex(tape));
@@ -73,6 +80,7 @@ test('a stuttering render cannot round a racing split to the next frame or repla
        a.sparkFrame(1/rate);
        if(++frames>8000)assert.fail('unfinished race');
     }
+    assert.equal(f.turn,undefined);
     const run=f.flight;
     assert.equal(run,a.cards.last);assert.equal(run,a.cards.best);assert.equal(a.cards.first,null);
     assert.deepEqual(run.last,f.q);

@@ -108,8 +108,18 @@ function sparkCorrection(q){
  const dx=goal-q.x-.109*q.vx;
  return Math.sign(dx)*ss(2.63,5.31,Math.abs(dx))*ss(.142,.674,age)*ss(.08,.43,left);
 }
-function sparkSteer(q,a,p){
- const urge=sparkCorrection(q),dir=Math.sign(urge);
+function sparkSteer(q,a,p,guide=null){
+ // A live pilot and the release cue use the same coast. A scrub of
+ // a stored flight still uses the original position-only folds.
+ let urge=guide?guide.urge:sparkCorrection(q);
+ const dir=Math.sign(urge);
+ if(guide&&dir){
+    // The reply lens flies around the side of the pilot. Let the fold
+    // rest while its destination is on the other side of the picture.
+    const goal=sparkTarget(guide.i,guide.i===1?guide.side:q.side);
+    const screen=crewV(goal.x,goal.y,goal.z).project(camera);
+    urge*=ss(.004,.074,dir*screen.x*camera.aspect);
+ }
  for(const [i,fold] of a.folds.entries()){
     fold.visible=!!urge;
     if(!urge)continue;
@@ -511,7 +521,7 @@ function sparkStreams(q,a,p){
  }
  art.count=n;art.instanceMatrix.needsUpdate=true;
 }
-function sparkPaint(q,dt){
+function sparkPaint(q,dt,guide=null){
  finShut();packetStow();
  const a=sparkStage||(sparkStage=sparkBuild());
  a.root.visible=true;
@@ -524,8 +534,8 @@ function sparkPaint(q,dt){
  if(sparkFlight?.board?.poster)morrowLens(q,p);
  a.cloud(q,camera);
  eddaDawnBank(a,sparkFlight,q);
- sparkClocks(q,a);sparkSteer(q,a,p);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
- sparkSongbird(q,a,p);crescentWake(sparkFlight);sparkBlackfin(q,a,p);
+ sparkClocks(q,a);sparkSteer(q,a,p,guide);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
+ sparkSongbird(q,a,p);pilotSilk(a,q,roundFilm,camera,guide);crescentWake(sparkFlight);sparkBlackfin(q,a,p);
  sparkSnatch(q,a,p,roundFilm,camera);sparkStreams(q,a,p);kindredDraw(q,a);
  morrowDraw(a,q,p,sparkFlight?.race);
  const saved=P,beat=trip.beat;

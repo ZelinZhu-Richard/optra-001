@@ -33,10 +33,10 @@ function pilotLine(q,input={}){
  const dir=side&&!on?Math.sign(gap):0;
  return {coast,gap,side,dir,key,lift,on};
 }
-function pilotCue(q,input,fork,pad,touch,quiet=false){
+function pilotCue(q,input,fork,pad,touch,quiet=false,line=null){
  const choose=quiet?'Choose a path':touch?'Drag toward a flock':'Choose a flock';
  if(fork&&!q.next)return {both:true,words:choose};
- const g=pilotLine(q,input);
+ const g=line||pilotLine(q,input);
  if(fork&&!g.side)return {both:true,words:choose};
  const left=g.dir<0;
  const point=left?'left':'right';
