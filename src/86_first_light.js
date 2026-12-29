@@ -219,7 +219,7 @@ function sparkWords(q,input,guide=null){
     q.save&&q.saveAge>1.418&&t<30.892?'The ink caught Vesper!':
     q.save&&q.saveAge>.245&&q.saveAge<=1.418?q.save===2?'A perfect catch!':q.save>0?'You caught it!':'Vesper caught it!':
     visit&&!match&&t<37.72?CALM||hillClassic?'Carry the light back to the summit.':
-       q.save<0?'My turn to catch you, Vesper.':'I’ll come back for you, Vesper.':'';
+       q.save<0?'My turn to catch you, Vesper.':'Hold on, Vesper. I see the thread!':'';
  const heading=sparkFlight.drill?'':t>8.66&&t<11.23?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
  const showScore=q.open&&t-q.opened>.725&&t<26.2||t>29.16&&t<34.3&&!sparkClose(q);
  const learning=t>=11.23&&t<25.44&&!CALM&&!sparkFlight.race&&!sparkFlight.drill&&pilotLearning(q);

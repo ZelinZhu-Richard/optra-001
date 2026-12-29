@@ -5,7 +5,7 @@ import {boot} from './core.mjs';
 import {rigBoot} from './crew-riglib.mjs';
 const read=f=>fs.readFileSync(new URL('../src/'+f+'.js',import.meta.url),'utf8');
 const s=read('65_routes'),part=s.slice(s.indexOf('function flyleafFireLens'),s.indexOf('function drawMail'));
-const {THREE,flyleafFireLens,view}=rigBoot({source:part.slice(0,part.indexOf('function drawCurrents'))+`
+const {THREE,flyleafFireLens,flyleafBreeze,view}=rigBoot({source:part.slice(0,part.indexOf('function drawCurrents'))+`
  function view(eye,P,mode,trip){
     const GRATE={x:0,y:0,z:0},currentStrength=()=>1,drawFlyleaf=()=>{},distanceTo=()=>6;
     const camera={position:eye},Q4=new THREE.Quaternion(),E3=new THREE.Euler(),ventLamp={position:new THREE.Vector3()};
@@ -16,7 +16,7 @@ const {THREE,flyleafFireLens,view}=rigBoot({source:part.slice(0,part.indexOf('fu
     (${part.slice(part.indexOf('function drawCurrents'))})(1.32);
     return {bodies,alpha:v.glow.material.opacity};
  }
-`,exports:['flyleafFireLens','view']});
+`,exports:['flyleafFireLens','flyleafBreeze','view']});
 const point=(x,y,z)=>({x,y,z});
 test('grate opens only between Tuck and the lens, including a camera crossing the rim',()=>{
  const grate=point(0,0,0),p=point(0,.12,-4.5);
@@ -107,4 +107,31 @@ test('a missed opening earns a second demonstration only after returning to sand
     assert.equal(Math.sign(flyleafInland(p)),-a);
     assert.equal(flyleafBearing(p,0,-1),a>0?7:1);
  }
+});
+
+test('slips divide around the moving lens before a match is struck',t=>{
+ let count=0;
+ const origin=point(0,0,0);
+ for(let k=0;k<24;k++){
+    const a=k*Math.PI/12,dx=Math.cos(a),dz=Math.sin(a);
+    for(const depth of [.14,.26,.43,.73,1,1.33]){
+       const eye=point(-dx*depth,1.35,-dz*depth),p=point(dx*(6-depth),.812,dz*(6-depth));
+       const lens=flyleafFireLens(eye,p,origin);
+       assert.equal(lens.open,1);
+       for(let j=-32;j<=32;j++){
+          const s=j*.02;
+          const v=flyleafBreeze(lens,eye,-dz*s,1.48,dx*s);
+          const cross=v.z*dx-v.x*dz;
+          assert.ok(v.width>=0&&v.width<=1);
+          assert.ok(Math.abs(cross)>=.652*v.width-1e-10);
+          assert.ok(cross*s>=0);
+          assert.ok(Math.abs(v.x*dx+v.z*dz)<1e-9);
+          count++;
+       }
+       assert.equal(flyleafBreeze(lens,eye,4.5*dx,1.5,4.5*dz),undefined);
+       assert.equal(flyleafBreeze(lens,eye,0,4,0),undefined);
+    }
+ }
+ assert.equal(flyleafBreeze(0,origin,0,0,0),undefined);
+ t.diagnostic(count+' crossings');
 });

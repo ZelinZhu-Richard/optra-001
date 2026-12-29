@@ -110,6 +110,22 @@ function flyleafFireLens(eye,p,site){
  if(!open)return 0;
  return {dx,dz,side,open,near:ss(4.4,.91,along)*open};
 }
+// The slips still rise in a cold grate. Let the current divide
+// around the shoulder shot even when there is no flame to part.
+function flyleafBreeze(lens,eye,x,y,z){
+ if(!lens)return;
+ const {dx,dz,open}=lens;
+ const u=x-eye.x,v=z-eye.z;
+ const along=u*dx+v*dz,side=v*dx-u*dz;
+ const near=ss(4.38,1.47,along)*ss(-1.36,-.17,along);
+ const across=open*near*ss(1.593,.673,Math.abs(side))*ss(2.623,.913,Math.abs(y-eye.y));
+ if(!across)return;
+ // Fold each scrap as it crosses from one stream to the other.
+ const bank=Math.tanh(5.41*side),slide=bank*across*.914;
+ const clear=ss(.137,.753,Math.abs(side+slide));
+ const width=1-across*(1-clear);
+ return {x:x-dz*slide,z:z+dx*slide,width};
+}
 const ventLean=new THREE.Quaternion(),ventAxis=new THREE.Vector3();
 function drawCurrents(t){
  drawFlyleaf(t);
@@ -118,9 +134,9 @@ function drawCurrents(t){
   const {x,y,z}=v.site,k=currentStrength(v),idle=v.site===GRATE&&!k,visible=mode!=='title'&&(idle||k);
   v.spirals.material.opacity=idle?.52:.84;v.spirals.visible=!!visible;v.glow.visible=!!visible;
   if(!visible)continue;
-  const lens=k&&v.site===GRATE&&trip.trial<0&&['play','pause','photo'].includes(mode)?
+  const lens=v.site===GRATE&&trip.trial<0&&(mode==='play'||k&&['pause','photo'].includes(mode))?
     flyleafFireLens(camera.position,P,v.site):0;
-  v.glow.material.opacity=idle?.25:k*(lens ? .86-.774*lens.open:.86);
+  v.glow.material.opacity=idle?.25*(1-.84*(lens?.open||0)):k*(lens ? .86-.774*lens.open:.86);
   if(!v.unlock&&k){
     if(distanceTo(P,v.site)<15){ventLamp.position.set(x,y+1.4,z);light=36*k*(.9+.1*Math.sin(t*13));}
     for(let i=0;i<20;i++){
@@ -145,7 +161,12 @@ function drawCurrents(t){
     const f=(i/arr.count+t*(idle?.32:.15))%1,a=t*1.32+i*1.31+f*1.8,r=(idle?1.1:1.5+f*3)*(.3+.7*hash2(i,18));
     const X=x+r*Math.cos(a),Z=z+r*Math.sin(a),Y=y+.41+(idle?2.9:v.high*.84)*f;
     arr.setXYZ(i,X,Y,Z);
-    if(i%4===0)setInst(breezes,scraps++,X,Y,Z,Q4.setFromEuler(E3.set(t+i,a,i+t*3)),(idle?.76:1.27)*Math.sin(Math.PI*f));
+    if(i%4===0){
+       const slip=flyleafBreeze(lens,camera.position,X,Y,Z);
+       if(slip&&slip.width<.001)continue;
+       setInst(breezes,scraps++,slip?.x??X,Y,slip?.z??Z,Q4.setFromEuler(E3.set(t+i,a,i+t*3)),
+          (idle?.76:1.27)*Math.sin(Math.PI*f)*(slip?.width??1));
+    }
   }
   arr.needsUpdate=true;
  }
