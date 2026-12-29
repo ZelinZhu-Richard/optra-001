@@ -50,9 +50,15 @@ function shotOverShoulder(d,dt,cut=false){
  const turn=ss(.34,2.186,Math.abs(mismatch)),far=ss(4,23,dist);
  const turned=shot.turn=damp(shot.turn||0,turn,turn>shot.turn?(CALM?6:12):(CALM?3.94:5.71),dt);
  const lift=CALM?1.65:0;
- const radius=7.81+far*1.24+narrow*1.66+lift*.41;
- const side=1.11-.68*narrow;
- const high=4.78+far*2.16+lift+narrow*1.8+turned*4.69;
+ // Lower to the courier's shoulder as the hawk lines up. Return
+ // to a high, wide view before crossing. Only the lens moves.
+ const chase=!CALM&&!duel.study&&!d.index&&b.move==='stoop';
+ const sight=chase?(b.state==='wind'?ss(.87,.083,b.duration-b.age):
+    b.state==='strike'?ss(.34,.063,b.age):0):0;
+ const lean=sight*ss(4.32,9.34,dist)*(1-.58*narrow);
+ const radius=7.81+far*1.24+narrow*1.66+lift*.41-lean*1.12;
+ const side=1.11-.68*narrow+lean*.93;
+ const high=4.78+far*2.16+lift+narrow*1.8+turned*4.69-lean*1.94;
  const focus=clamp(.49*dist,1.684,8.41);
  const cutIn=!CALM&&p.action==='finish'?Math.sin(Math.PI*ss(0,1,p.age/SWORD_MOVES.finish.span)):0;
  // Let the eye move across the line only while the finishing cut
@@ -68,7 +74,7 @@ function shotOverShoulder(d,dt,cut=false){
  const ry=1.25+cutIn*.19+far*.39+turned*.31;
  const k=cut?1:1-Math.exp(-dt*(turned>.22?18:12.4)),aim=cut?1:1-Math.exp(-dt*19.4);
  shot.eye.lerp(courtEye.set(tx,ty,tz),k);shot.look.lerp(courtLook.set(rx,ry,rz),aim);
- shot.fov=lerp(shot.fov,54.5+narrow*13+far*2+turned*(CALM?3.84:8.12)-cutIn*4.7,k);
+ shot.fov=lerp(shot.fov,54.5+narrow*13+far*2+turned*(CALM?3.84:8.12)-cutIn*4.7-lean*6.74,k);
  courtEye.copy(shot.eye);courtLook.copy(shot.look);
  return shot.fov;
 }
@@ -238,7 +244,8 @@ function drawCourt(d,dt,u=0){
  featherGear.dart.visible=featherGear.gustGroup.visible=false;
  featherGear.slash.clear();turnInk.mesh.visible=false;drawSlipstream.clear();drawGuardianPosts(liveT,false);
  swallow.root.visible=swallow.bits.visible=rainMesh.visible=coverStage.visible=titleDust.visible=false;
- poseGuardian(d,t,entry,freed);
+ const beat=poseGuardian(d,t,entry,freed);
+ if(!d.index)vesperHunt(d,t,beat);
  if(reel&&duel.reel==='arrival'&&!CALM)courtReply(d,u);
  const rescue=!front&&!duel.study&&journal.wick?.fall&&(!journal.duels.kite||duel.score?.first);
  const clear=mode==='duelResult'&&duel.d.outcome==='won';
@@ -269,6 +276,7 @@ function drawCourt(d,dt,u=0){
  forecastInk(d,t);
  courtSparks(d,t);
  const read=mode==='duel'?(duel.study?duelDanger(d):silverRead(d)):null;
+ vesperSails(d,t,beat,duel.study?null:read,mode==='duel'||review);
  courtImpacts(d,duel.study?foldInkTime(d):t,read,mode==='duel'||review,u);
  showFold(d,review?duel.review:duel.study);
  foldImpression(duel.study,d);

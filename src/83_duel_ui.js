@@ -131,16 +131,16 @@ function firstFightHint(d){
  const close=betweenDuelists(d)-d.card.radius<3.14;
  const roll=padUI?'A':touchUI?'Dodge':'Space';
  if(d.seals.some(q=>q.kind==='wave'&&!q.hit))
-    return roll+'  ·  Roll through the moving ring';
+    return touchUI&&!padUI?'Dodge through the ring':roll+'  ·  Roll through the moving ring';
  if(d.shots.length)return 'Move between the flying quills';
  if(b.state==='wind'){
    const shape=INK_MOVES[b.move].shape;
-   if(shape==='rush')return 'Step off the stripe before the dive';
+   if(shape==='rush')return duel.thread?silverWait():'Step off the stripe before the dive';
    if(shape==='wave')return 'Wait for the ring to reach you';
    if(shape==='fan')return 'Stand between the gold lines';
    if(shape==='drops')return 'Keep moving between the marks';
    if(shape==='beam'||shape==='spokes')return 'Find a gap before the ink lands';
-   return roll+'  ·  Dodge as the bar fills';
+   return silverWait();
  }
  if(b.state==='strike')return '';
  if(b.state==='change')return p.hp<69&&p.heals?(padUI?'B  ·  Mend now':touchUI?'Mend now':'E  ·  Mend now'):'';

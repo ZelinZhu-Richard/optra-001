@@ -539,5 +539,6 @@ function poseGuardian(d,t,entry=0,freed=0){
    e.b+=.156*hot+flame*(index===2?1.78:.066)+freed*.108;
  }
  for(const eye of actor.eyes)eye.material.opacity=(.56+charge*.43+.097*Math.cos(t*4))*(1-.83*breakdown);
+ return beat;
 }
 

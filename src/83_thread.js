@@ -9,6 +9,10 @@ function threadRetry(d){
  return `${pace}<div class="row duelPref otherDuel">${DUEL_RULES.map((r,i)=>i===d.level?'':
     `<button class="alt" data-retry-level="${i}">Retry on ${r.name}</button>`).join('')}</div>`;
 }
+function silverWait(){
+ if(!padUI&&touchUI)return 'Dodge on silver';
+ return (padUI?'A':'Space')+'  ·  Roll on silver';
+}
 function threadTip(fight,coach,read){
  const {d,thread}=fight;
  const pad=padUI,tap=!pad&&touchUI;
@@ -17,7 +21,7 @@ function threadTip(fight,coach,read){
  if(coach==='silver'||coach==='wait'){
     const gap=CALM?1:threadGap(d,read);
     $('duelLens').style.setProperty('--silver-gap',(gap*42).toFixed(3)+'%');
-    if(coach==='wait')return tap?'Dodge on silver':roll+'  ·  Roll on silver';
+    if(coach==='wait')return silverWait();
     if(thread.bell!==d.b.cycle){
        thread.bell=d.b.cycle;
        slingVoice('silver');

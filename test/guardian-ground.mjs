@@ -7,9 +7,10 @@ import {D,run} from './duel_bench.mjs';
 const read=name=>readFileSync(new URL('../src/'+name+'.js',import.meta.url),'utf8');
 const rig=duelKit([
  ...['73_guardians','73_blackfin','74_storm_ink','74_wick_comet','74_blackfin','74_first_bonds','74_first_ink',
-    '74_duel_snare','74_duel_ground','74_edge','74_duel_edge'].map(read),
+    '74_duel_snare','74_duel_talons','74_duel_ground','74_edge','74_duel_edge'].map(read),
+ 'function pinRig(){return vesperPins;}',
  read('72_court').match(/function flatModel\([\s\S]*?\n\}/)[0]
-].join('\n'),['guardians','poseGuardian','courtReply','settleGuardian','snareWings','snarePlay','INK_MOVES']);
+].join('\n'),['guardians','poseGuardian','vesperHunt','vesperTip','vesperSails','pinRig','courtReply','settleGuardian','snareWings','snarePlay','INK_MOVES']);
 const {Vector3}=rig.THREE;
 const point=new Vector3();
 function bottom(group){
@@ -24,7 +25,8 @@ function bottom(group){
 function pose(k,d,entry=0,freed=0,u=-1){
  const h=k.guardians[d.index],floor=k.court.root.position;
  floor.set(...d.card.sky);
- k.poseGuardian(d,d.time,entry,freed);
+ const beat=k.poseGuardian(d,d.time,entry,freed);
+ if(!d.index)k.vesperHunt(d,d.time,beat);
  if(u>=0)k.courtReply(d,u);
  if(!d.index)k.snareWings(d,h,freed);
  k.settleGuardian(d,entry,freed);
@@ -138,4 +140,76 @@ test('interruptions carry the previous joint into the next tick across all nine 
     });
  }
  assert.ok(breaks>5&&finishes>5);
+});
+
+test('the silver rim is on the actual tip and never appears for a queued or committed dodge',()=>{
+ const k=rig.courtTest(false),d=k.newDuel(),h=k.guardians[0];
+ Object.assign(d.b,{move:'stoop',state:'wind',age:1.09,duration:1.32});
+ const camera=k.camera;
+ camera.position.set(...d.card.sky).add(new Vector3(-4,5,11));
+ camera.lookAt(...d.card.sky);camera.updateMatrixWorld(true);
+ pose(k,d);
+ for(const bone of h.feathers){
+    const p=k.vesperTip(bone,0).add(k.court.root.position);
+    assert.ok(p.distanceTo(bone.wing.localToWorld(new Vector3(3.54*bone.d,.11,1.01)))<1e-9);
+ }
+ const lit={can:true,now:true,queued:false};
+ const show=(read,live=true)=>k.vesperSails(d,0,{attack:0},read,live);
+ for(const read of [null,{...lit,now:false},{...lit,can:false},{...lit,queued:true}]){
+    show(read);assert.equal(k.pinRig(),null);
+ }
+ show(lit);
+ const v=k.pinRig();
+ assert.ok(v.root.visible&&v.lines.used()>0);
+ show(null);assert.equal(v.root.visible,false);
+ show(lit,false);assert.equal(v.root.visible,false);
+ const calm=rig.courtTest(true);
+ calm.vesperSails(d,0,{attack:1},lit,true);
+ assert.equal(calm.pinRig(),null);
+ show(lit);assert.equal(v.root.visible,true);
+ k.vesperSails(k.newDuel(1),0,{attack:1},lit,true);
+ assert.equal(v.root.visible,false);
+});
+test('an answered dive clears Tuck, scrubs exactly and fits both ink pools',()=>{
+ const k=rig,d=k.newDuel(),h=k.guardians[0],samples=[];
+ Object.assign(d.b,{move:'stoop',state:'strike',duration:.72});
+ d.p.rollX=1;d.p.rollZ=0;
+ const fold={id:2,type:'perfect',x:.5,z:3,t:2.51,yaw:0};
+ k.camera.position.set(...d.card.sky).add(new Vector3(1,5,8));
+ k.camera.lookAt(...d.card.sky);k.camera.updateMatrixWorld(true);
+ function draw(n){
+    d.time=fold.t+n/120;d.b.age=.274+n/120;
+    d.events=[fold];
+    const before=structuredClone(d);
+    pose(k,d);
+    const height=h.body.position.y;
+    k.vesperSails(d,d.time,{attack:1},{can:true,now:true,queued:false},true);
+    const v=k.pinRig(),used=v.lines.used(),geo=v.lines.mesh.geometry;
+    const glows=v.root.children[1].geometry;
+    assert.ok(used>0&&used<384&&glows.instanceCount>0&&glows.instanceCount<20);
+    const positions=geo.attributes.position.array.slice(0,used*12);
+    assert.ok(positions.every(Number.isFinite));
+    assert.deepEqual(d,before);
+    if(n===16){
+       d.events=[];pose(k,d);assert.ok(height-h.body.position.y>.91);
+    }
+    return positions;
+ }
+ for(let n=0;n<=51;n++)samples.push(draw(n));
+ for(let n=51;n>=0;n--)assert.deepEqual(draw(n),samples[n]);
+});
+test('the first windup and the rescue teach one dodge signal across keyboards, pads and touch',()=>{
+ const ui=new Function('touchUI','padUI','duel',
+    [read('00_util'),read('42_bestiary'),read('44_duel'),read('83_thread'),
+       read('83_duel_ui').match(/function firstFightHint\([\s\S]*?\n\}/)[0],
+       'return {newDuel,firstFightHint,silverWait}'].join('\n'));
+ for(const [touch,pad,key] of [[false,false,'Space'],[true,false,'Dodge'],[true,true,'A'],[false,true,'A']]){
+    const k=ui(touch,pad,{thread:{}}),d=k.newDuel();
+    d.b.state='wind';
+    for(const move of ['stoop','wing','plume']){
+       d.b.move=move;
+       const s=k.firstFightHint(d);
+       assert.equal(s,k.silverWait());assert.ok(s.startsWith(key)&&s.endsWith('on silver'));
+    }
+ }
 });
