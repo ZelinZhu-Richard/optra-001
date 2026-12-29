@@ -29,10 +29,19 @@ function courtCoat(d,t,actor,form){
     // Slide the guard between four finger pads. The hilt runs from
     // pommel to blade along -Z. The gap in the fist runs along +Y.
     if(blade.root.visible){
-       const hand=r.j.hand1;
-       hand.position.copy(blade.root.position).sub(body.position).applyQuaternion(body.quaternion.clone().invert());
-       hand.quaternion.copy(body.quaternion).invert().multiply(blade.root.quaternion);
-       hand.rotateX(-Math.PI*.5);hand.rotateY(-.281);
+       const inv=body.quaternion.clone().invert();
+       const wrap=(side,goal,mix)=>{
+          const hand=r.j['hand'+side];
+          const grip=goal.clone().sub(body.position).applyQuaternion(inv);
+          const align=inv.clone().multiply(blade.root.quaternion);
+          align.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI*.5,0,0)));
+          if(side>0)hand.position.copy(grip);
+          if(form)crewHillReach(r,side,grip,form.weight,crewV(side,-.61,.137));
+          hand.quaternion.slerp(align,mix);
+          hand.rotateY(-.281*side*mix);
+       };
+       wrap(1,blade.root.position,1);
+       if(form?.over)wrap(-1,courtSecondGrip(blade.root),form.weight);
     }
     const look=root.parent.localToWorld(crewV(b.x,d.index===1?1.214:2.324,b.z));
     crewHillGaze(r,look,1-shut);

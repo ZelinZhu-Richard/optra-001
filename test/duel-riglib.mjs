@@ -5,7 +5,7 @@ const read=unit=>fs.readFileSync(new URL('../src/'+unit+'.js',import.meta.url),'
 export function duelKit(extra='',out=[]){
  const names=['newDuel','orderDuel','duelStep','SWORD_MOVES','testCoat','journal','scene','camera',
       'fightingTuck','TK','court','ready','poseFencer','courtCourier','courtPrintRig','courtTailoredRig',
-      'makeCourtTrace','courtTraceWindow','plumeBand',...out];
+      'courtSecondGrip','cutPose','makeCourtTrace','courtTraceWindow','plumeBand',...out];
  const kit=rigBoot({
    source:[
      'function courtTest(CALM){',
@@ -19,7 +19,7 @@ export function duelKit(extra='',out=[]){
      read('61_horizon').match(/function gleam\([\s\S]*?function contact\([\s\S]*?\n\}/)[0],
      read('66_courier').split('/* A narrow silk')[0],
      read('72_court').split('function flatModel')[0],
-     read('72_quill'),read('73_first_plume'),read('74_first_plume'),read('74_duel_tracing'),read('74_duel_coat'),read('74_duel_steps'),
+     read('72_quill'),read('73_first_plume'),read('74_first_plume'),read('74_duel_tracing'),read('74_duel_coat'),read('74_duel_steps'),read('74_duel_swing'),
      `function testCoat(classic=false){hillClassic=classic;}
       function ready(d){
          poseFencer(d,d.time);

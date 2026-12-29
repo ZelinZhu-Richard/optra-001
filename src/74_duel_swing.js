@@ -1,0 +1,92 @@
+/* The instant an edge crosses the seal belongs to the duel clock. Sweep
+   into that instant, then carry the momentum through the other side.
+   There is room for one simulation tick at full extension. */
+function cutPose(key,u){
+ const {wind,span}=SWORD_MOVES[key],age=u*span;
+ const over=key==='heavy'||key==='finish',wheel=key==='wheel',gust=key==='gale';
+ const side=key==='second'?-1:1,force=key==='finish'?1:over?.882:wheel?.681:gust?.572:.436;
+ const weight=ss(0,Math.min(.217,wind*.54),age)*ss(span,lerp(wind,span,.482),age);
+ const lead=1-ss(wind-Math.min(.198,wind*.817),wind,age);
+ const follow=ss(wind+DUEL_DT,wind+(over?.178:wheel?.124:.106),age);
+ const sweep=(1-lead+follow)*.5;
+ const aim=weight*(1-lead)*(1-follow);
+ const arc=follow-lead;
+ const load=ss(0,wind*.775,age);
+ const windUp=(over?.407:.642)*lead*(.82+.18*load);
+ const turn=side*(-windUp+(over?.47:.827)*follow);
+ const pitch=over?lead*(.81+.761*load)-.257*follow:wheel?.122*lead-.031*follow:
+    gust?-.191*lead+.733*follow:side*(.588*lead-.231*follow);
+ const spin=wheel&&!CALM?-.714*weight*lead+TAU*ss(wind+DUEL_DT,span*.98,age):0;
+ return {key,weight,lead,follow,sweep,aim,force,over,side,spin,
+    waist:lerp(-.26,turn+.147,weight),bank:side*(.111*lead-.21*follow)*weight,
+    tilt:lerp(.046,.187*lead-.236*(1-lead)-.133*follow,weight),
+    angle:over?.37*lead-.169*follow:-side*arc*(gust?1.587:1.343),
+    roll:over?1.417+.318*arc:wheel?.02:side*(.315-.323*arc),
+    pitch,load};
+}
+function courtFollow(actor,d,f){
+ const {j,body,root}=actor,{p,b}=d;
+ const {lead,follow,over,weight,force}=f;
+ // Turn only by the same bearing the swing can already see. A miss
+ // must not snap the camera or spin the courier to face a passing rush.
+ const angle=angDiff(toward(p,b),p.yaw);
+ const look=angle*ss(1.61,1.34,Math.abs(angle))*f.aim;
+ root.rotation.y+=f.spin+look;
+ const pressure=weight*force*(CALM?.311:1);
+ const plant=1-lead-.587*follow;
+ body.position.y-=pressure*(.097+.054*(1-lead));
+ body.position.z+=pressure*(.111*lead-.128*plant);
+ j.torso.rotation.set(f.tilt,f.waist,f.bank);
+ j.head.rotation.set(-.103-.141*f.tilt,-f.waist*.681,.023-.767*f.bank);
+ j.aR.rotation.set(lerp(.36,1.156-.122*follow,weight),0,.437-.91*f.sweep);
+ j.eR.rotation.set(lerp(.84,.48,weight),0,-.05);
+ j.aL.rotation.set(.81-.762*follow,0,-.334-.689*weight);
+ if(over){
+    j.aL.rotation.set(.72+1.12*weight,0,-.13+.43*weight);
+    j.eL.rotation.x=.83;
+ }
+ j.lL.rotation.x+=pressure*.692*plant;
+ j.kL.rotation.x-=pressure*.613*plant;
+ j.lR.rotation.x-=pressure*.459*plant;
+}
+function courtGripPath(f){
+ const {lead,follow,over,side,load,aim,key}=f;
+ if(over)return crewV(.066+lead*(.301-.22*load)-.153*follow,
+    1.082+lead*(.164+.351*load)-.208*follow,-.531+.27*lead-.014*follow);
+ const sweep=lead-follow;
+ return crewV(.088+.377*side*sweep+.079*lead,
+    1.016+side*(.213*lead-.093*follow)+.104*aim+(key==='gale'?.237*follow:0),
+    -.344-.231*aim+.063*follow);
+}
+function courtGrip(actor,d,f){
+ const blade=actor.blade.root;
+ blade.position.lerp(courtGripPath(f),f.weight);
+ // The point of a folded quill is off centre. Align the actual point
+ // with the seal, including the extra reach of a heavy and a finisher.
+ const max=SWORD_MOVES[f.key].reach;
+ const range=betweenDuelists(d)-.83*d.card.radius;
+ const height=f.key==='finish'?1.46:1.208;
+ const line=crewV(0,height,-clamp(range,1.341,max+.436)).sub(blade.position).normalize();
+ const tip=crewV(.16,.013,-1.91).multiply(blade.scale).normalize().applyQuaternion(blade.quaternion);
+ const turn=new THREE.Quaternion().setFromUnitVectors(tip,line);
+ blade.quaternion.slerp(turn.multiply(blade.quaternion),f.aim);
+ if(hillClassic||actor!==fightingTuck){
+    courtPlainHand(actor,1,blade.position,f.weight);
+    if(f.over)courtPlainHand(actor,-1,courtSecondGrip(blade),f.weight);
+ }
+}
+function courtSecondGrip(blade){
+ return crewV(0,0,.137).multiply(blade.scale).applyQuaternion(blade.quaternion).add(blade.position);
+}
+function courtPlainHand(actor,d,p,w){
+ const j=actor.j,key=d>0?'R':'L',arm=j['a'+key],elbow=j['e'+key];
+ const target=j.torso.worldToLocal(actor.root.localToWorld(p.clone()));
+ if(d<0)target.lerp(j.torso.worldToLocal(elbow.localToWorld(crewV(0,-.258,0))),1-w);
+ const mid=crewBend(arm.position,target,crewV(d,-.864,.27),.24,.258);
+ const scale=Math.max(.1,mid.distanceTo(arm.position)/.24);
+ arm.quaternion.setFromUnitVectors(crewDown,mid.clone().sub(arm.position).normalize());
+ arm.scale.setScalar(scale);
+ elbow.quaternion.setFromUnitVectors(crewDown,target.clone().sub(mid).normalize())
+    .premultiply(arm.quaternion.clone().invert());
+ elbow.scale.set(1/scale,mid.distanceTo(target)/.258/scale,1/scale);
+}

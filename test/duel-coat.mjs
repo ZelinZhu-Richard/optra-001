@@ -181,3 +181,54 @@ test('reduced motion slides under the same attack with the same clock and no inv
  }
  assert.ok(side>10);
 });
+
+test('both grips and the real feather point follow the opponent on the exact damage tick',()=>{
+ for(const old of [true,false])for(const rig of [kit,kit.courtTest(true)]){
+    rig.testCoat(old);
+    for(let index=0;index<3;index++)for(const [key,m] of Object.entries(moves)){
+       if(!m.damage)continue;
+       for(let i=0;i<13;i++){
+          const d=rig.newDuel(index),{p,b,card}=d;
+          const gap=key==='gale'?2.5:Math.max(.77,m.reach*i/12);
+          const facing=-2.78+.472*i,range=gap+card.radius;
+          const delta=Math.sin(facing)*.61;
+          p.yaw=facing-delta;b.x=p.x-Math.sin(facing)*range;b.z=p.z-Math.cos(facing)*range;
+          p.action=key;p.spent=1;d.time=p.age=Math.ceil(m.wind*120)/120;
+          const a=rig.ready(d),blade=a.blade.root,grip=point(blade);
+          const right=old?a.j.eR.localToWorld(V(0,-.258,0)):point(a.coat.j.hand1);
+          close(right,grip);
+          if(key==='heavy'||key==='finish'){
+             const left=old?a.j.eL.localToWorld(V(0,-.258,0)):point(a.coat.j['hand-1']);
+             close(left,blade.localToWorld(V(0,0,.137)));
+          }
+          const z=-Math.max(1.341,range-.83*card.radius);
+          const target=rig.court.root.localToWorld(V(p.x+Math.sin(facing)*z,key==='finish'?1.46:1.208,p.z+Math.cos(facing)*z));
+          const edge=blade.localToWorld(V(.16,.013,-1.91));
+          close(edge.sub(grip).normalize(),target.sub(grip).normalize());
+       }
+    }
+    rig.testCoat(false);
+ }
+});
+test('a held combo hits on its own schedule and a pose can be revisited after another swing',()=>{
+ const d=newDuel(),baseline=newDuel();
+ for(const r of [d,baseline]){
+    r.input.held='cut';r.b.z=r.p.z-r.card.radius-1;
+    r.b.duration=6;
+ }
+ const steps=[],done=new Set();
+ for(let i=0;i<166;i++){
+    kit.duelStep(d);kit.duelStep(baseline);
+    const a=ready(d);
+    if(d.p.spent&&!done.has(d.p.action)){
+       done.add(d.p.action);
+       steps.push([structuredClone(d),a.blade.glow.getWorldPosition(V()),point(a.coat.j.hand1)]);
+    }
+    assert.deepEqual(d,baseline);
+ }
+ assert.deepEqual([...done],['first','second','wheel']);
+ for(const [q,tip,hand] of steps.reverse()){
+    const a=ready(q);
+    close(tip,point(a.blade.glow));close(hand,point(a.coat.j.hand1));
+ }
+});

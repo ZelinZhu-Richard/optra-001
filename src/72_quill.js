@@ -120,23 +120,6 @@ function liftHem(actor,flow,t){
  }
  o.needsUpdate=true;actor.scarf.geometry.computeVertexNormals();
 }
-function cutPose(key,u){
- // Torso windup, cut and follow-through use their own fractions of the swing.
- const k=SWORD_MOVES[key],hit=k.wind/k.span;
- const sweep=ss(hit-.23,hit+.25,u),weight=ss(0,.15,u)*(1-ss(.69,1,u));
- const wheel=key==='wheel',over=key==='heavy'||key==='finish';
- const side=key==='second'?-1:1;
- return {
-   sweep,weight,
-   reach:over?1.11:1.27,
-   waist:(over?-.47+.89*sweep:side*(-.43+.97*sweep))*weight,
-   tilt:(over?-.21+.83*sweep:.11+.21*Math.sin(sweep*Math.PI))*weight,
-   angle:(over?.19-.39*sweep:side*lerp(1.37,-1.38,sweep)),
-   pitch:over?lerp(1.65,-.27,sweep):wheel?.04:lerp(.46,-.18,sweep),
-   spin:wheel?ss(0,.84,u)*TAU:0,
-   roll:over?1.5:.25*side
- };
-}
 function poseFencer(d,t,actor=fightingTuck){
  const {p}=d,{root,body,j,cloth,blade,foot,light,arc}=actor;
  const progress=p.action?sat(p.age/SWORD_MOVES[p.action].span):0;
@@ -152,6 +135,7 @@ function poseFencer(d,t,actor=fightingTuck){
  j.aL.rotation.set(.67-.53*walk*Math.sin(step),0,-.31);
  j.aR.rotation.set(.36+.24*walk*Math.sin(step),0,.46);
  j.eL.rotation.set(.69,0,.02);j.eR.rotation.set(.84,0,.22);
+ for(const joint of [j.aL,j.aR,j.eL,j.eR])joint.scale.setScalar(1);
  for(const side of [-1,1]){
     const leg=j[side<0?'lL':'lR'],knee=j[side<0?'kL':'kR'];
     const lift=.74*side*Math.sin(step)*walk;
@@ -171,37 +155,12 @@ function poseFencer(d,t,actor=fightingTuck){
    j.head.rotation.x+=k*.46;body.position.y-=.076*k;
  }else if(cut){
    const q=form=cutPose(move,progress);
-   j.torso.rotation.set(q.tilt,q.waist,-.16*(1-q.sweep));
-   j.head.rotation.y=-q.waist*.61;
-   j.aL.rotation.set(.88-.65*q.sweep,0,-.99);
-   j.aR.rotation.set(q.reach+.22*q.weight,0,.43-.98*q.sweep);
-   j.eR.rotation.set(.5,0,-.05);
-   root.rotation.y+=q.spin;body.position.y-=.075*q.weight;
+   courtFollow(actor,d,q);
    angle=lerp(1.26,q.angle,q.weight);
-   pitch=lerp(.11,q.pitch,q.weight);twist=q.roll;
-   trail=q.sweep>.02&&progress<.79;flow=.94;
+   pitch=lerp(pitch,q.pitch,q.weight);
+   twist=lerp(.36,q.roll,q.weight);
+   trail=q.sweep>.015&&progress<(move==='wheel'?.94:.79);flow=.94;
    tint=move==='gale'?0x22fafd:move==='finish'?0xff6b18:0xffad1d;
-   if(move==='heavy'||move==='finish'){
-     j.aL.rotation.set(1.43+.61*q.weight,0,.23);j.eL.rotation.x=.94;
-     j.aR.rotation.x=1.38+.91*(1-q.sweep);
-   }
- }
- if(cut&&!CALM){
-   const spec=SWORD_MOVES[move],side=move==='second'?-1:1;
-   const force=move==='finish'?1.25:move==='heavy'?1:move==='wheel'?.757:.556;
-   const before=ss(0,spec.wind,p.age)*ss(spec.wind+.037,spec.wind-.096,p.age);
-   const plant=ss(spec.wind-.071,spec.wind+.038,p.age)*ss(spec.span,spec.wind+.09,p.age);
-   const pull=force*(before-plant);
-   // The near foot takes the weight while the torso uncoils. Keep the
-   // hit pose readable through the existing simulation stop.
-   body.position.y-=force*(.067*before+.089*plant);
-   body.position.z+=pull*.183;
-   j.torso.rotation.z+=side*pull*.236;
-   j.head.rotation.z-=side*pull*.164;
-   j.lL.rotation.x+=force*(.349*before+.61*plant);
-   j.kL.rotation.x-=force*(.368*before+.579*plant);
-   j.lR.rotation.x-=force*.407*plant;
-   twist+=side*.173*pull;
  }
  if(ended){
    body.position.y=.43;j.torso.rotation.set(.73,0,0);j.head.rotation.x=.3;
@@ -211,7 +170,10 @@ function poseFencer(d,t,actor=fightingTuck){
  cloth.emissive.setRGB((CALM?.078:.42)*hurt,.047*hurt,.012*hurt);
  blade.root.visible=move!=='mend'&&!roll;
  inHand(blade,actor,angle,pitch,twist);
- blade.root.scale.setScalar(move==='finish'?1.54:move==='heavy'?1.25:1);
+ const reach=move==='finish'?.54:move==='heavy'?.25:move==='wheel'?.143:0;
+ const extension=reach*(form?.weight||0);
+ blade.root.scale.setScalar(1+extension);
+ if(form)courtGrip(actor,d,form);
  blade.blade.material.emissive.setHex(p.reward>0?0x994015:cut?0x5f290c:0x261905);
  blade.glow.material.opacity=p.reward>0?1:cut?.86:.4;
  blade.glow.scale.setScalar(p.reward>0?1.91:cut?1.05:.52);
