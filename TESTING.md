@@ -83,6 +83,15 @@ The Node tests run the game’s fixed-step simulation. They supply steering and 
 4. Return one letter and check the postmark. Light the lamp. From **Home flight** select three memories, take off, pause and leave before giving the lantern. Check the record again. Deliver it, read the reply, reload, and check the stamp order on the bag. Repeat with another order, then put the lantern away.
 5. Repeat on a narrow phone viewport and with a controller. Check focus after leaving a sheet, turning sound back on, changing motion preferences and disconnecting the controller.
 
+### Vesper’s feather
+
+Run `node --test test/packet.mjs test/first-dive.mjs test/first-wakes.mjs test/first-plume.mjs test/morrow-flight.mjs` for the moving hands, camera cuts, rescue, feather, trails and recorded early presses.
+
+1. Press Unfold while the letters are still in Tuck’s hands. Look for an immediate spark, then a single opening. Trace the swallow to his glove. On the other route, leave the silver circle alone and watch Vesper pass the swallow from her beak.
+2. Follow the feather across both camera cuts. Pause as Tuck lifts it, resume, then light the grate on the very first prompt. Check the camera and the match count.
+3. Open **Photo** on both coats. Look for the red edges of the feather. Return to **Duels**, free Vesper, return to the beach and check the blue feather. Save, quit, continue, glide and use Tailwind. Check the glow again with reduced motion on.
+4. Skip a new opening before the catch. The hat should be bare. Repeat with a studio flight over an existing adventure and verify the saved hat still matches the original flight.
+
 ### Race the Dawn
 
 Run `node --test test/morrow.mjs test/morrow-flight.mjs test/morrow-rig.mjs` to check the input loop, both flight paths, the local rack, rewinds, holds, media and the foil glider. The closest pair differs by one tick. Both times round to 23.43 seconds, so the results should use three decimal places.

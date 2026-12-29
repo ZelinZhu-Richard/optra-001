@@ -52511,7 +52511,8 @@ function pressEnvelope(mail,index){
 
 function envelopeArt(mail,i){
  const mat=LAMB({side:THREE.DoubleSide}),clock={value:0},fire={value:0};
- mat.userData.u={uDraft:clock,uSeal:fire};
+ const grip=new THREE.Vector2();
+ mat.userData.u={uDraft:clock,uSeal:fire,uThumb:{value:grip}};
  inject(mat,
     'attribute float foil; varying float flash; varying vec3 pulp; uniform float uDraft;',
     `pulp=position;flash=foil;
@@ -52522,10 +52523,17 @@ function envelopeArt(mail,i){
     float r=clamp(u-.152,0.,.144),s=max(u-.296,0.);
     transformed.x=hand*(min(u,.152)+r*cos(a)+s*cos(b));
     transformed.z+=r*sin(a)+s*sin(b);`,
-    'varying float flash; varying vec3 pulp; uniform float uSeal;vec3 sheen=vec3(0.);',
+    'varying float flash; varying vec3 pulp; uniform float uSeal;uniform vec2 uThumb;vec3 sheen=vec3(0.);',
     `float rough=(texture2D(uNoise,pulp.xy*1.711).r-.5)*.088;
     rough+=(texture2D(uNoise,pulp.xy*vec2(.944,2.314)).g-.5)*.11;
     diffuseColor.rgb*=1.+rough;
+    float hold=pulp.x<0.?uThumb.x:uThumb.y;
+    if(hold>0.&&pulp.z>0.){
+       vec2 pad=vec2(abs(pulp.x)-.267-.198*(1.-hold),pulp.y+.085+.009*(1.-hold));
+       vec2 axis=vec2(.148,-.086);
+       float dist=length(pad-axis*clamp(dot(pad,axis)/dot(axis,axis),0.,1.));
+       diffuseColor.rgb*=1.-vec3(.53,.61,.66)*(1.-smoothstep(.019,.076,dist))*smoothstep(0.,.34,hold);
+    }
     vec3 N=normalize(vNormal);
     vec3 eyeDir=normalize(vViewPosition);
     float gilt=abs(dot(N,normalize(eyeDir+vec3(-.681,.547,.58))));
@@ -52534,7 +52542,7 @@ function envelopeArt(mail,i){
     sheen=vec3(1.,.594,.161)*flash*(pow(gilt,36.)*.87+pow(wax,74.)*.53+.068)+
        wick*vec3(1.,.373,.057)*(.534+flash*1.341);`,
     'totalEmissiveRadiance+=sheen+diffuseColor.rgb*.229;');
- return {geometry:pressEnvelope(mail,i),mat,clock,fire};
+ return {geometry:pressEnvelope(mail,i),mat,clock,fire,grip};
 }
 const smallPost=[];
 function closeEnvelope(i){
@@ -52545,7 +52553,7 @@ function showEnvelope(m,i,t,near){
     const art=closeEnvelope(i);
     if(!m.simple)m.simple={g:m.geometry,material:m.material};
     m.geometry=art.geometry;m.material=art.mat;
-    art.clock.value=t*4.185+i*2.417;
+    art.clock.value=t*4.185+i*2.417;art.grip.set(0,0);
     art.fire.value=mode==='dispatch'?(i===5?ss(.56,1.11,t)*ss(3.27,1.14,t)*.69+ss(2.24,2.98,t)*.85:.14):0;
  }else if(m.simple){
     m.geometry=m.simple.g;m.material=m.simple.material;
@@ -57134,6 +57142,7 @@ function moveScarf(dt){
   v.setXYZ(i,x+c*dw,y+dy,z-s*dw);
   v.setXYZ(i+SCN+1,x-c*dw,y-dy,z+s*dw);
  }
+ if(mode==='firstLight'&&!CALM&&!hillClassic&&sparkFlight.q.t>=0)plungeSilk(v,SCN,H,sparkFlight.q,a);
  v.needsUpdate=true;scarf.m.geometry.computeVertexNormals();
 }
 /* Contact with the floor is readable even when the shadow map is distant. */
@@ -57183,13 +57192,15 @@ function makeBridle(leaf,hands,blue=false){
  geom.setAttribute('color',new THREE.Float32BufferAttribute(ink,3));
  const mesh=new THREE.Mesh(geom,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
  mesh.frustumCulled=false;leaf.grp.add(mesh);
- return ()=>{
+ return (grip=null)=>{
    mesh.visible=leaf.open>.12;
    if(!mesh.visible)return;
    const width=.0151*ss(.12,.67,leaf.open);
    let i=0;
    for(const {hand,anchor} of pins){
-      hand.localToWorld(a.set(0,-.255,0));leaf.grp.worldToLocal(a);
+      if(hand===grip?.hand)sparkSleeve(a,hand,grip.reach);
+      else hand.localToWorld(a.set(0,-.255,0));
+      leaf.grp.worldToLocal(a);
       b.fromBufferAttribute(leaf.mesh.geometry.attributes.position,anchor);
       c.subVectors(b,a).normalize();u.crossVectors(c,z).normalize();v.crossVectors(c,u);
       for(const point of [a,b])for(let n=0;n<5;n++){
@@ -57213,7 +57224,12 @@ function foldLetter(dt) {
  L.grp.visible=L.open>.01;
  if(!L.grp.visible){closeFolds();return;}
  const o=L.open,e=o<1?1-Math.pow(1-o,3)*Math.cos(o*5):1;
- const a=L.mesh.geometry.attributes,beat=(beatPose()+.443*swoopPose())*(CALM?.36:1);
+ const catchQ=mode==='firstLight'&&!hillClassic&&want&&sparkClose(sparkFlight.q)?sparkFlight.q:null;
+ const reach=catchQ?sparkCupAge(catchQ).reach:0;
+ // The air under the lifted arm holds the canopy off the swallow.
+ const wing=beatPose();
+ L.foldWing=reach?lerp(wing,.481+.36*wing,reach):wing;
+ const a=L.mesh.geometry.attributes,beat=(L.foldWing+.443*swoopPose())*(CALM?.36:1);
  const bank=L.yaw===null||dt>.15||dt<=0?0:clamp(angDiff(P.yaw,L.yaw)/dt,-5,5);
  L.yaw=P.yaw;
  const slip=(P.vx-P.air.x)*Math.cos(P.yaw)-(P.vz-P.air.z)*Math.sin(P.yaw);
@@ -57235,7 +57251,12 @@ function foldLetter(dt) {
  for(let i=0;i<L.table.length;i++)a.aPressure.array[i]=surface.load[L.table[i]/3];
  a.position.needsUpdate=a.aPressure.needsUpdate=true;
  L.mesh.material.userData.u.uPageWeather.value.set(surface.soak,ss(0,12,P.air.hot),P.flare,ss(4,25,s.airspeed));
- drawBridle();sparkStars(L);
+ drawBridle(reach?{hand:catchQ.side>0?TK.j.eR:TK.j.eL,reach}:null);
+ sparkStars(L);
+ if(mode==='firstLight'&&sparkStage?.root.visible){
+    sparkWakes(sparkStage,sparkFlight.q,L,roundFilm.bird,camera);
+    sparkOffering(sparkStage,sparkFlight.q,camera);
+ }
 }
 
 /* ---------- posing ---------- */
@@ -57309,6 +57330,10 @@ function poseTuck(dt, t) {
   if(st==='air'||st==='glide')ledgePose(w);
   if(mode==='firstLight'&&st==='air'&&!sparkFlight.q.open){
     sparkDivePose(w,sparkFlight.q.t);rate=360;
+  }else if(mode==='firstLight'&&st==='glide'&&!hillClassic&&sparkClose(sparkFlight.q)){
+    sparkCupPose(w,sparkFlight.q);rate=360;
+  }else if(plumeLanding()){
+    plumePose(w,sparkFlight.q.t-sparkLand);rate=84;
   }
   for (const k of jointKeys) A[k] = damp(A[k], w[k], rate, dt);
   const J = TK.j; J.torso.rotation.set(A.tx, A.ty, A.tz); J.head.rotation.set(A.hx, A.hy - A.ty, 0); for (const [n, s] of [['L', 1], ['R', 1]]) { J['a' + n].rotation.set(A['a' + n + 'x'], 0, A['a' + n + 'z']); J['e' + n].rotation.set(A['e' + n], 0, 0); J['l' + n].rotation.set(A['l' + n + 'x'], 0, A['l' + n + 'z']); J['k' + n].rotation.x = A['k' + n]; }
@@ -57623,16 +57648,18 @@ function dispatchBirth(t,cut,r,h,w,slim,fleck){
           dist*.0086*(1-a)*ss(.0,.18,f),j+91);
     }
  }else{
-    dispatchSweep(f,P,body);
+    const landing=mode==='firstLight'&&plumeLanding();
+    const sweep=landing?plumeSwallow:dispatchSweep;
+    sweep(f,P,body);
     const kick=ss(.302,.634,f);
-    look.setFromEuler(E3.set(.17*Math.sin(17.34*f),1.958*(1-kick)-.371*Math.sin(kick*Math.PI),.091+.32*Math.sin(kick*Math.PI),'YXZ'));
+    look.setFromEuler(E3.set(.17*Math.sin(17.34*f),(landing?-1.906:1.958)*(1-kick)-.371*Math.sin(kick*Math.PI),.091+.32*Math.sin(kick*Math.PI),'YXZ'));
     scale=(.466+.292*kick)*(follow?1:1-ss(.812,.964,f));
-    const stay=ss(.083,.181,f)*(1-ss(.384,.492,f));
+    const stay=landing?0:ss(.083,.181,f)*(1-ss(.384,.492,f));
     flap=lerp(flap,1.271+.043*beat,stay);
     bloom.material.opacity=.238+.142*kick;
     for(let j=0;j<38;j++){
        const a=(j+.5)/38,u=Math.max(0,f-a*.163);
-       const q=dispatchSweep(u,P,r.homeStar);
+       const q=sweep(u,P,r.homeStar);
        const s=(1-ss(.819,1,f))*ss(.291,.396,f);
        q.applyMatrix4(camera.matrixWorldInverse);
        fleck(q.x+a*.366*Math.cos(9.34*j),q.y+.41*a*Math.sin(j*4.37),q.z,s*.117*(1-a),j+84);
@@ -58207,7 +58234,11 @@ function dispatchFrame(dt,bookend=false,poseDt=dt){
    // The real match prompt can lead straight into play. Already be in
    // position when it appears, while the bird is still free to fly.
    const f=bookend&&!sparkFlight.rehearsal?sparkBeachLens(sparkFlight.q.t):(t-dispatchBeach)/(dispatchEnd-dispatchBeach);
-   dispatchOrbit(bookend&&CALM?1:f,r,camera,P);
+   if(bookend&&plumeLanding()){
+      plumeOrbit(sparkBeachLens(sparkFlight.q.t),r,camera,P);
+      plumeSound(sparkFlight,sparkFlight.q.t-sparkLand);
+   }
+   else dispatchOrbit(bookend&&CALM?1:f,r,camera,P);
  }
  camera.updateProjectionMatrix();camera.updateMatrixWorld();
  const h=Math.tan(camera.fov*DEG*.5),w=h*Math.min(1.57,camera.aspect);
@@ -58257,8 +58288,9 @@ function dispatchFrame(dt,bookend=false,poseDt=dt){
      fleck((x-a*c*.45+dx)*z*w,(y-b*c*.43+dy)*z*h,-z,z*.0136*Math.sin(c*Math.PI),i*14+j);
    }
  }
- if(bookend&&!cut)finShore(t/dispatchCut);
+ if(bookend&&!cut){finShore(t/dispatchCut);packetShow(r.letters[5],t,slim);}
  dispatchBirth(t,cut,r,h,w,slim,fleck);
+ if(bookend&&!cut)crescentShow(sparkFlight,r.letters[5],t);
  r.slips.visible=!!n;r.slips.count=n;r.slips.instanceMatrix.needsUpdate=true;
  draw(poseDt);
 }
@@ -59373,6 +59405,7 @@ function finSound(f,q){
  const heard=f.heard||0,t=q.t;
  let now=0;
  if(t>=-1.918)now|=1;
+ if(t>=16.012)now|=64;
  if(t>=21.926)now|=2;
  if(t>=24.67)now|=4;
  if(t>=26.356)now|=8;
@@ -59383,6 +59416,7 @@ function finSound(f,q){
  f.heard=heard|now;
  hillVoices(()=>{
     if(strike&1)finHorn(.749,.72,1.41);
+    if(strike&64&&t<16.451)guardianVoice(0,.566);
     if(strike&2){
        noise(1.294,.23,'highpass',420,2970,.816);
        noise(1.87,.312,'bandpass',376,1261,.81,.137);
@@ -61794,7 +61828,10 @@ async function filmMix(job,d,min,max,samples){
 function sparkAccent(q,event,grade){
  hillVoices(()=>{
     const s=scaleFor(),side=q.x*.067;
-    if(event==='fall'){
+    if(event==='wake'){
+       noise(.123,.071,'bandpass',620,3350,.782);
+       tine(s(10),.066,0,.941);tine(s(12),.048,.055,.67);
+    }else if(event==='fall'){
        noise(1.76,.152,'bandpass',2100,361,.76);tone(144,46,.942,.176);
     }else if(event==='unfold'||event==='beat'){
        const open=event==='unfold';
@@ -61818,6 +61855,7 @@ function sparkAccent(q,event,grade){
        tone(189,37,.947,.287);
        for(let i=0;i<(win?6:3);i++)paperVoice(i,[-1,5,7,1,10,13][i],.08+i*.051,3.112,.067,(i%2?1:-1)*.419);
        if(grade===2)tine(s(12),.09,.349,2.824);
+       if(!win)tine(s(9),.044,.937,1.388);
     }else if(event==='perch'){
        noise(.36,.12,'lowpass',878,121,.9);
        paperVoice(1,8,.02,2.333,.048,.216);paperVoice(3,0,.13,3.873,.068,-.22);
@@ -61879,6 +61917,27 @@ function summitAnswer(before,after,fall){
     });
  }
  if(fall.save===2&&crosses(5.524))hillVoices(()=>tine(scaleFor()(12),.046,0,1.7));
+}
+
+/* Sand, the glove closing, and a brass stud. A retry gets fresh cues.
+   Do not play through a backlog on a seek or switch of coat. */
+function plumeSound(f,t){
+ const beat=t>=1.084?3:t>=.29?2:1;
+ if(beat<=(f.pin||0))return;
+ f.pin=beat;
+ hillVoices(()=>{
+    if(beat===1&&t<.128){
+       tone(111,44,.142,.093);
+       noise(.261,.096,'lowpass',1260,158,.541);
+    }
+    if(beat===2&&t<.421)noise(.122,.077,'bandpass',2554,754,1.371);
+    if(beat===3&&t<1.218){
+       const s=scaleFor();
+       tone(1623,538,.052,.035,'triangle');
+       tine(s(12),.067,.027,1.783);
+       paperVoice(0,5,.071,1.776,.059,-.26);
+    }
+ });
 }
 
 
@@ -76968,6 +77027,376 @@ function bindEdda(root,draw=model){
  };
 }
 
+/* Reverse angle. Carry the articulated hands across the cut. Only the
+   fingertips and a breath are new geometry; the coat, eyes and sleeves
+   are the courier's. The wrist is seated inside his travelling cuff. */
+function plungeRig(r){
+ const p=crewTailor('opening-reach',g=>{
+    g.joint(null,'root');
+    for(const d of [-1,1])packetGlove(g,d);
+    g.joint('root','breath',0,0,0,S=>{
+       S.satin(.57);
+       crewFaceOval(S,0,0,0,.021,.014,0x8a392f,.002,17);
+       crewFaceOval(S,0,-.0004,-.0009,.018,.0115,0x531928,.002,17);
+       crewFaceOval(S,0,-.0051,-.0019,.012,.0046,0xee6c53,.002,14);
+       crewFaceOval(S,0,.007,-.0021,.013,.0027,crewPaper,.002,13);
+    });
+ },crewDye[0].base);
+ p.mesh.castShadow=p.mesh.receiveShadow=false;
+ r.mesh.add(p.mesh);
+ return p;
+}
+function plungeStow(r){
+ r.plunge.mesh.visible=false;
+ for(const d of [-1,1])r.j['hand'+d].scale.setScalar(1);
+ r.j.mouth.scale.setScalar(1);
+}
+function plungeHand(p,r,d,target,viewer,t,push){
+ const j=r.j,palm=p.j['palm'+d],right=d>0;
+ const home=j['hand'+d],fore=j['fore'+d];
+ if(right){
+    const shoulder=j.upper1.position;
+    const axis=target.clone().sub(shoulder).normalize();
+    const arm=axis.clone().multiplyScalar(.577).add(shoulder);
+    // The elbow opens out on the near miss. Keep it clear of the brim.
+    const pole=crewV(1,-.33,-.769);
+    crewHillReach(r,d,arm,.761+.239*push,pole);
+ }
+ const up=home.position.clone().sub(fore.position).normalize();
+ const along=right?target.clone().sub(home.position).normalize():up.clone();
+ along.lerp(up,right?.314:.764).normalize();
+ // Keep a readable finger silhouette even as the camera passes
+ // directly in front of the knuckles.
+ if(right){
+    const face=viewer.clone().sub(home.position).normalize();
+    along.addScaledVector(face,-.743*along.dot(face)).normalize();
+ }
+ const side=crewAside.clone().addScaledVector(along,-along.x).normalize();
+ palm.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side,along,
+    crewV().crossVectors(side,along)));
+ palm.rotateY(right?-.486+.611*push:.828-.21*Math.sin(t*4.3));
+ palm.rotateX(right?.079+.091*push:.22);
+ const scale=right?.526:.466;
+ const anchor=home.position.clone().addScaledVector(up,-.056);
+ palm.scale.setScalar(scale);
+ palm.position.set(.078*d,-.122,.012).multiplyScalar(-scale).applyQuaternion(palm.quaternion).add(anchor);
+ const fan=right?.483+.513*push:.163+.23*Math.sin(.8+5.91*t);
+ packetFingers(p,d,crewV(),t,1,fan);
+ home.scale.setScalar(.0001);
+}
+function plungeChase(r,q,eye,lens){
+ const p=r.plunge||(r.plunge=plungeRig(r));
+ p.mesh.visible=true;
+ const {j}=r,t=q.t;
+ const gasp=ss(.73,.159,t),reach=ss(.061,.572,t)*ss(1.64,1.063,t)+.77*ss(1.51,2.59,t);
+ const press=q.queued?ss(.122,.422,t):0;
+ const push=lerp(.233+.767*reach,1,press);
+ const twinge=Math.sin(6.011*t);
+ j.neck.rotation.y+=.068*twinge;
+ j.neck.rotation.x-=.087*gasp-.045*reach;
+ const target=r.mesh.worldToLocal(eye.clone()),viewer=r.mesh.worldToLocal(lens.position.clone());
+ for(const d of [-1,1]){
+    plungeHand(p,r,d,target,viewer,t,push);
+    const lid=j['eye'+d],brow=j['brow'+d];
+    const blink=ss(.071,.018,Math.abs(t-1.437));
+    lid.scale.y=(1-blink*.942)*(1+.076*gasp-.162*reach);
+    brow.rotation.z=d*(-.154*gasp+.267*push);
+    brow.position.y=.033+.008*gasp-.003*push+.001*twinge;
+ }
+ crewHillGaze(r,eye,1);
+ const mouth=p.j.breath;
+ mouth.position.copy(r.mesh.worldToLocal(j.mouth.getWorldPosition(crewV())));
+ mouth.quaternion.copy(r.mesh.getWorldQuaternion(new THREE.Quaternion()).invert())
+    .multiply(j.mouth.getWorldQuaternion(new THREE.Quaternion()));
+ mouth.rotateX(-.199);
+ mouth.scale.set(1.26-.387*gasp,.293+.856*gasp+.123*twinge,1);
+ j.mouth.scale.setScalar(.0001);
+}
+
+/* Crosswind behind the brim. Integrate from the actual scarf pin. Keep
+   every link at rest length and transport the width across the bends.
+   Release the silk into the regular glider flow as the canopy fills. */
+function plungeSilk(p,n,H,q,yaw){
+ const t=q.t,age=q.open?t-q.opened:0;
+ if(age>=.662)return;
+ const c=Math.cos(yaw),s=Math.sin(yaw),flow=ss(.011,.662,age);
+ const step=1.95/n,along=crewV(),side=crewV(),up=crewV(),pin=H.clone(),norm=crewV();
+ const seam=crewV(0,1,0);
+ for(let i=0;i<=n;i++){
+    const u=i/n,b=1.04*t-1.1*u;
+    const h=t*8.618-u*9.317-.643*Math.sin(u*3.21-t*2.71);
+    const cross=ss(.015,.216,u);
+    const x=lerp(.082,-1.345+.151*Math.cos(h)-.251*Math.sin(b),cross);
+    const gust=ss(.156,.797,u);
+    const y=lerp(-.37,.496+.634*Math.sin(h+.913),gust)+.166*Math.cos(t*5.618-u*3.64);
+    const z=.913+.164*Math.cos(h-.274);
+    along.set(c*x+s*z,y,c*z-s*x).normalize();
+    if(i)pin.addScaledVector(along,step);
+    side.crossVectors(seam,along).normalize();
+    seam.crossVectors(along,side).normalize();
+    const tilt=.491*Math.sin(1.191*h-.535);
+    up.copy(seam).multiplyScalar(Math.cos(tilt)).addScaledVector(side,Math.sin(tilt));
+    for(let j=0;j<2;j++){
+       const index=i+(n+1)*j;
+       norm.fromBufferAttribute(p,index).sub(pin);
+       const w=(1-2*j)*(.082+.008*Math.sin(h));
+       p.setXYZ(index,pin.x+lerp(w*up.x,norm.x,flow),
+          pin.y+lerp(w*up.y,norm.y,flow),pin.z+lerp(w*up.z,norm.z,flow));
+    }
+ }
+}
+
+/* The six letters in Tuck's hands. Skin the two cuffs, the palms and
+   each section of the fingers together. The glove is cut from the same
+   dyes as his climbing hand, with exposed fingertips and a double seam. */
+function packetKnuckle(S,r,tip,thumb){
+ const skin=crewDye[0],c=0x612428;
+ const l=.1;
+ S.satin(.6);
+ if(tip){
+    S.lathe([[-l*1.19,.29*r,.42*r,0,0,skin.skin],[-l*1.08,.763*r,.714*r,0,0,skin.skin],
+       [-l*.898,.946*r,.874*r,0,0,skin.skin],[-l*.527,.928*r,.897*r,0,0,skin.red],
+       [-l*.46,r,r,0,0,0x41182a],[-l*.43,1.123*r,r,0,0,thumb?crewOld:0x994331],
+       [-l*.33,1.134*r,r,0,0,c],[-l*.012,1.094*r,1.06*r],[.009,.73*r,.74*r]],10,c);
+ }else{
+    S.lathe([[-l*1.147,.653*r,.646*r],[-l*.993,r,r],[-l*.849,r*1.04,1.064*r,0,0,0x461d2b],
+       [-l*.78,1.035*r,1.017*r,0,0,c],[-l*.29,1.124*r,r],
+       [-l*.108,1.07*r,r,0,0,0x76322b],[.008,.94*r,.87*r],[.019,.573*r,.58*r]],9,c);
+    if(thumb)S.hoop([0,-.051,0],[0,1,0],1.045*r,.002,crewBronze,12,4);
+ }
+}
+function packetPalm(S,d){
+ const c=0x652624;
+ S.satin(.47).lathe([[-.147,.054,.056,.09*d,.012,0x441622],
+   [-.112,.076,.062,.072*d,.009,0x782c21],[-.061,.076,.077,.081*d,-.018,c],
+   [-.013,.077,.092,.081*d,-.033,c],[.029,.077,.074,.081*d,-.041,0x59212b],
+   [.065,.069,.056,.072*d,-.047],[.079,.041,.03,.061*d,-.055]],12,c);
+ S.jewel(.055*d,-.057,.045,.053,.074,.041,0x73282b,10,5);
+ S.line([[.134*d,-.109,.045],[.125*d,-.058,.056],[.137*d,-.028,.032],
+    [.144*d,.011,.004],[.147*d,.044,-.029]],[.0024,.0026,.0024,.0026,.0018],crewOld,5);
+ const leather=0x8b372d;
+ S.satin(.4).lathe([[-.124,.073,.071,.076*d,.009,crewOld],[-.12,.077,.072,.077*d,.009,leather],
+    [-.098,.078,.074,.073*d,.011,leather],[-.093,.078,.071,.073*d,.011]],12,c);
+ for(const x of [-1,1])S.jewel((.071+x*.032)*d,-.108,.079,.006,.006,.004,crewGold,7,4);
+}
+function packetCuff(S){
+ const p=crewDye[0];
+ S.satin(.49).lathe([[-.266,.043],[-.251,.049],[-.09,.059,.065],
+    [-.077,.073,.076,0,0,p.deep],[-.068,.08,.081,0,0,p.base],
+    [-.051,.077,.08,0,0,p.lite],[-.045,.079,.084,0,0,p.base],
+    [-.027,.082,.084,0,0,p.deep],[-.02,.08,.078,0,0,p.base],
+    [.01,.077,.084],[.041,.058,.07],[.063,.029,.033]],16,p.base,.22,.04);
+ const band=0x96332b,c=0x743026;
+ S.satin(.27).lathe([[-.269,.044,.046,0,0,0x471728],[-.258,.053,.056,0,0,crewOld],
+    [-.253,.055,.058,0,0,c],[-.242,.055,.059,0,0,crewBronze],[-.239,.056,.06,0,0,c],
+    [-.203,.06,.064,0,0,band],[-.198,.061,.066,0,0,p.trim],[-.188,.061,.066,0,0,band],
+    [-.181,.062,.066,0,0,c],[-.119,.066,.07,0,0,0x4e1822],[-.115,.067,.071,0,0,crewOld],
+    [-.109,.068,.072,0,0,c],[-.097,.071,.074,0,0,crewGold],[-.092,.071,.074]],16,c);
+ for(const sign of [-1,1]){
+    S.line([[.018*sign,-.248,-.057],[.044*sign,-.204,-.047],
+      [.05*sign,-.148,-.044],[.022*sign,-.101,-.069]],.0019,crewOld);
+    for(let j=0;j<5;j++)S.rod([sign*.054,-.164+.01*j,-.037-.001*j],
+       [sign*.054,-.159+.01*j,-.037-.001*j],.0015,.0015,crewGold,4);
+ }
+ crewCrest(S,0,0,-.178,-.069,.035);
+}
+function packetGlove(g,d){
+ const palm=g.joint('root','palm'+d,0,0,0,S=>packetPalm(S,d));
+ for(let k=0;k<5;k++){
+    const thumb=k===4;
+    const r=thumb?.041:[.0276,.0275,.0255,.0228][k];
+    for(let j=0;j<3;j++){
+       g.joint(palm,'part'+d+'/'+k+'/'+j,0,0,0,S=>packetKnuckle(S,r*(1-j*.043),j===2,thumb));
+    }
+ }
+}
+function packetRig(){
+ const rig=crewTailor('the-last-packet',g=>{
+    g.joint(null,'root');
+    for(const d of [-1,1]){
+       packetGlove(g,d);
+       g.joint('root','sleeve'+d,0,0,0,packetCuff);
+       g.joint('root','upper'+d,0,0,0,S=>crewSleeve(S,0,d));
+    }
+ },crewDye[0].base);
+ rig.mesh.castShadow=rig.mesh.receiveShadow=false;
+ return rig;
+}
+// Return the true contact on the curved corner of the letter. Each
+// finger can straddle a different crease as the wind moves the packet.
+function packetFace(x,y,t,z=0){
+ const u=Math.abs(x),hand=Math.sign(x),phase=t*4.185+5*2.417;
+ const a=.164*Math.sin(phase+1.41*hand);
+ const b=a+.211*Math.sin(phase*1.443+1.14*hand);
+ const r=clamp(u-.152,0,.144),s=Math.max(u-.296,0);
+ return crewV(hand*(Math.min(u,.152)+r*Math.cos(a)+s*Math.cos(b)),y,z+r*Math.sin(a)+s*Math.sin(b));
+}
+function packetDigit(r,d,k,points){
+ for(let i=0;i<3;i++)crewPoseLink(r.j['part'+d+'/'+k+'/'+i],points[i],points[i+1],1,.1);
+}
+function packetFingers(r,d,origin,t,release,fan){
+ for(let k=0;k<4;k++){
+    const open=ss(.032*k,.664+.086*k,release);
+    const y=.056-.046*k,s=[1,1.065,.96,.817][k];
+    const a=crewV((.064-k*.009)*d,y,-.076);
+    const b=packetFace(d*.391,y-.145,t,-.058).sub(origin);
+    const c=packetFace(d*(.333+.006*k),y-.127,t,-.051).sub(origin);
+    const e=packetFace(d*(.291+.01*k),y-.146,t,-.059).sub(origin);
+    const swing=1.012+(.219+.101*fan)*k,flex=.42*(1-fan)+k*.087;
+    const along=(v,l,theta,bend)=>v.clone().add(crewV(-d*Math.cos(theta)*Math.cos(bend),
+       Math.sin(theta)*Math.cos(bend),-Math.sin(bend)).multiplyScalar(l*s));
+    const f=a.clone().lerp(crewV(d*(.002+k*.042),.053-.011*Math.abs(k-1),-.034-.009*k),open);
+    const g=along(f,.074,swing,.036+flex);
+    const h=along(g,.052,swing-.089,.146+1.58*flex);
+    const j=along(h,.039,swing-.125,.397+1.98*flex);
+    packetDigit(r,d,k,[f,b.lerp(g,open),c.lerp(h,open),e.lerp(j,open)]);
+ }
+ const peel=ss(0,.74,release);
+ const a=crewV(.054*d,-.045,.04);
+ const b=packetFace(.391*d,-.144,t,.084).sub(origin);
+ const c=packetFace(.327*d,-.109,t,.071).sub(origin);
+ const tip=packetFace(.273*d,-.073,t,.049).sub(origin);
+ b.lerp(crewV(-.009*d,-.043,.077),peel);
+ c.lerp(crewV(-.079*d,-.021,.071),peel);
+ tip.lerp(crewV(-(.114+.017*fan)*d,.016+.018*fan,.029+.031*fan),peel);
+ packetDigit(r,d,4,[a,b,c,tip]);
+}
+function packetSlip(d,v){return v-(d>0?.145:.111);}
+function packetGrip(r,d,m,camera,t,v,slim){
+ const root=r.j['palm'+d],right=d>0;
+ const out=packetSlip(d,v),peel=ss(0,.078,out);
+ const k=ss(.071,.212,out);
+ const fall=right?ss(.443,.729,v):ss(.245,.493,v);
+ const reach=right?ss(.307,.453,v)*(1-ss(.452,.598,v)):0;
+ const frame=packetFace(.402*d,-.162,t);
+ const home=m.localToWorld(frame.clone()).applyMatrix4(camera.matrixWorldInverse);
+ const spin=camera.quaternion.clone().invert().multiply(m.quaternion);
+ // Pull the fingertips around the paper edge before the wind carries
+ // the packet away in depth. The same peel works in either orientation.
+ home.add(crewV(d*.198,-.009,.005).applyQuaternion(spin).multiplyScalar(peel));
+ const z=1.534+.472*reach-.51*fall+.307*slim;
+ const size=Math.tan(camera.fov*DEG/2)*z;
+ const x=size*Math.min(camera.aspect,1.47)*(.676+.169*fall-.302*reach);
+ const y=size*(-.337-.089*slim-.143*fall-1.592*fall*fall+(.193+.099*slim)*reach);
+ root.position.copy(home).lerp(crewV(d*x,y,-z),k);
+ const tilt=new THREE.Quaternion().setFromEuler(new THREE.Euler(
+    -.216-.582*reach+.243*fall,-d*(.204+.441*fall),d*(.741+.113*reach-.583*fall),'ZXY'));
+ root.quaternion.copy(spin).slerp(tilt,k);
+ packetFingers(r,d,frame,t,.167*peel+.833*k,(1-fall)*(.63+.37*reach));
+ const wrist=crewV(.081*d,-.126,.017).applyQuaternion(root.quaternion).add(root.position);
+ const elbow=wrist.clone().add(crewV(d*(.368+.046*reach),-.437-.064*reach,.398+.29*reach));
+ const shoulder=elbow.clone().add(crewV(d*.046,-.138,.728));
+ // Keep the crest in the plane of the arm as the wrist rolls over.
+ const forearm=r.j['sleeve'+d];
+ crewPoseLink(forearm,elbow,wrist,1.68,.254);
+ const u=elbow.clone().sub(wrist).normalize(),side=crewV().crossVectors(crewBack,u).normalize();
+ forearm.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side,u,
+    crewV().crossVectors(side,u))).multiply(new THREE.Quaternion().setFromAxisAngle(crewUp,d*(.26-.683*k)));
+ crewPoseLink(r.j['upper'+d],shoulder,elbow,1.746,.256,d*.53);
+}
+function packetPose(r,cover,eye,t,v,slim){
+ r.mesh.position.copy(eye.position);r.mesh.quaternion.copy(eye.quaternion);
+ for(const d of [-1,1])packetGrip(r,d,cover,eye,t,v,slim);
+}
+
+/* Vesper's feather. A spine of nine little paper folds with the same
+   navy, gold and vermilion edges as her wing. Pin a vane to each fold.
+   Only the ink changes when Tuck frees her. */
+const plumeStep=.042,plumeCount=9;
+function plumeRig(free=false){
+ const r=crewTailor(free?'day-feather':'ink-feather',g=>{
+    g.joint(null,'root');
+    const blue=free?0x388fde:0x27407f,navy=free?0x145aa1:0x161b47;
+    const red=free?0x7cebee:0xf03918,edge=free?0xfffae2:0xffba3b;
+    for(let i=0;i<plumeCount;i++){
+       const f=i/(plumeCount-1),h=plumeStep;
+       const stem='vane'+i;
+       g.joint('root',stem,0,0,0,s=>{
+          const radius=.0076-.0042*f;
+          s.gilt(.474).rod([0,-.006,0],[0,h+.005,0],radius,radius*.94,crewGold,6);
+          if(!i){
+             s.gilt(.281).jewel(0,.008,0,.026,.023,.011,0x712439,9,5);
+             s.hoop([0,.008,0],[0,0,1],.019,.0036,crewGold,10,4);
+             s.gilt(1.08).badge(0,.008,-.013,.011,.016,-.008,crewFoil,edge);
+             return;
+          }
+          const peak=i===plumeCount-1;
+          const shape=Math.sin(f*Math.PI)**.69;
+          for(const d of [-1,1]){
+             const wide=peak?.019:(.024+.057*shape)*(1-.117*d);
+             const rise=.053+.035*f+.006*d;
+             const p=(x,y,z)=>[d*wide*x,rise*y,z*wide];
+             const top=p(peak?.027:1,1,-.084);
+             const a=[0,-.003,0],b=p(.65,.332,.038),c=p(.861,.911,.028),e=[0,h+.007,.002];
+             const fill=i===2?red:i===6?edge:i%2?blue:navy;
+             s.gilt(free?.239:.124);
+             crewLeafFold(s,a,b,top,e,fill,i===6?crewOld:navy,[.037*wide*d,.004,-wide*.187]);
+             s.tri(c,e,top,i%2?navy:blue);
+             const lit=(i+d)%3===0;
+             s.gilt(lit?1.537:.641);
+             s.tri(p(.658,.49,-.121),p(.794,.813,-.123),top,lit?crewFoil:edge);
+             if(i===3||i===5){
+                s.gilt(1.032).line([p(.076,.146,-.086),p(.573,.436,-.19),p(.844,.826,-.126)],
+                   [.0047,.0033,.00031],red,4);
+             }
+          }
+       });
+    }
+ },free?0x29ddfb:0xf99d26);
+ r.mesh.castShadow=r.mesh.receiveShadow=false;
+ return r;
+}
+function plumeFlex(r,t,wind=0,fold=0,rest=0){
+ const p=crewV(),step=crewV();
+ for(let i=0;i<plumeCount;i++){
+    const j=r.j['vane'+i],f=i/(plumeCount-1);
+    const phase=-f*4.281,u=t*5.516+phase;
+    const wave=a=>lerp(Math.sin(u+a),Math.sin(phase+a),rest);
+    j.rotation.set(f*(.11+.25*wind*wave(Math.PI*.5)+.628*fold),
+       -.064+f*(.373+.271*wind*wave(0)),
+       f*(.362+.186*wind*wave(1.392)-.28*fold),'ZXY');
+    j.position.copy(p);
+    step.set(0,plumeStep,0).applyQuaternion(j.quaternion);
+    p.add(step);
+ }
+ return p;
+}
+
+/* The forefinger meets the thumb over the little brass stud. Bend
+   the remaining fingers around the quill without moving its base. */
+function plumeFingers(p,t,close){
+ packetFingers(p,1,crewV(),t,1,.168-.694*close);
+ const finger=(i,points)=>packetDigit(p,1,i,points.map(a=>crewV(...a)));
+ finger(0,[
+    [.002,.044,-.034],[-.012,.102,-.079-.026*close],
+    [-.054,.147,-.096],[-.081,.167-.028*close,-.084+.046*close]
+ ]);
+ finger(4,[
+    [.054,-.045,.04],[-.026,.012,.063],[-.082,.064,.054],
+    [-.111+.026*close,.136,.067-.063*close]
+ ]);
+}
+function plumePinch(r,goal,t,reach,fold){
+ const p=r.plunge||(r.plunge=plungeRig(r)),j=p.j;
+ p.mesh.visible=true;
+ j.breath.scale.setScalar(.0001);j['palm-1'].scale.setScalar(.0001);
+ const palm=j.palm1,size=.478;
+ palm.scale.setScalar(size);
+ const spin=new THREE.Euler(.18-.592*fold,.635-.916*fold,-.374+.699*fold,'YXZ');
+ palm.quaternion.setFromEuler(spin);
+ const point=crewV(-.084,.137,-.017);
+ const grip=r.mesh.worldToLocal(goal.clone());
+ palm.position.copy(point).multiplyScalar(-size).applyQuaternion(palm.quaternion).add(grip);
+ const wrist=crewV(.078,-.122,.012).multiplyScalar(size).applyQuaternion(palm.quaternion).add(palm.position);
+ const top=crewV(1,-.432,.211);
+ const adjust=wrist.clone().sub(r.j.hand1.position);
+ palm.position.addScaledVector(adjust,reach-1);
+ crewHillReach(r,1,wrist,reach,top);
+ plumeFingers(p,t,ss(.234,.399,t)*ss(1.393,1.118,t));
+ r.j.hand1.scale.setScalar(.0001);
+ return palm.localToWorld(point);
+}
+
 /* The Wild Post · cut patterns. All three foxes use the same arrangement
    of mountain and valley folds, with different paper and brush tips. */
 const foxPapers=[
@@ -77436,7 +77865,7 @@ function makeHawk(){
    bones.push({arm,wing,foot,d});
  }
  const shadow=contact(root,6.34,5.16,.72);
- return {root,body,eyes,shadow,feathers:bones,move(d,t,v){
+ return {root,body,head,eyes,shadow,feathers:bones,move(d,t,v){
     const {wind,attack,breakdown,charge,phase,release,intro}=v;
     const beat=Math.sin(t*(d.b.phase?5.34:4.03)),low=d.b.move==='stoop';
     const k=v.recoil?.k||0,side=v.recoil?.side||1;
@@ -84013,6 +84442,19 @@ function finPursuit(q,p,bird,aspect){
  const come=(16.164+5.247*slim-3.411*twitch)/Math.hypot(fx,fz);
  const end=crewV(bird.x+fx*come,bird.y+1.816-.731*twitch,bird.z+fz*come);
  pos.lerp(end,lunge);
+ // Show the mask in profile as it breaches. The lower jaw comes
+ // around to frame the spark only when the player can strike.
+ const show=CALM?0:ss(21.718,23.178,t)*ss(27.943,27.143,t);
+ const circle=ss(24.284,27.361,t);
+ if(show){
+    const head=pos.clone().applyMatrix4(camera.matrixWorldInverse);
+    const sky=ss(23.327,24.391,t);
+    head.z*=1-sky*(.287-.187*circle);
+    const half=-head.z*Math.tan(camera.fov*DEG/2);
+    head.x=-d*(.614-.312*circle)*half*Math.min(1.732,aspect);
+    head.y=lerp(head.y,(.466+.09*slim-.172*circle)*half,sky);
+    pos.lerp(head.applyMatrix4(camera.matrixWorld),show);
+ }
  const right=crewV(-p.fz,0,p.fx);
  pos.addScaledVector(right,-d*6.93*snap);
  pos.y+=.472*Math.cos(t*5.667)+snap*6.784;
@@ -84021,7 +84463,7 @@ function finPursuit(q,p,bird,aspect){
  eye.y+=17.43*(1-breach)-5.79*ss(22.418,23.428,t)*(1-swim);
  eye.y+=.261*lunge+snap*14.53;
  const roll=d*(.76*(1-breach)+.432*(1-swim)-.212*Math.cos(t*2.742)+snap*.86);
- const size=(2.94+.157*swim)*(1-.158*slim);
+ const size=(2.94+.157*swim+.327*show)*(1-.158*slim);
  const open=ss(24.133,27.017,t);
  const gape=(.09+open*.869+.03*Math.sin(t*14.552))*(1-.981*ss(0,.094,q.saveAge));
  return {pos,eye,roll,size,gape,flare:breach*(1-snap),sweep:d*(.556+.602*Math.sin(1.66*t)),sink:1.361-.39*swim,snap};
@@ -104540,6 +104982,205 @@ function sparkTiePost(post,shown){
  }
 }
 
+/* Return the swallow to the same open palm. On a late save let it
+   arrive from Vesper's beak. The glider pulls on the sleeve as the
+   wrist turns to take the weight. No camera, fabric or pose writes into the flight. */
+function sparkCupAge(q){
+ const assist=q.save<0;
+ const t=q.saveAge-(assist?.534:0);
+ return {t,reach:(assist?ss(.33,.846,q.saveAge):1)*ss(1.471,1.014,t),
+    touch:(assist?ss(.572,1.01,q.saveAge):1)*ss(1.395,.831,t)};
+}
+// Slide up the actual two sleeve bones, never through the corner
+// at the elbow. The line stays inside the seam as the arm unfolds.
+function sparkSleeve(a,hand,reach){
+ const u=reach*1.408;
+ if(u<=1)return hand.localToWorld(a.set(0,-.255*(1-u),0));
+ return hand.parent.localToWorld(a.copy(hand.position).multiplyScalar(2-u));
+}
+function sparkCupPose(w,q){
+ const {t,reach}=sparkCupAge(q),d=q.side,key=d>0?'R':'L';
+ const lift=ss(.334,.683,t),surprise=ss(.866,1.314,t);
+ const blend=(name,b)=>{w[name]=lerp(w[name],b,reach);};
+ blend('bx',-.214-.036*lift);blend('bz',d*.09);
+ blend('ty',-.148*d);blend('hy',-d*(.495+.219*lift));
+ blend('hx',.26+.153*lift+.148*surprise);
+ blend('a'+key+'x',1.342+.244*lift);
+ blend('a'+key+'z',d*(.742+.157*lift));
+ blend('e'+key,.868-.169*lift);
+ blend('l'+key+'x',-.744);
+ blend('k'+key,-.818);
+}
+// On a hand-off the beak can be ten metres farther away than the
+// glove. Move along the line in screen space to keep the trip readable.
+function sparkPass(from,to,u,lens){
+ const m=lens.matrixWorldInverse.elements;
+ const depth=p=>Math.max(.08,-(m[2]*p.x+m[6]*p.y+m[10]*p.z+m[14]));
+ const z=depth(from);
+ return u*z/lerp(depth(to),z,u);
+}
+function sparkCup(r,q,s,stage){
+ const {t,touch,reach}=sparkCupAge(q);
+ if(!reach){crewHillGaze(r,stage.hawk.body.getWorldPosition(crewV()),1);return;}
+ const {j}=r,d=q.side,p=r.plunge||(r.plunge=plungeRig(r));
+ const palm=p.j['palm'+d],hand=j['hand'+d],elbow=j['fore'+d];
+ p.mesh.visible=true;
+ p.j.breath.scale.setScalar(.0001);
+ p.j['palm'+(-d)].scale.setScalar(.0001);
+ palm.scale.setScalar(.481);
+ const back=elbow.position.clone().sub(hand.position).normalize();
+ const anchor=hand.position.clone().addScaledVector(back,.059);
+ palm.quaternion.setFromEuler(new THREE.Euler(-1.41+.14*ss(.621,1.072,t),-.994*d,.047*d,'YXZ'));
+ palm.rotateY(d*(Math.PI-.292));
+ palm.position.set(.078*d,-.122,.012).multiplyScalar(-.481).applyQuaternion(palm.quaternion).add(anchor);
+ packetFingers(p,d,crewV(),t,1,.13+.463*ss(.446,.971,t));
+ hand.scale.setScalar(.0001);
+ const {bird,wings}=s;
+ const pass=q.save<0&&t<.534;
+ const seat=palm.localToWorld(crewV(.067*d,.128,-.197));
+ const settle=ss(.183,.427,t);
+ seat.y+=.176*(1-settle)+.004*Math.cos(t*17);
+ if(pass)bird.position.copy(sparkBeak(stage.hawk));
+ const handoff=pass?sparkPass(bird.position,seat,touch,camera):touch;
+ bird.position.lerp(seat,handoff);
+ const arc=Math.sin(touch*Math.PI);
+ bird.position.y+=(pass?-.128:.293)*arc;
+ const angle=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.036-.132*Math.cos(t*9),
+    P.yaw+d*(2.269-.603*ss(.66,.963,t)),.044*d,'YXZ'));
+ bird.quaternion.slerp(angle,touch);
+ bird.scale.setScalar(lerp(bird.scale.x,.29+.052*(1-settle),handoff));
+ const flap=.353+.511*Math.sin(t*18.62)+.43*settle;
+ for(let i=0;i<2;i++)wings[i].rotation.z=lerp(wings[i].rotation.z,(2*i-1)*flap,touch);
+ s.halo.material.opacity=lerp(s.halo.material.opacity,.514,touch);
+ const glow=stage.flare;
+ glow.position.copy(bird.position);
+ glow.scale.setScalar(lerp(glow.scale.x,1.09,handoff));
+ glow.material.opacity=lerp(glow.material.opacity,.219,touch);
+ if(t>.346&&t<.926){
+    const e=crescentMount(bird,true);
+    crescentEcho(e,crewV(0,-.018,0),t-.346,q.save===2?1.147:.66,q.save===2);
+    crescentFinish(e);
+ }
+ const blink=ss(.066,.009,Math.abs(t-.495));
+ for(const side of [-1,1]){
+    j['eye'+side].scale.y=1-blink*.933;
+    j['brow'+side].position.y=.033+.009*ss(.963,.351,t);
+ }
+ j.mouth.scale.y=1.481-.762*ss(.63,1.174,t);
+ const eye=bird.position.clone().lerp(stage.hawk.body.getWorldPosition(crewV()),ss(.76,1.213,t));
+ crewHillGaze(r,eye,1);
+}
+
+/* The last spark. The star stamped inside the crescent tries to follow
+   the glove, then flies out of the wax. Pin the ends of the thread to
+   the real rig sockets so no motion history is needed across a cut. */
+let crescentInk=null;
+function crescentBegin(){
+ const root=new THREE.Group();
+ scene.add(root);
+ const ink=chaseInk(root,12,357),light=chaseGlows(root,13,47);
+ return {root,ink,light};
+}
+function crescentMount(node,flat=false){
+ const e=crescentInk||(crescentInk=crescentBegin());
+ const {root,ink,light}=e;
+ root.visible=true;
+ root.position.copy(node.position);root.quaternion.copy(flat?camera.quaternion:node.quaternion);
+ ink.clear();light.clear();
+ return e;
+}
+function crescentFinish(e){e.ink.finish();e.light.finish();}
+function crescentHide(){
+ if(!crescentInk?.root.visible)return;
+ crescentInk.root.visible=false;
+ closeEnvelope(5).fire.value=0;
+}
+function crescentRay(e,start,end,v,alpha,arc,wide){
+ const {ink,light}=e;
+ const len=end.distanceTo(start);
+ const curl=Math.min(1,len*2.4);
+ for(let j=-1;j<=1;j++){
+    let last=start;
+    for(let i=1;i<=22;i++){
+       const f=i/22,mid=Math.sin(f*Math.PI);
+       const a=v*26.54-6.86*f+j*.72;
+       const p=start.clone().lerp(end,f);
+       p.x+=mid*curl*(.037*j*Math.sin(a)-arc*.211);
+       p.y+=mid*curl*(arc+j*.057*Math.cos(a));
+       p.z+=mid*curl*(.043+j*.058*Math.sin(a)+.293*len);
+       const size=wide*(j?.514:1)*(.51+.49*mid);
+       ink.line(last.x,last.y,last.z,p.x,p.y,p.z,size,size,
+          !j?0xffface:j===1?0xffc429:0xff762b,alpha*(j?.76:1));
+       if(!j&&i%5===0)light.dot(p.x,p.y,p.z,wide*26,0xff8e21,.37*alpha);
+       last=p;
+    }
+ }
+ ink.star(end.x,end.y,end.z,wide*1.96,wide*9.42,0xfffbcb,alpha,v*2);
+ light.dot(end.x,end.y,end.z,wide*66,0xff9221,alpha);
+}
+function crescentEcho(e,p,age,mult,silver=false){
+ if(!(age>=0&&age<.58))return;
+ const {ink,light}=e;
+ const f=age/.58,alpha=(1-f*f),k=1-(1-f)**3;
+ const r=(.054+.214*k)*mult;
+ const {x,y,z}=p;
+ light.dot(x,y,z,mult*(.63+.33*f),0xffb334,alpha*.591);
+ for(const side of [-1,1]){
+    const a=(side<0?Math.PI:0)+.1+k;
+    ink.circle(x,y,z,r,.004*alpha*mult,silver?0xb9ffff:0xfff7b2,alpha*.917,a,a+2.36,28);
+ }
+ for(let i=0;i<6;i++){
+    const a=i*TAU/6+k*.72;
+    const x0=x+Math.cos(a)*r,y0=y+Math.sin(a)*r;
+    ink.star(x0,y0,z,.008*mult*alpha,.037*mult*alpha,0xffffe9,alpha,a);
+    light.dot(x0,y0,z,.2*mult,silver?0x5cdfff:0xffa92c,.76*alpha);
+ }
+}
+function crescentWake(f){
+ if(CALM||f?.stamp==null||f.q.t-f.stamp>=.58)return;
+ const e=crescentMount(roundFilm.bird,true);
+ crescentEcho(e,crewV(),f.q.t-f.stamp,1.38);
+ crescentFinish(e);
+}
+function crescentShow(f,cover,t){
+ if(CALM)return;
+ const e=crescentMount(cover),v=t/dispatchCut;
+ const {ink,light}=e,stamp=crewV(.036,.011,.072);
+ const pluck=ss(.328,.432,v)*ss(.587,.461,v);
+ const kindle=ss(.527,.766,v)*ss(.923,.758,v);
+ const born=ss(.744,.827,v)*ss(1,.896,v);
+ const next=ss(.058,.157,v)*ss(.298,.186,v);
+ const age=f?.stamp==null?4:f.q.t-f.stamp;
+ const fire=next*.41+pluck*.714+kindle*.912+ss(.44,.086,age)*.819;
+ closeEnvelope(5).fire.value=.12+fire*1.466;
+ const heat=fire+born*.34;
+ light.dot(stamp.x,stamp.y,.063,.234+heat*.572,0xff8713,.495*heat+.147);
+ ink.star(stamp.x,stamp.y,.065,.006+.003*heat,.029+.063*heat,0xfff6bc,.699+heat*.18,t*.464);
+ crescentEcho(e,stamp,age,1);
+ if(pluck&&firstPacket?.mesh.visible){
+    const finger=firstPacket.j['part1/0/2'];
+    const end=cover.worldToLocal(finger.localToWorld(crewV(-.01,-.111,.014)));
+    const taut=ss(.374,.488,v);
+    end.lerp(stamp,ss(.485,.576,v));
+    crescentRay(e,stamp,end,v,pluck,-.132+.111*taut,.008);
+ }
+ if(born&&roundFilm.bird.visible){
+    const tip=cover.worldToLocal(roundFilm.bird.position.clone());
+    crescentRay(e,stamp,tip,v,born,.178,.012);
+ }
+ for(let i=0;i<14;i++){
+    const u=(i*.617+v*2.11)%1;
+    const a=i*7.511+u*.831;
+    const r=(.106+.167*u)*(.21+heat);
+    const x=stamp.x+Math.cos(a)*r,y=stamp.y+Math.sin(a)*r,z=.086+.325*u;
+    const alpha=Math.sin(u*Math.PI)*Math.min(1,heat*.962);
+    if(alpha<.041)continue;
+    ink.star(x,y,z,.0043,.016+.018*alpha,0xffed7d,alpha,a+u);
+    light.dot(x,y,z,.131,0xff9521,alpha*.67);
+ }
+ crescentFinish(e);
+}
+
 /* Follow the last few feet of the bird's dive. The paper guide hovers
    over the real match target, rides the player's updraft and peels off
    at the first seal. It can be ignored. It has no physics or map pin. */
@@ -104659,6 +105300,132 @@ function sparkFirstFire(){
  b.children[0].rotation.z=-flap;b.children[1].rotation.z=flap;
  v.halo.material.opacity=.337*visible;
  v.lines.clear();v.shine.clear();sparkAsh(a,v,t,heat,lift,visible);
+ v.lines.finish();v.shine.finish();
+}
+
+/* Blackfin casts two barbs from the crown. Wind around the outside
+   of the sight. On the snap the swallow gets away, but the barbs
+   follow Vesper's real wing joints through the cut. */
+function finBarb(a,d){
+ return a.eel.j.crown.localToWorld(crewV(.694*d,1.11,.572));
+}
+function finHook(h,d){
+ const part=h.feathers[+(d>0)];
+ return part.wing.localToWorld(crewV(d*.974,.083,1.44));
+}
+function finCurl(q,start,tip,d,lens){
+ const c=tip.clone().applyMatrix4(lens.matrixWorldInverse);
+ const b=start.clone().applyMatrix4(lens.matrixWorldInverse);
+ const height=-c.z*Math.tan(lens.fov*.5*DEG);
+ const sky=height*Math.min(1,lens.aspect*1.22);
+ const x=b.x*c.z/b.z-c.x,y=b.y*c.z/b.z-c.y;
+ const origin=Math.hypot(x,y);
+ const r=finAperture(q.t)*4.86;
+ const turn=d*(2.612+ss(24.336,27.687,q.t)*2.841);
+ const first=Math.atan2(y,x);
+ const part=(q.t-25)*q.side;
+ const spin=first+turn+.242*Math.cos(3*part);
+ const lash=ss(.003,.224,q.saveAge);
+ const slack=.69*sky*(1-.69*ss(24.144,26.35,q.t));
+ return f=>{
+    // Keep the silver opening free along the entire arc, including
+    // the approach over the moving sea. Start and end at real depth.
+    if(!f)return start.clone();
+    const u=ss(0,.451,f),bow=Math.sin(Math.PI*f);
+    const R=lerp(origin,r*1.211,u)+bow*(slack+r*.653)+.134*bow*Math.cos(f*9.131-6.13*q.t);
+    const a=lerp(first,spin,f**1.397);
+    const z=lerp(b.z,c.z,ss(0,.953,f))+.19*u;
+    const v=crewV((c.x+R*Math.cos(a))*z/c.z,(c.y+R*Math.sin(a))*z/c.z,z);
+    if(lash){
+       const h=lash*ss(.23,1,f);
+       v.x+=h*sky*d*.16;v.y+=h*sky*.19;
+    }
+    return v.applyMatrix4(lens.matrixWorld);
+ };
+}
+function finSnare(q,a,v,d,tip,lens){
+ const {lines,shine}=v;
+ const age=q.saveAge,t=q.t;
+ const cast=ss(24.183,25.872,t-d*.118);
+ const loose=ss(.003,.228,age);
+ const tug=ss(24.617,27.539,t);
+ if(!cast)return;
+ const source=finBarb(a,d);
+ const path=finCurl(q,source,tip,d,lens);
+ const target=finHook(a.hawk,d);
+ let last=source;
+ for(let i=1;i<=62;i++){
+    const f=cast*i/62;
+    const release=ss(.011+.078*(1-f),.218+.067*(1-f),age);
+    const w=path(f);
+    if(release){
+       const line=source.clone().lerp(target,f);
+       line.y+=Math.sin(f*Math.PI)*(3.376-1.872*loose);
+       w.lerp(line,sparkPass(w,line,release,lens));
+    }
+    const pulse=ss(.143,.004,Math.abs(f-((t*.88+.21*d)%1)));
+    const alpha=ss(0,.24,cast)*ss(0,.174,f)*(.733+.189*tug);
+    const width=(.031+.077*(1-f)+.043*pulse)*(1+.231*loose);
+    const core=pulse>.673?0xfff78c:i%7?0xff321c:0xff9e36;
+    wickStitch(v,last,w,width*1.939,width*1.852,0x1d1033,alpha);
+    wickStitch(v,last,w,width*.626,width*.492,core,alpha);
+    if(i%8===1)shine.dot(w.x,w.y,w.z,1.094+pulse,0xff6018,(.083+.662*pulse)*alpha);
+    last=w;
+ }
+ const bind=ss(.072,.198,age),lit=ss(.021,.33,cast)*(.639+.361*Math.cos(t*14.614));
+ lines.star(last.x,last.y,last.z,.04+.078*bind,.232+.532*bind,0xffc74e,lit,t*3);
+ shine.dot(last.x,last.y,last.z,2.111+bind*3.496,0xff4511,.536+.422*bind);
+}
+function finFlash(q,v,tip,lens){
+ const {lines,shine}=v;
+ const t=q.saveAge,k=ss(0,.244,t),power=ss(.229,.087,t);
+ const r=finAperture(q.t)*4.86;
+ const silver=q.save===2;
+ const x=crewV().setFromMatrixColumn(lens.matrixWorld,0);
+ const y=crewV().setFromMatrixColumn(lens.matrixWorld,1);
+ const z=crewV().setFromMatrixColumn(lens.matrixWorld,2);
+ for(let i=0;i<24;i++){
+    const big=i%4===0;
+    const a=TAU*i/24+.277+.316*k;
+    const ray=hash2(i,393),edge=k*(2.11+2.47*ray);
+    const from=tip.clone().addScaledVector(z,.39+edge*.643);
+    const u=x.clone().multiplyScalar(Math.cos(a)).addScaledVector(y,Math.sin(a));
+    from.addScaledVector(u,r+edge);
+    const to=from.clone().addScaledVector(u,(big?1.751:.61)*(.421+ray)*power);
+    const alpha=power*(big?1:.312+ray*.631);
+    wickStitch(v,from,to,big?.077:.035,.002,silver?0xdcfffa:0xffc241,alpha);
+    if(big)shine.dot(from.x,from.y,from.z,2.024,silver?0x7ef4ff:0xffaf26,alpha*.741);
+ }
+}
+function finEscape(q,a,p,s,lens){
+ const {bird}=s,age=q.saveAge,aid=q.save<0;
+ const k=ss(.009,.228,age);
+ const arc=Math.sin(k*Math.PI);
+ const hand=sparkPoint(p,1.112*q.side,2.427,.732);
+ const goal=aid?sparkBeak(a.hawk):crewV(hand.x,hand.y,hand.z);
+ const start=bird.position.clone();
+ const f=sparkPass(start,goal,k,lens);
+ bird.position.lerp(goal,f);bird.position.y+=arc*(aid?.66:.392);
+ bird.scale.setScalar(lerp(bird.scale.x,aid?.89:.453,f));
+ bird.rotation.y+=q.side*k*(aid?1.72:2.943);
+ s.halo.material.opacity=lerp(s.halo.material.opacity,.597,k);
+ a.flare.position.copy(bird.position);
+ a.flare.scale.multiplyScalar(1-.462*k);
+}
+function sparkSnatch(q,a,p,s,lens){
+ if(a.blots)a.blots.root.visible=false;
+ if(CALM||q.t<24.054||q.saveAge>=.237)return;
+ if(!a.blots){
+    const root=branch(a.root);
+    a.blots={root,lines:chaseInk(root,14,387,false,lens),shine:chaseGlows(root,15,56)};
+ }
+ const v=a.blots;
+ v.root.visible=true;v.lines.clear();v.shine.clear();
+ for(const d of [-1,1])finSnare(q,a,v,d,s.bird.position,lens);
+ if(q.save){
+    finFlash(q,v,s.bird.position,lens);
+    finEscape(q,a,p,s,lens);
+ }
  v.lines.finish();v.shine.finish();
 }
 
@@ -104803,7 +105570,7 @@ function sparkBuild(){
     const r=crewManta(id);root.add(r.mesh);r.mesh.visible=r.mesh.castShadow=false;return r;
  });
  const herald=crewManta(1);root.add(herald.mesh);herald.mesh.visible=herald.mesh.castShadow=false;
- const ribbons=[0xffdc68,0xfff8cf,0xffcf7e,0x231533,0x6b193e,0xff641f].map((c,i)=>sparkRibbon(root,c,36,i<3));
+ const ribbons=[0,1,2].map(i=>sparkSpool(root,i));
  const thread=sparkSeal(root);thread.star.visible=false;
  const flare=gleam(0xffe2a3,10,0,root);
  return {root,cloud:sparkBanks(root),folds:sparkFolds(root),hawk,marks,glints,sails,rays,herald,ribbons,thread,flare,sparkQ:new THREE.Quaternion()};
@@ -104976,9 +105743,9 @@ function sparkSight(q,p,yaw){
  const forward=Math.atan2(p.x-line.x,p.z-line.z);
  return yaw+angDiff(forward,yaw)*mix;
 }
-function sparkCamera(q,p){
+function sparkCamera(q,p,classic=false){
  const t=q.t,short=1-ss(.477,1.19,camera.aspect);
- if(sparkClose(q))return sparkCatchCamera(q,p,short);
+ if(sparkClose(q))return sparkCatchCamera(q,p,short,classic);
  if(!q.open){
     const tilt=CALM?.41:ss(0,3.6,t),angle=lerp(.089,.763,tilt),gap=(3.14+short*1.51)+tilt*.93;
     const eye=sparkPoint(p,-gap*Math.sin(angle),.768+.51*tilt,gap*Math.cos(angle));
@@ -105050,9 +105817,11 @@ function sparkVesper(q,a,p){
  hawk.move({b:{phase:0,move:'stoop'}},t,{wind:.44*dive*(1-clash),attack:.34*clash*(1-soar),
     breakdown:0,charge:0,phase:0,release:0,intro:0});
  hawk.body.position.y-=2.09;
+ sparkEscort(q,hawk,camera);
  if(sparkClose(q))sparkShield(q,hawk,p,slim);
  else if(q.saveAge>=2.184)sparkDragged(q,hawk,p);
- sparkBind(hawk,t,ss(.412,1.483,q.saveAge),0,false);
+ else sparkGuard(q,hawk,camera);
+ sparkBind(hawk,t,ss(.211,1.478,q.saveAge),0,false);
 }
 function sparkSongbird(q,a,p){
  const t=q.t,cut=ss(23.44,26.81,t),catching=q.save?ss(1,.61,q.impact):0;
@@ -105087,40 +105856,37 @@ function sparkSongbird(q,a,p){
  s.wings[0].rotation.z=-flap;s.wings[1].rotation.z=flap;
  s.halo.material.opacity=.65-cut*.127-.31*catching;
  const m=a.thread;
- m.root.visible=t>23.47&&t<29.1&&catching<.83;
- const crush=ss(24.611,sparkStrike,t),tear=q.save?1-q.impact:0;
+ m.root.visible=t>23.47&&t<29.1&&catching<.83&&q.saveAge<.057;
+ const tear=q.save?ss(.002,.244,q.saveAge):0;
  if(m.root.visible){
     m.root.position.copy(bird.position);m.root.quaternion.copy(camera.quaternion);
-    m.root.scale.setScalar((finAperture(t)+tear*3.32)*(1-ss(.035,.485,tear)));
+    m.root.scale.setScalar(finAperture(t)+tear*.834);
     m.hoop.rotation.z=t*1.8;m.rays.rotation.z=-t*1.36;
     m.hoop.material.color.setHex(sparkWindow(q)===2?0xffffff:0xff5525);
-    m.light.material.opacity=.692-.377*ss(24.687,26,t);
+    m.light.material.opacity=.361-.172*ss(24.687,26,t);
     finClock(q,m);
  }
  a.flare.position.copy(bird.position);
- a.flare.scale.setScalar(7.88+23*q.impact);
- a.flare.material.opacity=q.impact*q.impact*.876;
- for(let i=3;i<6;i++){
-    const {ribbon,p:v,segments:n}=a.ribbons[i];
-    const u=ss(23.92,25.44,t)*ss(.4,.037,tear);
-    ribbon.visible=u>0;if(!ribbon.visible)continue;
-    for(let j=0;j<=n;j++){
-       const f=j/n,ang=TAU*(1-f)*(.59+crush*.33)+i*2.1+t*1.52+Math.sin(f*9.2+t*.43)*.33;
-       const r=(2.81*(1-crush)+1.05+tear*19.71)*(.49+f)+f*f*14.94;
-       const dx=r*Math.cos(ang),dy=r*Math.sin(ang),wide=(.093+.5*f+.064*Math.sin(f*25+t))*u;
-       const pos=sparkPoint(p,side*(1-.48*slim)+dx,y+dy,dist+f*26);
-       v.setXYZ(j*2,pos.x,pos.y,pos.z);
-       v.setXYZ(j*2+1,pos.x-p.fz*wide*Math.cos(ang),pos.y+wide*Math.sin(ang),pos.z+p.fx*wide*Math.cos(ang));
-    }
-    v.needsUpdate=true;
- }
+ a.flare.scale.setScalar(6.75+13.84*q.impact);
+ a.flare.material.opacity=q.impact*q.impact*(.751-.542*ss(.013,.138,q.saveAge));
 }
 function shortBird(t){return .36*ss(0,.827,t)*ss(6.3,1.74,t);}
 function sparkStreams(q,a,p){
- const t=q.t,art=a.glints,spool=a.ribbons;
+ const t=q.t,art=a.glints;
+ // A seek can jump straight to the folded letter and skip drawBridle.
+ for(let i=0;i<3;i++)a.ribbons[i].ribbon.visible=false;
  let n=0;
+ const view=camera.matrixWorldInverse.elements;
+ const focal=Math.tan(camera.fov*DEG*.5);
  const mote=(pt,z,s,i,k=1)=>{
     const {x,y}=pt;
+    const depth=-(view[2]*x+view[6]*y+view[10]*z+view[14]);
+    if(depth<=.76)return;
+    // The lens crosses the spray in the reverse. Keep a diamond
+    // smaller than the courier's hand even on a very narrow screen.
+    const span=focal*depth*Math.min(1,camera.aspect*1.42);
+    s=Math.min(s,.027*span/k)*ss(.76,3.224,depth);
+    if(s<=.0001)return;
     setInst(art,n++,x,y,z,a.sparkQ.copy(camera.quaternion).multiply(
        Q4.setFromEuler(E3.set(.381*Math.sin(3*i+t),.217,.54*Math.sin(7.43*i+3.32*t)))),s,s*k);
  };
@@ -105155,42 +105921,21 @@ function sparkStreams(q,a,p){
     mote(pt,pt.z,smash*(.049+.193*ray),i,1.599);
  }
  art.count=n;art.instanceMatrix.needsUpdate=true;
- // Sample the real wingtips into a short, time-based wake. Neither the
- // courier nor the camera reads the trail back as a control.
- const v=roundFilm.bird.position,k=ss(0,.39,t-q.opened)*(1-ss(33.4,34.33,t));
- for(let i=0;i<3;i++){
-    const w=spool[i],d=i===1?-1:1,S=w.segments,b=w.p;
-    w.ribbon.visible=q.open&&t-q.opened>(i===2?.126:.43)&&!sparkClose(q);
-    if(!w.ribbon.visible){w.history=null;continue;}
-    const pt=i===2?v:sparkPoint(p,d*2.11*k,2.62+d*q.bank*1.33,-.33);
-    const hist=w.history||(w.history=[]);
-    if(hist.length&&t-hist[0][0]>.149)hist.length=0;
-    if(!hist.length||t-hist[0][0]>=1/120)hist.unshift([t,pt.x,pt.y,pt.z]);
-    if(hist.length>72)hist.length=72;
-    let j=0;
-    for(let h=0;h<=S;h++){
-       const u=h/S,target=t-u*(i===2?.593:.49);
-       while(j<hist.length-2&&hist[j+1][0]>target)j++;
-       const e=hist[j],f=hist[j+1]||e,m=e===f?0:sat((e[0]-target)/(e[0]-f[0]));
-       const x=lerp(e[1],f[1],m),y=lerp(e[2],f[2],m),z=lerp(e[3],f[3],m);
-       const size=(1-u)*(i===2?.044:(.016+.043*q.rush)*k);
-       b.setXYZ(h*2,x,y-size,z);b.setXYZ(h*2+1,x,y+size,z);
-    }
-    b.needsUpdate=true;
- }
 }
 function sparkPaint(q,dt){
- finShut();
+ finShut();packetStow();
  const a=sparkStage||(sparkStage=sparkBuild());
  a.root.visible=true;
+ if(a.gift)a.gift.root.visible=false;
  for(const m of roundFilm.letters)m.visible=false;
  roundFilm.slips.visible=false;
  const p=sparkPlace(q),t=q.t;
- sparkCamera(q,p);
+ sparkCamera(q,p,hillClassic);
  if(sparkFlight?.board?.poster)morrowLens(q,p);
  a.cloud(q,camera);
  sparkClocks(q,a);sparkSteer(q,a,p);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
- sparkSongbird(q,a,p);sparkBlackfin(q,a,p);sparkStreams(q,a,p);
+ sparkSongbird(q,a,p);crescentWake(sparkFlight);sparkBlackfin(q,a,p);
+ sparkSnatch(q,a,p,roundFilm,camera);sparkStreams(q,a,p);
  morrowDraw(a,q,p,sparkFlight?.race);
  const saved=P,beat=trip.beat;
  // Render through the same joint, scarf and cloth solvers as the climb.
@@ -105225,15 +105970,18 @@ function sparkDivePose(w,t){
 function sparkClose(q){
  return !CALM&&q.save&&q.saveAge>=.237&&q.saveAge<2.184;
 }
-function sparkCatchCamera(q,p,slim){
+function sparkCatchCamera(q,p,slim,classic=false){
  const u=(q.saveAge-.237)/1.947,w=q.side,k=ss(0,1,u);
- const angle=w*(.866-.596*k),len=5.93+1.037*u+slim*2.78;
- const eye=sparkPoint(p,len*Math.sin(angle),.491+.54*u,len*Math.cos(angle));
- const look=sparkPoint(p,w*(1.083-.21*k)*(1-.893*slim),1.793+.29*k,-.32);
+ const contact=classic?0:q.save>0?ss(.694,.154,u):.771*ss(.073,.379,u)*ss(.862,.447,u);
+ const angle=w*lerp(.866-.596*k,-.383+.251*u,contact);
+ const len=lerp(5.93+1.037*u+slim*2.78,2.341+.173*u+slim*1.733,contact);
+ const eye=sparkPoint(p,len*Math.sin(angle),lerp(.491+.54*u,1.053,contact),len*Math.cos(angle));
+ const look=sparkPoint(p,w*lerp((1.083-.21*k)*(1-.893*slim),.402-.063*slim,contact),
+    lerp(1.793+.29*k,1.271,contact),lerp(-.32,.336,contact));
  sparkFloat(camera,eye);
  camera.lookAt(look.x,look.y,look.z);
  camera.rotateZ(w*(.103-.172*k));
- camera.fov=50.15+u*2.81+slim*11;
+ camera.fov=lerp(50.15+u*2.81+slim*11,34.91+slim*8.89,contact);
  camera.updateProjectionMatrix();camera.updateMatrixWorld();
 }
 function sparkShield(q,h,p,slim){
@@ -105242,21 +105990,25 @@ function sparkShield(q,h,p,slim){
  // Frame her on the far third in the reverse. Compose in camera space
  // to keep the expanding wings off the folded letter, then pose in world.
  const depth=14.21+3.58*k-1.238*reach,half=depth*Math.tan(camera.fov*DEG*.5);
- const x=-w*(.55-.106*k)*(1-.42*slim)*Math.min(1.812,camera.aspect);
- const b=h.root.position.set(x*half,(.16+.242*k+.187*slim)*half,-depth).applyMatrix4(camera.matrixWorld);
+ // Come under the letter on an assist. A line from above the
+ // canopy to the glove would take the swallow behind the paper.
+ const dip=q.save>0?ss(.711,.295,u):
+    (.554+.446*ss(.031,.283,u))*ss(.658,.342,u);
+ const x=-w*(.55-.106*k+.158*dip)*(1-.42*slim+.252*slim*dip)*Math.min(1.812,camera.aspect);
+ const b=h.root.position.set(x*half,(.113+.302*k+.187*slim-dip*(.453+.409*slim))*half,-depth).applyMatrix4(camera.matrixWorld);
  const angle=Math.atan2(b.x-camera.position.x,b.z-camera.position.z);
  h.root.rotation.set(-.042-.061*k,angle+.219*w,w*(-.321+.639*k),'YXZ');
- h.root.scale.setScalar((1.116-.516*slim)*(1+.131*k));
+ h.root.scale.setScalar((1.116-.516*slim)*(1+.131*k-dip*(q.save>0?.506:.187)));
  h.body.rotation.x=.104+.188*k;
 }
 function sparkFree(q,p,a,s){
  const u=(q.saveAge-.237)/1.947,k=ss(0,1,u),w=q.side,slim=1-ss(.49,1,camera.aspect);
- const {bird}=s,assist=q.save<0?1-ss(.014,.534,u):0;
+ const {bird}=s,assist=q.save<0?1-ss(.153,.534,u):0;
  const dx=w*(1-.39*slim)*(.966+1.471*k),h=1.347+.221*Math.cos(u*TAU)+.05*u;
  const b=sparkPoint(p,dx,h,.453+.475*Math.sin(u*Math.PI));
  sparkFloat(bird,b);
  if(assist){
-    const beak=a.hawk.body.localToWorld(crewV(0,.42,-1.982));
+    const beak=sparkBeak(a.hawk);
     bird.position.lerp(beak,assist);
  }
  bird.rotation.set(-.224+.438*k,p.yaw+w*(k-.52),.385*Math.sin(u*6.47),'YXZ');
@@ -105265,9 +106017,239 @@ function sparkFree(q,p,a,s){
  s.wings[0].rotation.z=-flap;s.wings[1].rotation.z=flap;
  s.halo.material.opacity=.706;
  a.thread.root.visible=false;
- for(let j=3;j<6;j++)a.ribbons[j].ribbon.visible=false;
  a.flare.visible=true;a.flare.position.copy(bird.position);
  a.flare.scale.setScalar(6.39+2.41*(1-u));a.flare.material.opacity=ss(.61,.031,u)*.517;
+}
+
+let firstPacket=null;
+function packetShow(cover,t,slim){
+ const v=t/dispatchCut;
+ if(v>=.752||CALM){packetStow();return;}
+ if(!firstPacket){
+    firstPacket=packetRig();
+    scene.add(firstPacket.mesh);
+ }
+ firstPacket.mesh.visible=true;
+ const hold=d=>1-ss(0,.078,packetSlip(d,v));
+ closeEnvelope(5).grip.set(hold(-1),hold(1));
+ packetPose(firstPacket,cover,camera,t,v,slim);
+}
+function packetStow(){
+ crescentHide();
+ if(firstPacket?.mesh.visible){
+    firstPacket.mesh.visible=false;
+    closeEnvelope(5).grip.set(0,0);
+ }
+}
+
+/* A keepsake the opening has already earned. The flight and the
+   guardian seal are the only records. No new inventory or save key. */
+let plumePiece=null;
+function plumeIsland(view){
+ return view==='play'||view==='pause'||view==='photo'||view==='ignite';
+}
+function plumeLanding(){
+ return !CALM&&!hillClassic&&mode==='firstLight'&&sparkFlight.q.t>=sparkLand;
+}
+function plumeNew(){
+ const root=branch(scene);
+ return {root,lines:chaseInk(root,16,340),shine:chaseGlows(root,17,76),plumes:[]};
+}
+function plumeBand(hat,classic){
+ const at=classic?crewV(.177,.026,-.162):crewV(.144,.025,-.258);
+ return hat.localToWorld(at);
+}
+function plumeWear(time){
+ if(plumePiece)plumePiece.root.visible=false;
+ if(!TK.root.visible)return;
+ const opening=mode==='firstLight'&&sparkFlight?.q;
+ const island=plumeIsland(mode)&&canUseGifts()&&!isHeronZone()&&!wingGlass.active&&!passage&&!inQuayGlass();
+ const q=opening||island&&journal.wick?.fall;
+ if(!q||opening&&(CALM||!q.save||q.saveAge<1.14||hillClassic))return;
+ const free=!opening&&!!journal.duels.kite;
+ const v=plumePiece||(plumePiece=plumeNew());
+ const r=v.plumes[+free]||(v.plumes[+free]=plumeRig(free));
+ const {mesh}=r;
+ if(mesh.parent!==v.root)v.root.add(mesh);
+ v.root.visible=true;
+ v.plumes.forEach(m=>m.mesh.visible=m===r);
+ v.lines.clear();v.shine.clear();
+ if(opening&&q.t<sparkLand)plumeFlight(v,r,q,camera,sparkStage.hawk);
+ else{
+    const classic=!hillRig?.worn,hat=classic?TK.j.hat:hillRig.j.hat;
+    const age=opening?q.t-sparkLand:3;
+    const t=CALM?0:opening?age:time+3.4;
+    const at=plumeBand(hat,classic);
+    const wind=CALM?0:opening?.368:Math.min(.981,.162+P.speed*.057);
+    const hinge=CALM?0:P.state==='glide'?.73:P.state==='climb'?.21:0;
+    const size=(classic?.68:.796)*hat.getWorldScale(crewV()).x;
+    const rotation=hat.getWorldQuaternion(new THREE.Quaternion());
+    rotation.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(
+       .219+hinge+.086*wind*Math.sin(5.41*t),-.139,-.821-.217*hinge+.079*wind*Math.sin(4.51*t),'ZYX')));
+    mesh.position.copy(at);mesh.quaternion.copy(rotation);mesh.scale.setScalar(size);
+    plumeFlex(r,t,wind,hinge);
+    if(opening&&age<2.186)plumeBeach(v,r,hillRig,age,at,size);
+    if(!opening&&free&&trip.tailwind>0&&!CALM)plumeSpark(v,r,t,.84,true);
+ }
+ v.lines.finish();v.shine.finish();
+}
+function plumeSpark(v,r,t,weight,free=false){
+ const tip=r.j.vane8.localToWorld(crewV(0,.071,0)),col=free?0xc4ffff:0xfff1b6;
+ const {x,y,z}=tip,h=.041+.027*Math.cos(t*15.938);
+ v.shine.dot(x,y,z,.53*r.mesh.scale.x,free?0x59ebff:0xffb31b,weight);
+ v.lines.star(x,y,z,.009,h,col,weight,t*2.913);
+}
+// Keep the quill in the same place on the screen through two reverses.
+// Carry the turn through the first cut in view space. For the second,
+// look ahead to the exact pose in the opening frame on Flyleaf Beach.
+function plumeDrop(t,aspect){
+ const slim=1-ss(.472,1.21,aspect),pad=ss(.268,.087,t);
+ const sway=ss(.31,.579,t)*ss(.827,.565,t);
+ return {
+    p:crewV(.722+.048*Math.sin(7*t)-.264*slim,1.602-.381*t+.235*slim,-.615),
+    spin:new THREE.Quaternion().setFromEuler(new THREE.Euler(
+       .116+.657*pad,.178+.556*pad,-.385-.114*sway-(1.616+.326*slim)*pad,'ZYX')),
+    size:1.116-.274*slim
+ };
+}
+function plumeCut(v,aspect){
+ if(v.cut?.aspect===aspect)return v.cut;
+ const lens=new THREE.PerspectiveCamera(58,aspect);
+ plumeOrbit(0,{home:crewV(),back:lens.quaternion},lens,crewV());
+ lens.updateMatrixWorld();
+ const card=plumeDrop(0,aspect);
+ lens.worldToLocal(card.p);
+ card.spin.premultiply(lens.quaternion.clone().invert());
+ const h=-card.p.z*Math.tan(lens.fov*DEG*.5);
+ card.p.multiplyScalar(1/h);
+ card.size/=h;
+ card.aspect=aspect;
+ return v.cut=card;
+}
+function plumeFlight(v,r,q,lens,h){
+ const {mesh}=r,d=q.side,t=q.t;
+ const narrow=1-ss(.464,1.294,lens.aspect);
+ const tick=q.saveAge,reverse=sparkClose(q);
+ const pinch=ss(1.137,1.832,tick),turn=ss(1.217,2.788,tick);
+ const near=ss(1.335,2.151,tick)*ss(3.713,2.194,tick);
+ const reach=ss(32.877,sparkLand,t),dive=ss(30.447,32.016,t);
+ const drift=ss(31.537,33.571,t);
+ const x=-d*(.611-.143*Math.sin(Math.PI*turn)+.041*Math.sin(4.34*tick)*dive);
+ const y=.141+.164*Math.sin(turn*5.893)-.356*turn-.313*dive+.063*Math.cos(4.231*tick)*dive;
+ const z=1.432+(reverse?2.347:3.864)*(1-near);
+ const cut=plumeCut(v,lens.aspect);
+ const half=z*Math.tan(lens.fov*DEG*.5);
+ const eye=crewV(lerp(x*Math.min(1.411,lens.aspect),cut.p.x,drift),lerp(y,cut.p.y,reach),0).multiplyScalar(half);
+ eye.z=-z;eye.applyMatrix4(lens.matrixWorld);
+ const scale=half*lerp((.51+.624*near-.15*dive)*(1-.558*narrow),cut.size,reach);
+ const start=finHook(h,-d);
+ const path=reverse?sparkPass(start,eye,pinch,lens):1;
+ mesh.position.copy(start).lerp(eye,path);
+ const twist=.213+d*(tick*4.694-.24);
+ const roll=new THREE.Quaternion().setFromEuler(new THREE.Euler(
+    -.238*Math.cos(tick*4.67),.859*Math.sin(tick*7.118),twist,'ZYX'));
+ // Slerp only the last half turn, away from the antipodal point.
+ const fold=ss(34.11,sparkLand,t);
+ if(reach){
+    const ahead=twist+d*4.694*(sparkLand-t),turns=Math.round((ahead-2.647)/TAU);
+    roll.setFromEuler(new THREE.Euler(-.238*Math.cos(tick*4.67),.859*Math.sin(tick*7.118),
+       lerp(twist,turns*TAU+2.647,reach),'ZYX'));
+    roll.slerp(cut.spin,fold);
+ }
+ mesh.quaternion.multiplyQuaternions(lens.quaternion,roll);
+ mesh.scale.setScalar(lerp(h.root.scale.x*1.76,scale,path)*ss(1.14,1.311,tick));
+ plumeFlex(r,tick,.872-.504*fold,0,fold);
+ plumeSpark(v,r,tick,ss(1.141,1.486,tick)*(.432+.208*Math.sin(7*tick)));
+}
+function plumePose(w,t){
+ const low=ss(-.273,.012,t)*ss(.418,.037,t),up=ss(.026,.341,t);
+ const grip=up*ss(1.576,1.156,t),press=ss(.67,1.13,t)*ss(1.588,1.14,t);
+ const hero=ss(1.867,1.218,t);
+ const aim=ss(1.147,1.496,t)*ss(2.098,1.597,t);
+ w.by-=low*.086;
+ w.tx-=.36*low+.129*press;w.ty+=.121*low-.181*grip-.087*aim;
+ w.hx+=.421*low+.266*grip-.487*press+.387*aim;
+ w.hy+=-.512*grip+.384*press+.277*aim;
+ w.tz-=.133*low+.062*press;
+ w.aLz-=.975*low+.264*grip;w.aLx-=.696*low+.318*grip;
+ w.aRz+=.885*low+.55*grip;w.aRx+=.787*low+1.553*grip;
+ w.eR+=.695*grip;w.eL+=.39*hero;
+ w.lRx+=.93*low;w.kR-=1.41*low;w.lLx+=.458*low;w.kL-=1.219*low;
+}
+function plumeBeach(v,r,coat,t,at,size){
+ const {mesh}=r,{j}=coat;
+ const pad=ss(.268,.087,t),grab=ss(.024,.291,t)*ss(1.61,1.242,t);
+ const arm=ss(.593,1.087,t);
+ const sway=ss(.31,.579,t)*ss(.827,.565,t);
+ const start=crewV(P.x+.571+.064*sway,P.y+1.346+.036*sway,P.z-.323-.037*sway);
+ const offer=start.clone().lerp(at,arm);
+ offer.z-=.163*Math.sin(Math.PI*arm);
+ if(t<1.61){
+    const grip=grab?plumePinch(coat,offer,t,grab,arm):offer;
+    const pickup=ss(.064,.326,t);
+    const drop=plumeDrop(t,camera.aspect);
+    if(arm<1)mesh.position.copy(drop.p).add(P).lerp(grip,pickup);
+    mesh.quaternion.slerp(drop.spin,1-arm);
+    mesh.scale.setScalar(lerp(drop.size,size,pickup));
+ }
+ const nod=ss(.074,.021,Math.abs(t-1.136));
+ const vow=ss(.782,1.282,t),act=ss(2.042,1.446,t);
+ j.mouth.scale.y*=1-(.364+.442*vow)*act;
+ for(const d of [-1,1]){
+    j['eye'+d].scale.y=1-nod*.906-.082*vow*act;
+    const brow=j['brow'+d];
+    brow.position.y+=.012*pad+.004*sway-.007*vow*act;
+    brow.rotation.z+=d*(-.171+.391*vow)*act;
+ }
+ crewHillGaze(coat,mesh.position.clone().lerp(roundFilm.bird.position,ss(.793,1.355,t)),ss(2.024,1.47,t));
+ const flare=.41*ss(.214,0,t)+ss(.213,.358,t)*ss(.635,.431,t)+ss(.942,1.139,t)*ss(1.582,1.139,t);
+ if(flare>.001)plumeSpark(v,r,t,flare);
+ if(t<.694)plumeSand(v,t);
+}
+
+function plumeOrbit(f,r,lens,p){
+ const slim=1-ss(.454,1.147,lens.aspect),t=f*(sparkLight-sparkLand);
+ const inwards=ss(.035,.503,t);
+ const move=ss(.592,2.244,t),sweep=ss(.623,2.128,t);
+ const yaw=lerp(.042,.318,inwards)+Math.PI*sweep*.898;
+ // Stay in front of the gate at the foot of the beach. Widen the lens
+ // on thin screens so the fingertips stay in frame.
+ const room=1.454*slim;
+ const radius=lerp(2.659-.883*inwards+room,r.home.distanceTo(crewV(p.x,p.y,p.z)),move);
+ const lookX=.285+.064*slim,lookY=1.046+.386*inwards;
+ lens.position.set(p.x+Math.sin(yaw)*radius,p.y+1.006+.368*inwards+.627*Math.sin(move*Math.PI),
+    p.z-Math.cos(yaw)*radius);
+ lens.position.lerp(r.home,ss(.597,.986,f));
+ lens.lookAt(p.x+lookX*(1-sweep),p.y+lookY+.191*move,p.z-.093-.27*sweep);
+ lens.rotateZ(.031*ss(.357,0,t)-.041*Math.sin(sweep*Math.PI));
+ lens.quaternion.slerp(r.back,ss(.726,.992,f));
+ const half=(42.431-6.85*inwards+slim*9.783)*DEG*.5;
+ const width=Math.max(1,.462/lens.aspect);
+ lens.fov=lerp(Math.atan(Math.tan(half)*width)*2/DEG,58,move);
+}
+function plumeSwallow(f,p,v){
+ const t=f*(sparkHome-sparkLand),dip=ss(-.05,.643,t);
+ const fly=ss(.539,1.483,t),away=ss(1.027,2.066,t);
+ const x=-.537-.289*(1-dip)-.156*Math.sin(f*7.438)+.646*fly;
+ const y=1.441+.428*(1-dip)+.461*fly+.071*Math.cos(11.637*t);
+ const z=-.281-.048*dip-1.541*fly;
+ const end=dispatchSweep(f,p,v);
+ return v.set(lerp(p.x+x,end.x,away),lerp(p.y+y,end.y,away),lerp(p.z+z,end.z,away));
+}
+
+// The boots strike loose sand before the wrist comes up.
+function plumeSand(v,t){
+ for(let i=0;i<36;i++){
+    const u=(t-.007*(i%13))/(.357+.046*(i%6));
+    if(u<=0||u>=1)continue;
+    const a=2.4*i,dx=Math.cos(a),dz=Math.sin(a),d=i%2?1:-1;
+    const r=(.354+.027*(i%9))*(1-(1-u)**2);
+    const x=P.x+d*.169+r*dx,y=P.y+.03+u*(1-u)*(.36+.167*(i%7)),z=P.z+d*.115+r*dz;
+    const size=.017*(1-u),c=i%5===0?0xfff7d1:0xffcb75;
+    const k=.721*ss(.98,.394,u);
+    v.lines.line(x,y,z,x+size*dx*3,y+size*(2-4*u),z+size*dz*3,size,.002,c,k);
+    if(i%3===0)v.shine.dot(x,y-.061,z,.533,0xffb643,k*.458);
+ }
 }
 
 /* A pop-up cloud sea. Each patch has a real height, a wind vector and a
@@ -105463,6 +106445,212 @@ function sparkStars(L){
  }
  v.pins.count=q.caught;v.pins.instanceMatrix.needsUpdate=true;
  v.lines.finish();v.shine.finish();
+}
+
+/* The keeper's hawk. Join the same air current as the player, look
+   back and show the upstroke a fraction before the high star. Work in
+   the moving camera's frame so the two birds still fly together on a
+   phone, including when the pilot banks away from the mark. */
+function sparkEscort(q,h,lens){
+ const {root,head}=h,t=q.t,d=q.side;
+ const near=ss(13.57,15.473,t)*ss(24.418,22.29,t);
+ if(!near||CALM)return;
+ const enter=ss(14.692,16.07,t);
+ const turn=ss(15.528,17.093,t)*ss(19.45,18.221,t);
+ const lift=ss(19.31,20.286,t),swoop=ss(20.408,21.316,t);
+ const arc=ss(21.13,22.889,t);
+ const narrow=1-ss(.467,1.27,lens.aspect);
+ const depth=18.088-6.548*turn-3.43*enter+arc*6.755;
+ const y=depth*Math.tan(lens.fov*.5*DEG);
+ const x=y*Math.min(1.897,lens.aspect);
+ const along=1.48-.71*enter-(.112-.091*narrow)*turn+.012*lift-.275*arc;
+ const rise=.367+.637*(1-enter)-.382*turn-(.561-.192*turn)*narrow*(1-arc)
+    +.238*lift-.044*swoop+.133*arc;
+ const at=crewV(d*x*along,y*rise,-depth).applyMatrix4(lens.matrixWorld);
+ root.position.lerp(at,near);
+ const reach=ss(18.74,19.541,t)*ss(20.532,19.771,t);
+ const wing=ss(0,.272,t-sparkLiftStart)*ss(.8,.29,t-sparkLiftStart);
+ const face=d*(.674-.487*enter+1.36*turn+.29*arc);
+ const bank=d*(.427-.19*enter-.72*turn-.13*wing-.673*arc);
+ const angle=new THREE.Quaternion().setFromEuler(new THREE.Euler(
+    .18-.344*turn+.217*reach-.421*wing-.216*swoop,face,bank,'YXZ'));
+ angle.premultiply(lens.quaternion);
+ root.quaternion.slerp(angle,near);
+ root.scale.setScalar(lerp(root.scale.x,(.115+.058*turn-.044*arc)*y*(1-.448*narrow-.128*turn*narrow),near));
+ head.rotation.y+=d*(.912*turn+.478*reach+.521*arc)*near;
+ head.rotation.x+=(turn*.257-.37*reach+.149*wing)*near;
+ for(const {arm,wing:tip,foot,d:side} of h.feathers){
+    const up=.081*turn+.612*reach-1.08*wing;
+    foot.rotation.x-=near*(.572+.319*lift);
+    arm.rotation.z+=side*up*near;
+    tip.rotation.z+=side*(.268*reach-.591*wing)*near;
+ }
+}
+function sparkBeak(h){
+ return h.head.localToWorld(crewV(0,-.269,-1.267));
+}
+
+/* Vesper lends her beat. The white feather lands on the actual corner
+   of the letter when the high ring turns silver. The light out on the
+   far edge follows the player's own beat, including an early downstroke. */
+function sparkOffering(a,q,lens){
+ const t=q.t,side=q.side,age=t-sparkLiftStart;
+ if(CALM||t<=18.19||t>=20.93||!q.open)return;
+ if(!a.gift){
+    const root=branch(a.root);
+    a.gift={root,lines:chaseInk(root,10,296,false,lens),shine:chaseGlows(root,11,29)};
+ }
+ const {root,lines,shine}=a.gift;
+ root.visible=true;
+ lines.clear();shine.clear();
+ const wing=a.hawk.feathers[+(side<0)].wing;
+ const start=wing.localToWorld(crewV(-1.64*side,.212,.828));
+ const end=a.ribbons[+(side>0)].tip;
+ const height=ss(.27,1.34,lens.aspect);
+ const launch=ss(18.24,sparkLiftStart,t);
+ const shineIn=ss(18.19,18.423,t)*ss(.619,.007,age);
+ const trail=ss(18.31,18.71,t)*ss(.293,-.062,age);
+ const pearl=0xfffbd2,gold=0xffad3e,ice=0x85fdfb;
+ const s=new THREE.Vector3().setFromMatrixColumn(lens.matrixWorld,1);
+ const u=new THREE.Vector3().setFromMatrixColumn(lens.matrixWorld,0);
+ const path=(v,j)=>{
+    const a=v*7.314-t*8+j*.713,r=Math.sin(v*Math.PI);
+    return start.clone().lerp(end,v)
+       .addScaledVector(s,r*(-1.341*height-.88+j*.237*Math.cos(a)))
+       .addScaledVector(u,r*(.927*side*height+j*.241*Math.sin(a)));
+ };
+ if(trail>.002){
+    for(let j=-1;j<=1;j++){
+       let last=start;
+       for(let i=1;i<=34;i++){
+          const v=i/34*launch,f=i/34,k=ss(0,.213,f);
+          const point=path(v,j);
+          const w=(j?.012:.026)*(.73+.574*f);
+          lines.line(last.x,last.y,last.z,point.x,point.y,point.z,w,w,
+             j<0?ice:j?gold:pearl,k*trail*(j?.69:.989));
+          last=point;
+       }
+    }
+ }
+ const bead=path(launch,0);
+ if(shineIn>.001){
+    const {x,y,z}=bead;
+    shine.dot(x,y,z,2.361,launch>.74?ice:gold,.928*shineIn);
+    lines.star(x,y,z,.064,.471,pearl,shineIn,1.77*t,3);
+    for(let i=1;i<=8;i++){
+       const p=path(Math.max(0,launch-i*.041),i%2?1:-1);
+       const k=shineIn*(1-i*.1)*launch;
+       lines.star(p.x,p.y,p.z,.032*k,.162*k,pearl,k,2.36*t-i);
+       shine.dot(p.x,p.y,p.z,.76,ice,k*.875);
+    }
+ }
+ const answer=q.flow*ss(-.12,.33,age)*ss(20.93,20.163,t);
+ if(answer>.001)for(let j=0;j<2;j++){
+    const {x,y,z}=a.ribbons[j].tip;
+    shine.dot(x,y,z,2.94,ice,.668*answer);
+    lines.star(x,y,z,.046,.291,0xd3ffff,answer,t*3.17,3);
+ }
+ lines.finish();shine.finish();
+}
+
+/* Draw even with the timing sight. Track the beak instead of the
+   centre of the body. At the last instant she reaches for the paper
+   herself if Tuck waits. This is also where the two barbs will land. */
+function sparkGuard(q,h,lens){
+ if(q.t<22.36||q.saveAge>=.237||CALM)return;
+ const frame=ss(22.36,23.665,q.t),close=ss(24.47,27.917,q.t);
+ const reach=q.save<0?ss(.001,.218,q.saveAge):0;
+ const slim=1-ss(.43,1.327,lens.aspect);
+ h.head.rotation.y+=q.side*(.328*close+.214*reach);
+ h.head.rotation.x-=.283*reach;
+ const from=sparkBeak(h),to=from.clone().applyMatrix4(lens.matrixWorldInverse);
+ const half=-to.z*Math.tan(lens.fov*.5*DEG);
+ const x=(.597+.086*slim-.137*close-.133*reach)*Math.min(1.733,lens.aspect);
+ to.x=q.side*half*x;
+ to.y=half*(.566-.338*close+.262*slim-.231*reach);
+ h.root.position.addScaledVector(to.applyMatrix4(lens.matrixWorld).sub(from),frame);
+}
+
+/* Light spun off the two moving paper corners and the swallow. Sample
+   the sheet only after this frame's folds and bridle have been pressed.
+   Each strip has a fine bright core and a translucent selvage on either
+   side. A clean catch travels down its length, away from the next mark. */
+function sparkSpool(parent,index,n=36){
+ const geometry=new THREE.BufferGeometry();
+ const positions=new THREE.BufferAttribute(new Float32Array((n+1)*12),3);
+ const dye=new THREE.BufferAttribute(new Float32Array((n+1)*16),4);
+ const ids=[];
+ for(let j=0;j<n;j++)for(let k=0;k<3;k++){
+    const i=j*4+k;
+    ids.push(i,i+1,i+4,i+1,i+5,i+4);
+ }
+ geometry.setAttribute('position',positions.setUsage(THREE.DynamicDrawUsage));
+ geometry.setAttribute('color',dye.setUsage(THREE.DynamicDrawUsage));
+ geometry.setIndex(ids);
+ const mat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,fog:false,
+    side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,forceSinglePass:true});
+ const ribbon=new THREE.Mesh(geometry,mat);
+ parent.add(ribbon);ribbon.frustumCulled=ribbon.visible=false;
+ return {ribbon,n,index,positions,dye,history:null,corner:null,tip:crewV(),
+    axis:crewV(),sight:crewV(),side:crewV(),previous:crewV(),past:crewV(),step:crewV()};
+}
+function sparkFeather(w,q,lens){
+ const {n,positions,dye,index,tip,axis,sight,side,past,step}=w;
+ const bird=index===2,t=q.t,age=t-q.opened,span=bird?.531:.457;
+ const raise=bird?ss(.298,1.322,age):ss(.324,.88,age);
+ const fade=raise*ss(34.38,33.41,t)*(CALM?.43:1);
+ if(fade<=0||sparkClose(q)){
+    w.ribbon.visible=false;w.history=null;return;
+ }
+ const hist=w.history||(w.history=[]);
+ if(hist.length&&(t<hist[0][0]||t-hist[0][0]>.149))hist.length=0;
+ if(!hist.length||t>hist[0][0])hist.unshift([t,tip.x,tip.y,tip.z]);
+ else{hist[0][1]=tip.x;hist[0][2]=tip.y;hist[0][3]=tip.z;}
+ while(hist.length>2&&hist.at(-2)[0]<t-span)hist.pop();
+ w.ribbon.visible=hist.length>1;
+ if(!w.ribbon.visible)return;
+ const life=Math.min(span,t-hist.at(-1)[0]);
+ const blue=!bird&&q.side<0,veil=blue?ss(sparkParting,sparkParting+.876,t):0;
+ const speed=CALM?0:q.rush,peak=q.marks[q.next-1]===2;
+ const wide=bird?.028:.016+.018*speed;
+ let j=0;
+ for(let i=0;i<=n;i++){
+    const u=i/n,target=t-u*life;
+    while(j<hist.length-2&&hist[j+1][0]>target)j++;
+    const a=hist[j],b=hist[j+1],f=sat((a[0]-target)/(a[0]-b[0]));
+    step.set(lerp(a[1],b[1],f),lerp(a[2],b[2],f),lerp(a[3],b[3],f));
+    sight.copy(lens.position).sub(step);
+    const m=lens.matrixWorld.elements,z=sight.x*m[8]+sight.y*m[9]+sight.z*m[10];
+    if(i)axis.copy(step).sub(past);
+    else axis.set(b[1]-a[1],b[2]-a[2],b[3]-a[3]);
+    side.crossVectors(axis,sight).normalize();
+    if(i&&side.dot(w.previous)<0)side.negate();
+    w.previous.copy(side);
+    past.copy(step);
+    const flare=!CALM&&peak&&!bird?ss(.122,0,Math.abs(q.last-target)):0;
+    const k=(1-u*u)*ss(.89,3.73,z);
+    const alpha=k*fade*(.541+.212*speed+.22*flare);
+    const width=Math.min(Math.max(0,z)*.007,wide+.032*flare)*k;
+    for(let v=0;v<4;v++){
+       const d=(v<2?-1:1)*width*(v===0||v===3?3.28:.528);
+       positions.setXYZ(i*4+v,step.x+d*side.x,step.y+d*side.y,step.z+d*side.z);
+       dye.setXYZW(i*4+v,1-.661*veil,.616+.312*veil+.071*flare,.17+.79*veil+.293*flare,
+          v===0||v===3?0:alpha);
+    }
+ }
+ positions.needsUpdate=dye.needsUpdate=true;
+}
+function sparkWakes(a,q,L,bird,lens){
+ for(let i=0;i<3;i++){
+    const w=a.ribbons[i];
+    if(i===2)w.tip.copy(bird.position);
+    else{
+       w.corner??=L.table.indexOf(3*(leafNZ*leafCols+i*leafNX));
+       w.tip.fromBufferAttribute(L.mesh.geometry.attributes.position,w.corner);
+       L.mesh.localToWorld(w.tip);
+    }
+    sparkFeather(w,q,lens);
+ }
 }
 
 function folioBridge(S,a,b,w,low=false){
@@ -109833,6 +111021,7 @@ function wearHillCoat(t){
     TK.body.add(hillRig.mesh);
  }
  if(!hillRig)return;
+ if(hillRig.plunge?.mesh.visible)plungeStow(hillRig);
  if(hillRig.worn!==used){
     for(const m of TK.pieces)m.visible=!used;
     hillRig.mesh.visible=hillRig.worn=used;
@@ -109846,8 +111035,16 @@ function wearHillCoat(t){
  if(still)hillWatch(hillRig,time);
  else{
     if(hillStride)crewHillStand(hillRig,hillStride);
-    if(mode==='firstLight'&&!sparkFlight.q.open&&P.state==='air')crewHillGaze(hillRig,roundFilm.bird.position,1);
-    if((mode==='dispatch'||mode==='firstLight')&&!finchCut.active&&filmT>=dispatchBeach)dispatchPerch(hillRig);
+    if(mode==='firstLight'&&!sparkFlight.q.open&&P.state==='air'){
+       if(CALM)crewHillGaze(hillRig,roundFilm.bird.position,1);
+       else plungeChase(hillRig,sparkFlight.q,roundFilm.bird.position,camera);
+    }else if(mode==='firstLight'&&sparkClose(sparkFlight.q)&&P.state==='glide'){
+       sparkCup(hillRig,sparkFlight.q,roundFilm,sparkStage);
+    }
+    if(plumeLanding()){
+       const age=sparkFlight.q.t-sparkLand;
+       hillRig.j.head.rotation.z+=.155*Math.sin(age*6.17)*ss(1.217,.541,age);
+    }else if((mode==='dispatch'||mode==='firstLight')&&!finchCut.active&&filmT>=dispatchBeach)dispatchPerch(hillRig);
  }
 }
 function hillWatch(r,t){
@@ -116668,7 +117865,7 @@ const drawPinions=(()=>{
    const ready=canBeat(),visible=letter.grp.visible&&P.state==='glide'&&(ready||trip.beat>0);
    if(!pair&&!visible)return;
    if(!pair)pair=makePair();
-   const w=beatPose()*(CALM?.36:1);
+   const w=(letter.foldWing??beatPose())*(CALM?.36:1);
    const k=ss(beatSpan,beatSpan-.253,trip.beat)*ss(0,.33,trip.beat);
    for(let i=0;i<2;i++){
      const {pinion,spark,d}=pair[i];
@@ -134338,7 +135535,7 @@ function duelPaper(next){
  const fall=d.index===0&&journal.wick?.fall;
  const rescue=fall&&!journal.duels.kite?
     (fall.save<0?'Vesper caught your spark.':'Vesper shielded your letter.')+' The ink bound her wings. Cut her free.':card.intro;
- const thank=fall?'The ink lets go. This time, Vesper gives you a feather to keep.':card.reply;
+ const thank=fall?'The feather in your hat turns sky blue. Vesper remembers you.':card.reply;
  const plan=duel.review?.plan;
  const lesson=plan&&(plan.wait!=null?'Let go of Attack after your swing. Give yourself room to roll '+plan.fold.move.name+'.':
     'You can roll '+plan.fold.move.name+' through '+(INK_MOVES[record.lastMove]?.name||'this strike')+'. Try the timing before the next duel.');
@@ -138033,6 +139230,7 @@ function clearHands(){
 function switchTo(next){
  dawnCost=null;
  if(summitStage&&next!=='ignite')summitStage.root.visible=false;
+ if(plumePiece&&!plumeIsland(next))plumePiece.root.visible=false;
  if(wakeSwimmer&&next!=='play'&&next!=='photo'&&next!=='pause')wakeSwimmer.root.visible=false;
  if(giftParty&&next!=='play'&&next!=='photo'&&next!=='pause')giftParty.root.visible=false;
  if(dawnPlate&&['company','cinema','under','loop','duel','folio','ticket','minute','postcard','squall','blackwater'].includes(next))closeDaybreak();
@@ -144207,7 +145405,7 @@ function sparkStart(rehearsal=false,link=false,options=null){
  show('sparkBreak',false);show('sparkStick',false);
  $('sparkTools').inert=$('sparkControl').inert=false;
  if(sparkStage)for(const w of sparkStage.ribbons)w.history=null;
- morrowClothes(sparkFlight);
+ packetStow();morrowClothes(sparkFlight);
  if(sparkFlight.board){morrowBill(sparkFlight.board);return;}
  sparkFrame(0);sparkSoundIcon();
  if(link||CALM)sparkPause(true,true);
@@ -144223,7 +145421,7 @@ function sparkEnd(skip=false){
  const {rehearsal,q,race,board}=sparkFlight;
  if(race?.meet&&!board){morrowFinish(sparkFlight,skip);return;}
  if(board)morrowLeave(board);
- sparkRelease();sparkFlight=null;finShut();
+ sparkRelease();sparkFlight=null;finShut();packetStow();
  if(sparkStage)sparkStage.root.visible=false;
  for(const m of roundFilm.letters)m.visible=false;
  roundFilm.slips.visible=roundFilm.bird.visible=false;
@@ -144366,14 +145564,15 @@ function sparkWords(q){
  const rise=t>18.736&&t<20.5,high=t>=sparkLiftStart&&t<sparkLiftEnd;
  const match=sparkCanLight(sparkFlight);
  const fork=t>5.51&&t<sparkParting,helm=q.open&&t-q.opened>.95&&t<sparkParting;
- const prompt=match||t>=0&&t<sparkLand&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
+ const prompt=match||t>=0&&t<sparkLand&&!q.queued&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
  const line=sparkFlight.drill?'':t<0?'Six letters lost. One last spark.':
     t>=11.85&&t<15.34?'The night clerk gave us her last light.':
     t>=15.81&&t<18.38?'Vesper! Follow that spark.':
     t>=22.9&&t<25.44?'Blackfin’s after the spark!':
     q.save&&q.saveAge>1.418&&t<30.892?'The ink caught Vesper!':
     q.save&&q.saveAge>.245&&q.saveAge<=1.418?q.save===2?'A perfect catch!':q.save>0?'You caught it!':'Vesper caught it!':
-    visit&&!match&&t<37.72?'Carry the light back to the summit.':'';
+    visit&&!match&&t<37.72?CALM||hillClassic?'Carry the light back to the summit.':
+       q.save<0?'My turn to catch you, Vesper.':'I’ll come back for you, Vesper.':'';
  const heading=sparkFlight.drill?'':t>8.66&&t<11.86?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
  const showScore=q.open&&t-q.opened>.725&&t<26.2||t>29.16&&t<34.3&&!sparkClose(q);
  $('sparkWord').classList.toggle('overHand',t>=0&&t<sparkLand&&(!q.save&&touchUI||prompt));
@@ -144443,6 +145642,9 @@ function sparkFrame(dt){
     dive:has('f','cu')-has('b','cd')+f.dragY+(padUI?f.padY:0),tap:f.tap};
  f.clock+=Math.min(.1,dt);
  while(f.clock>=STEP&&!q.ended){
+    if(input.tap&&!q.open&&!q.queued&&q.t<.42){
+       f.stamp=q.t;sparkAccent(q,'wake');
+    }
     if(f.tape)morrowWrite(f.tape,input);
     sparkStep(q,input,(e,g)=>sparkAccent(q,e,g));
     if(f.tape&&q.t>=sparkLand)f.flight=morrowRemember(morrowCards,f);
@@ -154522,7 +155724,7 @@ function draw(dt,priming=false,letterNight=0) {
   const personDt=mode==='postcard'&&trip.swallow?0:dt;
   const priorStride=hillStride;
   readLedge();
-  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;hillFooting(); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);sparkFirstFire();ledgeBird();skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);postExchange();wickKeepsake(t);pocketDraw();hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
+  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;hillFooting(); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);sparkFirstFire();ledgeBird();skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);postExchange();wickKeepsake(t);pocketDraw();plumeWear(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
   if(mode==='talk'||mode==='play'&&inQuayGlass())TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
   if(mode==='yesterday')aimSun(yesterdayBay.x,yesterdayBay.y,yesterdayBay.z);
   else aimSun(P.x,P.y,P.z);

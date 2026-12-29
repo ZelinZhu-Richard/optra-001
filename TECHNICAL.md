@@ -8,6 +8,14 @@ The opening hands the adventure a route, a catch result and two star counts. [Qu
 
 [The beach handoff](src/65_first_handoff.js) turns a world-space launch direction into an eight-way hint using the current camera bearing. It can show a two-tap retry after an early landing. The [high drop cue](src/74_open_sky.js) measures clearance over terrain and water before offering to open the letter.
 
+### Vesper’s feather
+
+The wind pulls [six envelopes](src/74_first_packet.js) out from under the courier’s thumbs. Each finger bends around its own edge of the stack. The crescent seal leaves a [thread of light](src/74_first_crescent.js) attached to Tuck’s glove. An early press sparks immediately, even before the glider can open. The same hand joints reach into [the dive](src/73_first_dive.js) and [the catch](src/74_first_catch.js). The swallow crosses from the hawk’s beak on a rescue. Interpolating by view depth keeps its apparent speed even on the way to the glove.
+
+[The wing strokes](src/74_first_wakes.js) follow the actual deformed edge of the letter. [Vesper](src/74_first_vesper.js) shows the upstroke on the way to the fifth star. [Blackfin’s two hooks](src/74_first_ink.js) start at his crown, curl clear of the silver ring, then follow the moving joints of her wings.
+
+[A nine-fold feather](src/73_first_plume.js) comes loose at one of those joints. The [landing camera](src/74_first_plume.js) carries its screen position and spin through both cuts. Tuck pinches the stud, lifts it to the hat band and lets go. The wardrobe reads the existing descent and guardian records. A player can change coats, use photo mode or reopen the adventure without saving any new fields.
+
 ### Race the Dawn
 
 [The recorder](src/53_morrow.js) reads the combined steering, dive and edge-triggered button immediately before each opening step. Consecutive equal controls share an end tick. A solo flight leaves a tape in memory at touchdown. The studio indexes it on demand. A race replays both pilots on the same 120 Hz tick even when their airspeeds differ. [The results desk](src/53_morrow_post.js) compares integer points first and the tick at the sixth star second. The rescue happens in slow motion after the timer stops.

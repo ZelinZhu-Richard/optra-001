@@ -48,11 +48,13 @@ The engineering notes cover [fighting on moving paper](TECHNICAL.md#one-more-cir
 
 The night clerk gave you her last light. It's falling faster than you are.
 
-On a new **Start adventure**, press **Space** to unfold your letter. Turn with **A** and **D** or the arrow keys. Bank left to fly among the giant rays of the Blue Choir or right to follow the red sails of the Sun Fleet. **E** beats your wings. Thread the six stars, then beat on silver to catch the spark before Blackfin does. The stars you bring to the beach will find their way back into the sky.
+Start a new adventure. As the letters slip between Tuck’s fingers, press **Space** to catch the last one. It opens as you dive. Turn with **A** and **D** or the arrow keys. Bank left to fly among the giant rays of the Blue Choir or right to follow the red sails of the Sun Fleet. **E** beats your wings. Thread the six stars, then beat on silver to catch the spark before Blackfin does. The stars you bring to the beach will find their way back into the sky.
 
 On a controller, use **A** to unfold, the left stick to turn and **Y** to beat. On a phone, drag on the left and tap the wing on the right. **P** pauses the flight. **Esc** lands immediately. With reduced motion on, the adventure starts on the island. For a practice run, choose **More → Film studio → Catch the Light** or open `#firstlight`. The studio also has the original prologue, **The Dispatch**. Both studio flights leave your adventure alone.
 
-At Flyleaf Beach, strike a match at the grate. Jump and tap Jump again to open your letter. If you miss the lift, watch the little gold swallow. Try following the five gold seals or drop onto the moving train. You can come back for another run whenever you like.
+Watch for the feather that falls from Vesper’s wing. Tuck pins it to his hat on Flyleaf Beach. Open **Journal → Duels** whenever you want to help her. Free Vesper and the feather turns sky blue. Use **Tailwind** in a glide to see it shine.
+
+To start up the mountain, strike a match at the grate. Jump and tap Jump again to open your letter. If you miss the lift, watch the little gold swallow. Try following the five gold seals or drop onto the moving train. You can come back for another run whenever you like.
 
 ### Race the Dawn
 
