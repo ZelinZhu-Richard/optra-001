@@ -187,8 +187,11 @@ function sparkWords(q){
  const rise=t>18.736&&t<20.5,high=t>=sparkLiftStart&&t<sparkLiftEnd;
  const match=sparkCanLight(sparkFlight);
  const fork=t>5.51&&t<sparkParting,helm=q.open&&t-q.opened>.95&&t<sparkParting;
- const prompt=match||t>=0&&t<sparkLand&&!q.queued&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
- const line=sparkFlight.drill?'':t<0?'Six letters lost. One last spark.':
+ // Present Unfold the moment the swallow leaves the seal. Space,
+ // Y / A or a tap already latches the first possible opening here.
+ const reach=t>=-.581&&t<0&&!CALM&&!sparkFlight.drill;
+ const prompt=match||(t>=0||reach)&&t<sparkLand&&!q.queued&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
+ const line=sparkFlight.drill?'':t<0?reach?'':'Six letters lost. One last spark.':
     t>=11.85&&t<15.34?'The night clerk gave us her last light.':
     t>=15.81&&t<18.38?'Vesper! Follow that spark.':
     t>=22.9&&t<25.44?'Blackfin’s after the spark!':

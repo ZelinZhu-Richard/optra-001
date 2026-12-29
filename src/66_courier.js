@@ -188,7 +188,7 @@ function makeBridle(leaf,hands,blue=false){
  geom.setAttribute('color',new THREE.Float32BufferAttribute(ink,3));
  const mesh=new THREE.Mesh(geom,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
  mesh.frustumCulled=false;leaf.grp.add(mesh);
- return (grip=null)=>{
+ return (grip=null,toss=1)=>{
    mesh.visible=leaf.open>.12;
    if(!mesh.visible)return;
    const width=.0151*ss(.12,.67,leaf.open);
@@ -198,6 +198,8 @@ function makeBridle(leaf,hands,blue=false){
       else hand.localToWorld(a.set(0,-.255,0));
       leaf.grp.worldToLocal(a);
       b.fromBufferAttribute(leaf.mesh.geometry.attributes.position,anchor);
+      // Pay out the left pair only as the far glove reaches the cords.
+      if(hand===hands.eL&&toss<.253)a.lerp(b,ss(.253,.171,toss));
       c.subVectors(b,a).normalize();u.crossVectors(c,z).normalize();v.crossVectors(c,u);
       for(const point of [a,b])for(let n=0;n<5;n++){
          const p=width*Math.cos(n*TAU/5),q=width*Math.sin(n*TAU/5);
@@ -247,7 +249,7 @@ function foldLetter(dt) {
  for(let i=0;i<L.table.length;i++)a.aPressure.array[i]=surface.load[L.table[i]/3];
  a.position.needsUpdate=a.aPressure.needsUpdate=true;
  L.mesh.material.userData.u.uPageWeather.value.set(surface.soak,ss(0,12,P.air.hot),P.flare,ss(4,25,s.airspeed));
- drawBridle(reach?{hand:catchQ.side>0?TK.j.eR:TK.j.eL,reach}:null);
+ drawBridle(reach?{hand:catchQ.side>0?TK.j.eR:TK.j.eL,reach}:null,toss);
  sparkStars(L);
  if(mode==='firstLight'&&sparkStage?.root.visible){
     sparkWakes(sparkStage,sparkFlight.q,L,roundFilm.bird,camera);
@@ -326,6 +328,8 @@ function poseTuck(dt, t) {
   if(st==='air'||st==='glide')ledgePose(w);
   if(mode==='firstLight'&&st==='air'&&!sparkFlight.q.open){
     sparkDivePose(w,sparkFlight.q.t);rate=360;
+  }else if(mode==='firstLight'&&st==='glide'&&!CALM&&sparkFlight.q.t-sparkFlight.q.opened<.986){
+    lacePull(w,sparkFlight.q);rate=144;
   }else if(mode==='firstLight'&&st==='glide'&&!hillClassic&&sparkClose(sparkFlight.q)){
     sparkCupPose(w,sparkFlight.q);rate=360;
   }else if(plumeLanding()){

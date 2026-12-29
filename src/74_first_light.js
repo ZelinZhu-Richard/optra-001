@@ -285,17 +285,19 @@ function sparkUnseal(t,L,out){
  TK.j.eR.localToWorld(p);L.grp.worldToLocal(p);
  const rise=ss(.064,.364,t),loose=1-rise,arch=.089*Math.sin(Math.PI*rise);
  const pleat=ss(.048,.19,t),wave=ss(.342,.65,t);
- const b=1.414*ss(.057,.324,t),depth=Math.cos(1.414-b);
+ // Throw the packet clear of the brim before releasing its far corner.
+ const cast=ss(0,.052,t)*ss(.279,.132,t);
+ const b=1.414*ss(.135,.351,t),depth=Math.cos(1.414-b);
  for(let n=0,i=0;n<L.table.length;n++,i+=3){
     const k=L.table[n]/3,col=k%leafCols,row=Math.floor(k/leafCols);
     const f=Math.abs(col-6)*.018;
     const a=1.397*ss(.103+f,.367+f,t),hinge=Math.sin(1.397-a);
     const tail=(1-Math.abs(col%6-3)/3)*.367*hinge+(row%2)*.153*Math.sin(1.414-b);
     const curl=.138*f/.108*hinge*rise;
-    out[i]=out[i]*Math.cos(1.397-a)+p.x*loose;
+    out[i]=out[i]*Math.cos(1.397-a)+p.x*loose+.191*cast;
     out[i+1]=lerp(p.y+.043-.088*out[i+2],out[i+1],rise)+arch+tail*(.125+.875*pleat)+curl+
       .132*Math.sin((t-f-.204)*16.1)*ss(.238,.389,t)*(1-wave);
-    out[i+2]=out[i+2]*depth+p.z*loose;
+    out[i+2]=out[i+2]*depth+p.z*loose-.423*cast;
  }
 }
 const roundFilmTint=new THREE.Color();

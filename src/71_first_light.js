@@ -14,7 +14,13 @@ function sparkAccent(q,event,grade){
        noise(.15,.13,'highpass',250,2620,.91,.058);
        tone(open?169:115,47,.431,.176);
        paperVoice(5,open?8:5,.032,1.661,.066,side);
-       if(open)paperVoice(0,5,.063,2.69,.09,-.41);
+       if(open){
+          paperVoice(0,5,.063,2.69,.09,-.41);
+          // The pinched pages unzip, then the cords catch his weight.
+          for(let i=0;i<4;i++)noise(.069,.061+i*.019,'bandpass',4060-i*453,974,.78,.042+.053*i);
+          noise(.259,.327,'lowpass',1684,81,1.12,.337);
+          noise(.089,.121,'bandpass',1875,3391,.84,.35);
+       }
     }else if(event==='up'){
        tine(s(8),.052,0,.84);tine(s(11),.044,.074,.58);
     }else if(event==='thread'){

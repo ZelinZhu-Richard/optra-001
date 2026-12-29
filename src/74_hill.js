@@ -26,6 +26,10 @@ function wearHillCoat(t){
     if(mode==='firstLight'&&!sparkFlight.q.open&&P.state==='air'){
        if(CALM)crewHillGaze(hillRig,roundFilm.bird.position,1);
        else plungeChase(hillRig,sparkFlight.q,roundFilm.bird.position,camera);
+    }else if(mode==='firstLight'&&!CALM&&P.state==='glide'&&sparkFlight.q.t-sparkFlight.q.opened<1.142){
+       const q=sparkFlight.q;
+       if(q.t-q.opened<.093)plungeChase(hillRig,q,roundFilm.bird.position,camera,ss(0,.093,q.t-q.opened));
+       else laceLook(hillRig,q,roundFilm.bird.position);
     }else if(mode==='firstLight'&&sparkClose(sparkFlight.q)&&P.state==='glide'){
        sparkCup(hillRig,sparkFlight.q,roundFilm,sparkStage);
     }

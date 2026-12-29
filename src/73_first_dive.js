@@ -22,7 +22,7 @@ function plungeStow(r){
  for(const d of [-1,1])r.j['hand'+d].scale.setScalar(1);
  r.j.mouth.scale.setScalar(1);
 }
-function plungeHand(p,r,d,target,viewer,t,push){
+function plungeHand(p,r,d,target,viewer,t,push,load){
  const j=r.j,palm=p.j['palm'+d],right=d>0;
  const home=j['hand'+d],fore=j['fore'+d];
  if(right){
@@ -31,7 +31,7 @@ function plungeHand(p,r,d,target,viewer,t,push){
     const arm=axis.clone().multiplyScalar(.577).add(shoulder);
     // The elbow opens out on the near miss. Keep it clear of the brim.
     const pole=crewV(1,-.33,-.769);
-    crewHillReach(r,d,arm,.761+.239*push,pole);
+    crewHillReach(r,d,arm,(.761+.239*push)*(1-load),pole);
  }
  const up=home.position.clone().sub(fore.position).normalize();
  const along=right?target.clone().sub(home.position).normalize():up.clone();
@@ -55,7 +55,7 @@ function plungeHand(p,r,d,target,viewer,t,push){
  packetFingers(p,d,crewV(),t,1,fan);
  home.scale.setScalar(.0001);
 }
-function plungeChase(r,q,eye,lens){
+function plungeChase(r,q,eye,lens,load=0){
  const p=r.plunge||(r.plunge=plungeRig(r));
  p.mesh.visible=true;
  const {j}=r,t=q.t;
@@ -67,7 +67,7 @@ function plungeChase(r,q,eye,lens){
  j.neck.rotation.x-=.087*gasp-.045*reach;
  const target=r.mesh.worldToLocal(eye.clone()),viewer=r.mesh.worldToLocal(lens.position.clone());
  for(const d of [-1,1]){
-    plungeHand(p,r,d,target,viewer,t,push);
+    plungeHand(p,r,d,target,viewer,t,push,load);
     const lid=j['eye'+d],brow=j['brow'+d];
     const blink=ss(.071,.018,Math.abs(t-1.437));
     lid.scale.y=(1-blink*.942)*(1+.076*gasp-.162*reach);
