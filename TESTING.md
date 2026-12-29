@@ -126,6 +126,12 @@ For the complete presentation, play a new adventure. Find the hawk above her pos
 
 Win Carmine’s duel on arrival. Wait for his shell to crack, follow him, cut the red cord and walk through the opening to the maker. Check the rescued lights at the handoff, the complete star on four lights, the current after the delivery and the letter after a reload. Repeat with touch, a controller and reduced motion. An existing save that already has the letter must retain it. The old route by match and the rematches must still work.
 
+### The Dragon’s Letter
+
+Run `npm run test:north` for the two aerial routes on 365 island dates. The first two victories are fixtures. The bot plays the three kites, the coastal flight, cutting and posting the parcel, climbing and diving for the six returns, ringing the bell and landing within reach of the third seal. It saves and reloads at a different tick on each crossing. The shorter `node --test test/leave-one-light.mjs test/north-rig.mjs` also runs under `npm test`.
+
+For a visual check, complete the Dog-Ear delivery after freeing the hawk and warden. Find the dawn companion at the column of rising lanterns. Check both choices and an adventure with no dawn. Press **E** to board. Steer by key, stick or touch, answer on the ring, then answer on the returning light. Miss the next pair. Pause, close the game and continue midflight. Check the crossing below the train at the falls, the end of the aurora, the six words, the bell marks and the actual dragon prompt on landing. Repeat with Calm, leave early with **Space** and try the ordinary updraft without boarding.
+
 ### Race the Dawn
 
 Run `node --test test/morrow.mjs test/morrow-flight.mjs test/morrow-rig.mjs` to check the input loop, both flight paths, the local rack, rewinds, holds, media and the foil glider. The closest pair differs by one tick. Both times round to 23.43 seconds, so the results should use three decimal places.

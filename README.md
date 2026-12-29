@@ -16,6 +16,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
 | Free a guardian | [The Three Seals](#the-three-seals) · Roll through the ink and crack a seal with the quill |
 | Fly from the hawk’s post to the lantern maker | [The Hawk and the Star](#the-hawk-and-the-star) · Catch three kites and cut four lanterns free |
+| Return the dragon’s ink | [The Dragon’s Letter](#the-dragons-letter) · Ride the friend you met at dawn and uncover a missing sentence |
 | Chase Blackfin | [Below the Ink](#below-the-ink) · Turn Blackfin’s attacks and dive for the knots |
 | Take the clerk a lantern | [A Light to Take Home](#a-light-to-take-home) · Pick three memories and a flight home |
 | Find the original flying game | [Beat the wings](#beat-the-wings) · Solo Tuck, the heron and Upstroke |
@@ -98,6 +99,16 @@ Cast at the first orange carp with **X**. Catch the next two on their chimes. At
 On a controller use the right bumper for the kites, **Y** to ride or cut, the left stick to bank and **A** to glide. On a phone use **Cast → Next → Ride**, then steer on the left and tap **Cut** on the right.
 
 Stay aboard to land in Carmine’s street, even if every knot gets away. Free him and follow his little red claws to the arch. Face the hanging letter and press **J** (left bumper or **Cut**) to snip the cord. Pick up the letter and take it to the lantern maker. Bring home all four lights to see what the seal was made for. You can save them over several flights.
+
+### The Dragon’s Letter
+
+![Tuck and Lune meet Palimpsest in the aurora above the northern coast](dragons-letter.jpg)
+
+The guardian of the Back Pages is trying to finish a sentence. Free Vesper and Carmine, then take the Star letter to the lantern maker. The friend you met at dawn will circle the rising lanterns west of the door. Step underneath and press **E** to ride. **Map → Duels → The Dragon’s Letter** marks the way back. An older adventure without a dawn crossing meets Marble here.
+
+Steer with **WASD** or the arrows. Climb with **W**, dive with **S**. Fly into the open circle and tap **E** when the ink arrives. A close, late cut turns gold. Follow the light back to the dragon. Tap **E** again at the bell. Each parry saves one word, each bell adds a gold seal beneath it. Your journal remembers the words across flights.
+
+On a controller, steer with the left stick, ride, cut and ring with **Y**, and jump off with **A**. On a phone, steer with the left thumb and use **Ride**, **Cut** and **Ring** on the right. **Space** or **Glide** lets you fly away at any point. Staying aboard brings you to the dragon’s post even if every word gets away.
 
 ### Race the Dawn
 

@@ -70,6 +70,14 @@ Midflight saves store a launch vector and one character per tick for 31 steering
 
 The [path under the Dog-Ear](src/54_star_path.js) projects the route from player to parcel into the arch’s local frame. As long as that segment would intersect a jamb, the suggestion leads through the opening. It samples the falling object again as wind moves it. [Carmine](src/74_star_warden.js) follows on the real terrain. His shell, the red filament on the hanging letter and the [star above the hill](src/74_star_home.js) are presentation. A completed delivery opens the same current as a match thrown from the road.
 
+### The Dragon’s Letter
+
+The [flight to the Back Pages](src/52_north.js) uses the same Hermite interpolation as Vesper’s coast, with two independently steered axes. The cross section contracts to the same landing point for both companions. The flight is measured at 120 Hz. Wind, weather, fires and the moving Lantern Line keep their island clock. The dawn crossing picks the partner and mirrors the ink.
+
+The six ink attacks use the distance between the pilot and the stroke on that plane. The early swing, gold centre and late grace period are shared with the [prompts](src/81_north.js). The second stroke is a separate window measured from the accepted hit. On screen the [nib](src/74_north_ink.js) bends into the tip of the held quill. The return arc tracks a [bell](src/74_north_dragon.js) attached to a moving bone. Its cord draws out into open space so the chime stays visible as the dragon turns. Calm keeps the camera level.
+
+A crossing in progress adds a starting point and two input characters per tick to the optional flight record. Loading checks the porch, both seals, delivery and destination of the recorded motion. Replaying reconstructs the position, velocity, swing and second stroke before control resumes. Only a completed crossing stamps the journal. A word, a perfect stroke and an echo occupy separate bits so later flights can fill gaps.
+
 ### A Light to Take Home
 
 [The clerk](src/53_wick.js) reads the original activity records. Each qualifying memory has a stable name. Its stamp, location and escort are derived at the desk. Only the selected names and delivery record need to travel with the adventure. Existing progress can count without replaying a quest. All 4,896 orders of three different stamps use the same [flight rules](src/53_wick_glide.js).
