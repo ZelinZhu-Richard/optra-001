@@ -31,6 +31,7 @@ function losePicture(){
  else if(mode==='loop')pauseTurn();
  else if(mode==='cinema')holdCinema(true);
  else if(mode==='squall')bindStormPause();
+ else if(mode==='firstLight')sparkPause(true);
  else if(mode==='play')pause('settings');
  else if(mode==='postcard')holdCard();
  else if(mode==='ferry')holdFlight(true);

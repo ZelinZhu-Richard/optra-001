@@ -22,7 +22,8 @@ function wearHillCoat(t){
  if(still)hillWatch(hillRig,time);
  else{
     if(hillStride)crewHillStand(hillRig,hillStride);
-    if(mode==='dispatch'&&!finchCut.active&&filmT>=dispatchBeach)dispatchPerch(hillRig);
+    if(mode==='firstLight'&&!sparkFlight.q.open&&P.state==='air')crewHillGaze(hillRig,roundFilm.bird.position,1);
+    if((mode==='dispatch'||mode==='firstLight')&&!finchCut.active&&filmT>=dispatchBeach)dispatchPerch(hillRig);
  }
 }
 function hillWatch(r,t){

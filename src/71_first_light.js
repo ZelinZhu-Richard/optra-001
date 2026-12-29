@@ -1,0 +1,67 @@
+/* Catch the Light uses the six house instruments. A stamp answers on its own
+   instrument, then that part stays in the music until the ink takes hold. */
+function sparkAccent(q,event,grade){
+ hillVoices(()=>{
+    const s=scaleFor(),side=q.x*.067;
+    if(event==='fall'){
+       noise(1.76,.152,'bandpass',2100,361,.76);tone(144,46,.942,.176);
+    }else if(event==='unfold'||event==='beat'){
+       const open=event==='unfold';
+       noise(.69,.242,'bandpass',1270,179,.627);
+       noise(.15,.13,'highpass',250,2620,.91,.058);
+       tone(open?169:115,47,.431,.176);
+       paperVoice(5,open?8:5,.032,1.661,.066,side);
+       if(open)paperVoice(0,5,.063,2.69,.09,-.41);
+    }else if(event==='thread'){
+       const j=q.next-1,k=[3,5,6,8,9,12][j];
+       tine(s(k),.074,0,1.94);paperVoice(j,k-3,.057,1.476,.067,-side);
+       noise(.144,.102,'bandpass',820,2300,.81);
+       if(grade===2)paperVoice(2,k+2,.111,1.16,.049,side);
+    }else if(event==='turn'){
+       noise(1.422,.126,'lowpass',646,227,.834);paperVoice(3,-2,0,3.71,.11,q.side*.364);
+    }else if(event==='rescue'||event==='assist'){
+       const win=event==='rescue';
+       noise(.764,win?.31:.19,'bandpass',4380,196,.771);
+       tone(189,37,.947,.287);
+       for(let i=0;i<(win?6:3);i++)paperVoice(i,[-1,5,7,1,10,13][i],.08+i*.051,3.112,.067,(i%2?1:-1)*.419);
+       if(grade===2)tine(s(12),.09,.349,2.824);
+    }else if(event==='perch'){
+       noise(.36,.12,'lowpass',878,121,.9);
+       paperVoice(1,8,.02,2.333,.048,.216);paperVoice(3,0,.13,3.873,.068,-.22);
+    }
+ });
+}
+function sparkScore(q){
+ const t=q.t;
+ if(t<0)return;
+ if(!muted&&AC&&AC.state==='running'){
+    const soft=1-ss(30.744,35.1,t),echo=sparkSlow(t);
+    setLoop('wind',(.063+q.rush*.079+(!q.open?.061:0))*soft*(1-.766*echo),441+267*q.rush+92*Math.cos(t));
+    setLoop('sea',.068*ss(18.482,24.22,t)*ss(38,36.1,t),484);
+ }
+ const step=Math.floor(t/.2875);
+ if(step===q.sung)return;
+ q.sung=step;
+ hillVoices(()=>{
+    const bar=step>>3,n=step%8;
+    if(t>25.72&&t<sparkStrike+.36){
+       if(n===0||n===4)tone(88,44,.297,.101);
+       if(n===6)noise(.297,.067,'bandpass',340,1403,1.48);
+       return;
+    }
+    if(t>35.11)return;
+    const root=[-2,0,-1,1,-2,0,3,1,0,-1,-2,-3,0,1,3,0][bar%16];
+    const tune=WX.tune,fray=+(t>21.22&&t<27.76);
+    if(!n){
+       paperVoice(3,root,0,2.836,.099,-.143);
+       paperVoice(0,root+4,.173,2.114,.051,.236);
+    }
+    if((n%4===0||fray&&n%2===0)&&q.open)tone(87+fray*23,39,.252,.124);
+    const i=(step+bar)%6;
+    if(q.marks[i]||n===1||n===5||fray){
+       const melody=root+4+Math.floor(tune[(step*3+1)%16]*4);
+       paperVoice(q.marks[i]?i:4,melody+(n===5?3:0),0,.813,n===5?.046:.033,(i-2.5)*.231);
+    }
+    if(q.side&&n===6&&t<29)paperVoice(q.side>0?2:0,root+8,.075,1.19,.045,q.side*.441);
+ });
+}

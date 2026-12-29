@@ -1,0 +1,259 @@
+/* The prologue can also be flown from Film studio. A rehearsal owns neither
+   the adventure's save desk nor a slot in the postcard library. */
+let sparkFlight=null;
+function sparkTitle(reel=false,link=false){
+ if(mode!=='title')return;
+ startSound();resetRun();freshJournal();trip.kind=reel?'dispatchReel':'sparkReel';
+ prepScene();
+ if(reel){startDispatch();return;}
+ sparkStart(true,link);
+}
+function sparkStart(rehearsal=false,link=false){
+ const q=sparkNew(),r=roundFilm;
+ sparkFlight={q,rehearsal,paused:false,guide:0,
+    clock:0,tap:false,hand:null,padX:0,padY:0,dragX:0,dragY:0};
+ filmT=0;r.beat=-1;r.rustled=false;
+ moveCamera(1);r.home.copy(camera.position);r.back.copy(camera.quaternion);
+ switchTo('firstLight');canvas.focus({preventScroll:true});beginHillScore();
+ for(const e of $('sparkMarks').children)e.className='';
+ show('sparkBreak',false);show('sparkStick',false);
+ $('sparkTools').inert=$('sparkControl').inert=false;
+ if(sparkStage)for(const w of sparkStage.ribbons)w.history=null;
+ sparkFrame(0);sparkSoundIcon();
+ if(link||CALM)sparkPause(true,true);
+}
+function sparkRelease(){
+ down.clear();
+ if(!sparkFlight)return;
+ Object.assign(sparkFlight,{dragX:0,dragY:0,tap:false,padX:0,padY:0,hand:null});
+ show('sparkStick',false);
+}
+function sparkEnd(skip=false){
+ if(!sparkFlight)return;
+ const {rehearsal,q}=sparkFlight;
+ sparkRelease();sparkFlight=null;
+ if(sparkStage)sparkStage.root.visible=false;
+ for(const m of roundFilm.letters)m.visible=false;
+ roundFilm.slips.visible=roundFilm.bird.visible=false;
+ hillQuiet();hillSong.score=null;silenceWeather();
+ closeFolds();letter.open=0;letter.grp.visible=false;
+ filmT=0;clearHands();
+ camera.position.copy(roundFilm.home);camera.quaternion.copy(roundFilm.back);
+ camera.fov=58;camera.updateProjectionMatrix();
+ if(rehearsal){
+    if(location.hash==='#firstlight')try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+    goHome();return;
+ }
+ switchTo('play');
+ if(everLocked&&!locked)dragLook=true;
+ if(!skip)sparkDelivered(q);
+ draw(0);guidance(0);drawBag();drawVane(0);drawStrip(0);
+}
+function sparkDelivered(q){
+ if(!isAdventure())return;
+ say(q.save<0?'Vesper brought the spark down. Take it back to the lamp.':'The spark is safe. Take it back to the lamp.',4.1);
+}
+function sparkSoundIcon(){
+ $('sparkMute').querySelector('use').setAttribute('href',muted?'#iMute':'#iSound');
+ $('sparkMute').setAttribute('aria-label',muted?'Sound on':'Mute sound');
+}
+function sparkKeys(){
+ const steer=padUI?'Move the stick':touchUI?'Drag on the left':'Use A and D or the arrow keys';
+ const action=padUI?'press Y':touchUI?'tap the wing button':'press E';
+ const open=padUI?'Press A':touchUI?'Tap Unfold':'Press Space';
+ setText('sparkGuide',open+' to open the letter. '+steer+' through the stars and '+action+' to beat your wings. Catch the spark when the ring closes.');
+}
+function sparkPause(on,first=false){
+ const f=sparkFlight;if(!f||f.paused===on)return;
+ f.paused=on;sparkRelease();show('sparkBreak',on);
+ $('sparkTools').inert=$('sparkControl').inert=on;
+ if(on){
+    hillQuiet();silenceWeather();sparkKeys();
+    setText('sparkResume',first?'Take flight':'Resume');
+    setText('sparkOut',f.rehearsal?'Back to title':'Land on the beach');
+    setText('sparkRetry','Fly again');show('sparkRetry',!first);
+    f.guide=0;sparkMenu(0);
+ }else{
+    startSound();canvas.focus({preventScroll:true});
+ }
+}
+function sparkMenu(delta){
+ const list=Array.from($('sparkBreak').querySelectorAll('button:not([hidden])'));
+ const f=sparkFlight;
+ f.guide=(f.guide+delta+list.length)%list.length;
+ for(let i=0;i<list.length;i++)list[i].classList.toggle('sel',i===f.guide&&padUI);
+ list[f.guide].focus({preventScroll:true});
+}
+function sparkBeginAgain(){
+ if(!sparkFlight)return;
+ const practice=sparkFlight.rehearsal;
+ if(sparkStage)sparkStage.root.visible=false;
+ closeFolds();letter.open=0;letter.grp.visible=false;
+ sparkStart(practice);
+ if(sparkFlight.paused)sparkPause(false);
+}
+function sparkTap(){
+ if(!sparkFlight||sparkFlight.paused)return;
+ sparkFlight.tap=true;
+ if(AC?.state!=='running')startSound();
+}
+function sparkKey(e){
+ const f=sparkFlight;if(!f)return;
+ const c=e.code,action=['Space','Enter','KeyE'].includes(c);
+ if(f.paused){
+    if(e.repeat)return;
+    if(c==='Escape'||c==='KeyP'){e.preventDefault();sparkPause(false);return;}
+    if(c==='KeyR'&&!$('sparkRetry').hidden){e.preventDefault();sparkBeginAgain();return;}
+    if(c==='Tab'){
+       const here=Array.from($('sparkBreak').querySelectorAll('button:not([hidden])')).indexOf(document.activeElement);
+       if(here>=0)f.guide=here;
+       e.preventDefault();sparkMenu(e.shiftKey?-1:1);return;
+    }
+    if(KEY[c]){e.preventDefault();sparkMenu(['f','l','cu','cl'].includes(KEY[c])?-1:1);}
+    return;
+ }
+ if(c==='Tab')return;
+ if(e.target?.matches('button')&&['Space','Enter'].includes(c))return;
+ if(KEY[c]){down.add(KEY[c]);e.preventDefault();return;}
+ if(e.repeat){if(action)e.preventDefault();return;}
+ if(action)sparkTap();
+ else if(c==='KeyP')sparkPause(true);
+ else if(c==='Escape'||c==='KeyF'||c==='KeyM'){
+    const normal=!f.rehearsal;
+    sparkEnd(true);
+    if(normal&&c==='KeyF')IN.use=1;
+    if(normal&&c==='KeyM')pause('atlas');
+ }else return;
+ e.preventDefault();
+}
+function sparkPad(f){
+ const r=sparkFlight;if(!r)return;
+ if(r.paused){
+    if(f.tap&(PAD.b|PAD.menu))sparkPause(false);
+    else if(f.tap&PAD.a){
+       const el=document.activeElement;
+       if($('sparkBreak').contains(el)&&el.matches('button'))el.click();else sparkPause(false);
+    }
+    else if(f.nav)sparkMenu(f.nav==='up'||f.nav==='left'?-1:1);
+    return;
+ }
+ r.padX=f.x;r.padY=f.y;
+ if(f.tap&PAD.b)sparkEnd(true);
+ else if(f.tap&PAD.menu)sparkPause(true);
+ else if(f.tap&(PAD.a|PAD.x|PAD.y))sparkTap();
+}
+function sparkWords(q){
+ const t=q.t,slim=camera.aspect<.73,window=sparkWindow(q),visit=t>=sparkLand;
+ const rise=t>18.84&&t<20.57,high=rise&&t>19.69&&t<20.31;
+ const prompt=t>=0&&t<sparkLand&&(!q.open||t<9.68||q.beats<1&&t<15.46||
+    rise||touchUI&&t<24.02||t>25.77&&!q.save);
+ const steer=padUI?'Stick to steer':touchUI?'Drag left side to steer':'A / D to steer';
+ const line=t<0?'Six letters lost. One last spark.':
+    t>=15.81&&t<18.38?'Vesper! Follow that spark.':
+    t>=22.9&&t<25.44?'The ink is closing in!':
+    q.save&&q.saveAge>.245&&q.saveAge<2.184?q.save===2?'A perfect catch!':q.save>0?'You caught it!':'Vesper caught it!':
+    visit&&t<37.72?'Carry the light back to the summit.':'';
+ const heading=t>8.66&&t<11.86?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
+ const showScore=q.open&&t<26.2||t>29.16&&t<34.3&&!sparkClose(q);
+ $('sparkWord').classList.toggle('overHand',touchUI&&t>=0&&t<sparkLand);
+ if(touchUI&&(q.save||visit))show('sparkStick',false);
+ show('sparkPlace',!!heading);show('sparkWord',!!line);
+ show('sparkControl',prompt);show('sparkFork',t>5.62&&t<8.44);show('sparkMarks',showScore);show('sparkChime',showScore);
+ if(heading){
+    const place=$('sparkPlace');
+    place.firstElementChild.textContent=t<12?'Above Mount Quire':sparkAward(q)+'  ·  '+q.caught+' / 6';
+    place.lastElementChild.textContent=heading;
+    place.style.opacity=t<12?ss(8.66,9.1,t)*ss(11.86,11.28,t):ss(30.87,31.44,t)*ss(34.27,33.6,t);
+ }
+ if(line)setText('sparkWord',line);
+ if(showScore){
+    const marks=$('sparkMarks');
+    for(let i=0;i<q.next;i++){
+       const e=marks.children[i],name=['lost','fleck','pure'][q.marks[i]];
+       if(e.className!==name)e.className=name;
+    }
+    marks.setAttribute('aria-label',q.caught+' of six stars caught. '+q.perfect+' perfect.');
+    const streak=t-q.last,k=q.marks[q.next-1];
+    const label=k?(q.streak>=3?q.streak+' in a row':k===2?'Perfect':'Caught'):(q.next>1?'Keep flying':'');
+    setText('sparkChime',label);
+    $('sparkChime').style.opacity=ss(0,.085,streak)*ss(1.116,.762,streak);
+    $('sparkChime').style.transform='translateY('+(CALM?0:4*ss(.32,0,streak))+'px)';
+ }
+ if(prompt){
+    const b=$('sparkAction');
+    const keycap=padUI?(q.open?'Y':'A'):(q.open?'E':'Space');
+    const action=!q.open?'Unfold your letter':t>24?'Catch the spark':'Beat your wings';
+    if(b.firstElementChild.textContent!==keycap)b.firstElementChild.textContent=keycap;
+    if(b.lastElementChild.textContent!==action)b.lastElementChild.textContent=action;
+    b.classList.toggle('ready',!q.open||!!window||high&&!q.beat);
+    b.classList.toggle('charging',t<24&&q.beat>0);b.style.setProperty('--rearm',(100-100*q.beat/beatSpan)+'%');
+    b.classList.toggle('smallBeat',touchUI&&t>9.68&&t<24&&!rise);
+    b.classList.toggle('silver',window===2);
+    setText('sparkHint',!q.open?'Catch it, Tuck!':t>24?window===2?'Now!':window?'Reach for the light':'Watch the ring close':
+       rise?(q.flow>.2?'Rise through the star':high?'Beat now!':'High star ahead'):
+       t>5.5&&t<8.42?touchUI?'Pick a side':steer+'  ·  Pick a side':t<9?steer+(slim?'':' through the stars'):'');
+ }
+ const fade=Math.max(ss(.49,-.04,t)*ss(-.64,-.01,t)*.28,q.hit*.19,q.impact*.51);
+ $('sparkWash').style.opacity=CALM?0:fade;
+ const letterbox=ss(1,-.17,t)+ss(32,35.1,t)*ss(38,36.6,t);
+ $('sparkGrade').style.setProperty('--bar',(letterbox*(slim?2.8:5.17)).toFixed(2)+'vh');
+}
+function sparkFrame(dt){
+ const f=sparkFlight;if(!f||f.paused)return;
+ const q=f.q;
+ const has=(a,b)=>+(down.has(a)||down.has(b));
+ const input={steer:has('r','cr')-has('l','cl')+f.dragX+(padUI?f.padX:0),
+    dive:has('f','cu')-has('b','cd')+f.dragY+(padUI?f.padY:0),tap:f.tap};
+ f.clock+=Math.min(.1,dt);
+ while(f.clock>=STEP&&!q.ended){
+    sparkStep(q,input,(e,g)=>sparkAccent(q,e,g));
+    input.tap=f.tap=false;f.clock-=STEP;
+ }
+ if(q.ended){sparkEnd();return;}
+ if(q.t<0||q.t>=sparkLand){
+    if(sparkStage)sparkStage.root.visible=false;
+    const opening=q.t<0;
+    filmT=opening?(q.t+sparkLaunch)/sparkLaunch*(dispatchCut-.001):
+       lerp(dispatchBeach,dispatchEnd-.002,sat((q.t-sparkLand)/(sparkHome-sparkLand)));
+    if(!opening&&roundFilm.beat!==2){letter.open=0;closeFolds();POSE.sq=.57;}
+    dispatchFrame(0,true,dt);
+ }else{
+    sparkPaint(q,dt);sparkScore(q);
+ }
+ sparkWords(q);
+}
+$('sparkReel').onclick=()=>studioPlay(()=>sparkTitle());
+$('postReel').onclick=()=>studioPlay(()=>sparkTitle(true));
+$('sparkPause').onclick=()=>sparkPause(true);
+$('sparkResume').onclick=()=>sparkPause(false);
+$('sparkSkip').onclick=$('sparkOut').onclick=()=>sparkEnd(true);
+$('sparkRetry').onclick=sparkBeginAgain;
+$('sparkMute').onclick=()=>{toggleAudio();sparkSoundIcon();canvas.focus({preventScroll:true});};
+$('sparkAction').onclick=e=>{if(!e.detail)sparkTap();};
+$('sparkAction').onpointerdown=e=>{
+ e.preventDefault();if(e.pointerType==='touch'&&!touchUI)setTouch(true);sparkTap();
+};
+$('sparkHands').onpointerdown=e=>{
+ const f=sparkFlight;if(!f||f.paused)return;
+ e.preventDefault();
+ if(e.pointerType==='touch'&&!touchUI)setTouch(true);
+ if(e.clientX>innerWidth*.52&&e.pointerType==='touch'){sparkTap();return;}
+ if(f.hand)return;
+ f.hand={id:e.pointerId,x:e.clientX,y:e.clientY,move:0};
+ $('sparkHands').setPointerCapture(e.pointerId);
+ if(e.pointerType==='touch'){
+    const s=$('sparkStick');s.style.left=e.clientX-46+'px';s.style.top=e.clientY-46+'px';
+    s.firstElementChild.style.transform='none';s.hidden=false;
+ }
+};
+$('sparkHands').onpointermove=e=>{
+ const f=sparkFlight,h=f?.hand;if(!h||h.id!==e.pointerId)return;
+ const x=e.clientX-h.x,y=h.y-e.clientY,d=Math.hypot(x,y);
+ h.move=Math.max(h.move,d);f.dragX=x/Math.max(36,d);f.dragY=y/Math.max(36,d);
+ $('sparkStick').firstElementChild.style.transform='translate('+f.dragX*34+'px,'+-f.dragY*34+'px)';
+};
+$('sparkHands').onpointerup=$('sparkHands').onpointercancel=$('sparkHands').onlostpointercapture=e=>{
+ const f=sparkFlight,h=f?.hand;if(!h||h.id!==e.pointerId)return;
+ if(e.type==='pointerup'&&h.move<9)sparkTap();
+ f.hand=null;f.dragX=f.dragY=0;show('sparkStick',false);
+};

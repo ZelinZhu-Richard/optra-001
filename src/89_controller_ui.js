@@ -36,6 +36,7 @@ function stopController(pauseGame){
  if(!pauseGame)return;
  if(mode==='play')pause('settings');
  else if(mode==='noonEcho')hourStudyBlur();
+ else if(mode==='firstLight')sparkPause(true);
  else if(mode==='sunshow')holdSunFilm(true);
  else if(mode==='company')crewBackground();
  else if(mode==='ticket')ticketHold();
@@ -172,6 +173,7 @@ function menuPad(root,f,dt,first){
 const FENCE_PAD=[['cut',PAD.x|PAD.rb],['heavy',PAD.y|PAD.rt],['gale',PAD.lb|PAD.lt],['roll',PAD.a],['mend',PAD.b]];
 function useController(f,dt,first=false){
  const {tap,held,lift}=f,close=tap&(PAD.menu|PAD.b),ok=tap&PAD.a;
+ if(mode==='firstLight'){sparkPad(f);return;}
  if(mode==='sunshow'){sunFilmPad(f);return;}
  if(mode==='noonEcho'){hourStudyPad(f,dt);return;}
  if(mode==='tin'){tinPad(f);return;}

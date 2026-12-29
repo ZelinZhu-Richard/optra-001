@@ -308,6 +308,9 @@ function poseTuck(dt, t) {
   if (P.match > 0) { w.aRx = 1.35; w.aRz = -.05; w.eR = .35; }
   if (P.burning > 0) { w.aLz = -1.6 + S(t * 24) * .6; w.aRz = 1.6 - S(t * 24) * .6; }
   if (P.stun > 0) { w.tx = -1.1; w.hx = -.6; w.lLx = w.lRx = 1.4; w.kL = w.kR = -2; w.by = -.42; rate = 26; }
+  if(mode==='firstLight'&&st==='air'&&!sparkFlight.q.open){
+    sparkDivePose(w,sparkFlight.q.t);rate=360;
+  }
   for (const k of jointKeys) A[k] = damp(A[k], w[k], rate, dt);
   const J = TK.j; J.torso.rotation.set(A.tx, A.ty, A.tz); J.head.rotation.set(A.hx, A.hy - A.ty, 0); for (const [n, s] of [['L', 1], ['R', 1]]) { J['a' + n].rotation.set(A['a' + n + 'x'], 0, A['a' + n + 'z']); J['e' + n].rotation.set(A['e' + n], 0, 0); J['l' + n].rotation.set(A['l' + n + 'x'], 0, A['l' + n + 'z']); J['k' + n].rotation.x = A['k' + n]; }
   /* crumpling on a hard landing, and springing back */

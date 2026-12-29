@@ -1,0 +1,427 @@
+/* Quire from the wrong side of the clouds. The gold foil is unlit so the
+   openings remain legible against the sea and in the shadow of a sail. */
+let sparkStage=null;
+function sparkSeal(parent,blue=false){
+ const root=branch(parent),ring=new Sheet(false),trim=new Sheet(false);
+ const bright=blue?0xc4fffa:0xfff3ba,mid=blue?0x45ebee:0xffc345,edge=blue?0x2669ad:0xd6481b;
+ const point=(a,r,z=0)=>[Math.cos(a)*r,Math.sin(a)*r,z];
+ for(let i=0;i<72;i++){
+    const a=i*TAU/72,b=(i+1)*TAU/72;
+    ring.quad(point(a,4.523,-.02),point(a,4.949,-.02),point(b,4.949,-.02),point(b,4.523,-.02),blue?0x234465:0x8f2c18);
+    ring.quad(point(a,4.61),point(a,4.79),point(b,4.79),point(b,4.61),i%9<4?bright:mid);
+    ring.quad(point(a,4.79),point(a,4.87,.09),point(b,4.87,.09),point(b,4.79),edge);
+    if(i%9!==8)ring.quad(point(a,5.13),point(a,5.173),point(b,5.173),point(b,5.13),bright);
+    if(!(i%3)){
+       const big=!(i%9);
+       const p=point(a-.068,4.72),q=point(a+.068,4.72),u=point(a,big?6.34:5.48),v=point(a,big?4.063:4.4);
+       trim.tri(p,u,v,mid).tri(q,v,u,bright);
+       if(big){
+          trim.tri(p,point(a-.153,5.48,.08),point(a-.047,4.883),edge);
+          trim.tri(q,point(a+.153,5.48,.08),point(a+.047,4.883),mid);
+       }
+    }
+ }
+ const die=new Sheet(false);
+ for(let i=0;i<8;i++){
+    const a=i*TAU/8;
+    const tip=point(a,i%2?.75:1.29);
+    die.tri(point(a,i%2?.97:1.56,-.04),point(a-.46,.57,-.04),point(a+.46,.57,-.04),blue?0x163d7f:0xc64913);
+    die.tri(tip,point(a-.384,.395),[0,0,.25],i%2?mid:bright);
+    die.tri(tip,[0,0,.25],point(a+.384,.395),i%2?edge:mid);
+ }
+ const hoop=flatModel(ring,root),rays=flatModel(trim,root),star=flatModel(die,root);
+ const light=gleam(blue?0x8dfff9:0xffbd52,10.5,.89,root);
+ return {root,hoop,rays,star,light};
+}
+function sparkJunk(){
+ const s=new Sheet(false),navy=0x17233e,oar=0xbd4825,red=0xf84a14,amber=0xffaf2f,pale=0xffefbc;
+ const rib=(a,b,r,c)=>spar(s,a,b,r,c,navy);
+ for(const d of [-1,1]){
+    // Wing-shaped gunwales and the underwing gold fan.
+    for(let j=0;j<9;j++){
+       const side=(u,h)=>[d*(1.6+h)*Math.sin(Math.PI*u),h*1.9+6.1*(u-.45)**2,12*u-6];
+       const a=j/9,b=(j+1)/9;
+       s.quad(side(a,-.8),side(b,-.8),side(b,.22),side(a,.22),j%3?navy:oar);
+       s.quad(side(a,.18),side(b,.18),side(b,.31),side(a,.31),amber);
+       s.quad(side(a,.31),side(b,.31),[0,side(b,.31)[1],12*b-6],[0,side(a,.31)[1],12*a-6],oar);
+       if(j>1&&j<8){
+          const p=side(b,.14);
+          vane(s,p,[d*(5.4+.81*Math.sin(j*.72)),.27+j*.156,p[2]+1.83],.74,.251,j%2?amber:pale,red,pale);
+          jewel(s,p[0],p[1]-.49,p[2],.138,.192,.16,pale,amber,6);
+       }
+    }
+ }
+ for(const [z,h,w] of [[-.92,8.24,4.83],[3.047,5.46,3.29]]){
+    rib([0,0,z],[0,h,z],.084,navy);
+    rib([0,h,z],[0,1.75,z-4],.022,oar);
+    for(let k=0;k<8;k++){
+       const pt=(u,x)=>[.23*Math.sin(u*3.14)+w*(x-.34)*(.47+.63*Math.sin(.4+u*2.42)),1.09+u*(h-1.53)+x*x*u, z-1.12*Math.sin(x*2.72+.16)];
+       for(let j=0;j<6;j++){
+          const a=pt(k/8,j/6),b=pt(k/8,(j+1)/6),c=pt((k+1)/8,(j+1)/6),e=pt((k+1)/8,j/6);
+          const line=k===1||k===6;
+          s.quad(a,b,c,e,line?amber:(j+k)%4===0?0xf75a1d:red);
+          if(k%2===0)rib(a,b,.036,pale);
+       }
+       rib(pt(k/8,1),pt((k+1)/8,1),.048,navy);
+    }
+    s.tri([0,h,z],[0,h+.625,z],[2.74,h-.232,z+1.747],pale);
+ }
+ return s;
+}
+function sparkRibbon(parent,color,segments,transparent=false){
+ const geo=new THREE.BufferGeometry(),p=new THREE.BufferAttribute(new Float32Array(6*(segments+1)),3),ix=[];
+ for(let i=0;i<segments;i++){const k=i*2;ix.push(k,k+1,k+2,k+2,k+1,k+3);}
+ geo.setAttribute('position',p.setUsage(THREE.DynamicDrawUsage));geo.setIndex(ix);
+ const ribbon=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,transparent,opacity:transparent?.63:1,
+    depthWrite:!transparent,side:THREE.DoubleSide,blending:transparent?THREE.AdditiveBlending:THREE.NormalBlending}));
+ ribbon.frustumCulled=false;parent.add(ribbon);
+ return {ribbon,p,segments};
+}
+function sparkBuild(){
+ const root=branch(scene);root.visible=false;
+ const hawk=makeHawk();root.add(hawk.root);hawk.shadow.visible=false;
+ const motes=new Sheet(false);
+ motes.tri([-.72,0,0],[0,.84,0],[.72,0,0],0xffffc6).tri([0,-.84,0],[.72,0,0],[-.72,0,0],0xff8620);
+ const glints=flock(motes,420,{shadow:false});glints.material.emissive.setHex(0xdf7821);root.add(glints);
+ const sails=flock(sparkJunk(),13,{shadow:false});sails.material.emissive.setHex(0x401408);root.add(sails);
+ const marks=[sparkSeal(root),sparkSeal(root),sparkSeal(root,true)];
+ const rays=[1,3,5].map(id=>{
+    const r=crewManta(id);root.add(r.mesh);r.mesh.visible=r.mesh.castShadow=false;return r;
+ });
+ const ribbons=[0xffdc68,0xfff8cf,0xffcf7e,0x981825,0xd62c1c,0xffbf4d].map((c,i)=>sparkRibbon(root,c,36,i<3));
+ const thread=sparkSeal(root);thread.star.visible=false;
+ const flare=gleam(0xffe2a3,10,0,root);
+ return {root,cloud:sparkBanks(root),hawk,marks,glints,sails,rays,ribbons,thread,flare,sparkQ:new THREE.Quaternion()};
+}
+function sparkFloat(m,p){m.position.set(p.x,p.y,p.z);}
+function sparkClocks(q,a){
+ const t=q.t;
+ for(const m of a.marks)m.root.visible=false;
+ let n=0;
+ for(let i=Math.max(0,q.next-1);i<6;i++){
+   const [at]=sparkMarks[i],left=at-t;
+   if(left<-.34||left>4.94||i>1&&!q.side)continue;
+   const fork=i===1,paths=fork?[-1,1]:[q.side],b=sparkBasis(at,q.side);
+   for(const side of paths){
+      const m=a.marks[fork&&side<0?2:n++];if(!m)continue;
+      if(q.next>i&&fork&&side!==q.side)continue;
+      const open=ss(4.94,3.78,left)*(fork?ss(4.95,5.89,t):i===2?ss(sparkParting,9.34,t):1),pass=ss(.095,-.375,left),miss=q.marks[i]===0;
+      m.root.visible=true;
+      sparkFloat(m.root,sparkTarget(i,side));
+      m.root.rotation.set(Math.atan(b.slope)*.77,b.yaw,0,'YXZ');
+      m.root.scale.setScalar(.0001+open*(1+(miss?-.81:1.626)*pass));
+      m.hoop.rotation.z=-.183*t;
+      m.rays.rotation.z=.264*t+pass*1.72;
+      m.star.rotation.z=Math.sin(2.4*t)*.142+.66*ss(.962,.071,left);
+      m.star.scale.setScalar((1-ss(.435,.075,left))*(.934+.114*Math.sin(t*6)));
+      m.light.material.opacity=.42*open*(1-pass);
+   }
+ }
+}
+function sparkConvoy(q,a){
+ const t=q.t,west=q.side===1;
+ a.sails.visible=west&&t<22.36;
+ if(a.sails.visible){
+    let n=0;
+    for(let i=0;i<13;i++){
+       const at=11.76+i*.716+(t-13.7)*.154,b=sparkBasis(at,1),d=i%2?1:-1;
+       const ride=sparkPoint(b,d*(i===4?24:i%3?34+i*.43:49),-12+6.1*Math.sin(i*5.77+t*.48),0);
+       const k=(i%4===0?2.14:1.29)*ss(0,1,(t-sparkParting)*.83)*ss(22.36,21.1,t);
+       setInst(a.sails,n++,ride.x,ride.y,ride.z,Q4.setFromEuler(E3.set(.065*Math.sin(t*.63+i),b.yaw-.49*d,.112*d*Math.cos(t*.84+i),'YXZ')),k);
+    }
+    a.sails.count=n;a.sails.instanceMatrix.needsUpdate=true;
+ }
+ for(let i=0;i<a.rays.length;i++){
+    const r=a.rays[i];
+    if(q.side!==-1||t>=23.25){r.mesh.visible=false;continue;}
+    const at=[13.57,15.666,18.024][i]+(t-14)*.274,b=sparkBasis(at,-1);
+    const d=i===1?1:-1,phase=t*1.371+3.16*i;
+    const pos=sparkPoint(b,d*(i===2?18:26)+8*Math.cos(phase*.45),-10+5*Math.sin(phase*.46),0);
+    crewRayPose(r,{...pos,pitch:-.15+.08*Math.cos(phase),yaw:b.yaw-.75*d,
+       size:[1.133,1.716,1.241][i],bank:.31*d+.26*Math.sin(phase*.62),pulse:.42+.23*Math.sin(phase),
+       fade:ss(sparkParting,9.4,t)*ss(23.25,22,t)},t);
+ }
+}
+function sparkSky(q){
+ if(q.t<0){dispatchLight();return;}
+ const t=q.t,u=1-ss(31.1,sparkLand,t);if(!u)return;
+ const rescue=sparkClose(q);
+ const roll=ss(7.22,11.47,t)*ss(21.81,17,t);
+ const cool=+(q.side<0)*roll,ink=ss(21,26.56,t)*ss(29.7,sparkStrike,t)*(q.save?ss(.59,.04,q.saveAge):1);
+ const wash=(value,gold,blue,storm)=>value.lerp(tmpB.setHex(gold).lerp(tmpA.setHex(blue),cool).lerp(roundFilmTint.setHex(storm),ink),u);
+ const az=rescue?q.side*1.055:q.open?.399+.41*ss(7,11,t)*q.side:Math.PI-.24;
+ U.uSun.value.lerp(roundFilm.ear.set(Math.sin(az),.173,-Math.cos(az+Math.PI)).normalize(),u).normalize();
+ wash(U.uSky0.value,0xffd297,0xffccd2,0xd65864);
+ wash(U.uSky1.value,0xf79575,0x659bd8,0x652851);
+ wash(U.uSky2.value,0x26588e,0x102564,0x171134);
+ wash(scene.fog.color,0xf6b58c,0x98b5e6,0x684270);
+ wash(hemi.color,0xffe9dd,0xc3e7ff,0xaaaada);
+ wash(hemi.groundColor,0xdcb997,0xaf8da1,0x85455a);
+ wash(sun.color,0xffdeaa,0xffddb0,0xff8465);
+ scene.fog.far=lerp(scene.fog.far,580-165*ink,u);
+ hemi.intensity=lerp(hemi.intensity,2.25-.53*ink,u);
+ sun.intensity=lerp(sun.intensity,3.95+q.hit*.39-ink*.965,u);
+}
+const roundFilmTint=new THREE.Color();
+function sparkCamera(q,p){
+ const t=q.t,short=1-ss(.477,1.19,camera.aspect);
+ if(sparkClose(q))return sparkCatchCamera(q,p,short);
+ if(!q.open){
+    const tilt=CALM?.41:ss(0,3.6,t),angle=lerp(.089,.763,tilt),gap=(3.14+short*1.51)+tilt*.93;
+    const eye=sparkPoint(p,-gap*Math.sin(angle),.768+.51*tilt,gap*Math.cos(angle));
+    sparkFloat(camera,eye);
+    const look=sparkPoint(p,.091,1.025+.049*tilt,.773);
+    camera.lookAt(look.x,look.y,look.z);
+    camera.rotateZ(CALM?0:.123-.224*tilt);
+    camera.fov=43.12+12.3*short+4*tilt;
+    camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    return;
+ }
+ const fall=1-ss(.03,1.447,t-q.opened),cut=ss(24.94,26.87,t)*ss(29.4,28.11,t);
+ const beat=CALM?0:q.rush,blast=CALM?0:ss(.21,.992,q.impact);
+ const swoop=ss(6.13,10,t)*ss(21.42,15.76,t);
+ const zoom=ss(0,.8,q.open?t-q.opened:0);
+ const pull=fall*1.72+(CALM?0:q.hit*.21)+beat*.42,offset=fall*(1.859+1.3*short)+q.vx*.115+cut*1.18;
+ const length=(6.34+pull+.861*zoom+short*2.417-cut*.061)*Math.min(1.5,Math.max(1,.47/camera.aspect));
+ const chase=ss(1.82,3.34,t)*ss(25.88,24.16,t);
+ const lookDown=clamp((p.y-sparkSplice(t+1.56,q.side).y-sparkHeight(q))/35,0,.56);
+ const y=3.222+zoom*.39+fall*1.391+short*.44+1.214*swoop+Math.max(-p.slope,0)*2.75-cut*.254+
+    chase*(.927+short*.23+Math.max(0,lookDown*length*.91-1.197*swoop));
+ const aim=sparkBasis(Math.min(t+.392,sparkLand),q.side),turn=angDiff(aim.yaw,p.yaw)*ss(sparkParting,sparkParting+.57,t);
+ const smooth=sparkBasis(Math.max(t-.368,0),q.side),back=angDiff(smooth.yaw,p.yaw);
+ const yaw=p.yaw+turn*.341+back*.29;
+ const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
+ camera.position.set(p.x-fx*length-fz*offset,p.y+y,p.z-fz*length+fx*offset);
+ const dy=2.06+short*.15+cut*.206+swoop*.091+.366*fall+.52*chase;
+ camera.lookAt(p.x-fz*offset*.633+fx*.341,p.y+dy,p.z+fx*offset*.633+fz*.341);
+ if(!CALM)camera.rotateZ(.139*q.bank+.083*fall+.187*turn+blast*.058*Math.sin(31*q.impact));
+ camera.fov=56.1+8.3*short+(CALM?0:6.62*fall+5.96*beat+1.452*swoop-2.23*cut+3.26*blast);
+ camera.updateProjectionMatrix();camera.updateMatrixWorld();
+}
+function sparkVesper(q,a,p){
+ const t=q.t,hawk=a.hawk;
+ hawk.root.visible=t>=12.6&&t<34.13;if(!hawk.root.visible)return;
+ const across=ss(12.6,17.89,t),dive=ss(20.34,26.17,t),clash=ss(26,27.85,t);
+ const soar=ss(sparkStrike,31.47,t),clear=ss(31.36,34.13,t),give=q.save<0?ss(27.67,28.281,t)*ss(30.1,28.86,t):0;
+ const wing=q.side||1,slim=1-ss(.53,1.24,camera.aspect);
+ const side=wing*((-1+2*across)*(39-28*across)-6.6*clash+3.44*soar+22*clear-3.2*give);
+ const y=25-24*across+9.31*dive-5.44*clash+5.14*soar+21.41*clear-2.42*give;
+ const ahead=42-32.71*across+18.34*dive-19.451*clash+9*soar+18*clear;
+ const b=sparkPoint(p,side*(1-.24*slim),y+Math.sin(3.713*t)*.41,ahead);
+ const k=.041+1.54*ss(12.6,14.6,t)*ss(34.13,33,t);
+ sparkFloat(hawk.root,b);
+ const swing=ss(23.3,25.12,t)*ss(28.41,27.733,t);
+ hawk.root.rotation.set(.19*dive-.39*clash+.5*soar,
+    p.yaw-wing*(.834*(1-across)+Math.PI*swing+.32*clear),
+    wing*(-.384+.73*dive-.346*soar+.18*Math.cos(t*2.03)),'YXZ');
+ hawk.root.scale.setScalar(k*(1-.21*slim));
+ hawk.move({b:{phase:0,move:'stoop'}},t,{wind:.44*dive*(1-clash),attack:.34*clash*(1-soar),
+    breakdown:0,charge:0,phase:0,release:0,intro:0});
+ hawk.body.position.y-=2.09;
+ if(sparkClose(q))sparkShield(q,hawk,p,slim);
+}
+function sparkSongbird(q,a,p){
+ const t=q.t,cut=ss(23.44,26.81,t),catching=q.save?ss(1,.61,q.impact):0;
+ const stow=ss(30,33.8,t),slim=1-ss(.47,1.3,camera.aspect);
+ const s=roundFilm,drop=1-ss(0,1.32,t);
+ const side=(q.side||1)*(Math.sin(t*1.813)*1.84*(1-cut)-1.73*(1-drop)-2.21*catching+4.47*stow);
+ const y=4.12+Math.cos(t*2.78)*.347+cut*.54+catching*.31-stow*2.72;
+ const dist=lerp(8.777,5.41,cut)-catching*2.44-4.49*stow;
+ const bird=s.bird;bird.visible=true;
+ if(!q.open){
+    const follow=ss(0,1.045,t);
+    const pos=sparkPoint(p,.77-.29*follow+.114*Math.cos(t*2.3),1.313+.096*Math.sin(3.91*t),1.127+.332*follow);
+    sparkFloat(bird,pos);
+    bird.rotation.set(-.26*Math.sin(4*t),p.yaw+2.451-.42*Math.cos(4.3*t),.286*Math.sin(t*3.54),'YXZ');
+    bird.scale.setScalar(.493+.061*Math.cos(3.71*t));
+    const k=.523+.742*Math.sin(t*12.36);
+    s.wings[0].rotation.z=-k;s.wings[1].rotation.z=k;s.halo.material.opacity=.451;
+    a.thread.root.visible=a.flare.visible=false;
+    for(const r of a.ribbons)r.ribbon.visible=false;
+    return;
+ }
+ if(sparkClose(q))return sparkFree(q,p,a,s);
+ a.flare.visible=true;
+ sparkFloat(bird,sparkPoint(p,side*(1-.48*slim),y-drop*2.28,dist-drop*10.61));
+ bird.rotation.set(-.19*Math.sin(2.71*t),p.yaw-.79*Math.cos(t*1.81)*(1-cut),.41*Math.sin(t*2.112),'YXZ');
+ bird.scale.setScalar((1.821+cut*.345-stow*1.431)*(1-shortBird(t)));
+ const flap=.125+.68*Math.sin(t*13.212);
+ s.wings[0].rotation.z=-flap;s.wings[1].rotation.z=flap;
+ s.halo.material.opacity=.65+cut*.34-.31*catching;
+ const m=a.thread;
+ m.root.visible=t>23.47&&t<29.1&&catching<.83;
+ const crush=ss(24.611,sparkStrike,t),tear=q.save?1-q.impact:0;
+ if(m.root.visible){
+    m.root.position.copy(bird.position);m.root.quaternion.copy(camera.quaternion);
+    m.root.scale.setScalar((.0001+ss(23.47,24.512,t)*(.651-.469*crush)+tear*3.32)*(1-ss(.035,.485,tear)));
+    m.hoop.rotation.z=t*1.8;m.rays.rotation.z=-t*1.36;
+    m.hoop.material.color.setHex(sparkWindow(q)===2?0xffffff:0xff5525);
+    m.light.material.opacity=.702;
+ }
+ a.flare.position.copy(bird.position);
+ a.flare.scale.setScalar(7.88+23*q.impact);
+ a.flare.material.opacity=q.impact*q.impact*.876;
+ for(let i=3;i<6;i++){
+    const {ribbon,p:v,segments:n}=a.ribbons[i];
+    const u=ss(23.92,25.44,t)*ss(.4,.037,tear);
+    ribbon.visible=u>0;if(!ribbon.visible)continue;
+    for(let j=0;j<=n;j++){
+       const f=j/n,ang=TAU*(1-f)*(.59+crush*.33)+i*2.1+t*1.52+Math.sin(f*9.2+t*.43)*.33;
+       const r=(2.81*(1-crush)+1.05+tear*19.71)*(.49+f)+f*f*14.94;
+       const dx=r*Math.cos(ang),dy=r*Math.sin(ang),wide=(.093+.5*f+.064*Math.sin(f*25+t))*u;
+       const pos=sparkPoint(p,side*(1-.48*slim)+dx,y+dy,dist+f*26);
+       v.setXYZ(j*2,pos.x,pos.y,pos.z);
+       v.setXYZ(j*2+1,pos.x-p.fz*wide*Math.cos(ang),pos.y+wide*Math.sin(ang),pos.z+p.fx*wide*Math.cos(ang));
+    }
+    v.needsUpdate=true;
+ }
+}
+function shortBird(t){return .36*ss(0,.827,t)*ss(6.3,1.74,t);}
+function sparkStreams(q,a,p){
+ const t=q.t,art=a.glints,spool=a.ribbons;
+ let n=0;
+ const mote=(pt,z,s,i,k=1)=>{
+    const {x,y}=pt;
+    setInst(art,n++,x,y,z,a.sparkQ.copy(camera.quaternion).multiply(
+       Q4.setFromEuler(E3.set(.381*Math.sin(3*i+t),.217,.54*Math.sin(7.43*i+3.32*t)))),s,s*k);
+ };
+ for(let i=0;i<112;i++){
+    const f=(hash2(i,522)+t*.28)%1,d=hash2(i,142)*17.5+3.43,ang=i*2.4+t*.183;
+    const u=sparkPoint(p,Math.cos(ang)*d,Math.sin(ang)*d+2.1,(1-f)*65-9.7);
+    const k=(1-.679*f)*ss(0,.21,f)*ss(1,.945,f);
+    mote(u,u.z,k*(.132+.061*Math.sin(i+t)),i,1.723+q.rush*.86);
+ }
+ const slot=q.next;
+ if(slot<6){
+    const [at,x,y]=sparkMarks[slot],start=slot?sparkMarks[slot-1][0]:1.45;
+    for(const sign of slot===1?[-1,1]:[1]){
+       const goal=x*sign,from=slot===0?0:slot===2?6*q.side:sparkMarks[slot-1][1];
+       for(let i=0;i<30;i++){
+          const tick=start+(at-start)*(i+.514)/30,f=ss(start,at,tick);
+          if(tick-t<.16||tick-t>3.68)continue;
+          const b=sparkBasis(tick,q.side),target=lerp(from,goal,f);
+          const pt=sparkPoint(b,target+.31*Math.sin(3.1*tick+2.938*t),.52+.2*Math.cos(tick*6.17+3*t)+y*f,0);
+          const k=ss(.16,.51,tick-t)*ss(3.68,2.674,tick-t);
+          mote(pt,pt.z,k*(.145+.051*Math.sin(11*t-1.07*i)),i,1.525);
+       }
+    }
+ }
+ const smash=Math.max(q.hit,q.impact,t-q.opened<.72&&q.open?1-(t-q.opened)/.72:0);
+ if(smash>0)for(let i=0;i<124;i++){
+    const side=i*2.398,ray=hash2(i,71),phase=1-smash;
+    const r=(.524+phase*(5.819+ray*7.177))*(1+.52*q.impact);
+    const z=5.66+ray*8.43-phase*19;
+    const pt=sparkPoint(p,Math.cos(side)*r,2.6+Math.sin(side)*r+q.impact*2,z);
+    mote(pt,pt.z,smash*(.049+.193*ray),i,1.599);
+ }
+ art.count=n;art.instanceMatrix.needsUpdate=true;
+ // Sample the real wingtips into a short, time-based wake. Neither the
+ // courier nor the camera reads the trail back as a control.
+ const v=roundFilm.bird.position,k=ss(0,.39,t-q.opened)*(1-ss(33.4,34.33,t));
+ for(let i=0;i<3;i++){
+    const w=spool[i],d=i===1?-1:1,S=w.segments,b=w.p;
+    w.ribbon.visible=q.open&&!sparkClose(q);
+    if(!w.ribbon.visible){w.history=null;continue;}
+    const pt=i===2?v:sparkPoint(p,d*2.11*k,2.62+d*q.bank*1.33,-.33);
+    const hist=w.history||(w.history=[]);
+    if(hist.length&&t-hist[0][0]>.149)hist.length=0;
+    if(!hist.length||t-hist[0][0]>=1/120)hist.unshift([t,pt.x,pt.y,pt.z]);
+    if(hist.length>72)hist.length=72;
+    let j=0;
+    for(let h=0;h<=S;h++){
+       const u=h/S,target=t-u*(i===2?.593:.49);
+       while(j<hist.length-2&&hist[j+1][0]>target)j++;
+       const e=hist[j],f=hist[j+1]||e,m=e===f?0:sat((e[0]-target)/(e[0]-f[0]));
+       const x=lerp(e[1],f[1],m),y=lerp(e[2],f[2],m),z=lerp(e[3],f[3],m);
+       const size=(1-u)*(i===2?.044:(.016+.043*q.rush)*k);
+       b.setXYZ(h*2,x,y-size,z);b.setXYZ(h*2+1,x,y+size,z);
+    }
+    b.needsUpdate=true;
+ }
+}
+function sparkPaint(q,dt){
+ const a=sparkStage||(sparkStage=sparkBuild());
+ a.root.visible=true;
+ for(const m of roundFilm.letters)m.visible=false;
+ roundFilm.slips.visible=false;
+ const p=sparkPlace(q),t=q.t;
+ sparkCamera(q,p);a.cloud(q,camera);
+ sparkClocks(q,a);sparkConvoy(q,a);sparkVesper(q,a,p);
+ sparkSongbird(q,a,p);sparkStreams(q,a,p);
+ const saved=P,beat=trip.beat;
+ // Render through the same joint, scarf and cloth solvers as the climb.
+ // Restore the real courier before any event or automatic save can see him.
+ try{
+    const yaw=p.yaw-q.vx*.023,angle=clamp(Math.max(.14,-p.slope*.61)+q.angle*.33,0,.87);
+    const fly=ss(34.448,34.073,t);
+    P={...saved,x:p.x,y:p.y,z:p.z,yaw,vx:p.fx*20-p.fz*q.vx,vy:p.slope*17+q.vh,vz:p.fz*20+p.fx*q.vx,
+       state:q.open&&fly>0?'glide':'air',air:{...saved.air,x:p.fz*q.bank*6,z:-p.fx*q.bank*6},
+       dive:angle*fly,flare:q.flow*.316,speed:19*fly,airT:t,bank:q.bank};
+    trip.beat=q.beat;
+    draw(dt);
+ }finally{P=saved;trip.beat=beat;}
+}
+
+/* The camera meets Tuck on the way down. The right hand reaches for the
+   swallow while the other shoulder trails and the knees tuck into the dive. */
+function sparkDivePose(w,t){
+ const S=Math.sin(t*5.73),reach=ss(.1,1.27,t),strain=ss(1.32,3.04,t);
+ Object.assign(w,{
+   bx:-.967-.164*reach+.077*S,bz:-.286+.431*reach,tx:-.064,
+   ty:-.19-.08*reach,hx:.958+reach*.324-.04*S,hy:-.087-.144*reach+.041*S,
+   aRx:2.576+.406*reach,aRz:.685-.369*reach+.066*S,eR:.461-.269*reach,
+   aLx:.643+.29*S,aLz:-1.022-.256*strain,eL:.642-.134*S,
+   lLx:-.178+.232*S,lRx:.338-.312*S,kL:-.436-.27*strain,kR:-1.029+.239*S
+ });
+}
+
+/* The one reverse in the chase. The courier and Vesper travel on the same
+   curve as the main shot. Her wingframes open over the recovered spark.
+   On an assist, the spark first appears at the beak instead of the letter. */
+function sparkClose(q){
+ return !CALM&&q.save&&q.saveAge>=.237&&q.saveAge<2.184;
+}
+function sparkCatchCamera(q,p,slim){
+ const u=(q.saveAge-.237)/1.947,w=q.side,k=ss(0,1,u);
+ const angle=w*(.866-.596*k),len=5.93+1.037*u+slim*2.78;
+ const eye=sparkPoint(p,len*Math.sin(angle),.491+.54*u,len*Math.cos(angle));
+ const look=sparkPoint(p,w*(1.083-.21*k)*(1-.893*slim),1.793+.29*k,-.32);
+ sparkFloat(camera,eye);
+ camera.lookAt(look.x,look.y,look.z);
+ camera.rotateZ(w*(.103-.172*k));
+ camera.fov=50.15+u*2.81+slim*11;
+ camera.updateProjectionMatrix();camera.updateMatrixWorld();
+}
+function sparkShield(q,h,p,slim){
+ const u=(q.saveAge-.237)/1.947,k=ss(0,1,u),w=q.side;
+ const reach=q.save<0?1-ss(0,.64,u):0;
+ // Frame her on the far third in the reverse. Compose in camera space
+ // to keep the expanding wings off the folded letter, then pose in world.
+ const depth=14.21+3.58*k-1.238*reach,half=depth*Math.tan(camera.fov*DEG*.5);
+ const x=-w*(.55-.106*k)*(1-.42*slim)*Math.min(1.812,camera.aspect);
+ const b=h.root.position.set(x*half,(.16+.242*k+.187*slim)*half,-depth).applyMatrix4(camera.matrixWorld);
+ const angle=Math.atan2(b.x-camera.position.x,b.z-camera.position.z);
+ h.root.rotation.set(-.042-.061*k,angle+.219*w,w*(-.321+.639*k),'YXZ');
+ h.root.scale.setScalar((1.116-.516*slim)*(1+.131*k));
+ h.body.rotation.x=.104+.188*k;
+}
+function sparkFree(q,p,a,s){
+ const u=(q.saveAge-.237)/1.947,k=ss(0,1,u),w=q.side,slim=1-ss(.49,1,camera.aspect);
+ const {bird}=s,assist=q.save<0?1-ss(.014,.534,u):0;
+ const dx=w*(1-.39*slim)*(.966+1.471*k),h=1.347+.221*Math.cos(u*TAU)+.05*u;
+ const b=sparkPoint(p,dx,h,.453+.475*Math.sin(u*Math.PI));
+ sparkFloat(bird,b);
+ if(assist){
+    const beak=a.hawk.body.localToWorld(crewV(0,.42,-1.982));
+    bird.position.lerp(beak,assist);
+ }
+ bird.rotation.set(-.224+.438*k,p.yaw+w*(k-.52),.385*Math.sin(u*6.47),'YXZ');
+ bird.scale.setScalar(.732+.481*u);
+ const flap=.14+.66*Math.sin(17.931*u-.619);
+ s.wings[0].rotation.z=-flap;s.wings[1].rotation.z=flap;
+ s.halo.material.opacity=.706;
+ a.thread.root.visible=false;
+ for(let j=3;j<6;j++)a.ribbons[j].ribbon.visible=false;
+ a.flare.visible=true;a.flare.position.copy(bird.position);
+ a.flare.scale.setScalar(6.39+2.41*(1-u));a.flare.material.opacity=ss(.61,.031,u)*.517;
+}

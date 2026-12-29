@@ -156,7 +156,7 @@ const dayPrint=dayDepth+`
 
 function daybreakLevel(q,w,h,view){
  if(q.preferred==='speed'||q.far<.789||q.ratio<.876)return 0;
- if(!['title','play','dispatch','photo','pause','course'].includes(view))return 0;
+ if(!['title','play','dispatch','firstLight','photo','pause','course'].includes(view))return 0;
  const full=q.preferred==='detail';
  if(q.small&&!full||w*h>(q.small?2460000:5960000))return 0;
  return full||(!q.small&&q.far>.92&&w*h<=3120000)?2:1;
@@ -206,8 +206,9 @@ function daybreakPlate(){
     const m=camera.projectionMatrix.elements;
     u.fan.value.set(1/m[0],1/m[5]);
     const on=mode==='title',film=mode==='dispatch'&&!finchCut.active;
-    const early=film&&filmT<dispatchBeach;
-    const cover=on||early;
+    const prologue=mode==='firstLight'?sparkFlight.q:null;
+    const early=film&&filmT<dispatchBeach||prologue?.t<0;
+    const cover=on||early||!!prologue&&prologue.t<31;
     const dir=v.copy(U.uSun.value).transformDirection(camera.matrixWorldInverse);
     const forward=-dir.z;
     const x=.5+.5*m[0]*dir.x/Math.max(.016,forward),y=.5+.5*m[5]*dir.y/Math.max(.016,forward);
@@ -228,6 +229,11 @@ function daybreakPlate(){
        distance=Math.max(.42,-v.copy(roundFilm.letters[5].position).applyMatrix4(camera.matrixWorldInverse).z);
        blur=lerp(.00591,.00187,ss(.64,2.56,filmT));
     }else if(early){blur=.001;distance=157;}
+    if(prologue&&!early&&prologue.t<sparkLand){
+       const close=+!prologue.open,crisis=sparkSlow(prologue.t);
+       blur=(.00093+.00157*close+.00084*crisis)*(1-ss(30,33.78,prologue.t));
+       distance+=crisis*1.496;
+    }
     u.lens.value.set(distance,level>1||cover?Math.min(6.91,blur*h):0,cover?.317:.196,cover?1.058:1.047);
     f.gold.value.setHex(cover?0xffb873:0xffd79d);
     f.grade.value.set(on?1.094:1.066,1,1,cover?.171:.089);

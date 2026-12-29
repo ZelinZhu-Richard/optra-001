@@ -18,6 +18,10 @@ const roundFilm=(()=>{
 function finishDispatch(){
  if(mode!=='dispatch')return;
  if(finchCut.active){endFinchApproach();return;}
+ if(trip.kind==='dispatchReel'){
+    for(const m of roundFilm.letters)m.visible=false;
+    roundFilm.slips.visible=roundFilm.bird.visible=false;hillQuiet();hillSong.score=null;goHome();return;
+ }
  if(filmT<dispatchEnd-.06)hillQuiet();hillSong.score=null;
  switchTo('play');
  if(everLocked&&!locked)dragLook=true;
@@ -34,12 +38,12 @@ function startDispatch(){
  switchTo('dispatch');canvas.focus({preventScroll:true});
  dispatchFrame(0);
 }
-function dispatchFrame(dt){
+function dispatchFrame(dt,bookend=false,poseDt=dt){
  if(finchCut.active){approachFrame(dt);return;}
  filmT+=dt;
  if(filmT>=dispatchEnd){finishDispatch();return;}
  const t=filmT,cut=t<dispatchCut?0:t<dispatchBeach?1:2,r=roundFilm;
- hillDownbeat(t);
+ if(!bookend||cut===0)hillDownbeat(t);
  if(r.beat!==cut){
   r.beat=cut;
   if(AC&&!muted){
@@ -61,9 +65,11 @@ function dispatchFrame(dt){
      noise(1.69,.082,'lowpass',873,178,.78,.184);
    }
  }
- const second=t>3.58;
- setText('captions',second?'Will you carry the light back to the summit?':'Dear Tuck, the wind took all six letters.');
- $('captions').style.opacity=second?ss(3.58,4,t)*(1-ss(8.064,8.841,t)):ss(0,.36,t)*(1-ss(3.26,3.58,t));
+ if(!bookend){
+    const second=t>3.58;
+    setText('captions',second?'Will you carry the light back to the summit?':'Dear Tuck, the wind took all six letters.');
+    $('captions').style.opacity=second?ss(3.58,4,t)*(1-ss(8.064,8.841,t)):ss(0,.36,t)*(1-ss(3.26,3.58,t));
+ }
  const slim=1-ss(.53,1.24,camera.aspect);
  if(cut===0){
    const f=t/dispatchCut,k=.23*f+.77*ss(.06,1.02,f);
@@ -129,7 +135,7 @@ function dispatchFrame(dt){
  }
  dispatchBirth(t,cut,r,h,w,slim,fleck);
  r.slips.visible=!!n;r.slips.count=n;r.slips.instanceMatrix.needsUpdate=true;
- draw(dt);
+ draw(poseDt);
 }
 function dispatchLight(){
  if(finchCut.active){approachLight();return;}

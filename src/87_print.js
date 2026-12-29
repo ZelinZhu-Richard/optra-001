@@ -125,6 +125,7 @@ function followCardLink(){
     if(lesson[1]&&!CALM)hourStudyTake(false,true);
     return;
  }
+ if(hash==='#firstlight'&&mode==='title'&&!document.querySelector('dialog[open]')){sparkTitle(false,true);return;}
  if(hash==='#sunfilm'&&mode==='title'&&!document.querySelector('dialog[open]')){startSunFilm(true);return;}
  if(hash==='#sunroad'&&mode==='title'&&!document.querySelector('dialog[open]')){startRoad(true);return;}
  if(hash==='#noon'&&mode==='title'&&!document.querySelector('dialog[open]')){borrowNoon();return;}
