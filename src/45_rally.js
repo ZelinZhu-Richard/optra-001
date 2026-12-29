@@ -23,11 +23,12 @@ function rallyGate(d){
  const age=time-source.t;
  return {source,age,grade:age>=rallyGold&&age<=rallyFade?2:1};
 }
-// A roll, a release instruction and a committed finisher all own the
-// player's attention. Close early enough to read the next windup.
+// Leave the roll and the downstroke alone. Once the seal has visibly
+// parted, let the player see the ring before it turns gold.
 function rallyClear(d,gate,read,coach,answer,open){
  const {p,b}=d;
- if(read||answer||p.hurt>0||p.action==='roll'||p.action==='dive'&&p.age<1.022||p.action==='finish'&&p.age<.754)return false;
+ if(read||answer||p.hurt>0||p.action==='roll'||p.action==='dive'&&p.age<1.022)return false;
+ if(p.action==='finish'&&p.age<.754&&(!p.spent||gate.source?.type!=='sealbreak'||gate.age<.051))return false;
  if(coach==='forward'||coach==='release'||coach==='wait'||coach==='mend')return false;
  if(b.state!=='rest'&&b.state!=='recover')return false;
  if(open)return true;

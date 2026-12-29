@@ -33,8 +33,10 @@ function rallySignal(d,read,coach,answer){
  }
  if(air)return starDiveTip(d);
  if(!shown)return '';
- button.setAttribute('aria-label','Call '+northName());
- return rallyKey()+'   ·   '+(gate.grade===2?'Twin Cut now':gate.age<rallyGold?northName()+' on gold':'Call '+northName());
+ const cross=gate.source.type==='sealbreak';
+ button.setAttribute('aria-label',(cross?'Crosscut with ':'Call ')+northName());
+ const name=cross?'Crosscut':'Twin Cut';
+ return rallyKey()+'   ·   '+(gate.grade===2?name+' now':gate.age<rallyGold?(cross?name:northName())+' on gold':'Call '+northName());
 }
 
 function starDiveInvite(answer){

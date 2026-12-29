@@ -180,8 +180,8 @@ function pointCourtCamera(d,dt,slide=0){
        const impulse=hit.k;
        fov-=impulse*3.651;
        courtEye.y-=impulse*.229;
-       courtLook.x+=impulse*hit.side*.129*Math.cos(duel.shot.yaw);
-       courtLook.z-=impulse*hit.side*.129*Math.sin(duel.shot.yaw);
+       courtLook.x+=hit.side*.129*Math.cos(duel.shot.yaw);
+       courtLook.z-=hit.side*.129*Math.sin(duel.shot.yaw);
     }
     fov+=slip*4.827;
     if(!duel.study&&(d.rally||d.pair)){
