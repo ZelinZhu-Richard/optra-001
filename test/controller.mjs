@@ -102,3 +102,17 @@ test('Journal targets stay under a finger until click and pad actions keep their
  assert.deepEqual(run({target:play,type:'keydown',code:'KeyZ'}),[false,true,4]);
  assert.deepEqual(run({target:play,type:'click',pointerType:'touch'}),[false,true,4]);
 });
+
+test('Switching controls during takeoff still clears the grate action on the first airborne frame',()=>{
+ const src=fs.readFileSync(new URL('../src/89_controller_ui.js',import.meta.url),'utf8');
+ const lift=new Function('keyboardHints','e',`
+ const mode='play',touchUI=true,padUI=false,showKeys=()=>{};
+ let callKey='Match',label=callKey;
+ ${src.slice(src.indexOf('function followInput('),src.indexOf("for(const type of ['pointerdown','click'"))}
+ followInput(e);
+ const call='';
+ if(callKey!==call)label=call;
+ return [keyboardHints,label];`);
+ assert.deepEqual(lift(false,{type:'keydown',code:'Space'}),[true,'']);
+ assert.deepEqual(lift(true,{type:'pointerdown',pointerType:'touch',target:{}}),[false,'']);
+});

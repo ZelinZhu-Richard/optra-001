@@ -27,7 +27,7 @@ function padMode(on){
  if(mode==='ticket')ticketUI(ticketDesk);
  if(mode==='noon')hourBindings();
  if(mode==='noonEcho')hourStudyLabels();
- if(mode==='play')callKey='';
+ if(mode==='play')callKey=null;
 }
 function stopController(pauseGame){
  if(!padUI)return;
@@ -326,7 +326,9 @@ function followInput(e){
  }else if(!e.ctrlKey&&!e.metaKey&&/^(Key[WASDQEFPRGTVJMXZCY]|Space|Arrow.+|Shift.+)$/.test(e.code)){
     keyboardHints=true;
  }
- if(touchUI&&old!==keyboardHints){callKey='';showKeys();
+ // An empty call is a valid next frame, for instance jumping away
+ // from the grate with a keyboard on a touchscreen.
+ if(touchUI&&old!==keyboardHints){callKey=null;showKeys();
     if(mode==='yesterday')yesterdayBindings(yesterdayDesk);
  if(mode==='loop')turnBindings(ribbonRide);
     if(mode==='under'&&diving&&['ready','helm'].includes(diving.part))waterPanels(diving,false);
