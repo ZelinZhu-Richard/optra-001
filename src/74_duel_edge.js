@@ -81,15 +81,44 @@ function courtBruise(a,d,e,age){
  const angle=high?-1.382:low?.069:shape==='rush'?-.825:shape==='arc'?.337:-.36;
  edgeBlow(a,e.x-k*p.vx/v,high?1.537:low?.281:1.071,e.z-k*p.vz/v,age,.668,edgeRose,angle,false);
 }
+// A right-to-left stroke strikes the guardian's left shoulder, the
+// return crosses the other way, and an overhead cut drives both down.
+// Read back the origin of each cut rather than the action in progress:
+// that may already be a roll, a friendly wing or the next combo.
 function courtRecoil(d,t){
  if(CALM)return null;
- const hit=d.events.findLast(e=>e.type==='hit'||e.type==='sealbreak'||e.type==='block');
- const age=hit?t-hit.t:1;
- if(age<0||age>.671)return null;
- const side=Math.sin(hit.yaw-d.b.yaw);
- const weight=hit.type==='sealbreak'?1.32:counterStrokes.has(hit)?1.138:hit.type==='block'?.191:hit.k>1?.868:.463;
- // The cut lands first. Loading the joint over the next few ticks
- // lets the impulse pass from the contact point into the body.
- const k=edgeFlex(age)*weight*(.096+.904*ss(0,.041,age));
- return {age,weight,k,side:Math.abs(side)>.24?Math.sign(side):hit.id%2?1:-1};
+ const pulses=[];
+ let hand='';
+ for(const hit of d.events){
+    if(hit.t>t)continue;
+    if(hit.type==='swing'){hand=hit.text;continue;}
+    if(hit.type!=='hit'&&hit.type!=='sealbreak'&&hit.type!=='block')continue;
+    const age=t-hit.t;
+    if(age>.941)continue;
+    const key=hit.type==='sealbreak'?'finish':hit.dive?'dive':hit.wing?'wing':hand;
+    const launch=hit.dive||hit.wing;
+    const from=launch?d.events.find(e=>e.id===launch)?.side:0;
+    const lateral=from?-from*.798:key==='second'?.97:key==='first'?-.97:
+       key==='wheel'?-.884:key==='heavy'?-.294:key==='finish'?-.146:0;
+    const rim=Math.sin(hit.yaw-d.b.yaw);
+    const bend=lerp(lateral,Math.sign(rim),ss(.19,.856,Math.abs(rim)));
+    const fall=key==='finish'?1:key==='heavy'?.873:key==='dive'?hit.stroke==='heavy'?.946:.629:
+       key==='first'?.412:key==='second'?-.661:key==='gale'?-.38:key==='wing'?-.261:.073;
+    const weight=hit.type==='sealbreak'?1.32:counterStrokes.has(hit)?1.138:hit.type==='block'?.191:hit.k>1?.868:.463;
+    pulses.push({age,weight,bend,fall});
+ }
+ if(!pulses.length)return null;
+ // An earlier hit can still be travelling down the spine as the
+ // next hits the brow. Every joint samples the same short history.
+ function wave(lag){
+    let k=0,side=0,drop=0;
+    for(const p of pulses){
+       const a=p.age-lag;
+       if(a<0||a>=.392)continue;
+       const u=edgeFlex(a)*p.weight*(.096+.904*ss(0,.041,a));
+       k+=u;side+=p.bend*u;drop+=p.fall*u;
+    }
+    return {k:clamp(k,-.38,1.41),side:clamp(side,-1.22,1.22),drop:clamp(drop,-1.04,1.4)};
+ }
+ return {...wave(0),wave};
 }

@@ -6,7 +6,7 @@ import {duelKit} from './duel-riglib.mjs';
 const read=unit=>fs.readFileSync(new URL('../src/'+unit+'.js',import.meta.url),'utf8');
 const reel=duelKit([
  read('72_court').match(/function flatModel\([\s\S]*?\n\}/)[0],read('74_duel_gift'),
- read('73_guardians'),read('74_edge'),read('74_duel_edge'),read('74_storm_ink'),read('74_duel_wax'),
+ read('73_guardians'),read('74_edge'),read('74_duel_edge'),read('74_duel_talons'),read('74_duel_ground'),read('74_storm_ink'),read('74_duel_wax'),
  read('74_duel_camera').split('const escapeArrow=')[0],
  `let mode='duel',duel={};
  const canvas={clientWidth:1008,clientHeight:590};
@@ -50,7 +50,7 @@ const reel=duelKit([
     return prizeFolds[d.index];
  }
  `
-].join('\n'),['guardians','stage','arrive','courtOath','courtOathLens','poseGuardian','receipt','giftCut','courtSealTarget','quillSeat','courtWaxMoment','mark','ink']);
+].join('\n'),['guardians','courtRecoil','settleGuardian','vesperHunt','groundInk','stage','arrive','courtOath','courtOathLens','poseGuardian','receipt','giftCut','courtSealTarget','quillSeat','courtWaxMoment','mark','ink']);
 const {crewV:V}=reel;
 const point=o=>o.getWorldPosition(V());
 function lens(c){
@@ -275,4 +275,75 @@ test('Carmine opens both arms clear of Tuck and the stamp even for a last-instan
        }
     }
  }
+});
+
+test('the shoulder follows the hand, a new wrist cannot erase the last blow on the tail',()=>{
+ const d=reel.newDuel(2);
+ const add=(id,t,key)=>{
+    d.events.push({id,type:'swing',text:key,t:t-.1});
+    d.events.push({id:id+1,type:'hit',k:1,t,yaw:0});
+ };
+ add(1,.45,'first');
+ const from=reel.courtRecoil(d,.522);
+ assert.ok(from.side<-.32&&from.drop>0);
+ d.events[1].id=7;
+ assert.deepEqual(from.wave(0),reel.courtRecoil(d,.522).wave(0));
+ const travel=reel.courtRecoil(d,.887).wave(.365);
+ add(8,.815,'second');
+ const q=reel.courtRecoil(d,.887);
+ assert.ok(q.side>.32&&q.drop<0);
+ assert.deepEqual(q.wave(.365),travel);
+ assert.ok(q.wave(.365).side<-.32);
+ assert.deepEqual(reel.courtRecoil(d,.522).wave(0),from.wave(0));
+ d.events.push({id:10,type:'swing',text:'heavy',t:.821});
+ assert.ok(reel.courtRecoil(d,.887).side>.32);
+ d.events.push({id:11,type:'block',k:1,t:1.45,yaw:0});
+ const guard=reel.courtRecoil(d,1.522);
+ assert.ok(guard.k>0&&guard.k<.2);
+ d.events[5].type='sealbreak';
+ assert.ok(reel.courtRecoil(d,1.522).drop>1);
+ assert.equal(reel.courtRecoil(d,2.47),null);
+ assert.equal(reel.courtTest(true).courtRecoil(d,1.522),null);
+});
+
+test('wing joints, claws and vertebrae settle on their own timing in either direction of a review',t=>{
+ const rig=reel;
+ const cuts=['first','second','wheel','heavy','finish','gale','dive','wing'];
+ let frames=0;
+ for(let index=0;index<3;index++)for(const hand of cuts){
+    const d=rig.newDuel(index);
+    rig.stage(d,812,375);
+    d.b.state='recover';d.b.move=['wing','stamp','tail'][index];
+    const type=hand==='finish'?'sealbreak':'hit';
+    const e={type,t:1.13,id:2,k:hand==='first'||hand==='second'?1:1.47,yaw:.22};
+    if(hand==='dive'||hand==='wing'){
+       e[hand]=1;
+       e.stroke='heavy';
+       d.events.push({id:1,t:.555,type:hand==='dive'?'soar':'rally',side:-1});
+    }else d.events.push({id:1,t:.713,type:'swing',text:hand});
+    d.events.push(e);
+    const h=rig.guardians[index];
+    const bones=index===0?[h.body,h.head,h.tail,...h.feathers.flatMap(f=>[f.arm,f.wing,f.foot])]:
+       index===1?[h.body,h.bolt,...h.arms.flatMap(f=>[f.elbow,f.claw,f.thumb])]:
+       [h.skull,h.mane,...h.whiskers.map(w=>w.whisker),...h.spine];
+    const frozen=structuredClone(d);
+    const frame=i=>{
+       const time=e.t+i/120;
+       const beat=rig.poseGuardian(d,time);
+       if(!index)rig.vesperHunt(d,time,beat);
+       rig.settleGuardian(d);
+       h.root.updateWorldMatrix(true,true);
+       const floor=h.root.matrixWorld.elements[13];
+       assert.ok(rig.groundInk({},h.body,floor)>.03099,[hand,index,i]);
+       const poses=bones.flatMap(o=>o.matrix.elements);
+       assert.ok(poses.every(Number.isFinite));
+       frames++;
+       return poses;
+    };
+    const at=[];
+    for(let i=-2;i<=118;i+=2)at.push([i,frame(i)]);
+    for(const [i,m] of at.reverse())assert.deepEqual(frame(i),m);
+    assert.deepEqual(d,frozen);
+ }
+ t.diagnostic(frames+' poses including the inked floor, with no retained motion');
 });
