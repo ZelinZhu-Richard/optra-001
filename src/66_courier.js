@@ -254,6 +254,7 @@ function foldLetter(dt) {
  if(mode==='firstLight'&&sparkStage?.root.visible){
     sparkWakes(sparkStage,sparkFlight.q,L,roundFilm.bird,camera);
     sparkOffering(sparkStage,sparkFlight.q,camera);
+    replyLights(sparkStage,sparkFlight.q,sparkFlight.pair,camera);
  }
 }
 
@@ -343,6 +344,9 @@ function poseTuck(dt, t) {
   if(supperSitting()){
     const q=supperPoint(0,-12.471,.405);
     TK.root.position.set(q.x,q.y,q.z);TK.root.rotation.set(0,-Math.PI*.5,0);
+  }
+  if(mode==='firstLight'&&st==='glide'&&sparkFlight.pair?.arc){
+    replyPose(sparkFlight.pair,TK,P.yaw,J);
   }
   if(rollPose()>0){
     const b=trip.barrel,h=rollSwell(),phase=ss(0,1,rollPose());

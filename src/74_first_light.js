@@ -329,10 +329,23 @@ function sparkCamera(q,p,classic=false){
     return;
  }
  const fall=1-ss(.03,1.447,t-q.opened),cut=ss(24.94,26.87,t)*ss(29.4,28.11,t);
- const beat=CALM?0:q.rush,blast=CALM?0:ss(.21,.992,q.impact);
+ // Strike and thrust are instantaneous in the race. The boom takes a
+ // tenth of a second to load, including a beat on top of a perfect gate.
+ // Both pulses are functions of the stroke, so seeking the film or
+ // rendering at a different frame rate leaves the lens in the same place.
+ const approach=ss(3.18,4.175,t)*ss(26.63,25.817,t);
+ const hit=q.hit*ss(1,.819,q.hit);
+ const strike=hit*(q.marks[q.next-1]===2?1:.64);
+ const stroke=ss(1.176,1.061,q.beat)*ss(.384,1.107,q.beat);
+ const beat=CALM?0:lerp(q.rush,Math.max(strike,stroke),approach);
+ const blast=CALM?0:ss(.21,.992,q.impact);
  const swoop=ss(6.13,10,t)*ss(21.42,15.76,t);
  const zoom=ss(0,.8,q.open?t-q.opened:0);
- const pull=fall*1.72+(CALM?0:q.hit*.21)+beat*.42,offset=fall*(1.859+1.3*short)+q.vx*.115+cut*1.18;
+ const pull=fall*1.72+(CALM?0:hit*.21)+beat*.42;
+ // The shoulder follows the lean of the coat through a reversal.
+ // Keep the original freefall, reduced-motion and rescue shots.
+ const shoulder=CALM?q.vx*.115:lerp(q.vx*.115,-q.bank*2.027,approach);
+ const offset=fall*(1.859+1.3*short)+shoulder+cut*1.18;
  const length=(6.34+pull+.861*zoom+short*2.417-cut*.061)*Math.min(1.5,Math.max(1,.47/camera.aspect));
  const chase=ss(1.82,3.34,t)*ss(25.88,24.16,t);
  const lookDown=clamp((p.y-sparkSplice(t+1.56,q.side).y-sparkHeight(q))/35,0,.56);
@@ -502,6 +515,7 @@ function sparkPaint(q,dt){
  roundFilm.slips.visible=false;
  const p=sparkPlace(q),t=q.t;
  sparkCamera(q,p,hillClassic);
+ replyMove(a,sparkFlight,q,p);
  if(sparkFlight?.board?.poster)morrowLens(q,p);
  a.cloud(q,camera);
  sparkClocks(q,a);sparkSteer(q,a,p);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);

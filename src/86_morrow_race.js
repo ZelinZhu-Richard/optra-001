@@ -19,6 +19,13 @@ function morrowStart(d,i){
     race.trail=morrowTrail(v,race);
  }
  const extra=drill?{race,drill,q:morrowSeek(run,drill.start).q,tape:null}:{race};
+ if(drill){
+    // Only inherit a reply that already happened. An imported winner's
+    // future input cannot give the pilot a second companion in practice.
+    const note=replyRead(run);
+    extra.reply=replyBook();
+    if(note&&note.tick<=drill.start)extra.reply.note=note;
+ }
  sparkStart(true,false,extra);
  // Entering the race or a single-star practice was explicit.
  if(sparkFlight.paused)sparkPause(false);

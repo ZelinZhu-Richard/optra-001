@@ -11,7 +11,7 @@ function sparkTitle(reel=false,link=false,board=null){
 }
 function sparkStart(rehearsal=false,link=false,options=null){
  const q=sparkNew(),r=roundFilm;
- sparkFlight={q,rehearsal,tape:morrowTape(),paused:false,bound:false,guide:0,
+ sparkFlight={q,rehearsal,tape:morrowTape(),reply:replyBook(),paused:false,bound:false,guide:0,
     clock:0,tap:false,hand:null,padX:0,padY:0,dragX:0,dragY:0,...options};
  filmT=0;r.beat=-1;r.rustled=false;
  moveCamera(1);r.home.copy(camera.position);r.back.copy(camera.quaternion);
@@ -69,7 +69,7 @@ function sparkKeys(){
  const steer=padUI?'Move the stick':touchUI?'Drag on the left':'Use A and D or the arrow keys';
  const action=padUI?'press Y':touchUI?'tap the wing button':'press E';
  const open=padUI?'Press A':touchUI?'Tap Unfold':'Press Space';
- setText('sparkGuide',open+' to open the letter. '+steer+' through the stars and '+action+' to beat your wings. Catch the spark when the ring closes.'+(sparkFlight.race?' '+morrowGuideText():''));
+ setText('sparkGuide',open+' to open the letter. '+steer+' through the stars and '+action+' to beat your wings.'+(sparkFlight.drill?'':' After the third star, match your partner’s beat.')+' Catch the spark when the ring closes.'+(sparkFlight.race?' '+morrowGuideText():''));
 }
 function sparkPause(on,first=false){
  const f=sparkFlight;if(!f)return;
@@ -190,16 +190,18 @@ function sparkWords(q){
  // Present Unfold the moment the swallow leaves the seal. Space,
  // Y / A or a tap already latches the first possible opening here.
  const reach=t>=-.581&&t<0&&!CALM&&!sparkFlight.drill;
- const prompt=match||(t>=0||reach)&&t<sparkLand&&!q.queued&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
+ const duet=sparkFlight.pair,reply=duet?.window;
+ const prompt=match||reply||(t>=0||reach)&&t<sparkLand&&!q.queued&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
  const line=sparkFlight.drill?'':t<0?reach?'':'Six letters lost. One last spark.':
-    t>=11.85&&t<15.34?'The night clerk gave us her last light.':
+    t>=11.231&&t<replyAsk?'The night clerk gave us her last light.':
+    duet?.paired&&duet.age>=.62&&duet.age<1.858&&t<15.81?duet.gold?'In perfect time!':duet.blue?'Lune answered!':'Marble answered!':
     t>=15.81&&t<18.38?'Vesper! Follow that spark.':
     t>=22.9&&t<25.44?'Blackfin’s after the spark!':
     q.save&&q.saveAge>1.418&&t<30.892?'The ink caught Vesper!':
     q.save&&q.saveAge>.245&&q.saveAge<=1.418?q.save===2?'A perfect catch!':q.save>0?'You caught it!':'Vesper caught it!':
     visit&&!match&&t<37.72?CALM||hillClassic?'Carry the light back to the summit.':
        q.save<0?'My turn to catch you, Vesper.':'I’ll come back for you, Vesper.':'';
- const heading=sparkFlight.drill?'':t>8.66&&t<11.86?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
+ const heading=sparkFlight.drill?'':t>8.66&&t<11.23?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
  const showScore=q.open&&t-q.opened>.725&&t<26.2||t>29.16&&t<34.3&&!sparkClose(q);
  $('sparkWord').classList.toggle('overHand',t>=0&&t<sparkLand&&(!q.save&&touchUI||prompt));
  if(touchUI)show('sparkStick',!!sparkFlight.hand&&q.open&&!q.save&&!visit);
@@ -226,7 +228,7 @@ function sparkWords(q){
     const place=$('sparkPlace');
     place.firstElementChild.textContent=t<12?'Above Mount Quire':sparkAward(q)+'  ·  '+q.caught+' / 6';
     place.lastElementChild.textContent=heading;
-    place.style.opacity=t<12?ss(8.66,9.1,t)*ss(11.86,11.28,t):ss(30.87,31.44,t)*ss(34.27,33.6,t);
+    place.style.opacity=t<12?ss(8.66,9.1,t)*ss(11.23,10.819,t):ss(30.87,31.44,t)*ss(34.27,33.6,t);
  }
  if(line)setText('sparkWord',line);
  if(showScore){
@@ -246,14 +248,16 @@ function sparkWords(q){
     const b=$('sparkAction');
     const keycap=match?(padUI?'X':'F'):padUI?(q.open?'Y':'A'):(q.open?'E':'Space');
     const action=match?'Light the grate':!q.open?'Unfold your letter':t>24?'Catch the spark':
+       reply?(CALM?'Beat with ':'Roll with ')+(duet.blue?'Lune':'Marble'):
        rise&&t<sparkLiftStart&&!q.beat?'Rise on silver':'Beat your wings';
     if(b.firstElementChild.textContent!==keycap)b.firstElementChild.textContent=keycap;
     if(b.lastElementChild.textContent!==action)b.lastElementChild.textContent=action;
-    b.classList.toggle('ready',match||!q.open||!!window||high&&!q.beat);
+    b.classList.toggle('ready',match||!q.open||!!window||(!!reply||high)&&!q.beat);
     b.classList.toggle('charging',t<24&&q.beat>0);b.style.setProperty('--rearm',(100-100*q.beat/beatSpan)+'%');
-    b.classList.toggle('smallBeat',touchUI&&q.open&&t<24&&!rise);
-    b.classList.toggle('silver',window===2||high&&!q.beat);
+    b.classList.toggle('smallBeat',touchUI&&q.open&&t<24&&!rise&&!reply);
+    b.classList.toggle('silver',window===2||(reply===2||high)&&!q.beat);
     setText('sparkHint',match?'':!q.open?'Catch it, Tuck!':t>24?window===2?'Now!':window?'Catch on silver':'Watch the ring close':
+       reply?(q.beat?'':reply===2?'Now!':t<replySilver?(CALM?'On silver':'Watch the lights meet'):'Together!'):
        rise?(q.beat?'':high?'Now!':t<sparkLiftStart?'High star ahead':''):
        helm?(fork?'Choose a path':'Drag left side to steer'):'');
  }
@@ -276,7 +280,10 @@ function sparkFrame(dt){
        f.stamp=q.t;sparkAccent(q,'wake');
     }
     if(f.tape)morrowWrite(f.tape,input);
-    sparkStep(q,input,(e,g)=>sparkAccent(q,e,g));
+    sparkStep(q,input,(e,g)=>{
+       if(e==='beat')f.reply?.beat(q);
+       sparkAccent(q,e,g);
+    });
     if(f.tape&&q.t>=sparkLand)f.flight=morrowRemember(morrowCards,f);
     if(f.race&&q.next&&!f.race.stars?.[q.next-1]){
        f.race.stars=f.race.stars||[];f.race.stars[q.next-1]=q.tick;
