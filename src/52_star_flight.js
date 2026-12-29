@@ -23,10 +23,10 @@ const starLights=[
  {at:1746,lane:-4.48}
 ];
 const starEarly=68,starLate=11;
-function starRoute(q,tick=q.tick){
- const n=clamp(tick,0,starEnd);
- let a=q.launch,b=starCoast[0];
- for(let i=1;n>b[0];i++){a=b;b=starCoast[i];}
+function starRoute(q,tick=q.tick,path=starCoast){
+ const n=clamp(tick,0,path.at(-1)[0]);
+ let a=q.launch,b=path[0];
+ for(let i=1;n>b[0];i++){a=b;b=path[i];}
  const span=b[0]-a[0],s=span*STEP,f=(n-a[0])/span,g=1-f;
  const pos=i=>lerp(a[i],b[i],f*f*(3-2*f))+s*f*g*(a[i+3]*g-b[i+3]*f);
  const vel=i=>6*f*g*(b[i]-a[i])/s+g*(1-3*f)*a[i+3]+f*(3*f-2)*b[i+3];
@@ -137,7 +137,7 @@ let onStar=()=>{};
 function starCatch(){
  return lineRide.id===2&&lineRide.lit&&!!(journal.silk&1)&&canUseSilk()&&hasGift('kite')&&
     P.state==='air'&&P.stam>0&&!P.tired&&!P.carry&&!P.on&&!P.fade&&P.stun<=0&&!P.burning&&
-    !trip.star&&!trip.firefly&&!trip.noon&&!trip.cut&&!trip.chord&&!trip.high?.game&&!moraMounted()&&
+    !trip.north&&!trip.star&&!trip.firefly&&!trip.noon&&!trip.cut&&!trip.chord&&!trip.high?.game&&!moraMounted()&&
     !trip.road?.held&&!trip.road?.queued&&!islandCompany&&!wildEngaged()&&!thought.active;
 }
 function starBoard(){

@@ -4,7 +4,7 @@
 const fireflyTicks=924,fireflyRest=155,fireflyRadius=13.62,fireflyHeight=31;
 const hasFan=()=>isAdventure()&&trip.trial<0&&journal.line?.wins>0;
 function canFan(){
- return hasFan()&&!trip.star&&!trip.sling&&!trip.firefly&&!P.tired&&P.stam>13&&!P.carry&&!P.on&&!P.burning&&P.match<=0&&
+ return hasFan()&&!trip.north&&!trip.star&&!trip.sling&&!trip.firefly&&!P.tired&&P.stam>13&&!P.carry&&!P.on&&!P.burning&&P.match<=0&&
     !P.fade&&P.stun<=0&&P.tumble<=0&&!trip.cut&&!trip.wing&&!onSilkLine()&&!trip.chord&&
     !skiff.catching&&!caravan.call&&!caravan.duty&&!thought.active&&!passage&&!paperBird.borrowed&&
     !airborneShoal&&!wildEngaged()&&!isHeronZone()&&!paperBird.launch&&P.y<175&&
