@@ -103,7 +103,7 @@ function stairAdvance(q,x,y,jump,cut,send=()=>{}){
        if(q.lit&1<<q.next)q.power=142;
        q.next++;q.tries=0;send('pass',q);
     }else if(!g.bridge&&q.s>g.near+(down?0:.89)){
-       q.slip=1;q.back=q.s;q.speed=q.buffer=q.landing=q.power=q.press=q.dx=0;
+       q.slip=1;q.back=q.s;q.flash=q.speed=q.buffer=q.landing=q.power=q.press=q.dx=0;
        q.tries++;q.falls=Math.min(999999,q.falls+1);
        q.lit&=~(1<<q.next);q.gold&=q.lit;
        send('fall',q);

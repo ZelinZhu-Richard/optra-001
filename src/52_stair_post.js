@@ -2,6 +2,15 @@
    The climb is optional. A drop always returns to ordinary gliding. */
 const stairKnown=book=>!!(book.wick?.north?.lit===63&&book.duels?.wyrm?.wins);
 const stairStepOn=p=>horiz(p,stairTail)<=2.516&&Math.abs(p.y-groundAt(p.x,p.z))<.334;
+// The wind can leave a loose sheet on the tail. Keep the normal
+// pickup there and mark the opposite rim as a second place to board.
+function stairRim(paper){
+ if(!paper)return stairTail;
+ const dx=stairTail.x-paper.x,dz=stairTail.z-paper.z;
+ const r=Math.hypot(dx,dz);
+ const x=stairTail.x+(r>.061?dx/r:1)*2.154,z=stairTail.z+(r>.061?dz/r:0)*2.154;
+ return {x,z,y:groundAt(x,z)};
+}
 function stairReady(){
  return canUseGifts()&&stairKnown(journal)&&stairStepOn(P)&&
     P.state==='ground'&&!P.on&&!P.carry&&!P.tired&&P.stam>0&&!P.burning&&!P.match&&

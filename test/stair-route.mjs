@@ -31,6 +31,13 @@ export function stairPost(b,side=1){
  const {x,z}=w.stairTail;
  assert.ok(b.go(x,z,{time:5,tol:1.24}),[p.x,p.y,p.z]);
  b.idle(.312);
+ const paper=w.pickupTarget();
+ if(paper){
+    assert.equal(w.stairReady(),false);
+    const rim=w.stairRim(paper);
+    assert.ok(b.go(rim.x,rim.z,{time:2,tol:.364}));b.idle(.241);
+    assert.ok(!w.pickupTarget(),'loose paper at the rim');
+ }
  assert.ok(w.stairReady());
 }
 export function stairPilot(w,q,launch=6.6,touch=.86,cut=1.51){
