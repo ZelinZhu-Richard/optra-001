@@ -166,6 +166,14 @@ Run `npm run test:duet`. The tests include missed and connected swings, early an
 3. Try a heavy hit against Carmine, then a Gust against Palimpsest. A gold pass can knock quills out of the air. Open a seal and finish it with a normal cut. Lose a round and practice the final dodge. The Wing action should stay out of the lesson.
 4. Check the short and tall phone layouts in both orientations, plus Calm camera. Leaving a victory, a loss or a lesson must return the courier and the island clock to the original point.
 
+### Crosscut
+
+Run `node --test test/duel-coat.mjs test/duel-reel.mjs test/duel-room.mjs test/duel-snare.mjs test/twin-cut.mjs test/twin-rig.mjs test/star-dive-rig.mjs test/north-rig.mjs`.
+
+- The quill tests check the raised vein at 493 stationary hits in each coat and 1,482 moving hits in 45 fights. The guardian test seeks through 2,928 poses forward and backward, including the folded floor contact.
+- Test both shoulders, three guardians, near and far strokes, five aspect ratios and three frame rates. The whole gold ring must fit with both fighters. Check an early call, a gold call, a late call and no call at all. The click must sound once on a visible invitation and stay quiet when muted. Only a successful gold pass makes birds. Reduced motion keeps the prompt and hit.
+- In Adventure, take Vesper’s thread. Roll on silver, ride, cut on gold, call the wing, then use a heavy dive on the second pass. When the seal opens, finish and call the wing again. Try **Gust** after the two halves meet. Repeat on the other fork, pause during a call and check the court exit against the position and time you left behind.
+
 ### On Silver
 
 Run `node --test test/breath.mjs test/guardian-ground.mjs test/duel-room.mjs test/duel-snare.mjs test/silver.mjs`. The reaction tests delay scripted responses at 18, 24, 30, 60 and 120 Hz and compare combat and review frames with an independent copy fed the same steps. The rig tests measure vertices above each translated court, plant the loaded feet, check interrupted attacks on all difficulties and seek back through a freed wing, glints and falling scraps.

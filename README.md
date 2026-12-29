@@ -20,6 +20,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
 | Turn a dodge into a dive | [Star Dive](#star-dive) · Vault off a wing and cut on gold |
 | Call the friend you met at dawn | [Twin Cut](#twin-cut) · Follow a counter with a second strike |
+| Catch a broken seal | [Crosscut](#crosscut) · Call a friend through the two halves on gold |
 | Free a guardian | [The Three Seals](#the-three-seals) · Roll through the ink and crack a seal with the quill |
 | Fly from the hawk’s post to the lantern maker | [The Hawk and the Star](#the-hawk-and-the-star) · Catch three kites and cut four lanterns free |
 | Return the dragon’s ink | [The Dragon’s Letter](#the-dragons-letter) · Ride the friend you met at dawn and uncover a missing sentence |
@@ -169,6 +170,14 @@ Your first turn at dawn brings a friend to the duels. Blue Choir brings Lune, th
 Roll through Vesper’s dive, then **hold J** to counter. Watch your shoulder while she recovers. When the ring turns gold, press **X** to send your friend across the quill. A gold strike does more damage, cracks more of the seal and scatters flying quills along the way. On a phone tap **Wing**. On a controller use **D-pad up** or click the right stick.
 
 Look for another opening after the third cut in a combo, a heavy hit, Gust or a finisher. Your own swing still has to finish. If the seal opens, get close and cut.
+
+### Crosscut
+
+![Tuck, Lune and the red wax halves in Vesper’s court](crosscut.jpg)
+
+When a guardian’s seal opens, move close and cut. As the quill comes down, the two halves of the seal fly to your friend’s wings. Listen for the click. On gold, press **X**, **D-pad up** or **Wing**. Two red paper birds fly out of a clean hit.
+
+A Crosscut is a [Twin Cut](#twin-cut) after a finisher. An early call still lands a lighter hit. A guardian changing phase closes the opening, so look for the ring. When your Gust is full, let your wing land first, then press **R**.
 
 ### On Silver
 

@@ -112,6 +112,14 @@ Only the new call input adds a launch. It takes no slot in the sword queue. The 
 
 The launch and running totals are replaced as whole values, so an independent dodge forecast can resolve an in-flight attack without touching the original. A recorded hit stores the approach angle and point of contact. Those determine the outgoing path even if the opponent turns after impact. No extra adventure or movie fields are required.
 
+### Crosscut
+
+The quill has an off-centre tip. `courtFeather` intersects its raised gold vein with a sphere centred on the grip, then turns that point through the impact. At close quarters the wrist comes in, leaving space for the guard. Against a rush that overlaps the player, the fleck and vein meet in front of the hand. The recorded contact stays where the duel put it. A later companion hit cannot retarget the sword.
+
+Each joint reads the strokes still travelling through it. An overhead cut bears down, a backhand lifts, and the opposite wing takes the return. The dragon’s 24 links sample successive delays, allowing one hit to reach its tail after the next one arrives at the brow. The bell flight retains its original single impulse.
+
+The invitation after a finishing cut can appear 51 ms into the split, measured on the duel clock. The same Twin Cut grades apply. `courtCross` animates the two halves of the actual die and sends two articulated birds along diverging arcs after a gold hit. A third camera constraint reserves room for the closing ring. It uses the same side, shoulder and age as the invitation. The duel log, damage, review inputs, save format and movement bearing stay the same.
+
 ### On Silver
 
 The first red-thread rescue uses `silverRead` to test a committed roll on a private copy with the current direction and any approaching quills. `45_breath` slows the next frame only while a perfect escape is available. A roll request returns it to ordinary speed immediately. Each attack has at most 740 ms of assisted viewing time. The key includes phase and cycle. Story keeps its pace. Duellist tapers over attacks five through ten. Tempest, practice and ordinary rematches bypass it.
