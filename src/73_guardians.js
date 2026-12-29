@@ -247,7 +247,7 @@ function makeCrab(){
     arms.push({s,arm,elbow,claw,thumb});
  }
  const shadow=contact(root,8.24,6.81,.83);
- return {root,body,eyes,shadow,move(d,t,v){
+ return {root,body,eyes,shadow,arms,bolt,move(d,t,v){
     const {wind,attack,breakdown,phase,release,intro}=v;
     const {b}=d;
     const stomp=['stamp','press','double'].includes(b.move);
@@ -392,7 +392,7 @@ function makeWyrm(){
     bone.rotation.order='YXZ';spine.push(bone);
  }
  const shadow=contact(root,7.01,5.8,.75);
- return {root,body,eyes,shadow,move(d,t,v){
+ return {root,body,eyes,shadow,skull,jaw,mane,breath,whiskers,move(d,t,v){
    const {wind,attack,breakdown,phase,release,intro,progress}=v;
    const {b}=d,cast=['script','rays','storm','stars'].includes(b.move),sweep=b.move==='tail';
    const spin=sweep&&b.state==='strike'?ss(0,.98,progress)*TAU:0;

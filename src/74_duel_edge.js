@@ -62,6 +62,7 @@ function courtImpacts(d,t,read,live,u){
        shine.dot(gripPoint.x,gripPoint.y,gripPoint.z,2.86,0x65fff5,u*k);
     }
  }
+ if(!CALM&&mode==='duelReel'&&duel.reel==='arrival')courtOathInk(a,d,u);
  courtGift(a,d,u);
  lines.finish();shine.finish();
 }

@@ -116,3 +116,20 @@ function duelSound(state,dt){
  }
 }
 
+
+/* Cast the sound from each cut as the film passes it. A skipped
+   arrival cannot schedule a later cry over the playable round. */
+function saluteSound(index,from,u){
+ if(!AC||muted||AC.state!=='running')return;
+ const hit=at=>from<at&&u>=at;
+ if(hit(.017))noise(.283,.052,'highpass',1711,3011,.75);
+ if(hit(.103))sweepQuill(.371);
+ if(hit(.186))tone(1943,2088,.237,.028,'sine');
+ if(hit(.304))guardianVoice(index,.84);
+ if(hit(.431)){
+    noise(.425,.133,'bandpass',117,1681,1.46);
+    paperDrum(.721);
+ }
+ if(hit(.632))paperDrum(.617);
+ if(hit(.736))sweepQuill(.73);
+}

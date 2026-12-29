@@ -74,6 +74,7 @@ function reelShot(key){
  setText('duelReelName',arrival?d.card.name:review?INK_MOVES[d.record.lastMove]?.name||d.card.name:d.card.name+' is free');
  setText('duelReelLine',arrival?d.card.title:review?'Watch the ink.':duel.score?.first?d.card.gift+' learned':'The seal holds.');
  $('duelReelScrub').hidden=!review;
+ $('duelReelFoot').style.opacity=arrival&&!CALM?'0':'';
 }
 function finishCourtReel(){
  if(!duel||mode!=='duelReel')return;
@@ -100,13 +101,18 @@ function startContest(again=false){
     setCourtScreen('duel');takePicture(duel.tape,duel.d);
     drawCourt(duel.d,0);return;
  }
- guardianVoice(index,.71);reelShot('arrival');
+ if(CALM)guardianVoice(index,.71);
+ reelShot('arrival');
 }
 function frameReel(dt){
- const a=duel,d=a.d;
+ const a=duel,d=a.d,from=a.elapsed/a.span;
  a.elapsed+=dt;
  const u=sat(a.elapsed/a.span);
  if(u>=1){finishCourtReel();return;}
+ if(a.reel==='arrival'&&!CALM){
+    $('duelReelFoot').style.opacity=String(ss(.304,.37,u)*ss(.872,.721,u));
+    saluteSound(d.index,from,u);
+ }
  if(a.reel==='review'){
    const {fold,start}=a.review;
    const at=lerp(start,d.real,sat(u*1.075));

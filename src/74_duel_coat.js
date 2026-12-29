@@ -19,7 +19,7 @@ function courtCoat(d,t,actor,form){
     crewHillPose(r,j,t,step,effort,hurt*.74);
     courtBoots(r,p,form,d.outcome==='lost');
     const roll=p.action==='roll'?Math.sin(Math.PI*sat(p.age/strike.span)):0;
-    const shut=Math.max(hurt,roll);
+    const shut=Math.max(hurt,roll,form?.face===undefined?0:1-form.face);
     const ink=CALM?.156:1;
     r.show.set(1,ink*hurt*.77,ink*Math.max(swing*.422,ss(0,.282,p.reward)*.718),0);
     for(const side of [-1,1]){

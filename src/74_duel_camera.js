@@ -130,19 +130,12 @@ function pointCourtCamera(d,dt,slide=0){
    faceGuardian(d,clock);
    courtEye.copy(portraitEye);courtLook.copy(portraitLook);
  }else if(intro){
-   const mix=ss(.03,.926,slide);
    fov=shotOverShoulder(d,dt,true);
    if(!CALM){
-     const a=1-mix,b=d.b;
-     const yaw=.415*a+Math.sin(slide*Math.PI)*.475;
-     const range=(tight?21.01:11.16)+a*1.53;
-     portraitEye.set(b.x+Math.sin(yaw)*range,2.27+2.63*a,b.z+Math.cos(yaw)*range);
-     portraitLook.set(b.x,2.49+.96*a,b.z);
-     courtEye.lerp(portraitEye,a);courtLook.lerp(portraitLook,a);
-     courtEye.y+=Math.sin(mix*Math.PI)*2.516;
-     fov=lerp(51,fov,mix);
+     courtRoom(d,dt,fov);
+     fov=courtOathLens(d,slide,fov);
    }
-   courtFraming(0,.097*(1-mix));
+   else courtFraming(0,.097*(1-ss(.03,.926,slide)));
  }else if(reveal){
    const u=ss(0,1,slide),a=d.b.yaw-Math.PI+(CALM?.16:-.34+u*.891);
    const range=(tight?22:12.15)+u*3;
@@ -223,20 +216,23 @@ function drawCourt(d,dt,u=0){
  featherGear.dart.visible=featherGear.gustGroup.visible=false;
  featherGear.slash.clear();turnInk.mesh.visible=false;drawSlipstream.clear();drawGuardianPosts(liveT,false);
  swallow.root.visible=swallow.bits.visible=rainMesh.visible=coverStage.visible=titleDust.visible=false;
+ poseGuardian(d,t,entry,freed);
+ if(reel&&duel.reel==='arrival'&&!CALM)courtReply(d,u);
  pointCourtCamera(d,dt,u);
  lightIsland(d.card.light,false);
  const dark=U.uDusk.value;
  keyLight.intensity=1.2+dark*.94;
  if(d.index===2){hemi.intensity*=1.28;sun.intensity*=1.18;}
  fallLeaves.hide();aimSun(...d.card.sky);breathe(liveT);seabirds(liveT,false);
- poseGuardian(d,t,entry,freed);courtTrim(liveT);
+ courtTrim(liveT);
  if(d.index===0){
     const clear=mode==='duelResult'&&duel.d.outcome==='won';
     sparkBind(guardians[0],t,1,clear?1:ss(.016,.683,freed),true);
  }
  const fencer=!front&&!(reel&&duel.reel==='free'&&u>.018);
  fightingTuck.root.visible=fightingTuck.foot.visible=fencer;
- if(fencer)poseFencer(d,t);
+ const oath=reel&&duel.reel==='arrival'&&!CALM?courtOath(u):null;
+ if(fencer)poseFencer(d,t,fightingTuck,oath);
  else fightingTuck.arc.clear();
  forecastInk(d,t);
  courtSparks(d,t);

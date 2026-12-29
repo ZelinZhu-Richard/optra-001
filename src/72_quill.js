@@ -120,7 +120,7 @@ function liftHem(actor,flow,t){
  }
  o.needsUpdate=true;actor.scarf.geometry.computeVertexNormals();
 }
-function poseFencer(d,t,actor=fightingTuck){
+function poseFencer(d,t,actor=fightingTuck,oath=null){
  const {p}=d,{root,body,j,cloth,blade,foot,light,arc}=actor;
  const progress=p.action?sat(p.age/SWORD_MOVES[p.action].span):0;
  const bob=Math.sin(t*3.72),step=p.moved*2.18,walk=sat(p.speed/5.6);
@@ -174,6 +174,7 @@ function poseFencer(d,t,actor=fightingTuck){
  const extension=reach*(form?.weight||0);
  blade.root.scale.setScalar(1+extension);
  if(form)courtGrip(actor,d,form);
+ if(oath?.weight)courtSalute(actor,oath);
  blade.blade.material.emissive.setHex(p.reward>0?0x994015:cut?0x5f290c:0x261905);
  blade.glow.material.opacity=p.reward>0?1:cut?.86:.4;
  blade.glow.scale.setScalar(p.reward>0?1.91:cut?1.05:.52);
@@ -181,6 +182,6 @@ function poseFencer(d,t,actor=fightingTuck){
  light.material.color.setHex(p.hurt>0?0xe03215:move==='mend'?0x62e48e:move==='gale'?0x21ecfd:0xffb53e);
  light.material.opacity=.54+.11*bob;
  liftHem(actor,flow,t);
- if(actor===fightingTuck)courtCoat(d,t,actor,form);
+ if(actor===fightingTuck)courtCoat(d,t,actor,form||oath);
  arc.sample(blade.root,t,trail,tint,move,p.age);
 }
