@@ -1,6 +1,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {Bot} from './bot.mjs';
 
 const save=W=>JSON.parse(JSON.stringify(W.snapshot()));
@@ -113,4 +114,49 @@ test('A grounded Quillcut can be pressed just before the boots land, with no dup
  b.tick(17);assert.equal(W.ROPES[0].cut,0);
  b.tick(20);assert.equal(W.ROPES[0].cut,1);
  b.tick(58);assert.equal(W.trip.cut,null);
+});
+
+const source=f=>fs.readFileSync(new URL('../src/'+f+'.js',import.meta.url),'utf8');
+const party=new Function(`${source('00_util')}
+${source('52_powers').match(/const windSpan=.*?;/)[0]}
+const wickStitch=()=>{};
+${source('74_gift_return')}
+return {windSpan,giftPassage,giftTrace};`)();
+test('Vesper and Palimpsest flank either route and turn with the courier, including in a rewind',()=>{
+ const {windSpan,giftPassage}=party,p=Object.freeze({x:1.371,y:3,z:-41});
+ for(const side of [-1,1])for(const aspect of [.39,.67,1,1.777,3])for(const ally of [0,2]){
+    const keys=[];
+    for(let tick=0;tick<190;tick++){
+       const t=tick/120,angle=tick*.061;
+       const a=giftPassage(ally,t,p,angle,side,aspect);
+       const b=giftPassage(ally,t,p,0,side,aspect);
+       assert.ok(Object.values(a).every(Number.isFinite));
+       const u=a.x-p.x,v=a.z-p.z,c=Math.cos(angle),s=Math.sin(angle);
+       assert.ok(Math.abs(u*c-v*s-(b.x-p.x))<1e-11);
+       assert.ok(Math.abs(v*c+u*s-(b.z-p.z))<1e-11);
+       assert.ok((b.x-p.x)*(ally===2?-side:side)>1.5);
+       assert.ok(b.z<p.z&&a.y>p.y+2.4&&a.size>=0);
+       if(t>=.35&&t<=1.1)assert.equal(a.grow,1);
+       keys.push(a);
+    }
+    assert.equal(keys[0].grow,0);
+    assert.equal(giftPassage(ally,windSpan,p,1,side,aspect).grow,0);
+    for(let tick=189;tick>=0;tick--)assert.deepEqual(keys[tick],giftPassage(ally,tick/120,p,tick*.061,side,aspect));
+ }
+});
+test('A rewind, teleport, new ally or large time step cannot stretch a ribbon across the sky',()=>{
+ const view={stroke:[],shine:{dot(){}}};
+ const track=(r,t,x)=>{
+    const p={x,distanceTo:q=>Math.abs(q.x-x)};
+    // Unlit endpoints still exercise the history buffer.
+    party.giftTrace(view,r,p,1,t,[1,2,3,4]);
+    return view.stroke[1].length;
+ };
+ assert.equal(track(0,0,3),1);
+ assert.equal(track(0,.05,5),2);
+ assert.equal(track(0,.05,5),2);
+ assert.equal(track(0,.04,4),1);
+ assert.equal(track(2,.09,4),1);
+ assert.equal(track(2,.097,28),1);
+ assert.equal(track(2,1.58,29),1);
 });

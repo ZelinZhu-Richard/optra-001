@@ -16,6 +16,7 @@ function clearHands(){
 }
 function switchTo(next){
  dawnCost=null;
+ if(giftParty&&next!=='play'&&next!=='photo'&&next!=='pause')giftParty.root.visible=false;
  if(dawnPlate&&['company','cinema','under','loop','duel','folio','ticket','minute','postcard','squall'].includes(next))closeDaybreak();
  if(next!=='play'&&thought.active)thoughtCancel();
  if(next!=='play'){show('pThought',false);noonQuiet();if(sparkYard)sparkYard.root.visible=false;}

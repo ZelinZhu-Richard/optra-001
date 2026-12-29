@@ -114,6 +114,7 @@ function drawGifts(t){
  drawGuardianPosts(t,live);drawBellstep(live);sunTrail();
  const {blade,slash,gustGroup,dart,wind}=featherGear;
  const cut=live&&trip.cut;
+ giftReturn(live,cut);
  blade.root.visible=!!cut;
  dart.visible=!!cut&&cut.age>quillLaunch&&cut.age<quillImpact+.076;
  if(cut){

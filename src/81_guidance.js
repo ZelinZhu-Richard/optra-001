@@ -63,6 +63,7 @@ function trackedPoint(id=trip.focus){
  if(id==='road')return swallow.target||roadGuide(P);
  return mapGoal(id);
 }
+let tailwindHint='';
 let prevRegion='',regionClock=0,regionTime=0,objectiveKey='',callKey='';
 function resetGuidance(){
  sayGap=sayT=noteT=regionClock=regionTime=0;prevRegion=niceRegion();objectiveKey=callKey='';
@@ -359,7 +360,7 @@ function guidance(dt){
   else if(P.state==='glide'&&trip.thermal>0&&!said.flying)call=sayKey('W A S D','Move','Steer your letter');
   else if(P.state==='glide'&&STAT.glide>28&&!said.flying&&!trip.classRun?.gates){said.flying=1;say(canUseGifts()?key('Shift dives. Release over land on green to swoop.','Tap Dive while moving, then Lift on green to swoop.'):key('Shift to dive. Space folds the letter.','Tap Dive to descend. Shut folds the letter.'),4.6);}
   else if(canBarrel()&&rollReady()&&!said.airRoll&&!trip.classRun?.gates){said.airRoll=1;say(key('Steer and press Z for a burst of speed.','Steer and tap Roll for a burst of speed.'),4);}
-  else if(feathersLeft()&&P.state==='glide'&&!said.feather&&trip.tailwind<=0&&!trip.classRun?.gates){said.feather=1;say(key('R calls a Tailwind.','Tap Gust to call a Tailwind.'),4);}
+  else if(feathersLeft()&&P.state==='glide'&&!said.feather&&trip.tailwind<=0&&!trip.classRun?.gates){said.feather=1;tailwindHint=key('R calls a Tailwind.','Tap Gust to call a Tailwind.');sayLast='tailwind';say(tailwindHint,4);}
   else if(tideOpen()&&!said.skiff&&!journal.sea.launches&&P.state==='ground'&&!P.carry&&sayT<=0&&noteT<=0&&pendingFestival<=0){
     said.skiff=1;say(key('M  ·  Sea chart. Your letter folds into a skiff at sea.','Open the sea chart. Your letter folds into a skiff at sea.'),5.4);
   }
@@ -534,6 +535,10 @@ onGift=type=>{
    }
  }
  if(type==='wind'){
+   if(sayLast==='tailwind'&&$('say').textContent===tailwindHint){
+      sayT=0;sayLast='';$('say').classList.remove('on');$('say').textContent='';
+   }
+   guardianVoice(trip.spent>1?2:0,.43);
    sfx('open');puff(P.x,P.y+1.24,P.z,CALM?6:19,'star');
    paperVoice(1,4,0,.72,.062,-.38);paperVoice(4,7,.078,.94,.065,.24);
  }
