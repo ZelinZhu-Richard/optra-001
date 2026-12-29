@@ -241,6 +241,7 @@ function foldLetter(dt) {
  a.position.needsUpdate=a.aPressure.needsUpdate=true;
  L.mesh.material.userData.u.uPageWeather.value.set(surface.soak,ss(0,12,P.air.hot),P.flare,ss(4,25,s.airspeed));
  drawBridle();sparkStars(L);
+ if(mode==='firstLight'&&sparkStage?.root.visible)sparkWakes(sparkStage,sparkFlight.q,L,roundFilm.bird,camera);
 }
 
 /* ---------- posing ---------- */

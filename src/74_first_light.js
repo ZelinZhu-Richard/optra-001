@@ -139,7 +139,8 @@ function sparkBuild(){
     const r=crewManta(id);root.add(r.mesh);r.mesh.visible=r.mesh.castShadow=false;return r;
  });
  const herald=crewManta(1);root.add(herald.mesh);herald.mesh.visible=herald.mesh.castShadow=false;
- const ribbons=[0xffdc68,0xfff8cf,0xffcf7e,0x231533,0x6b193e,0xff641f].map((c,i)=>sparkRibbon(root,c,36,i<3));
+ const ribbons=[0,1,2].map(i=>sparkSpool(root,i));
+ for(const c of [0x231533,0x6b193e,0xff641f])ribbons.push(sparkRibbon(root,c,36));
  const thread=sparkSeal(root);thread.star.visible=false;
  const flare=gleam(0xffe2a3,10,0,root);
  return {root,cloud:sparkBanks(root),folds:sparkFolds(root),hawk,marks,glints,sails,rays,herald,ribbons,thread,flare,sparkQ:new THREE.Quaternion()};
@@ -453,7 +454,9 @@ function sparkSongbird(q,a,p){
 }
 function shortBird(t){return .36*ss(0,.827,t)*ss(6.3,1.74,t);}
 function sparkStreams(q,a,p){
- const t=q.t,art=a.glints,spool=a.ribbons;
+ const t=q.t,art=a.glints;
+ // A seek can jump straight to the folded letter and skip drawBridle.
+ for(let i=0;i<3;i++)a.ribbons[i].ribbon.visible=false;
  let n=0;
  const mote=(pt,z,s,i,k=1)=>{
     const {x,y}=pt;
@@ -491,29 +494,6 @@ function sparkStreams(q,a,p){
     mote(pt,pt.z,smash*(.049+.193*ray),i,1.599);
  }
  art.count=n;art.instanceMatrix.needsUpdate=true;
- // Sample the real wingtips into a short, time-based wake. Neither the
- // courier nor the camera reads the trail back as a control.
- const v=roundFilm.bird.position,k=ss(0,.39,t-q.opened)*(1-ss(33.4,34.33,t));
- for(let i=0;i<3;i++){
-    const w=spool[i],d=i===1?-1:1,S=w.segments,b=w.p;
-    w.ribbon.visible=q.open&&t-q.opened>(i===2?.126:.43)&&!sparkClose(q);
-    if(!w.ribbon.visible){w.history=null;continue;}
-    const pt=i===2?v:sparkPoint(p,d*2.11*k,2.62+d*q.bank*1.33,-.33);
-    const hist=w.history||(w.history=[]);
-    if(hist.length&&t-hist[0][0]>.149)hist.length=0;
-    if(!hist.length||t-hist[0][0]>=1/120)hist.unshift([t,pt.x,pt.y,pt.z]);
-    if(hist.length>72)hist.length=72;
-    let j=0;
-    for(let h=0;h<=S;h++){
-       const u=h/S,target=t-u*(i===2?.593:.49);
-       while(j<hist.length-2&&hist[j+1][0]>target)j++;
-       const e=hist[j],f=hist[j+1]||e,m=e===f?0:sat((e[0]-target)/(e[0]-f[0]));
-       const x=lerp(e[1],f[1],m),y=lerp(e[2],f[2],m),z=lerp(e[3],f[3],m);
-       const size=(1-u)*(i===2?.044:(.016+.043*q.rush)*k);
-       b.setXYZ(h*2,x,y-size,z);b.setXYZ(h*2+1,x,y+size,z);
-    }
-    b.needsUpdate=true;
- }
 }
 function sparkPaint(q,dt){
  finShut();packetStow();
