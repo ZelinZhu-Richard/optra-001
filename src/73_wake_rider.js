@@ -17,6 +17,9 @@ function wakeMount(v){
  v.rider.mesh.castShadow=v.rider.mesh.receiveShadow=false;
  v.blade=makeQuill(seat);v.blade.blade.castShadow=false;
  v.silk=[0xc81723,0xff4023,0xffb727].map(c=>sparkRibbon(seat,c,21));
+ wakeSaddle(seat);
+}
+function wakeSaddle(seat){
  const saddle=new Sheet(false).at(0,0,0);
  jewel(saddle,0,-.063,-.087,.527,.134,.531,0x512335,0x87351e,12);
  for(const d of [-1,1]){

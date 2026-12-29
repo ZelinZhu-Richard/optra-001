@@ -9,6 +9,8 @@ function silkGuide(f,bind){
  if(at&&!held&&!P.carry&&!P.match&&!activeDelivery())return {cap:at.title,obj:'Wind restored',target:null,icon:'◆',call:bind('Space','Jump','Jump, then glide into the current')};
  if(!run)return;
  if(held){
+   if(starCatch())return {target:null,icon:'★',cap:'The Dog-Ear',obj:'Vesper is here',
+      call:bind('E','Ride',touchHints()&&!padUI?'To the arch':'Ride Vesper')+' &nbsp; '+bind('Space','Open','Glide')};
    const count=(q.mask&1)+(q.mask>>1&1)+(q.mask>>2&1);
    const cap=run.name+' run   ·   '+count+' / 3';
    const obj=q.mask===7?'Wind restored':Math.round(Math.hypot(P.vx,P.vy,P.vz))+' m/s';
@@ -36,13 +38,16 @@ function fishPin(f){
 }
 function silkPads(f){
  const held=onSilkLine(),showCast=!!f||held&&lineRide.mask!==7;
+ const board=held&&starCatch();
+ $('pGrab').classList.toggle('takeHawk',board);
  show('pCast',showCast);
  if(showCast){
     setText('pCast',held?'Next':'Cast');
     $('pCast').classList.toggle('lit',!!f);
  }
  if(held){
-    show('pUse',false);show('pGrab',false);show('pDrop',true);show('pGift',false);
+    show('pUse',false);show('pGrab',board);show('pDrop',true);show('pGift',false);
+    if(board)setText('pGrab','Ride');
     setText('pDrop','Let go');setText('pRun','Reel');setText('pJump','Open');
  }
 }

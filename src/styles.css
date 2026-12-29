@@ -8248,3 +8248,58 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  #morrowPick{padding:3px 0}
  #morrowHead,#morrowBoard.result #morrowHead{font-size:35px;margin:0 0 4px}
 }
+
+/* A courier's seal for every light saved on the east coast. */
+.starBack #hud :is(#say,#vane,#vT,#bag,#note,#feathers,#strip,#pRun,#pUse,#pWing,#pRoll,#pCast,#pThought,#pGift,#pPage,#pDrop,#pSun),
+.starBack #helper :is(#taskHint,#objective,#marker,#region,#wickSlip){display:none!important}
+#starWrit,#starLead{left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;text-align:center;color:#fff5d4}
+#starWrit{top:max(19px,env(safe-area-inset-top));text-shadow:0 1px 4px #081126,0 2px 18px #171230}
+#starCount{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 8px;width:162px;height:27px;filter:drop-shadow(0 2px 3px #251738b0)}
+#starCount:before,#starCount:after{content:"";flex:1;border-bottom:1px solid #ffedae}
+#starCount i{display:block;width:17px;height:17px;transform:rotate(45deg);background:#202038d6;border:1.5px solid #fff2c7;box-shadow:0 0 0 1px #2b1a4269;position:relative}
+#starCount i.target{border-color:#ffe59f;background:#bc2920;outline:1px solid #ffed996e;outline-offset:3px}
+#starCount i.lost{opacity:.51}
+#starCount i.free{background:#257681}
+#starCount i.pure{background:#9b3812;border-color:#ffe096;box-shadow:0 0 9px 2px #ffb70069}
+#starCount i:is(.pure,.free,.target):after{content:"";position:absolute;inset:1px;background:#ffe591;transform:rotate(-45deg);clip-path:polygon(50% 0,65% 34%,100% 36%,73% 59%,83% 99%,50% 79%,17% 99%,27% 59%,0 36%,35% 34%)}
+#starCount i.free:after{background:#e4fffe}
+#starCount i.target:after{inset:4px;clip-path:none;transform:none;background:#ffedb9}
+#starVerse{font:italic 600 clamp(19px,3.3vw,32px)/1.16 var(--serif)}
+#starLead{bottom:max(4vh,env(safe-area-inset-bottom));font-weight:bold;font-size:16px}
+#starThread{position:relative;width:min(27vw,281px);margin:0 auto 15px;height:9px;background:#210f27cf;border-radius:12px;box-shadow:0 2px 4px #0e102258,0 0 0 1px #fff3cc9e}
+#starThread i,#starThread b{display:block;position:absolute;top:50%;transform:translate(-50%,-50%)}
+#starThread i{left:clamp(1%,var(--pin),99%);height:7px;width:45.1667%;clip-path:inset(0 var(--cutRight) 0 var(--cutLeft));border-radius:5px;background:#d84921}
+#starThread.aimed i{background:#309d9e}
+#starThread i b{background:#ffcf4a;width:43.69%;left:50%;height:7px}
+#starThread>b{left:var(--hawk);width:19px;height:19px;transform:translate(-50%,-50%) rotate(45deg);background:#ffffde;border:2px solid #462535;box-shadow:0 0 0 1px #fff6be}
+#starBail,#starWord{white-space:pre}
+#starWord{display:inline-block;background:#12243cec;border:1px solid #f6d29d94;box-shadow:0 2px 14px #07132536;border-radius:4px;min-width:138px;padding:8px 15px}
+#starBail{display:block;letter-spacing:.036em;font-size:12px;margin-top:6px;text-shadow:0 1px 3px #172642,0 1px 7px #0a1c28fc}
+.touch #pads #pGrab.takeHawk{right:78px;bottom:96px;background:#a0311be8}
+.starBack.touch #hud #pJump{background:#122e49df!important;bottom:12px;width:74px!important;height:74px!important;font-size:16px!important}
+.starBack.touch #hud #pGrab{right:87px;bottom:11px;width:82px;height:82px;background:#9f2d20e8;font-size:17px}
+body.starBack #hud #pGrab[data-star-cue=cut],#starLead[data-cue=cut] #starWord{color:#2c1c25;background:#ffe5a6;border-color:#fff7da}
+body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord{color:#301622;background:#ffcb44;border-color:#fff4ab;box-shadow:0 0 0 3px #66392396,0 0 25px #ffc343}
+@media(max-width:710px){
+ #starWrit{top:max(12px,env(safe-area-inset-top))}
+ #starCount{width:124px;gap:9px;margin-bottom:11px}
+ #starCount i{width:14px;height:14px}
+ #starThread{width:min(51vw,214px)}
+ #starLead{font-size:14px}
+}
+@media(orientation:portrait) and (max-width:710px){
+ .starBack #helper #mapButton{left:max(11px,env(safe-area-inset-left));right:auto}
+ .touch #starLead{bottom:calc(126px + env(safe-area-inset-bottom))}
+}
+@media(max-height:512px){
+ #starWrit{top:max(6px,env(safe-area-inset-top))}
+ #starCount{margin-bottom:0}
+ #starLead{bottom:max(10px,env(safe-area-inset-bottom));font-size:13px}
+ #starThread{width:min(26vw,218px);margin-bottom:11px}
+ #starWord{padding:6px 10px}
+ #starBail{margin-top:3px;font-size:10px}
+ #starVerse{font-size:18px}
+ .touch #starLead{left:45%}
+ .starBack.touch #hud #pJump{width:68px!important;height:68px!important}
+ .starBack.touch #hud #pGrab{width:74px;height:74px;right:79px;bottom:9px}
+}

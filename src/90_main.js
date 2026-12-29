@@ -136,6 +136,12 @@ $('pPage').addEventListener('pointerdown',e=>{
 $('pGift').addEventListener('pointerdown',e=>{if(mode==='play'){IN[P.state==='glide'||atHelm()?'gust':'slash']=1;e.preventDefault();}});
 function readHands(dt) {
   const pad=controller.frame;
+  if(mode==='play'&&trip.star){
+    const held=(a,b)=>down.has(a)||down.has(b)?1:0;
+    IN.x=clamp(held('r','cr')-held('l','cl')+stick.mx+pad.x,-1,1);
+    IN.y=0;IN.sprint=false;IN.cam=CAM.yaw;IN.pitch=CAM.pitch;
+    return;
+  }
   if(mode==='play'&&trip.noon){noonRead(pad);return;}
   if(mode==='play'&&weaving()){
     const has=(x,y)=>down.has(x)||down.has(y)?1:0;
@@ -155,6 +161,7 @@ function readHands(dt) {
 
 /* ---------- the camera ---------- */
 function moveCamera(dt) {
+  if(trip.star&&mode==='play'){starLens(trip.star);return;}
   if(freeMora()&&mode==='play'){roamFrame(freeMora(),dt);return;}
   if(nightFlying()&&mode==='play'){nightFrame(nightFlying());return;}
   if(inMora()&&mode==='play'){moraFrame(trip.high.game);return;}
@@ -413,16 +420,16 @@ function tickFrame(dt) {
   afterDark=Math.max(0,afterDark-dt);
   readHands(dt);
   if(solarPractice())dt=firstBeatTime(dt);
-  if(IN.grab&&!moraMounted()&&!trip.noon&&noonNear()){IN.grab=0;noonInvite();return;}
-  if(IN.grab&&!moraMounted()&&!trip.noon&&atLineStop()){callLine(false,CALM);}
-  if(IN.grab&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
+  if(IN.grab&&!trip.star&&!moraMounted()&&!trip.noon&&noonNear()){IN.grab=0;noonInvite();return;}
+  if(IN.grab&&!trip.star&&!moraMounted()&&!trip.noon&&atLineStop()){callLine(false,CALM);}
+  if(IN.grab&&!trip.star&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
     if(wildShot(trip.wild)||trip.wild?.phase==='meet'){
        skipWildShot();IN.grab=0;
     }else if(nearWild()){
        IN.grab=0;inviteWild(CALM);
     }
   }
-  if(IN.grab&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
+  if(IN.grab&&!trip.star&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
     if(atYesterday()&&yesterdayAvailable()){
        IN.grab=0;openYesterday();return;
     }

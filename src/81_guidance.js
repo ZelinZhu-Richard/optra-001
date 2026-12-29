@@ -215,6 +215,8 @@ function guidance(dt){
  if(trip.noon||passage)wickPutAway();
  if(trip.noon)return noonHud(trip.noon);
  if(noonDressed)noonClothes();
+ if(trip.star)return starGuide(trip.star);
+ if(starDressed)starUndress();
  shipLog();showRegion(dt);
  const m=mailFor(trip.focus),adv=isAdventure(),trial=TRIALS[trip.trial];
  let target=trackedPoint(),obj='',cap='',call='',icon=m?String(MAIL.indexOf(m)+1):'✦';

@@ -18,9 +18,12 @@ function switchTo(next){
  dawnCost=null;
  if(summitStage&&next!=='ignite')summitStage.root.visible=false;
  if(plumePiece&&!plumeIsland(next))plumePiece.root.visible=false;
+ if(starEscort&&!['play','photo','pause'].includes(next))starEscort.root.visible=false;
  if(wakeSwimmer&&next!=='play'&&next!=='photo'&&next!=='pause')wakeSwimmer.root.visible=false;
  if(giftParty&&next!=='play'&&next!=='photo'&&next!=='pause')giftParty.root.visible=false;
  if(dawnPlate&&['company','cinema','under','loop','duel','folio','ticket','minute','postcard','squall','blackwater'].includes(next))closeDaybreak();
+ if(next!=='play'&&starDressed)starUndress();
+ if(next!=='play'&&starEar){hillQuiet();starEar=null;}
  if(next!=='play'&&thought.active)thoughtCancel();
  if(next!=='play'){show('pThought',false);noonQuiet();if(sparkYard)sparkYard.root.visible=false;}
  if(next!=='photo'&&wingGlass.active)closeWindStudy();
@@ -95,7 +98,7 @@ function prepScene(){
  POSE.ph=POSE.cph=POSE.sq=0;for(const k of jointKeys)POSE.a[k]=0;
  closeFolds();travelSilk.ready=false;hillStride=null;hillPrints.reset();scarf.dir=.41;scarf.fall=-.27;
  Object.assign(CAM,{silk:0,castAim:0,cliff:0,silver:0,descent:0,cant:0,flyleaf:trip.trial<0&&horiz(P,GRATE)<7&&P.z>185?1:0,tx:P.x,ty:P.y+1.4,tz:P.z,yaw:P.yaw,pitch:trip.trial===1?-.43:trip.trial<0&&horiz(P,GRATE)<14?.125:-.16,dist:6.6,want:6.6,idle:0,fov:58});
- lineLensReset();
+ lineLensReset();starLensStart=null;
  if(facingTrial()){
     CAM.pitch=IN.pitch;CAM.dist=CAM.want=facingTrial()==='spark'?5.27:6.7;
  }
