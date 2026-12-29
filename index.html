@@ -130726,6 +130726,36 @@ async function prepareFirstInk(entries,control){
     }
  }
 }
+// Some views, and automatic quality under load, draw the island straight
+// to the canvas with their own variant of each program. Link those for the
+// opening's materials in idle time, after the title is up. A stall there
+// would otherwise land in the first such frame of play.
+let directInk=null;
+async function warmDirect(){
+ const nodes=directInk;directInk=null;
+ // Without parallel linking the first read waits for every queued link.
+ // Leave those browsers to link each program when it is first drawn.
+ if(!nodes||HOLD.on||!renderer.extensions.has('KHR_parallel_shader_compile'))return;
+ const lost=()=>noPicture||renderer.getContext().isContextLost();
+ const rest=()=>new Promise(resolve=>typeof requestIdleCallback==='function'?
+    requestIdleCallback(resolve,{timeout:500}):setTimeout(()=>{
+       const end=performance.now()+8;resolve({timeRemaining:()=>end-performance.now()});
+    },32));
+ let quiet=await rest();
+ const spare=async()=>{if(quiet.timeRemaining()<4)quiet=await rest();return !lost();};
+ const known=new Set(renderer.info.programs);
+ for(const node of nodes){
+    if(!await spare())return;
+    const one=visit=>visit(node);
+    renderer.compile({traverse:one,traverseVisible:one},camera,scene);
+ }
+ // The driver links in parallel. Read each program once it is done.
+ for(const program of renderer.info.programs.filter(p=>!known.has(p))){
+    for(let i=0;i<200&&!lost()&&program.program&&!program.isReady();i++)await new Promise(resolve=>setTimeout(resolve,25));
+    if(!await spare())return;
+    if(program.program)program.getUniforms();
+ }
+}
 async function warmIsland(paper){
  if(DEV||HOLD.on||paper.otherShore()||noPicture)return;
  coverCamera(0);
@@ -130736,12 +130766,15 @@ async function warmIsland(paper){
  const frustum=new THREE.Frustum().setFromProjectionMatrix(matrix);
  const subject=openingMaterials(scene,camera,frustum);
  // Three keys each program by the output color space. Compile for the
- // same target as the first frame, including the direct-light fallback.
+ // same target as the first frame. warmDirect() follows with the other.
  const level=bindDaybreak(canvas.width,canvas.height);
  try{
     renderer.compile(subject,camera,scene);
  }finally{
-    if(level)renderer.setRenderTarget(null);
+    if(level){
+       renderer.setRenderTarget(null);
+       directInk=[];subject.traverse(node=>directInk.push(node));
+    }
  }
  const programs=renderer.info.programs.slice();
  await prepareFirstInk(programs,{
@@ -131911,6 +131944,7 @@ function liftFirstSheet(){
   document.body.classList.remove('folding');
   if(mode==='title')setTimeout(()=>$('firstPrint')?.remove(),650);
   else $('firstPrint')?.remove();
+  warmDirect().catch(error=>console.warn('Direct daylight will link on demand.',error));
 }
 }
 // Give the browser a chance to paint the cover before compiling shaders.

@@ -480,4 +480,5 @@ function liftFirstSheet(){
   document.body.classList.remove('folding');
   if(mode==='title')setTimeout(()=>$('firstPrint')?.remove(),650);
   else $('firstPrint')?.remove();
+  warmDirect().catch(error=>console.warn('Direct daylight will link on demand.',error));
 }
