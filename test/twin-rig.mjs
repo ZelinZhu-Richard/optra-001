@@ -263,3 +263,44 @@ test('two moving wax faces meet the wing, only a successful gold hit folds two b
  assert.ok(lines<512&&crest>0);
  t.diagnostic(samples+' samples of the wax faces, '+crest+' bird pairs, peak '+lines+' ink segments');
 });
+
+test('the Crosscut click belongs to a visible gold call, never a blocked, repeated or muted invitation',()=>{
+ const score=read('71_guardian_score');
+ const effects=score.slice(score.indexOf('function crossClick'),score.indexOf('function markSound'));
+ const s=new Function([read('00_util'),read('42_bestiary'),read('44_duel'),read('45_rally'),effects,
+    read('83_rally'),`
+    const AC={state:'running'},played=[],duel={},button={dataset:{},setAttribute(k,v){this[k]=v;}};
+    const noise=(...a)=>played.push(['noise',...a]),tone=(...a)=>played.push(['tone',...a]);
+    const northName=()=>'Marble',northSide=()=>1,$=()=>button,show=(id,draw)=>button.hidden=!draw;
+    let muted=false,padUI=false,touchUI=false;
+    return {newDuel,duelStep,orderDuel,rallyGate,rallySignal,played,button,crossFlutter,duel,
+       quiet(){muted=true;},pad(){padUI=true;},touch(){touchUI=true;padUI=false;}};
+    `].join('\n'))();
+ const next=()=>{
+    const d=stagger(s,1);
+    for(let i=0;i<171;i++){
+       s.duelStep(d);
+       const g=s.rallyGate(d);
+       if(g&&g.grade===2)return d;
+    }
+    assert.fail('missed gold');
+ };
+ const d=next(),frozen=structuredClone(d);
+ const cue=read=>s.rallySignal(d,read,'','');
+ assert.equal(cue({queued:true}),'');
+ assert.equal(s.played.length,0);
+ assert.equal(s.button.hidden,true);
+ assert.match(cue(),/X.*Crosscut now/);
+ assert.equal(s.played.length,3);
+ assert.equal(s.button.hidden,false);
+ assert.equal(s.button['aria-label'],'Crosscut with Marble');
+ s.pad();assert.match(cue(),/D-pad ↑.*Crosscut/);
+ s.touch();assert.match(cue(),/Wing.*Crosscut/);
+ assert.equal(s.played.length,3);
+ assert.deepEqual(d,frozen);
+ const id=s.duel.offer.id;
+ s.crossFlutter(d,{wing:7});assert.equal(s.played.length,3);
+ d.events.push({type:'rally',id:73,source:id});
+ s.crossFlutter(d,{wing:73});assert.equal(s.played.length,9);
+ s.quiet();s.rallySignal(next(),null,'','');assert.equal(s.played.length,9);
+});

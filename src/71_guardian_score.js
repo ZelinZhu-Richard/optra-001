@@ -33,6 +33,26 @@ function guardianVoice(index,loud=1){
    noise(1.013,.247*loud,'lowpass',623,195,1.18);
  }
 }
+// A dry click as the two rims meet. Trigger it from the actual
+// invitation, since a threat or an intervening dodge can hide it.
+function crossClick(state,seal){
+ if(state.rim===seal)return;
+ state.rim=seal;
+ if(!AC||muted||AC.state!=='running')return;
+ noise(.057,.122,'highpass',6571,3011,.711);
+ tone(1896,1552,.083,.044,'sine');
+ noise(.049,.081,'bandpass',2930,871,.61,.041);
+}
+function crossFlutter(d,e){
+ const call=d.events.find(a=>a.id===e.wing);
+ if(!call||!d.events.some(a=>a.id===call.source&&a.type==='sealbreak'))return;
+ for(const side of [-1,1]){
+    const delay=side<0?.083:.184;
+    noise(.173,.116,'bandpass',3520,576,.7,delay);
+    tone(1233,2328,.094,.029,'sine',delay,.14);
+    tone(2328,1566,.077,.024,'sine',delay+.093,.27);
+ }
+}
 function markSound(d,e){
  if(!AC||muted||AC.state!=='running')return;
  const f=scaleFor(),pitch=f(1+d.index);
@@ -78,7 +98,10 @@ function markSound(d,e){
        tone(heavy?123:198,41,.379,e.gold?.229:.127,'sine',.021);
        if(e.gold)tine(f(13),.106,.127,.63);
     }
-    if(e.wing){tine(f(7),.102,0,.53);if(e.k>1)tine(f(12),.134,.044,.73);}
+    if(e.wing){
+       tine(f(7),.102,0,.53);
+       if(e.k>1){tine(f(12),.134,.044,.73);crossFlutter(d,e);}
+    }
     noise(.081,.38*e.k,'bandpass',2798,769,.4);
     tone(340/e.k,64,.155,.161*e.k,'sine');
     tine(pitch*2.01,.072*e.k,0,.226);

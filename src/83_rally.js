@@ -34,6 +34,7 @@ function rallySignal(d,read,coach,answer){
  if(air)return starDiveTip(d);
  if(!shown)return '';
  const cross=gate.source.type==='sealbreak';
+ if(cross&&gate.grade===2)crossClick(duel,gate.source);
  button.setAttribute('aria-label',(cross?'Crosscut with ':'Call ')+northName());
  const name=cross?'Crosscut':'Twin Cut';
  return rallyKey()+'   ·   '+(gate.grade===2?name+' now':gate.age<rallyGold?(cross?name:northName())+' on gold':'Call '+northName());
