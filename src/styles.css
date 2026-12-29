@@ -8303,3 +8303,7 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
  .starBack.touch #hud #pJump{width:68px!important;height:68px!important}
  .starBack.touch #hud #pGrab{width:74px;height:74px;right:79px;bottom:9px}
 }
+
+#duels .wakePass.starCall{background:linear-gradient(126deg,#3c1d38 0%,#7a292c 76%,#a64221);border-color:#852b20}
+#duels .starCall b{font-size:clamp(19px,4.44vw,25px)}
+#duels .wakePass.starCall small{color:#ffe9b1}

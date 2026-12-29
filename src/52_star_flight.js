@@ -145,6 +145,7 @@ function starBoard(){
  const q=starNew(P);
  if(!starStartSafe(q.launch))return false;
  lineHands();clearSilk();
+ if(trip.focus==='court0')trip.focus=STAT.done?'none':'lamp';
  trip.thermal=trip.tailwind=0;
  trip.swoop=trip.barrel=null;
  trip.star=q;

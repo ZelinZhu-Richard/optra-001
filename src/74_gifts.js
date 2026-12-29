@@ -145,7 +145,7 @@ function drawGifts(t){
      dart.scale.set(scale,scale,scale);
    }
  }else slash.clear();
- starRideArt(live,t);
+ starRideArt(live,t);starWardDraw(live);
  const gust=live&&P.state==='glide'?trip.tailwind:0;
  gustGroup.visible=gust>.012;
  if(!gustGroup.visible)return;

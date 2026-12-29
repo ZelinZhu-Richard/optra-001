@@ -212,6 +212,7 @@ function deliveryFrame(dt){
  camera.fov=Math.min(99,2*Math.atan(.532*Math.max(1,1.03/camera.aspect))/DEG);camera.updateProjectionMatrix();
  camera.position.set(...a).lerp(V3.set(...c),ss(0,end+.15,t));
  camera.lookAt(...b);
+ if(m.id==='parcel'&&journal.wick?.coast?.lit&&!CALM)starRiseLens(t,dt,journal.wick.coast);
  setText('captions',m.reply);$('captions').style.opacity=Math.min(ss(0,.23,t),ss(0,.4,end-t));draw(dt);
 }
 

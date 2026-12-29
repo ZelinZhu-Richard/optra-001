@@ -77,16 +77,14 @@ export function starDoor(b){
  assert.equal(r.cut,1);
  // Wind continues to carry the box until the first bounce. Walk to
  // the live marker, then to the spot where the letter came to rest.
- b.go(128,86,{tol:.65});
- for(let j=0;j<1440&&!w.STAT.found.includes('parcel');j++){
-    const spot=w.mapGoal('parcel');
-    b.face(spot.x,spot.z);h.y=1;b.tick();
+ for(let j=0;j<1840&&!w.activeDelivery();j++){
+    const {target}=w.starParcelPath();
+    if(!(j%12))b.face(target.x,target.z);
+    h.y=1;b.tick();
  }
- b.idle(.4);
+ b.idle(.31);
  assert.ok(w.STAT.found.includes('parcel'));
- b.go(128,86,{tol:.76});
- const letter=w.MAIL.find(m=>m.id==='parcel');
- b.go(letter.x,letter.z,{tol:2.3});b.idle(.3);
+ assert.equal(w.activeDelivery()?.id,'parcel');
  h.grab=1;b.tick();
  assert.ok(w.STAT.delivered.includes('parcel'));assert.equal(p.matches,3);
 }

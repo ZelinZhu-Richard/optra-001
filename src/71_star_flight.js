@@ -67,3 +67,22 @@ function starScore(q){
  }
  v.at=q.tick;
 }
+
+/* Let the four notes from the flight answer the maker's five notes.
+   Gate with the shot clock so a skipped scene doesn't leave music behind. */
+function starHomeSound(book,was,now){
+ for(let i=0;i<4;i++){
+    const when=.18+.28*i;
+    if(!(book.lit&1<<i)||now<when||was>=when)continue;
+    paperVoice(1,[6,8,9,10][i],0,1.82,.081,i%2?.485:-.485);
+    if(book.gold&1<<i)paperVoice(5,[6,8,9,10][i]+5,.039,1.012,.037,i%2?-.29:.29);
+ }
+ if(book.lit===15&&was<1.584&&now>=1.584){
+    paperVoice(4,5,0,2.641,.098,0);
+    paperVoice(0,8,.103,2.217,.044,.23);
+ }
+ if(book.lit===15&&was<2.272&&now>=2.272){
+    paperVoice(1,13,0,2.41,.084,-.22);
+    if(book.gold===15)paperVoice(5,15,.033,1.536,.032,.25);
+ }
+}

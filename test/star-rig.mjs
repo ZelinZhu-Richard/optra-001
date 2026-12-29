@@ -11,7 +11,7 @@ starBridge(bot);
 const kit=duelKit([
  read('73_guardians'),read('73_wake_rider'),read('74_storm_ink'),read('74_wick_comet'),
  read('72_court').match(/function flatModel\([\s\S]*?\n\}/)[0],
- read('52_star_flight'),read('74_star_lanterns'),read('74_star_rider'),read('81_star_guide'),read('71_star_flight'),
+ read('52_star_flight'),read('74_star_escort'),read('74_star_lanterns'),read('74_star_rider'),read('81_star_guide'),read('71_star_flight'),
  `const STEP=1/120,trip={},CAM={want:6.6},P={},clock=0;
   const guardiansHome=${JSON.stringify(w.guardiansHome)},featherGear={blade:makeQuill(TK.root)};
   const padUI=false,touchHints=()=>false,key=k=>k;

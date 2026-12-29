@@ -110,7 +110,9 @@ $('pause').addEventListener('click',e=>{
  if(b.hasAttribute('data-hawk-post')&&mode==='pause'&&canChallenge(0)&&mapGoal('court0')){
     trip.focus='court0';hourDesk.guide=false;resetGuidance();saveRun();
     resume();
-    if(P.state==='ground'&&!P.carry&&nearLaunch())faceMarker(watchPoints[0]);
+    if(hasGift('kite')&&P.state==='ground'&&!P.carry){
+       lookToward(horiz(P,watchPoints[0])<10?fishPin(skyfish[0]):watchPoints[0]);
+    }else if(P.state==='ground'&&!P.carry&&nearLaunch())faceMarker(watchPoints[0]);
     else say('Vesper’s post  ·  On your compass',3.6);
  }
  if(b.dataset.contest)inviteGuardian(+b.dataset.contest);

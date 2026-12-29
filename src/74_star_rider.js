@@ -106,11 +106,17 @@ function starWingRide(v,q,h){
  b.root.position.set(depth*(5.86*take-10.61*lift),-.455+heave-3.5*take+6.73*lift*lift,-.163*size-1.37*take-4.151*lift);
  b.root.scale.setScalar(size);seat.scale.setScalar(1.267);
  starFlap(v,stroke,.33*low+.168*h.hold,.321*dive*(1-low)+.44*force,q.turn);
+ starLinkWing(v,q,take);
  starPose(q,h);
  ribbon.sample(featherGear.blade.root,q.tick*STEP,Math.abs(j)<19&&age>=0&&k>.18,0xff9a2f,'swift',age*STEP);
 }
 
 function starTakeOff(q){
+ const v=starEscort;
+ if(v?.call&&v.root.visible&&v.call.book===journal&&clock-v.call.time<.147){
+    const p=v.mount.position.clone().sub(crewV(P.x,P.y,P.z));
+    v.join={q,p,r:v.mount.quaternion.clone(),size:v.b.root.scale.clone()};
+ }
  starLensStart={q,yaw:CAM.yaw,pitch:CAM.pitch,dist:CAM.dist,fov:camera.fov,
     x:CAM.tx-P.x,y:CAM.ty-P.y,z:CAM.tz-P.z};
 }
@@ -158,7 +164,7 @@ function starDepart(v){
  const distance=t*(e.ground?10.448:17.212);
  mount.position.set(e.at.x-Math.sin(yaw)*distance,e.at.y+3.12*t+7.49*s,e.at.z-Math.cos(yaw)*distance);
  mount.rotation.set(.439-.28*s,yaw,e.bank-side*.59*(1-s),'YXZ');
- b.root.position.set(0,0,0);
+ b.root.position.set(0,0,0);b.root.quaternion.identity();
  b.root.scale.setScalar(.872*scale*ss(1.47,4.234,camera.position.distanceTo(mount.position)));
  starFlap(v,e.stroke+t*1.484,.413,0,side);
  return true;
@@ -168,17 +174,18 @@ function starRideArt(live,t){
  if(q){
     const v=starBird();
     if(v.seen!==q){v.seen=q;v.ribbon.clear();}
-    v.root.visible=v.mount.visible=true;v.end=null;
+    v.root.visible=v.mount.visible=true;v.end=null;v.call=null;
     const h=starAirframe(q);
     v.lines.clear();v.shine.clear();
     starWingRide(v,q,h);
+    starBraid(v,clock,CALM?0:.814*ss(2019,1917,q.tick));
     starLightsDraw(v,q,h);
     v.lines.finish();v.shine.finish();
     return;
  }
  if(starEscort){
     const v=starEscort;
-    if(!live)v.end=null;
+    if(!live||trip.tailwind>0)v.end=null;
     if(v.seen){featherGear.blade.glow.material.opacity=.38;v.seen=null;}
     v.ribbon.clear();
     if(v.gates?.q){
@@ -187,7 +194,9 @@ function starRideArt(live,t){
        v.lines.clear();v.lines.finish();v.shine.clear();v.shine.finish();
     }
     v.root.visible=v.mount.visible=!!v.end&&starDepart(v);
+    if(v.root.visible)return;
  }
+ if(live&&starCallOut())starCallBird();
 }
 onStar=(event,q)=>{
  starSound(event,q);

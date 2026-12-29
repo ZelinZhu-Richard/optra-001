@@ -40,6 +40,7 @@ function starGuide(q){
     show('pGrab',true);setText('pGrab','Cut');
     show('pJump',true);setText('pJump','Glide');
  }
+ prevRegion=niceRegion();
  const g=starLights[q.next],box=$('starThread'),lead=$('starLead');
  const label=$('starCount'),n=starCount(q.lit);
  const near=!!g&&Math.abs(q.lane-g.lane)<=2.71;
@@ -63,5 +64,20 @@ function starGuide(q){
     box.style.setProperty('--cutRight',100*Math.max(0,2.71-6+g.lane)/5.42+'%');
     box.style.setProperty('--hawk',at(q.lane));
     box.classList.toggle('aimed',near);
+ }
+}
+
+function starLanding(){
+ const e=starEscort?.end;
+ return e?.ground&&e.book===journal&&P.state==='air'&&clock-e.clock<.64;
+}
+function starArrival(){
+ if(starDressed)starUndress();
+ updateMarker(null,'',0);
+ if(callKey){callKey='';$('taskHint').textContent='';}
+ if(objectiveKey){objectiveKey='';$('objective').textContent='';}
+ if(touchUI){
+    show('pGrab',false);setText('pJump','Open');
+    show('pDrop',false);show('pUse',false);show('pRun',false);
  }
 }

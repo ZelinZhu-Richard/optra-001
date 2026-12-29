@@ -216,6 +216,7 @@ function guidance(dt){
  if(trip.noon)return noonHud(trip.noon);
  if(noonDressed)noonClothes();
  if(trip.star)return starGuide(trip.star);
+ if(starLanding())return starArrival();
  if(starDressed)starUndress();
  shipLog();showRegion(dt);
  const m=mailFor(trip.focus),adv=isAdventure(),trial=TRIALS[trip.trial];
@@ -442,7 +443,10 @@ function guidance(dt){
     target=null;cap='Vesper';obj=beside?'The Marginal Hawk':'Follow the red threads';
     if(!beside)call='';
  }
- const fish=silkTarget(CAM.yaw),silkHint=!hawk&&silkGuide(fish,sayKey);
+ const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(starOffer(fish,sayKey)||starDoorWord(sayKey));
+ if(route&&regionTime){regionTime=0;$('region').classList.remove('on');}
+ if(route&&sayT>0){sayT=0;sayLast='';$('say').classList.remove('on');}
+ const silkHint=route||!hawk&&silkGuide(fish,sayKey);
  if(silkHint)({target,obj,cap,call,icon}=silkHint);
  const local=streetTalker();
  if(local&&!nearWild())call=sayKey('E','Talk','Speak to '+local.who.name);

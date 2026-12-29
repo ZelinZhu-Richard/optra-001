@@ -246,6 +246,7 @@ function moveCamera(dt) {
     camera.position.x-=side*2.74;
     camera.lookAt(CAM.tx-Math.sin(CAM.yaw)*.2-side*1.02,CAM.ty,CAM.tz-Math.cos(CAM.yaw)*.2);
   }
+  starReframe(dt);
   silkComposition();
   frameThrow(dt,camera.position.x,y,z,CAM.tx-Math.sin(CAM.yaw)*.2,CAM.ty,CAM.tz-Math.cos(CAM.yaw)*.2);
   if(facingPass&&!thought.active)frameCrossing();
