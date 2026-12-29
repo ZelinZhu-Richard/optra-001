@@ -20,6 +20,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
 | Turn a dodge into a dive | [Star Dive](#star-dive) · Vault off a wing and cut on gold |
 | Call the friend you met at dawn | [Twin Cut](#twin-cut) · Follow a counter with a second strike |
+| Swing past the dragon | [A Light for Carmine](#a-light-for-carmine) · Catch three lights and read the warden’s claws |
 | Catch a broken seal | [Crosscut](#crosscut) · Call a friend through the two halves on gold |
 | Free a guardian | [The Three Seals](#the-three-seals) · Roll through the ink and crack a seal with the quill |
 | Fly from the hawk’s post to the lantern maker | [The Hawk and the Star](#the-hawk-and-the-star) · Catch three kites and cut four lanterns free |
@@ -170,6 +171,16 @@ Your first turn at dawn brings a friend to the duels. Blue Choir brings Lune, th
 Roll through Vesper’s dive, then **hold J** to counter. Watch your shoulder while she recovers. When the ring turns gold, press **X** to send your friend across the quill. A gold strike does more damage, cracks more of the seal and scatters flying quills along the way. On a phone tap **Wing**. On a controller use **D-pad up** or click the right stick.
 
 Look for another opening after the third cut in a combo, a heavy hit, Gust or a finisher. Your own swing still has to finish. If the seal opens, get close and cut.
+
+### A Light for Carmine
+
+![A little crab lantern carries Tuck past the dragon over The Dog-Ear](a-light-for-carmine.jpg)
+
+The lantern maker remembers a crab who used to wave to every boat. Bring him the **Star** letter before freeing Carmine. When the little lantern unfolds, press **E**, tap **Ride** or press **Y** to take it to the warden.
+
+Swing with **A** and **D** or the left stick. A wooden tap comes from the side of the next light. Hold that direction until you touch it, then swing back. Each catch sends a spark up the strings. Miss one and you can still reach Carmine. Jump to glide away at any point.
+
+Deliver all three lights and watch the stars on Carmine’s claws. When they turn silver, dodge through the blow. If the seal breaks, step close and strike, then look for the [gold ring](#crosscut).
 
 ### Crosscut
 

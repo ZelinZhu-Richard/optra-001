@@ -112,6 +112,14 @@ Only the new call input adds a launch. It takes no slot in the sword queue. The 
 
 The launch and running totals are replaced as whole values, so an independent dodge forecast can resolve an in-flight attack without touching the original. A recorded hit stores the approach angle and point of contact. Those determine the outgoing path even if the opponent turns after impact. No extra adventure or movie fields are required.
 
+### A Light for Carmine
+
+[The bridle](src/52_wish.js) follows a Hermite path above the east coast. A damped pendulum swings across its tangent. Each 120 Hz step integrates angular speed before angle, clips the swing at its two end stops and tests the boots against a fixed wick in world space. The launch and landing taper the visible lever arm to zero. The first turn of the dawn flight mirrors the three target positions. Every result lands within the same duel radius.
+
+An active ride saves its departure point and one quantized stick sample per tick in the optional `flight.wish` field. Restoring checks the doorstep and actions, replays the inputs and checks the reconstructed position. The three-bit `wick.wish` mask joins the journal only at touchdown. A glide away commits no new lights. The three catches add voices to the island’s own tune. The glass notes wait until the spark has climbed the bridle.
+
+[The camera](src/74_wish_lens.js) turns along the chord of the next bend independent of the player’s swing. A [second instance](src/74_wish_lamp.js) of the same lantern sits on the moving handle of Carmine’s wax stamp. A complete set of lights turns both claws silver on the existing roll signal. The [shoulder camera](src/74_duel_camera.js) projects the two moving stamps into camera space and solves for enough room above them and below the player’s feet. The lens eases back after the slam. None of these poses feeds back into the duel.
+
 ### Crosscut
 
 The quill has an off-centre tip. `courtFeather` intersects its raised gold vein with a sphere centred on the grip, then turns that point through the impact. At close quarters the wrist comes in, leaving space for the guard. Against a rush that overlaps the player, the fleck and vein meet in front of the hand. The recorded contact stays where the duel put it. A later companion hit cannot retarget the sword.
