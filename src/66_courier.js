@@ -225,7 +225,8 @@ function foldLetter(dt) {
  const catchQ=mode==='firstLight'&&!hillClassic&&want&&sparkClose(sparkFlight.q)?sparkFlight.q:null;
  const reach=catchQ?sparkCupAge(catchQ).reach:0;
  // The air under the lifted arm holds the canopy off the swallow.
- const wing=beatPose();
+ const approach=unsent.crossing;
+ const wing=approach?beatPose(Math.max(0,beatSpan-(approach.tick-approach.stroke)*STEP)):beatPose();
  L.foldWing=reach?lerp(wing,.481+.36*wing,reach):wing;
  const a=L.mesh.geometry.attributes,beat=(L.foldWing+.443*swoopPose())*(CALM?.36:1);
  const bank=L.yaw===null||dt>.15||dt<=0?0:clamp(angDiff(P.yaw,L.yaw)/dt,-5,5);

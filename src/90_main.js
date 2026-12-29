@@ -136,7 +136,7 @@ $('pPage').addEventListener('pointerdown',e=>{
 $('pGift').addEventListener('pointerdown',e=>{if(mode==='play'){IN[P.state==='glide'||atHelm()?'gust':'slash']=1;e.preventDefault();}});
 function readHands(dt) {
   const pad=controller.frame;
-  if(mode==='play'&&(trip.stair||trip.north||trip.star||trip.sling||onRoofs())){
+  if(mode==='play'&&(trip.stair||trip.north||trip.star||trip.sling||onRoofs()||unsent.crossing)){
     const held=(a,b)=>down.has(a)||down.has(b)?1:0;
     IN.x=clamp(held('r','cr')-held('l','cl')+stick.mx+pad.x,-1,1);
     IN.y=trip.stair||trip.north||onRoofs()?clamp(held('f','cu')-held('b','cd')+stick.my+pad.y,-1,1):0;
@@ -162,6 +162,7 @@ function readHands(dt) {
 
 /* ---------- the camera ---------- */
 function moveCamera(dt) {
+  if(unsent.crossing&&mode==='play'){otherLens(unsent.crossing);return;}
   if(trip.sling&&mode==='play'){slingLens(trip.sling);return;}
   if(trip.stair&&mode==='play'){stairLens(trip.stair);return;}
   if(trip.north&&mode==='play'){northLens(trip.north);return;}
@@ -347,6 +348,7 @@ function draw(dt,priming=false,letterNight=0) {
   lightIsland(f,mode==="title"); hemi.intensity *= 1 + U.uDusk.value * .25; filmLighting();if(mode==='dispatch')dispatchLight();if(mode==='firstLight')sparkSky(sparkFlight.q);if(mode==='route')routeLight();else if(mode==='ferry')skyRideLight();
   if(skyRibbon)polarLight(edda);
   if(trip.north||northSunset)northDusk();
+  if(unsent.crossing)otherLight(unsent.crossing);
   wildLight();yesterdayLight();lanternLight();if(trip.noon)noonLight(trip.noon);
   if(supperLight)nightLight(supperLight);
   if(night)moraLight(night);
@@ -358,7 +360,7 @@ function draw(dt,priming=false,letterNight=0) {
   const personDt=mode==='postcard'&&trip.swallow?0:dt;
   const priorStride=hillStride;
   readLedge();
-  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;if(onRoofs())roofPose(passage);else hillFooting(); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);roofDraw();drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);wingmateDraw();wingmateFlight();if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);sparkFirstFire();ledgeBird();skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);slingDraw();postExchange();wickKeepsake(t);pocketDraw();plumeWear(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
+  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;if(onRoofs())roofPose(passage);else hillFooting(); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);roofDraw();drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);wingmateDraw();wingmateFlight();otherDraw();if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);sparkFirstFire();ledgeBird();skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);slingDraw();postExchange();wickKeepsake(t);pocketDraw();plumeWear(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
   if(mode==='talk'||mode==='play'&&inQuayGlass())TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
   if(mode==='yesterday')aimSun(yesterdayBay.x,yesterdayBay.y,yesterdayBay.z);
   else aimSun(P.x,P.y,P.z);
@@ -433,6 +435,8 @@ function tickFrame(dt) {
   afterDark=Math.max(0,afterDark-dt);
   readHands(dt);
   if(solarPractice())dt=firstBeatTime(dt);
+  if(unsent.crossing&&CALM)otherLand(unsent.crossing);
+  else if(unsent.crossing||trip.classRun?.end)otherCast();
   if(trip.sling)IN.grab=0;
   else if(IN.grab&&!IN.jump&&!IN.use&&!IN.cast&&slingOffer())slingStart();
   if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&noonNear()){IN.grab=0;noonInvite();return;}

@@ -8595,3 +8595,15 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
 }
 #duelLens #strokeNum.dive.answer::before{content:"Star Dive";white-space:nowrap}
 #duelLens #strokeNum.dive.star{color:#fff3b7;text-shadow:0 2px 5px #763418,1px 0 3px #763418,-1px 0 3px #763418}
+
+/* The Other Wing. The two glints close at the exact start of silver. */
+.otherBack #starWord{position:relative;min-width:191px}
+.otherBack #starLead.otherWait #starWord:after,.otherBack #starLead.otherWait #starWord:before{
+ content:"";position:absolute;width:7px;height:7px;bottom:-5px;left:calc(var(--wing)*49%);transform:rotate(45deg);
+ background:#b5ffff;box-shadow:0 0 5px #086383,0 0 11px #e5ffff}
+.otherBack #starLead.otherWait #starWord:after{left:auto;right:calc(var(--wing)*49%)}
+.otherBack #northLetters i.left:not(.shining){color:#96fff5}
+.otherBack #northLetters i.right:not(.shining){color:#ffb094}
+.otherBack.touch #hud #pGrab{display:none!important}
+.otherBack #starLead[data-cue=won] #starWord{background:#123846f5}
+.otherBack.touch #hud #pDrop:not([hidden]){right:91px;bottom:18px}

@@ -30,9 +30,9 @@ function kindredBird(blue){
  return s;
 }
 const kindredSize=24;
-function kindredFlight(root,side){
- const geo=sheetGeo(kindredBird(side<0));
- const flap=new THREE.InstancedBufferAttribute(new Float32Array(kindredSize),1);
+function kindredFlight(root,side,count=kindredSize,sheet=kindredBird(side<0)){
+ const geo=sheetGeo(sheet);
+ const flap=new THREE.InstancedBufferAttribute(new Float32Array(count),1);
  geo.setAttribute('flap',flap);
  const mat=new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,
     vertexShader:`attribute float flap;
@@ -52,7 +52,7 @@ function kindredFlight(root,side){
           gl_FragColor=vec4(ink,1.);
           #include <colorspace_fragment>
        }`});
- const flock=new THREE.InstancedMesh(geo,mat,kindredSize);
+ const flock=new THREE.InstancedMesh(geo,mat,count);
  root.add(flock);flock.frustumCulled=false;
  flock.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  return {flock,flap,side};

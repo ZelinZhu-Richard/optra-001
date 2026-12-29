@@ -25,6 +25,7 @@ function floatingLetter(q){
  return k;
 }
 function clearHeronLog(){
+ delete unsent.crossing;
  resetReturnPost();
  Object.assign(unsent,{race:null,rival:null,mask:0,aboard:false,elapsed:0,solved:false,film:0,
      recall:'shore',tip:'',intent:'port',climbed:false,tipTime:0,soaked:0,
@@ -79,6 +80,7 @@ function closeFinch(){
  if(!paperBird.borrowed||!unsent.returnTo)return false;
  if(paperBird.flight)moorHeron();
  const a=unsent.returnTo;
+ delete unsent.crossing;
  if(P.carry)letGo(0);
  const floor=groundAt(a.x,a.z);
  Object.assign(P,JSON.parse(FRESH.P),a,{good:null,good2:null,goodT:0,badT:0,wedge:0,pin:0,
@@ -181,7 +183,7 @@ function heronRecord(){
      visiting:paperBird.borrowed,aboard:h.aboard,recall:h.recall,intent:h.intent,
      folds:paperBird.joints.map(b=>[b.t,b.target,b.rate])};
  if(h.race)r.race={...h.race,trace:copyWingTrace(h.race.trace)};
- const k=stoodOnSheet();
+ const k=h.crossing?null:stoodOnSheet();
  if(k&&h.aboard&&k.p.ny>.62)r.foot=[k.p.name,k.u,k.v,P.yaw,k.h];
  return r;
 }

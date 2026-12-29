@@ -34,6 +34,7 @@ function wearHillCoat(t){
        sparkCup(hillRig,sparkFlight.q,roundFilm,sparkStage);
     }
     if(trip.classRun)wingmateLook(hillRig);
+    if(unsent.crossing)otherLook(hillRig,unsent.crossing);
     if(plumeLanding()){
        const age=sparkFlight.q.t-sparkLand;
        hillRig.j.head.rotation.z+=.155*Math.sin(age*6.17)*ss(1.217,.541,age);

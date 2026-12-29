@@ -215,6 +215,9 @@ function guidance(dt){
  if(trip.noon||passage)wickPutAway();
  if(trip.noon)return noonHud(trip.noon);
  if(noonDressed)noonClothes();
+ otherShown=null;
+ if(unsent.crossing)return otherGuide(unsent.crossing);
+ if(otherDressed)otherPutAway();
  if(trip.sling)return slingGuide(trip.sling);
  if(slingDressed)slingUndress();
  if(trip.stair)return stairGuide(trip.stair);
@@ -519,6 +522,13 @@ function guidance(dt){
     ({target,cap,obj,call,icon}=classNote);
  }
  const rail=linePrompt(sayKey);
+ if(!rail&&classNote&&trip.classRun.end){
+    otherShown=otherOffer(trip.classRun);
+    if(otherShown){
+       call=sayKey('E','Finch','Fly to Pale Finch');
+       if(touchUI){show('pGrab',true);setText('pGrab','Finch');}
+    }
+ }
  if(rail){
     if(sayT>0){$('say').classList.remove('on');sayT=0;sayLast='';}
     ({target,cap,obj,call,icon}=rail);

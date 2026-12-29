@@ -113,6 +113,7 @@ const wingHints=[
  'Raise the head. Run down the beak and glide to the blue lantern.'
 ];
 function openWingPage(){
+ if(unsent.crossing){otherChart(unsent.crossing);return;}
  $('wingPlan').setAttribute('aria-label',airborneShoal?'The heron over Mount Quire. The gold marker shows your heading.':'The heron above Pale Finch, with one seal on each wing and one at the crown');
  if(airborneShoal){openAerialJournal(paperBird.flight);return;}
  const here=isHeronZone(),h=unsent,issue=here?'':callToFinch(),n=countSeals(h.mask);
@@ -143,6 +144,9 @@ function useWingJournal(button){
     const f=$('wingLetter').querySelector('button:enabled');
     if(f)f.focus({preventScroll:true});
     return;
+ }
+ if(k==='touchdown'&&unsent.crossing){
+    resume();otherLand(unsent.crossing);return;
  }
  if(k==='rise'){
     if(leavePerch()){resume();saveRun();moveCamera(1);}

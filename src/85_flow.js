@@ -31,6 +31,7 @@ function switchTo(next){
  if(slingStage&&next!=='play'&&next!=='photo'&&next!=='pause')slingStage.root.visible=false;
  if(next!=='play')$('pGrab').classList.remove('slingOffer');
  if(next!=='play'&&starDressed)starUndress();
+ if(next!=='play'&&otherDressed)otherPutAway();
  if(next!=='play'&&stairDressed)stairPutAway();
  if(next!=='play'&&northDressed)northUndress();
  if(next!=='play'&&stairEar){hillQuiet();stairEar=null;}

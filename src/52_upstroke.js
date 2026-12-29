@@ -32,8 +32,8 @@ function beatLift(air,wake=false){
  // Pulling up cuts sideways drift while leaving normal steering intact.
  air.x*=1-k*.69;air.z*=1-k*.69;
 }
-function beatPose(){
- if(!trip.beat)return 0;
- const u=beatSpan-trip.beat;
+function beatPose(remaining=trip.beat){
+ if(!remaining)return 0;
+ const u=beatSpan-remaining;
  return ss(0,.195,u)-1.79*ss(.184,.487,u)+.91*ss(.5,.934,u)-.12*ss(.88,beatSpan,u);
 }

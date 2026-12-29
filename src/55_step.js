@@ -3,6 +3,9 @@
 let clock = 0, simAcc = 0, thingAcc = 0, stepAccum = 0, onLamp = () => {}, onSim = () => {};
 function oneStep() {
   if(thought.active)return;
+  if(unsent.crossing){
+     IN.grab=0;stepIslandMatter(false);otherStep(unsent.crossing);return;
+  }
   if(IN.roll&&(passage||airborneShoal||isHeronZone()))IN.roll=0;
   if(!trip.stair&&!trip.north&&!trip.star&&!trip.sling&&!airborneShoal&&(passage||IN.grab)&&callBeforeInput())return;
   if(!airborneShoal&&IN.drop&&isHeronZone()&&foldedLetterInput())return;
