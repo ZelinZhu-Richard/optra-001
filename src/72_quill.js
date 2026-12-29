@@ -129,7 +129,7 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
  foot.position.set(p.x,.036,p.z);
  const hurt=ss(0,.28,p.hurt),ended=d.outcome==='lost';
  body.position.set(0,.727+.013*bob+.035*Math.abs(Math.sin(step))*walk,0);
- body.rotation.set(-.07+hurt*.52,0,0);body.scale.set(1,1,1);
+ body.rotation.set(-.07,0,0);body.scale.set(1,1,1);
  j.head.rotation.set(-.17+.032*bob,.13,.023);
  j.torso.rotation.set(.04+.17*walk,-.26,0);
  j.aL.rotation.set(.67-.53*walk*Math.sin(step),0,-.31);
@@ -160,6 +160,7 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
    trail=q.sweep>.015&&progress<(move==='wheel'?.94:.79);flow=.94;
    tint=move==='gale'?0x22fafd:move==='finish'?0xff6b18:0xffad1d;
  }
+ if(p.stun>0&&!ended)courtStumble(actor,p);
  if(ended){
    body.position.y=.43;j.torso.rotation.set(.73,0,0);j.head.rotation.x=.3;
    j.lL.rotation.x=1.5;j.kL.rotation.x=-1.47;j.kR.rotation.x=-1.71;

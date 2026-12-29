@@ -41,13 +41,22 @@ function courtBoots(r,p,pose,lost=false){
  const u=rolling?sat(p.age/SWORD_MOVES.roll.span):0;
  const settle=rolling&&!CALM?Math.max(ss(.208,.078,u),ss(.701,.863,u)):1;
  if(!settle)return;
- const walk=!p.action&&!lost?ss(.26,6.16,Math.hypot(p.vx,p.vz)):0;
+ const brace=p.stun>0&&!p.action&&!lost?courtShove(p):null;
+ const walk=!p.action&&!lost?ss(.26,6.16,Math.hypot(p.vx,p.vz))*(1-(brace?.k||0)):0;
  const inverse=mesh.quaternion.clone().invert();
  const cut=pose?.weight||0,weight=pose?.sweep||0;
  const front=p.action==='second'?-1:1;
  const hard=+(p.action==='heavy'||p.action==='finish');
  for(const d of [-1,1]){
     const step=courtStride(p,d,walk);
+    if(brace){
+       const {x,z,age,k}=brace;
+       const catchStep=ss(-.52,.79,d*(x-.684*z));
+       const kick=ss(0,.129,age)*k;
+       step.x+=kick*(.182*catchStep*x+.079*d);
+       step.z+=kick*.213*catchStep*z;
+       step.lift+=k*catchStep*ss(.008,.083,age)*ss(.161,.083,age)*.482;
+    }
     const lead=front*d,land=ss(.533,.716,u);
     const ready=.186*(1-walk)+.135*walk+.163*Math.abs(step.dir),reach=.161*(1-walk);
     const spring=lead>0?ss(0,.27,weight)*ss(.51,.27,weight):ss(.42,.744,weight);
@@ -71,4 +80,43 @@ function courtBoots(r,p,pose,lost=false){
     crewPoseLink(j['thigh'+d],hip,knee,1,.356,-d*(.103+.217*cut));
     crewPoseLink(j['knee'+d],knee,foot.position,1,.355,-d*.108);
  }
+}
+
+/* Push-offs already record the impulse in the court plane. Until
+   stun ends, both components decay by the very same factor. Resolve
+   that vector in the coat's own axes so a hit on the flank catches
+   the outside boot, even halfway round the spinning third cut. */
+function courtShove(p,yaw=p.yaw){
+ const h=Math.hypot(p.vx,p.vz);
+ const c=Math.cos(yaw),s=Math.sin(yaw);
+ const x=h>.0001?(p.vx*c-p.vz*s)/h:0;
+ const z=h>.0001?(p.vz*c+p.vx*s)/h:1;
+ const age=.24-p.stun;
+ const pulse=(.81+.19*ss(0,.052,age))*ss(.24,.079,age);
+ const k=pulse*(CALM?.267:1);
+ return {x,z,age,k};
+}
+function courtStumble(actor,p){
+ const {body,j,root}=actor;
+ const {x,z,k,age}=courtShove(p,root.rotation.y);
+ const committed=!!p.action,load=k*(committed?.338:1);
+ const lag=ss(0,.11,age),push=.368+.137*lag;
+ body.position.x+=x*.147*load;
+ body.position.z+=z*.092*load;
+ body.position.y-=(.036+.127*lag)*load;
+ body.rotation.x+=z*push*load;
+ body.rotation.z-=x*push*load;
+ j.torso.rotation.y+=load*(.249*x+.186*z);
+ j.torso.rotation.x-=.186*lag*load;
+ j.head.rotation.x+=load*(.271*lag-.267*z);
+ j.head.rotation.y-=.324*x*load;
+ j.head.rotation.z+=.251*x*load;
+ if(committed)return;
+ j.aR.rotation.x=lerp(j.aR.rotation.x,.243,load);j.aR.rotation.z+=.759*load;
+ j.aL.rotation.x=lerp(j.aL.rotation.x,1.208,load);j.aL.rotation.z+=.482*load;
+ j.eR.rotation.x-=.383*load;
+ j.eL.rotation.x+=.884*load;
+ j.lR.rotation.x+=.37*load*(1-z);
+ j.lL.rotation.x+=.352*load*(1+z);
+ j.kR.rotation.x-=.437*load;j.kL.rotation.x-=.418*load;
 }

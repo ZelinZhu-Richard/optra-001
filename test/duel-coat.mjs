@@ -301,3 +301,53 @@ test('a seek, new attack, return to court or reduced motion leaves no connecting
  assert.equal(sample(5.14,.416),true);
  assert.equal(sample(5.26,.536),false);
 });
+
+test('a blow catches the right boot at every bearing without moving the recorded impact',()=>{
+ const q=duelKit('', ['incoming']);
+ q.court.root.position.set(361.07,884.252,-278.302);
+ for(let i=0;i<24;i++){
+    const a=i*Math.PI/12,x=Math.cos(a),z=Math.sin(a);
+    const d=q.newDuel(1),{p,b}=d;
+    const yaw=p.yaw=i*.761;
+    b.x=p.x-Math.sin(yaw)*8;b.z=p.z-Math.cos(yaw)*8;
+    b.duration=4;
+    const at=point(q.ready(d).coat.j.head);
+    q.incoming(d,'wing',p.x-x,p.z-z);
+    const frame=structuredClone(d);
+    const doll=q.ready(d);
+    const head=point(doll.coat.j.head),shift=head.clone().sub(at);
+    assert.ok(x*shift.x+z*shift.z>.214);
+    assert.deepEqual(d,frame);
+    for(let j=0;j<47;j++){
+       q.duelStep(d);
+       const {coat,blade}=q.ready(d);
+       close(point(coat.j.hand1),point(blade.root));
+       const left=point(coat.j['foot-1']),right=point(coat.j.foot1);
+       const across=right.sub(left).dot(V(Math.cos(yaw),0,-Math.sin(yaw)));
+       assert.ok(across>.192);
+       assert.ok(point(blade.glow).y-q.court.root.position.y>.481);
+    }
+    close(point(q.ready(frame).coat.j.head),head);
+ }
+});
+test('a hit on a committed arc keeps both gloves on the quill and preserves aim',()=>{
+ const q=duelKit('', ['incoming']);
+ for(const classic of [false,true]){
+    q.testCoat(classic);
+    for(const key of ['heavy','wheel','first','second']){
+       const d=q.newDuel(0),{p,b}=d;
+       b.z=p.z-d.card.radius-1.14;b.duration=5;
+       Object.assign(p,{action:key,age:moves[key].wind,spent:1});
+       const base=q.ready(d).blade.root;
+       const axis=base.localToWorld(V(.16,.013,-1.91)).sub(point(base)).normalize();
+       q.incoming(d,'wing',p.x+2,p.z);
+       const a=q.ready(d),q0=a.blade.root;
+       close(axis,q0.localToWorld(V(.16,.013,-1.91)).sub(point(q0)).normalize());
+       close(point(q0),classic?a.j.eR.localToWorld(V(0,-.258,0)):point(a.coat.j.hand1));
+       if(key==='heavy'){
+          const second=classic?a.j.eL.localToWorld(V(0,-.258,0)):point(a.coat.j['hand-1']);
+          close(second,q0.localToWorld(V(0,0,.137)));
+       }
+    }
+ }
+});

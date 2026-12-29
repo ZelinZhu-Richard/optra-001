@@ -50,7 +50,7 @@ function courtImpacts(d,t,read,live,u){
           edgeBlow(a,e.x,finish?1.522:1.231,e.z,age,reach,col,tilt,heavy||!!counter);
           if(finish&&!CALM&&age<.375)edgeSplit(lines,edgePlane(lines,e.x,1.463,e.z,1.23),.517,2.77,age,edgePearl);
        }
-       if(e.type==='hurt')edgeBlow(a,e.x,1.017,e.z,age,.712,edgeRose,-.36,false);
+       if(e.type==='hurt')courtBruise(a,d,e,age);
        if(e.type==='perfect'){
           edgeBlow(a,e.x,.872,e.z,age,.819,edgePearl,.19);
           edgeGuard(a,e.x,1.31,e.z,1.073,.817*ss(.483,.037,age),true);
@@ -68,6 +68,17 @@ function courtImpacts(d,t,read,live,u){
  if(!CALM&&mode==='duelReel'&&duel.reel==='arrival')courtOathInk(a,d,u);
  courtGift(a,d,u);
  lines.finish();shine.finish();
+}
+// Catch a ripple at the heel, the falling ink above the shoulder
+// and a wing or claw across the body. The brief slide into the hit
+// uses the same recorded vector as the supporting foot.
+function courtBruise(a,d,e,age){
+ const shape=INK_MOVES[d.record.lastMove]?.shape;
+ const high=shape==='drops',low=shape==='wave';
+ const {p}=d,v=Math.hypot(p.vx,p.vz)||1;
+ const k=CALM?0:.237*ss(0,.146,p.stun);
+ const angle=high?-1.382:low?.069:shape==='rush'?-.825:shape==='arc'?.337:-.36;
+ edgeBlow(a,e.x-k*p.vx/v,high?1.537:low?.281:1.071,e.z-k*p.vz/v,age,.668,edgeRose,angle,false);
 }
 function courtRecoil(d,t){
  if(CALM)return null;
