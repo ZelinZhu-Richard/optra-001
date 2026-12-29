@@ -68,7 +68,7 @@ The last command exits successfully if the rebuilt game and the published file a
 | `node --test test/heron.mjs test/migration.mjs` | Tests individual creases, moving surfaces, footwork, controls, saves and recovery. |
 | `npm run test:match` | Replays one ascent twice. Compares the same jump with and without fire, then checks the recorded path to the lamp. Read [One Match](TECHNICAL.md). |
 | `npm run test:weather` | Compares four ascent strategies and a fifth guided by the swallow across eleven forecasts. |
-| `npm run test:flight` | Repeats the launch-grate tutorial with 365 daily winds. Checks that the camera keeps its bearing, the wing rises and forward input gains ground. |
+| `npm run test:flight` | Repeats the launch-grate tutorial with 365 daily winds. Follows the flight prompt from eight camera headings with delayed steering and checks that each flight reaches a seal. Checks that the camera keeps its bearing, the wing rises and forward input gains ground. |
 | `npm run test:odyssey` | Plays the six orders of the three sea challenges. Delivers all six letters, lights the summit, sails the route, unlocks the northern story and restores a save five times in each run. |
 | `npm run test:year` | Exercises five ways up the mountain over a year of weather. This is a long test. |
 | `node test/year.mjs 2026-12-25 7 guide,walk` | Runs just the first week on two routes. |

@@ -24,7 +24,10 @@ function sparkAboveFire(a,t,heat,lift){
  // Stay just ahead of a gliding pilot, then run the leading edge of
  // the seal when the forecast has placed the course in the wind.
  if(move){
-    const head=crewV(P.x+side*(2.839+.543*Math.sin(lift*3.22)),P.y+3.472+.315*Math.sin(lift*3.8),P.z-5.297);
+    const aim=flyleafInland(P),span=5.297+ss(.921,3.65,lift)*2.26;
+    const lane=side*(1.83+.543*Math.sin(lift*3.22));
+    const head=crewV(P.x+lane*Math.cos(aim)+span*Math.sin(aim),P.y+3.472+.315*Math.sin(lift*3.8),
+       P.z+lane*Math.sin(aim)-span*Math.cos(aim));
     const gate=trip.classRun?.gates?.[0];
     if(gate)head.lerp(crewV(gate.x,gate.y,gate.z),ss(0,.718,(trip.classRun.tick||0)*STEP));
     point.lerp(head,move);
@@ -95,6 +98,12 @@ function sparkFirstFire(){
  const dt=clock-a.last;a.last=clock;
  if(t<=0||dt<0||dt>.27)a.tail.length=0;
  const p=sparkAboveFire(a,t,heat,lift);
+ const phase=hot&&a.flying===null&&said.landed!=null&&horiz(P,GRATE)<6.5?clock-said.landed:-1;
+ const example=launchExample(phase);
+ if(example.jump||example.open){
+    p.y+=example.jump*.812+example.open*1.635;
+    p.x+=Math.sin(phase%2.23*3.3)*.763*example.open;
+ }
  const near=camera.position.distanceTo(p);
  const visible=ss(32,26,t)*ss(5.1,3.52,lift)*ss(.846,2.44,near)*ss(30,14,horiz(P,GRATE))*
     (1-ss(.18,.723,(trip.classRun?.tick||0)*STEP));
@@ -103,7 +112,8 @@ function sparkFirstFire(){
  b.rotation.set(.114+.326*ss(0,.316,heat)*ss(.941,.369,heat),
    -.549*Math.sin(t*2.076)*a.side,.169*Math.cos(t*4.11),'YXZ');
  b.scale.setScalar(.758*visible);
- const flap=.195+.712*Math.sin(10.4*t-.643);
+ b.scale.x*=1+example.open*.739;
+ const flap=lerp(.195+.712*Math.sin(10.4*t-.643),.021,example.open);
  b.children[0].rotation.z=-flap;b.children[1].rotation.z=flap;
  v.halo.material.opacity=.337*visible;
  v.lines.clear();v.shine.clear();sparkAsh(a,v,t,heat,lift,visible);

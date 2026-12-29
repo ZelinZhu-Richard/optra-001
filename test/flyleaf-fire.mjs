@@ -80,3 +80,31 @@ test('every highlighted second press really unfolds, including the buffered firs
     assert.ok(open>=72&&late>=3);
  }
 });
+
+test('a missed opening earns a second demonstration only after returning to sand',()=>{
+ const {flyleafPractice,flyleafBearing,flyleafInland,launchExample}=new Function(read('00_util')+'\n'+read('65_first_handoff')+
+   '\nreturn {flyleafPractice,flyleafBearing,flyleafInland,launchExample};')();
+ for(const delta of [-3,-.01,0,1.71,12.1])assert.deepEqual(launchExample(delta),{jump:0,open:0});
+ assert.equal(launchExample(.322).jump,1);
+ assert.equal(launchExample(.322).open,0);
+ assert.equal(launchExample(.651).open,1);
+ const memo={};
+ assert.equal(flyleafPractice(memo,false,true,2),false);
+ assert.equal(flyleafPractice(memo,true,false,2.32),false);
+ assert.equal(flyleafPractice(memo,false,false,2.87),false);
+ assert.equal(flyleafPractice(memo,false,true,3.01),true);
+ assert.equal(flyleafPractice(memo,true,false,4.214),false);
+ assert.equal(flyleafPractice(memo,false,true,4.813),true);
+ assert.equal(flyleafPractice(memo,false,true,17),false);
+ assert.equal(flyleafPractice(memo,false,true,1),false);
+ const p={x:0,vx:0,air:{x:0}};
+ for(let i=-16;i<=15;i++)assert.equal(flyleafBearing(p,i*Math.PI/4,-1),(i+16)%8);
+ assert.equal(flyleafBearing(p,Math.PI/8+.01,0),0);
+ assert.equal(flyleafBearing(p,Math.PI/8-.01,1),1);
+ assert.equal(flyleafBearing(p,Math.PI/8+.14,0),1);
+ for(const a of [-1,1]){
+    p.x=a*17;p.vx=a*7;p.air.x=a*6;
+    assert.equal(Math.sign(flyleafInland(p)),-a);
+    assert.equal(flyleafBearing(p,0,-1),a>0?7:1);
+ }
+});

@@ -47,6 +47,12 @@ function updraftStep(p){
 }
 function updraftCall(){
  const air=updraftStep(P)===2,touch=touchHints();
+ const repeat=flyleafPractice(said,air,P.state==='ground',clock);
+ if(repeat){
+    if(touch)return '<span class="liftReprise">Double-tap <kbd>Jump</kbd></span>';
+    const a=key('Space','Jump');
+    return '<span class="liftReprise"><kbd>'+a+'</kbd><kbd>'+a+'</kbd> Two quick taps</span>';
+ }
  const jump=air?'<i aria-hidden="true">✓</i> Jump':touch?'<kbd>Jump</kbd>':'<kbd>'+key('Space','Jump')+'</kbd> Jump';
  const fly=touch?'<kbd>Open</kbd>':'<kbd>'+key('Space','Open')+'</kbd> Glide';
  return '<span class="liftSteps'+(air?' second':'')+'"><span>'+jump+'</span><i aria-hidden="true">›</i><span>'+fly+'</span></span>';
@@ -385,7 +391,7 @@ function guidance(dt){
      sayKey('F','Match','Burn through the string above the parcel');
   }else if(readyGrate()?.site===LOFT_HEAT)call=P.matches?sayKey('F','Match','Light the chimney'):'Find a red matchbook or climb the chimney';
   else if(P.state==='glide'&&trip.thermal>0&&!said.flying)call=sayKey('W A S D','Move','Steer your letter');
-  else if(P.state==='glide'&&STAT.glide>28&&!said.flying&&!trip.classRun?.gates){said.flying=1;say(canUseGifts()?key('Shift dives. Release over land on green to swoop.','Tap Dive while moving, then Lift on green to swoop.'):key('Shift to dive. Space folds the letter.','Tap Dive to descend. Shut folds the letter.'),4.6);}
+  else if(P.state==='glide'&&STAT.glide>28&&!said.flying&&!trip.classRun?.gates&&!flyleafTakeoff(trip.classRun)){said.flying=1;say(canUseGifts()?key('Shift dives. Release over land on green to swoop.','Tap Dive while moving, then Lift on green to swoop.'):key('Shift to dive. Space folds the letter.','Tap Dive to descend. Shut folds the letter.'),4.6);}
   else if(canBarrel()&&rollReady()&&!said.airRoll&&!trip.classRun?.gates){said.airRoll=1;say(key('Steer and press Z for a burst of speed.','Steer and tap Roll for a burst of speed.'),4);}
   else if(feathersLeft()&&P.state==='glide'&&!said.feather&&trip.tailwind<=0&&!trip.classRun?.gates){said.feather=1;tailwindHint=key('R calls a Tailwind.','Tap Gust to call a Tailwind.');sayLast='tailwind';say(tailwindHint,4);}
   else if(tideOpen()&&!said.skiff&&!journal.sea.launches&&P.state==='ground'&&!P.carry&&sayT<=0&&noteT<=0&&pendingFestival<=0){
@@ -428,7 +434,7 @@ function guidance(dt){
    show('pGrab',!!(noonNear()||page&&byFold()||handsFree||P.carry||P.state==='swim'||isSailing()||canBeat()||activeDelivery()));
    setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':noonNear()?'Dial':atYesterday()?'Clock':atCarbonSignal()?'Party':atPassengerBell()?'Board':atDiveBell()?'Dive':atStormBell()?'Ring':nearWild()?trip.wild.phase==='shy'?'Retry':'Meet':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
    setText('pUse',canSkip()?'Skip':readyGrate()&&(P.match>0||P.burning>0)?'Light':P.carry?.kind==='lantern'&&!P.carry.burning?'Light':P.carry||P.match>0?'Throw':'Match');
-   setText('pJump',isSailing()?'Leap':P.state==='glide'?'Shut':P.state==='air'?'Open':P.state==='climb'?'Leap':'Jump');
+   setText('pJump',isSailing()?'Leap':P.state==='glide'?'Shut':P.state==='air'&&(!firstUpdraft()||updraftStep(P)===2)?'Open':P.state==='climb'?'Leap':'Jump');
    const recall=page&&(P.state==='ground'||P.state==='air'||P.state==='glide')&&!P.carry;
    $('pDrop').hidden=!recall&&P.state!=='climb'&&P.state!=='hang'&&!canDouse();
    setText('pDrop',canDouse()?'Roll':recall?'Recall':'Let go');
@@ -462,7 +468,12 @@ function guidance(dt){
  if(liveFirefly()&&trip.firefly.tick<437&&P.state==='glide'&&P.air.y>1.72&&!catchLine){
     call=sayKey('W A S D','Move','Steer out of the rising air');
  }
- const classNote=!silkHint&&!page&&!catchLine&&!rescue&&firstClassPrompt(trip.classRun);
+ const outreach=!silkHint&&!page&&!catchLine&&!rescue;
+ if(outreach&&flyleafTakeoff(trip.classRun)){
+    if(sayLast==='flying'){sayT=0;$('say').classList.remove('on');}
+    call=flyleafSteer();
+ }
+ const classNote=outreach&&firstClassPrompt(trip.classRun);
  if(classNote){
     if(sayLast==='flying'){sayT=0;$('say').classList.remove('on');}
     ({target,cap,obj,call,icon}=classNote);
