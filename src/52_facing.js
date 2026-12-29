@@ -103,7 +103,7 @@ function postInSky(yaw=IN.cam){
  onFacing('sky',home,far);return true;
 }
 function facingTransit(){
- return !caravan.call&&!caravan.rider&&(P.state==='ground'||P.state==='air'||P.state==='glide')&&!P.on&&!onSilkLine()&&
+ return !trip.star&&!caravan.call&&!caravan.rider&&(P.state==='ground'||P.state==='air'||P.state==='glide')&&!P.on&&!onSilkLine()&&
     !P.carry&&!P.fade&&P.stun<=0&&!skiff.catching;
 }
 function facingAisle(f,look){

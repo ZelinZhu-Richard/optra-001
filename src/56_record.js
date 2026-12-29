@@ -69,6 +69,7 @@ function snapshot(){
      vx:a.vx,vy:a.vy,vz:a.vz,dive:a.dive,free:!a.carry&&!a.burning&&!a.fade&&!a.on},
    currents:currents.map(v=>v.heat||0),thermal:trip.thermal,
    flight:{classRun:a===P&&isAdventure()?readFirstClass(trip.classRun,P,journal.firstClass):null,
+      ...(a===P&&trip.star?{star:starTicket(trip.star)}:{}),
       ...(a===P&&trip.road?solarLeaf():{}),
       ...(a===P&&trip.high?highLeaf():{}),
       ...(a===P&&trip.sun?sunLeaf():{}),fan:a===P?readFirefly(trip.firefly,journal.line):null,kitSpent:!!trip.kitSpent,vault:a===P&&!!trip.waxVault,swoop:a===P?readSwoop(trip.swoop,journal.swoops):null,chord:a===P?readChord(trip.chord):null,barrel:a===P?readBarrel(trip.barrel):null,silk:a===P?silkRecord(lineRide):null,beat:trip.beat,beaten:trip.beaten,rise:trip.reflection,mirrorWait:trip.mirrorWait,skimming:trip.skimming,spent:trip.spent,left:trip.tailwind,bank:P.bank,flare:P.flare,returnSail:!passage&&skiff.catching,airHull:!passage&&loftedSkiff(),surge:passage?0:skiff.surge,crest:!passage&&skiff.crestFlight},
@@ -267,6 +268,7 @@ function loadRecord(s){
    if(!canBarrel())trip.barrel.tick=Math.max(turnTicks,trip.barrel.tick);
  }
  restoreLine(s);restoreFirefly(s);restoreNoon(s);restoreSun(s);restoreSolar(s);restoreHigh(s);
+ if(s.flight?.star)starRestore(s);
  castLee(true);
  return true;
 }

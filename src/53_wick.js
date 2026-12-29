@@ -93,6 +93,11 @@ function wickRecord(raw,lit,kite){
  if(f&&[1,-1].includes(f.side)&&[-1,1,2].includes(f.save)&&n(f.caught,6)&&n(f.perfect,f.caught)){
     b.fall={side:f.side,save:f.save,caught:f.caught,perfect:f.perfect};
  }
+ const coast=raw.coast;
+ if(kite?.wins&&kite.best.some(t=>t>0&&t<86400)&&coast&&n(coast.flights,999999)&&coast.flights&&
+    n(coast.lit,15)&&n(coast.gold,15)&&!(coast.gold&~coast.lit)&&n(coast.best,starCount(coast.lit))){
+    b.coast={flights:coast.flights,lit:coast.lit,gold:coast.gold,best:coast.best};
+ }
  const w=raw.wake;
  if(kite?.wins&&kite.best.some(t=>t>0&&t<86400)&&w&&n(w.wins,999999)&&w.wins&&Array.isArray(w.best)){
     const best=[0,1,2].map(i=>n(w.best[i],10368000)&&w.best[i]>0?w.best[i]:null);
