@@ -51,7 +51,7 @@ onSling=(action,q)=>{
  slingVoice(action,q);
  if(action==='draw')slingWindup(q);
  if(action==='post'||action==='release'){
-    slingOff();
+    slingOff(action==='release');
     if(slingDressed)slingUndress();
     if(action!=='post'||journal.duels.kite||!canChallenge(0)||nearestGuardian()!==0)return;
     inviteGuardian(0,{grade:slingGrade(q)});

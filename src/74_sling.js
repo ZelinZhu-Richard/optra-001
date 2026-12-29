@@ -1,10 +1,11 @@
 /* From Tuck's palm to the knot Vesper is trying to shake loose.
    All the angles below are in the frame of her post. */
-let slingStage=null,slingView=null;
+let slingStage=null,slingView=null,slingReturn=null;
 function slingWindup(q){
+ slingReturn=null;
  slingView={q,pos:camera.position.clone(),rot:camera.quaternion.clone(),fov:camera.fov};
 }
-function slingOff(){
+function slingOff(release=false){
  if(slingCurtain)slingCurtain.root.visible=false;
  if(slingStage)slingStage.root.visible=false;
  const p=guardiansHome[0];
@@ -13,6 +14,23 @@ function slingOff(){
  CAM.pitch=P.state==='glide'?-.334:-.103;CAM.dist=CAM.want;
  CAM.bearing=null;CAM.flyleaf=CAM.castAim=CAM.silk=CAM.idle=0;
  slingView=null;
+ slingReturn=release&&!CALM?{
+    age:0,yaw:CAM.yaw,pitch:CAM.pitch,
+    offset:camera.position.clone().sub(P),rot:camera.quaternion.clone()
+ }:null;
+}
+/* Carry just the old camera's offset for the first fraction of a
+   second. Move with the courier and apply the player's look immediately. */
+function slingReturnLens(dt){
+ const a=slingReturn;
+ if(CALM||!a||(a.age+=dt)>=.418){slingReturn=null;return;}
+ const k=1-ss(0,.418,a.age);
+ const turn=new THREE.Quaternion().setFromEuler(new THREE.Euler(CAM.pitch-a.pitch,CAM.yaw,0,'YXZ'));
+ turn.multiply(new THREE.Quaternion().setFromAxisAngle(crewV(0,1,0),-a.yaw));
+ const p=camera.position;
+ p.lerp(a.offset.clone().applyQuaternion(turn).add(P),k);
+ p.y=Math.max(p.y,groundAt(p.x,p.z)+.28);
+ camera.quaternion.slerp(turn.multiply(a.rot),k);
 }
 function slingLens(q){
  const n=q.tick,p=guardiansHome[0],slim=ss(1.21,.39,camera.aspect);

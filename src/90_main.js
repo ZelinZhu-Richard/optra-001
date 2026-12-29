@@ -247,13 +247,16 @@ function moveCamera(dt) {
     camera.position.x-=side*2.74;
     camera.lookAt(CAM.tx-Math.sin(CAM.yaw)*.2-side*1.02,CAM.ty,CAM.tz-Math.cos(CAM.yaw)*.2);
   }
-  starReframe(dt);
   silkComposition();
+  // The kite has already raised the lens. Measure the room above
+  // Vesper from that bearing instead of overwriting her pitch.
+  starReframe(dt);
   frameThrow(dt,camera.position.x,y,z,CAM.tx-Math.sin(CAM.yaw)*.2,CAM.ty,CAM.tz-Math.cos(CAM.yaw)*.2);
   if(facingPass&&!thought.active)frameCrossing();
   wildFrame(dt);
   if(trip.high||CAM.postShot||CAM.orchard||CAM.tower)highFrame(dt);
   if(sink&&Math.abs(CAM.cant)>.0004)camera.rotateZ(CAM.cant);
+  if(slingReturn&&mode==='play')slingReturnLens(dt);
   TK.root.visible = TK.root.visible && CAM.dist > 1.1;
 }
 

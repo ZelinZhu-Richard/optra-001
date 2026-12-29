@@ -30,7 +30,7 @@ const lib=duelKit([
  function quiet(){return courtTest(true);}`,
  read('74_gifts').split('const featherGear=')[0]
 ].join('\n'),['P','trip','CAM','fit','coat','quiet','stage','shade','slingPlace','slingBody','slingSomersault','slingLens',
- 'slingOff','slingWindup','slingPose','slingDraw','duelPosts','drawGuardianPosts']);
+ 'slingOff','slingReturnLens','slingWindup','slingPose','slingDraw','duelPosts','drawGuardianPosts']);
 const start=k=>k.trip.sling={x:0,y:world.groundAt(0,187),z:187,tick:0,roll:0};
 function beach(k,ratio,classic){
  k.fit(world.groundAt,classic);
@@ -128,4 +128,36 @@ test('the two lenses see a continuous feather at the cut, even with court oversc
  }
  const calm=k.quiet();beach(calm,1,false);
  assert.equal(calm.shade(0),undefined);
+});
+
+test('letting go blends from the last frame, responds to look at once and leaves a normal island lens',()=>{
+ for(const ratio of [.41,1.68])for(const n of [1,26,58,147,225,249,287,324,373]){
+    const k=lib,q=beach(k,ratio,true),{THREE,camera:c,CAM,P}=k;
+    pose(k,q,n,222);
+    const pos=c.position.clone(),rot=c.quaternion.clone();
+    P.state='glide';k.slingOff(true);
+    const normal=()=>{
+       c.position.set(P.x-5.18,P.y+4.56,P.z+5.18);
+       c.lookAt(P.x,P.y+1.73,P.z);
+    };
+    normal();
+    k.slingReturnLens(0);
+    assert.ok(c.position.distanceTo(pos)<1e-5);
+    assert.ok(c.quaternion.angleTo(rot)<1e-6);
+    P.x+=.22;
+    CAM.yaw+=.129;
+    normal();k.slingReturnLens(0);
+    const turn=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),.129);
+    assert.ok(c.quaternion.angleTo(turn.multiply(rot))<1e-6);
+    for(let i=0;i<15;i++){
+       normal();
+       const end=c.position.clone(),goal=c.quaternion.clone();
+       k.slingReturnLens(1/30);
+       assert.ok(c.position.y>world.groundAt(c.position.x,c.position.z)+.25);
+       if(i>=12){
+          assert.ok(c.position.distanceTo(end)<1e-5);
+          assert.ok(c.quaternion.angleTo(goal)<1e-6);
+       }
+    }
+ }
 });
