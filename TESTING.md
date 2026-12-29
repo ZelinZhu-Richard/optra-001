@@ -84,6 +84,12 @@ The Node tests run the game’s fixed-step simulation. They supply steering and 
 4. Return one letter and check the postmark. Light the lamp. From **Home flight** select three memories, take off, pause and leave before giving the lantern. Check the record again. Deliver it, read the reply, reload, and check the stamp order on the bag. Repeat with another order, then put the lantern away.
 5. Repeat on a narrow phone viewport and with a controller. Check focus after leaving a sheet, turning sound back on, changing motion preferences and disconnecting the controller.
 
+### Follow the swallows
+
+Run `node --test test/first-guide.mjs test/first-guide-rig.mjs`. The [release tests](test/first-guide.mjs) fly copies to the next star, then follow the visible cue with delayed keyboard, stick or touch input at four update rates. The [rig tests](test/first-guide-rig.mjs) rewind both flocks, look for discontinuities as the route locks, compare a perfect turn with a normal hit and measure clearance from the lens and pilot in a late reversal.
+
+In the game, switch from A and D to the arrows midway through a bank. Check the key on the release cue. Fly both ways, then let the wing open by itself. With reduced motion, open the flight from the title and check that the choice still names a path.
+
 ### Wings in time
 
 Run `npm run test:light`. [Unfolding](test/first-lace.mjs) covers crease and bridle clearance, the two gloves and all 117 attachment points. [Replay](test/first-reply.mjs) reads both sides in reverse and checks the old tape bytes. [Rig tests](test/first-reply-rig.mjs) check 39 ribs, the pivot and 60 combinations of steering, timing and aspect ratio.

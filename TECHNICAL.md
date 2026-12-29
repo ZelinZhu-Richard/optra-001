@@ -8,6 +8,12 @@ The opening hands the adventure a route, a catch result and two star counts. [Qu
 
 [The beach handoff](src/65_first_handoff.js) turns a world-space launch direction into an eight-way hint using the current camera bearing. It can show a two-tap retry after an early landing. The [high drop cue](src/74_open_sky.js) measures clearance over terrain and water before offering to open the letter.
 
+### Follow the swallows
+
+The [steering hint](src/81_first_steer.js) predicts where the letter will coast after the player lets go. It integrates the pitch ramp, spends the current boost and sums the decaying lateral velocity under the original 120 Hz drift. A short allowance for reaction time brings the release cue forward. No hint writes to the flight or steers for the player.
+
+The [two flocks](src/74_first_kindred.js) share the flight spline. Each bird samples its own lead and bank at the current instant. A second sample gives its heading. Neither side reads the choice until both samples are past the split. Two instanced meshes flex 48 pairs of wings. A perfect turn propagates a roll down one column. [Paper rustles](src/71_first_kindred.js) pan in on the approach and out on the split. Reduced motion leaves the sky clear.
+
 ### Wings in time
 
 The [moving throw](src/74_first_lace.js) takes its first point from Tuck’s index finger and its second from the end of his original sleeve. Every stitch can find the same point in the moving sheet via the 117 material coordinates, including when a seam has duplicate vertices. The two cords on the far hand pay out after the last fold clears the hat.

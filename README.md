@@ -57,6 +57,14 @@ Start a new adventure. As the letters slip between Tuck’s fingers, press **Spa
 
 On a controller, use **A** to unfold, the left stick to turn and **Y** to beat. On a phone, drag on the left and tap the wing on the right. **P** pauses the flight. **Esc** lands immediately. With reduced motion on, the adventure starts on the island. For a practice run, choose **More → Film studio → Catch the Light** or open `#firstlight`. The studio also has the original prologue, **The Dispatch**. Both studio flights leave your adventure alone.
 
+### Follow the swallows
+
+![Two flocks part above Mount Quire as the courier banks for the red sails](follow-the-swallows.jpg)
+
+Fly straight through the first star. As the swallows part, follow blue to the left or gold to the right. Let go when the key turns white. The letter will coast the last few metres. Catch the very centre of the next star and watch your flock turn a barrel roll, from the leader all the way to the last swallow.
+
+On a phone, lift your thumb when the hint appears. Let the wing settle, then line up for the third star.
+
 ### Wings in time
 
 ![Tuck rolls beside Lune over a school of giant letter rays](wings-in-time.jpg)
