@@ -20,7 +20,7 @@ function sparkStart(rehearsal=false,link=false,options=null){
  show('sparkBreak',false);show('sparkStick',false);
  $('sparkTools').inert=$('sparkControl').inert=false;
  if(sparkStage)for(const w of sparkStage.ribbons)w.history=null;
- morrowClothes(sparkFlight);
+ packetStow();morrowClothes(sparkFlight);
  if(sparkFlight.board){morrowBill(sparkFlight.board);return;}
  sparkFrame(0);sparkSoundIcon();
  if(link||CALM)sparkPause(true,true);
@@ -36,7 +36,7 @@ function sparkEnd(skip=false){
  const {rehearsal,q,race,board}=sparkFlight;
  if(race?.meet&&!board){morrowFinish(sparkFlight,skip);return;}
  if(board)morrowLeave(board);
- sparkRelease();sparkFlight=null;finShut();
+ sparkRelease();sparkFlight=null;finShut();packetStow();
  if(sparkStage)sparkStage.root.visible=false;
  for(const m of roundFilm.letters)m.visible=false;
  roundFilm.slips.visible=roundFilm.bird.visible=false;

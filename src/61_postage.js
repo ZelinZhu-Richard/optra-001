@@ -169,7 +169,8 @@ function pressEnvelope(mail,index){
 
 function envelopeArt(mail,i){
  const mat=LAMB({side:THREE.DoubleSide}),clock={value:0},fire={value:0};
- mat.userData.u={uDraft:clock,uSeal:fire};
+ const grip=new THREE.Vector2();
+ mat.userData.u={uDraft:clock,uSeal:fire,uThumb:{value:grip}};
  inject(mat,
     'attribute float foil; varying float flash; varying vec3 pulp; uniform float uDraft;',
     `pulp=position;flash=foil;
@@ -180,10 +181,17 @@ function envelopeArt(mail,i){
     float r=clamp(u-.152,0.,.144),s=max(u-.296,0.);
     transformed.x=hand*(min(u,.152)+r*cos(a)+s*cos(b));
     transformed.z+=r*sin(a)+s*sin(b);`,
-    'varying float flash; varying vec3 pulp; uniform float uSeal;vec3 sheen=vec3(0.);',
+    'varying float flash; varying vec3 pulp; uniform float uSeal;uniform vec2 uThumb;vec3 sheen=vec3(0.);',
     `float rough=(texture2D(uNoise,pulp.xy*1.711).r-.5)*.088;
     rough+=(texture2D(uNoise,pulp.xy*vec2(.944,2.314)).g-.5)*.11;
     diffuseColor.rgb*=1.+rough;
+    float hold=pulp.x<0.?uThumb.x:uThumb.y;
+    if(hold>0.&&pulp.z>0.){
+       vec2 pad=vec2(abs(pulp.x)-.267-.198*(1.-hold),pulp.y+.085+.009*(1.-hold));
+       vec2 axis=vec2(.148,-.086);
+       float dist=length(pad-axis*clamp(dot(pad,axis)/dot(axis,axis),0.,1.));
+       diffuseColor.rgb*=1.-vec3(.53,.61,.66)*(1.-smoothstep(.019,.076,dist))*smoothstep(0.,.34,hold);
+    }
     vec3 N=normalize(vNormal);
     vec3 eyeDir=normalize(vViewPosition);
     float gilt=abs(dot(N,normalize(eyeDir+vec3(-.681,.547,.58))));
@@ -192,7 +200,7 @@ function envelopeArt(mail,i){
     sheen=vec3(1.,.594,.161)*flash*(pow(gilt,36.)*.87+pow(wax,74.)*.53+.068)+
        wick*vec3(1.,.373,.057)*(.534+flash*1.341);`,
     'totalEmissiveRadiance+=sheen+diffuseColor.rgb*.229;');
- return {geometry:pressEnvelope(mail,i),mat,clock,fire};
+ return {geometry:pressEnvelope(mail,i),mat,clock,fire,grip};
 }
 const smallPost=[];
 function closeEnvelope(i){
@@ -203,7 +211,7 @@ function showEnvelope(m,i,t,near){
     const art=closeEnvelope(i);
     if(!m.simple)m.simple={g:m.geometry,material:m.material};
     m.geometry=art.geometry;m.material=art.mat;
-    art.clock.value=t*4.185+i*2.417;
+    art.clock.value=t*4.185+i*2.417;art.grip.set(0,0);
     art.fire.value=mode==='dispatch'?(i===5?ss(.56,1.11,t)*ss(3.27,1.14,t)*.69+ss(2.24,2.98,t)*.85:.14):0;
  }else if(m.simple){
     m.geometry=m.simple.g;m.material=m.simple.material;

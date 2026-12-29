@@ -516,7 +516,7 @@ function sparkStreams(q,a,p){
  }
 }
 function sparkPaint(q,dt){
- finShut();
+ finShut();packetStow();
  const a=sparkStage||(sparkStage=sparkBuild());
  a.root.visible=true;
  for(const m of roundFilm.letters)m.visible=false;

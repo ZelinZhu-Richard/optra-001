@@ -136,7 +136,7 @@ function dispatchFrame(dt,bookend=false,poseDt=dt){
      fleck((x-a*c*.45+dx)*z*w,(y-b*c*.43+dy)*z*h,-z,z*.0136*Math.sin(c*Math.PI),i*14+j);
    }
  }
- if(bookend&&!cut)finShore(t/dispatchCut);
+ if(bookend&&!cut){finShore(t/dispatchCut);packetShow(r.letters[5],t,slim);}
  dispatchBirth(t,cut,r,h,w,slim,fleck);
  r.slips.visible=!!n;r.slips.count=n;r.slips.instanceMatrix.needsUpdate=true;
  draw(poseDt);
