@@ -1,0 +1,264 @@
+Appendix to REPORT.md. Milliseconds unless noted. Every valid run is listed, outliers included.
+
+==== direct-old2: A = 43a771b, B = 8c0372c (branch tip before the direct-frame fix)
+Valid pairs 12 discarded for load 7 restarted after an interruption 0 worst background in a valid pair 1.27 cores
+  discarded direct 2 load node 0.68 cores
+  discarded direct 5 load node 0.58 cores
+  discarded direct 6 load airportd 0.81 cores
+  discarded direct 6 load Codex (Aperitif Renderer) 0.58 cores
+  discarded direct 7 load node 1.25 cores
+  discarded direct 10 load node 1.24 cores
+  discarded direct 10 load Google Chrome Helper (Aperitif Renderer) 0.68 cores
+
+direct A × 12 B × 12   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  95% CI  verdict  wins
+cover           74.9 [71.3–81.9]           77.4 [72.8–82.5]             -3.5% -1.61 [-6.194–5.071]  95% CI -6.673 to 6.948  within noise  4/12
+                range 69.4–87.6            range 46.8–84.3
+ready           908.3 [811.3–916.4]        575.4 [482.1–584.3]          36.7% 340.4 [327–356.3]  95% CI 322.8 to 357.5  lower  12/12
+                range 774.7–947.1          range 450–611.1
+init            507.6 [485.1–517.4]        279.7 [263.2–281.2]          44.9% 232.1 [223.8–249.9]  95% CI 223.6 to 249.9  lower  12/12
+                range 457.4–554.8          range 231.9–300.7
+startupTask     507.5 [484.5–517.3]        279 [262.5–281.3]            45.0% 232.5 [223.8–250]  95% CI 223.5 to 250  lower  12/12
+                range 457–554              range 231–300
+longest         507.5 [484.5–517.3]        279 [262.5–281.3]            45.0% 232.5 [223.8–250]  95% CI 223.5 to 250  lower  12/12
+                range 457–554              range 231–300
+play            221.1 [218.4–222.6]        208.5 [199.5–213.7]           5.7% 13.8 [5.074–20.7]  95% CI 4.397 to 20.9  lower  11/12
+                range 206.9–231.8          range 188.5–223.8
+clickSync       93.1 [91.9–94.3]           91.3 [86.8–91.8]              1.9% 1.975 [1.251–3.76]  95% CI 1.147 to 3.895  lower  12/12
+                range 86.7–106.6           range 84.3–93.8
+directCPU       77 [76.2–79.9]             166.6 [165.8–168.3]        -116.4% -89.57 [-90.439–-87.06]  95% CI -90.672 to -86.47  HIGHER  1/12
+                range 73.3–181.8           range 163.7–171.4
+directGap       74.4 [73.3–75]             165 [158.2–165.7]          -121.7% -89.893 [-91.363–-83.178]  95% CI -91.465 to -83.165  HIGHER  1/12
+                range 66.5–175             range 157–167
+nav.received    62.3 [59.9–73.8]           66.9 [63.3–72.6]             -7.3% -4.367 [-7.481–6.441]  95% CI -8.003 to 8.438  within noise  5/12
+                range 55.5–75.4            range 48.4–74.3
+start           130.6 [87.8–147.4]         137.8 [90.1–144.9]           -5.5% -4.128 [-7.332–9.036]  95% CI -8.1 to 11.2  within noise  5/12
+                range 84.9–149             range 72.6–150.5
+graphics        37 [35–40.8]               37.2 [34.2–39.1]             -0.6% 2.67 [-2.098–4.674]  95% CI -2.28 to 4.697  within noise  7/12
+                range 32.7–41.8            range 28.7–43.1
+ink             78.3 [71.4–81.8]           85.1 [77–85.8]               -8.7% -4.27 [-7.875–-3.299]  95% CI -8.295 to -3.282  HIGHER  1/12
+                range 57–83                range 75.1–86.4
+firstDraw       135.3 [133.2–135.9]        31.4 [29.7–32.5]             76.8% 103.8 [101.4–104.6]  95% CI 101.4 to 104.6  lower  12/12
+                range 128.9–146.7          range 28.3–34.4
+programs before and after the first direct frame A 92,107 B 60,105
+tasks >50 ms in parse        A 8/12 runs, 8 tasks, median longest 61 max 63   B 8/12 runs, 8 tasks, median longest 61 max 64
+tasks >50 ms in startIsland  A 12/12 runs, 12 tasks, median longest 507.5 max 554   B 12/12 runs, 12 tasks, median longest 279 max 300
+tasks >50 ms in graphics     A 12/12 runs, 12 tasks, median longest 109.5 max 118   B 12/12 runs, 12 tasks, median longest 116 max 121
+valid runs direct A cover: 81.8 82.3 69.4 77.5 71.5 75 74.7 87.6 70.9 70.8 74.6 83.9
+valid runs direct A ready: 914.6 919.6 811.7 911 947.1 810.2 799.3 905.6 919.9 903.1 774.7 915.4
+valid runs direct A init: 532.1 510.1 486.7 510 554.8 480.1 472.5 501.7 530.7 512.9 457.4 505.1
+valid runs direct A startupTask: 532 510 486 510 554 480 472 501 530 513 457 505
+valid runs direct A longest: 532 510 486 510 554 480 472 501 530 513 457 505
+valid runs direct A play: 217.2 222.5 222.6 219.6 228.9 206.9 220.3 222.6 231.8 218.8 211.3 221.9
+valid runs direct A directCPU: 181.8 81.5 76.4 79.3 79.2 76.4 75.7 75.3 76.9 73.3 81.6 77.1
+valid runs direct A directGap: 175 75 68.2 75 74 73.8 75 74.9 73.2 66.5 75 73.4
+valid runs direct B cover: 83.9 79.1 75.1 83.2 82.1 46.8 82.3 64.3 84.3 71.6 75.8 73.2
+valid runs direct B ready: 583.3 580.6 456.7 611.1 587 450 600.7 489.4 578.1 571.1 460.3 572.7
+valid runs direct B init: 282.1 279.7 231.9 300.7 279.7 234.7 291.6 272.7 280.8 279.1 234.5 281
+valid runs direct B startupTask: 282 279 231 300 279 234 291 272 280 279 234 281
+valid runs direct B longest: 282 279 231 300 279 234 291 272 280 279 234 281
+valid runs direct B play: 214.1 209.3 188.5 216.9 213.5 201.1 223.8 194.6 211.3 207.8 190 207.5
+valid runs direct B directCPU: 165.6 171.4 166.2 163.7 166.9 168.4 165.9 164.4 166.3 169.7 166.9 168.2
+valid runs direct B directGap: 167 165.4 157.7 158.1 164.9 165.1 158.2 157 166.6 165.1 166.7 160.1
+
+==== direct-fix2: A = 8c0372c, B = 896cd0d (with the direct-frame fix)
+Valid pairs 24 discarded for load 2 restarted after an interruption 0 worst background in a valid pair 1.46 cores
+  discarded direct 5 load airportd 0.88 cores
+  discarded direct 7 load PerfPowerServices 1.31 cores
+
+direct A × 12 B × 12   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  95% CI  verdict  wins
+cover           82.8 [77.7–83.7]           83.1 [80.5–83.9]             -0.3% 0.04 [-1.858–3.35]  95% CI -2.865 to 4.79  within noise  6/12
+                range 70–85.1              range 48.3–89.4
+ready           585.4 [577.9–597.1]        577.6 [565.3–580.5]           1.3% 15 [6.946–29.8]  95% CI 6.483 to 31.1  lower  10/12
+                range 470.3–614.8          range 444.8–589.9
+init            285.6 [280.9–296.2]        277.6 [275.2–280.9]           2.8% 10.2 [2.754–26.9]  95% CI 1.588 to 29.1  lower  9/12
+                range 243.6–317.2          range 232.3–287.1
+startupTask     285 [280.5–295.8]          277 [275–280.5]               2.8% 9.5 [2.75–27]  95% CI 1.5 to 29  lower  9/12
+                range 243–317              range 232–287
+longest         285 [280.5–295.8]          277 [275–280.5]               2.8% 9.5 [2.75–27]  95% CI 1.5 to 29  lower  9/12
+                range 243–317              range 232–287
+play            221.8 [211.6–222.9]        212.2 [207.4–224]             4.3% 5.997 [-13.464–16]  95% CI -14.638 to 18.2  within noise  7/12
+                range 191.6–231.5          range 191–230.5
+clickSync       90 [89.4–92]               91.9 [90.9–92.3]             -2.1% -1.75 [-2.442–0.456]  95% CI -2.445 to 0.872  within noise  4/12
+                range 86.2–94.5            range 86–93
+directCPU       168.3 [166.7–169.3]        79 [78.2–79.9]               53.0% 89.4 [87.3–91]  95% CI 87.1 to 91.1  lower  12/12
+                range 164–175.7            range 76–81.3
+directGap       165.2 [158.9–166.9]        74.8 [74.1–75.4]             54.7% 90.9 [83.7–91.9]  95% CI 83.6 to 92  lower  12/12
+                range 156.7–175.7          range 73.4–76
+nav.received    70.3 [67.1–73.7]           73.3 [68.7–74.4]             -4.3% -0.867 [-2.801–4.944]  95% CI -3.328 to 6.273  within noise  5/12
+                range 60.2–76.5            range 44.1–77.1
+start           144.4 [139–146.3]          144.5 [138.8–147.4]          -0.1% 1.475 [-3.674–8.027]  95% CI -4.458 to 8.975  within noise  8/12
+                range 85.4–151.8           range 66.8–150
+graphics        36.1 [35.4–38.6]           35.3 [34.6–38]                2.0% -0.322 [-1.459–1.789]  95% CI -1.597 to 2.188  within noise  5/12
+                range 30.1–39.6            range 33.9–39.5
+ink             84.8 [84–85.6]             84.5 [79.4–84.7]              0.4% 1.37 [0.779–4.259]  95% CI 0.677 to 4.823  lower  11/12
+                range 79.5–86.2            range 73.5–85.9
+firstDraw       31.4 [31–31.7]             31.7 [31.1–32.2]             -1.1% -0.223 [-0.886–0.528]  95% CI -0.953 to 0.66  within noise  5/12
+                range 29.9–32.6            range 29.8–32.8
+programs before and after the first direct frame A 60,105 B 92,107
+tasks >50 ms in parse        A 11/12 runs, 11 tasks, median longest 60 max 63   B 10/12 runs, 10 tasks, median longest 60.5 max 61
+tasks >50 ms in startIsland  A 12/12 runs, 12 tasks, median longest 285 max 317   B 12/12 runs, 12 tasks, median longest 277 max 287
+tasks >50 ms in graphics     A 12/12 runs, 12 tasks, median longest 114 max 118   B 12/12 runs, 12 tasks, median longest 112 max 117
+
+load A × 12 B × 12   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  95% CI  verdict  wins
+cover           81.9 [73.8–83.1]           72.8 [71.5–79.8]             11.1% 9.313 [0.43–11.7]  95% CI -0.815 to 12.5  within noise  9/12
+                range 64.7–84.2            range 46.9–81.7
+ready           582.4 [577.2–590.6]        588.5 [582.6–596.4]          -1.0% -9.665 [-19.013–6.383]  95% CI -19.615 to 6.46  within noise  5/12
+                range 574.2–604.7          range 559.9–614.5
+init            285.6 [281.6–289.1]        290.1 [283.5–295.6]          -1.6% -2.295 [-20.711–1.441]  95% CI -21.343 to 2.747  within noise  4/12
+                range 274.7–300.5          range 272.9–310.6
+startupTask     285 [280.8–288.3]          289.5 [283–294.8]            -1.6% -2 [-20.5–1.25]  95% CI -21 to 2.5  within noise  3/12
+                range 274–300              range 272–310
+longest         285 [280.8–288.3]          289.5 [283–294.8]            -1.6% -2 [-20.5–1.25]  95% CI -21 to 2.5  within noise  3/12
+                range 274–300              range 272–310
+nav.received    72.3 [64.3–74]             63.8 [61.8–72.2]             11.7% 3.64 [-2.42–9.814]  95% CI -3.84 to 10  within noise  8/12
+                range 59.1–76              range 59.9–73.8
+start           143.5 [133.9–146.7]        135 [131.5–145.3]             5.9% 2.888 [-3.54–11.4]  95% CI -4.935 to 11.6  within noise  8/12
+                range 129.7–147.9          range 130.5–146.3
+graphics        37.3 [34.8–40.5]           38.7 [36.1–39.5]             -3.8% -0.975 [-5.207–3.206]  95% CI -5.42 to 4.153  within noise  6/12
+                range 34.3–55.7            range 34.1–56.3
+ink             85.1 [84.4–86]             84.8 [84.3–85.4]              0.3% 0.267 [-0.534–1.189]  95% CI -0.717 to 1.373  within noise  6/12
+                range 83.5–87.5            range 83.5–99.9
+firstDraw       32.2 [32–32.3]             32.5 [32.1–33.4]             -0.8% -0.29 [-1.214–0.134]  95% CI -1.242 to 0.187  within noise  4/12
+                range 31.2–34              range 30.9–33.6
+tasks >50 ms in parse        A 12/12 runs, 12 tasks, median longest 60 max 61   B 12/12 runs, 12 tasks, median longest 60 max 61
+tasks >50 ms in startIsland  A 12/12 runs, 12 tasks, median longest 285 max 300   B 12/12 runs, 12 tasks, median longest 289.5 max 310
+tasks >50 ms in graphics     A 12/12 runs, 12 tasks, median longest 115.5 max 136   B 12/12 runs, 12 tasks, median longest 115.5 max 137
+valid runs direct A cover: 82.5 83.1 82.8 83.5 74.3 70 85.1 82.9 72.9 78.9 84.2 85
+valid runs direct A ready: 614.8 571.9 590.8 597.8 571.2 470.3 582.8 579.9 596.9 584.3 611.9 586.5
+valid runs direct A init: 317.2 276.1 294.6 291.9 281.6 243.6 285.3 279 301 285.9 310.8 281.8
+valid runs direct A startupTask: 317 276 294 291 281 243 285 279 301 285 310 281
+valid runs direct A longest: 317 276 294 291 281 243 285 279 301 285 310 281
+valid runs direct A play: 212.7 221.7 223.6 221.9 208.3 191.6 207.9 222.4 222.7 231.5 215.5 230.1
+valid runs direct A directCPU: 175.7 164 170.3 168.2 169.3 168.5 166.9 165.2 166.4 168.7 169.3 166.8
+valid runs direct A directGap: 175.7 156.7 165.1 159.9 166.7 167.4 165.3 159.1 158.2 167.7 166.6 158.3
+valid runs direct B cover: 82.3 48.3 83.7 84.3 89.4 48.7 85.2 75.2 83.2 83.8 82.6 83.1
+valid runs direct B ready: 576.9 566.4 562.2 579.6 589.9 444.8 583.2 457.2 585.2 572.6 578.3 579.1
+valid runs direct B init: 277 279.9 269.9 277.1 282.3 238 287.1 232.3 283.8 280.4 277.3 277.9
+valid runs direct B startupTask: 277 280 269 277 282 238 287 232 283 280 277 277
+valid runs direct B longest: 277 280 269 277 282 238 287 232 283 280 277 277
+valid runs direct B play: 229.7 208 216.3 208.1 230.5 203.9 229.7 191 218 207.2 222.2 207.5
+valid runs direct B directCPU: 79.1 81.3 77.7 79.6 78.3 78.2 76 79.8 78.9 80.6 78 80
+valid runs direct B directGap: 75.3 75 73.4 74.3 76 73.4 73.7 75.6 74.5 75.4 75.5 74.6
+valid runs load A cover: 74.2 84.2 72.7 83.3 83.4 82.2 77.5 83.1 72.3 82.3 64.7 81.6
+valid runs load A ready: 574.2 582.8 578 581.9 590.2 591.9 586.1 574.3 592.3 581.7 604.7 574.8
+valid runs load A init: 282.9 285.8 288.9 285.5 284.2 289.4 288 274.8 300.5 277.9 297.3 274.7
+valid runs load A startupTask: 282 285 288 285 284 289 288 274 300 277 297 274
+valid runs load A longest: 282 285 288 285 284 289 288 274 300 277 297 274
+valid runs load B cover: 46.9 70 81.5 72.4 81.7 72.3 80.8 79.5 48 73.2 76.8 72
+valid runs load B ready: 567.6 587.6 592.6 604.1 584.6 585.6 614.5 595.1 559.9 600.2 576.5 589.3
+valid runs load B init: 284.4 280.5 290.9 308.2 286.9 289.3 310.6 294.9 272.9 291.8 273.3 297.8
+valid runs load B startupTask: 284 280 290 308 286 289 310 294 272 291 273 297
+valid runs load B longest: 284 280 290 308 286 289 310 294 272 291 273 297
+
+==== prof-title: B = 8c0372c, startup profile
+Valid pairs 5 discarded for load 1 restarted after an interruption 0 worst background in a valid pair 1.42 cores
+  discarded profile 4 load tsc 2.06 cores
+
+profile A × 0 B × 5   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  95% CI  verdict  wins
+B 60/grass 44.3 [44.2–44.6]
+10_terrain.js 38 [34.9–38.2]
+30_sim.js 20.6 [20.5–20.9]
+60/islet blades 18.5 [18.4–19]
+62_hamlets.js 13.5 [13.3–13.5]
+13_isles.js 13.2 [13.1–13.3]
+16_villages.js 12.6 [12.6–12.7]
+14_island.js 12.4 [12.1–12.6]
+60/facets 10.7 [10.5–10.9]
+60/reef 10.4 [9.77–10.9]
+63_valley.js 9.725 [9.54–10.1]
+62_props.js 6.82 [6.71–6.96]
+60/ground mesh 6.135 [6.13–6.18]
+15_stations.js 5.945 [5.9–6.155]
+20_weather.js 5.39 [5.275–5.555]
+65_routes.js 5.09 [4.705–5.15]
+62_maritime.js 4.895 [4.835–5.03]
+60/ground tint 3.73 [3.64–3.915]
+60/water 3.265 [3.055–3.28]
+60/noise 3.19 [3.16–3.355]
+73_guardians.js 2.915 [2.725–2.94]
+55_step.js 2.84 [2.59–2.97]
+60/occlusion 2.615 [2.52–2.76]
+62_woods.js 2.605 [2.595–2.92]
+Program count 32 [32–32] compile 10.8 [9.955–10.8]
+getUniformLocation calls 841 [841–841] ms 0.335 [0.335–0.4]
+getActiveUniform calls 841 [841–841] ms 0.26 [0.25–0.29]
+getActiveAttrib calls 117 [117–117] ms 0.04 [0.04–0.04]
+getAttribLocation calls 117 [117–117] ms 0.045 [0.035–0.05]
+getProgramParameter calls 80 [80–80] ms 59 [56–59.5]
+linkProgram calls 40 [40–40] ms 0.1 [0.09–0.105]
+compileShader calls 80 [80–80] ms 0.02 [0.015–0.025]
+bufferData calls 645 [645–645] ms 3.21 [3.085–3.32]
+texImage2D calls 5 [5–5] ms 0.015 [0.015–0.025]
+texSubImage2D calls 9 [9–9] ms 0.105 [0.09–0.13]
+texStorage2D calls 10 [10–10] ms 0 [0–0.005]
+drawElements calls 45 [45–45] ms 0.03 [0.025–0.035]
+drawArrays calls 95 [95–95] ms 0.01 [0.01–0.01]
+valid runs profile B cover: 86.7 48 48.1 47.9 47.8
+valid runs profile B ready: 692.8 619.3 613.2 623.3 585.6
+valid runs profile B init: 325.2 313.3 308.2 314.3 297.8
+valid runs profile B startupTask: 325 313 308 314 297
+valid runs profile B longest: 325 313 308 314 297
+
+==== prof-shore: B = 8c0372c, Flyleaf Beach profile
+Valid pairs 5 discarded for load 7 restarted after an interruption 0 worst background in a valid pair 1.45 cores
+  discarded beach-profile 2 load node 0.66 cores
+  discarded beach-profile 3 load node 1.30 cores
+  discarded beach-profile 4 load combined background 2.23 cores
+  discarded beach-profile 4 load tsc 1.39 cores
+  discarded beach-profile 4 load combined background 1.50 cores
+  discarded beach-profile 4 load combined background 1.61 cores
+  discarded beach-profile 4 load airportd 0.82 cores
+
+beach-profile A × 0 B × 5   median [Q1–Q3]  decrease  paired savings [Q1–Q3]  95% CI  verdict  wins
+B tickFrame 2.365 [2.337–2.399]
+draw 2.055 [2.014–2.088]
+renderWorld 1.371 [1.352–1.402]
+throughDaybreak 1.297 [1.276–1.319]
+world with shadows 1.242 [1.22–1.265]
+shadow pass 0.266 [0.262–0.268]
+world matrices 0.193 [0.186–0.222]
+drawLantern 0.171 [0.17–0.182]
+advance 0.142 [0.139–0.144]
+guidance 0.091 [0.089–0.093]
+placeTrees 0.064 [0.063–0.068]
+stepThings 0.052 [0.051–0.052]
+drawVillages 0.049 [0.046–0.049]
+drawRibbons 0.04 [0.038–0.041]
+moveCamera 0.026 [0.025–0.027]
+drawMail 0.024 [0.023–0.025]
+drawWild 0.023 [0.023–0.023]
+drawThings 0.021 [0.021–0.022]
+sightSelect 0.017 [0.016–0.017]
+poseTuck 0.016 [0.016–0.016]
+lineDeck 0.015 [0.015–0.015]
+paintState 0.013 [0.013–0.013]
+drawMeadow 0.01 [0.01–0.01]
+lightIsland 0.01 [0.01–0.01]
+GPU world 4.349 [4.319–4.363]
+GPU air 1.806 [1.78–1.809]
+GPU filter 1.091 [1.075–1.133]
+GPU print 0.961 [0.951–0.966]
+Scene nodes and zero-opacity calls { total: 1484, visible: 620, zeroOpacity: 0 }
+Example frame, including shadow draws {
+  'other passes': { calls: 78, tris: 152436 },
+  terrain: { calls: 2, tris: 47246 },
+  sea: { calls: 1, tris: 24648 },
+  other: { calls: 132, tris: 158649 },
+  grass: { calls: 9, tris: 62932 },
+  'side leaves': { calls: 2, tris: 16449 },
+  paper: { calls: 1, tris: 30322 },
+  trees: { calls: 10, tris: 133237 },
+  courier: { calls: 1, tris: 10318 },
+  lantern: { calls: 22, tris: 59992 },
+  'contact shadows': { calls: 11, tris: 31552 }
+}
+valid runs beach-profile B cover: 82.8 47 64.5 68.2 75.2
+valid runs beach-profile B ready: 593.4 579.5 450.3 484 477.3
+valid runs beach-profile B init: 294.2 282.9 236.7 254.5 249.5
+valid runs beach-profile B startupTask: 294 282 236 254 249
+valid runs beach-profile B longest: 294 282 236 254 249
+valid runs beach-profile B play: 232 219.9 201.4 212 198.9
+valid runs beach-profile B frame median/p95: 8.32/9.86 8.32/9.99 8.32/10.12 8.32/10 8.32/9.96
+valid runs beach-profile B cpu median/p95: 2.36/2.64 2.5/2.83 2.38/2.71 2.3/2.59 2.41/2.75
+valid runs beach-profile B calls median/p95: 199/199 199/199 199/199 199/199 199/199
+valid runs beach-profile B tris median/p95: 576551/577178 576553/577178 576557/577178.05 576551/577178 576558/577178
