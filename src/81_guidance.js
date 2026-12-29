@@ -391,7 +391,7 @@ function guidance(dt){
      sayKey('F','Match','Burn through the string above the parcel');
   }else if(readyGrate()?.site===LOFT_HEAT)call=P.matches?sayKey('F','Match','Light the chimney'):'Find a red matchbook or climb the chimney';
   else if(P.state==='glide'&&trip.thermal>0&&!said.flying)call=sayKey('W A S D','Move','Steer your letter');
-  else if(P.state==='glide'&&STAT.glide>28&&!said.flying&&!trip.classRun?.gates&&!flyleafTakeoff(trip.classRun)){said.flying=1;say(canUseGifts()?key('Shift dives. Release over land on green to swoop.','Tap Dive while moving, then Lift on green to swoop.'):key('Shift to dive. Space folds the letter.','Tap Dive to descend. Shut folds the letter.'),4.6);}
+  else if(P.state==='glide'&&STAT.glide>28&&ledge.open===null&&!said.flying&&!trip.classRun?.gates&&!flyleafTakeoff(trip.classRun)){said.flying=1;say(canUseGifts()?key('Shift dives. Release over land on green to swoop.','Tap Dive while moving, then Lift on green to swoop.'):key('Shift to dive. Space folds the letter.','Tap Dive to descend. Shut folds the letter.'),4.6);}
   else if(canBarrel()&&rollReady()&&!said.airRoll&&!trip.classRun?.gates){said.airRoll=1;say(key('Steer and press Z for a burst of speed.','Steer and tap Roll for a burst of speed.'),4);}
   else if(feathersLeft()&&P.state==='glide'&&!said.feather&&trip.tailwind<=0&&!trip.classRun?.gates){said.feather=1;tailwindHint=key('R calls a Tailwind.','Tap Gust to call a Tailwind.');sayLast='tailwind';say(tailwindHint,4);}
   else if(tideOpen()&&!said.skiff&&!journal.sea.launches&&P.state==='ground'&&!P.carry&&sayT<=0&&noteT<=0&&pendingFestival<=0){
@@ -483,11 +483,14 @@ function guidance(dt){
     if(sayT>0){$('say').classList.remove('on');sayT=0;sayLast='';}
     ({target,cap,obj,call,icon}=rail);
  }
+ if(ledge.start!==null&&ledge.open===null&&!call&&outreach&&P.state==='air'&&sayT<=0){
+    call='<span class="firstHelm skyOpen">'+sayKey('Space','Open',touchHints()?'Glide':'Open your letter')+'</span>';
+ }
  if(sunRush()&&knowsSun()&&!bellInTune(bellPhase()))call=sayKey('Space','Jump',sunWhite(trip.sun.tick)?'Vault now':'Jump on white');
  else if(trip.sun?.vault&&trip.sun.tick-trip.sun.vault<82&&P.state==='air'&&knowsSun())call=sayKey('Space','Open','Glide from the vault');
  if(callKey!==call){callKey=call;$('taskHint').innerHTML=call;}
  if(objectiveKey!==cap+obj){objectiveKey=cap+obj;$('objective').innerHTML=obj?`<small>${cap}</small><strong>${obj}</strong>`:'';}
- wickReceipt(dt,trial||page||silkHint||catchLine||rescue||classNote||rail);
+ wickReceipt(dt,trial||page||silkHint||catchLine||rescue||classNote||rail||ledge.start!==null);
  if(target===LAMP&&STAT.done&&adv)target=null;
  if(!silkHint&&!page&&trip.focus==='mark')icon='×';else if(target?.icon)icon=target.icon;
  if(!silkHint&&!page&&trip.focus==='road'&&target){icon='✦';if(target.behind<11&&target.total-target.at<10)target=LAMP;}

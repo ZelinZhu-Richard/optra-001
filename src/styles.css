@@ -7772,6 +7772,8 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 }
 
 #taskHint:has(.firstHelm,.liftReprise){padding:7px 12px;background:#102945f2}
+#taskHint:has(.skyOpen){background:#e4fcff;color:#122840;text-shadow:none;box-shadow:0 3px 12px #071f4966}
+#taskHint .skyOpen kbd{background:#153454;color:#fff4cc;box-shadow:none}
 .liftReprise,.firstHelm{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;line-height:1.3}
 .liftReprise kbd,.firstHelm kbd{margin:0}
 .liftReprise kbd:nth-child(2){margin-right:3px}

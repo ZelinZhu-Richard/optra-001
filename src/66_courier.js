@@ -310,6 +310,7 @@ function poseTuck(dt, t) {
   if (P.match > 0) { w.aRx = 1.35; w.aRz = -.05; w.eR = .35; }
   if (P.burning > 0) { w.aLz = -1.6 + S(t * 24) * .6; w.aRz = 1.6 - S(t * 24) * .6; }
   if (P.stun > 0) { w.tx = -1.1; w.hx = -.6; w.lLx = w.lRx = 1.4; w.kL = w.kR = -2; w.by = -.42; rate = 26; }
+  if(st==='air'||st==='glide')ledgePose(w);
   if(mode==='firstLight'&&st==='air'&&!sparkFlight.q.open){
     sparkDivePose(w,sparkFlight.q.t);rate=360;
   }
