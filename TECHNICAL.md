@@ -8,6 +8,14 @@ The opening hands the adventure a route, a catch result and two star counts. [Qu
 
 [The beach handoff](src/65_first_handoff.js) turns a world-space launch direction into an eight-way hint using the current camera bearing. It can show a two-tap retry after an early landing. The [high drop cue](src/74_open_sky.js) measures clearance over terrain and water before offering to open the letter.
 
+### Edda’s Breath
+
+[The dawn crossing](src/74_first_edda.js) uses the whale and reading rooms from Hushlight. Her heading and pitch follow the tangent of a bounded arc. A separate lift on the far fin clears the summit and her glance at the pilot eases out before the flukes reach the tower. The first ring leaves the real sextant and settles at the original scoring point before silver. The return stroke starts at the deformed letter corners.
+
+[The invitation](src/52_first_edda.js) follows the actual unfold time. One accepted beat fixes the answer at a simulation tick. Two books per lit room cross the camera view in opposite currents, with their scale bounded by the space beside the sightline to the star. A pilot banking wide keeps the steering cue. Calm skips the pass.
+
+Live play listens for a beat. A viewer can jump to either side of it. The first lookup follows the existing input tape forward from just before the earliest invitation and caches the tick on the run in a weak map. A practice flight inherits only a call that already happened. Neither card format, the star scores, nor the saved adventure needs another field.
+
 ### Follow the swallows
 
 The [steering hint](src/81_first_steer.js) predicts where the letter will coast after the player lets go. It integrates the pitch ramp, spends the current boost and sums the decaying lateral velocity under the original 120 Hz drift. A short allowance for reaction time brings the release cue forward. No hint writes to the flight or steers for the player.

@@ -9274,7 +9274,7 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
   <div id="sparkFork" hidden><span><svg><use href="#iWind"/></svg>Blue Choir</span><span>Sun Fleet<svg><use href="#iPlane"/></svg></span></div>
   <div id="sparkHelm" hidden><kbd>A</kbd><kbd>D</kbd><span></span></div>
   <div id="sparkControl" hidden>
-    <button id="sparkAction"><kbd>Space</kbd><span>Open your letter</span></button>
+    <button id="sparkAction" aria-describedby="sparkHint"><kbd>Space</kbd><span>Open your letter</span></button>
     <button id="sparkRescue" aria-keyshortcuts="E" hidden><kbd>E</kbd><span>Help Vesper</span></button>
     <div id="sparkHint"></div>
   </div>
@@ -37050,6 +37050,60 @@ function readFirstClass(q,p,book){
  return {...classFlight(p,{hand,axis,beat,gates:copy}),next,hit,tick,bits};
 }
 
+/* Edda passes after the letter opens and offers her light. Judge
+   the accepted impulse, not a render frame or a button held down.
+   Only the existing wingbeat can lift the pilot or advance a race. */
+function eddaOffset(q){
+ // Let the lens clear the automatic unfold before the silver cue.
+ return 1.031*ss(1.39,3.19,q.opened);
+}
+// Leave time to settle at the first star, even at full pitch up.
+const eddaLast=4.83;
+function eddaInvitation(q){
+ if(!q.open||q.t>=eddaLast||q.t<q.opened+.618)return 0;
+ const age=q.t-eddaOffset(q);
+ if(age<2.055||age>4.123)return 0;
+ return age>=3.125&&age<=3.931?2:1;
+}
+// Leave room for the release cue if a player is already steering
+// beyond the centre. The ring still closes and accepts their stroke.
+function eddaOffLine(q,m){
+ return !q.next&&m.stage>2.41&&Math.abs(q.x+.109*q.vx)>2.94;
+}
+function eddaBook(){
+ return {
+    note:null,
+    beat(q){
+       const grade=eddaInvitation(q);
+       if(grade&&!this.note)this.note={grade,tick:q.tick,stage:q.t-eddaOffset(q)};
+    }
+ };
+}
+// A viewer can jump straight to the answer. The clock advances at
+// normal speed until 3.2 s. Start a little before the first invite
+// and listen for the same change in accepted beats as on a live run.
+const eddaNotes=new WeakMap();
+function eddaRead(run){
+ if(eddaNotes.has(run))return eddaNotes.get(run);
+ const book=eddaBook();
+ const head=morrowSeek(run,Math.floor((sparkLaunch+1.98)/STEP));
+ while(head.q.t<eddaLast&&head.q.tick<run.tape.ticks&&!book.note){
+    const count=head.q.beats;
+    morrowSeek(run,head.q.tick+1,head);
+    if(head.q.beats!==count)book.beat(head.q);
+ }
+ eddaNotes.set(run,book.note);
+ return book.note;
+}
+function eddaMoment(q,note){
+ const age=note&&q.tick>=note.tick?STEP*(q.tick-note.tick):-1;
+ const hit=age>=0;
+ const stage=q.t-eddaOffset(q);
+ const grade=hit?note.grade:0;
+ const ready=hit||q.beat>0||stage>3.89||q.t>=eddaLast-.055?0:eddaInvitation(q);
+ return {age,stage,ready,grade,start:hit?note.stage:0};
+}
+
 /* The night clerk's last spark. This is a little flight in the actual sky
    above Quire. All clocks, controls and scores are its own. It never feeds
    inputs to step(), changes a ticket, or borrows a second from the climb. */
@@ -58718,6 +58772,7 @@ function foldLetter(dt) {
  sparkStars(L);
  if(mode==='firstLight'&&sparkStage?.root.visible){
     sparkWakes(sparkStage,sparkFlight.q,L,roundFilm.bird,camera);
+    eddaThreads(sparkStage,sparkFlight.q,sparkFlight.spray);
     sparkOffering(sparkStage,sparkFlight.q,camera);
     replyLights(sparkStage,sparkFlight.q,sparkFlight.pair,camera);
  }
@@ -63331,6 +63386,33 @@ async function filmMix(job,d,min,max,samples){
  return sound;
 }
 
+/* The bass call belongs to Edda in Hushlight. Only a stroke can
+   bring the little whale's higher reply. Seeking is silent. */
+function eddaSalute(f,q){
+ const book=f.spout,m=f.spray;
+ if(!book||!m||f.board||CALM)return;
+ const last=book.heard;
+ book.heard={stage:m.stage,tick:q.tick,grade:m.grade};
+ if(!last||q.tick<=last.tick||q.tick-last.tick>24)return;
+ const rise=Math.max(1.72,q.opened+.179-eddaOffset(q));
+ const hail=last.stage<rise&&m.stage>=rise;
+ const ring=last.stage<3.125&&m.ready===2;
+ const answer=!last.grade&&m.grade;
+ if(!hail&&!ring&&!answer)return;
+ hillVoices(()=>{
+    if(hail)libraryVoice(false,.674);
+    if(ring)tine(scaleFor()(7),.057,0,.736);
+    if(answer){
+       libraryVoice(true,m.grade===2?.661:.412);
+       noise(.731,.108,'bandpass',164,3426,.71,.081);
+       if(m.grade===2)for(let i=0;i<5;i++){
+          const x=.073*i;
+          noise(.177,.046,'bandpass',743+361*i,2046,.802,x+.198);
+       }
+    }
+ });
+}
+
 /* Short folds of paper pass both ears, once on the approach and
    once as the two flights peel apart. A scrub makes no sound. */
 function kindredSound(f,q){
@@ -63412,6 +63494,7 @@ function sparkAccent(q,event,grade){
 function sparkScore(q){
  replySound(sparkFlight,q);
  kindredSound(sparkFlight,q);
+ eddaSalute(sparkFlight,q);
  const t=q.t;
  if(t<0)return;
  if(q.saveAge>=1.087&&!sparkFlight.bound){
@@ -78944,9 +79027,10 @@ function bindEdda(root,draw=model){
     draw(f,{crease:.159,extra:'glow+=c*.285;'},fin);
     fins.push({fin,d});
  }
- return t=>{
+ return (t,lift=0)=>{
     for(const {fin,d} of fins){
        fin.rotation.z=d*(-.133+(CALM?.067:.298)*Math.cos(1.032*t));
+       if(lift)fin.rotation.z+=lift*(d>0?1:.48);
        fin.rotation.x=.144*Math.sin(1.032*t+.811);
     }
     const blink=1-ss(.186,.004,Math.abs(((t+1.763)%6.789)-2.16))*.917;
@@ -109447,6 +109531,249 @@ function crescentShow(f,cover,t){
  crescentFinish(e);
 }
 
+/* On the last leg of her night route the travelling library sails
+   across the notch above the mountain. She is the same whale we can
+   visit after dark, with a clock belonging to the recorded flight. */
+function eddaLens(q){
+ if(!q.open||q.t>5.657||CALM)return;
+ const stage=q.t-eddaOffset(q);
+ const up=ss(.347,1.178,q.t-q.opened)*ss(1.507,2.782,stage);
+ const hold=ss(5.657,4.224,q.t)*ss(5.362,3.822,stage);
+ camera.rotateX(.098*up*hold);
+ camera.updateMatrixWorld();
+}
+function eddaDawnPath(t){
+ const u=t-3.28,v=u-.62;
+ const x=-48.95*u+1,z=-72.5+9*v*v;
+ // Crest above the lantern. Bound the descent at both ends of
+ // the arc so the tail also clears the outer islands.
+ const h=u-.162,r=1/(1+.205*h*h);
+ const y=137.45-8.31*h*h*r;
+ const pitch=Math.atan2(-16.62*h*r*r,Math.hypot(48.95,18*v));
+ const yaw=Math.atan2(-48.95,18*v);
+ return {x,y,z,pitch,yaw,roll:-.017+.128*Math.sin(u*1.7-.368),scale:1.292};
+}
+function eddaDawnBank(a,f,q){
+ const t=q.t;
+ f.spray=null;
+ if(a.libraryInk)a.libraryInk.root.visible=false;
+ if(!q.open||t>=7.42||CALM){
+    if(a.edda)a.edda.root.visible=false;
+    return;
+ }
+ const rig=a.edda??=crewBindLibrary({sc:a.root});
+ const {root,flap,illuminate,clock,veil}=rig;
+ const run=f.board?.head?.run;
+ const read=f.spray=eddaMoment(q,run?eddaRead(run):f.spout?.note);
+ const o=eddaDawnPath(read.stage);
+ const answer=ss(0,.371,read.age)*ss(1.606,.447,read.age)*(read.grade===2?1:.58);
+ // Turn toward the player, then straighten before the flukes
+ // sweep past the lamp house, even for a very late reply.
+ const glance=answer*ss(4.563,3.782,read.stage);
+ o.pitch+=.157*glance;
+ o.yaw-=.203*glance;
+ o.roll-=.248*answer;
+ o.y+=2.83*answer;
+ root.visible=true;
+ root.position.set(o.x,o.y,o.z);
+ root.rotation.set(-o.pitch,o.yaw,o.roll,'YXZ');
+ root.scale.setScalar(o.scale);
+ clock.value=t+.713*answer;
+ veil.value=ss(.047,.562,t-q.opened)*ss(7.42,6.21,t);
+ // Roll up the far fin as she banks over the top of the tower.
+ const lift=ss(1.046,2.536,read.stage)*ss(5.077,3.541,read.stage);
+ flap(clock.value+2.809,lift*(.806-o.roll));
+ const n=read.grade===2?15:8;
+ const count=read.grade?Math.min(n,1+Math.floor(read.age/.026)):0;
+ illuminate(t,(1<<count)-1,!!read.grade,read.grade?ss(1.03,0,read.age):0);
+ root.updateMatrixWorld(true);
+}
+
+function eddaFirstStar(rig,m,q){
+ const stage=q.t-eddaOffset(q);
+ const u=ss(2.013,2.993,stage);
+ if(u>=1)return;
+ const crown=rig.lights[0].parent.getWorldPosition(crewV());
+ const arc=Math.sin(u*Math.PI);
+ m.root.visible=u>0;
+ m.root.position.lerp(crown,1-u);
+ m.root.position.y+=6.34*arc;
+ m.root.scale.multiplyScalar(ss(0,.96,u));
+}
+
+function eddaInk(parent){
+ const root=branch(parent);
+ return {root,ink:chaseInk(root,9,882),glow:chaseGlows(root,10,64)};
+}
+// The brass sextant swings in front of her library. Let the same
+// star leave it, cross the cloud sea, and settle on its scoring plane.
+function eddaCall(v,a,m,crown){
+ const {ink,glow}=v;
+ const star=a.marks[0].root.position;
+ const split=ss(1.991,3.059,m.stage);
+ if(split>0&&split<1){
+    for(let j=-1;j<=1;j++){
+       const knot=(u,p)=>{
+          const r=Math.sin(u*Math.PI);
+          const turn=6.11*u-11*m.stage;
+          p.x=lerp(star.x,crown.x,u)+r*(j*2.721)*Math.cos(turn);
+          p.y=lerp(star.y,crown.y,u)+r*(3.447+j*2.22*Math.sin(turn));
+          p.z=lerp(star.z,crown.z,u)-r*4.263;
+       };
+       const weight=Math.sin(split*Math.PI);
+       ink.trail(knot,18,.167*weight,j?0xff9b26:0xfffee1,weight*.926);
+    }
+ }
+ const now=m.ready===2;
+ if(m.ready){
+    const wait=ss(2.196,3.125,m.stage),alpha=ss(.303,.807,split)*ss(4.121,3.95,m.stage);
+    const size=5.026+4.536*(1-wait);
+    const {x,y,z}=star;
+    for(const d of [-1,1]){
+       const start=1.03*m.stage+(d===1?0:Math.PI);
+       ink.circle(x,y,z-1.492,size,.322,0x143256,alpha,start,start+2.827,34);
+       ink.circle(x,y,z-1.492,size,now?.194:.129,now?0xebffff:0x46eaff,alpha,start,start+2.827,34);
+       ink.star(x+size*Math.cos(start),y+size*Math.sin(start),z-1.5,.341,1.497,0xf2ffff,alpha,start);
+       glow.dot(x+size*Math.cos(start),y+size*Math.sin(start),z-1.5,6.717,0x27faff,.89*alpha);
+    }
+    glow.dot(x,y,z-2,12.87,now?0x6afaff:0xffaa23,alpha*(now?.932:.513));
+ }
+}
+function eddaWindows(v,rig,m){
+ const {glow,ink}=v;
+ const pulse=ss(1.31,0,m.age);
+ for(const [i,obj] of rig.lights.entries()){
+    if(!obj.visible)continue;
+    const p=obj.parent.localToWorld(obj.position.clone());
+    const power=rig.veil.value*obj.material.opacity;
+    const w=i?ss(.103,0,Math.abs(m.age-(i-1)*.026)):ss(.71,.02,m.age);
+    glow.dot(p.x,p.y,p.z,obj.size*(1.228+.72*w),obj.color,power*(1+.481*pulse));
+    if(m.grade&&i&&w>.03){
+       ink.star(p.x,p.y,p.z,.68,3.776,0xfff9bf,w,2.31*m.age+i);
+       glow.dot(p.x,p.y,p.z,18.045,0xff8c1f,w*.937);
+    }
+ }
+}
+function eddaLift(v,a,m){
+ const {ink,glow}=v;
+ const gold=m.grade===2;
+ const u=m.age;
+ const alpha=ss(0,.117,u)*ss(.944,.429,u);
+ for(let i=0;i<2;i++){
+    const tip=a.ribbons[i].tip,d=i?1:-1;
+    const end=a.marks[0].root.position;
+    const r=ss(.008,.478,u);
+    const out=(f,p)=>{
+       const k=f*r,wide=Math.sin(k*Math.PI),z=Math.sin(9*k-u*12.41);
+       p.x=lerp(tip.x,end.x,k)-d*(1.57+8.41*k)*wide*(1.54+.419*z);
+       p.y=lerp(tip.y,end.y,k)+wide*(1.211+.68*z+7.339*k*k);
+       p.z=lerp(tip.z,end.z,k);
+    };
+    for(let j=1;j<=26;j++){
+       const h=j/26,p={},b={};out(h,p);out(h-1/26,b);
+       const w=.017+.143*h*h;
+       ink.line(b.x,b.y,b.z,p.x,p.y,p.z,w*1.87,w*1.98,gold?0xef6d13:0x0563c7,alpha);
+       ink.line(b.x,b.y,b.z,p.x,p.y,p.z,w,w,gold?0xfffdd4:0x6dfaff,alpha);
+    }
+    const star={};out(1,star);
+    ink.star(star.x,star.y,star.z,.066+.3*r,.36+1.724*r,0xf7ffff,alpha,u*7+d);
+    glow.dot(star.x,star.y,star.z,2.383+12.633*r,gold?0xffbe23:0x28eeff,alpha);
+    glow.dot(tip.x,tip.y,tip.z,1.323,gold?0xffc033:0x41ffff,alpha);
+ }
+}
+// Draw last. A seek, a late unfold or a roll can put the real paper
+// corners somewhere quite different to the nominal wingspan.
+function eddaThreads(a,q,m){
+ if(!m||!a.edda?.root.visible||q.next||CALM)return;
+ const v=a.libraryInk??=eddaInk(a.root),{ink,glow}=v;
+ v.root.visible=true;
+ ink.clear();glow.clear();
+ const crown=a.edda.lights[0].parent.getWorldPosition(crewV());
+ eddaCall(v,a,m,crown);
+ eddaWindows(v,a.edda,m);
+ if(m.grade&&m.age<.944)eddaLift(v,a,m);
+ eddaFolio(v,a.edda,q,m,a.marks[0].root);
+ ink.finish();glow.finish();
+}
+
+/* A printed booklet from each lit window. Its peak is above the
+   flight line and its descent carries it past one of the two tips.
+   The line for the first star stays open between the two currents. */
+function eddaFolioRig(root){
+ const sheet=new Sheet(false);
+ for(const d of [-1,1]){
+    const page=(u,y,z=0)=>[u*d,y,.218*u+.173*ss(.46,.96,u)+z];
+    const a=page(0,-.58),b=page(.72,-.49),c=page(.72,.631),g=page(0,.58);
+    sheet.quad(a,b,c,g,d<0?0xffc655:0xfff9d6);
+    sheet.quad(page(0,-.58,-.017),page(.72,-.49,-.017),page(.72,.631,-.017),page(0,.58,-.017),d<0?0xb22a20:0x075592);
+    sheet.quad(page(.135,.108,-.035),page(.371,-.209,-.035),page(.604,.108,-.035),page(.371,.429,-.035),0xffcf64);
+    sheet.quad(page(.291,.117,-.042),page(.371,-.063,-.042),page(.468,.118,-.042),page(.371,.281,-.042),0xffffd6);
+    sheet.quad(a,g,page(.067,.58,.016),page(.067,-.58,.016),0x8f2c23);
+    for(let k=0;k<4;k++){
+       const v=.409-k*.157,w=k===3?.41:.586;
+       sheet.quad(page(.169,v,.017),page(w,v,.017),page(w,v+.071,.017),page(.169,v+.071,.017),0x315784);
+    }
+    sheet.tri(page(.37,-.313,.039),page(.601,-.259,.038),page(.449,-.117,.035),0xe84417);
+ }
+ const mat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,vertexColors:true});
+ const pages=new THREE.InstancedMesh(sheetGeo(sheet),mat,30);
+ pages.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+ pages.frustumCulled=false;root.add(pages);
+ return {pages,leaf:new THREE.Object3D()};
+}
+function eddaFolio(v,rig,q,m,mark){
+ if(!m.grade||m.age>1.97){
+    if(v.books)v.books.pages.visible=false;
+    return;
+ }
+ const books=v.books??=eddaFolioRig(v.root);
+ const {pages,leaf}=books;
+ const count=m.grade===2?15:8,p=sparkPlace(q);
+ const peak=Math.tan(camera.fov*DEG*.5)*Math.min(1,camera.aspect*1.36);
+ const eye=camera.matrixWorldInverse.elements;
+ const star=mark.position.clone().applyMatrix4(camera.matrixWorldInverse);
+ if(star.z>=-.08){pages.visible=false;return;}
+ let n=0;
+ for(let j=0;j<count;j++){
+    const pos=rig.lights[1+j].position;
+    const start=rig.root.localToWorld(pos.clone());
+    for(let row=0;row<2;row++){
+       const i=j*2+row;
+       const age=m.age-.026*j-.094*row;
+       const u=age/(.894+.502*hash2(i,892));
+       if(!(u>0&&u<1))continue;
+       const k=1-(1-u)**1.65,up=6.75*u*(1-u)*(1-u),zeta=19.37*i;
+       const d=row?1:-1;
+       const turn=zeta+u*7.184;
+       const span=(3.73+3.192*hash2(73,i)+Math.cos(turn)*.564)*clamp(1.68*peak,.731,1);
+       const lift=3.874+9.74*hash2(47,i);
+       const x=lerp(start.x,p.x+d*span,1-(1-u)**2.88)+up*(6.537+3.827*Math.sin(turn))*d;
+       const y=lerp(start.y,p.y-.92+Math.sin(zeta)*3.703,k)+up*(lift+2.921*Math.cos(turn));
+       const z=lerp(start.z,p.z-3.71,k);
+       const depth=-(eye[2]*x+eye[6]*y+eye[10]*z+eye[14]);
+       if(depth<=0)continue;
+       // Keep the centre readable. While passing in front of the star
+       // a booklet can only grow into the space beside its sightline.
+       const dx=eye[0]*x+eye[4]*y+eye[8]*z+eye[12]+star.x*depth/star.z;
+       const dy=eye[1]*x+eye[5]*y+eye[9]*z+eye[13]+star.y*depth/star.z;
+       const space=Math.hypot(dx,dy)-Math.min(.147,1.72/-star.z)*depth;
+       const w=Math.min(2.24-1.071*u,.097*peak*depth,.82*space)*ss(0,.141,u)*ss(.998,.881,u);
+       if(w<=.004)continue;
+       leaf.position.set(x,y,z);
+       if(i%3){
+          leaf.rotation.set(turn,zeta+3.634*u,2.19*u+zeta*.731);
+       }else{
+          // Every third booklet opens toward the pilot for a moment.
+          const swing=(u-.797)*5.3;
+          leaf.rotation.set(.388+swing,Math.PI+.562*Math.cos(turn)+swing,d*(.544*Math.sin(turn)+swing));
+       }
+       leaf.scale.setScalar(w);leaf.updateMatrix();pages.setMatrixAt(n++,leaf.matrix);
+       v.glow.dot(x,y,z,5.6*w,j%4?0xffc341:0x69feff,.29);
+    }
+ }
+ pages.visible=n>0;pages.count=n;pages.instanceMatrix.needsUpdate=true;
+}
+
 /* Follow the last few feet of the bird's dive. The paper guide hovers
    over the real match target, rides the player's updraft and peels off
    at the first seal. It can be ignored. It has no physics or map pin. */
@@ -110204,6 +110531,7 @@ function sparkClocks(q,a){
       sparkFloat(m.root,sparkTarget(i,side));
       m.root.rotation.set(Math.atan(b.slope)*.77,b.yaw,0,'YXZ');
       m.root.scale.setScalar(.0001+open*(1+(miss?-.81:1.626)*pass));
+      if(i===0&&a.edda?.root.visible)eddaFirstStar(a.edda,m,q);
       if(i===4)sparkPinions(m,q);
       const chosen=fork&&side===lean?ss(5.67,6.041,t)*ss(.021,.42,left):0;
       m.hoop.rotation.z=-.183*t;
@@ -110362,7 +110690,11 @@ function sparkCamera(q,p,classic=false){
  const fov=56.1+8.3*short+6.89*jaws+(CALM?0:6.62*fall+5.96*beat+1.452*swoop-2.23*cut+3.26*blast);
  // Orbit around the actual folds. Carry the last freefall lens into the
  // shot and come out on the live chase boom, even after a late unfold.
- const tilt=ss(0,3.6,q.opened),age=(t-q.opened)/(1.558-.287*tilt);
+ const tilt=ss(0,3.6,q.opened);
+ // On portrait screens a late fold must finish its orbit a fraction
+ // earlier for the star to clear the shoulder at full right bank.
+ const early=.157*short*ss(2.32,3.12,q.opened);
+ const age=(t-q.opened)/(1.558-.287*tilt-early);
  if(!CALM&&age<1){
     const arc=ss(0,1,age),back=ss(.12,1,age),frame=ss(0,.81,age);
     const angle=lerp(lerp(.089,.763,tilt),Math.PI+Math.atan2(offset,length),arc);
@@ -110515,10 +110847,11 @@ function sparkPaint(q,dt){
  for(const m of roundFilm.letters)m.visible=false;
  roundFilm.slips.visible=false;
  const p=sparkPlace(q),t=q.t;
- sparkCamera(q,p,hillClassic);
+ sparkCamera(q,p,hillClassic);eddaLens(q);
  replyMove(a,sparkFlight,q,p);
  if(sparkFlight?.board?.poster)morrowLens(q,p);
  a.cloud(q,camera);
+ eddaDawnBank(a,sparkFlight,q);
  sparkClocks(q,a);sparkSteer(q,a,p);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
  sparkSongbird(q,a,p);crescentWake(sparkFlight);sparkBlackfin(q,a,p);
  sparkSnatch(q,a,p,roundFilm,camera);sparkStreams(q,a,p);kindredDraw(q,a);
@@ -153519,7 +153852,7 @@ function sparkTitle(reel=false,link=false,board=null){
 }
 function sparkStart(rehearsal=false,link=false,options=null){
  const q=sparkNew(),r=roundFilm;
- sparkFlight={q,rehearsal,tape:morrowTape(),reply:replyBook(),paused:false,bound:false,guide:0,
+ sparkFlight={q,rehearsal,tape:morrowTape(),reply:replyBook(),spout:eddaBook(),paused:false,bound:false,guide:0,
     clock:0,tap:false,hand:null,padX:0,padY:0,dragX:0,dragY:0,...options};
  filmT=0;r.beat=-1;r.rustled=false;
  moveCamera(1);r.home.copy(camera.position);r.back.copy(camera.quaternion);
@@ -153577,7 +153910,9 @@ function sparkKeys(){
  const steer=padUI?'Move the stick':touchUI?'Drag on the left':'Use A and D or the arrow keys';
  const action=padUI?'press Y':touchUI?'tap the wing button':'press E';
  const open=padUI?'Press A':touchUI?'Tap Unfold':'Press Space';
- setText('sparkGuide',open+' to open the letter. '+steer+' through the stars and '+action+' to beat your wings.'+(sparkFlight.drill?'':' After the third star, match your partner’s beat.')+' Catch the spark when the ring closes.'+(sparkFlight.race?' '+morrowGuideText():''));
+ const invite=!CALM&&!sparkFlight.drill&&sparkFlight.q.t<eddaLast&&!sparkFlight.spout?.note;
+ const wake=invite?' Beat on silver to wake Edda.':'';
+ setText('sparkGuide',open+' to open the letter. '+steer+' through the stars and '+action+' to beat your wings.'+wake+(sparkFlight.drill?'':' After the third star, match your partner’s beat.')+' Catch the spark when the ring closes.'+(sparkFlight.race?' '+morrowGuideText():''));
 }
 function sparkPause(on,first=false){
  const f=sparkFlight;if(!f)return;
@@ -153699,13 +154034,19 @@ function sparkWords(q,input){
  const match=sparkCanLight(sparkFlight);
  const fork=t>5.51&&t<sparkParting;
  const coach=!sparkFlight.race&&!sparkFlight.drill&&(t>8.867&&t<11.19||t>20.93&&t<22.81&&q.caught<4);
- const helm=q.open&&t-q.opened>.95&&(t<sparkParting||coach);
+ const breath=t>=0&&t<5.83&&!CALM&&!sparkFlight.drill&&sparkFlight.spray;
+ const correct=breath&&eddaOffLine(q,breath);
+ const call=!correct&&breath?.ready;
+ // When the first star still belongs to the sextant, it is not
+ // yet a steering target. Let the silver downbeat finish first.
+ const wait=breath&&!breath.grade&&breath.stage<2.432;
+ const helm=q.open&&t-q.opened>(correct?.811:.95)&&!call&&!wait&&(t<sparkParting||coach);
  const tip=helm&&pilotCue(q,input,fork,padUI,touchUI,CALM);
  // Present Unfold the moment the swallow leaves the seal. Space,
  // Y / A or a tap already latches the first possible opening here.
  const reach=t>=-.581&&t<0&&!CALM&&!sparkFlight.drill;
  const duet=sparkFlight.pair,reply=duet?.window;
- const prompt=match||reply||(t>=0||reach)&&t<sparkLand&&!q.queued&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
+ const prompt=match||call||reply||(t>=0||reach)&&t<sparkLand&&!q.queued&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
  const line=sparkFlight.drill?'':t<0?reach?'':'Six letters lost. One last spark.':
     t>=11.231&&t<replyAsk?'The night clerk gave us her last light.':
     duet?.paired&&duet.age>=.62&&duet.age<1.858&&t<15.81?duet.gold?'In perfect time!':duet.blue?'Lune answered!':'Marble answered!':
@@ -153751,8 +154092,9 @@ function sparkWords(q,input){
        if(e.className!==name)e.className=name;
     }
     marks.setAttribute('aria-label',q.caught+' of six stars caught. '+q.perfect+' perfect.');
-    const streak=t-q.last,k=q.marks[q.next-1];
-    const label=k?(q.streak>=3?q.streak+' in a row':k===2?'Perfect':'Caught'):(q.next>1?'Keep flying':'');
+    const echo=!!breath?.grade&&!q.next;
+    const streak=echo?breath.age:t-q.last,k=q.marks[q.next-1];
+    const label=echo?(breath.grade===2?'The library wakes!':'Edda answers!'):k?(q.streak>=3?q.streak+' in a row':k===2?'Perfect':'Caught'):(q.next>1?'Keep flying':'');
     setText('sparkChime',label);
     $('sparkChime').style.opacity=ss(0,.085,streak)*ss(1.116,.762,streak);
     $('sparkChime').style.transform='translateY('+(CALM?0:4*ss(.32,0,streak))+'px)';
@@ -153765,11 +154107,12 @@ function sparkWords(q,input){
        rise&&t<sparkLiftStart&&!q.beat?'Rise on silver':'Beat your wings';
     if(b.firstElementChild.textContent!==keycap)b.firstElementChild.textContent=keycap;
     if(b.lastElementChild.textContent!==action)b.lastElementChild.textContent=action;
-    b.classList.toggle('ready',match||!q.open||!!window||(!!reply||high)&&!q.beat);
+    b.classList.toggle('ready',match||!q.open||!!window||call===2||(!!reply||high)&&!q.beat);
     b.classList.toggle('charging',t<24&&q.beat>0);b.style.setProperty('--rearm',(100-100*q.beat/beatSpan)+'%');
-    b.classList.toggle('smallBeat',touchUI&&q.open&&t<24&&!rise&&!reply);
-    b.classList.toggle('silver',window===2||(reply===2||high)&&!q.beat);
+    b.classList.toggle('smallBeat',touchUI&&q.open&&t<24&&!rise&&!reply&&!call);
+    b.classList.toggle('silver',window===2||call===2||(reply===2||high)&&!q.beat);
     setText('sparkHint',match?'':!q.open?'Catch it, Tuck!':t>24?window===2?'Now!':window?'Catch on silver':'Watch the ring close':
+       call?(call===2?'Now!':'Wake Edda on silver'):
        reply?(q.beat?'':reply===2?'Now!':t<replySilver?(CALM?'On silver':'Watch the lights meet'):'Together!'):
        rise?(q.beat?'':high?'Now!':t<sparkLiftStart?'High star ahead':''):
        helm?tip.words:'');
@@ -153794,7 +154137,7 @@ function sparkFrame(dt){
     }
     if(f.tape)morrowWrite(f.tape,input);
     sparkStep(q,input,(e,g)=>{
-       if(e==='beat')f.reply?.beat(q);
+       if(e==='beat'){f.reply?.beat(q);f.spout?.beat(q);}
        sparkAccent(q,e,g);
     });
     if(f.tape&&q.t>=sparkLand)f.flight=morrowRemember(morrowCards,f);
@@ -156001,6 +156344,9 @@ function morrowStart(d,i){
     const note=replyRead(run);
     extra.reply=replyBook();
     if(note&&note.tick<=drill.start)extra.reply.note=note;
+    const pin=eddaRead(run);
+    extra.spout=eddaBook();
+    if(pin&&pin.tick<=drill.start)extra.spout.note=pin;
  }
  sparkStart(true,false,extra);
  // Entering the race or a single-star practice was explicit.

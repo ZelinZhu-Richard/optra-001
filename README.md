@@ -58,6 +58,14 @@ Start a new adventure. As the letters slip between Tuck’s fingers, press **Spa
 
 On a controller, use **A** to unfold, the left stick to turn and **Y** to beat. On a phone, drag on the left and tap the wing on the right. **P** pauses the flight. **Esc** lands immediately. With reduced motion on, the adventure starts on the island. For a practice run, choose **More → Film studio → Catch the Light** or open `#firstlight`. The studio also has the original prologue, **The Dispatch**. Both studio flights leave your adventure alone.
 
+### Edda’s Breath
+
+![Tuck wakes fifteen reading rooms on the back of a blue paper whale above Mount Quire](eddas-breath.jpg)
+
+Listen for a low call as the letter opens. The whale carrying a town on her back is **Edda**. Follow the star that leaves her lantern. When its two silver arcs meet, **beat once** with E, Y or the wing button.
+
+An early beat lights eight rooms. On silver, all fifteen open and the books fly out past your wings. Keep flying through the star. You can catch all six either way. Listen for that same call at Hushlight after dark.
+
 ### Follow the swallows
 
 ![Two flocks part above Mount Quire as the courier banks for the red sails](follow-the-swallows.jpg)

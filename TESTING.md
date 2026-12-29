@@ -84,6 +84,14 @@ The Node tests run the game’s fixed-step simulation. They supply steering and 
 4. Return one letter and check the postmark. Light the lamp. From **Home flight** select three memories, take off, pause and leave before giving the lantern. Check the record again. Deliver it, read the reply, reload, and check the stamp order on the bag. Repeat with another order, then put the lantern away.
 5. Repeat on a narrow phone viewport and with a controller. Check focus after leaving a sheet, turning sound back on, changing motion preferences and disconnecting the controller.
 
+### Edda’s Breath
+
+Run `node --test test/first-edda.mjs test/first-edda-rig.mjs`. The checks include delayed beats after manual and automatic unfolds, the tower and fin clearances, portrait framing, book crossings, silenced seeks and a reverse read through the original card codec.
+
+1. In `#firstlight` open immediately and beat early. Try again on silver. Watch for eight rooms, then fifteen. Let the game open the next letter. Check that the first star is in view as silver arrives.
+2. Pause before the call, after it and on a hard bank. Check keyboard, touch and controller prompts. Stay wide long enough for the release cue, then come back through the ring.
+3. Fly without answering, let a rival fly, and scrub across the opening backwards. Check that the library darkens in reverse and the moving light reaches its old scoring point. With Calm active the whale stays at sea.
+
 ### Follow the swallows
 
 Run `node --test test/first-guide.mjs test/first-guide-rig.mjs`. The [release tests](test/first-guide.mjs) fly copies to the next star, then follow the visible cue with delayed keyboard, stick or touch input at four update rates. The [rig tests](test/first-guide-rig.mjs) rewind both flocks, look for discontinuities as the route locks, compare a perfect turn with a normal hit and measure clearance from the lens and pilot in a late reversal.
