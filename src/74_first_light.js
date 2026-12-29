@@ -83,20 +83,63 @@ function sparkBuild(){
  const motes=new Sheet(false);
  motes.tri([-.72,0,0],[0,.84,0],[.72,0,0],0xffffc6).tri([0,-.84,0],[.72,0,0],[-.72,0,0],0xff8620);
  const glints=flock(motes,420,{shadow:false});glints.material.emissive.setHex(0xdf7821);root.add(glints);
- const sails=flock(sparkJunk(),13,{shadow:false});sails.material.emissive.setHex(0x401408);root.add(sails);
+ const sails=flock(sparkJunk(),14,{shadow:false});sails.material.emissive.setHex(0x401408);root.add(sails);
  const marks=[sparkSeal(root),sparkSeal(root),sparkSeal(root,true)];
  const rays=[1,3,5].map(id=>{
     const r=crewManta(id);root.add(r.mesh);r.mesh.visible=r.mesh.castShadow=false;return r;
  });
+ const herald=crewManta(1);root.add(herald.mesh);herald.mesh.visible=herald.mesh.castShadow=false;
  const ribbons=[0xffdc68,0xfff8cf,0xffcf7e,0x231533,0x6b193e,0xff641f].map((c,i)=>sparkRibbon(root,c,36,i<3));
  const thread=sparkSeal(root);thread.star.visible=false;
  const flare=gleam(0xffe2a3,10,0,root);
- return {root,cloud:sparkBanks(root),hawk,marks,glints,sails,rays,ribbons,thread,flare,sparkQ:new THREE.Quaternion()};
+ return {root,cloud:sparkBanks(root),hawk,marks,glints,sails,rays,herald,ribbons,thread,flare,sparkQ:new THREE.Quaternion()};
 }
 function sparkFloat(m,p){m.position.set(p.x,p.y,p.z);}
+function sparkPinions(m,q){
+ // The high gate fans out at the same moment as the E cue. Pressing
+ // makes both wings drive down with Tuck's, even on a near miss.
+ if(!m.wings)m.wings=[-1,1].map(side=>{
+    const s=new Sheet(false);
+    for(let i=0;i<5;i++){
+       const x=.27*i,h=-.462*i,z=.11*i;
+       const root=[0,h*.31,z],edge=[1.7-x*.7,h,z+.45],tip=[4.78-x*1.89,h+1.91,z+.116];
+       s.tri(root,tip,edge,0x172e64).tri(root,[1.77,h-.35,z],edge,0x12337a);
+       const ridge=[1.87-x*.73,h+.231,z+.53];
+       s.tri(root,tip,ridge,0x72f6fe).tri([1.625-x*.61,h+.682,z+.31],ridge,tip,0xfff7ce);
+       s.tri(root,ridge,edge,i%2?0x1179df:0x3481d9);
+    }
+    const wing=flatModel(s,m.root);wing.scale.x=side;wing.position.set(side*4.812,0,.32);
+    return wing;
+ });
+ const age=q.t-sparkLiftStart,furl=ss(-1.076,0,age),silver=age>=0&&q.t<sparkLiftEnd;
+ if(!m.cue)m.cue=chaseInk(m.root,18,192);
+ const c=m.cue,lit=ss(-1.183,-.897,age)*ss(20.44,sparkLiftEnd,q.t);
+ c.clear();
+ if(lit){
+    const r=4.75+(1-furl)*3.639,w=silver?.316:.109;
+    c.circle(0,0,.63,r,w+.116,0x122a4c,lit*.86,0,TAU,68);
+    c.circle(0,0,.63,r,w,silver?0xf0ffff:0x93e9ff,lit,0,TAU,68);
+    for(let i=0;i<4;i++){
+       const a=(i+.5)*Math.PI/2;
+       c.star(r*Math.cos(a),r*Math.sin(a),.744,.231,silver?.947:.586,0xebffff,lit,a);
+    }
+ }
+ c.finish();
+ for(const wing of m.wings){
+    wing.visible=true;
+    const s=wing.scale.x;
+    wing.rotation.z=s*(.046+.388*furl-.784*q.flow);
+    wing.rotation.y=s*.31*(1-furl);
+    wing.material.color.setHex(silver?0xffffff:0xb5dce9);
+ }
+}
 function sparkClocks(q,a){
- const t=q.t;
- for(const m of a.marks)m.root.visible=false;
+ const t=q.t,lean=sparkLean(q);
+ for(const m of a.marks){
+    m.root.visible=false;
+    if(m.wings)for(const wing of m.wings)wing.visible=false;
+    if(m.cue)m.cue.mesh.visible=false;
+ }
  let n=0;
  for(let i=Math.max(0,q.next-1);i<6;i++){
    const [at]=sparkMarks[i],left=at-t;
@@ -110,20 +153,35 @@ function sparkClocks(q,a){
       sparkFloat(m.root,sparkTarget(i,side));
       m.root.rotation.set(Math.atan(b.slope)*.77,b.yaw,0,'YXZ');
       m.root.scale.setScalar(.0001+open*(1+(miss?-.81:1.626)*pass));
+      if(i===4)sparkPinions(m,q);
+      const chosen=fork&&side===lean?ss(5.67,6.041,t)*ss(.021,.42,left):0;
       m.hoop.rotation.z=-.183*t;
       m.rays.rotation.z=.264*t+pass*1.72;
       m.star.rotation.z=Math.sin(2.4*t)*.142+.66*ss(.962,.071,left);
-      m.star.scale.setScalar((1-ss(.435,.075,left))*(.934+.114*Math.sin(t*6)));
-      m.light.material.opacity=.42*open*(1-pass);
+      m.star.scale.setScalar((1-ss(.435,.075,left))*(.934+.114*Math.sin(t*6)+.418*chosen));
+      m.light.material.opacity=(.42+.49*chosen)*open*(1-pass);
    }
  }
 }
 function sparkConvoy(q,a){
- const t=q.t,west=q.side===1;
- a.sails.visible=west&&t<22.36;
+ const t=q.t,west=q.side===1,meet=ss(4.6,5.98,t)*ss(9.711,8.513,t);
+ // Let each route introduce itself before the player has to choose. A
+ // young ray and a pilot boat split to pass under the two gates.
+ a.sails.visible=!!meet||west&&t<22.36;
+ a.herald.mesh.visible=!!meet;
  if(a.sails.visible){
     let n=0;
-    for(let i=0;i<13;i++){
+    if(meet){
+       const slim=1-ss(.48,1.4,camera.aspect),u=t-6.32;
+       const across=24.6+u*4.3-11.2*slim,fore=-52+u*12.34,up=129.5+2.2*Math.cos(u*2.31);
+       const lean=sparkLean(q);
+       crewRayPose(a.herald,{x:across,y:up+1.76,z:fore,pitch:-.27+.16*Math.cos(t*2.04),yaw:-2.431,
+          size:(.613-.23*slim)*meet,bank:.46*Math.cos(t*1.79),pulse:lean<0?.93:.14,fade:meet},t);
+       const sail=(1.591-.579*slim)*meet;
+       setInst(a.sails,n++,-across,up-5.5,fore,Q4.setFromEuler(E3.set(.085*Math.cos(t*2.04),2.412,
+          -.173*Math.sin(t*2.07),'YXZ')),sail);
+    }
+    if(west)for(let i=0;i<13;i++){
        const at=11.76+i*.716+(t-13.7)*.154,b=sparkBasis(at,1),d=i%2?1:-1;
        const ride=sparkPoint(b,d*(i===4?24:i%3?34+i*.43:49),-12+6.1*Math.sin(i*5.77+t*.48),0);
        const k=(i%4===0?2.14:1.29)*ss(0,1,(t-sparkParting)*.83)*ss(22.36,21.1,t);
@@ -136,7 +194,8 @@ function sparkConvoy(q,a){
     if(q.side!==-1||t>=23.25){r.mesh.visible=false;continue;}
     const at=[13.57,15.666,18.024][i]+(t-14)*.274,b=sparkBasis(at,-1);
     const d=i===1?1:-1,phase=t*1.371+3.16*i;
-    const pos=sparkPoint(b,d*(i===2?18:26)+8*Math.cos(phase*.45),-10+5*Math.sin(phase*.46),0);
+    const dip=i===2?ss(16.841,19.452,t):0;
+    const pos=sparkPoint(b,d*(i===2?18+8.41*dip:26)+8*Math.cos(phase*.45),-10+5*Math.sin(phase*.46)-7.811*dip,0);
     crewRayPose(r,{...pos,pitch:-.15+.08*Math.cos(phase),yaw:b.yaw-.75*d,
        size:[1.133,1.716,1.241][i],bank:.31*d+.26*Math.sin(phase*.62),pulse:.42+.23*Math.sin(phase),
        fade:ss(sparkParting,9.4,t)*ss(23.25,22,t)},t);

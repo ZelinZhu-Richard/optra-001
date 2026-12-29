@@ -39,7 +39,7 @@ function sparkTarget(i,side){
  return sparkPoint(b,i===1?x*side:x,1.55+y,0);
 }
 function sparkNew(){
- return {t:-sparkLaunch,tick:0,open:false,opened:0,manual:false,queued:false,
+ return {t:-sparkLaunch,tick:0,open:false,opened:0,manual:false,queued:false,guided:false,
     side:0,x:0,vx:0,h:0,vh:0,bank:0,angle:0,beat:0,flow:0,rush:0,hit:0,
     next:0,marks:[],caught:0,perfect:0,streak:0,best:0,beats:0,call:0,save:0,saveAge:0,
     hold:0,impact:0,ended:false,last:-100,sung:0};
@@ -55,6 +55,14 @@ function sparkPlace(q){
  const b=sparkBasis(q.t,q.side),p=sparkPoint(b,q.x,sparkHeight(q),0);
  return {...b,...p};
 }
+// If the pilot releases now the bank coasts for about a tenth of a
+// second. Show the destination of that coast without committing to it.
+function sparkLean(q){
+ if(q.side)return q.side;
+ const left=Math.max(0,sparkParting-q.t);
+ const coast=q.x+q.vx*(1-Math.exp(-8.91*left))/8.91;
+ return Math.abs(coast)<Math.min(.54,left*1.3)?0:coast<0?-1:1;
+}
 function sparkAward(q){
  if(q.perfect===6&&q.save===2)return 'A perfect dawn';
  if(q.caught===6&&q.save>0)return 'Keeper of the light';
@@ -66,6 +74,9 @@ function sparkAward(q){
 function sparkSlow(t){
  return ss(sparkStrike-1.76,sparkStrike-.38,t)*ss(sparkStrike+.75,sparkStrike+.12,t);
 }
+// At level pitch, this is the overlap of the upward flap with the fifth
+// star's centre. Colour, sound and input hints share that interval.
+const sparkLiftStart=19.612,sparkLiftEnd=20.247;
 function sparkWindow(q){
  const d=sparkStrike-q.t;
  return q.save||d>1.42||d<-.2?0:d<=.22&&d>=-.095?2:1;
@@ -101,6 +112,7 @@ function sparkStep(q,input,emit=()=>{}){
  }
  if(!q.save&&q.t>sparkStrike+.2){q.save=-1;q.impact=.86;emit('assist');}
  const steer=clamp(input.steer||0,-1,1),dive=clamp(input.dive||0,-1,1);
+ if(!q.guided&&(Math.abs(steer)>.08||Math.abs(dive)>.08))q.guided=true;
  const guide=ss(0,1,t)*ss(sparkLand-.34,30.5,t)*(q.save?ss(.026,.348,q.saveAge)*.14+.06:1);
  // Actual displacement. Release the stick to hold a line. Fold the last
  // turn toward the jetty so full deflection can never run into the shore.
@@ -114,11 +126,13 @@ function sparkStep(q,input,emit=()=>{}){
  q.vh+=(9.62*(-dive*2.4-q.h)-5.7*q.vh)*dt;
  q.h+=q.vh*dt;
  q.flow=q.beat>0?ss(beatSpan,beatSpan-.374,q.beat)*ss(0,.84,q.beat):0;
+ if(t<sparkLiftStart&&q.t>=sparkLiftStart&&q.beat<=0)emit('up');
  if(!q.side&&q.t>=sparkParting){q.side=q.x<0?-1:1;emit('turn',q.side);}
  if(q.next<sparkMarks.length&&q.t>=sparkMarks[q.next][0]){
     const i=q.next++,[,x,y]=sparkMarks[i],dx=Math.abs(q.x-(i===1?x*q.side:x));
     const miss=Math.hypot(dx,.79*(sparkHeight(q)-y));
-    const mark=miss<=1.91?2:miss<=4.68?1:0;
+    const flown=i||q.manual||q.beats||q.guided;
+    const mark=flown&&miss<=1.91?2:miss<=4.68?1:0;
     q.marks.push(mark);q.last=q.t;
     if(mark){
        q.caught++;q.perfect+=+(mark===2);q.streak++;q.best=Math.max(q.best,q.streak);

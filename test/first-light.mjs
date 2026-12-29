@@ -35,12 +35,13 @@ function fly(aim=()=>({}),watch=()=>{}){
 test('an early unfold is buffered, the last spark waits for the player and an idle flight still lands',()=>{
  const {q,events}=fly();
  assert.deepEqual([q.open,q.manual,q.save,q.beats],[true,false,-1,0]);
- assert.equal(q.caught,1);
+ assert.equal(q.caught,1);assert.equal(q.perfect,0);
  assert.deepEqual(events.filter(e=>['fall','unfold','perch','assist','home'].includes(e.id)).map(e=>e.id),
    ['fall','unfold','assist','perch','home']);
  const early=fly(q=>({tap:q.tick===4})).q;
  assert.equal(early.manual,true);assert.ok(early.opened<.45);
  assert.equal(early.beats,0);assert.equal(early.save,-1);
+ assert.equal(early.perfect,1,'the same line can be flown manually');
 });
 test('both flocks can be flown perfectly and the high star rewards a well-timed beat',()=>{
  for(const side of [-1,1]){
@@ -234,4 +235,38 @@ test('the glove opens the real paper with no split seams and hands it back uncha
  }
  assert.deepEqual(verts,original);
  assert.deepEqual(sheet.q,before);
+});
+
+test('the heralds predict a released stick and the pilot can still change lanes',()=>{
+ for(const side of [-1,1]){
+    const q=sparkNew();
+    while(q.t<5.87)sparkStep(q,{});
+    assert.equal(w.sparkLean(q),0);
+    while(q.t<8.44){
+       sparkStep(q,{steer:q.t<6.69?side:-side});
+       const hint=w.sparkLean(q);
+       if(!hint)continue;
+       const coast={...q,marks:[...q.marks]};
+       while(!coast.side)sparkStep(coast,{});
+       assert.equal(hint,coast.side,'prediction at '+q.t);
+    }
+    assert.equal(q.side,-side);
+ }
+});
+test('throughout the silver cue a level beat can take the high star cleanly',()=>{
+ for(const side of [-1,1]){
+    const p=pilot(side,false),q=sparkNew(),events=[];
+    while(q.t<w.sparkLiftStart)sparkStep(q,p(q),e=>events.push(e));
+    assert.equal(events.filter(e=>e==='up').length,1);
+    let count=0;
+    while(q.t<w.sparkLiftEnd){
+       const trial={...q,marks:[...q.marks]};
+       sparkStep(trial,{...p(q),tap:true});
+       while(trial.next!==5)sparkStep(trial,p(trial));
+       assert.equal(trial.marks[4],2,'silver at '+q.t);
+       count++;
+       sparkStep(q,p(q));
+    }
+    assert.ok(count>=75);
+ }
 });

@@ -12,6 +12,8 @@ function sparkAccent(q,event,grade){
        tone(open?169:115,47,.431,.176);
        paperVoice(5,open?8:5,.032,1.661,.066,side);
        if(open)paperVoice(0,5,.063,2.69,.09,-.41);
+    }else if(event==='up'){
+       tine(s(8),.052,0,.84);tine(s(11),.044,.074,.58);
     }else if(event==='thread'){
        const j=q.next-1,k=[3,5,6,8,9,12][j];
        tine(s(k),.074,0,1.94);paperVoice(j,k-3,.057,1.476,.067,-side);

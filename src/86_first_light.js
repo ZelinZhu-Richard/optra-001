@@ -163,11 +163,10 @@ function sparkPad(f){
 }
 function sparkWords(q){
  const t=q.t,slim=camera.aspect<.73,window=sparkWindow(q),visit=t>=sparkLand;
- const rise=t>18.84&&t<20.57,high=rise&&t>19.69&&t<20.31;
+ const rise=t>18.736&&t<20.5,high=t>=sparkLiftStart&&t<sparkLiftEnd;
  const match=sparkCanLight(sparkFlight);
- const prompt=match||t>=0&&t<sparkLand&&(!q.open||t<9.68||q.beats<1&&t<15.46||
-    rise||touchUI&&t<24.02||t>25.77&&!q.save);
- const steer=padUI?'Stick to steer':touchUI?'Drag left side to steer':'A / D to steer';
+ const fork=t>5.51&&t<sparkParting,helm=q.open&&t-q.opened>.95&&t<sparkParting;
+ const prompt=match||t>=0&&t<sparkLand&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
  const line=t<0?'Six letters lost. One last spark.':
     t>=11.85&&t<15.34?'The night clerk gave us her last light.':
     t>=15.81&&t<18.38?'Vesper! Follow that spark.':
@@ -176,11 +175,24 @@ function sparkWords(q){
     q.save&&q.saveAge>.245&&q.saveAge<=1.418?q.save===2?'A perfect catch!':q.save>0?'You caught it!':'Vesper caught it!':
     visit&&!match&&t<37.72?'Carry the light back to the summit.':'';
  const heading=t>8.66&&t<11.86?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
- const showScore=q.open&&t<26.2||t>29.16&&t<34.3&&!sparkClose(q);
+ const showScore=q.open&&t-q.opened>.725&&t<26.2||t>29.16&&t<34.3&&!sparkClose(q);
  $('sparkWord').classList.toggle('overHand',t>=0&&t<sparkLand&&(!q.save&&touchUI||prompt));
  if(touchUI)show('sparkStick',!!sparkFlight.hand&&q.open&&!q.save&&!visit);
  show('sparkPlace',!!heading);show('sparkWord',!!line);
- show('sparkControl',prompt);show('sparkFork',t>5.62&&t<8.44);show('sparkMarks',showScore);show('sparkChime',showScore);
+ show('sparkControl',prompt);show('sparkFork',fork);show('sparkMarks',showScore);show('sparkChime',showScore);
+ if(fork){
+    const lane=sparkLean(q),tag=$('sparkFork');
+    tag.firstElementChild.classList.toggle('chosen',lane<0);
+    tag.lastElementChild.classList.toggle('chosen',lane>0);
+ }
+ show('sparkHelm',helm&&!touchUI);
+ if(helm&&!touchUI){
+    const cue=$('sparkHelm'),key=padUI?'Stick':'A',action=fork?'Choose a path':'Steer through the star';
+    if(cue.firstElementChild.textContent!==key)cue.firstElementChild.textContent=key;
+    cue.children[1].hidden=padUI;
+    if(cue.lastElementChild.textContent!==action)cue.lastElementChild.textContent=action;
+    cue.style.opacity=ss(.95,1.27,t-q.opened)*ss(sparkParting,sparkParting-.26,t);
+ }
  if(heading){
     const place=$('sparkPlace');
     place.firstElementChild.textContent=t<12?'Above Mount Quire':sparkAward(q)+'  ·  '+q.caught+' / 6';
@@ -204,16 +216,17 @@ function sparkWords(q){
  if(prompt){
     const b=$('sparkAction');
     const keycap=match?(padUI?'X':'F'):padUI?(q.open?'Y':'A'):(q.open?'E':'Space');
-    const action=match?'Light the grate':!q.open?'Unfold your letter':t>24?'Catch the spark':'Beat your wings';
+    const action=match?'Light the grate':!q.open?'Unfold your letter':t>24?'Catch the spark':
+       rise&&t<sparkLiftStart&&!q.beat?'Rise on silver':'Beat your wings';
     if(b.firstElementChild.textContent!==keycap)b.firstElementChild.textContent=keycap;
     if(b.lastElementChild.textContent!==action)b.lastElementChild.textContent=action;
     b.classList.toggle('ready',match||!q.open||!!window||high&&!q.beat);
     b.classList.toggle('charging',t<24&&q.beat>0);b.style.setProperty('--rearm',(100-100*q.beat/beatSpan)+'%');
-    b.classList.toggle('smallBeat',touchUI&&t>9.68&&t<24&&!rise);
-    b.classList.toggle('silver',window===2);
+    b.classList.toggle('smallBeat',touchUI&&q.open&&t<24&&!rise);
+    b.classList.toggle('silver',window===2||high&&!q.beat);
     setText('sparkHint',match?'':!q.open?'Catch it, Tuck!':t>24?window===2?'Now!':window?'Catch on silver':'Watch the ring close':
-       rise?(q.flow>.2?'Rise through the star':high?'Beat now!':'High star ahead'):
-       t>5.5&&t<8.42?touchUI?'Pick a side':steer+'  ·  Pick a side':t<9?steer+(slim?'':' through the stars'):'');
+       rise?(q.beat?'':high?'Now!':t<sparkLiftStart?'High star ahead':''):
+       helm?(fork?'Choose a path':'Drag left side to steer'):'');
  }
  const fade=Math.max(ss(.49,-.04,t)*ss(-.64,-.01,t)*.28,q.hit*.19,q.impact*.51);
  $('sparkWash').style.opacity=CALM?0:fade;
