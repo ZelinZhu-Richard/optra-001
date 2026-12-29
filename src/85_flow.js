@@ -16,6 +16,7 @@ function clearHands(){
 }
 function switchTo(next){
  dawnCost=null;
+ if(summitStage&&next!=='ignite')summitStage.root.visible=false;
  if(wakeSwimmer&&next!=='play'&&next!=='photo'&&next!=='pause')wakeSwimmer.root.visible=false;
  if(giftParty&&next!=='play'&&next!=='photo'&&next!=='pause')giftParty.root.visible=false;
  if(dawnPlate&&['company','cinema','under','loop','duel','folio','ticket','minute','postcard','squall','blackwater'].includes(next))closeDaybreak();
@@ -213,15 +214,17 @@ onLamp=()=>{
 };
 function filmBeat(dt){
  if(mode==='delivery')return deliveryFrame(dt);
+ const before=filmT;
  filmT+=dt;
  const fest=mode==='festival';
+ if(!fest&&isAdventure()&&journal.wick?.fall&&!CALM)summitAnswer(before,filmT,journal.wick.fall);
  if(!filmMusic&&filmT>.75){filmMusic=true;if(fest)ensemble(true);else playPhrase(true);}
  if(filmT>(fest?CALM?17.4:21.8:8.9)){finishFilm();return;}
  const missing=6-STAT.delivered.length;
  const hooks=missing===6?'The keeper took the fire down to six homes.':missing===0?'Six homes have answered. One letter remains.':missing===1?'A single empty hook sways in the rafters.':'The keeper’s fire still waits in '+['','one','two','three','four','five'][missing]+' homes.';
  const beats=fest?
    [[0,3.55,'One light for every house.'],[3.65,8.4,'The island has a letter for you.'],[8.8,13.6,'Look at the line the lanterns make.'],[14,18.35,'Every turn. Every fall. Every flight.'],[18.56,21.7,'For Tuck, at the end of the road.']]:
-   isAdventure()?[[0,3.72,'The lamp on Mount Quire is lit.'],[3.8,8.84,hooks]]:
+   isAdventure()?summitWords(journal.wick?.fall,missing,hooks):
       [[0,3.72,'The lamp is lit.'],[3.8,8.84,recordMessage]];
  const cue=beats.find(([a,b])=>filmT>=a&&filmT<b);
  setText('captions',cue?cue[2]:'');$('captions').style.opacity=cue?Math.min(ss(0,.45,filmT-cue[0]),ss(0,.42,cue[1]-filmT)):0;

@@ -25,6 +25,9 @@ function sparkBanks(root){
     const z=-200+i*13.2;
     put((i%2?-1:1)*(23+32*hash2(i,761)),124+hash2(i,587)*20,z,18+hash2(i,821)*14,4+hash2(i,473)*7,.46);
  }
+ return sparkCloudSheet(root,banks);
+}
+function sparkCloudSheet(root,banks,watch=false){
  const plane=new THREE.PlaneGeometry(2,2),g=new THREE.InstancedBufferGeometry();
  g.setIndex(plane.index);g.setAttribute('position',plane.attributes.position);
  const centres=new THREE.InstancedBufferAttribute(new Float32Array(4*banks.length),4).setUsage(THREE.DynamicDrawUsage);
@@ -80,11 +83,11 @@ function sparkBanks(root){
  mat.forceSinglePass=true;
  const m=new THREE.Mesh(g,mat);root.add(m);m.frustumCulled=false;m.renderOrder=-3;
  return (q,c)=>{
-    const t=q.t,blue=+(q.side<0)*ss(8.41,12.4,t),veil=ss(18.77,12.712,t);
+    const t=q.t,blue=+(q.side<0)*(watch?1:ss(8.41,12.4,t)),veil=watch?ss(2.61,5.253,t):ss(18.77,12.712,t);
     m.visible=veil>0;
     if(!m.visible)return;
-    color.value.setHex(0xad7e84).lerp(tmpB.setHex(0x6c76a6),blue);
-    rim.value.setHex(0xffedd1).lerp(tmpB.setHex(0xffeff7),blue);
+    color.value.setHex(watch?0x4d2447:0xad7e84).lerp(tmpB.setHex(watch?0x192146:0x6c76a6),blue);
+    rim.value.setHex(watch?0xffb27c:0xffedd1).lerp(tmpB.setHex(watch?0x91ceff:0xffeff7),blue);
     mat.uniforms.clock.value=t;
     const e=c.matrixWorldInverse.elements;
     for(const item of banks)item.eye=item.x*e[2]+item.y*e[6]+item.z*e[10]+e[14];

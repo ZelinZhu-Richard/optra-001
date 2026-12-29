@@ -114,6 +114,7 @@ function cinemaCamera(){
  const t=filmT,fest=mode==='festival'||mode==='lastNote';
  const a=camera.aspect,narrow=a<.84;
  let focal=narrow?64:47;
+ if(!fest&&mode==='ignite'&&isAdventure()&&!CALM)return summitCamera();
  if(!fest){
   const b=CALM?.91:.53+t*.14,r=CALM?33:lerp(14,47,ss(0,8,t));
   filmFrom.set(LAMP.x+Math.cos(b)*r,LAMP.y+lerp(1.75,16,CALM?1:ss(1,9,t)),LAMP.z+Math.sin(b)*r);
@@ -141,7 +142,10 @@ function cinemaCamera(){
 }
 function filmLighting(){
  const fest=mode==='festival'||mode==='lastNote';
- if(!fest)return;
+ if(!fest){
+    if(mode==='ignite'&&isAdventure()&&!CALM)summitDusk(filmT,journal.wick?.fall?.side);
+    return;
+ }
  const distance=camera.position.distanceTo(skyCenter),f=ss(0,3,filmT);
  scene.fog.near=Math.max(10,distance*.57);scene.fog.far=distance+504;
  scene.fog.color.lerp(tmpB.setHex(0x1e253d),.79*f);

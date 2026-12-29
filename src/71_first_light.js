@@ -71,3 +71,21 @@ function sparkScore(q){
     if(q.side&&n===6&&t<29)paperVoice(q.side>0?2:0,root+8,.075,1.19,.045,q.side*.441);
  });
 }
+
+/* Keep the island's own lamp phrase. Let the stamps answer it once,
+   in the order they leave the bird's wing. A skip releases the bus. */
+function summitAnswer(before,after,fall){
+ const crosses=t=>before<t&&t<=after;
+ if(crosses(1.383))hillVoices(()=>noise(.416,.099,'bandpass',850,2714,.617));
+ if(crosses(4.351))hillVoices(()=>{
+    tone(127,53,1.15,.106);
+    noise(1.124,.143,'lowpass',283,1452,.72);
+ });
+ for(let i=0;i<fall.caught;i++)if(crosses(4.68+.123*i)){
+    hillVoices(()=>{
+       const pan=fall.side*(i-(fall.caught-1)*.5)*.214;
+       paperVoice(i,[3,5,6,8,9,12][i],.012,1.96,i<fall.perfect?.057:.036,pan);
+    });
+ }
+ if(fall.save===2&&crosses(5.524))hillVoices(()=>tine(scaleFor()(12),.046,0,1.7));
+}
