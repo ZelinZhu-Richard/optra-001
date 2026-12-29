@@ -68,6 +68,14 @@ Only the new call input adds a launch. It takes no slot in the sword queue. The 
 
 The launch and running totals are replaced as whole values, so an independent dodge forecast can resolve an in-flight attack without touching the original. A recorded hit stores the approach angle and point of contact. Those determine the outgoing path even if the opponent turns after impact. No extra adventure or movie fields are required.
 
+### The Dragon Stair
+
+The [fixed step](src/52_stair.js) tracks distance along a [335 metre curve](src/52_stair_path.js), lateral offset, lift and which of six tears the courier has crossed. Adjacent plates share the same moving endpoints. The [instanced paper](src/74_stair_shell.js), planted boots and [camera](src/74_stair_lens.js) sample the same bank and camber. Twenty-four joints follow a separate curve from the last plate to the moving skull. The jumping surface ends at the tip of the last scale. Landing and gliding return the courier to the ordinary island.
+
+Boarding is opt-in. [Validation](src/52_stair_post.js) checks the boarding spot, motion bounds, player position and prior story progress. Local time stops with the book. The record keeps the number of crossings, clean runs, the best count in one crossing and two six-bit masks for caught and gold lights. A normal book carries no stair fields until needed.
+
+The [summit reply](src/74_watch_reply.js) uses those masks and the side chosen at dawn. Light paths end on the moving clapper. The journal can repeat the scene after a prior finish without calling the lamp award handler. A book without a crossing keeps its original running time.
+
 ### The Sky Courts
 
 Each [horizon](src/74_duel_skies.js) is built on its first visit and stays under the court’s scene node. The [ships](src/74_duel_fleet.js) follow a slower orbit than Blackfin’s. Jointed rays travel in the opposite direction. [Lantern cables](src/74_duel_lanterns.js) follow a catenary between the moving spires. The [six brass clocks](src/74_duel_moons.js) take their lunar phase, colour and orbiting star directly from the three existing word masks. Two instanced meshes carry the eighteen rings. A third draws the moons from local normals so their crescents stay lit on a camera cut.

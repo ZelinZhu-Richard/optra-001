@@ -124,6 +124,15 @@ Run `npm run test:duet`. The tests include missed and connected swings, early an
 3. Try a heavy hit against Carmine, then a Gust against Palimpsest. A gold pass can knock quills out of the air. Open a seal and finish it with a normal cut. Lose a round and practice the final dodge. The Wing action should stay out of the lesson.
 4. Check the short and tall phone layouts in both orientations, plus Calm camera. Leaving a victory, a loss or a lesson must return the courier and the island clock to the original point.
 
+### The Dragon Stair
+
+Run `npm run test:stair`. The rig tests project each hairpin at wide and tall aspect ratios, check moving vertices against the ground and player, and cover both rescue animals, the old coat, lamp prompts and the returning lights. The route test runs 365 dates. It supplies the three duel results as fixtures and drives the island legs, two reloads per date and the final match.
+
+1. Return all six words to Palimpsest and win the duel. Use **Find the stair to Mount Quire**. Check the rematch prompt by the shrine and the climb prompt on the gold scale. If a loose sheet is there, try both the sheet and the indicated rim.
+2. Stop near the first tear. Back up, jump and let a lantern go by. Fall through twice. Cross the bridge and save in midair. Continue, then use **Q** on a turn. Check the wing, the usual controls and the clock.
+3. Cross with each friend. Light the lamp with a match and watch the clapper. Check the route on the finish map. Save and reload, then replay the reply twice from **M → Duels**. Skip once. Check position, time, deliveries, lamp record and matches before moving again.
+4. Repeat with Calm camera, touch and a controller. Check a book which lit the lamp first, a book with no prologue, a daily time trial and a normal finish on foot.
+
 ### The Sky Courts
 
 Run `node --test test/sky-courts.mjs`. The tests cover moving cable ends, flight paths, rigid and skinned transforms, all 64 word patterns, paused time, the response to a recorded strike and returning to each court.

@@ -8439,6 +8439,10 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
 #northLetters i.old{opacity:.6;color:#d2e2ee}
 #northLetters i.echoed:after{content:"";background:#ffdf7e;width:5px;height:5px;position:absolute;left:50%;bottom:-3px;transform:translateX(-50%) rotate(45deg);box-shadow:0 0 4px #f37012}
 .northBack #starLead{bottom:max(14px,3.4vh,env(safe-area-inset-bottom))}
+.stairBack.touch #hud #pDrop:not([hidden]){display:flex!important;align-items:center;justify-content:center;
+ width:64px;height:52px;right:9px;bottom:96px;font-size:14px;background:#102743dd}
+.stairBack.touch #hud #pJump[data-star-cue=gold],.stairBack #starLead[data-cue=jump] #starWord{color:#0e2d3f;background:#b9ffed!important;border-color:#fffdc4}
+.stairBack #starLead[data-cue=won] #starWord{color:#ffda81;border-color:#ffda81}
 .northBack #starWord{border-radius:2px 9px;min-width:164px}
 .northBack #starLead[data-cue=cut] #starWord{background:#b7ffff;color:#102441;border-color:#edffff}
 @media(orientation:portrait) and (max-width:710px){
@@ -8565,6 +8569,20 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
  #duelSheet:has(.rallyCard,.rallyLine) .resultLine{font-size:13px;line-height:1.3}
  #duelSheet:has(.rallyCard,.rallyLine) .rideHawk{padding:7px 10px;margin:7px 0 0}
  #duelSheet:has(.rallyCard,.rallyLine) #duelMain{margin-block:7px 2px;padding:8px 10px;min-height:40px}
+}
+
+#duels .stairMemory{
+ width:100%;display:flex;align-items:center;justify-content:center;gap:12px;
+ min-height:45px;margin:-4px 0 14px;
+ font:700 14px/1.42 var(--sans);border:1px solid #946032;
+ color:#602b1d;background:#ffe5a9;border-radius:4px
+}
+#duels .stairMemory:is(:focus-visible,:hover){background:#ffcc74;color:#301524}
+#captions.stairEnd{
+ bottom:calc(10.8vh - .33em);width:fit-content;max-width:84%;margin:auto;
+ padding:.29em 1.44em .34em;box-sizing:border-box;text-wrap:balance;
+ color:#fffae0;text-shadow:0 1px 3px #190e1b,0 2px 8px #281822;
+ background:linear-gradient(90deg,transparent,#171226be 9%,#171226ce 50%,#171226be 91%,transparent)
 }
 
 
@@ -36436,7 +36454,7 @@ function postInSky(yaw=IN.cam){
  onFacing('sky',home,far);return true;
 }
 function facingTransit(){
- return !trip.north&&!trip.star&&!trip.sling&&!caravan.call&&!caravan.rider&&(P.state==='ground'||P.state==='air'||P.state==='glide')&&!P.on&&!onSilkLine()&&
+ return !trip.stair&&!trip.north&&!trip.star&&!trip.sling&&!caravan.call&&!caravan.rider&&(P.state==='ground'||P.state==='air'||P.state==='glide')&&!P.on&&!onSilkLine()&&
     !P.carry&&!P.fade&&P.stun<=0&&!skiff.catching;
 }
 function facingAisle(f,look){
@@ -36589,7 +36607,7 @@ function facingSpark(t,live=true){
 const fireflyTicks=924,fireflyRest=155,fireflyRadius=13.62,fireflyHeight=31;
 const hasFan=()=>isAdventure()&&trip.trial<0&&journal.line?.wins>0;
 function canFan(){
- return hasFan()&&!trip.north&&!trip.star&&!trip.sling&&!trip.firefly&&!P.tired&&P.stam>13&&!P.carry&&!P.on&&!P.burning&&P.match<=0&&
+ return hasFan()&&!trip.stair&&!trip.north&&!trip.star&&!trip.sling&&!trip.firefly&&!P.tired&&P.stam>13&&!P.carry&&!P.on&&!P.burning&&P.match<=0&&
     !P.fade&&P.stun<=0&&P.tumble<=0&&!trip.cut&&!trip.wing&&!onSilkLine()&&!trip.chord&&
     !skiff.catching&&!caravan.call&&!caravan.duty&&!thought.active&&!passage&&!paperBird.borrowed&&
     !airborneShoal&&!wildEngaged()&&!isHeronZone()&&!paperBird.launch&&P.y<175&&
@@ -39199,7 +39217,7 @@ function northWrite(q){
 }
 let onNorth=()=>{};
 function northFree(){
- return !trip.north&&!trip.star&&!trip.sling&&!trip.cut&&!trip.noon&&!trip.firefly&&
+ return !trip.stair&&!trip.north&&!trip.star&&!trip.sling&&!trip.cut&&!trip.noon&&!trip.firefly&&
     !trip.chord&&!trip.high?.game&&!trip.road?.held&&!trip.road?.queued&&!moraMounted()&&
     !onSilkLine()&&!airborneShoal&&!passage&&!caravan.call&&!caravan.rider&&!caravan.duty&&
     !islandCompany&&!wildEngaged()&&!thought.active;
@@ -39256,7 +39274,7 @@ function resetGifts(){
  clearSilk();clearMirror();trip.beat=trip.roost=0;trip.beaten=false;
  trip.firefly=null;IN.fan=0;
  Object.assign(trip,{spent:0,tailwind:0,resting:0,cut:null,queueWind:0,queueCut:0});
- trip.classRun=trip.north=trip.star=trip.sling=null;
+ trip.classRun=trip.stair=trip.north=trip.star=trip.sling=null;
  trip.sun=trip.swoop=trip.brush=trip.chord=trip.barrel=null;IN.roll=IN.gust=IN.slash=0;
 }
 function callTailwind(){
@@ -39730,7 +39748,7 @@ function clearSilk(){
  IN.cast=0;
 }
 const onSilkLine=()=>lineRide.id>=0;
-const canUseSilk=()=>!trip.north&&!trip.star&&!trip.sling&&!caravan.rider&&!caravan.call&&trip.trial<0&&!passage&&!airborneShoal&&!paperBird.borrowed&&
+const canUseSilk=()=>!trip.stair&&!trip.north&&!trip.star&&!trip.sling&&!caravan.rider&&!caravan.call&&trip.trial<0&&!passage&&!airborneShoal&&!paperBird.borrowed&&
  (isAdventure()||trip.kind==='postcard'&&trip.silk);
 function eyeAt(f,time=clock,v={}){
  const a=time*.76+f.key*2.33,b=time*1.04+f.key*4.91;
@@ -40178,7 +40196,7 @@ function slingReady(){
     STAT.t<40&&!STAT.struck&&!STAT.glide&&!STAT.done&&!STAT.found.length&&!STAT.falls&&
     P.state==='ground'&&!P.on&&!P.carry&&!P.tired&&!P.fade&&!P.burning&&!P.match&&P.tumble<=0&&
     P.stun<=0&&P.stam>8&&slingBeach(P.x,P.z)&&readyGrate()?.site===GRATE&&
-    !trip.sling&&!trip.north&&!trip.star&&!trip.noon&&!trip.high?.game&&!trip.road?.held&&!trip.firefly&&
+    !trip.sling&&!trip.stair&&!trip.north&&!trip.star&&!trip.noon&&!trip.high?.game&&!trip.road?.held&&!trip.firefly&&
     !trip.cut&&!trip.wing&&!passage&&!islandCompany&&!wildEngaged()&&!moraMounted()&&
     !onSilkLine()&&!lineRide.mask&&!caravan.call&&!caravan.rider&&!paperBird.borrowed&&
     !airborneShoal&&!thought.active&&['lamp','none','court0'].includes(trip.focus));
@@ -40316,6 +40334,274 @@ function silkCurrent(x,y,z,o,mask){
    o.silk=k;o.run=r;
    return;
  }
+}
+
+/* Palimpsest's climbing scales. Jump across each tear in the paper.
+   A light can be caught with the quill at the top of a jump. Missing
+   the light costs only that catch. Missing the landing calls a friend. */
+const stairBells=[
+ {at:37,x:0,half:1.613}, {at:76,x:-1.63,half:1.916},
+ {at:122,x:1.94,half:2.141}, {at:172,x:-2.246,half:2.372},
+ {at:223,x:2.315,half:2.486}, {at:275,x:-.46,half:2.736}
+];
+const stairSpring=144,stairMount=159,stairRescue=221,stairWall=3.345;
+function stairNew(p){
+ return {from:[p.x,p.y,p.z],tick:0,s:0,x:0,speed:0,dx:0,run:0,
+    lift:0,buffer:0,power:0,press:0,cut:0,flash:0,slip:0,back:0,
+    next:0,lit:0,gold:0,tries:0,falls:0,landing:0};
+}
+function stairCrack(q,i=q.next){
+ const b=stairBells[i];
+ if(!b)return;
+ const near=b.at-b.half,far=b.at+b.half;
+ const bridge=i===q.next&&q.tries>=2;
+ const left=b.at-q.s,gap=b.x-q.x;
+ return {near,far,bridge,left,gap,b};
+}
+function stairJump(q){
+ const t=q.lift/stairSpring;
+ return 12.76*t*(1-t);
+}
+function stairSpot(q){
+ const time=q.tick*STEP;
+ const a=stairAxis(q.s,time);
+ const p=stairFoot(a,q.x,stairJump(q));
+ if(q.tick<stairMount){
+    const t=q.tick/stairMount,u=ss(0,1,t);
+    p.x=lerp(q.from[0],p.x,u);p.y=lerp(q.from[1],p.y,u)+2.12*4*t*(1-t);
+    p.z=lerp(q.from[2],p.z,u);
+ }
+ if(q.slip){
+    const k=q.slip/stairRescue,g=stairCrack(q);
+    const t=ss(.145,.953,k);
+    const pos=stairAxis(lerp(q.back,g.near-9.83,t),time);
+    const h=-1.486*ss(0,.235,k)*ss(.447,.23,k)+4.12*ss(.251,.596,k)*ss(1,.644,k);
+    return stairFoot(pos,q.x*(1-t),h);
+ }
+ return p;
+}
+function stairWindow(q,g=stairCrack(q)){
+ if(!g||!q.lift||q.slip||q.cut||q.lit&(1<<q.next))return 0;
+ const h=stairJump(q),d=Math.abs(g.gap);
+ if(h<.953||d>2.362||g.left>4.917||g.left< -2.54)return 0;
+ return h>2.131&&d<1.488&&g.left<1.633&&g.left> -1.303?2:1;
+}
+function stairSpringAt(q,g=stairCrack(q)){
+ if(!g||q.lift||q.slip||q.tick<stairMount)return false;
+ // A running jump carries for twelve metres. Show the leading
+ // edge of the safe interval, leaving time to press the key.
+ return g.left<9.158&&q.s<=g.near+.89;
+}
+function stairAdvance(q,x,y,jump,cut,send=()=>{}){
+ q.tick++;
+ if(q.tick<=stairMount)return;
+ for(const k of ['flash','landing','cut','press','buffer','power'])if(q[k])q[k]--;
+ const g=stairCrack(q);
+ if(q.slip){
+    if(++q.slip>=stairRescue){
+       q.s=g.near-9.83;q.x=q.dx=q.slip=q.back=0;
+       q.landing=42;send('back',q);
+    }
+    return;
+ }
+ if(jump)q.buffer=24;
+ if(!q.lift&&q.buffer){
+    q.lift=1;q.buffer=q.landing=0;
+    send('jump',q);
+ }else if(q.lift)q.lift++;
+ if(cut&&!q.cut&&q.lift)q.press=18;
+ q.dx=damp(q.dx,clamp(x,-1,1)*6.578,11.526,STEP);
+ q.x=clamp(q.x+STEP*q.dx,-stairWall,stairWall);
+ if(q.dx*q.x>0&&Math.abs(q.x)>=stairWall)q.dx=0;
+ const pace=clamp(y,-1,1),grant=q.power?ss(0,88,q.power):0;
+ const goal=pace*(pace<0?4.06:9.924+grant*3.481);
+ const vault=q.lift&&g&&g.left<10.31&&q.s<g.far+1;
+ q.speed=vault?Math.max(10.3,q.speed):damp(q.speed,goal,pace?10.11:14.86,STEP);
+ const start=q.next?stairBells[q.next-1]:null;
+ const min=start?start.at+start.half:0;
+ const prev=q.s;
+ q.s=clamp(q.s+q.speed*STEP,min,stairHead);
+ if(q.s===min&&q.speed<0)q.speed=0;
+ q.run+=Math.abs(q.s-prev);
+ if(q.press&&q.lift){
+    const grade=stairWindow(q);
+    if(grade){
+       q.press=0;q.cut=64;q.flash=113;
+       q.lit|=1<<q.next;
+       if(grade===2)q.gold|=1<<q.next;
+       send(grade===2?'silver':'catch',q);
+    }else if(q.press===1){
+       q.cut=29;send('miss',q);
+    }
+ }
+ const down=q.lift>=stairSpring;
+ if(down){q.lift=q.press=0;q.landing=39;}
+ if(g&&!q.lift){
+    if(q.s>=g.far){
+       if(q.lit&1<<q.next)q.power=142;
+       q.next++;q.tries=0;send('pass',q);
+    }else if(!g.bridge&&q.s>g.near+(down?0:.89)){
+       q.slip=1;q.back=q.s;q.flash=q.speed=q.buffer=q.landing=q.power=q.press=q.dx=0;
+       q.tries++;q.falls=Math.min(999999,q.falls+1);
+       q.lit&=~(1<<q.next);q.gold&=q.lit;
+       send('fall',q);
+    }
+ }
+ if(down&&!q.slip)send('land',q);
+}
+
+/* The Dragon Stair. Distance along the scales in metres. The ribbon
+   starts at the shrine, passes under the Lantern Line, rises above the
+   breakwater, then doubles back above the cliffs to the brass lamp. */
+const stairTail={x:-38.5,z:-134.148};
+const stairHead=335;
+const stairCurve={launch:[0,stairTail.x,5.936,stairTail.z,.73,.43,-.52]};
+const stairSpine=[
+ [26,-21,22,-146,.86,.55,-.226],
+ [61,8,34,-146,.881,.36,.319],
+ [86,24,44,-128,.133,.68,1],
+ [110,12,62,-108,-.923,.568,.438],
+ [139,-16,73,-109,-.974,.286,-.359],
+ [179,-54,88,-124,-.993,.389,-.136],
+ [209,-82,99,-112,-.594,.38,.838],
+ [240,-81,107,-83,.636,.167,.711],
+ [267,-56,118,-75,.93,.593,-.281],
+ [293,-31,133,-86,1.107,.526,-.178],
+ [313,-11,138,-79,.682,-.288,.913],
+ [stairHead,-7.26,122.96,-57,-.018,-.33,.91]
+];
+// starRoute uses seconds. One second on this curve is a metre of
+// forward travel, independent of how quickly the courier is running.
+for(const k of stairSpine)k[0]/=STEP;
+function stairAxis(s,t){
+ const p=starRoute(stairCurve,s/STEP,stairSpine);
+ const room=ss(0,21,s)*ss(stairHead,stairHead-18,s);
+ const phase=1.48*t-s*.181;
+ const sway=room*.836*Math.sin(phase*.83);
+ const x=Math.cos(p.yaw),z=-Math.sin(p.yaw);
+ return {x:p.x+x*sway,y:p.y+room*.71*Math.sin(phase),z:p.z+z*sway,
+    dx:x,dz:z,yaw:p.yaw,pitch:p.pitch,camber:room*.08*Math.sin(phase+.91)};
+}
+function stairFoot(p,lane,y=0){
+ return {x:p.x+lane*p.dx,y:p.y+p.camber*lane-.023*lane*lane+y,z:p.z+lane*p.dz,yaw:p.yaw};
+}
+
+/* The dragon waits beside the shrine, out of reach of the rematch.
+   The climb is optional. A drop always returns to ordinary gliding. */
+const stairKnown=book=>!!(book.wick?.north?.lit===63&&book.duels?.wyrm?.wins);
+const stairStepOn=p=>horiz(p,stairTail)<=2.516&&Math.abs(p.y-groundAt(p.x,p.z))<.334;
+// The wind can leave a loose sheet on the tail. Keep the normal
+// pickup there and mark the opposite rim as a second place to board.
+function stairRim(paper){
+ if(!paper)return stairTail;
+ const dx=stairTail.x-paper.x,dz=stairTail.z-paper.z;
+ const r=Math.hypot(dx,dz);
+ const x=stairTail.x+(r>.061?dx/r:1)*2.154,z=stairTail.z+(r>.061?dz/r:0)*2.154;
+ return {x,z,y:groundAt(x,z)};
+}
+function stairReady(){
+ return canUseGifts()&&stairKnown(journal)&&stairStepOn(P)&&
+    P.state==='ground'&&!P.on&&!P.carry&&!P.tired&&P.stam>0&&!P.burning&&!P.match&&
+    !P.fade&&P.stun<=0&&P.tumble<=0&&northFree()&&nearestGuardian()<0&&
+    !activeDelivery()&&!pickupTarget()&&!streetTalker()&&!nearWild();
+}
+function stairBoard(){
+ if(IN.jump||IN.drop||IN.use||IN.cast||!stairReady())return false;
+ lineHands();clearSilk();trip.thermal=trip.tailwind=0;
+ trip.swoop=trip.barrel=null;
+ const q=trip.stair=stairNew(P);
+ onStair('rise',q);
+ return true;
+}
+function stairWrite(q){
+ const w=journal.wick;
+ const a=w.stair??={runs:0,lit:0,gold:0,clean:0,best:0};
+ a.runs=Math.min(999999,a.runs+1);
+ a.lit|=q.lit;a.gold|=q.gold;
+ if(!q.falls)a.clean=Math.min(999999,a.clean+1);
+ a.best=Math.max(a.best,northCount(q.lit));
+}
+let onStair=()=>{};
+function stairStep(){
+ const q=trip.stair,jump=!!IN.jump,cut=!!(IN.grab||IN.slash),drop=!!IN.drop;
+ lineHands();IN.mora=0;
+ if(drop){
+    trip.stair=null;setState('glide');
+    P.cool=.12;P.vy=clamp(P.vy,-7,7);
+    onStair('glide',q);return;
+ }
+ stairAdvance(q,IN.x,IN.y,jump,cut,onStair);
+ starBody(q,P,stairSpot(q));
+ if(q.s>=stairHead){
+    stairWrite(q);trip.stair=null;
+    if(['lamp','parcel','court1','court2','none'].includes(trip.focus)&&!STAT.done)trip.focus='lamp';
+    P.vx=.316;P.vy=1.07;P.vz=4.43;P.airT=.198;P.cool=.103;
+    onStair('crest',q);
+ }
+}
+
+/* The pilot may turn, stop or stay on a scale indefinitely. Save a
+   bounded local pose, then derive the world point again from the spine.
+   A damaged pose never supplies an alternative player location. */
+function stairRecord(raw){
+ const ok=(v,n)=>Number.isInteger(v)&&v>=0&&v<=n;
+ if(!raw||!ok(raw.runs,999999)||!raw.runs||!ok(raw.clean,raw.runs)||
+    !ok(raw.lit,63)||!ok(raw.gold,63)||(raw.gold&~raw.lit)||
+    !ok(raw.best,northCount(raw.lit))||!raw.best&&raw.lit)return;
+ const {runs,lit,gold,clean,best}=raw;
+ return {runs,lit,gold,clean,best};
+}
+function stairRead(raw){
+ const from=raw?.from;
+ if(!Array.isArray(from)||from.length!==3||!from.every(Number.isFinite))return null;
+ const [x,y,z]=from;
+ if(!stairStepOn({x,y,z})||nearSurface(x,y+1.07,z,.329))return null;
+ const q=stairNew({x,y,z});
+ for(const [key,bound] of Object.entries({tick:2**36,lift:stairSpring-1,buffer:24,power:142,press:18,cut:64,
+    flash:113,slip:stairRescue-1,next:6,lit:63,gold:63,tries:2,falls:999999,landing:42})){
+    const n=raw[key];
+    if(!Number.isInteger(n)||n<0||n>bound)return null;
+    q[key]=n;
+ }
+ const prev=stairBells[q.next-1],b=stairBells[q.next];
+ const min=prev?prev.at+prev.half:0;
+ for(const [key,lo,hi] of [
+    ['s',min,b?b.at+17:stairHead],['x',-stairWall,stairWall],['speed',-4.06,13.406],
+    ['dx',-6.579,6.579],['back',0,stairHead],['run',0,q.tick*STEP*13.406]
+ ]){
+    const n=raw[key];
+    if(!Number.isFinite(n)||n<lo||n>hi)return null;
+    q[key]=n;
+ }
+ // A short jump can catch the next light and still land on the
+ // approach. A retreat keeps it until an actual fall.
+ const g=stairCrack(q),bits=(1<<Math.min(6,q.next+1))-1;
+ if(!q.tick||q.s>=stairHead||q.run<q.s-1e-6||q.tries>q.falls||
+    !b&&q.tries||q.lit&~bits||q.gold&~q.lit||!q.lift&&q.press)return null;
+ if(q.tick<=stairMount&&Object.keys(q).some(k=>k!=='tick'&&k!=='from'&&q[k]))return null;
+ if(q.slip){
+    if(!g||!q.tries||q.back!==q.s||q.back<g.near||q.back>=g.far||q.lift||q.speed||q.dx)return null;
+ }else if(q.back||g&&!q.lift&&q.s>=(g.bridge?g.far:g.near+.891))return null;
+ return q;
+}
+function stairCopy(v,p,book){
+ if(!stairKnown(book)||!p.free||p.state!=='air'||p.stam<=0)return {};
+ const q=stairRead(v);
+ return q&&distanceTo(p,stairSpot(q))<1e-6?{stair:q}:{};
+}
+function stairRestore(s){
+ const f=s.flight;
+ if(!f?.stair||f.north||f.star||f.sling||f.silk||!canUseGifts()||!northFree()||P.on||P.carry)return;
+ const q=stairCopy(f.stair,s.P,journal).stair;
+ if(!q)return;
+ const p=stairSpot(q);
+ if(p.y<groundAt(p.x,p.z)-.03||nearSurface(p.x,p.y+1.07,p.z,.326))return;
+ clearSilk();trip.stair=q;
+ const {vx,vy,vz}=s.P;
+ starBody(q,p,p);
+ Object.assign(P,{vx,vy,vz,speed:Math.hypot(vx,vz)});
+ airAt(P.x,P.y+1.4,P.z,P.air);
+ STAT.breakLine=!!s.S.breakLine;STAT.trackT=s.S.trackT||0;
 }
 
 /* The Hawk and the Star. The moment the line leaves Tuck's hand
@@ -40457,7 +40743,7 @@ let onStar=()=>{};
 function starCatch(){
  return lineRide.id===2&&lineRide.lit&&!!(journal.silk&1)&&canUseSilk()&&hasGift('kite')&&
     P.state==='air'&&P.stam>0&&!P.tired&&!P.carry&&!P.on&&!P.fade&&P.stun<=0&&!P.burning&&
-    !trip.north&&!trip.star&&!trip.firefly&&!trip.noon&&!trip.cut&&!trip.chord&&!trip.high?.game&&!moraMounted()&&
+    !trip.stair&&!trip.north&&!trip.star&&!trip.firefly&&!trip.noon&&!trip.cut&&!trip.chord&&!trip.high?.game&&!moraMounted()&&
     !trip.road?.held&&!trip.road?.queued&&!islandCompany&&!wildEngaged()&&!thought.active;
 }
 function starBoard(){
@@ -40689,7 +40975,7 @@ const solarPractice=()=>trip.kind==='sunroad';
 const knowsRoad=()=>trip.trial<0&&(solarPractice()||isAdventure()&&!!journal.noon?.wins);
 const solarGround=()=>knowsRoad()&&(solarPractice()||canFace())&&!passage&&!airborneShoal&&!trip.noon&&!isSailing()&&!onLibrary()&&!inChoir()&&!wildEngaged()&&
  !caravan.rider&&!caravan.call&&!caravan.duty&&!trip.firefly&&!thought.active&&Math.hypot(P.x,P.z)<231;
-const solarSafe=()=>noonSafe()&&!trip.north&&!trip.star&&!trip.sling&&!trip.wing&&!trip.cut&&!onSilkLine()&&!trip.barrel&&
+const solarSafe=()=>noonSafe()&&!trip.stair&&!trip.north&&!trip.star&&!trip.sling&&!trip.wing&&!trip.cut&&!onSilkLine()&&!trip.barrel&&
  ['ground','air','glide'].includes(P.state);
 const solarFull=()=>!!journal.road&&journal.road.mask===solarAll;
 const solarWhite=t=>t>=.53&&t<=.94;
@@ -48456,7 +48742,7 @@ let clock = 0, simAcc = 0, thingAcc = 0, stepAccum = 0, onLamp = () => {}, onSim
 function oneStep() {
   if(thought.active)return;
   if(IN.roll&&(passage||airborneShoal||isHeronZone()))IN.roll=0;
-  if(!trip.north&&!trip.star&&!trip.sling&&!airborneShoal&&(passage||IN.grab)&&callBeforeInput())return;
+  if(!trip.stair&&!trip.north&&!trip.star&&!trip.sling&&!airborneShoal&&(passage||IN.grab)&&callBeforeInput())return;
   if(!airborneShoal&&IN.drop&&isHeronZone()&&foldedLetterInput())return;
   stepIslandMatter(false);
   playerAndPostStep();
@@ -48476,6 +48762,13 @@ function playerAndPostStep(){
     logStep(STEP,x,y,z);journeyStep(STEP);
     if(q.tick===slingSpan)onSling('post',q);
     return;
+  }
+  if(trip.stair||IN.grab&&stairBoard()){
+    const {x,y,z}=P;
+    stairStep();
+    airAt(P.x,P.y+1.4,P.z,P.air);
+    logStep(STEP,x,y,z,false,true);
+    journeyStep(STEP);return;
   }
   if(trip.north||IN.grab&&northBoard()){
     const {x,y,z}=P;
@@ -49171,6 +49464,7 @@ function snapshot(){
    currents:currents.map(v=>v.heat||0),thermal:trip.thermal,
    flight:{classRun:a===P&&isAdventure()?readFirstClass(trip.classRun,P,journal.firstClass):null,
       ...(a===P&&trip.sling?{sling:{...trip.sling}}:{}),
+      ...(a===P&&trip.stair?{stair:{...trip.stair,from:trip.stair.from.slice()}}:{}),
       ...(a===P&&trip.north?{north:northLeaf(trip.north)}:{}),
       ...(a===P&&trip.star?{star:starTicket(trip.star)}:{}),
       ...(a===P&&trip.road?solarLeaf():{}),
@@ -49374,6 +49668,7 @@ function loadRecord(s){
  if(s.flight?.star)starRestore(s);
  if(s.flight?.sling)slingRestore(s);
  if(s.flight?.north)northRestore(s);
+ if(s.flight?.stair)stairRestore(s);
  castLee(true);
  return true;
 }
@@ -51636,6 +51931,8 @@ function recordCopy(s){
     if(light)book.wick=light;
     const north=northKnown(book,S)&&northRecord(s.book.wick.north);
     if(north)(book.wick??={}).north=north;
+    const stair=stairKnown(book)&&stairRecord(s.book.wick.stair);
+    if(stair)book.wick.stair=stair;
  }
  if(s.v===2&&s.book?.noon){
     const ledger=readNoonBook(s.book.noon);
@@ -51649,6 +51946,8 @@ function recordCopy(s){
  return {v:s.v,day:s.day||DAY.key,clock:s.clock,S,P,book,...couriers,...noon,line:readLineTrip(s.line),walkers:readWalkers(s.walkers),heron:readHeronRecord(s.heron,a.done),
     flight:{classRun:speedOK?readFirstClass(s.flight?.classRun,P,book.firstClass):null,
        ...(speedOK&&!noon.noon&&s.flight?.sling?slingCopy(s.flight.sling,P,book):{}),
+       ...(speedOK&&!noon.noon&&s.flight?.stair&&!s.flight.north&&!s.flight.star&&!s.flight.sling&&!s.flight.silk?
+          stairCopy(s.flight.stair,P,book):{}),
        ...(speedOK&&!noon.noon&&s.flight?.north&&!s.flight.star&&!s.flight.sling&&!s.flight.silk?
           northCopy(s.flight.north,P,book,S):{}),
        ...(speedOK&&!noon.noon&&s.flight?.star?starCopy(s.flight.star,P,book):{}),
@@ -59154,6 +59453,34 @@ function summitWords(fall,missing,hooks){
  return [[.541,3.87,'The clerk’s last spark lit Mount Quire.'],[5.36,8.85,waiting]];
 }
 
+/* Palimpsest asks for a light on the north road. Keep the unbroken
+   view from the spark to the constellation. Only a completed climb
+   brings the dragon back to see it. */
+function summitReturn(book){
+ const a=book.wick?.stair;
+ return a?.runs?a:null;
+}
+const summitLast=14.29;
+const summitFireAt=i=>9.257+i*.242;
+function summitPromise(calm){
+ if(calm)return [[8.935,11.37,'The dragon lowers an antler to the lamp.'],[11.42,14.252,'“You left one on for me.”']];
+ return [[8.947,10.978,'“That one’s yours.”'],[11.188,14.252,'“You left one on for me.”']];
+}
+function summitApproach(t,aspect,d){
+ const narrow=ss(1.42,.34,aspect);
+ const close=ss(7.561,10.255,t),breath=ss(9.21,10.457,t)*ss(11.786,10.566,t);
+ const bow=ss(10.047,11.228,t)*ss(13.826,11.551,t);
+ const warm=ss(10.61,11.654,t),hold=ss(11.47,13.457,t);
+ const size=(3.76-1.073*narrow)*ss(7.176,9.54,t);
+ const x=d*((17.72-7.54*narrow)+(51.44-28*narrow)*(1-close)+.651*Math.cos(t*1.923)-.291*bow-2.85*hold);
+ const y=15.829+11.121*(1-close)+.621*Math.sin(1.967*t)-2.716*bow+hold*.955;
+ const z=-3.115-36.138*(1-close)+4.814*bow+4.015*hold;
+ const yaw=d*(2.281-.689*(1-close)+.604*hold-.133*bow);
+ const pitch=-.176-.162*bow+.232*hold;
+ const bank=d*(.235-.205*close+.192*bow+.116*Math.cos(t*1.155));
+ return {x,y,z,yaw,pitch,bank,size,breath,close,bow,warm,narrow};
+}
+
 /* Low sea mist follows the contours. Translucent slips use separate lit and shaded
    edges. Their near fade keeps a wall or handhold legible while climbing. */
 const gauze=(()=>{
@@ -60380,6 +60707,7 @@ function soundscape(dt) {
   setLoop('falls', .34 / (1 + ((P.x - 106) ** 2 + (P.z - POOL.z) ** 2 + (clamp(P.y, 13, 58) - P.y) ** 2) / 320)); const sh = sat(1 - Math.abs(ringAt(COAST, Math.atan2(P.z, P.x)) - Math.hypot(P.x, P.z)) / 40); setLoop('sea', sh * (.07 + .05 * Math.sin(U.uTime.value * .7)));
   if(mode==='play'&&hillStride&&P.state==='ground')stepAcc=0;
   else if (P.state === 'ground' && P.speed > .8) { stepAcc += P.speed * dt; if (stepAcc > 1.55) { stepAcc = 0; const i = cellOf(P.x, P.z); sfx(cWet[i] > .4 ? 'stepwet' : cMat[i] === M_TURF || cMat[i] === M_STRAW || cMat[i] === M_SAND ? 'stepsoft' : 'step', undefined, 0, 0, .6 + P.speed * .06); if (P.speed > 7) puff(P.x, P.y + .06, P.z, 1, 'dust'); } } else if (P.state === 'climb') { stepAcc += Math.hypot(P.vx, P.vy, P.vz) * dt; if (stepAcc > .85) { stepAcc = 0; sfx('grip'); } } else if (P.state === 'swim') { stepAcc += P.speed * dt; if (stepAcc > 1.7) { stepAcc = 0; sfx('splash', undefined, 0, 0, .16); puff(P.x, P.y + 1, P.z, 2, 'drop'); } }
+  if(trip.stair){stairScore(trip.stair);return;}
   if(trip.north){northScore(trip.north);return;}
   if(trip.star){starScore(trip.star);return;}
   if(noonUnderlay(trip.noon)||lineUnderlay()||wildUnderlay(trip.wild))return;
@@ -64248,6 +64576,103 @@ function ringStorm(){
     tone(note*1.001,note,duration,loud,'sine',0,.142);
  }
  noise(.094,.087,'highpass',5746,1688,.8);
+}
+
+/* Carry the maker's tune home. Feet mark the pulse, each recovered
+   light reopens a part of the same arrangement heard over the sea. */
+let stairEar=null;
+function stairSound(event,q){
+ if(event==='crest'||event==='glide'){
+    stairEar=null;hillQuiet();
+ }
+ hillVoices(()=>{
+    const pan=clamp(q.x*.218,-.714,.714);
+    switch(event){
+       case 'rise':
+          tone(149,45,1.54,.166,'triangle');
+          noise(1.264,.174,'bandpass',243,1741,1.24);
+          for(let k=0;k<6;k++)noise(.14,.095,'lowpass',1849,281,.758,.283+k*.084);
+          break;
+       case 'jump':
+          tone(121,221,.151,.116);
+          noise(.353,.15,'bandpass',561,3263,1.143);
+          break;
+       case 'catch':case 'silver':
+          noise(.212,.132,'bandpass',3507,311,1.35);
+          tone(135,41,.316,.148);
+          paperVoice(2,6,0,1.145,.108,pan);
+          if(event==='silver'){
+             tone(3495,1432,.126,.053,'triangle');
+             paperVoice(5,11,.051,1.218,.086,-pan);
+          }
+          break;
+       case 'miss':
+          noise(.25,.132,'highpass',316,2257,.67);
+          break;
+       case 'land':
+          noise(.159,.207,'lowpass',1921,87,1.54);
+          tone(118,42,.19,.134);
+          break;
+       case 'fall':
+          noise(.433,.164,'bandpass',3118,137,.77);
+          tone(317,63,.4,.137);
+          break;
+       case 'back':
+          noise(.266,.126,'bandpass',2081,574,.637);
+          break;
+       case 'crest':
+          noise(1.306,.26,'bandpass',1981,173,.73);
+          tone(297,98,.863,.045,'triangle');
+          paperVoice(5,10,.033,2.867,.13,.314);
+          break;
+    }
+ });
+}
+function stairScore(q){
+ const beat=Math.floor(q.run/4.16),heel=Math.floor(q.run*.747);
+ const ear=stairEar?.q===q?stairEar:stairEar={q,line:tuneLine(),n:q.tick,beat,heel,slip:q.slip};
+ const forward=ear.n<q.tick&&q.tick-ear.n<=24;
+ const stride=ss(.46,9,q.speed),h=ss(0,154,q.power);
+ setLoop('hiss',.017+.046*stride+.044*h,944+416*stride+317*h);
+ if(forward)hillVoices(()=>{
+    if(ear.beat!==beat){
+       const lit=Math.min(4,northCount(q.lit));
+       for(const note of starBar({lit:(1<<lit)-1},ear.line,beat%40)){
+          paperVoice(note.v,note.d,0,note.len,note.gain*.827,note.side);
+       }
+    }
+    if(!q.slip&&!q.lift&&ear.heel!==heel){
+       noise(.104,.073,'bandpass',heel%2?1491:1317,298,.731);
+       tone(98,44,.085,.075);
+    }
+    if(ear.slip<33&&q.slip>=33){
+       tone(northSide()<0?298:507,817,.227,.073,'sine',0,.39);
+       noise(.731,.214,'bandpass',219,2193,.65);
+    }
+    if(q.tries===2&&ear.slip<139&&q.slip>=139){
+       for(let i=0;i<3;i++)noise(.19,.136,'bandpass',1491,549,.64,i*.087);
+    }
+ });
+ Object.assign(ear,{n:q.tick,heel,beat,slip:q.slip});
+}
+
+function stairChime(a,b,side,stair){
+ const crossed=t=>a<t&&t<=b;
+ if(crossed(7.895))hillVoices(()=>{
+    noise(2.132,.147,'bandpass',226,1291,.963);
+    tone(108,39,1.812,.125,'triangle');
+ });
+ for(let i=0;i<6;i++)if(stair.lit&(1<<i)&&crossed(summitFireAt(i))){
+    hillVoices(()=>{
+       const gain=stair.gold&(1<<i)?.064:.039;
+       paperVoice(2,[4,5,8,7,9,11][i],.014,1.69,gain,side*.112*(i+1));
+    });
+ }
+ if(crossed(11.473))hillVoices(()=>{
+    paperVoice(4,0,.011,2.837,.102,-side*.214);
+    paperVoice(5,10,.141,2.54,.086,side*.36);
+    tone(1151,1098,.66,.041,'sine');
+ });
 }
 
 /* Four phrases of the day's paper tune. With every free lantern,
@@ -79647,7 +80072,7 @@ function makeCrab(){
 /* Palimpsest. A long strip of paper is folded into a string of scales.
    Every link advances the same distance along a changing three-dimensional
    tangent, so a tight bend never separates one page from the next. */
-function makeWyrm(){
+function makeWyrm(stair=false){
  const {root,body}=bodyGroup(),eyes=[],spine=[],whiskers=[];
  const jade=0x0d7e86,ink=0x12324d,deep=0x05546a,mint=0x67e4d2;
  const cream=0xffedd0,amber=0xfc9329,red=0xc7392a;
@@ -79728,7 +80153,7 @@ function makeWyrm(){
     scale.at(0,0,0,0,Math.PI/2);
     scale.ring(8,r*.9,-.104,r*1.016,.123,i%3?mint:gild,i%3?jade:amber,.05);
     scale.at(0,0,0);
-    vane(scale,[0,r*.34,-.37],[0,r*(2.06+.38*Math.sin(i*.61)),.99],r*.28,r*.36,mint,deep,i%2?gild:cream);
+    if(!stair||i<17)vane(scale,[0,r*.34,-.37],[0,r*(2.06+.38*Math.sin(i*.61)),.99],r*.28,r*.36,mint,deep,i%2?gild:cream);
     for(const s of [-1,1]){
        scale.plate([0,-r*1.01,-.563],[s*r*.767,-r*.493,.031],[0,-r*.917,.47],.064,cream,amber);
        vane(scale,[s*r*.34,r*.47,-.31],[s*r*1.52,r*.44,.98],r*.31,r*.19,deep,jade,i%2?gild:mint);
@@ -79742,12 +80167,12 @@ function makeWyrm(){
           }
        }
     }
-    if(i===23)for(let j=-3;j<=3;j++)vane(scale,[.011*j,.015,0],[.619*j,.22+.137*j,3.14-.213*Math.abs(j)],.542,.274,j%2?mint:deep,jade,gild);
+    if(i===23&&!stair)for(let j=-3;j<=3;j++)vane(scale,[.011*j,.015,0],[.619*j,.22+.137*j,3.14-.213*Math.abs(j)],.542,.274,j%2?mint:deep,jade,gild);
     const bone=jointModel(body,scale);
     bone.rotation.order='YXZ';spine.push(bone);
  }
  const shadow=contact(root,7.01,5.8,.75);
- return {root,body,eyes,shadow,skull,jaw,mane,breath,whiskers,move(d,t,v){
+ return {root,body,eyes,shadow,skull,jaw,mane,breath,whiskers,spine,move(d,t,v){
    const {wind,attack,breakdown,phase,release,intro,progress}=v;
    const {b}=d,cast=['script','rays','storm','stars'].includes(b.move),sweep=b.move==='tail';
    const spin=sweep&&b.state==='strike'?ss(0,.98,progress)*TAU:0;
@@ -112521,7 +112946,7 @@ function drawGifts(t){
      dart.scale.set(scale,scale,scale);
    }
  }else slash.clear();
- starRideArt(live,t);starWardDraw(live);northRider(live);
+ starRideArt(live,t);starWardDraw(live);northRider(live);stairPlay(live);
  if(live&&trip.sling)slingPose(trip.sling);
  const gust=live&&P.state==='glide'?trip.tailwind:0;
  gustGroup.visible=gust>.012;
@@ -117648,8 +118073,8 @@ function reverseHour(r,n,b){
 
 /* A bronze bell hangs below the fork of the antler. Its ferrule rides
    the skull and the returning line follows the moving clapper. */
-function northMakeDragon(parent){
- const actor=makeWyrm();
+function northMakeDragon(parent,stair=false){
+ const actor=makeWyrm(stair);
  parent.add(actor.root);
  actor.shadow.visible=false;
  const bell=branch(actor.skull,1.924,2.374,1.647);
@@ -119871,11 +120296,718 @@ const courtSparks=(()=>{
  };
 })();
 
+let stairStage=null;
+function stairBuild(){
+ const root=branch(scene),panel=branch(root);
+ const shell=stairShell(panel),dragon=northMakeDragon(root,true);
+ const lamps=stairBells.map(()=>stairLantern(panel));
+ const lines=chaseInk(root,7,891),glow=chaseGlows(root,9,261);
+ return {root,panel,shell,dragon,lamps,lines,glow,trail:courtRibbon(root)};
+}
+function stairPlay(live){
+ const q=live&&trip.stair;
+ stairPorchDraw(live,q);
+ if(!q){
+    if(stairStage)stairPutDown(stairStage,live);
+    return;
+ }
+ const v=stairStage??=stairBuild();
+ v.exit=null;
+ v.root.visible=v.panel.visible=true;
+ v.lines.clear();v.glow.clear();
+ const front=stairHorizon(q);
+ stairPaintShell(v.shell,q,front);
+ stairCrown(v,q,front);
+ stairPilot(v,q);
+ stairRescueDraw(v,q);
+ stairLanterns(v,q);stairSpray(v,q);
+ v.lines.finish();v.glow.finish();
+}
+onStair=(event,q)=>{
+ stairSound(event,q);
+ if(event==='rise')stairTakeOff(q);
+ if(event==='crest'||event==='glide'){
+    stairStart=null;
+    if(stairStage?.owner===q){
+       stairStage.exit={q,book:journal,at:clock,crest:event==='crest'};
+    }
+    if(event==='crest'&&!CALM)lookToward(LAMP);
+    if(event==='crest')say(STAT.done?'Watch the dragon’s reply in Duels.':'Take the last light to the lamp.',3.3);
+ }
+};
+
+/* Unfurl the glider or land at the lamp without a hard cut.
+   The movement here is local to this view of this saved island. */
+function stairPutDown(v,live){
+ if(v.owner){
+    v.trail.clear();v.owner=v.stride=null;
+    featherGear.blade.glow.material.opacity=.38;
+ }
+ const e=v.exit;
+ v.root.visible=false;
+ if(!e)return;
+ const age=clock-e.at;
+ const depart=age*(e.crest?1.22:2.879);
+ if(!live||e.book!==journal||age<0||depart>=1.92||CALM){
+    v.exit=null;return;
+ }
+ v.root.visible=true;
+ v.lines.clear();v.glow.clear();
+ for(const a of v.lamps)a.visible=false;
+ if(v.helper)v.helper.mesh.visible=false;
+ const q={...e.q,tick:e.q.tick+age/STEP},front=stairHorizon(q);
+ stairPaintShell(v.shell,q,front,depart*1.88);
+ stairCrown(v,q,front,depart);
+ const a=stairAxis(q.s,q.tick*STEP);
+ for(let i=0;i<55;i++){
+    const t=sat(depart-.362*hash2(i,8)),dir=i*2.398;
+    if(t<=0||t>=1)continue;
+    const angle=dir+.713*t,h=3.5+t*4.237,w=.065*(1-t);
+    const x=a.x+Math.cos(angle)*h,z=a.z+Math.sin(angle)*h;
+    const y=a.y+hash2(i,7)*.618+t*(1+hash2(i,11)*6);
+    const c=i%3?0xffc459:0x6afff6;
+    v.lines.line(x,y,z,x+.321*Math.sin(angle),y-.415,z-.321*Math.cos(angle),w,0,c,ss(1,.311,t));
+ }
+ v.lines.finish();v.glow.finish();
+}
+
+/* The final scale is still unfolding as the player runs. Work back
+   from the moving skull to that scale in world space, so the curve
+   stays closed even on the two hairpins. */
+function stairHorizon(q){
+ const at=stairStride(q);
+ const head=at+38.42+6.412*Math.sin(at*.092);
+ // Ease the neck into its resting point over the summit.
+ const spare=stairHead-head;
+ return spare<0?stairHead:spare<19?stairHead-spare*ss(0,19,spare):head;
+}
+function stairSkull(q,front,t){
+ const r=stairStride(q),a=stairAxis(r,t);
+ const b=stairAxis(front,t),end=ss(271,316,r);
+ const soft=CALM?0:1,step=soft*(.539*Math.sin(1.163*t)+.271*Math.sin(t*1.744));
+ const neck=stairAxis(Math.min(stairHead,r+22.64),t);
+ const bank=11.45-23.8*ss(29,65,r)+26*ss(84,127,r)-25.91*ss(156,197,r)+24*ss(205,251,r);
+ const dist=25.76+4.83*Math.sin(r*.094)+step*1.11;
+ const across=bank+step*2.563;
+ // Draw the horns in and lift the chin around the foot of the cliff.
+ const ledge=ss(52,88,r)*ss(141,106,r);
+ const x=a.x+a.dz*dist+a.dx*across,z=a.z-a.dx*dist+a.dz*across-11.881*ledge;
+ const hero=crewV(a.x,a.y+1.52,a.z);
+ const bow=ss(0,29,113-q.flash)*ss(111,33,113-q.flash);
+ const k=lerp(neck.y,a.y+.82*dist,.163)+3.91+9.619*ledge+step*3.961-3.606*soft*bow;
+ const where=crewV(lerp(x,-23.26+step*1.14,end),lerp(k,131.33+step*1.836,end),lerp(z,-49.781,end));
+ where.y=Math.max(where.y,groundAt(where.x,where.z)+11.72);
+ const rim=ss(312,334,front);
+ const tip=crewV(b.x+1.018*b.dz*rim,b.y-2.983+.472*rim,b.z-1.018*b.dx*rim);
+ const observe=hero.clone().sub(where),yaw=Math.atan2(-observe.x,-observe.z);
+ const pitch=Math.atan2(observe.y,Math.hypot(observe.x,observe.z));
+ const side=Math.sin(r*.076+.391);
+ const move=ss(0,36,r);
+ const turn=soft*(.396*side*move+step*.143);
+ const back=where.clone().sub(observe.clone().normalize().multiplyScalar(12.86));
+ back.x+=7.973*a.dx*side;back.z+=7.973*a.dz*side;back.y+=4.36*side+end*9.13+ledge*5.833;
+ const curl=crewV(tip.x+b.dz*11.254,tip.y+2.262+end*10.473,tip.z-b.dx*11.254);
+ curl.y=Math.max(curl.y,groundAt(curl.x,curl.z)+7.23);
+ return {where,hero,tip,yaw:yaw+turn,pitch:pitch*.701,back,curl,step,bow,end};
+}
+function stairCrown(v,q,front,depart=0){
+ const t=q.tick*STEP,creature=v.dragon;
+ const appear=ss(71,198,q.tick)*ss(1.816,.623,depart);
+ creature.root.visible=appear>.008;
+ if(!creature.root.visible)return;
+ const h=stairSkull(q,front,t);
+ const {where,tip,yaw,pitch,back,curl,step,bow,end}=h;
+ if(depart){
+    const u=ss(0,1.815,depart);
+    where.y+=u*15.28;where.x-=u*9.133;
+    back.y+=u*12.41;curl.y+=u*9.665;
+    // The antlers lead the withdrawal. Bring the last vertebra into
+    // the same point before folding the whole silhouette away.
+    const fold=ss(.17,1.815,depart);
+    tip.lerp(where,fold);curl.lerp(where,fold);back.lerp(where,fold);
+ }
+ const power=(2.556+.583*end)*appear;
+ const {root,body,spine,bell}=creature;
+ root.position.copy(where);root.rotation.set(pitch+.617*ss(0,1.11,depart),yaw,-step*.221,'YXZ');
+ root.scale.setScalar(power);
+ creature.move({b:{move:'script',state:'wind'}},t*.726,
+    {wind:bow*.864,attack:.047,phase:.21,release:0,intro:0,breakdown:0});
+ body.position.y=0;
+ bell.rotation.z=.314*step-.516*bow;
+ root.updateMatrixWorld(true);
+ const inverse=body.matrixWorld.clone().invert();
+ const cubic=new THREE.CubicBezierCurve3(where,back,curl,tip);
+ cubic.arcLengthDivisions=60;
+ // Subdivide by travelled distance. Foreshortening should change
+ // the spacing, never open cracks under the antlers.
+ const a=crewV(),c=crewV(),d=crewV();
+ const length=cubic.getLength(),span=length/spine.length;
+ a.copy(where).applyMatrix4(inverse);
+ for(const [j,link] of spine.entries()){
+    const u=j/(spine.length-1);
+    cubic.getPointAt((j+1)/spine.length,c);
+    c.applyMatrix4(inverse);
+    d.subVectors(c,a);
+    link.position.copy(a).lerp(c,.5);
+    const taper=ss(.658,1,u)*ss(310,332,front);
+    const size=lerp(.863,(3.142-1.461*taper)/Math.max(1.58,power),ss(0,1,u))/(1.026-.84*u**1.38);
+    const width=depart?size*ss(1.812,.351,depart):size;
+    link.scale.set(width,width,Math.max(.517,span/power*.968));
+    link.rotation.set(-Math.atan2(d.y,Math.hypot(d.x,d.z)),Math.atan2(d.x,d.z),.181*Math.sin(5.8*u+step),'YXZ');
+    a.copy(c);
+ }
+ root.updateMatrixWorld(true);
+ const c1=bell.localToWorld(crewV(0,-1.44,0));
+ v.glow.dot(c1.x,c1.y,c1.z,(5.014+bow*2)*appear,0xffc62b,(.355+.471*bow)*appear);
+}
+
+/* Run a shoulder camera beside the spine. On an ascent its feet stay
+   above the previous scale. A jump travels farther than the lens. */
+let stairStart=null;
+function stairTakeOff(q){
+ stairStart={q,x:camera.position.x-P.x,y:camera.position.y-P.y,z:camera.position.z-P.z,
+    tx:CAM.tx-P.x,ty:CAM.ty-P.y,tz:CAM.tz-P.z,yaw:CAM.yaw,fov:camera.fov};
+}
+function stairStride(q){
+ if(!q.slip)return q.s;
+ return lerp(q.back,stairCrack(q).near-9.83,ss(.145,.953,q.slip/stairRescue));
+}
+function stairLens(q){
+ const t=q.tick*STEP,dist=stairStride(q);
+ const tall=ss(1.434,.427,camera.aspect);
+ const a=stairAxis(dist,t),ahead=stairAxis(dist+5,t);
+ const show=stairStart?.q===q?stairStart:null;
+ const begin=show?ss(0,stairMount,q.tick):1;
+ const air=stairJump(q),fall=q.slip?Math.max(0,P.y-a.y):0;
+ const moving=ss(.01,8.95,q.speed),ease=ss(308,332,dist);
+ const glow=CALM?0:ss(113,98,q.flash)*ss(0,88,q.flash);
+ const sweep=CALM?0:.336*ss(0,83,q.tick)*ss(248,93,q.tick);
+ const save=ss(0,44,q.slip)*ss(stairRescue,157,q.slip);
+ const gap=save*4.124+5.814+tall*2.393+.743*moving+.225*air-.494*glow+3.491*ss(20,0,dist);
+ const behind=stairAxis(Math.max(0,dist-gap),t);
+ const yaw=a.yaw+.381*angDiff(ahead.yaw,a.yaw)+sweep+.227*ease;
+ const pitch=clamp((a.y-behind.y)/gap,-.59,.62);
+ const look=2.381+tall*.793+2.871*ease;
+ const rise=4.356+tall*1.237+(air+fall)*.514+ease*1.016+.823*save;
+ const toward=stairAxis(dist+look,t);
+ const eyeX=P.x+Math.sin(yaw)*gap,eyeZ=P.z+Math.cos(yaw)*gap;
+ const eyeY=Math.max(a.y+rise-pitch*gap,behind.y+3.85);
+ const px=lerp(P.x,toward.x,.619)-look*.381*Math.sin(yaw);
+ const pz=lerp(P.z,toward.z,.619)-look*.381*Math.cos(yaw);
+ const py=lerp(a.y,toward.y,.861)+1.382+(air+fall)*.451+.994*ss(16,0,dist)+.455*save;
+ const pick=(base,k,v)=>begin===1?v:lerp(base+show[k],v,begin);
+ let x=eyeX,y=eyeY,z=eyeZ;
+ if(begin<1){
+    const heading=Math.atan2(show.x,show.z);
+    const arc=heading+angDiff(yaw,heading)*begin;
+    const r=lerp(Math.hypot(show.x,show.z),gap,begin);
+    x=P.x+r*Math.sin(arc);z=P.z+r*Math.cos(arc);
+    y=pick(P.y,'y',eyeY);
+ }
+ camera.position.set(x,Math.max(groundAt(x,z)+1.346,y),z);
+ CAM.tx=pick(P.x,'tx',px);CAM.ty=pick(P.y,'ty',py);CAM.tz=pick(P.z,'tz',pz);
+ camera.lookAt(CAM.tx,CAM.ty,CAM.tz);
+ const dx=x-CAM.tx,dy=camera.position.y-CAM.ty,dz=z-CAM.tz;
+ CAM.dist=Math.hypot(dx,dy,dz);CAM.pitch=-Math.atan2(dy,Math.hypot(dx,dz));
+ CAM.yaw=Math.atan2(dx,dz);
+ CAM.idle=CAM.silk=CAM.castAim=CAM.cant=0;CAM.bearing=null;
+ if(!CALM)camera.rotateZ(begin*(.063*angDiff(ahead.yaw,a.yaw)-.0056*q.dx));
+ const fov=CALM?61:57+save*6.771+moving*4.769+tall*6.12+glow*4.959;
+ camera.fov=CAM.fov=begin===1?fov:lerp(show.fov,fov,begin);
+ camera.updateProjectionMatrix();
+}
+
+/* A suspended lantern over each tear. The outer circle closes on
+   the flame. Its reference is the pilot's lead in metres. */
+function stairLantern(root){
+ const m=branch(root),s=new Sheet(false);
+ const red=0xa61d12,gold=0xffab32,pale=0xfffbbe,base=0x57182d;
+ s.at(0,0,0).ring(8,.14,-.931,.211,-.715,red,base,.063)
+   .ring(8,.318,-.715,.485,-.513,0xc75c19,gold).ring(8,.485,-.516,.552,-.448,gold,pale)
+   .ring(8,.552,-.447,.739,.08,0xff8b12,0xffdd52).ring(8,.739,.08,.548,.533,0xffb524,pale)
+   .ring(8,.566,.534,.497,.599,red,gold).ring(8,.6,.6,.311,.723,gold,0xc5571d)
+   .ring(8,.311,.721,.104,.812,red,base).ring(6,.104,.812,.014,1.098,pale,gold);
+ for(let j=0;j<8;j++){
+    const a=TAU*j/8;
+    s.at(0,0,0,a);
+    const rib=(z,y,r,h,c)=>s.quad([-.021,y,z],[.021,y,z],[.021,h,r],[-.021,h,r],c);
+    rib(.561,-.459,.741,.08,red);rib(.741,.08,.558,.544,red);
+    if(j%2===0){
+       s.tri([0,-1.41,.434],[-.106,-.77,.13],[.073,-.669,.16],red);
+       s.tri([0,-1.41,.434],[.073,-.669,.16],[.132,-1.294,.27],gold);
+    }
+ }
+ return flatModel(s,m);
+}
+function stairRing(v,p,a,r,ink,size,alpha,to=TAU){
+ let prev;
+ for(let i=0;i<=44;i++){
+    const u=to*i/44,h=Math.cos(u)*r;
+    const next={x:p.x+a.dx*h,y:p.y+Math.sin(u)*r,z:p.z+a.dz*h};
+    if(i)v.lines.line(prev.x,prev.y,prev.z,next.x,next.y,next.z,size,size,ink,alpha);
+    prev=next;
+ }
+}
+function stairLanterns(v,q){
+ const t=q.tick*STEP;
+ const now=stairWindow(q),active=stairCrack(q);
+ for(const [i,b] of stairBells.entries()){
+    const light=v.lamps[i],age=113-q.flash,d=b.at-q.s;
+    const taken=q.lit&(1<<i),latest=taken&&q.flash&&!(q.lit>>(i+1));
+    const size=stairGrow(b.at,q.tick)*(taken?latest?ss(28,0,age):0:ss(-2.63,.18,d));
+    light.visible=size>.006&&b.at<stairHorizon(q)-2.71;
+    if(!light.visible)continue;
+    const a=stairAxis(b.at,t);
+    const p=stairFoot(a,b.x,4.21+(CALM?0:.161*Math.sin(t*2.519+i)));
+    const front=q.next===i,blue=front&&now>0;
+    const col=blue&&now===1?0x70ffff:0xffbd21;
+    const x=CALM?0:.169*Math.sin(t*3.12);
+    light.position.set(p.x,p.y,p.z);light.rotation.set(x,a.yaw+t*.59,-x*.741);
+    light.scale.setScalar(Math.max(.01,size));
+    v.glow.dot(p.x,p.y,p.z,(blue?7.38:5.41)*size,col,.721);
+    if(d>60||taken||!front)continue;
+    const fade=size*ss(56,31,d);
+    const ring=1.335+1.228*ss(1.44,13.8,d);
+    stairRing(v,p,a,ring,0x49212e,.133,fade*.914);
+    stairRing(v,p,a,ring,col,.088,fade);
+    stairRing(v,p,a,ring,0xffffd8,.032,fade);
+    if(Math.abs(b.x)>.075){
+       const u=stairFoot(a,b.x,1.445),angle=Math.atan2(a.dz,a.dx);
+       v.lines.star(u.x,u.y,u.z,.394,.075,col,fade,angle,3);
+    }
+    const lip=active?.near??0;
+    for(const s of [lip,active.far]){
+       let last;
+       for(let j=-5;j<=5;j++){
+          const dot=stairFoot(stairAxis(s,t),.788*j,.083);
+          if(last)v.lines.line(dot.x,dot.y,dot.z,last.x,last.y,last.z,.112,.112,blue?0xc1ffff:0xffe58a,fade);
+          last=dot;
+       }
+    }
+ }
+}
+function stairSpray(v,q){
+ if(CALM)return;
+ const k=113-q.flash,t=q.tick*STEP;
+ if(q.power||q.lift||Math.abs(q.speed)>3){
+    const a=stairAxis(q.s,t),c=q.power?0xff9a22:0x41d5ff,edge=ss(0,118,q.power);
+    for(const d of [-1,1])for(let j=0;j<13;j++){
+       const u=((q.tick+j*3.71+.48*d)%45.6)/45.6;
+       const r=(.38+u*.214)*d,w=.041+.057*edge;
+       const p=stairFoot(a,q.x+r,.13+u*u*1.08+stairJump(q)*(.94-u*.459));
+       const x=p.x-a.dz*u*4,y=p.y-u*1.138*Math.sin(a.pitch),z=p.z+a.dx*u*4;
+       v.lines.line(x,y,z,x-.427*a.dz,y-.04,z+.427*a.dx,w*(1-u),0,c,.511*(1-u));
+    }
+ }
+ if(k<82){
+    const w=ss(81,21,k),up=1-(1-k/82)**2;
+    const a=stairAxis(q.s,t);
+    const hot=q.gold&(q.lit&(1<<q.next)?1<<q.next:(1<<q.next)>>1);
+    const c=hot?0xffb526:0x60f4ee;
+    const origin=stairFoot(a,q.x,1.24+stairJump(q));
+    for(let j=0;j<38;j++){
+       const theta=j*2.3986,y=Math.sin(theta),x=Math.cos(theta),r=up*(2.561+5.617*hash2(j,4));
+       const dot=stairFoot(a,q.x+x*r,1.054+stairJump(q)+y*r);
+       const dx=dot.x-origin.x,dz=dot.z-origin.z;
+       const span=.26*(1-up),ink=j%3?c:0xfffbe7;
+       v.lines.line(dot.x,dot.y,dot.z,dot.x-dx*span,dot.y-y*r*span,dot.z-dz*span,.067*w,.012,ink,w);
+       if(j%4===0)v.glow.dot(dot.x,dot.y,dot.z,1.199,ink,w*.57);
+    }
+    v.glow.dot(v.tip.x,v.tip.y,v.tip.z,5.51*w,c,w*.72);
+ }
+}
+
+/* On a miss the animal that flew the northern route carries the
+   courier by the two shoulder straps. Both lines end on the moving
+   wings, including in the middle of a restored catch. */
+function stairRescueDraw(v,q){
+ if(!q.slip){
+    if(v.helper)v.helper.mesh.visible=false;
+    return;
+ }
+ const side=northSide(),age=q.slip/stairRescue;
+ if(!v.helper||v.helper.side!==side){
+    if(v.helper)v.helper.mesh.visible=false;
+    const friend=side<0?'lune':'marble';
+    v.helper=v[friend]??=replySchool(v.root,side);
+    v.helper.side=side;
+ }
+ const h=v.helper,t=q.tick*STEP;
+ const open=ss(0,.194,age),release=ss(.661,.986,age);
+ const reach=open*(1-release);
+ const k=ss(0,.088,age)*ss(1,.857,age);
+ const a=stairAxis(stairStride(q),t),turn=side*(release-(1-open));
+ const y=P.y+3.627+1.841*(1-reach),z=1.217+2.07*(1-open)+4.29*release;
+ const lane=(CALM?1.042:6.233)*turn;
+ const at=crewV(P.x+a.dx*lane+a.dz*z,y,P.z+a.dz*lane-a.dx*z);
+ const span=(side<0?5.954:5.494)*k;
+ const lean=CALM?0:turn*-.541;
+ const roll=CALM?0:.384*Math.sin(6.28*age)-.145;
+ replyGuide(h,side,at,a.yaw+lean,roll,lean,span,t,reach*.718,reach,.11,CALM);
+ const up=ss(.052,.168,age)*ss(.819,.682,age);
+ const colour=side<0?0x84ffff:0xffc44f;
+ for(const d of [-1,1]){
+    const s=TK.j[d<0?'aL':'aR'].localToWorld(crewV(0,-.017,0));
+    const e=replyCheek(h,side,d);
+    const u=s.clone().lerp(e,up);
+    if(up>0){
+       v.lines.line(s.x,s.y,s.z,u.x,u.y,u.z,.041,.065,0x48222a,up);
+       v.lines.line(s.x,s.y,s.z,u.x,u.y,u.z,.029,.043,colour,up);
+       v.glow.dot(s.x,s.y,s.z,1.66,colour,up*.747);
+    }
+ }
+ v.glow.dot(at.x,at.y,at.z,6.427,colour,k*.43);
+}
+
+/* Local ground under both soles, sampled on this frame of the coil.
+   Keep the old coat and the travelling coat on the same stride. */
+function stairStand(q,t,phase,yaw,v){
+ const a=stairAxis(q.s,t),step=.17;
+ const fore=stairFoot(stairAxis(q.s+step,t),q.x);
+ const back=stairFoot(stairAxis(q.s-step,t),q.x);
+ const length=Math.max(.044,Math.hypot(fore.x-back.x,fore.z-back.z));
+ const grade=(fore.y-back.y)/length,lean=a.camber-.046*q.x;
+ const nx=a.dz*grade+a.dx*lean,nz=-a.dx*grade+a.dz*lean;
+ const read=(x,z)=>{
+    const u=x-P.x,w=z-P.z;
+    const s=q.s+(a.dz*u-a.dx*w)*(2*step/length);
+    const b=stairAxis(s,t);
+    const r=b.dx*(x-b.x)+b.dz*(z-b.z);
+    return stairFoot(b,r).y+.027;
+ };
+ const speed=Math.hypot(q.speed,q.dx);
+ const p={x:P.x,y:P.y,z:P.z,yaw,speed,nx:-nx,ny:1,nz:-nz};
+ const boots=crewHillWalk(p,phase,read,P.y+.751,v);
+ return boots;
+}
+function stairPilot(v,q){
+ const root=TK.root,body=TK.body,j=TK.j,blade=featherGear.blade;
+ const t=q.tick*STEP,air=stairJump(q)/3.19;
+ const phase=q.run*2.347+t*.044,run=ss(.089,7.17,Math.abs(q.speed));
+ const step=Math.sin(phase)*run,bank=q.dx/6.578;
+ const slide=ss(.1,.42,q.slip/stairRescue)*ss(1,.657,q.slip/stairRescue);
+ const vault=ss(0,stairMount*.45,q.tick)*ss(stairMount,stairMount*.44,q.tick);
+ const leap=Math.min(1,air+slide+vault);
+ const landed=q.landing?ss(0,29,q.landing)*ss(42,31,q.landing):0;
+ const since=113-q.flash,hit=ss(0,9,since)*ss(55,16,since);
+ const strike=ss(0,23,since)*ss(58,38,since);
+ const swing=ss(0,17,q.lift)*ss(stairSpring,stairSpring-25,q.lift);
+ const current=1<<q.next;
+ const gold=q.flash&&(q.gold&(q.lit&current?current:current>>1));
+ const spin=gold&&!CALM?TAU*ss(7,84,since):0;
+ const yaw=P.yaw-.37*bank;
+ root.visible=true;root.position.set(P.x,P.y,P.z);
+ root.rotation.set(0,yaw-spin,0,'YXZ');
+ body.rotation.set(-.144*run+.182*leap-.189*landed,0,-.197*bank-.227*hit);
+ body.position.y=.756-.091*landed+.115*leap+.037*Math.cos(phase*2)*run;
+ j.torso.rotation.set(-.087*run-.197*landed-.241*hit,.213*step-.36*swing+.764*strike,.081*step);
+ j.head.rotation.set(.144*run+.086*Math.sin(t*2.2)-.25*air,-j.torso.rotation.y*.824,-body.rotation.z*.476);
+ for(const d of [-1,1]){
+    const label=d<0?'L':'R',leg=j['l'+label],shin=j['k'+label];
+    leg.rotation.set(lerp(.167+step*.877*d,1.16-.641*d,leap)+.383*landed,0,d*(.066+.281*slide));
+    shin.rotation.set(-.295-.75*Math.max(0,step*d)-.856*leap-.603*landed,0,0);
+ }
+ const grip=ss(stairMount-54,stairMount+32,q.tick);
+ j.aL.rotation.set(.145+.63*step-.221*strike,0,-.181-1.162*leap-.25*bank);
+ j.eL.rotation.set(.342+.623*run-.264*leap,0,0);
+ j.aR.rotation.set(.18-.36*step+1.316*swing-.845*hit,0,.26+.81*swing-.871*strike);
+ j.eR.rotation.set(.357+.716*leap-.418*strike,0,0);
+ const feet=!q.lift&&!q.slip&&q.tick>=stairMount;
+ if(feet&&!hillClassic){
+    const old=v.owner===q&&v.tick<q.tick&&q.tick-v.tick<17?v.stride:null;
+    const stride=v.owner===q&&v.tick===q.tick&&v.stride?v.stride:stairStand(q,t,phase,yaw,old);
+    hillStride=v.stride=stride;
+    body.position.y=stride.y-P.y;
+    j.torso.rotation.x+=stride.pitch;
+ }else v.stride=hillStride=null;
+ v.owner=q;v.tick=q.tick;
+ blade.root.visible=grip>.01;
+ inHand(blade,TK,1.931-.938*swing-1.836*strike,.286+.647*swing-1.05*strike,.217+.26*bank);
+ blade.root.scale.setScalar((.823+.556*swing+.275*hit)*grip);
+ quillSeals(blade,journal.duels);blade.glow.material.opacity=.447+.486*air;
+ root.updateMatrixWorld(true);
+ const active=!CALM&&since<42;
+ v.trail.sample(blade.root,t,active,gold?0xffe267:0x46ffff,'swift',since*STEP);
+ v.tip=blade.root.localToWorld(crewV(.16,.013,-1.88));
+}
+
+/* The top of a scale has the same camber as stairFoot. Two adjacent
+   scales share an entire moving cross section, even on a hairpin. */
+function stairScale(kind){
+ const s=new Sheet(false).at(0,0,0);
+ const belly=0xf3bf65,foil=0xffbd33,pale=0xffffc1;
+ const jade=0x087e75,glass=0x9ef1c5,ink=0x101f40;
+ const launch=kind===1,edge=kind===2,bridge=kind===3;
+ const sea=launch?0x22b8af:bridge?0xa83726:0x07485d;
+ for(const d of [-1,1]){
+    const p=(x,y,u)=>[d*x,y,-u];
+    const strip=(x,y,r,h,c)=>s.quad(p(x,y,0),p(x,y,1),p(r,h,1),p(r,h,0),c);
+    if(kind===4){
+       strip(0,-3.24,2.411,-4.615,0x771c30);
+       strip(2.411,-4.615,0,-6.66,0x290f24);
+       strip(.29,-3.226,.394,-3.271,0xffb733);
+       // Fold the torn ends shut. An open tube would expose the
+       // underside of the next row as a false floor over the gap.
+       for(const u of [0,1]){
+          const tip=p(0,-3.546,u);
+          const contour=[[0,-.002],[1.535,-.002],[2.95,-.002],[3.633,.017],[3.938,.004],
+             [4.091,-.113],[4.327,-.664],[3.717,-3.484],[2.649,-5.012],[0,-6.326]];
+          for(let j=1;j<contour.length;j++){
+             const a=contour[j-1],b=contour[j];
+             s.tri(tip,p(...a,u),p(...b,u),j%2?0x092745:0x103154);
+          }
+          const f=u?.984:.016;
+          const fold=(x,y)=>p(x,y,f);
+          s.quad(fold(0,-.038),fold(3.955,-.038),fold(3.98,-.204),fold(0,-.178),foil);
+          s.tri(fold(0,-.263),fold(1.746,-.296),fold(0,-1.694),jade);
+          s.tri(fold(1.936,-.314),fold(3.848,-.279),fold(2.856,-1.039),0x026973);
+          const gem=(x,y)=>p(x,y,u?.973:.027);
+          s.tri(gem(2.287,-.314),gem(3.426,-.279),gem(2.856,-.715),glass);
+          s.tri(gem(0,-.365),gem(.498,-.994),gem(0,-1.51),d<0?pale:foil);
+       }
+       continue;
+    }
+    // An ivory keel, lacquered flank and a double line of foil.
+    strip(0,-6.326,2.649,-5.012,belly);
+    strip(2.649,-5.012,3.717,-3.484,0xd48e3b);
+    strip(3.717,-3.484,4.327,-.664,0x10455e);
+    strip(4.327,-.664,4.091,-.113,jade);
+    strip(4.091,-.113,3.938,.004,foil);
+    strip(3.938,.004,3.847,.022,pale);
+    strip(3.847,.022,3.695,.018,ink);
+    strip(3.695,.018,3.633,.017,foil);
+    strip(3.633,.017,2.95,-.002,launch?0xe6a326:0x094257);
+    strip(2.95,-.002,1.535,-.002,sea);
+    strip(1.535,-.002,0,-.002,sea);
+    const tip=p(0,.054,.14),end=p(0,.023,.988);
+    const side=p(2.947,.023,.609),rib=p(1.538,.057,.35);
+    const fill=launch?0x79f5da:bridge?0xf49035:d>0?0x106371:0x08756e;
+    const lip=bridge?0xffe382:launch?0xf0ffc8:0x47c2a6;
+    s.tri(tip,rib,end,fill).tri(rib,side,end,bridge?0xe4611b:launch?0x45d5c4:0x0c9586);
+    const rim=p(1.57,.067,.266);
+    s.quad(tip,rib,rim,p(0,.053,.044),lip).quad(rib,side,p(3.01,.037,.526),rim,lip);
+    const eye=p(2.878,.047,.571),pearl=p(2.337,.043,.531);
+    s.tri(eye,pearl,p(2.127,.05,.384),launch?foil:glass);
+    s.tri(eye,pearl,p(2.314,.059,.644),launch?pale:jade);
+    // A second pleat, dyed indigo under the spine.
+    s.tri(p(1.717,.084,.419),p(.651,.062,.803),p(.551,.09,.319),launch?lip:bridge?0x9b2613:0x14566b);
+    s.tri(p(.229,.078,.724),p(.195,.09,.476),p(1.206,.09,.389),launch?pale:lip);
+    s.tri(p(2.985,.026,.52),p(3.256,.028,.251),p(3.572,.021,.728),launch?pale:glass);
+    s.tri(p(3.256,.028,.251),p(3.546,.021,.152),p(3.572,.021,.728),launch?foil:jade);
+    // The paired sails grow from the side, below the running line.
+    const fin=p(6.412,.916,-.397),flare=p(5.24,.367,.234),joint=p(4.093,-.17,.958);
+    const jaw=p(4.15,-.463,.003),wing=p(5.628,.589,.332),beak=p(6.62,1.037,-.591);
+    s.tri(wing,joint,flare,0x209c91).tri(wing,fin,flare,0x70dbb0);
+    s.tri(jaw,flare,joint,0x0f6169).tri(fin,flare,jaw,0x06435b);
+    s.tri(wing,joint,p(4.152,.034,.842),edge?foil:glass);
+    s.tri(beak,wing,fin,pale).tri(beak,p(5.541,.627,.123),fin,foil);
+    s.tri(wing,p(5.01,.372,.501),joint,0xff9f20);
+    s.tri(p(4.183,-1.866,.98),p(5.662,-.914,.353),p(4.14,-.781,.22),jade);
+    s.tri(p(4.183,-1.866,.98),p(5.662,-.914,.353),p(5.16,-2.254,-.021),0x08566a);
+    if(edge||launch){
+       const claw=p(5.135,3.671,.44),foot=p(3.91,-.174,.309),knee=p(4.49,1.549,.613);
+       const toe=p(4.552,-.297,.786),heel=p(4.088,-.185,.966);
+       const shin=p(4.801,1.053,.417),ridge=p(4.068,.886,.893);
+       s.quad(foot,knee,shin,toe,0x9d3413).tri(foot,heel,knee,0xdd6316);
+       s.quad(heel,ridge,knee,toe,0xb64418).tri(heel,toe,ridge,0x882213);
+       s.tri(knee,foot,p(4.021,.65,.458),foil);
+       s.tri(knee,claw,shin,0xf87714).tri(shin,claw,ridge,0xd55c14);
+       s.tri(knee,claw,ridge,pale).tri(heel,p(4.413,1.187,.886),ridge,foil);
+    }
+    if(launch||bridge){
+       s.quad(p(0,.064,.861),p(1.26,.051,.29),p(1.26,.053,.113),p(0,.068,.577),pale);
+       s.tri(p(0,.071,.577),p(1.26,.054,.113),p(0,.076,.413),foil);
+    }else{
+       s.tri(p(0,.054,.688),p(.218,.046,.429),p(0,.061,.265),d>0?foil:pale);
+    }
+ }
+ return s;
+}
+function stairSlice(parent,kind,n){
+ const geo=new THREE.InstancedBufferGeometry().copy(sheetGeo(stairScale(kind)));
+ const columns=['lo','hi','sideA','sideB'].map(name=>{
+    const a=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4);
+    a.setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute(name,a);return a;
+ });
+ const mat=new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,
+    uniforms:{stamp:{value:0},stepAt:{value:new THREE.Vector4()}},vertexShader:`
+       attribute vec4 lo,hi,sideA,sideB;
+       uniform float stamp;
+       uniform vec4 stepAt;
+       varying vec3 ink;
+       varying vec3 shade;
+       void main(){
+          float f=-position.z;
+          vec4 b=mix(lo,hi,f),v=mix(sideA,sideB,f);
+          float lane=position.x;
+          shade=vec3((vec2(b.w,lane)-stepAt.xy)*vec2(1.,1.27)*stepAt.z,stepAt.w);
+          float y=position.y-.023*lane*lane;
+          float sail=clamp((abs(lane)-4.19)*.44,0.,1.);
+          y+=sail*(.44+.531*sin(3.185*stamp-b.w*.336+sign(lane)));
+          vec3 p=b.xyz+(lane*v.xyz+vec3(0.,y,0.))*v.w;
+          float far=clamp(length(cameraPosition-p)/224.,0.,1.);
+          float turn=dot(v.xz,vec2(-.82,.54));
+          float gild=smoothstep(.51,1.,abs(turn));
+          float hue=.86+.087*cos(b.w*.267)+.138*turn*sign(lane);
+          vec3 lacquer=color*vec3(.811+.573*gild,1.,1.074-.224*gild)*hue;
+          float rim=smoothstep(3.17,4.11,abs(lane));
+          float beam=max(0.,cos(b.w*.56-stamp*5.4));
+          float flash=beam*beam;
+          flash*=flash;
+          lacquer+=vec3(.51,.288,.056)*rim*flash*flash*.69;
+          ink=mix(lacquer,vec3(.641,.77,.831),far*far*.639);
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+       }`,
+    fragmentShader:`varying vec3 ink;
+       varying vec3 shade;
+       void main(){
+          float contact=clamp(1.-dot(shade.xy,shade.xy),0.,1.);
+          gl_FragColor=vec4(ink*(1.-shade.z*contact*contact),1.);
+          #include <colorspace_fragment>
+       }`});
+ const mesh=new THREE.Mesh(geo,mat);parent.add(mesh);
+ geo.instanceCount=0;mesh.frustumCulled=false;
+ return {mesh,columns,kind,n};
+}
+function stairShell(root){
+ const parts=[];
+ const divide=(lo,hi,kind)=>{
+    const n=Math.ceil((hi-lo)/2.173);
+    for(let j=0;j<n;j++){
+       const start=lerp(lo,hi,j/n),end=lerp(lo,hi,(j+1)/n);
+       parts.push({start,end,kind:kind===0&&parts.length%8===0?2:kind});
+    }
+ };
+ let start=0;
+ for(let j=0;j<6;j++){
+    const b=stairBells[j],near=b.at-b.half;
+    divide(start,b.at-9.158,0);
+    divide(b.at-9.158,near,1);
+    start=b.at+b.half;
+    parts.push({start:near,end:start,kind:4,i:j});
+ }
+ divide(start,stairHead,0);
+ const bins=[0,1,2,3,4].map(kind=>stairSlice(root,kind,kind===3?6:parts.filter(b=>b.kind===kind).length));
+ return {bins,parts};
+}
+function stairGrow(s,n){
+ // The leading edge of the fold travels faster than a runner.
+ return ss(s*.962,99+s*.962,n);
+}
+function stairPaintShell(shell,q,front,depart=0){
+ const {bins,parts}=shell;
+ const t=q.tick*STEP;
+ for(const b of bins)b.mesh.geometry.instanceCount=0;
+ const cross=(s,k,side,at,i)=>{
+    const p=stairAxis(s,t);
+    const close=depart?ss(0,1,depart-Math.min(.911,Math.abs(s-q.s)*.052)):0;
+    at.setXYZW(i,p.x,p.y-4.271*close,p.z,s);
+    side.setXYZW(i,p.dx,p.camber,p.dz,k*(1-close));
+ };
+ for(const a of parts){
+    const head=stairGrow(a.start,q.tick);
+    if(!head||a.start>=front)break;
+    const bridge=a.i===q.next&&q.tries>=2&&(!q.slip||q.slip>139);
+    const b=bins[bridge?3:a.kind],i=b.mesh.geometry.instanceCount++;
+    const [lo,hi,left,right]=b.columns;
+    cross(a.start,head,left,lo,i);
+    const fold=bridge&&q.slip?ss(139,209,q.slip):1;
+    const end=Math.min(front,lerp(a.start,a.end,fold));
+    cross(end,stairGrow(end,q.tick),right,hi,i);
+ }
+ const lift=stairJump(q),contact=depart||q.slip?0:ss(73,stairMount,q.tick)*.74/(1+lift);
+ for(const b of bins){
+    b.mesh.visible=b.mesh.geometry.instanceCount>0;
+    b.mesh.material.uniforms.stepAt.value.set(q.s-.069,q.x,1.038/(1+.281*lift),contact);
+    b.mesh.material.uniforms.stamp.value=CALM?0:t;
+    for(const a of b.columns)a.needsUpdate=true;
+ }
+}
+
+/* The first scale washed ashore, pointing into the wind. A small
+   rosette shows the open rim if a loose sheet drifts over the step. */
+let stairPorch=null;
+function stairTailFan(){
+ const root=branch(scene),s=new Sheet(false).at(0,0,0);
+ const gilt=0xffbb2f,pale=0xfff9b2,red=0xb02a19,ink=0x092746;
+ const jade=0x099c92,deep=0x0c4f6e;
+ s.ring(14,2.53,-.841,2.063,-.048,ink,deep,.154)
+   .ring(14,2.16,-.044,1.968,.078,gilt,red)
+   .ring(14,1.968,.078,1.793,.104,pale,gilt)
+   .ring(14,1.794,.104,1.614,.126,red,gilt)
+   .ring(14,1.614,.126,1.294,.132,deep,jade)
+   .ring(14,1.302,.132,1.221,.149,gilt,pale).disc(14,1.232,.149,ink);
+ stampWax(s,'Moon',1.144,.156,pale);
+ for(let j=-4;j<=4;j++){
+    const edge=1-Math.abs(j)/5;
+    s.at(0,0,0,j*.327);
+    const r=3.216+edge*2.31;
+    const core=[0,.235,-2.089],top=[0,.77+edge*1.292,-r],tip=[0,.836+edge*1.397,-r-.512];
+    for(const d of [-1,1]){
+       const side=[d*.669,.217,-3.18];
+       const glint=[d*.351,.725+edge*.823,-r+.681];
+       s.tri(core,[d*.404,-.231,-2.09],side,ink);
+       s.tri(core,side,top,d>0?gilt:0xff8223);
+       s.tri(side,glint,top,d<0?red:0xbe5808).tri(glint,tip,top,pale);
+       const base=[d*.394,-.387,-3.616];
+       s.tri(side,base,tip,j%2?jade:deep).tri(side,glint,tip,d>0?jade:deep);
+       s.tri(base,tip,[0,.33,-r-.36],ink);
+    }
+ }
+ const fan=jointModel(root,s,0,0,0,0x271503);
+ fan.castShadow=false;
+ const mark=branch(root);
+ const scale=new Sheet(false).at(0,0,0);
+ for(const d of [-1,1]){
+    const top=[0,1.04,0],bottom=[0,-.481,0],point=[.397*d,.266,.136];
+    scale.tri(top,point,bottom,d<0?pale:gilt);
+    scale.tri(top,point,[.531*d,.492,-.12],red);
+    scale.tri([.531*d,.492,-.12],point,bottom,d<0?gilt:0xd94211);
+    scale.tri(bottom,[.532*d,.713,-.111],[1.023*d,.99,-.26],jade);
+    scale.tri([.213*d,.07,-.14],[1.023*d,.99,-.26],[.802*d,.394,.114],pale);
+ }
+ flatModel(scale,mark);
+ return {root,fan,mark,glow:chaseGlows(root,6,37),lines:chaseInk(root,7,117)};
+}
+function stairPorchDraw(live,active){
+ const ready=live&&!active&&stairKnown(journal)&&!starBlocked()&&!passage&&
+    !onSilkLine()&&!airborneShoal&&!islandCompany;
+ if(!ready){if(stairPorch)stairPorch.root.visible=false;return;}
+ const dx=stairTail.x-P.x,dz=stairTail.z-P.z;
+ const y=groundAt(stairTail.x,stairTail.z),d=Math.hypot(dx,dz,P.y-y);
+ if(d>56){if(stairPorch)stairPorch.root.visible=false;return;}
+ const v=stairPorch??=stairTailFan();
+ const f=CALM?0:clock,a=stairAxis(0,0);
+ v.root.visible=true;
+ v.glow.clear();v.lines.clear();
+ const fade=ss(56,35,d);
+ v.fan.position.set(stairTail.x,y+.089,stairTail.z);
+ v.fan.rotation.set(.015,a.yaw,.018,'YXZ');
+ v.fan.scale.setScalar(fade);
+ const spot=stairRim(d<4&&pickupTarget());
+ const mark=v.mark,scale=fade*(.55+.45*ss(1.5,7,d));
+ mark.position.set(spot.x,(spot.y??y)+1.941+.24*Math.sin(f*2.37),spot.z);
+ mark.rotation.set(0,CAM.yaw,.095*Math.sin(3.63*f),'YXZ');
+ mark.scale.setScalar(scale);
+ const color=0xffc734;
+ v.glow.dot(spot.x,mark.position.y+.18,spot.z,5.14*scale,color,.741);
+ // Falling embers lead back to the spot even from the far side of the shrine.
+ for(let i=0;i<24;i++){
+    const p=(f*.318+i/24)%1,angle=i*2.379+f*.568,r=1.896*(1.26-p*.85);
+    const x=spot.x+r*Math.sin(angle),z=spot.z+r*Math.cos(angle);
+    const h=y+.636+p*2.271,k=fade*Math.sin(p*Math.PI);
+    v.lines.star(x,h,z,.106*k,.029*k,0xfffacc,k,angle);
+    v.glow.dot(x,h,z,.731*k,color,k*.67);
+ }
+ v.glow.finish();v.lines.finish();
+}
+
 /* A freed hawk takes up her perch beyond the first post. At the
    sound of the reel she leaves the perch, flying alongside the kite
    line until the last swing. All these bearings use the island clock. */
 function starCallOut(){
- if(!hasGift('kite')||trip.north||trip.star||trip.tailwind>0||trip.noon||trip.firefly||passage||airborneShoal||
+ if(!hasGift('kite')||trip.stair||trip.north||trip.star||trip.tailwind>0||trip.noon||trip.firefly||passage||airborneShoal||
     caravan.rider||caravan.call||islandCompany||moraMounted()||wildEngaged()||P.on||P.fade||
     isHeronZone()||trip.wing||trip.cut||P.burning)return false;
  if(onSilkLine())return lineRide.group===0;
@@ -124425,8 +125557,94 @@ function summitPrint(){
  v.banks({t,side:d},camera);
  summitRise(v,t,f,d);
  summitVault(v,t,f,fall,d);
- summitEscort(v,t,f,fall?.side);
+ const stair=summitReturn(journal);
+ summitEscort(v,t,f,fall?.side,stair);
+ summitClapper(v,t,f,d,stair);
  v.lines.finish();v.shine.finish();
+}
+
+/* Six lights, one per torn scale. They leave the wick independently
+   and gather on the clapper of the same bell that reached for Tuck
+   on the flight north. One last small flame glows even after a rescue. */
+function summitClapper(v,t,f,side,stair){
+ if(v.reply)v.reply.root.visible=false;
+ if(!stair||t<7.471)return;
+ const h=summitApproach(t,camera.aspect,side);
+ const b=v.reply??=northMakeDragon(v.root);
+ const {root,body,bell,skull,jaw,spine}=b;
+ const p=summitPoint(LAMP,f.az,h.z,h.y,h.x);
+ root.visible=true;
+ root.position.copy(p);root.rotation.set(h.pitch,f.az+h.yaw,h.bank,'YXZ');
+ root.scale.setScalar(h.size);
+ b.move({b:{move:'wait',state:'wind'}},t*.568,
+    {wind:h.breath*.264,attack:h.bow*.128,phase:0,release:0,intro:0,breakdown:0});
+ body.position.y=0;
+ skull.rotation.z+=side*.119*h.bow;
+ skull.rotation.y*=.46;skull.rotation.x-=.081*h.bow;
+ jaw.rotation.x+=.127*h.warm;
+ b.mane.rotation.copy(skull.rotation);
+ // Roll back into the clouds on the outside of the lantern ring.
+ let x=0,y=0,z=0;
+ for(const [i,bone] of spine.entries()){
+    const u=i/23;
+    const yaw=side*(.494+.94*Math.sin(7.941*u-t*1.392));
+    const pitch=-.146+.69*Math.sin(6.76*u+.706*t);
+    const len=.721-.179*u;
+    x+=len*Math.sin(yaw)*Math.cos(pitch);
+    y-=len*Math.sin(pitch);z+=len*Math.cos(yaw)*Math.cos(pitch);
+    bone.position.set(x,y,z);
+    bone.rotation.set(pitch,yaw,.218*Math.cos(t*1.13-5.2*u),'YXZ');
+ }
+ const chime=ss(10.423,10.942,t)*ss(13.751,11.001,t);
+ bell.position.x=side*1.924;
+ bell.rotation.set(-.219,0,side*(.147+.126*Math.cos(2.33*t)+chime*.714*Math.sin((t-10.612)*8.236)));
+ root.updateMatrixWorld(true);
+ const goal=bell.localToWorld(crewV(0,-1.53,0));
+ const colour=side<0?0x95fcff:0xffc442;
+ const start=summitPoint(LAMP,f.az,0,1.784);
+ const peak=summitPoint(LAMP,f.az,1.426,18.166);
+ const pulse=h.warm*(.876+.121*Math.sin(t*4.895));
+ if(chime>.001){
+    for(let i=0;i<28;i++){
+       const a=i*2.4+chime*.8;
+       const phase=(i*.319+t*.827)%1;
+       const reach=(phase+.17)*(3.241+hash2(i,17)*3.121);
+       const x=reach*Math.cos(a),y=reach*Math.sin(a);
+       const dot=summitPoint(goal,f.az,0,y,x);
+       const end=summitPoint(goal,f.az,0,y*.817,x*.817);
+       const r=(1-phase)*chime;
+       v.lines.line(dot.x,dot.y,dot.z,end.x,end.y,end.z,r*.043,.012,i%3?0xffc726:0xfff3c5,r);
+    }
+ }
+ v.shine.dot(goal.x,goal.y,goal.z,h.size*(1.325+1.954*pulse),0xffb133,.189*h.close+.775*pulse);
+ if(pulse>0)v.lines.star(goal.x,goal.y,goal.z,.166*pulse,(2.286+.763*chime)*pulse,0xffffdc,pulse,.121*t,5);
+ for(let j=0;j<6;j++){
+    if(!(stair.lit&(1<<j)))continue;
+    const age=t-summitFireAt(j);
+    if(age<=0||age>=1.723)continue;
+    const u=age/1.72,gold=stair.gold&(1<<j);
+    const ink=gold?0xffb129:colour;
+    const path=k=>{
+       const r=ss(0,.97,k),height=ss(0,.761,k);
+       const theta=TAU*k+j*2.399;
+       const wide=Math.sin(Math.PI*k)*(3.44-1.56*h.narrow);
+       const a=summitPoint(LAMP,f.az,3.81+wide*Math.cos(theta),10.7,
+          h.x*r*.63+wide*Math.sin(theta));
+       return {x:lerp(a.x,goal.x,r),y:lerp(lerp(start.y,peak.y,height),goal.y,r)+Math.sin(k*Math.PI)*4.541,
+          z:lerp(lerp(start.z,a.z,ss(0,.212,k)),goal.z,r)};
+    };
+    let tip=path(u);
+    const k=ss(0,.119,u)*ss(1,.85,u);
+    const r=gold?.826:.629;
+    v.shine.dot(tip.x,tip.y,tip.z,r*6.139,ink,.898*k);
+    v.lines.star(tip.x,tip.y,tip.z,r*.229,r,0xfff8be,k,t*3.761,4);
+    for(let i=1;i<=26;i++){
+       const a=i/26,next=path(Math.max(0,u-a*.316));
+       const w=(1-a)*.094;
+       v.lines.line(tip.x,tip.y,tip.z,next.x,next.y,next.z,w+.004,w,ink,k*(1-a));
+       tip=next;
+    }
+ }
 }
 
 /* The same die that leaves a stamp on the glider becomes a constellation.
@@ -124541,7 +125759,7 @@ function summitDusk(t,side){
  const flash=ss(5.014,5.61,t)*ss(7.96,5.62,t);
  U.uSky0.value.lerp(tmpB.setHex(0xffd672),flash*.284);
 }
-function summitEscort(v,t,f,side){
+function summitEscort(v,t,f,side,stair){
  const blue=side<0;
  if(v.school)for(const r of v.school)r.mesh.visible=false;
  if(v.fleet)v.fleet.visible=false;
@@ -124558,7 +125776,12 @@ function summitEscort(v,t,f,side){
     v.fleet.visible=false;v.fleet.material.emissive.setHex(0x6a270e);
  }
  if(pace<0)return;
- const at=(x,y,z)=>summitPoint(LAMP,f.az,z,y,x*stride);
+ // Make room for the antlers on the side from which the dragon rises.
+ const leave=stair?ss(6.607,9.96,t):0;
+ const at=(x,y,z)=>{
+    const part=x*side>0?leave:0;
+    return summitPoint(LAMP,f.az,z-4.83*part,y-1.94*part,(x+side*42.7*part)*stride);
+ };
  if(blue){
     for(let i=0;i<3;i++){
        const d=i===1?1:-1;
@@ -131140,7 +132363,7 @@ function say(t, s = 3) { $('say').textContent = t; $('say').classList.add('on');
 let promptObj = null, promptT = 0;
 function hintsTick(dt) {
   sayGap -= dt; if (sayT > 0) { sayT -= dt; if (sayT <= 0) { $('say').classList.remove('on'); sayLast = ''; } }
-  if(trip.north||trip.star||trip.sling||caravan.call||caravan.rider||onSilkLine()||lineRide.carry>.1||trip.trial>=0||isHeronZone()||nearLaunch()||isSailing()||skiff.catching||canSetSail()||atReed()||overRoost())return; if (P.state === 'climb') hint('climb'); if(!trip.thermal&&P.state === 'air' && P.vy < -6 && P.y - groundAt(P.x, P.z) > 4 && STAT.glide < 5) hint('open'); if (P.state !== 'glide' && P.air.hot > 4 && STAT.up.hot < 12 && P.burning <= 0) hint('hotair'); if (P.state === 'glide' && !hasEmbers() && P.air.lift > 1.7 && P.air.hot < 1) hint('lift');
+  if(trip.stair||trip.north||trip.star||trip.sling||caravan.call||caravan.rider||onSilkLine()||lineRide.carry>.1||trip.trial>=0||isHeronZone()||nearLaunch()||isSailing()||skiff.catching||canSetSail()||atReed()||overRoost())return; if (P.state === 'climb') hint('climb'); if(!trip.thermal&&P.state === 'air' && P.vy < -6 && P.y - groundAt(P.x, P.z) > 4 && STAT.glide < 5) hint('open'); if (P.state !== 'glide' && P.air.hot > 4 && STAT.up.hot < 12 && P.burning <= 0) hint('hotair'); if (P.state === 'glide' && !hasEmbers() && P.air.lift > 1.7 && P.air.hot < 1) hint('lift');
   promptT -= dt; if (promptT <= 0) { promptT = .15; let near = null; if (!P.carry && P.state === 'ground') { const fx = P.x - Math.sin(P.yaw) * .7, fz = P.z - Math.cos(P.yaw) * .7; for (const q of THINGS) if (!q.gone && !q.fixed && q.kind !== 'match' && !(q.rope && !q.rope.cut) && Math.hypot(q.x - fx, (q.y - P.y - .6) * .8, q.z - fz) - q.r * .6 < 1.7) near = q; } if (near !== promptObj) { promptObj = near; if (near && sayT <= 0 && (said['near' + near.kind] || 0) < 3) { said['near' + near.kind] = (said['near' + near.kind] || 0) + 1; say(key('E to pick up the ', 'Grab the ') + { crumple: 'crumpled ball', tube: 'card tube', parcel: 'parcel', weight: 'glass paperweight', lantern: 'lantern' }[near.kind], 2); } } }
 }
 let noteT = 0;
@@ -131527,6 +132750,8 @@ function guidance(dt){
  if(noonDressed)noonClothes();
  if(trip.sling)return slingGuide(trip.sling);
  if(slingDressed)slingUndress();
+ if(trip.stair)return stairGuide(trip.stair);
+ if(stairDressed)stairPutAway();
  if(trip.north)return northGuide(trip.north);
  if(northDressed)northUndress();
  if(trip.star)return starGuide(trip.star);
@@ -131757,7 +132982,7 @@ function guidance(dt){
     target=null;cap='Vesper';obj=beside?'The Marginal Hawk':'Follow the red threads';
     if(!beside)call='';
  }
- const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(starOffer(fish,sayKey)||starDoorWord(sayKey)||northWordAt(sayKey));
+ const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(starOffer(fish,sayKey)||starDoorWord(sayKey)||stairWordAt(sayKey)||northWordAt(sayKey));
  if(route&&regionTime){regionTime=0;$('region').classList.remove('on');}
  if(route&&sayT>0){sayT=0;sayLast='';$('say').classList.remove('on');}
  const silkHint=route||!hawk&&silkGuide(fish,sayKey);
@@ -131778,7 +133003,7 @@ function guidance(dt){
    const handsFree=P.state==='ground'||P.state==='air'&&!loftedSkiff();
    show('pUse',!!(handsFree||P.match>0||P.carry||canSkip()));
    show('pGrab',!!(noonNear()||page&&byFold()||handsFree||P.carry||P.state==='swim'||isSailing()||canBeat()||activeDelivery()));
-   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':northReady()?'Ride':noonNear()?'Dial':atYesterday()?'Clock':atCarbonSignal()?'Party':atPassengerBell()?'Board':atDiveBell()?'Dive':atStormBell()?'Ring':nearWild()?trip.wild.phase==='shy'?'Retry':'Meet':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
+   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':stairReady()?'Climb':northReady()?'Ride':noonNear()?'Dial':atYesterday()?'Clock':atCarbonSignal()?'Party':atPassengerBell()?'Board':atDiveBell()?'Dive':atStormBell()?'Ring':nearWild()?trip.wild.phase==='shy'?'Retry':'Meet':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
    setText('pUse',canSkip()?'Skip':readyGrate()&&(P.match>0||P.burning>0)?'Light':P.carry?.kind==='lantern'&&!P.carry.burning?'Light':P.carry||P.match>0?'Throw':'Match');
    setText('pJump',isSailing()?'Leap':P.state==='glide'?'Shut':P.state==='air'&&(!firstUpdraft()||updraftStep(P)===2)?'Open':P.state==='climb'?'Leap':'Jump');
    const recall=page&&(P.state==='ground'||P.state==='air'||P.state==='glide')&&!P.carry;
@@ -132467,6 +133692,10 @@ function northWordAt(bind){
  if(nearestGuardian()===2){
     const tally=journal.wick?.north;
     if(!tally||streetTalker())return;
+    if(stairKnown(journal))return {
+       target:{...stairTail,y:groundAt(stairTail.x,stairTail.z)},cap:'The Dragon Stair',
+       obj:'Follow the gold scale',icon:'☾',call:bind('E','Duel','Rematch Palimpsest')
+    };
     return {target:null,cap:'The Last Draft',obj:'Palimpsest',icon:'☾',
        call:bind('E','Duel',hasGift('wyrm')?'Rematch':'Free the dragon')};
  }
@@ -132802,6 +134031,124 @@ onSling=(action,q)=>{
  }
 };
 
+/* The climb always leaves the rematch and loose paper alone. */
+let stairDressed=false;
+function stairWordAt(bind){
+ if(!canUseGifts()||!stairKnown(journal)||!northFree()||P.state!=='ground'||
+    P.on||P.carry||P.burning||P.match||P.fade||P.tired||P.stun>0||
+    nearestGuardian()>=0||activeDelivery()||nearWild()||streetTalker())return;
+ const cap='The Dragon Stair',icon='☾';
+ if(stairReady())return {target:null,cap,icon,obj:'Run to the lamp',call:bind('E','Climb','Step onto the tail')};
+ const paper=pickupTarget();
+ if(horiz(P,stairTail)>19.6||paper&&!stairStepOn(P))return;
+ if(paper)return {target:stairRim(paper),cap,icon,obj:'Step around the paper',call:bind('E','Grab','Pick up')};
+ return {target:{...stairTail,y:groundAt(stairTail.x,stairTail.z)},cap,icon,obj:'Climb with Palimpsest',call:'Walk to the gold scale'};
+}
+function stairHint(q,pad,touch){
+ const g=stairCrack(q),jump=stairSpringAt(q,g),cut=stairWindow(q,g);
+ const run=pad?'Left stick up':touch?'Drag up':'W';
+ const say=(text,mode='')=>({text,mode});
+ if(q.slip)return say(q.slip<139?northName()+' caught you':q.tries===2?'A bridge unfolds':'Try the bright edge');
+ if(q.tick<stairMount)return say('Run along my back');
+ if(q.flash>61)return say(q.gold&(q.lit&(1<<q.next)?1<<q.next:(1<<q.next)>>1)?'Perfect catch':'Light caught','won');
+ if(cut)return say((touch?'':pad?'Y   ':'E   ')+(cut===2?'Now!':'Catch the light'),cut===2?'gold':'cut');
+ if(!g)return say(run+'   ·   To the lamp');
+ if(jump)return say((touch?'':pad?'A   ':'Space   ')+'Jump','jump');
+ if(q.lift){
+    if(q.lit&(1<<q.next))return say('Light caught');
+    if(Math.abs(g.gap)>2.1&&g.left>-.5)return say(g.gap<0?'Reach left':'Reach right');
+    if(g.left>2)return say('Quill ready');
+ }
+ if(g.bridge)return say(run+'   ·   Cross the bridge');
+ if(Math.abs(g.gap)>1.21&&g.left<29.4&&g.left>8.8)return say(g.gap<0?(pad||touch?'Move left':'A   Move left'):(pad||touch?'Move right':'D   Move right'));
+ if(q.speed<.55||q.s<12)return say(run+'   ·   Run');
+ if(g.left<24)return say('Jump from the arrows');
+ if(!q.next)return say('Catch the light in midair');
+ return say('Follow the spine');
+}
+function stairGuide(q){
+ if(!stairDressed){
+    stairDressed=true;
+    document.body.classList.add('stairBack','northBack','starBack');
+    show('northPage',true);show('starLead',true);
+    $('starThread').hidden=true;
+ }
+ prevRegion=niceRegion();
+ const touch=touchHints()&&!padUI,word=stairHint(q,padUI,touch);
+ const lead=$('starLead'),label=$('northPage');
+ if(lead.dataset.cue!==word.mode)lead.dataset.cue=word.mode;
+ setText('starWord',word.text);
+ setText('starBail',touch?'':key('Q','Glide')+'   Glide away');
+ if(touchUI){
+    $('pGrab').classList.remove('takeHawk','slingOffer');
+    for(const [k,txt,cue] of [['pJump','Jump',word.mode==='jump'?'gold':''],['pGrab','Catch',word.mode],['pDrop','Glide','']]){
+       show(k,true);setText(k,txt);
+       if($(k).dataset.starCue!==cue)$(k).dataset.starCue=cue;
+    }
+ }
+ const start=q.tick<328;
+ const keyNow=['stair',q.next,q.lit,q.gold,start].join('.');
+ if(label.dataset.words===keyNow)return;
+ label.dataset.words=keyNow;
+ const row=$('northLetters');
+ const final=q.next===6;
+ row.hidden=start||final;
+ setText('northLine',start?'The Dragon Stair':final?'I’ll leave a light on.':'');
+ for(let j=0;j<6;j++){
+    const bit=1<<j,slot=row.children[j];
+    slot.textContent=northWords[j];
+    slot.className=q.lit&bit?(q.gold&bit?'shining echoed':'inked'):q.next===j?'now':j<q.next?'missed':'old';
+ }
+ row.setAttribute('aria-label',northCount(q.lit)+' of 6 lights caught');
+}
+function stairPutAway(){
+ stairDressed=false;
+ document.body.classList.remove('stairBack','northBack','starBack');
+ show('starLead',false);show('northPage',false);
+ for(const k of ['pJump','pGrab','pDrop'])delete $(k).dataset.starCue;
+ setText('pDrop','Let go');
+}
+
+function stairGuidePost(){
+ const near=horiz(P,stairTail)<24;
+ const place=near?{...stairTail,y:groundAt(stairTail.x,stairTail.z)}:guardiansHome[2];
+ trip.focus='court2';hourDesk.guide=false;resetGuidance();saveRun();
+ if(P.state==='ground'&&!P.carry)lookToward(place);
+ if(!near)say('The Dragon Stair starts by Palimpsest’s shrine.',3.65);
+}
+function stairTicket(){
+ if(!canUseGifts()||!stairKnown(journal)||starBlocked()||passage||airborneShoal||onSilkLine())return '';
+ const r=journal.wick.stair;
+ const detail=r?'Best   ·   '+r.best+' of 6 lights   ·   '+r.clean+' clean':northName()+' waits by the gold scale';
+ return `<button class="wakePass starCall stairCall" data-stair-post>
+   <svg viewBox="0 0 80 68" aria-hidden="true">
+    <circle cx="39" cy="34" r="31" fill="#ed8224"/>
+    <circle cx="39" cy="34" r="28" fill="#0d3148"/>
+    <path fill="#1e9b91" d="M39 8 17 26 37 57 66 42Z"/>
+    <path fill="#78f9d9" d="m39 8 2 34-20-15Z"/>
+    <path fill="#ffbb40" d="M40 59 10 47 15 38 40 49 62 28 71 33Z"/>
+    <path fill="#ffeb85" d="M38 41 23 14 40 30 66 6 54 32Z"/>
+    <path fill="#fff9bd" d="m39 40-8-19 8-16 8 15Z"/>
+   </svg>
+   <span><small>${detail}</small><b>The Dragon Stair</b><span>Find the tail by Palimpsest’s shrine</span></span>
+   <svg><use href="#iArrow"/></svg>
+ </button>${stairMemory()}`;
+}
+
+/* A player who lit the lamp before meeting the dragon can watch the
+   answer from the book. This never calls onLamp or awards a finish. */
+function stairKeepsake(){
+ return !!(STAT.done&&journal.summit&&summitReturn(journal)&&canUseGifts()&&
+    !starBlocked()&&!passage&&!airborneShoal&&!onSilkLine()&&!paperBird.borrowed&&
+    !(pendingFestival>0)&&['ground','air','glide'].includes(P.state)&&!P.fade&&!P.carry&&!P.on);
+}
+function stairMemory(){
+ if(!stairKeepsake())return '';
+ return `<button class="stairMemory" data-stair-memory>
+   <span aria-hidden="true">▶</span> Watch the dragon’s reply
+ </button>`;
+}
+
 /* Watch the hawk on the line, then the cord on the lamp. The large
    band, gold centre and release cue read the same ticks as the input.
    Spoken cues change on intent. They do not count down every frame. */
@@ -132928,7 +134275,7 @@ function starTicketButton(){
  </button>`;
 }
 function starBlocked(){
- return !!(trip.sling||trip.north||trip.star||trip.noon||freeMora()||caravan.call||caravan.rider||islandCompany);
+ return !!(trip.sling||trip.stair||trip.north||trip.star||trip.noon||freeMora()||caravan.call||caravan.rider||islandCompany);
 }
 
 function starAtArch(){
@@ -134770,6 +136117,13 @@ $('pause').addEventListener('click',e=>{
  if(b.hasAttribute('data-play-sun'))startSunFilm();
  if(b.dataset.returnStamp)returnToPrint(b.dataset.returnStamp,b.hasAttribute('data-swift'));
  if(b.dataset.launch)selectTrial(+b.dataset.launch);
+ if(b.hasAttribute('data-stair-memory')&&mode==='pause'&&stairKeepsake()){
+    hourDesk.guide=false;
+    startFilm('ignite',true);return;
+ }
+ if(b.hasAttribute('data-stair-post')&&mode==='pause'&&stairKnown(journal)&&!starBlocked()){
+    resume();stairGuidePost();return;
+ }
  if(b.hasAttribute('data-north-post')&&mode==='pause'&&northCleared()&&!starBlocked()){
     trip.focus='parcel';hourDesk.guide=false;resetGuidance();saveRun();resume();
     if(P.state==='ground'&&!P.carry)lookToward(lanternLaunch);
@@ -141697,7 +143051,7 @@ function openDuels(){
  const call=!journal.duels.kite&&!freeMora()&&canChallenge(0)&&journal.wick?.fall;
  $('duels').innerHTML=`<div class="row spread"><h3>The storm letters</h3><span class="cap">${wins} of 3 freed</span></div>
    <p>Three letters became guardians. Free them to learn new skills, or find your own way up.</p>
-   ${call?firstPostInvite(call):northTicket()+starTicketButton()+wakePass()}
+   ${call?firstPostInvite(call):stairTicket()+northTicket()+starTicketButton()+wakePass()}
    <div class="courses courtList">${GUARDIANS.map((g,i)=>{
       const can=canChallenge(i),won=journal.duels[g.id];
       return `<article class="${can?'':'asleep'}">
@@ -141780,6 +143134,7 @@ function duelPaper(next){
   ${duel.thread&&!info&&!won?threadRetry(d):''}
   <div class="courtChoices">
   ${!index&&journal.duels.kite&&(won||info)?'<button class="rideHawk" data-duel="blackfin" aria-label="Fly to Blackfin with Vesper"><span>Fly to Blackfin<span> with Vesper</span></span> <svg><use href="#iArrow"/></svg></button>':''}
+  ${index===2&&won&&stairKnown(journal)?'<button class="rideHawk" data-duel="stair"><span>Find the stair<span> to Mount Quire</span></span> <svg><use href="#iArrow"/></svg></button>':''}
   <button id="duelMain" class="go" data-duel="${info?'start':paused?'resume':won?'leave':'retry'}">${info?'Draw the quill':paused?'Resume duel':won?'Back to the island':'Try again'} <svg><use href="#iArrow"/></svg></button>
   </div>
   <div class="row underDuel"><button data-duel="list">All duels</button>${won?'<button data-duel="retry">Rematch</button>':'<button data-duel="leave">Back to the island</button>'}</div>`;
@@ -144406,7 +145761,7 @@ function thoughtKey(){
  return padUI?'RT + right stick press':touchHints()?'the little clock':'Y';
 }
 function thoughtBegin(owner){
- if(mode!=='play'||thought.active||!knowsThought()||moraMounted()||trip.north||trip.star||trip.sling||supperSitting())return;
+ if(mode!=='play'||thought.active||!knowsThought()||moraMounted()||trip.stair||trip.north||trip.star||trip.sling||supperSitting())return;
  if(thoughtStart())thoughtHand.owner=owner;
  else if(!thoughtClear())say('Second Thought waits for empty hands and a clear path.',2.4);
  else say('Let the clock wind for a moment.',1.44);
@@ -145563,6 +146918,7 @@ function clearHands(){
 function switchTo(next){
  dawnCost=null;
  if(summitStage&&next!=='ignite')summitStage.root.visible=false;
+ if(next!=='ignite')$('captions').classList.remove('stairEnd');
  if(plumePiece&&!plumeIsland(next))plumePiece.root.visible=false;
  if(starEscort&&!['play','photo','pause'].includes(next))starEscort.root.visible=false;
  if(wakeSwimmer&&next!=='play'&&next!=='photo'&&next!=='pause')wakeSwimmer.root.visible=false;
@@ -145574,7 +146930,9 @@ function switchTo(next){
  if(slingStage&&next!=='play'&&next!=='photo'&&next!=='pause')slingStage.root.visible=false;
  if(next!=='play')$('pGrab').classList.remove('slingOffer');
  if(next!=='play'&&starDressed)starUndress();
+ if(next!=='play'&&stairDressed)stairPutAway();
  if(next!=='play'&&northDressed)northUndress();
+ if(next!=='play'&&stairEar){hillQuiet();stairEar=null;}
  if(next!=='play'&&northEar){hillQuiet();northEar=null;}
  if(next!=='play'&&starEar){hillQuiet();starEar=null;}
  if(next!=='play'&&thought.active)thoughtCancel();
@@ -145744,14 +147102,18 @@ onFinishTrial=ok=>{
  (next?$('nextLeaf'):ok?$('backFromRace'):$('raceOn')).focus();
 };
 function leaveTrial(){if(inMinuteFight())minuteFightLeave();else begin(true);}
-function startFilm(name){
+let lampMemory=false;
+function startFilm(name,remember=false){
+ lampMemory=remember&&name==='ignite';
  filmT=0;filmStart=dayT;filmMusic=false;pendingFestival=0;
  if(name==='festival'){
    mapHeavens();findPortrait();
    const nearestHome=MAIL.reduce((a,b)=>distanceTo(P,a)<distanceTo(P,b)?a:b);
    if(distanceTo(P,nearestHome)<22)setDoorstep(nearestHome);else doorstep=LAMP;
  }
- switchTo(name);$('captions').textContent='';$('captions').style.opacity=0;
+ switchTo(name);
+ if(name==='ignite')$('captions').classList.toggle('stairEnd',!!(isAdventure()&&summitReturn(journal)));
+ $('captions').textContent='';$('captions').style.opacity=0;
  if(AC)AC.resume();
  if(name!=='delivery')sfx('lamp');
 }
@@ -145774,15 +147136,18 @@ function filmBeat(dt){
  const before=filmT;
  filmT+=dt;
  const fest=mode==='festival';
+ const reply=!fest&&isAdventure()&&summitReturn(journal);
+ if(reply&&!CALM)stairChime(before,filmT,journal.wick?.fall?.side||1,reply);
  if(!fest&&isAdventure()&&journal.wick?.fall&&!CALM)summitAnswer(before,filmT,journal.wick.fall);
  if(!filmMusic&&filmT>.75){filmMusic=true;if(fest)ensemble(true);else playPhrase(true);}
- if(filmT>(fest?CALM?17.4:21.8:8.9)){finishFilm();return;}
+ if(filmT>(fest?CALM?17.4:21.8:reply?summitLast:8.9)){finishFilm();return;}
  const missing=6-STAT.delivered.length;
  const hooks=missing===6?'The keeper took the fire down to six homes.':missing===0?'Six homes have answered. One letter remains.':missing===1?'A single empty hook sways in the rafters.':'The keeper’s fire still waits in '+['','one','two','three','four','five'][missing]+' homes.';
  const beats=fest?
    [[0,3.55,'One light for every house.'],[3.65,8.4,'The island has a letter for you.'],[8.8,13.6,'Look at the line the lanterns make.'],[14,18.35,'Every turn. Every fall. Every flight.'],[18.56,21.7,'For Tuck, at the end of the road.']]:
    isAdventure()?summitWords(journal.wick?.fall,missing,hooks):
       [[0,3.72,'The lamp is lit.'],[3.8,8.84,recordMessage]];
+ if(reply)beats.push(...summitPromise(CALM));
  const cue=beats.find(([a,b])=>filmT>=a&&filmT<b);
  setText('captions',cue?cue[2]:'');$('captions').style.opacity=cue?Math.min(ss(0,.45,filmT-cue[0]),ss(0,.42,cue[1]-filmT)):0;
  cinemaCamera();draw(dt);
@@ -145795,6 +147160,12 @@ function finishFilm(){
    $('note').classList.remove('on');noteT=0;switchTo('play');moveCamera(1);
    if(everLocked&&!locked)dragLook=true;
    return;
+ }
+ if(mode==='ignite'&&lampMemory){
+   lampMemory=false;
+   switchTo('play');moveCamera(1);draw(0);guidance(0);
+   if(everLocked&&!locked)dragLook=true;
+   canvas.focus({preventScroll:true});return;
  }
  if(mode==='ignite')return showEnd();
  if(mode!=='festival')return;
@@ -151135,6 +152506,11 @@ $('duelSheet').addEventListener('click',e=>{
    case 'retry':startContest(true);break;
    case 'start':startContest();break;
    case 'blackfin':wakeInvite();break;
+   case 'stair':
+      if(mode==='duelResult'&&duel.d.index===2&&duel.d.outcome==='won'&&stairKnown(journal)){
+         leaveDuel();stairGuidePost();
+      }
+      break;
    case 'resume':resumeDuel();break;
    case 'list':leaveDuel(true);break;
    case 'leave':leaveDuel();break;
@@ -161929,10 +163305,10 @@ $('pPage').addEventListener('pointerdown',e=>{
 $('pGift').addEventListener('pointerdown',e=>{if(mode==='play'){IN[P.state==='glide'||atHelm()?'gust':'slash']=1;e.preventDefault();}});
 function readHands(dt) {
   const pad=controller.frame;
-  if(mode==='play'&&(trip.north||trip.star||trip.sling)){
+  if(mode==='play'&&(trip.stair||trip.north||trip.star||trip.sling)){
     const held=(a,b)=>down.has(a)||down.has(b)?1:0;
     IN.x=clamp(held('r','cr')-held('l','cl')+stick.mx+pad.x,-1,1);
-    IN.y=trip.north?clamp(held('f','cu')-held('b','cd')+stick.my+pad.y,-1,1):0;
+    IN.y=trip.stair||trip.north?clamp(held('f','cu')-held('b','cd')+stick.my+pad.y,-1,1):0;
     IN.sprint=false;IN.cam=CAM.yaw;IN.pitch=CAM.pitch;
     return;
   }
@@ -161956,6 +163332,7 @@ function readHands(dt) {
 /* ---------- the camera ---------- */
 function moveCamera(dt) {
   if(trip.sling&&mode==='play'){slingLens(trip.sling);return;}
+  if(trip.stair&&mode==='play'){stairLens(trip.stair);return;}
   if(trip.north&&mode==='play'){northLens(trip.north);return;}
   if(trip.star&&mode==='play'){starLens(trip.star);return;}
   if(freeMora()&&mode==='play'){roamFrame(freeMora(),dt);return;}
@@ -162224,16 +163601,16 @@ function tickFrame(dt) {
   if(solarPractice())dt=firstBeatTime(dt);
   if(trip.sling)IN.grab=0;
   else if(IN.grab&&!IN.jump&&!IN.use&&!IN.cast&&slingOffer())slingStart();
-  if(IN.grab&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&noonNear()){IN.grab=0;noonInvite();return;}
-  if(IN.grab&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&atLineStop()){callLine(false,CALM);}
-  if(IN.grab&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
+  if(IN.grab&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&noonNear()){IN.grab=0;noonInvite();return;}
+  if(IN.grab&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&atLineStop()){callLine(false,CALM);}
+  if(IN.grab&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
     if(wildShot(trip.wild)||trip.wild?.phase==='meet'){
        skipWildShot();IN.grab=0;
     }else if(nearWild()){
        IN.grab=0;inviteWild(CALM);
     }
   }
-  if(IN.grab&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
+  if(IN.grab&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
     if(atYesterday()&&yesterdayAvailable()){
        IN.grab=0;openYesterday();return;
     }

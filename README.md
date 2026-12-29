@@ -18,6 +18,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Free a guardian | [The Three Seals](#the-three-seals) · Roll through the ink and crack a seal with the quill |
 | Fly from the hawk’s post to the lantern maker | [The Hawk and the Star](#the-hawk-and-the-star) · Catch three kites and cut four lanterns free |
 | Return the dragon’s ink | [The Dragon’s Letter](#the-dragons-letter) · Ride the friend you met at dawn and uncover a missing sentence |
+| Race along a dragon’s back | [The Dragon Stair](#the-dragon-stair) · Leap over tears in the paper and carry the answer to Mount Quire |
 | Chase Blackfin | [Below the Ink](#below-the-ink) · Turn Blackfin’s attacks and dive for the knots |
 | Take the clerk a lantern | [A Light to Take Home](#a-light-to-take-home) · Pick three memories and a flight home |
 | Find the original flying game | [Beat the wings](#beat-the-wings) · Solo Tuck, the heron and Upstroke |
@@ -96,6 +97,18 @@ Your first turn at dawn brings a friend to the duels. Blue Choir brings Lune, th
 Roll through Vesper’s dive, then **hold J** to counter. Watch your shoulder while she recovers. When the ring turns gold, press **X** to send your friend across the quill. A gold strike does more damage, cracks more of the seal and scatters flying quills along the way. On a phone tap **Wing**. On a controller use **D-pad up** or click the right stick.
 
 Look for another opening after the third cut in a combo, a heavy hit, Gust or a finisher. Your own swing still has to finish. If the seal opens, get close and cut.
+
+### The Dragon Stair
+
+![A courier on Palimpsest’s back, reaching for a light above the sea](dragon-stair.jpg)
+
+Carry all six words home on [The Dragon’s Letter](#the-dragons-letter) and free Palimpsest. They remember the words between flights. Look for the gold scale by the shrine, or open **M → Duels → The Dragon Stair**.
+
+Press **E** to climb on. Run with **W**, steer with **A** and **D**, and use **S** to back up. Jump from the arrows with **Space**. Catch a lantern with **E** or **J** in midair. A gold catch makes Tuck spin. Landing with a light gives you a burst of speed.
+
+Fall through the paper and Lune or Marble catches you. Miss the same jump twice and a bridge unfolds. **Q** lets you glide away anywhere along the spine. On a phone use the stick and **Jump**, **Catch**, **Glide**. On a controller use the left stick and **A**, **Y**, **B**.
+
+Bring a match to Mount Quire. Watch the bell on the dragon’s antler when you light the lamp. If you already lit it, open **M → Duels → Watch the dragon’s reply**.
 
 ### The Sky Courts
 
