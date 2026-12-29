@@ -84,6 +84,15 @@ The Node tests run the game’s fixed-step simulation. They supply steering and 
 4. Return one letter and check the postmark. Light the lamp. From **Home flight** select three memories, take off, pause and leave before giving the lantern. Check the record again. Deliver it, read the reply, reload, and check the stamp order on the bag. Repeat with another order, then put the lantern away.
 5. Repeat on a narrow phone viewport and with a controller. Check focus after leaving a sheet, turning sound back on, changing motion preferences and disconnecting the controller.
 
+### Wings in time
+
+Run `npm run test:light`. [Unfolding](test/first-lace.mjs) covers crease and bridle clearance, the two gloves and all 117 attachment points. [Replay](test/first-reply.mjs) reads both sides in reverse and checks the old tape bytes. [Rig tests](test/first-reply-rig.mjs) check 39 ribs, the pivot and 60 combinations of steering, timing and aspect ratio.
+
+1. Unfold when the swallow first pulls away, then again on a new flight after the fall begins. Also let the letter open itself. Watch the packet leave the raised hand and the far cords unroll.
+2. Bank left for Lune or right for Marble. After the third star press E, Y or the wing button as the lights meet. Keep steering. Pause while inverted and resume. Check that the partner passes through the high star as it turns silver.
+3. Try an early beat, a late beat and a miss. With reduced motion, try a studio flight. The response should leave the camera level and omit the roll.
+4. In Race the Dawn, watch the flight and scrub over the call in both directions. Practise star four and try a different answer. Practise star five and check that the previous answer comes along. Return to the original score and adventure.
+
 ### Vesper’s feather
 
 Run `node --test test/packet.mjs test/first-dive.mjs test/first-wakes.mjs test/first-plume.mjs test/morrow-flight.mjs` for the moving hands, camera cuts, rescue, feather, trails and recorded early presses.

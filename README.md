@@ -55,6 +55,14 @@ Start a new adventure. As the letters slip between Tuck’s fingers, press **Spa
 
 On a controller, use **A** to unfold, the left stick to turn and **Y** to beat. On a phone, drag on the left and tap the wing on the right. **P** pauses the flight. **Esc** lands immediately. With reduced motion on, the adventure starts on the island. For a practice run, choose **More → Film studio → Catch the Light** or open `#firstlight`. The studio also has the original prologue, **The Dispatch**. Both studio flights leave your adventure alone.
 
+### Wings in time
+
+![Tuck rolls beside Lune over a school of giant letter rays](wings-in-time.jpg)
+
+Look beside the glider after star three. **Lune**, the ray from Moonpool, comes in over the Blue Choir. **Marble**, the koi from the Turning Page, swims between the red sails on the other side. Watch the two lights on the thread. Tap **E**, **Y** or the wing button as they meet for a silver roll.
+
+Keep steering through the turn. Your partner will show you how to reach the high star, flying through its centre just as you need to beat again. You can also let the call go by and take your own line.
+
 Watch for the feather that falls from Vesper’s wing. Tuck pins it to his hat on Flyleaf Beach. Open **Journal → Duels** whenever you want to help her. Free Vesper and the feather turns sky blue. Use **Tailwind** in a glide to see it shine.
 
 To start up the mountain, strike a match at the grate. Jump and tap Jump again to open your letter. If you miss the lift, watch the little gold swallow. Try following the five gold seals or drop onto the moving train. You can come back for another run whenever you like.

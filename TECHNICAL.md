@@ -8,6 +8,14 @@ The opening hands the adventure a route, a catch result and two star counts. [Qu
 
 [The beach handoff](src/65_first_handoff.js) turns a world-space launch direction into an eight-way hint using the current camera bearing. It can show a two-tap retry after an early landing. The [high drop cue](src/74_open_sky.js) measures clearance over terrain and water before offering to open the letter.
 
+### Wings in time
+
+The [moving throw](src/74_first_lace.js) takes its first point from Tuck’s index finger and its second from the end of his original sleeve. Every stitch can find the same point in the moving sheet via the 117 material coordinates, including when a seam has duplicate vertices. The two cords on the far hand pay out after the last fold clears the hat.
+
+The [call](src/52_first_reply.js) reads the tick of a wingbeat that the simulation already accepted. A live flight remembers that tick outside its state. An imported flight reconstructs it from the checkpoint just before star three. Starting a practice branch preserves only the answer already flown. No extra mark or input goes into the tape.
+
+The [pilot and camera](src/74_first_reply.js) turn around a suspension point above the boots. The speaker is Lune on the left and Marble on the right. [Marble](src/73_first_reply.js) uses her original fins and scales. A wave through 39 fixed-length spine frames rotates each plate and drives the fans. [Two lights](src/74_reply_light.js) meet between a point on the animal and the live corner of the letter. On the next climb the lead crosses star five at the start of the existing silver window.
+
 ### Vesper’s feather
 
 The wind pulls [six envelopes](src/74_first_packet.js) out from under the courier’s thumbs. Each finger bends around its own edge of the stack. The crescent seal leaves a [thread of light](src/74_first_crescent.js) attached to Tuck’s glove. An early press sparks immediately, even before the glider can open. The same hand joints reach into [the dive](src/73_first_dive.js) and [the catch](src/74_first_catch.js). The swallow crosses from the hawk’s beak on a rescue. Interpolating by view depth keeps its apparent speed even on the way to the glove.

@@ -36882,6 +36882,57 @@ function sparkStep(q,input,emit=()=>{}){
  if(t<sparkLand&&q.t>=sparkLand)emit('perch');
 }
 
+/* The third ring calls one of the two pilots. An answer is a time on the
+   existing tape, never an extra input, score, beat or save field. */
+const replyAsk=12.956,replyLast=15.249,replySilver=14.243;
+function replyWindow(t){
+ if(t<replyAsk||t>replyLast)return 0;
+ return Math.abs(t-replySilver)<.394?2:1;
+}
+function replyBook(){
+ return {
+    note:null,
+    beat(q){
+       const grade=replyWindow(q.t);
+       if(this.note||!q.side||!grade)return;
+       this.note={tick:q.tick,side:q.side,grade};
+    }
+ };
+}
+// A poster or an imported rival can jump over the whole call in a single
+// frame. Read its accepted stroke once from the third-ring checkpoint.
+const replyIndex=new WeakMap();
+function replyRead(run){
+ if(!replyIndex.has(run)){
+    const book=replyBook();
+    const head=morrowSeek(run,run.splits[2].tick);
+    while(head.q.t<=replyLast&&!book.note&&head.q.tick<run.tape.ticks){
+       const count=head.q.beats;
+       morrowSeek(run,head.q.tick+1,head);
+       if(head.q.beats!==count)book.beat(head.q);
+    }
+    replyIndex.set(run,book.note);
+ }
+ return replyIndex.get(run);
+}
+function replySeat(q,note,quiet){
+ if(!q.side||q.t<=11.63||q.t>=21.92)return null;
+ const t=q.t,side=q.side,blue=side<0;
+ const age=note&&q.tick>=note.tick?(q.tick-note.tick)*STEP:-1;
+ const paired=age>=0,gold=paired&&note.grade===2;
+ const u=sat((age-.058)/.987);
+ const lean=ss(.013,.233,age)*ss(1.153,.787,age);
+ // Ease under the wing, accelerate around its tip and hang for a
+ // fraction of a beat at the top. Keep the lens above the horizon.
+ const phase=ss(0,1,u)+.084*Math.sin(TAU*u)*Math.sin(Math.PI*u);
+ const arc=quiet?0:ss(.009,.431,age)*ss(1.124,.638,age);
+ const enter=ss(11.63,13.474,t);
+ const leave=paired?ss(19.314,21.92,t):ss(replyLast,16.657,t);
+ const next=paired?ss(.993,1.984,age):0;
+ return {age,side,blue,paired,gold,arc,enter,leave,next,lean,
+    turn:quiet?0:phase*TAU*side,window:paired?0:replyWindow(t)};
+}
+
 /* The Last Belfry. Each knock starts at the foot of one of the actual
    towers. It strikes on crossing the courier, not on a scripted frame.
    A missed knock repeats. Every set of three rings one more bell. */
@@ -57791,7 +57842,7 @@ function makeBridle(leaf,hands,blue=false){
  geom.setAttribute('color',new THREE.Float32BufferAttribute(ink,3));
  const mesh=new THREE.Mesh(geom,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
  mesh.frustumCulled=false;leaf.grp.add(mesh);
- return (grip=null)=>{
+ return (grip=null,toss=1)=>{
    mesh.visible=leaf.open>.12;
    if(!mesh.visible)return;
    const width=.0151*ss(.12,.67,leaf.open);
@@ -57801,6 +57852,8 @@ function makeBridle(leaf,hands,blue=false){
       else hand.localToWorld(a.set(0,-.255,0));
       leaf.grp.worldToLocal(a);
       b.fromBufferAttribute(leaf.mesh.geometry.attributes.position,anchor);
+      // Pay out the left pair only as the far glove reaches the cords.
+      if(hand===hands.eL&&toss<.253)a.lerp(b,ss(.253,.171,toss));
       c.subVectors(b,a).normalize();u.crossVectors(c,z).normalize();v.crossVectors(c,u);
       for(const point of [a,b])for(let n=0;n<5;n++){
          const p=width*Math.cos(n*TAU/5),q=width*Math.sin(n*TAU/5);
@@ -57850,11 +57903,12 @@ function foldLetter(dt) {
  for(let i=0;i<L.table.length;i++)a.aPressure.array[i]=surface.load[L.table[i]/3];
  a.position.needsUpdate=a.aPressure.needsUpdate=true;
  L.mesh.material.userData.u.uPageWeather.value.set(surface.soak,ss(0,12,P.air.hot),P.flare,ss(4,25,s.airspeed));
- drawBridle(reach?{hand:catchQ.side>0?TK.j.eR:TK.j.eL,reach}:null);
+ drawBridle(reach?{hand:catchQ.side>0?TK.j.eR:TK.j.eL,reach}:null,toss);
  sparkStars(L);
  if(mode==='firstLight'&&sparkStage?.root.visible){
     sparkWakes(sparkStage,sparkFlight.q,L,roundFilm.bird,camera);
     sparkOffering(sparkStage,sparkFlight.q,camera);
+    replyLights(sparkStage,sparkFlight.q,sparkFlight.pair,camera);
  }
 }
 
@@ -57929,6 +57983,8 @@ function poseTuck(dt, t) {
   if(st==='air'||st==='glide')ledgePose(w);
   if(mode==='firstLight'&&st==='air'&&!sparkFlight.q.open){
     sparkDivePose(w,sparkFlight.q.t);rate=360;
+  }else if(mode==='firstLight'&&st==='glide'&&!CALM&&sparkFlight.q.t-sparkFlight.q.opened<.986){
+    lacePull(w,sparkFlight.q);rate=144;
   }else if(mode==='firstLight'&&st==='glide'&&!hillClassic&&sparkClose(sparkFlight.q)){
     sparkCupPose(w,sparkFlight.q);rate=360;
   }else if(plumeLanding()){
@@ -57942,6 +57998,9 @@ function poseTuck(dt, t) {
   if(supperSitting()){
     const q=supperPoint(0,-12.471,.405);
     TK.root.position.set(q.x,q.y,q.z);TK.root.rotation.set(0,-Math.PI*.5,0);
+  }
+  if(mode==='firstLight'&&st==='glide'&&sparkFlight.pair?.arc){
+    replyPose(sparkFlight.pair,TK,P.yaw,J);
   }
   if(rollPose()>0){
     const b=trip.barrel,h=rollSwell(),phase=ss(0,1,rollPose());
@@ -62447,7 +62506,13 @@ function sparkAccent(q,event,grade){
        noise(.15,.13,'highpass',250,2620,.91,.058);
        tone(open?169:115,47,.431,.176);
        paperVoice(5,open?8:5,.032,1.661,.066,side);
-       if(open)paperVoice(0,5,.063,2.69,.09,-.41);
+       if(open){
+          paperVoice(0,5,.063,2.69,.09,-.41);
+          // The pinched pages unzip, then the cords catch his weight.
+          for(let i=0;i<4;i++)noise(.069,.061+i*.019,'bandpass',4060-i*453,974,.78,.042+.053*i);
+          noise(.259,.327,'lowpass',1684,81,1.12,.337);
+          noise(.089,.121,'bandpass',1875,3391,.84,.35);
+       }
     }else if(event==='up'){
        tine(s(8),.052,0,.84);tine(s(11),.044,.074,.58);
     }else if(event==='thread'){
@@ -62471,6 +62536,7 @@ function sparkAccent(q,event,grade){
  });
 }
 function sparkScore(q){
+ replySound(sparkFlight,q);
  const t=q.t;
  if(t<0)return;
  if(q.saveAge>=1.087&&!sparkFlight.bound){
@@ -62545,6 +62611,57 @@ function plumeSound(f,t){
        tine(s(12),.067,.027,1.783);
        paperVoice(0,5,.071,1.776,.059,-.26);
     }
+ });
+}
+
+/* The first note is a call from outside the frame. Chase the reply
+   from the approaching animal into the centre of the stereo image. */
+function replySound(f,q){
+ const duet=f.reply,v=f.pair;
+ if(!duet)return;
+ const last=duet.heard;
+ duet.heard={t:q.t,age:v?.age??-1,tick:q.tick};
+ if(!v||!last||last.tick>=q.tick||q.tick-last.tick>24)return;
+ const t=q.t;
+ const invite=last.t<replyAsk&&t>=replyAsk;
+ const silver=last.t<replySilver-.394&&v.window===2;
+ const answer=last.age<0&&v.age>=0;
+ const sky=v.paired&&last.t<19.368&&t>=19.368;
+ if(!(invite||silver||answer||sky))return;
+ hillVoices(()=>{
+    const out=OUT;
+    try{
+       if(AC.createStereoPanner){
+          const pan=AC.createStereoPanner();
+          pan.pan.setValueAtTime(-q.side*(sky?.26:.663),AC.currentTime);
+          pan.pan.linearRampToValueAtTime(answer?q.side*.43:0,AC.currentTime+(sky?.246:.58));
+          pan.connect(out);OUT=pan;
+       }
+       if(answer){
+          noise(.658,.173,'bandpass',378,2571,.74,.031);
+          noise(.484,.276,'lowpass',2107,126,1.08,.427);
+          tone(142,45,.496,.13,'sine',.383,.16);
+          if(v.gold){
+             tone(2261,718,.081,.062,'triangle',.02);
+             tine(scaleFor()(11),.046,.062,.835);
+          }
+       }else if(silver){
+          noise(.155,.096,'highpass',514,3683,1);
+          tine(scaleFor()(9),.049,.014,.649);
+       }else if(v.blue){
+          // A hollow call through the reeds.
+          tone(346,686,.311,sky?.044:.086,'sine',0,.72);
+          tone(692,478,.429,sky?.03:.042,'sine',.205,.57);
+          noise(.537,.061,'bandpass',446,1844,3.8);
+       }else{
+          // Three bubbles under Marble's gills.
+          for(let i=0;i<3;i++){
+             const at=i*.089;
+             tone(383+i*122,1026+i*257,.094,sky?.046:.081,'sine',at,.48);
+             noise(.09,.056,'bandpass',2183,942,1.48,at);
+          }
+       }
+    }finally{OUT=out;}
  });
 }
 
@@ -77800,7 +77917,7 @@ function plungeStow(r){
  for(const d of [-1,1])r.j['hand'+d].scale.setScalar(1);
  r.j.mouth.scale.setScalar(1);
 }
-function plungeHand(p,r,d,target,viewer,t,push){
+function plungeHand(p,r,d,target,viewer,t,push,load){
  const j=r.j,palm=p.j['palm'+d],right=d>0;
  const home=j['hand'+d],fore=j['fore'+d];
  if(right){
@@ -77809,7 +77926,7 @@ function plungeHand(p,r,d,target,viewer,t,push){
     const arm=axis.clone().multiplyScalar(.577).add(shoulder);
     // The elbow opens out on the near miss. Keep it clear of the brim.
     const pole=crewV(1,-.33,-.769);
-    crewHillReach(r,d,arm,.761+.239*push,pole);
+    crewHillReach(r,d,arm,(.761+.239*push)*(1-load),pole);
  }
  const up=home.position.clone().sub(fore.position).normalize();
  const along=right?target.clone().sub(home.position).normalize():up.clone();
@@ -77833,7 +77950,7 @@ function plungeHand(p,r,d,target,viewer,t,push){
  packetFingers(p,d,crewV(),t,1,fan);
  home.scale.setScalar(.0001);
 }
-function plungeChase(r,q,eye,lens){
+function plungeChase(r,q,eye,lens,load=0){
  const p=r.plunge||(r.plunge=plungeRig(r));
  p.mesh.visible=true;
  const {j}=r,t=q.t;
@@ -77845,7 +77962,7 @@ function plungeChase(r,q,eye,lens){
  j.neck.rotation.x-=.087*gasp-.045*reach;
  const target=r.mesh.worldToLocal(eye.clone()),viewer=r.mesh.worldToLocal(lens.position.clone());
  for(const d of [-1,1]){
-    plungeHand(p,r,d,target,viewer,t,push);
+    plungeHand(p,r,d,target,viewer,t,push,load);
     const lid=j['eye'+d],brow=j['brow'+d];
     const blink=ss(.071,.018,Math.abs(t-1.437));
     lid.scale.y=(1-blink*.942)*(1+.076*gasp-.162*reach);
@@ -78144,6 +78261,116 @@ function plumePinch(r,goal,t,reach,fold){
  plumeFingers(p,t,ss(.234,.399,t)*ss(1.393,1.118,t));
  r.j.hand1.scale.setScalar(.0001);
  return palm.localToWorld(point);
+}
+
+/* The folding carp of the Turning Page, out over the island. The post
+   has a river for her to follow. Here her head steers and the travelling
+   wave bends the other 38 ribs. No scaling along her spine. */
+function replyFishBones(){
+ return {bones:Array.from({length:finJoints},()=>new THREE.Matrix4()),
+    step:crewV(),point:crewV(),east:crewV(),normal:crewV(),drift:crewV()};
+}
+function replySwim(r,t,drive,tilt){
+ const {bones,step,point,east,normal,drift}=r;
+ const beat=6.4*t+1.333*drive;
+ point.set(0,0,0);
+ for(let i=0;i<bones.length;i++){
+    const u=i/(bones.length-1),f=ss(.076,.82,u);
+    const az=(.062+(.533+.17*drive)*f)*Math.sin(beat-u*6.041);
+    const up=(.057+.112*f)*Math.cos(beat*.671-u*5.18)+.192*drive*Math.sin(5.2*u);
+    const bank=.123*Math.cos(beat*.64-4.53*u)+tilt*(.291+.709*f);
+    const c=Math.cos(az),s=Math.sin(az),h=Math.cos(up);
+    step.set(s*h,Math.sin(up),c*h);
+    east.set(c,0,-s).applyAxisAngle(step,bank);
+    normal.crossVectors(step,east);
+    if(i===10)drift.copy(point);
+    bones[i].makeBasis(east,normal,step).setPosition(point);
+    point.addScaledVector(step,finSpacing);
+ }
+ for(const b of bones){
+    const m=b.elements;
+    m[12]-=drift.x;m[13]-=drift.y;m[14]-=drift.z;
+ }
+}
+function replyCarp(){
+ const sheet=new Sheet(false);
+ carpetScale(sheet);marbleFins(sheet);
+ const r=replyFishBones();
+ const u={rib:{value:r.bones},stroke:{value:0},glint:{value:0}};
+ const mat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:u,
+    vertexShader:`
+       attribute vec4 aHue;
+       varying vec4 paint;
+       varying vec3 world;
+       uniform float stroke;
+       uniform mat4 rib[${finJoints}];
+       void main(){
+          float s=clamp(position.z/${finSpacing.toFixed(2)},0.,${(finJoints-1.001).toFixed(3)});
+          int i=int(floor(s));
+          mat4 turn=rib[i]*(1.-fract(s))+rib[i+1]*fract(s);
+          float wing=max(0.,abs(position.x)-10.);
+          float fold=.52*wing*sin(stroke-position.z*.079-.013*wing);
+          vec4 p=modelMatrix*turn*vec4(position.x,position.y+fold,min(position.z,0.),1.);
+          paint=aHue;
+          world=p.xyz;
+          gl_Position=projectionMatrix*viewMatrix*p;
+       }`,
+    fragmentShader:`
+       varying vec3 world;
+       varying vec4 paint;
+       uniform float glint;
+       void main(){
+          vec3 n=normalize(cross(dFdx(world),dFdy(world)));
+          vec3 eye=normalize(cameraPosition-world);
+          float rim=pow(1.-clamp(abs(dot(n,eye)),0.,1.),3.);
+          float light=.721+.343*dot(n,vec3(.445,.751,.488));
+          vec3 colour=pow(paint.rgb,vec3(2.1))*mix(vec3(light),vec3(1.13),paint.a);
+          colour+=vec3(.017,.013,.041)+vec3(.135,.097,.054)*rim;
+          float bronze=smoothstep(.31,.48,paint.r-paint.g);
+          colour=mix(colour,vec3(.974,.081,.021)*(.863+.24*rim),.541*bronze);
+          colour+=glint*vec3(.134,.103,.019)*(.24+rim);
+          gl_FragColor=vec4(colour,1.);
+       }`
+ });
+ r.mesh=new THREE.Mesh(wetGeometry(sheet),mat);
+ r.mesh.frustumCulled=false;
+ r.u=u;
+ return r;
+}
+function replySchool(parent,side){
+ const r=side<0?crewManta(1):replyCarp();
+ parent.add(r.mesh);
+ r.mesh.castShadow=r.mesh.receiveShadow=false;
+ r.mesh.visible=false;
+ return r;
+}
+function replyGuide(r,side,at,yaw,pitch,bank,span,t,wave,glow,turn,quiet){
+ const m=r.mesh;
+ m.visible=span>.0001;
+ if(!m.visible)return;
+ m.position.copy(at);
+ if(side<0){
+    m.scale.setScalar(span/42.48);
+    r.root.rotation.set(pitch,yaw,bank,'YXZ');
+    r.show.set(1,.031+.271*glow,.231+.308*glow,0);
+    const flap=quiet?.761:2.977*t+wave*1.64;
+    crewRayBend(r,flap,quiet?.39:.83+.32*wave,turn,quiet);
+ }else{
+    m.scale.setScalar(span/79);
+    m.rotation.set(pitch,yaw,bank,'YXZ');
+    r.u.stroke.value=(quiet?.51:t)*5.254-1.027*wave;
+    r.u.glint.value=glow;
+    replySwim(r,quiet?.56:t,wave,turn);
+ }
+ m.updateMatrixWorld(true);
+}
+function replyCheek(r,side,d,out=crewV()){
+ if(side<0)return r.root.localToWorld(out.set(3.025*d,.614,-5.543));
+ return r.mesh.localToWorld(out.set(d*9.53,1.37,0).applyMatrix4(r.bones[5]));
+}
+function replyTail(r,side,out=crewV()){
+ if(side<0)return r.j['tail'+CREW_RAY_TAIL].localToWorld(out.set(0,0,31.46));
+ return r.mesh.localToWorld(out.set(0,0,0).applyMatrix4(r.bones[finJoints-1]));
 }
 
 /* The Wild Post · cut patterns. All three foxes use the same arrangement
@@ -107406,6 +107633,170 @@ function sparkSnatch(q,a,p,s,lens){
  v.lines.finish();v.shine.finish();
 }
 
+/* Follow the spark from the last wax seal to the hand, then into the two
+   halves of the real folded letter. All the endpoints below are sampled
+   after the cloth and the two versions of the courier have been posed. */
+function laceRig(parent,L){
+ const root=branch(parent);
+ const grid=new Int16Array(leafCount);
+ for(let i=0;i<L.table.length;i++)grid[L.table[i]/3]=i;
+ return {root,grid,ink:chaseInk(root,12,432),light:chaseGlows(root,13,74),
+    needle:crewV(),hand:crewV(),head:crewV(),p:crewV(),prev:crewV(),
+    into:new THREE.Matrix4(),paper:new THREE.Matrix4()};
+}
+function laceAge(q){
+ if(q.open)return q.t-q.opened;
+ if(!q.queued)return null;
+ // During a rewind the actual input may predate the visible tape.
+ // The fold itself always starts at the same simulation tick.
+ return Math.min(0,q.t-.42);
+}
+function laceHand(v,r,elbow){
+ const tip=r?.plunge?.mesh.visible&&r.plunge.j['part1/0/2'];
+ const p=v.hand;
+ if(tip)tip.localToWorld(p.set(-.01,-.111,.014));
+ else elbow.localToWorld(p.set(0,-.286,0));
+ return p.applyMatrix4(v.into);
+}
+function lacePaper(v,x,z,out){
+ const i=v.grid[z*leafCols+x];
+ return out.fromBufferAttribute(v.verts,i).applyMatrix4(v.paper);
+}
+// Draw in the bird's frame with the width of the thread in metres.
+// The bend is always on the open sky side of the two hands.
+function laceSpool(v,age,catching,manual){
+ const {p,prev,ink,light,needle}=v;
+ const reach=ss(.001,.079,catching);
+ const fade=ss(.379,.129,age)*(manual?.947:.47);
+ if(!reach||!fade)return;
+ const curl=ss(.237,0,age),span=needle.length(),bend=Math.min(span*.43,.284);
+ const width=(manual?.013:.008)*fade;
+ const twist=age*22.3;
+ for(let j=-1;j<=1;j++){
+    const color=!j?0xffffd5:j===1?0xffc32f:0xff7623;
+    prev.setScalar(0);
+    for(let i=1;i<=21;i++){
+       const f=reach*i/21,mid=Math.sin(f*Math.PI);
+       const a=twist-6.8*f;
+       p.copy(needle).multiplyScalar(f);
+       p.y+=mid*bend*(.393+curl*.536+j*.231*Math.cos(a));
+       p.x+=mid*bend*(j*.243*Math.sin(a)-.12);
+       p.z+=mid*bend*(.254+j*.25*Math.cos(a));
+       const w=width*(j?.62:1)*(.66+.34*mid);
+       ink.line(prev.x,prev.y,prev.z,p.x,p.y,p.z,w,w,color,fade);
+       if(!j&&!(i%4))light.dot(p.x,p.y,p.z,.262,0xff9017,.62*fade);
+       prev.copy(p);
+    }
+    if(!j){
+       const y=ss(.27,.024,age)*(.115+.046*Math.cos(twist));
+       ink.star(p.x,p.y,p.z,y*.174,y,0xfffeed,fade,twist*.096);
+       light.dot(p.x,p.y,p.z,.493+y,0xff9e1c,.83*fade);
+    }
+ }
+}
+function laceWing(v,age,d,m){
+ const {p,prev,head,ink,light}=v;
+ const run=ss(.114,.449,age)*6+ss(.449,.713,age)*8;
+ const trail=ss(.114,.267,age)*ss(.922,.516,age);
+ if(!trail)return;
+ // From the centre seam along the leading edge to each wingtip.
+ // Turn the two corners onto the chord, stitch by stitch. One small
+ // turn is worth preserving even if its two endpoints are almost touching.
+ lacePaper(v,6,0,head);
+ const at=(n,out)=>lacePaper(v,6+d*Math.min(6,n),Math.max(0,n-6),out);
+ const first=Math.max(0,Math.floor(run-6));
+ at(first,prev);
+ for(let n=first+1;n<=14&&n-1<run;n++){
+    at(n,p);
+    const f=Math.min(1,run-n+1);
+    head.lerpVectors(prev,p,f);
+    const a=(1-(run-n+1)/7)**2*trail;
+    const w=(.006+.017*a)*m;
+    const {x,y,z}=prev;
+    ink.line(x,y,z,head.x,head.y,head.z,w*.64,w,0xffdc37,a*.73,trail);
+    ink.line(x,y,z+.002,head.x,head.y,head.z+.002,w*.42,w*.53,0xfffeed,a,trail);
+    light.dot(head.x,head.y,head.z,.612*m,0xff9813,.88*a);
+    prev.copy(p);
+ }
+ const {x,y,z}=head;
+ const k=ss(.347,.443,age)*ss(.643,.461,age);
+ const bright=trail*m*(.433+.48*k)*(.735+.265*ss(.48,1,camera.aspect));
+ ink.star(x,y,z,.056*bright,.624*bright,0xfff1a4,trail,age*4.51*d,3);
+ ink.star(x,y,z,.032*bright,.861*bright,0xfffef4,trail,.078*d);
+ light.dot(x,y,z,1.814*bright,0xffbc2a,.91*trail);
+}
+function laceDraw(stage,f,r,L,elbow,bird){
+ if(stage.lace)stage.lace.root.visible=false;
+ const q=f.q,age=laceAge(q);
+ if(CALM||q.t<0||age===null||age>=.922)return;
+ const v=stage.lace||(stage.lace=laceRig(stage.root,L));
+ const {root,ink,light,needle}=v;
+ root.visible=true;
+ root.position.copy(bird.position);
+ root.quaternion.copy(camera.quaternion);
+ root.updateWorldMatrix(true,false);
+ v.into.copy(root.matrixWorld).invert();
+ ink.clear();light.clear();
+ const manual=q.queued||q.manual;
+ const catching=age<0?q.t-(f.stamp??-sparkLaunch):q.opened<.43?q.t:age;
+ needle.copy(laceHand(v,r,elbow));
+ if(L.grp.visible&&age>0){
+    L.grp.updateWorldMatrix(true,false);
+    v.verts=L.mesh.geometry.attributes.position;
+    v.paper.multiplyMatrices(v.into,L.grp.matrixWorld);
+    needle.lerp(lacePaper(v,6,0,v.p),ss(.034,.115,age));
+    for(const d of [-1,1])laceWing(v,age,d,manual?1:.68);
+ }
+ laceSpool(v,age,catching,manual);
+ ink.finish();light.finish();
+}
+
+/* The first cuff lets go just before the second one reaches its cord.
+   Only the doll swings under the bridle. Do not put the impulse in the
+   steering integrator or move the courier's recorded centre of mass. */
+function lacePull(w,q){
+ const a=q.t-q.opened;
+ const catchR=ss(.012,.19,a),catchL=ss(.026,.271,a),swing=ss(.134,.618,a);
+ if(swing<1){
+    const drop={};
+    sparkDivePose(drop,q.t);
+    for(const k in drop){
+       const arm=k==='aRx'||k==='aRz'||k==='eR'?catchR:
+          k==='aLx'||k==='aLz'||k==='eL'?catchL:swing;
+       w[k]=lerp(drop[k],w[k],arm);
+    }
+ }
+ const palm=ss(.108,.217,a)*ss(.387,.226,a);
+ const taut=ss(.196,.369,a)*ss(.648,.366,a);
+ const kick=ss(.311,.571,a)*ss(.986,.571,a);
+ const curl=ss(.092,.293,a)*ss(.769,.26,a);
+ w.aLz-=.247*palm;w.eL+=.245*palm;
+ w.eR+=.218*taut;w.eL+=.094*taut;
+ w.tx+=.128*taut-.05*kick;
+ w.bx+=.432*taut-.063*kick;
+ w.by+=.116*taut-.055*kick;
+ w.bz+=.112*taut;
+ w.hx-=.358*taut+.126*kick;
+ w.lLx-=.291*curl-.576*kick;w.kL-=.374*kick;
+ w.lRx-=.097*curl-.184*kick;w.kR-=.432*taut-.133*kick;
+}
+function laceLook(r,q,eye){
+ const a=q.t-q.opened,j=r.j;
+ const squint=ss(.141,.292,a)*ss(.427,.298,a);
+ const relief=ss(.357,.591,a)*ss(1.142,.693,a);
+ const look=ss(1.142,.516,a);
+ j.neck.rotation.z+=.126*relief;
+ j.neck.rotation.y-=.254*relief;
+ j.mouth.scale.y=1+.48*relief+.38*squint;
+ for(const d of [-1,1]){
+    const lid=j['eye'+d],brow=j['brow'+d];
+    lid.scale.y*=1-squint*.834+relief*.147;
+    brow.position.y+=.009*relief-.004*squint;
+    brow.rotation.z+=d*(.144*squint-.109*relief);
+ }
+ crewHillGaze(r,eye,look);
+}
+
 /* Quire from the wrong side of the clouds. The gold foil is unlit so the
    openings remain legible against the sea and in the shadow of a sail. */
 let sparkStage=null;
@@ -107693,17 +108084,19 @@ function sparkUnseal(t,L,out){
  TK.j.eR.localToWorld(p);L.grp.worldToLocal(p);
  const rise=ss(.064,.364,t),loose=1-rise,arch=.089*Math.sin(Math.PI*rise);
  const pleat=ss(.048,.19,t),wave=ss(.342,.65,t);
- const b=1.414*ss(.057,.324,t),depth=Math.cos(1.414-b);
+ // Throw the packet clear of the brim before releasing its far corner.
+ const cast=ss(0,.052,t)*ss(.279,.132,t);
+ const b=1.414*ss(.135,.351,t),depth=Math.cos(1.414-b);
  for(let n=0,i=0;n<L.table.length;n++,i+=3){
     const k=L.table[n]/3,col=k%leafCols,row=Math.floor(k/leafCols);
     const f=Math.abs(col-6)*.018;
     const a=1.397*ss(.103+f,.367+f,t),hinge=Math.sin(1.397-a);
     const tail=(1-Math.abs(col%6-3)/3)*.367*hinge+(row%2)*.153*Math.sin(1.414-b);
     const curl=.138*f/.108*hinge*rise;
-    out[i]=out[i]*Math.cos(1.397-a)+p.x*loose;
+    out[i]=out[i]*Math.cos(1.397-a)+p.x*loose+.191*cast;
     out[i+1]=lerp(p.y+.043-.088*out[i+2],out[i+1],rise)+arch+tail*(.125+.875*pleat)+curl+
       .132*Math.sin((t-f-.204)*16.1)*ss(.238,.389,t)*(1-wave);
-    out[i+2]=out[i+2]*depth+p.z*loose;
+    out[i+2]=out[i+2]*depth+p.z*loose-.423*cast;
  }
 }
 const roundFilmTint=new THREE.Color();
@@ -107735,10 +108128,23 @@ function sparkCamera(q,p,classic=false){
     return;
  }
  const fall=1-ss(.03,1.447,t-q.opened),cut=ss(24.94,26.87,t)*ss(29.4,28.11,t);
- const beat=CALM?0:q.rush,blast=CALM?0:ss(.21,.992,q.impact);
+ // Strike and thrust are instantaneous in the race. The boom takes a
+ // tenth of a second to load, including a beat on top of a perfect gate.
+ // Both pulses are functions of the stroke, so seeking the film or
+ // rendering at a different frame rate leaves the lens in the same place.
+ const approach=ss(3.18,4.175,t)*ss(26.63,25.817,t);
+ const hit=q.hit*ss(1,.819,q.hit);
+ const strike=hit*(q.marks[q.next-1]===2?1:.64);
+ const stroke=ss(1.176,1.061,q.beat)*ss(.384,1.107,q.beat);
+ const beat=CALM?0:lerp(q.rush,Math.max(strike,stroke),approach);
+ const blast=CALM?0:ss(.21,.992,q.impact);
  const swoop=ss(6.13,10,t)*ss(21.42,15.76,t);
  const zoom=ss(0,.8,q.open?t-q.opened:0);
- const pull=fall*1.72+(CALM?0:q.hit*.21)+beat*.42,offset=fall*(1.859+1.3*short)+q.vx*.115+cut*1.18;
+ const pull=fall*1.72+(CALM?0:hit*.21)+beat*.42;
+ // The shoulder follows the lean of the coat through a reversal.
+ // Keep the original freefall, reduced-motion and rescue shots.
+ const shoulder=CALM?q.vx*.115:lerp(q.vx*.115,-q.bank*2.027,approach);
+ const offset=fall*(1.859+1.3*short)+shoulder+cut*1.18;
  const length=(6.34+pull+.861*zoom+short*2.417-cut*.061)*Math.min(1.5,Math.max(1,.47/camera.aspect));
  const chase=ss(1.82,3.34,t)*ss(25.88,24.16,t);
  const lookDown=clamp((p.y-sparkSplice(t+1.56,q.side).y-sparkHeight(q))/35,0,.56);
@@ -107908,6 +108314,7 @@ function sparkPaint(q,dt){
  roundFilm.slips.visible=false;
  const p=sparkPlace(q),t=q.t;
  sparkCamera(q,p,hillClassic);
+ replyMove(a,sparkFlight,q,p);
  if(sparkFlight?.board?.poster)morrowLens(q,p);
  a.cloud(q,camera);
  sparkClocks(q,a);sparkSteer(q,a,p);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
@@ -108227,6 +108634,124 @@ function plumeSand(v,t){
     v.lines.line(x,y,z,x+size*dx*3,y+size*(2-4*u),z+size*dz*3,size,.002,c,k);
     if(i%3===0)v.shine.dot(x,y-.061,z,.533,0xffb643,k*.458);
  }
+}
+
+/* A call on the leeward side of the third star. Keep the pilot and the
+   next gate in the same continuous shot. The wing rolls around its load,
+   never around the camera. */
+function replyPose(v,m,yaw,j){
+ const h=v.arc,theta=v.turn;
+ const s=Math.sin(theta),r=1.246;
+ m.root.position.x+=r*s*Math.cos(yaw);
+ m.root.position.z-=r*s*Math.sin(yaw);
+ m.root.position.y+=r*(1-Math.cos(theta));
+ m.root.rotation.set(0,yaw,theta,'YXZ');
+ m.body.position.y+=.116*h;
+ m.body.rotation.x+=.244*h;
+ j.torso.rotation.y-=.438*h*v.side;
+ j.head.rotation.y+=.712*h*v.side;
+ for(const d of [-1,1]){
+    const inner=d===v.side,k=d===1?'R':'L';
+    j['l'+k].rotation.x+=h*(inner?.391:.873);
+    j['k'+k].rotation.x-=h*(inner?.694:1.217);
+    j['e'+k].rotation.x+=h*(inner?.47:.168);
+ }
+}
+function replyLens(v,p,lens){
+ const u=v.arc;
+ if(!u)return;
+ const d=v.side,n=ss(.51,1.4,lens.aspect),k=.385+.615*n;
+ // lookAt rebuilds the local frame. Carry the existing lean across
+ // both endpoints, even if the pilot reverses the bank inside a roll.
+ const basis=lens.matrixWorld.elements;
+ const bank=Math.atan2(basis[1],basis[5]);
+ const eye=lens.position,axis=crewV(p.x,p.y+1.56,p.z);
+ const gaze=crewV(0,0,-1).applyQuaternion(lens.quaternion);
+ const distance=gaze.dot(axis.clone().sub(eye));
+ gaze.multiplyScalar(distance).add(eye);
+ const delta=eye.clone().sub(axis);
+ delta.applyAxisAngle(crewV(0,1,0),d*u*k*.491);
+ delta.y-=(.96+1.564*n)*u;
+ eye.copy(delta).multiplyScalar(1-.138*k*u).add(axis);
+ const right=crewV(0,1,0).cross(delta).normalize();
+ // The roll is in the courier's hands. Pan gently towards his partner.
+ const track=axis.addScaledVector(right,-d*u*.951*n);
+ track.y+=u*.09;
+ lens.lookAt(gaze.lerp(track,u));
+ lens.rotateZ(bank+d*(.118*Math.sin(v.turn*d)*u-.053*u));
+ lens.fov-=1.589*u;
+ lens.updateProjectionMatrix();lens.updateMatrixWorld();
+}
+// The other end of the call. At the first silver tick the shoulder
+// passes through the centre of the high star, even on a missed approach.
+function replyRise(line,q,v){
+ const t=q.t,u=t-sparkLiftStart,lead=ss(16.934,18.896,t);
+ const d=-v.side,b=sparkBasis(sparkMarks[4][0]+u,v.side);
+ const past=ss(0,1.736,u),edge=ss(0,-1.817,u),pull=ss(-.796,0,u);
+ const sky=sparkPoint(b,sparkMarks[4][1]+d*(13*edge+25.741*past),
+    1.55+sparkMarks[4][2]*pull-.871*edge+13.868*past,0);
+ line.at.lerp(sky,lead);
+ const home=b.yaw+d*(.329*edge-.887*past);
+ line.yaw+=angDiff(home,line.yaw)*lead;
+ line.pitch=lerp(line.pitch,-.384+.351*pull+.446*past,lead);
+ line.span=lerp(line.span,(v.blue?7.65:6.81)*(1-v.leave),lead);
+ line.bank=lerp(line.bank+v.turn,d*(.581*edge-.811*past),lead)-v.turn;
+}
+// Work in metres in the plane of the encounter. As the two heads turn,
+// keep the tips clear of both the steering arrows and the portrait edge.
+function replyLine(q,v,p,lens){
+ const {side,arc,blue,enter,leave,next}=v,t=q.t,d=-side;
+ const slim=1-ss(.484,1.38,lens.aspect),rest=1-enter;
+ const wave=Math.cos(t*4.12);
+ const body=crewV(p.x,p.y+1.315,p.z).applyMatrix4(lens.matrixWorldInverse);
+ const depth=-body.z;
+ const chase=next*ss(18.469,19.712,t);
+ const fly=1+rest*21.186+next*7.165+11.814*leave+1.395*slim;
+ const range=depth+fly+1.72*Math.sin(.048+next*Math.PI);
+ const w=range/lens.projectionMatrix.elements[0],h=range/lens.projectionMatrix.elements[5];
+ const rival=ss(15.767,16.368,t)*ss(17.551,16.653,t);
+ const centre=.571+.237*rest-.045*arc+.072*next+.093*rival+.612*leave;
+ const pos=d*centre*w;
+ const near=ss(12.136,13.325,t);
+ const rise=slim*(.263+.153*arc)*(1-next);
+ const drop=-.814*rest-.053+.087*wave+.128*arc+next*(.201-.391*chase)-.19*rival+.903*leave+rise;
+ const height=h*drop;
+ const fit=Math.min(w*.686,h*1.111);
+ const span=ss(0,.437,enter)*(1-leave)*Math.min(fit,blue?6.471:4.81);
+ const slide=crewV(pos,height,-range).applyMatrix4(lens.matrixWorld);
+ // Enter nose first, look across at Tuck, then face into the voyage.
+ const yaw=Math.atan2(lens.position.x-slide.x,lens.position.z-slide.z);
+ const toPilot=Math.atan2(slide.x-p.x,slide.z-p.z);
+ const front=d*clamp(Math.abs(angDiff(toPilot,yaw)),.93,2.634);
+ const line=yaw+front*(blue?.691:.799)*(1-next)-.094*Math.cos(t*4)+.156*Math.sin(t*2);
+ const pitch=(rest*.248+(blue?.278:-.133)*near)+arc*.197+.174*wave-.37*next+.72*leave;
+ const turn=d*(.217-.136*wave-.46*next);
+ const bank=turn-v.turn+(blue?.239*d:0);
+ return {at:slide,yaw:line,pitch,span,turn,bank};
+}
+function replyBuild(parent){
+ const root=branch(parent),thread=branch(root);
+ return {root,thread,ink:chaseInk(thread,15,216),shine:chaseGlows(thread,16,24),
+    a:crewV(),b:crewV(),p:crewV(),prev:crewV(),pair:[]};
+}
+function replyMove(a,f,q,p){
+ const old=a.partners;
+ if(old)old.root.visible=false;
+ const run=f.board?.head?.run;
+ const note=run?replyRead(run):f.reply?.note;
+ const v=f.pair=replySeat(q,note,CALM);
+ if(!v)return;
+ replyLens(v,p,camera);
+ const party=old||(a.partners=replyBuild(a.root));
+ party.root.visible=true;
+ const i=+v.blue;
+ if(party.pair[1-i])party.pair[1-i].mesh.visible=false;
+ const r=party.pair[i]||(party.pair[i]=replySchool(party.root,v.side));
+ const line=replyLine(q,v,p,camera);
+ if(v.paired&&q.t>16.934)replyRise(line,q,v);
+ const pulse=ss(replySilver-.713,replySilver,q.t)*ss(replySilver+.592,replySilver,q.t);
+ const glow=v.paired?Math.min(1,(v.gold?.32:.14)+v.lean*.72):pulse;
+ replyGuide(r,v.side,line.at,line.yaw,line.pitch,line.bank,line.span,q.t,v.lean,glow,line.turn,CALM);
 }
 
 /* A pop-up cloud sea. Each patch has a real height, a wind vector and a
@@ -113023,6 +113548,10 @@ function wearHillCoat(t){
     if(mode==='firstLight'&&!sparkFlight.q.open&&P.state==='air'){
        if(CALM)crewHillGaze(hillRig,roundFilm.bird.position,1);
        else plungeChase(hillRig,sparkFlight.q,roundFilm.bird.position,camera);
+    }else if(mode==='firstLight'&&!CALM&&P.state==='glide'&&sparkFlight.q.t-sparkFlight.q.opened<1.142){
+       const q=sparkFlight.q;
+       if(q.t-q.opened<.093)plungeChase(hillRig,q,roundFilm.bird.position,camera,ss(0,.093,q.t-q.opened));
+       else laceLook(hillRig,q,roundFilm.bird.position);
     }else if(mode==='firstLight'&&sparkClose(sparkFlight.q)&&P.state==='glide'){
        sparkCup(hillRig,sparkFlight.q,roundFilm,sparkStage);
     }
@@ -116310,6 +116839,101 @@ function answerCaptions(b){
     if(cross(14.337))noise(1.46,.146,'lowpass',2237,351,.57);
  }
  secondInk.last=t;
+}
+
+/* A visible downbeat. The two calls come from real joints, so the
+   lights can cross in either direction without a screen-space marker. */
+function replyTrail(j,t,k,p){
+ const m=Math.sin(t*Math.PI);
+ p.copy(j.a).lerp(j.b,t);
+ const curl=6.42*t-j.time*8.287;
+ p.y+=m*j.size*(.647+.171*k*Math.cos(curl));
+ p.x+=m*j.size*k*.234*Math.sin(curl);
+ p.z+=m*j.size*(.339+.237*k*Math.cos(curl));
+}
+function replyPointLight(j,s,r,f,colour,time){
+ const {ink,shine,p,size}=j;
+ replyTrail(j,s,0,p);
+ const {x,y,z}=p,w=size*r;
+ if(!f)return;
+ ink.star(x,y,z,w*.156,w*.921,0x193344,.51*f,.071);
+ ink.star(x,y,z+.011,w*.095,w*.903,colour,f,.071);
+ ink.star(x,y,z+.019,w*.113,w*.512,0xfffff6,f,time,3);
+ shine.dot(x,y,z,w*2.37,colour,.84*f);
+}
+function replyLights(a,q,v,lens){
+ const j=a.partners;if(!j?.root.visible)return;
+ const {ink,shine,thread,p,prev}=j;
+ thread.visible=false;
+ if(!v||CALM)return;
+ const r=j.pair[+v.blue];
+ if(!r?.mesh.visible)return;
+ const early=ss(12.686,13.071,q.t);
+ const active=early*(v.paired?ss(1.113,.049,v.age):ss(replyLast,replyLast-.101,q.t));
+ const high=v.paired?ss(17.83,18.662,q.t)*ss(20.732,19.681,q.t):0;
+ if(!active&&!high)return;
+ thread.visible=true;
+ thread.position.copy(r.mesh.position);
+ thread.quaternion.copy(lens.quaternion);
+ ink.clear();shine.clear();
+ const hue=v.blue?0x63f8ff:0xffb62e;
+ const cream=0xffffcc,ice=0xe1ffff;
+ if(active){
+    j.time=q.t;
+    replyCheek(r,v.side,-v.side,j.a);
+    thread.worldToLocal(j.a);
+    thread.worldToLocal(j.b.copy(a.ribbons[+v.blue].tip));
+    const size=j.size=clamp(j.a.distanceTo(j.b)*.236,.301,1.386);
+    const arrival=ss(replyAsk,replySilver-.394,q.t);
+    const silver=v.window===2;
+    const t=v.paired?ss(.022,.674,v.age):0;
+    const spread=(1-arrival)*.494+.266*ss(replySilver+.394,replyLast,q.t);
+    const glow=v.gold?ice:hue;
+    for(let k=-1;k<=1;k++){
+       const f=active*(k?.65:.91);
+       const w=size*(k?.011:.019)*(silver?1.48:1);
+       replyTrail(j,0,k,prev);
+       for(let i=1;i<=32;i++){
+          const s=i/32;
+          replyTrail(j,s,k,p);
+          const b=Math.sin(s*Math.PI)*.42+.58;
+          ink.line(prev.x,prev.y,prev.z,p.x,p.y,p.z,w*b,w*b,k?hue:silver?ice:cream,f*b);
+          prev.copy(p);
+       }
+    }
+    if(v.paired){
+       for(const d of [-1,1])replyPointLight(j,.5+d*.5*t,.621+.32*t,active,glow,q.t*d*3);
+       const flash=ss(0,.103,v.age)*ss(.741,.177,v.age);
+       replyTrail(j,.5,0,p);
+       for(let i=0;i<9;i++){
+          const angle=i*TAU/9+.34+v.age;
+          const step=size*t*(1.36+.42*Math.sin(7.13*i));
+          const x=p.x+step*Math.cos(angle),y=p.y+step*Math.sin(angle),z=p.z-.72*t;
+          const power=flash*size;
+          ink.star(x,y,z,.028*power,.18*power,i%2?ice:glow,flash,angle);
+          shine.dot(x,y,z,.63*power,hue,.57*flash);
+       }
+    }else{
+       const xp=.481+.188*arrival;
+       replyPointLight(j,.5+spread,xp,active,silver?ice:0xffe458,q.t*4);
+       if(!silver)replyPointLight(j,.5-spread,xp,active,hue,-q.t*4);
+       if(silver){
+          const s=q.t-replySilver;
+          replyTrail(j,.5,0,p);
+          const ring=size*(.376+ss(-.41,.41,s)*.602);
+          const fade=ss(.411,.114,s);
+          ink.circle(p.x,p.y,p.z,ring,.03*size,0x123c56,.86*fade,0,TAU,36);
+          ink.circle(p.x,p.y,p.z+.01,ring,.02*size,ice,fade,0,TAU,36);
+          shine.dot(p.x,p.y,p.z,1.46*size,0x92ffff,.358);
+       }
+    }
+ }
+ if(high){
+    thread.worldToLocal(replyTail(r,v.side,p));
+    ink.star(p.x,p.y,p.z,.171*high,1.47*high,cream,high,q.t);
+    shine.dot(p.x,p.y,p.z,3.723,hue,.94*high);
+ }
+ ink.finish();shine.finish();
 }
 
 /* Two thumbs, one drawing. This is the page in Tuck's hands. The light
@@ -148959,7 +149583,7 @@ function sparkTitle(reel=false,link=false,board=null){
 }
 function sparkStart(rehearsal=false,link=false,options=null){
  const q=sparkNew(),r=roundFilm;
- sparkFlight={q,rehearsal,tape:morrowTape(),paused:false,bound:false,guide:0,
+ sparkFlight={q,rehearsal,tape:morrowTape(),reply:replyBook(),paused:false,bound:false,guide:0,
     clock:0,tap:false,hand:null,padX:0,padY:0,dragX:0,dragY:0,...options};
  filmT=0;r.beat=-1;r.rustled=false;
  moveCamera(1);r.home.copy(camera.position);r.back.copy(camera.quaternion);
@@ -149017,7 +149641,7 @@ function sparkKeys(){
  const steer=padUI?'Move the stick':touchUI?'Drag on the left':'Use A and D or the arrow keys';
  const action=padUI?'press Y':touchUI?'tap the wing button':'press E';
  const open=padUI?'Press A':touchUI?'Tap Unfold':'Press Space';
- setText('sparkGuide',open+' to open the letter. '+steer+' through the stars and '+action+' to beat your wings. Catch the spark when the ring closes.'+(sparkFlight.race?' '+morrowGuideText():''));
+ setText('sparkGuide',open+' to open the letter. '+steer+' through the stars and '+action+' to beat your wings.'+(sparkFlight.drill?'':' After the third star, match your partner’s beat.')+' Catch the spark when the ring closes.'+(sparkFlight.race?' '+morrowGuideText():''));
 }
 function sparkPause(on,first=false){
  const f=sparkFlight;if(!f)return;
@@ -149135,16 +149759,21 @@ function sparkWords(q){
  const rise=t>18.736&&t<20.5,high=t>=sparkLiftStart&&t<sparkLiftEnd;
  const match=sparkCanLight(sparkFlight);
  const fork=t>5.51&&t<sparkParting,helm=q.open&&t-q.opened>.95&&t<sparkParting;
- const prompt=match||t>=0&&t<sparkLand&&!q.queued&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
- const line=sparkFlight.drill?'':t<0?'Six letters lost. One last spark.':
-    t>=11.85&&t<15.34?'The night clerk gave us her last light.':
+ // Present Unfold the moment the swallow leaves the seal. Space,
+ // Y / A or a tap already latches the first possible opening here.
+ const reach=t>=-.581&&t<0&&!CALM&&!sparkFlight.drill;
+ const duet=sparkFlight.pair,reply=duet?.window;
+ const prompt=match||reply||(t>=0||reach)&&t<sparkLand&&!q.queued&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
+ const line=sparkFlight.drill?'':t<0?reach?'':'Six letters lost. One last spark.':
+    t>=11.231&&t<replyAsk?'The night clerk gave us her last light.':
+    duet?.paired&&duet.age>=.62&&duet.age<1.858&&t<15.81?duet.gold?'In perfect time!':duet.blue?'Lune answered!':'Marble answered!':
     t>=15.81&&t<18.38?'Vesper! Follow that spark.':
     t>=22.9&&t<25.44?'Blackfin’s after the spark!':
     q.save&&q.saveAge>1.418&&t<30.892?'The ink caught Vesper!':
     q.save&&q.saveAge>.245&&q.saveAge<=1.418?q.save===2?'A perfect catch!':q.save>0?'You caught it!':'Vesper caught it!':
     visit&&!match&&t<37.72?CALM||hillClassic?'Carry the light back to the summit.':
        q.save<0?'My turn to catch you, Vesper.':'I’ll come back for you, Vesper.':'';
- const heading=sparkFlight.drill?'':t>8.66&&t<11.86?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
+ const heading=sparkFlight.drill?'':t>8.66&&t<11.23?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
  const showScore=q.open&&t-q.opened>.725&&t<26.2||t>29.16&&t<34.3&&!sparkClose(q);
  $('sparkWord').classList.toggle('overHand',t>=0&&t<sparkLand&&(!q.save&&touchUI||prompt));
  if(touchUI)show('sparkStick',!!sparkFlight.hand&&q.open&&!q.save&&!visit);
@@ -149171,7 +149800,7 @@ function sparkWords(q){
     const place=$('sparkPlace');
     place.firstElementChild.textContent=t<12?'Above Mount Quire':sparkAward(q)+'  ·  '+q.caught+' / 6';
     place.lastElementChild.textContent=heading;
-    place.style.opacity=t<12?ss(8.66,9.1,t)*ss(11.86,11.28,t):ss(30.87,31.44,t)*ss(34.27,33.6,t);
+    place.style.opacity=t<12?ss(8.66,9.1,t)*ss(11.23,10.819,t):ss(30.87,31.44,t)*ss(34.27,33.6,t);
  }
  if(line)setText('sparkWord',line);
  if(showScore){
@@ -149191,14 +149820,16 @@ function sparkWords(q){
     const b=$('sparkAction');
     const keycap=match?(padUI?'X':'F'):padUI?(q.open?'Y':'A'):(q.open?'E':'Space');
     const action=match?'Light the grate':!q.open?'Unfold your letter':t>24?'Catch the spark':
+       reply?(CALM?'Beat with ':'Roll with ')+(duet.blue?'Lune':'Marble'):
        rise&&t<sparkLiftStart&&!q.beat?'Rise on silver':'Beat your wings';
     if(b.firstElementChild.textContent!==keycap)b.firstElementChild.textContent=keycap;
     if(b.lastElementChild.textContent!==action)b.lastElementChild.textContent=action;
-    b.classList.toggle('ready',match||!q.open||!!window||high&&!q.beat);
+    b.classList.toggle('ready',match||!q.open||!!window||(!!reply||high)&&!q.beat);
     b.classList.toggle('charging',t<24&&q.beat>0);b.style.setProperty('--rearm',(100-100*q.beat/beatSpan)+'%');
-    b.classList.toggle('smallBeat',touchUI&&q.open&&t<24&&!rise);
-    b.classList.toggle('silver',window===2||high&&!q.beat);
+    b.classList.toggle('smallBeat',touchUI&&q.open&&t<24&&!rise&&!reply);
+    b.classList.toggle('silver',window===2||(reply===2||high)&&!q.beat);
     setText('sparkHint',match?'':!q.open?'Catch it, Tuck!':t>24?window===2?'Now!':window?'Catch on silver':'Watch the ring close':
+       reply?(q.beat?'':reply===2?'Now!':t<replySilver?(CALM?'On silver':'Watch the lights meet'):'Together!'):
        rise?(q.beat?'':high?'Now!':t<sparkLiftStart?'High star ahead':''):
        helm?(fork?'Choose a path':'Drag left side to steer'):'');
  }
@@ -149221,7 +149852,10 @@ function sparkFrame(dt){
        f.stamp=q.t;sparkAccent(q,'wake');
     }
     if(f.tape)morrowWrite(f.tape,input);
-    sparkStep(q,input,(e,g)=>sparkAccent(q,e,g));
+    sparkStep(q,input,(e,g)=>{
+       if(e==='beat')f.reply?.beat(q);
+       sparkAccent(q,e,g);
+    });
     if(f.tape&&q.t>=sparkLand)f.flight=morrowRemember(morrowCards,f);
     if(f.race&&q.next&&!f.race.stars?.[q.next-1]){
        f.race.stars=f.race.stars||[];f.race.stars[q.next-1]=q.tick;
@@ -151420,6 +152054,13 @@ function morrowStart(d,i){
     race.trail=morrowTrail(v,race);
  }
  const extra=drill?{race,drill,q:morrowSeek(run,drill.start).q,tape:null}:{race};
+ if(drill){
+    // Only inherit a reply that already happened. An imported winner's
+    // future input cannot give the pilot a second companion in practice.
+    const note=replyRead(run);
+    extra.reply=replyBook();
+    if(note&&note.tick<=drill.start)extra.reply.note=note;
+ }
  sparkStart(true,false,extra);
  // Entering the race or a single-star practice was explicit.
  if(sparkFlight.paused)sparkPause(false);
@@ -159320,6 +159961,7 @@ function draw(dt,priming=false,letterNight=0) {
   if(mode==='talk'||mode==='play'&&inQuayGlass())TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
   if(mode==='yesterday')aimSun(yesterdayBay.x,yesterdayBay.y,yesterdayBay.z);
   else aimSun(P.x,P.y,P.z);
+  if(mode==='firstLight'&&sparkStage?.root.visible)laceDraw(sparkStage,sparkFlight,hillClassic?null:hillRig,letter,TK.j.eR,roundFilm.bird);
   drawMeadow();fallLeaves.draw(dt,t);drawHalo(t);summitPrint(); drawWindSight(dt); rainMesh.visible=mode!=='yesterday'&&!edda&&SKY.rain>.02&&mode!=='title'&&mode!=='route'&&!isFilm()&&mode!=='dispatch'&&mode!=='firstLight'; if (rainMesh.visible) rainMesh.geometry.instanceCount = Math.floor(rainMesh.geometry.attributes.iR.count * Math.min(1, SKY.rain * 1.15));
   if(!priming)renderWorld();
 }
