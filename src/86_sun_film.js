@@ -3,6 +3,7 @@
 let sunReel=null;
 const sunFilmReturns=new WeakMap();
 function leaveSunWeather(){
+ show('firstBeat',false);
  const seat=sunFilmReturns.get(journal);
  if(!seat)return;
  if(WX===seat.sky)WX=seat.daily;
@@ -202,7 +203,8 @@ function sunFilmFrame(dt){
 function joinSunFilm(){
  const d=sunReel;
  if(!d||d.seeking||!takeTheLetter())return;
- sunFilmReturns.set(journal,{at:d.frame,sky:d.weather,daily:WX});
+ const first=sunFirstBeat();
+ sunFilmReturns.set(journal,{at:d.frame,sky:d.weather,daily:WX,first});
  WX=d.weather;readWeather(clock);castLee(true);
  sunReel=null;startSound();clearHands();switchTo('play');
  if(location.hash==='#sunfilm')try{history.replaceState(history.state,'',location.href.split('#')[0]+'#sunroad');}catch{}
@@ -221,8 +223,27 @@ function joinSunFilm(){
  }
  if(trip.high?.game?.kind===1)CAM.yaw=IN.cam=dawnTree().yaw;
  moveCamera(.32);draw(0);solarHud();
- setText('solarVoice',d.cut.title+'. Practice. Open the map to return to the film.');
+ const guide=first?first.type+' the first '+(first.type==='Guard'?'hook':'wave')+'. Press early to queue. ':'';
+ setText('solarVoice',d.cut.title+'. Practice. '+guide+'Open the map to return to the film.');
+ paintFirstBeat();
  grabMouse();
+}
+function firstBeatTime(dt){
+ if(!solarPractice())return dt;
+ const f=sunFilmReturns.get(journal)?.first;
+ return f&&!f.done?sunBreath(f,dt,IN):dt;
+}
+function paintFirstBeat(){
+ const f=solarPractice()&&sunFilmReturns.get(journal)?.first;
+ const a=sunStillHere(f),on=!!a&&!$('chimeGate').hidden;
+ show('firstBeat',on);
+ if(!on)return;
+ const line=f.queued?f.type+' queued':a.ready?f.type+' now!':'Tap early to queue';
+ if(!touchUI&&!a.ready&&!f.queued)setText('solarCue','Queue '+f.type.toLowerCase());
+ else setText('solarCue',line);
+ if(f.queued)show('solarKey',false);
+ setText('firstBeat',f.queued?'On the white band':f.age<1.83?'First move   ·   Slow motion':'First move');
+ $('firstBeat').classList.toggle('set',f.queued||a.ready);
 }
 function leaveSunFilm(){
  if(!sunReel)return;

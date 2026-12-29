@@ -401,6 +401,7 @@ function tickFrame(dt) {
   if(!trip.noon&&pendingFestival>0&&(pendingFestival-=dt)<=0){startFilm('festival');return;}
   afterDark=Math.max(0,afterDark-dt);
   readHands(dt);
+  if(solarPractice())dt=firstBeatTime(dt);
   if(IN.grab&&!moraMounted()&&!trip.noon&&noonNear()){IN.grab=0;noonInvite();return;}
   if(IN.grab&&!moraMounted()&&!trip.noon&&atLineStop()){callLine(false,CALM);}
   if(IN.grab&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
@@ -448,7 +449,7 @@ function tickFrame(dt) {
   inkT+=dt;saveT+=dt;
   if(inkT>.35&&P.state==='glide'){inkPage();inkT=0;}
   if(saveT>6&&isAdventure())saveRun();
-  between(()=>{moveCamera(dt);draw(dt);guidance(dt);solarHud();});
+  between(()=>{moveCamera(dt);draw(dt);guidance(dt);solarHud();if(solarPractice())paintFirstBeat();});
   if(noonEnded(trip.noon)&&trip.noon.age>=(trip.noon.scene==='won'?noonCurtain:.98))noonResult();
 }
 

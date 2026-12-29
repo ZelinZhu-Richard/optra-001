@@ -242,7 +242,7 @@ function belfryCue(g,keys){
     if(count===9)return [null,'All three bells'];
     return [null,g.perfect?'Perfect knock':q.high?'Sent back':'Cleared'];
  }
- if(q.high&&a.guard&&a.until<23)return [null,'Guard up'];
+ if(q.high&&a.guard&&g.cut+Math.max(0,Math.ceil(a.until))<=(g.retries>=2?47:37))return [null,'Guard up'];
  if(!q.high&&a.jumping&&a.until<44)return [null,'Over the wave'];
  return q.high?[parry,a.ready?'Parry now':'High wave  ·  Parry on white']:[jump,a.ready?'Jump now':'Low wave  ·  Jump on white'];
 }
