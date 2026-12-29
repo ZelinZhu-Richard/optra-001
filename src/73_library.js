@@ -1,6 +1,6 @@
 /* Fifteen rooms, one for each lost star. Their windows share a mesh.
    The bookbinder built the reading rooms around a moving armillary. */
-function bindLibrary(root,draw=model,glint=gleam){
+function bindLibrary(root,draw=model,glint=gleam,lofts=null){
  const boards=new Sheet(false),windows=new Sheet(false),lit=new Sheet(false),flags=new Sheet(false);
  const beam=0x513148,cedar=0x95493a,wise=0x242443,gilt=0xe89436;
  const lamp=0xffbd45,pages=0xffedc8;
@@ -32,18 +32,8 @@ function bindLibrary(root,draw=model,glint=gleam){
  dais(0,10.83,.341,15.32,24.78,6.61);
  dais(0,10.04,-15.93,10.892,7.422,6.49);
  dais(0,10.285,15.27,11.75,6.17,5.642);
- const plan=[
- // x, z, width, height, floor, roof, tower?
-   [0,15.3,3.81,3.67,10.285,0],[5.37,9.32,3.81,4.62,10.83,1],[-5.53,9.64,3.5,3.73,10.83,0],
-   [0,8.53,5.04,6.93,10.83,2,1],[-5.21,4.81,4.156,5.67,10.83,0],[5.19,3.755,3.82,6.98,10.83,2],
-   [-5.057,-.45,4.05,3.93,10.83,3],[5.267,-1.129,3.92,4.65,10.83,0],
-   [0,-.46,5.314,10.31,10.83,3,1],
-   [-5.25,-6.14,3.775,6.79,10.83,1,1],[5.21,-6.258,3.931,5.66,10.83,0],
-   [-4.74,-10.433,3.131,4.2,10.83,0],[4.772,-10.31,3.136,3.74,10.83,2],
-   [0,-9.341,5.174,7.583,10.83,0,1],[0,-15.901,4.918,4.67,10.04,3]
- ];
  const bounds=[];
- for(const [i,[x,z,w,h,y,style,turret]] of plan.entries()){
+ for(const [i,[x,z,w,h,y,style,turret]] of libraryPlan.entries()){
     boards.at(x,y,z);windows.at(x,y,z);lit.at(x,y,z);
     const col=[0xbf2f24,0x233c75,0x218186,0xcd571e][style];
     const shade=[0x81243d,0x362753,0x17506b,0xa63434][style];
@@ -73,6 +63,7 @@ function bindLibrary(root,draw=model,glint=gleam){
     bounds.push({start,end:windows.p.length/3,gain:-1,x,y:y+h*.57,z});
     const top=h+.23;
     boards.box(0,h+.114,0,w+.793,.272,w+.793,beam,gilt);
+    const cover=lofts?.mark([boards,lit],y+h+.113,x,z);
     if(turret){
        boards.ring(8,r*1.392,h+.28,r*.837,h+1.433,col,shade,.031);
        boards.ring(8,r*.836,h+1.36,r*.836,h+2.84,beam,cedar);
@@ -100,7 +91,9 @@ function bindLibrary(root,draw=model,glint=gleam){
        boards.box(r*.64,top+.9,.631,.53,2.68,.552,beam);
        boards.box(r*.64,top+2.25,.631,.79,.273,.772,gilt);
     }
+    cover?.();
  }
+ const ropes=lofts?.mark([boards,lit,flags],8.746);
  for(const s of [boards,lit,windows])s.m=null;
  for(const d of [-1,1]){
    const high=[d*.663,26.12,-.651];
@@ -113,6 +106,7 @@ function bindLibrary(root,draw=model,glint=gleam){
    string(bow,[d*3.7,10.86,26],.49,6);
    string(aft,[d*1.38,5.04,-25.61],.52,6);
  }
+ ropes?.();
  // Tuck rides on a brass compass set into the whale's brow.
  boards.at(0,10.62,22.37);lit.at(0,10.62,22.37);
  boards.ring(12,1.79,-3.628,3.879,-.271,beam,cedar);

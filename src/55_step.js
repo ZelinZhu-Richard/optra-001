@@ -17,6 +17,7 @@ function stepIslandMatter(inParty){
 }
 function playerAndPostStep(){
   if(airborneShoal){migrationStep(STEP);return;}
+  if(onRoofs()){callStep(STEP);return;}
   if(trip.sling){
     const {x,y,z}=P,q=trip.sling;
     slingStep(q);

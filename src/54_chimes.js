@@ -84,7 +84,7 @@ function leaveCall(){
  return true;
 }
 function callBeforeInput(){
- if(!passage)return IN.grab&&openCall();
+ if(!passage)return IN.grab&&(openCall()||roofBoard());
  if(passage.stage!=='run')return true;
  passage.call.input(passage);
  return false;

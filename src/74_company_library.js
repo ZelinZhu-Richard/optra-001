@@ -6,10 +6,10 @@ function crewBindLibrary(v){
  root.name='Edda · Night Mail';v.sc.add(root);
  const draw=(sheet,opt,parent)=>{
     const m=LAMB({side:THREE.DoubleSide,shadowSide:THREE.DoubleSide});
-    m.userData.u={uTime:clock,uVeil:veil,uCrease:{value:opt.crease||0}};
+    m.userData.u={uTime:clock,uVeil:veil,uCrease:{value:opt.crease||0},...v.lofts?.uniforms};
     inject(m,'attribute vec3 aDist;uniform float uTime;varying vec3 vD,vL;',
        'vD=aDist;vL=position;'+(opt.wave||''),
-       'varying vec3 vD,vL;uniform float uCrease,uVeil;vec3 glow=vec3(0.);',
+       'varying vec3 vD,vL;uniform float uCrease,uVeil;vec3 glow=vec3(0.);'+(v.lofts?.fragment||''),
        `float clear=smoothstep(.711,4.061,length(vViewPosition))*uVeil;
         if(clear<.999&&fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>clear)discard;
         vec3 c=diffuseColor.rgb;
@@ -17,10 +17,11 @@ function crewBindLibrary(v){
         vec3 fine=1.-smoothstep(vec3(.006),W*.92+vec3(.011),vD);
         float ink=max(max(fine.x,fine.y),fine.z);
         c*=.941+.134*texture2D(uNoise,vL.xy*.181+vL.z*.121).r-uCrease*ink;
-        ${opt.extra||''}
+        ${opt.extra||''}${v.lofts?.cut||''}
         diffuseColor.rgb=max(c,0.);`,
        'totalEmissiveRadiance+=glow*.869;');
     const mesh=new THREE.Mesh(sheetGeo(sheet),m);
+    v.lofts?.bind(sheet,mesh);
     mesh.castShadow=mesh.receiveShadow=true;
     parent.add(mesh);return mesh;
  };
@@ -29,7 +30,7 @@ function crewBindLibrary(v){
     const ember={color,size,position,material,parent,visible:true};
     lights.push(ember);return ember;
  };
- const flap=bindEdda(root,draw),illuminate=bindLibrary(root,draw,glint);
+ const flap=bindEdda(root,draw),illuminate=bindLibrary(root,draw,glint,v.lofts);
  return v.library={root,flap,illuminate,lights,clock,veil};
 }
 function crewRaiseLibrary(v,q){

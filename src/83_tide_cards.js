@@ -46,6 +46,9 @@ function callPage(type){
  const record=story.record?story.record(r,p):r?'Best '+lapTime(r.time)+'   ·   '+sealCount(seals)+'   ·   '+r.wins+(r.wins===1?' lap':' laps'):'';
  setText('callRecord',pause?story.cue(p)+'   ·   '+lapTime(p.elapsed):record);
  setText('callAction',pause?'Resume':won?'Return to shore':r?story.retry:story.play);
+ show('roofPhoto',pause&&onRoofs());
+ show('roofNext',!pause&&roofFromPost(p));
+ if(!$('roofNext').hidden)setText('roofNext',roofTitle(roofNext(p.id)));
  show('callAgain',pause||won);setText('callAgain',pause?'Restart':story.retry);
  show('callBack',!won);setText('callBack',pause?'Leave':'Not now');
  $('callCard').scrollTop=0;
@@ -101,6 +104,7 @@ function switchCallView(next){
  show('callWatch',play);show('callFilm',next==='tideCut');show('callCard',next==='callCard');
  document.body.classList.toggle('inPassage',play);
  document.body.classList.toggle('onLibrary',play&&onLibrary());
+ document.body.classList.toggle('onRoofs',play&&onRoofs());
  if(!play&&passage?.id==='hush')passage.face='';
  const field=play&&weaving();
  document.body.classList.toggle('atLoom',field);

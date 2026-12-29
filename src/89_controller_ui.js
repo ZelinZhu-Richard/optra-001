@@ -206,7 +206,7 @@ function useController(f,dt,first=false){
    if(close||tap&PAD.rs){exitPhoto();return;}
    if(ok)savePhoto();
    const album=onLibrary();
-   CAM.want=clamp(CAM.want*Math.exp(-f.y*dt*1.6),album?42:3,airborneShoal?265:album?187:13);return;
+   CAM.want=clamp(CAM.want*Math.exp(-f.y*dt*1.6),album?42:3,airborneShoal?265:album||onRoofs()?187:13);return;
  }
  if(mode==='route'){
    if(close)endRouteFilm();

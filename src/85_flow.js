@@ -37,6 +37,7 @@ function switchTo(next){
  if(next!=='play'&&thought.active)thoughtCancel();
  if(next!=='play'){show('pThought',false);noonQuiet();if(sparkYard)sparkYard.root.visible=false;}
  if(next!=='photo'&&wingGlass.active)closeWindStudy();
+ if(next!=='play'||passage)roofWalk=false;
  mode=next;wickListen();noonClothes();hideSolarHud();liftClothes();if(next!=='play')hideWildHud();setWingEye();CAM.bearing=null;switchCallView(next);
  resetSightView(next);
  if(next!=='play'){
@@ -287,6 +288,8 @@ function showEnd(instant=false){
  setText('stay',!adv?'Race again':festivalReady()&&!journal.seen?'Open the last letter':'Keep exploring');
  show('wickEnd',adv&&(!festivalReady()||journal.seen)&&!isHeronZone());
  if(!$('wickEnd').hidden)$('wickEnd').lastElementChild.textContent=wickLive().ready?'Fly the light home':'Read the clerk’s letter';
+ show('roofEnd',adv&&(!festivalReady()||journal.seen)&&roofLight()&&northFree()&&horiz(P,roofLamp)<21.83);
+ if(!$('roofEnd').hidden)setText('roofEnd','Find Edda · '+roofStop(roofNext('lamp')).name);
  show('openSeaChart',adv&&(!festivalReady()||journal.seen));
  $('stay').focus({preventScroll:true});
 }
@@ -297,7 +300,8 @@ function backToIsland(){
  if(!journal.seen&&STAT.done)say(key('Press M to trace the keeper’s six letters.','Open the map to trace the keeper’s six letters.'),5);
 }
 function enterPhoto(){
- if(!isAdventure()&&!noonPractice()&&!solarPractice()||!['play','pause'].includes(mode))return;
+ const album=mode==='callCard'&&onRoofs()&&passage.card==='paused';
+ if(!isAdventure()&&!noonPractice()&&!solarPractice()||!album&&!['play','pause'].includes(mode))return;
  photoOrigin=mode;photoCam={...CAM};
  if(airborneShoal){
    const yaw=birdYaw(paperBird.flight);
@@ -307,11 +311,19 @@ function enterPhoto(){
    const yaw=passage.body.yaw;
    Object.assign(CAM,{yaw:yaw+1.892,pitch:-.21,want:107,dist:107});
  }
+ if(onRoofs()){
+   const p=passage,side=Math.sign(p.chart.sway);
+   const group=p.tick>roofMount*.45&&p.launch<roofLand*.55;
+   const want=group?99:9.6;
+   const yaw=group?p.body.yaw+side*1.273:P.yaw+side*.774;
+   Object.assign(CAM,{yaw,pitch:group?-.274:-.411,want,dist:want});
+ }
  switchTo('photo');if(AC)AC.suspend();
 }
 function exitPhoto(){
  if(mode!=='photo')return;
  closeWindStudy();Object.assign(CAM,photoCam);
+ if(photoOrigin==='callCard'&&onRoofs()){callPage('paused');callFrame(.001);$('roofPhoto').focus();return;}
  if(photoOrigin==='pause'){switchTo('pause');$('photo').focus();}
  else resume();
 }

@@ -893,6 +893,12 @@ kbd{display:inline-block;font:700 13px/1.32 Body,sans-serif;min-width:24px;paddi
 #watchProgress i.prize:after{content:"";position:absolute;top:50%;left:50%;width:8px;height:8px;background:#10334a;border:1.4px solid #ffd267;transform:translate(-50%,-50%) rotate(45deg)}
 #watchProgress i.prize.caught:after{background:#ffaa13;box-shadow:0 0 8px #ff8519b3}
 #watchPrize{position:absolute;white-space:nowrap;top:calc(100% + 7px);left:50%;transform:translateX(-50%);font:italic 600 23px var(--serif);text-shadow:0 1px 4px #2e1c22,0 1px 13px #0b1c37;color:#fff4ba}
+body.onRoofs #strip{display:none!important}
+#taskHint .roofPulse::before,#taskHint .roofPulse::after{content:"";display:block;position:absolute;top:-33px;left:50%;width:23px;height:23px;border:2px solid #ffbd3d;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 1px #301f34;background:#07233bd9}
+#taskHint .roofPulse::after{transform:translate(-50%,-50%) rotate(45deg) scale(var(--tideBeat));background:transparent;border-color:#fff6c0}
+#taskHint:has(.roofSilver){background:#edfafa;color:#103048;box-shadow:0 2px 9px #12304382}
+#taskHint .roofSilver::before{background:#dbffff;border-color:#0c2446}
+#taskHint .roofSilver kbd{background:#12324c;color:white}
 body.inPassage #bag,body.inPassage #mapButton,body.inPassage #vane,body.inPassage #feathers,body.inPassage #objective,body.inPassage #region,body.inPassage #say,body.inPassage #note{display:none!important}
 @media(max-aspect-ratio:9/8) and (min-height:530px){
  #callCard{align-items:safe end;padding:clamp(146px,29vh,370px) 6vw max(31px,env(safe-area-inset-bottom));background:linear-gradient(0deg,#0b1a2c 0%,#0b182aee 27%,#0d182791 53%,transparent 78%)}
