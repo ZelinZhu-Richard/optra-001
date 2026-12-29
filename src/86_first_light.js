@@ -46,15 +46,15 @@ function sparkEnd(skip=false){
  }
  switchTo('play');
  if(everLocked&&!locked)dragLook=true;
- if(!skip)sparkDelivered(q);
+ if(!skip||q.t>=sparkLand)sparkDelivered(q);
  draw(0);guidance(0);drawBag();drawVane(0);drawStrip(0);
 }
 function sparkDelivered(q){
- if(!isAdventure()||trip.trial>=0||!q.ended)return;
+ if(!isAdventure()||trip.trial>=0||q.t<sparkLand)return;
  const {side,save,caught,perfect}=q;
  journal.wick={...journal.wick,fall:{side,save,caught,perfect}};
  saveRun();
- say('Vesper lent you her wings for the fall. The climb is yours.',4.1);
+ sparkLandmark(q);
 }
 function sparkSoundIcon(){
  $('sparkMute').querySelector('use').setAttribute('href',muted?'#iMute':'#iSound');
@@ -100,6 +100,20 @@ function sparkTap(){
  sparkFlight.tap=true;
  if(AC?.state!=='running')startSound();
 }
+// The last orbit is on the beach already. A match lit here has exactly
+// the same cost and result as a match lit on the next ordinary frame.
+function sparkCanLight(f){
+ return f&&!f.rehearsal&&f.q.t>=36.884;
+}
+function sparkMatch(){
+ const f=sparkFlight;
+ if(!f||f.paused||!sparkCanLight(f))return;
+ sparkEnd();IN.use=1;
+}
+function sparkActionPress(){
+ if(sparkCanLight(sparkFlight))sparkMatch();
+ else sparkTap();
+}
 function sparkKey(e){
  const f=sparkFlight;if(!f)return;
  const c=e.code,action=['Space','Enter','KeyE'].includes(c);
@@ -119,7 +133,8 @@ function sparkKey(e){
  if(e.target?.matches('button')&&['Space','Enter'].includes(c))return;
  if(KEY[c]){down.add(KEY[c]);e.preventDefault();return;}
  if(e.repeat){if(action)e.preventDefault();return;}
- if(action)sparkTap();
+ if(sparkCanLight(f)&&c==='KeyF')sparkMatch();
+ else if(action)sparkTap();
  else if(c==='KeyP')sparkPause(true);
  else if(c==='Escape'||c==='KeyF'||c==='KeyM'){
     const normal=!f.rehearsal;
@@ -143,12 +158,14 @@ function sparkPad(f){
  r.padX=f.x;r.padY=f.y;
  if(f.tap&PAD.b)sparkEnd(true);
  else if(f.tap&PAD.menu)sparkPause(true);
+ else if(f.tap&PAD.x&&sparkCanLight(r))sparkMatch();
  else if(f.tap&(PAD.a|PAD.x|PAD.y))sparkTap();
 }
 function sparkWords(q){
  const t=q.t,slim=camera.aspect<.73,window=sparkWindow(q),visit=t>=sparkLand;
  const rise=t>18.84&&t<20.57,high=rise&&t>19.69&&t<20.31;
- const prompt=t>=0&&t<sparkLand&&(!q.open||t<9.68||q.beats<1&&t<15.46||
+ const match=sparkCanLight(sparkFlight);
+ const prompt=match||t>=0&&t<sparkLand&&(!q.open||t<9.68||q.beats<1&&t<15.46||
     rise||touchUI&&t<24.02||t>25.77&&!q.save);
  const steer=padUI?'Stick to steer':touchUI?'Drag left side to steer':'A / D to steer';
  const line=t<0?'Six letters lost. One last spark.':
@@ -156,11 +173,11 @@ function sparkWords(q){
     t>=15.81&&t<18.38?'Vesper! Follow that spark.':
     t>=22.9&&t<25.44?'The ink is closing in!':
     q.save&&q.saveAge>.245&&q.saveAge<2.184?q.save===2?'A perfect catch!':q.save>0?'You caught it!':'Vesper caught it!':
-    visit&&t<37.72?'Carry the light back to the summit.':'';
+    visit&&!match&&t<37.72?'Carry the light back to the summit.':'';
  const heading=t>8.66&&t<11.86?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
  const showScore=q.open&&t<26.2||t>29.16&&t<34.3&&!sparkClose(q);
  $('sparkWord').classList.toggle('overHand',t>=0&&t<sparkLand&&(touchUI||prompt));
- if(touchUI&&(q.save||visit))show('sparkStick',false);
+ if(touchUI)show('sparkStick',!!sparkFlight.hand&&q.open&&!q.save&&!visit);
  show('sparkPlace',!!heading);show('sparkWord',!!line);
  show('sparkControl',prompt);show('sparkFork',t>5.62&&t<8.44);show('sparkMarks',showScore);show('sparkChime',showScore);
  if(heading){
@@ -185,15 +202,15 @@ function sparkWords(q){
  }
  if(prompt){
     const b=$('sparkAction');
-    const keycap=padUI?(q.open?'Y':'A'):(q.open?'E':'Space');
-    const action=!q.open?'Unfold your letter':t>24?'Catch the spark':'Beat your wings';
+    const keycap=match?(padUI?'X':'F'):padUI?(q.open?'Y':'A'):(q.open?'E':'Space');
+    const action=match?'Light the grate':!q.open?'Unfold your letter':t>24?'Catch the spark':'Beat your wings';
     if(b.firstElementChild.textContent!==keycap)b.firstElementChild.textContent=keycap;
     if(b.lastElementChild.textContent!==action)b.lastElementChild.textContent=action;
-    b.classList.toggle('ready',!q.open||!!window||high&&!q.beat);
+    b.classList.toggle('ready',match||!q.open||!!window||high&&!q.beat);
     b.classList.toggle('charging',t<24&&q.beat>0);b.style.setProperty('--rearm',(100-100*q.beat/beatSpan)+'%');
     b.classList.toggle('smallBeat',touchUI&&t>9.68&&t<24&&!rise);
     b.classList.toggle('silver',window===2);
-    setText('sparkHint',!q.open?'Catch it, Tuck!':t>24?window===2?'Now!':window?'Reach for the light':'Watch the ring close':
+    setText('sparkHint',match?'':!q.open?'Catch it, Tuck!':t>24?window===2?'Now!':window?'Reach for the light':'Watch the ring close':
        rise?(q.flow>.2?'Rise through the star':high?'Beat now!':'High star ahead'):
        t>5.5&&t<8.42?touchUI?'Pick a side':steer+'  ·  Pick a side':t<9?steer+(slim?'':' through the stars'):'');
  }
@@ -233,9 +250,9 @@ $('sparkResume').onclick=()=>sparkPause(false);
 $('sparkSkip').onclick=$('sparkOut').onclick=()=>sparkEnd(true);
 $('sparkRetry').onclick=sparkBeginAgain;
 $('sparkMute').onclick=()=>{toggleAudio();sparkSoundIcon();canvas.focus({preventScroll:true});};
-$('sparkAction').onclick=e=>{if(!e.detail)sparkTap();};
+$('sparkAction').onclick=e=>{if(!e.detail)sparkActionPress();};
 $('sparkAction').onpointerdown=e=>{
- e.preventDefault();if(e.pointerType==='touch'&&!touchUI)setTouch(true);sparkTap();
+ e.preventDefault();if(e.pointerType==='touch'&&!touchUI)setTouch(true);sparkActionPress();
 };
 $('sparkHands').onpointerdown=e=>{
  const f=sparkFlight;if(!f||f.paused)return;
@@ -247,7 +264,7 @@ $('sparkHands').onpointerdown=e=>{
  $('sparkHands').setPointerCapture(e.pointerId);
  if(e.pointerType==='touch'){
     const s=$('sparkStick');s.style.left=e.clientX-46+'px';s.style.top=e.clientY-46+'px';
-    s.firstElementChild.style.transform='none';s.hidden=false;
+    s.firstElementChild.style.transform='none';s.hidden=!f.q.open||!!f.q.save;
  }
 };
 $('sparkHands').onpointermove=e=>{

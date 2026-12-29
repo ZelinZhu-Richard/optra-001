@@ -18,7 +18,7 @@ function switchTo(next){
  dawnCost=null;
  if(dawnPlate&&['company','cinema','under','loop','duel','folio','ticket','minute','postcard','squall'].includes(next))closeDaybreak();
  if(next!=='play'&&thought.active)thoughtCancel();
- if(next!=='play'){show('pThought',false);noonQuiet();}
+ if(next!=='play'){show('pThought',false);noonQuiet();if(sparkYard)sparkYard.root.visible=false;}
  if(next!=='photo'&&wingGlass.active)closeWindStudy();
  mode=next;noonClothes();hideSolarHud();liftClothes();if(next!=='play')hideWildHud();setWingEye();CAM.bearing=null;switchCallView(next);
  resetSightView(next);

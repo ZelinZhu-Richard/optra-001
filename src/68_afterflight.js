@@ -53,7 +53,8 @@ function dispatchSweep(f,p,v){
 }
 function dispatchBirth(t,cut,r,h,w,slim,fleck){
  const bird=r.bird;
- bird.visible=t>2.142&&t<dispatchEnd-.132;
+ const follow=mode==='firstLight'&&!sparkFlight.rehearsal&&cut===2;
+ bird.visible=t>2.142&&(follow||t<dispatchEnd-.132);
  if(!bird.visible)return;
  const look=bird.quaternion,bloom=r.halo;
  const f=cut===0?ss(2.142,dispatchCut,t):cut===1?(t-dispatchCut)/(dispatchBeach-dispatchCut):(t-dispatchBeach)/(dispatchEnd-dispatchBeach);
@@ -90,7 +91,7 @@ function dispatchBirth(t,cut,r,h,w,slim,fleck){
     dispatchSweep(f,P,body);
     const kick=ss(.302,.634,f);
     look.setFromEuler(E3.set(.17*Math.sin(17.34*f),1.958*(1-kick)-.371*Math.sin(kick*Math.PI),.091+.32*Math.sin(kick*Math.PI),'YXZ'));
-    scale=(.466+.292*kick)*(1-ss(.812,.964,f));
+    scale=(.466+.292*kick)*(follow?1:1-ss(.812,.964,f));
     const stay=ss(.083,.181,f)*(1-ss(.384,.492,f));
     flap=lerp(flap,1.271+.043*beat,stay);
     bloom.material.opacity=.238+.142*kick;

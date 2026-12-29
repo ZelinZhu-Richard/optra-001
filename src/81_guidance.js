@@ -341,9 +341,14 @@ function guidance(dt){
   }else if(trip.focus==='ravel'&&horiz(P,stormBell)<25&&P.y<stormBell.y+7&&!P.carry&&P.match<=0){
    call='Look for the bell beneath the blue wings';
   }else if(nearLaunch()&&(trip.focus!=='road'||currents[0].heat>0)&&(!said.grate||currents[0].heat>0||distanceTo(P,GRATE)<6.8)&&!P.carry&&P.match<=0){
-   if(currents[0].heat<=0)call=!P.matches?'Walk over a red matchbook to refill':distanceTo(P,GRATE)<6.8?sayKey('F','Match','Light the launch grate'):sayKey('W A S D','Move','Approach the brass grate');
-   else if(P.state==='ground')call=sayKey('Space','Jump','Jump into the rising air');
-   else if(P.state==='air')call=sayKey('Space','Open','Unfold your letter');
+   const first=adv&&!STAT.glide&&!STAT.done;
+   if(currents[0].heat<=0){
+      if(P.state==='ground')call=!P.matches?'Walk over a red matchbook to refill':
+         distanceTo(P,GRATE)<6.8?sayKey('F','Match',sparkGuide?'Light the grate':'Light the launch grate'):sayKey('W A S D','Move','Approach the brass grate');
+   }else if(P.state==='ground'){
+      call=sayKey('Space','Jump',first?touchHints()?'Jump, then tap Open':'Jump, then tap again to glide':'Jump into the rising air');
+   }else if(P.state==='air')call=sayKey('Space','Open',first?'Unfold now!':'Unfold your letter');
+   else if(P.state==='glide'&&trip.thermal>0&&!said.flying)call=sayKey('W A S D','Move',touchHints()?'Drag left side to steer':'Steer your letter');
   }else if(adv&&trip.trial<0&&P.state==='ground'&&!P.carry&&!STAT.found.includes('parcel')&&distanceTo(P,DOGEAR)<12&&!ROPES[0].cut){
    call=ROPES[0].lit?'Stand clear of the parcel':
      !P.matches?'A red matchbook lies west of the arch':
