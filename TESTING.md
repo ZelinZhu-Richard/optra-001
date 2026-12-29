@@ -130,6 +130,14 @@ Run `node --test test/wingmates.mjs test/wingmates-rig.mjs`. Check the course en
 
 In an adventure, take the two different turns at dawn on separate runs. Light the grate and open the letter. Turn away with the camera or fold midway up the thermal. On another launch, follow the companion’s turns. Each shared seal gains a silver diamond and a bird. At three, look for the roll. During a glide open **V**, enter the Wind Table with **T**, then return with **T** and **V**. Check the flock size, seal count and remaining stamina. Finish the course, glide beyond the result, then fold. Repeat with reduced motion and check for an ordinary takeoff and the same gold seals.
 
+### Under the Whiskers
+
+Run `node --test test/flyleaf-fire.mjs test/saffron.mjs test/silk.mjs test/silk-route.mjs test/star-path.mjs test/star-flight.mjs test/star-rig.mjs test/star-route.mjs`.
+
+- Compare 1,905 views at three drawing cadences with an independent copy of the island. The lens must leave the simulation and inputs identical. Check 3,168 views past the folded corner and 13,694 fish and wake samples. A gold release brings one giant fish and 66 small ones.
+- Save just before X, after X and after delivery. Reopen each. The letter goes in the bag once and gives the same 12.5 stamina as a direct pickup. The open string, cut string, obstructed view, queued input, occupied hands, colliding kite and non-Adventure cases exercise the boundary. The render test follows a moving wrist through 148 samples and skips past the end to check the note.
+- In a fresh adventure, fly the opening, walk past the unlit grate, catch all three Saffron kites and glide on gold. Try letting Vermilion pass on either side. Cast again on the Star prompt. Turn toward the lanterns and give the letter to the maker while diving. Repeat on foot, then leave the letter alone and fly past the arch. A bound Carmine stays at his post. Try the regular Vesper ride on a later visit and repeat with reduced motion.
+
 ### The Other Wing
 
 Run `node --test test/other-wing.mjs test/other-wing-rig.mjs test/wingmates.mjs test/heron.mjs test/wingbeat.mjs`. Check both score boundaries, successive flaps, the train arriving as the paired course ends, sixteen full approaches, the return after a save with two seals, and the projected wingtips and courier on six screen shapes.

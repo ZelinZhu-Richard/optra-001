@@ -74,6 +74,16 @@ Six [wind-up scenes](src/74_theatre_stage.js) share a brass binding. A transform
 
 `74_wingmates.js` composes a close view at takeoff after the normal camera has updated. A wall test shortens the shot. Orbiting or zooming hands the view back to the pilot. None of this changes the camera state used by steering. The player’s head turns toward a point in local bone space. The Wind Table hides the companion and birds while it works on a separate wing. The ordinary photograph keeps them. Reduced motion, solo routes and recorded trials retain their original flights.
 
+### Under the Whiskers
+
+At the grate on Flyleaf Beach, the cold scraps part around the view between the lens and the courier. Only the scraps move. The original fire, collision and match interactions stay in place.
+
+For a crossing on the Saffron line, `saffronCross` finds the local rail tangent. Up to 146 steps of the existing rope solver run on a private copy with a fixed wind, heading and kite. That predicts which side of Vermilion the glider is about to take. The neck bows or lifts about its coupling. The camera banks the other way and yields to the player. Neither the rail nor the collision beds move. At the Dog-Ear the lens follows the local plane of the folded corner. The camera and the brass socket are independent of the input bearing.
+
+The fourth cast needs a fresh press on the glide from the last Saffron eye in Adventure. A legal kite takes priority. The Star must still hang on its string, face the player’s view and lie within the ordinary 46 m reach with a clear line. Concurrent jump, grab, use and drop inputs keep their original meaning. Picking up the envelope calls the same `collectLetter` as flying into it. Its visual twin flies back to the moving wrist while the real letter is already in the bag. The shoulder of the arch can obstruct the door, so the ground school follows the same bend as `starParcelPath`.
+
+No extra state goes in a save. A live pickup leaves the empty box hanging. Reopening either kind of save retires the box exactly as for a hand pickup. Reduced motion keeps the controls and wording while omitting the moving lens, school and return arc.
+
 ### The Other Wing
 
 A visible First Class invitation and a fresh Grab open the crossing. The wingmate must belong to the current flight and book, with at least three paired seals. A through ticket, Rookery upstroke, pinned route or conflicting action keeps priority. The original chart still works independently. The crossing borrows the existing Pale Finch visit, returns the ascent to the Flyleaf spawn and saves the shore as its recall point. It leaves all three seals, caught flocks, foot placements on the old map route, flight races and the old save schema alone.

@@ -40155,6 +40155,34 @@ function checkSilk(){
  }
  if(!q.lit&&q.age>.19&&d<=14.25)markEye(f);
 }
+/* The fourth cast only comes from the last Saffron eye. Keep the
+   ordinary kite decision first. The hook can reach the letter itself
+   but cannot drag the parcel, the string or the glider through a wall. */
+function saffronPost(){
+ const q=lineRide;
+ if(q.group!==0||q.mask!==7||q.last!==2||q.id!==-1||P.state!=='glide'||
+    !isAdventure()||!canUseSilk()||P.airT>8.65||P.on||P.carry||P.fade||P.tired||
+    P.match>0||P.tumble>0||P.stun>0||P.burning||trip.cut||skiff.catching||
+    trip.high?.game||trip.noon||trip.sun||STAT.found.includes('parcel'))return null;
+ const post=LETTERS.find(l=>l.id==='parcel');
+ return post?.held&&ROPES[0]&&!ROPES[0].cut?post:null;
+}
+function saffronHook(yaw=IN.cam){
+ const l=saffronPost();
+ if(!l||lineRide.lock>0||P.stam<8)return null;
+ const x=l.x-P.x,z=l.z-P.z,y=l.y-P.y-silkHeight,d=Math.hypot(x,y,z);
+ if(d>silkRange||d<1.9||(-x*Math.sin(yaw)-z*Math.cos(yaw))<.136*Math.hypot(x,z))return null;
+ return silkClear(P,l)?l:null;
+}
+function saffronSnag(){
+ if(IN.jump||IN.drop||IN.grab||IN.use)return false;
+ const l=saffronHook();
+ if(!l)return false;
+ lineRide.queue=0;
+ collectLetter(l);
+ onSilk('snag',l);
+ return true;
+}
 function silkHands(dt){
  const q=lineRide,pressed=IN.cast;
  IN.cast=0;
@@ -40180,7 +40208,8 @@ function silkHands(dt){
     const f=silkTarget();
     if(f){
        castSilk(f);IN.jump=IN.drop=IN.use=IN.grab=0;
-    }else if(q.queue<=dt)onSilk('miss');
+    }else if(pressed&&saffronSnag())return;
+    else if(q.queue<=dt)onSilk('miss');
  }
 }
 /* Keep the actual velocity through the first fold. A strong sideways
@@ -57081,6 +57110,7 @@ const fishArt=(()=>{
  return function(target){
    const show=mode!=='title'&&mode!=='dispatch'&&mode!=='route'&&mode!=='ferry'&&!isFilm()&&canUseSilk();
    const q=lineRide,t=clock;
+   saffronDraw(target);
    for(let r=0;r<3;r++){
       const m=shoals[r];m.visible=false;
       if(!show)continue;
@@ -58912,6 +58942,22 @@ function flyleafFireLens(eye,p,site){
  if(!open)return 0;
  return {dx,dz,side,open,near:ss(4.4,.91,along)*open};
 }
+// The slips still rise in a cold grate. Let the current divide
+// around the shoulder shot even when there is no flame to part.
+function flyleafBreeze(lens,eye,x,y,z){
+ if(!lens)return;
+ const {dx,dz,open}=lens;
+ const u=x-eye.x,v=z-eye.z;
+ const along=u*dx+v*dz,side=v*dx-u*dz;
+ const near=ss(4.38,1.47,along)*ss(-1.36,-.17,along);
+ const across=open*near*ss(1.593,.673,Math.abs(side))*ss(2.623,.913,Math.abs(y-eye.y));
+ if(!across)return;
+ // Fold each scrap as it crosses from one stream to the other.
+ const bank=Math.tanh(5.41*side),slide=bank*across*.914;
+ const clear=ss(.137,.753,Math.abs(side+slide));
+ const width=1-across*(1-clear);
+ return {x:x-dz*slide,z:z+dx*slide,width};
+}
 const ventLean=new THREE.Quaternion(),ventAxis=new THREE.Vector3();
 function drawCurrents(t){
  drawFlyleaf(t);
@@ -58920,9 +58966,9 @@ function drawCurrents(t){
   const {x,y,z}=v.site,k=currentStrength(v),idle=v.site===GRATE&&!k,visible=mode!=='title'&&(idle||k);
   v.spirals.material.opacity=idle?.52:.84;v.spirals.visible=!!visible;v.glow.visible=!!visible;
   if(!visible)continue;
-  const lens=k&&v.site===GRATE&&trip.trial<0&&['play','pause','photo'].includes(mode)?
+  const lens=v.site===GRATE&&trip.trial<0&&(mode==='play'||k&&['pause','photo'].includes(mode))?
     flyleafFireLens(camera.position,P,v.site):0;
-  v.glow.material.opacity=idle?.25:k*(lens ? .86-.774*lens.open:.86);
+  v.glow.material.opacity=idle?.25*(1-.84*(lens?.open||0)):k*(lens ? .86-.774*lens.open:.86);
   if(!v.unlock&&k){
     if(distanceTo(P,v.site)<15){ventLamp.position.set(x,y+1.4,z);light=36*k*(.9+.1*Math.sin(t*13));}
     for(let i=0;i<20;i++){
@@ -58947,7 +58993,12 @@ function drawCurrents(t){
     const f=(i/arr.count+t*(idle?.32:.15))%1,a=t*1.32+i*1.31+f*1.8,r=(idle?1.1:1.5+f*3)*(.3+.7*hash2(i,18));
     const X=x+r*Math.cos(a),Z=z+r*Math.sin(a),Y=y+.41+(idle?2.9:v.high*.84)*f;
     arr.setXYZ(i,X,Y,Z);
-    if(i%4===0)setInst(breezes,scraps++,X,Y,Z,Q4.setFromEuler(E3.set(t+i,a,i+t*3)),(idle?.76:1.27)*Math.sin(Math.PI*f));
+    if(i%4===0){
+       const slip=flyleafBreeze(lens,camera.position,X,Y,Z);
+       if(slip&&slip.width<.001)continue;
+       setInst(breezes,scraps++,slip?.x??X,Y,slip?.z??Z,Q4.setFromEuler(E3.set(t+i,a,i+t*3)),
+          (idle?.76:1.27)*Math.sin(Math.PI*f)*(slip?.width??1));
+    }
   }
   arr.needsUpdate=true;
  }
@@ -83342,10 +83393,10 @@ function vermFace(parent,mat){
  vermCut(face,mat,vermMask);
  const ruff=vermCut(face,mat,vermRuff);
  const eyes=[vermEye(face,mat,-1),vermEye(face,mat,1)],local={};
- function pose(q,t){
+ function pose(q,t,bow=0){
     vermPlace(neck,q);
     lineAxes(q,P.x,P.y,P.z,local);local.u-=face.position.x;
-    whiskers(t);
+    whiskers(t,bow);
     const rest=CALM?.33:1;
     face.rotation.y=(.083*Math.sin(.89*t)+.031*Math.cos(t*1.542))*rest;
     face.rotation.z=(.046+.084*Math.sin(1.413*t))*rest;
@@ -83353,6 +83404,7 @@ function vermFace(parent,mat){
     face.position.y=-.29+.365*rest*Math.sin(t*1.541-.59);
     jaw.rotation.z=-.149-.083*Math.sin(2.28*t)-.127*Math.pow(.5+.5*Math.cos(t*1.38),5);
     ruff.rotation.x=.062*Math.sin(t*1.717);
+    ruff.rotation.z=-.278*bow;
     for(const turn of eyes)turn(t,local);
  }
  return {neck,face,jaw,pose};
@@ -84433,10 +84485,10 @@ function vermStream(parent,paths,rows,cols=6){
  const f=new THREE.Vector3(),n=new THREE.Vector3(),r=new THREE.Vector3(),end=new THREE.Vector3();
  const cos=[],sin=[];
  for(let k=0;k<cols;k++){cos.push(Math.cos(k*TAU/cols));sin.push(Math.sin(k*TAU/cols));}
- return t=>{
+ return (t,bow=0)=>{
     let idx=0;
     for(const path of paths){
-       for(let i=0;i<=rows;i++)path.point(guide[i],i/rows,t);
+       for(let i=0;i<=rows;i++)path.point(guide[i],i/rows,t,bow);
        n.set(0,1,0);
        for(let i=0;i<=rows;i++){
           const v=i/rows,w=path.width(v);
@@ -84464,21 +84516,25 @@ function vermWhiskers(face){
     paths.push({
        inks:[light,cream,gold,honey,gold,light],
        width:v=>.021+.328*Math.pow(1-v,.745)+.076*ss(.824,.977,v),
-       point(q,v,t){
+       point(q,v,t,bow){
           curl.getPoint(v,q);
           const a=v*10.64-t*1.96+sign*.718,w=CALM?.232:1;
           q.y+=v*w*(2.29*Math.sin(a)+.81*Math.sin(a*1.77));
           q.z=sign*(q.z+v*w*2.21*Math.cos(a*.89));
           q.x+=w*v*.87*Math.cos(a*1.17);
+          // The tips follow the nose last. Keep both roots bolted
+          // to the jaw as the long return curl billows clear.
+          if(bow)q.y+=bow*ss(.196,.646,v)*(5.82+.61*Math.sin(a));
        }
     });
     paths.push({
        inks:[peach,gold,red,honey],flat:.38,
        width:v=>.335*(1-v)+.012,
-       point(q,v,t){
+       point(q,v,t,bow){
           const a=TAU*v*1.51-t*2.29+sign*.64;
           q.set(15.18-v*26,-.83-Math.sin(v*3.86)*2.44+Math.sin(a)*v*(CALM?.36:1.95),
           sign*(2.81+7.73*Math.sin(v*2.28)+.96*Math.sin(a+.74)*v));
+          if(bow)q.y+=bow*ss(.16,.77,v)*4.27;
        }
     });
  }
@@ -118055,7 +118111,9 @@ function makeLanternArt(){
  function draw(){
     const s=lineDistance();
     run=caravan.awake&&Math.abs(caravan.now.s-s)<.000001?caravan.now:lineDeck(bed,s);
-    head.pose(run.joints[lineCars],clock);breath(run.joints[lineCars],clock);tile(run);roll(run,clock);signals(run,clock);tail(run,clock);halt(clock,caravan.call);
+    const bow=mode==='play'&&!CALM?saffronView.rise:0;
+    const collar=saffronGreet(run.joints[lineCars],bow);
+    head.pose(collar,clock,bow);breath(collar,clock);tile(run);roll(run,clock);signals(run,clock);tail(run,clock);halt(clock,caravan.call);
     if(caravan.call&&!tassel)tassel=vermTassel(root);
     if(tassel)tassel(run,caravan.call);
     if(caravan.duty&&!moth){moth=makeMallow(root);casts=vermThreats(root);}
@@ -122897,6 +122955,564 @@ function roofDraw(){
  v.ink.finish();v.glow.finish();
 }
 
+/* Silk crosses the Lantern Line at the second Saffron eye. Slip
+   under the beard on an approach from the beach. The train and its
+   collision beds always follow the original line. */
+const saffronView={rise:0,glance:0,yaw:0,tilt:0,bank:0,dip:0,book:null,at:-1};
+
+function saffronCross(p,front){
+ if(p.x< -19||p.x>92||p.z<71||p.z>174)return 0;
+ // Closest approach to the local branch of the rail. Sample in
+ // plan so a high swing and a low one agree on the crossing.
+ const m={};
+ let s=p.x-7;
+ for(let j=0;j<3;j++){
+    linePoint(s,m);
+    s+=((p.x-m.x)*m.tx+(p.z-m.z)*m.tz)/(m.tx*m.tx+m.tz*m.tz);
+ }
+ const v=(p.z-m.z)*m.tx-(p.x-m.x)*m.tz;
+ const d=lineWrap(front-s+91,lineCourse.length)-91;
+ const train=ss(-58,-25,d)*ss(dragonSpan+53,dragonSpan+11,d);
+ const room=train*ss(31,7.86,v)*ss(-35,-7.74,v)*ss(-35,-14,p.y-m.y)*ss(29,11,p.y-m.y);
+ // Look along a copy of the rope. A tight first swing can climb
+ // over the dragon much faster than a free ballistic arc.
+ const above=room>0?ss(-.544,2.314,saffronHeight(p,m,v)):0;
+ return {room,above};
+}
+function saffronHeight(p,m,v){
+ const into=m.tz*p.vx-m.tx*p.vz;
+ if(v<=-1.47||into<-1){
+    const t=clamp((v+1.47)/Math.max(13.21,into),-.283,0);
+    return p.y-m.y+p.vy*t-.5*G*t*t;
+ }
+ const {x,y,z,vx,vy,vz}=p,a={x,y,z,vx,vy,vz},q={...lineRide},e={};
+ const c=Math.cos(IN.cam),s=Math.sin(IN.cam),k=1/Math.max(1,Math.hypot(IN.x,IN.y));
+ const f=skyfish[q.id],wx=(c*IN.x-s*IN.y)*k,wz=(-s*IN.x-c*IN.y)*k;
+ // Freeze the wind, helm and choice of kite. Nothing is committed.
+ for(let i=1;i<=146;i++){
+    q.age+=STEP;
+    silkVelocity(a,q,eyeAt(f,clock+i*STEP,e),STEP,wx,wz,p.air,IN.sprint);
+    a.x+=a.vx*STEP;a.y+=a.vy*STEP;a.z+=a.vz*STEP;
+    if((a.z-m.z)*m.tx-(a.x-m.x)*m.tz<=-1.47)break;
+ }
+ return a.y-m.y-((a.x-x)*m.tx+(a.z-z)*m.tz)*m.ty;
+}
+function saffronChin(p,head){
+ const {u,v,h}=lineAxes(head,p.x,p.y,p.z);
+ return ss(-23,-2,u)*ss(49,23,u)*ss(25.74,6.48,Math.abs(v))*
+    ss(-33.17,-9,h)*ss(24.23,9.64,h);
+}
+function saffronGreet(head,k){
+ if(!k)return head;
+ // Pitch about the centre of the last coupling. Transform the
+ // collar, the gills, the hinged jaw and the eyes together.
+ const a=.623*k,c=Math.cos(a),s=Math.sin(a);
+ const q={...head};
+ for(const j of 'xyz'){
+    const u=head['a'+j],v=head['n'+j];
+    q['a'+j]=u*c+v*s;
+    q['n'+j]=v*c-u*s;
+    q[j]+=3.36*(q['n'+j]-v)+3.94*(q['a'+j]-u);
+ }
+ return q;
+}
+
+/* The first cast starts on foot. Follow the socket, never the
+   player's hands on the stick. Give the bearing back on a drag. */
+function saffronSight(lens,p,eye){
+ const turn=lens.quaternion.clone().invert();
+ const socket=crewV(eye.x,eye.y+2.94,eye.z).sub(lens.position).applyQuaternion(turn);
+ const hat=crewV(p.x,p.y+1.19,p.z).sub(lens.position).applyQuaternion(turn);
+ if(socket.z>=-5||hat.z>=-.75)return {yaw:0,tilt:0};
+ const half=lens.fov*.5*DEG,w=Math.atan(Math.tan(half)*lens.aspect);
+ const phi=v=>Math.atan2(v.x,-v.z);
+ const face=phi(socket);
+ const yaw=clamp(face*.511,Math.max(-.444,phi(hat)-.582*w),Math.min(.444,phi(hat)+.582*w));
+ const pitch=Math.atan2(socket.y,-socket.z*Math.cos(yaw)+socket.x*Math.sin(yaw));
+ const top=Math.atan2(hat.y-.783,-hat.z*Math.cos(yaw)+hat.x*Math.sin(yaw));
+ const tilt=Math.max(0,Math.min(pitch-.541*half,top+.646*half,.368));
+ return {yaw:yaw*ss(1.366,.839,Math.abs(face)),tilt};
+}
+
+function saffronLens(dt){
+ const v=saffronView,r=lineRide;
+ const off=CALM||mode!=='play'||!isAdventure()||!canUseSilk()||P.fade||caravan.rider;
+ if(off||journal!==v.book||v.at>clock||clock-v.at>.51){
+    v.rise=v.glance=v.yaw=v.tilt=v.bank=v.dip=0;
+ }
+ v.book=journal;v.at=clock;
+ if(off)return;
+ const crossing=r.group===0&&r.id>=0&&P.state==='air';
+ const waiting=!r.mask&&r.group<0&&P.z<=181.31&&P.z>143&&Math.abs(P.x)<10.96&&
+    P.state==='ground'&&!P.match&&!P.carry&&!P.on&&!P.burning&&
+    journal.wick?.fall&&!journal.duels.kite&&!(journal.silk&1)&&!said.firstKite&&
+    (trip.focus==='lamp'||trip.focus==='none'||trip.focus==='silk0')&&
+    !firstUpdraft()&&!firstPostNear();
+ const hands=CAM.idle>.44&&!CAM.bearing&&!wantsAim()&&CAM.dist>=3.21;
+ let rise=0,bank=0,yaw=0,tilt=0,look=0;
+ if(crossing&&lineAllowed()){
+    const s=lineDistance();
+    const a=linePoint(s);
+    const head=lineBasis(a,a.tx,a.ty,a.tz,0);
+    const pass=saffronCross(P,s);
+    if(pass){
+       rise=saffronChin(P,head)*(1-1.397*pass.above);
+       if(hands)bank=pass.room*(1-1.723*pass.above)*ss(.082,.729,r.since)*ss(.463,.87,CAM.idle);
+    }
+ }
+ v.rise+=clamp(damp(v.rise,rise,10.41,dt)-v.rise,-dt*3.132,dt*3.132);
+ if(waiting&&hands){
+    look=ss(181.31,175.71,P.z)*ss(143,160,P.z)*ss(10.96,6,Math.abs(P.x))*
+       ss(.461,.833,CAM.idle)*ss(-.37,-.129,CAM.pitch)*ss(.374,.146,CAM.pitch);
+ }
+ v.glance=damp(v.glance,look,hands?7.51:21,dt);
+ if(v.glance>.002){
+    const wide=ss(1.196,.472,camera.aspect);
+    const fov=lerp(CAM.fov,Math.max(CAM.fov,69.66+17.83*wide),v.glance);
+    camera.fov=fov;camera.updateProjectionMatrix();
+ }
+ if(look){
+    const sight=saffronSight(camera,P,eyeAt(skyfish[0]));
+    yaw=look*sight.yaw;tilt=look*sight.tilt;
+ }
+ v.yaw=damp(v.yaw,yaw,hands?8.34:21,dt);
+ v.tilt=damp(v.tilt,tilt,hands?9.81:21,dt);
+ const slew=(hands?2.16:5.7)*dt;
+ v.bank+=clamp(damp(v.bank,bank,hands?9.776:21,dt)-v.bank,-slew,slew);
+ if(Math.abs(v.yaw)+v.tilt>.00035){
+    camera.rotateY(-v.yaw);
+    camera.rotateX(v.tilt);
+ }
+ if(Math.abs(v.bank)>.001)saffronUnder(camera,P,v.bank);
+ if(!CAM.bearing&&!wantsAim()&&r.group===0&&r.mask===7&&P.state==='glide'){
+    const loose=ss(.472,.864,CAM.idle);
+    if(r.last===2&&r.carry>0&&r.carry+P.airT>1.85){
+       const arc=loose*ss(.06,.871,P.airT)*ss(.139,1.09,r.carry);
+       // Follow the crest without losing the letter beneath it.
+       camera.rotateX(.109*arc);
+       camera.fov+=5.41*arc;camera.updateProjectionMatrix();
+    }
+    const age=saffronReelTime(),l=age>=0?saffronLetter:saffronPost();
+    let need=0;
+    if(l){
+       const x=l.x-P.x,z=l.z-P.z,d=Math.hypot(x,z);
+       const face=(-Math.sin(CAM.yaw)*x-Math.cos(CAM.yaw)*z)/Math.max(.01,d);
+       const slope=Math.atan2(P.y+1.24-l.y,d);
+       const call=ss(.585,1.429,P.airT)*(age<0?1:ss(.907,.321,age));
+       need=loose*call*ss(.067,.564,face)*ss(58,31,d)*
+          clamp((slope-.357)*1.142,0,.858);
+    }
+    v.dip+=clamp(damp(v.dip,need,8.27,dt)-v.dip,-1.826*dt,1.824*dt);
+    if(v.dip>.004){
+       saffronUnder(camera,P,-v.dip,-.06);
+       camera.fov+=v.dip*9.671;camera.updateProjectionMatrix();
+    }
+    saffronCorner(camera,P,loose);
+ }else v.dip=0;
+}
+function saffronUnder(lens,p,amount,zoom=.414){
+ const anchor=crewV(p.x,p.y+1.241,p.z);
+ const right=crewV(1,0,0).applyQuaternion(lens.quaternion);
+ const from=lens.position.clone().sub(anchor);
+ const arm=from.length();
+ const turn=Math.min(.761*amount,Math.max(0,.99+Math.asin(clamp(from.y/arm,-1,1))));
+ const arc=new THREE.Quaternion().setFromAxisAngle(right,turn);
+ const goal=from.applyQuaternion(arc).normalize();
+ const reach=arm*(1-zoom*Math.abs(amount));
+ const hit=rayHit(anchor.x,anchor.y,anchor.z,goal.x,goal.y,goal.z,reach+.36);
+ const room=ss(.578,.999,(hit-.263)/reach);
+ if(!room)return;
+ const at=anchor.clone().addScaledVector(goal,Math.min(reach,hit-.26));
+ at.y=Math.max(at.y,groundAt(at.x,at.z)+.42,.51);
+ const pos=lens.position;
+ const adjust=new THREE.Quaternion().setFromUnitVectors(
+    pos.clone().sub(anchor).normalize(),at.clone().sub(anchor).normalize());
+ pos.lerp(at,room);
+ lens.quaternion.premultiply(new THREE.Quaternion().slerp(adjust,room));
+ lens.rotateZ(-.089*amount*room);
+}
+
+// Sight along the bound edge when the glider slips behind the
+// triangular fold. The physical lip stays where the player can climb it.
+function saffronCorner(lens,p,hands){
+ const page=DOGEAR;
+ const x=p.x-page.x,z=p.z-page.z,h=p.y-page.y;
+ if(Math.abs(x)>31||Math.abs(z)>31||h<5||h>36)return;
+ const c=Math.cos(page.yaw),s=Math.sin(page.yaw);
+ const u=c*x-s*z,d=s*x+c*z;
+ const enter=ss(13.5,3.64,d)*ss(.85,2.52,d)*ss(-3.67,2.57,u)*ss(15.89,8.41,u)*
+    ss(8.15,14.49,h)*ss(33.76,26.48,h)*hands;
+ if(enter<=0)return;
+ // Solve the plane of the sloping paper triangle for local depth.
+ const lip=2.35+(4-u)*19.25/87.48+(27.23-h)*11.9/87.48;
+ const behind=lerp(ss(1.74,-1.07,d-lip),ss(-.029,-.404,d-lip),ss(-.81,2.391,u));
+ const side=lerp(-2.5,-9.53,behind),zoom=lerp(11.2,1.21,behind);
+ const goal=crewV(p.x+c*side+s*zoom,p.y-9.9*behind+3.61,p.z-s*side+c*zoom);
+ const distance=lens.position.distanceTo(crewV(p.x,p.y+1.47,p.z));
+ const before=crewV(0,0,-distance).applyQuaternion(lens.quaternion).add(lens.position);
+ const wide=lerp(1,1.17,ss(1,.46,lens.aspect));
+ const focus=crewV(p.x,p.y+1.469,p.z);
+ goal.sub(focus).multiplyScalar(wide).add(focus);
+ lens.position.lerp(goal,enter);
+ lens.lookAt(before.lerp(focus,enter));
+}
+
+function saffronDistance(){
+ if(mode!=='play'||CALM||lineRide.group!==0||lineRide.mask!==7||P.state!=='glide')return CAM.dist;
+ const pos=camera.position;
+ return Math.hypot(P.x-pos.x,P.y+1.47-pos.y,P.z-pos.z);
+}
+
+/* Each little carp is one piece of folded, lacquered paper, two
+   black dots of ink and a split fan. +X is the snout. The central
+   ridge continues through both leaves of the tail. */
+function saffronPaper(){
+ const s=new Sheet(false);
+ const gold=0xffc741,rice=0xfff3bc,red=0xf53a11,sun=0xff8c16,ox=0x8e1c29;
+ const shadow=0x501432,black=0x26132b,light=0xffffe6;
+ const ribs=[[-.65,.057,.047,.04],[-.39,.215,.146,.013],[-.039,.331,.24,.032],
+    [.273,.317,.244,.029],[.51,.212,.162,.003],[.672,.106,.097,-.038]];
+ const pt=(i,j,r=1)=>{
+    const a=j*TAU/8,[x,h,b,y]=ribs[i];
+    return [x,y+h*r*Math.cos(a),b*r*Math.sin(a)];
+ };
+ for(let i=0;i<8;i++){
+    const k=Math.min(i,7-i);
+    for(let j=0;j<5;j++){
+       const a=pt(j,i),b=pt(j,i+1),c=pt(j+1,i+1),d=pt(j+1,i);
+       const col=k===3?rice:k===2?[gold,rice,sun,rice,light][j]:
+          k===1?[red,gold,red,sun,gold][j]:[ox,red,rice,red,red][j];
+       s.tri(a,b,c,col).tri(a,c,d,k===1&&j<3?sun:col);
+       if(j>=3||k>2)continue;
+       const tip=pt(j,i+.5,1.16);
+       s.tri(tip,c,pt(j+1,i+.6,1.063),k?rice:gold);
+    }
+    s.tri(pt(5,i),pt(5,i+1),[.729,-.047,0],k>1?rice:ox);
+ }
+ s.tri([-.47,.225,0],[.19,.301,0],[-.344,.482,0],red)
+   .tri([-.47,.225,0],[-.344,.482,0],[-.63,.327,0],gold);
+ for(const d of [-1,1]){
+    // The two faces of the gill have different angles so the
+    // gilt rim catches a highlight as the fish leans into a turn.
+    const a=[.114,.038,d*.247],b=[.016,-.082,d*.206];
+    const wing=[-.316,-.064,d*.539],tip=[-.588,-.252,d*.627];
+    s.tri(a,b,wing,rice).tri(b,tip,wing,gold)
+       .tri(a,wing,[-.241,.016,d*.496],red)
+       .tri(b,[-.391,-.197,d*.329],tip,sun);
+    const tail=[-1.35,.57*d,.091*d],hinge=[-.56,.039,.012*d],edge=[-1.076,-.02,.03];
+    const rib=[-.98,.174*d,.128*d];
+    s.tri(hinge,[-.68,.16*d,0],tail,gold).tri(hinge,tail,rib,red)
+       .tri(hinge,rib,edge,sun).tri(rib,tail,edge,rice)
+       .tri([-.858,.243*d,.03],[-1.231,.493*d,.049],tail,light);
+    function eye(x,y,z,l,col,n=10){
+       const p=i=>[x+l*Math.cos(i*TAU/n),y+l*Math.sin(i*TAU/n),d*(z-l*Math.cos(i*TAU/n)*.32)];
+       for(let i=0;i<n;i++)s.tri([x,y,(z+.003)*d],p(i),p(i+1),col);
+    }
+    eye(.398,.065,.214,.136,shadow);
+    eye(.398,.065,.223,.107,light);
+    eye(.417,.067,.222,.081,black);
+    eye(.449,.095,.222,.028,light,6);
+    const whisk=[.773,-.117,d*.229];
+    s.tri([.639,-.039,d*.094],[.612,-.079,d*.118],whisk,gold)
+       .tri(whisk,[.708,-.119,d*.231],[.599,-.25,d*.301],rice);
+ }
+ return s;
+}
+
+function saffronSchool(){
+ const root=branch(scene),ink=chaseInk(root,4,1300),glow=chaseGlows(root,5,104);
+ const fish=flock(saffronPaper(),82,{
+   shadow:false,crease:.134,
+   wave:`
+     float tail=smoothstep(.22,1.57,.26-position.x);
+     float wing=smoothstep(.25,.6,abs(position.z));
+     float beat=uTime*9.37+vFx.w*21.8+position.x*3.1;
+     transformed.z+=tail*.482*sin(beat);
+     transformed.y+=wing*.29*cos(beat*.776)+tail*.061*sin(beat*1.34);
+   `,
+   extra:`
+     float back=smoothstep(.13,.51,c.r);
+     float sun=smoothstep(.35,.87,c.g)*back;
+     float glint=pow(.5+.5*cos(vL.x*9.2+uTime*7.+vFx.w*11.),6.);
+     glow+=vec3(1.04,.423,.062)*(sun*(.239+.397*glint)+back*(.087+vFx.z));
+   `
+ });
+ root.add(fish);root.visible=false;
+ const note=saffronSeal(root);
+ const p={},a={},next={},tail={},tip={};
+ const rotation=new THREE.Euler(0,0,0,'YZX'),tilt=new THREE.Quaternion();
+ let n=0;
+ function swim(point,t,size,bias,heat=.12,wake=0){
+    if(size<=.016||n>=82)return;
+    point(t,p);point(t+.001,next);
+    const {x,y,z}=p,dx=next.x-x,dy=next.y-y,dz=next.z-z;
+    const shade=ss(1.45,3.47,Math.hypot(camera.position.x-x,camera.position.y-y,camera.position.z-z));
+    const s=shade*size;
+    if(s<.016)return;
+    rotation.set(.431*Math.cos(t*9.3+bias*31),-Math.atan2(dz,dx),Math.atan2(dy,Math.hypot(dx,dz)),'YZX');
+    tilt.setFromEuler(rotation);
+    setInst(fish,n,x,y,z,tilt,s);
+    fish.fx.setXYZW(n++,0,0,heat,bias);
+    glow.dot(x,y,z,3.41*s,0xffb436,.23+heat*.41);
+    if(!wake)return;
+    point(t,tip);
+    for(let i=1;i<=14;i++){
+       const v=i/14;
+       point(t-v*wake,tail);
+       ink.line(tip.x,tip.y,tip.z,tail.x,tail.y,tail.z,
+          .058*s*(1.07-v),.058*s*(1-v),i<4?0xfffbac:0xffc137,.94*(1-v*v),.94*(1-v*v));
+       Object.assign(tip,tail);
+    }
+ }
+ function draw(target,age,guide){
+    root.visible=note.visible=false;
+    if(CALM||mode!=='play'||!isAdventure()||!canUseSilk()||P.fade||!TK.root.visible)return;
+    const q=lineRide,t=clock,first=saffronView.glance;
+    const pulled=q.group===0&&q.id>=0&&P.state==='air';
+    const flying=q.group===0&&q.last===2&&q.mask===7&&P.state==='glide'&&q.carry>0;
+    const hook=!target&&saffronHook(CAM.yaw);
+    if(!pulled&&!flying&&first<=.005&&!hook&&age<0&&!guide)return;
+    root.visible=true;ink.clear();glow.clear();n=0;
+    if(pulled)saffronLeap(P,q,swim,t);
+    else if(flying)saffronBloom(P,q,swim);
+    else if(first>.005)saffronCall(eyeAt(skyfish[0],t,a),swim,t,first);
+    if(guide)saffronGuide(guide.target,P,swim,t);
+    if(hook)saffronWink(hook,ink,glow);
+    if(age>=0)saffronCord(note,age,swim,ink,glow);
+    ink.finish();glow.finish();
+    fish.count=n;fish.visible=!!n;
+    if(n)fish.instanceMatrix.needsUpdate=fish.fx.needsUpdate=true;
+ }
+ return {draw,root};
+}
+let saffronKites;
+function saffronDraw(target){
+ const age=saffronReelTime();
+ const guide=!CALM&&P.state==='ground'&&saffronAddress();
+ if(saffronView.glance>.005||lineRide.group===0||age>=0||guide){
+    if(!saffronKites)saffronKites=saffronSchool();
+    saffronKites.draw(target,age,guide);
+ }else if(saffronKites)saffronKites.root.visible=false;
+}
+
+/* Flying paths are sampled in metres. A backward sample draws
+   the last stroke of each ribbon. A forward sample steers the nose. */
+function saffronCall(eye,swim,t,look){
+ const [x,z]=silkRuns[0].start,y=groundAt(x,z)+.31;
+ for(let i=0;i<6;i++){
+    const sign=i%2?1:-1;
+    const h=lineWrap(t+2.085-i*.317,2.984)/2.984;
+    const size=look*ss(0,.096,h)*ss(1,.873,h)*(.591+1.42*h);
+    swim((u,o)=>{
+       const m=Math.max(0,u),a=m*8.68+i*.714;
+       const width=Math.sin(Math.PI*m)*2.32;
+       o.x=lerp(x,eye.x,m)+sign*width*Math.cos(a)+sign*1.174*(1-m);
+       o.z=lerp(z,eye.z,m)+sign*width*Math.sin(a);
+       o.y=lerp(y,eye.y,m*(.831+.169*m));
+    },h,size,i*.41,.36,.129);
+ }
+}
+
+function saffronLeap(p,q,swim,t){
+ const target=eyeAt(skyfish[q.id]);
+ const e=skyfish[q.id].heading,c=Math.cos(e),s=Math.sin(e);
+ const count=(q.mask&1)+(q.mask>>1&1)+(q.mask>>2&1);
+ // Send one dart up the live line. Its two fins split as they
+ // meet the eye. Each chime leaves one more carp flying escort.
+ for(const sign of [-1,1]){
+    const v=q.age/.568;
+    if(v>=1)break;
+    swim((u,o)=>{
+       const k=Math.max(0,u),a=k*TAU;
+       const wave=sign*Math.sin(Math.PI*k);
+       o.x=lerp(p.x,target.x,k)+c*wave*(1.918+.548*Math.cos(a));
+       o.z=lerp(p.z,target.z,k)-s*wave*(1.918+.548*Math.cos(a));
+       o.y=lerp(p.y+1.41,target.y,k)+wave*1.56*Math.sin(a);
+    },v,(.576+.73*v)*ss(0,.141,v)*ss(1,.82,v),sign,.43,.126);
+ }
+ for(let i=0;i<count;i++){
+    const sign=i%2?1:-1;
+    const joining=q.lit&&q.flash&&i===count-1;
+    const size=joining?ss(.61,.386,q.flash):1;
+    const rise=count===3&&sweetArc()?1:0;
+    swim((u,o)=>{
+       const a=3.119*u-i*1.28;
+       const side=sign*(1.94+i*.618+Math.sin(a)*.535);
+       const front=1.19+1.14*Math.sin(a*1.314);
+       o.x=p.x+side*c-front*s;
+       o.y=p.y+.45+.797*Math.cos(a)+i*.272;
+       o.z=p.z-side*s-front*c;
+    },t,.641*size,i,.17+.41*rise,.149);
+ }
+}
+
+function saffronBloom(p,q,swim){
+ const gold=q.carry+p.airT>1.85;
+ const e=skyfish[2].heading,c=Math.cos(e),s=Math.sin(e);
+ const t=p.airT;
+ function relative(o,side,rise,front){
+    o.x=p.x+side*c-front*s;o.y=p.y+rise;o.z=p.z-side*s-front*c;
+ }
+ for(let i=0;i<(gold?66:18);i++){
+    const d=i%2?1:-1,k=i>>1;
+    const phase=hash2(k,161),gap=hash2(k,875);
+    const a=(t-k*.017)/(1.026+.51*gap);
+    const shape=ss(.0,.137,a)*ss(1,.718,a);
+    if(!shape)continue;
+    const scale=shape*(.291+.722*phase);
+    swim((u,o)=>{
+       const r=2.86+phase*3.74;
+       const turn=(.43+1.53*u+.314*gap)*Math.PI;
+       const side=d*(2.96+u*6.21+r*.681*Math.cos(turn));
+       const h=2.51+u*2.12-r*Math.sin(turn)-gap*2.1;
+       relative(o,side,h,-2.65+u*21.19+gap*3.14);
+    },a,scale,i*.62,.193,k%3===0?.131:0);
+ }
+ // On a gold release a single great carp clears the letter in
+ // one leap, its tail still below the wing when the nose crests.
+ if(gold){
+    const v=(t-.117)/1.787;
+    const shape=ss(0,.219,v)*ss(1,.743,v);
+    swim((u,o)=>{
+       const a=Math.PI*u;
+       relative(o,-15.7*Math.cos(a),9.94*Math.sin(a)-3.64,4.08+7.37*u);
+    },v,shape*4.11,1.78,.054,.164);
+ }
+}
+
+/* Fishing for the Star. The letter has already been collected by
+   the crossing tick. These render-only parts can be put away at any
+   time, including on load, without granting a second delivery. */
+let saffronLetter=null;
+function saffronReel(l){
+ saffronLetter={book:journal,at:clock,x:l.x,y:l.y,z:l.z,reading:noteT>0};
+ if(noteT>0){
+    // The collection and the save are immediate. Wait to unseal
+    // the letter on screen until the two carp reach the glider.
+    noteT+=.941;$('note').classList.remove('on');
+ }
+}
+function saffronReelTime(){
+ const a=saffronLetter;
+ if(!a||a.book!==journal||clock<a.at||clock>a.at+1.231||!STAT.found.includes('parcel'))return -1;
+ return clock-a.at;
+}
+function saffronOpen(){
+ const a=saffronLetter;
+ if(!a)return;
+ if(a.book!==journal||clock<a.at||!STAT.found.includes('parcel')){
+    saffronLetter=null;
+    return;
+ }
+ // A long draw or a pause can miss the very end of the reel.
+ if(a.reading&&clock>=a.at+.941){
+    a.reading=false;
+    if(noteT>0&&inBag('parcel'))$('note').classList.add('on');
+ }
+ if(clock>a.at+1.231)saffronLetter=null;
+}
+function saffronSeal(parent){
+ const s=new Sheet(false);
+ s.box(0,0,0,1.242,.819,.092,0xffedbc,0xffcb6b);
+ for(const d of [-1,1]){
+    const p=(x,y,r)=>[x,y,d*r];
+    s.tri(p(-.621,.409,.051),p(.621,.409,.051),p(0,-.188,.13),0xe5692a);
+    s.tri(p(-.584,.409,.055),p(.584,.409,.055),p(0,-.135,.131),0xfff8c5);
+    for(let i=0;i<16;i++){
+       const at=(k,r,b)=>p(Math.sin(k*TAU/16)*r,Math.cos(k*TAU/16)*r-.071,b);
+       s.tri(p(0,-.071,.162),at(i,.228,.15),at(i+1,.228,.15),i%2?0xbd1016:0xf03914);
+       s.tri(p(0,-.071,.171),at(i,i%2?.073:.196,.171),at(i+1,i%2?.196:.073,.171),0xffdf5c);
+    }
+ }
+ const letter=flatModel(s,parent);
+ letter.visible=false;
+ return letter;
+}
+function saffronCord(note,age,swim,ink,glow){
+ const a=TK.j.eR.localToWorld(crewV(.047,-.268,-.022)),b=saffronLetter;
+ const dx=b.x-a.x,dz=b.z-a.z,d=Math.max(.2,Math.hypot(dx,dz));
+ const head=ss(0,.169,age)*(1-ss(.22,1.037,age));
+ const back=ss(.135,.554,age);
+ function point(u,o){
+    const wave=Math.sin(Math.PI*u);
+    const bow=(.412+back*1.51)*wave;
+    o.x=lerp(a.x,b.x,u)-dz/d*bow;
+    o.y=lerp(a.y,b.y,u)+(.838+2.628*back)*wave;
+    o.z=lerp(a.z,b.z,u)+dx/d*bow;
+ }
+ const end={},prev={},edge={};point(head,end);
+ const size=ss(.144,.25,age)*ss(1.041,.843,age);
+ note.visible=size>.001;
+ if(note.visible){
+    note.position.copy(end);note.scale.setScalar(size*(1+head*.86));
+    note.lookAt(camera.position);
+    note.rotateZ(.32*Math.sin(6*age)+ss(.192,.815,age)*TAU);
+    note.rotateY(Math.sin(age*11.6)*.654);
+ }
+ if(head>.009){
+    point(0,prev);
+    for(let j=1;j<=22;j++){
+       point(head*j/22,edge);
+       ink.line(prev.x,prev.y,prev.z,edge.x,edge.y,edge.z,.068,.064,0xfa4319,.99);
+       ink.line(prev.x,prev.y,prev.z,edge.x,edge.y,edge.z,.031,.036,0xfffb90,.97);
+       Object.assign(prev,edge);
+    }
+    const inward=age>.184;
+    for(const side of [-1,1]){
+       const k=inward?1-head:head;
+       swim((u,o)=>{
+          point(inward?1-u:u,o);
+          const reach=side*(.46+1.11*Math.sin(Math.PI*u));
+          o.x+=reach*dz/d;o.z-=reach*dx/d;
+          o.y+=.63*side*Math.sin(u*7.56);
+       },k,.844*ss(.004,.068,age)*ss(1.03,.796,age),side,.491,.146);
+    }
+ }
+ const hit=ss(.116,.187,age)*ss(.529,.214,age);
+ glow.dot(end.x,end.y,end.z,5.69+hit*7,0xff9d0d,(.442+hit*.547)*ss(1.073,.862,age));
+ const burst=ss(.831,1.017,age)*ss(1.221,1.022,age);
+ glow.dot(a.x,a.y,a.z,4.8,0xffcf34,burst);
+}
+
+// Four strokes around the real moving parcel. Turn them edge-on
+// as soon as the binding or the kite takes the cast away.
+function saffronWink(l,ink,glow){
+ const r=crewV(1,0,0).applyQuaternion(camera.quaternion);
+ const u=crewV(0,1,0).applyQuaternion(camera.quaternion);
+ const d=camera.position.distanceTo(l);
+ const ring=.779+d*.026+.133*Math.cos(clock*6);
+ const pin=(i,o)=>{
+    const a=i*TAU/48+clock*.686,c=ring*Math.cos(a),s=ring*Math.sin(a);
+    o.set(l.x,l.y,l.z).addScaledVector(r,c).addScaledVector(u,s);
+ };
+ const a=crewV(0,0,0),b=crewV(0,0,0);
+ for(let j=0;j<48;j++){
+    const i=j%12;
+    if(i<2)continue;
+    pin(j,a);pin(j+1,b);
+    ink.line(a.x,a.y,a.z,b.x,b.y,b.z,ring*.004*i,ring*.004*(i+1),i<7?0xffb521:0xfff3b0,.964);
+ }
+ glow.dot(l.x,l.y,l.z,ring*4.46,0xff9d10,.574);
+}
+
+// Show the bend through the arch on foot. The arc follows the
+// floor at every sample, including the last step onto the porch.
+function saffronGuide(target,p,swim,t){
+ const x=target.x-p.x,z=target.z-p.z,d=Math.hypot(x,z);
+ if(d<1.61)return;
+ const step=Math.min(9.43,d-.62),dx=x/d,dz=z/d;
+ for(let i=0;i<5;i++){
+    const v=lineWrap(t*.51-i*.149,1);
+    const size=ss(0,.155,v)*ss(1,.714,v)*ss(1.61,4.46,d);
+    swim((u,o)=>{
+       const h=.89+(step-.89)*u;
+       const side=.48*Math.sin(t*4.56+u*4.3-i*2.345);
+       o.x=p.x+h*dx+side*dz;o.z=p.z+h*dz-side*dx;
+       o.y=groundAt(o.x,o.z)+1.14+.45*Math.sin(4.29*u+i*2.41);
+    },v,.424*size,i*.617,.336,.106);
+ }
+}
+
 /* The seal in the book, on the compass and on Tuck's bag all come
    from the same die. The bag reads the route and the six original
    letter flags. Clearing or loading an adventure needs no extra data. */
@@ -125228,7 +125844,9 @@ function starRivets(v,p,t){
  }
 }
 function starCourier(v,post,t,free,carry,done){
- const b=v.crab,station=starWalkPath(free,carry,done,t);
+ // A courier can take the letter on a glide before meeting Carmine.
+ // His seal still holds him at the court until it has actually broken.
+ const b=v.crab,station=starWalkPath(free,free&&carry,free&&done,t);
  const old=v.step;
  const reset=!old||old.book!==journal||clock-old.clock>.879||clock<old.clock;
  const live=free&&starAtArch();
@@ -136467,7 +137085,19 @@ function resetGuidance(){
  $('taskHint').textContent='';$('objective').textContent='';
  $('marker').hidden=true;$('fade').style.opacity='0';
 }
+function saffronReading(){
+ return noteT>0&&trip.focus==='parcel'&&inBag('parcel')&&(journal.silk&1);
+}
+function saffronArrival(){
+ return !CALM&&lineRide.group===0&&lineRide.mask===7&&lineRide.last===2&&
+    P.state==='glide'&&lineRide.carry>0;
+}
 function showRegion(dt){
+ // Let the crossing finish before naming a district. Announce the
+ // place we actually arrived in, not the one left behind on the rope.
+ if((!CALM&&lineRide.group===0&&onSilkLine())||saffronArrival()||saffronReelTime()>=0||saffronReading()){
+    regionClock=regionTime=0;$('region').classList.remove('on');return;
+ }
  const loc=niceRegion();regionTime=Math.max(0,regionTime-dt);
  if(loc===prevRegion)regionClock=0;
  else if((regionClock+=dt)>1.3){
@@ -136577,6 +137207,7 @@ function shipLog(){
  $('decklog').classList.toggle('crest',crest);
 }
 function guidance(dt){
+ saffronOpen();
  sunControl();
  if(trip.noon||passage)wickPutAway();
  if(trip.noon)return noonHud(trip.noon);
@@ -136788,6 +137419,7 @@ function guidance(dt){
      sayKey('F','Match','Burn through the string above the parcel');
   }else if(readyGrate()?.site===LOFT_HEAT)call=P.matches?sayKey('F','Match','Light the chimney'):'Find a red matchbook or climb the chimney';
   else if(P.state==='glide'&&trip.thermal>0&&!said.flying)call=sayKey('W A S D','Move','Steer your letter');
+  else if(saffronArrival()||saffronReelTime()>=0||saffronReading())call='';
   else if(P.state==='glide'&&STAT.glide>28&&ledge.open===null&&!said.flying&&!trip.classRun?.gates&&!flyleafTakeoff(trip.classRun)){said.flying=1;say(canUseGifts()?key('Shift dives. Release over land on green to swoop.','Tap Dive while moving, then Lift on green to swoop.'):key('Shift to dive. Space folds the letter.','Tap Dive to descend. Shut folds the letter.'),4.6);}
   else if(canBarrel()&&rollReady()&&!said.airRoll&&!trip.classRun?.gates){said.airRoll=1;say(key('Steer and press Z for a burst of speed.','Steer and tap Roll for a burst of speed.'),4);}
   else if(feathersLeft()&&P.state==='glide'&&!said.feather&&trip.tailwind<=0&&!trip.classRun?.gates){said.feather=1;tailwindHint=key('R calls a Tailwind.','Tap Gust to call a Tailwind.');sayLast='tailwind';say(tailwindHint,4);}
@@ -136818,7 +137450,7 @@ function guidance(dt){
     target=null;cap='Vesper';obj=beside?'The Marginal Hawk':'Follow the red threads';
     if(!beside)call='';
  }
- const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(starOffer(fish,sayKey)||starDoorWord(sayKey)||stairWordAt(sayKey)||northWordAt(sayKey)||roofWordAt(sayKey));
+ const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(starOffer(fish,sayKey)||starDoorWord(sayKey)||saffronDelivery(sayKey)||stairWordAt(sayKey)||northWordAt(sayKey)||roofWordAt(sayKey));
  if(route&&regionTime){regionTime=0;$('region').classList.remove('on');}
  if(route&&sayT>0){sayT=0;sayLast='';$('say').classList.remove('on');}
  const silkHint=route||!hawk&&silkGuide(fish,sayKey);
@@ -136859,7 +137491,12 @@ function guidance(dt){
     if(sayT>0){$('say').classList.remove('on');$('say').textContent='';sayT=0;sayLast='';}
     call=touchUI?sayKey('Space','Jump',bellInTune(bellPhase())?'Now':'On gold'):'';
  }
- const catchLine=swoopCall();
+ // A diving courier has time to hand the envelope over before
+ // lifting away. Keep the same controls all the way to the door.
+ const handoff=P.state==='glide'&&lineRide.group===0&&lineRide.mask===7&&
+    trip.focus==='parcel'&&inBag('parcel')&&!hasGift('seal')&&horiz(P,DOGEAR)<53;
+ const catchLine=handoff?'':swoopCall();
+ if(handoff&&activeDelivery()?.id==='parcel')call=sayKey('E','Deliver','Deliver the Star');
  if(catchLine){
    if(sayT>0){$('say').classList.remove('on');sayT=0;sayLast='';}
    call=catchLine;
@@ -137862,6 +138499,24 @@ onReturnPost=(type,k,tip)=>{
  saveRun();
 };
 
+/* Give a clear cast priority over advice about the current, but
+   never displace a real kite. Touch needs a moving stick to dive. */
+function saffronCallout(f,bind){
+ if(f)return;
+ const l=saffronPost();
+ if(!l)return;
+ const reach=saffronHook(CAM.yaw),touch=touchHints()&&!padUI;
+ const cap='The fourth cast',obj='Star letter',icon='★';
+ if(reach)return {cap,obj,icon,target:null,
+    call:bind('X','Hook',touch?'Catch the Star':'Hook the Star letter')};
+ const x=l.x-P.x,z=l.z-P.z,d=Math.hypot(x,z);
+ if(d>57||d<2.594||-Math.sin(CAM.yaw)*x-Math.cos(CAM.yaw)*z<.487*d||
+    x*P.vx+z*P.vz< -2||P.feathered||hasEmbers())return;
+ if(P.y>l.y+7.52&&P.y<l.y+38.45&&P.airT>0&&P.airT<4.1&&d<51){
+    return {cap,obj,icon,target:null,call:bind('Shift','Dive',touch?'Move and dive':'Dive to the arch')};
+ }
+}
+
 /* The next fish is a suggestion while exploring and the only marker
    during a swing. The pinned destination remains exactly as it was. */
 function silkGuide(f,bind){
@@ -137878,10 +138533,14 @@ function silkGuide(f,bind){
    const count=(q.mask&1)+(q.mask>>1&1)+(q.mask>>2&1);
    const cap=run.name+' run   ·   '+count+' / 3';
    const obj=q.mask===7?'Wind restored':Math.round(Math.hypot(P.vx,P.vy,P.vz))+' m/s';
-   const call=f?bind('X','Next','Catch the next kite'):!q.lit?bind('Shift','Reel','Pull closer'):
-     bind('Space','Open',sweetArc()?'Glide now for speed':'Release and glide');
+   const third=q.id===2&&q.mask===7;
+   const call=f?bind('X','Next','Catch the next kite'):!q.lit?bind('Shift','Reel','Reel faster'):
+     bind('Space','Open',sweetArc()?third?'Gold! Glide now':'Glide now for speed':
+       third?'Glide · gold for speed':'Release and glide');
    return {cap,obj,call,target:f?fishPin(f):null,icon:'◇'};
  }
+ const cast=saffronCallout(f,bind);
+ if(cast)return cast;
  if(q.group===n&&q.carry>0&&P.state==='air')
    return {cap:run.name+' run',obj:'',call:bind('Space','Open','Unfold your letter'),target:null,icon:'◇'};
  if(wake&&!(q.mask&&q.mask!==7&&f)){
@@ -137901,13 +138560,14 @@ function fishPin(f){
  return e;
 }
 function silkPads(f){
- const held=onSilkLine(),showCast=!!f||held&&lineRide.mask!==7;
+ const held=onSilkLine(),hook=!held&&!f&&saffronHook(CAM.yaw);
+ const showCast=!!f||!!hook||held&&lineRide.mask!==7;
  const board=held&&starCatch();
  $('pGrab').classList.toggle('takeHawk',board);
  show('pCast',showCast);
  if(showCast){
-    setText('pCast',held?'Next':'Cast');
-    $('pCast').classList.toggle('lit',!!f);
+    setText('pCast',hook?'Hook':held?'Next':'Cast');
+    $('pCast').classList.toggle('lit',!!f||!!hook);
  }
  if(held){
     show('pUse',false);show('pGrab',board);show('pDrop',true);show('pGift',false);
@@ -137931,6 +138591,9 @@ onSilk=(e,f)=>{
        if(trip.focus==='silk'+f.r)trip.focus=STAT.done?'none':'lamp';
        saveRun();
     }
+ }else if(e==='snag'){
+    sfx('spool');
+    if(mode==='play'&&!CALM)saffronReel(f);
  }else if(e==='arc')sfx('flare');
  else if(e==='release')sfx('snap');
  else if(e==='miss'&&mode==='play'&&!onSilkLine()&&P.fade<=0&&sayT<=0){
@@ -137944,6 +138607,31 @@ function silkInstructions(r){
  const start=silkRuns[r].where,end=['the Dog-Ear','the Spindle','the summit'][r];
  if(journal.silk&1<<r)return 'A wind current now runs from '+start+' to '+end+'. At the diamond, jump and glide. Let go of the controls to ride the current.';
  return 'From '+start+', follow the carp toward '+end+'. '+key('Press X','Tap Cast')+' for each kite. Link all three without landing to restore the wind.';
+}
+
+function saffronAddress(){
+ if(mode!=='play'||trip.focus!=='parcel'||!(journal.silk&1)||!inBag('parcel')||
+   !canUseGifts()||hasGift('seal')||!canUseSilk()||P.carry||P.tired||P.match||P.on||
+   P.fade||P.stun>0||P.burning||P.tumble>0||trip.cut||starBlocked()||
+   (P.state!=='ground'&&P.state!=='glide')||horiz(P,DOGEAR)>53||activeDelivery()||
+   nearestGuardian()>=0||wildEngaged()||nearWild()||pickupTarget())return;
+ return starParcelPath();
+}
+function saffronDelivery(bind){
+ const path=saffronAddress();
+ if(!path)return;
+ const {stage,target}=path,door=stage==='door';
+ const d=horiz(P,target),looking=Math.abs(angDiff(Math.atan2(P.x-target.x,P.z-target.z),CAM.yaw));
+ const obj=door?'The lantern maker':'Between the pillars';
+ const touch=touchHints()&&!padUI;
+ let call='';
+ if(saffronReelTime()<0&&lineRide.carry<=0){
+    if(d>4.23&&looking>.876)call=bind('G','Look',door?(touch?'The door':'Face the lantern maker'):'Face the arch');
+    else if(P.state==='ground')call=CALM?door?'Walk to the lantern maker':'Walk between the pillars':'Follow the carp';
+    else if(P.y-target.y>11&&!IN.sprint&&!hasEmbers()&&!P.feathered)call=bind('Shift','Dive',touch?'Move and dive':'Dive toward the lanterns');
+    else if(d>5.7)call=bind('W','Move',door?'Glide to the door':'Glide between the pillars');
+ }
+ return {target,cap:'Special handling',obj,icon:'★',call};
 }
 
 /* Two paths from the same patch of sand. Ordinary actions keep
@@ -157441,7 +158129,7 @@ function sparkWords(q,input,guide=null){
     q.save&&q.saveAge>1.418&&t<30.892?'The ink caught Vesper!':
     q.save&&q.saveAge>.245&&q.saveAge<=1.418?q.save===2?'A perfect catch!':q.save>0?'You caught it!':'Vesper caught it!':
     visit&&!match&&t<37.72?CALM||hillClassic?'Carry the light back to the summit.':
-       q.save<0?'My turn to catch you, Vesper.':'I’ll come back for you, Vesper.':'';
+       q.save<0?'My turn to catch you, Vesper.':'Hold on, Vesper. I see the thread!':'';
  const heading=sparkFlight.drill?'':t>8.66&&t<11.23?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
  const showScore=q.open&&t-q.opened>.725&&t<26.2||t>29.16&&t<34.3&&!sparkClose(q);
  const learning=t>=11.23&&t<25.44&&!CALM&&!sparkFlight.race&&!sparkFlight.drill&&pilotLearning(q);
@@ -167690,7 +168378,8 @@ function moveCamera(dt) {
   if(sink&&Math.abs(CAM.cant)>.0004)camera.rotateZ(CAM.cant);
   if(slingReturn&&mode==='play')slingReturnLens(dt);
   if(mode==='play'&&(trip.classRun||wingmate||wingmateCut))wingmateLens(dt);
-  TK.root.visible = TK.root.visible && CAM.dist > 1.1;
+  saffronLens(dt);
+  TK.root.visible = TK.root.visible && saffronDistance() > 1.1;
 }
 
 /* ---------- drawing, and keeping it quick ---------- */
@@ -167786,7 +168475,7 @@ function draw(dt,priming=false,letterNight=0) {
   const personDt=mode==='postcard'&&trip.swallow?0:dt;
   const priorStride=hillStride;
   readLedge();
-  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;if(onRoofs())roofPose(passage);else hillFooting(); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);roofDraw();drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);wingmateDraw();wingmateFlight();otherDraw();if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);sparkFirstFire();ledgeBird();skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);slingDraw();postExchange();wickKeepsake(t);pocketDraw();plumeWear(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
+  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;if(onRoofs())roofPose(passage);else hillFooting(); if((mode==='play'||mode==='photo')&&saffronDistance()<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);roofDraw();drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);wingmateDraw();wingmateFlight();otherDraw();if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);sparkFirstFire();ledgeBird();skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);slingDraw();postExchange();wickKeepsake(t);pocketDraw();plumeWear(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
   if(mode==='talk'||mode==='play'&&inQuayGlass())TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
   if(mode==='yesterday')aimSun(yesterdayBay.x,yesterdayBay.y,yesterdayBay.z);
   else aimSun(P.x,P.y,P.z);

@@ -13,6 +13,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Light the first spark | [Light the way](#light-the-way) · Raise Mount Quire in your hands and follow a golden swallow |
 | Catch a falling spark | [Catch the Light](#catch-the-light) · Bank through a flock, beat the wings and save the last light |
 | Fly with the swallows | [Wingmates](#wingmates) · Light the grate and beat five seals beside Lune or Marble |
+| Deliver a letter in flight | [Under the Whiskers](#under-the-whiskers) · Swing past Vermilion and fish the Star out of its arch |
 | Paint a wing | [The Other Wing](#the-other-wing) · Follow your flock over the sea to a folded heron |
 | Save the hawk on landing | [Vesper’s Thread](#vespers-thread) · Swing across the beach and roll through Blackfin’s ink |
 | Race a friend | [Race the Dawn](#race-the-dawn) · Fly against a letter, learn a turn and send a playable PNG |
@@ -108,6 +109,18 @@ That friend from your first turn knows a way up the mountain. On Flyleaf Beach *
 Follow Lune or Marble through the five gold seals. Listen for the answering call and look for the small silver diamonds. Cross a seal together to wake the paper swallow inside it. Get three and your friend rolls over to lead the flock. The swallows will stay with you until you fold the letter. Get all five to see their tails turn gold.
 
 You can still catch a seal on your own. It gives you the same stamina, and the first three still earn the Wing stamp.
+
+### Under the Whiskers
+
+![Tuck glides over the Saffron kites toward the Star at the Dog-Ear](under-the-whiskers.jpg)
+
+Want to deliver mail before your boots touch the road? Walk past the cold grate at Flyleaf Beach. The little gold carp are swimming up to a kite. Cast with **X**, **RB** or **Cast**. Watch for the next ring and cast twice more. Vermilion might be coming the other way.
+
+On the third kite, **Space**, **A** or **Open** unfolds your letter. Let go on gold for a running start. Point at the red arch. When the little gold ring closes around the hanging letter, cast again to **Hook the Star**. If you see the dive prompt first, hold **Shift** or move the stick and dive.
+
+Follow the carp to the lantern maker. **G** turns you toward the next bend. You can hand the letter over even if you're still in the air. Stay for a moment and look up.
+
+Missed the Star? You can still glide through the opening, get the letter by hand or burn the string. Leave a kite by jumping or letting go at any time.
 
 ### The Other Wing
 
