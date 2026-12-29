@@ -32,28 +32,34 @@ const drawSlipstream=(()=>{
     stream.clear();
     const bright=windSight.on&&mode==='play';
     const letterhead=!bright&&(unsent.race?unsent.race.pennant:inWingRelay());
+    const home=!bright&&!letterhead&&wickOnBag();
     const bands=bright?3:CALM?1:2,calm=CALM&&!bright;
-    const life=bright?1.05:calm?.285:.68;
+    const life=bright?1.05:calm?.285:home?.93:.68;
     const fraction=Math.max(0,wake.time-wake.next+vortexPeriod);
     for(let side=0;side<2;side++)for(let band=0;band<bands;band++){
        const j=band*6+side*3;
-       const hue=letterhead?(band===0?0xffec93:side?0xff6f34:0x44e3b7):
-          band===0?bright?dark[side]:pale[side]:band===2?dark[side]:0xfff9e2;
+       const ribbon=home?wickVoice(home.names[band?1:2*side]).color:0;
+       const hue=ribbon||(letterhead?(band===0?0xffec93:side?0xff6f34:0x44e3b7):
+          band===0?bright?dark[side]:pale[side]:band===2?dark[side]:0xfff9e2);
+       const lit=home&&!calm;
+       const width=lit?(band?.026:.054):letterhead&&band===0?.045:band===0?.0208:bright?.0128:.0111;
        let x=wake.tip.p[j],y=wake.tip.p[j+1],z=wake.tip.p[j+2];
        let a=0,r=0;
        for(let n=0;n<wake.count;n++){
           const s=wakeSection(wake,n),age=s.age+fraction;
           if(age>life)break;
-          const scale=bright?Math.max(s.ink,.69):s.ink;
+          const scale=lit?Math.max(s.ink,.81):bright?Math.max(s.ink,.69):s.ink;
           const q=s.p,dx=s.wind[side*3],dy=s.wind[side*3+1],dz=s.wind[side*3+2];
           const X=q[j]+dx*fraction,Y=q[j+1]+dy*fraction,Z=q[j+2]+dz*fraction;
           const taper=1-ss(.06,life,age);
           const f=scale*nearEye(X,Y,Z)*taper;
-          const opacity=f*(calm?.263:band===0?.97:bright?.784:.47);
-          const size=(letterhead&&band===0?.045:band===0?.0208:bright?.0128:.0111)*(.78+.39*scale)*taper;
+          const opacity=f*(calm?.263:band===0?.97:bright||lit?.784:.47);
+          const size=width*(.78+.39*scale)*taper;
           if(opacity>.009||a>.009){
-             if(band===0&&!calm)stream.line(x,y,z,X,Y,Z,r*2.61,size*2.61,dark[side],a*.24,opacity*.24);
+             if(band===0&&!calm)stream.line(x,y,z,X,Y,Z,r*2.61,size*2.61,ribbon||dark[side],a*.24,opacity*.24);
              stream.line(x,y,z,X,Y,Z,r,size,hue,a,opacity);
+             if(lit&&!band&&opacity>.09&&(Math.round((wake.time-age)*60)+side*7)%11===0)
+                stream.star(X,Y,Z,.024*taper,.172*taper,0xfff4c2,opacity,.41+age*2.67);
           }
           x=X;y=Y;z=Z;r=size;a=opacity;
        }
