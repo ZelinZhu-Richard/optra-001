@@ -92,7 +92,13 @@ function duelPaper(next){
  const first=duel.score?.first;
  const active=info||paused;
  const fall=d.index===0&&journal.wick?.fall;
- const note=dragonAddress(d,journal.wick?.north,journal.summit);
+ const parcel=d.index===1&&journal.wick?.wish!==undefined;
+ const note=parcel?{
+    intro:journal.wick.wish===7?'All three lights reached him. Watch his claws. When the stars turn silver, roll through the strike.':
+       'The little lantern knows where to sit. Beneath it, the two halves of the postmaster’s seal are still fighting.',
+    reply:journal.duels.kite?'Both seals are open. Meet your wingmate at the lantern maker’s door.':
+       'Carmine presses a red star into your glove. “Take it to the hawk on Flyleaf Beach.”'
+ }:dragonAddress(d,journal.wick?.north,journal.summit);
  const rescue=fall&&!journal.duels.kite?
     (fall.save<0?'Vesper caught your spark.':'Vesper shielded your letter.')+' The ink bound her wings. Cut her free.':note?.intro||card.intro;
  const thank=fall?'The feather in your hat turns sky blue. Vesper remembers you.':note?.reply||card.reply;

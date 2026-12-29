@@ -202,7 +202,8 @@ function drawMail(t){
  if(k>0)for(let i=0;i<10;i++){
   const a=i*2.4+t*.47,h=(t*.088+i*.1)%1;
   const x=111+3*Math.cos(a),y=16+h*39,z=89+3*Math.sin(a);
-  const open=trip.north&&trip.north.tick<318?northClear(x,y,z,2.64):1;
+  const open=trip.north&&trip.north.tick<318?northClear(x,y,z,2.64):
+      trip.wish&&trip.wish.tick<273?wishClear(x,y,z):1;
   setInst(postLights,n++,x,y,z,Q4.setFromAxisAngle(UPV,a),1.65*k*Math.sin(h*Math.PI)**.33*open);
  }
  const o=mailFor('loft').openness;

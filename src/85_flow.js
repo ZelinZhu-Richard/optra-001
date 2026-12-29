@@ -30,10 +30,13 @@ function switchTo(next){
  if(next!=='play'&&slingDressed)slingUndress();
  if(slingStage&&next!=='play'&&next!=='photo'&&next!=='pause')slingStage.root.visible=false;
  if(next!=='play')$('pGrab').classList.remove('slingOffer');
+ if(wishStage&&!['play','photo','pause','delivery'].includes(next))wishStage.root.visible=false;
+ if(next!=='play'&&wishDressed)wishUndress();
  if(next!=='play'&&starDressed)starUndress();
  if(next!=='play'&&otherDressed)otherPutAway();
  if(next!=='play'&&stairDressed)stairPutAway();
  if(next!=='play'&&northDressed)northUndress();
+ if(next!=='play'&&wishEar){hillQuiet();wishEar=null;}
  if(next!=='play'&&stairEar){hillQuiet();stairEar=null;}
  if(next!=='play'&&northEar){hillQuiet();northEar=null;}
  if(next!=='play'&&starEar){hillQuiet();starEar=null;}

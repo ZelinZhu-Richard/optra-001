@@ -235,6 +235,8 @@ function guidance(dt){
  if(slingDressed)slingUndress();
  if(trip.stair)return stairGuide(trip.stair);
  if(stairDressed)stairPutAway();
+ if(trip.wish)return wishGuide(trip.wish);
+ if(wishDressed)wishUndress();
  if(trip.north)return northGuide(trip.north);
  if(northDressed)northUndress();
  if(trip.star)return starGuide(trip.star);
@@ -442,7 +444,7 @@ function guidance(dt){
   else if(tideOpen()&&!said.skiff&&!journal.sea.launches&&P.state==='ground'&&!P.carry&&sayT<=0&&noteT<=0&&pendingFestival<=0){
     said.skiff=1;say(key('M  ·  Sea chart. Your letter folds into a skiff at sea.','Open the sea chart. Your letter folds into a skiff at sea.'),5.4);
   }
-  else if(adv&&Math.hypot(P.x,P.z)<232&&airReady()&&!said.nightjar&&clock>4&&noteT<=0&&sayT<=0&&P.state==='ground'&&!P.carry&&pendingFestival<=0){
+  else if(adv&&Math.hypot(P.x,P.z)<232&&airReady()&&!said.nightjar&&!wishReady()&&clock>4&&noteT<=0&&sayT<=0&&P.state==='ground'&&!P.carry&&pendingFestival<=0){
     said.nightjar=1;say(key('M  ·  Flights. The Nightjar now carries you to lit homes.','Choose Flights on the map to visit lit homes.'),5);
   }
   else if(adv&&facingBook()&&!journal.pages.home&&!said.pages&&clock>78&&clock<108&&sayT<=0&&P.state==='ground'){
@@ -466,7 +468,7 @@ function guidance(dt){
     target=null;cap='Vesper';obj=beside?'The Marginal Hawk':'Follow the red threads';
     if(!beside)call='';
  }
- const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(starOffer(fish,sayKey)||starDoorWord(sayKey)||saffronDelivery(sayKey)||stairWordAt(sayKey)||northWordAt(sayKey)||roofWordAt(sayKey));
+ const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(starOffer(fish,sayKey)||starDoorWord(sayKey)||saffronDelivery(sayKey)||wishOffer(sayKey)||stairWordAt(sayKey)||northWordAt(sayKey)||roofWordAt(sayKey));
  if(route&&regionTime){regionTime=0;$('region').classList.remove('on');}
  if(route&&sayT>0){sayT=0;sayLast='';$('say').classList.remove('on');}
  const silkHint=route||!hawk&&silkGuide(fish,sayKey);
@@ -487,7 +489,7 @@ function guidance(dt){
    const handsFree=P.state==='ground'||P.state==='air'&&!loftedSkiff();
    show('pUse',!!(handsFree||P.match>0||P.carry||canSkip()));
    show('pGrab',!!(noonNear()||page&&byFold()||handsFree||P.carry||P.state==='swim'||isSailing()||canBeat()||activeDelivery()));
-   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':roofFromLamp()?'Ride':stairReady()?'Climb':northReady()?'Ride':noonNear()?'Dial':atYesterday()?'Clock':atCarbonSignal()?'Party':atPassengerBell()?'Board':atDiveBell()?'Dive':atStormBell()?'Ring':nearWild()?trip.wild.phase==='shy'?'Retry':'Meet':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
+   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':roofFromLamp()?'Ride':stairReady()?'Climb':northReady()||wishReady()?'Ride':noonNear()?'Dial':atYesterday()?'Clock':atCarbonSignal()?'Party':atPassengerBell()?'Board':atDiveBell()?'Dive':atStormBell()?'Ring':nearWild()?trip.wild.phase==='shy'?'Retry':'Meet':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
    setText('pUse',canSkip()?'Skip':readyGrate()&&(P.match>0||P.burning>0)?'Light':P.carry?.kind==='lantern'&&!P.carry.burning?'Light':P.carry||P.match>0?'Throw':'Match');
    setText('pJump',isSailing()?'Leap':P.state==='glide'?'Shut':P.state==='air'&&(!firstUpdraft()||updraftStep(P)===2)?'Open':P.state==='climb'?'Leap':'Jump');
    const recall=page&&(P.state==='ground'||P.state==='air'||P.state==='glide')&&!P.carry;

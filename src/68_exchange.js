@@ -20,7 +20,15 @@ function frameExchange(){
  // camera into the hillside beside the night clerk would cut the ground away.
  const d=3.72-.18*u;
  camera.fov=2*Math.atan(.405*Math.max(1,1.32/camera.aspect))/DEG;camera.updateProjectionMatrix();
- camera.position.set(x+Math.sin(a)*d,y+.56-.21*u+(m.id==='loft'?.52:0),z+Math.cos(a)*d);camera.lookAt(x,y,z);
+ if(wishUnseal()&&!CALM){
+    const pick=ss(.636,1.652,filmT),pan=.902-.659*pick;
+    const r=3.392-.754*pick,hi=y+.184+.249*pick;
+    const mid=x+.358*pick,back=z-.377*pick;
+    camera.position.set(mid+Math.sin(pan)*r,hi+.137+.205*pick,back+Math.cos(pan)*r);
+    camera.lookAt(mid,hi,back);
+ }else{
+    camera.position.set(x+Math.sin(a)*d,y+.56-.21*u+(m.id==='loft'?.52:0),z+Math.cos(a)*d);camera.lookAt(x,y,z);
+ }
 }
 function playExchange(){
  tagLight.intensity=0;

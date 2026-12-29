@@ -8268,6 +8268,11 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 #starWrit,#starLead{left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;text-align:center;color:#fff5d4}
 #starWrit{top:max(19px,env(safe-area-inset-top));text-shadow:0 1px 4px #081126,0 2px 18px #171230}
 #starCount{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 8px;width:162px;height:27px;filter:drop-shadow(0 2px 3px #251738b0)}
+.wishBack #starCount i:last-child{display:none}
+@media(min-aspect-ratio:6/5) and (min-width:650px){
+ .wishBack #starWrit{left:max(12vw,156px);max-width:280px}
+ .wishBack #starVerse{font-size:clamp(19px,2.13vw,28px)}
+}
 #starCount:before,#starCount:after{content:"";flex:1;border-bottom:1px solid #ffedae}
 #starCount i{display:block;width:17px;height:17px;transform:rotate(45deg);background:#202038d6;border:1.5px solid #fff2c7;box-shadow:0 0 0 1px #2b1a4269;position:relative}
 #starCount i.target{border-color:#ffe59f;background:#bc2920;outline:1px solid #ffed996e;outline-offset:3px}
@@ -8303,6 +8308,7 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
 @media(orientation:portrait) and (max-width:710px){
  .starBack #helper #mapButton{left:max(11px,env(safe-area-inset-left));right:auto}
  .touch #starLead{bottom:calc(126px + env(safe-area-inset-bottom))}
+ .touch.wishBack #starLead{bottom:calc(91px + env(safe-area-inset-bottom))}
 }
 @media(max-height:512px){
  #starWrit{top:max(6px,env(safe-area-inset-top))}

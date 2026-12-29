@@ -36,7 +36,7 @@ function shotOverShoulder(d,dt,cut=false){
  const dist=betweenDuelists(d);
  const target=courtBearing(d,shot,dist);
  let mismatch=angDiff(target,shot.yaw);
- if(cut){shot.yaw=target;shot.spin=shot.room=shot.turn=0;}
+ if(cut){shot.yaw=target;shot.spin=shot.room=shot.turn=shot.lift=0;}
  else{
    const max=CALM?2.99:4.294;
    // Commit the first turn across the pole when the silhouettes meet.
@@ -84,8 +84,8 @@ function shotOverShoulder(d,dt,cut=false){
 // frame along its own rails so neither combatant can run off the film.
 // This is a camera correction only. The stick still uses the duel yaw.
 const courtForward=new THREE.Vector3(),courtRight=new THREE.Vector3(),courtUp=new THREE.Vector3();
-const courtFoot=new THREE.Vector3(),courtFace=new THREE.Vector3();
-function courtRoom(d,dt,fov,third){
+const courtFoot=new THREE.Vector3(),courtFace=new THREE.Vector3(),courtSeal=new THREE.Vector3();
+function courtRoom(d,dt,fov,third,claws){
  const shot=duel.shot,p=d.p,b=d.b;
  const front=courtForward.copy(courtLook).sub(courtEye).normalize();
  const right=courtRight.set(-front.z,0,front.x).normalize();
@@ -101,6 +101,19 @@ function courtRoom(d,dt,fov,third){
  const apart=(u,v,r,s)=>.5*((Math.abs(u-v)+r)/s-az-bz);
  let need=Math.max(apart(ax,bx,1.683,x),apart(ay,by,2.135,y),
     6.16-az,Math.max(7.41,1.12/x)-bz);
+ // On a windup the seal faces can rise higher than the crab's
+ // eyes. Fit their upper edges below the move name while keeping
+ // the courier's feet above the bottom edge, in the same projection.
+ let roof=-Infinity,lid=0;
+ if(claws){
+    lid=k*(camera.aspect<.93?.642:.538-.161*ss(605,343,innerHeight));
+    for(const {claw,s} of claws){
+       const seal=courtSeal.set(.075*s,.098,-1.162).applyMatrix4(claw.matrixWorld)
+          .sub(court.root.position).sub(courtEye);
+       roof=Math.max(roof,seal.dot(up)+.623-lid*seal.dot(front));
+    }
+    need=Math.max(need,(roof-ay+.937-y*az)/(lid+y),(roof-by+1.198-y*bz)/(lid+y));
+ }
  let perch=0,reach=0;
  if(third){
     const v=third.at.clone().sub(courtEye);
@@ -127,7 +140,13 @@ function courtRoom(d,dt,fov,third){
     const step=clamp(truck,perch-span,perch+span);
     truck=side(ax,bx,x,.563,1.12,lerp(truck,step,third.weight));
  }
- const rise=side(ay,by,y,.937,1.198);
+ let rise=side(ay,by,y,.937,1.198);
+ if(claws){
+    // Let the camera settle behind the slam instead of chasing it down.
+    const to=Math.max(0,roof-lid*pull);
+    shot.lift=Math.max(to,damp(shot.lift||0,to,CALM?4.21:7.55,dt));
+    rise=side(ay,by,y,.937,1.198,shot.lift);
+ }
  courtEye.addScaledVector(front,-pull).addScaledVector(right,truck).addScaledVector(up,rise);
  courtLook.addScaledVector(front,-pull).addScaledVector(right,truck).addScaledVector(up,rise);
 }
@@ -149,7 +168,7 @@ function faceGuardian(d,t,spread=1){
 function foldInkTime(d){
  return d.time+(duel.study?.phase==='print'?duel.study.age:0);
 }
-function pointCourtCamera(d,dt,slide=0,third){
+function pointCourtCamera(d,dt,slide=0,third,claws){
  const front=mode==='duelReady'||mode==='duelResult';
  const reel=mode==='duelReel',intro=reel&&duel.reel==='arrival';
  const reveal=reel&&duel.reel==='free',review=reel&&duel.reel==='review';
@@ -216,7 +235,7 @@ function pointCourtCamera(d,dt,slide=0,third){
  }
  if(mode==='duel'){
     if(d.p.action==='dive'&&d.dive?.jump)fov=courtDiveLens(d,fov);
-    courtRoom(d,dt,fov,third);
+    courtRoom(d,dt,fov,third,claws);
  }
  camera.position.copy(courtEye).add(court.root.position);
  camera.lookAt(courtLook.add(court.root.position));
@@ -278,7 +297,8 @@ function drawCourt(d,dt,u=0){
     else for(const feather of guardians[0].feathers)hawkRelease(feather,clear?1:ss(.151,.717,freed));
  }
  settleGuardian(d,entry,freed);
- pointCourtCamera(d,dt,u,mode==='duel'&&!duel.study?crossShoulder(d,northSide()):null);
+ pointCourtCamera(d,dt,u,mode==='duel'&&!duel.study?crossShoulder(d,northSide()):null,
+    d.index===1&&!duel.study?guardians[1].arms:null);
  lightIsland(d.card.light,false);
  courtSky(d,reel&&duel.reel==='arrival'?t-duel.span:t,freed,front);
  const dark=U.uDusk.value;
@@ -298,6 +318,7 @@ function drawCourt(d,dt,u=0){
  forecastInk(d,t);
  courtSparks(d,t);
  const read=mode==='duel'?(duel.study?duelDanger(d):silverRead(d)):null;
+ wishCourt(d,t,beat,freed,read);
  vesperSails(d,t,beat,duel.study?null:read,mode==='duel'||review);
  courtImpacts(d,duel.study?foldInkTime(d):t,read,mode==='duel'||review,u);
  showFold(d,review?duel.review:duel.study);

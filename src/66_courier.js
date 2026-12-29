@@ -115,10 +115,13 @@ function moveScarf(dt){
  scarf.m.geometry=printedScarf;
  travelSilk.ready=false;
 
- const t=U.uTime.value,a=P.yaw,c=Math.cos(a),s=Math.sin(a);
+ // At the door Tuck has turned to face the recipient. The gameplay
+ // bearing and approach speed can point straight through the letter.
+ const giving=mode==='delivery'&&filmT<exchangeLength;
+ const t=giving&&CALM?2:U.uTime.value,a=giving?hostFace:P.yaw,c=Math.cos(a),s=Math.sin(a);
  const H=TK.j.torso.localToWorld(scarf.anchor.set(.14,.46,.158));
  const W=P.air,wx=W.x-P.vx,wz=W.z-P.vz,flow=Math.hypot(wx,wz),sweep=Math.sin(t*2.2);
- const speed=ss(0,9,flow),drift=clamp((wx*c-wz*s)/Math.max(flow,1),-1,1);
+ const speed=giving?.27:ss(0,9,flow),drift=clamp((wx*c-wz*s)/Math.max(flow,1),-1,1);
  const side=drift<-.44?-1:1;
  scarf.dir=damp(scarf.dir,drift*.43+side*(.75-.36*speed),3.8,dt);
  scarf.fall=damp(scarf.fall,clamp((W.y-P.vy)*.07-.76+.79*speed,-.76,.32),4.2,dt);
@@ -128,8 +131,8 @@ function moveScarf(dt){
   const u=i/SCN,w=.086+.01*Math.sin(u*8-t*3);
   const phase=t*(4+speed*3.8)-u*7.2;
   if(i){
-    const left=scarf.dir+.26*Math.sin(phase)+.08*sweep,back=.62+speed*.68+.26*Math.cos(phase);
-    const down=scarf.fall+.31*Math.sin(phase+.87)+.15*Math.sin(u*3.15);
+    const left=(giving?.274:scarf.dir)+.26*Math.sin(phase)+.08*sweep,back=.62+speed*.68+.26*Math.cos(phase);
+    const down=(giving?-.539:scarf.fall)+.31*Math.sin(phase+.87)+.15*Math.sin(u*3.15);
     const len=(1.39+speed*.56)/SCN/Math.hypot(left,down,back);
     x+=(c*left+s*back)*len;z+=(c*back-s*left)*len;y+=down*len;
   }

@@ -146,6 +146,7 @@ function drawGifts(t){
    }
  }else slash.clear();
  starRideArt(live,t);starWardDraw(live);northRider(live);stairPlay(live);
+ if(live&&trip.wish)wishPose(trip.wish);
  if(live&&trip.sling)slingPose(trip.sling);
  const gust=live&&P.state==='glide'?trip.tailwind:0;
  gustGroup.visible=gust>.012;

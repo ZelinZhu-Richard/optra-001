@@ -58,7 +58,8 @@ function mapHeavens(){
 function drawNight(t){
  if(mode==='minute'&&minuteDesk?.view===8){minuteLanterns(minuteDesk,t);return;}
  const inFilm=mode==='festival'||mode==='lastNote',inWorld=isAdventure()&&journal.seen&&mode!=='title';
- skyMail.visible=printStars.visible=inFilm||inWorld;
+ const wish=trip.wish&&(mode==='play'||mode==='photo');
+ skyMail.visible=printStars.visible=inFilm||inWorld||!!wish;
  beaconCore.visible=!!STAT.done&&mode!=='title';
  if(beaconCore.visible){
    beaconCore.position.set(LAMP.x,LAMP.y+2.5,LAMP.z);
@@ -76,8 +77,9 @@ function drawNight(t){
  };
  const run=inFilm?filmT:clock*.42;
  const k=CALM?1:ss(0,2,run);
+ if(wish)wishParade(trip.wish,place);
  // Each house sends a stream, the six different seals circling together.
- for(let i=0;i<6;i++){
+ if(inFilm||inWorld)for(let i=0;i<6;i++){
    const home=MAIL[i],a=i*1.7,v=run-i*.23;
    for(let j=0;j<27;j++){
     const age=inFilm?(v-j*.22)/13:((t*.029+j/27+i*.041)%1);
@@ -200,6 +202,7 @@ function revealHome(m){
 }
 function deliveryFrame(dt){
  filmT+=dt;
+ if(!CALM&&wishUnseal())wishUnfoldSound(filmT-exchangeLength,dt);
  if(filmT<exchangeLength){
    frameExchange();setText('captions','For the '+waking.recipient.toLowerCase()+' at '+waking.place+'.');
    $('captions').style.opacity=ss(0,.2,filmT)*ss(0,.22,exchangeLength-filmT);
@@ -213,7 +216,8 @@ function deliveryFrame(dt){
  camera.position.set(...a).lerp(V3.set(...c),ss(0,end+.15,t));
  camera.lookAt(...b);
  if(m.id==='parcel'&&journal.wick?.coast?.lit&&!CALM)starRiseLens(t,dt,journal.wick.coast);
- setText('captions',m.reply);$('captions').style.opacity=Math.min(ss(0,.23,t),ss(0,.4,end-t));draw(dt);
+ setText('captions',wishUnseal()?'“Carmine used to wave at every boat. Take him this.”':m.reply);
+ $('captions').style.opacity=Math.min(ss(0,.23,t),ss(0,.4,end-t));draw(dt);
 }
 
 /* Final shot. The reply flies into Tuck's hands with a seal from every address. */

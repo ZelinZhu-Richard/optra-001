@@ -101,6 +101,7 @@ function soundscape(dt) {
   if(mode==='play'&&hillStride&&P.state==='ground')stepAcc=0;
   else if (P.state === 'ground' && P.speed > .8) { stepAcc += P.speed * dt; if (stepAcc > 1.55) { stepAcc = 0; const i = cellOf(P.x, P.z); sfx(cWet[i] > .4 ? 'stepwet' : cMat[i] === M_TURF || cMat[i] === M_STRAW || cMat[i] === M_SAND ? 'stepsoft' : 'step', undefined, 0, 0, .6 + P.speed * .06); if (P.speed > 7) puff(P.x, P.y + .06, P.z, 1, 'dust'); } } else if (P.state === 'climb') { stepAcc += Math.hypot(P.vx, P.vy, P.vz) * dt; if (stepAcc > .85) { stepAcc = 0; sfx('grip'); } } else if (P.state === 'swim') { stepAcc += P.speed * dt; if (stepAcc > 1.7) { stepAcc = 0; sfx('splash', undefined, 0, 0, .16); puff(P.x, P.y + 1, P.z, 2, 'drop'); } }
   if(trip.stair){stairScore(trip.stair);return;}
+  if(trip.wish){wishScore(trip.wish);return;}
   if(trip.north){northScore(trip.north);return;}
   if(trip.star){starScore(trip.star);return;}
   if(noonUnderlay(trip.noon)||lineUnderlay()||wildUnderlay(trip.wild))return;

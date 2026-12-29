@@ -111,7 +111,14 @@ function postExchange(){
  const letter=handoffPage[i];
  postGrip(hillRig,letter,false,ss(.577,.315,filmT));
  postGrip(r,letter,true,ss(.818,1.163,filmT));
- crewHillGaze(hillRig,letter.position,1);
+ const open=!CALM&&wishUnseal()&&wishStage?.root.visible;
+ if(open){
+    const lift=ss(1.128,1.637,filmT);
+    r.j.neck.rotation.x+=.433*lift;
+    r.j.mouth.scale.x+=.218*lift;
+    hillRig.j.neck.rotation.x+=.166*lift;
+ }
+ crewHillGaze(hillRig,open?wishStage.crab.root.position:letter.position,1);
 }
 
 /* A second copy hangs on Tuck's bag. Putting that copy away never
