@@ -2,7 +2,7 @@
    is far away. Only the simulation writes to the two collision beds. */
 let lanternArt=null;
 function makeLanternArt(){
- const root=new THREE.Group(),mat=vermMaterial(),cloth=vermMaterial(true);
+ const root=new THREE.Group(),mat=vermMaterial(false,true),cloth=vermMaterial(true,true);
  const halt=vermHalt(root,mat);
  const tail=vermTail(root,mat,cloth);
  const roll=vermRoll(root,cloth),signals=vermSignals(root,cloth);

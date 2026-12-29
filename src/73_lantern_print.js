@@ -8,8 +8,38 @@ const vermInk={
   pine:0x10474a,jade:0x0d9291,mint:0x56f5cb,milk:0xffefd2,cream:0xffcf87,
   wick:0xffe583,fire:0xff9243
 };
-function vermMaterial(inst=false){
- return paper({inst,crease:.174,extra:`
+// Flying below the train can put a wall, a wheel or the entire camera
+// inside a moving car. Open a scalloped aperture in the painted layer
+// only. The roof remains solid underfoot and still casts its own shadow.
+const vermEyeLine={value:new THREE.Vector4()};
+function vermWindow(){
+ const v=vermEyeLine.value;
+ if(mode!=='play'||(P.state!=='glide'&&P.state!=='air')||caravan.rider||caravan.duty||caravan.call){v.w=0;return;}
+ camera.updateMatrixWorld();
+ v.set(P.x,P.y+1.47,P.z,1).applyMatrix4(camera.matrixWorldInverse);
+ v.z=-v.z;
+ v.w=P.state==='glide'?3.2:2.04;
+}
+const vermSight=`
+ float lip=0.;
+ if(uCarEye.w>0. && carLayer && vViewPosition.z<uCarEye.z+6.7){
+    float z=vViewPosition.z;
+    vec2 across=-vViewPosition.xy-uCarEye.xy*(z/max(.113,uCarEye.z));
+    vec2 oval=across*vec2(.802,1.);
+    float angle=atan(oval.y,oval.x);
+    float tail=max(0.,z-uCarEye.z);
+    float radius=length(vec3(oval,tail*.841));
+    float width=1.811+uCarEye.w*clamp(z/max(.21,uCarEye.z),0.,1.);
+    float delta=radius-width+.078*abs(sin(angle*17.))+.057*(nB.r-.5);
+    if(delta<0.)discard;
+    lip=(1.-smoothstep(.027,.076,delta))+.249*exp(-delta*3.1);
+    lip+=.5*(1.-smoothstep(.012,.05,abs(delta-.24)));
+ }
+`;
+function vermMaterial(inst=false,rolling=false){
+ const m=paper({inst,crease:.174,fragment:'uniform vec4 uCarEye;',extra:`
+   bool carLayer=true;
+   ${vermSight}
    vec3 ink=diffuseColor.rgb;
    float gilt=step(.82,ink.r)*step(.26,ink.g)*(1.-step(.175,ink.b));
    float candle=step(.9,ink.r)*step(.635,ink.g)*(1.-step(.33,ink.b));
@@ -21,8 +51,10 @@ function vermMaterial(inst=false){
    c+=gilt*vec3(.18,.069,.014)*sheen;
    glow+=(gilt*(.16+.17*uDusk)*vec3(1.,.493,.033)+candle*vec3(.57,.271,.061)
         +jade*vec3(.043,.51,.42)+ember*vec3(.26,.054,.018))*flame;
-   glow+=vec3(.086,.015,.002)*ink.r*(.52+uDusk*.8);
+   glow+=vec3(.086,.015,.002)*ink.r*(.52+uDusk*.8)+lip*vec3(1.17,.443,.043);
  `});
+ m.userData.u.uCarEye=rolling?vermEyeLine:{value:new THREE.Vector4()};
+ return m;
 }
 function vermCut(parent,mat,fn,x=0,y=0,z=0,shade=true){
  const s=new Sheet(false);

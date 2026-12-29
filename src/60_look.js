@@ -154,9 +154,9 @@ function sheetGeo(S) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aDist', new THREE.BufferAttribute(dst, 3)); return g;
 }
 const PAPERF = `uniform float uCrease;varying vec3 vD,vL,vLn;varying vec4 vFx;vec3 glow=vec3(0.);`;
-function paper({ inst = false, double = true, crease = .5, scale = 1, wave = '', extra = '' } = {}) {
+function paper({ inst = false, double = true, crease = .5, scale = 1, wave = '', extra = '', fragment = '' } = {}) {
   const m = LAMB({ side: double ? THREE.DoubleSide : THREE.FrontSide, shadowSide: THREE.DoubleSide }); m.userData.u = { uFx: { value: new THREE.Vector4(0, 0, 0, 0) }, uCrease: { value: crease } };
-  return inject(m, `attribute vec3 aDist;${inst ? 'attribute vec4 aFx;' : 'uniform vec4 uFx;'}uniform float uTime;uniform vec3 uWind;varying vec3 vD,vL,vLn;varying vec4 vFx;`, `vD=aDist;vL=position*${scale.toFixed(2)};vLn=normal;vFx=${inst ? 'aFx' : 'uFx'};${wave}`, FOLDS + PAPERF, `
+  return inject(m, `attribute vec3 aDist;${inst ? 'attribute vec4 aFx;' : 'uniform vec4 uFx;'}uniform float uTime;uniform vec3 uWind;varying vec3 vD,vL,vLn;varying vec4 vFx;`, `vD=aDist;vL=position*${scale.toFixed(2)};vLn=normal;vFx=${inst ? 'aFx' : 'uFx'};${wave}`, FOLDS + PAPERF + fragment, `
   vec3 c=diffuseColor.rgb;vec3 al=abs(vLn);vec2 gp=al.y>.6?vL.xz:al.x>.6?vL.zy:vL.xy;vec4 nB=texture2D(uNoise,gp*.9+vFx.w*.37);vec4 nW=texture2D(uNoise,gp*.17+vFx.w*.61);float px=length(fwidth(vL));
   c=foldLines(c,vD,vec3(uCrease),px);c*=.84+.32*nB.r;c*=.95+.1*nW.g;${extra}
   float wt=smoothstep(.1,.7,vFx.y+(nW.g-.5)*.4);c=mix(c,c*c*.75+c*.1,wt*.85);

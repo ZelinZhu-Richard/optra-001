@@ -14,8 +14,8 @@ function vermTiles(parent,run){
  const m=inject(new THREE.MeshLambertMaterial({side:THREE.DoubleSide,flatShading:true}),
    'attribute vec2 tile;varying vec2 eaves;','eaves=tile;',`
     varying vec2 eaves;
-    uniform vec3 litStops;
-    uniform vec4 hem,traveller;
+    uniform vec3 litStops,uMe;
+    uniform vec4 hem,traveller,uCarEye;
     vec3 foil=vec3(0.);
     float border(float d,float h,float px){return 1.-smoothstep(h-px*.55,h+px*.55,abs(d));}
     float notch(vec2 p,float r,float px){return border(abs(p.x)+abs(p.y)-r,.032,px);}
@@ -28,6 +28,11 @@ function vermTiles(parent,run){
     float hot=car<2.5?litStops.x:car<5.5?litStops.y:litStops.z;
     float beam=1.-smoothstep(.054,.089+px,abs(mod(p.x*.47-uTime*3.49,23.)-11.5));
     vec4 thread=texture2D(uNoise,p*.281);
+    // Keep the target roof intact when approaching from above.
+    float roofHeight=cameraPosition.y-dot(vViewPosition,viewMatrix[1].xyz);
+    bool carLayer=roofHeight>min(uMe.y,cameraPosition.y)+.02;
+    vec4 nB=thread;
+    ${vermSight}
     float grain=thread.a*.28+thread.r*.36+thread.g*.36-.5;
     float exposure=1.+.348*grain;
     vec3 gold=vec3(.946,.413,.046),hi=vec3(1.,.772,.217);
@@ -117,12 +122,14 @@ function vermTiles(parent,run){
        vec3 flint=mix(vec3(1.,.42,.047),vec3(.93,.039,.036),wide);
        foil+=traveller.w*(heat*heat+core*.48)*flint;
     }
+    foil+=lip*vec3(1.17,.443,.043);
     diffuseColor.rgb=base*exposure;
    `,'totalEmissiveRadiance+=foil*(1.+uDusk);');
- m.userData.u={litStops:{value:lit},hem:{value:sweep},traveller:{value:flare}};
+ m.userData.u={uCarEye:vermEyeLine,litStops:{value:lit},hem:{value:sweep},traveller:{value:flare}};
  const roof=new THREE.Mesh(g,m);roof.frustumCulled=false;
  roof.receiveShadow=roof.castShadow=true;parent.add(roof);
  return bed=>{
+    vermWindow();
     for(let i=0;i<bed.verts.length;i++){
        const v=bed.verts[i];
        pos.setXYZ(i,v.x,v.y,v.z);
