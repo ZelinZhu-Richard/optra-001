@@ -16,6 +16,7 @@ The last command exits successfully if the rebuilt game and the published file a
 
 | Command | Coverage |
 | --- | --- |
+| `npm run test:vesper` | Swing, roll, release, reload, check the two coats and wing joints, then play the first four attacks using only the prompts |
 | `npm run test:light` | Checks both opening routes, the launch, three guardians, Blackfin, the summit, all 4,896 lantern orders and the clerk’s handoff. |
 | `node --test test/crew-afterimage.mjs` | Tests the live fork on either side of a block, practice isolation, playable prints on all difficulties, malformed data, echo rig disposal, all three challenges and controller shortcuts. |
 | `npm run test:study` | Compare movement tick by tick across 365 daily skies. Check the blue and gold timings, the wing, all six examples and the untouched journey. |
@@ -91,6 +92,13 @@ Run `node --test test/packet.mjs test/first-dive.mjs test/first-wakes.mjs test/f
 2. Follow the feather across both camera cuts. Pause as Tuck lifts it, resume, then light the grate on the very first prompt. Check the camera and the match count.
 3. Open **Photo** on both coats. Look for the red edges of the feather. Return to **Duels**, free Vesper, return to the beach and check the blue feather. Save, quit, continue, glide and use Tailwind. Check the glow again with reduced motion on.
 4. Skip a new opening before the catch. The hat should be bare. Repeat with a studio flight over an existing adventure and verify the saved hat still matches the original flight.
+
+### Vesper’s Thread
+
+1. Start a new Adventure with full motion. Choose **Help Vesper** just as the beach comes into view. Repeat after landing while still by the unlit grate. Check **F**, **E**, **X** and **Y** on their respective devices and both touch buttons. Verify the match route still launches and that walking away leaves you free.
+2. Press **Space** early, on silver, or let the wave pass. Watch the thread meet both coats correctly. On a separate run, let go above the sand with **Q**. Continue a saved swing, then try opening and cancelling a duel from the paused map.
+3. Follow the diamonds into the dive. Dodge in place, hold Cut on the counter, release and try the next attack. Pause, resume and retry at a different difficulty. Watch one wing go blue at the phase change and the other on the final hit. Lose once and check the last three seconds, practice and retry.
+4. Follow Vesper to the orange kites, land at the second post and deliver the parcel. Confirm the blue feathers on the flight and after reloading. Check reduced motion, daily play and Race the Dawn separately.
 
 ### The Three Seals
 

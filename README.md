@@ -11,6 +11,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | I want to… | Start here |
 | --- | --- |
 | Catch a falling spark | [Catch the Light](#catch-the-light) · Bank through a flock, beat the wings and save the last light |
+| Save the hawk on landing | [Vesper’s Thread](#vespers-thread) · Swing across the beach and roll through Blackfin’s ink |
 | Race a friend | [Race the Dawn](#race-the-dawn) · Fly against a letter, learn a turn and send a playable PNG |
 | Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
 | Free a guardian | [The Three Seals](#the-three-seals) · Roll through the ink and crack a seal with the quill |
@@ -57,6 +58,16 @@ On a controller, use **A** to unfold, the left stick to turn and **Y** to beat. 
 Watch for the feather that falls from Vesper’s wing. Tuck pins it to his hat on Flyleaf Beach. Open **Journal → Duels** whenever you want to help her. Free Vesper and the feather turns sky blue. Use **Tailwind** in a glide to see it shine.
 
 To start up the mountain, strike a match at the grate. Jump and tap Jump again to open your letter. If you miss the lift, watch the little gold swallow. Try following the five gold seals or drop onto the moving train. You can come back for another run whenever you like.
+
+### Vesper’s Thread
+
+![Tuck draws the quill while Blackfin pulls Vesper’s wings over Flyleaf Beach](vespers-thread.jpg)
+
+On landing you can light the grate with **F**, take the red thread with **E**, or just walk away. The thread remains within reach for a little while if you stay by the cold grate.
+
+**E** pulls you toward the hawk. Wait for the two diamonds to meet and press **Space** on silver. If you miss, Vesper shields you. Press **Q** to let go at any time. On a controller, use **Y**, **A** and **B**. On a phone, tap **Help**, **Roll** or **Let go**.
+
+When Vesper dives, roll on silver again. Hold **J** to cut while she recovers. Release it before the next attack. Each wing turns blue when you break its binding. Pause with **P** to check the controls, retry on another difficulty or walk back onto the island. You can also reach her post on foot or through **M → Duels**.
 
 ### The Three Seals
 

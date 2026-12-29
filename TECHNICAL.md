@@ -38,6 +38,14 @@ Six [wind-up scenes](src/74_theatre_stage.js) share a brass binding. A transform
 
 [The camera](src/74_duel_camera.js) leads a committed pass and solves for room around both fighters in the tilted view. A [second impression](src/74_duel_tracing.js) uses the original twelve pieces of the miniature or each vertex’s actual joint on the travelling coat. Both share one small texture. A depth comparison prints the hidden parts of the silhouette through a passing wing. The copy uses the original perspective projection, including film offsets, and leaves the depth buffer intact.
 
+### Vesper’s Thread
+
+The [swing](src/52_sling.js) takes 384 island ticks. A saved swing needs a matching origin on Flyleaf Beach, a plausible roll tick and the same reconstructed three-dimensional position. A release above the ground hands its velocity to the glider. Reaching the post opens an ordinary duel on the chosen difficulty. The separate dawn race and the original thermal route keep their own input paths.
+
+The [thread](src/74_sling.js) takes its endpoints from the hand and the wing after posing both skeletons. A crest on the way to the post can be dodged or shielded. A [fan of folded feathers](src/74_sling_wing.js) crosses the cut using the inverse scale and principal point of each camera. The [cords over the court](src/74_duel_snare.js) join two horns to two wing joints and release in turn. Their positions depend on the displayed duel frame, including during reverse playback.
+
+The [silver cue](src/45_silver.js) checks the existing [forecast](src/45_foresight.js) against an actual roll on a copy of the current duel. It preserves the stick direction, queue, attack commitments, arena rim and any projectiles still in flight. The roll has to survive before the cue appears. A change of direction can change the answer. Neither the forecast nor the lesson writes into the recorded fight.
+
 ### The Three Seals
 
 [Foot placement](src/74_duel_steps.js) uses distance travelled, the sideways component of the stride and the impulse already stored on a hit. A two-link solve plants each boot. A second solve wraps the gloves around the [off-centre quill](src/74_duel_swing.js) as its point crosses the target. The [brushstroke](src/74_duel_nib.js) samples rotations between frames to preserve the blade’s length and cuts the trail on a seek. A [wax die](src/74_duel_wax.js) uses the stagger clock and splits only on a finishing hit.
