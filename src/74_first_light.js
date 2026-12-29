@@ -149,7 +149,7 @@ function sparkSky(q){
  const roll=ss(7.22,11.47,t)*ss(21.81,17,t);
  const cool=+(q.side<0)*roll,ink=ss(21,26.56,t)*ss(29.7,sparkStrike,t)*(q.save?ss(.59,.04,q.saveAge):1);
  const wash=(value,gold,blue,storm)=>value.lerp(tmpB.setHex(gold).lerp(tmpA.setHex(blue),cool).lerp(roundFilmTint.setHex(storm),ink),u);
- const az=rescue?q.side*1.055:q.open?.399+.41*ss(7,11,t)*q.side:Math.PI-.24;
+ const az=rescue?q.side*1.055:lerp(Math.PI-.24,.399+.41*ss(7,11,t)*q.side,q.open?ss(.06,1.38,t-q.opened):0);
  U.uSun.value.lerp(roundFilm.ear.set(Math.sin(az),.173,-Math.cos(az+Math.PI)).normalize(),u).normalize();
  wash(U.uSky0.value,0xffd297,0xffccd2,0xd65864);
  wash(U.uSky1.value,0xf79575,0x659bd8,0x652851);
@@ -161,6 +161,28 @@ function sparkSky(q){
  scene.fog.far=lerp(scene.fog.far,580-165*ink,u);
  hemi.intensity=lerp(hemi.intensity,2.25-.53*ink,u);
  sun.intensity=lerp(sun.intensity,3.95+q.hit*.39-ink*.965,u);
+}
+// Start with the actual canopy in the raised glove. The short folds go
+// first. Each seam opens a little after the previous one, then lets go
+// to the wind model. Cords still attach to the live corners of this mesh.
+const sparkPalm=new THREE.Vector3();
+function sparkUnseal(t,L,out){
+ const p=sparkPalm.set(0,-.286,0);
+ TK.j.eR.localToWorld(p);L.grp.worldToLocal(p);
+ const rise=ss(.064,.364,t),loose=1-rise,arch=.089*Math.sin(Math.PI*rise);
+ const pleat=ss(.048,.19,t),wave=ss(.342,.65,t);
+ const b=1.414*ss(.057,.324,t),depth=Math.cos(1.414-b);
+ for(let n=0,i=0;n<L.table.length;n++,i+=3){
+    const k=L.table[n]/3,col=k%leafCols,row=Math.floor(k/leafCols);
+    const f=Math.abs(col-6)*.018;
+    const a=1.397*ss(.103+f,.367+f,t),hinge=Math.sin(1.397-a);
+    const tail=(1-Math.abs(col%6-3)/3)*.367*hinge+(row%2)*.153*Math.sin(1.414-b);
+    const curl=.138*f/.108*hinge*rise;
+    out[i]=out[i]*Math.cos(1.397-a)+p.x*loose;
+    out[i+1]=lerp(p.y+.043-.088*out[i+2],out[i+1],rise)+arch+tail*(.125+.875*pleat)+curl+
+      .132*Math.sin((t-f-.204)*16.1)*ss(.238,.389,t)*(1-wave);
+    out[i+2]=out[i+2]*depth+p.z*loose;
+ }
 }
 const roundFilmTint=new THREE.Color();
 function sparkCamera(q,p){
@@ -191,12 +213,29 @@ function sparkCamera(q,p){
  const smooth=sparkBasis(Math.max(t-.368,0),q.side),back=angDiff(smooth.yaw,p.yaw);
  const yaw=p.yaw+turn*.341+back*.29;
  const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
- camera.position.set(p.x-fx*length-fz*offset,p.y+y,p.z-fz*length+fx*offset);
  const jaws=ss(21.486,23.637,t)*ss(30.1,28.76,t);
  const dy=2.06+.802*jaws+short*.15+cut*.206+swoop*.091+.366*fall+.52*chase;
- camera.lookAt(p.x-fz*offset*.633+fx*.341,p.y+dy,p.z+fx*offset*.633+fz*.341);
- if(!CALM)camera.rotateZ(.139*q.bank+.083*fall+.187*turn+blast*.058*Math.sin(31*q.impact));
- camera.fov=56.1+8.3*short+6.89*jaws+(CALM?0:6.62*fall+5.96*beat+1.452*swoop-2.23*cut+3.26*blast);
+ const roll=CALM?0:.139*q.bank+.083*fall+.187*turn+blast*.058*Math.sin(31*q.impact);
+ const fov=56.1+8.3*short+6.89*jaws+(CALM?0:6.62*fall+5.96*beat+1.452*swoop-2.23*cut+3.26*blast);
+ // Orbit around the actual folds. Carry the last freefall lens into the
+ // shot and come out on the live chase boom, even after a late unfold.
+ const tilt=ss(0,3.6,q.opened),age=(t-q.opened)/(1.558-.287*tilt);
+ if(!CALM&&age<1){
+    const arc=ss(0,1,age),back=ss(.12,1,age),frame=ss(0,.81,age);
+    const angle=lerp(lerp(.089,.763,tilt),Math.PI+Math.atan2(offset,length),arc);
+    const gap=lerp(3.14+short*1.51+tilt*.93,Math.hypot(length,offset),back);
+    const eye=sparkPoint(p,-gap*Math.sin(angle),lerp(.768+.51*tilt,y,ss(.244,1,age)),gap*Math.cos(angle));
+    const lift=.252*Math.sin(Math.PI*ss(0,.59,age));
+    const look=sparkPoint(p,lerp(.091,offset*.633,back),lerp(1.025+.049*tilt,dy,frame)+lift,lerp(.773,.341,arc));
+    sparkFloat(camera,eye);camera.lookAt(look.x,look.y,look.z);
+    camera.rotateZ(lerp(.123-.224*tilt,roll,back)-.156*Math.sin(Math.PI*arc));
+    camera.fov=lerp(43.12+12.3*short+4*tilt,fov,frame)+9.1*Math.sin(Math.PI*frame);
+ }else{
+    camera.position.set(p.x-fx*length-fz*offset,p.y+y,p.z-fz*length+fx*offset);
+    camera.lookAt(p.x-fz*offset*.633+fx*.341,p.y+dy,p.z+fx*offset*.633+fz*.341);
+    if(!CALM)camera.rotateZ(roll);
+    camera.fov=fov;
+ }
  camera.updateProjectionMatrix();camera.updateMatrixWorld();
 }
 function sparkVesper(q,a,p){
@@ -227,19 +266,23 @@ function sparkVesper(q,a,p){
 function sparkSongbird(q,a,p){
  const t=q.t,cut=ss(23.44,26.81,t),catching=q.save?ss(1,.61,q.impact):0;
  const stow=ss(30,33.8,t),slim=1-ss(.47,1.3,camera.aspect);
- const s=roundFilm,drop=1-ss(0,1.32,t);
+ const s=roundFilm,flight=q.open?ss(.104,1.468,t-q.opened):0,drop=1-ss(0,1.32,t);
  const side=(q.side||1)*(Math.sin(t*1.813)*1.84*(1-cut)-1.73*(1-drop)-2.21*catching+4.47*stow);
  const y=4.12+Math.cos(t*2.78)*.347+cut*.334+catching*.31-stow*2.72;
  const dist=lerp(8.777,5.41,cut)-catching*2.44-4.49*stow;
  const bird=s.bird;bird.visible=true;
- if(!q.open){
-    const follow=ss(0,1.045,t);
-    const pos=sparkPoint(p,(.77-.29*follow+.114*Math.cos(t*2.3))*(1-.329*slim),1.313+.096*Math.sin(3.91*t),1.127+.332*follow);
+ if(flight<1){
+    const follow=ss(0,1.045,t),wing=ss(0,.7,flight);
+    const side0=(.77-.29*follow+.114*Math.cos(t*2.3))*(1-.329*slim);
+    const pos=sparkPoint(p,lerp(side0,side*(1-.48*slim),flight),
+       lerp(1.313+.096*Math.sin(3.91*t),y-drop*2.28,flight),lerp(1.127+.332*follow,dist-drop*10.61,flight));
     sparkFloat(bird,pos);
-    bird.rotation.set(-.26*Math.sin(4*t),p.yaw+2.451-.42*Math.cos(4.3*t),.286*Math.sin(t*3.54),'YXZ');
-    bird.scale.setScalar((.493+.061*Math.cos(3.71*t))*(1-.186*slim));
-    const k=.523+.742*Math.sin(t*12.36);
-    s.wings[0].rotation.z=-k;s.wings[1].rotation.z=k;s.halo.material.opacity=.451;
+    bird.rotation.set(lerp(-.26*Math.sin(4*t),-.19*Math.sin(2.71*t),wing),
+       p.yaw+lerp(2.451-.42*Math.cos(4.3*t),-.79*Math.cos(t*1.81),wing),
+       lerp(.286*Math.sin(t*3.54),.41*Math.sin(t*2.112),wing),'YXZ');
+    bird.scale.setScalar(lerp((.493+.061*Math.cos(3.71*t))*(1-.186*slim),1.821*(1-shortBird(t)),flight));
+    const k=lerp(.523+.742*Math.sin(t*12.36),.125+.68*Math.sin(t*13.212),wing);
+    s.wings[0].rotation.z=-k;s.wings[1].rotation.z=k;s.halo.material.opacity=.451+.199*wing;
     a.thread.root.visible=a.flare.visible=false;
     for(const r of a.ribbons)r.ribbon.visible=false;
     return;
@@ -311,7 +354,8 @@ function sparkStreams(q,a,p){
        }
     }
  }
- const smash=Math.max(q.hit,q.impact,t-q.opened<.72&&q.open?1-(t-q.opened)/.72:0);
+ const flare=q.open?ss(.16,.364,t-q.opened)*ss(1.126,.364,t-q.opened):0;
+ const smash=Math.max(q.hit,q.impact,flare);
  if(smash>0)for(let i=0;i<124;i++){
     const side=i*2.398,ray=hash2(i,71),phase=1-smash;
     const r=(.524+phase*(5.819+ray*7.177))*(1+.52*q.impact);
@@ -325,7 +369,7 @@ function sparkStreams(q,a,p){
  const v=roundFilm.bird.position,k=ss(0,.39,t-q.opened)*(1-ss(33.4,34.33,t));
  for(let i=0;i<3;i++){
     const w=spool[i],d=i===1?-1:1,S=w.segments,b=w.p;
-    w.ribbon.visible=q.open&&!sparkClose(q);
+    w.ribbon.visible=q.open&&t-q.opened>(i===2?.126:.43)&&!sparkClose(q);
     if(!w.ribbon.visible){w.history=null;continue;}
     const pt=i===2?v:sparkPoint(p,d*2.11*k,2.62+d*q.bank*1.33,-.33);
     const hist=w.history||(w.history=[]);

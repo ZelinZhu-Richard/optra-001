@@ -185,3 +185,53 @@ test('the ink wraps moving wing joints and clears on release without accumulatin
     }
  }
 });
+
+test('the first press stays in the same shot through the safety unfold, including early taps and hard turns',()=>{
+ const body=new THREE.Vector3();
+ for(const ratio of [21/9,16/9,1,390/844,320/812])for(const at of [-1,1.17,2.47,9]){
+    const q=sparkNew();
+    camera.aspect=ratio;
+    let last,eye,fov;
+    while(q.t<5.3){
+       sparkStep(q,{tap:q.t>=at&&!q.open,steer:q.t>1?1:-1,dive:q.t<.95?1:-1});
+       if(q.t<=0)continue;
+       const p=sparkPlace(q);
+       frame.place(q,p);
+       if(last){
+          assert.ok(last.angleTo(camera.quaternion)<.05,'lens angle at '+q.t);
+          assert.ok(eye.distanceTo(camera.position)<.7,'boom position at '+q.t);
+          assert.ok(Math.abs(fov-camera.fov)<.81,'field of view at '+q.t);
+       }
+       body.set(p.x,p.y+1.21,p.z).project(camera);
+       assert.ok(Math.abs(body.x)<.87&&Math.abs(body.y)<.92&&Math.abs(body.z)<1,'courier at '+q.t);
+       last=camera.quaternion.clone();eye=camera.position.clone();fov=camera.fov;
+    }
+ }
+});
+test('the glove opens the real paper with no split seams and hands it back unchanged',()=>{
+ const canopy=fs.readFileSync(new URL('../src/59_canopy.js',import.meta.url),'utf8');
+ const TK={j:{eR:new THREE.Group()}};
+ const {makeCanopy,leafTable,resetCanopy,pressLeaf,sparkUnseal}=new Function('THREE','TK',
+    canopy+'\n'+viewCode+'\nreturn {makeCanopy,leafTable,resetCanopy,pressLeaf,sparkUnseal};')(THREE,TK);
+ const sheet=makeCanopy(),g=new THREE.PlaneGeometry(3.3,2.35,12,8).rotateX(-Math.PI/2).toNonIndexed();
+ const verts=g.attributes.position.array,L={table:leafTable(verts),grp:new THREE.Group()};
+ TK.j.eR.position.set(42.53,153.1,82.71);TK.j.eR.rotation.set(.17,-.1,.78);
+ L.grp.position.set(42,153.42,82);L.grp.rotation.set(.32,2,.21);
+ resetCanopy(sheet);pressLeaf(sheet,L.table,verts,1,.146,0);
+ const original=verts.slice(),before=sheet.q.slice();
+ const glove=L.grp.worldToLocal(TK.j.eR.localToWorld(new THREE.Vector3(0,-.286,0)));
+ for(let j=0;j<=78;j++){
+    verts.set(original);sparkUnseal(j/120,L,verts);
+    const seams=new Map();
+    for(let k=0;k<L.table.length;k++){
+       const pt=new THREE.Vector3().fromArray(verts,k*3);
+       assert.ok(Number.isFinite(pt.length()));
+       if(!j)assert.ok(pt.distanceTo(glove)<.44);
+       if(seams.has(L.table[k]))assert.ok(seams.get(L.table[k]).equals(pt));
+       seams.set(L.table[k],pt);
+    }
+    assert.equal(seams.size,117);
+ }
+ assert.deepEqual(verts,original);
+ assert.deepEqual(sheet.q,before);
+});

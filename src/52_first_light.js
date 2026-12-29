@@ -46,7 +46,10 @@ function sparkNew(){
 }
 function sparkHeight(q){
  const t=q.t;
- return (q.h+q.flow*2.6+(q.open?0:-3*ss(1,4,t)))*ss(sparkLand,31.5,t);
+ // When the safety fold opens late, the line takes up its slack over a
+ // few metres. Tuck and the camera stay on the same continuous descent.
+ const slack=q.open?ss(.67,0,t-q.opened)*ss(1,4,q.opened):ss(1,4,t);
+ return (q.h+q.flow*2.6-3*slack)*ss(sparkLand,31.5,t);
 }
 function sparkPlace(q){
  const b=sparkBasis(q.t,q.side),p=sparkPoint(b,q.x,sparkHeight(q),0);

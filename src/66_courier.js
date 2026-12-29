@@ -212,7 +212,8 @@ function closeFolds(){
 function foldLetter(dt) {
  const L=letter,s=L.sheet;
  const want=P.state==='glide';
- L.open=want?Math.min(1,L.open+dt*5.2):Math.max(0,L.open-dt*6.5);
+ const toss=mode==='firstLight'&&want&&!CALM?sparkFlight.q.t-sparkFlight.q.opened:1;
+ L.open=toss<.65?ss(.003,.51,toss):want?Math.min(1,L.open+dt*5.2):Math.max(0,L.open-dt*6.5);
  L.grp.visible=L.open>.01;
  if(!L.grp.visible){closeFolds();return;}
  const o=L.open,e=o<1?1-Math.pow(1-o,3)*Math.cos(o*5):1;
@@ -233,7 +234,8 @@ function foldLetter(dt) {
     advanceCanopy(s,dt);
  }
  const surface=wingGlass.active?wingGlass.study.sheet:s;
- pressLeaf(surface,L.table,a.position.array,e,beat,inChoir()?passage.swoop:0);
+ pressLeaf(surface,L.table,a.position.array,toss<.65?1:e,beat,inChoir()?passage.swoop:0);
+ if(toss<.65)sparkUnseal(toss,L,a.position.array);
  for(let i=0;i<L.table.length;i++)a.aPressure.array[i]=surface.load[L.table[i]/3];
  a.position.needsUpdate=a.aPressure.needsUpdate=true;
  L.mesh.material.userData.u.uPageWeather.value.set(surface.soak,ss(0,12,P.air.hot),P.flare,ss(4,25,s.airspeed));
