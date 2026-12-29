@@ -119,7 +119,7 @@ function placeTrees(lens=camera,clear=null){
     canopyFox.value.set(fox.x,fox.y+1.76,fox.z,1);
  else if(mode!=='play'&&mode!=='photo'||!starWardLens(canopyFox.value))canopyFox.value.w=0;
  canopyMotion.value=CALM?.16:1;
- canopyLens.value=clear||mode==='play'||mode==='company'&&!!islandCompany||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1+(trip.star?1:letter.open):0;
+ canopyLens.value=clear||mode==='play'||mode==='company'&&!!islandCompany||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1+(trip.north||trip.star?1:letter.open):0;
  lens.updateMatrixWorld();
  treeClip.setFromProjectionMatrix(treeMatrix.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse));
  const p=lens.position,range=(TOUCHY?42:60)*Q.far;

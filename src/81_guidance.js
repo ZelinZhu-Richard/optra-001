@@ -217,6 +217,8 @@ function guidance(dt){
  if(noonDressed)noonClothes();
  if(trip.sling)return slingGuide(trip.sling);
  if(slingDressed)slingUndress();
+ if(trip.north)return northGuide(trip.north);
+ if(northDressed)northUndress();
  if(trip.star)return starGuide(trip.star);
  if(starLanding())return starArrival();
  if(starDressed)starUndress();
@@ -445,7 +447,7 @@ function guidance(dt){
     target=null;cap='Vesper';obj=beside?'The Marginal Hawk':'Follow the red threads';
     if(!beside)call='';
  }
- const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(starOffer(fish,sayKey)||starDoorWord(sayKey));
+ const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(starOffer(fish,sayKey)||starDoorWord(sayKey)||northWordAt(sayKey));
  if(route&&regionTime){regionTime=0;$('region').classList.remove('on');}
  if(route&&sayT>0){sayT=0;sayLast='';$('say').classList.remove('on');}
  const silkHint=route||!hawk&&silkGuide(fish,sayKey);
@@ -466,7 +468,7 @@ function guidance(dt){
    const handsFree=P.state==='ground'||P.state==='air'&&!loftedSkiff();
    show('pUse',!!(handsFree||P.match>0||P.carry||canSkip()));
    show('pGrab',!!(noonNear()||page&&byFold()||handsFree||P.carry||P.state==='swim'||isSailing()||canBeat()||activeDelivery()));
-   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':noonNear()?'Dial':atYesterday()?'Clock':atCarbonSignal()?'Party':atPassengerBell()?'Board':atDiveBell()?'Dive':atStormBell()?'Ring':nearWild()?trip.wild.phase==='shy'?'Retry':'Meet':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
+   setText('pGrab',page&&byFold()?page.touch:canBeat()?'Beat':callAtPost()?'Visit':isSailing()?'Swim':canSetSail()?'Sail':activeDelivery()?'Deliver':northReady()?'Ride':noonNear()?'Dial':atYesterday()?'Clock':atCarbonSignal()?'Party':atPassengerBell()?'Board':atDiveBell()?'Dive':atStormBell()?'Ring':nearWild()?trip.wild.phase==='shy'?'Retry':'Meet':nearestGuardian()>=0?'Duel':P.carry?'Put down':local?'Talk':'Grab');
    setText('pUse',canSkip()?'Skip':readyGrate()&&(P.match>0||P.burning>0)?'Light':P.carry?.kind==='lantern'&&!P.carry.burning?'Light':P.carry||P.match>0?'Throw':'Match');
    setText('pJump',isSailing()?'Leap':P.state==='glide'?'Shut':P.state==='air'&&(!firstUpdraft()||updraftStep(P)===2)?'Open':P.state==='climb'?'Leap':'Jump');
    const recall=page&&(P.state==='ground'||P.state==='air'||P.state==='glide')&&!P.carry;

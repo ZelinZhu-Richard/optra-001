@@ -8395,3 +8395,34 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
 @media(max-width:380px){
  .touch #helper #taskHint:has(.threadButtons){padding:6px 9px;max-width:96vw;font-size:13px}
 }
+
+/* The Dragon’s Letter. Each recovered word inks its actual place in
+   the sentence. A small gold seal under a word means its bell rang. */
+#northPage{top:max(19px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:82vw;text-align:center;color:#fff5d4}
+#northLine{font:italic 600 clamp(22px,3vw,34px)/1.13 var(--serif);text-shadow:0 1px 3px #11132b,0 3px 14px #241531}
+#northLetters{display:flex;align-items:center;justify-content:center;padding:5px 23px 8px;gap:.17em;color:#eedabfbd;background:linear-gradient(90deg,transparent,#231732c9 12% 88%,transparent);font:italic 600 clamp(17px,1.79vw,24px)/1.23 var(--serif);text-shadow:0 1px 6px #121024}
+#northLetters i{position:relative;display:block;min-width:1.29em;font-size:.71em;font-style:normal}
+#northLetters i:is(.inked,.shining,.old){font-size:1em;font-style:italic;color:#c9ffff}
+#northLetters i.shining,#northLetters i.now{color:#ffdf87}
+#northLetters i.now{font-size:.997em;text-shadow:0 0 8px #ffbd36,0 2px 3px #622531}
+#northLetters i.missed{opacity:.42}
+#northLetters i.old{opacity:.6;color:#d2e2ee}
+#northLetters i.echoed:after{content:"";background:#ffdf7e;width:5px;height:5px;position:absolute;left:50%;bottom:-3px;transform:translateX(-50%) rotate(45deg);box-shadow:0 0 4px #f37012}
+.northBack #starLead{bottom:max(14px,3.4vh,env(safe-area-inset-bottom))}
+.northBack #starWord{border-radius:2px 9px;min-width:164px}
+.northBack #starLead[data-cue=cut] #starWord{background:#b7ffff;color:#102441;border-color:#edffff}
+@media(orientation:portrait) and (max-width:710px){
+ #northPage{top:max(11vh,calc(51px + env(safe-area-inset-top)));width:96vw;max-width:96vw}
+ #northLetters{font-size:clamp(15px,4.55vw,21px);padding-inline:14px}
+ .touch.northBack #starLead{bottom:calc(133px + env(safe-area-inset-bottom))}
+}
+@media(max-height:513px){
+ #northPage{top:max(6px,env(safe-area-inset-top))}
+ #northLine{font-size:19px}
+ #northLetters{font-size:16px;padding-top:3px}
+ .northBack #starLead{bottom:max(6px,env(safe-area-inset-bottom))}
+ .northBack #starWord{padding:6px 10px;font-size:13px}
+ .touch.northBack #starLead{left:48%}
+}
+#duels .wakePass.northCall{background:linear-gradient(112deg,#241d42,#123858 71%,#066e77);border-color:#132546}
+#duels .wakePass.northCall small{color:#9df4e6}

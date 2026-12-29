@@ -107,6 +107,11 @@ $('pause').addEventListener('click',e=>{
  if(b.hasAttribute('data-play-sun'))startSunFilm();
  if(b.dataset.returnStamp)returnToPrint(b.dataset.returnStamp,b.hasAttribute('data-swift'));
  if(b.dataset.launch)selectTrial(+b.dataset.launch);
+ if(b.hasAttribute('data-north-post')&&mode==='pause'&&northCleared()&&!starBlocked()){
+    trip.focus='parcel';hourDesk.guide=false;resetGuidance();saveRun();resume();
+    if(P.state==='ground'&&!P.carry)lookToward(lanternLaunch);
+    else say('The lantern maker  ·  On your compass',3.6);
+ }
  if(b.hasAttribute('data-hawk-post')&&mode==='pause'&&canChallenge(0)&&mapGoal('court0')){
     trip.focus='court0';hourDesk.guide=false;resetGuidance();saveRun();
     resume();

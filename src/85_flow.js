@@ -28,6 +28,8 @@ function switchTo(next){
  if(slingStage&&next!=='play'&&next!=='photo'&&next!=='pause')slingStage.root.visible=false;
  if(next!=='play')$('pGrab').classList.remove('slingOffer');
  if(next!=='play'&&starDressed)starUndress();
+ if(next!=='play'&&northDressed)northUndress();
+ if(next!=='play'&&northEar){hillQuiet();northEar=null;}
  if(next!=='play'&&starEar){hillQuiet();starEar=null;}
  if(next!=='play'&&thought.active)thoughtCancel();
  if(next!=='play'){show('pThought',false);noonQuiet();if(sparkYard)sparkYard.root.visible=false;}

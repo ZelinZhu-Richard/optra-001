@@ -118,7 +118,8 @@ function starLanternWalk(v,book,t,freed,done){
     r.visible=fade>.002;
     if(!r.visible)continue;
     r.rotation.set(.092*Math.cos(u),Math.atan2(camera.position.x-at.x,camera.position.z-at.z),up*.517,'YXZ');
-    const size=lerp(.468,done?.422:.264,take)*fade;
+    const open=trip.north&&trip.north.tick<318?northClear(at.x,at.y,at.z,1.664):1;
+    const size=lerp(.468,done?.422:.264,take)*fade*open;
     r.scale.setScalar(size);
     const tint=book.gold&1<<j?0xffac28:0x5bf6f1;
     lamp.lantern.material.color.setRGB(1,1.911,1.8);
