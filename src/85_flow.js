@@ -17,6 +17,7 @@ function clearHands(){
 function switchTo(next){
  dawnCost=null;
  if(summitStage&&next!=='ignite')summitStage.root.visible=false;
+ if(plumePiece&&!plumeIsland(next))plumePiece.root.visible=false;
  if(wakeSwimmer&&next!=='play'&&next!=='photo'&&next!=='pause')wakeSwimmer.root.visible=false;
  if(giftParty&&next!=='play'&&next!=='photo'&&next!=='pause')giftParty.root.visible=false;
  if(dawnPlate&&['company','cinema','under','loop','duel','folio','ticket','minute','postcard','squall','blackwater'].includes(next))closeDaybreak();

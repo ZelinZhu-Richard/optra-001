@@ -328,6 +328,8 @@ function poseTuck(dt, t) {
     sparkDivePose(w,sparkFlight.q.t);rate=360;
   }else if(mode==='firstLight'&&st==='glide'&&!hillClassic&&sparkClose(sparkFlight.q)){
     sparkCupPose(w,sparkFlight.q);rate=360;
+  }else if(plumeLanding()){
+    plumePose(w,sparkFlight.q.t-sparkLand);rate=84;
   }
   for (const k of jointKeys) A[k] = damp(A[k], w[k], rate, dt);
   const J = TK.j; J.torso.rotation.set(A.tx, A.ty, A.tz); J.head.rotation.set(A.hx, A.hy - A.ty, 0); for (const [n, s] of [['L', 1], ['R', 1]]) { J['a' + n].rotation.set(A['a' + n + 'x'], 0, A['a' + n + 'z']); J['e' + n].rotation.set(A['e' + n], 0, 0); J['l' + n].rotation.set(A['l' + n + 'x'], 0, A['l' + n + 'z']); J['k' + n].rotation.x = A['k' + n]; }

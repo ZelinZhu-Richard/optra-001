@@ -29,7 +29,10 @@ function wearHillCoat(t){
     }else if(mode==='firstLight'&&sparkClose(sparkFlight.q)&&P.state==='glide'){
        sparkCup(hillRig,sparkFlight.q,roundFilm,sparkStage);
     }
-    if((mode==='dispatch'||mode==='firstLight')&&!finchCut.active&&filmT>=dispatchBeach)dispatchPerch(hillRig);
+    if(plumeLanding()){
+       const age=sparkFlight.q.t-sparkLand;
+       hillRig.j.head.rotation.z+=.155*Math.sin(age*6.17)*ss(1.217,.541,age);
+    }else if((mode==='dispatch'||mode==='firstLight')&&!finchCut.active&&filmT>=dispatchBeach)dispatchPerch(hillRig);
  }
 }
 function hillWatch(r,t){

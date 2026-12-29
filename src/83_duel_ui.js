@@ -74,7 +74,7 @@ function duelPaper(next){
  const fall=d.index===0&&journal.wick?.fall;
  const rescue=fall&&!journal.duels.kite?
     (fall.save<0?'Vesper caught your spark.':'Vesper shielded your letter.')+' The ink bound her wings. Cut her free.':card.intro;
- const thank=fall?'The ink lets go. This time, Vesper gives you a feather to keep.':card.reply;
+ const thank=fall?'The feather in your hat turns sky blue. Vesper remembers you.':card.reply;
  const plan=duel.review?.plan;
  const lesson=plan&&(plan.wait!=null?'Let go of Attack after your swing. Give yourself room to roll '+plan.fold.move.name+'.':
     'You can roll '+plan.fold.move.name+' through '+(INK_MOVES[record.lastMove]?.name||'this strike')+'. Try the timing before the next duel.');

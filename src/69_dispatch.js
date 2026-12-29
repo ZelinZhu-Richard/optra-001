@@ -86,7 +86,11 @@ function dispatchFrame(dt,bookend=false,poseDt=dt){
    // The real match prompt can lead straight into play. Already be in
    // position when it appears, while the bird is still free to fly.
    const f=bookend&&!sparkFlight.rehearsal?sparkBeachLens(sparkFlight.q.t):(t-dispatchBeach)/(dispatchEnd-dispatchBeach);
-   dispatchOrbit(bookend&&CALM?1:f,r,camera,P);
+   if(bookend&&plumeLanding()){
+      plumeOrbit(sparkBeachLens(sparkFlight.q.t),r,camera,P);
+      plumeSound(sparkFlight,sparkFlight.q.t-sparkLand);
+   }
+   else dispatchOrbit(bookend&&CALM?1:f,r,camera,P);
  }
  camera.updateProjectionMatrix();camera.updateMatrixWorld();
  const h=Math.tan(camera.fov*DEG*.5),w=h*Math.min(1.57,camera.aspect);

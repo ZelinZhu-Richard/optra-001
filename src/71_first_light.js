@@ -93,3 +93,24 @@ function summitAnswer(before,after,fall){
  }
  if(fall.save===2&&crosses(5.524))hillVoices(()=>tine(scaleFor()(12),.046,0,1.7));
 }
+
+/* Sand, the glove closing, and a brass stud. A retry gets fresh cues.
+   Do not play through a backlog on a seek or switch of coat. */
+function plumeSound(f,t){
+ const beat=t>=1.084?3:t>=.29?2:1;
+ if(beat<=(f.pin||0))return;
+ f.pin=beat;
+ hillVoices(()=>{
+    if(beat===1&&t<.128){
+       tone(111,44,.142,.093);
+       noise(.261,.096,'lowpass',1260,158,.541);
+    }
+    if(beat===2&&t<.421)noise(.122,.077,'bandpass',2554,754,1.371);
+    if(beat===3&&t<1.218){
+       const s=scaleFor();
+       tone(1623,538,.052,.035,'triangle');
+       tine(s(12),.067,.027,1.783);
+       paperVoice(0,5,.071,1.776,.059,-.26);
+    }
+ });
+}

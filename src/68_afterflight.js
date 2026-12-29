@@ -88,16 +88,18 @@ function dispatchBirth(t,cut,r,h,w,slim,fleck){
           dist*.0086*(1-a)*ss(.0,.18,f),j+91);
     }
  }else{
-    dispatchSweep(f,P,body);
+    const landing=mode==='firstLight'&&plumeLanding();
+    const sweep=landing?plumeSwallow:dispatchSweep;
+    sweep(f,P,body);
     const kick=ss(.302,.634,f);
-    look.setFromEuler(E3.set(.17*Math.sin(17.34*f),1.958*(1-kick)-.371*Math.sin(kick*Math.PI),.091+.32*Math.sin(kick*Math.PI),'YXZ'));
+    look.setFromEuler(E3.set(.17*Math.sin(17.34*f),(landing?-1.906:1.958)*(1-kick)-.371*Math.sin(kick*Math.PI),.091+.32*Math.sin(kick*Math.PI),'YXZ'));
     scale=(.466+.292*kick)*(follow?1:1-ss(.812,.964,f));
-    const stay=ss(.083,.181,f)*(1-ss(.384,.492,f));
+    const stay=landing?0:ss(.083,.181,f)*(1-ss(.384,.492,f));
     flap=lerp(flap,1.271+.043*beat,stay);
     bloom.material.opacity=.238+.142*kick;
     for(let j=0;j<38;j++){
        const a=(j+.5)/38,u=Math.max(0,f-a*.163);
-       const q=dispatchSweep(u,P,r.homeStar);
+       const q=sweep(u,P,r.homeStar);
        const s=(1-ss(.819,1,f))*ss(.291,.396,f);
        q.applyMatrix4(camera.matrixWorldInverse);
        fleck(q.x+a*.366*Math.cos(9.34*j),q.y+.41*a*Math.sin(j*4.37),q.z,s*.117*(1-a),j+84);
