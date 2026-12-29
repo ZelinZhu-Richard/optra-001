@@ -16,13 +16,18 @@ function wickInterception(q,left,index){
  const curve=sat(left/244),d=index%2?1:-1,sail=ss(63,222,left);
  const dx=sail*d*(.084+.547*curve)*(1-.704*slim);
  const dy=.224+.046*slim+.091*sail*Math.sin(curve*6.447);
- const distance=lerp(14.16+8.693*slim,49.532,curve**1.563);
+ // On the tightest bend a ship can pass between us and the moth.
+ // Place this last approach just ahead of the saddle, preserving its
+ // projected size as it comes through the fleet.
+ const reach=14.16+8.693*slim;
+ const far=lerp(reach,49.532,curve**1.563);
+ const distance=lerp(reach,reach+4.3,curve**1.563);
  const height=distance*Math.tan(camera.fov*DEG*.5);
  const pos=crewV(dx*height*Math.min(1,camera.aspect),dy*height,-distance)
     .applyQuaternion(camera.quaternion).add(camera.position);
  const scale=height*Math.min(1-.348*slim,1.603*camera.aspect);
  const z=crewV(0,0,.216*scale).applyQuaternion(camera.quaternion);
- return {pos,center:pos.clone().add(z),scale,curve,sail,slim,d};
+ return {pos,center:pos.clone().add(z),scale,curve,sail,d,zoom:distance/far};
 }
 function wickMinuteHand(v,q,left,center,scale,dim){
  const plane=edgePlane(v.lines,center.x,center.y,center.z,scale);
@@ -93,12 +98,12 @@ function wickInkMoth(v,q){
  if(!k?.cut)return;
  const left=k.at-q.tick;
  if(left>244)return;
- const {pos,scale,center,d,curve,sail}=wickInterception(q,left,k.index);
+ const {pos,scale,center,d,curve,sail,zoom}=wickInterception(q,left,k.index);
  const open=ss(244,212,left),hot=ss(142,19,left);
  r.mesh.visible=true;
  r.mesh.position.copy(pos);r.mesh.quaternion.copy(camera.quaternion);
  r.root.rotation.set(.941-.226*sail,Math.PI+d*.251*sail,d*(.528*curve+.135*Math.cos(q.time*3)),'ZXY');
- r.root.scale.setScalar(.008+open*(.513+.059*hot));
+ r.root.scale.setScalar(.008+open*(.513+.059*hot)*zoom);
  wickWingbeat(r,q.time,hot,hot*.849);
  wickMinuteHand(v,q,left,center,scale,open);
 }

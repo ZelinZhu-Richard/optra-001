@@ -70,7 +70,7 @@ function wickPage(d,slot=-1){
     'Dear Tuck,\nMy key went straight into the lock tonight. I could see the little scratches where I used to miss. I’ve left the lamp in my window for you.':
     d.ready?'Dear Tuck,\nI see your light on the summit. Fold three memories into your letter and fly it to the sorting house. Mine is the dark window.':
     lit?'Dear Tuck,\nI see your light on the summit. Could you bring a little home for me? Fold three memories from your travels into the paper.':
-    'Dear Tuck,\nI lit six houses and gave you my last spark. Light the lamp on Mount Quire. With three memories we can fold a lantern to carry a little back.');
+    'Dear Tuck,\nThe keeper left me one spark. I sent it up to you. Light the lamp on Mount Quire, then fold three memories into a lantern and bring a little back.');
  setText('wickLamp',lit?'✦  Summit lit':'◇  Light the summit');
  setText('wickNumber',n+' / 3 memories');
  $('wickTrio').innerHTML=Array.from({length:3},(_,i)=>{
@@ -78,7 +78,7 @@ function wickPage(d,slot=-1){
     return `<button data-fold-slot="${i}" aria-label="${v?'Change '+v.title:'Find a memory'}">${wickSeal(v)}<span>${v?v.title:'Find a memory'}</span></button>`;
  }).join('');
  setText('wickAlbum',d.ready?'Change route':'Postmarks');
- setText('wickNext',d.ready?'Close letter':lit?'Find a memory':'Mark the summit');
+ setText('wickNext',d.ready?sent?'Fly again':'Fly the light home':lit?'Find a memory':'Mark the summit');
  show('wickWear',!!sent);
  if(sent){
     setText('wickWear',(sent.worn?'Put away':'Wear')+' the lantern  ·  Best '+sent.best+'/36');
@@ -197,7 +197,7 @@ $('wickTrio').onclick=e=>{
 $('wickAlbum').onclick=()=>{const d=wickDesk;wickBrowse(d,Math.min(2,d.names.length),d.names.length<3);};
 $('wickNext').onclick=()=>{
  const d=wickDesk;
- if(d.ready)wickBack();
+ if(d.ready)wickStartDelivery(d);
  else if(!d.lit)wickSeek(d,wickRouteTo('lamp'));
  else wickBrowse(d,d.names.length,true);
 };

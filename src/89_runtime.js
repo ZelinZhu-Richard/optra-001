@@ -32,6 +32,7 @@ function losePicture(){
  else if(mode==='cinema')holdCinema(true);
  else if(mode==='squall')bindStormPause();
  else if(mode==='firstLight')sparkPause(true);
+ else if(mode==='homeFlight')wickPause(true);
  else if(mode==='play')pause('settings');
  else if(mode==='postcard')holdCard();
  else if(mode==='ferry')holdFlight(true);
@@ -51,6 +52,8 @@ function restorePicture(){
  if(stormScene)stormScene.sky.volume.needsUpdate=true;
  refreshBath(pressedSea);
  fit();if(mode==='company')crewRestore();
+ else if(mode==='homeFlight'&&wickTrip)wickShowFlight(wickTrip);
+ else if(mode==='wick'&&wickDesk)wickFrame(0);
  else if(mode==='folio'&&folioReader){folioReader.bounds=true;folioFrame(0);}
  else if(!diving&&!ribbonRide&&!yesterdayDesk&&!squallRun&&mode!=='cinema'&&mode!=='minute')renderWorld();
  if(AC&&!document.hidden&&ribbonRide?.part!=='pause'&&!diving?.paused&&diving?.part!=='photo'&&mode!=='pause'&&mode!=='duelPause'&&squallRun?.part!=='pause'&&passage?.card!=='paused'&&mode!=='photo'&&!voyage?.paused)AC.resume();

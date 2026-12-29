@@ -176,12 +176,12 @@ function crewFilmLayer(v){
     const farFocus=settings.focus??e.converge??7;
     u.lens.value.set(farFocus,settings.blur??(.394+.873*burst),.5,bloom);
     u.clipPlane.value.set(camera.near,camera.far);
-    crewIndexSun(u,camera,q.plane?.sky.mission?.index);
-    const action=crewLead(q).action;
+    crewIndexSun(u,camera,q?.plane?.sky.mission?.index);
+    const action=q?crewLead(q).action:null;
     const group=action?.eight?ss(76,124,action.age)*ss(224,182,action.age):0;
-    u.flare.value.set(calm?0:q.jolt,burst*(1-.94*group),settings.fade||0,settings.flash||0);
+    u.flare.value.set(calm||!q?0:q.jolt,burst*(1-.94*group),settings.fade||0,settings.flash||0);
     u.sun.value.set(proj.x*.5+.5,proj.y*.5+.5,ss(.597,.964,see),(1-v.sky.storm.value)*(1-v.sky.night.value*.66));
-    u.pigment.value.set(CREW_CAST[q.front].color);
+    u.pigment.value.set(CREW_CAST[q?.front??0].color);
     taps(main,small,1.074,1);
     taps(small,a,1.671);taps(a,b,1.465);
     taps(b,a,2.177);taps(a,b,2.816);
@@ -199,7 +199,7 @@ function crewExpose(v,q,settings={}){
  const target=renderer.getRenderTarget();
  if(v.soundCloud)v.soundCloud.visible=false;
  if(v.blocks||v.soundSea)crewWaterMirror(v);
- if(q.pod||q.plane?.runway||q.fogArrival!=null&&q.t-q.fogArrival<120)crewSignalCloud(v,q);
+ if(q&&(q.pod||q.plane?.runway||q.fogArrival!=null&&q.t-q.fogArrival<120))crewSignalCloud(v,q);
  const enabled=settings.post??(v.level>0);
  const layer=enabled?(v.film||(v.film=crewFilmLayer(v))):null;
  if(layer){

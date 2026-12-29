@@ -7227,3 +7227,153 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 @media(max-height:475px),(max-width:355px){
  .wickFoot{position:sticky;bottom:0;background:linear-gradient(112deg,#fff9e9,#ffefcc);box-shadow:0 3px 0 5px #fff2d3;padding-block:4px}
 }
+
+/* North sorting house. The score is a strip of six cancellations and
+   the caption area belongs to the clerk while her words are on screen. */
+#wickFlight{position:fixed;inset:0;overflow:hidden;isolation:isolate;color:#fff6dd;pointer-events:none;
+ --t:max(25px,3.9vh,env(safe-area-inset-top));--x:max(22px,3vw);--l:max(var(--x),env(safe-area-inset-left));
+ --r:max(var(--x),env(safe-area-inset-right));--y:max(22px,6.8vh,env(safe-area-inset-bottom));
+ user-select:none;touch-action:none;text-shadow:0 1px 2px #031024,0 2px 9px #08101dcb}
+#wickFlight>*{position:absolute}
+#wickFlight button{line-height:1;text-shadow:none;pointer-events:auto;color:inherit;display:inline-flex;align-items:center;
+ justify-content:center;background:#0a1d32b8;border:1px solid #ffe5a675;border-radius:4px;
+ gap:8px;font:700 15px/1.12 var(--sans);padding:9px 18px;min-height:46px;touch-action:manipulation}
+#wickFlight button svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7}
+#wickFlight button:focus-visible,#wickFlight button.sel{outline:3px solid #ffda75;outline-offset:3px}
+#wickShade,#wickIris,#wickBreak,#wickHands,#wickReceipt{inset:0}
+#wickShade{background:linear-gradient(#0e143c87,transparent 22%,transparent 62%,#0a122980);
+ border-block:var(--bars,0) solid #0a0e19}
+#wickHands{pointer-events:auto;touch-action:none}
+#wickIris{background:#fff4cf;opacity:0}
+#wickTicket,#wickTools{display:flex;align-items:center;gap:10px;top:var(--t)}
+#wickTicket{left:var(--l)}
+#wickFlightSeal{width:54px;filter:drop-shadow(0 2px 6px #170e265c);transform:rotate(-6deg)}
+#wickFlightSeal svg{display:block;width:100%}
+#wickLeg,#wickSkyTitle small,#wickBreak small,#wickSigned{font:750 12px/1.2 var(--sans);letter-spacing:.148em;text-transform:uppercase}
+#wickLeg{font-size:11px;display:block;letter-spacing:.116em}
+#wickFrom{display:block;font:600 clamp(20px,2.1vw,26px)/1.26 var(--serif)}
+#wickKnots{display:flex;gap:9px;padding:6px 1px}
+#wickKnots i{width:10px;height:10px;border:1.5px solid #fff7e0;background:#0a10294f;box-shadow:0 0 7px #0006;transform:rotate(45deg)}
+#wickKnots .cut{border-radius:100%}
+#wickKnots .miss{opacity:.41}
+#wickKnots .catch,#wickKnots .perfect{box-shadow:0 0 12px #ffb937;background:#ffb12f}
+#wickKnots .perfect{background:#fff9cf;border-color:#ffffee;box-shadow:0 0 13px #fff4a2}
+#wickKnots .cut.perfect{background:#78ffec;box-shadow:0 0 13px #67ffeb}
+#wickReward{top:calc(var(--t) + 71px);left:var(--l);font:700 clamp(13px,1.15vw,17px)/1.25 var(--sans)}
+#wickTools{right:var(--r);gap:7px}
+#wickTools button{min-height:41px;height:41px;min-width:41px;padding:5px;border-radius:100%;background:#0b1d3280}
+#wickTools #wickDoorSkip{height:auto;padding-inline:14px;min-width:0;border-radius:40px;font-size:13px}
+#wickTools button:hover,#wickTools button:focus-visible{background:#0a1d32}
+#wickStick{width:116px;height:42px;border:1px solid #f5f3df9d;border-radius:27px;background:#0b193c61;pointer-events:none}
+#wickStick i{position:absolute;top:3px;left:40px;width:34px;height:34px;border-radius:100%;background:#fff3dcda}
+#wickSkyTitle,#wickVoice,#wickInput,#wickDoorText{left:var(--l);right:var(--r);bottom:var(--y);text-align:center;line-height:1.23}
+#wickSkyTitle{bottom:calc(var(--y) + 1vh)}
+#wickSkyTitle strong,#wickBreak h2,#wickReply h2{display:block;margin:6px 0 0;font:600 clamp(38px,min(6.4vw,8vh),86px)/1.011 var(--serif);
+ letter-spacing:-.035em;text-wrap:balance}
+#wickVoice,#wickCaption{font:550 clamp(20px,min(3.05vw,4.3vh),39px)/1.2 var(--serif);text-align:center;letter-spacing:-.012em;
+ text-wrap:balance;max-width:32em;margin-inline:auto;white-space:pre-line;text-shadow:0 1px 4px #121325,0 2px 13px #071028}
+#wickInput{display:flex;gap:16px;align-items:center;justify-content:center}
+#wickInstruction{font:700 clamp(15px,1.17vw,19px)/1.2 var(--sans);text-wrap:balance}
+#wickAction{min-height:50px;padding:8px 16px 8px 9px;min-width:126px}
+#wickFlight kbd{padding:6px 10px;border:0;background:#fff5ca;box-shadow:inset 0 -2px #d0934a;border-radius:3px;color:#241d27;
+ font:750 14px/1.16 var(--sans)}
+#wickAction svg{display:none}
+#wickAction.wait{background:#371932ed;border-color:#fa8e57}
+#wickAction.open{background:#b22c19ed;box-shadow:0 0 27px #f87d4275;border-color:#ffe285}
+#wickAction.silver{background:#cafff3;color:#122a37;box-shadow:0 0 31px #a8fcfba4;border-color:#fff}
+#wickAction.silver kbd{background:#0b253b;color:#c8fff3;box-shadow:none}
+#wickAction.rest{box-shadow:inset 0 0 0 50px #191d2921;position:relative;overflow:hidden}
+#wickAction.rest:after{content:"";position:absolute;left:0;bottom:0;height:3px;background:#ffe474;width:var(--return)}
+.touch #wickInput{justify-content:flex-end;gap:12px;bottom:max(10vh,env(safe-area-inset-bottom));right:max(6vw,var(--r))}
+.touch #wickInstruction{text-align:right;max-width:48vw}
+.touch #wickFlight kbd{display:none}
+.touch #wickAction{flex-direction:column;min-width:82px;width:82px;min-height:82px;height:82px;border-radius:100%;gap:3px;
+ padding:3px;border-color:#fee293;font-size:14px;line-height:1}
+.touch #wickAction svg{display:block;width:29px;height:29px}
+#wickBreak,#wickReceipt{background:linear-gradient(#07112bbb,#051023ea);display:flex;align-items:flex-start;
+ overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto;text-align:center;padding:28px var(--r) 26px var(--l)}
+#wickBreak>div,#wickReply{margin:auto}
+#wickBreak p{max-width:34em;margin:17px auto 24px;text-wrap:balance;font:500 clamp(15px,1.36vw,19px)/1.5 var(--sans)}
+#wickFlight nav{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:12px auto}
+ #wickFlight #wickResume,#wickFlight #wickGive,#wickFlight #wickKeep{background:#bc391c;border-color:#ffbb73}
+#wickAssist[aria-pressed="true"]{color:#aaffee;border-color:#79f7dc}
+#wickFlight nav button:hover,#wickFlight nav button.sel,#wickFlight :is(#wickKeep,#wickResume,#wickGive):is(:hover,.sel){background:#fff0ce;color:#192537}
+#wickGive{margin-top:18px}
+@media(max-width:590px),(max-height:500px){
+ #wickFlight{--x:15px;--t:max(14px,env(safe-area-inset-top));--y:max(6vh,18px,env(safe-area-inset-bottom))}
+ #wickFlightSeal{width:42px}
+ #wickTicket{gap:7px}
+ #wickLeg{font-size:10px}
+ #wickFrom{font-size:17px}
+ #wickKnots i{width:8px;height:8px}
+ #wickKnots{gap:7px}
+ #wickReward{top:calc(var(--t) + 57px)}
+ #wickVoice,#wickCaption{font-size:clamp(17px,5.2vw,22px);padding:0 6px}
+ #wickFlight nav{gap:9px}
+ #wickFlight nav button{min-height:43px;padding:9px 14px}
+ #wickSkyTitle small,#wickBreak small,#wickSigned{font-size:10px}
+ #wickSkyTitle strong,#wickBreak h2,#wickReply h2{font-size:clamp(28px,8.78vw,42px)}
+ #wickInput{gap:9px}
+ #wickAction{min-width:99px;padding:7px}
+ #wickInstruction{font-size:14px}
+}
+@media(max-height:480px){
+ #wickFlight{--t:max(9px,env(safe-area-inset-top));--y:max(11px,env(safe-area-inset-bottom))}
+ #wickBreak{padding-block:16px}
+ #wickBreak p{margin:10px auto}
+ #wickFlight nav{gap:8px}
+ .touch #wickInput{bottom:var(--y)}
+ .touch #wickAction{height:68px;min-height:68px;width:68px;min-width:68px;font-size:12px}
+ #wickSkyTitle strong,#wickBreak h2{font-size:33px}
+ #wickSkyTitle{bottom:calc(var(--y) + 8px)}
+ #wickReward{font-size:11px}
+}
+@media(max-width:360px){
+ #wickFrom{font-size:16px}
+ #wickFlightSeal{width:36px}
+ #wickTicket{gap:5px}
+ #wickLeg{font-size:9px}
+ #wickTools{gap:4px}
+}
+@media(max-width:336px){
+ #wickFlightSeal{display:none}
+}
+
+#wickReceipt{align-items:center;justify-content:flex-end;padding-right:max(5vw,var(--r));background:linear-gradient(90deg,transparent 28%,#0011249c 94%)}
+#wickReply{position:relative;isolation:isolate;width:min(444px,42vw);padding:36px clamp(24px,3vw,44px);margin:auto 0;
+ box-shadow:0 19px 70px #04173161;background:var(--paper);color:#1d2735;text-align:left;text-shadow:none;border-radius:2px}
+#wickReply:before{position:absolute;content:"";inset:10px;border:1px solid #b7895266;pointer-events:none}
+#wickCancel{display:flex;margin-bottom:21px;gap:5px}
+#wickCancel svg{height:56px;width:56px;transform:rotate(-7deg);filter:drop-shadow(0 2px 4px #61241930)}
+#wickCancel svg+svg{transform:rotate(4deg)}
+#wickCancel svg+svg+svg{transform:rotate(-2deg)}
+#wickSigned{font-size:11px;color:#973b2a}
+#wickReply h2{font-size:clamp(30px,3.3vw,47px);line-height:1.09}
+#wickPostscript{white-space:pre-line;font:500 clamp(17px,min(2vw,2.8vh),22px)/1.25 var(--serif);margin-block:17px 22px}
+#wickScore{font:750 13px/1.25 var(--sans);color:#6e392c}
+#wickReply nav{justify-content:flex-start;gap:9px;margin:18px 0 0}
+#wickReply nav button{color:white;font-size:14px;padding:10px;min-height:43px;border:none;flex:1 1 41%}
+#wickReply #wickRefly{color:#273444;background:#ab83592a}
+#wickReply nav button:hover,#wickReply nav button.sel{background:#132c43;color:white}
+@media(max-width:871px),(max-aspect-ratio:1.2){
+ #wickReceipt{align-items:flex-start;justify-content:center;padding-right:var(--r);background:#06122b77}
+ #wickReply{width:min(430px,100%);margin:auto;padding:27px}
+}
+@media(max-height:640px){
+ #wickReceipt{align-items:flex-start}
+ #wickReply{padding:21px 24px;font-size:15px}
+ #wickCancel{margin-bottom:8px}
+ #wickCancel svg{height:36px;width:36px}
+ #wickPostscript{font-size:16px;margin-block:11px 12px}
+ #wickReply nav{margin-top:10px}
+}
+@media(max-height:420px) and (min-width:560px){
+ #wickReply{width:min(640px,100%);display:grid;grid-template-columns:.9fr 1.4fr;gap:10px 24px}
+ #wickCancel{grid-area:1/1;margin:0}
+ #wickSigned{grid-area:2/1}
+ #wickReply h2{grid-area:3/1}
+ #wickPostscript{grid-area:1/2/5/3;margin:0}
+ #wickScore{grid-area:4/1}
+ #wickReply nav{grid-area:5/1/6/3;margin-top:2px}
+ #wickReply nav button{min-height:39px}
+}
