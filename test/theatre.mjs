@@ -146,3 +146,28 @@ test('the active controller names the actual buttons and pointer capture never f
  assert.ok(!d.playing);assert.equal(d.t,3.98);
  assert.match(range['aria-valuetext'],/Step 4 of 6/);
 });
+
+test('the book faces the new address before the previous compass is redrawn and never turns an airborne or quiet courier',()=>{
+ const source=read('81_guidance'),body=read('86_theatre');
+ const code=read('00_util')+'\n'+source.slice(source.indexOf('function lookToward('),source.indexOf("$('faceMarker').onclick"))+'\n'+
+ body.slice(body.indexOf('function toyClose('),body.indexOf('function toyRest('))+`
+ let toyDesk={i:0},mode='theatre';
+ const MAIL=[{id:'loft'}],trip={focus:'lamp',trial:-1},caravan={rider:false},passage=false;
+ const P={state,x:0,y:0,z:100},CAM={yaw:-.42,pitch:.2,bearing:null};
+ const mapGoal=id=>id==='loft'?{x:-84,y:62,z:-84}:{x:15,y:0,z:0};
+ const switchTo=m=>mode=m,draw=()=>{},toyOffstage=()=>{},resume=()=>mode='play';
+ const track=id=>trip.focus=id,wantsAim=()=>false,insidePost=()=>false,completed=()=>false;
+ toyClose(true);
+ return {P,CAM,mode,focus:trip.focus};
+ `;
+ const leave=new Function('state','CALM',code);
+ for(const state of ['ground','air','glide','climb','swim'])for(const calm of [true,false]){
+    const {P,CAM,mode,focus}=leave(state,calm);
+    assert.equal(mode,'play');assert.equal(focus,'loft');
+    assert.deepEqual(P,{state,x:0,y:0,z:100});
+    if(state==='ground'&&!calm){
+       const b=CAM.bearing;
+       assert.ok(Math.abs(b.yaw+b.dYaw-Math.atan2(84,184))<1e-8);
+    }else assert.equal(CAM.bearing,null);
+ }
+});

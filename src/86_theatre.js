@@ -34,7 +34,7 @@ function toyClose(trackNow=false){
  if(trackNow&&!completed(id)&&mapGoal(id)){
     if(trip.focus!==id)track(id);
     resume();
-    if(P.state==='ground'&&!P.carry&&!caravan.rider&&!CALM)faceMarker(mapGoal(id));
+    if(P.state==='ground'&&!P.carry&&!caravan.rider&&!caravan.duty&&!CALM)lookToward(mapGoal(id));
     return;
  }
  AC?.suspend();

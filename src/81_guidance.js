@@ -115,8 +115,12 @@ function faceMarker(direct=null){
  if(mode==='play'&&inWingRelay()){switchRelayGuide();return;}
  if(mode==='play'&&atHelm()){toggleSwiftPilot();return;}
  const guide=direct===noonDial||direct?.type==='court'||(direct&&direct===trip.pin)||direct?.type==='sunrose'||direct?.type==='highpost'||direct===nacreSite?direct:!direct&&knowsRoad()?highBearing():null;
- const q=guide||markerPoint;
- if(!q||mode!=='play'||passage||trip.trial>=0||!guide&&$('marker').hidden||insidePost()||wantsAim())return;
+ if(guide||!$('marker').hidden)lookToward(guide||markerPoint);
+}
+// A destination chosen while paused can be newer than the marker
+// that was visible on the last frame of walking.
+function lookToward(q){
+ if(!q||mode!=='play'||passage||trip.trial>=0||insidePost()||wantsAim())return;
  const d=Math.hypot(P.x-q.x,P.z-q.z);
  if(d<.78)return;
  const aim=Math.atan2(P.x-q.x,P.z-q.z),yaw=angDiff(aim,CAM.yaw);
