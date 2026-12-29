@@ -87,5 +87,8 @@ function courtRecoil(d,t){
  if(age<0||age>.671)return null;
  const side=Math.sin(hit.yaw-d.b.yaw);
  const weight=hit.type==='sealbreak'?1.32:counterStrokes.has(hit)?1.138:hit.type==='block'?.191:hit.k>1?.868:.463;
- return {age,weight,k:edgeFlex(age)*weight,side:Math.abs(side)>.24?Math.sign(side):hit.id%2?1:-1};
+ // The cut lands first. Loading the joint over the next few ticks
+ // lets the impulse pass from the contact point into the body.
+ const k=edgeFlex(age)*weight*(.096+.904*ss(0,.041,age));
+ return {age,weight,k,side:Math.abs(side)>.24?Math.sign(side):hit.id%2?1:-1};
 }

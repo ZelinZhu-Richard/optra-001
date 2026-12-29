@@ -106,11 +106,17 @@ function snareCord(v,h,d,t,side,freed){
 }
 /* The first binding breaks at the change of phase. The other one
    holds until the winning blow. Rematches keep the original court. */
-function snarePlay(d,h,t,freed,on){
+function snareWings(d,h,freed){
+ for(const feather of h.feathers){
+    hawkRelease(feather,ss(.221,.782,snareBroken(d,feather.d,freed)));
+ }
+}
+function snarePlay(d,h,t,freed,on,prepared=false){
  if(!on||CALM||d.index){
     if(inkReins)inkReins.root.visible=false;
     return false;
  }
+ if(!prepared)snareWings(d,h,freed);
  const v=inkReins??=snareRig(court.root);
  v.root.visible=true;
  const s=snareCourse(t,d,freed);
@@ -120,7 +126,6 @@ function snarePlay(d,h,t,freed,on){
  for(const feather of h.feathers){
     const {wing,d:side}=feather,loose=snareBroken(d,side,freed);
     snareCord(v,h,d,t,side,freed);
-    hawkRelease(feather,ss(.221,.782,loose));
     sparkManacle(wing,side,t,1,loose,true);
  }
  v.lines.finish();v.shine.finish();

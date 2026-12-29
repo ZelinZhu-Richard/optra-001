@@ -240,6 +240,15 @@ function drawCourt(d,dt,u=0){
  swallow.root.visible=swallow.bits.visible=rainMesh.visible=coverStage.visible=titleDust.visible=false;
  poseGuardian(d,t,entry,freed);
  if(reel&&duel.reel==='arrival'&&!CALM)courtReply(d,u);
+ const rescue=!front&&!duel.study&&journal.wick?.fall&&(!journal.duels.kite||duel.score?.first);
+ const clear=mode==='duelResult'&&duel.d.outcome==='won';
+ // Set the current wing shape before contact, then anchor the cords
+ // to the raised wrists in the new camera's frame.
+ if(!d.index){
+    if(rescue&&!CALM)snareWings(d,guardians[0],freed);
+    else for(const feather of guardians[0].feathers)hawkRelease(feather,clear?1:ss(.151,.717,freed));
+ }
+ settleGuardian(d,entry,freed);
  pointCourtCamera(d,dt,u);
  lightIsland(d.card.light,false);
  courtSky(d,reel&&duel.reel==='arrival'?t-duel.span:t,freed,front);
@@ -248,13 +257,8 @@ function drawCourt(d,dt,u=0){
  if(d.index===2){hemi.intensity*=1.28;sun.intensity*=1.18;}
  fallLeaves.hide();aimSun(...d.card.sky);breathe(liveT);seabirds(liveT,false);
  courtTrim(liveT);
- const rescue=!front&&!duel.study&&journal.wick?.fall&&(!journal.duels.kite||duel.score?.first);
- const snared=snarePlay(d,guardians[0],reel&&duel.reel==='arrival'?t-duel.span:t,freed,rescue);
- if(d.index===0&&!snared){
-    const clear=mode==='duelResult'&&duel.d.outcome==='won';
-    sparkBind(guardians[0],t,1,clear?1:ss(.016,.683,freed),true);
-    for(const feather of guardians[0].feathers)hawkRelease(feather,clear?1:ss(.151,.717,freed));
- }
+ const snared=snarePlay(d,guardians[0],reel&&duel.reel==='arrival'?t-duel.span:t,freed,rescue,true);
+ if(!d.index&&!snared)sparkBind(guardians[0],t,1,clear?1:ss(.016,.683,freed),true);
  const fencer=!front&&(!victory||receive||CALM&&u<=.018);
  if(receive)guardians[d.index].root.visible=false;
  fightingTuck.root.visible=fightingTuck.foot.visible=fencer;

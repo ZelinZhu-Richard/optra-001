@@ -147,9 +147,10 @@ function makeHawk(free=false){
     bones.push(joint);
  }
  const shadow=contact(root,6.34,5.16,.72);
- return {root,body,head,eyes,shadow,feathers:bones,move(d,t,v){
+ return {root,body,head,eyes,tail,shadow,feathers:bones,move(d,t,v){
     const {wind,attack,breakdown,charge,phase,release,intro}=v;
-    const beat=Math.sin(t*(d.b.phase?5.34:4.03)),low=d.b.move==='stoop';
+    const surge=d.b.phase?(d.b.state==='change'?ss(.01,1.76,d.b.age):1):0;
+    const beat=lerp(Math.sin(4.03*t),Math.sin(5.34*t),surge),low=d.b.move==='stoop';
     const k=v.recoil?.k||0,side=v.recoil?.side||1;
     body.position.y=2.09+.17*beat+wind*(low?.68:.46)+.64*phase-.81*breakdown-attack*(low?.7:.46)+release*7.16+intro*3;
     body.rotation.x=.18-.19*wind-.3*attack-.61*breakdown+.29*release;
@@ -279,7 +280,7 @@ function makeCrab(){
     arms.push({s,arm,elbow,claw,thumb});
  }
  const shadow=contact(root,8.24,6.81,.83);
- return {root,body,eyes,shadow,arms,bolt,move(d,t,v){
+ return {root,body,eyes,shadow,legs,arms,bolt,move(d,t,v){
     const {wind,attack,breakdown,phase,release,intro}=v;
     const {b}=d;
     const stomp=['stamp','press','double'].includes(b.move);
@@ -434,7 +435,7 @@ function makeWyrm(stair=false){
  return {root,body,eyes,shadow,skull,jaw,mane,breath,whiskers,spine,move(d,t,v){
    const {wind,attack,breakdown,phase,release,intro,progress}=v;
    const {b}=d,cast=['script','rays','storm','stars'].includes(b.move),sweep=b.move==='tail';
-   const spin=sweep&&b.state==='strike'?ss(0,.98,progress)*TAU:0;
+   const spin=v.turn??(sweep&&b.state==='strike'?ss(0,.98,progress)*TAU:0);
    const a=1.81*t,roll=.097*Math.sin(a);
    body.position.y=2.363+.227*Math.sin(a)+wind*.796-attack*(cast?.28:.646)+.851*phase-.97*breakdown+release*8.15+intro*3.32;
    body.rotation.y=spin;
@@ -478,18 +479,57 @@ for(const actor of guardians){
     if(node.isMesh&&node.material.emissive)actor.panels.push(node);
   });
 }
+/* Breaks can interrupt a windup or a strike, and a finish can
+   interrupt a stagger. Rebuild that last silhouette from its event
+   so the limbs yield into the interruption instead of teleporting.
+   The same paper folds back through a saved or reversed reel. */
+function guardianBeat(d,t,u){
+ const {b}=d;
+ const phase=b.state==='change'?Math.sin(u*Math.PI):0;
+ let strike=b.state==='strike',wind=b.state==='wind';
+ let pressure=1,fold=b.state==='stagger'?u:-1,turn=0;
+ const broken=b.state==='stagger'||b.state==='recover'||b.state==='free'||b.state==='change';
+ if(broken&&b.age<.394&&d.events.length){
+    const hit=d.events.findLast(e=>e.type==='sealbreak'||e.type==='stagger'||e.type==='free');
+    if(hit&&t>=hit.t&&t-hit.t<.394){
+       const before=d.events.findLast(e=>e.type==='stagger'||e.type==='cast'||e.type==='warning');
+       if(hit.type==='sealbreak'||hit.type==='free'&&(before?.type==='stagger'||d.p.action==='finish')){
+          // A committed finish holds the open seal, even if its
+          // original stagger has aged out of the two-second log.
+          fold=.5;
+          pressure=ss(.362,.011,t-hit.t);
+       }else if(hit===before||hit.type==='free'){
+          const from=d.events.findLast(e=>e.type==='cast'||e.type==='warning');
+          const move=INK_MOVES[from?.text];
+          if(move&&from.text===b.move){
+             const cast=from.type==='cast';
+             const span=cast?move.span:move.wind*d.rules.wind*(b.phase?.89:1);
+             const elapsed=hit.t-from.t;
+             if(elapsed>=0&&elapsed<=span+.0084){
+                pressure=ss(.221,.006,t-hit.t);
+                strike=cast;wind=!cast;u=sat(elapsed/span);
+             }
+          }
+       }
+    }
+ }
+ const lift=strike?ss(.263,0,u):wind?ss(0,.76,u):0;
+ const attack=strike?ss(0,.201,u)*ss(1,.618,u):0;
+ const breakdown=fold<0?0:ss(0,.12,fold)*ss(1,.88,fold)*(b.state==='stagger'?1:pressure);
+ if(strike&&b.move==='tail'){
+    const angle=ss(0,.98,u)*TAU;
+    turn=(angle>Math.PI&&b.state!=='strike'?angle-TAU:angle)*pressure;
+ }
+ return {wind:lift*pressure,attack:attack*pressure,charge:(wind?u:strike?lift:0)*pressure,
+    breakdown,phase,turn,progress:u};
+}
 function poseGuardian(d,t,entry=0,freed=0){
  const {b,index}=d,actor=guardians[index],u=sat(b.age/Math.max(b.duration,.01));
  for(let j=0;j<guardians.length;j++)guardians[j].root.visible=j===index;
  actor.root.position.set(b.x,0,b.z);
  actor.root.rotation.y=b.yaw;
- const wind=b.state==='wind'?ss(0,.76,u):b.state==='strike'?1-ss(0,.21,u):0;
- const attack=b.state==='strike'?ss(0,.15,u)*(1-ss(.64,1,u)):0;
- const breakdown=b.state==='stagger'?ss(0,.12,u)*(1-ss(.88,1,u)):0;
- const phase=b.state==='change'?Math.sin(u*Math.PI):0;
- const charge=b.state==='wind'?u:0;
- const recoil=courtRecoil(d,t);
- actor.move(d,t,{wind,attack,breakdown,charge,phase,release:freed,intro:entry,progress:u,recoil});
+ const beat=guardianBeat(d,t,u),{breakdown,phase,charge}=beat;
+ actor.move(d,t,{...beat,release:freed,intro:entry,recoil:courtRecoil(d,t)});
  const flashAge=b.state==='free'?Math.max(0,t-d.time):0;
  const hot=ss(.026,.158,b.flash-flashAge)*(CALM?.046:.21),flame=phase*.121+(b.phase?.013:0)+charge*.066;
  for(const m of actor.panels){
