@@ -101,6 +101,14 @@ Run `node --test test/duel-coat.mjs test/duel-reel.mjs test/duel-wind.mjs test/d
 3. Sweep away a fan, then try a double wave. Listen for the second rim before and after clearing it. Take damage and use a patch. A hit before the heart closes should leave the patch in the bag.
 4. Test a defeat and its guided replay, a victory, a rematch and a return to the island. After a reload the earned marks should appear on the next blade. Check a narrow touch screen with Gust ready and three patches.
 
+### The Hawk and the Star
+
+Run `npm run test:star`. It includes the physical rig, the ink tethers, air steering, cut and landing windows, interrupted saves, the crossing through the arch and all sixteen lantern combinations. The 365-day route starts on the beach, supplies the two duel results and plays the approach, casts, flight, walk, Quillcut, collection, delivery and reload. Each flight checks the courier against terrain, water and the solid world on every tick.
+
+For the complete presentation, play a new adventure. Find the hawk above her post, win her duel and return to the island. Check that the clock, footing, matches and bag still agree. Use the Duels page shortcut, cast three times and choose Ride. Pause between lanterns, return to the title and continue. Try a jump over the sea, a flight with no cuts, an early cut and four on gold. Try the third kite with **Space** instead and keep gliding over the village.
+
+Win Carmine’s duel on arrival. Wait for his shell to crack, follow him, cut the red cord and walk through the opening to the maker. Check the rescued lights at the handoff, the complete star on four lights, the current after the delivery and the letter after a reload. Repeat with touch, a controller and reduced motion. An existing save that already has the letter must retain it. The old route by match and the rematches must still work.
+
 ### Race the Dawn
 
 Run `node --test test/morrow.mjs test/morrow-flight.mjs test/morrow-rig.mjs` to check the input loop, both flight paths, the local rack, rewinds, holds, media and the foil glider. The closest pair differs by one tick. Both times round to 23.43 seconds, so the results should use three decimal places.

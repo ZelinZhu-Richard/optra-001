@@ -14,7 +14,8 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Race a friend | [Race the Dawn](#race-the-dawn) · Fly against a letter, learn a turn and send a playable PNG |
 | Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
 | Free a guardian | [The Three Seals](#the-three-seals) · Roll through the ink and crack a seal with the quill |
-| Ride Vesper | [Below the Ink](#below-the-ink) · Turn Blackfin’s attacks and dive for the knots |
+| Fly from the hawk’s post to the lantern maker | [The Hawk and the Star](#the-hawk-and-the-star) · Catch three kites and cut four lanterns free |
+| Chase Blackfin | [Below the Ink](#below-the-ink) · Turn Blackfin’s attacks and dive for the knots |
 | Take the clerk a lantern | [A Light to Take Home](#a-light-to-take-home) · Pick three memories and a flight home |
 | Find the original flying game | [Beat the wings](#beat-the-wings) · Solo Tuck, the heron and Upstroke |
 | Ride a giant moth and parry a flying hook | [The Sun Road](#the-sun-road) · Five sky islands and an eighteen-scene film you can play |
@@ -66,6 +67,18 @@ On Flyleaf Beach, the hawk still has ink around her wings. Follow the path to he
 Watch the mark under your boots. Roll through it as it closes. A perfect fold leaves a gold edge on your quill. Strike back while it lasts. **Hold J** for a three-cut combination, or commit both hands with **K**. When the guardian drops and a wax seal opens, close the gap and strike before its rim runs out. At full blue, **R** sweeps away loose quills and ripples. **E** stitches a patch. You keep the patch if a hit interrupts the stitch.
 
 Each guardian you free stamps the quill. Vesper gives you Tailwind, Carmine unlocks Quillcut and Palimpsest gives you a second gust in the air. The next time you draw the blade, look at its guard.
+
+### The Hawk and the Star
+
+![Tuck banks over the coast on Vesper, quill drawn for the lantern under the low sun](hawk-and-star.jpg)
+
+After the dive, look for the red threads over Flyleaf Beach. Vesper is still fighting them. Walk to the seal below her wings and use **E** to challenge her. Already freed her? Choose **M → Duels → The Hawk and the Star** to mark her post.
+
+Cast at the first orange carp with **X**. Catch the next two on their chimes. At the third, press **E** to trade the line for a seat on Vesper’s back. Bank with **A / D** or the arrow keys. Bring the wing to the mark, then tap **E** as the knot glows. An early cut can save the light. A cut right down the middle on gold earns a brighter one. **Space** opens your own glider at any time.
+
+On a controller use the right bumper for the kites, **Y** to ride or cut, the left stick to bank and **A** to glide. On a phone use **Cast → Next → Ride**, then steer on the left and tap **Cut** on the right.
+
+Stay aboard to land in Carmine’s street, even if every knot gets away. Free him and follow his little red claws to the arch. Face the hanging letter and press **J** (left bumper or **Cut**) to snip the cord. Pick up the letter and take it to the lantern maker. Bring home all four lights to see what the seal was made for. You can save them over several flights.
 
 ### Race the Dawn
 

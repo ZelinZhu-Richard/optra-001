@@ -46,6 +46,14 @@ A weak reference from a Gust event retains each erased projectile and ripple for
 
 The [salute](src/74_duel_oath.js) ends on the playable camera. The [reverse shot](src/74_duel_thanks.js) matches a gift across a cut by projected position and scale, landing it on a [physical socket](src/74_duel_enamel.js) on the blade. The seals read the existing victory ledger. Neither film adds time to the duel.
 
+### The Hawk and the Star
+
+The [coastal flight](src/52_star_flight.js) starts at the courier’s true position and velocity on the third Saffron line. Successive cubic Hermite segments carry both through the coast at 120 Hz. Steering adds a signed offset in the horizontal moving frame. [Vesper’s saddle](src/74_star_rider.js) carries the same dressed character. Each [hanging lantern](src/74_star_lanterns.js) has an approach position in this frame. A successful cut draws the moving knot to the quill tip over the valid interval. A miss leaves it hanging. Input, sound, the alignment bar and the wind stream all use the flight tick.
+
+Midflight saves store a launch vector and one character per tick for 31 steering positions and the cut edge. Loading plays back the bounded tape, checks the last position against the snapshot and reconstructs velocity from the last two samples. Only a full landing adds an entry to the journal. Two four-bit masks keep the lights and gold cuts across visits. A separate count keeps the best single pass. The existing letter glider retains the instantaneous velocity at an early exit, with a cap on downward speed.
+
+The [path under the Dog-Ear](src/54_star_path.js) projects the route from player to parcel into the arch’s local frame. As long as that segment would intersect a jamb, the suggestion leads through the opening. It samples the falling object again as wind moves it. [Carmine](src/74_star_warden.js) follows on the real terrain. His shell, the red filament on the hanging letter and the [star above the hill](src/74_star_home.js) are presentation. A completed delivery opens the same current as a match thrown from the road.
+
 ### A Light to Take Home
 
 [The clerk](src/53_wick.js) reads the original activity records. Each qualifying memory has a stable name. Its stamp, location and escort are derived at the desk. Only the selected names and delivery record need to travel with the adventure. Existing progress can count without replaying a quest. All 4,896 orders of three different stamps use the same [flight rules](src/53_wick_glide.js).
