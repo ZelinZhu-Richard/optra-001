@@ -68,10 +68,13 @@ function sparkSoundIcon(){
 function sparkKeys(){
  const steer=padUI?'Move the stick':touchUI?'Drag on the left':'Use A and D or the arrow keys';
  const action=padUI?'press Y':touchUI?'tap the wing button':'press E';
- const open=padUI?'Press A':touchUI?'Tap Unfold':'Press Space';
+ const toy=pocketOpen(sparkFlight);
+ const open=padUI?'Press A':touchUI?toy?'Tap Light the way':'Tap Unfold':'Press Space';
+ const start=toy&&sparkFlight.q.queued?'Your letter will open as you dive. ':
+    open+(toy?' to light the little lamp and unfold as you dive. ':' to open the letter. ');
  const invite=!CALM&&!sparkFlight.drill&&sparkFlight.q.t<eddaLast&&!sparkFlight.spout?.note;
  const wake=invite?' Beat on silver to wake Edda.':'';
- setText('sparkGuide',open+' to open the letter. '+steer+' through the stars and '+action+' to beat your wings.'+wake+(sparkFlight.drill?'':' After the third star, match your partner’s beat.')+' Catch the spark when the ring closes.'+(sparkFlight.race?' '+morrowGuideText():''));
+ setText('sparkGuide',start+steer+' through the stars and '+action+' to beat your wings.'+wake+(sparkFlight.drill?'':' After the third star, match your partner’s beat.')+' Catch the spark when the ring closes.'+(sparkFlight.race?' '+morrowGuideText():''));
 }
 function sparkPause(on,first=false){
  const f=sparkFlight;if(!f)return;
@@ -204,10 +207,11 @@ function sparkWords(q,input,guide=null){
  const tip=helm&&pilotCue(q,input,fork,padUI,touchUI,CALM,guide?.line);
  // Present Unfold the moment the swallow leaves the seal. Space,
  // Y / A or a tap already latches the first possible opening here.
- const reach=t>=-.581&&t<0&&!CALM&&!sparkFlight.drill;
+ const wake=pocketOpen(sparkFlight);
+ const reach=t<0&&!CALM&&!sparkFlight.drill&&(t>=-.581||!sparkFlight.race);
  const duet=sparkFlight.pair,reply=duet?.window;
  const prompt=match||call||reply||(t>=0||reach)&&t<sparkLand&&!q.queued&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
- const line=sparkFlight.drill?'':t<0?reach?'':'Six letters lost. One last spark.':
+ const line=sparkFlight.drill?'':t<0?reach&&!wake?'':'Six letters lost. One last spark.':
     t>=11.231&&t<replyAsk?'The night clerk gave us her last light.':
     duet?.paired&&duet.age>=.62&&duet.age<1.858&&t<15.81?duet.gold?'In perfect time!':duet.blue?'Lune answered!':'Marble answered!':
     t>=15.81&&t<18.38?'Vesper! Follow that spark.':
@@ -219,6 +223,7 @@ function sparkWords(q,input,guide=null){
  const heading=sparkFlight.drill?'':t>8.66&&t<11.23?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
  const showScore=q.open&&t-q.opened>.725&&t<26.2||t>29.16&&t<34.3&&!sparkClose(q);
  const learning=t>=11.23&&t<25.44&&!CALM&&!sparkFlight.race&&!sparkFlight.drill&&pilotLearning(q);
+ $('sparkControl').classList.toggle('wake',wake);
  $('sparkWord').classList.toggle('overHand',t>=0&&t<sparkLand&&(!q.save&&touchUI||prompt||learning));
  if(touchUI)show('sparkStick',!!sparkFlight.hand&&q.open&&!q.save&&!visit);
  show('sparkPlace',!!heading);show('sparkWord',!!line);
@@ -263,7 +268,7 @@ function sparkWords(q,input,guide=null){
  if(prompt){
     const b=$('sparkAction');
     const keycap=match?(padUI?'X':'F'):padUI?(q.open?'Y':'A'):(q.open?'E':'Space');
-    const action=match?'Light the grate':!q.open?'Unfold your letter':t>24?'Catch the spark':
+    const action=match?'Light the grate':wake?'Light the way':!q.open?'Unfold your letter':t>24?'Catch the spark':
        reply?(CALM?'Beat with ':'Roll with ')+(duet.blue?'Lune':'Marble'):
        rise&&t<sparkLiftStart&&!q.beat?'Rise on silver':'Beat your wings';
     if(b.firstElementChild.textContent!==keycap)b.firstElementChild.textContent=keycap;
@@ -272,7 +277,7 @@ function sparkWords(q,input,guide=null){
     b.classList.toggle('charging',t<24&&q.beat>0);b.style.setProperty('--rearm',(100-100*q.beat/beatSpan)+'%');
     b.classList.toggle('smallBeat',touchUI&&q.open&&t<24&&!rise&&!reply&&!call);
     b.classList.toggle('silver',window===2||call===2||(reply===2||high)&&!q.beat);
-    setText('sparkHint',match?'':!q.open?'Catch it, Tuck!':t>24?window===2?'Now!':window?'Catch on silver':'Watch the ring close':
+    setText('sparkHint',match||wake?'':!q.open?'Catch it, Tuck!':t>24?window===2?'Now!':window?'Catch on silver':'Watch the ring close':
        call?(call===2?'Now!':'Wake Edda on silver'):
        reply?(q.beat?'':reply===2?'Now!':t<replySilver?(CALM?'On silver':'Watch the lights meet'):'Together!'):
        rise?(q.beat?'':high?'Now!':t<sparkLiftStart?'High star ahead':''):

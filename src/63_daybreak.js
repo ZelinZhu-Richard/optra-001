@@ -228,6 +228,13 @@ function daybreakPlate(){
     if(early&&filmT<dispatchCut){
        distance=Math.max(.42,-v.copy(roundFilm.letters[5].position).applyMatrix4(camera.matrixWorldInverse).z);
        blur=lerp(.00591,.00187,ss(.64,2.56,filmT));
+       // Pull focus from the wax to the raised lantern and back. A
+       // dispatch, race or quiet flight always uses the letter itself.
+       const toy=prologue&&roundFilm.toy;
+       if(toy?.root.visible){
+          distance=lerp(distance,toy.focus,toy.raised);
+          blur*=1-.613*toy.raised;
+       }
     }else if(early){blur=.001;distance=157;}
     if(prologue&&!early&&prologue.t<sparkLand){
        const close=+!prologue.open,crisis=sparkSlow(prologue.t);

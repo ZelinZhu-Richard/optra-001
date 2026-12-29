@@ -8607,3 +8607,18 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
 .otherBack.touch #hud #pGrab{display:none!important}
 .otherBack #starLead[data-cue=won] #starWord{background:#123846f5}
 .otherBack.touch #hud #pDrop:not([hidden]){right:91px;bottom:18px}
+
+#sparkControl.wake{right:0;left:0;align-items:center;max-width:none;bottom:max(17vh,calc(var(--bot) + 62px))}
+#sparkControl.wake #sparkAction{background:#0c203aea;color:#fff6d0;border-color:#ffebba;box-shadow:0 3px 14px #2f1b206e;font-size:clamp(14px,1.4vw,21px)}
+
+@media(max-height:495px) and (min-aspect-ratio:4/3){
+ #sparkControl.wake{right:max(3vw,env(safe-area-inset-right));left:auto;align-items:flex-end;
+  bottom:max(18.7vh,calc(var(--bot) + 46px))}
+ #sparkControl.wake #sparkAction{padding-inline:10px 14px;min-height:42px;gap:7px}
+ .touch #sparkControl.wake #sparkAction{min-height:48px;padding-inline:16px}
+}
+
+@media(max-height:442px) and (max-aspect-ratio:4/3){
+ #sparkControl.wake{bottom:max(14.6vh,calc(var(--bot) + 46px))}
+ .touch #sparkControl.wake #sparkAction{min-height:45px}
+}

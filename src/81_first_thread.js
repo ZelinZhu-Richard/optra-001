@@ -28,6 +28,9 @@ function pilotThread(q,input,quiet=false){
    Checking each accepted tick keeps short stick movements at 15 Hz
    audible. The loop lives only on this flight. */
 function pilotListen(f,q,input){
+ if(q.t<0&&!CALM&&!f.race&&!f.drill&&!f.board){
+    f.wrist=damp(f.wrist||0,clamp(input.steer||0,-1,1),8.64,STEP);
+ }
  const g=pilotThread(q,input,CALM||f.race||f.drill);
  f.thread=g;
  if(!g)return;

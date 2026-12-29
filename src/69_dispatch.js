@@ -143,6 +143,7 @@ function dispatchFrame(dt,bookend=false,poseDt=dt){
  if(bookend&&!cut){finShore(t/dispatchCut);packetShow(r.letters[5],t,slim);}
  dispatchBirth(t,cut,r,h,w,slim,fleck);
  if(bookend&&!cut)crescentShow(sparkFlight,r.letters[5],t);
+ pocketRise(r,bookend&&!cut?sparkFlight:null,camera);
  r.slips.visible=!!n;r.slips.count=n;r.slips.instanceMatrix.needsUpdate=true;
  draw(poseDt);
 }

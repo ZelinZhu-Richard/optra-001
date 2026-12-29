@@ -6,7 +6,7 @@ import {rigBoot} from './crew-riglib.mjs';
 
 const read=f=>fs.readFileSync(new URL('../src/'+f+'.js',import.meta.url),'utf8');
 const source=[
- `const {MAIL}=terrain,LETTERS=MAIL,mailFor=id=>MAIL.find(m=>m.id===id);
+ `const {MAIL,COAST,TIERS,ringAt,sparkLaunch}=terrain,LETTERS=MAIL,mailFor=id=>MAIL.find(m=>m.id===id);
   const camera=new THREE.PerspectiveCamera(58,1.7,.068,1000),scene=new THREE.Scene();
   const LAMP=crewV(1,103,-4),finchCut={},Q4=new THREE.Quaternion(),E3=new THREE.Euler(),AC=null;
   let filmT,mode='firstLight',sparkFlight={rehearsal:true,q:{t:0}};
@@ -24,9 +24,14 @@ const source=[
   const probe=()=>crescentInk;
   function tap(v){sparkFlight.stamp=(v-1)*2.27;}
   `,
+ read('72_court').split('function paintDie')[0],
+ read('74_folio_binding').match(/^const folioBlue=.+/m)[0],
+ read('74_folio_cutouts').split('function folioPennon')[0],
+ read('74_folio_quire').split('function folioQuire')[0],read('74_first_pocket'),
  ...['61_seals','61_postage','68_afterflight','69_dispatch','73_first_packet','74_storm_ink','74_first_crescent','74_first_packet'].map(read)
 ].join('\n');
-const Q=rigBoot({source,terrain:{MAIL:boot().MAIL},exports:[
+const Q=rigBoot({source,terrain:boot(),exports:[
+ 'sparkFlight','pocketRise','sparkLaunch',
  'camera','scene','place','probe','tap','packetStow','roundFilm','packetFace','dispatchCut','closeEnvelope'
 ]});
 const {place,camera,crewV:V,roundFilm,packetFace,dispatchCut}=Q;
@@ -136,4 +141,86 @@ test('the thread can run from glove to seal to bird in either direction, even ac
        assert.deepEqual(ink.mesh.geometry.attributes.position.array.slice(0,ink.used()*12),data);
     }
  }
+});
+
+test('the six miniature windows open on different seals, at real heights on the rotating map',t=>{
+ let count=0,maxX=0,maxY=0,shown=0;
+ const f=Q.sparkFlight;
+ const lights=b=>b.root.children.find(node=>node.geometry?.attributes?.anchor).geometry;
+ for(const aspect of aspects)for(const turn of [-1,0,1]){
+    Q.tap(.279);f.wrist=turn;
+    for(let j=0;j<=228;j+=2){
+       const time=j/120;
+       place(time/Q.sparkLaunch,aspect);
+       const v=roundFilm.toy;
+       if(!v.root.visible){assert.ok(time>=1.861);continue;}
+       assert.equal(v.levels.length,6);
+       assert.deepEqual(v.windows.map(w=>w.at).sort(),[0,1,2,3,4,5]);
+       assert.ok(v.focus>.47&&Number.isFinite(v.focus));
+       const p=v.lamp.localToWorld(V(0,.417,0)).project(camera);
+       if(v.raised>.49){
+          assert.ok(Math.abs(p.x)<.69&&Math.abs(p.y)<.68);
+          maxX=Math.max(maxX,Math.abs(p.x));maxY=Math.max(maxY,Math.abs(p.y));
+       }
+       for(const mark of v.windows){
+          const at=mark.frame.localToWorld(mark.site.clone());
+          at.project(camera);assert.ok(at.z>0&&at.z<1);
+          if(time>.61&&time<1.21)assert.ok(Math.abs(at.x)<.909&&Math.abs(at.y)<.66);
+       }
+       for(const b of [v,v.roads]){
+          if(!b.root.visible)continue;
+          const m=b.lines.mesh,a=m.geometry.attributes;
+          assert.ok(b.lines.used()*6<m.geometry.index.count);
+          assert.ok(a.position.array.subarray(0,b.lines.used()*12).every(Number.isFinite));
+          const {instanceCount,attributes}=lights(b);
+          assert.ok(instanceCount<attributes.anchor.count);
+          assert.ok(attributes.anchor.array.subarray(0,instanceCount*4).every(Number.isFinite));
+       }
+       if(v.roads.root.visible&&time>=1.54&&time<1.68){
+          // Every spark must arrive on the seal as the letters separate.
+          const a=lights(v.roads).attributes.anchor;
+          for(let i=0;i<6;i++){
+             const point=roundFilm.letters[i].localToWorld(V(0,-.018,.064));
+             const goal=v.roads.root.worldToLocal(point);
+             let d=Infinity;
+             for(let k=0;k<lights(v.roads).instanceCount;k++)
+                d=Math.min(d,V().fromBufferAttribute(a,k).distanceTo(goal));
+             assert.ok(d<.000031,'spark '+i+' missed by '+d);shown++;
+          }
+       }
+       count++;
+    }
+ }
+ f.wrist=0;
+ assert.ok(count>2400&&shown>900);t.diagnostic(JSON.stringify({count,maxX,maxY,shown}));
+});
+
+test('the little lighthouse responds once, unwinds on retry and stays out of dispatches and races',()=>{
+ const f=Q.sparkFlight;
+ const take=(time,press,turn=0)=>{
+    delete f.stamp;
+    if(press!==null)Q.tap(press/Q.sparkLaunch);
+    f.wrist=turn;
+    place(time/Q.sparkLaunch,.45);
+    const v=roundFilm.toy;
+    const ink=b=>b.root.visible?b.lines.mesh.geometry.attributes.position.array.slice(0,b.lines.used()*12):null;
+    return {color:v.lamp.material.color.toArray(),base:v.root.matrixWorld.toArray(),
+       light:ink(v),threads:ink(v.roads),focus:v.focus};
+ };
+ const wait=take(1.171,null),a=take(1.171,.73),b=take(1.171,.73,-.962);
+ assert.equal(wait.threads,null);assert.ok(a.threads.length>10);
+ assert.ok(a.color[0]>wait.color[0]+.52);
+ assert.notDeepEqual(a.threads,b.threads);
+ const v=roundFilm.toy;
+ for(const key of ['race','drill','board']){
+    f[key]={};
+    take(1.171,.818);
+    assert.equal(v.root.visible,false);assert.equal(v.roads.root.visible,false);
+    delete f[key];
+ }
+ place(.461,1.4,false);assert.equal(v.root.visible,false);
+ assert.deepEqual(take(1.171,.73),a);
+ assert.deepEqual(take(1.171,null),wait);
+ assert.equal(roundFilm.toy,v);
+ place(.936);assert.equal(v.root.visible,false);assert.equal(v.roads.root.visible,false);
 });
