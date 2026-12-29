@@ -8585,6 +8585,13 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
  background:linear-gradient(90deg,transparent,#171226be 9%,#171226ce 50%,#171226be 91%,transparent)
 }
 
+#duelSheet #fencePace{
+ width:100%;margin-top:8px;min-height:37px;padding:7px 9px;
+ font-size:13px;letter-spacing:.01em
+}
+#duelSheet #fencePace[aria-pressed=true]{color:#114562;border-color:#39756e;background:#daf4e7}
+#duelSheet #fencePace:focus-visible{outline:3px solid #287677;outline-offset:1px}
+
 
 </style>
 </head>
@@ -17668,6 +17675,44 @@ function duelStep(d,raw=DUEL_DT){
  if(!d.outcome)moveInk(d,dt);
  separateBodies(d);
  while(d.events.length&&d.events[0].t<d.time-2)d.events.shift();
+}
+
+/* The first rescue borrows a moment from the wind. A silver cue
+   has to survive the real roll and earn a perfect fold. The clock
+   on the wall keeps ticking. Never insert, repeat or skip a step
+   in the combat tape. */
+function breathNew(enabled=true){
+ return {enabled,ready:false,phase:0,cycle:-1,used:0,spent:0};
+}
+function breathWatch(a,read){
+ const q=a.thread?.breath;
+ if(!q)return;
+ const {d}=a;
+ q.ready=false;
+ if(!q.enabled||d.index||d.level===2||d.outcome||a.study||!d.b.cycle)return;
+ // Four slow examples, then a little less help on each new attack.
+ // Story always keeps the longer opening. A second wing marks a
+ // new set of moves, even though its cycle counter starts over.
+ if(q.cycle!==d.b.cycle||q.phase!==d.b.phase){
+    q.cycle=d.b.cycle;q.phase=d.b.phase;
+    q.used=0;
+ }
+ q.ready=!!(read?.now&&read.exact&&read.can&&!read.queued&&
+    !d.p.stun&&d.p.action!=='roll'&&q.used<.74);
+}
+function breathDelta(a,dt){
+ const q=a.thread?.breath;
+ if(!q?.ready||!q.enabled||a.study||a.d.input.press==='roll'||a.d.outcome)return dt;
+ const span=Math.max(0,Math.min(dt,.74-q.used));
+ const {b,level}=a.d;
+ const ease=b.phase?1:Math.min(1,Math.max(0,b.cycle-4)/6);
+ const extra=span*(level===0?.734:.696-.173*ease);
+ q.used+=span;q.spent+=extra;
+ return dt-extra;
+}
+function breathTime(a){
+ const wait=a.thread?.breath?.spent;
+ return wait?a.d.real+wait:a.d.real;
 }
 
 /* The wind-up belongs to the guardian. The second cue belongs to Tuck.
@@ -49422,17 +49467,18 @@ function restoreDuels(book){
 function canChallenge(index){
  return isAdventure()&&trip.trial<0&&!!GUARDIANS[index]&&(index<2||!!(journal.duels.kite&&journal.duels.seal));
 }
-function recordDuel(d){
+function recordDuel(d,extra=0){
  if(!canChallenge(d.index)||d.outcome!=='won'||d.b.hp>0||d.p.hp<=0||!(d.real>0)||d.counted)return null;
  d.counted=true;
  const {id}=d.card,first=!journal.duels[id];
  const entry=journal.duels[id]||{wins:0,best:DUEL_RULES.map(()=>null),perfect:0,clean:false};
  const old=entry.best[d.level];
+ const elapsed=extra>0&&Number.isFinite(extra)?d.real+extra:d.real;
  entry.wins++;entry.perfect=Math.max(entry.perfect,d.record.perfect);
- entry.best[d.level]=Math.min(d.real,old||Infinity);
+ entry.best[d.level]=Math.min(elapsed,old||Infinity);
  if(!d.record.damage)entry.clean=true;
  journal.duels[id]=entry;
- return {first,faster:!old||d.real<old,old};
+ return {first,faster:!old||elapsed<old,old};
 }
 const packBits=A=>{
  let s='';for(let i=0;i<NC;i+=8){let b=0;for(let j=0;j<8;j++)if(A[i+j])b|=1<<j;s+=String.fromCharCode(b);}
@@ -79888,9 +79934,10 @@ function makeHawk(free=false){
     bones.push(joint);
  }
  const shadow=contact(root,6.34,5.16,.72);
- return {root,body,head,eyes,shadow,feathers:bones,move(d,t,v){
+ return {root,body,head,eyes,tail,shadow,feathers:bones,move(d,t,v){
     const {wind,attack,breakdown,charge,phase,release,intro}=v;
-    const beat=Math.sin(t*(d.b.phase?5.34:4.03)),low=d.b.move==='stoop';
+    const surge=d.b.phase?(d.b.state==='change'?ss(.01,1.76,d.b.age):1):0;
+    const beat=lerp(Math.sin(4.03*t),Math.sin(5.34*t),surge),low=d.b.move==='stoop';
     const k=v.recoil?.k||0,side=v.recoil?.side||1;
     body.position.y=2.09+.17*beat+wind*(low?.68:.46)+.64*phase-.81*breakdown-attack*(low?.7:.46)+release*7.16+intro*3;
     body.rotation.x=.18-.19*wind-.3*attack-.61*breakdown+.29*release;
@@ -80020,7 +80067,7 @@ function makeCrab(){
     arms.push({s,arm,elbow,claw,thumb});
  }
  const shadow=contact(root,8.24,6.81,.83);
- return {root,body,eyes,shadow,arms,bolt,move(d,t,v){
+ return {root,body,eyes,shadow,legs,arms,bolt,move(d,t,v){
     const {wind,attack,breakdown,phase,release,intro}=v;
     const {b}=d;
     const stomp=['stamp','press','double'].includes(b.move);
@@ -80175,7 +80222,7 @@ function makeWyrm(stair=false){
  return {root,body,eyes,shadow,skull,jaw,mane,breath,whiskers,spine,move(d,t,v){
    const {wind,attack,breakdown,phase,release,intro,progress}=v;
    const {b}=d,cast=['script','rays','storm','stars'].includes(b.move),sweep=b.move==='tail';
-   const spin=sweep&&b.state==='strike'?ss(0,.98,progress)*TAU:0;
+   const spin=v.turn??(sweep&&b.state==='strike'?ss(0,.98,progress)*TAU:0);
    const a=1.81*t,roll=.097*Math.sin(a);
    body.position.y=2.363+.227*Math.sin(a)+wind*.796-attack*(cast?.28:.646)+.851*phase-.97*breakdown+release*8.15+intro*3.32;
    body.rotation.y=spin;
@@ -80219,18 +80266,57 @@ for(const actor of guardians){
     if(node.isMesh&&node.material.emissive)actor.panels.push(node);
   });
 }
+/* Breaks can interrupt a windup or a strike, and a finish can
+   interrupt a stagger. Rebuild that last silhouette from its event
+   so the limbs yield into the interruption instead of teleporting.
+   The same paper folds back through a saved or reversed reel. */
+function guardianBeat(d,t,u){
+ const {b}=d;
+ const phase=b.state==='change'?Math.sin(u*Math.PI):0;
+ let strike=b.state==='strike',wind=b.state==='wind';
+ let pressure=1,fold=b.state==='stagger'?u:-1,turn=0;
+ const broken=b.state==='stagger'||b.state==='recover'||b.state==='free'||b.state==='change';
+ if(broken&&b.age<.394&&d.events.length){
+    const hit=d.events.findLast(e=>e.type==='sealbreak'||e.type==='stagger'||e.type==='free');
+    if(hit&&t>=hit.t&&t-hit.t<.394){
+       const before=d.events.findLast(e=>e.type==='stagger'||e.type==='cast'||e.type==='warning');
+       if(hit.type==='sealbreak'||hit.type==='free'&&(before?.type==='stagger'||d.p.action==='finish')){
+          // A committed finish holds the open seal, even if its
+          // original stagger has aged out of the two-second log.
+          fold=.5;
+          pressure=ss(.362,.011,t-hit.t);
+       }else if(hit===before||hit.type==='free'){
+          const from=d.events.findLast(e=>e.type==='cast'||e.type==='warning');
+          const move=INK_MOVES[from?.text];
+          if(move&&from.text===b.move){
+             const cast=from.type==='cast';
+             const span=cast?move.span:move.wind*d.rules.wind*(b.phase?.89:1);
+             const elapsed=hit.t-from.t;
+             if(elapsed>=0&&elapsed<=span+.0084){
+                pressure=ss(.221,.006,t-hit.t);
+                strike=cast;wind=!cast;u=sat(elapsed/span);
+             }
+          }
+       }
+    }
+ }
+ const lift=strike?ss(.263,0,u):wind?ss(0,.76,u):0;
+ const attack=strike?ss(0,.201,u)*ss(1,.618,u):0;
+ const breakdown=fold<0?0:ss(0,.12,fold)*ss(1,.88,fold)*(b.state==='stagger'?1:pressure);
+ if(strike&&b.move==='tail'){
+    const angle=ss(0,.98,u)*TAU;
+    turn=(angle>Math.PI&&b.state!=='strike'?angle-TAU:angle)*pressure;
+ }
+ return {wind:lift*pressure,attack:attack*pressure,charge:(wind?u:strike?lift:0)*pressure,
+    breakdown,phase,turn,progress:u};
+}
 function poseGuardian(d,t,entry=0,freed=0){
  const {b,index}=d,actor=guardians[index],u=sat(b.age/Math.max(b.duration,.01));
  for(let j=0;j<guardians.length;j++)guardians[j].root.visible=j===index;
  actor.root.position.set(b.x,0,b.z);
  actor.root.rotation.y=b.yaw;
- const wind=b.state==='wind'?ss(0,.76,u):b.state==='strike'?1-ss(0,.21,u):0;
- const attack=b.state==='strike'?ss(0,.15,u)*(1-ss(.64,1,u)):0;
- const breakdown=b.state==='stagger'?ss(0,.12,u)*(1-ss(.88,1,u)):0;
- const phase=b.state==='change'?Math.sin(u*Math.PI):0;
- const charge=b.state==='wind'?u:0;
- const recoil=courtRecoil(d,t);
- actor.move(d,t,{wind,attack,breakdown,charge,phase,release:freed,intro:entry,progress:u,recoil});
+ const beat=guardianBeat(d,t,u),{breakdown,phase,charge}=beat;
+ actor.move(d,t,{...beat,release:freed,intro:entry,recoil:courtRecoil(d,t)});
  const flashAge=b.state==='free'?Math.max(0,t-d.time):0;
  const hot=ss(.026,.158,b.flash-flashAge)*(CALM?.046:.21),flame=phase*.121+(b.phase?.013:0)+charge*.066;
  for(const m of actor.panels){
@@ -80240,6 +80326,7 @@ function poseGuardian(d,t,entry=0,freed=0){
    e.b+=.156*hot+flame*(index===2?1.78:.066)+freed*.108;
  }
  for(const eye of actor.eyes)eye.material.opacity=(.56+charge*.43+.097*Math.cos(t*4))*(1-.83*breakdown);
+ return beat;
 }
 
 /* A soft little orchard at the edge of the sky. Fixed paper petals
@@ -106105,9 +106192,15 @@ function shotOverShoulder(d,dt,cut=false){
  const turn=ss(.34,2.186,Math.abs(mismatch)),far=ss(4,23,dist);
  const turned=shot.turn=damp(shot.turn||0,turn,turn>shot.turn?(CALM?6:12):(CALM?3.94:5.71),dt);
  const lift=CALM?1.65:0;
- const radius=7.81+far*1.24+narrow*1.66+lift*.41;
- const side=1.11-.68*narrow;
- const high=4.78+far*2.16+lift+narrow*1.8+turned*4.69;
+ // Lower to the courier's shoulder as the hawk lines up. Return
+ // to a high, wide view before crossing. Only the lens moves.
+ const chase=!CALM&&!duel.study&&!d.index&&b.move==='stoop';
+ const sight=chase?(b.state==='wind'?ss(.87,.083,b.duration-b.age):
+    b.state==='strike'?ss(.34,.063,b.age):0):0;
+ const lean=sight*ss(4.32,9.34,dist)*(1-.58*narrow);
+ const radius=7.81+far*1.24+narrow*1.66+lift*.41-lean*1.12;
+ const side=1.11-.68*narrow+lean*.93;
+ const high=4.78+far*2.16+lift+narrow*1.8+turned*4.69-lean*1.94;
  const focus=clamp(.49*dist,1.684,8.41);
  const cutIn=!CALM&&p.action==='finish'?Math.sin(Math.PI*ss(0,1,p.age/SWORD_MOVES.finish.span)):0;
  // Let the eye move across the line only while the finishing cut
@@ -106123,7 +106216,7 @@ function shotOverShoulder(d,dt,cut=false){
  const ry=1.25+cutIn*.19+far*.39+turned*.31;
  const k=cut?1:1-Math.exp(-dt*(turned>.22?18:12.4)),aim=cut?1:1-Math.exp(-dt*19.4);
  shot.eye.lerp(courtEye.set(tx,ty,tz),k);shot.look.lerp(courtLook.set(rx,ry,rz),aim);
- shot.fov=lerp(shot.fov,54.5+narrow*13+far*2+turned*(CALM?3.84:8.12)-cutIn*4.7,k);
+ shot.fov=lerp(shot.fov,54.5+narrow*13+far*2+turned*(CALM?3.84:8.12)-cutIn*4.7-lean*6.74,k);
  courtEye.copy(shot.eye);courtLook.copy(shot.look);
  return shot.fov;
 }
@@ -106293,8 +106386,18 @@ function drawCourt(d,dt,u=0){
  featherGear.dart.visible=featherGear.gustGroup.visible=false;
  featherGear.slash.clear();turnInk.mesh.visible=false;drawSlipstream.clear();drawGuardianPosts(liveT,false);
  swallow.root.visible=swallow.bits.visible=rainMesh.visible=coverStage.visible=titleDust.visible=false;
- poseGuardian(d,t,entry,freed);
+ const beat=poseGuardian(d,t,entry,freed);
+ if(!d.index)vesperHunt(d,t,beat);
  if(reel&&duel.reel==='arrival'&&!CALM)courtReply(d,u);
+ const rescue=!front&&!duel.study&&journal.wick?.fall&&(!journal.duels.kite||duel.score?.first);
+ const clear=mode==='duelResult'&&duel.d.outcome==='won';
+ // Set the current wing shape before contact, then anchor the cords
+ // to the raised wrists in the new camera's frame.
+ if(!d.index){
+    if(rescue&&!CALM)snareWings(d,guardians[0],freed);
+    else for(const feather of guardians[0].feathers)hawkRelease(feather,clear?1:ss(.151,.717,freed));
+ }
+ settleGuardian(d,entry,freed);
  pointCourtCamera(d,dt,u);
  lightIsland(d.card.light,false);
  courtSky(d,reel&&duel.reel==='arrival'?t-duel.span:t,freed,front);
@@ -106303,13 +106406,8 @@ function drawCourt(d,dt,u=0){
  if(d.index===2){hemi.intensity*=1.28;sun.intensity*=1.18;}
  fallLeaves.hide();aimSun(...d.card.sky);breathe(liveT);seabirds(liveT,false);
  courtTrim(liveT);
- const rescue=!front&&!duel.study&&journal.wick?.fall&&(!journal.duels.kite||duel.score?.first);
- const snared=snarePlay(d,guardians[0],reel&&duel.reel==='arrival'?t-duel.span:t,freed,rescue);
- if(d.index===0&&!snared){
-    const clear=mode==='duelResult'&&duel.d.outcome==='won';
-    sparkBind(guardians[0],t,1,clear?1:ss(.016,.683,freed),true);
-    for(const feather of guardians[0].feathers)hawkRelease(feather,clear?1:ss(.151,.717,freed));
- }
+ const snared=snarePlay(d,guardians[0],reel&&duel.reel==='arrival'?t-duel.span:t,freed,rescue,true);
+ if(!d.index&&!snared)sparkBind(guardians[0],t,1,clear?1:ss(.016,.683,freed),true);
  const fencer=!front&&(!victory||receive||CALM&&u<=.018);
  if(receive)guardians[d.index].root.visible=false;
  fightingTuck.root.visible=fightingTuck.foot.visible=fencer;
@@ -106320,6 +106418,7 @@ function drawCourt(d,dt,u=0){
  forecastInk(d,t);
  courtSparks(d,t);
  const read=mode==='duel'?(duel.study?duelDanger(d):silverRead(d)):null;
+ vesperSails(d,t,beat,duel.study?null:read,mode==='duel'||review);
  courtImpacts(d,duel.study?foldInkTime(d):t,read,mode==='duel'||review,u);
  showFold(d,review?duel.review:duel.study);
  foldImpression(duel.study,d);
@@ -106596,7 +106695,10 @@ function courtRecoil(d,t){
  if(age<0||age>.671)return null;
  const side=Math.sin(hit.yaw-d.b.yaw);
  const weight=hit.type==='sealbreak'?1.32:counterStrokes.has(hit)?1.138:hit.type==='block'?.191:hit.k>1?.868:.463;
- return {age,weight,k:edgeFlex(age)*weight,side:Math.abs(side)>.24?Math.sign(side):hit.id%2?1:-1};
+ // The cut lands first. Loading the joint over the next few ticks
+ // lets the impulse pass from the contact point into the body.
+ const k=edgeFlex(age)*weight*(.096+.904*ss(0,.041,age));
+ return {age,weight,k,side:Math.abs(side)>.24?Math.sign(side):hit.id%2?1:-1};
 }
 
 /* Three coats of enamel on the quill’s guard, made with the same dies
@@ -106923,6 +107025,117 @@ function courtGift(a,d,u){
     const point=ring(r*Math.cos(theta),r*Math.sin(theta),Math.sin(j));
     const glint=ss(.17,.84,Math.sin(j*17.1+u*20))*ss(.242,.437,u)*end;
     lines.star(...point,.029*scale,.106*scale,j%3?0xfff6d9:hue,glint,theta);
+ }
+}
+
+/* Read an extremum from the drawn paper, including a freed blue
+   feather. A cast shadow and the translucent sprites have no bones.
+   All heights are measured on the current, translated court. */
+function groundInk(art,node,floor){
+ art.y=Infinity;
+ const visit=o=>{
+    if(!o.visible)return;
+    // The red silk and flare pools are transient transparent brushes.
+    // Unused brush vertices can still belong to an earlier frame.
+    if(o.isMesh&&!o.material.transparent){
+       const m=o.matrixWorld.elements,p=o.geometry.attributes.position.array;
+       const a=m[1],b=m[5],c=m[9],d=m[13]-floor;
+       let low=art.y,point=-1;
+       for(let i=0;i<p.length;i+=3){
+          const y=a*p[i]+b*p[i+1]+c*p[i+2]+d;
+          if(y<low){low=y;point=i;}
+       }
+       if(point>=0){
+          const x=p[point],y=p[point+1],z=p[point+2];
+          art.y=low;
+          art.x=m[0]*x+m[4]*y+m[8]*z+m[12];
+          art.z=m[2]*x+m[6]*y+m[10]*z+m[14];
+       }
+    }
+    for(const child of o.children)visit(child);
+ };
+ visit(node);
+ return art.y;
+}
+// Along the hip's local z axis the height of a turning point is
+// constant + A cos(turn) + B sin(turn). Plant the corner of the
+// black toe on the rising branch, with a second pass if it changes.
+function groundFoot(hit,knee,hip,floor,s){
+ let total=0;
+ for(let n=0;n<2;n++){
+    const h=groundInk(hit,knee,floor);
+    if(!Number.isFinite(h)||Math.abs(h)<.00001||n&&h>0)break;
+    const m=hip.matrixWorld.elements;
+    const x=hit.x-m[12],y=h+floor-m[13],z=hit.z-m[14];
+    const a=m[8],b=m[9],c=m[10],k=b*(a*x+b*y+c*z);
+    const cosine=y-k,sine=s*(c*x-a*z);
+    if(sine<=.004)break;
+    const cos=(floor-m[13]-k)/Math.hypot(cosine,sine);
+    const angle=Math.atan2(sine,cosine)-Math.acos(clamp(cos,-1,1));
+    const turn=clamp(angle,-.458-total,.458-total);
+    total+=turn;
+    hip.rotation.z+=turn*s;
+    hip.updateWorldMatrix(false,true);
+ }
+}
+// Move both hinges together. Weight by penetration, so crossing
+// the vertical on a powerful downstroke never flips the wrist.
+function groundWings(h,point,floor){
+ for(const {arm,wing,d} of h.feathers){
+    for(let i=0;i<3;i++){
+       const depth=.063-groundInk(point,arm,floor);
+       if(depth<.0001)break;
+       arm.rotation.z+=d*depth*.151;
+       wing.rotation.z+=d*depth*.069;
+       arm.updateWorldMatrix(false,true);
+    }
+ }
+}
+function groundClaws(h,point,floor,entry,freed){
+ for(const {arm,elbow,s} of h.arms){
+    for(let i=0;i<2;i++){
+       const depth=.06-groundInk(point,arm,floor);
+       if(depth<.0001)break;
+       arm.rotation.z+=s*depth*.17;
+       elbow.rotation.x+=depth*.2;
+       arm.updateWorldMatrix(false,true);
+    }
+ }
+ // Six legs alternate in tripods. The foot plants at the lowest
+ // point of its angled black tip. Let the landing release in flight.
+ const hold=ss(.536,.015,entry+freed);
+ for(const {hip,knee,s} of h.legs){
+    const rise=sat((hip.position.y-h.body.position.y)/.18);
+    const contact=floor+.15*rise*rise;
+    const old=groundInk(point,knee,contact);
+    groundFoot(point,knee,hip,contact+Math.max(0,old)*(1-hold),s);
+ }
+}
+function groundVertebrae(h,point,floor){
+ const chain=h.spine,n=chain.length;
+ const levels=h.rise??=new Float64Array(n);
+ // Distribute compression toward both neighbours. Correct the root
+ // as well when the first joint would pull away from the skull.
+ for(let i=0;i<n;i++)levels[i]=Math.max(0,.061-groundInk(point,chain[i],floor));
+ for(let i=n-2;i>=0;i--)levels[i]=Math.max(levels[i],levels[i+1]-.183);
+ for(let i=1;i<n;i++)levels[i]=Math.max(levels[i],levels[i-1]-.183);
+ const base=levels[0];
+ h.body.position.y+=base;
+ for(let j=0;j<n;j++)chain[j].position.y+=levels[j]-base;
+ h.body.updateWorldMatrix(false,true);
+}
+function settleGuardian(d,entry=0,freed=0){
+ const h=guardians[d.index];
+ const point=h.lowTip??={x:0,y:0,z:0};
+ h.root.updateWorldMatrix(true,true);
+ const floor=h.root.matrixWorld.elements[13]+.031;
+ if(!d.index)groundWings(h,point,floor);
+ else if(d.index===1)groundClaws(h,point,floor,entry,freed);
+ else groundVertebrae(h,point,floor);
+ const gap=groundInk(point,h.body,floor);
+ if(gap<0){
+    h.body.position.y-=gap;
+    h.body.updateWorldMatrix(false,true);
  }
 }
 
@@ -107954,11 +108167,17 @@ function snareCord(v,h,d,t,side,freed){
 }
 /* The first binding breaks at the change of phase. The other one
    holds until the winning blow. Rematches keep the original court. */
-function snarePlay(d,h,t,freed,on){
+function snareWings(d,h,freed){
+ for(const feather of h.feathers){
+    hawkRelease(feather,ss(.221,.782,snareBroken(d,feather.d,freed)));
+ }
+}
+function snarePlay(d,h,t,freed,on,prepared=false){
  if(!on||CALM||d.index){
     if(inkReins)inkReins.root.visible=false;
     return false;
  }
+ if(!prepared)snareWings(d,h,freed);
  const v=inkReins??=snareRig(court.root);
  v.root.visible=true;
  const s=snareCourse(t,d,freed);
@@ -107968,7 +108187,6 @@ function snarePlay(d,h,t,freed,on){
  for(const feather of h.feathers){
     const {wing,d:side}=feather,loose=snareBroken(d,side,freed);
     snareCord(v,h,d,t,side,freed);
-    hawkRelease(feather,ss(.221,.782,loose));
     sparkManacle(wing,side,t,1,loose,true);
  }
  v.lines.finish();v.shine.finish();
@@ -108189,6 +108407,150 @@ function courtPlainHand(actor,d,p,w){
  elbow.quaternion.setFromUnitVectors(crewDown,target.clone().sub(mid).normalize())
     .premultiply(arm.quaternion.clone().invert());
  elbow.scale.set(1/scale,mid.distanceTo(target)/.258/scale,1/scale);
+}
+
+/* The hawk loads each stroke differently. Her bill still points down
+   the stripe after the rest of her has folded into the dive. These
+   rotations layer over the fresh pose and precede floor contact. */
+function vesperHunt(d,t,beat){
+ const {b,p}=d,h=guardians[0];
+ const {wind,attack}=beat;
+ const dive=b.move==='stoop',sweep=b.move==='wing';
+ const fall=b.move==='plume',storm=b.move==='gust',cast=b.move==='feathers';
+ const sight=wind*ss(.26,.83,wind);
+ const fore=dive?sight:0,plunge=dive?attack:0;
+ const brake=dive&&b.state==='strike'?ss(.46,.731,beat.progress)*ss(1,.76,beat.progress):0;
+ const heel=sweep?attack:0;
+ const {body,head,tail}=h;
+ body.position.y+=.269*fore+.422*brake+(fall?.487:storm?.174:0)*sight;
+ body.rotation.x-=.181*fore+.12*plunge-.293*brake;
+ body.rotation.z-=sweep?.337*sight:0;
+ head.rotation.x+=.143*plunge-.173*fore-.254*brake-(fall?.447:0)*sight;
+ head.rotation.y+=sweep?.329*sight-.538*heel:cast?.239*sight:0;
+ tail.rotation.x-=.831*plunge+.583*brake-(storm?.547:0)*wind;
+ // A clean roll underneath touches neither the collision disc nor
+ // the hit point. She vaults the courier on one high shoulder.
+ const fold=!CALM&&dive&&d.events.findLast(e=>e.type==='perfect');
+ const a=fold?t-fold.t:1;
+ const pass=ss(.002,.13,a)*ss(.422,.152,a);
+ const cross=pass?pass*(Math.sign(p.rollX*Math.cos(fold.yaw)-p.rollZ*Math.sin(fold.yaw))||1):0;
+ body.position.y+=1.165*pass;
+ body.rotation.x+=.293*pass;
+ body.rotation.z+=.453*cross;
+ head.rotation.y-=.572*cross;head.rotation.x-=.473*pass;
+ for(const {arm,wing,foot,d:s} of h.feathers){
+    // The pinions pull aft in a stoop, lead with the outside of
+    // the left wing in a sweep, and rake forward to throw quills.
+    arm.rotation.z+=s*(.026*fore+.411*plunge+.784*brake+.397*pass+.327*cross*s);
+    arm.rotation.y-=s*(.083*fore+.549*plunge-.291*brake-.241*pass);
+    wing.rotation.y-=s*(.149*plunge-.221*brake-.252*pass);
+    wing.rotation.z+=s*(.209*plunge-.731*brake-.243*pass);
+    foot.rotation.x+=.52*plunge+.248*fore-.432*brake-.395*pass;
+    if(sweep){
+       arm.rotation.y+=.619*sight-.58*heel;
+       wing.rotation.y+=.442*sight-.551*heel;
+       wing.rotation.z-=.35*sight+.481*heel;
+    }else if(fall||storm){
+       arm.rotation.z+=s*((fall?.429:-.618)*sight+.25*attack);
+       wing.rotation.z-=s*((fall?.886:-.59)*sight-.447*attack);
+       arm.rotation.y+=s*(fall?.496:-.907)*sight;
+       foot.rotation.x+=.53*sight-.61*attack;
+    }else if(cast){
+       arm.rotation.y+=s*(1.094*attack-.421*sight);
+       wing.rotation.y+=s*(.764*attack-.332*sight);
+       wing.rotation.z+=s*(.432*sight-.584*attack);
+    }
+ }
+}
+
+/* A pin of sunlight runs along the fold in the actual outer vane.
+   Wind slips back in the bird's frame. The small paper scraps follow
+   their own ballistic arcs from the contact on the court. No previous
+   screen position or particle state is needed to draw a given frame. */
+let vesperPins=null;
+function vesperTip(bone,j){
+ const f=j/8,s=bone.d;
+ const p=crewV(s*(3.54-2.64*f),.11-.632*f,1.01+2.72*f);
+ return court.root.worldToLocal(bone.wing.localToWorld(p));
+}
+function vesperWake(v,bone,b,t,silver,power,pass){
+ const {shine,lines}=v,s=bone.d;
+ const dx=Math.sin(b.yaw),dz=Math.cos(b.yaw);
+ const sweep=b.move==='wing',low=b.move==='stoop';
+ const lift=.48+1.37*pass;
+ const flash=silver?0xf9fff6:0xffe6ac,cold=silver?0x41eafa:0xff8a33;
+ let prev;
+ for(let j=0;j<9;j++){
+    const q=vesperTip(bone,j);
+    if(silver){
+       const p=court.root.worldToLocal(bone.wing.localToWorld(crewV(s*(.29-.024*j),.12-.031*j,j*.23)));
+       const k=j%2?.7:.97;
+       lines.line(p.x,p.y,p.z,q.x,q.y,q.z,.052,.136,0x008fa3,k*.79,k);
+       lines.line(p.x,p.y,p.z,q.x,q.y+.018,q.z,.01,.055,flash,k);
+       if(prev)lines.line(q.x,q.y,q.z,prev.x,prev.y,prev.z,.024,.024,cold,.93);
+       if(!(j%2))shine.dot(q.x,q.y,q.z,1.66-j*.067,cold,.654);
+       prev=q;
+    }
+    if(j%3)continue;
+    const long=(low?5.23:sweep?3.51:2.39)*(1-j*.066)*power;
+    const lane=sweep?-1.26:s*(.346+.12*j);
+    function stroke(f,p){
+       const curl=.91*Math.sin(f*2.723+j*.347+3.86*t);
+       const side=f*(lane+curl*(.383+.921*pass));
+       const aft=f*long;
+       p.x=q.x+aft*dx+dz*side;
+       p.y=q.y+.033+f*f*lift+.22*f*curl;
+       p.z=q.z+aft*dz-dx*side;
+    }
+    const a=j===0?1:.543;
+    lines.trail(stroke,12,.104*power*a,silver?0x078ba4:0x442b66,power*.864);
+    lines.trail(stroke,12,.038*power*a,flash,power*.963);
+    if(!j){
+       lines.star(q.x,q.y,q.z,.081*power,.636*power,flash,.92*power,s*t*2,3);
+       shine.dot(q.x,q.y,q.z,2.237,cold,.717*power);
+    }
+ }
+}
+function vesperMoult(v,fold,u){
+ const {lines,shine}=v;
+ const age=ss(0,.739,u),expose=ss(0,.054,u)*ss(.741,.22,u);
+ for(let i=0;i<17;i++){
+    const turn=i*2.399+fold.yaw;
+    const swirl=turn+(i%2?1:-1)*age*.94;
+    const a=Math.sin(swirl),b=Math.cos(swirl),rise=.58+1.55*hash2(i,21);
+    const dist=(1-ss(.757,-.157,u))*(1.753+3.14*hash2(86,i));
+    const x=fold.x+a*dist,y=.62+4*age*(1-age)*rise+.37*Math.sin(turn),z=fold.z+b*dist;
+    const j=4.74*turn+8*age,w=.619*(.78+.29*Math.sin(j))*(1-age*.56);
+    const dx=a*w,dz=b*w,dy=Math.cos(j)*w;
+    const col=i%3?0xfff4c4:0x8bffff;
+    lines.line(x-dx*.6,y-dy*.61,z-dz*.6,x,y,z,.008,.139*w,0x192451,expose);
+    lines.line(x,y,z,x+dx,y+dy,z+dz,.139*w,0,0x192451,expose);
+    lines.line(x-dx*.416,y-dy*.416,z-dz*.416,x,y,z,.01,.082*w,col,expose);
+    lines.line(x,y,z,x+dx,y+dy,z+dz,.082*w,0,col,expose);
+    if(i%4===0)shine.dot(x,y,z,1.343,col,.477*expose);
+ }
+}
+function vesperSails(d,t,beat,read,live){
+ const fold=live&&!d.index&&d.events.findLast(e=>e.type==='perfect');
+ const age=fold?t-fold.t:1;
+ const pass=ss(.012,.13,age)*ss(.541,.146,age);
+ const silver=!!(read?.can&&read.now&&!read.queued);
+ const power=Math.max(silver?1:0,beat.attack*.825,pass);
+ const scraps=age>0&&age<.741;
+ if(!live||d.index||CALM||power<.016&&!scraps){
+    if(vesperPins)vesperPins.root.visible=false;
+    return;
+ }
+ if(!vesperPins){
+    const root=branch(court.root);
+    vesperPins={root,lines:chaseInk(root,14,384),shine:chaseGlows(root,15,20)};
+ }
+ const v=vesperPins;
+ v.root.visible=true;
+ v.lines.clear();v.shine.clear();
+ if(power>=.016)for(const bone of guardians[0].feathers)vesperWake(v,bone,d.b,t,silver,power,pass);
+ if(scraps)vesperMoult(v,fold,age);
+ v.lines.finish();v.shine.finish();
 }
 
 /* One reverse across the falling seal. The two shots share its
@@ -143118,7 +143480,7 @@ function duelPaper(next){
  const instructions=key(card.power,card.power.replace('Press R','Tap Gust').replace('Press J','Tap Cut'));
  const details=active?card.tip:won?instructions:record.punished&&SWORD_MOVES[record.punished]?
    'A committed move can’t be cancelled. Wait for the opening, then strike.':'Keep a patch for when the guardian is recovering. You can retry immediately.';
- const time=fmtRace(d.real);
+ const time=fmtRace(breathTime(duel));
  $('duelSheet').innerHTML=`<div class="row spread"><span class="cap">${top}</span>${info?'':`<span class="fightClock">${time}</span>`}</div>
   <h2 id="challengeName">${title}</h2>
   <p class="lore">${lore}</p>
@@ -143146,16 +143508,16 @@ function firstFightHint(d){
  const close=betweenDuelists(d)-d.card.radius<3.14;
  const roll=padUI?'A':touchUI?'Dodge':'Space';
  if(d.seals.some(q=>q.kind==='wave'&&!q.hit))
-    return roll+'  ·  Roll through the moving ring';
+    return touchUI&&!padUI?'Dodge through the ring':roll+'  ·  Roll through the moving ring';
  if(d.shots.length)return 'Move between the flying quills';
  if(b.state==='wind'){
    const shape=INK_MOVES[b.move].shape;
-   if(shape==='rush')return 'Step off the stripe before the dive';
+   if(shape==='rush')return duel.thread?silverWait():'Step off the stripe before the dive';
    if(shape==='wave')return 'Wait for the ring to reach you';
    if(shape==='fan')return 'Stand between the gold lines';
    if(shape==='drops')return 'Keep moving between the marks';
    if(shape==='beam'||shape==='spokes')return 'Find a gap before the ink lands';
-   return roll+'  ·  Dodge as the bar fills';
+   return silverWait();
  }
  if(b.state==='strike')return '';
  if(b.state==='change')return p.hp<69&&p.heals?(padUI?'B  ·  Mend now':touchUI?'Mend now':'E  ·  Mend now'):'';
@@ -143206,7 +143568,7 @@ function cutHud(d,t,read){
  $('duelBorder').style.opacity=CALM?0:sat(p.hurt*2.92);
  setText('blotCount',p.heals===1?'1 patch':p.heals+' patches');
  setText('gustText',p.ink>=100?(padUI?'LB · Gust ready':touchUI?'Gust ready':'R · Gust ready'):'Gust '+Math.floor(p.ink)+'%');
- setText('combatClock',fmtTime(d.real));
+ setText('combatClock',fmtTime(breathTime(duel)));
  const hasWind=b.state==='wind',open=b.state==='stagger',turning=b.state==='change';
  const freeing=turning&&!d.index&&journal.wick?.fall&&!journal.duels.kite&&!CALM;
  const busy=p.stun>0||p.action&&SWORD_MOVES[p.action].span-p.age>.145;
@@ -143240,6 +143602,7 @@ function cutHud(d,t,read){
  if(answer)lens.style.setProperty('--returning',sat(p.reward/2.04));
  const coach=duel.thread?threadLesson(d,read,answer):'';
  if(lens.dataset.thread!==coach)lens.dataset.thread=coach;
+ breathWatch(duel,read);
  if(coach)hint=threadTip(duel,coach,read);
  const call=rallySignal(d,read,coach,answer);
  if(call)hint=call;
@@ -145890,9 +146253,18 @@ function thoughtFrame(dt){
 
 /* After taking the thread we come straight from the beach, so the
    difficulty choices travel with us into Pause and the loss review. */
+function threadPace(q){
+ return q.enabled?'Rescue  ·  Slow on silver':'Rescue  ·  Full speed';
+}
 function threadRetry(d){
- return `<div class="row duelPref otherDuel">${DUEL_RULES.map((r,i)=>i===d.level?'':
+ const q=duel.thread?.breath;
+ const pace=q&&d.level<2?`<button class="alt" id="fencePace" aria-pressed="${q.enabled}">${threadPace(q)}</button>`:'';
+ return `${pace}<div class="row duelPref otherDuel">${DUEL_RULES.map((r,i)=>i===d.level?'':
     `<button class="alt" data-retry-level="${i}">Retry on ${r.name}</button>`).join('')}</div>`;
+}
+function silverWait(){
+ if(!padUI&&touchUI)return 'Dodge on silver';
+ return (padUI?'A':'Space')+'  ·  Roll on silver';
 }
 function threadTip(fight,coach,read){
  const {d,thread}=fight;
@@ -145902,7 +146274,7 @@ function threadTip(fight,coach,read){
  if(coach==='silver'||coach==='wait'){
     const gap=CALM?1:threadGap(d,read);
     $('duelLens').style.setProperty('--silver-gap',(gap*42).toFixed(3)+'%');
-    if(coach==='wait')return tap?'Dodge on silver':roll+'  ·  Roll on silver';
+    if(coach==='wait')return silverWait();
     if(thread.bell!==d.b.cycle){
        thread.bell=d.b.cycle;
        slingVoice('silver');
@@ -152370,7 +152742,7 @@ function startContest(again=false,level=duel?.d.level){
  const {index}=duel.d,thread=duel.thread;
  startSound();clearFence();
  duel=contestState(index,level);inkLayer.at=-1;
- if(thread&&!index&&!journal.duels.kite)duel.thread={grade:thread.grade};
+ if(thread&&!index&&!journal.duels.kite)duel.thread={grade:thread.grade,breath:breathNew(thread.breath?.enabled)};
  fightingTuck.arc.clear();clearHands();
  if(again){
     setCourtScreen('duel');takePicture(duel.tape,duel.d);
@@ -152419,7 +152791,7 @@ function fightFrame(dt){
  if(mode!=='duel')return;
  if(duel.study){foldStudyFrame(dt);return;}
  const {d,tape}=duel;
- duel.accum+=dt;
+ duel.accum+=breathDelta(duel,dt);
  d.input.x=clamp((+down.has('r'))-(+down.has('l'))+stick.mx+controller.frame.x,-1,1);
  d.input.y=clamp((+down.has('f'))-(+down.has('b'))+stick.my+controller.frame.y,-1,1);
  while(duel.accum>=DUEL_DT&&!d.outcome){
@@ -152428,7 +152800,7 @@ function fightFrame(dt){
  duelSound(duel,dt);
  drawCourt(d,dt);
  if(d.outcome==='won'){
-    duel.score=recordDuel(d);
+    duel.score=recordDuel(d,duel.thread?.breath?.spent);
     // A player can open this duel from the map halfway up the thread.
     // Without the captive wing the returning courier has a free glide.
     if(trip.sling&&!d.index){slingRelease();slingOff();}
@@ -152494,6 +152866,12 @@ $('duelSheet').addEventListener('click',e=>{
  }
  if(b.id==='fenceMute'){
    toggleAudio();setText('fenceMute',muted?'Sound off':'Sound on');return;
+ }
+ if(b.id==='fencePace'&&duel.thread?.breath&&(mode==='duelPause'||mode==='duelResult')){
+   const q=duel.thread.breath;
+   q.enabled=!q.enabled;
+   q.ready=false;
+   b.setAttribute('aria-pressed',String(q.enabled));setText('fencePace',threadPace(q));return;
  }
  if(b.id==='fenceCalm'){
    CALM=!CALM;store.set('deckle-calm',CALM);syncOptions();

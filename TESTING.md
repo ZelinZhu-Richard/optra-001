@@ -124,6 +124,14 @@ Run `npm run test:duet`. The tests include missed and connected swings, early an
 3. Try a heavy hit against Carmine, then a Gust against Palimpsest. A gold pass can knock quills out of the air. Open a seal and finish it with a normal cut. Lose a round and practice the final dodge. The Wing action should stay out of the lesson.
 4. Check the short and tall phone layouts in both orientations, plus Calm camera. Leaving a victory, a loss or a lesson must return the courier and the island clock to the original point.
 
+### On Silver
+
+Run `node --test test/breath.mjs test/guardian-ground.mjs test/duel-room.mjs test/duel-snare.mjs test/silver.mjs`. The reaction tests delay scripted responses at 18, 24, 30, 60 and 120 Hz and compare combat and review frames with an independent copy fed the same steps. The rig tests measure vertices above each translated court, plant the loaded feet, check interrupted attacks on all difficulties and seek back through a freed wing, glints and falling scraps.
+
+1. From a fresh book, take the red thread at the beach. Roll on silver with the stick at rest. Hold Cut to counter and release it before the next sweep. Let the next dive hit you. Check the difference between an early roll, a perfect roll and waiting too long.
+2. Pause during a windup. Try Full speed, Story and Tempest. Check the pause menu, loss review, practice and retry. The longer pause on silver belongs to this rescue. A rematch from the journal runs at normal speed.
+3. Repeat with touch, controller and Calm camera. Check the boots, the rim of the wing, the released blue feathers and the first turn after the dive. Follow Vesper to Blackfin or return to the same island.
+
 ### The Dragon Stair
 
 Run `npm run test:stair`. The rig tests project each hairpin at wide and tall aspect ratios, check moving vertices against the ground and player, and cover both rescue animals, the old coat, lamp prompts and the returning lights. The route test runs 365 dates. It supplies the three duel results as fixtures and drives the island legs, two reloads per date and the final match.

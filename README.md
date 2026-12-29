@@ -98,6 +98,16 @@ Roll through Vesper’s dive, then **hold J** to counter. Watch your shoulder wh
 
 Look for another opening after the third cut in a combo, a heavy hit, Gust or a finisher. Your own swing still has to finish. If the seal opens, get close and cut.
 
+### On Silver
+
+![Tuck faces Vesper’s dive as the two bound wingtips turn silver](on-silver.jpg)
+
+**Watch her wings.** On the first rescue from the red thread, a silver flash gives you time to roll under the dive. Press **Space**, tap **Dodge** or press **A** on a controller. If you slip under her at the last instant, she’ll bank over your hat. Turn that opening into a counter and call your friend on gold.
+
+In Story, the moment stays generous. In Duellist it gets shorter after the first four attacks. You can switch to **Full speed** in the pause menu. Tempest and regular rematches are already at full speed. The timer includes the extra time you take.
+
+Calm camera keeps the prompt and the ring at your feet, without the camera drop or flying scraps.
+
 ### The Dragon Stair
 
 ![A courier on Palimpsest’s back, reaching for a light above the sea](dragon-stair.jpg)

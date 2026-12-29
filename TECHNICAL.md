@@ -68,6 +68,16 @@ Only the new call input adds a launch. It takes no slot in the sword queue. The 
 
 The launch and running totals are replaced as whole values, so an independent dodge forecast can resolve an in-flight attack without touching the original. A recorded hit stores the approach angle and point of contact. Those determine the outgoing path even if the opponent turns after impact. No extra adventure or movie fields are required.
 
+### On Silver
+
+The first red-thread rescue uses `silverRead` to test a committed roll on a private copy with the current direction and any approaching quills. `45_breath` slows the next frame only while a perfect escape is available. A roll request returns it to ordinary speed immediately. Each attack has at most 740 ms of assisted viewing time. The key includes phase and cycle. Story keeps its pace. Duellist tapers over attacks five through ten. Tempest, practice and ordinary rematches bypass it.
+
+The same 120 Hz steps drive combat and the death reel. The live fight keeps time spent outside the accumulator separately, adds it to the displayed and recorded duration, and discards it when you leave. No event, replay or save field is added.
+
+The render pass reconstructs interrupted attacks from the most recent warning, cast or seal break. `74_duel_ground` measures the lowest folded paper vertex in court space after any release or salute. It shares penetration between shoulder and wrist, rotates Carmine’s hips to plant alternating tripods and spreads a floor correction along the 24 links of Palimpsest. Transient light and ribbon buffers are excluded. The binding cords attach after contact.
+
+`74_duel_talons` gives each of Vesper’s five attacks its own silhouette. The glints follow the tips of the actual primaries. The bank above a perfect roll and the burst of paper are evaluated from the impact time. They can play backward with no running particle history. Calm omits the camera approach, the extra bank and the glints.
+
 ### The Dragon Stair
 
 The [fixed step](src/52_stair.js) tracks distance along a [335 metre curve](src/52_stair_path.js), lateral offset, lift and which of six tears the courier has crossed. Adjacent plates share the same moving endpoints. The [instanced paper](src/74_stair_shell.js), planted boots and [camera](src/74_stair_lens.js) sample the same bank and camber. Twenty-four joints follow a separate curve from the last plate to the moving skull. The jumping surface ends at the tip of the last scale. Landing and gliding return the courier to the ordinary island.
