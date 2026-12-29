@@ -188,13 +188,15 @@ function makeBridle(leaf,hands,blue=false){
  geom.setAttribute('color',new THREE.Float32BufferAttribute(ink,3));
  const mesh=new THREE.Mesh(geom,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
  mesh.frustumCulled=false;leaf.grp.add(mesh);
- return ()=>{
+ return (grip=null)=>{
    mesh.visible=leaf.open>.12;
    if(!mesh.visible)return;
    const width=.0151*ss(.12,.67,leaf.open);
    let i=0;
    for(const {hand,anchor} of pins){
-      hand.localToWorld(a.set(0,-.255,0));leaf.grp.worldToLocal(a);
+      if(hand===grip?.hand)sparkSleeve(a,hand,grip.reach);
+      else hand.localToWorld(a.set(0,-.255,0));
+      leaf.grp.worldToLocal(a);
       b.fromBufferAttribute(leaf.mesh.geometry.attributes.position,anchor);
       c.subVectors(b,a).normalize();u.crossVectors(c,z).normalize();v.crossVectors(c,u);
       for(const point of [a,b])for(let n=0;n<5;n++){
@@ -218,7 +220,12 @@ function foldLetter(dt) {
  L.grp.visible=L.open>.01;
  if(!L.grp.visible){closeFolds();return;}
  const o=L.open,e=o<1?1-Math.pow(1-o,3)*Math.cos(o*5):1;
- const a=L.mesh.geometry.attributes,beat=(beatPose()+.443*swoopPose())*(CALM?.36:1);
+ const catchQ=mode==='firstLight'&&!hillClassic&&want&&sparkClose(sparkFlight.q)?sparkFlight.q:null;
+ const reach=catchQ?sparkCupAge(catchQ).reach:0;
+ // The air under the lifted arm holds the canopy off the swallow.
+ const wing=beatPose();
+ L.foldWing=reach?lerp(wing,.481+.36*wing,reach):wing;
+ const a=L.mesh.geometry.attributes,beat=(L.foldWing+.443*swoopPose())*(CALM?.36:1);
  const bank=L.yaw===null||dt>.15||dt<=0?0:clamp(angDiff(P.yaw,L.yaw)/dt,-5,5);
  L.yaw=P.yaw;
  const slip=(P.vx-P.air.x)*Math.cos(P.yaw)-(P.vz-P.air.z)*Math.sin(P.yaw);
@@ -240,7 +247,8 @@ function foldLetter(dt) {
  for(let i=0;i<L.table.length;i++)a.aPressure.array[i]=surface.load[L.table[i]/3];
  a.position.needsUpdate=a.aPressure.needsUpdate=true;
  L.mesh.material.userData.u.uPageWeather.value.set(surface.soak,ss(0,12,P.air.hot),P.flare,ss(4,25,s.airspeed));
- drawBridle();sparkStars(L);
+ drawBridle(reach?{hand:catchQ.side>0?TK.j.eR:TK.j.eL,reach}:null);
+ sparkStars(L);
  if(mode==='firstLight'&&sparkStage?.root.visible)sparkWakes(sparkStage,sparkFlight.q,L,roundFilm.bird,camera);
 }
 
@@ -315,6 +323,8 @@ function poseTuck(dt, t) {
   if(st==='air'||st==='glide')ledgePose(w);
   if(mode==='firstLight'&&st==='air'&&!sparkFlight.q.open){
     sparkDivePose(w,sparkFlight.q.t);rate=360;
+  }else if(mode==='firstLight'&&st==='glide'&&!hillClassic&&sparkClose(sparkFlight.q)){
+    sparkCupPose(w,sparkFlight.q);rate=360;
   }
   for (const k of jointKeys) A[k] = damp(A[k], w[k], rate, dt);
   const J = TK.j; J.torso.rotation.set(A.tx, A.ty, A.tz); J.head.rotation.set(A.hx, A.hy - A.ty, 0); for (const [n, s] of [['L', 1], ['R', 1]]) { J['a' + n].rotation.set(A['a' + n + 'x'], 0, A['a' + n + 'z']); J['e' + n].rotation.set(A['e' + n], 0, 0); J['l' + n].rotation.set(A['l' + n + 'x'], 0, A['l' + n + 'z']); J['k' + n].rotation.x = A['k' + n]; }

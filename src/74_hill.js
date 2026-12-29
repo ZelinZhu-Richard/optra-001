@@ -26,6 +26,8 @@ function wearHillCoat(t){
     if(mode==='firstLight'&&!sparkFlight.q.open&&P.state==='air'){
        if(CALM)crewHillGaze(hillRig,roundFilm.bird.position,1);
        else plungeChase(hillRig,sparkFlight.q,roundFilm.bird.position,camera);
+    }else if(mode==='firstLight'&&sparkClose(sparkFlight.q)&&P.state==='glide'){
+       sparkCup(hillRig,sparkFlight.q,roundFilm,sparkStage);
     }
     if((mode==='dispatch'||mode==='firstLight')&&!finchCut.active&&filmT>=dispatchBeach)dispatchPerch(hillRig);
  }

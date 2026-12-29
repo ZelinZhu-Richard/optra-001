@@ -313,9 +313,9 @@ function sparkSight(q,p,yaw){
  const forward=Math.atan2(p.x-line.x,p.z-line.z);
  return yaw+angDiff(forward,yaw)*mix;
 }
-function sparkCamera(q,p){
+function sparkCamera(q,p,classic=false){
  const t=q.t,short=1-ss(.477,1.19,camera.aspect);
- if(sparkClose(q))return sparkCatchCamera(q,p,short);
+ if(sparkClose(q))return sparkCatchCamera(q,p,short,classic);
  if(!q.open){
     const tilt=CALM?.41:ss(0,3.6,t),angle=lerp(.089,.763,tilt),gap=(3.14+short*1.51)+tilt*.93;
     const eye=sparkPoint(p,-gap*Math.sin(angle),.768+.51*tilt,gap*Math.cos(angle));
@@ -458,8 +458,17 @@ function sparkStreams(q,a,p){
  // A seek can jump straight to the folded letter and skip drawBridle.
  for(let i=0;i<3;i++)a.ribbons[i].ribbon.visible=false;
  let n=0;
+ const view=camera.matrixWorldInverse.elements;
+ const focal=Math.tan(camera.fov*DEG*.5);
  const mote=(pt,z,s,i,k=1)=>{
     const {x,y}=pt;
+    const depth=-(view[2]*x+view[6]*y+view[10]*z+view[14]);
+    if(depth<=.76)return;
+    // The lens crosses the spray in the reverse. Keep a diamond
+    // smaller than the courier's hand even on a very narrow screen.
+    const span=focal*depth*Math.min(1,camera.aspect*1.42);
+    s=Math.min(s,.027*span/k)*ss(.76,3.224,depth);
+    if(s<=.0001)return;
     setInst(art,n++,x,y,z,a.sparkQ.copy(camera.quaternion).multiply(
        Q4.setFromEuler(E3.set(.381*Math.sin(3*i+t),.217,.54*Math.sin(7.43*i+3.32*t)))),s,s*k);
  };
@@ -502,7 +511,7 @@ function sparkPaint(q,dt){
  for(const m of roundFilm.letters)m.visible=false;
  roundFilm.slips.visible=false;
  const p=sparkPlace(q),t=q.t;
- sparkCamera(q,p);
+ sparkCamera(q,p,hillClassic);
  if(sparkFlight?.board?.poster)morrowLens(q,p);
  a.cloud(q,camera);
  sparkClocks(q,a);sparkSteer(q,a,p);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
@@ -541,15 +550,18 @@ function sparkDivePose(w,t){
 function sparkClose(q){
  return !CALM&&q.save&&q.saveAge>=.237&&q.saveAge<2.184;
 }
-function sparkCatchCamera(q,p,slim){
+function sparkCatchCamera(q,p,slim,classic=false){
  const u=(q.saveAge-.237)/1.947,w=q.side,k=ss(0,1,u);
- const angle=w*(.866-.596*k),len=5.93+1.037*u+slim*2.78;
- const eye=sparkPoint(p,len*Math.sin(angle),.491+.54*u,len*Math.cos(angle));
- const look=sparkPoint(p,w*(1.083-.21*k)*(1-.893*slim),1.793+.29*k,-.32);
+ const contact=classic?0:q.save>0?ss(.694,.154,u):.771*ss(.073,.379,u)*ss(.862,.447,u);
+ const angle=w*lerp(.866-.596*k,-.383+.251*u,contact);
+ const len=lerp(5.93+1.037*u+slim*2.78,2.341+.173*u+slim*1.733,contact);
+ const eye=sparkPoint(p,len*Math.sin(angle),lerp(.491+.54*u,1.053,contact),len*Math.cos(angle));
+ const look=sparkPoint(p,w*lerp((1.083-.21*k)*(1-.893*slim),.402-.063*slim,contact),
+    lerp(1.793+.29*k,1.271,contact),lerp(-.32,.336,contact));
  sparkFloat(camera,eye);
  camera.lookAt(look.x,look.y,look.z);
  camera.rotateZ(w*(.103-.172*k));
- camera.fov=50.15+u*2.81+slim*11;
+ camera.fov=lerp(50.15+u*2.81+slim*11,34.91+slim*8.89,contact);
  camera.updateProjectionMatrix();camera.updateMatrixWorld();
 }
 function sparkShield(q,h,p,slim){
@@ -558,16 +570,20 @@ function sparkShield(q,h,p,slim){
  // Frame her on the far third in the reverse. Compose in camera space
  // to keep the expanding wings off the folded letter, then pose in world.
  const depth=14.21+3.58*k-1.238*reach,half=depth*Math.tan(camera.fov*DEG*.5);
- const x=-w*(.55-.106*k)*(1-.42*slim)*Math.min(1.812,camera.aspect);
- const b=h.root.position.set(x*half,(.16+.242*k+.187*slim)*half,-depth).applyMatrix4(camera.matrixWorld);
+ // Come under the letter on an assist. A line from above the
+ // canopy to the glove would take the swallow behind the paper.
+ const dip=q.save>0?ss(.711,.295,u):
+    (.554+.446*ss(.031,.283,u))*ss(.658,.342,u);
+ const x=-w*(.55-.106*k+.158*dip)*(1-.42*slim+.252*slim*dip)*Math.min(1.812,camera.aspect);
+ const b=h.root.position.set(x*half,(.113+.302*k+.187*slim-dip*(.453+.409*slim))*half,-depth).applyMatrix4(camera.matrixWorld);
  const angle=Math.atan2(b.x-camera.position.x,b.z-camera.position.z);
  h.root.rotation.set(-.042-.061*k,angle+.219*w,w*(-.321+.639*k),'YXZ');
- h.root.scale.setScalar((1.116-.516*slim)*(1+.131*k));
+ h.root.scale.setScalar((1.116-.516*slim)*(1+.131*k-dip*(q.save>0?.506:.187)));
  h.body.rotation.x=.104+.188*k;
 }
 function sparkFree(q,p,a,s){
  const u=(q.saveAge-.237)/1.947,k=ss(0,1,u),w=q.side,slim=1-ss(.49,1,camera.aspect);
- const {bird}=s,assist=q.save<0?1-ss(.014,.534,u):0;
+ const {bird}=s,assist=q.save<0?1-ss(.153,.534,u):0;
  const dx=w*(1-.39*slim)*(.966+1.471*k),h=1.347+.221*Math.cos(u*TAU)+.05*u;
  const b=sparkPoint(p,dx,h,.453+.475*Math.sin(u*Math.PI));
  sparkFloat(bird,b);

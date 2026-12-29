@@ -32,7 +32,7 @@ const drawPinions=(()=>{
    const ready=canBeat(),visible=letter.grp.visible&&P.state==='glide'&&(ready||trip.beat>0);
    if(!pair&&!visible)return;
    if(!pair)pair=makePair();
-   const w=beatPose()*(CALM?.36:1);
+   const w=(letter.foldWing??beatPose())*(CALM?.36:1);
    const k=ss(beatSpan,beatSpan-.253,trip.beat)*ss(0,.33,trip.beat);
    for(let i=0;i<2;i++){
      const {pinion,spark,d}=pair[i];

@@ -45,7 +45,7 @@ function crescentRay(e,start,end,v,alpha,arc,wide){
  ink.star(end.x,end.y,end.z,wide*1.96,wide*9.42,0xfffbcb,alpha,v*2);
  light.dot(end.x,end.y,end.z,wide*66,0xff9221,alpha);
 }
-function crescentEcho(e,p,age,mult){
+function crescentEcho(e,p,age,mult,silver=false){
  if(!(age>=0&&age<.58))return;
  const {ink,light}=e;
  const f=age/.58,alpha=(1-f*f),k=1-(1-f)**3;
@@ -54,13 +54,13 @@ function crescentEcho(e,p,age,mult){
  light.dot(x,y,z,mult*(.63+.33*f),0xffb334,alpha*.591);
  for(const side of [-1,1]){
     const a=(side<0?Math.PI:0)+.1+k;
-    ink.circle(x,y,z,r,.004*alpha*mult,0xfff7b2,alpha*.917,a,a+2.36,28);
+    ink.circle(x,y,z,r,.004*alpha*mult,silver?0xb9ffff:0xfff7b2,alpha*.917,a,a+2.36,28);
  }
  for(let i=0;i<6;i++){
     const a=i*TAU/6+k*.72;
     const x0=x+Math.cos(a)*r,y0=y+Math.sin(a)*r;
     ink.star(x0,y0,z,.008*mult*alpha,.037*mult*alpha,0xffffe9,alpha,a);
-    light.dot(x0,y0,z,.2*mult,0xffa92c,.76*alpha);
+    light.dot(x0,y0,z,.2*mult,silver?0x5cdfff:0xffa92c,.76*alpha);
  }
 }
 function crescentWake(f){

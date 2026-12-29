@@ -30,6 +30,7 @@ function sparkAccent(q,event,grade){
        tone(189,37,.947,.287);
        for(let i=0;i<(win?6:3);i++)paperVoice(i,[-1,5,7,1,10,13][i],.08+i*.051,3.112,.067,(i%2?1:-1)*.419);
        if(grade===2)tine(s(12),.09,.349,2.824);
+       if(!win)tine(s(9),.044,.937,1.388);
     }else if(event==='perch'){
        noise(.36,.12,'lowpass',878,121,.9);
        paperVoice(1,8,.02,2.333,.048,.216);paperVoice(3,0,.13,3.873,.068,-.22);
