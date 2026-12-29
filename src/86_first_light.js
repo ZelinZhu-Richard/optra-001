@@ -50,8 +50,11 @@ function sparkEnd(skip=false){
  draw(0);guidance(0);drawBag();drawVane(0);drawStrip(0);
 }
 function sparkDelivered(q){
- if(!isAdventure())return;
- say(q.save<0?'Vesper brought the spark down. Take it back to the lamp.':'The spark is safe. Take it back to the lamp.',4.1);
+ if(!isAdventure()||trip.trial>=0||!q.ended)return;
+ const {side,save,caught,perfect}=q;
+ journal.wick={...journal.wick,fall:{side,save,caught,perfect}};
+ saveRun();
+ say('Vesper lent you her wings for the fall. The climb is yours.',4.1);
 }
 function sparkSoundIcon(){
  $('sparkMute').querySelector('use').setAttribute('href',muted?'#iMute':'#iSound');
@@ -149,13 +152,14 @@ function sparkWords(q){
     rise||touchUI&&t<24.02||t>25.77&&!q.save);
  const steer=padUI?'Stick to steer':touchUI?'Drag left side to steer':'A / D to steer';
  const line=t<0?'Six letters lost. One last spark.':
+    t>=11.85&&t<15.34?'The night clerk gave us her last light.':
     t>=15.81&&t<18.38?'Vesper! Follow that spark.':
     t>=22.9&&t<25.44?'The ink is closing in!':
     q.save&&q.saveAge>.245&&q.saveAge<2.184?q.save===2?'A perfect catch!':q.save>0?'You caught it!':'Vesper caught it!':
     visit&&t<37.72?'Carry the light back to the summit.':'';
  const heading=t>8.66&&t<11.86?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
  const showScore=q.open&&t<26.2||t>29.16&&t<34.3&&!sparkClose(q);
- $('sparkWord').classList.toggle('overHand',touchUI&&t>=0&&t<sparkLand);
+ $('sparkWord').classList.toggle('overHand',t>=0&&t<sparkLand&&(touchUI||prompt));
  if(touchUI&&(q.save||visit))show('sparkStick',false);
  show('sparkPlace',!!heading);show('sparkWord',!!line);
  show('sparkControl',prompt);show('sparkFork',t>5.62&&t<8.44);show('sparkMarks',showScore);show('sparkChime',showScore);

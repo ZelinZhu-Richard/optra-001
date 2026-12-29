@@ -144,6 +144,7 @@ function loadRecord(s){
  const {found}=s.S;
  Object.assign(STAT,s.S);
  if(s.v===2&&s.book){
+  if(s.book.wick)journal.wick=s.book.wick;
   journal.ferry=readFerry(s.book.ferry);
   journal.carbon=readCarbonLedger(s.book.carbon);
   if(journal.ferry.away||s.book.deep?.active)journal.carbon.active=false;

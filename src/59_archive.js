@@ -82,6 +82,10 @@ function recordCopy(s){
      positions:c.positions.map(q=>({id:q.id,x:q.x,z:q.z})),burnt:c.burnt,
      summary:c.summary,forecast:{wind:c.forecast.wind,rain:c.forecast.rain},time:c.time};
  }
+ if(s.v===2&&s.book?.wick){
+    const light=wickRecord(s.book.wick,!!a.done);
+    if(light)book.wick=light;
+ }
  if(s.v===2&&s.book?.noon){
     const ledger=readNoonBook(s.book.noon);
     if(ledger.wins)book.noon=ledger;
