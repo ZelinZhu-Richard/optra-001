@@ -18,10 +18,23 @@ function courtPrintRig(actor){
  geo.setAttribute('ink',new THREE.Float32BufferAttribute(tint,1));
  return {parts,geo};
 }
-function makeCourtTrace(actor,host){
- const {parts,geo}=courtPrintRig(actor);
- const window=new THREE.Vector4(),depth={value:1},stamp=new THREE.Scene();
- const target=new THREE.WebGLRenderTarget(192,192,{stencilBuffer:false,generateMipmaps:false});
+// Each vertex on the travelling coat belongs to a single bone. Those
+// coordinates are already local to that bone with identity bind matrices.
+// Print the actual folded panels, including the brim and the satchel.
+function courtTailoredRig(coat){
+ const parts=coat.mesh.skeleton.bones;
+ const {position,color,skinIndex}=coat.mesh.geometry.attributes;
+ const ink=new Float32Array(position.count);
+ for(let i=0;i<ink.length;i++){
+    ink[i]=.271*color.getX(i)+.537*color.getY(i)+.192*color.getZ(i);
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',position);
+ geo.setAttribute('part',skinIndex);
+ geo.setAttribute('ink',new THREE.BufferAttribute(ink,1));
+ return {parts,geo};
+}
+function courtStamp({parts,geo},window,depth,stamp){
  const paper=new THREE.ShaderMaterial({
     side:THREE.DoubleSide,uniforms:{uParts:{value:parts.map(p=>p.matrixWorld)},uFrame:{value:window},uPlane:depth},
     vertexShader:`
@@ -43,6 +56,13 @@ function makeCourtTrace(actor,host){
        void main(){gl_FragColor=vec4(printValue,0.,1.);}`
  });
  const pose=new THREE.Mesh(geo,paper);pose.frustumCulled=false;stamp.add(pose);
+ return pose;
+}
+function makeCourtTrace(actor,host){
+ const doll=courtPrintRig(actor);
+ const window=new THREE.Vector4(),depth={value:1},stamp=new THREE.Scene();
+ const target=new THREE.WebGLRenderTarget(192,192,{stencilBuffer:false,generateMipmaps:false});
+ const plain=courtStamp(doll,window,depth,stamp);
  const z=new THREE.Vector2();
  const cover=new THREE.ShaderMaterial({
     transparent:true,depthTest:true,depthFunc:THREE.GreaterDepth,depthWrite:false,
@@ -79,10 +99,17 @@ function makeCourtTrace(actor,host){
  });
  const print=new THREE.Mesh(new THREE.PlaneGeometry(2,2),cover);
  print.visible=print.frustumCulled=false;print.renderOrder=21;host.add(print);
- return {parts,print,stamp,window,z,depth,target,point:new THREE.Vector3(),old:new THREE.Color()};
+ return {parts:doll.parts,plain,print,stamp,window,z,depth,target,point:new THREE.Vector3(),old:new THREE.Color()};
 }
 function courtTraceWindow(a,actor,c){
  actor.body.updateWorldMatrix(true,true);
+ const coat=actor.coat?.mesh.visible;
+ if(coat){
+    actor.coat.mesh.updateWorldMatrix(true,true);
+    a.coat??=courtStamp(courtTailoredRig(actor.coat),a.window,a.depth,a.stamp);
+ }
+ a.plain.visible=!coat;
+ if(a.coat)a.coat.visible=!!coat;
  const p=a.point.setFromMatrixPosition(actor.body.matrixWorld).applyMatrix4(c.matrixWorldInverse);
  const depth=a.depth.value=-p.z;
  const projection=c.projectionMatrix,e=projection.elements;

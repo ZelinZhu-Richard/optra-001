@@ -3,7 +3,7 @@
 let foldProof=null;
 function makeFoldImpression(host){
  const room=branch(host);room.visible=false;
- const courier=courtCourier(room);
+ const courier=courtCourier(room,fightingTuck);
  const {parts,geo}=courtPrintRig(courier);
  const ink=new THREE.ShaderMaterial({
     depthWrite:false,depthTest:false,transparent:true,

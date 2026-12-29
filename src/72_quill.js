@@ -83,7 +83,7 @@ function ribbonTrail(parent,count,color){
    the joint tree so falling in a duel can never move the real save position. */
 function courierDoll(parent,source=TK){
  const root=branch(parent),body=source.body.clone(true),pairs=new Map();
- root.add(body);
+ body.visible=true;root.add(body);
  const pair=(a,b)=>{pairs.set(a,b);for(let i=0;i<a.children.length;i++)pair(a.children[i],b.children[i]);};
  pair(source.body,body);
  const j=Object.fromEntries(Object.entries(source.j).map(([name,obj])=>[name,pairs.get(obj)]));
@@ -93,8 +93,8 @@ function courierDoll(parent,source=TK){
  scarf.frustumCulled=false;scarf.castShadow=true;root.add(scarf);
  return {root,body,j,scarf,cloth};
 }
-function courtCourier(parent){
- const doll=courierDoll(parent);
+function courtCourier(parent,source=TK){
+ const doll=courierDoll(parent,source);
  const {root}=doll;
  const foot=contact(parent,2.34,1.76,.89);
  const blade=makeQuill(root),arc=ribbonTrail(parent,30,0xffc733);
@@ -224,5 +224,6 @@ function poseFencer(d,t,actor=fightingTuck){
  light.material.color.setHex(p.hurt>0?0xe03215:move==='mend'?0x62e48e:move==='gale'?0x21ecfd:0xffb53e);
  light.material.opacity=.54+.11*bob;
  liftHem(actor,flow,t);
+ if(actor===fightingTuck)courtCoat(d,t,actor);
  arc.sample(blade.root,t,trail&&!CALM,tint);
 }
