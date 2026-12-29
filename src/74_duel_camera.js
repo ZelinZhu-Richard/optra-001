@@ -88,7 +88,8 @@ function courtRoom(d,dt,fov){
  const front=courtForward.copy(courtLook).sub(courtEye).normalize();
  const right=courtRight.set(-front.z,0,front.x).normalize();
  const up=courtUp.crossVectors(right,front);
- const a=courtFoot.set(p.x,1.016,p.z).sub(courtEye);
+ const raised=p.action==='dive'&&d.dive?.jump?courtDiveAir(p.age):0;
+ const a=courtFoot.set(p.x,1.016+raised,p.z).sub(courtEye);
  const h=d.index===0?2.072:d.index===1?1.676:2.424;
  const g=courtFace.set(b.x,h,b.z).sub(courtEye);
  const ax=a.dot(right),ay=a.dot(up),az=a.dot(front),bx=g.dot(right),by=g.dot(up),bz=g.dot(front);
@@ -196,7 +197,10 @@ function pointCourtCamera(d,dt,slide=0){
        }
     }
  }
- if(mode==='duel')courtRoom(d,dt,fov);
+ if(mode==='duel'){
+    if(d.p.action==='dive'&&d.dive?.jump)fov=courtDiveLens(d,fov);
+    courtRoom(d,dt,fov);
+ }
  camera.position.copy(courtEye).add(court.root.position);
  camera.lookAt(courtLook.add(court.root.position));
  camera.fov=fov;camera.updateProjectionMatrix();camera.updateMatrixWorld();
@@ -246,6 +250,7 @@ function drawCourt(d,dt,u=0){
  swallow.root.visible=swallow.bits.visible=rainMesh.visible=coverStage.visible=titleDust.visible=false;
  const beat=poseGuardian(d,t,entry,freed);
  if(!d.index)vesperHunt(d,t,beat);
+ if(!front&&!CALM&&d.dive?.jump)courtDiveAnswer(d,t,guardians[d.index]);
  if(reel&&duel.reel==='arrival'&&!CALM)courtReply(d,u);
  const rescue=!front&&!duel.study&&journal.wick?.fall&&(!journal.duels.kite||duel.score?.first);
  const clear=mode==='duelResult'&&duel.d.outcome==='won';

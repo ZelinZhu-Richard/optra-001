@@ -4,7 +4,7 @@
 const rallySpan=1.225,rallyGold=.419,rallyFade=.827;
 function rallyGate(d){
  const {b,events,time}=d;
- if(d.outcome||d.rally||b.state==='stagger'||b.state==='change'||d.p.stun>0)return null;
+ if(d.outcome||d.rally||d.dive&&!d.p.spent||b.state==='stagger'||b.state==='change'||d.p.stun>0)return null;
  const last=d.pair?.last??-Infinity;
  // Leave time for the wing to clear the ink before another invitation.
  if(time-last<1.37)return null;
@@ -27,7 +27,7 @@ function rallyGate(d){
 // player's attention. Close early enough to read the next windup.
 function rallyClear(d,gate,read,coach,answer,open){
  const {p,b}=d;
- if(read||answer||p.hurt>0||p.action==='roll'||p.action==='finish'&&p.age<.754)return false;
+ if(read||answer||p.hurt>0||p.action==='roll'||p.action==='dive'&&p.age<1.022||p.action==='finish'&&p.age<.754)return false;
  if(coach==='forward'||coach==='release'||coach==='wait'||coach==='mend')return false;
  if(b.state!=='rest'&&b.state!=='recover')return false;
  if(open)return true;

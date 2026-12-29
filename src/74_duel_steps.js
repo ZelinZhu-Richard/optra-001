@@ -66,6 +66,11 @@ function courtBoots(r,p,pose,lost=false){
     const z=-d*reach+step.z-cut*lead*(.052+.099*weight)+.102*cut*(1-weight);
     const foot=j['foot'+d];
     const aim=lost?crewV(d*.197,.108,d===1?-.321:.289):crewV(x,w,z);
+    if(pose?.dive){
+       const {leap,side}=pose.dive;
+       aim.y+=(d===side?.427:.289)*leap;
+       aim.z+=(d===side?-.249:.483)*leap;
+    }
     const local=aim.sub(mesh.position).applyQuaternion(inverse);
     foot.position.lerp(local,settle);
     const tilt=-stepUp*1.575;

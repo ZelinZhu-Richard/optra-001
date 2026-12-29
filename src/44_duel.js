@@ -34,6 +34,7 @@ function callDuel(d,text,length=.86){
 /* A short queue makes taps reliable. A second tap cannot interrupt a committed swing. */
 function orderDuel(d,key){
  if(!d||d.outcome)return;
+ if(d.dive&&starDivePress(d,key))return;
  d.input.press=key;d.input.until=d.real+(key==='roll'?.24:.188);
 }
 function loosenGrip(d){
@@ -41,7 +42,7 @@ function loosenGrip(d){
 }
 function beginAction(d,key){
  const {p,b,rules}=d;
- if(p.action||p.stun>0||!key)return;
+ if(p.action||p.stun>0||!key||key==='dive')return;
  const gap=betweenDuelists(d)-d.card.radius;
  const finisher=b.state==='stagger'&&gap<3.8;
  if((key==='cut'||key==='heavy')&&finisher)key='finish';
@@ -81,10 +82,10 @@ function releaseGuardian(d){
 // The camera, sound and death reel share the impact object. Keep the
 // point where the charged blade started outside the recorded duel.
 const counterStrokes=new WeakMap(),clearedInk=new WeakMap();
-function wound(d,key,strength){
- const {p,b,card,rules}=d,move=SWORD_MOVES[key];
+function wound(d,key,strength,move=SWORD_MOVES[key]){
+ const {p,b,card,rules}=d;
  if(d.outcome||b.state==='change')return;
- const heavy=key==='finish'||key==='heavy'||key==='gale';
+ const heavy=key==='finish'||key==='heavy'||key==='gale'||key==='dive';
  const charged=p.reward>0;
  const multiplier=(charged?1.46:1)*strength*rules.force;
  const guarded=(b.state==='wind'||b.state==='strike')&&!p.reward;
@@ -168,7 +169,11 @@ function duelPlayer(d,dt){
  for(const k of ['stun','iframes','hurt','reward'])if(p[k]>0)p[k]=Math.max(0,p[k]-dt);
  if(input.until<d.real)input.press='';
  let action=p.action;
- if(action&&p.age>=SWORD_MOVES[action].span)p.action='';
+ if(action&&p.age>=SWORD_MOVES[action].span){
+    if(action==='dive')delete d.dive;
+    p.action='';
+ }
+ if(d.dive&&!p.action)starDiveLaunch(d);
  beginAction(d,input.press||input.held);
  action=p.action;
  const dx=p.x,dz=p.z;
@@ -181,6 +186,8 @@ function duelPlayer(d,dt){
     const t=ss(0,.48,p.age+dt),step=(t-p.step)*4.85;
     p.x+=step*p.rollX;p.z+=step*p.rollZ;p.step=t;
     p.vx=p.vz=0;
+ }else if(action==='dive'){
+    starDiveStep(d,dt);
  }else if(action){
     const move=SWORD_MOVES[action];
     p.vx=p.vz=0;

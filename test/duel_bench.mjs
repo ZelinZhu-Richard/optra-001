@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import {rngOf} from './rng.mjs';
-const files=['00_util.js','42_bestiary.js','44_duel.js','45_review.js'];
+const files=['00_util.js','42_bestiary.js','44_duel.js','45_review.js','45_star_dive.js'];
 const src=files.map(file=>fs.readFileSync(new URL('../src/'+file,import.meta.url),'utf8')).join('\n');
 export const D=new Function(src+'\nreturn {duelPicture,takePicture,inkFrameAt,findFold,ARENA,GUARDIANS,DUEL_RULES,INK_MOVES,SWORD_MOVES,DUEL_DT,newDuel,orderDuel,duelStep,betweenDuelists,enemyRange,ringLength,onStripe,rayAngles,markDrops,incoming,wound,chooseMove,beginAction};')();
 const distance=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z);

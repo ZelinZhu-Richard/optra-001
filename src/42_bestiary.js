@@ -91,6 +91,7 @@ const SWORD_MOVES={
  heavy:{wind:.49,span:.918,damage:31,guard:35,reach:2.45,step:1.48},
  gale:{wind:.205,span:.66,damage:43,guard:42,reach:12,step:.48},
  finish:{wind:.4,span:1.08,damage:72,guard:0,reach:3.25,step:2.16},
+ dive:{wind:.717,span:1.134,damage:29,guard:14,reach:2.413},
  mend:{wind:.53,span:.84},
  roll:{wind:.019,span:.569}
 };

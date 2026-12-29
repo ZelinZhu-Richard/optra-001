@@ -120,8 +120,13 @@ function rallyPaper(v,m,t,gate){
  else if(r.mesh.visible)rallySilks(v,m,r,t);
 }
 function courtRally(d,t,live,offer){
- if(rallyWings)rallyWings.root.visible=false;
+ if(rallyWings){
+    rallyWings.root.visible=false;
+    if(rallyWings.stars)rallyWings.stars.pin.visible=false;
+ }
  if(!live)return;
+ const boarding=mode==='duel'&&duel.spring;
+ if((d.dive&&!offer)||boarding)return courtDivePrint(d,t,boarding?northSide():0);
  const arc=rallyArc(d,t);
  const gate=arc||!offer?null:rallyGate(d);
  if(!arc&&!gate)return;

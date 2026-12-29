@@ -8583,3 +8583,15 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
 .classString .paired:after{
  content:"";position:absolute;inset:0;background:#b6ffff;border:1px solid #22475c;transform:translate(33%,33%)
 }
+
+/* Use the existing Wing, Cut and Heavy targets throughout the vault. */
+#duelLens[data-wing=ride] :is(#fenceTip,#wingButton),
+#duelLens[data-wing=rise] #fenceTip{
+ background:#0c3349f7;color:#cefffa;box-shadow:0 0 0 1px #99fff4bd,0 4px 15px #07172e4d
+}
+#duelLens[data-wing=crest] :is(#fenceTip,[data-fence="cut"],[data-fence="heavy"]){
+ color:#311c0f;background:#ffdf85;text-shadow:none;font-weight:800;
+ box-shadow:0 0 0 2px #8a390f,0 0 0 3px #ffefa8,0 3px 15px #581c0c59
+}
+#duelLens #strokeNum.dive.answer::before{content:"Star Dive";white-space:nowrap}
+#duelLens #strokeNum.dive.star{color:#fff3b7;text-shadow:0 2px 5px #763418,1px 0 3px #763418,-1px 0 3px #763418}

@@ -217,13 +217,13 @@ function cutHud(d,t,read){
  const lens=$('duelLens');
  lens.classList.toggle('slip',slip);
  lens.classList.toggle('gilt',slip&&exact);
- const answer=counterCue(d,read);
+ const answer=d.dive?'':counterCue(d,read);
  if(slip)hint=touchUI?'Dodge now':(padUI?'A':'Space')+'   ·   Dodge now';
  else if(read?.queued)hint='Dodge ready';
  else if(answer)hint=counterCall(answer);
  if(lens.dataset.counter!==answer)lens.dataset.counter=answer;
  if(answer)lens.style.setProperty('--returning',sat(p.reward/2.04));
- const coach=duel.thread?threadLesson(d,read,answer):'';
+ const coach=duel.thread&&!d.dive?threadLesson(d,read,answer):'';
  if(lens.dataset.thread!==coach)lens.dataset.thread=coach;
  breathWatch(duel,read);
  if(coach)hint=threadTip(duel,coach,read);
@@ -257,7 +257,7 @@ function cutHud(d,t,read){
     popup.style.transform='translate(-50%,-50%) rotate('+tilt*pop*7+'deg) scale('+
        ((strong?1.177:1)+pop*.32)+')';
     popup.style.opacity=1-ss(.31,.62,age);
-    popup.className=event.type+(event.wing?' pair':'')+(strong?' force':'')+(counterStrokes.has(event)?' answer':'');
+    popup.className=event.type+(event.dive?(event.gold?' dive star':' dive'):'')+(event.wing?' pair':'')+(strong?' force':'')+(counterStrokes.has(event)?' answer':'');
     setText('strokeNum',(event.type==='mend'?'+':'')+event.text);
  }
 }

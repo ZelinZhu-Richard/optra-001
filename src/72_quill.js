@@ -153,12 +153,18 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
    mend=courtDarn(actor,p);
  }else if(cut){
    const q=form=cutPose(move,progress);
+   if(move==='dive'&&d.dive?.jump)courtDiveShape(d,q);
    courtFollow(actor,d,q);
+   if(q.dive)courtDivePose(actor,d,q);
    angle=lerp(1.26,q.angle,q.weight);
    pitch=lerp(pitch,q.pitch,q.weight);
    twist=lerp(.36,q.roll,q.weight);
    trail=q.sweep>.015&&progress<(move==='wheel'?.94:.79);flow=.94;
    tint=move==='gale'?0x22fafd:move==='finish'?0xff6b18:0xffad1d;
+   if(q.dive){
+      trail=!!d.dive.stroke&&p.age>.388&&p.age<.912;
+      tint=q.dive.gold?0xffda36:q.dive.slam?0xff7846:0x55f4ff;
+   }
  }
  if(p.stun>0&&!ended)courtStumble(actor,p);
  if(ended){
@@ -169,7 +175,7 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
  cloth.emissive.setRGB((CALM?.078:.42)*hurt,.047*hurt,.012*hurt);
  blade.root.visible=move!=='mend'&&!roll;
  inHand(blade,actor,angle,pitch,twist);
- const reach=move==='finish'?.54:move==='heavy'?.25:move==='wheel'?.143:0;
+ const reach=form?.dive?.gold?.51:move==='finish'?.54:move==='heavy'?.25:move==='wheel'?.143:0;
  const extension=reach*(form?.weight||0);
  blade.root.scale.setScalar(1+extension);
  if(form)courtGrip(actor,d,form);
@@ -177,7 +183,7 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
  else if(oath?.weight)courtSalute(actor,oath);
  blade.blade.material.emissive.setHex(p.reward>0?0x994015:cut?0x5f290c:0x261905);
  blade.glow.material.opacity=p.reward>0?1:cut?.86:.4;
- blade.glow.scale.setScalar(p.reward>0?1.91:cut?1.05:.52);
+ blade.glow.scale.setScalar(form?.dive?.high>.02?.784:p.reward>0?1.91:cut?1.05:.52);
  light.visible=!!(p.hurt>0||p.reward>0||move==='mend'||move==='gale');
  light.material.color.setHex(p.hurt>0?0xe03215:move==='mend'?0x62e48e:move==='gale'?0x21ecfd:0xffb53e);
  light.material.opacity=.54+.11*bob;

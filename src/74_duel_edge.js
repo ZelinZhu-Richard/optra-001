@@ -42,11 +42,11 @@ function courtImpacts(d,t,read,live,u){
        if(age<0||age>.554)continue;
        if(e.type==='hit'||e.type==='block'||e.type==='sealbreak'){
           const finish=e.type==='sealbreak',heavy=e.k>1.2,glance=e.type==='block';
-          const tilt=hand==='second'?-.643:hand==='wheel'?.114:heavy?-1.126:.762;
+          const tilt=e.dive?(e.stroke==='heavy'?-1.514:-.631):hand==='second'?-.643:hand==='wheel'?.114:heavy?-1.126:.762;
           const reach=finish?1.286:heavy?.896:glance?.431:.622;
           const counter=counterStrokes.get(e);
-          const col=glance?edgeRose:counter||hand==='gale'?edgePearl:edgeGold;
-          if(counter&&!CALM)courtReturn(a,e,counter,age);
+          const col=glance?edgeRose:e.dive&&e.gold?edgeGold:counter||hand==='gale'?edgePearl:edgeGold;
+          if(counter&&!e.dive&&!CALM)courtReturn(a,e,counter,age);
           edgeBlow(a,e.x,finish?1.522:1.231,e.z,age,reach,col,tilt,heavy||!!counter);
           if(finish&&!CALM&&age<.375)edgeSplit(lines,edgePlane(lines,e.x,1.463,e.z,1.23),.517,2.77,age,edgePearl);
        }
@@ -62,7 +62,7 @@ function courtImpacts(d,t,read,live,u){
        const k=.832+.168*Math.cos(CALM?0:10.82*t);
        const q=fightingTuck.blade.root;
        court.root.worldToLocal(q.localToWorld(gripPoint.set(.16,.015,-1.903)));
-       shine.dot(gripPoint.x,gripPoint.y,gripPoint.z,2.86,0x65fff5,u*k);
+       shine.dot(gripPoint.x,gripPoint.y,gripPoint.z,p.action==='dive'?1.178:2.86,0x65fff5,u*k);
     }
  }
  if(!CALM&&mode==='duelReel'&&duel.reel==='arrival')courtOathInk(a,d,u);

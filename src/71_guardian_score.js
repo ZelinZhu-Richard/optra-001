@@ -37,6 +37,19 @@ function markSound(d,e){
  if(!AC||muted||AC.state!=='running')return;
  const f=scaleFor(),pitch=f(1+d.index);
  switch(e.type){
+  case 'soar':
+    replyCallVoice(e.side<0,true);
+    noise(.841,.137,'bandpass',284,2577,.43);
+    tone(137,486,.527,.061,'sine',0,e.side*.42);
+    break;
+  case 'highbell':
+    tine(f(10),.101,0,.353);tine(f(14),.071,.042,.431);break;
+  case 'crest':
+    sweepQuill(e.k===2?.918:.56,.029);
+    if(e.k===2)tine(f(13),.122,.032,.424);
+    break;
+  case 'alight':
+    noise(.238,.149,'lowpass',1058,141,.6);break;
   case 'rally':{
     const pan=e.side*.41;
     noise(.226,.086,'bandpass',712,4221,.48);
@@ -59,6 +72,12 @@ function markSound(d,e){
     sweepQuill(e.k*.8,Math.max(0,SWORD_MOVES[e.text].wind-.119));break;
   case 'hit':
   case 'sealbreak':
+    if(e.dive){
+       const heavy=e.stroke==='heavy';
+       noise(.317,.171,'lowpass',heavy?1758:3871,174,.86);
+       tone(heavy?123:198,41,.379,e.gold?.229:.127,'sine',.021);
+       if(e.gold)tine(f(13),.106,.127,.63);
+    }
     if(e.wing){tine(f(7),.102,0,.53);if(e.k>1)tine(f(12),.134,.044,.73);}
     noise(.081,.38*e.k,'bandpass',2798,769,.4);
     tone(340/e.k,64,.155,.161*e.k,'sine');

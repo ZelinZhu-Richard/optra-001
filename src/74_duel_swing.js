@@ -60,13 +60,30 @@ function courtGripPath(f){
 }
 function courtGrip(actor,d,f){
  const blade=actor.blade.root;
- blade.position.lerp(courtGripPath(f),f.weight);
+ const goal=courtGripPath(f);
+ if(f.dive&&!f.over)goal.lerp(crewV(.402,1.064,.296),f.dive.high);
+ blade.position.lerp(goal,f.weight);
  // The point of a folded quill is off centre. Align the actual point
  // with the seal, including the extra reach of a heavy and a finisher.
  const max=SWORD_MOVES[f.key].reach;
  const range=betweenDuelists(d)-.83*d.card.radius;
  const height=f.key==='finish'?1.46:1.208;
- const line=crewV(0,height,-clamp(range,1.341,max+.436)).sub(blade.position).normalize();
+ const line=crewV(0,height,-clamp(range,1.341,max+.436)).sub(blade.position);
+ if(f.dive&&f.aim>0){
+    // Meet the rim with the tip, letting a foreshortened blade fold
+    // back into its grip if a landing hits the edge of the court.
+    const strike=d.events.findLast(e=>e.dive===d.dive.jump.id);
+    if(strike){
+       // The opponent takes its own step after impact. Pin this
+       // frame to the actual contact that the spark also uses.
+       const point=actor.root.parent.localToWorld(crewV(strike.x,height,strike.z));
+       line.copy(actor.root.worldToLocal(point)).sub(blade.position);
+    }
+    const half=Math.hypot(.16,.013)*blade.scale.x;
+    const reach=Math.sqrt(Math.max(.04,line.lengthSq()-half*half));
+    blade.scale.z=lerp(blade.scale.z,reach/1.91,f.aim);
+ }
+ line.normalize();
  const tip=crewV(.16,.013,-1.91).multiply(blade.scale).normalize().applyQuaternion(blade.quaternion);
  const turn=new THREE.Quaternion().setFromUnitVectors(tip,line);
  blade.quaternion.slerp(turn.multiply(blade.quaternion),f.aim);

@@ -167,7 +167,9 @@ function fightFrame(dt){
 function requestStrike(code,action){
  if(!duel||mode!=='duel'||!action)return;
  if(action==='rally'){
-    if(duel.offer&&!duel.study)rallyCall(duel.d,northSide());
+    if(duel.study)return;
+    if(duel.spring)starDiveCall(duel.d,northSide());
+    else if(duel.offer)rallyCall(duel.d,northSide());
     return;
  }
  if(duel.study){foldStudyAction(action);return;}
