@@ -16,9 +16,13 @@ function slingReady(){
     !onSilkLine()&&!lineRide.mask&&!caravan.call&&!caravan.rider&&!paperBird.borrowed&&
     !airborneShoal&&!thought.active&&['lamp','none','court0'].includes(trip.focus));
 }
-function slingStart(){
- if(!slingReady())return false;
+function slingStart(dive=false){
+ if(!slingReady()||dive===true&&Math.hypot(P.x,P.z-187)>1e-6)return false;
  const q=trip.sling={x:P.x,y:P.y,z:P.z,tick:0,roll:0};
+ if(dive===true){
+    q.dive=1;
+    slingBody(q);
+ }
  lineHands();
  IN.mora=0;
  onSling('draw',q);
@@ -38,6 +42,7 @@ function slingSomersault(q,n=q.tick){
  const top=Math.max(slingStrike,q.roll+28);
  return .5*(ss(q.roll,top,n)+ss(top,top+57,n));
 }
+const slingLift=1.839;
 function slingPlace(q,n=q.tick){
  const post=guardiansHome[0];
  const x=post.x-1.684,z=post.z+1.684;
@@ -46,8 +51,16 @@ function slingPlace(q,n=q.tick){
  const grade=slingGrade(q),hit=grade?0:ss(slingStrike+10,287,n)*ss(348,295,n);
  const dodge=Math.sin(Math.PI*slingSomersault(q,n))*ss(369,344,n);
  const reach=1.633*arc-.847*hit+dodge*.37;
- const px=lerp(q.x,x,aim)+reach,pz=lerp(q.z,z,aim)+reach;
- const y=lerp(q.y,groundAt(x,z),u)+arc*5.424+(grade===2?2.173:1.843)*dodge-1.281*hit;
+ let px=lerp(q.x,x,aim)+reach,pz=lerp(q.z,z,aim)+reach;
+ let y=lerp(q.y,groundAt(x,z),u)+arc*5.424+(grade===2?2.173:1.843)*dodge-1.281*hit;
+ if(q.dive===1&&n<204){
+    // Arrive at the speed of the incoming glider. The red thread
+    // pulls us round the post, then hands back the original roll.
+    const v=n/204,arc=Math.sin(Math.PI*v)**2;
+    px+=1.463*arc;
+    pz-=15.75*n*STEP*(1-v)**2*(1+2.322*v);
+    y+=slingLift*(1-ss(0,204,n))-2.629*n*STEP*(1-v)**2+5.208*arc;
+ }
  return {x:px,y:Math.max(groundAt(px,pz),y),z:pz,yaw:Math.atan2(px-post.x,pz-post.z)};
 }
 function slingBody(q){
@@ -84,9 +97,11 @@ function slingStep(q){
 function slingCopy(r,p,book){
  if(!r||!book.wick?.fall||book.duels?.kite||!p.free||p.state!=='air'||p.stam<=0||
     !slingBeach(r.x,r.z)||!Number.isFinite(r.y)||Math.abs(groundAt(r.x,r.z)-r.y)>.132||
-    !Number.isInteger(r.tick)||r.tick<1||r.tick>=slingSpan||!Number.isInteger(r.roll)||
+    !Number.isInteger(r.tick)||r.tick<(r.dive===1?0:1)||r.tick>=slingSpan||!Number.isInteger(r.roll)||
     r.roll!==0&&(!slingWindow(r.roll)||r.roll>r.tick))return {};
+ if(r.dive!==undefined&&(r.dive!==1||Math.hypot(r.x,r.z-187)>1e-6||Math.abs(r.y-groundAt(0,187))>1e-6))return {};
  const {x,y,z,tick,roll}=r,q={x,y,z,tick,roll};
+ if(r.dive===1)q.dive=1;
  return distanceTo(p,slingPlace(q))<=1e-5?{sling:q}:{};
 }
 function slingRestore(s){

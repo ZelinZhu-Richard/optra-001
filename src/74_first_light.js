@@ -529,7 +529,9 @@ function sparkPaint(q,dt,guide=null){
  for(const m of roundFilm.letters)m.visible=false;
  roundFilm.slips.visible=false;
  const p=sparkPlace(q),t=q.t;
+ if(sparkFlight.dive)p.y+=diveLift(sparkFlight.dive,q.t);
  sparkCamera(q,p,hillClassic);eddaLens(q);
+ if(sparkFlight.dive)diveAim(sparkFlight.dive,p,q.t);
  replyMove(a,sparkFlight,q,p);
  if(sparkFlight?.board?.poster)morrowLens(q,p);
  a.cloud(q,camera);
@@ -543,7 +545,7 @@ function sparkPaint(q,dt,guide=null){
  // Restore the real courier before any event or automatic save can see him.
  try{
     const yaw=p.yaw-q.vx*.023,angle=clamp(Math.max(.14,-p.slope*.61)+q.angle*.33,0,.87);
-    const fly=ss(34.448,34.073,t);
+    const fly=sparkFlight.dive?1:ss(34.448,34.073,t);
     P={...saved,x:p.x,y:p.y,z:p.z,yaw,vx:p.fx*20-p.fz*q.vx,vy:p.slope*17+q.vh,vz:p.fz*20+p.fx*q.vx,
        state:q.open&&fly>0?'glide':'air',air:{...saved.air,x:p.fz*q.bank*6,z:-p.fx*q.bank*6},
        dive:angle*fly,flare:q.flow*.316,speed:19*fly,airT:t,bank:q.bank};

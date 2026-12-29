@@ -56,7 +56,8 @@ function slingLens(q){
  let fov=57+calm*(beat*11.32+6*end+7.72*flare+2.47*roll)+6.36*slim;
  if(slingView?.q===q&&n<81){
     const k=1-ss(0,81,n);
-    camera.position.lerp(slingView.pos,k);
+    const pos=q.dive?slingView.pos.clone().add(crewV(P.x-q.x,P.y-q.y-slingLift,P.z-q.z)):slingView.pos;
+    camera.position.lerp(pos,k);
     camera.quaternion.slerp(slingView.rot,k);
     fov=lerp(fov,slingView.fov,k);
  }
@@ -80,11 +81,12 @@ function slingWing(b,q){
 }
 function slingPose(q){
  const {root,body,j}=TK,n=q.tick,h=slingSomersault(q,n);
- const span=ss(10,124,n)*ss(363,309,n);
- const lift=ss(0,44,n),rest=ss(316,378,n),squat=ss(0,20,n)*ss(56,26,n)+ss(321,349,n)*ss(383,351,n);
+ const incoming=q.dive?ss(68,0,n):0;
+ const span=Math.max(ss(10,124,n),.784*incoming)*ss(363,309,n);
+ const lift=q.dive?1:ss(0,44,n),rest=ss(316,378,n),squat=(q.dive?0:ss(0,20,n)*ss(56,26,n))+ss(321,349,n)*ss(383,351,n);
  const hit=q.roll?0:ss(244,288,n)*ss(349,288,n),tuck=Math.sin(Math.PI*h);
  const spin=CALM?0:-TAU*h;
- root.rotation.set(0,P.yaw-.086*span,0,'YXZ');
+ root.rotation.set(0,(P.yaw-.086*span)*(1-incoming),0,'YXZ');
  body.scale.set(1,1,1);
  body.position.y=.761-.223*squat+.128*tuck;
  body.rotation.set(spin-.418*span+.54*hit-.194*squat,0,.321*hit+.572*tuck,'ZXY');
@@ -100,16 +102,22 @@ function slingPose(q){
  j.eR.rotation.set(.17+.351*squat+.642*tuck,0,0);
  j.aL.rotation.set(.493-.771*span+.963*tuck+hit,0,-.219-1.261*span+.84*tuck);
  j.eL.rotation.x=.278+.638*tuck;
+ if(incoming){
+    const fold=ss(32,0,n);
+    j.aL.rotation.set(lerp(j.aL.rotation.x,3.094,fold),0,lerp(j.aL.rotation.z,-.451,fold));
+    j.aR.rotation.x=lerp(j.aR.rotation.x,3.094,fold);
+    j.eR.rotation.x=lerp(j.eR.rotation.x,.26,fold);
+ }
 }
 function slingRig(){
  const root=branch(scene);
  return {root,fan:[],lines:chaseInk(root,10,684),shine:chaseGlows(root,11,110)};
 }
 function slingSilk(v,a,b,q){
- const n=q.tick,k=ss(1,31,n)*ss(368,327,n),t=n*STEP;
+ const n=q.tick,k=(q.dive?1:ss(1,31,n))*ss(368,327,n),t=n*STEP;
  const pull=ss(32,95,n),twist=ss(197,246,n)*ss(314,257,n);
  const gold=slingGrade(q)===2,bright=!!q.roll,ink=bright?(gold?0xffca43:0x86f9fe):0xff4419;
- const end=a.clone().lerp(b,ss(0,42,n));
+ const end=a.clone().lerp(b,q.dive?1:ss(0,42,n));
  let p=a;
  for(let i=1;i<=34;i++){
     const u=i/34,s=Math.sin(Math.PI*u),theta=u*8.466-t*4.465;

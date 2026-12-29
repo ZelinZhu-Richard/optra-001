@@ -44,6 +44,7 @@ function sparkAccent(q,event,grade){
  });
 }
 function sparkScore(q){
+ firstFallSound(sparkFlight,q);
  replySound(sparkFlight,q);
  kindredSound(sparkFlight,q);
  eddaSalute(sparkFlight,q);

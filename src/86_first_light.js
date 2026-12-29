@@ -34,6 +34,7 @@ function sparkRelease(){
 function sparkEnd(skip=false){
  if(!sparkFlight)return;
  const {rehearsal,q,race,board}=sparkFlight;
+ const dive=!skip&&q.t>=sparkLand?sparkFlight.dive:null;
  if(race?.meet&&!board){morrowFinish(sparkFlight,skip);return;}
  if(board)morrowLeave(board);
  sparkRelease();sparkFlight=null;finShut();packetStow();
@@ -41,7 +42,7 @@ function sparkEnd(skip=false){
  for(const m of roundFilm.letters)m.visible=false;
  roundFilm.slips.visible=roundFilm.bird.visible=false;
  hillQuiet();hillSong.score=null;silenceWeather();
- closeFolds();letter.open=0;letter.grp.visible=false;
+ if(!dive){closeFolds();letter.open=0;letter.grp.visible=false;}
  filmT=0;clearHands();
  camera.position.copy(roundFilm.home);camera.quaternion.copy(roundFilm.back);
  camera.fov=58;camera.updateProjectionMatrix();
@@ -52,6 +53,7 @@ function sparkEnd(skip=false){
  switchTo('play');
  if(everLocked&&!locked)dragLook=true;
  if(!skip||q.t>=sparkLand)sparkDelivered(q);
+ if(dive)flyIntoSling(dive);
  draw(0);guidance(0);drawBag();drawVane(0);drawStrip(0);
 }
 function sparkDelivered(q){
@@ -66,6 +68,12 @@ function sparkSoundIcon(){
  $('sparkMute').setAttribute('aria-label',muted?'Sound on':'Mute sound');
 }
 function sparkKeys(){
+ const f=sparkFlight;
+ if(f.q.save&&diveAhead(f)){
+    const dive=padUI?'press RB':touchUI?'tap Dive to Vesper':'press X';
+    setText('sparkGuide','You freed the red swallow. When it offers its thread, '+dive+' to dive to Vesper. Or float down to the grate and choose your own way up.');
+    return;
+ }
  const steer=padUI?'Move the stick':touchUI?'Drag on the left':'Use A and D or the arrow keys';
  const action=padUI?'press Y':touchUI?'tap the wing button':'press E';
  const toy=pocketOpen(sparkFlight);
@@ -133,7 +141,8 @@ function sparkPull(){
  slingStart();
 }
 function sparkActionPress(){
- if(sparkCanLight(sparkFlight))sparkMatch();
+ if(offerDive(sparkFlight))callDive(sparkFlight);
+ else if(sparkCanLight(sparkFlight))sparkMatch();
  else sparkTap();
 }
 function sparkKey(e){
@@ -159,7 +168,8 @@ function sparkKey(e){
     down.add(KEY[c]);e.preventDefault();return;
  }
  if(e.repeat){if(action)e.preventDefault();return;}
- if(sparkCanLight(f)&&c==='KeyF')sparkMatch();
+ if(c==='KeyX'&&offerDive(f))callDive(f);
+ else if(sparkCanLight(f)&&c==='KeyF')sparkMatch();
  else if(c==='KeyE'&&sparkCanLight(f)&&!CALM)sparkPull();
  else if(action)sparkTap();
  else if(c==='KeyP')sparkPause(true);
@@ -186,6 +196,7 @@ function sparkPad(f){
  r.padX=f.x;r.padY=f.y;
  if(f.tap&PAD.b)sparkEnd(true);
  else if(f.tap&PAD.menu)sparkPause(true);
+ else if(f.tap&PAD.rb&&offerDive(r))callDive(r);
  else if(f.tap&PAD.x&&sparkCanLight(r))sparkMatch();
  else if(f.tap&PAD.y&&sparkCanLight(r)&&!CALM)sparkPull();
  else if(f.tap&(PAD.a|PAD.x|PAD.y))sparkTap();
@@ -193,7 +204,7 @@ function sparkPad(f){
 function sparkWords(q,input,guide=null){
  const t=q.t,slim=camera.aspect<.73,window=sparkWindow(q),visit=t>=sparkLand;
  const rise=t>18.736&&t<20.5,high=t>=sparkLiftStart&&t<sparkLiftEnd;
- const match=sparkCanLight(sparkFlight);
+ const match=sparkCanLight(sparkFlight),dive=offerDive(sparkFlight);
  const fork=t>5.51&&t<sparkParting;
  const lesson=pilotLesson(q,guide,sparkFlight.pair?.window);
  const coach=!sparkFlight.race&&!sparkFlight.drill&&(t>8.867&&t<11.19||t>20.93&&t<22.81&&q.caught<4);
@@ -210,7 +221,7 @@ function sparkWords(q,input,guide=null){
  const wake=pocketOpen(sparkFlight);
  const reach=t<0&&!CALM&&!sparkFlight.drill&&(t>=-.581||!sparkFlight.race);
  const duet=sparkFlight.pair,reply=duet?.window;
- const prompt=match||call||reply||(t>=0||reach)&&t<sparkLand&&!q.queued&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
+ const prompt=match||dive||call||reply||(t>=0||reach)&&t<sparkLand&&!q.queued&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
  const line=sparkFlight.drill?'':t<0?reach&&!wake?'':'Six letters lost. One last spark.':
     t>=11.231&&t<replyAsk?'The night clerk gave us her last light.':
     duet?.paired&&duet.age>=.62&&duet.age<1.858&&t<15.81?duet.gold?'In perfect time!':duet.blue?'Lune answered!':'Marble answered!':
@@ -267,17 +278,17 @@ function sparkWords(q,input,guide=null){
  }
  if(prompt){
     const b=$('sparkAction');
-    const keycap=match?(padUI?'X':'F'):padUI?(q.open?'Y':'A'):(q.open?'E':'Space');
-    const action=match?'Light the grate':wake?'Light the way':!q.open?'Unfold your letter':t>24?'Catch the spark':
+    const keycap=dive?(padUI?'RB':'X'):match?(padUI?'X':'F'):padUI?(q.open?'Y':'A'):(q.open?'E':'Space');
+    const action=dive?'Dive to Vesper':match?'Light the grate':wake?'Light the way':!q.open?'Unfold your letter':t>24?'Catch the spark':
        reply?(CALM?'Beat with ':'Roll with ')+(duet.blue?'Lune':'Marble'):
        rise&&t<sparkLiftStart&&!q.beat?'Rise on silver':'Beat your wings';
     if(b.firstElementChild.textContent!==keycap)b.firstElementChild.textContent=keycap;
     if(b.lastElementChild.textContent!==action)b.lastElementChild.textContent=action;
-    b.classList.toggle('ready',match||!q.open||!!window||call===2||(!!reply||high)&&!q.beat);
+    b.classList.toggle('ready',match||dive||!q.open||!!window||call===2||(!!reply||high)&&!q.beat);
     b.classList.toggle('charging',t<24&&q.beat>0);b.style.setProperty('--rearm',(100-100*q.beat/beatSpan)+'%');
     b.classList.toggle('smallBeat',touchUI&&q.open&&t<24&&!rise&&!reply&&!call);
     b.classList.toggle('silver',window===2||call===2||(reply===2||high)&&!q.beat);
-    setText('sparkHint',match||wake?'':!q.open?'Catch it, Tuck!':t>24?window===2?'Now!':window?'Catch on silver':'Watch the ring close':
+    setText('sparkHint',dive||match||wake?'':!q.open?'Catch it, Tuck!':t>24?window===2?'Now!':window?'Catch on silver':'Watch the ring close':
        call?(call===2?'Now!':'Wake Edda on silver'):
        reply?(q.beat?'':reply===2?'Now!':t<replySilver?(CALM?'On silver':'Watch the lights meet'):'Together!'):
        rise?(q.beat?'':high?'Now!':t<sparkLiftStart?'High star ahead':''):
@@ -313,6 +324,7 @@ function sparkFrame(dt){
     }
     input.tap=f.tap=false;f.clock-=STEP;
     if(f.drill&&morrowDone(f))return;
+    if(f.dive&&q.t>=sparkLand){sparkEnd();return;}
     if(f.race?.meet&&!f.drill&&q.t>=sparkLand){sparkEnd();return;}
  }
  if(q.ended){sparkEnd();return;}
