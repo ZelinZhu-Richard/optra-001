@@ -8561,3 +8561,10 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
  color:#fffae0;text-shadow:0 1px 3px #190e1b,0 2px 8px #281822;
  background:linear-gradient(90deg,transparent,#171226be 9%,#171226ce 50%,#171226be 91%,transparent)
 }
+
+#duelSheet #fencePace{
+ width:100%;margin-top:8px;min-height:37px;padding:7px 9px;
+ font-size:13px;letter-spacing:.01em
+}
+#duelSheet #fencePace[aria-pressed=true]{color:#114562;border-color:#39756e;background:#daf4e7}
+#duelSheet #fencePace:focus-visible{outline:3px solid #287677;outline-offset:1px}

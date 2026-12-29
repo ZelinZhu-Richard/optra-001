@@ -28,17 +28,18 @@ function restoreDuels(book){
 function canChallenge(index){
  return isAdventure()&&trip.trial<0&&!!GUARDIANS[index]&&(index<2||!!(journal.duels.kite&&journal.duels.seal));
 }
-function recordDuel(d){
+function recordDuel(d,extra=0){
  if(!canChallenge(d.index)||d.outcome!=='won'||d.b.hp>0||d.p.hp<=0||!(d.real>0)||d.counted)return null;
  d.counted=true;
  const {id}=d.card,first=!journal.duels[id];
  const entry=journal.duels[id]||{wins:0,best:DUEL_RULES.map(()=>null),perfect:0,clean:false};
  const old=entry.best[d.level];
+ const elapsed=extra>0&&Number.isFinite(extra)?d.real+extra:d.real;
  entry.wins++;entry.perfect=Math.max(entry.perfect,d.record.perfect);
- entry.best[d.level]=Math.min(d.real,old||Infinity);
+ entry.best[d.level]=Math.min(elapsed,old||Infinity);
  if(!d.record.damage)entry.clean=true;
  journal.duels[id]=entry;
- return {first,faster:!old||d.real<old,old};
+ return {first,faster:!old||elapsed<old,old};
 }
 const packBits=A=>{
  let s='';for(let i=0;i<NC;i+=8){let b=0;for(let j=0;j<8;j++)if(A[i+j])b|=1<<j;s+=String.fromCharCode(b);}

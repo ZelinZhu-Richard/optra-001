@@ -99,7 +99,7 @@ function startContest(again=false,level=duel?.d.level){
  const {index}=duel.d,thread=duel.thread;
  startSound();clearFence();
  duel=contestState(index,level);inkLayer.at=-1;
- if(thread&&!index&&!journal.duels.kite)duel.thread={grade:thread.grade};
+ if(thread&&!index&&!journal.duels.kite)duel.thread={grade:thread.grade,breath:breathNew(thread.breath?.enabled)};
  fightingTuck.arc.clear();clearHands();
  if(again){
     setCourtScreen('duel');takePicture(duel.tape,duel.d);
@@ -148,7 +148,7 @@ function fightFrame(dt){
  if(mode!=='duel')return;
  if(duel.study){foldStudyFrame(dt);return;}
  const {d,tape}=duel;
- duel.accum+=dt;
+ duel.accum+=breathDelta(duel,dt);
  d.input.x=clamp((+down.has('r'))-(+down.has('l'))+stick.mx+controller.frame.x,-1,1);
  d.input.y=clamp((+down.has('f'))-(+down.has('b'))+stick.my+controller.frame.y,-1,1);
  while(duel.accum>=DUEL_DT&&!d.outcome){
@@ -157,7 +157,7 @@ function fightFrame(dt){
  duelSound(duel,dt);
  drawCourt(d,dt);
  if(d.outcome==='won'){
-    duel.score=recordDuel(d);
+    duel.score=recordDuel(d,duel.thread?.breath?.spent);
     // A player can open this duel from the map halfway up the thread.
     // Without the captive wing the returning courier has a free glide.
     if(trip.sling&&!d.index){slingRelease();slingOff();}
@@ -223,6 +223,12 @@ $('duelSheet').addEventListener('click',e=>{
  }
  if(b.id==='fenceMute'){
    toggleAudio();setText('fenceMute',muted?'Sound off':'Sound on');return;
+ }
+ if(b.id==='fencePace'&&duel.thread?.breath&&(mode==='duelPause'||mode==='duelResult')){
+   const q=duel.thread.breath;
+   q.enabled=!q.enabled;
+   q.ready=false;
+   b.setAttribute('aria-pressed',String(q.enabled));setText('fencePace',threadPace(q));return;
  }
  if(b.id==='fenceCalm'){
    CALM=!CALM;store.set('deckle-calm',CALM);syncOptions();

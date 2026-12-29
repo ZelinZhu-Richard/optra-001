@@ -103,7 +103,7 @@ function duelPaper(next){
  const instructions=key(card.power,card.power.replace('Press R','Tap Gust').replace('Press J','Tap Cut'));
  const details=active?card.tip:won?instructions:record.punished&&SWORD_MOVES[record.punished]?
    'A committed move can’t be cancelled. Wait for the opening, then strike.':'Keep a patch for when the guardian is recovering. You can retry immediately.';
- const time=fmtRace(d.real);
+ const time=fmtRace(breathTime(duel));
  $('duelSheet').innerHTML=`<div class="row spread"><span class="cap">${top}</span>${info?'':`<span class="fightClock">${time}</span>`}</div>
   <h2 id="challengeName">${title}</h2>
   <p class="lore">${lore}</p>
@@ -191,7 +191,7 @@ function cutHud(d,t,read){
  $('duelBorder').style.opacity=CALM?0:sat(p.hurt*2.92);
  setText('blotCount',p.heals===1?'1 patch':p.heals+' patches');
  setText('gustText',p.ink>=100?(padUI?'LB · Gust ready':touchUI?'Gust ready':'R · Gust ready'):'Gust '+Math.floor(p.ink)+'%');
- setText('combatClock',fmtTime(d.real));
+ setText('combatClock',fmtTime(breathTime(duel)));
  const hasWind=b.state==='wind',open=b.state==='stagger',turning=b.state==='change';
  const freeing=turning&&!d.index&&journal.wick?.fall&&!journal.duels.kite&&!CALM;
  const busy=p.stun>0||p.action&&SWORD_MOVES[p.action].span-p.age>.145;
@@ -225,6 +225,7 @@ function cutHud(d,t,read){
  if(answer)lens.style.setProperty('--returning',sat(p.reward/2.04));
  const coach=duel.thread?threadLesson(d,read,answer):'';
  if(lens.dataset.thread!==coach)lens.dataset.thread=coach;
+ breathWatch(duel,read);
  if(coach)hint=threadTip(duel,coach,read);
  const call=rallySignal(d,read,coach,answer);
  if(call)hint=call;

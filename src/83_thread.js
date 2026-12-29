@@ -1,7 +1,12 @@
 /* After taking the thread we come straight from the beach, so the
    difficulty choices travel with us into Pause and the loss review. */
+function threadPace(q){
+ return q.enabled?'Rescue  ·  Slow on silver':'Rescue  ·  Full speed';
+}
 function threadRetry(d){
- return `<div class="row duelPref otherDuel">${DUEL_RULES.map((r,i)=>i===d.level?'':
+ const q=duel.thread?.breath;
+ const pace=q&&d.level<2?`<button class="alt" id="fencePace" aria-pressed="${q.enabled}">${threadPace(q)}</button>`:'';
+ return `${pace}<div class="row duelPref otherDuel">${DUEL_RULES.map((r,i)=>i===d.level?'':
     `<button class="alt" data-retry-level="${i}">Retry on ${r.name}</button>`).join('')}</div>`;
 }
 function threadTip(fight,coach,read){
