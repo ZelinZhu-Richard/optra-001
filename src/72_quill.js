@@ -159,15 +159,10 @@ function poseFencer(d,t,actor=fightingTuck){
     knee.rotation.set(-.48+.16*side-.44*Math.max(0,Math.cos(step)*side)*walk,0,0);
  }
  let angle=1.26,pitch=.12+bob*.039,twist=.36;
- let trail=false,flow=Math.min(1,.38+.56*walk),tint=0xffbe43;
+ let form=null,trail=false,flow=Math.min(1,.38+.56*walk),tint=0xffbe43;
  if(roll){
-   const curve=Math.sin(Math.PI*progress);
-   body.rotation.x=ss(0,.86,progress)*TAU;
    root.rotation.y=Math.atan2(-p.rollX,-p.rollZ);
-   body.position.y=.72+.29*curve;
-   j.head.rotation.x=.75*curve;
-   j.lL.rotation.x=j.lR.rotation.x=1.27*curve;j.kL.rotation.x=j.kR.rotation.x=-1.47*curve;
-   j.aR.rotation.x=j.aL.rotation.x=1.34*curve;
+   courtTuck(body,j,progress);
    angle=1.71;pitch=-.05;flow=1;
  }else if(move==='mend'){
    const k=Math.sin(progress*Math.PI);
@@ -175,7 +170,7 @@ function poseFencer(d,t,actor=fightingTuck){
    j.eL.rotation.x=1.84;j.eR.rotation.x=1.56;
    j.head.rotation.x+=k*.46;body.position.y-=.076*k;
  }else if(cut){
-   const q=cutPose(move,progress);
+   const q=form=cutPose(move,progress);
    j.torso.rotation.set(q.tilt,q.waist,-.16*(1-q.sweep));
    j.head.rotation.y=-q.waist*.61;
    j.aL.rotation.set(.88-.65*q.sweep,0,-.99);
@@ -224,6 +219,6 @@ function poseFencer(d,t,actor=fightingTuck){
  light.material.color.setHex(p.hurt>0?0xe03215:move==='mend'?0x62e48e:move==='gale'?0x21ecfd:0xffb53e);
  light.material.opacity=.54+.11*bob;
  liftHem(actor,flow,t);
- if(actor===fightingTuck)courtCoat(d,t,actor);
+ if(actor===fightingTuck)courtCoat(d,t,actor,form);
  arc.sample(blade.root,t,trail&&!CALM,tint);
 }

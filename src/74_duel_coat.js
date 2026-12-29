@@ -1,7 +1,7 @@
 /* Keep the travelling coat on the duelling floor. The miniature under
    it still owns the old pose. The costume and feather are siblings of
    that doll, so a plane or a kite can borrow it without any extra rig. */
-function courtCoat(d,t,actor){
+function courtCoat(d,t,actor,form){
  const {body,root,j,blade}=actor;
  body.visible=hillClassic;
  if(actor.coat)actor.coat.mesh.visible=!hillClassic;
@@ -17,6 +17,7 @@ function courtCoat(d,t,actor){
     const hard=+(p.action==='heavy'||p.action==='finish');
     const effort=Math.max(hurt,.154+.27*step,(.717+.261*hard)*swing);
     crewHillPose(r,j,t,step,effort,hurt*.74);
+    courtBoots(r,p,form,d.outcome==='lost');
     const roll=p.action==='roll'?Math.sin(Math.PI*sat(p.age/strike.span)):0;
     const shut=Math.max(hurt,roll);
     const ink=CALM?.156:1;

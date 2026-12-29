@@ -97,3 +97,87 @@ test('the depth stamp uses the coat’s exact joint transforms and follows chang
  kit.testCoat(false);
  assert.equal(u.stamp.children.length,2);
 });
+
+function floorProbe(r){
+ const {position,skinIndex}=r.mesh.geometry.attributes;
+ const points=r.mesh.skeleton.bones.map(b=>({b,vs:new Map()}));
+ const origin=V();
+ for(let i=0;i<position.count;i++){
+    const v=V().fromBufferAttribute(position,i);
+    points[skinIndex.getX(i)].vs.set(v.toArray().join(','),v);
+ }
+ return label=>{
+    let lo=Infinity;const y0=court.root.getWorldPosition(origin).y;
+    for(const {b,vs} of points){
+       const m=b.matrixWorld.elements;
+       for(const {x,y,z} of vs.values()){
+          const h=x*m[1]+y*m[5]+z*m[9]+m[13]-y0;
+          if(h<0)assert.fail(`${label} ${b.name} below floor by ${-h}`);
+          if(h<lo)lo=h;
+       }
+    }
+    return lo;
+ };
+}
+test('the shoulder goes forward on a forward dodge and the soles, feather and hat clear the floor',()=>{
+ kit.testCoat(false);
+ const d=newDuel(),p=d.p;
+ journal.wick={fall:{side:-1,save:-1,caught:0,perfect:0}};
+ const a=ready(d),sole=floorProbe(a.coat),feather=floorProbe(a.pin);
+ p.rollX=0;p.rollZ=-1;
+ for(let j=0;j<=176;j++){
+    const u=j/176;p.action='roll';d.time=p.age=u*moves.roll.span;
+    ready(d);
+    const lo=sole('roll '+j);
+    feather('roll '+j);
+    if(j===28)assert.ok(point(a.coat.j.head).z<point(a.body).z-.25);
+    if(j===0||j===176)assert.ok(lo<.006);
+ }
+ delete journal.wick;
+ for(const s of swings()){
+    if(s.p.action==='roll')continue;
+    ready(s);
+    const lo=sole(s.p.action+' '+s.p.age);
+    assert.ok(lo<.006,`${s.p.action} ${lo}`);
+ }
+});
+test('the leading boot stays planted through support and running sideways cannot cross the ankles',()=>{
+ const d=newDuel(),p=d.p;
+ for(const dir of [0,Math.PI/2,-Math.PI/2,Math.PI]){
+    const x=Math.sin(dir),z=-Math.cos(dir);
+    let hold=null;
+    const stride=Math.abs(x)>.5?.693/2:.693;
+    for(let i=0;i<=80;i++){
+       const travel=i/80*stride;
+       Object.assign(p,{vx:6.68*x,vz:6.68*z,moved:travel,speed:6.68,x:travel*x,z:travel*z,yaw:0});
+       const a=ready(d),here=point(a.coat.j['foot-1']);
+       if(!hold)hold=here;else close(here,hold);
+    }
+ }
+ for(let n=0;n<73;n++){
+    const angle=n*Math.PI/36;
+    p.vx=6.68*Math.sin(angle);p.vz=-6.68*Math.cos(angle);
+    for(let i=0;i<67;i++){
+       p.moved=i*.020946;
+       const {j}=ready(d).coat;
+       const space=point(j.foot1).x-point(j['foot-1']).x;
+       assert.ok(space>.19,`${angle} step ${i} ${space}`);
+    }
+ }
+});
+
+test('reduced motion slides under the same attack with the same clock and no inversion',()=>{
+ const soft=kit.courtTest(true);
+ const a=newDuel(),b=soft.newDuel();
+ kit.orderDuel(a,'roll');soft.orderDuel(b,'roll');
+ let side=0;
+ for(let i=0;i<135;i++){
+    kit.duelStep(a);soft.duelStep(b);
+    const fast=ready(a),slow=soft.ready(b);
+    assert.deepEqual(a,b);
+    close(fast.root.position,slow.root.position);
+    assert.ok(point(slow.coat.j.head).y>point(slow.body).y+.44);
+    if(point(fast.coat.j.head).y<point(fast.body).y)side++;
+ }
+ assert.ok(side>10);
+});
