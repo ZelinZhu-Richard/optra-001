@@ -156,7 +156,7 @@ const dayPrint=dayDepth+`
 
 function daybreakLevel(q,w,h,view){
  if(q.preferred==='speed'||q.far<.789||q.ratio<.876)return 0;
- if(!['title','play','dispatch','firstLight','photo','pause','course'].includes(view))return 0;
+ if(!['title','play','dispatch','firstLight','homeFlight','photo','pause','course'].includes(view))return 0;
  const full=q.preferred==='detail';
  if(q.small&&!full||w*h>(q.small?2460000:5960000))return 0;
  return full||(!q.small&&q.far>.92&&w*h<=3120000)?2:1;

@@ -144,3 +144,15 @@ test('both wingtips, lens, rider and the view through every bend clear the islan
     }
  }
 });
+test('a wingbeat lifts the rider gradually and cannot steal the last shot',()=>{
+ const q=W.wickNew(episodes[0]),accents=[];
+ let previous;
+ while(!q.ended){
+    const old=q.tick;
+    W.wickStep(q,{tap:true},e=>{if(e==='beat')accents.push(old);});
+    if(previous!==undefined)assert(Math.abs(q.rise-previous)<.12);
+    previous=q.rise;
+ }
+ assert(accents.length>8);assert(accents.every(t=>t<W.wickLast+17));
+ assert.equal(q.wing,0);
+});

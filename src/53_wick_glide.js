@@ -62,7 +62,7 @@ function wickNew(names,fall,assist=false){
     }
  }
  return {names:path,knots,age:0,tick:-wickPrelude,time:-wickPrelude/120,next:0,marks:[],score:0,streak:0,best:0,
-    assist:!!assist,x:0,vx:0,bank:0,turn:0,lift:0,wing:0,rate:0,tail:0,blink:0,flush:0,hit:0,
+    assist:!!assist,x:0,vx:0,bank:0,turn:0,lift:0,wing:0,rise:0,tail:0,blink:0,flush:0,hit:0,
     last:-1e4,cut:-1e4,miss:-1e4,snap:0,carry:0,strike:0,freeze:0,assistHits:0,
     phase:0,ended:false};
 }
@@ -81,7 +81,7 @@ function wickHorizon(q){
  const x=q.x*start*close,across=wickBasis(q.names,t+.371);
  const tilt=clamp(angDiff(b.yaw,across.yaw),-.38,.38);
  const bank=(.576*tilt+q.bank)*start*close;
- const y=Math.sin(t*2.194)*.235+.143*Math.cos(t*3.382)+q.lift*.44;
+ const y=Math.sin(t*2.194)*.235+.143*Math.cos(t*3.382)+q.rise*.44;
  const p=sparkPoint(b,x,y,0);
  return {...b,...p,bank,facing:b.yaw-.337*q.turn*close,pitch:Math.atan(b.slope)*ss(-3.48,-.67,t)};
 }
@@ -111,7 +111,7 @@ function wickStep(q,input={},emit=()=>{}){
  q.hit=Math.max(0,q.hit-.0137);
  q.flush=Math.max(0,q.flush-.01);
  q.blink=Math.max(0,q.blink-.012);
- q.lift=Math.max(0,q.lift-.009);
+ q.lift=Math.max(0,q.lift-.009);q.rise=damp(q.rise,q.lift,14,1/120);
  q.strike=Math.max(0,q.strike-.012);
  q.tail=Math.max(0,q.tail-.006);
  const desired=wickPlayable(q)?clamp(input.steer||0,-1,1):0;
@@ -123,7 +123,7 @@ function wickStep(q,input={},emit=()=>{}){
  if(q.tick>=wickLast)q.x*=.987;
  q.turn=damp(q.turn,control,7.61,1/120);
  q.bank=damp(q.bank,-q.turn*.642,6.128,1/120);
- if(q.tick>=-123&&input.tap){
+ if(wickPlayable(q)&&input.tap){
     if(k?.cut&&left<=182)q.snap=1;
     else if(q.snap<=0&&q.wing===0){
        q.wing=129;q.lift=1;q.tail=Math.max(q.tail,.581);emit('beat',k,0);
@@ -170,8 +170,11 @@ function wickLens(q,p,ratio,calm=false){
  const drift=Math.atan2(q.x,lerp(72,23.7,turn))*ss(64,61,t);
  const rad=-2.67*(calm?0:ss(.24,-3.083,t))+(part===1?-1:1)*glide*.913;
  const base=p.yaw+(arc+drift)*(1-start)+rad;
- const yaw=base+angDiff(2.79,base)*ss(61.96,65,t);
- const slope=(.747*p.pitch+.253*Math.atan(reach.slope))*(1-glide*.88)*(1-start);
+ // Turn back out to sea for the close-up. Across the north cut the
+ // tangent passes through -pi. Keep the last turn on one continuous arc.
+ const door=ss(61.53,64.63,t),hand=ss(63.178,66.83,t)*(calm?.85:1);
+ const yaw=base+angDiff(-.628,base)*door+.969*ss(61.79,64.232,t)-.352*hand;
+ const slope=(.747*p.pitch+.253*Math.atan(reach.slope))*(1-glide*.88)*(1-start)*(1-door);
  const cs=Math.cos(slope),sn=Math.sin(slope),x=-Math.sin(yaw),z=-Math.cos(yaw);
  const pt=(fore,up,across=0)=>({
     x:p.x+x*(cs*fore-sn*up)-z*across,
@@ -179,9 +182,9 @@ function wickLens(q,p,ratio,calm=false){
     z:p.z+z*(cs*fore-sn*up)+x*across
  });
  const lift=lerp(4.328+2.183*thin-.27*q.tail,.947,start)-glide*2.661;
- const eye=pt(-distance,lift,-p.bank*.246);
+ const eye=pt(-lerp(distance,4.157+3.893*thin,hand),lerp(lift,.858,door),-p.bank*.246);
  const focus=lerp(1.524+2.652*thin,.396,start)-glide*.867;
- const look=pt(.11,focus,-q.x*.037*(1-start)*ss(65,61,t));
- const roll=calm?0:p.bank*.087+arc*.061*(1-start);
+ const look=pt(.11,lerp(focus,.689,door),-q.x*.037*(1-start)*ss(65,61,t));
+ const roll=calm?0:(p.bank*.087+arc*.061*(1-start))*(1-door);
  return {eye,look,fov,roll};
 }
