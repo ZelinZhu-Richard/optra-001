@@ -22,7 +22,7 @@ const wickVoices=[
     'Put the three pieces together on the great heron and take flight.',
     'A child drew a wing on my envelope. You drew the other.'],
  ['surf','Sea glass','The Tide Post',0,0x4df6d9,'ravel',
-    'Befriend Ravel at the storm bell or reach a station by sea.',
+    'Find Ravel, sail to a station or free Blackfin with Vesper.',
     'The tide left a little green window in the sand.'],
  ['ink','A racing line','Courier trials',1,0xfe4a72,'trials',
     'Earn a trial stamp, clear a silk run or pass a test on the Facing Pages.',
@@ -68,7 +68,7 @@ const wickMasks=(s,b,h,c)=>{
     train:b.line.rides>0||b.line.wins>0||!!b.firstClass.changes,
     fox:b.wild.marks.some(Boolean),
     wing:!!h?.solved,
-    surf:!!b.ray||!!b.sea.stations.length,
+    surf:!!b.ray||!!b.sea.stations.length||!!b.wick?.wake,
     ink:!!(b.stamps.length||b.silk||b.pages.seals),
     sun:!!b.noon?.wins,
     rose:b.road?.mask===solarAll,
@@ -86,12 +86,18 @@ function wickNames(a){
  if(!Array.isArray(a)||a.length!==3||new Set(a).size!==3||!a.every(wickVoice))return null;
  return a.slice();
 }
-function wickRecord(raw,lit){
+function wickRecord(raw,lit,kite){
  if(!raw||typeof raw!=='object')return null;
  const b={},f=raw.fall,s=raw.sent;
  const n=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m;
  if(f&&[1,-1].includes(f.side)&&[-1,1,2].includes(f.save)&&n(f.caught,6)&&n(f.perfect,f.caught)){
     b.fall={side:f.side,save:f.save,caught:f.caught,perfect:f.perfect};
+ }
+ const w=raw.wake;
+ if(kite?.wins&&kite.best.some(t=>t>0&&t<86400)&&w&&n(w.wins,999999)&&w.wins&&Array.isArray(w.best)){
+    const best=[0,1,2].map(i=>n(w.best[i],10368000)&&w.best[i]>0?w.best[i]:null);
+    if(best.some(Boolean))b.wake={wins:w.wins,best,clean:w.clean===true,
+       marks:n(w.marks,3)?w.marks:0,show:w.show!==false};
  }
  const picks=wickNames(raw.picks);
  if(picks)b.picks=picks;

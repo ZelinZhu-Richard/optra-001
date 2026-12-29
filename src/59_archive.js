@@ -83,7 +83,7 @@ function recordCopy(s){
      summary:c.summary,forecast:{wind:c.forecast.wind,rain:c.forecast.rain},time:c.time};
  }
  if(s.v===2&&s.book?.wick){
-    const light=wickRecord(s.book.wick,!!a.done);
+    const light=wickRecord(s.book.wick,!!a.done,duels.kite);
     if(light)book.wick=light;
  }
  if(s.v===2&&s.book?.noon){
