@@ -13,6 +13,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Catch a falling spark | [Catch the Light](#catch-the-light) · Bank through a flock, beat the wings and save the last light |
 | Race a friend | [Race the Dawn](#race-the-dawn) · Fly against a letter, learn a turn and send a playable PNG |
 | Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
+| Free a guardian | [The Three Seals](#the-three-seals) · Roll through the ink and crack a seal with the quill |
 | Ride Vesper | [Below the Ink](#below-the-ink) · Turn Blackfin’s attacks and dive for the knots |
 | Take the clerk a lantern | [A Light to Take Home](#a-light-to-take-home) · Pick three memories and a flight home |
 | Find the original flying game | [Beat the wings](#beat-the-wings) · Solo Tuck, the heron and Upstroke |
@@ -55,6 +56,16 @@ On a controller, use **A** to unfold, the left stick to turn and **Y** to beat. 
 Watch for the feather that falls from Vesper’s wing. Tuck pins it to his hat on Flyleaf Beach. Open **Journal → Duels** whenever you want to help her. Free Vesper and the feather turns sky blue. Use **Tailwind** in a glide to see it shine.
 
 To start up the mountain, strike a match at the grate. Jump and tap Jump again to open your letter. If you miss the lift, watch the little gold swallow. Try following the five gold seals or drop onto the moving train. You can come back for another run whenever you like.
+
+### The Three Seals
+
+![Tuck raises a gold quill as Vesper glides over the court on Flyleaf Beach](three-seals.jpg)
+
+On Flyleaf Beach, the hawk still has ink around her wings. Follow the path to her post or choose **M → Duels → Free Vesper**. Story gives you more time and an extra patch. You can skip the salute with **Space**.
+
+Watch the mark under your boots. Roll through it as it closes. A perfect fold leaves a gold edge on your quill. Strike back while it lasts. **Hold J** for a three-cut combination, or commit both hands with **K**. When the guardian drops and a wax seal opens, close the gap and strike before its rim runs out. At full blue, **R** sweeps away loose quills and ripples. **E** stitches a patch. You keep the patch if a hit interrupts the stitch.
+
+Each guardian you free stamps the quill. Vesper gives you Tailwind, Carmine unlocks Quillcut and Palimpsest gives you a second gust in the air. The next time you draw the blade, look at its guard.
 
 ### Race the Dawn
 

@@ -36,7 +36,15 @@ Six [wind-up scenes](src/74_theatre_stage.js) share a brass binding. A transform
 
 [The rehearsal](src/45_rehearsal.js) branches from the last three seconds in memory. For a held attack it can test releasing the button just before the next swing. The current strike must play out. The lesson only opens if the same fatal move still lands close to the recorded time and a roll can avoid it. For the timed pass, the game tries adjacent frames with the same direction and lights the ring for the continuous safe interval. [A translucent copy](src/74_duel_echo.js) of the lost pose is drawn against the new roll. A practice branch never reaches the real win or save handler.
 
-[The camera](src/74_duel_camera.js) leads a committed pass and solves for room around both fighters in the tilted view. At close range a [second impression](src/74_duel_tracing.js) draws all twelve posed garments into one small texture. A depth comparison prints the hidden parts of the silhouette through a passing wing. The copy uses the original perspective projection, including film offsets, and leaves the depth buffer intact.
+[The camera](src/74_duel_camera.js) leads a committed pass and solves for room around both fighters in the tilted view. A [second impression](src/74_duel_tracing.js) uses the original twelve pieces of the miniature or each vertex’s actual joint on the travelling coat. Both share one small texture. A depth comparison prints the hidden parts of the silhouette through a passing wing. The copy uses the original perspective projection, including film offsets, and leaves the depth buffer intact.
+
+### The Three Seals
+
+[Foot placement](src/74_duel_steps.js) uses distance travelled, the sideways component of the stride and the impulse already stored on a hit. A two-link solve plants each boot. A second solve wraps the gloves around the [off-centre quill](src/74_duel_swing.js) as its point crosses the target. The [brushstroke](src/74_duel_nib.js) samples rotations between frames to preserve the blade’s length and cuts the trail on a seek. A [wax die](src/74_duel_wax.js) uses the stagger clock and splits only on a finishing hit.
+
+A weak reference from a Gust event retains each erased projectile and ripple for the [visible dispersal](src/74_duel_gust.js). Damage, recorded frames and legacy files keep their original fields. The second drum sounds only while its wave survives. [Mend](src/74_duel_patch.js) joins two folded corners when a patch leaves the inventory. A different camera or a rewind can reconstruct both hands and the loose thread from the action clock.
+
+The [salute](src/74_duel_oath.js) ends on the playable camera. The [reverse shot](src/74_duel_thanks.js) matches a gift across a cut by projected position and scale, landing it on a [physical socket](src/74_duel_enamel.js) on the blade. The seals read the existing victory ledger. Neither film adds time to the duel.
 
 ### A Light to Take Home
 

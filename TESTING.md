@@ -92,6 +92,15 @@ Run `node --test test/packet.mjs test/first-dive.mjs test/first-wakes.mjs test/f
 3. Open **Photo** on both coats. Look for the red edges of the feather. Return to **Duels**, free Vesper, return to the beach and check the blue feather. Save, quit, continue, glide and use Tailwind. Check the glow again with reduced motion on.
 4. Skip a new opening before the catch. The hat should be bare. Repeat with a studio flight over an existing adventure and verify the saved hat still matches the original flight.
 
+### The Three Seals
+
+Run `node --test test/duel-coat.mjs test/duel-reel.mjs test/duel-wind.mjs test/duel-patch.mjs test/duel-room.mjs test/duel-practice.mjs test/foresight.mjs` for the two outfits, grip, hit, camera, dispersal, healing, rewind and practice checks.
+
+1. Draw the quill in both outfits. Skip each guardian’s salute early and late. Compare the first playable frame. With reduced motion, check the upright slip and the stationary finishing camera.
+2. Roll through a strike, answer with a cut, then hold Cut. Watch the edge on all three strokes. Stagger the guardian, let one window expire, then break the next seal.
+3. Sweep away a fan, then try a double wave. Listen for the second rim before and after clearing it. Take damage and use a patch. A hit before the heart closes should leave the patch in the bag.
+4. Test a defeat and its guided replay, a victory, a rematch and a return to the island. After a reload the earned marks should appear on the next blade. Check a narrow touch screen with Gust ready and three patches.
+
 ### Race the Dawn
 
 Run `node --test test/morrow.mjs test/morrow-flight.mjs test/morrow-rig.mjs` to check the input loop, both flight paths, the local rack, rewinds, holds, media and the foil glider. The closest pair differs by one tick. Both times round to 23.43 seconds, so the results should use three decimal places.

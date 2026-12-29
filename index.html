@@ -637,7 +637,6 @@ kbd{display:inline-block;font:700 13px/1.32 Body,sans-serif;min-width:24px;paddi
  #tuckScore .combatName b{font-size:19px}
  #tuckScore .combatName{font-size:11px;line-height:1.1}
  #windRead{padding:4px 9px 6px;margin:4px auto;font-size:12px}
- #fenceTip,.touch #fenceTip{bottom:12%;font-size:12px;max-width:44vw;padding:4px 11px}
  #fenceKeys{display:none}
  #fencePads{transform:scale(.79)}
  .hpTrack{height:9px}.gustTrack,.poiseTrack{height:6px}
@@ -655,10 +654,35 @@ kbd{display:inline-block;font:700 13px/1.32 Body,sans-serif;min-width:24px;paddi
 }
 @media(max-width:375px){
  #fencePads{transform:scale(.79)}
- #tuckScore{width:132px;left:8px}
+ #tuckScore{width:140px;left:max(8px,env(safe-area-inset-left));padding-inline:6px}
+ #tuckScore .combatName{gap:4px}
  #duelSheet{padding-inline:15px}
 }
-
+/* Leave the floor clear for a roll. On short screens place the
+   instruction by the player's health bar, away from the touch buttons. */
+@media(max-height:811px){
+ #duelLens #fenceTip{
+    left:max(25px,env(safe-area-inset-left));bottom:max(131px,calc(env(safe-area-inset-bottom) + 107px));
+    width:clamp(179px,21vw,256px);transform:none;text-wrap:balance;
+    padding:6px 9px;font-size:13px;line-height:1.28;
+ }
+}
+@media(max-width:680px) and (max-height:811px),(max-height:540px){
+ #duelLens #fenceTip{
+    left:max(12px,env(safe-area-inset-left));width:144px;font-size:12px;padding:5px 7px;
+    bottom:max(114px,calc(env(safe-area-inset-bottom) + 94px))
+ }
+}
+@media(max-height:540px){
+ #duelLens #fenceTip{width:146px;bottom:max(88px,calc(env(safe-area-inset-bottom) + 78px))}
+}
+@media(max-width:375px) and (max-height:811px){
+ #duelLens #fenceTip{left:max(8px,env(safe-area-inset-left));width:140px}
+}
+@media(max-width:375px) and (min-height:541px) and (max-height:640px){
+ #duelLens #tuckScore{bottom:max(12px,env(safe-area-inset-bottom))}
+ #duelLens #fenceTip{bottom:max(106px,calc(env(safe-area-inset-bottom) + 94px))}
+}
 
 @media(min-width:650px) and (max-height:475px){
  #duelSheet{width:min(48vw,430px);padding:15px 18px 9px;font-size:13px}
@@ -16990,7 +17014,7 @@ function releaseGuardian(d){
 }
 // The camera, sound and death reel share the impact object. Keep the
 // point where the charged blade started outside the recorded duel.
-const counterStrokes=new WeakMap();
+const counterStrokes=new WeakMap(),clearedInk=new WeakMap();
 function wound(d,key,strength){
  const {p,b,card,rules}=d,move=SWORD_MOVES[key];
  if(d.outcome||b.state==='change')return;
@@ -17031,8 +17055,12 @@ function releaseSwing(d){
  }
  const move=SWORD_MOVES[key],gap=betweenDuelists(d)-d.card.radius;
  if(key==='gale'){
+   // Keep the position of each erased mark for the dispersal. A replay
+   // already borrows the event object, so no frame or event field changes.
+   const quills=d.shots.map(({x,z,angle,dx,dz})=>({x,z,angle:angle??Math.atan2(-dx,-dz)}));
+   const rings=d.seals.filter(s=>s.kind==='wave').map(({x,z,r,age})=>({x,z,r,age}));
    d.shots.length=0;d.seals=d.seals.filter(s=>s.kind!=='wave');
-   duelEvent(d,'gale',p,1);
+   clearedInk.set(duelEvent(d,'gale',p,1),{quills,rings});
  }
  const angle=Math.abs(angDiff(toward(p,b),p.yaw));
  if(gap<=move.reach+.08&&(angle<1.6||key==='wheel'||key==='gale'||key==='finish')){
@@ -61984,7 +62012,6 @@ function markSound(d,e){
   case 'cast':
     paperDrum(1.37);
     noise(.532,.231,'bandpass',3114,251,.7);
-    if(e.text==='double')paperDrum(1.03,1.08);
     break;
   case 'roll':
     noise(.285,.18,'bandpass',1765,496,.81);
@@ -62015,13 +62042,25 @@ function markSound(d,e){
   case 'stagger':
     for(let i=0;i<5;i++)noise(.146,.22,'bandpass',2151+i*421,240,.9,.033*i);
     tone(302,87,.32,.148,'triangle');break;
-  case 'gale':
+  case 'gale':{
+    const marks=clearedInk.get(e);
+    if(marks){
+       for(let i=0;i<Math.min(5,marks.quills.length);i++){
+          noise(.068,.097,'highpass',6218,3309,.731,.031*i);
+          tone(1981-i*73,3167+i*193,.089,.011,'triangle',.03*i);
+       }
+       if(marks.rings.length)noise(.341,.182,'bandpass',2366,96,.927);
+    }
     noise(.701,.22,'bandpass',419,2191,.7);
     tone(130,638,.447,.058,'sine',0,.5);
     paperVoice(2,5,0,1.02,.095,.24);break;
+  }
   case 'hurt':
     noise(.264,.31,'lowpass',2187,107,1.3);
     tone(197,61,.248,.189,'triangle');break;
+  case 'needle':
+    noise(.147,.124,'bandpass',1337,4148,1.2);
+    tone(743,1541,.194,.029,'sine');break;
   case 'mend':
     for(let i=0;i<3;i++)tine(f(2+i*2),.084,.094*i,1.19);break;
   case 'free':
@@ -62033,11 +62072,22 @@ function markSound(d,e){
     tine(f(4),.079,.11,1.66);break;
  }
 }
+// Carmine's second wave can be scattered before it leaves the stamp.
+// Listen for the surviving wave on the duel clock, including hit-stop.
+function secondRingSound(state){
+ const {d}=state;
+ const cast=d.events.findLast(e=>e.type==='cast'&&e.text==='double');
+ if(!cast||state.echo===cast.id||d.time-cast.t<.838)return;
+ if(!d.seals.some(s=>s.move==='double'&&s.age>=0&&s.age<.193))return;
+ state.echo=cast.id;
+ if(AC&&!muted&&AC.state==='running')paperDrum(1.03);
+}
 function duelSound(state,dt){
  const d=state.d;
  for(const e of d.events)if(e.id>state.played){
    state.played=e.id;markSound(d,e);
  }
+ secondRingSound(state);
  if(!AC||muted||AC.state!=='running'||d.outcome)return;
  const t=AC.currentTime;
  const pace=(d.b.phase?.865:1)*[.276,.316,.252][d.index];
@@ -62056,6 +62106,41 @@ function duelSound(state,dt){
    paperVoice([1,5,2][d.index],degree,at,pace*3.1,.038,.27);
    if(d.b.phase)paperVoice(4,degree-3,at+.045,pace*3,.028,-.23);
  }
+}
+
+
+/* Cast the sound from each cut as the film passes it. A skipped
+   arrival cannot schedule a later cry over the playable round. */
+function saluteSound(index,from,u){
+ if(!AC||muted||AC.state!=='running')return;
+ const hit=at=>from<at&&u>=at;
+ if(hit(.017))noise(.283,.052,'highpass',1711,3011,.75);
+ if(hit(.103))sweepQuill(.371);
+ if(hit(.186))tone(1943,2088,.237,.028,'sine');
+ if(hit(.304))guardianVoice(index,.84);
+ if(hit(.431)){
+    noise(.425,.133,'bandpass',117,1681,1.46);
+    paperDrum(.721);
+ }
+ if(hit(.632))paperDrum(.617);
+ if(hit(.736))sweepQuill(.73);
+}
+
+function quillStampSound(i,from,u){
+ if(!AC||muted||AC.state!=='running')return;
+ const hit=at=>from<at&&u>=at;
+ if(hit(.224))noise(.687,.093,'bandpass',436,4322,1.87);
+ if(hit(.479))guardianVoice(i,.35);
+ if(hit(.639)){
+    tone(754,1694,.413,.018,'sine');
+    noise(.414,.083,'bandpass',6739,1477,1.46);
+ }
+ if(hit(.784)){
+    paperDrum(.466);
+    tone(2867,2344,.179,.021,'sine');
+    noise(.098,.134,'highpass',2462,1171,.827);
+ }
+ if(!i&&hit(.871))tone(1227,2089,.291,.016,'sine',0,.426);
 }
 
 /* Six households, six voices of the island's punched-paper tune.
@@ -63451,7 +63536,7 @@ function ribbonTrail(parent,count,color){
    the joint tree so falling in a duel can never move the real save position. */
 function courierDoll(parent,source=TK){
  const root=branch(parent),body=source.body.clone(true),pairs=new Map();
- root.add(body);
+ body.visible=true;root.add(body);
  const pair=(a,b)=>{pairs.set(a,b);for(let i=0;i<a.children.length;i++)pair(a.children[i],b.children[i]);};
  pair(source.body,body);
  const j=Object.fromEntries(Object.entries(source.j).map(([name,obj])=>[name,pairs.get(obj)]));
@@ -63461,11 +63546,11 @@ function courierDoll(parent,source=TK){
  scarf.frustumCulled=false;scarf.castShadow=true;root.add(scarf);
  return {root,body,j,scarf,cloth};
 }
-function courtCourier(parent){
- const doll=courierDoll(parent);
+function courtCourier(parent,source=TK){
+ const doll=courierDoll(parent,source);
  const {root}=doll;
  const foot=contact(parent,2.34,1.76,.89);
- const blade=makeQuill(root),arc=ribbonTrail(parent,30,0xffc733);
+ const blade=makeQuill(root),arc=courtRibbon(parent);
  const light=gleam(0xffbd36,2.68,.7,root);light.position.y=1.16;
  return {...doll,foot,blade,arc,light};
 }
@@ -63488,24 +63573,7 @@ function liftHem(actor,flow,t){
  }
  o.needsUpdate=true;actor.scarf.geometry.computeVertexNormals();
 }
-function cutPose(key,u){
- // Torso windup, cut and follow-through use their own fractions of the swing.
- const k=SWORD_MOVES[key],hit=k.wind/k.span;
- const sweep=ss(hit-.23,hit+.25,u),weight=ss(0,.15,u)*(1-ss(.69,1,u));
- const wheel=key==='wheel',over=key==='heavy'||key==='finish';
- const side=key==='second'?-1:1;
- return {
-   sweep,weight,
-   reach:over?1.11:1.27,
-   waist:(over?-.47+.89*sweep:side*(-.43+.97*sweep))*weight,
-   tilt:(over?-.21+.83*sweep:.11+.21*Math.sin(sweep*Math.PI))*weight,
-   angle:(over?.19-.39*sweep:side*lerp(1.37,-1.38,sweep)),
-   pitch:over?lerp(1.65,-.27,sweep):wheel?.04:lerp(.46,-.18,sweep),
-   spin:wheel?ss(0,.84,u)*TAU:0,
-   roll:over?1.5:.25*side
- };
-}
-function poseFencer(d,t,actor=fightingTuck){
+function poseFencer(d,t,actor=fightingTuck,oath=null){
  const {p}=d,{root,body,j,cloth,blade,foot,light,arc}=actor;
  const progress=p.action?sat(p.age/SWORD_MOVES[p.action].span):0;
  const bob=Math.sin(t*3.72),step=p.moved*2.18,walk=sat(p.speed/5.6);
@@ -63514,12 +63582,13 @@ function poseFencer(d,t,actor=fightingTuck){
  foot.position.set(p.x,.036,p.z);
  const hurt=ss(0,.28,p.hurt),ended=d.outcome==='lost';
  body.position.set(0,.727+.013*bob+.035*Math.abs(Math.sin(step))*walk,0);
- body.rotation.set(-.07+hurt*.52,0,0);body.scale.set(1,1,1);
+ body.rotation.set(-.07,0,0);body.scale.set(1,1,1);
  j.head.rotation.set(-.17+.032*bob,.13,.023);
  j.torso.rotation.set(.04+.17*walk,-.26,0);
  j.aL.rotation.set(.67-.53*walk*Math.sin(step),0,-.31);
  j.aR.rotation.set(.36+.24*walk*Math.sin(step),0,.46);
  j.eL.rotation.set(.69,0,.02);j.eR.rotation.set(.84,0,.22);
+ for(const joint of [j.aL,j.aR,j.eL,j.eR])joint.scale.setScalar(1);
  for(const side of [-1,1]){
     const leg=j[side<0?'lL':'lR'],knee=j[side<0?'kL':'kR'];
     const lift=.74*side*Math.sin(step)*walk;
@@ -63527,55 +63596,24 @@ function poseFencer(d,t,actor=fightingTuck){
     knee.rotation.set(-.48+.16*side-.44*Math.max(0,Math.cos(step)*side)*walk,0,0);
  }
  let angle=1.26,pitch=.12+bob*.039,twist=.36;
- let trail=false,flow=Math.min(1,.38+.56*walk),tint=0xffbe43;
+ if(actor.patch)actor.patch.visible=false;
+ let mend=null,form=null,trail=false,flow=Math.min(1,.38+.56*walk),tint=0xffbe43;
  if(roll){
-   const curve=Math.sin(Math.PI*progress);
-   body.rotation.x=ss(0,.86,progress)*TAU;
    root.rotation.y=Math.atan2(-p.rollX,-p.rollZ);
-   body.position.y=.72+.29*curve;
-   j.head.rotation.x=.75*curve;
-   j.lL.rotation.x=j.lR.rotation.x=1.27*curve;j.kL.rotation.x=j.kR.rotation.x=-1.47*curve;
-   j.aR.rotation.x=j.aL.rotation.x=1.34*curve;
+   courtTuck(body,j,progress);
    angle=1.71;pitch=-.05;flow=1;
  }else if(move==='mend'){
-   const k=Math.sin(progress*Math.PI);
-   j.aL.rotation.set(.82,0,.33);j.aR.rotation.set(.68,0,-.28);
-   j.eL.rotation.x=1.84;j.eR.rotation.x=1.56;
-   j.head.rotation.x+=k*.46;body.position.y-=.076*k;
+   mend=courtDarn(actor,p);
  }else if(cut){
-   const q=cutPose(move,progress);
-   j.torso.rotation.set(q.tilt,q.waist,-.16*(1-q.sweep));
-   j.head.rotation.y=-q.waist*.61;
-   j.aL.rotation.set(.88-.65*q.sweep,0,-.99);
-   j.aR.rotation.set(q.reach+.22*q.weight,0,.43-.98*q.sweep);
-   j.eR.rotation.set(.5,0,-.05);
-   root.rotation.y+=q.spin;body.position.y-=.075*q.weight;
+   const q=form=cutPose(move,progress);
+   courtFollow(actor,d,q);
    angle=lerp(1.26,q.angle,q.weight);
-   pitch=lerp(.11,q.pitch,q.weight);twist=q.roll;
-   trail=q.sweep>.02&&progress<.79;flow=.94;
+   pitch=lerp(pitch,q.pitch,q.weight);
+   twist=lerp(.36,q.roll,q.weight);
+   trail=q.sweep>.015&&progress<(move==='wheel'?.94:.79);flow=.94;
    tint=move==='gale'?0x22fafd:move==='finish'?0xff6b18:0xffad1d;
-   if(move==='heavy'||move==='finish'){
-     j.aL.rotation.set(1.43+.61*q.weight,0,.23);j.eL.rotation.x=.94;
-     j.aR.rotation.x=1.38+.91*(1-q.sweep);
-   }
  }
- if(cut&&!CALM){
-   const spec=SWORD_MOVES[move],side=move==='second'?-1:1;
-   const force=move==='finish'?1.25:move==='heavy'?1:move==='wheel'?.757:.556;
-   const before=ss(0,spec.wind,p.age)*ss(spec.wind+.037,spec.wind-.096,p.age);
-   const plant=ss(spec.wind-.071,spec.wind+.038,p.age)*ss(spec.span,spec.wind+.09,p.age);
-   const pull=force*(before-plant);
-   // The near foot takes the weight while the torso uncoils. Keep the
-   // hit pose readable through the existing simulation stop.
-   body.position.y-=force*(.067*before+.089*plant);
-   body.position.z+=pull*.183;
-   j.torso.rotation.z+=side*pull*.236;
-   j.head.rotation.z-=side*pull*.164;
-   j.lL.rotation.x+=force*(.349*before+.61*plant);
-   j.kL.rotation.x-=force*(.368*before+.579*plant);
-   j.lR.rotation.x-=force*.407*plant;
-   twist+=side*.173*pull;
- }
+ if(p.stun>0&&!ended)courtStumble(actor,p);
  if(ended){
    body.position.y=.43;j.torso.rotation.set(.73,0,0);j.head.rotation.x=.3;
    j.lL.rotation.x=1.5;j.kL.rotation.x=-1.47;j.kR.rotation.x=-1.71;
@@ -63584,7 +63622,12 @@ function poseFencer(d,t,actor=fightingTuck){
  cloth.emissive.setRGB((CALM?.078:.42)*hurt,.047*hurt,.012*hurt);
  blade.root.visible=move!=='mend'&&!roll;
  inHand(blade,actor,angle,pitch,twist);
- blade.root.scale.setScalar(move==='finish'?1.54:move==='heavy'?1.25:1);
+ const reach=move==='finish'?.54:move==='heavy'?.25:move==='wheel'?.143:0;
+ const extension=reach*(form?.weight||0);
+ blade.root.scale.setScalar(1+extension);
+ if(form)courtGrip(actor,d,form);
+ if(oath?.thanks)courtReceive(actor,oath);
+ else if(oath?.weight)courtSalute(actor,oath);
  blade.blade.material.emissive.setHex(p.reward>0?0x994015:cut?0x5f290c:0x261905);
  blade.glow.material.opacity=p.reward>0?1:cut?.86:.4;
  blade.glow.scale.setScalar(p.reward>0?1.91:cut?1.05:.52);
@@ -63592,7 +63635,11 @@ function poseFencer(d,t,actor=fightingTuck){
  light.material.color.setHex(p.hurt>0?0xe03215:move==='mend'?0x62e48e:move==='gale'?0x21ecfd:0xffb53e);
  light.material.opacity=.54+.11*bob;
  liftHem(actor,flow,t);
- arc.sample(blade.root,t,trail&&!CALM,tint);
+ if(actor===fightingTuck){
+    courtCoat(d,t,actor,form||oath||mend);
+    quillSeals(blade,journal.duels,oath?.pending);
+ }
+ arc.sample(blade.root,t,trail,tint,move,p.age);
 }
 
 /* Fine grit in a cube anchored in world space, and air trapped in
@@ -77997,10 +78044,16 @@ function makeCrab(){
     arms.push({s,arm,elbow,claw,thumb});
  }
  const shadow=contact(root,8.24,6.81,.83);
- return {root,body,eyes,shadow,move(d,t,v){
+ return {root,body,eyes,shadow,arms,bolt,move(d,t,v){
     const {wind,attack,breakdown,phase,release,intro}=v;
     const {b}=d;
     const stomp=['stamp','press','double'].includes(b.move);
+    // Unfold the wax arms when the guard is broken. The two halves
+    // stay wide during the follow-through before the shell shuts.
+    const last=b.state==='recover'||b.state==='change'||b.state==='free'?
+       d.events.findLast(e=>e.type==='sealbreak'):null;
+    const pinned=b.state==='stagger'&&d.p.action==='finish'?ss(0,.249,b.age):0;
+    const open=last?ss(.678,.314,t-last.t):Math.max(pinned,breakdown);
     const impulse=v.recoil?.k||0,side=v.recoil?.side||1;
     const clock=b.step*2.87+t*1.21+(b.move==='scuttle'?attack*19:0);
     const breath=Math.sin(t*3.08);
@@ -78025,12 +78078,13 @@ function makeCrab(){
        const lift=(1.16+Math.sin(5.71*t+s)*.09)*wind;
        const chop=b.move==='pincer'?attack:0;
        arm.rotation.z=s*(.075+.092*Math.sin(t*2.3+s)+lift+.43*phase-.51*breakdown-.29*attack);
-       arm.rotation.y=s*(.104+chop*1.19-.41*wind+.19*breakdown);
+       arm.rotation.y=s*(.104+chop*1.19-.41*wind-1.228*open);
+       arm.rotation.z+=s*.31*open;
        elbow.rotation.x=.05+.142*breath+.67*wind-.271*attack;
-       claw.rotation.z=-s*(.046+.21*wind-.28*attack);
-       claw.rotation.y=-s*(.12+chop*.61);
+       claw.rotation.z=-s*(.046+.21*wind-.28*attack-.417*open);
+       claw.rotation.y=-s*(.12+chop*.61-.494*open);
        const swing=impulse*(s===side?1:.5);
-       claw.rotation.z+=s*swing*.836;arm.rotation.y+=s*swing*.63;
+       claw.rotation.z+=s*swing*.836;arm.rotation.y+=s*swing*(.63-.957*open);
        elbow.rotation.x+=.395*swing;
        thumb.rotation.z=s*(.25+.12*Math.sin(t*2.11+s)+.513*wind-.41*attack);
     }
@@ -78142,7 +78196,7 @@ function makeWyrm(){
     bone.rotation.order='YXZ';spine.push(bone);
  }
  const shadow=contact(root,7.01,5.8,.75);
- return {root,body,eyes,shadow,move(d,t,v){
+ return {root,body,eyes,shadow,skull,jaw,mane,breath,whiskers,move(d,t,v){
    const {wind,attack,breakdown,phase,release,intro,progress}=v;
    const {b}=d,cast=['script','rays','storm','stars'].includes(b.move),sweep=b.move==='tail';
    const spin=sweep&&b.state==='strike'?ss(0,.98,progress)*TAU:0;
@@ -103977,10 +104031,15 @@ function shotOverShoulder(d,dt,cut=false){
  const high=4.78+far*2.16+lift+narrow*1.8+turned*4.69;
  const focus=clamp(.49*dist,1.684,8.41);
  const cutIn=!CALM&&p.action==='finish'?Math.sin(Math.PI*ss(0,1,p.age/SWORD_MOVES.finish.span)):0;
- const dv=1.36*cutIn,accent=CALM?0:Math.min(.491,p.hurt*.75+b.flash*.63);
+ // Let the eye move across the line only while the finishing cut
+ // owns both hands. The bearing used by the player's stick never turns.
+ const stamp=p.action==='finish'&&!CALM?ss(.009,.51,p.age)*ss(1.045,.583,p.age):0;
+ const swing=stamp*(.943-.293*narrow)*(d.index===1?.69:1);
+ const along=Math.cos(shot.yaw+swing),across=Math.sin(shot.yaw+swing);
+ const dv=1.36*cutIn+1.087*stamp,accent=CALM?0:Math.min(.491,p.hurt*.75+b.flash*.63);
  const offsetX=side+accent*Math.sin(51*d.time);
- const tx=p.x+x*(radius-dv)+offsetX*z,tz=p.z+z*(radius-dv)-offsetX*x;
- const ty=high-cutIn*.81+accent*Math.sin(d.time*47);
+ const tx=p.x+across*(radius-dv)+offsetX*along,tz=p.z+along*(radius-dv)-offsetX*across;
+ const ty=high-cutIn*.81-stamp*1.536+accent*Math.sin(d.time*47);
  const rx=lerp(p.x-x*focus,b.x,turned*.44),rz=lerp(p.z-z*focus,b.z,turned*.44);
  const ry=1.25+cutIn*.19+far*.39+turned*.31;
  const k=cut?1:1-Math.exp(-dt*(turned>.22?18:12.4)),aim=cut?1:1-Math.exp(-dt*19.4);
@@ -104052,25 +104111,20 @@ function pointCourtCamera(d,dt,slide=0){
    faceGuardian(d,clock);
    courtEye.copy(portraitEye);courtLook.copy(portraitLook);
  }else if(intro){
-   const mix=ss(.03,.926,slide);
    fov=shotOverShoulder(d,dt,true);
    if(!CALM){
-     const a=1-mix,b=d.b;
-     const yaw=.415*a+Math.sin(slide*Math.PI)*.475;
-     const range=(tight?21.01:11.16)+a*1.53;
-     portraitEye.set(b.x+Math.sin(yaw)*range,2.27+2.63*a,b.z+Math.cos(yaw)*range);
-     portraitLook.set(b.x,2.49+.96*a,b.z);
-     courtEye.lerp(portraitEye,a);courtLook.lerp(portraitLook,a);
-     courtEye.y+=Math.sin(mix*Math.PI)*2.516;
-     fov=lerp(51,fov,mix);
+     courtRoom(d,dt,fov);
+     fov=courtOathLens(d,slide,fov);
    }
-   courtFraming(0,.097*(1-mix));
+   else courtFraming(0,.097*(1-ss(.03,.926,slide)));
+ }else if(reveal&&!CALM){
+   fov=courtThanksLens(d,slide);
  }else if(reveal){
-   const u=ss(0,1,slide),a=d.b.yaw-Math.PI+(CALM?.16:-.34+u*.891);
+   const u=ss(0,1,slide),a=d.b.yaw-Math.PI+.16;
    const range=(tight?22:12.15)+u*3;
    courtEye.set(d.b.x+Math.sin(a)*range,2.26+u*3.18,d.b.z+Math.cos(a)*range);
    courtLook.set(d.b.x,2.75+ss(.17,.96,u)*6.71,d.b.z);
-   courtFraming(.171*giftFraming(slide),.054+.089*(CALM?0:ss(.811,.45,camera.aspect)*ss(.287,.623,slide)));
+   courtFraming(0,.054);
  }else if(review){
    const q=duel.review;
    const angle=q.yaw,c=Math.cos(angle),s=Math.sin(angle);
@@ -104136,7 +104190,9 @@ function drawCourt(d,dt,u=0){
  const front=mode==='duelReady'||mode==='duelResult';
  const reel=mode==='duelReel';
  const entry=reel&&duel.reel==='arrival'?1-ss(.03,.48,u):0;
- const freed=reel&&duel.reel==='free'?ss(.17,.96,ss(0,1,u)):0;
+ const victory=reel&&duel.reel==='free';
+ const receive=victory&&!CALM&&u>=giftCut;
+ const freed=victory?(CALM?ss(.17,.96,ss(0,1,u)):ss(.161,.584,u)):0;
  const review=reel&&duel.reel==='review';
  const t=front||reel&&!review?duel.sceneT:d.time;
  ++frameNo;liveT+=dt;U.uTime.value=liveT;
@@ -104145,20 +104201,25 @@ function drawCourt(d,dt,u=0){
  featherGear.dart.visible=featherGear.gustGroup.visible=false;
  featherGear.slash.clear();turnInk.mesh.visible=false;drawSlipstream.clear();drawGuardianPosts(liveT,false);
  swallow.root.visible=swallow.bits.visible=rainMesh.visible=coverStage.visible=titleDust.visible=false;
+ poseGuardian(d,t,entry,freed);
+ if(reel&&duel.reel==='arrival'&&!CALM)courtReply(d,u);
  pointCourtCamera(d,dt,u);
  lightIsland(d.card.light,false);
  const dark=U.uDusk.value;
  keyLight.intensity=1.2+dark*.94;
  if(d.index===2){hemi.intensity*=1.28;sun.intensity*=1.18;}
  fallLeaves.hide();aimSun(...d.card.sky);breathe(liveT);seabirds(liveT,false);
- poseGuardian(d,t,entry,freed);courtTrim(liveT);
+ courtTrim(liveT);
  if(d.index===0){
     const clear=mode==='duelResult'&&duel.d.outcome==='won';
     sparkBind(guardians[0],t,1,clear?1:ss(.016,.683,freed),true);
  }
- const fencer=!front&&!(reel&&duel.reel==='free'&&u>.018);
+ const fencer=!front&&(!victory||receive||CALM&&u<=.018);
+ if(receive)guardians[d.index].root.visible=false;
  fightingTuck.root.visible=fightingTuck.foot.visible=fencer;
- if(fencer)poseFencer(d,t);
+ const oath=reel&&duel.reel==='arrival'&&!CALM?courtOath(u):null;
+ if(receive)poseFencer(courtThanksPlayer(d),t,fightingTuck,courtThanksPose(d.index,u,duel.score?.first));
+ else if(fencer)poseFencer(d,t,fightingTuck,oath);
  else fightingTuck.arc.clear();
  forecastInk(d,t);
  courtSparks(d,t);
@@ -104173,12 +104234,91 @@ function drawCourt(d,dt,u=0){
  renderWorld();
 }
 
+/* Keep the travelling coat on the duelling floor. The miniature under
+   it still owns the old pose. The costume and feather are siblings of
+   that doll, so a plane or a kite can borrow it without any extra rig. */
+function courtCoat(d,t,actor,form){
+ const {body,root,j,blade}=actor;
+ body.visible=hillClassic;
+ if(actor.coat)actor.coat.mesh.visible=!hillClassic;
+ if(!hillClassic){
+    if(!actor.coat){
+       actor.coat=crewHillRig();
+       root.add(actor.coat.mesh);
+    }
+    const r=actor.coat,{p,b}=d;
+    r.mesh.position.copy(body.position);r.mesh.quaternion.copy(body.quaternion);
+    const step=sat(p.speed/6.4),hurt=ss(0,.29,p.hurt),strike=p.action&&SWORD_MOVES[p.action];
+    const swing=strike?.damage?ss(0,strike.wind,p.age)*ss(strike.span,strike.wind,p.age):0;
+    const hard=+(p.action==='heavy'||p.action==='finish');
+    const effort=Math.max(hurt,.154+.27*step,(.717+.261*hard)*swing);
+    crewHillPose(r,j,t,step,effort,hurt*.74);
+    courtBoots(r,p,form,d.outcome==='lost');
+    const roll=p.action==='roll'?Math.sin(Math.PI*sat(p.age/strike.span)):0;
+    const shut=Math.max(hurt,roll,form?.face===undefined?0:1-form.face);
+    const ink=CALM?.156:1;
+    r.show.set(1,ink*hurt*.77,ink*Math.max(swing*.422,ss(0,.282,p.reward)*.718),0);
+    for(const side of [-1,1]){
+       r.j['eye'+side].scale.y*=1-.965*shut;
+       r.j['brow'+side].rotation.z+=.1*effort*side;
+    }
+    // Slide the guard between four finger pads. The hilt runs from
+    // pommel to blade along -Z. The gap in the fist runs along +Y.
+    if(blade.root.visible){
+       const inv=body.quaternion.clone().invert();
+       const wrap=(side,goal,mix)=>{
+          const hand=r.j['hand'+side];
+          const grip=goal.clone().sub(body.position).applyQuaternion(inv);
+          const align=inv.clone().multiply(blade.root.quaternion);
+          align.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI*.5,0,0)));
+          if(side>0)hand.position.copy(grip);
+          if(form)crewHillReach(r,side,grip,form.weight,crewV(side,-.61,.137));
+          hand.quaternion.slerp(align,mix);
+          hand.rotateY(-.281*side*mix);
+       };
+       wrap(1,blade.root.position,1);
+       if(form?.over)wrap(-1,courtSecondGrip(blade.root),form.weight);
+    }
+    if(form?.hands)courtDarnCoat(r,form);
+    const look=root.parent.localToWorld(crewV(b.x,d.index===1?1.214:2.324,b.z));
+    if(form?.hands)look.lerp(actor.patch.localToWorld(crewV()),form.strength);
+    if(form?.thanks)look.lerp(blade.root.localToWorld(crewV(0,.065,-.241)),1-form.lift);
+    crewHillGaze(r,look,1-shut);
+ }
+ courtPlume(actor,d,t,form?.bound);
+}
+function courtPlume(actor,d,t,bound=false){
+ const fall=journal.wick?.fall;
+ if(actor.pin)actor.pin.mesh.visible=false;
+ if(!fall)return;
+ const free=!bound&&!!journal.duels.kite,key=free?'blue':'bound';
+ if(!actor[key]){
+    const u=actor[key]=plumeRig(free);
+    actor.root.add(u.mesh);
+ }
+ const r=actor.pin=actor[key],{p}=d,old=hillClassic;
+ const hat=old?actor.j.hat:actor.coat.j.hat;
+ const motion=CALM?0:sat(p.speed/11),run=CALM?0:t;
+ const anchor=plumeBand(hat,old);
+ r.mesh.visible=true;
+ r.mesh.position.copy(actor.root.worldToLocal(anchor));
+ const turn=actor.root.getWorldQuaternion(new THREE.Quaternion()).invert();
+ r.mesh.quaternion.multiplyQuaternions(turn,hat.getWorldQuaternion(new THREE.Quaternion()));
+ r.mesh.rotateZ(-.821);r.mesh.rotateY(-.139);
+ const curl=CALM?0:p.action==='roll'?1:.18*motion;
+ r.mesh.rotateX(.219+curl*1.157);
+ const size=(old?.68:.796)*hat.getWorldScale(crewV()).x/actor.root.getWorldScale(crewV()).x;
+ r.mesh.scale.setScalar(size);
+ plumeFlex(r,run,motion,curl);
+ r.show.z=CALM?0:Math.max(ss(0,.297,p.reward),p.action==='gale'?.947:0);
+}
+
 /* The previous impression. As the new roll clears the hit, the original
    courier separates into the triangles the coat was cut from. */
 let foldProof=null;
 function makeFoldImpression(host){
  const room=branch(host);room.visible=false;
- const courier=courtCourier(room);
+ const courier=courtCourier(room,fightingTuck);
  const {parts,geo}=courtPrintRig(courier);
  const ink=new THREE.ShaderMaterial({
     depthWrite:false,depthTest:false,transparent:true,
@@ -104300,8 +104440,11 @@ function courtImpacts(d,t,read,live,u){
  const a=courtFoil??={lines:chaseInk(court.root,18,1248),shine:chaseGlows(court.root,19,28)};
  const {lines,shine}=a;
  lines.clear();shine.clear();
+ courtWaxPrint(a,d,t,live);
  if(live){
     courtWarning(a,d,read);
+    courtGust(a,d,t);
+    courtStitch(a,d.p);
     let hand='';
     for(const e of d.events){
        const age=t-e.t;
@@ -104317,7 +104460,7 @@ function courtImpacts(d,t,read,live,u){
           edgeBlow(a,e.x,finish?1.522:1.231,e.z,age,reach,col,tilt,heavy||!!counter);
           if(finish&&!CALM&&age<.375)edgeSplit(lines,edgePlane(lines,e.x,1.463,e.z,1.23),.517,2.77,age,edgePearl);
        }
-       if(e.type==='hurt')edgeBlow(a,e.x,1.017,e.z,age,.712,edgeRose,-.36,false);
+       if(e.type==='hurt')courtBruise(a,d,e,age);
        if(e.type==='perfect'){
           edgeBlow(a,e.x,.872,e.z,age,.819,edgePearl,.19);
           edgeGuard(a,e.x,1.31,e.z,1.073,.817*ss(.483,.037,age),true);
@@ -104332,8 +104475,20 @@ function courtImpacts(d,t,read,live,u){
        shine.dot(gripPoint.x,gripPoint.y,gripPoint.z,2.86,0x65fff5,u*k);
     }
  }
+ if(!CALM&&mode==='duelReel'&&duel.reel==='arrival')courtOathInk(a,d,u);
  courtGift(a,d,u);
  lines.finish();shine.finish();
+}
+// Catch a ripple at the heel, the falling ink above the shoulder
+// and a wing or claw across the body. The brief slide into the hit
+// uses the same recorded vector as the supporting foot.
+function courtBruise(a,d,e,age){
+ const shape=INK_MOVES[d.record.lastMove]?.shape;
+ const high=shape==='drops',low=shape==='wave';
+ const {p}=d,v=Math.hypot(p.vx,p.vz)||1;
+ const k=CALM?0:.237*ss(0,.146,p.stun);
+ const angle=high?-1.382:low?.069:shape==='rush'?-.825:shape==='arc'?.337:-.36;
+ edgeBlow(a,e.x-k*p.vx/v,high?1.537:low?.281:1.071,e.z-k*p.vz/v,age,.668,edgeRose,angle,false);
 }
 function courtRecoil(d,t){
  if(CALM)return null;
@@ -104343,6 +104498,38 @@ function courtRecoil(d,t){
  const side=Math.sin(hit.yaw-d.b.yaw);
  const weight=hit.type==='sealbreak'?1.32:counterStrokes.has(hit)?1.138:hit.type==='block'?.191:hit.k>1?.868:.463;
  return {age,weight,k:edgeFlex(age)*weight,side:Math.abs(side)>.24?Math.sign(side):hit.id%2?1:-1};
+}
+
+/* Three coats of enamel on the quill’s guard, made with the same dies
+   as the guardian posts. A win is the only record, even on old saves. */
+function quillSeat(i){
+ return i===0?crewV(0,.126,-.148):crewV(i===1?-.193:.193,.077,-.129);
+}
+function quillMedal(i,parent){
+ const card=GUARDIANS[i],s=new Sheet(false).at(0,0,0),r=i?.081:.111;
+ const flank=i===1?0x791533:0x123454,brass=0x995328,foil=0xffdb72;
+ const enamel=[0x1998c5,0xe31f25,0x065977][i];
+ s.ring(14,r*.861,-.073,r,.003,brass,foil).disc(14,r*.871,-.073,flank,-1)
+    .ring(14,r,.003,r*.84,.013,foil,brass).disc(14,r*.853,.013,enamel);
+ stampWax(s,card.seal,r*.734,.016,i===2?0xa2fffa:0xfff6cd);
+ for(let j=0;j<7;j++){
+    const a=j*TAU/7,x=.932*r*Math.sin(a),z=.932*r*Math.cos(a);
+    s.at(x,.01,z).lump(.0057,.883,4,0xfffee6,foil);
+ }
+ const m=model(s,{crease:.23},parent);
+ m.position.copy(quillSeat(i));
+ m.castShadow=m.receiveShadow=false;
+ m.material.emissive.setHex(i===1?0x320800:0x041429);
+ return m;
+}
+function quillSeals(blade,duels,pending=-1){
+ for(let i=0;i<3;i++){
+    const live=i!==pending&&!!duels[GUARDIANS[i].id];
+    if(!live&&!blade.enamel?.[i])continue;
+    const marks=blade.enamel??=[];
+    const pin=marks[i]??=quillMedal(i,blade.root);
+    pin.visible=live;
+ }
 }
 
 /* A model of the thing the guardian leaves in Tuck's keeping. Each gift
@@ -104416,53 +104603,445 @@ function giftFold(index){
  return s;
 }
 const prizeFolds=[];
-function giftFraming(u){
- return ss(.284,.688,u)*(CALM?0:ss(.63,1.461,camera.aspect));
-}
 function courtGift(a,d,u){
  for(const m of prizeFolds)if(m)m.visible=false;
- if(mode!=='duelReel'||duel.reel!=='free'||u<.275||CALM)return;
- const {lines,shine}=a,wide=giftFraming(u);
- const {index:i,b}=d,m=prizeFolds[i]??=flatModel(giftFold(i),court.root);
- const tall=1-ss(.434,.91,camera.aspect);
- const t=ss(.275,.78,u),settle=ss(.68,1,u),emit=ss(.282,.392,u);
- const source=new THREE.Vector3(b.x,[2.19,1.69,2.41][i]+[7.16,7.1,8.15][i]*ss(.17,.96,ss(0,1,u)),b.z);
- const depth=4.31+.86*(1-t),h=depth*Math.tan(camera.fov*DEG/2);
- const eye=(v,shift=0)=>{
-    const q=ss(0,1,v),fly=Math.sin(q*Math.PI);
-    const pathX=lerp(.12,.49,q)+fly*.33+tall*.057;
-    const x=pathX*(.96-.936*tall)+shift;
-    const y=.052+fly*.206-.093*settle-(1-wide)*.241;
-    const end=new THREE.Vector3(x,y,.5).unproject(camera).sub(camera.position);
-    end.multiplyScalar(depth/end.dot(camera.getWorldDirection(new THREE.Vector3())));
-    end.add(camera.position).sub(court.root.position);
-    return source.clone().lerp(end,q);
- };
- const k=.213+.135*t,scale=k*h*(1-.29*tall)*emit;
- const q=eye(t),spin=(1-t)*TAU*1.21-.23+settle*.52;
+ if(mode!=='duelReel'||duel.reel!=='free'||u<.138||CALM)return;
+ const {lines,shine}=a,{index:i,b}=d;
+ const m=prizeFolds[i]??=flatModel(giftFold(i),court.root);
+ const tall=ss(1.134,.432,camera.aspect),near=u>=giftCut;
+ const fly=ss(.138,giftCut,u),land=ss(.538,.784,u);
+ const start=ss(.138,.292,u),end=1-ss(.617,.79,u);
+ const target=near?courtSealTarget(i):null;
+ if(near)courtSealInk(a,target,d,u);
+ if(!end)return;
+ const source=crewV(b.x,guardians[i].body.position.y+[.19,.25,.4][i],b.z);
+ const depth=near?.848:4.187+.812*(1-fly),h=depth*Math.tan(camera.fov*DEG/2);
+ function eye(t,side=0){
+    const s=ss(0,1,t),arch=Math.sin(s*Math.PI);
+    const x=-.488+.32*tall+arch*(near?.072:-.174)+side;
+    const y=.135+arch*(near?.069:.204);
+    const anchor=crewV(x,y,.5).unproject(camera).sub(camera.position);
+    anchor.multiplyScalar(depth/anchor.dot(camera.getWorldDirection(crewV())));
+    anchor.add(camera.position).sub(court.root.position);
+    return near?anchor.lerp(target,s):source.clone().lerp(anchor,s);
+ }
+ const scale=(.183+.181*fly)*h*(1-.379*tall)*start*end;
+ const t=near?land:fly;
+ const q=eye(t),spin=(1-fly)*TAU*.942-.189+land*.365;
  m.visible=true;m.position.copy(q);m.quaternion.copy(camera.quaternion);
- m.rotateZ((i===0?-.714:.14)+.293*Math.sin(6.21*u));
- m.rotateY(spin);m.rotateX(.37-.251*t);m.scale.setScalar(scale);
+ m.rotateZ((i===0?-.571:.113)+.23*Math.sin(8.63*u));
+ m.rotateY(spin);m.rotateX(.279-.174*fly);m.scale.setScalar(scale);
  const hue=d.card.accent;
- const glitter=ss(.863,.711,u)*emit;
- if(glitter)for(const d of [-1,1]){
+ const glitter=ss(.729,.618,u)*start;
+ if(glitter)for(const hand of [-1,1]){
     let p=q;
     for(let j=1;j<=19;j++){
-       const w=j/19,r=eye(Math.max(0,t-w*.429),d*.05*Math.sin(w*5));
+       const w=j/19,r=eye(Math.max(0,t-w*.43),hand*.041*Math.sin(w*5));
        const weight=(1-w)*scale;
-       lines.line(p.x,p.y,p.z,r.x,r.y,r.z,weight*.067,weight*.044,d===1?hue:0xfffbd2,glitter);
+       lines.line(p.x,p.y,p.z,r.x,r.y,r.z,weight*.067,weight*.044,hand===1?hue:0xfffbd2,glitter);
        p=r;
     }
  }
- shine.dot(q.x,q.y,q.z,scale*5.31,hue,.417*emit);
+ shine.dot(q.x,q.y,q.z,scale*5.31,hue,.417*start*end);
  const ring=edgePlane(lines,q.x,q.y,q.z,scale);
  for(let j=0;j<28;j++){
     const theta=2.398*j+u*.82;
     const r=1.124+hash2(j,i+12)*1.156;
     const point=ring(r*Math.cos(theta),r*Math.sin(theta),Math.sin(j));
-    const glint=ss(.17,.84,Math.sin(j*17.1+u*20))*ss(.29,.77,u);
+    const glint=ss(.17,.84,Math.sin(j*17.1+u*20))*ss(.242,.437,u)*end;
     lines.star(...point,.029*scale,.106*scale,j%3?0xfff6d9:hue,glint,theta);
  }
+}
+
+/* Let the player see which ink was actually swept away. A distant
+   strike stitches the two impact points together for the instant of
+   contact. A miss cannot draw that line, even if the bird drifts in. */
+function courtGust(v,d,t){
+ const {p,events}=d;
+ const column=events.findLastIndex(e=>e.type==='gale'&&e.t<=t);
+ const e=events[column],age=e?t-e.t:1;
+ if(p.action==='gale'&&!p.spent&&!CALM)courtWindUp(v,p);
+ if(!e||age>.476)return;
+ const hit=events[column+1];
+ if(!CALM&&hit?.type==='hit'&&hit.t===e.t&&age<.363)courtWindCut(v,e,hit,age);
+ const marks=clearedInk.get(e);
+ if(!marks)return;
+ const {lines}=v;
+ const f=1-ss(.046,CALM?.197:.461,age);
+ const fall=CALM?0:1-(1-sat(age/.417))**3;
+ const shard=(x,y,z,angle,lit,w,k)=>{
+    const a=Math.cos(angle),b=-Math.sin(angle);
+    const l=w*f;
+    const h=.155+.315*fall;
+    const cut=[x-a*l,y-h*l,z-b*l],tip=[x+a*l,y+h*l,z+b*l];
+    const mid=[x,y+.16*l,z];
+    lines.line(...cut,...mid,0,.291*l,0x103751,k*f);
+    lines.line(...tip,...mid,0,.291*l,0x103751,k*f);
+    lines.line(...cut,...mid,0,.164*l,lit?0xffed9b:0x71ffff,k*f);
+    lines.line(...tip,...mid,0,.164*l,0xfaffeb,k*f);
+ };
+ for(const [i,q] of marks.quills.entries()){
+    const turn=q.angle+.53*fall,step=Math.sin(age*11.34+i);
+    for(const s of [-1,1]){
+       const span=(.197+.67*fall)*s,up=age*(3.96+1.491*step+1.071*s-7.62*age);
+       const x=q.x+span*Math.cos(turn),z=q.z-span*Math.sin(turn);
+       shard(x,1.012+(CALM?0:up),z,turn+s*(.871+1.416*fall),s>0,.619,1);
+    }
+    lines.star(q.x,1.013,q.z,.079*f,.649*f,0xbffff6,.936*f,i*2.618);
+ }
+ for(const ring of marks.rings){
+    if(ring.age<0)continue;
+    const n=Math.min(47,Math.ceil(ring.r*4.73));
+    for(let i=0;i<n;i++){
+       const a=i*TAU/n,spin=hash2(i,37),r=ring.r+(spin-.32)*1.887*fall;
+       const x=ring.x+Math.sin(a)*r,z=ring.z+Math.cos(a)*r;
+       if(Math.hypot(x,z)>ARENA+.71)continue;
+       shard(x,.174+fall*(.327+spin*.913),z,a+(.927-spin*1.74)*fall,i%4===0,.497,.952);
+    }
+ }
+}
+function courtWindUp({lines,shine},p){
+ const u=ss(0,SWORD_MOVES.gale.wind,p.age);
+ const dx=Math.cos(p.yaw),dz=-Math.sin(p.yaw);
+ for(const s of [-1,1]){
+    for(let j=0;j<3;j++){
+       const at=(f,v)=>{
+          const a=s*(f*3.441+.617*j+u*2.317);
+          const r=.626+.684*j+f*.847-u*.327;
+          const x=r*Math.sin(a),z=r*Math.cos(a);
+          v.x=p.x+dx*x-dz*z;v.z=p.z+dz*x+dx*z;
+          v.y=.19+.734*Math.sin(Math.PI*f)+u*(.32+.263*j)+.376*j;
+       };
+       lines.trail(at,15,.094*u,0x0b5279,.976*u);
+       lines.trail(at,15,.06*u,j===1?0xffed85:0xa1ffff,.986*u);
+    }
+ }
+ shine.dot(p.x,1.26,p.z,3.136,0x36faff,.748*u);
+}
+function courtWindCut({lines,shine},from,hit,age){
+ const x=hit.x-from.x,z=hit.z-from.z,r=Math.hypot(x,z);
+ if(r<.89)return;
+ const rise=ss(0,.314,age),spread=ss(.361,.038,age);
+ const peak=ss(.526,8,r);
+ for(const side of [-1,1]){
+    for(let j=0;j<3;j++){
+       const ribbon=(f,p)=>{
+          const u=1-f+f*rise*.924;
+          const a=(u-.5)*3.817+rise*4.363+j*.811;
+          const h=(.103+.131*j+.616*rise+.547*peak)*Math.sin(u*Math.PI);
+          const w=side*h*Math.cos(a)/r;
+          p.x=from.x+x*u+w*z;p.z=from.z+z*u-w*x;
+          p.y=1.202+side*h*Math.sin(a)+h*.431;
+       };
+       const width=spread*(j===1?.162:.112)*(.526+.53*peak);
+       lines.trail(ribbon,16,width,0x125674,spread);
+       lines.trail(ribbon,16,.714*width,j===1?0x33e5fe:0xffdc6d,spread);
+       if(j===1)lines.trail(ribbon,16,.37*width,0xfcffe8,spread);
+    }
+ }
+ shine.dot(hit.x,1.243,hit.z,3.06,0xc5fffd,.513*spread);
+}
+
+/* A quill leaves two hairlines at the point and a wash behind the vanes.
+   Follow the actual stroke, including a turning body and changes in reach.
+   Stored poses belong to this one drawing. They never enter a duel tape. */
+function courtRibbon(parent){
+ const count=46,geo=new THREE.BufferGeometry(),tri=[];
+ const pos=new THREE.BufferAttribute(new Float32Array(6*count),3);
+ const tex=new THREE.BufferAttribute(new Float32Array(4*count),2);
+ for(let i=1;i<count;i++){
+    const k=i*2;
+    tri.push(k-2,k-1,k,k,k-1,k+1);
+ }
+ geo.setAttribute('position',pos);geo.setAttribute('uv',tex);geo.setIndex(tri);
+ const paper=new THREE.ShaderMaterial({
+    uniforms:{uTone:{value:new THREE.Color(0xffae29)}},
+    transparent:true,depthWrite:false,side:THREE.DoubleSide,
+    vertexShader:`varying vec2 v;
+       void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 v;uniform vec3 uTone;
+       float fibre(float r,float w,float aa){
+          return 1.-smoothstep(max(0.,w-aa),w+aa,abs(r));
+       }
+       void main(){
+          float t=clamp(v.x,0.,1.),life=1.-t;
+          float width=.03+.97*life*life;
+          float z=(1.-v.y)/width;
+          float aa=clamp(fwidth(v.y)*.586,.003,.075);
+          float ray=fibre(1.-v.y-.026*width,.024*width,aa);
+          float nib=fibre(1.-v.y-.149*width,.012*width,aa);
+          float line=fibre(1.-v.y-.431*width,.016*width,aa);
+          float edge=smoothstep(.49,.89,v.y);
+          float wash=(1.-smoothstep(.15,.82,z))*(.25+.25*edge);
+          float slit=fibre(1.-v.y-.082*width,.022*width,aa);
+          vec3 stain=mix(.28*uTone*uTone,uTone,smoothstep(.07,.49,z));
+          stain=mix(stain,vec3(1.,.95,.704),ray+.61*nib);
+          float alpha=max(max(ray,.76*nib),max(.62*line,wash*(1.-slit)));
+          gl_FragColor=vec4(stain,alpha*smoothstep(.013,.74,life));
+          #include <colorspace_fragment>
+       }`
+ });
+ paper.forceSinglePass=true;
+ const mesh=new THREE.Mesh(geo,paper);parent.add(mesh);
+ mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=15;
+ const origin=new THREE.Vector3(),scale=new THREE.Vector3(),turn=new THREE.Quaternion();
+ const from=new THREE.Quaternion();
+ const basis=new THREE.Matrix4(),point=new THREE.Vector3(),rotation=new THREE.Quaternion();
+ const rows=Array.from({length:count},()=>({a:new THREE.Vector3(),b:new THREE.Vector3(),at:0}));
+ let head=0,size=0,start=-1,last=-1,life=.148,stroke='';
+ const clear=()=>{size=0;mesh.visible=false;stroke='';last=-1;};
+ function draw(blade,t,live,hue,key,age){
+    if(CALM){clear();return;}
+    const next=t-age;
+    if(t<last||t-last>.205||live&&(stroke!==key||Math.abs(next-start)>.002||t-last>.102))clear();
+    if(live&&t>last){
+       paper.uniforms.uTone.value.setHex(hue);
+       life=key==='finish'||key==='heavy'?.188:.148;
+       blade.updateWorldMatrix(true,false);
+       basis.copy(parent.matrixWorld).invert().multiply(blade.matrixWorld);
+       basis.decompose(origin,turn,scale);
+       // Interpolating the two corners separately slices straight through
+       // the centre of a fast cut at low frame rates. Sweep the whole blade.
+       const steps=size?Math.ceil(Math.max(1,(t-last)*120,rotation.angleTo(turn)/.215)):1;
+       const old=rows[head],oldScale=size?old.scale:scale.x;
+       from.copy(rotation);
+       for(let i=1;i<=steps;i++){
+          const u=i/steps;
+          head=(head+1)%count;size=Math.min(size+1,count);
+          const e=rows[head],length=e.scale=lerp(oldScale,scale.x,u);
+          e.at=i===steps?t:lerp(last,t,u);
+          rotation.slerpQuaternions(from,turn,u);
+          e.a.lerpVectors(old.a,origin,u);
+          e.b.copy(e.a).add(point.set(.16,.013,-1.91).multiplyScalar(length).applyQuaternion(rotation));
+       }
+       stroke=key;start=next;last=t;
+    }
+    for(let j=0;j<size;j++){
+       const {a,b,at}=rows[(head+count-j)%count],k=(t-at)/life;
+       if(k>1){size=j;break;}
+       pos.setXYZ(2*j,a.x,a.y,a.z);pos.setXYZ(2*j+1,b.x,b.y,b.z);
+       tex.setXY(2*j,k,0);tex.setXY(2*j+1,k,1);
+    }
+    mesh.visible=size>1;
+    geo.setDrawRange(0,Math.max(0,size-1)*6);
+    pos.needsUpdate=tex.needsUpdate=true;
+ }
+ return {mesh,clear,sample:draw};
+}
+
+/* A salute in three shots. The last shot ends at the actual playing
+   lens. All times are fractions of the original skippable arrival. */
+function courtOath(u){
+ const lift=ss(.012,.193,u),face=ss(.075,.166,u);
+ const set=ss(.677,.883,u);
+ return {weight:1-set,lift,face,glint:ss(.043,.17,u)*ss(.299,.188,u)};
+}
+function courtSalute(actor,o){
+ const {j,blade,body}=actor,{weight:w,lift,face}=o;
+ const q=blade.root;
+ body.position.y-=w*(.057-.049*face);
+ j.torso.rotation.y+=w*(.435-.144*face);
+ j.head.rotation.set(-.173+w*(-.097+.422*face),.13-w*(.367-.115*face),.023-w*.079);
+ j.aL.rotation.x-=.54*w;j.eL.rotation.x+=.65*w;
+ const grip=crewV(.403-.048*lift,.709+.306*lift,-.233-.031*lift);
+ q.position.lerp(grip,w);
+ const angle=new THREE.Euler(.143+lift*1.157,-1.548,.198+.177*face,'YXZ');
+ q.quaternion.slerp(new THREE.Quaternion().setFromEuler(angle),w);
+ if(hillClassic)courtPlainHand(actor,1,q.position,1);
+}
+function courtOathLens(d,u,lens){
+ const {p,b,index}=d;
+ const aspect=camera.aspect,slim=ss(1.167,.421,aspect);
+ const fit=angle=>2/DEG*Math.atan(Math.tan(angle*DEG*.5)*Math.max(1,.421/aspect));
+ if(u<.304){
+    const f=ss(-.064,.384,u),distance=1.912+.343*slim-.546*f;
+    const pan=.723-.526*f;
+    courtEye.set(p.x+Math.sin(pan)*distance,1.531-.311*f,p.z-Math.cos(pan)*distance);
+    courtLook.set(p.x+.138,1.296+.074*f,p.z-.113);
+    courtFraming(0,.083);
+    return fit(39.7+9.75*slim);
+ }
+ if(u<.632){
+    const f=ss(.248,.711,u);
+    const angle=index===1?-.219+.284*f:-.627+.699*f;
+    const dist=[5.387,8.398,6.714][index]+2.195*slim+2.31*f;
+    const level=guardians[index].body.position.y+[.613,.402,.265][index];
+    courtEye.set(b.x+Math.sin(angle)*dist,level+(index===1?1.673:.196)-1.359*f,b.z+Math.cos(angle)*dist);
+    courtLook.set(b.x,level,b.z+1.017);
+    courtFraming(.043*(1-f),.073);
+    return fit(37.5+6.788*f+12.1*slim);
+ }
+ const blend=ss(.641,.982,u),hold=1-blend;
+ portraitEye.set(p.x+1.317-.184*slim,1.194,p.z+1.76+1.463*slim);
+ portraitLook.set(p.x+.318-.124*slim,1.735,p.z-2.26);
+ courtEye.lerp(portraitEye,hold);courtLook.lerp(portraitLook,hold);
+ courtEye.y+=Math.sin(blend*Math.PI)*.617;
+ courtFraming(0,.038*hold);
+ return lerp(fit(51.1+16.136*slim),lens,blend);
+}
+function courtOathInk(v,d,u){
+ const actor=fightingTuck,f=courtOath(u);
+ if(!f.glint)return;
+ const blue=d.index===2||!!journal.duels.kite;
+ const colour=blue?0x72ffff:0xff933b;
+ const glint=(a,k)=>{
+    const {x,y,z}=court.root.worldToLocal(a);
+    v.lines.star(x,y,z,.018*k,.197*k,0xfffbdb,f.glint,u*4.52);
+    v.shine.dot(x,y,z,.514*k,colour,.817*f.glint);
+ };
+ const edge=actor.blade.root;
+ const feather=actor.pin;
+ const hero=feather?.mesh.visible&&d.index===0;
+ const hilt=edge.localToWorld(crewV(.003,.047,-.15));
+ const tip=hero?feather.j.vane7.localToWorld(crewV(0,.039,0)):edge.localToWorld(crewV(0,.021,-.981));
+ glint(tip.clone(),1.02);
+ const age=ss(.033,.243,u);
+ glint(tip.lerp(hilt,age),.562);
+}
+
+/* Answer the salute with their own tell. Each offset is laid over a
+   fresh animal pose, including after a seek or a cut to live play. */
+function courtReply(d,u){
+ if(u<.288||u>.779)return;
+ const a=guardians[d.index],wave=(t,w)=>ss(w,0,Math.abs(u-t));
+ const wait=wave(.351,.134),jump=wave(.473,.117);
+ if(!d.index){
+    // Cock her head to recognise the hat. Lift, then recoil against
+    // the binding on the far wing a little later than the near one.
+    a.head.rotation.x+=.227*wait-.331*jump;
+    a.head.rotation.y+=.221*wait-.276*jump;
+    a.body.rotation.z+=.261*wait-.21*jump;
+    for(const {d,arm,wing} of a.feathers){
+       const tug=wave(.499+.029*d,.123),jerk=wave(.564+.028*d,.113);
+       arm.rotation.z+=d*(.519*tug-.28*jerk);
+       wing.rotation.y+=d*(.428*tug-.362*jerk);
+       wing.rotation.z-=d*.551*jerk;
+    }
+ }else if(d.index===1){
+    const bite=wave(.432,.069),close=wave(.451,.156);
+    a.body.rotation.x+=.166*jump;
+    a.bolt.rotation.x+=.59*bite-.315*jump;
+    for(const {s,arm,claw,thumb} of a.arms){
+       const snap=wave(.403+s*.037,.087)+.471*wave(.551+s*.036,.058);
+       arm.rotation.y+=s*1.122*close;
+       arm.rotation.z+=s*(.29*wait-.241*jump);
+       claw.rotation.y-=s*1.143*close;
+       thumb.rotation.z+=s*(.26*wait-.827*snap);
+    }
+ }else{
+    const roar=wave(.49,.181),wake=wave(.53,.232);
+    a.skull.rotation.x+=.376*roar-.194*wait;
+    a.skull.rotation.z+=.143*wait-.269*wake;
+    a.mane.rotation.copy(a.skull.rotation);
+    a.jaw.rotation.x-=.648*roar;
+    a.breath.visible=roar>.02;a.breath.material.opacity=roar*.916;
+    a.breath.scale.setScalar(2.198+.842*roar);
+    for(const {s,whisker} of a.whiskers)whisker.rotation.z+=s*(.17*wait+.293*wake);
+ }
+ for(const eye of a.eyes)eye.material.opacity+=.336*jump;
+}
+
+/* Two torn corners of the same letter. Pinch their seam shut on
+   the spending tick, then let the whole heart rise out of the gloves.
+   The hands, thread and paper follow the recorded clock on a rewind. */
+function courtPatchPiece(parent,d){
+ const s=new Sheet(false).at(0,0,0);
+ const dark=0x015350,green=0x06a37c,lime=0x37e7a2,cream=0xffeba6;
+ const edge=[[0,.073,0],[d*.073,.146,0],[d*.158,.146,0],[d*.209,.094,.011],
+             [d*.209,.037,0],[0,-.168,0]];
+ const middle=[d*.096,.028,-.049],tone=[green,lime,cream,lime,green,dark];
+ for(let k=0;k<edge.length;k++){
+    const a=edge[k],b=edge[(k+1)%edge.length];
+    s.plate(a,b,middle,.009,tone[k],tone[k]);
+    if(k===edge.length-1)continue;
+    const hem=a=>a.map((v,i)=>lerp(v,middle[i],.121));
+    s.quad(a,b,hem(b),hem(a),dark);
+ }
+ for(let i=0;i<4;i++){
+    const y=.051-.051*i;
+    s.plate([0,y,-.013],[d*.039,y+.009,-.029],[d*.015,y-.012,-.026],.009,cream);
+    s.plate([0,y,.013],[d*.039,y+.009,.003],[d*.015,y-.012,.001],.009,cream);
+ }
+ const mesh=model(s,{crease:.14},parent);
+ mesh.castShadow=false;mesh.material.emissive.setHex(0x002619);
+ return mesh;
+}
+function courtDarn(actor,p){
+ const {j,body}=actor,{age,spent}=p,{wind,span}=SWORD_MOVES.mend;
+ const take=ss(0,.147,age),pull=ss(.116,.319,age),knot=ss(.336,wind,age);
+ const letGo=spent?ss(wind,span,age):0;
+ const strength=take*ss(span,wind+.096,age);
+ const fold=pull-knot;
+ const shift=CALM?.382:1;
+ body.position.y-=shift*(.053*take+.078*fold)*strength;
+ j.torso.rotation.set(.048-.212*strength,-.26+.354*strength,.047*fold);
+ j.head.rotation.set(-.17-.357*strength+.654*letGo*strength,.13-.156*strength,-.063*fold);
+ const y=.959-.121*fold+.236*knot+.274*letGo;
+ const z=-.327-.046*pull-.087*knot;
+ const gap=.037+.164*fold-.037*knot;
+ const hands=[-1,1].map(d=>crewV(d*(.189+gap+.261*letGo),y-.023-.067*letGo,z+.053+.243*letGo));
+ if(hillClassic||actor!==fightingTuck){
+    for(const [i,d] of [-1,1].entries()){
+       const target=hands[i].clone();
+       if(i===1)target.lerp(actor.root.worldToLocal(j.eR.localToWorld(crewV(0,-.258,0))),1-strength);
+       courtPlainHand(actor,d,target,strength);
+    }
+ }
+ if(actor===fightingTuck){
+    const q=actor.patch??=branch(actor.root);
+    if(!q.children.length)for(const d of [-1,1])courtPatchPiece(q,d);
+    q.visible=age>0&&age<span;
+    const up=spent?1-(1-sat((age-wind)/(span-wind)))**3:0;
+    q.position.set(.932*shift*up,y+shift*.698*up,z+.523*shift*up);
+    q.rotation.set(-.239+.281*knot-.215*up,0,-.238*up);
+    q.scale.setScalar(Math.max(.0001,take*(1+.919*shift*up)*ss(span,span-.083,age)));
+    q.children.forEach((m,i)=>{
+       const d=i?1:-1;
+       m.position.x=d*gap;
+       m.rotation.z=-d*.243*fold;
+       m.rotation.y=d*(.651*(1-pull)-.268*fold+.077*letGo);
+    });
+ }
+ return {hands,strength,face:1-.753*ss(.282,.448,age)*ss(.569,.524,age)};
+}
+function courtDarnCoat(r,f){
+ const inv=r.mesh.quaternion.clone().invert();
+ for(const [i,d] of [-1,1].entries()){
+    const pos=f.hands[i].clone().sub(r.mesh.position).applyQuaternion(inv);
+    crewHillReach(r,d,pos,f.strength,crewV(d,-.623,.082),d*.472);
+ }
+}
+/* A length of green thread from each hand loops behind the coat.
+   Close the two ends only if the patch really was spent. */
+function courtStitch({lines,shine},p){
+ if(p.action!=='mend'||CALM)return;
+ const u=sat(p.age/SWORD_MOVES.mend.wind),lift=ss(.083,.578,p.age);
+ const fall=ss(.782,.55,p.age),k=ss(0,.134,p.age)*fall;
+ if(k<=0)return;
+ const dx=Math.cos(p.yaw),dz=-Math.sin(p.yaw);
+ for(const [i,d] of [-1,1].entries()){
+    const edge=fightingTuck.patch.children[i].localToWorld(crewV(d*.154,0,.013));
+    const {x,y,z}=court.root.worldToLocal(edge);
+    const at=(f,v)=>{
+       const a=f*Math.PI;
+       const l=Math.sin(a),front=f*l;
+       const tx=d*l*(1.677-.425*lift);
+       const tz=.837*f-.269*l;
+       const mix=(1-f)**2;
+       v.x=lerp(p.x+tx*dx-tz*dz,x,mix);
+       v.z=lerp(p.z+tz*dx+tx*dz,z,mix);
+       v.y=y-.647*front+.166*lift*f+.21*d*l;
+    };
+    const start=ss(.049,SWORD_MOVES.mend.wind,p.age),anchor=(f,v)=>at(f*start,v);
+    lines.trail(anchor,16,.057*k,0x055644,.952*k);
+    lines.trail(anchor,16,.033*k,0x83ffad,.996*k);
+    for(let i=1;i<=5;i++){
+       const phase=(u*1.63+i*.2)%1,v=crewV();
+       anchor(phase,v);
+       lines.star(v.x,v.y,v.z,k*.038,k*.15,0xffe697,k*.96,phase);
+    }
+ }
+ if(p.spent)shine.dot(p.x,1.438,p.z,2.803,0x36ffac,.74*fall);
 }
 
 /* A charged cut opens into two paper wings. The wake starts where
@@ -104499,6 +105078,303 @@ function courtReturn(a,e,from,age){
  shine.dot(e.x,1.353,e.z,3.168,0xffdf7a,fade*.64);
 }
 
+/* Work in the moving duellist's space. The floor stays at y=0. A roll
+   carries the right shoulder over the leading foot. The action clock
+   continues to own distance, safety and recovery. */
+function courtTuck(body,j,u){
+ const bend=ss(0,.267,u)*ss(.943,.619,u);
+ const turn=CALM?0:ss(.015,.874,u);
+ const seat=ss(.147,0,Math.abs(u-.088))+.817*ss(.17,0,Math.abs(u-.866));
+ // Reduced motion keeps a low, upright slip over the same distance.
+ body.rotation.set(-TAU*turn-.073+(CALM?-.13:.106)*bend,.352*bend,(CALM?-.092:-.552)*bend,'YXZ');
+ body.position.y=.733+(CALM?-.159:.298)*bend-.063*seat;
+ j.torso.rotation.set((CALM?-.163:-.436)*bend,-.26+.149*bend,.057*bend);
+ j.head.rotation.set(-.17+(CALM?.397:-.598)*bend,.092*bend,-.044*bend);
+ for(const d of [-1,1]){
+    const side=d<0?'L':'R';
+    const curl=ss(.035,.271+.053*d,u)*ss(.947-.056*d,.624,u);
+    j['l'+side].rotation.set(.28+d*.22+(CALM?.414:1.21-.27*d)*curl,0,d*(.21-.1*curl));
+    j['k'+side].rotation.set(-.48+.16*d-(CALM?.69:1.32+d*.213)*curl,0,0);
+    j['a'+side].rotation.set(.54+(.596-.246*d)*bend,0,d*(.359-.429*bend));
+    j['e'+side].rotation.set(.74+1.317*bend,0,.29*bend);
+ }
+}
+function courtStride(p,d,walk){
+ // Half of the step is spent on the ground. Slide the boot back by
+ // exactly the distance travelled, then swing it past the other ankle.
+ const stride=.693;
+ const cs=Math.cos(p.yaw),sn=Math.sin(p.yaw);
+ const speed=Math.hypot(p.vx,p.vz)||1;
+ const dx=(p.vx*cs-p.vz*sn)/speed,dz=(p.vx*sn+p.vz*cs)/speed;
+ // Two shorter shuffles for a full lateral stride. Blend by heading
+ // so a turn cannot skip back to an earlier point in the gait.
+ const shuffle=ss(.057,.473,Math.abs(dx));
+ const beat=p.moved/(2*stride),phase=d>0?.5:0;
+ const reach=u=>u<=.5?.5-2*u:ss(.5,1,u)-.5;
+ const raise=u=>Math.max(0,-Math.sin(TAU*u))**2;
+ const a=(beat+phase)%1,b=(beat*2+phase)%1;
+ const step=stride*walk*lerp(reach(a),.5*reach(b),shuffle);
+ return {x:dx*step,z:dz*step,lift:walk*lerp(raise(a),.489*raise(b),shuffle),dir:dx*walk};
+}
+function courtBoots(r,p,pose,lost=false){
+ const {j,mesh}=r,rolling=p.action==='roll';
+ const u=rolling?sat(p.age/SWORD_MOVES.roll.span):0;
+ const settle=rolling&&!CALM?Math.max(ss(.208,.078,u),ss(.701,.863,u)):1;
+ if(!settle)return;
+ const brace=p.stun>0&&!p.action&&!lost?courtShove(p):null;
+ const walk=!p.action&&!lost?ss(.26,6.16,Math.hypot(p.vx,p.vz))*(1-(brace?.k||0)):0;
+ const inverse=mesh.quaternion.clone().invert();
+ const cut=pose?.weight||0,weight=pose?.sweep||0;
+ const front=p.action==='second'?-1:1;
+ const hard=+(p.action==='heavy'||p.action==='finish');
+ for(const d of [-1,1]){
+    const step=courtStride(p,d,walk);
+    if(brace){
+       const {x,z,age,k}=brace;
+       const catchStep=ss(-.52,.79,d*(x-.684*z));
+       const kick=ss(0,.129,age)*k;
+       step.x+=kick*(.182*catchStep*x+.079*d);
+       step.z+=kick*.213*catchStep*z;
+       step.lift+=k*catchStep*ss(.008,.083,age)*ss(.161,.083,age)*.482;
+    }
+    const lead=front*d,land=ss(.533,.716,u);
+    const ready=.186*(1-walk)+.135*walk+.163*Math.abs(step.dir),reach=.161*(1-walk);
+    const spring=lead>0?ss(0,.27,weight)*ss(.51,.27,weight):ss(.42,.744,weight);
+    const stepUp=step.lift*.224+cut*spring*(lead>0?.092:.052);
+    const w=.107+stepUp+(rolling?.091*land*+(d<0)*ss(.982,.805,u):0);
+    const x=d*(ready+(.04+.025*hard)*cut)+step.x;
+    const z=-d*reach+step.z-cut*lead*(.052+.099*weight)+.102*cut*(1-weight);
+    const foot=j['foot'+d];
+    const aim=lost?crewV(d*.197,.108,d===1?-.321:.289):crewV(x,w,z);
+    const local=aim.sub(mesh.position).applyQuaternion(inverse);
+    foot.position.lerp(local,settle);
+    const tilt=-stepUp*1.575;
+    const lift=new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt,
+       -d*(.151+.217*cut)-.336*step.dir,0,'YXZ')).premultiply(inverse);
+    foot.quaternion.slerp(lift,settle);
+    const hip=j['thigh'+d].position;
+    const pole=crewV(d*(.289+.21*cut),0,-1).applyQuaternion(inverse);
+    const old=j['knee'+d].position;
+    const knee=crewBend(hip,foot.position,pole,.317,.324);
+    if(rolling)knee.lerp(old,1-settle);
+    crewPoseLink(j['thigh'+d],hip,knee,1,.356,-d*(.103+.217*cut));
+    crewPoseLink(j['knee'+d],knee,foot.position,1,.355,-d*.108);
+ }
+}
+
+/* Push-offs already record the impulse in the court plane. Until
+   stun ends, both components decay by the very same factor. Resolve
+   that vector in the coat's own axes so a hit on the flank catches
+   the outside boot, even halfway round the spinning third cut. */
+function courtShove(p,yaw=p.yaw){
+ const h=Math.hypot(p.vx,p.vz);
+ const c=Math.cos(yaw),s=Math.sin(yaw);
+ const x=h>.0001?(p.vx*c-p.vz*s)/h:0;
+ const z=h>.0001?(p.vz*c+p.vx*s)/h:1;
+ const age=.24-p.stun;
+ const pulse=(.81+.19*ss(0,.052,age))*ss(.24,.079,age);
+ const k=pulse*(CALM?.267:1);
+ return {x,z,age,k};
+}
+function courtStumble(actor,p){
+ const {body,j,root}=actor;
+ const {x,z,k,age}=courtShove(p,root.rotation.y);
+ const committed=!!p.action,load=k*(committed?.338:1);
+ const lag=ss(0,.11,age),push=.368+.137*lag;
+ body.position.x+=x*.147*load;
+ body.position.z+=z*.092*load;
+ body.position.y-=(.036+.127*lag)*load;
+ body.rotation.x+=z*push*load;
+ body.rotation.z-=x*push*load;
+ j.torso.rotation.y+=load*(.249*x+.186*z);
+ j.torso.rotation.x-=.186*lag*load;
+ j.head.rotation.x+=load*(.271*lag-.267*z);
+ j.head.rotation.y-=.324*x*load;
+ j.head.rotation.z+=.251*x*load;
+ if(committed)return;
+ j.aR.rotation.x=lerp(j.aR.rotation.x,.243,load);j.aR.rotation.z+=.759*load;
+ j.aL.rotation.x=lerp(j.aL.rotation.x,1.208,load);j.aL.rotation.z+=.482*load;
+ j.eR.rotation.x-=.383*load;
+ j.eL.rotation.x+=.884*load;
+ j.lR.rotation.x+=.37*load*(1-z);
+ j.lL.rotation.x+=.352*load*(1+z);
+ j.kR.rotation.x-=.437*load;j.kL.rotation.x-=.418*load;
+}
+
+/* The instant an edge crosses the seal belongs to the duel clock. Sweep
+   into that instant, then carry the momentum through the other side.
+   There is room for one simulation tick at full extension. */
+function cutPose(key,u){
+ const {wind,span}=SWORD_MOVES[key],age=u*span;
+ const over=key==='heavy'||key==='finish',wheel=key==='wheel',gust=key==='gale';
+ const side=key==='second'?-1:1,force=key==='finish'?1:over?.882:wheel?.681:gust?.572:.436;
+ const weight=ss(0,Math.min(.217,wind*.54),age)*ss(span,lerp(wind,span,.482),age);
+ const lead=1-ss(wind-Math.min(.198,wind*.817),wind,age);
+ const follow=ss(wind+DUEL_DT,wind+(over?.178:wheel?.124:.106),age);
+ const sweep=(1-lead+follow)*.5;
+ const aim=weight*(1-lead)*(1-follow);
+ const arc=follow-lead;
+ const load=ss(0,wind*.775,age);
+ const windUp=(over?.407:.642)*lead*(.82+.18*load);
+ const turn=side*(-windUp+(over?.47:.827)*follow);
+ const pitch=over?lead*(.81+.761*load)-.257*follow:wheel?.122*lead-.031*follow:
+    gust?-.191*lead+.733*follow:side*(.588*lead-.231*follow);
+ const spin=wheel&&!CALM?-.714*weight*lead+TAU*ss(wind+DUEL_DT,span*.98,age):0;
+ return {key,weight,lead,follow,sweep,aim,force,over,side,spin,
+    waist:lerp(-.26,turn+.147,weight),bank:side*(.111*lead-.21*follow)*weight,
+    tilt:lerp(.046,.187*lead-.236*(1-lead)-.133*follow,weight),
+    angle:over?.37*lead-.169*follow:-side*arc*(gust?1.587:1.343),
+    roll:over?1.417+.318*arc:wheel?.02:side*(.315-.323*arc),
+    pitch,load};
+}
+function courtFollow(actor,d,f){
+ const {j,body,root}=actor,{p,b}=d;
+ const {lead,follow,over,weight,force}=f;
+ // Turn only by the same bearing the swing can already see. A miss
+ // must not snap the camera or spin the courier to face a passing rush.
+ const angle=angDiff(toward(p,b),p.yaw);
+ const look=angle*ss(1.61,1.34,Math.abs(angle))*f.aim;
+ root.rotation.y+=f.spin+look;
+ const pressure=weight*force*(CALM?.311:1);
+ const plant=1-lead-.587*follow;
+ body.position.y-=pressure*(.097+.054*(1-lead));
+ body.position.z+=pressure*(.111*lead-.128*plant);
+ j.torso.rotation.set(f.tilt,f.waist,f.bank);
+ j.head.rotation.set(-.103-.141*f.tilt,-f.waist*.681,.023-.767*f.bank);
+ j.aR.rotation.set(lerp(.36,1.156-.122*follow,weight),0,.437-.91*f.sweep);
+ j.eR.rotation.set(lerp(.84,.48,weight),0,-.05);
+ j.aL.rotation.set(.81-.762*follow,0,-.334-.689*weight);
+ if(over){
+    j.aL.rotation.set(.72+1.12*weight,0,-.13+.43*weight);
+    j.eL.rotation.x=.83;
+ }
+ j.lL.rotation.x+=pressure*.692*plant;
+ j.kL.rotation.x-=pressure*.613*plant;
+ j.lR.rotation.x-=pressure*.459*plant;
+}
+function courtGripPath(f){
+ const {lead,follow,over,side,load,aim,key}=f;
+ if(over)return crewV(.066+lead*(.301-.22*load)-.153*follow,
+    1.082+lead*(.164+.351*load)-.208*follow,-.531+.27*lead-.014*follow);
+ const sweep=lead-follow;
+ return crewV(.088+.377*side*sweep+.079*lead,
+    1.016+side*(.213*lead-.093*follow)+.104*aim+(key==='gale'?.237*follow:0),
+    -.344-.231*aim+.063*follow);
+}
+function courtGrip(actor,d,f){
+ const blade=actor.blade.root;
+ blade.position.lerp(courtGripPath(f),f.weight);
+ // The point of a folded quill is off centre. Align the actual point
+ // with the seal, including the extra reach of a heavy and a finisher.
+ const max=SWORD_MOVES[f.key].reach;
+ const range=betweenDuelists(d)-.83*d.card.radius;
+ const height=f.key==='finish'?1.46:1.208;
+ const line=crewV(0,height,-clamp(range,1.341,max+.436)).sub(blade.position).normalize();
+ const tip=crewV(.16,.013,-1.91).multiply(blade.scale).normalize().applyQuaternion(blade.quaternion);
+ const turn=new THREE.Quaternion().setFromUnitVectors(tip,line);
+ blade.quaternion.slerp(turn.multiply(blade.quaternion),f.aim);
+ if(hillClassic||actor!==fightingTuck){
+    courtPlainHand(actor,1,blade.position,f.weight);
+    if(f.over)courtPlainHand(actor,-1,courtSecondGrip(blade),f.weight);
+ }
+}
+function courtSecondGrip(blade){
+ return crewV(0,0,.137).multiply(blade.scale).applyQuaternion(blade.quaternion).add(blade.position);
+}
+function courtPlainHand(actor,d,p,w){
+ const j=actor.j,key=d>0?'R':'L',arm=j['a'+key],elbow=j['e'+key];
+ const target=j.torso.worldToLocal(actor.root.localToWorld(p.clone()));
+ if(d<0)target.lerp(j.torso.worldToLocal(elbow.localToWorld(crewV(0,-.258,0))),1-w);
+ const mid=crewBend(arm.position,target,crewV(d,-.864,.27),.24,.258);
+ const scale=Math.max(.1,mid.distanceTo(arm.position)/.24);
+ arm.quaternion.setFromUnitVectors(crewDown,mid.clone().sub(arm.position).normalize());
+ arm.scale.setScalar(scale);
+ elbow.quaternion.setFromUnitVectors(crewDown,target.clone().sub(mid).normalize())
+    .premultiply(arm.quaternion.clone().invert());
+ elbow.scale.set(1/scale,mid.distanceTo(target)/.258/scale,1/scale);
+}
+
+/* One reverse across the falling seal. The two shots share its
+   angular size, spin and location in the frame. The last stamp lands
+   on the travelling quill, not a copy drawn over the letterbox. */
+const giftCut=.524;
+function courtThanksLens(d,u){
+ const {b,index:i}=d,slim=ss(1.22,.431,camera.aspect);
+ if(u<giftCut){
+    const open=ss(0,.557,u),spin=b.yaw-Math.PI-.417+.763*open;
+    const depth=[8.839,9.913,10.146][i]+open*3.724+4.938*slim;
+    const high=guardians[i].body.position.y;
+    courtEye.set(b.x+Math.sin(spin)*depth,1.633+open*1.76,b.z+Math.cos(spin)*depth);
+    courtLook.set(b.x,high+[.61,.402,.215][i],b.z);
+    courtFraming(-.181*(1-slim)*ss(.158,.511,u),.064);
+    return 46.8+slim*11.316;
+ }
+ const meet=ss(.468,.805,u),lift=ss(.788,.996,u);
+ const z=2.353-.377*meet+.321*lift+.342*slim;
+ const pan=-.448+.542*meet-.341*lift;
+ courtEye.set(z*Math.sin(pan),1.072+.181*lift,-z*Math.cos(pan));
+ const star=i===1?meet:0;
+ courtLook.set(.236-.068*lift+.036*star,1.357-.047*meet+.149*lift-.084*star,-.226);
+ courtFraming(0,.076);
+ const lens=39.841+11.88*slim+3.25*star;
+ return 2/DEG*Math.atan(Math.tan(lens*DEG*.5)*Math.max(1,.516/camera.aspect));
+}
+function courtThanksPose(index,u,first){
+ const land=ss(.533,.763,u),lift=ss(.786,.993,u);
+ const hit=ss(.751,.791,u)*ss(.883,.791,u);
+ const pending=first&&u<.784?index:-1;
+ return {thanks:true,weight:1,over:true,face:1-.923*hit,land,lift,hit,pending,star:index===1?land:0,
+    bound:first&&index===0&&u<.871};
+}
+function courtThanksPlayer(d){
+ // Reverse on a clean part of the court even if the final strike was
+ // underneath a rope or a lantern. Never move either recorded fighter.
+ const p={...d.p,x:0,z:0,yaw:0,action:'',age:0,vx:0,vz:0,moved:0,speed:0,hurt:0,reward:0};
+ return {...d,p,b:{...d.b,x:0,z:-8}};
+}
+function courtReceive(actor,o){
+ const {blade,j,body}=actor,{land,lift,hit,star}=o;
+ const q=blade.root;
+ body.position.y-=.047*hit+.027*land;
+ j.torso.rotation.y=.182-.303*lift;
+ j.head.rotation.set(.013-.183*land+.369*lift,-.343+.278*lift,.078-.113*lift);
+ q.position.set(.283+.073*land-.045*lift-.034*star,.921+.043*land-.043*hit-.071*lift+.033*star,-.331-.036*land);
+ q.rotation.set(.693+.137*land-.101*lift,-1.621-.171*land+.352*lift,1.421+.213*land,'YXZ');
+ if(hillClassic){
+    courtPlainHand(actor,1,q.position,1);
+    courtPlainHand(actor,-1,courtSecondGrip(q),1);
+ }
+}
+function courtSealTarget(i){
+ const p=quillSeat(i);p.y+=.024;
+ return court.root.worldToLocal(fightingTuck.blade.root.localToWorld(p));
+}
+
+function courtSealInk(v,p,d,u){
+ if(u<.682)return;
+ const {lines,shine}=v;
+ const q=ss(.706,.776,u)*ss(.903,.779,u);
+ const spark=d.index===0?0x6bfff9:d.card.accent;
+ const {x,y,z}=p;
+ shine.dot(x,y,z,.576,spark,.767*q);
+ lines.star(x,y,z,.026,.149,0xffffd3,q,u*11.6);
+ const k=ss(.749,.931,u),r=.107+.561*k;
+ const point=edgePlane(lines,x,y,z,r);
+ for(let i=0;i<18;i++){
+    const a=i*2.391,m=hash2(i,d.index+67)*.63+.419;
+    const at=w=>point(Math.cos(a)*m*w,Math.sin(a)*m*w,.163);
+    lines.line(...at(.681+.284*k),...at(1),.01*q,0,i%2?spark:0xfffbc1,.924*q);
+ }
+ const feather=fightingTuck.pin;
+ if(d.index||!feather?.mesh.visible)return;
+ const end=court.root.worldToLocal(feather.j.vane7.localToWorld(crewV(0,.058,0)));
+ const move=ss(.774,.902,u);
+ const strength=ss(.756,.839,u)*ss(.995,.902,u);
+ const tip=p.clone().lerp(end,move);
+ shine.dot(tip.x,tip.y,tip.z,.435,spark,.928*strength);
+ lines.star(tip.x,tip.y,tip.z,.024,.151,0xfffbe6,strength,-u*11.9);
+}
+
 /* Tracing paper for the instant a wing passes between the courier and
    the lens. Print the posed joints into a small window around Tuck, then
    stamp only the fragments hidden behind a nearer sheet of paper. */
@@ -104519,10 +105395,23 @@ function courtPrintRig(actor){
  geo.setAttribute('ink',new THREE.Float32BufferAttribute(tint,1));
  return {parts,geo};
 }
-function makeCourtTrace(actor,host){
- const {parts,geo}=courtPrintRig(actor);
- const window=new THREE.Vector4(),depth={value:1},stamp=new THREE.Scene();
- const target=new THREE.WebGLRenderTarget(192,192,{stencilBuffer:false,generateMipmaps:false});
+// Each vertex on the travelling coat belongs to a single bone. Those
+// coordinates are already local to that bone with identity bind matrices.
+// Print the actual folded panels, including the brim and the satchel.
+function courtTailoredRig(coat){
+ const parts=coat.mesh.skeleton.bones;
+ const {position,color,skinIndex}=coat.mesh.geometry.attributes;
+ const ink=new Float32Array(position.count);
+ for(let i=0;i<ink.length;i++){
+    ink[i]=.271*color.getX(i)+.537*color.getY(i)+.192*color.getZ(i);
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',position);
+ geo.setAttribute('part',skinIndex);
+ geo.setAttribute('ink',new THREE.BufferAttribute(ink,1));
+ return {parts,geo};
+}
+function courtStamp({parts,geo},window,depth,stamp){
  const paper=new THREE.ShaderMaterial({
     side:THREE.DoubleSide,uniforms:{uParts:{value:parts.map(p=>p.matrixWorld)},uFrame:{value:window},uPlane:depth},
     vertexShader:`
@@ -104544,6 +105433,13 @@ function makeCourtTrace(actor,host){
        void main(){gl_FragColor=vec4(printValue,0.,1.);}`
  });
  const pose=new THREE.Mesh(geo,paper);pose.frustumCulled=false;stamp.add(pose);
+ return pose;
+}
+function makeCourtTrace(actor,host){
+ const doll=courtPrintRig(actor);
+ const window=new THREE.Vector4(),depth={value:1},stamp=new THREE.Scene();
+ const target=new THREE.WebGLRenderTarget(192,192,{stencilBuffer:false,generateMipmaps:false});
+ const plain=courtStamp(doll,window,depth,stamp);
  const z=new THREE.Vector2();
  const cover=new THREE.ShaderMaterial({
     transparent:true,depthTest:true,depthFunc:THREE.GreaterDepth,depthWrite:false,
@@ -104580,10 +105476,17 @@ function makeCourtTrace(actor,host){
  });
  const print=new THREE.Mesh(new THREE.PlaneGeometry(2,2),cover);
  print.visible=print.frustumCulled=false;print.renderOrder=21;host.add(print);
- return {parts,print,stamp,window,z,depth,target,point:new THREE.Vector3(),old:new THREE.Color()};
+ return {parts:doll.parts,plain,print,stamp,window,z,depth,target,point:new THREE.Vector3(),old:new THREE.Color()};
 }
 function courtTraceWindow(a,actor,c){
  actor.body.updateWorldMatrix(true,true);
+ const coat=actor.coat?.mesh.visible;
+ if(coat){
+    actor.coat.mesh.updateWorldMatrix(true,true);
+    a.coat??=courtStamp(courtTailoredRig(actor.coat),a.window,a.depth,a.stamp);
+ }
+ a.plain.visible=!coat;
+ if(a.coat)a.coat.visible=!!coat;
  const p=a.point.setFromMatrixPosition(actor.body.matrixWorld).applyMatrix4(c.matrixWorldInverse);
  const depth=a.depth.value=-p.z;
  const projection=c.projectionMatrix,e=projection.elements;
@@ -104608,6 +105511,110 @@ function courtTracing(d,live){
     renderer.shadowMap.autoUpdate=auto;
  }
  a.print.visible=true;
+}
+
+/* A broken guard exposes the actual die. Cut each face of the relief
+   along the quill's diagonal. The ink and the gold are divided too, so
+   there is no intact decal floating between the two halves. */
+const courtWax=[];
+function courtWaxHalf(i,side){
+ const card=GUARDIANS[i],s=new Sheet(false).at(0,0,0),angle=Math.PI*.5-1.126;
+ const half=side>0?-Math.PI*.5:Math.PI*.5;
+ const point=(a,r,z)=>[Math.cos(a)*r,Math.sin(a)*r,z];
+ const dark=0x24172f,ember=0xa01b32,brass=0xb94719;
+ for(let j=0;j<24;j++){
+    const a=half+j*Math.PI/24,b=a+Math.PI/24;
+    const band=(r,depth,R,z,colour)=>s.quad(point(a,r,depth),point(a,R,z),point(b,R,z),point(b,r,depth),colour);
+    const r=j%2?.938:1,h=j%2?1:.938;
+    const lip=point(a,r,0),edge=point(b,h,0);
+    s.tri([0,0,-.212],point(a,r,-.164),point(b,h,-.164),dark);
+    s.quad(lip,edge,point(b,h,-.164),point(a,r,-.164),j%2?ember:dark);
+    s.quad(lip,edge,point(b,.8,.064),point(a,.8,.064),j%2?0xe33320:0xff8151);
+    band(.728,.103,.8,.064,j%2?0xffb83b:0xffec83);
+    band(.662,.112,.728,.103,brass);
+    band(.602,.112,.662,.112,0xffdd78);
+    s.tri([0,0,.115],point(a,.603,.112),point(b,.603,.112),card.color);
+ }
+ s.quad([0,-.948,-.163],[0,-.779,.072],[0,.779,.072],[0,.948,-.163],0xffb129);
+ for(const shape of dies[card.seal]){
+    const pts=shape.map(([x,y])=>{
+       const a=(x-12)*.0481,b=(12-y)*.0481;
+       return [a*Math.cos(angle)+b*Math.sin(angle),b*Math.cos(angle)-a*Math.sin(angle),.139];
+    });
+    for(const tri of earClip(shape)){
+       const small=[];
+       for(let j=0;j<3;j++){
+          const a=pts[tri[j]],b=pts[tri[(j+1)%3]];
+          if(side*a[0]>=0)small.push(a);
+          if(a[0]*b[0]<0)small.push([0,lerp(a[1],b[1],a[0]/(a[0]-b[0])),.139]);
+       }
+       for(let j=2;j<small.length;j++)s.tri(small[0],small[j-1],small[j],0xfffacc);
+    }
+ }
+ return s;
+}
+function courtWaxMake(i){
+ const root=branch(court.root),bits=[];
+ for(const side of [-1,1]){
+    const m=flatModel(courtWaxHalf(i,side),root);
+    m.material.transparent=true;m.material.depthWrite=false;
+    m.material.forceSinglePass=true;m.renderOrder=14;
+    bits.push({m,side});
+ }
+ return {root,bits};
+}
+function courtWaxMoment(d,t){
+ const {b,p,card}=d;
+ if(b.state==='stagger'){
+    const angle=toward(p,b),r=.83*card.radius;
+    const finish=p.action==='finish'&&!p.spent;
+    const remain=1-b.age/b.duration;
+    const weight=ss(.041,.267,b.age)*(finish?1:ss(0,.087,remain));
+    const take=finish?ss(.096,SWORD_MOVES.finish.wind,p.age):0;
+    const rise=CALM?.579:.579*ss(.062,.30,b.age)*(1-take);
+    return {x:b.x+Math.sin(angle)*r,y:1.46+rise,z:b.z+Math.cos(angle)*r,
+       weight,take,remain,split:0,close:betweenDuelists(d)-card.radius<3.8};
+ }
+ const blow=d.events.findLast(e=>e.type==='sealbreak');
+ if(!blow||t<blow.t||t-blow.t>.617)return;
+ const since=t-blow.t;
+ return {x:blow.x,y:CALM?2.039:1.46,z:blow.z,weight:ss(CALM?.19:.617,CALM?.031:.224,since),
+    take:1,remain:0,split:CALM?0:sat(since/.617),close:true};
+}
+function courtWaxPrint(v,d,t,live){
+ for(const mark of courtWax)if(mark)mark.root.visible=false;
+ const cue=live&&courtWaxMoment(d,t);
+ if(!cue||!cue.weight)return;
+ const {x,y,z,weight,take,remain,split,close}=cue;
+ const {lines,shine}=v;
+ const {root,bits}=courtWax[d.index]??=courtWaxMake(d.index);
+ const push=1-(1-split)**4,drift=CALM?0:Math.sin(t*5.61);
+ const k=CALM?.492:weight*(.491+.065*take+.018*drift);
+ // Print in front of the creature's folded body. Shortening both
+ // the distance and the size preserves the exact projected point.
+ const eye=lines.eye,depth=Math.max(.53,1-1.875/eye.distanceTo(root.position.set(x,y,z)));
+ root.position.lerp(eye,1-depth);
+ root.quaternion.copy(camera.quaternion);
+ root.rotateZ(Math.PI*.5-1.126);
+ root.visible=true;root.scale.setScalar(k*depth);
+ for(const {m,side:s} of bits){
+    m.rotation.set(.286*push,-s*1.192*push,-s*push*.861);
+    m.position.set(s*(.022+.08*take+push*3.416),s*push*.634-2.517*split*split,.43*push);
+    m.material.opacity=weight;
+ }
+ if(split||!remain)return;
+ const a=root.position,plane=edgePlane(lines,a.x,a.y,a.z,k*depth);
+ shine.dot(a.x,a.y,a.z,4.731*k*depth,close?0xffd032:0x77fff2,.432*weight);
+ const clock=remain*(1-take),bright=close?edgeGold:edgePearl;
+ for(let i=0;i<48;i++){
+    const arc=f=>{
+       const theta=Math.PI*.5-f*TAU/48;
+       return plane(1.26*Math.cos(theta),1.26*Math.sin(theta),.17);
+    };
+    const left=arc(i),right=arc(i+.91);
+    lines.line(...left,...right,.073*depth,.073*depth,bright[0],weight*(1-take));
+    if(i<clock*48)lines.line(...left,...right,.043*depth,.043*depth,i%4?bright[2]:bright[3],weight);
+ }
 }
 
 /* Two sides of the same sheet. The dark underside makes a clean edge
@@ -108577,6 +109584,7 @@ function drawGifts(t){
  blade.root.visible=!!cut;
  dart.visible=!!cut&&cut.age>quillLaunch&&cut.age<quillImpact+.076;
  if(cut){
+   quillSeals(blade,journal.duels);
    const u=sat(cut.age/quillSpan),s=ss(.12,.56,u);
    const wt=ss(0,.145,u)*(1-ss(.665,1,u));
    const l=TK.j;
@@ -111256,8 +112264,12 @@ function forecastInk(d,t){
    ||d.events.some(e=>['gale','perfect','roll','sealbreak','stagger','turn','free'].includes(e.type)&&t-e.t<1.21);
  mesh.visible=!!live;
  if(!live){inkLayer.at=-1;return;}
- if(t>=inkLayer.at&&t-inkLayer.at<.013)return;
- inkLayer.at=t;
+ // When hit-stop freezes the clock, never hold a vanished threat
+ // on the floor. A new mark can land one tick after the last drawing.
+ if(t>=inkLayer.at&&t-inkLayer.at<.013&&inkLayer.next===d.next&&
+    inkLayer.shots===shots.length&&inkLayer.seals===seals.length)return;
+ inkLayer.at=t;inkLayer.next=d.next;
+ inkLayer.shots=shots.length;inkLayer.seals=seals.length;
  const red='#db301c',gold='#ffcd60',pearl='#fff7c8',deep='#65122d',ink='#2d173c';
  const a0=-b.angle-Math.PI/2;
  const progress=sat(b.age/b.duration),fixed=b.duration-b.age<=Math.min(.53,b.duration*.5);
@@ -111393,7 +112405,12 @@ function forecastInk(d,t){
  if(p.reward>0||p.action==='mend'){
     const color=p.action==='mend'?'#18835f':deep;
     ring(p.x,p.z,.921,color,.224,.9);ring(p.x,p.z,.92,pearl,.093,.91);
-    for(let j=0;j<3;j++)point(p.x,p.z,1.19,j*TAU/3+t*2,.473,color,.79);
+    if(p.action==='mend'){
+       const phase=sat(p.age/SWORD_MOVES.mend.wind),a=-p.yaw-Math.PI*.5;
+       c.beginPath();c.arc(p.x,p.z,.921,a,a+TAU*phase);
+       line('#004939',.297,.96);line('#8dffb3',.16);
+       for(let j=0;j<8;j++)point(p.x,p.z,1.103,j*TAU/8+a,.303,j/8<phase?'#00654e':pearl,.95);
+    }else for(let j=0;j<3;j++)point(p.x,p.z,1.19,j*TAU/3+t*2,.473,color,.79);
  }
  c.restore();map.needsUpdate=true;
 }
@@ -118224,10 +119241,11 @@ function wakeBonds(v,q,k){
 /* Below the Ink shares the actual ocean and two already familiar actors.
    The sea frame turns along the channel. The lens orbits within that
    frame so the paper quill can be photographed from either side. */
-function wakeStage(){
+function wakeStage(wins){
  const sc=branch(scene),sea=branch(sc),v={sc,sea,folds:[],home:wickBorrowCamera(),eel:finRig(),
     lines:chaseInk(sea,31,4432),shine:chaseGlows(sea,33,538),cues:chaseInk(sea,39,828,true)};
  sea.add(v.eel.mesh);wakeMount(v);
+ if(wins)quillSeals(v.blade,wins);
  v.knots=[0,1,2].map(i=>wakeSeal(sea,i));
  return v;
 }
@@ -135589,6 +136607,22 @@ function counterCall(c){
  const [button,pad,move]=c==='cut'?['J','X','Cut']:c==='heavy'?['K','Y','Heavy']:['R','LB','Gust'];
  return (padUI?pad:touchUI?move:button)+'  ·  '+(c==='cut'||touchUI?'Counter':move+' counter');
 }
+function gustReceipt(d,t){
+ const e=d.events.findLast(e=>e.type==='gale'&&t>=e.t);
+ if(!e||t-e.t>.721)return '';
+ const marks=clearedInk.get(e);
+ if(!marks)return '';
+ const n=marks.quills.length,r=marks.rings.length;
+ if(n&&r)return 'Quills and rings cleared';
+ if(n)return n===1?'Quill scattered':n+' quills scattered';
+ return r>1?r+' rings cleared':r?'Ring cleared':'';
+}
+function patchKept(d,t){
+ if(d.p.action||d.record.punished!=='mend'||!d.p.hp)return false;
+ const last=d.events.findLast(e=>e.t<=t&&(e.type==='needle'||e.type==='mend'));
+ if(last?.type!=='needle')return false;
+ return d.events.some(e=>e.type==='hurt'&&e.id>last.id&&e.t<=t&&t-e.t<.846);
+}
 function cutHud(d,t,read){
  const {p,b,card}=d;
  const meter=(id,u)=>{$(id).style.transform='scaleX('+sat(u)+')';};
@@ -135612,6 +136646,7 @@ function cutHud(d,t,read){
  setText('gustText',p.ink>=100?(padUI?'LB · Gust ready':touchUI?'Gust ready':'R · Gust ready'):'Gust '+Math.floor(p.ink)+'%');
  setText('combatClock',fmtTime(d.real));
  const hasWind=b.state==='wind',open=b.state==='stagger',turning=b.state==='change';
+ const busy=p.stun>0||p.action&&SWORD_MOVES[p.action].span-p.age>.145;
  const active=hasWind||open||turning||b.state==='strike';
  show('windRead',active);
  if(active){
@@ -135621,9 +136656,12 @@ function cutHud(d,t,read){
    $('windRead').classList.toggle('fixed',hasWind&&b.duration-b.age<=Math.min(.53,b.duration*.5));
  }
  let hint=d.answerUntil>d.real?d.answer:'';
- if(open)hint=betweenDuelists(d)-card.radius<3.8?(padUI?'X  ·  Finishing cut':touchUI?'Cut now':'J  ·  Finishing cut'):'Move close and cut';
- else if(!hint&&d.real<8.62&&!journal.duels[card.id])hint=firstFightHint(d);
- else if(!hint&&!hasWind&&p.ink===100&&d.record.gales===0&&d.real<50)hint=padUI?'LB  ·  Gust clears flying ink':touchUI?'Gust clears flying ink':'R  ·  Gust clears flying ink';
+ if(open&&p.action==='finish')hint='';
+ else if(open)hint=betweenDuelists(d)-card.radius<3.8?(padUI?'X  ·  Finishing cut':touchUI?'Cut now':'J  ·  Finishing cut'):'Move close and cut';
+ else if(patchKept(d,t))hint='Interrupted · Patch kept';
+ else if(!hint&&p.action==='gale')hint=gustReceipt(d,t);
+ else if(!busy&&!hint&&d.real<8.62&&!journal.duels[card.id])hint=firstFightHint(d);
+ else if(!busy&&!hint&&!hasWind&&p.ink===100&&d.record.gales===0&&d.real<50)hint=padUI?'LB  ·  Gust clears flying ink':touchUI?'Gust clears flying ink':'R  ·  Gust clears flying ink';
  // The old attack bar measures a wind-up. This cue follows the attack
  // itself, including a moving wave after the wind-up has disappeared.
  const slip=!!read?.now,exact=!!read?.exact;
@@ -135654,10 +136692,12 @@ function cutHud(d,t,read){
  const popup=$('strokeNum');show('strokeNum',!!event&&!CALM);
  if(event&&!CALM){
     const age=t-event.t;
-    const a=duel.floatAt.set(event.x,1.64+1.53*ss(0,.62,age),event.z).add(court.root.position).project(camera);
-    const strong=event.k>1&&event.type!=='block',tilt=event.id%2?1:-1;
+    const lift=event.type==='sealbreak'?2.913+1.064*ss(0,.62,age):
+        b.state==='stagger'?2.292+1.775*ss(0,.62,age):1.64+1.53*ss(0,.62,age);
+    const a=duel.floatAt.set(event.x,lift,event.z).add(court.root.position).project(camera);
+    const strong=event.k>1&&event.type!=='block',tilt=event.type==='mend'?-1:event.id%2?1:-1;
     const pop=ss(0,.147,age)*ss(.513,.15,age);
-    popup.style.left=clamp((1+a.x)*50+tilt*(2.453+ss(0,.62,age)*3.144),5,95)+'%';
+    popup.style.left=clamp((1+a.x)*50+tilt*((event.type==='mend'?5.761:2.453)+ss(0,.62,age)*3.144),5,95)+'%';
     popup.style.top=clamp((1-a.y)*50-1.691*ss(0,.21,age),13,88)+'%';
     popup.style.transform='translate(-50%,-50%) rotate('+tilt*pop*7+'deg) scale('+
        ((strong?1.177:1)+pop*.32)+')';
@@ -144631,6 +145671,7 @@ function reelShot(key){
  setText('duelReelName',arrival?d.card.name:review?INK_MOVES[d.record.lastMove]?.name||d.card.name:d.card.name+' is free');
  setText('duelReelLine',arrival?d.card.title:review?'Watch the ink.':duel.score?.first?d.card.gift+' learned':'The seal holds.');
  $('duelReelScrub').hidden=!review;
+ $('duelReelFoot').style.opacity=arrival&&!CALM?'0':'';
 }
 function finishCourtReel(){
  if(!duel||mode!=='duelReel')return;
@@ -144657,13 +145698,21 @@ function startContest(again=false){
     setCourtScreen('duel');takePicture(duel.tape,duel.d);
     drawCourt(duel.d,0);return;
  }
- guardianVoice(index,.71);reelShot('arrival');
+ if(CALM)guardianVoice(index,.71);
+ reelShot('arrival');
 }
 function frameReel(dt){
- const a=duel,d=a.d;
+ const a=duel,d=a.d,from=a.elapsed/a.span;
  a.elapsed+=dt;
  const u=sat(a.elapsed/a.span);
  if(u>=1){finishCourtReel();return;}
+ if(a.reel==='arrival'&&!CALM){
+    $('duelReelFoot').style.opacity=String(ss(.304,.37,u)*ss(.872,.721,u));
+    saluteSound(d.index,from,u);
+ }else if(a.reel==='free'&&!CALM){
+    $('duelReelFoot').style.opacity=String(ss(.592,.469,u));
+    quillStampSound(d.index,from,u);
+ }
  if(a.reel==='review'){
    const {fold,start}=a.review;
    const at=lerp(start,d.real,sat(u*1.075));
@@ -145763,6 +146812,7 @@ function foldStudyFrame(dt){
     s.played=e.id;
     if(e.type!=='free'&&e.type!=='fall')markSound(s.d,e);
  }
+ secondRingSound(s);
  drawCourt(s.d,dt);
 }
 $('foldHit').addEventListener('pointerdown',e=>{
@@ -151503,7 +152553,7 @@ function wakeInvite(){
  }
  startSound();saveRun();
  const side=journal.wick?.fall?.side||1;
- const f=wakeTrip={level,side,part:'ready',view:wakeStage(),q:wakeNew(level,side),
+ const f=wakeTrip={level,side,part:'ready',view:wakeStage(journal.duels),q:wakeNew(level,side),
     clock:0,presses:new Set(),hand:null,drag:0,stick:0,jolt:false,beat:false,dive:false,focus:0,
     verdict:null,score:null,read:'',cadence:0,breath:0};
  switchTo('blackwater');
