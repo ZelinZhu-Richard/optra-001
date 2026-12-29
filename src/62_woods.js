@@ -111,6 +111,10 @@ function placeTrees(lens=camera,clear=null){
     const b=noonPose(trip.noon);
     canopyFox.value.set(b.x,b.y,b.z,2.716);
  }
+ else if(trip.redStar&&['play','photo','pause'].includes(mode)){
+    const p=guardiansHome[0],k=ss(1583,1707,trip.redStar.tick);
+    canopyFox.value.set(lerp(P.x,p.x,k),lerp(P.y+.66,p.y+3.354,k),lerp(P.z,p.z,k),lerp(.941,1.064,k));
+ }
  else if(trip.wish&&(mode==='play'||mode==='photo'||mode==='pause')){
     const b=wishBob(trip.wish);
     canopyFox.value.set(b.x,b.y,b.z,lerp(1.521,.872,ss(1181,1264,trip.wish.tick)));
@@ -121,9 +125,13 @@ function placeTrees(lens=camera,clear=null){
  }
  else if(fox&&(mode==='play'||mode==='photo')&&(wildBusy(fox)||fox.phase==='free'||wildNear(P,fox)<20))
     canopyFox.value.set(fox.x,fox.y+1.76,fox.z,1);
+ else if(journal.wick?.red&&trip.focus==='court0'&&(mode==='play'||mode==='photo'||mode==='pause')&&horiz(P,guardiansHome[0])<12){
+    const p=guardiansHome[0];
+    canopyFox.value.set(p.x,p.y+3.354,p.z,1.064*ss(12,5,horiz(P,p)));
+ }
  else if(mode!=='play'&&mode!=='photo'||!starWardLens(canopyFox.value))canopyFox.value.w=0;
  canopyMotion.value=CALM?.16:1;
- canopyLens.value=clear||mode==='play'||mode==='company'&&!!islandCompany||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1+(trip.north||trip.star||trip.wish?1:letter.open):0;
+ canopyLens.value=clear||mode==='play'||mode==='company'&&!!islandCompany||mode==='postcard'||mode==='photo'||mode==='ferry'||mode==='delivery'||mode==='pause'?1+(trip.north||trip.star||trip.wish||trip.redStar?1:letter.open):0;
  lens.updateMatrixWorld();
  treeClip.setFromProjectionMatrix(treeMatrix.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse));
  const p=lens.position,range=(TOUCHY?42:60)*Q.far;

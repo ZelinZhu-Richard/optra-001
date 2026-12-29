@@ -145,7 +145,10 @@ function drawGifts(t){
      dart.scale.set(scale,scale,scale);
    }
  }else slash.clear();
- starRideArt(live,t);starWardDraw(live);northRider(live);stairPlay(live);
+ starRideArt(live,t);
+ starWardDraw(live,live&&(trip.redStar?trip.redStar.tick<185:journal.wick?.wish!==undefined&&redReady()));
+ northRider(live);stairPlay(live);
+ if(live&&trip.redStar)redPose(trip.redStar);
  if(live&&trip.wish)wishPose(trip.wish);
  if(live&&trip.sling)slingPose(trip.sling);
  const gust=live&&P.state==='glide'?trip.tailwind:0;

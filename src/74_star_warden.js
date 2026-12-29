@@ -44,14 +44,14 @@ function starRivets(v,p,t){
     v.lines.star(tip.x,tip.y,tip.z,k*.27,k,0xffcc52,.941,t*.464);
  }
 }
-function starCourier(v,post,t,free,carry,done){
+function starCourier(v,post,t,free,carry,done,farewell){
  // A courier can take the letter on a glide before meeting Carmine.
  // His seal still holds him at the court until it has actually broken.
- const b=v.crab,station=starWalkPath(free,free&&carry,free&&done,t);
+ const b=v.crab,station=farewell?starWalkPath(false,false,false,t):starWalkPath(free,free&&carry,free&&done,t);
  const old=v.step;
  const reset=!old||old.book!==journal||clock-old.clock>.879||clock<old.clock;
  const live=free&&starAtArch();
- const face=P.state==='ground'&&(!free||!live||done);
+ const face=farewell||P.state==='ground'&&(!free||!live||done);
  const dt=reset?0:clock-old.clock;
  const p=reset?crewV(station.x,station.y,station.z):old.p;
  if(!reset){
@@ -64,7 +64,7 @@ function starCourier(v,post,t,free,carry,done){
  const angle=face?Math.atan2(p.x-P.x,p.z-P.z):free?station.yaw:0;
  const yaw=reset?angle:old.yaw+angDiff(angle,old.yaw)*(1-Math.exp(-dt*6.94));
  const scared=ss(1.823,3.08,range);
- const size=free?.202:.493+.113*scared;
+ const size=farewell?.323:free?.202:.493+.113*scared;
  const shatter=free&&!old?.free&&!reset&&!CALM?clock:reset?-10:old.shatter;
  const split=ss(.843,.027,clock-shatter);
  const ripple=ss(0,.328,t%4.71)*ss(1.401,.664,t%4.71);
@@ -82,6 +82,10 @@ function starCourier(v,post,t,free,carry,done){
  b.move({b:{phase:0,state:'approach',move:'scuttle',step:0}},t*(free?2.268:.781),
     {attack:CALM?0:run*.132,wind,breakdown:split*.31,phase:0,release:0,intro:0});
  for(const {s,arm,thumb} of b.arms){
+    if(farewell&&s<0){
+       arm.rotation.z-=.942+(CALM?0:.48*Math.sin(12.331*t));
+       arm.rotation.x+=.735;
+    }
     arm.rotation.z+=s*(free?.343:.196)*ripple;
     thumb.rotation.x+=.057*Math.cos(t*4.8+s);
  }
@@ -131,7 +135,7 @@ function starLanternWalk(v,book,t,freed,done){
     v.shine.dot(at.x,at.y,at.z,9.624*size,tint,.591);
  }
 }
-function starWardDraw(live){
+function starWardDraw(live,farewell=false){
  const post=duelPosts[1],p=post.p;
  const handing=mode==='delivery'&&waking?.id==='parcel'&&journal.wick?.coast?.lit&&!CALM;
  const active=handing||live&&post.base.visible&&horiz(P,p)<67&&
@@ -148,7 +152,7 @@ function starWardDraw(live){
     return;
  }
  if(v.seal)v.seal.visible=false;
- starCourier(v,post,t,free,path,done);
+ starCourier(v,post,t,free,path,done,free&&farewell);
  if(distance<18||!free&&distance<38&&v.crab.root.visible||trip.star&&distance<29)post.top.visible=false;
  starLanternWalk(v,trip.star?null:journal.wick?.coast,t,free,done);
  if(free&&!done)starString(v,t);

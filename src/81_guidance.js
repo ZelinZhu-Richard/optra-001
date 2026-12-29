@@ -235,6 +235,8 @@ function guidance(dt){
  if(slingDressed)slingUndress();
  if(trip.stair)return stairGuide(trip.stair);
  if(stairDressed)stairPutAway();
+ if(trip.redStar)return redGuide(trip.redStar);
+ if(redDressed)redUndress();
  if(trip.wish)return wishGuide(trip.wish);
  if(wishDressed)wishUndress();
  if(trip.north)return northGuide(trip.north);
@@ -468,7 +470,7 @@ function guidance(dt){
     target=null;cap='Vesper';obj=beside?'The Marginal Hawk':'Follow the red threads';
     if(!beside)call='';
  }
- const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(starOffer(fish,sayKey)||starDoorWord(sayKey)||saffronDelivery(sayKey)||wishOffer(sayKey)||stairWordAt(sayKey)||northWordAt(sayKey)||roofWordAt(sayKey));
+ const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(redOffer(sayKey)||starOffer(fish,sayKey)||starDoorWord(sayKey)||saffronDelivery(sayKey)||wishOffer(sayKey)||stairWordAt(sayKey)||northWordAt(sayKey)||roofWordAt(sayKey));
  if(route&&regionTime){regionTime=0;$('region').classList.remove('on');}
  if(route&&sayT>0){sayT=0;sayLast='';$('say').classList.remove('on');}
  const silkHint=route||!hawk&&silkGuide(fish,sayKey);
@@ -583,7 +585,8 @@ function drawFeathers(){
  const bell=bellFooting(),phase=bell?bellPhase():-Infinity,b=trip.chord;
  const charged=bell&&canRingBell(),leaping=charged&&bellInTune(phase);
  const beat=!bell?'':!charged?'rest':leaping?'leap':!b?'call':phase>0?'listen':Math.ceil((bellWait-b.tick)/120);
- const next=[beat,+roll,+available,n,left,+ready,+flying,+touchUI,+padUI,+hasGift('seal'),P.state,+!!P.carry,+(P.match>0),+!!trip.cut].join('|');
+ const ride=touchUI&&journal.wick?.wish!==undefined&&redReady();
+ const next=[beat,+ride,+roll,+available,n,left,+ready,+flying,+touchUI,+padUI,+hasGift('seal'),P.state,+!!P.carry,+(P.match>0),+!!trip.cut].join('|');
  if(gustKey===next)return;
  gustKey=next;
  const badge=$('feathers');
@@ -613,7 +616,7 @@ function drawFeathers(){
  const ground=hasGift('seal')&&P.state==='ground'&&!P.carry&&P.match<=0;
  show('pGift',touchUI&&!canDouse()&&(ground||flying&&n>0));
  $('pGift').disabled=ground?!!trip.cut:!ready;
- setText('pGift',ground?'Cut':'Gust');
+ setText('pGift',ground?ride?'Ride':'Cut':'Gust');
 }
 onGift=type=>{
  if(mode!=='play')return;
