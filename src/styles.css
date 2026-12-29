@@ -7914,3 +7914,71 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  #toyDesk header strong{font-size:18px}
  #toyPanel{max-height:100%}
 }
+
+.touch:has(#taskHint .grateKey) #pUse{
+ background:#ffe6a1;color:#45201c;text-shadow:none;border-color:#fff8df;
+ box-shadow:0 2px 4px #110f2855,0 0 0 2px #9c4017,0 0 13px #ffb025ac
+}
+
+/* Carry the matching seal on the compass from the book to the door. */
+#marker.pin[data-letter] i{
+ left:-38px;top:-23px;width:27px;height:27px;z-index:1;color:#ffe7a3;
+ background:radial-gradient(ellipse at 38% 30%,#fff2,transparent 72%),var(--wax);
+ box-shadow:inset 0 0 0 2px #56240852,inset 0 0 0 3px #ffda84b3,0 0 0 2px #ffe2a2,0 1px 0 3px #532e19b3;
+}
+#marker.pin[data-letter] i svg{width:66%;height:66%;filter:drop-shadow(0 1px 0 #4a232088)}
+#marker.pin[data-letter] span{
+ top:-21px;left:-24px;transform:none;box-sizing:border-box;width:64px;
+ border-radius:0 4px 4px 0;border:1.5px solid #ffdf92;background:#10263bf0;
+ padding:0 2px 0 12px;font-size:12px;line-height:21px;letter-spacing:0;
+}
+#marker.pin[data-letter]::after{
+ content:"";position:absolute;top:1px;left:-6px;width:12px;height:7px;background:#ffeaaa;
+ clip-path:polygon(0 0,100% 0,50% 100%);
+}
+#marker.pin[data-letter$="-home"] span{
+ background:linear-gradient(90deg,#e69b30,#ffe5ac 25%,#ffefc8);
+ border-color:#fff6da;color:#222b43;text-shadow:none;
+}
+
+#note .addressFlag{display:none}
+/* The full text stays on the paper, even when the thumbs need the
+   lower half of the screen. The header already names the destination. */
+@media(max-width:710px) and (max-height:830px),(max-height:540px){
+ #note:has(.addressFlag){
+    top:max(62px,env(safe-area-inset-top));left:0;right:0;margin:auto;width:min(358px,calc(100vw - 18px));
+    padding:13px 14px 10px;gap:3px
+ }
+ #note:has(.addressFlag):not(.on){transform:translateY(-156%)}
+ #note:has(.addressFlag) .row{gap:7px;font-size:13px;flex-wrap:nowrap;line-height:1.1}
+ #note:has(.addressFlag) .seal{width:22px;height:22px;flex:none}
+ #note:has(.addressFlag) .prose{font-size:17px;line-height:1.09;margin:2px 0}
+ #note:has(.addressFlag) small{font-size:12px;line-height:1.18}
+}
+@media(max-width:345px) and (max-height:700px){
+ #note:has(.addressFlag){top:max(69px,env(safe-area-inset-top));padding:11px 12px 8px}
+ #note:has(.addressFlag) .prose{font-size:16px}
+}
+@media(max-height:540px){
+ #note:has(.addressFlag){
+    top:max(68px,env(safe-area-inset-top));grid-template-columns:50px 1fr;gap:10px;align-items:center;
+    width:min(435px,calc(100vw - 140px));padding:11px 15px 9px 10px
+ }
+ #note:has(.addressFlag) .row{flex-direction:column;justify-content:center;gap:4px}
+ #note:has(.addressFlag) .prose{font-size:16px;line-height:1.07;margin:0}
+ #note .addressFlag{display:block;font:800 11px/1.15 var(--sans);white-space:nowrap;color:var(--teal)}
+ #note:has(.addressFlag) .row b,#note:has(.addressFlag) small{
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap
+ }
+}
+@media(max-height:510px) and (min-width:346px){
+ #note:has(.addressFlag){top:max(54px,env(safe-area-inset-top))}
+}
+@media(max-height:400px){
+ #note:has(.addressFlag){padding:10px 13px 7px 9px;width:min(475px,calc(100vw - 150px));gap:7px}
+ #note:has(.addressFlag) .prose{font-size:15px}
+}
+@media(max-height:540px) and (max-width:520px){
+ #note:has(.addressFlag){width:calc(100vw - 18px);padding:10px 12px 9px 9px;gap:7px}
+ #note:has(.addressFlag) .prose{font-size:15px}
+}

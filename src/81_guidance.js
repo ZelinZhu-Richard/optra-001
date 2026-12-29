@@ -61,7 +61,8 @@ const sealColor=m=>'#'+m.color.toString(16).padStart(6,'0');
 const wax=m=>`<i class="seal" aria-label="${m.seal} seal" style="--wax:${sealColor(m)}">${sealDrawing(m)}</i>`;
 function readNote(m,reply=false){
  const daily=trip.kind==='daily';
- $('note').innerHTML=`<div class="row">${wax(m)}<b>${reply?'Delivered to the '+m.recipient.toLowerCase():m.title}</b></div>
+ const short=canUseGifts()?'<em class="addressFlag" aria-hidden="true">'+(reply?STAT.delivered.length+' / 6 lit':'+1 pleat')+'</em>':'';
+ $('note').innerHTML=`<div class="row">${wax(m)}<b>${reply?'Delivered to the '+m.recipient.toLowerCase():m.title}</b>${short}</div>
   <div class="prose">${reply?m.reply:daily?esc(postBoxFor(m.id).text):'“'+m.note+'”'}</div>
   <small>${reply?STAT.delivered.length+' of 6 houses lit':daily?'One extra stamina pleat':'One extra pleat · To the '+m.recipient.toLowerCase()+' at '+m.place}</small>`;
  $('note').classList.add('on');noteT=reply?6:8.5;
@@ -175,13 +176,21 @@ function updateMarker(target,icon,dist){
  }
  if(y<91&&Math.abs(x-w*.5)<133)y=91;
  if(flock&&touchUI&&w<=650&&h>w)y=Math.max(171,y);
+ const m=target.id===trip.focus&&canUseGifts()?mailFor(target.id):null;
+ const print=m&&dir===null?m:null;
+ addressPin(el,print);
+ if(m&&!side){
+   const hat=compassPoint.set(P.x,P.y+1.998,P.z).project(camera);
+   y=pinHeight(x,y,h,(hat.x+1)*w*.5,(1-hat.y)*h*.5,touchUI);
+   if(print)x=clamp(x,49,w-49);
+ }
  el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
  if(guide&&dir===null&&dist<12){
    el.className='trail';arrow.textContent='';arrow.style.transform='none';return;
  }
  const style=dir===null?'pin':'edge';if(el.className!==style)el.className=style;
  arrow.style.transform=`rotate(${dir||0}deg)`;
- arrow.textContent=dir===null?icon:'';
+ if(!print)arrow.textContent=dir===null?icon:'';
  const label=Math.round(dist)+' m';if(el.lastElementChild.textContent!==label)el.lastElementChild.textContent=label;
 }
 function shipLog(){
@@ -381,8 +390,14 @@ function guidance(dt){
   }else if(nearLaunch()&&(trip.focus!=='road'||currents[0].heat>0)&&(!said.grate||currents[0].heat>0||distanceTo(P,GRATE)<6.8)&&!P.carry&&P.match<=0){
    const first=adv&&!STAT.glide&&!STAT.done;
    if(currents[0].heat<=0){
-      if(P.state==='ground')call=!P.matches?'Walk over a red matchbook to refill':
-         distanceTo(P,GRATE)<6.8?sayKey('F','Match',sparkGuide?'Light the grate':'Light the launch grate'):sayKey('W A S D','Move','Approach the brass grate');
+      if(P.state==='ground'){
+         const close=distanceTo(P,GRATE)<6.8;
+         if(first&&touchHints()){
+            const hint=!P.matches?'Find a red matchbook':close?'<kbd>Match</kbd> Light grate':'Move to the grate';
+            call='<span class="firstHelm'+(close&&P.matches?' grateKey':'')+'">'+hint+'</span>';
+         }else call=!P.matches?'Walk over a red matchbook to refill':close?
+            sayKey('F','Match',sparkGuide?'Light the grate':'Light the launch grate'):sayKey('W A S D','Move','Approach the brass grate');
+      }
    }else if(firstUpdraft())call=updraftCall();
    else if(P.state==='ground'){
       call=sayKey('Space','Jump',first?touchHints()?'Jump, then tap Open':'Jump, then tap again to glide':'Jump into the rising air');

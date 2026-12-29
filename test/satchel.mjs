@@ -98,3 +98,39 @@ test('photo and pause keep the bag, a delivery removes its seal, and playback ca
  STAT.delivered=[...STAT.found];Q.draw(3);
  assert.ok(!v.letter.visible&&!v.clip.visible);
 });
+
+test('a moving address clears the hat and leaves a place for the action on a short or tall screen',()=>{
+ const layout=new Function(read('00_util')+'\n'+read('81_letter_pin')+'\nreturn pinHeight')();
+ for(const [w,h] of [[280,576],[320,568],[568,320],[619,368],[340,412],[390,824],[1200,720],[1400,880]]){
+    for(const touch of [false,true])for(const body of [.41,.47,.59,.78]){
+       const hat=body*h;
+       for(let y=-h;y<2*h;y+=7){
+          const line=layout(w/2,y,h,w/2,hat,touch);
+          assert.ok(line-23>50&&line+8<hat,JSON.stringify({h,y,line,hat}));
+          assert.ok(line+8<h*.71);
+          assert.ok(Number.isFinite(layout(w/2,y,h,Infinity,NaN,touch)));
+       }
+    }
+ }
+});
+test('the same print follows the letter to the doorstep without replacing other kinds of markers',()=>{
+ const arrow={setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}};
+ const el={dataset:{},style:{setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}}};
+ const bag=new Set();
+ const set=new Function('arrow','inBag',read('61_seals')+'\n'+read('81_letter_pin')+
+    '\nconst sealColor=m=>m.color;return addressPin;')(arrow,id=>bag.has(id));
+ for(const m of MAIL){
+    set(el,m);
+    const drawing=arrow.innerHTML;
+    assert.ok(drawing.includes('polygon'));
+    assert.equal(el.dataset.letter,m.id);
+    assert.equal(el.style['--wax'],m.color);
+    bag.add(m.id);set(el,m);
+    assert.equal(arrow.innerHTML,drawing);
+    assert.equal(el.dataset.letter,m.id+'-home');
+    assert.equal(arrow['aria-label'],m.seal+' delivery');
+    set(el,null);
+    assert.deepEqual(el.dataset,{});
+    assert.ok(!('--wax' in el.style)&&!('aria-label' in arrow));
+ }
+});
