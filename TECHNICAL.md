@@ -8,6 +8,14 @@ The opening hands the adventure a route, a catch result and two star counts. [Qu
 
 [The beach handoff](src/65_first_handoff.js) turns a world-space launch direction into an eight-way hint using the current camera bearing. It can show a two-tap retry after an early landing. The [high drop cue](src/74_open_sky.js) measures clearance over terrain and water before offering to open the letter.
 
+### Light the way
+
+[The little island](src/74_first_pocket.js) rises from the moving seal in the opening shot. Six paper cuts follow the coast and five tier profiles of Mount Quire. The lens follows the lamp as it rises, then returns to the letter. For every lit house the renderer converts the window and its letter’s seal to a common frame. The arcs shorten for a late press. Steering turns the model. The ordinary queued unfold lights it without delaying the dive.
+
+The [two threads](src/74_first_thread.js) start at the swallow’s moving wingtips and end on the next seal. Their bow and the prompts read the same predicted drift. The [release cue](src/81_first_thread.js) listens for six consecutive ticks with a centred hand after a real bank. It plays once per star. During a roll, the lens checks that an arrow still points towards the projected goal. The bird gives the partner, the high beat and Blackfin the stage as they arrive.
+
+The extra cues live on the active flight. They never change the input tape, the rolls or the outcome. Races and reduced motion keep their own openings.
+
 ### Edda’s Breath
 
 [The dawn crossing](src/74_first_edda.js) uses the whale and reading rooms from Hushlight. Her heading and pitch follow the tangent of a bounded arc. A separate lift on the far fin clears the summit and her glance at the pilot eases out before the flukes reach the tower. The first ring leaves the real sextant and settles at the original scoring point before silver. The return stroke starts at the deformed letter corners.

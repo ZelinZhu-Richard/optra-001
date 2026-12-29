@@ -10,6 +10,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 
 | I want to… | Start here |
 | --- | --- |
+| Light the first spark | [Light the way](#light-the-way) · Raise Mount Quire in your hands and follow a golden swallow |
 | Catch a falling spark | [Catch the Light](#catch-the-light) · Bank through a flock, beat the wings and save the last light |
 | Fly with the swallows | [Wingmates](#wingmates) · Light the grate and beat five seals beside Lune or Marble |
 | Paint a wing | [The Other Wing](#the-other-wing) · Follow your flock over the sea to a folded heron |
@@ -58,9 +59,17 @@ The engineering notes cover [fighting on moving paper](TECHNICAL.md#one-more-cir
 
 The night clerk gave you her last light. It's falling faster than you are.
 
-Start a new adventure. As the letters slip between Tuck’s fingers, press **Space** to catch the last one. It opens as you dive. Turn with **A** and **D** or the arrow keys. Bank left to fly among the giant rays of the Blue Choir or right to follow the red sails of the Sun Fleet. **E** beats your wings. Thread the six stars, then beat on silver to catch the spark before Blackfin does. The stars you bring to the beach will find their way back into the sky.
+Start a new adventure. Press **Space** to light the lamp in Tuck’s hand. A letter opens as you dive. Turn with **A** and **D** or the arrow keys. Bank left to fly among the giant rays of the Blue Choir or right to follow the red sails of the Sun Fleet. **E** beats your wings. Thread the six stars, then beat on silver to catch the spark before Blackfin does. The stars you bring to the beach will find their way back into the sky.
 
 On a controller, use **A** to unfold, the left stick to turn and **Y** to beat. On a phone, drag on the left and tap the wing on the right. **P** pauses the flight. **Esc** lands immediately. With reduced motion on, the adventure starts on the island. For a practice run, choose **More → Film studio → Catch the Light** or open `#firstlight`. The studio also has the original prologue, **The Dispatch**. Both studio flights leave your adventure alone.
+
+### Light the way
+
+![Six lights scatter from a miniature Mount Quire as the dragon passes Tuck’s outstretched hand](light-the-way.jpg)
+
+Turn the little island with your steering hand. Press **Space**, **A** on a pad or **Light the way** on the glass. Six windows light up. Follow the sparks from the houses to the letters as the mountain folds into a golden swallow. If the model has already folded, you can still unfold in the air.
+
+Watch the two threads trailing from the swallow. Keep banking while they bow. When they draw tight, let go. You’ll hear a paper snap and see a flash race down the silk. If you miss a turn, the swallow stays to help with the next ones. The choice at the fork is yours.
 
 ### Edda’s Breath
 

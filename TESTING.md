@@ -84,6 +84,14 @@ The Node tests run the game’s fixed-step simulation. They supply steering and 
 4. Return one letter and check the postmark. Light the lamp. From **Home flight** select three memories, take off, pause and leave before giving the lantern. Check the record again. Deliver it, read the reply, reload, and check the stamp order on the bag. Repeat with another order, then put the lantern away.
 5. Repeat on a narrow phone viewport and with a controller. Check focus after leaving a sheet, turning sound back on, changing motion preferences and disconnecting the controller.
 
+### Light the way
+
+Run `node --test test/packet.mjs test/first-thread.mjs test/morrow-flight.mjs`. The model check covers 2,688 poses across eight screen shapes, three wrist angles and 1,152 arrivals at the six wax seals. The flight check projects 154,015 views including the two banked turns and the companion roll.
+
+In 864 paired scripted trials, tap too briefly to catch the fork. Follow only the text cues with 17 to 45 ticks of response delay at 15, 30 or 60 input samples per second. Compare the previous cue intervals against the added recovery intervals on the same flight. The totals were 3,122 and 4,245 stars. The script caught all five available stars in 789 trials with the extra cues. This measures what a prompt follower can recover. Player testing is still needed for discoverability.
+
+In the in-app browser, press as the island opens and turn it. Pause, restart and let the letter go. Wait for automatic opening, skip to shore and try both banks. Repeat on a phone layout, including short landscape. Open **The Dispatch** and a race separately to check the original shots.
+
 ### Edda’s Breath
 
 Run `node --test test/first-edda.mjs test/first-edda-rig.mjs`. The checks include delayed beats after manual and automatic unfolds, the tower and fin clearances, portrait framing, book crossings, silenced seeks and a reverse read through the original card codec.
