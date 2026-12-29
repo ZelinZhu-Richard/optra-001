@@ -112,6 +112,12 @@ Only the new call input adds a launch. It takes no slot in the sword queue. The 
 
 The launch and running totals are replaced as whole values, so an independent dodge forecast can resolve an in-flight attack without touching the original. A recorded hit stores the approach angle and point of contact. Those determine the outgoing path even if the opponent turns after impact. No extra adventure or movie fields are required.
 
+### Return to Sender
+
+`parryOffer` plants Tuck’s feet on an independent duel frame, then runs the live contact test before offering a return. Only a moving rim or a ray from a fan can qualify. A committed cut, a queued roll, a waiting wing or a perfect fold still owns its input. On contact, one ordinary or silver return leaves the quill, flies for a distance-dependent interval, then deals damage and guard pressure at the guardian’s current position. It can break a seal or end a duel.
+
+The return and its launch are immutable events on the short combat tape. No new fields go into an adventure save. The blade crosses a point 0.784 metres in front of the planted feet. Both grips, the letter, the swallow and the opponent’s recoil share that contact. The moving lens passes through the same framing check as a Star Dive. Calm camera keeps the cue and letter while leaving out the swoop.
+
 ### Break the Fall
 
 The first shears follow the moving edge of the glider. A manual fold releases the swallow. A timed automatic fold sends the shears off the side. Both use the existing flight clock. A new adventure can take the thread between 31.206 and 33.831 seconds on that clock. Rehearsals, races, and reduced motion keep their own exits.

@@ -8625,6 +8625,14 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
 #duelLens[data-wing=rise] #fenceTip{
  background:#0c3349f7;color:#cefffa;box-shadow:0 0 0 1px #99fff4bd,0 4px 15px #07172e4d
 }
+#duelLens[data-wing=brace] :is(#fenceTip,#wingButton){
+ color:#f4fffd;background:#0c3549f7;box-shadow:0 0 0 2px #93dee3,0 4px 15px #07172e4d
+}
+#duelLens[data-wing=return] :is(#fenceTip,#wingButton){
+ color:#071d38;background:#c6ffff;font-weight:800;text-shadow:none;outline:2px solid #0b4864;
+ box-shadow:0 0 0 4px #e7ffff,0 3px 16px #29f4ff80
+}
+#duelLens:is([data-wing=return],[data-wing=brace]) #wingButton{font-size:11px;padding:0}
 #duelLens[data-wing=crest] :is(#fenceTip,[data-fence="cut"],[data-fence="heavy"]){
  color:#311c0f;background:#ffdf85;text-shadow:none;font-weight:800;
  box-shadow:0 0 0 2px #8a390f,0 0 0 3px #ffefa8,0 3px 15px #581c0c59
@@ -16216,6 +16224,7 @@ const SWORD_MOVES={
  finish:{wind:.4,span:1.08,damage:72,guard:0,reach:3.25,step:2.16},
  dive:{wind:.717,span:1.134,damage:29,guard:14,reach:2.413},
  mend:{wind:.53,span:.84},
+ parry:{wind:.567,span:.901},
  roll:{wind:.019,span:.569}
 };
 const swingKeys=['first','second','wheel'];
@@ -17386,7 +17395,7 @@ function loosenGrip(d){
 }
 function beginAction(d,key){
  const {p,b,rules}=d;
- if(p.action||p.stun>0||!key||key==='dive')return;
+ if(p.action||p.stun>0||!key||key==='dive'||key==='parry')return;
  const gap=betweenDuelists(d)-d.card.radius;
  const finisher=b.state==='stagger'&&gap<3.8;
  if((key==='cut'||key==='heavy')&&finisher)key='finish';
@@ -17485,6 +17494,7 @@ function releaseSwing(d){
 function incoming(d,move,x,z){
  const {p,b,record,rules}=d;
  if(d.outcome||p.iframes>0||b.state==='change'||b.state==='stagger')return;
+ if(p.action==='parry'&&parryCatch(d,move))return;
  if(p.action==='roll'&&p.age<=p.grace){
     if(!p.blink&&p.age<=Math.min(p.grace*.62,.208)){
        p.blink=1;p.reward=2.04;p.ink=Math.min(100,p.ink+39);
@@ -17499,6 +17509,7 @@ function incoming(d,move,x,z){
  const loss=Math.min(p.hp,hit);
  p.hp-=loss;p.iframes=.76;p.hurt=.34;p.stun=.24;p.combo=0;
  record.damage+=loss;record.lastMove=move;record.punished=p.action||'idle';
+ if(p.action==='parry'&&(!p.spent||!p.hp))delete d.parry;
  if(!p.spent||p.action==='roll')p.action='';
  const length=Math.hypot(p.x-x,p.z-z)||1;
  p.vx=(p.x-x)*7.5/length;p.vz=(p.z-z)*7.5/length;
@@ -17515,6 +17526,7 @@ function duelPlayer(d,dt){
  let action=p.action;
  if(action&&p.age>=SWORD_MOVES[action].span){
     if(action==='dive')delete d.dive;
+    if(action==='parry')delete d.parry;
     p.action='';
  }
  if(d.dive&&!p.action)starDiveLaunch(d);
@@ -17529,6 +17541,8 @@ function duelPlayer(d,dt){
  }else if(action==='roll'){
     const t=ss(0,.48,p.age+dt),step=(t-p.step)*4.85;
     p.x+=step*p.rollX;p.z+=step*p.rollZ;p.step=t;
+    p.vx=p.vz=0;
+ }else if(action==='parry'){
     p.vx=p.vz=0;
  }else if(action==='dive'){
     starDiveStep(d,dt);
@@ -17749,6 +17763,7 @@ function duelStep(d,raw=DUEL_DT){
  d.time+=dt;
  duelPlayer(d,dt);
  if(d.rally&&!d.outcome)rallyStep(d);
+ if(d.rebound&&!d.outcome)parryStep(d);
  if(!d.outcome)inkOpponent(d,dt);
  if(!d.outcome)moveInk(d,dt);
  separateBodies(d);
@@ -17908,13 +17923,97 @@ function counterCue(d,read){
  return p.reward>.312&&betweenDuelists(d)>d.card.radius+2.32?'close':'fold';
 }
 
+/* Return to Sender. The player plants both feet for one beat.
+   The promise belongs to a real quill or a moving rim about to hit
+   those feet. A strip on the floor is never enough on its own. */
+const parrySilver=.216;
+function parryInk(move){
+ const shape=INK_MOVES[move]?.shape;
+ return shape==='wave'||shape==='fan';
+}
+function parryFree(d){
+ const {b,p,input}=d;
+ return !(d.outcome||d.stop>0||d.dive||d.rally||d.rebound||b.state==='stagger'||b.state==='change'||
+    p.action||p.stun>0||p.hurt>0||p.reward>0||input.held||input.press&&input.until>=d.real);
+}
+function parryPlant(d,side,read){
+ const {p}=d;
+ const e=duelEvent(d,'plant',p,1,read.move);
+ e.side=side;e.lead=read.left;
+ d.parry=e;
+ p.yaw=e.yaw=toward(p,d.b);
+ p.action='parry';p.age=0;p.spent=0;p.swings++;p.step=0;p.combo=0;
+ p.vx=p.vz=0;
+}
+function parryOffer(d,side,read=duelContact(d)){
+ if(!read||read.left>.53||!parryInk(read.move)||side!==1&&side!==-1||!parryFree(d))return 0;
+ // A moving gap between two rays, the rim of the arena or a second
+ // ring can fool a distance-only cue. Confirm the catch on a copy.
+ const q=duelPicture(d);
+ parryPlant(q,side,read);
+ for(let i=0;i<138&&!q.outcome;i++){
+    duelStep(q);
+    if(q.p.hp<d.p.hp||q.p.action!=='parry')return 0;
+    if(q.rebound)return q.rebound.text===read.move?q.rebound.k:0;
+ }
+ return 0;
+}
+function parryCall(d,side){
+ const read=duelContact(d);
+ if(!parryOffer(d,side,read))return false;
+ parryPlant(d,side,read);
+ return true;
+}
+function parryCatch(d,move){
+ const {p,parry:a,b}=d;
+ if(!a||p.spent||p.age>SWORD_MOVES.parry.wind||!parryInk(move))return false;
+ const silver=p.age<=parrySilver;
+ const e=duelEvent(d,'rebound',p,silver?2:1,move);
+ e.side=a.side;e.source=a.id;e.beat=p.age;
+ p.yaw=e.yaw=toward(p,b);
+ e.x-=Math.sin(e.yaw)*.784;e.z-=Math.cos(e.yaw)*.784;
+ e.span=.273+clamp((betweenDuelists(d)-d.card.radius)*.014,.044,.37);
+ d.rebound=e;
+ p.spent=1;p.age=SWORD_MOVES.parry.wind;
+ p.iframes=Math.max(p.iframes,.211);
+ p.ink=Math.min(100,p.ink+(silver?24:13));
+ d.stop=Math.max(d.stop,silver?.062:.042);
+ if(silver)d.slow=Math.max(d.slow,.193);
+ callDuel(d,silver?'Return to sender!':'Sent back',.802);
+ return true;
+}
+function parryStep(d){
+ const {b,card,rebound:e}=d;
+ const silver=e.k===2;
+ if(b.state==='change'){
+    delete d.rebound;
+    return;
+ }
+ if(d.time<e.t+e.span)return;
+ delete d.rebound;
+ const damage=Math.round((silver?32:17)*d.rules.force);
+ const yaw=toward(e,b),r=card.radius*.83;
+ const hit=duelEvent(d,'hit',b,silver?1.54:1.12,String(damage));
+ hit.back=e.id;hit.yaw=yaw;
+ hit.x+=Math.sin(yaw)*r;hit.z+=Math.cos(yaw)*r;
+ b.hp=Math.max(0,b.hp-damage);b.flash=.154;
+ d.record.hits++;
+ d.returns={count:(d.returns?.count||0)+1,silver:(d.returns?.silver||0)+Number(silver)};
+ d.stop=Math.max(d.stop,silver?.078:.046);
+ if(!b.hp){releaseGuardian(d);return;}
+ if(b.state!=='stagger'){
+    b.guardHold=3.85;
+    addGuardCrack(d,silver?27:12);
+ }
+}
+
 /* Twin Cut. A friend answers a committed hit. Read the player's attack
    back from the same short tape as the review, without buffering a
    sword input or adding events to an ordinary duel. */
 const rallySpan=1.225,rallyGold=.419,rallyFade=.827;
 function rallyGate(d){
  const {b,events,time}=d;
- if(d.outcome||d.rally||d.dive&&!d.p.spent||b.state==='stagger'||b.state==='change'||d.p.stun>0)return null;
+ if(d.outcome||d.rally||d.rebound||d.p.action==='parry'||d.dive&&!d.p.spent||b.state==='stagger'||b.state==='change'||d.p.stun>0)return null;
  const last=d.pair?.last??-Infinity;
  // Leave time for the wing to clear the ink before another invitation.
  if(time-last<1.37)return null;
@@ -17922,7 +18021,7 @@ function rallyGate(d){
  for(const e of events){
     if(e.type==='swing')stroke=e.text;
     if(e.type==='hurt'||e.type==='stagger'||e.type==='turn'){source=null;continue;}
-    if(source||time-e.t>rallySpan||e.t-last<1.07||e.wing)continue;
+    if(source||time-e.t>rallySpan||e.t-last<1.07||e.wing||e.back)continue;
     if(e.type!=='sealbreak'&&e.type!=='hit'&&e.type!=='block')continue;
     // On a normal cut only a perfect reply can exceed the base hit.
     // This also works on a plain copy, without the renderer’s WeakMap.
@@ -65049,6 +65148,18 @@ function markSound(d,e){
     break;
   case 'alight':
     noise(.238,.149,'lowpass',1058,141,.6);break;
+  case 'plant':
+    noise(.122,.097,'highpass',6314,2433,.68);
+    tone(274,595,.119,.059,'triangle',0,-e.side*.38);break;
+  case 'rebound':{
+    const sharp=e.k===2;
+    noise(.136,.169,'bandpass',5341,651,.81);
+    tone(188,52,.198,sharp?.167:.12,'sine',0,e.side*.43);
+    tine(f(sharp?12:8),.113,0,.592);
+    if(sharp)tine(f(17),.081,.054,.43);
+    sweepQuill(sharp?.912:.672,.086);
+    break;
+  }
   case 'rally':{
     const pan=e.side*.41;
     noise(.226,.086,'bandpass',712,4221,.48);
@@ -65076,6 +65187,11 @@ function markSound(d,e){
        noise(.317,.171,'lowpass',heavy?1758:3871,174,.86);
        tone(heavy?123:198,41,.379,e.gold?.229:.127,'sine',.021);
        if(e.gold)tine(f(13),.106,.127,.63);
+    }
+    if(e.back){
+       noise(.196,.128,'bandpass',2531,372,.54);
+       tone(159,47,.316,.14,'sine',.016);
+       tine(f(8),.093,.063,.486);
     }
     if(e.wing){
        tine(f(7),.102,0,.53);
@@ -67108,6 +67224,10 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
    angle=1.71;pitch=-.05;flow=1;
  }else if(move==='mend'){
    mend=courtDarn(actor,p);
+ }else if(move==='parry'){
+   form=courtParryPose(actor,d);
+   trail=form.sweep>.32&&form.sweep<.975&&!CALM;
+   flow=.87;tint=0x59fff2;
  }else if(cut){
    const q=form=cutPose(move,progress);
    if(move==='dive'&&d.dive?.jump)courtDiveShape(d,q);
@@ -67135,7 +67255,8 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
  const reach=form?.dive?.gold?.087+.423*ss(.462,.695,p.age):move==='finish'?.54:move==='heavy'?.25:move==='wheel'?.143:0;
  const extension=reach*(form?.weight||0);
  blade.root.scale.setScalar(1+extension);
- if(form)courtGrip(actor,d,form);
+ if(form?.parry)courtParryGrip(actor,form);
+ else if(form)courtGrip(actor,d,form);
  if(oath?.thanks)courtReceive(actor,oath);
  else if(oath?.weight)courtSalute(actor,oath);
  blade.blade.material.emissive.setHex(p.reward>0?0x994015:cut?0x5f290c:0x261905);
@@ -108038,6 +108159,7 @@ function pointCourtCamera(d,dt,slide=0,third,claws){
  }
  if(mode==='duel'){
     if(d.p.action==='dive'&&d.dive?.jump)fov=courtDiveLens(d,fov);
+    if(!CALM&&!duel.study&&(d.parry||d.rebound||duel.shot.parry))fov=courtParryLens(d,dt,fov);
     courtRoom(d,dt,fov,third,claws);
  }
  camera.position.copy(courtEye).add(court.root.position);
@@ -108133,6 +108255,7 @@ function drawCourt(d,dt,u=0){
  }
  courtRally(d,t,!duel.study&&(mode==='duel'||review||victory&&!receive&&!!d.pair),
     mode==='duel'&&duel.offer);
+ courtParry(d,t,read,!duel.study&&(mode==='duel'||review||victory&&!receive));
  renderWorld();
 }
 
@@ -108757,9 +108880,9 @@ function courtImpacts(d,t,read,live,u){
           const tilt=e.dive?(e.stroke==='heavy'?-1.514:-.631):hand==='second'?-.643:hand==='wheel'?.114:heavy?-1.126:.762;
           const reach=finish?1.286:heavy?.896:glance?.431:.622;
           const counter=counterStrokes.get(e);
-          const col=glance?edgeRose:e.dive&&e.gold?edgeGold:counter||hand==='gale'?edgePearl:edgeGold;
+          const col=glance?edgeRose:e.dive&&e.gold?edgeGold:counter||e.back||hand==='gale'?edgePearl:edgeGold;
           if(counter&&!e.dive&&!CALM)courtReturn(a,e,counter,age);
-          const at=swing&&!e.dive&&!e.wing&&hand!=='gale'?courtRim(swing,e):e;
+          const at=swing&&!e.dive&&!e.wing&&!e.back&&hand!=='gale'?courtRim(swing,e):e;
           edgeBlow(a,at.x,finish?1.522:1.231,at.z,age,reach,col,tilt,heavy||!!counter);
           if(finish&&!CALM&&age<.375)edgeSplit(lines,edgePlane(lines,e.x,1.463,e.z,1.23),.517,2.77,age,edgePearl);
        }
@@ -108807,15 +108930,15 @@ function courtRecoil(d,t){
     if(hit.type!=='hit'&&hit.type!=='sealbreak'&&hit.type!=='block')continue;
     const age=t-hit.t;
     if(age>.941)continue;
-    const key=hit.type==='sealbreak'?'finish':hit.dive?'dive':hit.wing?'wing':hand;
-    const launch=hit.dive||hit.wing;
+    const key=hit.type==='sealbreak'?'finish':hit.dive?'dive':hit.wing?'wing':hit.back?'back':hand;
+    const launch=hit.dive||hit.wing||hit.back;
     const from=launch?d.events.find(e=>e.id===launch)?.side:0;
     const lateral=from?-from*.798:key==='second'?.97:key==='first'?-.97:
        key==='wheel'?-.884:key==='heavy'?-.294:key==='finish'?-.146:0;
     const rim=Math.sin(hit.yaw-d.b.yaw);
     const bend=lerp(lateral,Math.sign(rim),ss(.19,.856,Math.abs(rim)));
     const fall=key==='finish'?1:key==='heavy'?.873:key==='dive'?hit.stroke==='heavy'?.946:.629:
-       key==='first'?.412:key==='second'?-.661:key==='gale'?-.38:key==='wing'?-.261:.073;
+       key==='first'?.412:key==='second'?-.661:key==='gale'?-.38:key==='wing'?-.261:key==='back'?-.865:.073;
     const weight=hit.type==='sealbreak'?1.32:counterStrokes.has(hit)?1.138:hit.type==='block'?.191:hit.k>1?.868:.463;
     pulses.push({age,weight,bend,fall});
  }
@@ -109830,6 +109953,197 @@ function courtReply(d,u){
  for(const eye of a.eyes)eye.material.opacity+=.336*jump;
 }
 
+/* The heel of the feather meets the incoming ink. The wrist leads,
+   both boots stay on the paper, then the shoulder unwinds as the
+   letter takes off. One pose at the actual catch on any difficulty. */
+function courtParryPose(actor,d){
+ const {body,j}=actor,{p,parry:e}=d;
+ const {wind,span}=SWORD_MOVES.parry;
+ const lead=e?.lead||.15;
+ const hold=ss(0,Math.min(.136,lead*.76),p.age);
+ const close=ss(Math.max(0,lead-.191),lead,p.age);
+ const turn=ss(wind+.019,wind+.211,p.age);
+ const weight=hold*ss(span,wind+.133,p.age);
+ const load=weight*(1-turn),drive=weight*turn;
+ const pressure=ss(wind+.143,wind,p.age)*weight*close;
+ body.position.y-=load*.107+.039*drive;
+ body.position.z+=.066*pressure-.093*drive;
+ j.torso.rotation.set(.04+load*.192-drive*.18,-.26-.433*load+.842*drive,.079*load-.133*drive);
+ j.head.rotation.set(-.136-load*.074,.13+.292*load-.529*drive,.012-load*.066);
+ j.aL.rotation.x+=1.027*weight;j.aR.rotation.x+=.918*weight;
+ j.kL.rotation.x-=.474*load;j.lL.rotation.x+=.387*load;
+ j.kR.rotation.x-=.433*drive;j.lR.rotation.x+=.361*drive;
+ return {weight,parry:true,over:true,sweep:.49*close+.51*turn,close,turn};
+}
+function courtParryGrip(actor,form){
+ const blade=actor.blade.root;
+ const {close,turn,weight}=form;
+ const hand=crewV(.383-.066*close-.641*turn,1.21-.154*close+.306*turn,-.188-.192*close+.084*turn);
+ blade.position.lerp(hand,weight);
+ const center=crewV(.339*(1-close)-.571*turn,1.22+.427*(1-close)+.704*turn,-.784+.28*turn);
+ const dir=center.sub(hand).normalize();
+ const angle=new THREE.Quaternion().setFromUnitVectors(crewV(0,0,-1),dir);
+ angle.multiply(new THREE.Quaternion().setFromAxisAngle(crewV(0,0,1),.294+close*.651-turn*.922));
+ blade.quaternion.slerp(angle,weight);
+ if(hillClassic||actor!==fightingTuck){
+    courtPlainHand(actor,1,blade.position,weight);
+    courtPlainHand(actor,-1,courtSecondGrip(blade),weight);
+ }
+}
+
+/* Swing to the side for the return. Keep feet and face inside the
+   normal solver. Reading the moving camera never feeds back to aim. */
+function courtParryLens(d,dt,fov){
+ const shot=duel.shot;
+ const e=d.events.findLast(e=>e.type==='rebound');
+ const q=e?d.time-e.t:3;
+ const turning=!!d.parry||e&&q<e.span+.41;
+ if(!turning&&!shot.parry)return fov;
+ const f=e?ss(e.span+.4,e.span-.05,q):0;
+ const u=d.parry&&!d.p.spent?1:f;
+ const swing=shot.rebound=damp(shot.rebound||0,u,u>0?7.61:8.9,dt);
+ const k=shot.parry=damp(shot.parry||0,swing,12.73,dt);
+ if(k<.001&&!u){shot.parry=0;return fov;}
+ const width=ss(.47,1.731,camera.aspect);
+ const amount=k*ss(13.81,4.271,betweenDuelists(d));
+ const angle=amount*(.561+.703*width);
+ const x=courtEye.x-courtLook.x,z=courtEye.z-courtLook.z;
+ const c=Math.cos(angle),s=Math.sin(angle),r=1-amount*(.15+.159*width);
+ courtEye.x=courtLook.x+(x*c+z*s)*r;
+ courtEye.z=courtLook.z+(z*c-x*s)*r;
+ courtEye.y=lerp(courtEye.y,2.129,amount);
+ courtLook.y+=.196*amount;
+ return fov-amount*(2.67+7.29*width);
+}
+
+let courtMessenger;
+function courtParryRig(){
+ const root=branch(court.root),bird=crossBird(root),letter=redLetter(root);
+ return {root,bird,letter,lines:chaseInk(root,16,415),shine:chaseGlows(root,17,28)};
+}
+function parryCurve(d,e,hit,f){
+ const yaw=hit?hit.yaw:toward(e,d.b),c=Math.cos(yaw),s=Math.sin(yaw);
+ const r=d.card.radius*.83;
+ const endX=hit?hit.x:d.b.x+s*r,endZ=hit?hit.z:d.b.z+c*r;
+ const range=Math.hypot(endX-e.x,endZ-e.z);
+ const u=ss(0,1,f),arch=Math.sin(Math.PI*u);
+ const wide=ss(.516,8.21,range);
+ const lateral=e.side*(.579+1.317*wide)*arch;
+ return crewV(lerp(e.x,endX,u)+lateral*c,
+    lerp(1.22,1.291,u)+arch*(.957+1.616*wide),
+    lerp(e.z,endZ,u)-lateral*s);
+}
+function parryBird(v,at,yaw,t,size,pitch,turn){
+ const {bird}=v;
+ if(size<=.003||CALM)return;
+ bird.visible=true;
+ bird.position.copy(at);
+ bird.rotation.set(pitch,yaw,turn,'YXZ');bird.scale.setScalar(size);
+ for(const {s,leaf} of bird.wings)leaf.rotation.z=s*(.289+.93*Math.cos(t*26.554));
+}
+function parryWatch(v,d,t,read,grade){
+ const {p,b}=d,side=northSide(),yaw=toward(p,b),c=Math.cos(yaw),s=Math.sin(yaw);
+ const u=grade?ss(.521,.173,read.left):0;
+ const pre=b.state==='wind'?ss(.042,.573,b.age):1;
+ const m=d.parry,swipe=m?ss(0,Math.min(.186,m.lead),t-m.t):0;
+ const fade=m?1-swipe:pre;
+ const w=(1.229-.211*u)*(1-swipe)*side;
+ const at=crewV(p.x+c*w-s*(.152+.632*swipe),lerp(1.663+.084*Math.cos(7*t),1.22,swipe),
+    p.z-s*w-c*(.152+.632*swipe));
+ parryBird(v,at,yaw+side*(1.052-.831*u),t,.568*fade,-.217,.403*side);
+ if(!grade||!fade)return;
+ const {lines,shine}=v;
+ const lit=grade===2;
+ const plane=edgePlane(lines,at.x,at.y,at.z,CALM?.72:.73+.294*(1-u));
+ const point=r=>plane(Math.cos(r),Math.sin(r),.032);
+ const start=(lit?.026:.133+.476*(1-u));
+ for(const a of [0,Math.PI]){
+    let prev=point(a+start);
+    for(let j=1;j<=18;j++){
+       const pos=point(a+lerp(start,Math.PI-start,j/18));
+       lines.line(...prev,...pos,.054,.054,0x1d253b,.895);
+       lines.line(...prev,...pos,.034,.034,lit?0xadffff:0xffd246,1);
+       prev=pos;
+    }
+    lines.star(...prev,.059,lit?.373:.16,lit?0xc0ffff:0xffd355,.985,a);
+ }
+ shine.dot(at.x,at.y,at.z,lit?2.317:1.264,lit?0x69fffe:0xff8833,.49);
+}
+function parryLetter(v,d,t,e){
+ const {lines,shine,letter}=v,age=t-e.t;
+ const hit=d.events.find(h=>h.back===e.id);
+ const span=hit?hit.t-e.t:e.span;
+ const u=sat(age/span),post=Math.max(0,age-span),silver=e.k===2;
+ const light=silver?0x78fffe:0xffaf4b;
+ const side=e.side;
+ const at=f=>parryCurve(d,e,hit,clamp(f,0,1));
+ const center=at(u);
+ const k=ss(.341,.071,post);
+ const radius=ss(.559,.121,post);
+ const from=at(0),launch=ss(0,.076,age);
+ if(!CALM&&age<.278){
+    const plane=edgePlane(lines,from.x,from.y,from.z,.686);
+    edgeSplit(lines,plane,.974*side,silver?2.28:1.187,age,edgePearl);
+    edgeGuard(v,from.x,from.y,from.z,.821,ss(.213,.059,age),false);
+ }
+ if(age<.251)shine.dot(from.x,from.y,from.z,3.934,light,.811*ss(.25,.064,age));
+ if(!CALM&&k){
+    for(const hand of [-1,1]){
+       const sample=(f,p)=>{
+          // Start behind the stamp so the red wax remains legible.
+          const a=u*(1-.231*ss(1,.711,u))+post/span-f*.814;
+          const point=at(a);
+          const h=.378*Math.sin(sat(a)*Math.PI)*hand;
+          const spin=a*8.617;
+          const x=h*Math.cos(spin);
+          p.x=point.x+x*Math.cos(e.yaw);p.z=point.z-x*Math.sin(e.yaw);
+          p.y=point.y+h*Math.sin(spin);
+       };
+       lines.trail(sample,18,.158*k,0x142732,.761*k);
+       lines.trail(sample,18,.112*k,hand===1?light:0xffc434,k);
+       lines.trail(sample,18,.046*k,0xfffee4,k);
+    }
+ }
+ if(!hit&&u<1){
+    const size=CALM?.456:(.318+.514*launch)*ss(1,.829,u);
+    letter.visible=true;letter.position.copy(center);letter.scale.setScalar(size);
+    letter.quaternion.copy(camera.quaternion);
+    letter.rotateZ(side*(CALM?.14:lerp(-.526,.382,u)));
+    letter.rotateY(.218*side);
+    shine.dot(center.x,center.y,center.z,3.773*size,light,.836);
+ }
+ if(CALM)return;
+ const wing=at(u),yaw=hit?hit.yaw:e.yaw;
+ wing.y+=.514*launch+post*5.613;
+ const across=side*(.364*Math.sin(Math.PI*u)+post*6.315);
+ wing.x+=across*Math.cos(yaw);wing.z-=across*Math.sin(yaw);
+ parryBird(v,wing,yaw+side*(.427*(1-u)-post*1.637),t,.629*radius*launch,
+    .484*Math.cos(u*Math.PI)+ss(0,.13,post)*1.213,side*(.47-.873*u));
+ if(hit&&post<.32){
+    for(let j=0;j<9;j++){
+       const tilt=j*2.398+post,ray=(.418+.217*(j%3))*Math.min(1,post*4);
+       const w=.162*ss(.32,.071,post);
+       lines.star(center.x+Math.cos(tilt)*ray*2.512,center.y+Math.sin(tilt)*ray+post*3.18,
+          center.z+.884*ray*Math.cos(tilt*2),.37*w,1.51*w,j%2?light:0xffd158,k,tilt);
+    }
+ }
+}
+function courtParry(d,t,read,live){
+ if(courtMessenger)courtMessenger.root.visible=false;
+ if(!live)return;
+ const grade=mode==='duel'?duel.guard:0;
+ const e=d.events.findLast(e=>e.type==='rebound'&&e.t<=t);
+ const show=e&&(d.rebound?.id===e.id||d.events.some(a=>a.back===e.id&&t-a.t<.546));
+ const aim=mode==='duel'&&parryFree(d)&&parryComing(d);
+ if(!show&&!aim&&!grade&&!d.parry)return;
+ const v=courtMessenger??=courtParryRig();
+ v.root.visible=true;v.bird.visible=v.letter.visible=false;
+ v.lines.clear();v.shine.clear();
+ if(d.parry&&!d.p.spent||grade||aim)parryWatch(v,d,t,read,grade);
+ else if(show)parryLetter(v,d,t,e);
+ v.lines.finish();v.shine.finish();
+}
+
 /* Two torn corners of the same letter. Pinch their seam shut on
    the spending tick, then let the whole heart rise out of the gloves.
    The hands, thread and paper follow the recorded clock on a rewind. */
@@ -110545,7 +110859,7 @@ function courtContact(actor,d,f){
  if(!swing||swing.text!==f.key)return;
  let x,z;
  if(d.p.spent){
-    const e=d.events.findLast(e=>e.id>swing.id&&!e.wing&&
+    const e=d.events.findLast(e=>e.id>swing.id&&!e.wing&&!e.back&&
        (e.type==='hit'||e.type==='block'||e.type==='sealbreak'));
     if(!e)return;
     ({x,z}=courtRim(swing,e));
@@ -110642,6 +110956,9 @@ function vesperHunt(d,t,beat){
  const fore=dive?sight:0,plunge=dive?attack:0;
  const brake=dive&&b.state==='strike'?ss(.46,.731,beat.progress)*ss(1,.76,beat.progress):0;
  const heel=sweep?attack:0;
+ const sent=cast&&!CALM&&d.events.findLast(e=>e.type==='rebound'&&e.t<=t);
+ const back=sent?ss(.49,.31,t-sent.t):0;
+ const split=cast?Math.max(back,!CALM&&d.parry?ss(0,.074,t-d.parry.t):0):0;
  const {body,head,tail}=h;
  body.position.y+=.269*fore+.422*brake+(fall?.487:storm?.174:0)*sight;
  body.rotation.x-=.181*fore+.12*plunge-.293*brake;
@@ -110689,8 +111006,10 @@ function vesperHunt(d,t,beat){
        arm.rotation.y+=s*(fall?.496:-.907)*sight;
        foot.rotation.x+=.53*sight-.61*attack;
     }else if(cast){
-       arm.rotation.y+=s*(1.094*attack-.421*sight);
-       wing.rotation.y+=s*(.764*attack-.332*sight);
+       // When the volley comes back, clear the path to her breast.
+       arm.rotation.y+=s*((1.094-1.162*split)*attack-.421*sight);
+       arm.rotation.z+=s*.536*split*attack;
+       wing.rotation.y+=s*((.764-.91*split)*attack-.332*sight);
        wing.rotation.z+=s*(.432*sight-.584*attack);
     }
  }
@@ -150280,7 +150599,7 @@ function firstFightHint(d){
  const roll=padUI?'A':touchUI?'Dodge':'Space';
  if(d.seals.some(q=>q.kind==='wave'&&!q.hit))
     return touchUI&&!padUI?'Dodge through the ring':roll+'  ·  Roll through the moving ring';
- if(d.shots.length)return 'Move between the flying quills';
+ if(d.shots.length&&(!d.returns||duelContact(d)))return 'Move between the flying quills';
  if(b.state==='wind'){
    const shape=INK_MOVES[b.move].shape;
    if(shape==='rush')return duel.thread?silverWait():'Step off the stripe before the dive';
@@ -150377,6 +150696,11 @@ function cutHud(d,t,read){
  if(coach)hint=threadTip(duel,coach,read);
  const call=rallySignal(d,read,coach,answer);
  if(call)hint=call;
+ else if(d.parry&&!p.spent&&p.action==='parry')hint=d.parry.lead<=parrySilver?'Return to sender!':'Sending back';
+ else if(!read?.queued&&!slip&&!answer&&parryFree(d)&&!open){
+    const ink=parryComing(d);
+    if(ink)hint=INK_MOVES[ink].shape==='wave'?'Watch the moving ring':'Watch the quills';
+ }
  setText('fenceTip',hint);show('fenceTip',!!hint);
  if(!CALM){
     const loss=(id,meter,amount)=>{const e=$(id);
@@ -150405,7 +150729,7 @@ function cutHud(d,t,read){
     popup.style.transform='translate(-50%,-50%) rotate('+tilt*pop*7+'deg) scale('+
        ((strong?1.177:1)+pop*.32)+')';
     popup.style.opacity=1-ss(.31,.62,age);
-    popup.className=event.type+(event.dive?(event.gold?' dive star':' dive'):'')+(event.wing?' pair':'')+(strong?' force':'')+(counterStrokes.has(event)?' answer':'');
+    popup.className=event.type+(event.dive?(event.gold?' dive star':' dive'):'')+(event.wing||event.back?' pair':'')+(strong?' force':'')+(counterStrokes.has(event)?' answer':'');
     setText('strokeNum',(event.type==='mend'?'+':'')+event.text);
  }
 }
@@ -152220,16 +152544,23 @@ function rallyKey(){
  return padUI?'D-pad ↑':touchUI?'Wing':'X';
 }
 function rallyCard(){
- return `<div class="rallyCard"><dt>${rallyKey()}</dt><dd>Ride after a perfect fold. Call ${northName()} after a combo or heavy hit.</dd></div>`;
+ return `<div class="rallyCard"><dt>${rallyKey()}</dt><dd>Ride a perfect fold. Call ${northName()} after a combo or heavy hit. Return quills and rings on silver.</dd></div>`;
 }
 function rallyLine(d){
  const q=d.pair;
  const h=d.dives;
- if(!q&&!h)return '';
+ const n=d.returns?.count;
+ if(!q&&!h)return n?`<div class="rallyLine">${n} sent back · ${d.returns.silver} on silver</div>`:'';
  const twins=q?`${q.cuts} twin cut${q.cuts===1?'':'s'}`:'';
  const dives=h?`${h.hits} dive${h.hits===1?'':'s'}`:'';
  const label=[northName(),twins,dives].filter(Boolean).join(' · ');
- return `<div class="rallyLine">${label} · ${(q?.gold||0)+(h?.gold||0)} on gold</div>`;
+ return `<div class="rallyLine">${label} · ${(q?.gold||0)+(h?.gold||0)} on gold${n?' · '+n+' sent back':''}</div>`;
+}
+function parryComing(d){
+ const {b}=d;
+ if(b.state==='wind'&&parryInk(b.move)&&b.duration-b.age>.512)return b.move;
+ const a=duelContact(d);
+ return a&&parryInk(a.move)?a.move:'';
 }
 function rallySignal(d,read,coach,answer){
  const lift=duel.spring=d.p.reward>0&&!read?.now&&!read?.queued&&starDiveOffer(d,northSide());
@@ -152237,12 +152568,21 @@ function rallySignal(d,read,coach,answer){
  const shown=!!gate&&rallyClear(d,gate,read,coach,answer,duel.offer===gate.source);
  duel.offer=shown?gate.source:null;
  const button=$('wingButton'),lens=$('duelLens');
- show('wingButton',shown||lift);
+ const guard=duel.guard=!lift&&!shown&&read?.move?parryOffer(d,northSide(),read):0;
+ show('wingButton',!!(shown||lift||guard));
+ const label=guard?'Return':'Wing';
+ if(button.textContent!==label)button.textContent=label;
  const air=!!d.dive&&!d.p.spent;
  const s=d.dive?.stroke;
  const light=s?s.k===2:d.dive?.jump&&starDiveGrade(d.p.age)===2;
- const mark=lift?'ride':air?(light?'crest':'rise'):shown?gate.grade===2?'gold':'call':'';
+ const mark=guard?(guard===2?'return':'brace'):lift?'ride':air?(light?'crest':'rise'):shown?gate.grade===2?'gold':'call':'';
  if(lens.dataset.wing!==mark)lens.dataset.wing=mark;
+ if(guard){
+    const ring=INK_MOVES[read.move].shape==='wave';
+    button.setAttribute('aria-label',ring?'Return the ring':'Return a quill');
+    const action=touchUI&&!padUI?'Return':rallyKey()+'   ·   Return';
+    return action+(guard===2?' now!':' on silver');
+ }
  if(lift){
     button.setAttribute('aria-label','Ride '+northName());
     return starDiveInvite(answer);
@@ -159648,6 +159988,7 @@ function requestStrike(code,action){
     if(duel.study)return;
     if(duel.spring)starDiveCall(duel.d,northSide());
     else if(duel.offer)rallyCall(duel.d,northSide());
+    else if(duel.guard)parryCall(duel.d,northSide());
     return;
  }
  if(duel.study){foldStudyAction(action);return;}

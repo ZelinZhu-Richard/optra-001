@@ -23,6 +23,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Call the friend you met at dawn | [Twin Cut](#twin-cut) · Follow a counter with a second strike |
 | Surf on a wax seal | [The Red Wake](#the-red-wake) · Catch a letter on silver and call your wing on gold |
 | Swing past the dragon | [A Light for Carmine](#a-light-for-carmine) · Catch three lights and read the warden’s claws |
+| Bat a volley back | [Return to Sender](#return-to-sender) · Catch a flying quill or a moving ring on silver |
 | Catch a broken seal | [Crosscut](#crosscut) · Call a friend through the two halves on gold |
 | Free a guardian | [The Three Seals](#the-three-seals) · Roll through the ink and crack a seal with the quill |
 | Fly from the hawk’s post to the lantern maker | [The Hawk and the Star](#the-hawk-and-the-star) · Catch three kites and cut four lanterns free |
@@ -173,6 +174,16 @@ Your first turn at dawn brings a friend to the duels. Blue Choir brings Lune, th
 Roll through Vesper’s dive, then **hold J** to counter. Watch your shoulder while she recovers. When the ring turns gold, press **X** to send your friend across the quill. A gold strike does more damage, cracks more of the seal and scatters flying quills along the way. On a phone tap **Wing**. On a controller use **D-pad up** or click the right stick.
 
 Look for another opening after the third cut in a combo, a heavy hit, Gust or a finisher. Your own swing still has to finish. If the seal opens, get close and cut.
+
+### Return to Sender
+
+![Tuck sends a sealed letter into the jaws of Palimpsest under the aurora](return-to-sender.jpg)
+
+When Vesper fans her wings, look for the red swallow by your shoulder. Let go of Cut. Wait for the silver ring and tap **X**, **D-pad up** or **Return**. Tuck catches the flying quill on his own and sends it straight back.
+
+An early return still works. A silver return deals more damage and cracks more of the seal. You can also send back the dragon’s flying stars and the expanding rings. Watch for the second ring in **Double impression**. It takes a second press.
+
+There’s no need to hold your ground. A roll, a gap between quills or a full Gust can get you through.
 
 ### Break the Fall
 

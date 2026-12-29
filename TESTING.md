@@ -166,6 +166,12 @@ Run `npm run test:duet`. The tests include missed and connected swings, early an
 3. Try a heavy hit against Carmine, then a Gust against Palimpsest. A gold pass can knock quills out of the air. Open a seal and finish it with a normal cut. Lose a round and practice the final dodge. The Wing action should stay out of the lesson.
 4. Check the short and tall phone layouts in both orientations, plus Calm camera. Leaving a victory, a loss or a lesson must return the courier and the island clock to the original point.
 
+### Return to Sender
+
+Run `node --test test/return-ink*.mjs`. Cover fans and rings in every court at each difficulty, bad angles, a full ink pot, double impressions, hit stops, copied frames, stagger, phase changes and the last point of health. Check both grips, the launch point, the end of the curve and both characters in frame on six screen shapes.
+
+Release Cut before a volley. Check **X**, **D-pad up**, **right stick click** and the touch **Return** button. Try a light return, silver, rolling instead and taking the hit. Pause after planting. Resume, then leave the court. Try both courier models and calm camera. Return both rings in Double impression with two presses.
+
 ### Break the Fall
 
 Run `node --test test/first-swoop*.mjs`. Check both folds at five aspect ratios, the first and last possible calls, incoming speed, camera continuity, both collision probes, silver roll boundaries, immediate release, and 1,152 save and next-step comparisons. Try a bogus dive flag or a displaced start and keep the rest of the save.
