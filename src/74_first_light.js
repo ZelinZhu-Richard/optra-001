@@ -192,10 +192,11 @@ function sparkCamera(q,p){
  const yaw=p.yaw+turn*.341+back*.29;
  const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
  camera.position.set(p.x-fx*length-fz*offset,p.y+y,p.z-fz*length+fx*offset);
- const dy=2.06+short*.15+cut*.206+swoop*.091+.366*fall+.52*chase;
+ const jaws=ss(21.486,23.637,t)*ss(30.1,28.76,t);
+ const dy=2.06+.802*jaws+short*.15+cut*.206+swoop*.091+.366*fall+.52*chase;
  camera.lookAt(p.x-fz*offset*.633+fx*.341,p.y+dy,p.z+fx*offset*.633+fz*.341);
  if(!CALM)camera.rotateZ(.139*q.bank+.083*fall+.187*turn+blast*.058*Math.sin(31*q.impact));
- camera.fov=56.1+8.3*short+(CALM?0:6.62*fall+5.96*beat+1.452*swoop-2.23*cut+3.26*blast);
+ camera.fov=56.1+8.3*short+6.89*jaws+(CALM?0:6.62*fall+5.96*beat+1.452*swoop-2.23*cut+3.26*blast);
  camera.updateProjectionMatrix();camera.updateMatrixWorld();
 }
 function sparkVesper(q,a,p){
@@ -204,17 +205,18 @@ function sparkVesper(q,a,p){
  const across=ss(12.6,17.89,t),dive=ss(20.34,26.17,t),clash=ss(26,27.85,t);
  const soar=ss(sparkStrike,31.47,t),clear=ss(31.36,34.13,t),give=q.save<0?ss(27.67,28.281,t)*ss(30.1,28.86,t):0;
  const wing=q.side||1,slim=1-ss(.53,1.24,camera.aspect);
- const side=wing*((-1+2*across)*(39-28*across)-6.6*clash+3.44*soar+22*clear-3.2*give);
+ const side=wing*((-1+2*across)*(39-28*across)-5.28*clash+3.44*soar+22*clear-3.2*give);
  const y=25-24*across+9.31*dive-5.44*clash+5.14*soar+21.41*clear-2.42*give;
  const ahead=42-32.71*across+18.34*dive-19.451*clash+9*soar+18*clear;
- const b=sparkPoint(p,side*(1-.24*slim),y+Math.sin(3.713*t)*.41,ahead);
+ const rim=clash*(1-ss(.002,.272,q.saveAge));
+ const b=sparkPoint(p,side*(1-.24*slim-.208*slim*rim),y+Math.sin(3.713*t)*.41+rim*(.783+1.631*slim),ahead);
  const k=.041+1.54*ss(12.6,14.6,t)*ss(34.13,33,t);
  sparkFloat(hawk.root,b);
  const swing=ss(23.3,25.12,t)*ss(28.41,27.733,t);
  hawk.root.rotation.set(.19*dive-.39*clash+.5*soar,
     p.yaw-wing*(.834*(1-across)+Math.PI*swing+.32*clear),
     wing*(-.384+.73*dive-.346*soar+.18*Math.cos(t*2.03)),'YXZ');
- hawk.root.scale.setScalar(k*(1-.21*slim));
+ hawk.root.scale.setScalar(k*(1-.21*slim-.172*slim*rim));
  hawk.move({b:{phase:0,move:'stoop'}},t,{wind:.44*dive*(1-clash),attack:.34*clash*(1-soar),
     breakdown:0,charge:0,phase:0,release:0,intro:0});
  hawk.body.position.y-=2.09;
@@ -227,15 +229,15 @@ function sparkSongbird(q,a,p){
  const stow=ss(30,33.8,t),slim=1-ss(.47,1.3,camera.aspect);
  const s=roundFilm,drop=1-ss(0,1.32,t);
  const side=(q.side||1)*(Math.sin(t*1.813)*1.84*(1-cut)-1.73*(1-drop)-2.21*catching+4.47*stow);
- const y=4.12+Math.cos(t*2.78)*.347+cut*.54+catching*.31-stow*2.72;
+ const y=4.12+Math.cos(t*2.78)*.347+cut*.334+catching*.31-stow*2.72;
  const dist=lerp(8.777,5.41,cut)-catching*2.44-4.49*stow;
  const bird=s.bird;bird.visible=true;
  if(!q.open){
     const follow=ss(0,1.045,t);
-    const pos=sparkPoint(p,.77-.29*follow+.114*Math.cos(t*2.3),1.313+.096*Math.sin(3.91*t),1.127+.332*follow);
+    const pos=sparkPoint(p,(.77-.29*follow+.114*Math.cos(t*2.3))*(1-.329*slim),1.313+.096*Math.sin(3.91*t),1.127+.332*follow);
     sparkFloat(bird,pos);
     bird.rotation.set(-.26*Math.sin(4*t),p.yaw+2.451-.42*Math.cos(4.3*t),.286*Math.sin(t*3.54),'YXZ');
-    bird.scale.setScalar(.493+.061*Math.cos(3.71*t));
+    bird.scale.setScalar((.493+.061*Math.cos(3.71*t))*(1-.186*slim));
     const k=.523+.742*Math.sin(t*12.36);
     s.wings[0].rotation.z=-k;s.wings[1].rotation.z=k;s.halo.material.opacity=.451;
     a.thread.root.visible=a.flare.visible=false;
@@ -249,16 +251,17 @@ function sparkSongbird(q,a,p){
  bird.scale.setScalar((1.821+cut*.345-stow*1.431)*(1-shortBird(t)));
  const flap=.125+.68*Math.sin(t*13.212);
  s.wings[0].rotation.z=-flap;s.wings[1].rotation.z=flap;
- s.halo.material.opacity=.65+cut*.34-.31*catching;
+ s.halo.material.opacity=.65-cut*.127-.31*catching;
  const m=a.thread;
  m.root.visible=t>23.47&&t<29.1&&catching<.83;
  const crush=ss(24.611,sparkStrike,t),tear=q.save?1-q.impact:0;
  if(m.root.visible){
     m.root.position.copy(bird.position);m.root.quaternion.copy(camera.quaternion);
-    m.root.scale.setScalar((.0001+ss(23.47,24.512,t)*(.651-.469*crush)+tear*3.32)*(1-ss(.035,.485,tear)));
+    m.root.scale.setScalar((finAperture(t)+tear*3.32)*(1-ss(.035,.485,tear)));
     m.hoop.rotation.z=t*1.8;m.rays.rotation.z=-t*1.36;
     m.hoop.material.color.setHex(sparkWindow(q)===2?0xffffff:0xff5525);
-    m.light.material.opacity=.702;
+    m.light.material.opacity=.692-.377*ss(24.687,26,t);
+    finClock(q,m);
  }
  a.flare.position.copy(bird.position);
  a.flare.scale.setScalar(7.88+23*q.impact);
@@ -342,6 +345,7 @@ function sparkStreams(q,a,p){
  }
 }
 function sparkPaint(q,dt){
+ finShut();
  const a=sparkStage||(sparkStage=sparkBuild());
  a.root.visible=true;
  for(const m of roundFilm.letters)m.visible=false;
@@ -349,7 +353,7 @@ function sparkPaint(q,dt){
  const p=sparkPlace(q),t=q.t;
  sparkCamera(q,p);a.cloud(q,camera);
  sparkClocks(q,a);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
- sparkSongbird(q,a,p);sparkStreams(q,a,p);
+ sparkSongbird(q,a,p);sparkBlackfin(q,a,p);sparkStreams(q,a,p);
  const saved=P,beat=trip.beat;
  // Render through the same joint, scarf and cloth solvers as the climb.
  // Restore the real courier before any event or automatic save can see him.

@@ -31,7 +31,7 @@ function sparkRelease(){
 function sparkEnd(skip=false){
  if(!sparkFlight)return;
  const {rehearsal,q}=sparkFlight;
- sparkRelease();sparkFlight=null;
+ sparkRelease();sparkFlight=null;finShut();
  if(sparkStage)sparkStage.root.visible=false;
  for(const m of roundFilm.letters)m.visible=false;
  roundFilm.slips.visible=roundFilm.bird.visible=false;
@@ -171,7 +171,7 @@ function sparkWords(q){
  const line=t<0?'Six letters lost. One last spark.':
     t>=11.85&&t<15.34?'The night clerk gave us her last light.':
     t>=15.81&&t<18.38?'Vesper! Follow that spark.':
-    t>=22.9&&t<25.44?'The ink is closing in!':
+    t>=22.9&&t<25.44?'Blackfin’s after the spark!':
     q.save&&q.saveAge>1.418&&t<30.892?'The ink caught Vesper!':
     q.save&&q.saveAge>.245&&q.saveAge<=1.418?q.save===2?'A perfect catch!':q.save>0?'You caught it!':'Vesper caught it!':
     visit&&!match&&t<37.72?'Carry the light back to the summit.':'';
@@ -211,7 +211,7 @@ function sparkWords(q){
     b.classList.toggle('charging',t<24&&q.beat>0);b.style.setProperty('--rearm',(100-100*q.beat/beatSpan)+'%');
     b.classList.toggle('smallBeat',touchUI&&t>9.68&&t<24&&!rise);
     b.classList.toggle('silver',window===2);
-    setText('sparkHint',match?'':!q.open?'Catch it, Tuck!':t>24?window===2?'Now!':window?'Reach for the light':'Watch the ring close':
+    setText('sparkHint',match?'':!q.open?'Catch it, Tuck!':t>24?window===2?'Now!':window?'Catch on silver':'Watch the ring close':
        rise?(q.flow>.2?'Rise through the star':high?'Beat now!':'High star ahead'):
        t>5.5&&t<8.42?touchUI?'Pick a side':steer+'  ·  Pick a side':t<9?steer+(slim?'':' through the stars'):'');
  }
@@ -232,6 +232,7 @@ function sparkFrame(dt){
     input.tap=f.tap=false;f.clock-=STEP;
  }
  if(q.ended){sparkEnd();return;}
+ finSound(f,q);
  if(q.t<0||q.t>=sparkLand){
     if(sparkStage)sparkStage.root.visible=false;
     const opening=q.t<0;
