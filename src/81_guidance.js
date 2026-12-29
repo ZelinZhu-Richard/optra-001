@@ -215,6 +215,8 @@ function guidance(dt){
  if(trip.noon||passage)wickPutAway();
  if(trip.noon)return noonHud(trip.noon);
  if(noonDressed)noonClothes();
+ if(trip.sling)return slingGuide(trip.sling);
+ if(slingDressed)slingUndress();
  if(trip.star)return starGuide(trip.star);
  if(starLanding())return starArrival();
  if(starDressed)starUndress();
@@ -520,6 +522,12 @@ function guidance(dt){
  }
  if(sunRush()&&knowsSun()&&!bellInTune(bellPhase()))call=sayKey('Space','Jump',sunWhite(trip.sun.tick)?'Vault now':'Jump on white');
  else if(trip.sun?.vault&&trip.sun.tick-trip.sun.vault<82&&P.state==='air'&&knowsSun())call=sayKey('Space','Open','Glide from the vault');
+ const thread=!page&&!rail&&!rescue&&slingOffer();
+ if(thread){
+    call=sayKey('F','Match','Light the grate')+' &nbsp; '+sayKey('E','Help','Help Vesper');
+    if(touchUI){setText('pGrab','Vesper');setText('pUse','Light');}
+ }
+ $('pGrab').classList.toggle('slingOffer',!!thread);
  if(callKey!==call){callKey=call;$('taskHint').innerHTML=call;}
  if(objectiveKey!==cap+obj){objectiveKey=cap+obj;$('objective').innerHTML=obj?`<small>${cap}</small><strong>${obj}</strong>`:'';}
  wickReceipt(dt,trial||page||hawk||silkHint||catchLine||rescue||classNote||rail||ledge.start!==null);

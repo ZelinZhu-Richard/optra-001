@@ -111,6 +111,10 @@ function placeTrees(lens=camera,clear=null){
     const b=noonPose(trip.noon);
     canopyFox.value.set(b.x,b.y,b.z,2.716);
  }
+ else if(trip.sling&&duelPosts[0].hawk&&(mode==='play'||mode==='photo'||mode==='pause')){
+    const eye=duelPosts[0].hawk.bird.root.getWorldPosition(crewV());
+    canopyFox.value.set(eye.x,eye.y,eye.z,1.014*ss(55,198,trip.sling.tick));
+ }
  else if(fox&&(mode==='play'||mode==='photo')&&(wildBusy(fox)||fox.phase==='free'||wildNear(P,fox)<20))
     canopyFox.value.set(fox.x,fox.y+1.76,fox.z,1);
  else if(mode!=='play'&&mode!=='photo'||!starWardLens(canopyFox.value))canopyFox.value.w=0;

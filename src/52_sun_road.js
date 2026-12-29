@@ -16,7 +16,7 @@ const solarPractice=()=>trip.kind==='sunroad';
 const knowsRoad=()=>trip.trial<0&&(solarPractice()||isAdventure()&&!!journal.noon?.wins);
 const solarGround=()=>knowsRoad()&&(solarPractice()||canFace())&&!passage&&!airborneShoal&&!trip.noon&&!isSailing()&&!onLibrary()&&!inChoir()&&!wildEngaged()&&
  !caravan.rider&&!caravan.call&&!caravan.duty&&!trip.firefly&&!thought.active&&Math.hypot(P.x,P.z)<231;
-const solarSafe=()=>noonSafe()&&!trip.star&&!trip.wing&&!trip.cut&&!onSilkLine()&&!trip.barrel&&
+const solarSafe=()=>noonSafe()&&!trip.star&&!trip.sling&&!trip.wing&&!trip.cut&&!onSilkLine()&&!trip.barrel&&
  ['ground','air','glide'].includes(P.state);
 const solarFull=()=>!!journal.road&&journal.road.mask===solarAll;
 const solarWhite=t=>t>=.53&&t<=.94;

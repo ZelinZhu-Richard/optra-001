@@ -22,6 +22,9 @@ function switchTo(next){
  if(wakeSwimmer&&next!=='play'&&next!=='photo'&&next!=='pause')wakeSwimmer.root.visible=false;
  if(giftParty&&next!=='play'&&next!=='photo'&&next!=='pause')giftParty.root.visible=false;
  if(dawnPlate&&['company','cinema','under','loop','duel','folio','ticket','minute','postcard','squall','blackwater'].includes(next))closeDaybreak();
+ if(next!=='play'&&slingDressed)slingUndress();
+ if(slingStage&&next!=='play'&&next!=='photo'&&next!=='pause')slingStage.root.visible=false;
+ if(next!=='play')$('pGrab').classList.remove('slingOffer');
  if(next!=='play'&&starDressed)starUndress();
  if(next!=='play'&&starEar){hillQuiet();starEar=null;}
  if(next!=='play'&&thought.active)thoughtCancel();

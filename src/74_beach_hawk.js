@@ -53,7 +53,7 @@ function hawkString(v,t,pull,wing,d){
     a=p;
  }
 }
-function beachHawk(post,t,distance,opening){
+function beachHawk(post,t,distance,opening,thread){
  const v=post.hawk||(post.hawk=beachHawkArt(post.base));
  const {bird:b,root}=v;
  const a=opening?sparkFlight.q.t:0,age=CALM?1.43:t;
@@ -88,6 +88,7 @@ function beachHawk(post,t,distance,opening){
  b.body.position.y-=2.09;
  b.head.rotation.x+=k.glance;
  b.head.rotation.y+=towards*.26;
+ if(thread)slingWing(b,thread);
  sparkBind(b,age,1,0,true);
  v.lines.clear();v.shine.clear();
  for(const {wing,d} of b.feathers)hawkString(v,age,k,wing,d);

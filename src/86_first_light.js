@@ -121,6 +121,12 @@ function sparkMatch(){
  if(!f||f.paused||!sparkCanLight(f))return;
  sparkEnd();IN.use=1;
 }
+function sparkPull(){
+ const f=sparkFlight;
+ if(f?.paused||!sparkCanLight(f)||CALM)return;
+ sparkEnd();
+ slingStart();
+}
 function sparkActionPress(){
  if(sparkCanLight(sparkFlight))sparkMatch();
  else sparkTap();
@@ -146,6 +152,7 @@ function sparkKey(e){
  if(KEY[c]){down.add(KEY[c]);e.preventDefault();return;}
  if(e.repeat){if(action)e.preventDefault();return;}
  if(sparkCanLight(f)&&c==='KeyF')sparkMatch();
+ else if(c==='KeyE'&&sparkCanLight(f)&&!CALM)sparkPull();
  else if(action)sparkTap();
  else if(c==='KeyP')sparkPause(true);
  else if(c==='Escape'||c==='KeyF'||c==='KeyM'){
@@ -172,6 +179,7 @@ function sparkPad(f){
  if(f.tap&PAD.b)sparkEnd(true);
  else if(f.tap&PAD.menu)sparkPause(true);
  else if(f.tap&PAD.x&&sparkCanLight(r))sparkMatch();
+ else if(f.tap&PAD.y&&sparkCanLight(r)&&!CALM)sparkPull();
  else if(f.tap&(PAD.a|PAD.x|PAD.y))sparkTap();
 }
 function sparkWords(q){
@@ -199,6 +207,10 @@ function sparkWords(q){
     tag.firstElementChild.classList.toggle('chosen',lane<0);
     tag.lastElementChild.classList.toggle('chosen',lane>0);
  }
+ const pair=match&&!CALM;
+ show('sparkRescue',pair);
+ $('sparkControl').classList.toggle('hasThread',!!pair);
+ if(pair)setTextSlingKey();
  show('sparkHelm',helm&&!touchUI);
  if(helm&&!touchUI){
     const cue=$('sparkHelm'),key=padUI?'Stick':'A',action=fork?'Choose a path':'Steer through the star';
@@ -292,6 +304,10 @@ $('sparkResume').onclick=()=>sparkPause(false);
 $('sparkSkip').onclick=$('sparkOut').onclick=()=>sparkEnd(true);
 $('sparkRetry').onclick=sparkBeginAgain;
 $('sparkMute').onclick=()=>{toggleAudio();sparkSoundIcon();canvas.focus({preventScroll:true});};
+$('sparkRescue').onclick=e=>{if(!e.detail)sparkPull();};
+$('sparkRescue').onpointerdown=e=>{
+ e.preventDefault();if(e.pointerType==='touch'&&!touchUI)setTouch(true);sparkPull();
+};
 $('sparkAction').onclick=e=>{if(!e.detail)sparkActionPress();};
 $('sparkAction').onpointerdown=e=>{
  e.preventDefault();if(e.pointerType==='touch'&&!touchUI)setTouch(true);sparkActionPress();

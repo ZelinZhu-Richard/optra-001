@@ -50,7 +50,7 @@ function guardianPost(index){
  return {p,base,top,coin,wings,aura,stem,gilt,stone};
 }
 const duelPosts=GUARDIANS.map((_,i)=>guardianPost(i));
-function drawGuardianPosts(t,visible){
+function drawGuardianPosts(t,visible,thread=null){
  flyleafSlip(t,visible);wakeBell(t,visible);ravelVisitor(visible);
  for(const [i,post] of duelPosts.entries()){
    const {p,base,top,coin,wings,aura,stem,gilt,stone}=post;
@@ -64,7 +64,7 @@ function drawGuardianPosts(t,visible){
    const emblem=tethered?ss(46,57,k):1;
    if(!i)sparkTiePost(post,tethered&&emblem>0);
    if(post.hawk)post.hawk.root.visible=false;
-   if(emblem<1)beachHawk(post,t,k,arriving);
+   if(emblem<1)beachHawk(post,t,k,arriving,thread);
    top.visible=emblem>0&&(k>1.2||P.y<p.y+.21);
    top.position.y=3.26+.142*Math.sin(u*2.06+i)+ss(5.5,1,k)*.841;
    top.rotation.y=CALM?i*1.77:i*2.36+t*.662;
@@ -116,7 +116,7 @@ function drawGifts(t){
  const live=(mode==='play'||mode==='photo')&&canUseGifts();
  const ashore=live||sparkAshore()||mode==='company'&&!!islandCompany;
  drawPassengerFerry(t,ashore);drawCarbonSignal(t,ashore);
- drawGuardianPosts(t,live);drawBellstep(live);sunTrail();
+ drawGuardianPosts(t,live,trip.sling);drawBellstep(live);sunTrail();
  const {blade,slash,gustGroup,dart,wind}=featherGear;
  const cut=live&&trip.cut;
  giftReturn(live,cut);wakeSwim(live);
@@ -146,6 +146,7 @@ function drawGifts(t){
    }
  }else slash.clear();
  starRideArt(live,t);starWardDraw(live);
+ if(live&&trip.sling)slingPose(trip.sling);
  const gust=live&&P.state==='glide'?trip.tailwind:0;
  gustGroup.visible=gust>.012;
  if(!gustGroup.visible)return;
