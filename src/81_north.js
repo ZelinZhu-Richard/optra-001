@@ -11,6 +11,10 @@ function northWordAt(bind){
  if(nearestGuardian()===2){
     const tally=journal.wick?.north;
     if(!tally||streetTalker())return;
+    if(stairKnown(journal))return {
+       target:{...stairTail,y:groundAt(stairTail.x,stairTail.z)},cap:'The Dragon Stair',
+       obj:'Follow the gold scale',icon:'☾',call:bind('E','Duel','Rematch Palimpsest')
+    };
     return {target:null,cap:'The Last Draft',obj:'Palimpsest',icon:'☾',
        call:bind('E','Duel',hasGift('wyrm')?'Rematch':'Free the dragon')};
  }

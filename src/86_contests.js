@@ -235,6 +235,11 @@ $('duelSheet').addEventListener('click',e=>{
    case 'retry':startContest(true);break;
    case 'start':startContest();break;
    case 'blackfin':wakeInvite();break;
+   case 'stair':
+      if(mode==='duelResult'&&duel.d.index===2&&duel.d.outcome==='won'&&stairKnown(journal)){
+         leaveDuel();stairGuidePost();
+      }
+      break;
    case 'resume':resumeDuel();break;
    case 'list':leaveDuel(true);break;
    case 'leave':leaveDuel();break;

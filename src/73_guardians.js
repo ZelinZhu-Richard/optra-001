@@ -331,7 +331,7 @@ function makeCrab(){
 /* Palimpsest. A long strip of paper is folded into a string of scales.
    Every link advances the same distance along a changing three-dimensional
    tangent, so a tight bend never separates one page from the next. */
-function makeWyrm(){
+function makeWyrm(stair=false){
  const {root,body}=bodyGroup(),eyes=[],spine=[],whiskers=[];
  const jade=0x0d7e86,ink=0x12324d,deep=0x05546a,mint=0x67e4d2;
  const cream=0xffedd0,amber=0xfc9329,red=0xc7392a;
@@ -412,7 +412,7 @@ function makeWyrm(){
     scale.at(0,0,0,0,Math.PI/2);
     scale.ring(8,r*.9,-.104,r*1.016,.123,i%3?mint:gild,i%3?jade:amber,.05);
     scale.at(0,0,0);
-    vane(scale,[0,r*.34,-.37],[0,r*(2.06+.38*Math.sin(i*.61)),.99],r*.28,r*.36,mint,deep,i%2?gild:cream);
+    if(!stair||i<17)vane(scale,[0,r*.34,-.37],[0,r*(2.06+.38*Math.sin(i*.61)),.99],r*.28,r*.36,mint,deep,i%2?gild:cream);
     for(const s of [-1,1]){
        scale.plate([0,-r*1.01,-.563],[s*r*.767,-r*.493,.031],[0,-r*.917,.47],.064,cream,amber);
        vane(scale,[s*r*.34,r*.47,-.31],[s*r*1.52,r*.44,.98],r*.31,r*.19,deep,jade,i%2?gild:mint);
@@ -426,12 +426,12 @@ function makeWyrm(){
           }
        }
     }
-    if(i===23)for(let j=-3;j<=3;j++)vane(scale,[.011*j,.015,0],[.619*j,.22+.137*j,3.14-.213*Math.abs(j)],.542,.274,j%2?mint:deep,jade,gild);
+    if(i===23&&!stair)for(let j=-3;j<=3;j++)vane(scale,[.011*j,.015,0],[.619*j,.22+.137*j,3.14-.213*Math.abs(j)],.542,.274,j%2?mint:deep,jade,gild);
     const bone=jointModel(body,scale);
     bone.rotation.order='YXZ';spine.push(bone);
  }
  const shadow=contact(root,7.01,5.8,.75);
- return {root,body,eyes,shadow,skull,jaw,mane,breath,whiskers,move(d,t,v){
+ return {root,body,eyes,shadow,skull,jaw,mane,breath,whiskers,spine,move(d,t,v){
    const {wind,attack,breakdown,phase,release,intro,progress}=v;
    const {b}=d,cast=['script','rays','storm','stars'].includes(b.move),sweep=b.move==='tail';
    const spin=sweep&&b.state==='strike'?ss(0,.98,progress)*TAU:0;

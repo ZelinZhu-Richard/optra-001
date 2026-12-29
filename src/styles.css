@@ -8416,6 +8416,10 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
 #northLetters i.old{opacity:.6;color:#d2e2ee}
 #northLetters i.echoed:after{content:"";background:#ffdf7e;width:5px;height:5px;position:absolute;left:50%;bottom:-3px;transform:translateX(-50%) rotate(45deg);box-shadow:0 0 4px #f37012}
 .northBack #starLead{bottom:max(14px,3.4vh,env(safe-area-inset-bottom))}
+.stairBack.touch #hud #pDrop:not([hidden]){display:flex!important;align-items:center;justify-content:center;
+ width:64px;height:52px;right:9px;bottom:96px;font-size:14px;background:#102743dd}
+.stairBack.touch #hud #pJump[data-star-cue=gold],.stairBack #starLead[data-cue=jump] #starWord{color:#0e2d3f;background:#b9ffed!important;border-color:#fffdc4}
+.stairBack #starLead[data-cue=won] #starWord{color:#ffda81;border-color:#ffda81}
 .northBack #starWord{border-radius:2px 9px;min-width:164px}
 .northBack #starLead[data-cue=cut] #starWord{background:#b7ffff;color:#102441;border-color:#edffff}
 @media(orientation:portrait) and (max-width:710px){

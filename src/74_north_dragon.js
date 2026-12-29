@@ -1,7 +1,7 @@
 /* A bronze bell hangs below the fork of the antler. Its ferrule rides
    the skull and the returning line follows the moving clapper. */
-function northMakeDragon(parent){
- const actor=makeWyrm();
+function northMakeDragon(parent,stair=false){
+ const actor=makeWyrm(stair);
  parent.add(actor.root);
  actor.shadow.visible=false;
  const bell=branch(actor.skull,1.924,2.374,1.647);

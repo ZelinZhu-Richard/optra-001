@@ -107,6 +107,9 @@ $('pause').addEventListener('click',e=>{
  if(b.hasAttribute('data-play-sun'))startSunFilm();
  if(b.dataset.returnStamp)returnToPrint(b.dataset.returnStamp,b.hasAttribute('data-swift'));
  if(b.dataset.launch)selectTrial(+b.dataset.launch);
+ if(b.hasAttribute('data-stair-post')&&mode==='pause'&&stairKnown(journal)&&!starBlocked()){
+    resume();stairGuidePost();return;
+ }
  if(b.hasAttribute('data-north-post')&&mode==='pause'&&northCleared()&&!starBlocked()){
     trip.focus='parcel';hourDesk.guide=false;resetGuidance();saveRun();resume();
     if(P.state==='ground'&&!P.carry)lookToward(lanternLaunch);
