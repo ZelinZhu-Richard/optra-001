@@ -24,17 +24,20 @@ for(let i=0;i<count;i++){
     let ticks=0;
     while(w.trip.north){
        const q=w.trip.north,m=q.marks.at(-1),g=w.northGate(q);
+       if(q.tick===checkpoint){
+          // Loading flushes unconsumed edges. Submit this tick's input
+          // after restoring the preceding tick, just as on the island.
+          h.grab=1;
+          assert.ok(w.loadRecord(w.unpackJourney(w.packJourney(w.snapshot()))));
+          assert.deepEqual(w.trip.north,q);assert.equal(h.grab,0);
+          loads++;
+       }
        const react=[81,108,138,145][i%4];
        const target=g&&(!m||q.tick-m.at>=react);
        const axis=x=>Math.max(-1,Math.min(1,x*.88));
        h.x=target?axis(g.dx):0;
        h.y=target?axis(g.dy):0;
        h.grab=+(g?.left===1+[27,9,0,-7][i%4]||m&&q.tick===m.at+[100,111,120][i%3]||false);
-       if(q.tick===checkpoint){
-          assert.ok(w.loadRecord(w.unpackJourney(w.packJourney(w.snapshot()))));
-          assert.deepEqual(w.trip.north,q);
-          loads++;
-       }
        b.tick();ticks++;
     }
     assert.equal(ticks,w.northEnd-1);
