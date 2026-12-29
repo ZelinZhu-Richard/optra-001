@@ -175,7 +175,7 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
  cloth.emissive.setRGB((CALM?.078:.42)*hurt,.047*hurt,.012*hurt);
  blade.root.visible=move!=='mend'&&!roll;
  inHand(blade,actor,angle,pitch,twist);
- const reach=form?.dive?.gold?.51:move==='finish'?.54:move==='heavy'?.25:move==='wheel'?.143:0;
+ const reach=form?.dive?.gold?.087+.423*ss(.462,.695,p.age):move==='finish'?.54:move==='heavy'?.25:move==='wheel'?.143:0;
  const extension=reach*(form?.weight||0);
  blade.root.scale.setScalar(1+extension);
  if(form)courtGrip(actor,d,form);

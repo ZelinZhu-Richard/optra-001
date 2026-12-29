@@ -17,13 +17,13 @@ function courtDiveShape(d,f){
  f.force=slam?1:gold?.82:.73;
  f.angle=lerp(f.angle,slam?.331:2.49,high);
  f.roll=lerp(f.roll,slam?1.22:1.352,high);
- f.pitch=lerp(f.pitch,slam?1.457:.329,high);
+ f.pitch=lerp(f.pitch,slam?1.374:.291,high);
  f.waist-=.27*high;
  f.bank+=k*side*(.463*high-.578*leap);
  f.tilt+=.084*high-.318*leap;
  // Do not show a full cut for a rider who never drew the blade.
  if(!stroke)f.weight*=ss(.739,.532,t);
- else if(!slam)f.spin=side*.753*k*leap;
+ else if(!slam)f.spin=-side*.317*k*leap;
 }
 function courtDivePose(a,d,f){
  const {j,root,body}=a;
