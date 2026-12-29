@@ -95,6 +95,22 @@ const breezes=(()=>{
  return flock(S,200,{shadow:false});
 })();
 const ventLamp=new THREE.PointLight(0xff6b17,0,13,1.7);scene.add(ventLamp);
+// When the pilot walks through the launch fire, bend the strips out
+// of the line of sight. The heat and wind still come from the grate.
+function flyleafFireLens(eye,p,site){
+ const x=p.x-eye.x,z=p.z-eye.z,length=Math.hypot(x,z);
+ if(length<.06)return 0;
+ const dx=x/length,dz=z/length;
+ const u=site.x-eye.x,v=site.z-eye.z;
+ const along=u*dx+v*dz,side=v*dx-u*dz;
+ const front=ss(-1.16,-.01,along)*ss(-1.37,.16,length-along);
+ if(!front||Math.abs(side)>2.24)return 0;
+ const y=lerp(eye.y,p.y+.96,sat(along/length))-site.y;
+ const open=front*ss(2.24,.96,Math.abs(side))*ss(3.716,1.83,y)*ss(-1.16,.12,y);
+ if(!open)return 0;
+ return {dx,dz,side,open,near:ss(4.4,.91,along)*open};
+}
+const ventLean=new THREE.Quaternion(),ventAxis=new THREE.Vector3();
 function drawCurrents(t){
  drawFlyleaf(t);
  let flames=0,scraps=0,light=0;
@@ -102,12 +118,26 @@ function drawCurrents(t){
   const {x,y,z}=v.site,k=currentStrength(v),idle=v.site===GRATE&&!k,visible=mode!=='title'&&(idle||k);
   v.spirals.material.opacity=idle?.52:.84;v.spirals.visible=!!visible;v.glow.visible=!!visible;
   if(!visible)continue;
-  v.glow.material.opacity=idle?.25:k*.86;
+  const lens=k&&v.site===GRATE&&trip.trial<0&&['play','pause','photo'].includes(mode)?
+    flyleafFireLens(camera.position,P,v.site):0;
+  v.glow.material.opacity=idle?.25:k*(lens ? .86-.774*lens.open:.86);
   if(!v.unlock&&k){
     if(distanceTo(P,v.site)<15){ventLamp.position.set(x,y+1.4,z);light=36*k*(.9+.1*Math.sin(t*13));}
     for(let i=0;i<20;i++){
       const a=i*2.4,r=.91*Math.sqrt(hash2(i,5)),h=(1.8-r)*(.86+.34*Math.sin(i+10.4*t));
-      setInst(fireSilhouette,flames++,x+Math.cos(a)*r,y+.28,z+Math.sin(a)*r,Q4.setFromEuler(E3.set(.08*Math.sin(i*2+t),a,.12*Math.cos(t*8+i))),1,h*k);
+      let u=Math.cos(a)*r,w=Math.sin(a)*r,height=h*k;
+      Q4.setFromEuler(E3.set(.08*Math.sin(i*2+t),a,.12*Math.cos(t*8+i)));
+      if(lens){
+        const {dx,dz,side,open,near}=lens;
+        const cross=side+w*dx-u*dz,dir=Math.tanh(cross*6.3);
+        const part=open*ss(1.27,.09,Math.abs(cross));
+        const slide=dir*part*.761;
+        u-=dz*slide;w+=dx*slide;
+        height*=1-.873*part*(1-.848*Math.abs(dir))-.11*near;
+        ventAxis.set(dx,0,dz);
+        Q4.premultiply(ventLean.setFromAxisAngle(ventAxis,dir*(.604*part+.246*open)));
+      }
+      setInst(fireSilhouette,flames++,x+u,y+.28,z+w,Q4,1,height);
     }
   }
   const arr=v.spirals.geometry.attributes.position;
