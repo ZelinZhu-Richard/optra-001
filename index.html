@@ -8619,6 +8619,18 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
 #duelLens #strokeNum.dive.answer::before{content:"Star Dive";white-space:nowrap}
 #duelLens #strokeNum.dive.star{color:#fff3b7;text-shadow:0 2px 5px #763418,1px 0 3px #763418,-1px 0 3px #763418}
 
+/* The Other Wing. The two glints close at the exact start of silver. */
+.otherBack #starWord{position:relative;min-width:191px}
+.otherBack #starLead.otherWait #starWord:after,.otherBack #starLead.otherWait #starWord:before{
+ content:"";position:absolute;width:7px;height:7px;bottom:-5px;left:calc(var(--wing)*49%);transform:rotate(45deg);
+ background:#b5ffff;box-shadow:0 0 5px #086383,0 0 11px #e5ffff}
+.otherBack #starLead.otherWait #starWord:after{left:auto;right:calc(var(--wing)*49%)}
+.otherBack #northLetters i.left:not(.shining){color:#96fff5}
+.otherBack #northLetters i.right:not(.shining){color:#ffb094}
+.otherBack.touch #hud #pGrab{display:none!important}
+.otherBack #starLead[data-cue=won] #starWord{background:#123846f5}
+.otherBack.touch #hud #pDrop:not([hidden]){right:91px;bottom:18px}
+
 
 </style>
 </head>
@@ -42438,9 +42450,9 @@ function beatLift(air,wake=false){
  // Pulling up cuts sideways drift while leaving normal steering intact.
  air.x*=1-k*.69;air.z*=1-k*.69;
 }
-function beatPose(){
- if(!trip.beat)return 0;
- const u=beatSpan-trip.beat;
+function beatPose(remaining=trip.beat){
+ if(!remaining)return 0;
+ const u=beatSpan-remaining;
  return ss(0,.195,u)-1.79*ss(.184,.487,u)+.91*ss(.5,.934,u)-.12*ss(.88,beatSpan,u);
 }
 
@@ -47234,6 +47246,7 @@ function floatingLetter(q){
  return k;
 }
 function clearHeronLog(){
+ delete unsent.crossing;
  resetReturnPost();
  Object.assign(unsent,{race:null,rival:null,mask:0,aboard:false,elapsed:0,solved:false,film:0,
      recall:'shore',tip:'',intent:'port',climbed:false,tipTime:0,soaked:0,
@@ -47288,6 +47301,7 @@ function closeFinch(){
  if(!paperBird.borrowed||!unsent.returnTo)return false;
  if(paperBird.flight)moorHeron();
  const a=unsent.returnTo;
+ delete unsent.crossing;
  if(P.carry)letGo(0);
  const floor=groundAt(a.x,a.z);
  Object.assign(P,JSON.parse(FRESH.P),a,{good:null,good2:null,goodT:0,badT:0,wedge:0,pin:0,
@@ -47390,7 +47404,7 @@ function heronRecord(){
      visiting:paperBird.borrowed,aboard:h.aboard,recall:h.recall,intent:h.intent,
      folds:paperBird.joints.map(b=>[b.t,b.target,b.rate])};
  if(h.race)r.race={...h.race,trace:copyWingTrace(h.race.trace)};
- const k=stoodOnSheet();
+ const k=h.crossing?null:stoodOnSheet();
  if(k&&h.aboard&&k.p.ny>.62)r.foot=[k.p.name,k.u,k.v,P.yaw,k.h];
  return r;
 }
@@ -47881,6 +47895,136 @@ function flyWingbeat(){
  if(!leavePerch()||!skipWingRise())return false;
  paperBird.flight.wait=0;
  return true;
+}
+
+/* The Other Wing. A flight into the original Pale Finch visit. The
+   journey's clock and courier rest at a real beach berth. As on the
+   chart, a save here opens on the pier. No stroke can turn a crease,
+   sign a letter or make progress in either of the two heron quests. */
+const otherSpan=2280,otherFirst=365,otherCycle=286,otherLate=79,otherEarly=76;
+let onOtherWing=()=>{};
+const otherBeat=i=>otherFirst+i*otherCycle;
+const otherGrade=n=>n< -otherEarly||n>otherLate?0:n>=-27&&n<=36?2:1;
+function otherPort(){
+ // Travel starts over Flyleaf. Never take a previous mount, a train
+ // roof or a caller-supplied last safe point to the southern strait.
+ const x=0,z=187,y=groundAt(x,z);
+ const {max,stam,matches,wet}=P;
+ return {x,y,z,yaw:0,max,stam,matches,wet,vx:0,vy:0,vz:0,dive:0,state:'ground',safe:[[x,y,z]]};
+}
+function otherCan(w){
+ const q=trip.classRun;
+ return !!(w&&w.q===q&&q?.gates&&q.end>=.626&&q.end<=3.54&&w.paired>=3&&w.book===journal&&
+    w.side===journal.wick?.fall?.side&&canUseGifts()&&classAvailable()&&northFree()&&
+    !trip.barrel&&!trip.road?.ride&&!canBeat()&&!activeDelivery()&&!lineRide.mask&&
+    !P.burning&&!P.match&&!P.tired&&!P.stun&&P.tumble<=0&&P.stam>5&&P.dive<.22&&
+    !paperBird.borrowed&&!paperBird.flight&&!skiff.catching&&
+    trip.focus!=='road'&&trip.focus!=='mark'&&P.y>14&&P.z>38&&P.z<218&&Math.abs(P.x)<128);
+}
+function otherKnots(p){
+ const a=onFinch(-29,29,-7),b=onFinch(-2,finch.h+.0004);
+ const rim=Math.max(104,p.y+26);
+ return [
+   [0,p.x,p.y,p.z,p.vx,p.vy,p.vz],
+   [1.71,p.x-15,Math.max(81,p.y+32),p.z-4,-21,22,9],
+   [4.35,-62+p.x*.71,rim,41+p.z*.96,-24,-3,22],
+   [7.56,-123+p.x*.37,71,177+p.z*.313,-15,-19,27],
+   [10.26,-162,17.4,281,-9,-11,24],
+   [12.29,-182,7.6,332,-10.4,4,23],
+   [14.19,-203,19.6,368,-8,9,16],
+   [16,a.x,a.y,a.z,6,-2,10],
+   [19,b.x,b.y,b.z,3.7*finchF,-.83,3.7*finchR]
+ ];
+}
+function otherLine(knots,t){
+ const r=knots;
+ let i=1;
+ while(i+1<r.length&&t>r[i][0])i++;
+ const a=r[i-1],b=r[i],span=b[0]-a[0],u=sat((t-a[0])/span),v=1-u;
+ const v2=v*v,u2=u*u;
+ const at=j=>lerp(a[j],b[j],u2*(3-2*u))+span*u*v*(v*a[j+3]-u*b[j+3]);
+ const rate=j=>(b[j]-a[j])*6*u*v/span+v*(v-2*u)*a[j+3]+u*(u-2*v)*b[j+3];
+ return {x:at(1),y:at(2),z:at(3),vx:rate(1),vy:rate(2),vz:rate(3)};
+}
+function otherNew(w,p){
+ return {tick:0,next:0,marks:[],knots:otherKnots(p),yaw:p.yaw,side:w.side,home:w.side,
+   bank:0,lane:0,stroke:-360,grade:0,lift:0,beats:[],paint:[0,0],gold:0,lit:0,inks:0,flash:0};
+}
+function otherBody(q){
+ const t=q.tick*STEP,a=otherLine(q.knots,t),u=ss(0,1.53,t),k=ss(18.73,15,t)*u;
+ // The first half-turn may start in a headwind with no horizontal
+ // speed, or even with a backwards ground track. Look at the bay.
+ const ahead=otherLine(q.knots,Math.min(19,t+.682));
+ const face=Math.atan2(-ahead.vx,-ahead.vz);
+ const heading=Math.atan2(21,-9);
+ const angle=q.yaw+u*(angDiff(heading,q.yaw)+angDiff(face,heading));
+ const slide=q.lane*k;
+ const side=Math.cos(face),forward=Math.sin(face);
+ const x=a.x+slide*side,z=a.z-slide*forward;
+ const y=a.y+k*(q.lift+1.59*Math.abs(q.bank));
+ return {x,y,z,yaw:angle,bank:-.51*q.bank*k-.373*ss(2.63,.23,t)*u};
+}
+function otherWind(q,stick,beat){
+ const n=++q.tick,now=otherBeat(q.next);
+ q.flash=Math.max(0,q.flash-1);
+ const swing=q.next<6&&beat&&n<=now+otherLate&&n-q.stroke>=86;
+ q.bank=damp(q.bank,stick,5.53,STEP);
+ q.lane=damp(q.lane,q.bank*7.83,2.136,STEP);
+ if(Math.abs(q.bank)>.271)q.side=Math.sign(q.bank);
+ if(q.next<6&&n===now-27)onOtherWing('silver',q);
+ if(swing){
+    q.stroke=n;
+    q.grade=otherGrade(n-now);
+    q.beats.push({n,peak:q.grade===2?6.415:q.grade?3.516:1.72});
+    if(q.grade){
+       const key=1<<q.next;
+       q.lit|=key;if(q.grade===2)q.gold|=key;
+       q.inks|=q.side<0?1:2;q.paint[+(q.side>0)]++;
+       q.marks.push({time:n,grade:q.grade,side:q.side});
+       q.next++;
+    }
+    q.flash=q.grade?89:65;
+    onOtherWing('beat',q);
+ }else if(q.next<6&&n>now+otherLate){
+    q.marks.push({time:n,grade:0,side:q.side});q.next++;
+    onOtherWing('missed',q);
+ }
+ // Two consecutive early presses can overlap a downstroke. Let
+ // the first lift die away, so rearing never snaps the camera.
+ q.lift=0;
+ while(q.beats.length&&n-q.beats[0].n>263)q.beats.shift();
+ for(const stroke of q.beats){
+    const age=(n-stroke.n)*STEP;
+    q.lift+=stroke.peak*ss(.038,.857,age)*ss(2.19,.774,age);
+ }
+ return n===otherSpan;
+}
+function otherJoin(w){
+ if(!otherCan(w))return false;
+ const q=otherNew(w,P);
+ unsent.returnTo=otherPort();paperBird.borrowed=true;
+ unsent.recall='shore';unsent.aboard=true;unsent.crossing=q;
+ trip.classRun=null;trip.tailwind=trip.thermal=trip.beat=trip.reflection=trip.roost=0;
+ trip.beaten=false;trip.swoop=trip.sun=null;
+ lineHands();IN.mora=0;
+ onOtherWing('start',q);
+ return true;
+}
+function otherLand(q){
+ unsent.crossing=null;
+ standAtFinch('shore');
+ if(unsent.mask===7&&!unsent.solved)unsent.hoist=1.3;
+ onOtherWing('land',q);
+}
+function otherStep(q){
+ const beat=IN.jump,land=IN.drop,stick=IN.x;
+ lineHands();IN.mora=0;
+ if(land||otherWind(q,stick,beat)){otherLand(q);return;}
+ const p=otherBody(q);
+ P.px=P.x;P.py=P.y;P.pz=P.z;
+ P.vx=(p.x-P.x)/STEP;P.vy=(p.y-P.y)/STEP;P.vz=(p.z-P.z)/STEP;
+ Object.assign(P,p,{speed:Math.hypot(P.vx,P.vz),dive:0,flare:0});
+ airAt(P.x,P.y+1.4,P.z,P.air);
 }
 
 /* Pip searches the same letters and collision geometry Tuck uses. Only
@@ -49379,6 +49523,9 @@ function splitFlight(r){
 let clock = 0, simAcc = 0, thingAcc = 0, stepAccum = 0, onLamp = () => {}, onSim = () => {};
 function oneStep() {
   if(thought.active)return;
+  if(unsent.crossing){
+     IN.grab=0;stepIslandMatter(false);otherStep(unsent.crossing);return;
+  }
   if(IN.roll&&(passage||airborneShoal||isHeronZone()))IN.roll=0;
   if(!trip.stair&&!trip.north&&!trip.star&&!trip.sling&&!airborneShoal&&(passage||IN.grab)&&callBeforeInput())return;
   if(!airborneShoal&&IN.drop&&isHeronZone()&&foldedLetterInput())return;
@@ -59393,7 +59540,8 @@ function foldLetter(dt) {
  const catchQ=mode==='firstLight'&&!hillClassic&&want&&sparkClose(sparkFlight.q)?sparkFlight.q:null;
  const reach=catchQ?sparkCupAge(catchQ).reach:0;
  // The air under the lifted arm holds the canopy off the swallow.
- const wing=beatPose();
+ const approach=unsent.crossing;
+ const wing=approach?beatPose(Math.max(0,beatSpan-(approach.tick-approach.stroke)*STEP)):beatPose();
  L.foldWing=reach?lerp(wing,.481+.36*wing,reach):wing;
  const a=L.mesh.geometry.attributes,beat=(L.foldWing+.443*swoopPose())*(CALM?.36:1);
  const bank=L.yaw===null||dt>.15||dt<=0?0:clamp(angDiff(P.yaw,L.yaw)/dt,-5,5);
@@ -111050,9 +111198,9 @@ function kindredBird(blue){
  return s;
 }
 const kindredSize=24;
-function kindredFlight(root,side){
- const geo=sheetGeo(kindredBird(side<0));
- const flap=new THREE.InstancedBufferAttribute(new Float32Array(kindredSize),1);
+function kindredFlight(root,side,count=kindredSize,sheet=kindredBird(side<0)){
+ const geo=sheetGeo(sheet);
+ const flap=new THREE.InstancedBufferAttribute(new Float32Array(count),1);
  geo.setAttribute('flap',flap);
  const mat=new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,
     vertexShader:`attribute float flap;
@@ -111072,7 +111220,7 @@ function kindredFlight(root,side){
           gl_FragColor=vec4(ink,1.);
           #include <colorspace_fragment>
        }`});
- const flock=new THREE.InstancedMesh(geo,mat,kindredSize);
+ const flock=new THREE.InstancedMesh(geo,mat,count);
  root.add(flock);flock.frustumCulled=false;
  flock.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  return {flock,flap,side};
@@ -117087,6 +117235,7 @@ function wearHillCoat(t){
        sparkCup(hillRig,sparkFlight.q,roundFilm,sparkStage);
     }
     if(trip.classRun)wingmateLook(hillRig);
+    if(unsent.crossing)otherLook(hillRig,unsent.crossing);
     if(plumeLanding()){
        const age=sparkFlight.q.t-sparkLand;
        hillRig.j.head.rotation.z+=.155*Math.sin(age*6.17)*ss(1.217,.541,age);
@@ -120390,6 +120539,492 @@ function ledgeBird(){
     }
  }
  v.lines.finish();v.shine.finish();
+}
+
+/* The keeper's sketch, in the colours of Pale Finch. An ink stroke
+   runs from each shoulder into the folded pinions. The swallows
+   return to their own shapes before the courier reaches the pier. */
+function otherBrush(root,s){
+ const bird=model(s,{crease:.064,extra:`
+    float gilt=smoothstep(.35,.72,c.r)*(1.-smoothstep(.13,.32,c.b));
+    glow+=c*.31+gilt*vec3(.274,.099,.019);
+ `},root);
+ bird.castShadow=bird.receiveShadow=false;
+ return bird;
+}
+function otherCrown(root){
+ const gold=0xffb429,ink=0x10244d,ivory=0xfff6d5,jade=0x217b89,red=0xea3216;
+ const s=new Sheet(false).at(0,0,0),head=branch(root,0,4.046,-8.64);
+ // From the underside of the bill up to the scarlet cap.
+ const tip=[0,-.72,-5.443];
+ for(const d of [-1,1]){
+    const base=[d*.706,.037,-.789],ridge=[0,.19,-1.044],peak=[0,.947,.064];
+    const chin=[0,-.871,-.329],jaw=[d*.651,-.631,.187],beak=[0,-.429,-.965];
+    const brow=[d*.917,.288,-.31],eye=[d*.996,-.019,.035],rear=[d*.679,.192,1.209];
+    s.tri(tip,base,ridge,gold).tri(tip,base,beak,0x9e4621)
+       .tri(beak,base,chin,ivory).tri(ridge,base,brow,0xffcd61)
+       .tri(ridge,brow,peak,ivory).tri(brow,eye,base,ink).tri(base,eye,jaw,ink)
+       .tri(jaw,chin,base,ivory).tri(eye,jaw,rear,0x265077).tri(brow,eye,rear,ink)
+       .tri(brow,peak,rear,ivory).tri(rear,peak,[0,.398,1.724],ivory)
+       .tri(chin,jaw,[0,-.594,1.148],ivory).tri([0,-.594,1.148],rear,jaw,jade)
+       .tri(rear,[0,-.594,1.148],[0,.398,1.724],ink);
+    // Unequal trailing nibs and a painted lid.
+    s.tri(brow,rear,[d*.627,.662,4.127],ink).tri(eye,rear,[d*1.36,.016,3.613],0x177695);
+    s.tri([d*.776,.455,-.521],[d*.801,.412,.716],[d*1.1,.93,1.544],0xffba36);
+    for(const [x,r,c] of [[.974,.263,ink],[1.003,.207,gold],[1.029,.149,ink],[1.044,.088,0xffde77]]){
+       s.at(d*x,.054,-.168,0,0,-d*Math.PI/2).disc(10,r,0,c);
+    }
+    s.at(0,0,0);
+    const side=[d*.497,.771,-.327];
+    s.tri([0,.595,-.779],side,[0,1.167,.129],red)
+       .tri(side,[d*.447,.716,.672],[0,1.167,.129],0xff4a16)
+       .tri([d*.447,.716,.672],[0,1.167,.129],[0,.97,2.084],0xff6d1d);
+ }
+ otherBrush(head,s);
+ return head;
+}
+function otherHull(root){
+ const cream=0xfff3d1,edge=0xffc454,blue=0x1d405e,dark=0x112240,pale=0x84cdd1;
+ const s=new Sheet(false).at(0,0,0);
+ function hoop(y,z,w,h,slope){
+    return Array.from({length:10},(_,i)=>{
+       const a=TAU*(i+.5)/10,c=Math.cos(a);
+       return [Math.sin(a)*w,y+h*c*Math.cos(slope),z+h*c*Math.sin(slope)];
+    });
+ }
+ const frame=[
+    [-.706,5.724,.082,.064,0],[-.19,3.22,1.223,.83,0],[0,1.31,1.697,1.21,0],
+    [.073,-1.334,1.689,1.312,0],[.123,-2.744,1.27,1.135,-.17],
+    [.296,-3.953,.931,.933,-.45],[.837,-4.583,.805,.781,-1.12],
+    [1.776,-4.293,.693,.691,-1.88],[2.573,-4.054,.592,.667,-1.41],
+    [3.341,-4.871,.611,.647,-.659],[3.823,-6.538,.513,.558,-.12],
+    [3.843,-8.367,.497,.571,0]
+ ].map(row=>hoop(...row));
+ for(let i=1;i<frame.length;i++){
+    const a=frame[i-1],b=frame[i];
+    for(let j=0;j<10;j++){
+       const k=(j+1)%10,section=Math.abs(4-j);
+       const c=i>4?section===4?dark:section===3?i<7?pale:edge:cream:
+          section>=3?blue:section===2?i<=2?dark:pale:cream;
+       s.quad(a[j],a[k],b[k],b[j],c);
+    }
+ }
+ for(const d of [-1,1]){
+    // A pleated fan, ribbons behind the neck, and two trailing feet.
+    for(let i=0;i<5;i++){
+       const w=d*i*.247;
+       const a=[w,.626,1.092],b=[w+d*.4,.548,1.012];
+       const m=[w*1.75+d*.161,.291,4.305],tip=[w*2.57,-.131,8.615-i*.842];
+       s.tri(a,b,m,i%2?pale:cream).tri(a,m,tip,dark).tri(m,b,tip,i%2?edge:blue);
+    }
+    const bend=[d*.462,-1.332,5.29],ankle=[d*.61,-1.513,5.181],foot=[d*.573,-2.04,10.135];
+    s.quad([d*.322,-.881,1.89],[d*.62,-.743,1.84],ankle,bend,dark)
+      .tri(bend,ankle,foot,0xc88028).tri([d*.511,-1.9,9.162],foot,[d*.892,-2.224,10.819],edge);
+    for(let j=0;j<5;j++){
+       const p=[d*.647,2.78-.193*j,-4.336-j*.097];
+       const a=[d*.526,2.227-j*.144,-4.003];
+       const b=[d*(1.23+.126*j),2.43-j*.464,-.184-j*.224];
+       s.tri(p,a,b,[edge,cream,blue,pale,dark][j]);
+    }
+ }
+ otherBrush(root,s);
+}
+function otherSail(root,d){
+ const s=new Sheet(false).at(0,0,0),tide=d<0;
+ const dark=0x132242,edge=0xffb92e,ice=0xfff5d4;
+ const tint=tide?0x079c9f:0xed5021,deep=tide?0x15537a:0x8c1736,lip=tide?0x98f6db:0xffab46;
+ const span=(t,u,dy=0)=>{
+    const sweep=-2.192-.193*Math.sin(t*Math.PI)+1.573*t+3.693*t*t*t;
+    const chord=5.238+.842*Math.sin(t*Math.PI)-t*.65-2.75*t*t*t;
+    return [d*(1.07+t*14.571),.858-.325*t+.631*Math.sin(u*Math.PI)-u*.636+dy,sweep+u*chord];
+ };
+ for(let i=0;i<18;i++){
+    const u=i/18,k=(i+1)/18,a=(i+.5)/18;
+    const band=(x,y,c)=>s.quad(span(u,x),span(k,x),span(k,y),span(u,y),c);
+    band(-.08,0,edge);band(0,.097,deep);band(.097,.147,ice);
+    band(.147,.319,i%2?tint:deep);band(.319,.377,edge);
+    const h=span(a,.597,.193),l=span(u,.377),r=span(k,.377);
+    const tip=span(a+.047+.076*a,.958+.131*(i%2)+.23*a,-.146);
+    s.tri(l,h,r,i%2?lip:ice).tri(l,h,tip,i%2?tint:deep).tri(r,h,tip,dark);
+    const gild=x=>l.map((p,j)=>lerp(p,tip[j],x)+(j===1?.027:0));
+    s.tri(gild(.882),h,tip,i%3?lip:edge);
+    const rhombus=span(a,.203,.213);
+    s.tri(span(u,.231,.041),span(k,.231,.041),rhombus,ice);
+ }
+ const mesh=otherBrush(root,s);
+ mesh.frustumCulled=false;
+ const a=mesh.geometry.attributes;
+ return {mesh,xyz:a.position.array.slice(),hues:a.color.array.slice(),d};
+}
+function otherDrawing(parent){
+ const root=branch(parent);
+ otherHull(root);
+ const head=otherCrown(root);
+ return {root,head,wings:[-1,1].map(d=>otherSail(root,d))};
+}
+function otherPaint(v,q,f){
+ const rig=v.rig,t=f.t;
+ const appear=ss(1.942,3.171,t)*ss(16.163,14.986,t);
+ rig.root.visible=appear>0;
+ if(!appear)return 0;
+ rig.root.position.copy(f.at);rig.root.quaternion.copy(f.basis);
+ rig.root.scale.setScalar(appear*f.size);
+ const watch=ss(1.17,3.03,t)*ss(6.456,4.313,t)-ss(9.931,11.226,t)*ss(14.849,13.023,t);
+ rig.head.rotation.y=-q.home*watch*.396;
+ rig.head.rotation.x=.059-.084*Math.abs(watch)-.061*ss(.013,.38,f.age)*ss(1.076,.466,f.age);
+ rig.head.rotation.z=.099*Math.sin(f.phase-.781);
+ for(const {mesh,xyz,d,hues} of rig.wings){
+    const {position:a,color:c}=mesh.geometry.attributes,j=f.j[+(d>0)];
+    let reach=0;
+    for(const m of q.marks){
+       if(m.grade&&m.side===d)reach+=ss(.25,.968,(q.tick-m.time)*STEP);
+    }
+    for(let i=0;i<a.count;i++){
+       const p=otherPin(xyz[i*3],xyz[i*3+1],xyz[i*3+2],j);
+       a.setXYZ(i,p.x,p.y,p.z);
+       const x=Math.abs(xyz[i*3]),r=hues[i*3],g=hues[i*3+1],b=hues[i*3+2];
+       const left=1+5.84*reach-x;
+       const gold=r>.59&&b<.19;
+       const u=ss(-1.076,.694,left),spool=reach>0?ss(1.116,0,Math.abs(left)):0;
+       const frost=.312*r+.412*g+.36*b;
+       const write=v=>.53*frost+.17+.24*v;
+       c.setXYZ(i,lerp(write(r),r,u)+spool*1.17,lerp(write(g),g,u)+spool*.69,
+          lerp(write(b),b,u)+spool*.119+(gold?.348:0)*(1-u));
+    }
+    c.needsUpdate=a.needsUpdate=true;mesh.geometry.computeVertexNormals();
+ }
+ return appear;
+}
+
+function otherBanks(root){
+ const clouds=[];
+ for(let i=0;i<113;i++){
+    const a=i*2.39996,r=264+hash2(i,3)*305,weight=.721+.166*hash2(i,57);
+    const x=-91+Math.cos(a)*r,z=203+Math.sin(a)*r;
+    const y=13+hash2(i,5)*98;
+    clouds.push({x,y,z,w:68+62*hash2(i,258),h:13+27*hash2(i,9),g:hash2(43,i),eye:0,weight});
+ }
+ return sparkCloudSheet(root,clouds);
+}
+function otherLight(q){
+ if(CALM||!['play','pause','photo'].includes(mode))return;
+ const t=q.tick*STEP,k=ss(.079,2.048,t)*ss(18.897,15.414,t);
+ const wash=(c,amber,indigo)=>c.lerp(tmpB.setHex(amber).lerp(tmpA.setHex(indigo),night),k);
+ const night=ss(4.597,9.014,t)*ss(16.326,13.21,t);
+ const angle=2.164+.199*q.home;
+ U.uSun.value.lerp(V3.set(-Math.sin(angle),.179,-Math.cos(angle)).normalize(),k).normalize();
+ wash(U.uSky0.value,0xffc079,0xfeb0a3);
+ wash(U.uSky1.value,0xed825e,0x875b97);
+ wash(U.uSky2.value,0x164179,0x10104a);
+ wash(scene.fog.color,0xef9968,0x9b6295);
+ wash(U.uSunCol.value,0xffcd83,0xffb198);
+ wash(hemi.color,0xfff3d4,0xe4d4ff);
+ wash(hemi.groundColor,0xce8075,0x9366be);
+ wash(sun.color,0xffc678,0xffceb2);
+ hemi.intensity=lerp(hemi.intensity,2.565-.379*night,k);
+ sun.intensity=lerp(sun.intensity,3.323-.582*night,k);
+ scene.fog.far=lerp(scene.fog.far,487,k);
+ U.uDusk.value=lerp(U.uDusk.value,.156+.399*night,k);
+}
+
+/* Six strokes above the southern strait. Carry the real letter and
+   banking courier under the flock, then let the swallows fly on ahead
+   as their namesake appears, still folded, on its actual island. */
+let otherCamera=null,otherArt=null;
+function otherStartCamera(q){
+ otherCamera={q,x:camera.position.x-P.x,y:camera.position.y-P.y,z:camera.position.z-P.z,
+    tx:CAM.tx-P.x,ty:CAM.ty-P.y,tz:CAM.tz-P.z,fov:camera.fov};
+}
+function otherShot(q,p,aspect,start){
+ const t=q.tick*STEP,tall=clamp(1.48/aspect-1,0,3.21),thin=ss(1.51,.52,aspect);
+ const join=start?ss(0,1.511,t):1,land=ss(16.34,18.987,t);
+ const opening=ss(.58,3.361,t)*ss(7.643,4.37,t);
+ const close=ss(5.63,7.875,t)*ss(10.671,8.144,t);
+ const coast=ss(8.761,11.536,t)*ss(15.768,12.847,t);
+ const reveal=ss(13.16,15.984,t)*ss(18.93,16.34,t);
+ const side=q.home,phone=ss(1.37,.497,aspect);
+ const arc=side*(1.127*opening-1.289*coast+.345*close+.586*reveal);
+ const closer=ss(3.132,4.124,t)*ss(5.638,4.29,t)+ss(10.199,11.603,t)*ss(12.797,11.722,t);
+ const gap=lerp(12.824+4.75*opening-3.118*close+5.316*coast+13.72*reveal+
+    tall*(2.764+.233*coast+2.628*close)-5.17*closer,7.81*Math.cos(.231),land);
+ const look=lerp(3.843-1.372*close+3.38*reveal-1.617*phone,0,land);
+ const bird=otherLead(q,p,aspect);
+ const bend=angDiff(Math.atan2(p.x-bird.x-look*Math.sin(p.yaw),p.z-bird.z-look*Math.cos(p.yaw)),p.yaw);
+ const yaw=p.yaw+lerp(arc,bend+Math.asin(look*Math.sin(bend)/gap),phone*ss(17.33,15.391,t));
+ const hit=ss(.018,.322,(q.tick-q.stroke)*STEP)*ss(1.103,.312,(q.tick-q.stroke)*STEP);
+ const rise=lerp(2.613+.46*tall+.21*opening+3.091*close-.53*coast+6.78*reveal,1.46+7.81*Math.sin(.231),land);
+ const height=lerp(5.13+1.25*coast+.968*opening-1.475*close+1.54*reveal+.433*tall-.837*closer,1.46,land);
+ let x=gap*Math.sin(yaw),y=rise,z=gap*Math.cos(yaw);
+ let tx=-look*Math.sin(p.yaw),ty=height,tz=-look*Math.cos(p.yaw);
+ let fov=lerp(59+5*thin+close*7+hit*4.3+opening*3.27,59,land);
+ if(join<1){
+    // Choose the side of the arc once, relative to the first
+    // bend. Rewrapping each frame flips a backward-facing lens.
+    const anchor=q.yaw+angDiff(Math.atan2(21,-9),q.yaw);
+    const head=Math.atan2(start.x,start.z),a=head+(angDiff(anchor,head)+yaw-anchor)*join;
+    const span=lerp(Math.hypot(start.x,start.z),gap,join);
+    x=span*Math.sin(a);z=span*Math.cos(a);y=lerp(start.y,y,join);
+    tx=lerp(start.tx,tx,join);ty=lerp(start.ty,ty,join);tz=lerp(start.tz,tz,join);
+    fov=lerp(start.fov,fov,join);
+ }
+ return {x:p.x+x,y:p.y+y,z:p.z+z,tx:p.x+tx,ty:p.y+ty,tz:p.z+tz,fov,
+   roll:join*(1-land)*(.053*side*(opening-coast)-.067*q.bank+.011*hit*q.side)};
+}
+function otherLens(q){
+ const a=otherShot(q,P,camera.aspect,otherCamera?.q===q?otherCamera:null);
+ const y=Math.max(a.y,groundAt(a.x,a.z)+1.274,1.92);
+ camera.position.set(a.x,y,a.z);
+ CAM.tx=a.tx;CAM.ty=a.ty;CAM.tz=a.tz;
+ camera.lookAt(a.tx,a.ty,a.tz);camera.rotateZ(a.roll);
+ const dx=a.x-a.tx,dz=a.z-a.tz;
+ CAM.dist=Math.hypot(dx,y-a.ty,dz);CAM.pitch=Math.atan2(a.ty-y,Math.hypot(dx,dz));
+ CAM.yaw=Math.atan2(dx,dz);CAM.idle=CAM.silk=CAM.castAim=CAM.cant=0;CAM.bearing=null;
+ camera.fov=CAM.fov=a.fov;camera.updateProjectionMatrix();
+}
+function otherLead(q,p,aspect=camera.aspect){
+ const t=q.tick*STEP;
+ const sideview=ss(.58,3.361,t)*ss(7.643,4.37,t);
+ const dive=ss(5.63,7.875,t)*ss(10.671,8.144,t);
+ const coast=ss(8.761,11.536,t)*ss(15.768,12.847,t);
+ const drift=ss(14.331,16.835,t);
+ const along=25.36-11.149*sideview+4.371*dive-12.97*coast+16.24*drift;
+ const yaw=p.yaw,side=q.home*(3.26*ss(2.113,.074,t)-7.816*sideview+9.62*coast)-2.61*q.bank;
+ const up=ss(0,3,t);
+ const y=p.y+8.476-.18*coast-3.406*dive-.721*sideview+ss(1.116,.46,aspect)*ss(17.62,15.23,t)*6.751;
+ return {x:p.x+Math.cos(yaw)*side-Math.sin(yaw)*along,
+   y:y+drift*4.763+(up-1)*5,z:p.z-Math.sin(yaw)*side-Math.cos(yaw)*along,
+   yaw:yaw+.089*q.home*Math.sin(t*1.266)+q.home*(.451*coast-.481*sideview),
+   pitch:.017-.349*dive+.081*coast,
+   bank:-.074*q.home*Math.sin(1.115*t)+q.bank*.139};
+}
+
+/* A heron made of birds. Each slot is on a section of a three
+   dimensional body, or on a vane of the two articulated wings. The
+   smallest swallows make the long back plumes and legs. */
+function otherLivery(){
+ const birds=[];
+ const place=(x,y,z,size,ink,wing=0,rank=0)=>{
+    const i=birds.length,phase=hash2(i,173)*TAU;
+    const delay=hash2(i,211),radius=hash2(i,88);
+    birds.push({x,y,z,size,ink,wing,rank,phase,delay,radius});
+ };
+ for(const d of [-1,1]){
+    for(let i=0;i<18;i++){
+       const t=i/17;
+       const x=1.314+13.693*t,foe=Math.sin(t*Math.PI);
+       const z=-2.321-.191*foe+1.674*t+3.68*t*t*t;
+       const chord=5.29+foe*.871-t*.685-2.964*t*t*t;
+       const n=i<14?7:i<16?5:3;
+       for(let j=0;j<n;j++){
+          const u=j/(n-1),gold=j===1&&i>1||j===4&&i>11;
+          const ink=gold?2:j===0||u>.71||i>14?1:0;
+          const y=.786-.32*t+.596*Math.sin(u*Math.PI)-.474*u;
+          place(d*x,y,z+chord*u+(j===n-1&&i%2?.403:0),.521-t*.107,ink,d,i);
+       }
+    }
+    // Narrow paired legs trail in the slipstream.
+    for(let i=0;i<18;i++)place(d*(.319+.015*i),-.35-.11*i,2.97+.431*i,.256,i===17?2:1);
+    for(let i=0;i<15;i++)place(d*(.372+.014*i),5.07+.263*Math.sin(i*.473),-6.163+.293*i,.193,i<8?1:3);
+    for(let i=0;i<7;i++)place(.058*d,4.613-.059*i, -7.45-.456*i,.199-i*.012,2);
+    for(let i=-2;i<=2;i++)for(let j=0;j<4;j++)
+       place(d*(.483+i*.146),4.886+.155*Math.cos(i*.586),-6.991+j*.283,.182,3);
+ }
+ const ellipse=(x,y,z,rx,ry,n,size,neck=false)=>{
+    for(let i=0;i<n;i++){
+       const a=i*TAU/n,v=Math.cos(a);
+       const h=Math.sin(a);
+       const ink=neck&&h>.644?1:!neck&&h>.61?1:0;
+       place(x+rx*v,y+h*ry,z,size,ink);
+    }
+ };
+ for(let i=0;i<12;i++){
+    const u=i/11,w=Math.sin((u*.828+.096)*Math.PI);
+    ellipse(0,.072,-2.9+i*.664,1.491*w,1.11*w,Math.round(5+6*w),.397+.034*w);
+ }
+ for(let i=0;i<12;i++){
+    const u=i/11;
+    const y=.713+u*3.794,z=-2.443-2.15*u-1.645*Math.sin(Math.PI*2*u);
+    const w=.77-.416*u;
+    for(let j=0;j<6;j++){
+       const a=j*TAU/6+u;
+       place(w*Math.cos(a),y,z+w*Math.sin(a),.26+.07*(1-u),j===0?1:0);
+    }
+ }
+ for(let i=0;i<5;i++){
+    const w=.803-.099*Math.abs(i-2);
+    ellipse(0,4.459,-7.297+.457*i,w,w,7,.287,true);
+ }
+ return birds;
+}
+function otherPaper(index){
+ const sheet=kindredBird(index===4);
+ const ink=[0xfffbe3,0x192649,0xffae1d,0xe52518,0x0ab999][index];
+ const rim=[0x76c3de,0x386ba3,0xffef8a,0xff994d,0x93ffff][index];
+ sheet.c=sheet.c.map(c=>c===0xffbf36?c:c===0xfff7d6?rim:c===0x651727||c===0x112344?rim:ink);
+ return sheet;
+}
+function otherMake(){
+ const root=branch(scene),birds=otherLivery();
+ const dress=[0,1,2,3,4].map(i=>{
+    const max=i===2?birds.length:birds.filter(b=>b.ink===i||i>1&&b.wing).length;
+    return {...kindredFlight(root,0,max,otherPaper(i)),drawn:0};
+ });
+ return {root,birds,dress,rig:otherDrawing(root),clouds:otherBanks(root),lines:chaseInk(root,14,1092),shine:chaseGlows(root,13,169)};
+}
+function otherJoint(progress,d,age){
+ const main=.074+.165*Math.cos(progress),tip=.062+.227*Math.cos(progress-.856);
+ const swell=beatPose(Math.max(0,beatSpan-age));
+ const a=main+.196*swell,b=tip+.193*swell;
+ return {d,thigh:a,finger:a+b,c:Math.cos(a),s:Math.sin(a),cx:Math.cos(a+b),sy:Math.sin(a+b)};
+}
+function otherPin(x,y,z,j){
+ const u=Math.max(0,Math.abs(x)-.938),a=Math.min(u,6.617),b=u-a;
+ const curve=ss(6.15,7.57,u),roll=lerp(j.thigh,j.finger,curve),dy=y-.72;
+ return {x:j.d*(.938+a*j.c+b*j.cx-dy*Math.sin(roll)),
+    y:.72+dy*Math.cos(roll)+a*j.s+b*j.sy,z,roll:roll*j.d};
+}
+function otherFrame(q,p){
+ const t=q.tick*STEP,phase=(q.tick-otherFirst)/otherCycle*TAU;
+ const age=(q.tick-q.stroke)*STEP;
+ const last=q.marks.at(-1)?.side||q.side;
+ const j=[-1,1].map(d=>otherJoint(phase,d,age+(d===last?0:.121)));
+ const a=otherLead(q,p);
+ const basis=Q4.setFromEuler(E3.set(a.pitch,a.yaw,a.bank,'YXZ')).clone();
+ const at=crewV(a.x,a.y,a.z);
+ const size=.832-.299*ss(1.03,.377,camera.aspect);
+ const world=(x,y,z)=>crewV(x,y,z).multiplyScalar(size).applyQuaternion(basis).add(at);
+ const ink=ss(.019,.442,age)*ss(1.283,.638,age);
+ return {t,age,phase,at,basis,j,world,size,counts:q.paint,ink};
+}
+function otherDraw(){
+ if(otherArt)otherArt.root.visible=false;
+ const q=unsent.crossing;
+ if(!q||CALM||wingGlass.active||!['play','pause','photo'].includes(mode))return;
+ const v=otherArt??=otherMake();
+ v.root.visible=true;
+ const f=otherFrame(q,P),{t,basis,world,counts,j}=f;
+ v.clouds({t,side:q.home},camera);
+ v.lines.clear();v.shine.clear();
+ const traced=otherPaint(v,q,f);
+ for(const row of v.dress)row.drawn=0;
+ for(const b of v.birds){
+    const d=b.wing||Math.sign(b.x)||1;
+    const fold=j[+(d>0)];
+    const wing=b.wing?otherPin(b.x,b.y,b.z,fold):b;
+    const u=ss(.051+b.delay*.526,1.851+b.delay*1.142,t);
+    const flight=ss(14.87+b.delay*.794,17.062+b.delay*.797,t);
+    const formed=u*(1-flight);
+    const size=b.size*f.size*(.961+.086*b.radius)*ss(0,.34,u)*ss(1,.846,flight)*(1-traced*(b.wing?.57:.762));
+    if(size<.006)continue;
+    const a=b.phase+t*4.439;
+    const unfold=1-u;
+    const swirl=unfold*unfold;
+    const r=unfold*19.3+2.02*Math.sin(Math.PI*flight)+traced*(.742+.669*b.radius);
+    const x=wing.x+Math.sin(a)*.087+r*Math.sin(b.phase+t*1.186)+flight*(d*(19+14*b.radius));
+    const y=wing.y+Math.cos(a)*.099+r*Math.cos(b.phase+t*1.186)+flight*(7.56+b.radius*11.4);
+    const z=wing.z+traced*(b.wing?1.437:3.52)+.08*Math.sin(a*2)-flight*(27+29*b.delay)+swirl*(16.13+13.16*b.radius);
+    const pos=world(x,y,z);
+    if(flight>0)otherFlockHome(v,q,f,b,d,pos,flight);
+    const pigments=counts[+(d>0)];
+    let ink=b.ink;
+    if(b.wing&&ink!==2&&pigments>0&&b.rank<pigments*6){
+       ink=b.rank%6===5?2:b.ink===0?b.ink:d<0?4:3;
+    }
+    if(flight>.08&&q.gold===63&&q.paint[0]===3)ink=2;
+    const {flock,flap}=v.dress[ink];
+    const id=v.dress[ink].drawn++;
+    const rot=Q4.setFromEuler(E3.set(.097*Math.sin(a)+.211*flight,-.296*d*flight+
+       .04*Math.sin(b.phase+t*2.894),(wing.roll||0)*formed+unfold*b.phase,'YXZ')).premultiply(basis);
+    setInst(flock,id,pos.x,pos.y,pos.z,rot,size);
+    flap.setX(id,.071+(.424+.34*(1-formed))*Math.sin(t*17.391+b.phase));
+    if(ink===2&&b.radius<(flight>.08?.182:.715))v.shine.dot(pos.x,pos.y,pos.z,1.036+.913*f.ink,0xffb64a,.38+.153*f.ink);
+ }
+ for(const batch of v.dress){
+    const {flock,flap,drawn}=batch;
+    flock.count=drawn;flock.visible=drawn>0;
+    flock.instanceMatrix.needsUpdate=flap.needsUpdate=true;
+ }
+ otherSweep(v,q,f,traced);
+ v.lines.finish();v.shine.finish();
+}
+
+function otherFlockHome(v,q,f,b,d,pos,flight){
+ // The real lanterns could already have been collected or their
+ // paper partially folded. Fly to a current point on that sheet.
+ const wing=paperBird.byName[d<0?'port3':'starboard3'];
+ const h=sheetSpot(wing,wing.span*(.124+.851*b.radius),1+1.667*b.delay,wing.sweep*b.radius);
+ const u=ss(0,1,flight);
+ pos.lerp(h,u);
+ const arc=Math.sin(Math.PI*u);
+ pos.x+=d*arc*21*b.delay;
+ pos.y+=arc*(4.32+13.68*b.radius);
+ pos.z+=arc*7.68*Math.cos(b.phase);
+ if(flight>.722&&b.delay>.83)v.shine.dot(pos.x,pos.y,pos.z,2.387,d<0?0x5ffff4:0xffae32,.819*arc);
+}
+function otherSweep(v,q,f,traced){
+ const mark=q.marks.at(-1);
+ const ornaments=traced*ss(14.968,13.616,f.t);
+ const perfect=q.gold===63&&q.paint[0]===3;
+ for(const d of [-1,1]){
+    const side=+(d>0),col=d<0?0x4bfff7:0xff7433;
+    const j=f.j[side];
+    const tip=otherPin(d*15.34,.926,3.628,j);
+    const age=mark?.grade&&mark.side===d?(q.tick-mark.time)*STEP:10;
+    const pulse=ss(0,.32,age)*ss(1.311,.536,age);
+    if(traced>.015){
+       const r=rigPoint(tip),wish=ss(14.642,15.169,f.t)*ss(16.157,15.26,f.t);
+       v.shine.dot(r.x,r.y,r.z,4.31+4.316*pulse,col,(.41+pulse)*traced);
+       if(ornaments>0){
+          v.lines.trail((u,p)=>{
+             const a=u*TAU*.477;
+             Object.assign(p,f.world(.918*d*u,1.369*Math.sin(a)*u,7.613*u).sub(f.at).add(r));
+          },28,.066,perfect?0xffd635:col,ornaments*(.346+.481*pulse));
+       }
+       if(wish){
+          const a=f.world(-.01,.39,-2.16);
+          v.shine.dot(a.x,a.y,a.z,22,perfect?0xffbc32:col,.54*wish);
+       }
+    }
+    if(age<1.17&&wingmateNest&&letter.grp.visible){
+       const c=wingmateNest.pins[side];
+       const from=letter.grp.localToWorld(crewV().fromBufferAttribute(letter.mesh.geometry.attributes.position,c));
+       const leading=ss(.04,.624,age);
+       const end=otherPin(d*(1.18+13.93*leading),.929,2.212,j);
+       const to=rigPoint(end);
+       const curler=lerp(1.4,6.72,leading);
+       let prev=null;
+       for(let i=0;i<=21;i++){
+          const reach=Math.max(0,ss(.016,.731,age)-.653*i/21);
+          const p=from.clone().lerp(to,reach);
+          const swell=Math.sin(Math.PI*reach);
+          p.y+=swell*curler;
+          p.x+=swell*d*2.236;
+          const size=.062*(1-i/22)*pulse;
+          if(prev)wickStitch(v,prev,p,size*1.12,size,mark.grade===2?0xffd951:col,pulse);
+          else{
+             v.shine.dot(p.x,p.y,p.z,5.126,col,pulse);
+             v.lines.star(p.x,p.y,p.z,.092*pulse,.812*pulse,0xffee9e,pulse,age*4.613);
+          }
+          prev=p;
+       }
+    }
+ }
+ function rigPoint(p){
+    return f.world(p.x*traced,p.y*traced,p.z*traced);
+ }
+}
+function otherLook(r,q){
+ const t=q.tick*STEP;
+ const near=ss(.952,2.773,t)*ss(17.431,14.028,t);
+ if(!near)return;
+ const p=otherLead(q,P),eye=crewV(p.x,p.y+3.591,p.z);
+ const head=r.j.head,at=head.worldToLocal(eye.clone());
+ const yaw=clamp(Math.atan2(-at.x,-at.z),-1.153,1.153);
+ const tilt=clamp(Math.atan2(at.y,Math.hypot(at.x,at.z)),-.497,.683);
+ head.rotation.y+=yaw*near;
+ head.rotation.x+=tilt*near;
+ head.rotation.z+=.136*yaw*near;
+ crewHillGaze(r,eye,near);
 }
 
 /* Keep the original house position, contact shadow, facing and sleeves for
@@ -135440,6 +136075,9 @@ function guidance(dt){
  if(trip.noon||passage)wickPutAway();
  if(trip.noon)return noonHud(trip.noon);
  if(noonDressed)noonClothes();
+ otherShown=null;
+ if(unsent.crossing)return otherGuide(unsent.crossing);
+ if(otherDressed)otherPutAway();
  if(trip.sling)return slingGuide(trip.sling);
  if(slingDressed)slingUndress();
  if(trip.stair)return stairGuide(trip.stair);
@@ -135744,6 +136382,13 @@ function guidance(dt){
     ({target,cap,obj,call,icon}=classNote);
  }
  const rail=linePrompt(sayKey);
+ if(!rail&&classNote&&trip.classRun.end){
+    otherShown=otherOffer(trip.classRun);
+    if(otherShown){
+       call=sayKey('E','Finch','Fly to Pale Finch');
+       if(touchUI){show('pGrab',true);setText('pGrab','Finch');}
+    }
+ }
  if(rail){
     if(sayT>0){$('say').classList.remove('on');sayT=0;sayLast='';}
     ({target,cap,obj,call,icon}=rail);
@@ -136500,6 +137145,136 @@ function northTicket(){
    <svg><use href="#iArrow"/></svg>
  </button>`;
 }
+
+/* The last three seconds of First Class. Only an explicit press on
+   an invitation can leave the climb. Keep the Rookery's upstroke,
+   silk, barrelling, trains and a journal pin ahead of the invitation. */
+let otherShown=null,otherDressed=false;
+const otherWords=['I','left','room','for','your','wing.'];
+function otherOffer(q){
+ const w=wingmateOf(q);
+ if(!w||!q?.end||!otherCan(w)||CALM||wingGlass.active)return null;
+ return w;
+}
+function otherCast(){
+ if(unsent.crossing){IN.grab=0;return;}
+ if(IN.grab&&!IN.jump&&!IN.use&&!IN.cast&&!IN.drop&&!IN.roll&&!IN.gust&&!IN.slash&&
+    otherShown&&otherShown===otherOffer(trip.classRun))otherJoin(otherShown);
+}
+function otherHint(q,pad,touch){
+ const say=(text,mode='')=>({text,mode});
+ const beat=touch?'':pad?'A    ':'Space    ';
+ const left=q.paint[0]<q.paint[1]||q.paint[0]===q.paint[1]&&q.side>0;
+ const lean=touch?(left?'Drag left':'Drag right'):pad?(left?'Stick left':'Stick right'):(left?'A   Left':'D   Right');
+ const n=q.tick,delta=n+1-otherBeat(q.next);
+ if(q.flash>0){
+    if(!q.grade)return say('Wait for silver');
+    if(q.grade===2){
+       if(q.gold===63&&q.paint[0]===3)return say('Golden flock!','won');
+       const d=+(q.marks[q.next-1].side>0);
+       return say((d?'Red wing':'Jade wing')+'   '+Math.min(3,q.paint[d])+' / 3','won');
+    }
+    return say(q.marks[q.next-1].time>otherBeat(q.next-1)?'A little late':'A little early');
+ }
+ if(q.next===6)return say('Pale Finch');
+ if(n<140)return say('Fly with the swallows');
+ if(n-q.stroke<86)return say('Wings rising');
+ if(delta>=-27&&delta<=36)return say(beat+'Beat now','jump');
+ if(delta>36)return say(beat+'Beat');
+ if(q.next>0&&delta< -101)return say(lean+(left?'  ·  Jade wing':'  ·  Red wing'));
+ return say(beat+'Beat on silver');
+}
+function otherGuide(q){
+ const page=$('northPage'),lead=$('starLead'),row=$('northLetters');
+ if(!otherDressed){
+    otherDressed=true;
+    document.body.classList.add('otherBack','stairBack','northBack','starBack');
+    show('northPage',true);show('starLead',true);
+    $('starThread').hidden=true;
+    for(const id of ['region','say','note'])$(id).classList.remove('on');
+    show('marker',false);hideWildHud();wickPutAway();
+    sayT=regionClock=regionTime=0;sayLast='';markerPoint=null;
+    $('pGrab').classList.remove('slingOffer','takeHawk');
+ }
+ prevRegion=niceRegion();
+ const touch=touchHints()&&!padUI,word=otherHint(q,padUI,touch);
+ if(lead.dataset.cue!==word.mode)lead.dataset.cue=word.mode;
+ setText('starWord',word.text);
+ setText('starBail',touch?'':key('Q','Land')+'   Land now');
+ if(touchUI){
+    show('pGrab',false);show('pJump',q.next<6);show('pDrop',true);
+    setText('pJump','Beat');setText('pDrop','Land');
+    $('pJump').dataset.starCue=word.mode==='jump'?'gold':'';
+ }
+ const intro=q.tick<199,end=q.tick>=1914;
+ const behind=otherBeat(q.next)-q.tick;
+ const beat=q.next<6&&behind<146&&behind> -36;
+ lead.classList.toggle('otherWait',beat);
+ if(beat)lead.style.setProperty('--wing',sat(1-(behind+27)/162).toFixed(3));
+ lead.hidden=end;
+ const keyNow=['flight',q.next,q.lit,q.gold,intro,end].join('.');
+ if(page.dataset.words===keyNow)return;
+ page.dataset.words=keyNow;row.hidden=intro||end;
+ setText('northLine',intro?'The Other Wing':end?'“I left room for your wing.”':'');
+ const read=[];
+ for(let i=0;i<6;i++){
+    const m=q.marks[i],slot=row.children[i];
+    slot.textContent=m?.grade?otherWords[i]:'✦';
+    slot.className=m?.grade?(m.grade===2?'shining echoed':'inked')+(m.side<0?' left':' right'):i===q.next?'now':m?'missed':'';
+    if(m?.grade)read.push(otherWords[i]);
+ }
+ row.setAttribute('aria-label',read.length+' of 6 strokes. '+read.join(' '));
+}
+function otherPutAway(){
+ otherDressed=false;
+ document.body.classList.remove('otherBack');
+ $('northLetters').setAttribute('aria-label','The dragon’s six words');
+ $('starLead').classList.remove('otherWait');
+ $('starLead').style.removeProperty('--wing');
+ $('northPage').dataset.words='';
+ stairPutAway();
+}
+function otherChart(q){
+ const count=q.marks.filter(m=>m.grade).length;
+ $('wingPlan').setAttribute('aria-label','The folded heron at Pale Finch');
+ drawFinchPlan();
+ $('wingLetter').innerHTML=`<div class="cap">The Other Wing   ·   ${count} of 6 beats</div>
+ <h3>Over the southern strait</h3>
+ <p>Lean left or right to choose a wing. Press <b>${key('Space','Beat')}</b> on silver to draw a word in the air.</p>
+ <p>At Pale Finch, find three lanterns on a folded bird. Your saved journey begins on its pier. Fly back to return to Flyleaf Beach.</p>
+ <button class="go" data-finch="touchdown">Land at Pale Finch <svg><use href="#iArrow"/></svg></button>`;
+}
+function otherVoice(event,q){
+ hillVoices(()=>{
+    if(event==='start'||event==='land'){
+       noise(1.19,.072,'bandpass',event==='start'?216:1628,event==='start'?1529:444,.74);
+       if(event==='start')replyCallVoice(q.side<0,true);
+       else bronzeNote(q.lit===63?177:132,.665);
+    }else if(event==='silver'){
+       tine(scaleFor()(8+q.next),.041,.002,.474);
+       noise(.162,.047,'bandpass',1881,3981,1.612);
+    }else if(event==='beat'){
+       const perfect=q.grade===2;
+       noise(perfect?.791:.421,perfect?.124:.068,'bandpass',1416,106,1.027);
+       if(q.grade){
+          tine(scaleFor()(7+q.next),perfect?.072:.042,.026,.756);
+          if(perfect)replyCallVoice(q.side<0,false);
+       }
+    }
+ });
+}
+onOtherWing=(event,q)=>{
+ if(event==='start'){
+    otherStartCamera(q);clearHands();afterDark=0;
+    saveRun();
+ }else if(event==='land'){
+    if(otherDressed)otherPutAway();
+    resetWingCamera();resetGuidance();
+    moveCamera(1);saveRun();
+    say(unsent.solved?'Pale Finch  ·  You can fly again.':'Pale Finch  ·  Gather the three seals.',2.73);
+ }
+ otherVoice(event,q);
+};
 
 /* The reply is optional. The pinned swift supplies the bearing. The
    wingbeat always reaches the birds you actually fly up alongside. */
@@ -138450,6 +139225,7 @@ const wingHints=[
  'Raise the head. Run down the beak and glide to the blue lantern.'
 ];
 function openWingPage(){
+ if(unsent.crossing){otherChart(unsent.crossing);return;}
  $('wingPlan').setAttribute('aria-label',airborneShoal?'The heron over Mount Quire. The gold marker shows your heading.':'The heron above Pale Finch, with one seal on each wing and one at the crown');
  if(airborneShoal){openAerialJournal(paperBird.flight);return;}
  const here=isHeronZone(),h=unsent,issue=here?'':callToFinch(),n=countSeals(h.mask);
@@ -138480,6 +139256,9 @@ function useWingJournal(button){
     const f=$('wingLetter').querySelector('button:enabled');
     if(f)f.focus({preventScroll:true});
     return;
+ }
+ if(k==='touchdown'&&unsent.crossing){
+    resume();otherLand(unsent.crossing);return;
  }
  if(k==='rise'){
     if(leavePerch()){resume();saveRun();moveCamera(1);}
@@ -149716,6 +150495,7 @@ function switchTo(next){
  if(slingStage&&next!=='play'&&next!=='photo'&&next!=='pause')slingStage.root.visible=false;
  if(next!=='play')$('pGrab').classList.remove('slingOffer');
  if(next!=='play'&&starDressed)starUndress();
+ if(next!=='play'&&otherDressed)otherPutAway();
  if(next!=='play'&&stairDressed)stairPutAway();
  if(next!=='play'&&northDressed)northUndress();
  if(next!=='play'&&stairEar){hillQuiet();stairEar=null;}
@@ -166267,7 +167047,7 @@ $('pPage').addEventListener('pointerdown',e=>{
 $('pGift').addEventListener('pointerdown',e=>{if(mode==='play'){IN[P.state==='glide'||atHelm()?'gust':'slash']=1;e.preventDefault();}});
 function readHands(dt) {
   const pad=controller.frame;
-  if(mode==='play'&&(trip.stair||trip.north||trip.star||trip.sling||onRoofs())){
+  if(mode==='play'&&(trip.stair||trip.north||trip.star||trip.sling||onRoofs()||unsent.crossing)){
     const held=(a,b)=>down.has(a)||down.has(b)?1:0;
     IN.x=clamp(held('r','cr')-held('l','cl')+stick.mx+pad.x,-1,1);
     IN.y=trip.stair||trip.north||onRoofs()?clamp(held('f','cu')-held('b','cd')+stick.my+pad.y,-1,1):0;
@@ -166293,6 +167073,7 @@ function readHands(dt) {
 
 /* ---------- the camera ---------- */
 function moveCamera(dt) {
+  if(unsent.crossing&&mode==='play'){otherLens(unsent.crossing);return;}
   if(trip.sling&&mode==='play'){slingLens(trip.sling);return;}
   if(trip.stair&&mode==='play'){stairLens(trip.stair);return;}
   if(trip.north&&mode==='play'){northLens(trip.north);return;}
@@ -166478,6 +167259,7 @@ function draw(dt,priming=false,letterNight=0) {
   lightIsland(f,mode==="title"); hemi.intensity *= 1 + U.uDusk.value * .25; filmLighting();if(mode==='dispatch')dispatchLight();if(mode==='firstLight')sparkSky(sparkFlight.q);if(mode==='route')routeLight();else if(mode==='ferry')skyRideLight();
   if(skyRibbon)polarLight(edda);
   if(trip.north||northSunset)northDusk();
+  if(unsent.crossing)otherLight(unsent.crossing);
   wildLight();yesterdayLight();lanternLight();if(trip.noon)noonLight(trip.noon);
   if(supperLight)nightLight(supperLight);
   if(night)moraLight(night);
@@ -166489,7 +167271,7 @@ function draw(dt,priming=false,letterNight=0) {
   const personDt=mode==='postcard'&&trip.swallow?0:dt;
   const priorStride=hillStride;
   readLedge();
-  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;if(onRoofs())roofPose(passage);else hillFooting(); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);roofDraw();drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);wingmateDraw();wingmateFlight();if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);sparkFirstFire();ledgeBird();skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);slingDraw();postExchange();wickKeepsake(t);pocketDraw();plumeWear(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
+  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;if(onRoofs())roofPose(passage);else hillFooting(); if((mode==='play'||mode==='photo')&&CAM.dist<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);roofDraw();drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);wingmateDraw();wingmateFlight();otherDraw();if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);sparkFirstFire();ledgeBird();skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);slingDraw();postExchange();wickKeepsake(t);pocketDraw();plumeWear(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
   if(mode==='talk'||mode==='play'&&inQuayGlass())TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
   if(mode==='yesterday')aimSun(yesterdayBay.x,yesterdayBay.y,yesterdayBay.z);
   else aimSun(P.x,P.y,P.z);
@@ -166564,6 +167346,8 @@ function tickFrame(dt) {
   afterDark=Math.max(0,afterDark-dt);
   readHands(dt);
   if(solarPractice())dt=firstBeatTime(dt);
+  if(unsent.crossing&&CALM)otherLand(unsent.crossing);
+  else if(unsent.crossing||trip.classRun?.end)otherCast();
   if(trip.sling)IN.grab=0;
   else if(IN.grab&&!IN.jump&&!IN.use&&!IN.cast&&slingOffer())slingStart();
   if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&noonNear()){IN.grab=0;noonInvite();return;}

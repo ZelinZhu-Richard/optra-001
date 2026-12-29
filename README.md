@@ -12,6 +12,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | --- | --- |
 | Catch a falling spark | [Catch the Light](#catch-the-light) · Bank through a flock, beat the wings and save the last light |
 | Fly with the swallows | [Wingmates](#wingmates) · Light the grate and beat five seals beside Lune or Marble |
+| Paint a wing | [The Other Wing](#the-other-wing) · Follow your flock over the sea to a folded heron |
 | Save the hawk on landing | [Vesper’s Thread](#vespers-thread) · Swing across the beach and roll through Blackfin’s ink |
 | Race a friend | [Race the Dawn](#race-the-dawn) · Fly against a letter, learn a turn and send a playable PNG |
 | Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
@@ -98,6 +99,18 @@ That friend from your first turn knows a way up the mountain. On Flyleaf Beach *
 Follow Lune or Marble through the five gold seals. Listen for the answering call and look for the small silver diamonds. Cross a seal together to wake the paper swallow inside it. Get three and your friend rolls over to lead the flock. The swallows will stay with you until you fold the letter. Get all five to see their tails turn gold.
 
 You can still catch a seal on your own. It gives you the same stamina, and the first three still earn the Wing stamp.
+
+### The Other Wing
+
+![Tuck and a flock in the shape of a heron fly over the southern strait](other-wing.jpg)
+
+Share three seals with Lune or Marble. After the fifth, look for **Fly to Pale Finch**. Press **E**, press **Y** on a controller, or tap **Finch**. Keep gliding if you want to stay on Mount Quire.
+
+Lean left to paint the jade wing or right for the red one. Each time the two diamonds meet, beat on silver with **Space**, **A** or **Beat**. Each stroke reveals one word. Land three perfect strokes on each side and watch the swallows turn gold as they head for the pier.
+
+**Q**, **B** or **Land** takes you straight to the pier. A save on the way opens there too. Step onto the ivory path and open the first fold to start [The Unsent](#the-unsent). The three seals, Beat the Wings and [The Reply](#the-reply) all await you. Choose **Fly back** in the journal to return to Flyleaf Beach.
+
+The train and the Rookery upstroke get first call. If you miss the crossing or play with reduced motion, **Map → Pale Finch** on steady ground takes you to the same island.
 
 ### Vesper’s Thread
 

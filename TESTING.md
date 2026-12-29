@@ -122,6 +122,12 @@ Run `node --test test/wingmates.mjs test/wingmates-rig.mjs`. Check the course en
 
 In an adventure, take the two different turns at dawn on separate runs. Light the grate and open the letter. Turn away with the camera or fold midway up the thermal. On another launch, follow the companion’s turns. Each shared seal gains a silver diamond and a bird. At three, look for the roll. During a glide open **V**, enter the Wind Table with **T**, then return with **T** and **V**. Check the flock size, seal count and remaining stamina. Finish the course, glide beyond the result, then fold. Repeat with reduced motion and check for an ordinary takeoff and the same gold seals.
 
+### The Other Wing
+
+Run `node --test test/other-wing.mjs test/other-wing-rig.mjs test/wingmates.mjs test/heron.mjs test/wingbeat.mjs`. Check both score boundaries, successive flaps, the train arriving as the paired course ends, sixteen full approaches, the return after a save with two seals, and the projected wingtips and courier on six screen shapes.
+
+On a new adventure with full motion, light the grate on landing, jump twice and fly through three gold seals beside your companion. Let the invitation pass once. Accept on the next run, alternate directions and beat on silver. Check both colors, all six words and the golden flock. Repeat without beating. Pause, take a photo, switch to reduced motion, land early and try Fly back directly. Check the landing fold and the normal return. On a previous save, **Map → Pale Finch** on stable ground should still take the established route.
+
 ### Vesper’s Thread
 
 1. Start a new Adventure with full motion. Choose **Help Vesper** just as the beach comes into view. Repeat after landing while still by the unlit grate. Check **F**, **E**, **X** and **Y** on their respective devices and both touch buttons. Verify the match route still launches and that walking away leaves you free.

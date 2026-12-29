@@ -66,6 +66,12 @@ Six [wind-up scenes](src/74_theatre_stage.js) share a brass binding. A transform
 
 `74_wingmates.js` composes a close view at takeoff after the normal camera has updated. A wall test shortens the shot. Orbiting or zooming hands the view back to the pilot. None of this changes the camera state used by steering. The player’s head turns toward a point in local bone space. The Wind Table hides the companion and birds while it works on a separate wing. The ordinary photograph keeps them. Reduced motion, solo routes and recorded trials retain their original flights.
 
+### The Other Wing
+
+A visible First Class invitation and a fresh Grab open the crossing. The wingmate must belong to the current flight and book, with at least three paired seals. A through ticket, Rookery upstroke, pinned route or conflicting action keeps priority. The original chart still works independently. The crossing borrows the existing Pale Finch visit, returns the ascent to the Flyleaf spawn and saves the shore as its recall point. It leaves all three seals, caught flocks, foot placements on the old map route, flight races and the old save schema alone.
+
+`54_other_wing.js` follows a cubic path from the current three-dimensional velocity to the real pier. Six 120 Hz strokes apply overlapping lift. Independent banking picks a left or right pigment. `74_other_ink.js` articulates two wings on inner and outer joints. The 566 members of the flock in `74_other_wing.js` fly to those joints and then to live positions on the existing folded sheets. The camera shifts toward a vertical arrangement on narrow screens. The letter's painted corners are the origins of the ink trails. The view reads the same strokes during a frozen photo. The journal has two exits during the approach, with no midway quest progress to restore.
+
 ### Vesper’s Thread
 
 The [swing](src/52_sling.js) takes 384 island ticks. A saved swing needs a matching origin on Flyleaf Beach, a plausible roll tick and the same reconstructed three-dimensional position. A release above the ground hands its velocity to the glider. Reaching the post opens an ordinary duel on the chosen difficulty. The separate dawn race and the original thermal route keep their own input paths.
