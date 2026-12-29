@@ -137,7 +137,7 @@ let onStar=()=>{};
 function starCatch(){
  return lineRide.id===2&&lineRide.lit&&!!(journal.silk&1)&&canUseSilk()&&hasGift('kite')&&
     P.state==='air'&&P.stam>0&&!P.tired&&!P.carry&&!P.on&&!P.fade&&P.stun<=0&&!P.burning&&
-    !trip.north&&!trip.star&&!trip.firefly&&!trip.noon&&!trip.cut&&!trip.chord&&!trip.high?.game&&!moraMounted()&&
+    !trip.stair&&!trip.north&&!trip.star&&!trip.firefly&&!trip.noon&&!trip.cut&&!trip.chord&&!trip.high?.game&&!moraMounted()&&
     !trip.road?.held&&!trip.road?.queued&&!islandCompany&&!wildEngaged()&&!thought.active;
 }
 function starBoard(){

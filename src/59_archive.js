@@ -87,6 +87,8 @@ function recordCopy(s){
     if(light)book.wick=light;
     const north=northKnown(book,S)&&northRecord(s.book.wick.north);
     if(north)(book.wick??={}).north=north;
+    const stair=stairKnown(book)&&stairRecord(s.book.wick.stair);
+    if(stair)book.wick.stair=stair;
  }
  if(s.v===2&&s.book?.noon){
     const ledger=readNoonBook(s.book.noon);
@@ -100,6 +102,8 @@ function recordCopy(s){
  return {v:s.v,day:s.day||DAY.key,clock:s.clock,S,P,book,...couriers,...noon,line:readLineTrip(s.line),walkers:readWalkers(s.walkers),heron:readHeronRecord(s.heron,a.done),
     flight:{classRun:speedOK?readFirstClass(s.flight?.classRun,P,book.firstClass):null,
        ...(speedOK&&!noon.noon&&s.flight?.sling?slingCopy(s.flight.sling,P,book):{}),
+       ...(speedOK&&!noon.noon&&s.flight?.stair&&!s.flight.north&&!s.flight.star&&!s.flight.sling&&!s.flight.silk?
+          stairCopy(s.flight.stair,P,book):{}),
        ...(speedOK&&!noon.noon&&s.flight?.north&&!s.flight.star&&!s.flight.sling&&!s.flight.silk?
           northCopy(s.flight.north,P,book,S):{}),
        ...(speedOK&&!noon.noon&&s.flight?.star?starCopy(s.flight.star,P,book):{}),

@@ -70,6 +70,7 @@ function snapshot(){
    currents:currents.map(v=>v.heat||0),thermal:trip.thermal,
    flight:{classRun:a===P&&isAdventure()?readFirstClass(trip.classRun,P,journal.firstClass):null,
       ...(a===P&&trip.sling?{sling:{...trip.sling}}:{}),
+      ...(a===P&&trip.stair?{stair:{...trip.stair,from:trip.stair.from.slice()}}:{}),
       ...(a===P&&trip.north?{north:northLeaf(trip.north)}:{}),
       ...(a===P&&trip.star?{star:starTicket(trip.star)}:{}),
       ...(a===P&&trip.road?solarLeaf():{}),
@@ -273,6 +274,7 @@ function loadRecord(s){
  if(s.flight?.star)starRestore(s);
  if(s.flight?.sling)slingRestore(s);
  if(s.flight?.north)northRestore(s);
+ if(s.flight?.stair)stairRestore(s);
  castLee(true);
  return true;
 }

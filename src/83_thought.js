@@ -5,7 +5,7 @@ function thoughtKey(){
  return padUI?'RT + right stick press':touchHints()?'the little clock':'Y';
 }
 function thoughtBegin(owner){
- if(mode!=='play'||thought.active||!knowsThought()||moraMounted()||trip.north||trip.star||trip.sling||supperSitting())return;
+ if(mode!=='play'||thought.active||!knowsThought()||moraMounted()||trip.stair||trip.north||trip.star||trip.sling||supperSitting())return;
  if(thoughtStart())thoughtHand.owner=owner;
  else if(!thoughtClear())say('Second Thought waits for empty hands and a clear path.',2.4);
  else say('Let the clock wind for a moment.',1.44);

@@ -158,7 +158,7 @@ function northWrite(q){
 }
 let onNorth=()=>{};
 function northFree(){
- return !trip.north&&!trip.star&&!trip.sling&&!trip.cut&&!trip.noon&&!trip.firefly&&
+ return !trip.stair&&!trip.north&&!trip.star&&!trip.sling&&!trip.cut&&!trip.noon&&!trip.firefly&&
     !trip.chord&&!trip.high?.game&&!trip.road?.held&&!trip.road?.queued&&!moraMounted()&&
     !onSilkLine()&&!airborneShoal&&!passage&&!caravan.call&&!caravan.rider&&!caravan.duty&&
     !islandCompany&&!wildEngaged()&&!thought.active;

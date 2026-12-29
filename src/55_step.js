@@ -4,7 +4,7 @@ let clock = 0, simAcc = 0, thingAcc = 0, stepAccum = 0, onLamp = () => {}, onSim
 function oneStep() {
   if(thought.active)return;
   if(IN.roll&&(passage||airborneShoal||isHeronZone()))IN.roll=0;
-  if(!trip.north&&!trip.star&&!trip.sling&&!airborneShoal&&(passage||IN.grab)&&callBeforeInput())return;
+  if(!trip.stair&&!trip.north&&!trip.star&&!trip.sling&&!airborneShoal&&(passage||IN.grab)&&callBeforeInput())return;
   if(!airborneShoal&&IN.drop&&isHeronZone()&&foldedLetterInput())return;
   stepIslandMatter(false);
   playerAndPostStep();
@@ -24,6 +24,13 @@ function playerAndPostStep(){
     logStep(STEP,x,y,z);journeyStep(STEP);
     if(q.tick===slingSpan)onSling('post',q);
     return;
+  }
+  if(trip.stair||IN.grab&&stairBoard()){
+    const {x,y,z}=P;
+    stairStep();
+    airAt(P.x,P.y+1.4,P.z,P.air);
+    logStep(STEP,x,y,z,false,true);
+    journeyStep(STEP);return;
   }
   if(trip.north||IN.grab&&northBoard()){
     const {x,y,z}=P;

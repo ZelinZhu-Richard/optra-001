@@ -22,7 +22,7 @@ function clearSilk(){
  IN.cast=0;
 }
 const onSilkLine=()=>lineRide.id>=0;
-const canUseSilk=()=>!trip.north&&!trip.star&&!trip.sling&&!caravan.rider&&!caravan.call&&trip.trial<0&&!passage&&!airborneShoal&&!paperBird.borrowed&&
+const canUseSilk=()=>!trip.stair&&!trip.north&&!trip.star&&!trip.sling&&!caravan.rider&&!caravan.call&&trip.trial<0&&!passage&&!airborneShoal&&!paperBird.borrowed&&
  (isAdventure()||trip.kind==='postcard'&&trip.silk);
 function eyeAt(f,time=clock,v={}){
  const a=time*.76+f.key*2.33,b=time*1.04+f.key*4.91;
