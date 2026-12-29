@@ -40,6 +40,9 @@ function folioJourneys(){
 function folioFromHere(page,alt,entries){
  if(!folioCanRead())return;
  const [text,id]=entries[page][alt?3:2];
+ folioVisit(id,text);
+}
+function folioVisit(id,text){
  if(id==='city'||id==='mara')return folioPort(id==='mara');
  if(id==='red'||id==='duo')return folioRescue(id==='duo',true);
  if(id==='resume')return resume();

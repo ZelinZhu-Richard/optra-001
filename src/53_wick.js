@@ -107,6 +107,13 @@ function wickStory(s,b,h,c){
  const names=[...new Set([...pinned.filter(id=>have[id]),...earned])].slice(0,3);
  return {earned,names,lit:!!s.done,ready:!!s.done&&names.length===3};
 }
+function wickRefold(story,slot,id){
+ const names=story.names.slice(),j=names.indexOf(id);
+ if(!Number.isInteger(slot)||slot<0||slot>=names.length||j===slot||!story.earned.includes(id))return names;
+ if(j>=0)names[j]=names[slot];
+ names[slot]=id;
+ return names;
+}
 function wickSend(b,story,names,score){
  if(!story.ready||!wickNames(names)||!names.every(id=>story.earned.includes(id))||
     !Number.isInteger(score)||score<0||score>36)return false;

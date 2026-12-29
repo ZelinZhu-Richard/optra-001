@@ -7063,3 +7063,167 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 @media (max-height:530px) and (orientation:landscape){
  #hourBattle #hourFocus{left:26%;bottom:22%;width:min(23vw,194px)}
 }
+
+/* The clerk's long envelope. The page and its cut-out stamp sheet are
+   ordinary accessible controls. The moving paper lantern has its own space. */
+#wickJournal,#wickClose,#wickWear,#wickLetter{display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+#wickJournal{border-radius:4px;background:linear-gradient(100deg,#142d42,#204d58);color:#fff1d1;flex:none;gap:9px;
+ font-size:15px;padding:6px 14px 6px 11px;min-height:43px;box-shadow:inset 0 0 0 1px #22243652,0 2px 0 #cba96e6b}
+#wickJournal:hover{filter:brightness(1.17)}
+#wickJournal svg,#wickEnd svg{height:27px;width:27px;stroke-width:1.85}
+#wickJournal i{padding-left:2px;letter-spacing:.095em;font:normal 13px/1 var(--sans);color:#ffdb86}
+#wickJournal.ready{background:linear-gradient(105deg,#753128,#bb401e)}
+#wickEnd{margin-top:10px;gap:9px;color:#883619}
+#wickSheet{position:fixed;inset:0;--wick-dark:#172640;--wick-ink:#223644;--wick-red:#91351e;--wick-hair:#9e714952;pointer-events:auto}
+#wickDesk{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) min(45vw,560px);align-items:center;
+ padding:max(3.9vh,env(safe-area-inset-top)) max(5.6vw,env(safe-area-inset-right)) max(3.9vh,env(safe-area-inset-bottom)) max(2.5vw,env(safe-area-inset-left))}
+#wickWindow{height:100%;min-height:0;touch-action:none;cursor:grab}
+#wickWindow:active{cursor:grabbing}
+#wickClose{position:absolute;left:max(2.5vw,env(safe-area-inset-left));top:max(2.9vh,env(safe-area-inset-top));gap:8px;
+ color:#fff7df;font-size:15px;min-height:42px;padding:6px 15px;text-shadow:0 1px 4px #052043;background:#081625a3;border:1px solid #fddeb575;border-radius:4px}
+#wickClose:hover{background:#264762}
+#wickClose svg,#wickPrev svg{transform:rotate(180deg)}
+#wickPaper{
+ --sheet-in:clamp(23px,min(3.21vw,5.8vh),56px);
+ position:relative;min-height:0;max-height:100%;color:var(--wick-ink);
+ background:linear-gradient(112deg,#fffbedfa 14%,#fff9eaff 52%,#fee8b9f7),#fff3d9;
+ box-shadow:0 2px 0 #d6b885,1px 4px #a27143,0 22px 54px #0205138a;outline:none;
+ border-radius:1px 2px 3px 1px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#be734e transparent;scrollbar-width:thin
+}
+#wickPaper:before{content:"";position:absolute;left:0;top:0;right:0;height:7px;
+ background:repeating-linear-gradient(115deg,#b04126 0 13px,transparent 14px 28px,#1d4050 29px 43px,transparent 44px 58px)}
+#wickPaper>div{padding:calc(.82 * var(--sheet-in) + 5px) var(--sheet-in) calc(.87 * var(--sheet-in));text-align:left}
+#wickPaper h2{margin:clamp(11px,1.72vh,22px) 0 .4em;font:600 clamp(32px,min(3.8vw,6.3vh),53px)/1.01 var(--serif);text-wrap:balance;letter-spacing:-.037em;color:var(--wick-dark)}
+#wickPaper p{font:500 clamp(18px,min(1.84vw,2.81vh),23px)/1.32 var(--serif);letter-spacing:-.012em;margin:0;white-space:pre-line}
+.wickFrom{display:flex;gap:12px;align-items:center;min-height:26px;letter-spacing:.143em;text-transform:uppercase;color:var(--wick-red);font:700 11px/1.35 var(--sans)}
+.wickFrom svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.45}
+.wickFrom i{border-bottom:1px solid var(--wick-hair);flex:1}
+.wickSigner{text-align:right;margin:.68em .5em 1.11em 0;font:italic 600 clamp(18px,2.2vw,23px)/1.1 var(--serif);color:var(--wick-red)}
+#wickRoute{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--wick-hair);padding-top:14px;font:700 13px/1.25 var(--sans)}
+#wickLamp{color:var(--wick-red)}
+#wickTrio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:13px 0}
+#wickTrio button{display:flex;align-items:center;flex-direction:column;gap:5px;padding:5px 0;word-spacing:-.017em;font:700 clamp(12px,1.17vw,14px)/1.14 var(--sans)}
+#wickTrio svg{width:auto;height:clamp(48px,8.6vh,84px);filter:drop-shadow(0 2px .6px #77431538)}
+.wickFoot{display:flex;align-items:stretch;gap:9px;margin-top:clamp(12px,2.22vh,28px)}
+.wickFoot .alt,.wickFoot .go{min-height:47px;line-height:1.21;padding:9px clamp(12px,1.3vw,21px);font-size:15px}
+.wickFoot .go{flex:1}
+.wickFoot .alt{color:#63391f;border-color:#b68565}
+#wickWear{margin:13px auto 0;text-decoration:underline;text-underline-offset:4px;font-size:14px;padding:6px;color:#96391b;min-height:38px;width:100%}
+#wickLetter{font-size:14px;color:#7d3b1b;text-decoration:underline;text-underline-offset:4px;padding:5px 0;min-height:36px}
+#wickDrawer h2{font-size:clamp(29px,min(3.16vw,5.7vh),47px)}
+#wickStamps{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(3px,.72vw,10px) clamp(2px,.51vw,9px);margin-block:1em}
+#wickStamps button{padding:1px;position:relative;display:flex;justify-content:center;align-items:center;min-width:0;min-height:40px}
+#wickStamps svg{height:auto;width:100%;max-width:clamp(38px,9.6vh,67px);display:block}
+#wickStamps small{background:#892d19;color:#fffbdf;position:absolute;right:-2px;top:-2px;border-radius:50%;height:17px;width:17px;font:700 11px/17px var(--sans)}
+#wickStamps button[aria-pressed=true]{outline:2px solid #b04325;outline-offset:1px}
+#wickStamps button:focus-visible,#wickTrio button:focus-visible{outline:3px solid #017488;outline-offset:1px}
+#wickStamps button:hover svg,#wickTrio button:hover svg{filter:brightness(1.13) drop-shadow(0 2px 3px #85432670)}
+#wickDescription .wickFrom{font-size:11px;letter-spacing:.098em;margin-bottom:5px;gap:5px}
+#wickDescription p{min-height:3.92em;font-size:clamp(17px,min(1.73vw,2.63vh),21px)}
+@media(max-width:1020px){
+ #wickDesk{grid-template-columns:minmax(0,1fr) min(52vw,455px);padding-inline:1vw max(3vw,env(safe-area-inset-right))}
+ #wickPaper>div{padding-inline:clamp(16px,2.8vw,28px)}
+}
+@media(max-width:740px),(max-height:545px){
+ #wickJournal{gap:6px;padding:5px 9px;font-size:13px;min-height:39px}
+ #wickJournal svg{height:22px;width:22px}
+ #wickJournal i{font-size:10px;letter-spacing:.03em}
+ #wickDesk{padding-block:max(12px,env(safe-area-inset-top)) max(13px,env(safe-area-inset-bottom))}
+ #wickPaper>div{padding:15px 18px 17px}
+ #wickPaper h2{font-size:30px;margin:7px 0 10px}
+ #wickPaper p,#wickDescription p{font-size:17px;line-height:1.24}
+ .wickFrom,.wickFrom span,#wickDescription .wickFrom{font-size:10px;letter-spacing:.095em}
+ .wickFrom svg{height:25px;width:25px}
+ #wickLetter{min-height:34px;font-size:13px}
+ .wickSigner{margin:.45em 0 .75em}
+ #wickRoute{padding-top:11px;font-size:12px}
+ #wickTrio{margin:7px 0}
+ #wickTrio svg{height:50px}
+ .wickFoot{gap:6px;margin-top:9px}
+ .wickFoot .alt,.wickFoot .go{padding:6px 11px;min-height:42px;font-size:14px}
+ #wickStamps{margin:10px 0 14px}
+ #wickClose{font-size:13px;min-height:40px;left:max(13px,env(safe-area-inset-left));padding:6px 10px}
+}
+@media(orientation:portrait),(max-width:568px) and (min-height:525px){
+ #wickDesk{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(26%,1fr) minmax(0,auto);align-items:stretch;
+  padding:env(safe-area-inset-top) max(14px,4.2vw) max(18px,3.2vh,env(safe-area-inset-bottom))}
+ #wickPaper{width:min(100%,540px);justify-self:center;align-self:end}
+ #wickClose{top:max(14px,env(safe-area-inset-top))}
+ #wickStamps svg{max-width:55px}
+}
+@media(max-width:620px) and (max-height:520px){
+ #wickDesk{grid-template-columns:minmax(0,1fr) min(62vw,354px)}
+ #wickPaper>div{padding-inline:13px}
+ #wickClose{left:8px;top:8px}
+}
+@media(max-width:440px){
+ #wickJournal{font-size:13px;padding-inline:7px}
+ #wickJournal i{display:none}
+ .journalHead>.row:has(#wickJournal:not([hidden])){gap:6px}
+ .journalHead:has(#wickJournal:not([hidden])) #resume{padding-inline:12px;font-size:14px}
+}
+@media(max-width:355px){
+ #wickJournal svg{display:none}
+ #wickJournal{font-size:12px}
+ #wickTrio svg{height:40px}
+ .wickFoot .alt,.wickFoot .go{padding-inline:9px;font-size:13px}
+}
+@media(min-width:542px) and (max-height:660px){
+ .journalHead:has(#wickJournal:not([hidden])) #resume{flex:none}
+ .journalHead:has(#wickJournal:not([hidden])) .row{gap:8px}
+ #wickJournal{min-height:37px;font-size:13px;padding:4px 10px}
+ #wickJournal svg{width:23px;height:23px}
+ #wickJournal i{display:none}
+}
+@media(min-width:542px) and (max-width:745px) and (max-height:660px){
+ .journalHead:has(#wickJournal:not([hidden])){column-gap:10px}
+ .journalHead:has(#wickJournal:not([hidden])) .row{gap:5px}
+ .journalHead:has(#wickJournal:not([hidden])) #resume{padding:5px 10px}
+ #wickJournal{padding:4px 7px}
+}
+@media(min-width:542px) and (max-width:660px) and (max-height:660px){
+ #wickJournal span{display:none}
+ .journalHead:has(#wickJournal:not([hidden])) nav{gap:9px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #wickDesk{padding-block:max(7px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-bottom))}
+ #wickPaper>div{padding-top:13px;padding-bottom:10px}
+ #wickPaper h2{font-size:27px;margin:4px 0 5px}
+ #wickPaper p,#wickDescription p{font-size:16px;line-height:1.15}
+ .wickFrom{min-height:22px}
+ .wickFrom svg{width:21px;height:21px}
+ .wickSigner{font-size:16px;margin:.26em 0 .48em}
+ #wickRoute{padding-top:8px}
+ #wickLamp,#wickNumber{font-size:11px}
+ #wickTrio{margin:4px 0}
+ #wickTrio button{padding:2px 0 0;gap:2px;font-size:11.5px}
+ #wickTrio svg{height:36px}
+ #wickStamps{margin:6px 0 9px;gap:3px}
+ #wickStamps button{min-height:34px}
+ #wickStamps svg{width:34px}
+ #wickLetter{min-height:29px;font-size:13px;padding:0}
+ #wickDescription p{min-height:2.29em}
+ #wickDescription .wickFrom{margin-bottom:3px}
+ #wickWear{margin:6px 0 0}
+ .wickFoot{margin-top:8px}
+ .wickFoot .go,.wickFoot .alt{min-height:38px}
+}
+@media(max-height:348px) and (orientation:landscape){
+ #wickTrio svg{height:31px}
+ #wickPage>.wickFrom,#wickHeading+i{display:none}
+ #wickDrawer>.wickFrom{float:right;margin-left:7px}
+ #wickHeading{display:none}
+ #wickDrawer h2{font-size:22px}
+ #wickStamps{clear:both;padding-top:6px}
+ #wickPaper p,#wickDescription p{font-size:15.5px}
+}
+@media(max-width:355px){
+ #wickTrio button{font-size:11px}
+ #wickPage .wickSigner{margin-block:5px}
+ #wickPaper p,#wickDescription p{font-size:16px}
+ #wickDescription p{min-height:3.1em}
+ #wickPaper>div{padding:14px}
+}
+@media(max-height:475px),(max-width:355px){
+ .wickFoot{position:sticky;bottom:0;background:linear-gradient(112deg,#fff9e9,#ffefcc);box-shadow:0 3px 0 5px #fff2d3;padding-block:4px}
+}

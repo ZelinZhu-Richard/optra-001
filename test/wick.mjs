@@ -107,3 +107,21 @@ test('bad letter data drops only the optional section and cannot import writing,
  assert.deepEqual(W.wickRecord(raw,false),{fall:first,picks:three});
  assert(!W.wickRecord({...raw,fall:{...first,perfect:6}},true).fall);
 });
+
+test('turning a pane swaps two existing marks or replaces just one, without changing the original',()=>{
+ const earned=W.wickVoices.map(x=>x.id);
+ for(let n=1;n<=3;n++){
+    const names=three.slice(0,n),s={earned:n<3?names:earned,names};
+    for(const slot of [-1,0,1,2,3])for(const id of [...earned,'?']){
+       const next=W.wickRefold(s,slot,id);
+       assert.equal(new Set(next).size,n);
+       assert.equal(next.length,n);
+       if(slot<0||slot>=n||!s.earned.includes(id))assert.deepEqual(next,names);
+       else{
+          assert.equal(next[slot],id);
+          if(names.includes(id))assert.equal(next[names.indexOf(id)],names[slot]);
+       }
+       assert.deepEqual(names,three.slice(0,n));
+    }
+ }
+});

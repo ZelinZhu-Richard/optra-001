@@ -1,7 +1,7 @@
 /* The title, journey, film, trial and pause screens share one renderer.
    Only the play state advances the simulation or the race clock. */
 const show=(id,on)=>{$(id).hidden=!on;};
-const screens={firstLight:'sparkFlight',sunshow:'sunShow',noonEcho:'hourStudy',noon:'noonSheet',folio:'foBook',company:'company',ticket:'ticket',minute:'minute',yesterday:'yesterday',loop:'ribbonRide',under:'underprint',cinema:'filmRoom',squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
+const screens={wick:'wickSheet',firstLight:'sparkFlight',sunshow:'sunShow',noonEcho:'hourStudy',noon:'noonSheet',folio:'foBook',company:'company',ticket:'ticket',minute:'minute',yesterday:'yesterday',loop:'ribbonRide',under:'underprint',cinema:'filmRoom',squall:'squall',tin:'theatre',talk:'talk',postcard:'postcards',ferry:'airRide',title:'title',pause:'pause',end:'end',route:'routeView',course:'course',lastNote:'receipt',photo:'exitPhoto'};
 let pausedAt=0,filmT=0,filmStart=0,mapT=0,afterDark=0,filmMusic=false,recordMessage='';
 let photoOrigin='play',photoCam;
 const isFilm=()=>mode==='ignite'||mode==='festival'||mode==='delivery';
@@ -151,6 +151,7 @@ function pause(name='atlas'){
  }
  show('endVisit',paperBird.borrowed&&!free);show('restart',free||!paperBird.borrowed&&!airborneShoal);
  show('again',adv&&!!STAT.done&&!paperBird.borrowed&&!airborneShoal);show('replay',adv&&festivalReady()&&!paperBird.borrowed&&!airborneShoal);
+ wickInvitation();
  openJournal(trial?'settings':isHeronZone()&&name==='atlas'?'wingPage':name);$('resume').focus({preventScroll:true});
 }
 function resume(){
@@ -253,6 +254,7 @@ function showEnd(instant=false){
  $('ways').innerHTML=ways.map(([k,v])=>`<div><span>${nm[k]}</span><div><i style="width:${(v/top*100).toFixed(1)}%;background:${col[k]}"></i></div><span>${Math.round(v)} m</span></div>`).join('');
  $('sum').value=card.summary;show('sum',false);setText('copy','Copy summary');
  setText('stay',!adv?'Race again':festivalReady()&&!journal.seen?'Open the last letter':'Keep exploring');
+ show('wickEnd',adv&&(!festivalReady()||journal.seen)&&!isHeronZone());
  show('openSeaChart',adv&&(!festivalReady()||journal.seen));
  $('stay').focus({preventScroll:true});
 }
