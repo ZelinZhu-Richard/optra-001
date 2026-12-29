@@ -72,7 +72,7 @@ function onLetter(L){
  const m=mailFor(L.id);
  if(isAdventure())trip.focus=m.id;
  else if(trip.focus===m.id)trip.focus='lamp';
- readNote(m);puff(L.x,L.y,L.z,22,'star');drawBag();saveRun();
+ pocketLift(L);readNote(m);puff(L.x,L.y,L.z,22,'star');drawBag();saveRun();
 }
 onPost=m=>{
  readNote(m,true);puff(m.x,m.y+2,m.z,30,'star');sfx('letter');
