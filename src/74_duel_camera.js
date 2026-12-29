@@ -85,7 +85,7 @@ function pointCourtCamera(d,dt,slide=0){
    const range=(tight?22:12.15)+u*3;
    courtEye.set(d.b.x+Math.sin(a)*range,2.26+u*3.18,d.b.z+Math.cos(a)*range);
    courtLook.set(d.b.x,2.75+ss(.17,.96,u)*6.71,d.b.z);
-   courtFraming(0,.054);
+   courtFraming(.171*giftFraming(slide),.054+.089*(CALM?0:ss(.811,.45,camera.aspect)*ss(.287,.623,slide)));
  }else if(review){
    const q=duel.review;
    const angle=q.yaw,c=Math.cos(angle),s=Math.sin(angle);
@@ -98,6 +98,19 @@ function pointCourtCamera(d,dt,slide=0){
    courtFraming(0,.036);fov=tight?59:51;
  }else{
    courtFraming(0,0);fov=shotOverShoulder(d,dt,duel.cut);duel.cut=false;
+ }
+ if(mode==='duel'&&!CALM){
+    const hit=courtRecoil(d,d.time);
+    const step=d.events.findLast(e=>e.type==='perfect');
+    const slip=step?edgeFlex(d.time-step.t):0;
+    if(hit){
+       const impulse=hit.k;
+       fov-=impulse*3.651;
+       courtEye.y-=impulse*.229;
+       courtLook.x+=impulse*hit.side*.129*Math.cos(duel.shot.yaw);
+       courtLook.z-=impulse*hit.side*.129*Math.sin(duel.shot.yaw);
+    }
+    fov+=slip*4.827;
  }
  camera.position.copy(courtEye).add(court.root.position);
  camera.lookAt(courtLook.add(court.root.position));
@@ -157,8 +170,10 @@ function drawCourt(d,dt,u=0){
  else fightingTuck.arc.clear();
  forecastInk(d,t);
  courtSparks(d,t);
+ const read=mode==='duel'?duelDanger(d):null;
+ courtImpacts(d,t,read,mode==='duel'||review,u);
  showFold(d,review?duel.review:null);
- if(mode==='duel')cutHud(d,t);
+ if(mode==='duel')cutHud(d,t,read);
  renderWorld();
 }
 

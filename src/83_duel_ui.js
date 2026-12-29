@@ -111,7 +111,7 @@ function firstFightHint(d){
  if(!p.action&&b.state==='recover')return padUI?'Hold X for a combo':touchUI?'Hold Cut for a combo':'Hold J for a combo';
  return '';
 }
-function cutHud(d,t){
+function cutHud(d,t,read){
  const {p,b,card}=d;
  const meter=(id,u)=>{$(id).style.transform='scaleX('+sat(u)+')';};
  setText('guardianName',card.name);
@@ -146,15 +146,44 @@ function cutHud(d,t){
  if(open)hint=betweenDuelists(d)-card.radius<3.8?(padUI?'X  ·  Finishing cut':touchUI?'Cut now':'J  ·  Finishing cut'):'Move close and cut';
  else if(!hint&&d.real<8.62&&!journal.duels[card.id])hint=firstFightHint(d);
  else if(!hint&&!hasWind&&p.ink===100&&d.record.gales===0&&d.real<50)hint=padUI?'LB  ·  Gust clears flying ink':touchUI?'Gust clears flying ink':'R  ·  Gust clears flying ink';
+ // The old attack bar measures a wind-up. This cue follows the attack
+ // itself, including a moving wave after the wind-up has disappeared.
+ const slip=!!read?.now,exact=!!read?.exact;
+ const lens=$('duelLens');
+ lens.classList.toggle('slip',slip);
+ lens.classList.toggle('gilt',slip&&exact);
+ if(slip)hint=touchUI?'Dodge now':(padUI?'A':'Space')+'   ·   Dodge now';
+ else if(read?.queued)hint='Dodge ready';
+ else if(p.reward>0&&!open&&p.action!=='roll'&&!read&&p.action!=='finish'){
+    hint=betweenDuelists(d)>card.radius+3.437?'Close in to counter':(touchUI?'Cut':padUI?'X':'J')+'   ·   Counter for extra damage';
+ }
  setText('fenceTip',hint);show('fenceTip',!!hint);
+ if(!CALM){
+    const loss=(id,meter,amount)=>{const e=$(id);
+       e.style.left=100*meter+'%';e.style.width=100*Math.min(1-meter,amount)+'%';};
+    let foe=0,tuck=0;
+    for(const e of d.events){
+       const age=t-e.t;
+       if(age<0||age>.697)continue;
+       const k=ss(.697,.202,age);
+       if(e.type==='hit'||e.type==='sealbreak'||e.type==='block')foe+=Number(e.text)*k;
+       if(e.type==='hurt')tuck+=Number(e.text.slice(1))*k;
+    }
+    loss('foeLoss',b.hp/card.hp,foe/card.hp);loss('tuckLoss',p.hp/100,tuck/100);
+ }else{$('foeLoss').style.width=$('tuckLoss').style.width='0px';}
  const event=d.events.findLast(e=>['block','hit','hurt','sealbreak','mend'].includes(e.type)&&t-e.t<.62);
  const popup=$('strokeNum');show('strokeNum',!!event&&!CALM);
  if(event&&!CALM){
     const age=t-event.t;
     const a=duel.floatAt.set(event.x,1.64+1.53*ss(0,.62,age),event.z).add(court.root.position).project(camera);
-    popup.style.left=clamp((1+a.x)*50,4,96)+'%';popup.style.top=clamp((1-a.y)*50,8,90)+'%';
+    const strong=event.k>1&&event.type!=='block',tilt=event.id%2?1:-1;
+    const pop=ss(0,.147,age)*ss(.513,.15,age);
+    popup.style.left=clamp((1+a.x)*50+tilt*(2.453+ss(0,.62,age)*3.144),5,95)+'%';
+    popup.style.top=clamp((1-a.y)*50-1.691*ss(0,.21,age),13,88)+'%';
+    popup.style.transform='translate(-50%,-50%) rotate('+tilt*pop*7+'deg) scale('+
+       ((strong?1.177:1)+pop*.32)+')';
     popup.style.opacity=1-ss(.31,.62,age);
-    popup.className=event.type;
+    popup.className=event.type+(strong?' force':'');
     setText('strokeNum',(event.type==='mend'?'+':'')+event.text);
  }
 }

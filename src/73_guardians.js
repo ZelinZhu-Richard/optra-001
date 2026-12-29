@@ -118,12 +118,16 @@ function makeHawk(){
  return {root,body,eyes,shadow,move(d,t,v){
     const {wind,attack,breakdown,charge,phase,release,intro}=v;
     const beat=Math.sin(t*(d.b.phase?5.34:4.03)),low=d.b.move==='stoop';
+    const k=v.recoil?.k||0,side=v.recoil?.side||1;
     body.position.y=2.09+.17*beat+wind*(low?.68:.46)+.64*phase-.81*breakdown-attack*(low?.7:.46)+release*7.16+intro*3;
     body.rotation.x=.18-.19*wind-.3*attack-.61*breakdown+.29*release;
     body.rotation.z=-.11*Math.sin(t*2.7)+(d.b.move==='wing'?.67*attack:0);
     head.rotation.x=-.27-.11*beat+.31*wind-.76*breakdown;
     head.rotation.y=.11*Math.cos(t*1.6);
-    tail.rotation.x=.12+.19*beat+.57*attack;
+    tail.rotation.x=.12+.19*beat+.57*attack-.661*k;
+    // Vesper flares the struck wing. The outer feathers trail the joint.
+    body.position.z=.41*k;body.rotation.x-=.347*k;body.rotation.z+=.279*k*side;
+    head.rotation.x-=.55*k;head.rotation.y+=.363*k*side;
     for(const {arm,wing,foot,d:s} of bones){
       let flap=(.17+.38*beat)*(1-.56*wind)+wind*.915-.71*attack;
       flap+=.27*phase-.475*breakdown;
@@ -131,7 +135,9 @@ function makeHawk(){
       arm.rotation.y=-s*(.23*wind-attack*.29);
       wing.rotation.z=s*(.36*Math.cos(t*4.03+.186)-.42*charge+.13*wind);
       wing.rotation.y=-s*(.22+.25*wind-.17*attack);
-      foot.rotation.x=-.47+.22*beat+attack*1.29;
+      foot.rotation.x=-.47+.22*beat+attack*1.29+.51*k;
+      arm.rotation.z+=k*(s===side?.654:-.323)*s;
+      if(v.recoil)wing.rotation.y+=s*.73*v.recoil.weight*edgeFlex(v.recoil.age-.063);
     }
     shadow.material.opacity=.65-.36*release-.35*intro;
  }};
@@ -245,6 +251,7 @@ function makeCrab(){
     const {wind,attack,breakdown,phase,release,intro}=v;
     const {b}=d;
     const stomp=['stamp','press','double'].includes(b.move);
+    const impulse=v.recoil?.k||0,side=v.recoil?.side||1;
     const clock=b.step*2.87+t*1.21+(b.move==='scuttle'?attack*19:0);
     const breath=Math.sin(t*3.08);
     const height=1.695+.065*breath+wind*(stomp?1.08:.17)-attack*(stomp?.52:.12)
@@ -252,7 +259,11 @@ function makeCrab(){
     body.position.y=height;
     body.rotation.x=(stomp?.175:0)*wind-.13*attack-.21*breakdown;
     body.rotation.z=.031*Math.sin(clock)+.091*wind*Math.sin(6*t);
-    bolt.rotation.x=.36+.16*Math.sin(t*1.42)-wind*.54+attack*.69;
+    // The shell recoils against six planted legs. The hinged seal
+    // separates visibly at the wrist before springing back.
+    body.position.z=.186*impulse;
+    body.rotation.x-=.242*impulse;body.rotation.z+=.182*impulse*side;
+    bolt.rotation.x=.36+.16*Math.sin(t*1.42)-wind*.54+attack*.69+.643*impulse;
     for(const {hip,knee,s,i} of legs){
        const stride=Math.sin(clock+Math.PI*(i+(s>0?1:0)));
        hip.position.y=height+.18*Math.max(0,stride);
@@ -268,6 +279,9 @@ function makeCrab(){
        elbow.rotation.x=.05+.142*breath+.67*wind-.271*attack;
        claw.rotation.z=-s*(.046+.21*wind-.28*attack);
        claw.rotation.y=-s*(.12+chop*.61);
+       const swing=impulse*(s===side?1:.5);
+       claw.rotation.z+=s*swing*.836;arm.rotation.y+=s*swing*.63;
+       elbow.rotation.x+=.395*swing;
        thumb.rotation.z=s*(.25+.12*Math.sin(t*2.11+s)+.513*wind-.41*attack);
     }
     shadow.material.opacity=.81-.25*wind-.4*release-.49*intro;
@@ -388,7 +402,9 @@ function makeWyrm(){
    skull.rotation.x=-.126+.069*Math.sin(a+.29)+wind*.402-.27*attack-.46*breakdown;
    skull.rotation.y=.104*Math.sin(a-.5);
    skull.rotation.z=roll;
-   skull.position.z=-.442+.443*wind-.595*attack;
+   const strike=v.recoil?.k||0,side=v.recoil?.side||1;
+   skull.rotation.z+=strike*side*.44;skull.rotation.x-=strike*.439;
+   skull.position.z=-.442+.443*wind-.595*attack+strike*.637;
    mane.rotation.copy(skull.rotation);
    jaw.rotation.x=-.134-.079*Math.cos(a*2)-.471*wind-.63*attack*Number(cast)-.126*phase+.09*breakdown;
    breath.visible=cast&&(wind>0||attack>0);
@@ -404,6 +420,8 @@ function makeWyrm(){
       const yaw=Math.sin(a*.783-u*7.62)*1.434+.61*Math.sin(u*3.94+a*.343);
       let pitch=.486*Math.sin(a*.93-u*8.01)-.495+.284*breakdown;
       pitch=lerp(pitch,0,(sweep?attack:0)*.81);
+      // The dragon takes the strike down the spine one joint at a time.
+      if(v.recoil)pitch+=.336*edgeFlex(v.recoil.age-i*.023)*v.recoil.weight*(1-u);
       const step=.724-.221*u;
       x+=step*Math.sin(yaw)*Math.cos(pitch);
       y-=step*Math.sin(pitch);
@@ -431,7 +449,8 @@ function poseGuardian(d,t,entry=0,freed=0){
  const breakdown=b.state==='stagger'?ss(0,.12,u)*(1-ss(.88,1,u)):0;
  const phase=b.state==='change'?Math.sin(u*Math.PI):0;
  const charge=b.state==='wind'?u:0;
- actor.move(d,t,{wind,attack,breakdown,charge,phase,release:freed,intro:entry,progress:u});
+ const recoil=courtRecoil(d,t);
+ actor.move(d,t,{wind,attack,breakdown,charge,phase,release:freed,intro:entry,progress:u,recoil});
  const flashAge=b.state==='free'?Math.max(0,t-d.time):0;
  const hot=ss(.026,.158,b.flash-flashAge)*(CALM?.046:.21),flame=phase*.121+(b.phase?.013:0)+charge*.066;
  for(const m of actor.panels){

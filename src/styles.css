@@ -7042,3 +7042,13 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  .inNacre #firstBeat{top:max(12.7vh,114px)}
 }
 @media(max-height:460px){#firstBeat{font-size:10.5px;letter-spacing:.12em}}
+
+#foeLoss,#tuckLoss{position:absolute;top:0;left:0;width:0;background:#fff6d7;box-shadow:0 0 .35em #fff1b4}
+#strokeNum{font-variant-numeric:tabular-nums;text-shadow:0 2px 4px #351026,0 -1px 3px #692312,
+ 1px 0 1px #4b1b0d,-1px 0 2px #492111}
+#strokeNum.force{color:#ffefad;font-weight:bold}
+#strokeNum.block{font-size:22px;color:#dfb9ae}
+#duelLens.slip #fenceTip{background:#092b3f;color:#a0f8ff;outline:2px solid #64e7ff;letter-spacing:.025em}
+#duelLens.slip #fencePads [data-fence="roll"]{background:#086377;box-shadow:0 0 0 3px #a6f8ff}
+#duelLens.slip.gilt #fenceTip,#duelLens.slip.gilt #fencePads [data-fence="roll"]{
+ color:#301623;background:#fff5c6;outline:2px solid #552336;box-shadow:0 0 0 4px #fedb68,0 3px 22px #ffaf479c;text-shadow:none}

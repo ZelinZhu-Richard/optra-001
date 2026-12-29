@@ -191,6 +191,23 @@ function poseFencer(d,t){
      j.aR.rotation.x=1.38+.91*(1-q.sweep);
    }
  }
+ if(cut&&!CALM){
+   const spec=SWORD_MOVES[move],side=move==='second'?-1:1;
+   const force=move==='finish'?1.25:move==='heavy'?1:move==='wheel'?.757:.556;
+   const before=ss(0,spec.wind,p.age)*ss(spec.wind+.037,spec.wind-.096,p.age);
+   const plant=ss(spec.wind-.071,spec.wind+.038,p.age)*ss(spec.span,spec.wind+.09,p.age);
+   const pull=force*(before-plant);
+   // The near foot takes the weight while the torso uncoils. Keep the
+   // hit pose readable through the existing simulation stop.
+   body.position.y-=force*(.067*before+.089*plant);
+   body.position.z+=pull*.183;
+   j.torso.rotation.z+=side*pull*.236;
+   j.head.rotation.z-=side*pull*.164;
+   j.lL.rotation.x+=force*(.349*before+.61*plant);
+   j.kL.rotation.x-=force*(.368*before+.579*plant);
+   j.lR.rotation.x-=force*.407*plant;
+   twist+=side*.173*pull;
+ }
  if(ended){
    body.position.y=.43;j.torso.rotation.set(.73,0,0);j.head.rotation.x=.3;
    j.lL.rotation.x=1.5;j.kL.rotation.x=-1.47;j.kR.rotation.x=-1.71;
