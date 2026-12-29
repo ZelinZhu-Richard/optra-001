@@ -25,11 +25,19 @@ function sparkSeal(parent,blue=false){
  for(let i=0;i<8;i++){
     const a=i*TAU/8;
     const tip=point(a,i%2?.75:1.29);
+    // A dark fold behind the foil keeps its four long points legible
+    // against the same gold that lights the sails.
+    const base=point(a,1.28,-.088),next=point(a+TAU/8,1.28,-.088);
+    die.tri([0,0,-.088],base,next,i%2?0x182039:0x253058);
+    die.quad(base,point(a,1.361,-.077),point(a+TAU/8,1.361,-.077),next,i%2?bright:mid);
     die.tri(point(a,i%2?.97:1.56,-.04),point(a-.46,.57,-.04),point(a+.46,.57,-.04),blue?0x163d7f:0xc64913);
     die.tri(tip,point(a-.384,.395),[0,0,.25],i%2?mid:bright);
     die.tri(tip,[0,0,.25],point(a+.384,.395),i%2?edge:mid);
  }
  const hoop=flatModel(ring,root),rays=flatModel(trim,root),star=flatModel(die,root);
+ // Composite the central mark after the translucent banks. The real
+ // ring still passes in and out of cloud and the letter occludes both.
+ star.material.fog=false;star.material.transparent=true;star.renderOrder=1;
  const light=gleam(blue?0x8dfff9:0xffbd52,10.5,.89,root);
  return {root,hoop,rays,star,light};
 }
@@ -77,6 +85,48 @@ function sparkRibbon(parent,color,segments,transparent=false){
  ribbon.frustumCulled=false;parent.add(ribbon);
  return {ribbon,p,segments};
 }
+// Wind folds peel away from the side of the letter that needs a
+// correction. Never pick a route for the pilot at the fork.
+function sparkFolds(root){
+ const paper=new Sheet(false);
+ for(const s of [-1,1]){
+    paper.tri([-.469,s*.492,0],[.643,0,0],[-.106,0,0],0x1b2144);
+    paper.tri([-.323,s*.367,.016],[.454,0,.017],[-.033,0,.154],s===1?0xfffcce:0xff9a14);
+    paper.tri([.138,s*.145,.021],[.457,0,.017],[-.033,0,.155],s===1?0xffce37:0xffdd69);
+ }
+ const pair=flatModel(paper,root);
+ pair.material.fog=false;
+ const tip=pair.clone();root.add(tip);
+ return [pair,tip];
+}
+function sparkCorrection(q){
+ if(!q.open||q.next===1||q.next>=sparkMarks.length)return 0;
+ const [at,goal]=sparkMarks[q.next],left=at-q.t;
+ const age=q.next?q.t-q.last-(q.next===2?.583:.303):q.t-q.opened-1;
+ // Point to a release that can be held. Don't flash the opposite
+ // direction as the last fraction of the current bank eases out.
+ const dx=goal-q.x-.109*q.vx;
+ return Math.sign(dx)*ss(2.63,5.31,Math.abs(dx))*ss(.142,.674,age)*ss(.08,.43,left);
+}
+function sparkSteer(q,a,p){
+ const urge=sparkCorrection(q),dir=Math.sign(urge);
+ for(const [i,fold] of a.folds.entries()){
+    fold.visible=!!urge;
+    if(!urge)continue;
+    const wave=CALM?.5:.5-.5*Math.cos(9.2*q.t-1.26*i);
+    const slim=ss(1.32,.398,camera.aspect);
+    // Keep both tips below the target and inside the narrowest viewport.
+    const point=sparkPoint(p,0,1.61+.36*dir*q.bank,.061);
+    sparkFloat(fold,point);
+    const pos=fold.position.applyMatrix4(camera.matrixWorldInverse);
+    const width=-pos.z/camera.projectionMatrix.elements[0],size=Math.min(1,width/4.183);
+    const x=Math.min(2.784-.36*slim,.596*width)+(.607*i+.163*wave)*size;
+    pos.x=dir*x;pos.applyMatrix4(camera.matrixWorld);
+    fold.quaternion.copy(camera.quaternion);
+    const k=Math.abs(urge)*(.576+(i?.096:0)+wave*.142)*size;
+    fold.scale.set(dir*k,k,k);
+ }
+}
 function sparkBuild(){
  const root=branch(scene);root.visible=false;
  const hawk=makeHawk();root.add(hawk.root);hawk.shadow.visible=false;
@@ -92,7 +142,7 @@ function sparkBuild(){
  const ribbons=[0xffdc68,0xfff8cf,0xffcf7e,0x231533,0x6b193e,0xff641f].map((c,i)=>sparkRibbon(root,c,36,i<3));
  const thread=sparkSeal(root);thread.star.visible=false;
  const flare=gleam(0xffe2a3,10,0,root);
- return {root,cloud:sparkBanks(root),hawk,marks,glints,sails,rays,herald,ribbons,thread,flare,sparkQ:new THREE.Quaternion()};
+ return {root,cloud:sparkBanks(root),folds:sparkFolds(root),hawk,marks,glints,sails,rays,herald,ribbons,thread,flare,sparkQ:new THREE.Quaternion()};
 }
 function sparkFloat(m,p){m.position.set(p.x,p.y,p.z);}
 function sparkPinions(m,q){
@@ -148,7 +198,7 @@ function sparkClocks(q,a){
    for(const side of paths){
       const m=a.marks[fork&&side<0?2:n++];if(!m)continue;
       if(q.next>i&&fork&&side!==q.side)continue;
-      const open=ss(4.94,3.78,left)*(fork?ss(4.95,5.89,t):i===2?ss(sparkParting,9.34,t):1),pass=ss(.095,-.375,left),miss=q.marks[i]===0;
+      const open=ss(4.94,3.78,left)*(fork?ss(4.95,5.89,t):i>=2?ss(i===2?.59:.32,i===2?1.226:.896,t-sparkMarks[i-1][0]):1),pass=ss(.095,-.375,left),miss=q.marks[i]===0;
       m.root.visible=true;
       sparkFloat(m.root,sparkTarget(i,side));
       m.root.rotation.set(Math.atan(b.slope)*.77,b.yaw,0,'YXZ');
@@ -158,11 +208,14 @@ function sparkClocks(q,a){
       m.hoop.rotation.z=-.183*t;
       m.rays.rotation.z=.264*t+pass*1.72;
       m.star.rotation.z=Math.sin(2.4*t)*.142+.66*ss(.962,.071,left);
-      m.star.scale.setScalar((1-ss(.435,.075,left))*(.934+.114*Math.sin(t*6)+.418*chosen));
-      m.light.material.opacity=(.42+.49*chosen)*open*(1-pass);
+      m.star.scale.setScalar((1-ss(.435,.075,left))*(1.016+.086*Math.sin(t*6)+.347*chosen+.344*ss(.664,2.613,left)));
+      m.light.material.opacity=(.268+.352*chosen)*open*(1-pass);
    }
  }
 }
+// Stagger both courses in height as well as breadth. Beyond the bend
+// the back of a red sail used to fill the third hoop on every heading.
+const sparkFleetLanes=[49,34,35,49,42,37,66,37,62,54,78,69,91];
 function sparkConvoy(q,a){
  const t=q.t,west=q.side===1,meet=ss(4.6,5.98,t)*ss(9.711,8.513,t);
  // Let each route introduce itself before the player has to choose. A
@@ -183,7 +236,9 @@ function sparkConvoy(q,a){
     }
     if(west)for(let i=0;i<13;i++){
        const at=11.76+i*.716+(t-13.7)*.154,b=sparkBasis(at,1),d=i%2?1:-1;
-       const ride=sparkPoint(b,d*(i===4?24:i%3?34+i*.43:49),-12+6.1*Math.sin(i*5.77+t*.48),0);
+       const lift=ss(13.2,17.66,t);
+       const rise=i>7&&i%2?13:i>=6&&!(i%2)?-8+(i===12?16:i===10?4:0)*lift:0;
+       const ride=sparkPoint(b,d*sparkFleetLanes[i],rise-12+6.1*Math.sin(i*5.77+t*.48),0);
        const k=(i%4===0?2.14:1.29)*ss(0,1,(t-sparkParting)*.83)*ss(22.36,21.1,t);
        setInst(a.sails,n++,ride.x,ride.y,ride.z,Q4.setFromEuler(E3.set(.065*Math.sin(t*.63+i),b.yaw-.49*d,.112*d*Math.cos(t*.84+i),'YXZ')),k);
     }
@@ -244,6 +299,19 @@ function sparkUnseal(t,L,out){
  }
 }
 const roundFilmTint=new THREE.Color();
+// Look along the lane the courier is travelling in. On the tighter
+// bends a tangent points to the far bank, so a straight-ahead target
+// can otherwise look like a call to steer the wrong way.
+function sparkSight(q,p,yaw){
+ const i=q.next;
+ if(i<2||i>=sparkMarks.length)return yaw;
+ const at=sparkMarks[i][0],elapsed=q.t-sparkMarks[i-1][0];
+ const mix=ss(.055,i===2?1.012:.722,elapsed)*ss(.107,.442,at-q.t);
+ if(!mix)return yaw;
+ const line=sparkPoint(sparkBasis(at,q.side),q.x,0,0);
+ const forward=Math.atan2(p.x-line.x,p.z-line.z);
+ return yaw+angDiff(forward,yaw)*mix;
+}
 function sparkCamera(q,p){
  const t=q.t,short=1-ss(.477,1.19,camera.aspect);
  if(sparkClose(q))return sparkCatchCamera(q,p,short);
@@ -270,7 +338,7 @@ function sparkCamera(q,p){
     chase*(.927+short*.23+Math.max(0,lookDown*length*.91-1.197*swoop));
  const aim=sparkBasis(Math.min(t+.392,sparkLand),q.side),turn=angDiff(aim.yaw,p.yaw)*ss(sparkParting,sparkParting+.57,t);
  const smooth=sparkBasis(Math.max(t-.368,0),q.side),back=angDiff(smooth.yaw,p.yaw);
- const yaw=p.yaw+turn*.341+back*.29;
+ const yaw=sparkSight(q,p,p.yaw+turn*.341+back*.29);
  const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
  const jaws=ss(21.486,23.637,t)*ss(30.1,28.76,t);
  const dy=2.06+.802*jaws+short*.15+cut*.206+swoop*.091+.366*fall+.52*chase;
@@ -455,7 +523,7 @@ function sparkPaint(q,dt){
  roundFilm.slips.visible=false;
  const p=sparkPlace(q),t=q.t;
  sparkCamera(q,p);a.cloud(q,camera);
- sparkClocks(q,a);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
+ sparkClocks(q,a);sparkSteer(q,a,p);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
  sparkSongbird(q,a,p);sparkBlackfin(q,a,p);sparkStreams(q,a,p);
  const saved=P,beat=trip.beat;
  // Render through the same joint, scarf and cloth solvers as the climb.

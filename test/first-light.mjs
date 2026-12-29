@@ -10,9 +10,13 @@ const viewCode=['00_util','74_first_light'].map(file=>fs.readFileSync(new URL('.
 const {THREE}=rigBoot();
 const camera=new THREE.PerspectiveCamera(58,1,.15,1400);
 const frame=new Function('w','THREE','camera',`
- const {sparkBasis,sparkPoint,sparkParting,sparkLand,sparkHeight,sparkSplice}=w,CALM=false;
+ const {sparkBasis,sparkPoint,sparkParting,sparkLand,sparkHeight,sparkSplice,sparkMarks,sparkLean}=w,CALM=false;
+ const E3=new THREE.Euler(),Q4=new THREE.Quaternion();
+ function setInst(m,j,x,y,z,r,k){
+    m.setMatrixAt(j,new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),r,new THREE.Vector3(k,k,k)));
+ }
  ${viewCode}
- return {place:sparkCamera,reverse:sparkClose};`)(w,THREE,camera);
+ return {place:sparkCamera,reverse:sparkClose,correction:sparkCorrection,steer:sparkSteer,convoy:sparkConvoy};`)(w,THREE,camera);
 
 function pilot(side,beat=true){
  return q=>{
@@ -290,6 +294,64 @@ test('Tuck is already in the play camera on every frame that accepts an early ma
        assert(c.position.distanceTo(shot.home)<1e-6);
        assert(c.quaternion.angleTo(shot.back)<1e-6);
        assert.equal(c.fov,58);
+    }
+ }
+});
+
+test('a wind fold points toward the star in the picture, even on the two hairpins',()=>{
+ const a={folds:[new THREE.Group(),new THREE.Group()]};
+ const vec=p=>new THREE.Vector3(p.x,p.y,p.z);
+ for(const aspect of [.408,.5,1,1.78]){
+    camera.aspect=aspect;
+    for(const side of [-1,1]){
+       const signals=[0,0,0,0,0,0];
+       for(const x of [-10,-6,0,6,10])for(let i=2;i<6;i++){
+          const last=sparkMarks[i-1][0],at=sparkMarks[i][0],target=sparkTarget(i,side);
+          for(let t=last;t<at;t+=.039){
+             const q={...sparkNew(),x,side,t,last,next:i,open:true,opened:2};
+             const p=sparkPlace(q);
+             frame.place(q,p);
+             frame.steer(q,a,p);
+             const urge=frame.correction(q);
+             if(!urge){assert.ok(a.folds.every(m=>!m.visible));continue;}
+             for(const m of a.folds){
+                const tip=m.localToWorld(new THREE.Vector3(.643,0,0)).project(camera);
+                assert.ok(m.visible&&tip.x*urge>0&&Math.abs(tip.x)<.99&&Math.abs(tip.y)<.94);
+             }
+             if(Math.abs(urge)<.4)continue;
+             signals[i]++;
+             const goal=vec(target).project(camera);
+             assert.ok(goal.x*urge>0,'turn '+side+' at '+t+' x '+x+' projected '+goal.x);
+          }
+       }
+       assert.ok(signals.slice(2).every(n=>n>95));
+    }
+ }
+ for(const x of [-10,0,10])assert.equal(frame.correction({...sparkNew(),t:7,x,open:true,opened:1,next:1}),0);
+});
+test('the Sun Fleet stays airborne and frames the two stars in the first bank',()=>{
+ const a={sails:new THREE.InstancedMesh(new THREE.BufferGeometry(),undefined,14),herald:{mesh:{}},rays:[]};
+ const m=new THREE.Matrix4(),p=new THREE.Vector3(),goal=new THREE.Vector3();
+ camera.aspect=16/9;
+ for(let t=9.75;t<22.36;t+=.04){
+    const i=t<12.9?2:t<16.7?3:4;
+    const q={...sparkNew(),t,side:1,next:i,open:true,opened:1};
+    frame.place(q,sparkPlace(q));frame.convoy(q,a);
+    assert.equal(a.sails.count,13);
+    goal.copy(sparkTarget(i,1)).applyMatrix4(camera.matrixWorldInverse);
+    for(let k=0;k<a.sails.count;k++){
+       a.sails.getMatrixAt(k,m);
+       p.setFromMatrixPosition(m);
+       assert.ok(p.y>Math.max(0,w.groundAt(p.x,p.z))+3.5,'boat '+k+' at '+t);
+       if(i===4||sparkMarks[i][0]-t<.78)continue;
+       m.premultiply(camera.matrixWorldInverse);
+       for(const h of [0,3,6,9]){
+          p.set(0,h,-1).applyMatrix4(m);
+          if(p.z>0)continue;
+          const d=goal.z/p.z;
+          const dist=Math.hypot(p.x*d-goal.x,p.y*d-goal.y);
+          assert.ok(dist>4.68,'mast '+k+' at '+t+' separated by '+dist);
+       }
     }
  }
 });
