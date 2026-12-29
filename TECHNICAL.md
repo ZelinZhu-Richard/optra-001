@@ -112,6 +112,12 @@ Only the new call input adds a launch. It takes no slot in the sword queue. The 
 
 The launch and running totals are replaced as whole values, so an independent dodge forecast can resolve an in-flight attack without touching the original. A recorded hit stores the approach angle and point of contact. Those determine the outgoing path even if the opponent turns after impact. No extra adventure or movie fields are required.
 
+### Break the Fall
+
+The first shears follow the moving edge of the glider. A manual fold releases the swallow. A timed automatic fold sends the shears off the side. Both use the existing flight clock. A new adventure can take the thread between 31.206 and 33.831 seconds on that clock. Rehearsals, races, and reduced motion keep their own exits.
+
+`callDive` captures a presentation choice outside the scored flight. At `sparkLand` the camera carries its offset, rotation and lens into the island. The swing gets a single optional `dive:1` marker. A 204-tick approach picks up the incoming velocity and joins the existing curve before silver. The original swing, fire and walking routes still use the same arrival. A dropped thread enters ordinary glide. The save reader validates the elevated launch point and rebuilds the body from the tick.
+
 ### The Red Wake
 
 [The return path](src/52_red_star.js) crosses the east coast in 1,707 simulation ticks. A damped steering axis offsets the courier from the tangent. The mask of birds saved, the perfect returns and the best flight live in the optional `wick.red` journal entry. At sea the optional `flight.redStar` records the launch and one character per tick. It combines fifteen stick values with two independent button edges. Recovery replays the inputs and checks the derived position against the saved courier before accepting the ride.

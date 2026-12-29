@@ -166,6 +166,12 @@ Run `npm run test:duet`. The tests include missed and connected swings, early an
 3. Try a heavy hit against Carmine, then a Gust against Palimpsest. A gold pass can knock quills out of the air. Open a seal and finish it with a normal cut. Lose a round and practice the final dodge. The Wing action should stay out of the lesson.
 4. Check the short and tall phone layouts in both orientations, plus Calm camera. Leaving a victory, a loss or a lesson must return the courier and the island clock to the original point.
 
+### Break the Fall
+
+Run `node --test test/first-swoop*.mjs`. Check both folds at five aspect ratios, the first and last possible calls, incoming speed, camera continuity, both collision probes, silver roll boundaries, immediate release, and 1,152 save and next-step comparisons. Try a bogus dive flag or a displaced start and keep the rest of the save.
+
+Start a fresh adventure and open by hand. Look for the gold cut and a little red bird. Over the beach pause before accepting the thread, resume and press X, RB or Dive to Vesper. Flip on silver or let Vesper catch the blade. Drop at the very start, during the turn and at height. Try again without diving. Test fire, the ground thread and walking. Wait for automatic unfold, or use a rehearsal or reduced motion, and check that the shortcut stays out of the way.
+
 ### The Red Wake
 
 Run `node --test test/red-star.mjs test/red-star-rig.mjs`. The suites cover both wingmates, missed and early responses, trick inputs, glide exits, mid-counter saves, invalid scores, launch clearance, 39 lateral paths, grip, footing and projection at four screen shapes with both motion settings.

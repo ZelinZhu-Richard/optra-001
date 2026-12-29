@@ -11,6 +11,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | I want to… | Start here |
 | --- | --- |
 | Light the first spark | [Light the way](#light-the-way) · Raise Mount Quire in your hands and follow a golden swallow |
+| Dive straight into a fight | [Break the Fall](#break-the-fall) · Free a swallow and swing to Vesper before you land |
 | Catch a falling spark | [Catch the Light](#catch-the-light) · Bank through a flock, beat the wings and save the last light |
 | Fly with the swallows | [Wingmates](#wingmates) · Light the grate and beat five seals beside Lune or Marble |
 | Deliver a letter in flight | [Under the Whiskers](#under-the-whiskers) · Swing past Vermilion and fish the Star out of its arch |
@@ -172,6 +173,16 @@ Your first turn at dawn brings a friend to the duels. Blue Choir brings Lune, th
 Roll through Vesper’s dive, then **hold J** to counter. Watch your shoulder while she recovers. When the ring turns gold, press **X** to send your friend across the quill. A gold strike does more damage, cracks more of the seal and scatters flying quills along the way. On a phone tap **Wing**. On a controller use **D-pad up** or click the right stick.
 
 Look for another opening after the third cut in a combo, a heavy hit, Gust or a finisher. Your own swing still has to finish. If the seal opens, get close and cut.
+
+### Break the Fall
+
+![Tuck reaches for the spark as a pair of paper shears dives out of the clouds](break-the-fall.jpg)
+
+Unfold your letter while the black shears are diving at you. **Space**, **A** on a controller or a tap on **Unfold** will do it. Lighting the little lamp early works too. Watch the edge of the paper. A tiny red swallow just got away.
+
+Near Flyleaf Beach, the swallow comes back. Press **X**, **RB** or **Dive to Vesper** to take its thread. Flip over the blade with **Jump** on silver. You can reach the fight without ever touching the sand. **Q** lets you glide away.
+
+Want to climb Mount Quire instead? Keep flying. The fire grate is just ahead.
 
 ### The Red Wake
 
