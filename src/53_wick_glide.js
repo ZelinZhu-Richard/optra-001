@@ -174,7 +174,8 @@ function wickLens(q,p,ratio,calm=false){
  // tangent passes through -pi. Keep the last turn on one continuous arc.
  const door=ss(61.53,64.63,t),hand=ss(63.178,66.83,t)*(calm?.85:1);
  const yaw=base+angDiff(-.628,base)*door+.969*ss(61.79,64.232,t)-.352*hand;
- const slope=(.747*p.pitch+.253*Math.atan(reach.slope))*(1-glide*.88)*(1-start)*(1-door);
+ const crest=ss(-.982,.321,t)*ss(2.743,1.168,t);
+ const slope=((.747*p.pitch+.253*Math.atan(reach.slope))-.293*crest)*(1-glide*.88)*(1-start)*(1-door);
  const cs=Math.cos(slope),sn=Math.sin(slope),x=-Math.sin(yaw),z=-Math.cos(yaw);
  const pt=(fore,up,across=0)=>({
     x:p.x+x*(cs*fore-sn*up)-z*across,

@@ -10,13 +10,17 @@ function wickFlightView(q){
        fov:camera.fov,zoom:camera.zoom,near:camera.near,far:camera.far,day:dayT,
        pos:keyLight.position.clone(),color:keyLight.color.clone(),intensity:keyLight.intensity}};
  bird.add(v.swift.mesh,v.rider.mesh);
+ v.counter=crewMothRig('tailor');sc.add(v.counter.mesh);
  v.lamp=wickLamp(v,bird);
+ v.seeds=[wickBrooch(sc),wickBrooch(sc)];v.strings=wickLineOfStars(q);
  wickLightPanes(v,v.lamp,q.names,true);
+ v.companies=wickCompany(v,q);
  return v;
 }
 function wickRemoveFlight(v){
  const h=v.home;
- crewDropRig(v.rider);crewDropRig(v.swift);
+ crewDropRig(v.rider);crewDropRig(v.swift);crewDropRig(v.counter);
+ for(const r of v.passengers)crewDropRig(r);
  wickClearStage(v);
  camera.position.copy(h.p);camera.quaternion.copy(h.q);camera.up.copy(h.up);
  camera.fov=h.fov;camera.zoom=h.zoom;camera.near=h.near;camera.far=h.far;
@@ -76,7 +80,7 @@ function wickFlightPicture(q,v){
  wickSwiftPose(v.swift,q,p);wickRiderPose(v,q,p);wickNeckerchief(v,q,p);
  v.bird.updateMatrixWorld(true);
  v.lines.clear();v.shine.clear();
- wickComet(v,q,p);
+ wickCompanions(v,q);wickComet(v,q,p);wickStrands(v,q,p);wickInkMoth(v,q);
  v.lines.finish();v.shine.finish();
  const skim=U.uSkim.value.x;
  U.uSkim.value.x=0;
