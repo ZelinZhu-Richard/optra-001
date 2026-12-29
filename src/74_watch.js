@@ -56,6 +56,8 @@ function summitPrint(){
  v.banks({t,side:d},camera);
  summitRise(v,t,f,d);
  summitVault(v,t,f,fall,d);
- summitEscort(v,t,f,fall?.side);
+ const stair=summitReturn(journal);
+ summitEscort(v,t,f,fall?.side,stair);
+ summitClapper(v,t,f,d,stair);
  v.lines.finish();v.shine.finish();
 }

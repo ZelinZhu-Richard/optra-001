@@ -17,6 +17,7 @@ function clearHands(){
 function switchTo(next){
  dawnCost=null;
  if(summitStage&&next!=='ignite')summitStage.root.visible=false;
+ if(next!=='ignite')$('captions').classList.remove('stairEnd');
  if(plumePiece&&!plumeIsland(next))plumePiece.root.visible=false;
  if(starEscort&&!['play','photo','pause'].includes(next))starEscort.root.visible=false;
  if(wakeSwimmer&&next!=='play'&&next!=='photo'&&next!=='pause')wakeSwimmer.root.visible=false;
@@ -200,14 +201,18 @@ onFinishTrial=ok=>{
  (next?$('nextLeaf'):ok?$('backFromRace'):$('raceOn')).focus();
 };
 function leaveTrial(){if(inMinuteFight())minuteFightLeave();else begin(true);}
-function startFilm(name){
+let lampMemory=false;
+function startFilm(name,remember=false){
+ lampMemory=remember&&name==='ignite';
  filmT=0;filmStart=dayT;filmMusic=false;pendingFestival=0;
  if(name==='festival'){
    mapHeavens();findPortrait();
    const nearestHome=MAIL.reduce((a,b)=>distanceTo(P,a)<distanceTo(P,b)?a:b);
    if(distanceTo(P,nearestHome)<22)setDoorstep(nearestHome);else doorstep=LAMP;
  }
- switchTo(name);$('captions').textContent='';$('captions').style.opacity=0;
+ switchTo(name);
+ if(name==='ignite')$('captions').classList.toggle('stairEnd',!!(isAdventure()&&summitReturn(journal)));
+ $('captions').textContent='';$('captions').style.opacity=0;
  if(AC)AC.resume();
  if(name!=='delivery')sfx('lamp');
 }
@@ -230,15 +235,18 @@ function filmBeat(dt){
  const before=filmT;
  filmT+=dt;
  const fest=mode==='festival';
+ const reply=!fest&&isAdventure()&&summitReturn(journal);
+ if(reply&&!CALM)stairChime(before,filmT,journal.wick?.fall?.side||1,reply);
  if(!fest&&isAdventure()&&journal.wick?.fall&&!CALM)summitAnswer(before,filmT,journal.wick.fall);
  if(!filmMusic&&filmT>.75){filmMusic=true;if(fest)ensemble(true);else playPhrase(true);}
- if(filmT>(fest?CALM?17.4:21.8:8.9)){finishFilm();return;}
+ if(filmT>(fest?CALM?17.4:21.8:reply?summitLast:8.9)){finishFilm();return;}
  const missing=6-STAT.delivered.length;
  const hooks=missing===6?'The keeper took the fire down to six homes.':missing===0?'Six homes have answered. One letter remains.':missing===1?'A single empty hook sways in the rafters.':'The keeper’s fire still waits in '+['','one','two','three','four','five'][missing]+' homes.';
  const beats=fest?
    [[0,3.55,'One light for every house.'],[3.65,8.4,'The island has a letter for you.'],[8.8,13.6,'Look at the line the lanterns make.'],[14,18.35,'Every turn. Every fall. Every flight.'],[18.56,21.7,'For Tuck, at the end of the road.']]:
    isAdventure()?summitWords(journal.wick?.fall,missing,hooks):
       [[0,3.72,'The lamp is lit.'],[3.8,8.84,recordMessage]];
+ if(reply)beats.push(...summitPromise(CALM));
  const cue=beats.find(([a,b])=>filmT>=a&&filmT<b);
  setText('captions',cue?cue[2]:'');$('captions').style.opacity=cue?Math.min(ss(0,.45,filmT-cue[0]),ss(0,.42,cue[1]-filmT)):0;
  cinemaCamera();draw(dt);
@@ -251,6 +259,12 @@ function finishFilm(){
    $('note').classList.remove('on');noteT=0;switchTo('play');moveCamera(1);
    if(everLocked&&!locked)dragLook=true;
    return;
+ }
+ if(mode==='ignite'&&lampMemory){
+   lampMemory=false;
+   switchTo('play');moveCamera(1);draw(0);guidance(0);
+   if(everLocked&&!locked)dragLook=true;
+   canvas.focus({preventScroll:true});return;
  }
  if(mode==='ignite')return showEnd();
  if(mode!=='festival')return;

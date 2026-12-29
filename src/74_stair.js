@@ -34,7 +34,7 @@ onStair=(event,q)=>{
        stairStage.exit={q,book:journal,at:clock,crest:event==='crest'};
     }
     if(event==='crest'&&!CALM)lookToward(LAMP);
-    if(event==='crest')say(STAT.done?'The lamp is still burning.':'Take the last light to the lamp.',3.3);
+    if(event==='crest')say(STAT.done?'Watch the dragon’s reply in Duels.':'Take the last light to the lamp.',3.3);
  }
 };
 

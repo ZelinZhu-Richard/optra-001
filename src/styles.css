@@ -8547,3 +8547,17 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
  #duelSheet:has(.rallyCard,.rallyLine) .rideHawk{padding:7px 10px;margin:7px 0 0}
  #duelSheet:has(.rallyCard,.rallyLine) #duelMain{margin-block:7px 2px;padding:8px 10px;min-height:40px}
 }
+
+#duels .stairMemory{
+ width:100%;display:flex;align-items:center;justify-content:center;gap:12px;
+ min-height:45px;margin:-4px 0 14px;
+ font:700 14px/1.42 var(--sans);border:1px solid #946032;
+ color:#602b1d;background:#ffe5a9;border-radius:4px
+}
+#duels .stairMemory:is(:focus-visible,:hover){background:#ffcc74;color:#301524}
+#captions.stairEnd{
+ bottom:calc(10.8vh - .33em);width:fit-content;max-width:84%;margin:auto;
+ padding:.29em 1.44em .34em;box-sizing:border-box;text-wrap:balance;
+ color:#fffae0;text-shadow:0 1px 3px #190e1b,0 2px 8px #281822;
+ background:linear-gradient(90deg,transparent,#171226be 9%,#171226ce 50%,#171226be 91%,transparent)
+}

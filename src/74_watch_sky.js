@@ -110,7 +110,7 @@ function summitDusk(t,side){
  const flash=ss(5.014,5.61,t)*ss(7.96,5.62,t);
  U.uSky0.value.lerp(tmpB.setHex(0xffd672),flash*.284);
 }
-function summitEscort(v,t,f,side){
+function summitEscort(v,t,f,side,stair){
  const blue=side<0;
  if(v.school)for(const r of v.school)r.mesh.visible=false;
  if(v.fleet)v.fleet.visible=false;
@@ -127,7 +127,12 @@ function summitEscort(v,t,f,side){
     v.fleet.visible=false;v.fleet.material.emissive.setHex(0x6a270e);
  }
  if(pace<0)return;
- const at=(x,y,z)=>summitPoint(LAMP,f.az,z,y,x*stride);
+ // Make room for the antlers on the side from which the dragon rises.
+ const leave=stair?ss(6.607,9.96,t):0;
+ const at=(x,y,z)=>{
+    const part=x*side>0?leave:0;
+    return summitPoint(LAMP,f.az,z-4.83*part,y-1.94*part,(x+side*42.7*part)*stride);
+ };
  if(blue){
     for(let i=0;i<3;i++){
        const d=i===1?1:-1;

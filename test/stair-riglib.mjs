@@ -27,12 +27,14 @@ const source=[
    read('73_bath_render').split('function saltPaint')[0],
    read('27_waterway').split('function marbleHead')[0],
    read('75_turn_fish').split('function marbleLive')[0],read('73_first_reply'),
+   read('68_watch'),read('68_watch_reply'),read('74_watch_reply'),
    read('71_star_flight').match(/function starBar\([\s\S]*?\n\}/)[0],read('71_stair'),
    read('74_stair_tail'),read('74_stair_rescue'),read('74_north_dragon'),read('74_stair'),read('74_stair_dragon'),read('74_stair_lens'),
    read('74_stair_lights'),read('74_stair_runner'),read('74_stair_shell'),read('81_stair')
  ].join('\n');
 export const kit=duelKit(source,['P','CAM','trip','useHill','stage','feet','featherGear','stairPlay',
    'stairLens','stairCrown','stairHorizon','stairSkull','stairTakeOff','stairHint','stairGrow','stairStride',
+   'summitReturn','summitLast','summitPromise','summitClapper','summitLens','LAMP','stairChime',
    'stairScore','stairSound','heard','onStair','elapse']);
 export const island=boot('2026-12-29');
 export const V=(...a)=>new kit.THREE.Vector3(...a);

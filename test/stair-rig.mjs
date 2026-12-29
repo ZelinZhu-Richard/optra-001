@@ -176,3 +176,62 @@ test('Leaving a moving spine releases the blade, scales, helpers and lamp marker
     assert.equal(done,1);
  }
 });
+
+test('An answered letter needs a completed climb and leaves the original watch alone otherwise',()=>{
+ const k=kit.courtTest(false);
+ const completed={runs:1,lit:0,gold:0,best:0,clean:0};
+ const v={root:new kit.THREE.Group(),lines:{line(){},star(){}},shine:{dot(){}}};
+ const f=k.summitLens(10,k.P,k.LAMP,1,1.42);
+ assert.equal(k.summitReturn({wick:{north:{lit:63}}}),null);
+ assert.equal(k.summitReturn({wick:{stair:{runs:0}}}),null);
+ assert.equal(k.summitReturn({wick:{stair:completed}}),completed);
+ k.summitClapper(v,10,f,1,null);assert.ok(!v.reply);
+ k.summitClapper(v,7,f,1,completed);assert.ok(!v.reply);
+ k.summitClapper(v,10,f,1,completed);assert.ok(v.reply.root.visible);
+ k.summitClapper(v,10,f,1,null);assert.ok(!v.reply.root.visible);
+ for(const calm of [true,false]){
+    const [a,b]=k.summitPromise(calm);
+    assert.ok(a[0]>8.9&&a[1]<b[0]&&b[1]<k.summitLast);
+    assert.match(b[2],/left one on for me/);
+ }
+});
+
+test('Both bells stay in shot on tablet, phone and wide screens while the lights arrive',()=>{
+ const k=kit.courtTest(false),camera=k.camera;
+ let count=0,stars=0;
+ const check=(...coords)=>{
+    assert.ok(coords.every(Number.isFinite));count++;
+ };
+ const v={root:new kit.THREE.Group(),lines:{line:check,star(...a){stars++;check(...a);}},shine:{dot:check}};
+ const book={runs:1,lit:63,gold:42,clean:1,best:6};
+ for(const aspect of [.4,.465,.72,1.76,2.32])for(const d of [-1,1]){
+    for(let j=0;j<103;j++){
+       const t=9.84+j/24;
+       const f=k.summitLens(t,{x:d*3,z:-44},k.LAMP,d,aspect);
+       camera.aspect=aspect;camera.fov=f.fov;camera.updateProjectionMatrix();
+       camera.position.copy(f.eye);camera.lookAt(V().copy(f.look));camera.updateMatrixWorld(true);
+       k.summitClapper(v,t,f,d,book);
+       const b=v.reply,p=b.bell.localToWorld(V(0,-1.53,0)).project(camera);
+       const a=b.skull.localToWorld(V(0,0,-1.63)).project(camera);
+       for(const point of [p,a]){
+          assert.ok(Math.abs(point.x)<.967&&Math.abs(point.y)<.81&&point.z<1,
+            JSON.stringify({t,d,aspect,point}));
+       }
+       assert.equal(Math.sign(a.x),d);
+    }
+ }
+ assert.ok(count>36000&&stars>1200);
+});
+
+test('Only lights recovered on the spine return to the antler, in their original order',()=>{
+ const k=kit.courtTest(false);
+ for(const hz of [18,30,60,144]){
+    for(const mask of [0,1,42,63]){
+       k.heard.length=0;
+       for(let j=0;j<hz*k.summitLast;j++)k.stairChime(j/hz,(j+1)/hz,-1,{lit:mask,gold:mask&18});
+       const notes=k.heard.filter(o=>o[0]==='voice');
+       assert.deepEqual(notes.map(p=>p[2]),[...[4,5,8,7,9,11].filter((n,i)=>mask&1<<i),0,10]);
+       for(const p of notes.slice(0,-2))assert.ok(p[6]<0);
+    }
+ }
+});

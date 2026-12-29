@@ -107,6 +107,10 @@ $('pause').addEventListener('click',e=>{
  if(b.hasAttribute('data-play-sun'))startSunFilm();
  if(b.dataset.returnStamp)returnToPrint(b.dataset.returnStamp,b.hasAttribute('data-swift'));
  if(b.dataset.launch)selectTrial(+b.dataset.launch);
+ if(b.hasAttribute('data-stair-memory')&&mode==='pause'&&stairKeepsake()){
+    hourDesk.guide=false;
+    startFilm('ignite',true);return;
+ }
  if(b.hasAttribute('data-stair-post')&&mode==='pause'&&stairKnown(journal)&&!starBlocked()){
     resume();stairGuidePost();return;
  }

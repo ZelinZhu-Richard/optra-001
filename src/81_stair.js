@@ -99,5 +99,19 @@ function stairTicket(){
    </svg>
    <span><small>${detail}</small><b>The Dragon Stair</b><span>Find the tail by Palimpsest’s shrine</span></span>
    <svg><use href="#iArrow"/></svg>
+ </button>${stairMemory()}`;
+}
+
+/* A player who lit the lamp before meeting the dragon can watch the
+   answer from the book. This never calls onLamp or awards a finish. */
+function stairKeepsake(){
+ return !!(STAT.done&&journal.summit&&summitReturn(journal)&&canUseGifts()&&
+    !starBlocked()&&!passage&&!airborneShoal&&!onSilkLine()&&!paperBird.borrowed&&
+    !(pendingFestival>0)&&['ground','air','glide'].includes(P.state)&&!P.fade&&!P.carry&&!P.on);
+}
+function stairMemory(){
+ if(!stairKeepsake())return '';
+ return `<button class="stairMemory" data-stair-memory>
+   <span aria-hidden="true">▶</span> Watch the dragon’s reply
  </button>`;
 }

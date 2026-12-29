@@ -75,3 +75,22 @@ function stairScore(q){
  });
  Object.assign(ear,{n:q.tick,heel,beat,slip:q.slip});
 }
+
+function stairChime(a,b,side,stair){
+ const crossed=t=>a<t&&t<=b;
+ if(crossed(7.895))hillVoices(()=>{
+    noise(2.132,.147,'bandpass',226,1291,.963);
+    tone(108,39,1.812,.125,'triangle');
+ });
+ for(let i=0;i<6;i++)if(stair.lit&(1<<i)&&crossed(summitFireAt(i))){
+    hillVoices(()=>{
+       const gain=stair.gold&(1<<i)?.064:.039;
+       paperVoice(2,[4,5,8,7,9,11][i],.014,1.69,gain,side*.112*(i+1));
+    });
+ }
+ if(crossed(11.473))hillVoices(()=>{
+    paperVoice(4,0,.011,2.837,.102,-side*.214);
+    paperVoice(5,10,.141,2.54,.086,side*.36);
+    tone(1151,1098,.66,.041,'sine');
+ });
+}
