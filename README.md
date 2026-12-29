@@ -61,7 +61,7 @@ On a controller, use **A** to unfold, the left stick to turn and **Y** to beat. 
 
 ![Two flocks part above Mount Quire as the courier banks for the red sails](follow-the-swallows.jpg)
 
-Fly straight through the first star. As the swallows part, follow blue to the left or gold to the right. Let go when the key turns white. The letter will coast the last few metres. Catch the very centre of the next star and watch your flock turn a barrel roll, from the leader all the way to the last swallow.
+Fly straight through the first star. As the swallows part, follow blue to the left or gold to the right. Let go when you see **Release**. On a controller, centre the stick when you see **Let go**. The letter will coast the last few metres. Catch the very centre of the next star and watch your flock turn a barrel roll, from the leader all the way to the last swallow.
 
 On a phone, lift your thumb when the hint appears. Let the wing settle, then line up for the third star.
 
