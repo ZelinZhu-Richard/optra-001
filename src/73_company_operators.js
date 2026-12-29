@@ -31,6 +31,38 @@ function crewEnemyRig(k){
  },0xff3016);
  r.kind=k;return r;
 }
+/* Lean along the force which actually reached this body. The source may
+   already have tagged out, or the blow may be a returning projectile.
+   Read the hit tape in simulation time so hit-stop, seeking and reprises
+   all hold the same pose. A shower of little hits cannot stack the lean. */
+function crewRecoil(a,q,calm=CALM){
+ if(calm||!q?.events||q.t-a.last>=44||a.spool||a.bridle||a.statue||a.anchored)return null;
+ let best=0,dir=0,turn=0,broken=-1;
+ for(let i=q.events.length-1;i>=0;i--){
+    const e=q.events[i],age=q.t-e.t;
+    if(age>=44)break;
+    if(e.foe!==a.id||age<0)continue;
+    if(e.type==='break'){broken=e.t;continue;}
+    if((e.type!=='strike'&&e.type!=='block')||!Number.isFinite(e.dir))continue;
+    const force=e.t===broken?1.36:e.type==='block'?.316:e.hard?1:e.passive?.272:.73;
+    const f=force*(ss(-3,7,age)*ss(25,10,age)-.215*ss(14,24,age)*ss(44,25,age));
+    if(Math.abs(f)<=Math.abs(best))continue;
+    best=f;dir=e.dir;
+    // Torque about the sternum. For a centre hit, let the pauldrons
+    // take opposite sides of successive cuts.
+    const c=e.contact,arm=c&&((c.x-e.x)*Math.cos(dir)-(c.z-e.z)*Math.sin(dir));
+    turn=Math.abs(arm)>a.r*.09?clamp(arm/a.r,-1,1):((e.id&1)?.58:-.58);
+ }
+ if(!best)return null;
+ const limit=a.plan?.locked?.27:a.phase==='wind'?.62:a.boss?.56:1;
+ const k=limit*best/Math.sqrt(Math.max(1,a.weight)),w=dir-a.yaw;
+ return {x:-Math.sin(w)*k,z:-Math.cos(w)*k,spin:turn*k,k};
+}
+function crewBuckle(frame,p,strength){
+ frame.rotation.x+=p.z*strength;
+ frame.rotation.z-=p.x*strength+p.spin*.104;
+ frame.rotation.y+=p.spin*.286;
+}
 function crewEnemyBeat(a,time){
  const p=a.plan,key=p?.key||a.after,plan=p||CREW_PLANS[key];
  const t=p?p.age-p.wind:0;
@@ -114,6 +146,12 @@ function crewSoldierArms(r,a,v,d){
        roll=.167+(press||charge?.128:1.014)*(wind+hit);
     }
  }
+ if(v.bend){
+    const b=v.bend,press=k==='wall'&&left?1.24:.76;
+    x+=(b.x*.178+d*b.k*.114)*press;
+    y+=b.k*.108*press;z+=(b.z*.248-b.spin*d*.132)*press;
+    pitch+=b.z*.218;yaw+=b.spin*.274;roll+=d*b.k*.28;
+ }
  const end=crewV(x,y-slump*.49,z);
  const size=k==='wall'?1.134:boss?1.157:.957;
  const dist=end.distanceTo(start);
@@ -138,6 +176,13 @@ function crewSoldierPose(r,a,v){
  j.frame.rotation.set(-.067-bow+.161*toss+.31*rage,twist,.189*toss-.177*slump,'YXZ');
  j.head.scale.setScalar(u.head);
  j.head.rotation.set(bow*.59-.061*hop-.411*slump+.293*rage,-twist*.769+.051*hop,.097*toss-.076*wind,'YXZ');
+ if(v.bend){
+    const b=v.bend;
+    crewBuckle(j.frame,b,.364);
+    j.frame.position.x+=.167*b.x;j.frame.position.z+=.167*b.z;
+    j.frame.position.y-=Math.abs(b.k)*.106;
+    j.head.rotation.x+=.221*b.z;j.head.rotation.y+=.29*b.spin;
+ }
  if(k==='binder'){
     j.frame.position.y+=.23+.086*hop;
     j.book.position.set(0,.377+.391*wind-.218*hit+.038*hop,-.551-.393*hit);
@@ -169,7 +214,7 @@ function crewSoldierPose(r,a,v){
     crewSoldierArms(r,a,v,d);
  }
 }
-function crewEnemyPose(r,a,time,floor=null){
+function crewEnemyPose(r,a,time,floor=null,q=null){
  if(a.kind==='iro')return crewIroPose(r,a,time,floor);
  const {j,kind:k}=r,v=crewEnemyBeat(a,time),u=crewMachines[k];
  const size=u?a.height/2:k==='hound'?.91:k==='kite'?1.13:1;
@@ -179,6 +224,7 @@ function crewEnemyPose(r,a,time,floor=null){
  if(a.salute){
     v.rage=a.salute;v.wind=a.salute*.654;v.danger=a.salute*.589;
  }
+ if(u||k==='hound'||k==='kite'||k==='stamp')v.bend=crewRecoil(a,q);
  if(k==='tailor')crewBirdPose(r,a,v);
  else if(k==='garnet')crewGarnetPose(r,a,v);
  else if(k==='mooring')crewMooringPose(r,a,v);
@@ -195,6 +241,7 @@ function crewEnemyPose(r,a,time,floor=null){
  else if(k==='hound')crewBlotPose(r,a,v);
  else if(k==='kite')crewKitePose(r,a,v);
  else j.target.rotation.set(v.pain*.274,0,time*.493);
+ if(!u&&v.bend)crewBuckle(j.frame,v.bend,k==='kite'?.41:k==='hound'?.171:.213);
  const op=a.elite?.92:.0001;
  j.rank.position.y=a.height/size+.26+v.hop*.038;
  j.rank.scale.setScalar(op);

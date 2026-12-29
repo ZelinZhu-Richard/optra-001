@@ -90,7 +90,7 @@ function crewShowActors(v,q,options={}){
  if(q.plane?.sky.foes.length)crewMothFlight(v,q);
  crewShowWings(v,q);crewFleet(v,q);
  crewFoeCache(v,q);
- for(const [o,r] of v.foes)crewEnemyPose(r,o,time,q.field.floor);
+ for(const [o,r] of v.foes)crewEnemyPose(r,o,time,q.field.floor,q);
  if(q.alba||v.cranePost)crewAlbaLetter(v,q);
  if(q.alba||v.shower)crewAlbaDownpour(v,q,CALM);
  if(v.flood&&q.thread)crewLoomLife(v,q);

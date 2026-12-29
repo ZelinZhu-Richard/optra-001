@@ -194,3 +194,72 @@ test('Harrow summons six rolling decks and fixes a broadside to the gun position
  check(fresh());
  assert(stage.packets.every(b=>!b.visible));
 });
+
+test('body, weapon and mask follow the incoming hit even after the attacker tags out',()=>{
+ const q=fresh({pos:{z:1.58},foes:[['lance',0,0]]}),o=q.foes[0];
+ for(let i=0;i<24;i++)C.crewStep(q,{tap:i?0:K.cut});
+ const e=q.events.find(e=>e.type==='strike');
+ assert(e);assert.equal(o.last,e.t);
+ const p=C.crewRecoil(o,q);
+ assert(p&&p.z>.53&&Math.abs(p.x)<.01);
+ assert.equal(C.crewRecoil(o,q,true),null);
+ const before=JSON.stringify([q.events,q.seed,q.stats,q.roster,q.foes]);
+ C.crewShowActors(stage,q);
+ const r=stage.foes.get(o),j=r.j;
+ const pose=()=>[j.frame,j.head,j['tool1'],j['shoe1']].map(b=>[...b.position.toArray(),...b.quaternion.toArray()]);
+ const impact=pose();
+ for(let i=0;i<9;i++)C.crewShowActors(stage,q);
+ assert.deepEqual(pose(),impact,'holding a frame is idempotent');
+ assert.equal(JSON.stringify([q.events,q.seed,q.stats,q.roster,q.foes]),before);
+ C.crewEnemyPose(r,o,q.clock/120);
+ const quiet=pose();
+ for(let i=0;i<3;i++)assert.notDeepEqual(impact[i],quiet[i]);
+ assert.deepEqual(impact[3],quiet[3],'the boot stays planted');
+ q.front=2;q.heroes[2].x=12;q.heroes[2].z=-3;
+ assert.deepEqual(C.crewRecoil(o,q),p);
+ C.crewShowActors(stage,q);
+ assert.deepEqual(pose(),impact);
+});
+test('recoil respects the guard, angle, lock and hit pause without stacking or changing the simulation',()=>{
+ const q=fresh({foes:[['wall',0,0]]}),o=q.foes[0];
+ const hit=(type,dir,hard=false)=>C.crewEvent(q,type,o,{dir,foe:o.id,slot:0,hard});
+ o.last=q.t;
+ hit('block',o.yaw);
+ q.t+=7;
+ const block=C.crewRecoil(o,q);
+ assert(block.k>0&&block.k<.25&&block.z<0);
+ o.last=q.t;hit('strike',o.yaw+Math.PI/2,true);
+ q.t+=7;
+ const side=C.crewRecoil(o,q);
+ assert(side.k>block.k*2&&side.x<0&&Math.abs(side.z)<1e-8);
+ q.halt=5;
+ for(let j=0;j<5;j++){
+    C.crewStep(q);assert.deepEqual(C.crewRecoil(o,q),side);
+ }
+ o.last=q.t;
+ for(let j=0;j<120;j++)hit('strike',o.yaw+Math.PI/2,true);
+ q.t+=7;
+ assert.equal(C.crewRecoil(o,q).k,side.k);
+ o.plan={locked:true};assert(C.crewRecoil(o,q).k<side.k/2);
+ o.plan=null;o.last=q.t;hit('block',o.yaw);hit('break',o.yaw);
+ q.t+=7;assert(C.crewRecoil(o,q).k>side.k);
+ q.t+=19;assert(C.crewRecoil(o,q).k<0);
+ q.t+=18;assert.equal(C.crewRecoil(o,q),null);
+});
+test('a party relay with a guard, hound and archer plays identically with and without drawing',()=>{
+ const party=()=>fresh({pos:{z:1.58},foes:[['wall',0,0],['hound',1.36,-.42],['quill',-1.32,-.24]]});
+ const left=party(),right=party(),keys={0:K.skill,78:K.sen,142:K.skill,220:K.miri,284:K.skill,362:K.orris,426:K.skill,504:K.heavy};
+ const bent=new Set();
+ for(let i=0;i<640;i++){
+    for(const q of [left,right])C.crewStep(q,{tap:keys[i]||0,held:i>=504&&i<549?K.heavy:0});
+    if(i%4)continue;
+    C.crewShowActors(stage,left);
+    for(const [o,r] of stage.foes){
+       if(C.crewRecoil(o,left))bent.add(o.kind);
+       r.mesh.updateMatrixWorld(true);
+       for(const b of r.mesh.skeleton.bones)assert(b.matrixWorld.elements.every(Number.isFinite));
+    }
+ }
+ assert.equal(bent.size,3);
+ for(const k of ['events','heroes','foes','stats','seed','t','real'])assert.deepEqual(left[k],right[k],k);
+});
