@@ -1,10 +1,11 @@
 /* Below the Ink shares the actual ocean and two already familiar actors.
    The sea frame turns along the channel. The lens orbits within that
    frame so the paper quill can be photographed from either side. */
-function wakeStage(){
+function wakeStage(wins){
  const sc=branch(scene),sea=branch(sc),v={sc,sea,folds:[],home:wickBorrowCamera(),eel:finRig(),
     lines:chaseInk(sea,31,4432),shine:chaseGlows(sea,33,538),cues:chaseInk(sea,39,828,true)};
  sea.add(v.eel.mesh);wakeMount(v);
+ if(wins)quillSeals(v.blade,wins);
  v.knots=[0,1,2].map(i=>wakeSeal(sea,i));
  return v;
 }

@@ -12,7 +12,7 @@ function wakeInvite(){
  }
  startSound();saveRun();
  const side=journal.wick?.fall?.side||1;
- const f=wakeTrip={level,side,part:'ready',view:wakeStage(),q:wakeNew(level,side),
+ const f=wakeTrip={level,side,part:'ready',view:wakeStage(journal.duels),q:wakeNew(level,side),
     clock:0,presses:new Set(),hand:null,drag:0,stick:0,jolt:false,beat:false,dive:false,focus:0,
     verdict:null,score:null,read:'',cadence:0,breath:0};
  switchTo('blackwater');

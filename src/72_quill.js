@@ -174,7 +174,8 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
  const extension=reach*(form?.weight||0);
  blade.root.scale.setScalar(1+extension);
  if(form)courtGrip(actor,d,form);
- if(oath?.weight)courtSalute(actor,oath);
+ if(oath?.thanks)courtReceive(actor,oath);
+ else if(oath?.weight)courtSalute(actor,oath);
  blade.blade.material.emissive.setHex(p.reward>0?0x994015:cut?0x5f290c:0x261905);
  blade.glow.material.opacity=p.reward>0?1:cut?.86:.4;
  blade.glow.scale.setScalar(p.reward>0?1.91:cut?1.05:.52);
@@ -182,6 +183,9 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
  light.material.color.setHex(p.hurt>0?0xe03215:move==='mend'?0x62e48e:move==='gale'?0x21ecfd:0xffb53e);
  light.material.opacity=.54+.11*bob;
  liftHem(actor,flow,t);
- if(actor===fightingTuck)courtCoat(d,t,actor,form||oath);
+ if(actor===fightingTuck){
+    courtCoat(d,t,actor,form||oath);
+    quillSeals(blade,journal.duels,oath?.pending);
+ }
  arc.sample(blade.root,t,trail,tint,move,p.age);
 }

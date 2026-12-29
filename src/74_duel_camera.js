@@ -136,12 +136,14 @@ function pointCourtCamera(d,dt,slide=0){
      fov=courtOathLens(d,slide,fov);
    }
    else courtFraming(0,.097*(1-ss(.03,.926,slide)));
+ }else if(reveal&&!CALM){
+   fov=courtThanksLens(d,slide);
  }else if(reveal){
-   const u=ss(0,1,slide),a=d.b.yaw-Math.PI+(CALM?.16:-.34+u*.891);
+   const u=ss(0,1,slide),a=d.b.yaw-Math.PI+.16;
    const range=(tight?22:12.15)+u*3;
    courtEye.set(d.b.x+Math.sin(a)*range,2.26+u*3.18,d.b.z+Math.cos(a)*range);
    courtLook.set(d.b.x,2.75+ss(.17,.96,u)*6.71,d.b.z);
-   courtFraming(.171*giftFraming(slide),.054+.089*(CALM?0:ss(.811,.45,camera.aspect)*ss(.287,.623,slide)));
+   courtFraming(0,.054);
  }else if(review){
    const q=duel.review;
    const angle=q.yaw,c=Math.cos(angle),s=Math.sin(angle);
@@ -207,7 +209,9 @@ function drawCourt(d,dt,u=0){
  const front=mode==='duelReady'||mode==='duelResult';
  const reel=mode==='duelReel';
  const entry=reel&&duel.reel==='arrival'?1-ss(.03,.48,u):0;
- const freed=reel&&duel.reel==='free'?ss(.17,.96,ss(0,1,u)):0;
+ const victory=reel&&duel.reel==='free';
+ const receive=victory&&!CALM&&u>=giftCut;
+ const freed=victory?(CALM?ss(.17,.96,ss(0,1,u)):ss(.161,.584,u)):0;
  const review=reel&&duel.reel==='review';
  const t=front||reel&&!review?duel.sceneT:d.time;
  ++frameNo;liveT+=dt;U.uTime.value=liveT;
@@ -229,10 +233,12 @@ function drawCourt(d,dt,u=0){
     const clear=mode==='duelResult'&&duel.d.outcome==='won';
     sparkBind(guardians[0],t,1,clear?1:ss(.016,.683,freed),true);
  }
- const fencer=!front&&!(reel&&duel.reel==='free'&&u>.018);
+ const fencer=!front&&(!victory||receive||CALM&&u<=.018);
+ if(receive)guardians[d.index].root.visible=false;
  fightingTuck.root.visible=fightingTuck.foot.visible=fencer;
  const oath=reel&&duel.reel==='arrival'&&!CALM?courtOath(u):null;
- if(fencer)poseFencer(d,t,fightingTuck,oath);
+ if(receive)poseFencer(courtThanksPlayer(d),t,fightingTuck,courtThanksPose(d.index,u,duel.score?.first));
+ else if(fencer)poseFencer(d,t,fightingTuck,oath);
  else fightingTuck.arc.clear();
  forecastInk(d,t);
  courtSparks(d,t);

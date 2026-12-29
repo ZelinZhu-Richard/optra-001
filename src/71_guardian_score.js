@@ -133,3 +133,20 @@ function saluteSound(index,from,u){
  if(hit(.632))paperDrum(.617);
  if(hit(.736))sweepQuill(.73);
 }
+
+function quillStampSound(i,from,u){
+ if(!AC||muted||AC.state!=='running')return;
+ const hit=at=>from<at&&u>=at;
+ if(hit(.224))noise(.687,.093,'bandpass',436,4322,1.87);
+ if(hit(.479))guardianVoice(i,.35);
+ if(hit(.639)){
+    tone(754,1694,.413,.018,'sine');
+    noise(.414,.083,'bandpass',6739,1477,1.46);
+ }
+ if(hit(.784)){
+    paperDrum(.466);
+    tone(2867,2344,.179,.021,'sine');
+    noise(.098,.134,'highpass',2462,1171,.827);
+ }
+ if(!i&&hit(.871))tone(1227,2089,.291,.016,'sine',0,.426);
+}

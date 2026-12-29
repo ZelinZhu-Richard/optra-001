@@ -118,6 +118,7 @@ function drawGifts(t){
  blade.root.visible=!!cut;
  dart.visible=!!cut&&cut.age>quillLaunch&&cut.age<quillImpact+.076;
  if(cut){
+   quillSeals(blade,journal.duels);
    const u=sat(cut.age/quillSpan),s=ss(.12,.56,u);
    const wt=ss(0,.145,u)*(1-ss(.665,1,u));
    const l=TK.j;

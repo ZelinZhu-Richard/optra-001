@@ -5,7 +5,8 @@ import {duelKit} from './duel-riglib.mjs';
 
 const read=unit=>fs.readFileSync(new URL('../src/'+unit+'.js',import.meta.url),'utf8');
 const reel=duelKit([
- read('61_seals'),read('73_guardians'),read('74_edge'),read('74_duel_edge'),
+ read('72_court').match(/function flatModel\([\s\S]*?\n\}/)[0],read('74_duel_gift'),
+ read('73_guardians'),read('74_edge'),read('74_duel_edge'),
  read('74_duel_camera').split('const escapeArrow=')[0],
  `let mode='duel',duel={};
  const canvas={clientWidth:1008,clientHeight:590};
@@ -17,7 +18,7 @@ const reel=duelKit([
  }
  function arrive(u){
     const d=duel.d;
-    mode=u==null?'duel':'duelReel';
+    mode=u==null?'duel':'duelReel';duel.reel='arrival';
     const t=duel.sceneT=u==null?0:u*3.24;
     duel.cut=true;
     const oath=mode==='duelReel'&&!CALM?courtOath(u):null;
@@ -27,8 +28,22 @@ const reel=duelKit([
     pointCourtCamera(d,0,u||0);
     scene.updateMatrixWorld(true);
  }
+ function receipt(u,first=true){
+    const d=duel.d;
+    mode='duelReel';duel.reel='free';duel.sceneT=d.time+3.73*u;
+    poseGuardian(d,duel.sceneT,0,ss(.161,.584,u));
+    pointCourtCamera(d,0,u);
+    if(!CALM&&u>=giftCut){
+       poseFencer(courtThanksPlayer(d),duel.sceneT,fightingTuck,courtThanksPose(d.index,u,first));
+    }
+    const eye=court.root.worldToLocal(camera.position.clone());
+    const finite=(...a)=>{if(a.some(n=>!Number.isFinite(n)))throw Error('ink');};
+    courtGift({lines:{eye,line:finite,star:finite},shine:{dot:finite}},d,u);
+    scene.updateMatrixWorld(true);
+    return prizeFolds[d.index];
+ }
  `
-].join('\n'),['guardians','stage','arrive','courtOath','courtOathLens','poseGuardian']);
+].join('\n'),['guardians','stage','arrive','courtOath','courtOathLens','poseGuardian','receipt','giftCut','courtSealTarget','quillSeat']);
 const {crewV:V}=reel;
 const point=o=>o.getWorldPosition(V());
 function lens(c){
@@ -90,5 +105,88 @@ test('the salute frames the face first and arrives at the real playing lens on e
        for(const [idx,n] of [k].flat().entries())assert.ok(Math.abs(n-prev[idx])<1e-5,
           `${w}x${h} #${i} ${j}/${idx} ${n} → ${prev[idx]}`);
     }
+ }
+});
+
+function win(q,i){
+ const d=q.newDuel(i);
+ d.outcome='won';d.time=79.4021;d.b.hp=0;d.b.state='free';d.b.x=16.63;d.b.yaw=4.294;
+ Object.assign(d.p,{x:12.6,z:-7.64,action:'finish',age:.402,yaw:3.71});
+ q.journal.duels={kite:{wins:1},seal:{wins:1},wyrm:{wins:4}};
+ q.journal.wick={fall:{side:1,save:1,caught:6,perfect:4}};
+ return d;
+}
+test('the air cut carries the seal across the frame and it goes into the corresponding stud',()=>{
+ const q=reel,a=q.fightingTuck;
+ for(const [w,h] of screens)for(let i=0;i<3;i++){
+    const d=win(q,i),state=structuredClone(d),data=structuredClone(q.journal);
+    q.stage(d,w,h);
+    const pose=u=>{
+       const m=q.receipt(u);
+       assert.ok(m.visible);
+       return point(m).project(q.camera);
+    };
+    const end=pose(q.giftCut-1e-6),start=pose(q.giftCut);
+    assert.ok(Math.hypot(start.x-end.x,start.y-end.y)<1e-6);
+    const at=pose(.784);
+    const seat=q.courtSealTarget(i);
+    assert.ok(Math.hypot(at.x,at.y)<1.05,[w,h,i,at.x,at.y].join(' '));
+    assert.ok(seat.distanceTo(q.court.root.worldToLocal(point(q.receipt(.784))))<1e-6);
+    const medal=a.blade.enamel[i];
+    assert.ok(medal.visible);
+    const mount=a.blade.root.worldToLocal(point(medal));
+    assert.ok(mount.distanceTo(q.quillSeat(i))<1e-6);
+    assert.deepEqual(q.journal,data);
+    assert.deepEqual(d,state);
+ }
+});
+test('first win, rematch, Calm and a new save have independent enamel and feather state',()=>{
+ for(const q of [reel,reel.courtTest(true)])for(const old of [true,false]){
+    const a=q.fightingTuck;
+    q.testCoat(old);
+    for(let i=0;i<3;i++){
+       const d=win(q,i);
+       q.stage(d,923,711);
+       q.ready(d);
+       assert.ok(a.blade.enamel.every(m=>m.visible));
+       const gift=q.receipt(.674);
+       if(q===reel){
+          assert.ok(gift.visible);
+          for(let j=0;j<3;j++)assert.equal(a.blade.enamel[j].visible,j!==i);
+          assert.equal(a.pin,i===0?a.bound:a.blue);
+          assert.equal(q.receipt(.868).visible,false);
+          assert.equal(a.pin,i===0?a.bound:a.blue);
+          q.receipt(.912);assert.equal(a.pin,a.blue);
+          q.receipt(.674,false);
+       }else assert.ok(!gift?.visible);
+       assert.ok(a.blade.enamel.every(m=>m.visible));assert.equal(a.pin,a.blue);
+       q.journal.duels={};delete q.journal.wick;
+       q.ready(q.newDuel(0));
+       assert.ok(a.blade.enamel.every(m=>!m.visible)&&!a.pin.mesh.visible);
+    }
+    q.testCoat(false);
+ }
+});
+
+test('the quill never crosses the eyes and the seal stays inside the picture through the stamp',()=>{
+ const q=reel,c=q.camera,a=q.fightingTuck;
+ for(const [w,h] of screens)for(let i=0;i<3;i++){
+    const d=win(q,i),state=structuredClone(d);
+    q.stage(d,w,h);q.ready(d);
+    for(let step=0;step<=119;step++){
+       q.receipt(q.giftCut+step*.004);
+       const seat=q.court.root.localToWorld(q.courtSealTarget(i)).project(c);
+       assert.ok(Math.abs(seat.x)<.75&&Math.abs(seat.y)<.574,
+          `${w}x${h} seal ${i}/${step} ${seat.toArray()}`);
+       for(const hand of [-1,1]){
+          const p=point(a.coat.j['eye'+hand]);
+          const ray=new q.THREE.Raycaster(c.position,p.clone().sub(c.position).normalize(),0,c.position.distanceTo(p));
+          const pieces=[a.blade.blade,...a.blade.enamel.filter(m=>m.visible)];
+          assert.equal(ray.intersectObjects(pieces,false).length,0);
+          const r=a.blade.root.localToWorld(V(0,0,hand>0?0:.137));
+          assert.ok(r.distanceTo(point(a.coat.j['hand'+hand]))<1e-6);
+       }
+    }
+    assert.deepEqual(d,state);
  }
 });

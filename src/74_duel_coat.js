@@ -44,15 +44,16 @@ function courtCoat(d,t,actor,form){
        if(form?.over)wrap(-1,courtSecondGrip(blade.root),form.weight);
     }
     const look=root.parent.localToWorld(crewV(b.x,d.index===1?1.214:2.324,b.z));
+    if(form?.thanks)look.lerp(blade.root.localToWorld(crewV(0,.065,-.241)),1-form.lift);
     crewHillGaze(r,look,1-shut);
  }
- courtPlume(actor,d,t);
+ courtPlume(actor,d,t,form?.bound);
 }
-function courtPlume(actor,d,t){
+function courtPlume(actor,d,t,bound=false){
  const fall=journal.wick?.fall;
  if(actor.pin)actor.pin.mesh.visible=false;
  if(!fall)return;
- const free=!!journal.duels.kite,key=free?'blue':'bound';
+ const free=!bound&&!!journal.duels.kite,key=free?'blue':'bound';
  if(!actor[key]){
     const u=actor[key]=plumeRig(free);
     actor.root.add(u.mesh);

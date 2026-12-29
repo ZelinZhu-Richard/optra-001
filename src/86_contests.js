@@ -112,6 +112,9 @@ function frameReel(dt){
  if(a.reel==='arrival'&&!CALM){
     $('duelReelFoot').style.opacity=String(ss(.304,.37,u)*ss(.872,.721,u));
     saluteSound(d.index,from,u);
+ }else if(a.reel==='free'&&!CALM){
+    $('duelReelFoot').style.opacity=String(ss(.592,.469,u));
+    quillStampSound(d.index,from,u);
  }
  if(a.reel==='review'){
    const {fold,start}=a.review;

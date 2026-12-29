@@ -69,51 +69,52 @@ function giftFold(index){
  return s;
 }
 const prizeFolds=[];
-function giftFraming(u){
- return ss(.284,.688,u)*(CALM?0:ss(.63,1.461,camera.aspect));
-}
 function courtGift(a,d,u){
  for(const m of prizeFolds)if(m)m.visible=false;
- if(mode!=='duelReel'||duel.reel!=='free'||u<.275||CALM)return;
- const {lines,shine}=a,wide=giftFraming(u);
- const {index:i,b}=d,m=prizeFolds[i]??=flatModel(giftFold(i),court.root);
- const tall=1-ss(.434,.91,camera.aspect);
- const t=ss(.275,.78,u),settle=ss(.68,1,u),emit=ss(.282,.392,u);
- const source=new THREE.Vector3(b.x,[2.19,1.69,2.41][i]+[7.16,7.1,8.15][i]*ss(.17,.96,ss(0,1,u)),b.z);
- const depth=4.31+.86*(1-t),h=depth*Math.tan(camera.fov*DEG/2);
- const eye=(v,shift=0)=>{
-    const q=ss(0,1,v),fly=Math.sin(q*Math.PI);
-    const pathX=lerp(.12,.49,q)+fly*.33+tall*.057;
-    const x=pathX*(.96-.936*tall)+shift;
-    const y=.052+fly*.206-.093*settle-(1-wide)*.241;
-    const end=new THREE.Vector3(x,y,.5).unproject(camera).sub(camera.position);
-    end.multiplyScalar(depth/end.dot(camera.getWorldDirection(new THREE.Vector3())));
-    end.add(camera.position).sub(court.root.position);
-    return source.clone().lerp(end,q);
- };
- const k=.213+.135*t,scale=k*h*(1-.29*tall)*emit;
- const q=eye(t),spin=(1-t)*TAU*1.21-.23+settle*.52;
+ if(mode!=='duelReel'||duel.reel!=='free'||u<.138||CALM)return;
+ const {lines,shine}=a,{index:i,b}=d;
+ const m=prizeFolds[i]??=flatModel(giftFold(i),court.root);
+ const tall=ss(1.134,.432,camera.aspect),near=u>=giftCut;
+ const fly=ss(.138,giftCut,u),land=ss(.538,.784,u);
+ const start=ss(.138,.292,u),end=1-ss(.617,.79,u);
+ const target=near?courtSealTarget(i):null;
+ if(near)courtSealInk(a,target,d,u);
+ if(!end)return;
+ const source=crewV(b.x,guardians[i].body.position.y+[.19,.25,.4][i],b.z);
+ const depth=near?.848:4.187+.812*(1-fly),h=depth*Math.tan(camera.fov*DEG/2);
+ function eye(t,side=0){
+    const s=ss(0,1,t),arch=Math.sin(s*Math.PI);
+    const x=-.488+.32*tall+arch*(near?.072:-.174)+side;
+    const y=.135+arch*(near?.069:.204);
+    const anchor=crewV(x,y,.5).unproject(camera).sub(camera.position);
+    anchor.multiplyScalar(depth/anchor.dot(camera.getWorldDirection(crewV())));
+    anchor.add(camera.position).sub(court.root.position);
+    return near?anchor.lerp(target,s):source.clone().lerp(anchor,s);
+ }
+ const scale=(.183+.181*fly)*h*(1-.379*tall)*start*end;
+ const t=near?land:fly;
+ const q=eye(t),spin=(1-fly)*TAU*.942-.189+land*.365;
  m.visible=true;m.position.copy(q);m.quaternion.copy(camera.quaternion);
- m.rotateZ((i===0?-.714:.14)+.293*Math.sin(6.21*u));
- m.rotateY(spin);m.rotateX(.37-.251*t);m.scale.setScalar(scale);
+ m.rotateZ((i===0?-.571:.113)+.23*Math.sin(8.63*u));
+ m.rotateY(spin);m.rotateX(.279-.174*fly);m.scale.setScalar(scale);
  const hue=d.card.accent;
- const glitter=ss(.863,.711,u)*emit;
- if(glitter)for(const d of [-1,1]){
+ const glitter=ss(.729,.618,u)*start;
+ if(glitter)for(const hand of [-1,1]){
     let p=q;
     for(let j=1;j<=19;j++){
-       const w=j/19,r=eye(Math.max(0,t-w*.429),d*.05*Math.sin(w*5));
+       const w=j/19,r=eye(Math.max(0,t-w*.43),hand*.041*Math.sin(w*5));
        const weight=(1-w)*scale;
-       lines.line(p.x,p.y,p.z,r.x,r.y,r.z,weight*.067,weight*.044,d===1?hue:0xfffbd2,glitter);
+       lines.line(p.x,p.y,p.z,r.x,r.y,r.z,weight*.067,weight*.044,hand===1?hue:0xfffbd2,glitter);
        p=r;
     }
  }
- shine.dot(q.x,q.y,q.z,scale*5.31,hue,.417*emit);
+ shine.dot(q.x,q.y,q.z,scale*5.31,hue,.417*start*end);
  const ring=edgePlane(lines,q.x,q.y,q.z,scale);
  for(let j=0;j<28;j++){
     const theta=2.398*j+u*.82;
     const r=1.124+hash2(j,i+12)*1.156;
     const point=ring(r*Math.cos(theta),r*Math.sin(theta),Math.sin(j));
-    const glint=ss(.17,.84,Math.sin(j*17.1+u*20))*ss(.29,.77,u);
+    const glint=ss(.17,.84,Math.sin(j*17.1+u*20))*ss(.242,.437,u)*end;
     lines.star(...point,.029*scale,.106*scale,j%3?0xfff6d9:hue,glint,theta);
  }
 }
