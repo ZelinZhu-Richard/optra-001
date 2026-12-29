@@ -524,6 +524,25 @@
   <button hidden id="importOld" class="alt">Resume original Deckle save</button>
   <button id="goInfo" class="go">Set out</button>
 </dialog>
+<section id="toyDesk" hidden aria-label="The keeper’s round">
+ <header><button id="toyClose"><span aria-hidden="true">←</span> Letters</button>
+  <strong>The keeper’s round</strong>
+  <div><button id="toyPrev" aria-label="Previous scene">‹</button><b id="toyIndex"></b><button id="toyNext" aria-label="Next scene">›</button></div>
+ </header>
+ <div id="toyWindow" role="img" aria-label="Wind-up book"></div>
+ <div id="toyPanel">
+  <div id="toyPage">
+   <div id="toyStation"></div>
+   <h2 id="toyTitle"></h2>
+   <div id="toyText" aria-live="polite"></div>
+   <div id="toyTransport"><button id="toyPlay">Show me</button>
+    <input id="toyWind" type="range" min="0" max="900" step="1" value="0" aria-label="Wind the scene"/>
+   </div>
+   <button id="toyTrack" class="go">Set out</button>
+  </div>
+ </div>
+ <small id="toyHelp"></small>
+</section>
 <section id="wickSheet" hidden aria-label="A light to take home">
  <div id="wickDesk">
   <div id="wickWindow" aria-hidden="true"></div>
@@ -980,7 +999,8 @@
    </div>
    <div id="mail" class="tab" hidden>
     <div id="mailSwitch" hidden><button id="oldMail" type="button">Lost letters</button><button id="wetMail" type="button">The Rain Letters</button></div>
-    <div id="houseMail"><h3>Lost letters</h3>
+    <div id="houseMail"><div class="toyHeader"><h3>Lost letters</h3><strong id="toyTotal" hidden></strong></div>
+    <p id="toyIntro" hidden>Find a letter for more stamina. Deliver it to change the island.</p>
     <blockquote id="keeperNote" hidden>
       <div class="cap">In the keeper’s hand</div>
       <p>“I went down the mountain with a flame and six letters. The flame reached every house. The wind got the letters. Tuck, will you finish my round?”</p>

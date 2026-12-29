@@ -33,6 +33,7 @@ function losePicture(){
  else if(mode==='squall')bindStormPause();
  else if(mode==='firstLight')sparkPause(true);
  else if(mode==='blackwater')wakePause(true);
+ else if(mode==='theatre')toyRest();
  else if(mode==='homeFlight')wickPause(true);
  else if(mode==='play')pause('settings');
  else if(mode==='postcard')holdCard();
@@ -55,6 +56,7 @@ function restorePicture(){
  fit();if(mode==='company')crewRestore();
  else if(mode==='blackwater'&&wakeTrip)wakeShow(wakeTrip);
  else if(mode==='homeFlight'&&wickTrip)wickShowFlight(wickTrip);
+ else if(mode==='theatre'&&toyDesk)toyFrame(0);
  else if(mode==='wick'&&wickDesk)wickFrame(0);
  else if(mode==='folio'&&folioReader){folioReader.bounds=true;folioFrame(0);}
  else if(!diving&&!ribbonRide&&!yesterdayDesk&&!squallRun&&mode!=='cinema'&&mode!=='minute')renderWorld();

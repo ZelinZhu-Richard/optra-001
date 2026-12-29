@@ -88,6 +88,7 @@ function controllerBack(root){
     else root.close();
  }else if(mode==='title')frontBack();
  else if(mode==='company')crewMenuBack();
+ else if(mode==='theatre')toyClose();
  else if(mode==='wick')wickBack();
  else if(mode==='folio')folioBack(folioReader);
  else if(mode==='minute')minuteCloseList(minuteDesk);
@@ -115,6 +116,7 @@ function scrollFromPad(el,h){
 function menuPad(root,f,dt,first){
  const {tap,nav}=f,dialog=root.tagName==='DIALOG';
  const focus=root.contains(document.activeElement)?document.activeElement:null;
+ if(!dialog&&mode==='theatre'&&toyPad(f,dt,focus))return;
  if(!dialog&&mode==='wick'&&wickDesk?.browse&&tap&(PAD.lb|PAD.rb)){wickMove(tap&PAD.rb?1:-1);return;}
  if(!dialog&&mode==='folio'&&folioPad(f,dt))return;
  if(!dialog&&mode==='company'&&companyDesk?.part==='vigilfilm'&&crewWatchPad(companyDesk,f,dt))return;

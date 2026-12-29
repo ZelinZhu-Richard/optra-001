@@ -8,11 +8,16 @@ function openMail(){
  if(enabled&&wetLetters){openRainDesk();return;}
  const daily=trip.kind==='daily';
  show('keeperNote',isAdventure()&&!!STAT.done);
- $('found').innerHTML=MAIL.map(m=>{
+ const cutouts=!daily&&enabled;
+ show('toyIntro',cutouts);show('toyTotal',cutouts);
+ if(cutouts)setText('toyTotal',STAT.found.length+' found  ·  '+STAT.delivered.length+' / 6 delivered');
+ $('found').innerHTML=MAIL.map((m,i)=>{
    const have=STAT.found.includes(m.id),done=completed(m.id),loc=have&&!daily?m.place:m.title;
    const mail=have?daily?esc(postBoxFor(m.id).text):'“'+m.note+'”':m.clue;
    const status=done?'Delivered':have?daily?'Found':'To the '+m.recipient.toLowerCase():'Missing';
-   return `<article><div class="row">${wax(m)}<div><small>${status}</small><b>${m.title}</b></div></div>
+   const picture=cutouts?`<button class="toyCover" data-theatre="${i}" aria-label="Open paper scene for ${m.title}">
+      ${toyPrint(i,done)}<i>${done?'Home':'0'+(i+1)}</i><em>Open scene <u aria-hidden="true">↗</u></em></button>`:'';
+   return `<article>${picture}<div class="row">${wax(m)}<div><small>${status}</small><b>${m.title}</b></div></div>
     <p>${mail}</p>${done?`<span>${m.reply}</span>`:daily&&have?'':`<button class="alt" data-pin="${m.id}" aria-pressed="${trip.focus===m.id}">${trip.focus===m.id?'Tracking':'Track'} ${loc}</button>`}</article>`;
  }).join('');
 }
@@ -88,6 +93,7 @@ function track(id){
 }
 $('pause').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.theatre){toyOpen(+b.dataset.theatre);return;}
  if(b.dataset.tab)openJournal(b.dataset.tab);
  if(b.dataset.fold)useFacingDesk(b);
  if(b.hasAttribute('data-finch'))useWingJournal(b);
