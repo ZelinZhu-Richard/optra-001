@@ -127,12 +127,33 @@ function wakeSky(q,v,k){
  wickQuietShore(v,17+t);
  breathe(t+17);seabirds(t+17,false);
 }
-function wakePicture(v,q){
+/* Keep the camera facing the answering seal, with a margin for the
+   guide beside it on a wide page or under it on an upright page. */
+function wakePlate(v,q,k,m){
+ const free=q.state==='won',slim=camera.aspect<.982;
+ const eye=crewV(m.x+q.side*(free?-5:3.176),m.y+1.511,m.z+(free?-1:1)*(free?14.631:21.864));
+ const look=crewV(m.x,m.y,m.z);
+ let scope=slim?clamp(1/camera.aspect,1,2.8):1;
+ if(slim)eye.z=look.z+(eye.z-look.z)*scope*.83;
+ camera.position.copy(v.sea.localToWorld(eye));camera.up.set(0,1,0);
+ camera.lookAt(v.sea.localToWorld(look));camera.rotateZ(q.side*.074);
+ camera.fov=slim?52.83:49.33;
+ camera.updateProjectionMatrix();
+ const ox=slim?0:Math.min(.253,.382/camera.aspect);
+ const oy=slim?-.302:-.034;
+ camera.projectionMatrix.elements[8]=-ox*2;
+ camera.projectionMatrix.elements[9]=oy*2;
+ camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();camera.updateMatrixWorld(true);
+}
+function wakePicture(v,q,poster=false){
  const k=wakeLine(q,camera.aspect,CALM),p=wakeBird(q,k),m=wakeMonster(q,k);
  ++frameNo;
  v.sea.position.set(k.x,0,k.z);v.sea.rotation.y=k.yaw;
  v.sea.updateMatrixWorld(true);
- wakeMask(v,q,k,m);wakePilot(v,q,k,p);wakeLens(v,q,k,p,m);wakeSky(q,v,k);
+ wakeMask(v,q,k,m);wakePilot(v,q,k,p);wakeLens(v,q,k,p,m);
+ v.mount.visible=!poster;
+ if(poster)wakePlate(v,q,k,m);
+ wakeSky(q,v,k);
  v.lines.clear();v.shine.clear();v.cues.clear();
  const surge=k.calm?.091:Math.min(1,k.danger*.41+k.intro+k.snap+ss(140,213,k.end)*ss(381,236,k.end));
  finBreakers(v,v.fin,k.time,{surge});

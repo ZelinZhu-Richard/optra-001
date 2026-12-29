@@ -91,6 +91,7 @@ function wakeHurt(q,a,emit){
  q.bruise=1;q.blind=q.at;
  q.damage++;
  if(q.level||q.hp>1)q.hp--;
+ else q.last.saved=true;
  emit('hurt',a.kind);
  if(!q.hp){
     q.hold=17;wakePhase(q,'fall');
@@ -102,6 +103,7 @@ function wakeContact(q,a,grade,x,emit){
  if(grade===-1){q.misses++;q.chain=0;emit('miss');return;}
  if(!grade){wakeHurt(q,a,emit);return;}
  const amount=grade===2?2:1;
+ q.last.gain=Math.min(wakeNeed(q)-q.charge,amount);
  q.hit=1;q.good++;
  if(grade===2)q.perfect++;
  if(wakeQuill(a)){

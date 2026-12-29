@@ -35,6 +35,7 @@ function openDuels(){
  const wins=GUARDIANS.filter(g=>journal.duels[g.id]).length;
  $('duels').innerHTML=`<div class="row spread"><h3>The storm letters</h3><span class="cap">${wins} of 3 freed</span></div>
    <p>Three storm letters folded themselves into guardians. Free them to learn new skills, or leave them sleeping and find your own way up.</p>
+   ${wakePass()}
    ${noonStampRow()}
    ${solarBookPage()}
    ${wildIntro()}
@@ -88,6 +89,7 @@ function duelPaper(next){
   <div class="resultLine">${won?`<b>${first?'Learned':'Ability'} · ${card.gift}</b> `:''}${details}</div>
   ${won?`<span class="fightBest">${!record.damage?'Untouched  ·  ':''}${duel.score?.faster&&!first?'New best':'Best'} on ${rules.name}  ·  ${fmtRace(journal.duels[card.id].best[d.level])}</span>`:''}
   ${paused?`<div class="row duelPref"><button class="alt" id="fenceMute">${muted?'Sound off':'Sound on'}</button><button class="alt" id="fenceCalm">${CALM?'Calm camera':'Full motion'}</button><button class="alt" data-duel="retry">Retry</button></div>`:''}
+  ${!index&&journal.duels.kite&&(won||info)?'<button class="rideHawk" data-duel="blackfin">Fly with Vesper · Blackfin <svg><use href="#iArrow"/></svg></button>':''}
   <button id="duelMain" class="go" data-duel="${info?'start':paused?'resume':won?'leave':'retry'}">${info?'Draw the quill':paused?'Resume duel':won?'Back to the island':'Try again'} <svg><use href="#iArrow"/></svg></button>
   <div class="row underDuel"><button data-duel="list">All duels</button>${won?'<button data-duel="retry">Rematch</button>':'<button data-duel="leave">Back to the island</button>'}</div>`;
  if(info)fillDifficulty();

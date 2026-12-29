@@ -203,6 +203,7 @@ $('duelSheet').addEventListener('click',e=>{
  switch(b.dataset.duel){
    case 'retry':startContest(true);break;
    case 'start':startContest();break;
+   case 'blackfin':wakeInvite();break;
    case 'resume':resumeDuel();break;
    case 'list':leaveDuel(true);break;
    case 'leave':leaveDuel();break;

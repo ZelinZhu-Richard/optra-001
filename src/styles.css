@@ -7420,3 +7420,178 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  #wickSlip strong{font-size:16px}
  #wickSlip small{letter-spacing:.055em}
 }
+
+/* Below the Ink. Gold marks the way through, silver marks a beat. */
+#duels .wakePass,#duelSheet .rideHawk{
+  display:flex;width:100%;align-items:center;text-align:left;gap:13px;
+  padding:11px 14px;margin:12px 0;background:linear-gradient(117deg,#103755,#182239 60%,#532541);
+  border:1px solid #245165;color:#fff8e6;border-radius:5px;line-height:1.17}
+#duelSheet .rideHawk{padding:13px 16px;font:700 16px var(--sans);justify-content:center}
+#duels .wakePass>svg:first-child{width:76px;max-width:21%;height:auto}
+.wakePass span span{font:13px/1.4 var(--sans)}
+.wakePass b{display:block;font:700 24px/1.1 var(--serif)}
+.wakePass small{font:700 10.5px/1.8 var(--sans);letter-spacing:.089em;text-transform:uppercase;color:#ffe296}
+.wakePass>svg:last-child,.rideHawk svg{fill:none;stroke:currentColor;stroke-width:1.8;width:24px;height:24px;flex-shrink:0}
+.wakePass>svg:last-child{margin-left:auto}
+#inkWake{position:fixed;inset:0;--cream:#fff7e0;--gold:#ffda7a;--sky:#91ffff;--ocean:#0e2338;
+ --side:max(18px,env(safe-area-inset-left));--air:max(16px,env(safe-area-inset-top));
+ --foot:max(23px,env(safe-area-inset-bottom));color:var(--cream);font:500 16px/1.375 var(--sans);
+ overflow:hidden;isolation:isolate;pointer-events:none;user-select:none}
+#inkWake button{position:relative;display:inline-flex;align-items:center;justify-content:center;border:0;
+ font:700 15px/1.23 var(--sans);background:none;color:inherit;min-height:42px;padding:9px;
+ pointer-events:auto;text-shadow:none;touch-action:manipulation;border-radius:4px;letter-spacing:0}
+#inkWake button:focus-visible,#inkWake button.sel{outline:3px solid #ffe59d;outline-offset:3px}
+#inkWake svg{fill:none;stroke:currentColor;stroke-width:1.7;flex-shrink:0;height:19px;width:19px}
+#inkWake button:hover{background:#fff3d41c}
+#wakeField,#wakePanel,#wakeHands,#wakeBorder{position:absolute;inset:0}
+#wakePanel{pointer-events:auto;overflow:auto;overscroll-behavior:contain;display:flex;
+ background:linear-gradient(90deg,#071428f7 0%,#0c1a30f0 18%,#0f1b31c2 36%,transparent 67%),
+ linear-gradient(0deg,#09132869,transparent 48%,#090d2052);align-items:safe center;
+ padding:var(--air) max(5.6vw,var(--side)) var(--foot)}
+#wakePanel[data-part=pause]{background:linear-gradient(90deg,#071933ff 16%,#0c1e38cb 44%,#11213461)}
+#wakeDesk{width:min(446px,45vw);text-shadow:0 1px 5px #08193199;line-height:1.34}
+#wakeChapter{display:flex;color:var(--gold);align-items:center;gap:.93em;font-weight:700;
+ font-size:12px;letter-spacing:.158em;text-transform:uppercase}
+#wakeChapter:before{content:"";display:inline-block;width:8px;height:8px;transform:rotate(45deg);
+ border:1.4px solid currentColor;box-shadow:inset 0 0 0 2.4px #142239;background:currentColor}
+#inkWake #wakeName{font:700 clamp(42px,5.78vw,81px)/1.13 var(--serif);letter-spacing:-.035em;
+ color:var(--cream);margin:11px 0}
+#wakeStory{font:italic 18px/1.405 var(--serif);max-width:25em;margin:0 0 25px}
+#wakeLevels{display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border:1px solid #ffdf9f68;
+ border-radius:5px;gap:3px;background:#04182757}
+#wakeLevels button{font-size:14px;min-height:38px}
+#inkWake #wakeLevels button[aria-pressed=true]{color:#12233b;background:var(--cream)}
+#wakeAdvice{color:#f6dfb3;font-size:14px;margin:10px 0 13px;min-height:1.37em}
+#wakeGuide{display:grid;gap:9px;margin:19px 0 22px;padding:0}
+#wakeGuide div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px}
+#wakeGuide dt{width:56px;min-height:27px;background:#0814298f;border:1px solid #fff5cf88;
+ display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;
+ font-weight:700;margin:0;border-radius:4px;padding:3px 1px;line-height:1.14}
+#wakeGuide dd{margin:0;font-size:15px;line-height:1.25}
+#wakeStats>div{display:flex;gap:24px;align-items:flex-start;margin:19px 0}
+#wakeStats span{display:grid;font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:.11em}
+#wakeStats b{display:block;color:var(--gold);letter-spacing:-.014em;font:700 29px var(--serif)}
+#wakeStats p{margin:13px 0 21px;font-size:15px}
+#wakeStats p:first-of-type{margin-bottom:0;color:var(--gold);font-weight:700}
+#inkWake #wakeStart{border-radius:4px;min-height:55px;width:100%;font-size:18px;
+ background:linear-gradient(#ffdc84,#ffbb46);gap:14px;color:var(--ocean);
+ box-shadow:0 3px 0 #a6632d,0 7px 26px #090d1f4f}
+#inkWake #wakeStart:hover{background:#ffe3a3}
+#wakeMenu{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-around;margin-top:11px}
+#inkWake #wakeMenu button{font-size:14px;min-height:41px;padding:8px}
+@media(max-aspect-ratio:981/1000){
+ #inkWake #wakePanel{background:linear-gradient(0deg,#071428 7%,#0d1a30ef 46%,#0d1a309f 64%,transparent 87%);
+ align-items:safe flex-end;justify-content:center;padding-inline:var(--side) max(18px,env(safe-area-inset-right))}
+ #wakeDesk{width:100%;max-width:472px}
+ #inkWake #wakeName{font-size:clamp(42px,11vw,64px);margin:7px 0}
+ #wakeStory{font-size:17px;line-height:1.31;margin-bottom:18px}
+ #wakeChapter{font-size:11px}
+}
+@media (max-height:710px),(max-width:830px){
+ #inkWake{--air:max(11px,env(safe-area-inset-top));--foot:max(12px,env(safe-area-inset-bottom))}
+ #inkWake #wakePanel{padding-left:max(4vw,var(--side))}
+ #inkWake #wakeName{font-size:clamp(33px,6.1vw,48px);margin:4px 0 5px}
+ #wakeStory{font-size:16px;line-height:1.27;margin-bottom:14px}
+ #wakeChapter{font-size:10px}
+ #wakeAdvice{font-size:13px;margin:9px 0}
+ #wakeGuide{gap:6px;margin:13px 0 14px}
+ #wakeGuide div{gap:10px}#wakeGuide dd{font-size:14px}
+ #wakeStats>div{gap:17px;margin:10px 0}#wakeStats b{font-size:25px}
+ #wakeStats p{margin:10px 0 13px;font-size:14px}
+ #inkWake #wakeStart{min-height:46px;font-size:16px}
+ #inkWake #wakeLevels button{min-height:34px;font-size:13px;padding:6px}
+ #inkWake #wakeMenu button{min-height:38px;font-size:13px;padding-inline:6px}
+}
+@media(max-height:505px) and (min-aspect-ratio:982/1000){
+ #inkWake #wakePanel{align-items:safe center;padding-block:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom))}
+ #wakeDesk{width:min(495px,61vw)}
+ #inkWake #wakeName{font-size:30px} #wakeChapter{font-size:9px}
+ #wakeStory{font-size:14px;line-height:1.18;margin-bottom:9px}
+ #wakeGuide{margin:9px 0;gap:3px}#wakeGuide dd{font-size:13px}
+ #wakeGuide dt{min-height:20px;font-size:12px}#wakeAdvice{min-height:0;margin:6px 0}
+ #wakeStats p{margin:8px 0}#wakeStats b{font-size:21px}
+ #wakeMenu{margin-top:4px}
+ #inkWake #wakeStart{min-height:38px}
+ #inkWake #wakeMenu button{min-height:31px;padding-block:4px}
+}
+
+#wakeField{overflow:hidden;text-shadow:0 1px 4px #020b20,0 1px 14px #0a0f23;
+ background:linear-gradient(180deg,#06122681,transparent 20%,transparent 66%,#040d2261 81%,#030c20c4)}
+#wakeHands,#inkWake #wakePads button{pointer-events:auto;touch-action:none}
+#wakeBorder{box-shadow:inset 0 0 12vmin 2vmin #b71929;opacity:0}
+#wakeTop{position:absolute;left:var(--side);right:max(var(--side),env(safe-area-inset-right));
+ top:var(--air);display:flex;gap:9px;align-items:center}
+#inkWake #wakeTop button{width:42px;border-radius:50%;border:1px solid #feefba66;background:#0a1a3287;padding:0}
+#wakeVitals{display:grid;gap:9px;margin-right:auto}
+#wakeVitals span,#wakeKnots span{font:700 12px/1 var(--sans);text-transform:uppercase;letter-spacing:.146em}
+#wakeHearts,#wakeBank{display:flex;align-items:center;justify-content:center}
+#wakeHearts{padding-left:2px;gap:7px}
+#wakeHearts i{display:block;width:13px;height:13px;transform:rotate(45deg);
+ background:#13172f82;border:1px solid #fff4d08f;box-shadow:0 2px 5px #1b042381}
+#wakeHearts i.lit{background:linear-gradient(135deg,#fff8d2,#ffc23d 57%,#ff7b13 58%);border-color:#fff0bf}
+#wakeKnots{margin-right:12px;display:grid;place-items:center;gap:4px;font:700 22px/1 var(--serif)}
+#wakeKnots span{font-size:10px;color:var(--gold)}
+#wakeSpeech,#wakePlay{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+#wakeSpeech{width:89%;bottom:max(11vh,50px);text-wrap:balance;
+ font:italic 700 clamp(21px,2.4vw,33px)/1.2 var(--serif)}
+#wakePlay{display:grid;justify-items:center;bottom:var(--foot);gap:8px;width:max-content;max-width:96vw}
+#wakeBank{height:9px;gap:5px;margin:0 auto 3px}
+#wakeBank i{height:8px;width:clamp(14px,3.6vw,24px);background:#06162ec9;transform:skewX(-24deg);
+ box-shadow:0 1px 5px #010919;border:1px solid #e4fff888}
+#wakeBank i.lit{background:#66edff;border-color:#deffff;box-shadow:0 0 8px #23d8ffad}
+.charged #wakeBank i.lit{background:#ffcb5b;box-shadow:0 0 11px #ff7420;border-color:#fff1c6}
+#wakeAction{display:flex;gap:11px;align-items:center;justify-content:center;
+ min-height:46px;min-width:166px;padding:8px 19px;font:700 18px/1.25 var(--sans);
+ background:linear-gradient(100deg,#0a142bbf,#102337eb 50%,#0a142bc7);
+ border:1px solid #ffebc461;border-radius:5px;box-shadow:0 3px 12px #02153155}
+#wakeAction kbd{padding:4px 8px;font:700 15px/1.12 var(--sans);margin:0;
+ background:var(--cream);color:var(--ocean);box-shadow:0 2px 0 #988555;border-radius:2px;text-shadow:none}
+.silver #wakeAction{border-color:var(--sky);background:#173851;box-shadow:0 0 20px #66f2ff84}
+.silver #wakeAction kbd{background:var(--sky)}
+.charged #wakeAction{border-color:var(--gold);background:linear-gradient(135deg,#963a1d,#af2915)}
+#wakeTip{font-weight:700;font-size:14px;letter-spacing:.014em;min-height:1.28em}
+#wakeGain{position:absolute;left:var(--side);top:calc(var(--air) + 52px);font-size:17px;font-weight:700;
+ color:#fff3aa}#wakeGain.wound{color:#ffc1a5}
+#wakePads{position:absolute;right:max(23px,env(safe-area-inset-right));bottom:max(36px,env(safe-area-inset-bottom));
+ display:grid;justify-items:end;gap:17px}
+#inkWake #wakeFlap,#inkWake #wakeDive{display:flex;align-items:center;justify-content:center;border-radius:50%;
+ font-weight:700;background:#0b2337c7;border:2px solid #ffe297;box-shadow:0 3px 14px #0a162c61;margin:0}
+#inkWake #wakeFlap{width:88px;height:88px;flex-direction:column;gap:3px}
+#inkWake #wakeFlap svg{height:29px;width:29px}
+#inkWake #wakeDive{width:72px;height:72px;background:linear-gradient(135deg,#ffd873,#fcb74c);color:#0b1d39}
+#inkWake .silver #wakeFlap{background:#cfffff;border-color:white;color:#133649;box-shadow:0 0 18px #52ffff}
+#inkWake .quiet #wakeDive{width:auto;min-height:40px;height:auto;padding:8px 17px;background:#0c1a36b0;
+ color:var(--cream);border-radius:24px;border:1px solid #ffe3a359}
+#inkWake #wakeFlap.held{background:#1b6375;color:var(--cream);border-color:#89ffff}
+#wakeStick{position:absolute;width:115px;height:26px;transform:translate(-50%,-50%);border-radius:19px;
+ background:#1220469f;border:1px solid #ffe9b977}
+#wakeStick i{display:block;position:absolute;left:calc(50% - 18px);top:-5px;width:36px;height:36px;
+ background:#fff1cbcf;border-radius:50%}
+@media(max-width:660px),(max-height:545px){
+ #inkWake{--side:max(13px,env(safe-area-inset-left))}
+ #wakeTop{gap:5px}#wakeKnots{margin-right:5px;font-size:18px}
+ #wakeKnots span{font-size:9px}#wakeVitals span{font-size:11px}
+ #inkWake #wakeTop button{min-height:37px;width:37px}
+ #wakeHearts{gap:6px}#wakeHearts i{width:10px;height:10px}
+ #wakeGain{top:calc(var(--air) + 44px);font-size:14px}
+ #wakeAction{min-height:37px;min-width:130px;padding:6px 11px;font-size:15px;gap:6px}
+ #wakeAction kbd{font-size:13px;padding:3px 6px}
+ #wakeTip{font-size:12px}
+ #wakePlay{gap:5px}#wakeBank i{height:7px}
+ #wakePads{right:max(14px,env(safe-area-inset-right));bottom:var(--foot);gap:13px}
+ #inkWake #wakeFlap{width:71px;height:71px;font-size:14px}#inkWake #wakeDive{width:64px;height:64px;font-size:14px}
+ #inkWake #wakeFlap svg{height:23px;width:23px}
+}
+@media(max-width:560px){
+ .thumb #wakePlay{bottom:max(19px,env(safe-area-inset-bottom));width:calc(100vw - 114px);left:calc(50% - 42px)}
+ .thumb #wakeSpeech{bottom:24%;width:93%}
+ .thumb #wakeTip{font-size:12px}
+ #wakeSpeech{font-size:21px}
+}
+@media(max-height:438px){
+ #wakePlay{bottom:max(7px,env(safe-area-inset-bottom));gap:3px}
+ #wakeTip{display:none}
+ #wakeAction{font-size:14px;min-height:33px}
+ #wakeSpeech{font-size:18px}
+ #wakeTop{top:max(6px,env(safe-area-inset-top))}
+}

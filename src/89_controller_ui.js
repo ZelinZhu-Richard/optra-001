@@ -28,6 +28,7 @@ function padMode(on){
  if(mode==='noon')hourBindings();
  if(mode==='noonEcho')hourStudyLabels();
  if(mode==='play')callKey=null;
+ if(mode==='blackwater')wakeBindings();
 }
 function stopController(pauseGame){
  if(!padUI)return;
@@ -37,6 +38,7 @@ function stopController(pauseGame){
  if(mode==='play')pause('settings');
  else if(mode==='noonEcho')hourStudyBlur();
  else if(mode==='firstLight')sparkPause(true);
+ else if(mode==='blackwater')wakePause(true);
  else if(mode==='homeFlight')wickPause(true);
  else if(mode==='sunshow')holdSunFilm(true);
  else if(mode==='company')crewBackground();
@@ -177,6 +179,7 @@ const FENCE_PAD=[['cut',PAD.x|PAD.rb],['heavy',PAD.y|PAD.rt],['gale',PAD.lb|PAD.
 function useController(f,dt,first=false){
  const {tap,held,lift}=f,close=tap&(PAD.menu|PAD.b),ok=tap&PAD.a;
  if(mode==='firstLight'){sparkPad(f);return;}
+ if(mode==='blackwater'){wakePad(f);return;}
  if(mode==='homeFlight'){wickPad(f);return;}
  if(mode==='sunshow'){sunFilmPad(f);return;}
  if(mode==='noonEcho'){hourStudyPad(f,dt);return;}
@@ -329,6 +332,7 @@ function followInput(e){
  // An empty call is a valid next frame, for instance jumping away
  // from the grate with a keyboard on a touchscreen.
  if(touchUI&&old!==keyboardHints){callKey=null;showKeys();
+    if(mode==='blackwater')wakeBindings();
     if(mode==='yesterday')yesterdayBindings(yesterdayDesk);
  if(mode==='loop')turnBindings(ribbonRide);
     if(mode==='under'&&diving&&['ready','helm'].includes(diving.part))waterPanels(diving,false);
