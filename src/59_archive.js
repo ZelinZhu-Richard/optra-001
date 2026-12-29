@@ -97,6 +97,7 @@ function recordCopy(s){
  const couriers=s.couriers?.edition===1&&typeof crewReadRecord==='function'?{couriers:crewReadRecord(s.couriers)}:{};
  return {v:s.v,day:s.day||DAY.key,clock:s.clock,S,P,book,...couriers,...noon,line:readLineTrip(s.line),walkers:readWalkers(s.walkers),heron:readHeronRecord(s.heron,a.done),
     flight:{classRun:speedOK?readFirstClass(s.flight?.classRun,P,book.firstClass):null,
+       ...(speedOK&&!noon.noon&&s.flight?.sling?slingCopy(s.flight.sling,P,book):{}),
        ...(speedOK&&!noon.noon&&s.flight?.star?starCopy(s.flight.star,P,book):{}),
        ...(book.road&&speedOK&&!noon.noon&&s.flight?.road?solarCopy(s.flight.road,P,book.road):{}),
        ...(book.road&&speedOK&&!noon.noon&&s.flight?.high?highCopy(s.flight.high,P,book.road):{}),
