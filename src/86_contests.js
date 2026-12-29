@@ -3,7 +3,7 @@
    weather, camera and ascent clock remain intact until the courier returns. */
 let duel=null;
 const DUEL_KEY='deckle-duel-level';
-const duelActions={KeyJ:'cut',KeyK:'heavy',KeyR:'gale',Space:'roll',KeyE:'mend'};
+const duelActions={KeyX:'rally',KeyJ:'cut',KeyK:'heavy',KeyR:'gale',Space:'roll',KeyE:'mend'};
 const duelWalk={KeyA:'l',KeyD:'r',KeyW:'f',KeyS:'b',ArrowLeft:'l',ArrowRight:'r',ArrowUp:'f',ArrowDown:'b'};
 const strikeButtons=[...$('fencePads').querySelectorAll('button')];
 function clearFence(){
@@ -165,6 +165,10 @@ function fightFrame(dt){
 }
 function requestStrike(code,action){
  if(!duel||mode!=='duel'||!action)return;
+ if(action==='rally'){
+    if(duel.offer&&!duel.study)rallyCall(duel.d,northSide());
+    return;
+ }
  if(duel.study){foldStudyAction(action);return;}
  if(action==='cut'||action==='heavy'){
    duel.held.set(code,action);duel.d.input.held=action;

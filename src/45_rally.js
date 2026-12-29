@@ -23,6 +23,18 @@ function rallyGate(d){
  const age=time-source.t;
  return {source,age,grade:age>=rallyGold&&age<=rallyFade?2:1};
 }
+// A roll, a release instruction and a committed finisher all own the
+// player's attention. Close early enough to read the next windup.
+function rallyClear(d,gate,read,coach,answer,open){
+ const {p,b}=d;
+ if(read||answer||p.hurt>0||p.action==='roll'||p.action==='finish'&&p.age<.754)return false;
+ if(coach==='forward'||coach==='release'||coach==='wait'||coach==='mend')return false;
+ if(b.state!=='rest'&&b.state!=='recover')return false;
+ if(open)return true;
+ // Only start if the player can still reach gold and has time to react.
+ const room=b.duration-b.age+(b.state==='recover'?d.rules.space*(b.phase?.36:.52):0);
+ return room>Math.max(.43,rallyGold-gate.age+.293)&&gate.age<rallyFade-.221;
+}
 function rallyShoulder(p,b,side,age){
  const yaw=toward(p,b),x=Math.cos(yaw),z=-Math.sin(yaw);
  const slide=side*(1.451+.513*Math.cos(3.474*age));
@@ -62,7 +74,7 @@ function rallyStep(d){
  if(u<1)return;
  delete d.rally;
  if(b.state==='change'){
-    duelEvent(d,'lift',at,1,e.text);return;
+    duelEvent(d,'lift',at,1,e.text).wing=e.id;return;
  }
  // This is the friend's stroke. Preserve the player's combo, healing,
  // stored perfect fold, charge, strike queue and right to a finisher.

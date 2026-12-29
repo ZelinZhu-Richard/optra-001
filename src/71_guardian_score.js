@@ -37,6 +37,15 @@ function markSound(d,e){
  if(!AC||muted||AC.state!=='running')return;
  const f=scaleFor(),pitch=f(1+d.index);
  switch(e.type){
+  case 'rally':{
+    const pan=e.side*.41;
+    noise(.226,.086,'bandpass',712,4221,.48);
+    tone(369,1252,.146,.038,'sine',0,pan);
+    tine(f(e.k===2?9:5),.073,.031,.37);
+    break;
+  }
+  case 'scatter':
+    noise(.086,.037,'highpass',7216,2353,.58);break;
   case 'warning':
     guardianVoice(d.index,.69);break;
   case 'cast':
@@ -50,6 +59,7 @@ function markSound(d,e){
     sweepQuill(e.k*.8,Math.max(0,SWORD_MOVES[e.text].wind-.119));break;
   case 'hit':
   case 'sealbreak':
+    if(e.wing){tine(f(7),.102,0,.53);if(e.k>1)tine(f(12),.134,.044,.73);}
     noise(.081,.38*e.k,'bandpass',2798,769,.4);
     tone(340/e.k,64,.155,.161*e.k,'sine');
     tine(pitch*2.01,.072*e.k,0,.226);

@@ -41,6 +41,7 @@ function foldStudyPaper(next){
  $('duelPanel').scrollTop=0;$('duelMain').focus({preventScroll:true});
 }
 function foldCoach(s){
+ show('wingButton',false);delete $('duelLens').dataset.wing;
  const q=$('foldCoach'),{move}=s.fold,tap=touchUI&&!padUI;
  const guided=s.phase==='held',reply=s.phase==='reply',lead=s.phase==='lead',print=s.phase==='print';
  const label=({cut:'Cut',heavy:'Heavy',gale:'Gust'})[s.reply];

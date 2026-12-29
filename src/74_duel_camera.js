@@ -119,7 +119,8 @@ function faceGuardian(d,t,spread=1){
  const point=[2.49,2.27,2.86][d.index];
  portraitEye.set(x+Math.sin(yaw)*range,point+range*(.138+pan*.21),z+Math.cos(yaw)*range);
  portraitLook.set(x,point,z);
- courtFraming(narrow?0:(mini?-.255:-.207)*spread,narrow?.308*spread:0);
+ const up=.308+.072*ss(743,579,innerHeight);
+ courtFraming(narrow?0:(mini?-.255:-.207)*spread,narrow?up*spread:0);
 }
 function foldInkTime(d){
  return d.time+(duel.study?.phase==='print'?duel.study.age:0);
@@ -176,6 +177,18 @@ function pointCourtCamera(d,dt,slide=0){
        courtLook.z-=impulse*hit.side*.129*Math.sin(duel.shot.yaw);
     }
     fov+=slip*4.827;
+    if(!duel.study&&(d.rally||d.pair)){
+       const call=d.events.findLast(e=>e.type==='rally');
+       if(call?.k===2){
+          const age=d.time-call.t;
+          const pass=ss(0,call.span*.832,age)*ss(.517+call.span,call.span*.714,age);
+          const sway=pass*(.941+.543*ss(.631,1.51,camera.aspect))*call.side;
+          courtEye.x+=Math.cos(duel.shot.yaw)*sway;
+          courtEye.z-=Math.sin(duel.shot.yaw)*sway;
+          courtEye.y-=pass*.893;
+          fov-=pass*2.462;
+       }
+    }
  }
  if(mode==='duel')courtRoom(d,dt,fov);
  camera.position.copy(courtEye).add(court.root.position);
@@ -259,6 +272,8 @@ function drawCourt(d,dt,u=0){
  if(mode==='duel'){
     if(duel.study)foldCoach(duel.study);else cutHud(d,t,read);
  }
+ courtRally(d,t,!duel.study&&(mode==='duel'||review||victory&&!receive&&!!d.pair),
+    mode==='duel'&&duel.offer);
  renderWorld();
 }
 

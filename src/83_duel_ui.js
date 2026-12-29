@@ -56,7 +56,7 @@ function fightControls(){
  return `<dl class="fightHow">${(padUI?PAD_COMBAT:touchUI?
   [['Left stick','Move and circle'],['Dodge','Roll through a hit'],['Cut','Hold for a combo'],['Heavy','Crack the seal'],['Gust','Spend the blue bar'],['Mend','Use a patch']]:
   [['WASD','Move and circle'],['Space','Dodge through a hit'],['J / left click','Hold for a combo'],['K / right click','Heavy cut'],['R','Gust at full blue bar'],['E','Use a patch']])
-  .map(([control,action])=>`<div><dt>${control}</dt><dd>${action}</dd></div>`).join('')}</dl>`;
+  .map(([control,action])=>`<div><dt>${control}</dt><dd>${action}</dd></div>`).join('')}${rallyCard()}</dl>`;
 }
 function fillDifficulty(){
  const {card,level}=duel.d,best=journal.duels[card.id]?.best[level];
@@ -92,6 +92,7 @@ function duelPaper(next){
     <div><b>${record.hits}</b>hits</div><div><b>${record.perfect}</b>perfect folds</div><div><b>${record.stagger}</b>seals opened</div>
    </div>`}
   ${!active&&!won&&duel.review?.plan?foldStudyInvite():`<div class="resultLine">${won?`<b>${first?'Learned':'Ability'} · ${card.gift}</b> `:''}${details}</div>`}
+  ${!active?rallyLine(d):''}
   ${won?`<span class="fightBest">${!record.damage?'Untouched  ·  ':''}${duel.score?.faster&&!first?'New best':'Best'} on ${rules.name}  ·  ${fmtRace(journal.duels[card.id].best[d.level])}</span>`:''}
   ${paused?`<div class="row duelPref"><button class="alt" id="fenceMute">${muted?'Sound off':'Sound on'}</button><button class="alt" id="fenceCalm">${CALM?'Calm camera':'Full motion'}</button><button class="alt" data-duel="retry">Retry</button></div>`:''}
   ${duel.thread&&!info&&!won?threadRetry(d):''}
@@ -201,6 +202,8 @@ function cutHud(d,t,read){
  const coach=duel.thread?threadLesson(d,read,answer):'';
  if(lens.dataset.thread!==coach)lens.dataset.thread=coach;
  if(coach)hint=threadTip(duel,coach,read);
+ const call=rallySignal(d,read,coach,answer);
+ if(call)hint=call;
  setText('fenceTip',hint);show('fenceTip',!!hint);
  if(!CALM){
     const loss=(id,meter,amount)=>{const e=$(id);
@@ -229,7 +232,7 @@ function cutHud(d,t,read){
     popup.style.transform='translate(-50%,-50%) rotate('+tilt*pop*7+'deg) scale('+
        ((strong?1.177:1)+pop*.32)+')';
     popup.style.opacity=1-ss(.31,.62,age);
-    popup.className=event.type+(strong?' force':'')+(counterStrokes.has(event)?' answer':'');
+    popup.className=event.type+(event.wing?' pair':'')+(strong?' force':'')+(counterStrokes.has(event)?' answer':'');
     setText('strokeNum',(event.type==='mend'?'+':'')+event.text);
  }
 }
