@@ -14,8 +14,10 @@ function silkGuide(f,bind){
    const count=(q.mask&1)+(q.mask>>1&1)+(q.mask>>2&1);
    const cap=run.name+' run   ·   '+count+' / 3';
    const obj=q.mask===7?'Wind restored':Math.round(Math.hypot(P.vx,P.vy,P.vz))+' m/s';
-   const call=f?bind('X','Next','Catch the next kite'):!q.lit?bind('Shift','Reel','Pull closer'):
-     bind('Space','Open',sweetArc()?'Glide now for speed':'Release and glide');
+   const third=q.id===2&&q.mask===7;
+   const call=f?bind('X','Next','Catch the next kite'):!q.lit?bind('Shift','Reel','Reel faster'):
+     bind('Space','Open',sweetArc()?third?'Gold! Glide now':'Glide now for speed':
+       third?'Glide · gold for speed':'Release and glide');
    return {cap,obj,call,target:f?fishPin(f):null,icon:'◇'};
  }
  if(q.group===n&&q.carry>0&&P.state==='air')

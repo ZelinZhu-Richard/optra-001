@@ -179,3 +179,43 @@ test('the lens stays in the open air while the letter skims either side of the f
  }
  t.diagnostic(n+' gliding sight lines past the turn');
 });
+
+test('one escort per brass eye and a great carp on a gold release only',t=>{
+ const {paths}=rigBoot({terrain:game,source:[
+    'const {silkRuns,eyeAt,groundAt,skyfish,sweetArc,lineWrap}=terrain;',
+    read('74_saffron_fish'),
+    'const paths={saffronCall,saffronLeap,saffronBloom,saffronPaper};'
+ ].join('\n'),exports:['paths']});
+ const mesh=paths.saffronPaper();
+ assert.ok(mesh.p.every(Number.isFinite)&&mesh.c.length>160);
+ assert.equal(mesh.solid,false);
+ let fish=0,n=0,great=0,peak=0;
+ const hook=(stroke,t,size,phase,heat,trail)=>{
+    if(size<.016)return;
+    const a={},b={},tail={};
+    stroke(t,a);stroke(t+.001,b);stroke(t-trail,tail);
+    for(const p of [a,b,tail])assert.ok(Object.values(p).every(Number.isFinite));
+    assert.ok(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)>1e-9);
+    great+=+(size>2.5);peak=Math.max(peak,++n);
+    fish++;
+ };
+ for(let i=0;i<212;i++){
+    n=0;paths.saffronCall(game.eyeAt(game.skyfish[0],i/30),hook,i/30,1);
+    assert.ok(n>0&&n<=6);
+ }
+ const p={x:91,y:38,z:102};
+ for(const mask of [1,3,7]){
+    n=0;paths.saffronLeap(p,{id:0,mask,age:.71,lit:true,flash:.13},hook,1);
+    assert.equal(n,{1:1,3:2,7:3}[mask]);
+ }
+ for(const carry of [1.42,2.25]){
+    great=0;
+    for(let i=1;i<carry*120;i++){
+       p.airT=i/120;n=0;
+       paths.saffronBloom(p,{carry:carry-p.airT},hook);
+    }
+    assert.equal(great>0,carry===2.25);
+ }
+ assert.equal(peak,67);
+ t.diagnostic(fish+' three-dimensional fish and wake samples, '+peak+' fish at the crest');
+});

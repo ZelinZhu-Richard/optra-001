@@ -101,7 +101,16 @@ function resetGuidance(){
  $('taskHint').textContent='';$('objective').textContent='';
  $('marker').hidden=true;$('fade').style.opacity='0';
 }
+function saffronArrival(){
+ return !CALM&&lineRide.group===0&&lineRide.mask===7&&lineRide.last===2&&
+    P.state==='glide'&&lineRide.carry>0;
+}
 function showRegion(dt){
+ // Let the crossing finish before naming a district. Announce the
+ // place we actually arrived in, not the one left behind on the rope.
+ if((!CALM&&lineRide.group===0&&onSilkLine())||saffronArrival()){
+    regionClock=regionTime=0;$('region').classList.remove('on');return;
+ }
  const loc=niceRegion();regionTime=Math.max(0,regionTime-dt);
  if(loc===prevRegion)regionClock=0;
  else if((regionClock+=dt)>1.3){
@@ -422,6 +431,7 @@ function guidance(dt){
      sayKey('F','Match','Burn through the string above the parcel');
   }else if(readyGrate()?.site===LOFT_HEAT)call=P.matches?sayKey('F','Match','Light the chimney'):'Find a red matchbook or climb the chimney';
   else if(P.state==='glide'&&trip.thermal>0&&!said.flying)call=sayKey('W A S D','Move','Steer your letter');
+  else if(saffronArrival())call='';
   else if(P.state==='glide'&&STAT.glide>28&&ledge.open===null&&!said.flying&&!trip.classRun?.gates&&!flyleafTakeoff(trip.classRun)){said.flying=1;say(canUseGifts()?key('Shift dives. Release over land on green to swoop.','Tap Dive while moving, then Lift on green to swoop.'):key('Shift to dive. Space folds the letter.','Tap Dive to descend. Shut folds the letter.'),4.6);}
   else if(canBarrel()&&rollReady()&&!said.airRoll&&!trip.classRun?.gates){said.airRoll=1;say(key('Steer and press Z for a burst of speed.','Steer and tap Roll for a burst of speed.'),4);}
   else if(feathersLeft()&&P.state==='glide'&&!said.feather&&trip.tailwind<=0&&!trip.classRun?.gates){said.feather=1;tailwindHint=key('R calls a Tailwind.','Tap Gust to call a Tailwind.');sayLast='tailwind';say(tailwindHint,4);}

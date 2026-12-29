@@ -128,7 +128,14 @@ function saffronLens(dt){
  }
  if(Math.abs(v.bank)>.001)saffronUnder(camera,P,v.bank);
  if(!CAM.bearing&&!wantsAim()&&r.group===0&&r.mask===7&&P.state==='glide'){
-    saffronCorner(camera,P,ss(.472,.864,CAM.idle));
+    const loose=ss(.472,.864,CAM.idle);
+    if(r.last===2&&r.carry>0&&r.carry+P.airT>1.85){
+       const arc=loose*ss(.06,.871,P.airT)*ss(.139,1.09,r.carry);
+       // Follow the crest without losing the letter beneath it.
+       camera.rotateX(.109*arc);
+       camera.fov+=5.41*arc;camera.updateProjectionMatrix();
+    }
+    saffronCorner(camera,P,loose);
  }
 }
 function saffronUnder(lens,p,amount){
