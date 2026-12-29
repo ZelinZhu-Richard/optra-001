@@ -13,7 +13,9 @@ function makeLanternArt(){
  function draw(){
     const s=lineDistance();
     run=caravan.awake&&Math.abs(caravan.now.s-s)<.000001?caravan.now:lineDeck(bed,s);
-    head.pose(run.joints[lineCars],clock);breath(run.joints[lineCars],clock);tile(run);roll(run,clock);signals(run,clock);tail(run,clock);halt(clock,caravan.call);
+    const bow=mode==='play'&&!CALM?saffronView.rise:0;
+    const collar=saffronGreet(run.joints[lineCars],bow);
+    head.pose(collar,clock,bow);breath(collar,clock);tile(run);roll(run,clock);signals(run,clock);tail(run,clock);halt(clock,caravan.call);
     if(caravan.call&&!tassel)tassel=vermTassel(root);
     if(tassel)tassel(run,caravan.call);
     if(caravan.duty&&!moth){moth=makeMallow(root);casts=vermThreats(root);}

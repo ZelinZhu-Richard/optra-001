@@ -21,10 +21,10 @@ function vermStream(parent,paths,rows,cols=6){
  const f=new THREE.Vector3(),n=new THREE.Vector3(),r=new THREE.Vector3(),end=new THREE.Vector3();
  const cos=[],sin=[];
  for(let k=0;k<cols;k++){cos.push(Math.cos(k*TAU/cols));sin.push(Math.sin(k*TAU/cols));}
- return t=>{
+ return (t,bow=0)=>{
     let idx=0;
     for(const path of paths){
-       for(let i=0;i<=rows;i++)path.point(guide[i],i/rows,t);
+       for(let i=0;i<=rows;i++)path.point(guide[i],i/rows,t,bow);
        n.set(0,1,0);
        for(let i=0;i<=rows;i++){
           const v=i/rows,w=path.width(v);
@@ -52,21 +52,25 @@ function vermWhiskers(face){
     paths.push({
        inks:[light,cream,gold,honey,gold,light],
        width:v=>.021+.328*Math.pow(1-v,.745)+.076*ss(.824,.977,v),
-       point(q,v,t){
+       point(q,v,t,bow){
           curl.getPoint(v,q);
           const a=v*10.64-t*1.96+sign*.718,w=CALM?.232:1;
           q.y+=v*w*(2.29*Math.sin(a)+.81*Math.sin(a*1.77));
           q.z=sign*(q.z+v*w*2.21*Math.cos(a*.89));
           q.x+=w*v*.87*Math.cos(a*1.17);
+          // The tips follow the nose last. Keep both roots bolted
+          // to the jaw as the long return curl billows clear.
+          if(bow)q.y+=bow*ss(.196,.646,v)*(5.82+.61*Math.sin(a));
        }
     });
     paths.push({
        inks:[peach,gold,red,honey],flat:.38,
        width:v=>.335*(1-v)+.012,
-       point(q,v,t){
+       point(q,v,t,bow){
           const a=TAU*v*1.51-t*2.29+sign*.64;
           q.set(15.18-v*26,-.83-Math.sin(v*3.86)*2.44+Math.sin(a)*v*(CALM?.36:1.95),
           sign*(2.81+7.73*Math.sin(v*2.28)+.96*Math.sin(a+.74)*v));
+          if(bow)q.y+=bow*ss(.16,.77,v)*4.27;
        }
     });
  }

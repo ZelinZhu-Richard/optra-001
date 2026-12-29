@@ -164,10 +164,10 @@ function vermFace(parent,mat){
  vermCut(face,mat,vermMask);
  const ruff=vermCut(face,mat,vermRuff);
  const eyes=[vermEye(face,mat,-1),vermEye(face,mat,1)],local={};
- function pose(q,t){
+ function pose(q,t,bow=0){
     vermPlace(neck,q);
     lineAxes(q,P.x,P.y,P.z,local);local.u-=face.position.x;
-    whiskers(t);
+    whiskers(t,bow);
     const rest=CALM?.33:1;
     face.rotation.y=(.083*Math.sin(.89*t)+.031*Math.cos(t*1.542))*rest;
     face.rotation.z=(.046+.084*Math.sin(1.413*t))*rest;
@@ -175,6 +175,7 @@ function vermFace(parent,mat){
     face.position.y=-.29+.365*rest*Math.sin(t*1.541-.59);
     jaw.rotation.z=-.149-.083*Math.sin(2.28*t)-.127*Math.pow(.5+.5*Math.cos(t*1.38),5);
     ruff.rotation.x=.062*Math.sin(t*1.717);
+    ruff.rotation.z=-.278*bow;
     for(const turn of eyes)turn(t,local);
  }
  return {neck,face,jaw,pose};
