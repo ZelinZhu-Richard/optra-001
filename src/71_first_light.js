@@ -46,6 +46,7 @@ function sparkAccent(q,event,grade){
 function sparkScore(q){
  replySound(sparkFlight,q);
  kindredSound(sparkFlight,q);
+ eddaSalute(sparkFlight,q);
  const t=q.t;
  if(t<0)return;
  if(q.saveAge>=1.087&&!sparkFlight.bound){

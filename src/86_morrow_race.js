@@ -25,6 +25,9 @@ function morrowStart(d,i){
     const note=replyRead(run);
     extra.reply=replyBook();
     if(note&&note.tick<=drill.start)extra.reply.note=note;
+    const pin=eddaRead(run);
+    extra.spout=eddaBook();
+    if(pin&&pin.tick<=drill.start)extra.spout.note=pin;
  }
  sparkStart(true,false,extra);
  // Entering the race or a single-star practice was explicit.

@@ -138,9 +138,10 @@ function bindEdda(root,draw=model){
     draw(f,{crease:.159,extra:'glow+=c*.285;'},fin);
     fins.push({fin,d});
  }
- return t=>{
+ return (t,lift=0)=>{
     for(const {fin,d} of fins){
        fin.rotation.z=d*(-.133+(CALM?.067:.298)*Math.cos(1.032*t));
+       if(lift)fin.rotation.z+=lift*(d>0?1:.48);
        fin.rotation.x=.144*Math.sin(1.032*t+.811);
     }
     const blink=1-ss(.186,.004,Math.abs(((t+1.763)%6.789)-2.16))*.917;

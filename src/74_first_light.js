@@ -203,6 +203,7 @@ function sparkClocks(q,a){
       sparkFloat(m.root,sparkTarget(i,side));
       m.root.rotation.set(Math.atan(b.slope)*.77,b.yaw,0,'YXZ');
       m.root.scale.setScalar(.0001+open*(1+(miss?-.81:1.626)*pass));
+      if(i===0&&a.edda?.root.visible)eddaFirstStar(a.edda,m,q);
       if(i===4)sparkPinions(m,q);
       const chosen=fork&&side===lean?ss(5.67,6.041,t)*ss(.021,.42,left):0;
       m.hoop.rotation.z=-.183*t;
@@ -361,7 +362,11 @@ function sparkCamera(q,p,classic=false){
  const fov=56.1+8.3*short+6.89*jaws+(CALM?0:6.62*fall+5.96*beat+1.452*swoop-2.23*cut+3.26*blast);
  // Orbit around the actual folds. Carry the last freefall lens into the
  // shot and come out on the live chase boom, even after a late unfold.
- const tilt=ss(0,3.6,q.opened),age=(t-q.opened)/(1.558-.287*tilt);
+ const tilt=ss(0,3.6,q.opened);
+ // On portrait screens a late fold must finish its orbit a fraction
+ // earlier for the star to clear the shoulder at full right bank.
+ const early=.157*short*ss(2.32,3.12,q.opened);
+ const age=(t-q.opened)/(1.558-.287*tilt-early);
  if(!CALM&&age<1){
     const arc=ss(0,1,age),back=ss(.12,1,age),frame=ss(0,.81,age);
     const angle=lerp(lerp(.089,.763,tilt),Math.PI+Math.atan2(offset,length),arc);
@@ -514,10 +519,11 @@ function sparkPaint(q,dt){
  for(const m of roundFilm.letters)m.visible=false;
  roundFilm.slips.visible=false;
  const p=sparkPlace(q),t=q.t;
- sparkCamera(q,p,hillClassic);
+ sparkCamera(q,p,hillClassic);eddaLens(q);
  replyMove(a,sparkFlight,q,p);
  if(sparkFlight?.board?.poster)morrowLens(q,p);
  a.cloud(q,camera);
+ eddaDawnBank(a,sparkFlight,q);
  sparkClocks(q,a);sparkSteer(q,a,p);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
  sparkSongbird(q,a,p);crescentWake(sparkFlight);sparkBlackfin(q,a,p);
  sparkSnatch(q,a,p,roundFilm,camera);sparkStreams(q,a,p);kindredDraw(q,a);

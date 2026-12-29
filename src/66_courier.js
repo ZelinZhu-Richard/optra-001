@@ -253,6 +253,7 @@ function foldLetter(dt) {
  sparkStars(L);
  if(mode==='firstLight'&&sparkStage?.root.visible){
     sparkWakes(sparkStage,sparkFlight.q,L,roundFilm.bird,camera);
+    eddaThreads(sparkStage,sparkFlight.q,sparkFlight.spray);
     sparkOffering(sparkStage,sparkFlight.q,camera);
     replyLights(sparkStage,sparkFlight.q,sparkFlight.pair,camera);
  }
