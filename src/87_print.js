@@ -125,6 +125,11 @@ function followCardLink(){
     if(lesson[1]&&!CALM)hourStudyTake(false,true);
     return;
  }
+ if(/^#dawn(?:-|$)/.test(hash)&&mode==='title'&&!document.querySelector('dialog[open]')){
+    const mail=hash==='#dawn'?null:morrowOpenCode(hash.slice(6));
+    if(hash!=='#dawn'&&!mail){titlePaper('This race link is incomplete. Ask for the original PNG.');return;}
+    morrowOpen(mail);return;
+ }
  if(hash==='#firstlight'&&mode==='title'&&!document.querySelector('dialog[open]')){sparkTitle(false,true);return;}
  if(hash==='#sunfilm'&&mode==='title'&&!document.querySelector('dialog[open]')){startSunFilm(true);return;}
  if(hash==='#sunroad'&&mode==='title'&&!document.querySelector('dialog[open]')){startRoad(true);return;}

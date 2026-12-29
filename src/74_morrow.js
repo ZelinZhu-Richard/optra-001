@@ -74,7 +74,10 @@ function morrowPose(v,q,p,visibility){
 function morrowFaint(q,b,eye){
  const range=Math.hypot(q.x-b.x,q.y-b.y,q.z-b.z);
  const depth=Math.hypot(eye.x-b.x,eye.y-b.y,eye.z-b.z);
- return ss(.674,3.264,range)*ss(2.461,5.567,depth)*ss(133,82,range);
+ const across=Math.abs((b.x-q.x)*q.fz-(b.z-q.z)*q.fx);
+ const behind=(q.x-b.x)*q.fx+(q.z-b.z)*q.fz;
+ const overtake=ss(-.51,1.11,behind)*ss(4.5,.7,across);
+ return (1-.822*overtake)*ss(.674,3.264,range)*ss(2.461,5.567,depth)*ss(133,82,range);
 }
 function morrowEdges(w){
  return [-1,1].map(d=>w.j['flap'+d].localToWorld(new THREE.Vector3(d*.57,0,.656)));
@@ -102,7 +105,7 @@ function morrowWindow(g,at,w,lift=0){
 }
 function morrowClear(v,p,q){
  const [coat,gate,fork]=v.clear;
- morrowWindow(coat,p,1.247,1.31);
+ morrowWindow(coat,p,1.676,1.36);
  gate.w=fork.w=0;
  if(q.next<6){
     const left=sparkMarks[q.next][0]-q.t,w=ss(4.94,3.93,left)*(2.03+ss(1,3,left)*.612);
@@ -165,4 +168,15 @@ function morrowDraw(a,q,p,race){
  morrowPose(v,other,mark,alpha);
  if(other.open&&!CALM)morrowStreak(v,race,head,alpha);
  v.ink.finish();v.shine.finish();
+}
+
+// Frame the title in the empty half of the sky. Stay in the lens used
+// by the flight, including the tight shot of the outstretched hand.
+function morrowLens(q,p){
+ const slim=innerWidth<=670&&innerHeight>innerWidth*.98;
+ const framing=slim?0:.147*ss(.74,1.276,camera.aspect)+.061;
+ const half=Math.tan(camera.fov*Math.PI/360);
+ camera.rotateY(Math.atan(2*framing*half*camera.aspect));
+ if(slim)camera.rotateX(-Math.atan(.42*half));
+ camera.updateMatrixWorld();
 }

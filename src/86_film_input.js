@@ -121,7 +121,7 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing,noon,sun}=await openDeckleMedia(file);
+ const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing,noon,sun,dawn}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
@@ -134,6 +134,7 @@ async function openAtTitle(file){
     titlePaper('');
     if(opened||!valid())return;
  }
+ if(dawn){morrowOpen(dawn);return;}
  if(sun){startSunFilm(false,sun);return;}
  if(noon){borrowNoon(noon);return;}
  if(wing){

@@ -2,17 +2,17 @@
    the adventure's save desk nor a slot in the postcard library. */
 const morrowCards=morrowRack();
 let sparkFlight=null;
-function sparkTitle(reel=false,link=false){
+function sparkTitle(reel=false,link=false,board=null){
  if(mode!=='title')return;
  startSound();resetRun();freshJournal();trip.kind=reel?'dispatchReel':'sparkReel';
  prepScene();
  if(reel){startDispatch();return;}
- sparkStart(true,link);
+ sparkStart(true,link,board?{board}:null);
 }
-function sparkStart(rehearsal=false,link=false){
+function sparkStart(rehearsal=false,link=false,options=null){
  const q=sparkNew(),r=roundFilm;
  sparkFlight={q,rehearsal,tape:morrowTape(),paused:false,bound:false,guide:0,
-    clock:0,tap:false,hand:null,padX:0,padY:0,dragX:0,dragY:0};
+    clock:0,tap:false,hand:null,padX:0,padY:0,dragX:0,dragY:0,...options};
  filmT=0;r.beat=-1;r.rustled=false;
  moveCamera(1);r.home.copy(camera.position);r.back.copy(camera.quaternion);
  switchTo('firstLight');canvas.focus({preventScroll:true});beginHillScore();
@@ -20,6 +20,8 @@ function sparkStart(rehearsal=false,link=false){
  show('sparkBreak',false);show('sparkStick',false);
  $('sparkTools').inert=$('sparkControl').inert=false;
  if(sparkStage)for(const w of sparkStage.ribbons)w.history=null;
+ morrowClothes(sparkFlight);
+ if(sparkFlight.board){morrowBill(sparkFlight.board);return;}
  sparkFrame(0);sparkSoundIcon();
  if(link||CALM)sparkPause(true,true);
 }
@@ -31,7 +33,9 @@ function sparkRelease(){
 }
 function sparkEnd(skip=false){
  if(!sparkFlight)return;
- const {rehearsal,q}=sparkFlight;
+ const {rehearsal,q,race,board}=sparkFlight;
+ if(race?.meet&&!board){morrowFinish(sparkFlight,skip);return;}
+ if(board)morrowLeave(board);
  sparkRelease();sparkFlight=null;finShut();
  if(sparkStage)sparkStage.root.visible=false;
  for(const m of roundFilm.letters)m.visible=false;
@@ -42,7 +46,7 @@ function sparkEnd(skip=false){
  camera.position.copy(roundFilm.home);camera.quaternion.copy(roundFilm.back);
  camera.fov=58;camera.updateProjectionMatrix();
  if(rehearsal){
-    if(location.hash==='#firstlight')try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+    if(location.hash==='#firstlight'||board&&/^#dawn(?:-|$)/.test(location.hash))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
     goHome();return;
  }
  switchTo('play');
@@ -65,16 +69,18 @@ function sparkKeys(){
  const steer=padUI?'Move the stick':touchUI?'Drag on the left':'Use A and D or the arrow keys';
  const action=padUI?'press Y':touchUI?'tap the wing button':'press E';
  const open=padUI?'Press A':touchUI?'Tap Unfold':'Press Space';
- setText('sparkGuide',open+' to open the letter. '+steer+' through the stars and '+action+' to beat your wings. Catch the spark when the ring closes.');
+ setText('sparkGuide',open+' to open the letter. '+steer+' through the stars and '+action+' to beat your wings. Catch the spark when the ring closes.'+(sparkFlight.race?' '+morrowGuideText():''));
 }
 function sparkPause(on,first=false){
- const f=sparkFlight;if(!f||f.paused===on)return;
+ const f=sparkFlight;if(!f)return;
+ if(f.board){if(on)morrowHold(f.board);return;}
+ if(f.paused===on)return;
  f.paused=on;sparkRelease();show('sparkBreak',on);
  $('sparkTools').inert=$('sparkControl').inert=on;
  if(on){
     hillQuiet();silenceWeather();sparkKeys();
     setText('sparkResume',first?'Take flight':'Resume');
-    setText('sparkOut',f.rehearsal?'Back to title':'Land on the beach');
+    setText('sparkOut',f.race?'Back to race':f.rehearsal?'Back to title':'Land on the beach');
     setText('sparkRetry','Fly again');show('sparkRetry',!first);
     f.guide=0;sparkMenu(0);
  }else{
@@ -90,6 +96,7 @@ function sparkMenu(delta){
 }
 function sparkBeginAgain(){
  if(!sparkFlight)return;
+ if(sparkFlight.race?.meet){morrowStart(sparkFlight.race.meet,sparkFlight.drill?.i);return;}
  const practice=sparkFlight.rehearsal;
  if(sparkStage)sparkStage.root.visible=false;
  closeFolds();letter.open=0;letter.grp.visible=false;
@@ -97,7 +104,7 @@ function sparkBeginAgain(){
  if(sparkFlight.paused)sparkPause(false);
 }
 function sparkTap(){
- if(!sparkFlight||sparkFlight.paused)return;
+ if(!sparkFlight||sparkFlight.paused||sparkFlight.board||sparkFlight.drill?.count>0)return;
  sparkFlight.tap=true;
  if(AC?.state!=='running')startSound();
 }
@@ -120,6 +127,7 @@ function sparkActionPress(){
 }
 function sparkKey(e){
  const f=sparkFlight;if(!f)return;
+ if(f.board){morrowKey(f.board,e);return;}
  const c=e.code,action=['Space','Enter','KeyE'].includes(c);
  if(f.paused){
     if(e.repeat)return;
@@ -150,6 +158,7 @@ function sparkKey(e){
 }
 function sparkPad(f){
  const r=sparkFlight;if(!r)return;
+ if(r.board){morrowPad(r.board,f);return;}
  if(r.paused){
     if(f.tap&(PAD.b|PAD.menu))sparkPause(false);
     else if(f.tap&PAD.a){
@@ -171,14 +180,14 @@ function sparkWords(q){
  const match=sparkCanLight(sparkFlight);
  const fork=t>5.51&&t<sparkParting,helm=q.open&&t-q.opened>.95&&t<sparkParting;
  const prompt=match||t>=0&&t<sparkLand&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
- const line=t<0?'Six letters lost. One last spark.':
+ const line=sparkFlight.drill?'':t<0?'Six letters lost. One last spark.':
     t>=11.85&&t<15.34?'The night clerk gave us her last light.':
     t>=15.81&&t<18.38?'Vesper! Follow that spark.':
     t>=22.9&&t<25.44?'Blackfin’s after the spark!':
     q.save&&q.saveAge>1.418&&t<30.892?'The ink caught Vesper!':
     q.save&&q.saveAge>.245&&q.saveAge<=1.418?q.save===2?'A perfect catch!':q.save>0?'You caught it!':'Vesper caught it!':
     visit&&!match&&t<37.72?'Carry the light back to the summit.':'';
- const heading=t>8.66&&t<11.86?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
+ const heading=sparkFlight.drill?'':t>8.66&&t<11.86?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
  const showScore=q.open&&t-q.opened>.725&&t<26.2||t>29.16&&t<34.3&&!sparkClose(q);
  $('sparkWord').classList.toggle('overHand',t>=0&&t<sparkLand&&(!q.save&&touchUI||prompt));
  if(touchUI)show('sparkStick',!!sparkFlight.hand&&q.open&&!q.save&&!visit);
@@ -238,7 +247,9 @@ function sparkWords(q){
  $('sparkFlight').style.setProperty('--bar',(letterbox*(slim?2.8:5.17)).toFixed(2)+'vh');
 }
 function sparkFrame(dt){
- const f=sparkFlight;if(!f||f.paused)return;
+ const f=sparkFlight;if(!f)return;
+ if(f.board){morrowBoardFrame(f,dt);return;}
+ if(f.paused||f.drill&&morrowWait(f,dt))return;
  const q=f.q;
  const has=(a,b)=>+(down.has(a)||down.has(b));
  const input={steer:has('r','cr')-has('l','cl')+f.dragX+(padUI?f.padX:0),
@@ -248,7 +259,12 @@ function sparkFrame(dt){
     if(f.tape)morrowWrite(f.tape,input);
     sparkStep(q,input,(e,g)=>sparkAccent(q,e,g));
     if(f.tape&&q.t>=sparkLand)f.flight=morrowRemember(morrowCards,f);
+    if(f.race&&q.next&&!f.race.stars?.[q.next-1]){
+       f.race.stars=f.race.stars||[];f.race.stars[q.next-1]=q.tick;
+    }
     input.tap=f.tap=false;f.clock-=STEP;
+    if(f.drill&&morrowDone(f))return;
+    if(f.race?.meet&&!f.drill&&q.t>=sparkLand){sparkEnd();return;}
  }
  if(q.ended){sparkEnd();return;}
  finSound(f,q);
@@ -263,6 +279,7 @@ function sparkFrame(dt){
     sparkPaint(q,dt);sparkScore(q);
  }
  sparkWords(q);
+ if(f.race?.meet)morrowLap(f);
 }
 $('sparkReel').onclick=()=>studioPlay(()=>sparkTitle());
 $('postReel').onclick=()=>studioPlay(()=>sparkTitle(true));
@@ -276,7 +293,7 @@ $('sparkAction').onpointerdown=e=>{
  e.preventDefault();if(e.pointerType==='touch'&&!touchUI)setTouch(true);sparkActionPress();
 };
 $('sparkHands').onpointerdown=e=>{
- const f=sparkFlight;if(!f||f.paused)return;
+ const f=sparkFlight;if(!f||f.paused||f.board)return;
  e.preventDefault();
  if(e.pointerType==='touch'&&!touchUI)setTouch(true);
  if(e.clientX>innerWidth*.52&&e.pointerType==='touch'){sparkTap();return;}

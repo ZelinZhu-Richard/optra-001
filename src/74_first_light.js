@@ -522,7 +522,9 @@ function sparkPaint(q,dt){
  for(const m of roundFilm.letters)m.visible=false;
  roundFilm.slips.visible=false;
  const p=sparkPlace(q),t=q.t;
- sparkCamera(q,p);a.cloud(q,camera);
+ sparkCamera(q,p);
+ if(sparkFlight?.board?.poster)morrowLens(q,p);
+ a.cloud(q,camera);
  sparkClocks(q,a);sparkSteer(q,a,p);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
  sparkSongbird(q,a,p);sparkBlackfin(q,a,p);sparkStreams(q,a,p);
  morrowDraw(a,q,p,sparkFlight?.race);

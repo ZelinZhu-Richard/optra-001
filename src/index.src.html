@@ -225,6 +225,17 @@
           <path d="M78 32a8 8 0 1 0 6 11 8 8 0 0 1-6-11Zm4 2 1 2 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#ffdc7e"/>
         </g>
       </svg><svg><use href="#iPlay"/></svg></button>
+    <button id="morrowReel"><span>Race the Dawn<small>Chase a rival or a friend</small></span>
+      <svg class="sparkPrint" aria-hidden="true" viewBox="0 0 185 70">
+        <circle cx="91" cy="46" r="46" fill="#ba6087"/><circle cx="91" cy="46" r="37" fill="#ffbe74"/>
+        <path fill="#ee8583" d="M44 43h83l-33 3-26-1ZM55 53l48-3 55 3-97 3Z"/>
+        <path fill="#451f60" d="M8 37l55-14 39 16-42-8Z M12 35 61 50 54 33 82 34 54 29Z"/>
+        <path fill="#dfa9ff" d="M8 37l41-21 28 3 28 14-52-5Z M54 30l26 4-21 10Z"/>
+        <path fill="#fff9df" d="M73 47 147 6 185 12 154 16 133 35Z M75 49l54-11-5 13Z"/>
+        <path fill="#ff812e" d="m75 49 55-15 24-18-25 23ZM124 51l5-12 4-4-3 13Z"/>
+        <path fill="#72305c" d="M124 51l6-12 16 7 7-23 28-11-35 42Z"/>
+        <path fill="#fffde0" d="m86 4 3 8 9 3-9 2-3 8-3-8-9-2 9-3ZM34 6l2 5 5 1-5 2-2 5-2-5-5-2 5-1Z"/>
+      </svg><svg><use href="#iPlay"/></svg></button>
   </div>
   <button id="studioLatest" hidden><svg><use href="#iBacktime"/></svg><span>Open your last take</span><b></b><svg><use href="#iNext"/></svg></button>
   <div id="doubleBill">
@@ -692,6 +703,63 @@
     <div id="sparkHint"></div>
   </div>
   <div id="sparkStick" hidden aria-hidden="true"><i></i></div>
+  <div id="morrowLap" hidden role="img">
+    <span>You <b></b></span><span><i></i> <b></b></span>
+    <small></small>
+  </div>
+  <div id="morrowCount" hidden aria-live="polite"></div>
+  <section id="morrowBoard" hidden aria-label="Race the Dawn">
+    <header>
+      <button id="morrowBack"><svg><use href="#iNext"/></svg><span>Title</span></button>
+      <div id="morrowTitle"><small></small><b></b></div>
+      <button id="morrowAudio" aria-label="Mute"><svg><use href="#iSound"/></svg></button>
+    </header>
+    <div id="morrowBill">
+      <div id="morrowCopy">
+        <small id="morrowRoute">Mount Quire <svg><use href="#iPlane"/></svg> Flyleaf Beach</small>
+        <h2 id="morrowHead">Race the <em>Dawn</em></h2>
+        <p id="morrowRules">Catch six stars and a spark. Most points wins. Ties go to the fastest at star six.</p>
+      </div>
+      <div id="morrowFold">
+        <div id="morrowPick" aria-live="polite">
+          <button id="morrowPrev" aria-label="Previous rival"><svg><use href="#iNext"/></svg></button>
+          <div><small id="morrowRank"></small><strong id="morrowName"></strong></div>
+          <div id="morrowStats"><b></b><span></span></div>
+          <button id="morrowNext" aria-label="Next rival"><svg><use href="#iNext"/></svg></button>
+        </div>
+        <div id="morrowScores" hidden></div>
+        <div id="morrowWhy"></div>
+        <nav id="morrowActions">
+          <button id="morrowGo"><svg><use href="#iPlane"/></svg><span>Race</span></button>
+          <button id="morrowWatch"><svg><use href="#iPlay"/></svg><span>Watch</span></button>
+        </nav>
+        <nav id="morrowMore">
+          <button id="morrowLearn"><svg><use href="#iLoop"/></svg><span></span></button>
+          <button id="morrowStill"><svg><use href="#iCamera"/></svg>Race PNG</button>
+          <button id="morrowLink"><svg><use href="#iSend"/></svg>Copy link</button>
+        </nav>
+      </div>
+    </div>
+    <aside id="morrowCast"><small></small><b></b></aside>
+    <div id="morrowViewer" hidden>
+      <div id="morrowHands" aria-hidden="true">
+        <span><i></i></span><b></b><em></em>
+      </div>
+      <div id="morrowTools">
+        <div id="morrowHint" aria-live="polite"><b></b><span></span></div>
+        <div id="morrowMarks" role="group" aria-label="Jump to a star or the spark"></div>
+        <div id="morrowSeek">
+          <button id="morrowPlay" aria-label="Play"><svg><use href="#iPlay"/></svg></button>
+          <button id="morrowRate" aria-label="Playback speed">1×</button>
+          <input type="range" id="morrowSlide" aria-label="Time in flight" min="0" max="6000" step="1" value="0">
+          <output id="morrowTime" for="morrowSlide" aria-live="off"></output>
+          <button id="morrowTry"><svg><use href="#iPlane"/></svg><span>Try this star</span></button>
+          <button id="morrowPrint" aria-label="Download this frame as a playable race PNG"><svg><use href="#iCamera"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div id="morrowNote" role="status" hidden></div>
+  </section>
   <div id="sparkBreak" hidden>
     <small>Prologue</small>
     <h2>Catch the Light</h2>
