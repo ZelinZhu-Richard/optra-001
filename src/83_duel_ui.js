@@ -138,6 +138,12 @@ function gustReceipt(d,t){
  if(n)return n===1?'Quill scattered':n+' quills scattered';
  return r>1?r+' rings cleared':r?'Ring cleared':'';
 }
+function patchKept(d,t){
+ if(d.p.action||d.record.punished!=='mend'||!d.p.hp)return false;
+ const last=d.events.findLast(e=>e.t<=t&&(e.type==='needle'||e.type==='mend'));
+ if(last?.type!=='needle')return false;
+ return d.events.some(e=>e.type==='hurt'&&e.id>last.id&&e.t<=t&&t-e.t<.846);
+}
 function cutHud(d,t,read){
  const {p,b,card}=d;
  const meter=(id,u)=>{$(id).style.transform='scaleX('+sat(u)+')';};
@@ -173,6 +179,7 @@ function cutHud(d,t,read){
  let hint=d.answerUntil>d.real?d.answer:'';
  if(open&&p.action==='finish')hint='';
  else if(open)hint=betweenDuelists(d)-card.radius<3.8?(padUI?'X  ·  Finishing cut':touchUI?'Cut now':'J  ·  Finishing cut'):'Move close and cut';
+ else if(patchKept(d,t))hint='Interrupted · Patch kept';
  else if(!hint&&p.action==='gale')hint=gustReceipt(d,t);
  else if(!busy&&!hint&&d.real<8.62&&!journal.duels[card.id])hint=firstFightHint(d);
  else if(!busy&&!hint&&!hasWind&&p.ink===100&&d.record.gales===0&&d.real<50)hint=padUI?'LB  ·  Gust clears flying ink':touchUI?'Gust clears flying ink':'R  ·  Gust clears flying ink';
@@ -209,9 +216,9 @@ function cutHud(d,t,read){
     const lift=event.type==='sealbreak'?2.913+1.064*ss(0,.62,age):
         b.state==='stagger'?2.292+1.775*ss(0,.62,age):1.64+1.53*ss(0,.62,age);
     const a=duel.floatAt.set(event.x,lift,event.z).add(court.root.position).project(camera);
-    const strong=event.k>1&&event.type!=='block',tilt=event.id%2?1:-1;
+    const strong=event.k>1&&event.type!=='block',tilt=event.type==='mend'?-1:event.id%2?1:-1;
     const pop=ss(0,.147,age)*ss(.513,.15,age);
-    popup.style.left=clamp((1+a.x)*50+tilt*(2.453+ss(0,.62,age)*3.144),5,95)+'%';
+    popup.style.left=clamp((1+a.x)*50+tilt*((event.type==='mend'?5.761:2.453)+ss(0,.62,age)*3.144),5,95)+'%';
     popup.style.top=clamp((1-a.y)*50-1.691*ss(0,.21,age),13,88)+'%';
     popup.style.transform='translate(-50%,-50%) rotate('+tilt*pop*7+'deg) scale('+
        ((strong?1.177:1)+pop*.32)+')';

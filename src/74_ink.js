@@ -163,7 +163,12 @@ function forecastInk(d,t){
  if(p.reward>0||p.action==='mend'){
     const color=p.action==='mend'?'#18835f':deep;
     ring(p.x,p.z,.921,color,.224,.9);ring(p.x,p.z,.92,pearl,.093,.91);
-    for(let j=0;j<3;j++)point(p.x,p.z,1.19,j*TAU/3+t*2,.473,color,.79);
+    if(p.action==='mend'){
+       const phase=sat(p.age/SWORD_MOVES.mend.wind),a=-p.yaw-Math.PI*.5;
+       c.beginPath();c.arc(p.x,p.z,.921,a,a+TAU*phase);
+       line('#004939',.297,.96);line('#8dffb3',.16);
+       for(let j=0;j<8;j++)point(p.x,p.z,1.103,j*TAU/8+a,.303,j/8<phase?'#00654e':pearl,.95);
+    }else for(let j=0;j<3;j++)point(p.x,p.z,1.19,j*TAU/3+t*2,.473,color,.79);
  }
  c.restore();map.needsUpdate=true;
 }

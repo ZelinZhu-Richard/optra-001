@@ -88,6 +88,9 @@ function markSound(d,e){
   case 'hurt':
     noise(.264,.31,'lowpass',2187,107,1.3);
     tone(197,61,.248,.189,'triangle');break;
+  case 'needle':
+    noise(.147,.124,'bandpass',1337,4148,1.2);
+    tone(743,1541,.194,.029,'sine');break;
   case 'mend':
     for(let i=0;i<3;i++)tine(f(2+i*2),.084,.094*i,1.19);break;
   case 'free':

@@ -43,7 +43,9 @@ function courtCoat(d,t,actor,form){
        wrap(1,blade.root.position,1);
        if(form?.over)wrap(-1,courtSecondGrip(blade.root),form.weight);
     }
+    if(form?.hands)courtDarnCoat(r,form);
     const look=root.parent.localToWorld(crewV(b.x,d.index===1?1.214:2.324,b.z));
+    if(form?.hands)look.lerp(actor.patch.localToWorld(crewV()),form.strength);
     if(form?.thanks)look.lerp(blade.root.localToWorld(crewV(0,.065,-.241)),1-form.lift);
     crewHillGaze(r,look,1-shut);
  }

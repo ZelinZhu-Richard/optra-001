@@ -143,16 +143,14 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
     knee.rotation.set(-.48+.16*side-.44*Math.max(0,Math.cos(step)*side)*walk,0,0);
  }
  let angle=1.26,pitch=.12+bob*.039,twist=.36;
- let form=null,trail=false,flow=Math.min(1,.38+.56*walk),tint=0xffbe43;
+ if(actor.patch)actor.patch.visible=false;
+ let mend=null,form=null,trail=false,flow=Math.min(1,.38+.56*walk),tint=0xffbe43;
  if(roll){
    root.rotation.y=Math.atan2(-p.rollX,-p.rollZ);
    courtTuck(body,j,progress);
    angle=1.71;pitch=-.05;flow=1;
  }else if(move==='mend'){
-   const k=Math.sin(progress*Math.PI);
-   j.aL.rotation.set(.82,0,.33);j.aR.rotation.set(.68,0,-.28);
-   j.eL.rotation.x=1.84;j.eR.rotation.x=1.56;
-   j.head.rotation.x+=k*.46;body.position.y-=.076*k;
+   mend=courtDarn(actor,p);
  }else if(cut){
    const q=form=cutPose(move,progress);
    courtFollow(actor,d,q);
@@ -184,7 +182,7 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
  light.material.opacity=.54+.11*bob;
  liftHem(actor,flow,t);
  if(actor===fightingTuck){
-    courtCoat(d,t,actor,form||oath);
+    courtCoat(d,t,actor,form||oath||mend);
     quillSeals(blade,journal.duels,oath?.pending);
  }
  arc.sample(blade.root,t,trail,tint,move,p.age);

@@ -34,6 +34,7 @@ function courtImpacts(d,t,read,live,u){
  if(live){
     courtWarning(a,d,read);
     courtGust(a,d,t);
+    courtStitch(a,d.p);
     let hand='';
     for(const e of d.events){
        const age=t-e.t;
