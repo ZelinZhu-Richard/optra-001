@@ -59,6 +59,7 @@ function drawGuardianPosts(t,visible){
    if(!base.visible)continue;
    const card=GUARDIANS[i],unlocked=canChallenge(i),earned=!!journal.duels[card.id];
    const u=CALM?1:t;
+   if(!i)sparkTiePost(post,!!journal.wick?.fall&&!earned&&k<52);
    top.visible=k>1.2||P.y<p.y+.21;
    top.position.y=3.26+.142*Math.sin(u*2.06+i)+ss(5.5,1,k)*.841;
    top.rotation.y=CALM?i*1.77:i*2.36+t*.662;

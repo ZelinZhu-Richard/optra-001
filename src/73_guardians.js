@@ -115,7 +115,7 @@ function makeHawk(){
    bones.push({arm,wing,foot,d});
  }
  const shadow=contact(root,6.34,5.16,.72);
- return {root,body,eyes,shadow,move(d,t,v){
+ return {root,body,eyes,shadow,feathers:bones,move(d,t,v){
     const {wind,attack,breakdown,charge,phase,release,intro}=v;
     const beat=Math.sin(t*(d.b.phase?5.34:4.03)),low=d.b.move==='stoop';
     const k=v.recoil?.k||0,side=v.recoil?.side||1;

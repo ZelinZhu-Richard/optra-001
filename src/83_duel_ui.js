@@ -45,7 +45,7 @@ function openDuels(){
        ${guardianStamp(i)}<div class="cap">${won?'Seal earned':can?g.title:'Sealed'}</div>
        <h3>${g.name}</h3>
        <p>${can?`<b>${g.gift}</b> · ${GUARDIAN_HINTS[i]}`:'Free Vesper and Carmine to wake the watch dragon.'}</p>
-       ${can?`<button class="alt" data-contest="${i}">${won?'Rematch':'Face'} ${g.name}</button>`:'<span class="quietLock">Two seals needed</span>'}
+       ${can?`<button class="alt" data-contest="${i}">${won?'Rematch':!i&&journal.wick?.fall?'Free':'Face'} ${g.name}</button>`:'<span class="quietLock">Two seals needed</span>'}
        </article>`;
    }).join('')}</div>
    <p class="fine">The three guardian duels pause the island. Fox rescues happen on the trail. Gifts stay in this adventure.</p>`;
@@ -68,7 +68,11 @@ function duelPaper(next){
  const title=info||paused?card.name:won?card.name+' is free':'Try another fold';
  const first=duel.score?.first;
  const active=info||paused;
- const lore=info?card.intro:paused?'The island is waiting exactly where you left it.':won?(first?card.reply:'The guardian folds back into a letter. Your seal shines a little brighter.'):INK_MOVES[record.lastMove]?.advice||card.tip;
+ const fall=d.index===0&&journal.wick?.fall;
+ const rescue=fall&&!journal.duels.kite?
+    (fall.save<0?'Vesper caught your spark.':'Vesper shielded your letter.')+' The ink bound her wings. Cut her free.':card.intro;
+ const thank=fall?'The ink lets go. This time, Vesper gives you a feather to keep.':card.reply;
+ const lore=info?rescue:paused?'The island is waiting exactly where you left it.':won?(first?thank:'The guardian folds back into a letter. Your seal shines a little brighter.'):INK_MOVES[record.lastMove]?.advice||card.tip;
  const instructions=key(card.power,card.power.replace('Press R','Tap Gust').replace('Press J','Tap Cut'));
  const details=active?card.tip:won?instructions:record.punished&&SWORD_MOVES[record.punished]?
    'A committed move can’t be cancelled. Wait for the opening, then strike.':'Keep a patch for when the guardian is recovering. You can retry immediately.';

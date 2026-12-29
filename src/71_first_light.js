@@ -34,6 +34,10 @@ function sparkAccent(q,event,grade){
 function sparkScore(q){
  const t=q.t;
  if(t<0)return;
+ if(q.saveAge>=1.087&&!sparkFlight.bound){
+    sparkFlight.bound=true;
+    guardianVoice(0,.88);
+ }
  if(!muted&&AC&&AC.state==='running'){
     const soft=1-ss(30.744,35.1,t),echo=sparkSlow(t);
     setLoop('wind',(.063+q.rush*.079+(!q.open?.061:0))*soft*(1-.766*echo),441+267*q.rush+92*Math.cos(t));

@@ -164,6 +164,10 @@ function drawCourt(d,dt,u=0){
  if(d.index===2){hemi.intensity*=1.28;sun.intensity*=1.18;}
  fallLeaves.hide();aimSun(...d.card.sky);breathe(liveT);seabirds(liveT,false);
  poseGuardian(d,t,entry,freed);courtTrim(liveT);
+ if(d.index===0){
+    const clear=mode==='duelResult'&&duel.d.outcome==='won';
+    sparkBind(guardians[0],t,1,clear?1:ss(.016,.683,freed),true);
+ }
  const fencer=!front&&!(reel&&duel.reel==='free'&&u>.018);
  fightingTuck.root.visible=fightingTuck.foot.visible=fencer;
  if(fencer)poseFencer(d,t);

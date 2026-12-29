@@ -284,7 +284,7 @@ function guidance(dt){
     target=null;cap='The Threadstorm';obj='Ravel, the night ray';
     call=sayKey('E','Ring',journal.ray?'Fly with Ravel again':'Ring the storm bell');
   }
-  else if(shrine>=0)call=sayKey('E','Duel',canChallenge(shrine)?'Challenge '+GUARDIANS[shrine].name:'Read the dragon’s seal');
+  else if(shrine>=0)call=sayKey('E','Duel',!shrine&&journal.wick?.fall&&!journal.duels.kite?'Free Vesper':canChallenge(shrine)?'Challenge '+GUARDIANS[shrine].name:'Read the dragon’s seal');
   else if(canDouse()&&!readyGrate())call=sayKey('Q','Roll',touchUI?'Put out the fire':'Roll to put out the fire');
   else if(edge&&!trip.cut)call=sayKey('J','Cut',edge.rope?'Cut the string':'Slice the thorns');
   else if(!STAT.done&&distanceTo(P,LAMP)<5.5){
@@ -369,7 +369,9 @@ function guidance(dt){
     said.pages=1;sayLast='pages';say(facingHand()+' places a doorway. Open Facing Pages on the map for a first flight.',4.7);
   }
   else if(adv&&Math.hypot(P.x,P.z)<232&&!said.duelNotice&&clock>48&&clock<72&&sayT<=0&&!Object.keys(journal.duels).length&&P.state==='ground'){
-    said.duelNotice=1;say(key('M  ·  Open Duels to learn a new skill.','Open Duels in the map to learn a new skill.'),4);
+    said.duelNotice=1;
+    say(journal.wick?.fall?key('M  ·  Free Vesper in Duels to learn Tailwind.','Open Duels in the map to free Vesper and learn Tailwind.'):
+       key('M  ·  Open Duels to learn a new skill.','Open Duels in the map to learn a new skill.'),4);
   }
   else if(adv&&m&&target&&horiz(P,target)<15&&!STAT.found.includes(m.id)&&sayT<=0){
     call=m.id==='parcel'&&ROPES[0].cut?'Walk over the fallen letter':m.clue;

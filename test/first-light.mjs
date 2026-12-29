@@ -128,3 +128,60 @@ test('the tracking camera clears both branches and keeps the early stars above t
     for(const [i,n] of clear.entries())assert.ok(n>=1.52,'star '+i+' at '+ratio+' visible for '+n);
  }
 });
+
+const bonds=rigBoot({
+ source:['74_storm_ink','74_wick_comet','74_first_bonds'].map(file=>
+    fs.readFileSync(new URL('../src/'+file+'.js',import.meta.url),'utf8')).join('\n')+
+    '\nconst camera=new THREE.PerspectiveCamera(58,1,.15,1400),guardiansHome=[];',
+ exports:['camera','guardiansHome','sparkBind','sparkDragged','sparkBonds']
+});
+test('Vesper returns to her exact guardian post from both branches, even after an assisted catch',()=>{
+ const hawk={root:new THREE.Group()};
+ const post=w.guardiansHome[0];
+ bonds.guardiansHome.push(post);
+ for(const side of [-1,1])for(const ratio of [16/9,688/600,390/844])for(const assist of [true,false]){
+    let last,frames=0;
+    camera.aspect=ratio;
+    const controls=pilot(side);
+    fly(q=>{
+       const input=controls(q);
+       if(assist&&q.t>24)input.tap=false;
+       return input;
+    },q=>{
+       if(q.saveAge<2.184||q.t>=33.653)return;
+       const p=sparkPlace(q);
+       frame.place(q,p);bonds.camera.copy(camera);
+       bonds.sparkDragged(q,hawk,p);
+       const b=hawk.root.position;
+       if(last)assert.ok(b.distanceTo(last)<1.365,'flight is continuous');
+       assert.ok(b.y>w.groundAt(b.x,b.z)+.251);
+       frames++;last=b.clone();
+    });
+    assert(frames>=350);
+    assert(last.distanceTo(new THREE.Vector3(post.x,post.y+3.39,post.z))<.21);
+ }
+});
+test('the ink wraps moving wing joints and clears on release without accumulating on a rematch',()=>{
+ const feathers=[-1,1].map(d=>({wing:new THREE.Group(),d}));
+ const hawk={feathers};bonds.camera.position.set(0,2,8);
+ for(let fight=0;fight<3;fight++){
+    for(let j=0;j<=80;j++){
+       const u=j/80;
+       const before=feathers.map(({wing,d})=>{
+          wing.rotation.set(.51*u,.28*d,1.42*Math.sin(6.28*u)*d);
+          wing.updateMatrixWorld(true);return wing.matrix.clone();
+       });
+       bonds.sparkBind(hawk,9*u,1,u,fight>0);
+       for(const [i,{wing}] of feathers.entries()){
+          assert.equal(wing.children.length,2);assert(wing.matrix.equals(before[i]));
+          const {lines}=bonds.sparkBonds.get(wing);
+          if(!j)assert(lines.used()>60&&lines.mesh.visible);
+          assert(lines.used()<366);
+          for(const m of wing.children){
+             if(j===80)assert(!m.visible);
+             for(const attr of Object.values(m.geometry.attributes))assert(attr.array.every(Number.isFinite));
+          }
+       }
+    }
+ }
+});

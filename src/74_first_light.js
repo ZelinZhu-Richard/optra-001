@@ -88,7 +88,7 @@ function sparkBuild(){
  const rays=[1,3,5].map(id=>{
     const r=crewManta(id);root.add(r.mesh);r.mesh.visible=r.mesh.castShadow=false;return r;
  });
- const ribbons=[0xffdc68,0xfff8cf,0xffcf7e,0x981825,0xd62c1c,0xffbf4d].map((c,i)=>sparkRibbon(root,c,36,i<3));
+ const ribbons=[0xffdc68,0xfff8cf,0xffcf7e,0x231533,0x6b193e,0xff641f].map((c,i)=>sparkRibbon(root,c,36,i<3));
  const thread=sparkSeal(root);thread.star.visible=false;
  const flare=gleam(0xffe2a3,10,0,root);
  return {root,cloud:sparkBanks(root),hawk,marks,glints,sails,rays,ribbons,thread,flare,sparkQ:new THREE.Quaternion()};
@@ -200,7 +200,7 @@ function sparkCamera(q,p){
 }
 function sparkVesper(q,a,p){
  const t=q.t,hawk=a.hawk;
- hawk.root.visible=t>=12.6&&t<34.13;if(!hawk.root.visible)return;
+ hawk.root.visible=t>=12.6&&t<33.653;if(!hawk.root.visible)return;
  const across=ss(12.6,17.89,t),dive=ss(20.34,26.17,t),clash=ss(26,27.85,t);
  const soar=ss(sparkStrike,31.47,t),clear=ss(31.36,34.13,t),give=q.save<0?ss(27.67,28.281,t)*ss(30.1,28.86,t):0;
  const wing=q.side||1,slim=1-ss(.53,1.24,camera.aspect);
@@ -219,6 +219,8 @@ function sparkVesper(q,a,p){
     breakdown:0,charge:0,phase:0,release:0,intro:0});
  hawk.body.position.y-=2.09;
  if(sparkClose(q))sparkShield(q,hawk,p,slim);
+ else if(q.saveAge>=2.184)sparkDragged(q,hawk,p);
+ sparkBind(hawk,t,ss(.412,1.483,q.saveAge),0,false);
 }
 function sparkSongbird(q,a,p){
  const t=q.t,cut=ss(23.44,26.81,t),catching=q.save?ss(1,.61,q.impact):0;
@@ -346,7 +348,7 @@ function sparkPaint(q,dt){
  roundFilm.slips.visible=false;
  const p=sparkPlace(q),t=q.t;
  sparkCamera(q,p);a.cloud(q,camera);
- sparkClocks(q,a);sparkConvoy(q,a);sparkVesper(q,a,p);
+ sparkClocks(q,a);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
  sparkSongbird(q,a,p);sparkStreams(q,a,p);
  const saved=P,beat=trip.beat;
  // Render through the same joint, scarf and cloth solvers as the climb.

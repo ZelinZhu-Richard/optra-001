@@ -10,7 +10,7 @@ function sparkTitle(reel=false,link=false){
 }
 function sparkStart(rehearsal=false,link=false){
  const q=sparkNew(),r=roundFilm;
- sparkFlight={q,rehearsal,paused:false,guide:0,
+ sparkFlight={q,rehearsal,paused:false,bound:false,guide:0,
     clock:0,tap:false,hand:null,padX:0,padY:0,dragX:0,dragY:0};
  filmT=0;r.beat=-1;r.rustled=false;
  moveCamera(1);r.home.copy(camera.position);r.back.copy(camera.quaternion);
@@ -172,11 +172,12 @@ function sparkWords(q){
     t>=11.85&&t<15.34?'The night clerk gave us her last light.':
     t>=15.81&&t<18.38?'Vesper! Follow that spark.':
     t>=22.9&&t<25.44?'The ink is closing in!':
-    q.save&&q.saveAge>.245&&q.saveAge<2.184?q.save===2?'A perfect catch!':q.save>0?'You caught it!':'Vesper caught it!':
+    q.save&&q.saveAge>1.418&&t<30.892?'The ink caught Vesper!':
+    q.save&&q.saveAge>.245&&q.saveAge<=1.418?q.save===2?'A perfect catch!':q.save>0?'You caught it!':'Vesper caught it!':
     visit&&!match&&t<37.72?'Carry the light back to the summit.':'';
  const heading=t>8.66&&t<11.86?sparkLanes[+(q.side<0)]:t>=30.87&&t<34.27?'Flyleaf Beach':'';
  const showScore=q.open&&t<26.2||t>29.16&&t<34.3&&!sparkClose(q);
- $('sparkWord').classList.toggle('overHand',t>=0&&t<sparkLand&&(touchUI||prompt));
+ $('sparkWord').classList.toggle('overHand',t>=0&&t<sparkLand&&(!q.save&&touchUI||prompt));
  if(touchUI)show('sparkStick',!!sparkFlight.hand&&q.open&&!q.save&&!visit);
  show('sparkPlace',!!heading);show('sparkWord',!!line);
  show('sparkControl',prompt);show('sparkFork',t>5.62&&t<8.44);show('sparkMarks',showScore);show('sparkChime',showScore);
