@@ -239,7 +239,7 @@ function foldLetter(dt) {
  for(let i=0;i<L.table.length;i++)a.aPressure.array[i]=surface.load[L.table[i]/3];
  a.position.needsUpdate=a.aPressure.needsUpdate=true;
  L.mesh.material.userData.u.uPageWeather.value.set(surface.soak,ss(0,12,P.air.hot),P.flare,ss(4,25,s.airspeed));
- drawBridle();
+ drawBridle();sparkStars(L);
 }
 
 /* ---------- posing ---------- */
