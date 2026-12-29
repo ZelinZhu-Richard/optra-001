@@ -123,3 +123,22 @@ function wickSend(b,story,names,score){
     best:Math.max(sent?.best||0,score),worn:sent?.worn!==false};
  return true;
 }
+
+/* The small postmark on the walk home is a receipt for the last outing.
+   Snapshot the existing collection on arrival. A restored or imported
+   adventure should never parade a backlog of stamps across the screen. */
+function wickLedger(s){
+ return {seen:new Set(s.earned),ready:s.ready,slip:null};
+}
+function wickCollect(ledger,s,sent=false){
+ const more=s.earned.filter(id=>!ledger.seen.has(id));
+ for(const id of more)ledger.seen.add(id);
+ const home=!ledger.ready&&s.ready&&!sent;
+ if(!more.length&&!home)return;
+ ledger.ready||=home;
+ const last=ledger.slip;
+ // If a trip to the other shore brings back several, announce them together.
+ const group=last&&last.age<1.42;
+ ledger.slip={id:(more.length?more:s.names).at(-1),home:home||!!(group&&last.home),
+    pins:s.names.length,count:more.length+(group?last.count:0),age:0};
+}

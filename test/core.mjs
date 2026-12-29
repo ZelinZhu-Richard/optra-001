@@ -6,7 +6,7 @@ export function boot(day='2026-12-25',party){
   const stub=`const LOG=[],said={};const puff=()=>{};const sfx=(n)=>{};const hint=(m)=>{if(LOG[LOG.length-1]!==m)LOG.push(m)};const onLetter=L=>LOG.push('letter:'+L.id);`;
   const tail=`
   DAY.key=${JSON.stringify(day)};WX=makeWeather(DAY.key);resetRun();const step=oneStep;
-  return {STEP,wickVoices,wickVoice,wickMasks,wickNames,wickRecord,wickStory,wickRefold,wickSend,wickBar,wickLast,wickPrelude,wickArrive,wickGlide,wickVerses,wickTimes,wickLane,wickBasis,wickNew,wickAim,wickHorizon,wickLens,wickStep,wickVerse,sunFoot,sunRush,sunWhite,sunReady,readSun,sunWait,sunTicks,sunPrice,knowsSun,noonDial,noonReady,noonNear,visitNoon,mountNoon,startNoon,closeNoon,repeatNoon,skipNoon,noonActive,noonEnded,noonPractice,
+  return {STEP,wickVoices,wickVoice,wickMasks,wickNames,wickRecord,wickStory,wickLedger,wickCollect,wickRefold,wickSend,wickBar,wickLast,wickPrelude,wickArrive,wickGlide,wickVerses,wickTimes,wickLane,wickBasis,wickNew,wickAim,wickHorizon,wickLens,wickStep,wickVerse,sunFoot,sunRush,sunWhite,sunReady,readSun,sunWait,sunTicks,sunPrice,knowsSun,noonDial,noonReady,noonNear,visitNoon,mountNoon,startNoon,closeNoon,repeatNoon,skipNoon,noonActive,noonEnded,noonPractice,
     noonOpen,noonFace:noonDirection,noonAttacks,noonPattern,noonCast,noonZone,noonThreat,noonPose,noonClasp,noonFoot,noonJoint,noonTarget,noonHand,noonHit,noonArrow,noonFlight,
     supper,supperOpen,supperBook,supperRecord,supperDoor,supperSeat,supperTable,supperPoint,supperChoice,supperWords,supperSecret,supperGold,inSupper,openSupper,
     freeMora,canCallMora,moraMounted,moraEarned,moraPort,moraPorts,moraBerth,moraSky,moraBorder,moraGuideTo,quireFloor,

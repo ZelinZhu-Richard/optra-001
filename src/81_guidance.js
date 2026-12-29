@@ -170,6 +170,7 @@ function shipLog(){
 }
 function guidance(dt){
  sunControl();
+ if(trip.noon||passage)wickPutAway();
  if(trip.noon)return noonHud(trip.noon);
  if(noonDressed)noonClothes();
  shipLog();showRegion(dt);
@@ -447,6 +448,7 @@ function guidance(dt){
  else if(trip.sun?.vault&&trip.sun.tick-trip.sun.vault<82&&P.state==='air'&&knowsSun())call=sayKey('Space','Open','Glide from the vault');
  if(callKey!==call){callKey=call;$('taskHint').innerHTML=call;}
  if(objectiveKey!==cap+obj){objectiveKey=cap+obj;$('objective').innerHTML=obj?`<small>${cap}</small><strong>${obj}</strong>`:'';}
+ wickReceipt(dt,trial||page||silkHint||catchLine||rescue||classNote||rail);
  if(target===LAMP&&STAT.done&&adv)target=null;
  if(!silkHint&&!page&&trip.focus==='mark')icon='×';else if(target?.icon)icon=target.icon;
  if(!silkHint&&!page&&trip.focus==='road'&&target){icon='✦';if(target.behind<11&&target.total-target.at<10)target=LAMP;}

@@ -125,3 +125,35 @@ test('turning a pane swaps two existing marks or replaces just one, without chan
     }
  }
 });
+
+test('postmarks start quietly on an old journey and honour a new shore only once',()=>{
+ const s=blank(),book=C.crewReadRecord();
+ s.book.firstClass.best=3;
+ s.book.duels.kite={wins:4};
+ const m=W.wickLedger(story(s,book));
+ const frame=()=>W.wickCollect(m,story(s,book));
+ frame();assert.equal(m.slip,null);
+ book.port.sent=1;book.folds=1;frame();
+ assert.deepEqual(m.slip,{id:'fold',pins:3,home:false,count:2,age:0});
+ m.slip=null;
+ book.folds=0;frame();book.folds=1;frame();
+ assert.equal(m.slip,null);
+ s.S.done=201;frame();
+ assert.deepEqual(m.slip,{id:'city',pins:3,home:true,count:0,age:0});
+ m.slip=null;
+ frame();assert.equal(m.slip,null);
+});
+test('two rewards on one trip share one notice, and a sent letter never asks for a first flight',()=>{
+ const s=blank(),m=W.wickLedger(story(s));
+ s.book.wick={fall:first};
+ W.wickCollect(m,story(s));
+ assert.deepEqual(m.slip,{id:'dawn',pins:1,home:false,count:1,age:0});
+ m.slip.age=.623;
+ s.book.firstClass.changes=1;
+ W.wickCollect(m,story(s));
+ assert.deepEqual(m.slip,{id:'train',pins:2,home:false,count:2,age:0});
+ m.slip.age=2;
+ s.S.done=221;s.S.delivered.push('loft');
+ W.wickCollect(m,story(s),true);
+ assert.deepEqual(m.slip,{id:'post',pins:3,home:false,count:1,age:0});
+});

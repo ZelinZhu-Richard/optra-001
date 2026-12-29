@@ -7377,3 +7377,46 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  #wickReply nav{grid-area:5/1/6/3;margin-top:2px}
  #wickReply nav button{min-height:39px}
 }
+
+/* A new postmark takes the objective's place for a few seconds. */
+#wickSlip{
+ left:50%;top:max(13px,env(safe-area-inset-top));transform:translateX(-50%);
+ display:flex;align-items:center;gap:12px;pointer-events:none;white-space:nowrap;color:#fffae8;
+ text-shadow:0 1px 3px #04172a,0 1px 10px #071528;line-height:1.24;
+ isolation:isolate
+}
+#wickSlip:before{
+ content:"";position:absolute;inset:-6px -18px -4px -28px;z-index:-1;
+ background:linear-gradient(90deg,transparent,#0c1c34a6 18%,#122738a6 84%,transparent);
+ mask-image:linear-gradient(#0000,#000 21%,#000 75%,#0000)
+}
+#wickSlip svg{
+ width:49px;height:49px;fill:none;transform:rotate(-9deg);
+ filter:drop-shadow(0 2px 3px #0f1d3c61);animation:rollStamp .443s ease-out
+}
+#wickSlip small{display:block;margin-bottom:2px;font-size:10px;font-weight:730;letter-spacing:.14em;text-transform:uppercase}
+#wickSlip b{color:#ffdc75;font-size:11px;letter-spacing:0}
+#wickSlip strong{display:block;font:600 25px/1 var(--serif)}
+#wickSlip kbd{background:#ffedb9;color:#24213a;text-shadow:none;font:700 12px var(--sans);border-radius:3px;padding:2px 5px}
+#helper #mapButton.freshStamp{border-color:#ffdc75;color:#ffdc75;box-shadow:0 0 0 2px #ffcb5854,0 1px 8px #3e241d55}
+@keyframes rollStamp{0%{transform:rotate(-25deg) scale(1.35)}43%{transform:rotate(-9deg) scale(.918)}}
+@media(max-width:750px),(max-height:510px){
+ #wickSlip{gap:8px;top:max(10px,env(safe-area-inset-top))}
+ #wickSlip strong{font-size:20px}
+ #wickSlip svg{width:41px;height:41px}
+ #wickSlip small{font-size:9px;letter-spacing:.08em}
+}
+@media(max-width:520px){
+ #wickSlip{gap:6px;left:45%;top:max(9px,env(safe-area-inset-top))}
+ #wickSlip strong{font-size:17px}
+ #wickSlip svg{width:36px;height:36px}
+ #wickSlip small,#wickSlip b{font-size:8.5px}
+ #wickSlip kbd{font-size:10px;padding:1px 3px}
+}
+@media(max-width:394px){
+ #wickSlip{gap:4px;left:44%}
+ #wickSlip svg{width:33px;height:33px}
+ #wickSlip kbd{display:none}
+ #wickSlip strong{font-size:16px}
+ #wickSlip small{letter-spacing:.055em}
+}

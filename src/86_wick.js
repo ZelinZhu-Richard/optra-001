@@ -33,7 +33,7 @@ function wickClose(d,seek=false){
     if(!seek){draw(0);showEnd(true);$('wickEnd').focus({preventScroll:true});return;}
     afterDark=20;resetGuidance();switchTo('play');draw(0);pause();
  }else{
-    switchTo('pause');wickInvitation();draw(0);
+    switchTo('pause');draw(0);
     if(!seek)$('wickJournal').focus({preventScroll:true});
  }
  AC?.suspend();

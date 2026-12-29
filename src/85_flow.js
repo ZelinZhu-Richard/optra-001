@@ -20,7 +20,7 @@ function switchTo(next){
  if(next!=='play'&&thought.active)thoughtCancel();
  if(next!=='play'){show('pThought',false);noonQuiet();if(sparkYard)sparkYard.root.visible=false;}
  if(next!=='photo'&&wingGlass.active)closeWindStudy();
- mode=next;noonClothes();hideSolarHud();liftClothes();if(next!=='play')hideWildHud();setWingEye();CAM.bearing=null;switchCallView(next);
+ mode=next;wickListen();noonClothes();hideSolarHud();liftClothes();if(next!=='play')hideWildHud();setWingEye();CAM.bearing=null;switchCallView(next);
  resetSightView(next);
  if(next!=='play'){
    stitchAim.root.visible=false;stitchAim.weight=0;stitchAim.frame=null;handCamera.released=-10;
@@ -151,7 +151,6 @@ function pause(name='atlas'){
  }
  show('endVisit',paperBird.borrowed&&!free);show('restart',free||!paperBird.borrowed&&!airborneShoal);
  show('again',adv&&!!STAT.done&&!paperBird.borrowed&&!airborneShoal);show('replay',adv&&festivalReady()&&!paperBird.borrowed&&!airborneShoal);
- wickInvitation();
  openJournal(trial?'settings':isHeronZone()&&name==='atlas'?'wingPage':name);$('resume').focus({preventScroll:true});
 }
 function resume(){
