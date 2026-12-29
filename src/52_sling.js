@@ -73,6 +73,7 @@ function slingStep(q){
  if(n===slingSilver&&!q.roll)onSling('silver',q);
  if(roll&&!q.roll&&slingWindow(n)){q.roll=n;onSling('roll',q);}
  if(n===slingLate+1)onSling(q.roll?'through':'shield',q);
+ if(n===slingSpan-19)onSling('wing',q);
  slingBody(q);
  if(n===slingSpan){
     trip.sling=null;

@@ -251,6 +251,7 @@ function drawCourt(d,dt,u=0){
  courtImpacts(d,duel.study?foldInkTime(d):t,read,mode==='duel'||review,u);
  showFold(d,review?duel.review:duel.study);
  foldImpression(duel.study,d);
+ if(duel.thread&&reel&&duel.reel==='arrival')slingCross(duel.elapsed);
  courtTracing(d,mode==='duel'||review);
  if(mode==='duel'){
     if(duel.study)foldCoach(duel.study);else cutHud(d,t,read);

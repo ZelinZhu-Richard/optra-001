@@ -5,6 +5,7 @@ function slingWindup(q){
  slingView={q,pos:camera.position.clone(),rot:camera.quaternion.clone(),fov:camera.fov};
 }
 function slingOff(){
+ if(slingCurtain)slingCurtain.root.visible=false;
  if(slingStage)slingStage.root.visible=false;
  const p=guardiansHome[0];
  CAM.tx=P.x;CAM.ty=P.y+1.45;CAM.tz=P.z;
@@ -129,6 +130,7 @@ function slingDraw(){
  slingSilk(v,from,to,q);
  slingSweep(v,b,q);
  slingGuard(v,q);
+ slingCross(mode==='play'?(q.tick-slingSpan)*STEP:-1);
  v.lines.finish();v.shine.finish();
 }
 

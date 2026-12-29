@@ -10,7 +10,7 @@ const lib=duelKit([
  read('73_guardians'),read('74_storm_ink'),read('74_wick_comet'),read('74_first_bonds'),read('74_beach_hawk'),
  read('72_court').match(/function flatModel\([\s\S]*?\n\}/)[0],
  read('17_post').match(/const horiz=.*\nconst distanceTo=.*/)[0],
- read('52_sling'),read('74_sling'),
+ read('52_sling'),read('74_sling'),read('74_sling_wing'),
  `const guardiansHome=${JSON.stringify(world.guardiansHome)},P={},sparkLand=34.6,sparkFlight={q:{}};
  const trip={},STEP=1/120,CAM={want:6.6},mode='play';
  const flyleafSlip=()=>{},wakeBell=()=>{},ravelVisitor=()=>{},canChallenge=i=>!i;
@@ -26,9 +26,10 @@ const lib=duelKit([
     return hillRig.worn?hillRig.j.hand1:TK.j.eR;
  }
  function stage(){return slingStage;}
+ function shade(t){slingCross(t);return slingCurtain?.root;}
  function quiet(){return courtTest(true);}`,
  read('74_gifts').split('const featherGear=')[0]
-].join('\n'),['P','trip','CAM','fit','coat','quiet','stage','slingPlace','slingBody','slingSomersault','slingLens',
+].join('\n'),['P','trip','CAM','fit','coat','quiet','stage','shade','slingPlace','slingBody','slingSomersault','slingLens',
  'slingOff','slingWindup','slingPose','slingDraw','duelPosts','drawGuardianPosts']);
 const start=k=>k.trip.sling={x:0,y:world.groundAt(0,187),z:187,tick:0,roll:0};
 function beach(k,ratio,classic){
@@ -102,4 +103,29 @@ test('the shielding feathers appear on a miss, then disappear before landing and
     assert.equal(fan.length,count);
     for(const r of fan)assert.ok(r.j.vane8.getWorldPosition(new k.THREE.Vector3()).distanceTo(k.P)<4.2);
  }
+});
+
+test('the two lenses see a continuous feather at the cut, even with court overscan',()=>{
+ const k=lib,{camera:c,THREE}=k;
+ const ray=new THREE.Raycaster();
+ for(const ratio of [.391,.577,1,1.78,2.512,3.18])for(const house of [false,true]){
+    beach(k,ratio,false);
+    if(house)c.setViewOffset(700*ratio,700,0,.083*700,700*ratio,700);
+    else c.clearViewOffset();
+    c.fov=house?39.7:63;
+    c.updateProjectionMatrix();c.updateMatrixWorld(true);
+    const shade=k.shade(0);shade.updateMatrixWorld(true);
+    assert.ok(shade.visible);
+    for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+       ray.setFromCamera({x:i/4,y:j/4},c);
+       const hits=ray.intersectObject(shade,true);
+       assert.ok(hits.length,JSON.stringify({ratio,house,i,j}));
+       assert.ok(hits[0].distance>c.near&&hits[0].distance<5.9);
+    }
+    k.slingOff();
+    assert.equal(shade.visible,false);
+    assert.equal(k.shade(.34).visible,false);
+ }
+ const calm=k.quiet();beach(calm,1,false);
+ assert.equal(calm.shade(0),undefined);
 });

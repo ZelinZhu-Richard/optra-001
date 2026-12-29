@@ -24,5 +24,9 @@ function slingVoice(event,q){
  }else if(event==='shield'){
     paperDrum(.769);sfx('snap');
     paperVoice(0,5,0,1.536,.078,-.327);
+ }else if(event==='wing'){
+    noise(.287,.176,'bandpass',712,3846,1.12);
+    noise(.296,.13,'lowpass',4211,387,1.31,.123);
+    tone(156,72,.226,.072,'sine',.154);
  }else if(event==='release')sfx('snap');
 }
