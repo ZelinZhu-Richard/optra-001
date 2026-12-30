@@ -132,6 +132,14 @@ Run `node --test test/packet.mjs test/first-dive.mjs test/first-wakes.mjs test/f
 3. Open **Photo** on both coats. Look for the red edges of the feather. Return to **Duels**, free Vesper, return to the beach and check the blue feather. Save, quit, continue, glide and use Tailwind. Check the glow again with reduced motion on.
 4. Skip a new opening before the catch. The hat should be bare. Repeat with a studio flight over an existing adventure and verify the saved hat still matches the original flight.
 
+### Under Her Wing
+
+Run `node --test test/first-dive.mjs test/iris.mjs`. The rig sends rays from the lens to both of Tuck’s eyes, checks Vesper’s beak against the moving swallow and rewinds the lights. It covers both routes, all three outcomes and banks in either direction.
+
+* Catch on silver, catch early and wait for Vesper. On an assist, watch the swallow go from beak to glove as the courier turns to look.
+* Try a narrow phone. Follow the hawk’s amber eye around the departing swallow. Wait for the feather to fall.
+* Replay backwards over the handoff, then fly with Calm camera. The original forward flight should hold.
+
 ### The Star Thief
 
 `node --test test/magpie.mjs test/magpie-rig.mjs test/morrow-flight.mjs` checks the two locks, presses on cooldown, a spectator landing, the catch hold and both flocks. It compares decoded input tapes with the original flight, replays a mixed-rate flight, measures actual stamp positions and checks the two pursuers on four screen shapes.

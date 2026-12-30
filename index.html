@@ -83414,7 +83414,7 @@ const hawkStock={crease:.27,
  uniform vec3 uSky0,uSky2;
  uniform vec4 uPinionL,uPinionR;
  uniform float uPinionSize;
- uniform vec4 uHawkGaze;
+ uniform vec4 uHawkGaze,uNest;
  vec3 pinionLamp(vec4 at,vec3 face,vec3 toEye){
     if(at.w==0.)return vec3(0.);
     vec3 ray=((viewMatrix*vec4(at.xyz,1.)).xyz+toEye)/uPinionSize;
@@ -83456,6 +83456,7 @@ const hawkStock={crease:.27,
     glow+=(pinionLamp(uPinionL,n,vViewPosition)+pinionLamp(uPinionR,n,vViewPosition))*(.272+.347*line+.412*rim+.372*foil);
     // The ivory triangles are 0.141 m high. Project both eyes onto
     // the sheet along its long fold, before turning the head.
+    if(uNest.w>.0)glow+=pinionLamp(uNest,n,vViewPosition)*(.42+.3*rim+.274*foil);
     if(uHawkGaze.x>.5&&vColor.r>.99&&vColor.b>.411&&vColor.b<.442&&vColor.g>.84){
        vec3 local=vec3(abs(vL.x),vL.yz)-vec3(.38375,.16056,-.74730);
        vec2 paper=vec2(dot(local,vec3(.78553,.15889,.59808)),
@@ -83475,10 +83476,16 @@ const hawkStock={crease:.27,
        vec2 fleck=abs(uv-vec2(.019*sign(vL.x),.023));
        float gem=1.-smoothstep(.025-soft,.025+soft,max(fleck.x,fleck.y)+.34*min(fleck.x,fleck.y));
        float echo=1.-smoothstep(.011-soft,.011+soft,length(uv+vec2(.026*sign(vL.x),.037)));
+       // A second point of light glides across the eye with the swallow.
+       vec3 spark=(viewMatrix*vec4(uNest.xyz,1.)).xyz+vViewPosition;
+       vec2 glint=spark.xy*inversesqrt(dot(spark,spark)+.007)*.043;
+       glint.x*=-sign(vL.x);
+       float gift=1.-smoothstep(.024-soft,.024+soft,length(uv-glint));
        float shut=uHawkGaze.w;
        float lid=smoothstep(.091-.108*shut-soft,.091-.108*shut+soft,abs(paper.y));
        c=mix(mix(c,glass,iris),dark,lid);
        glow=((1.-iris)*vec3(.29,.162,.041)+iris*glass*.21+vec3(1.,.99,.853)*(gem+echo*.61))*(1.-lid);
+       glow+=vec3(1.,.58,.109)*uNest.w*iris*(.193+gift)*(1.-lid);
     }
  }
  `};
@@ -83509,7 +83516,8 @@ function hawkEtch(mesh,index){
 }
 function hawkLeaf(root,bones){
  const left=new THREE.Vector4(0,0,0,0),right=left.clone();
- const lights={uHawkGaze:{value:new THREE.Vector4(0,0,0,0)},uPinionL:{value:left},uPinionR:{value:right},uPinionSize:{value:1}};
+ const gift=new THREE.Vector4(0,0,0,0);
+ const lights={uNest:{value:gift},uHawkGaze:{value:new THREE.Vector4(0,0,0,0)},uPinionL:{value:left},uPinionR:{value:right},uPinionSize:{value:1}};
  return {
     press(index,parent,s,x=0,y=0,z=0,shine=0){
        const mesh=jointModel(parent,s,x,y,z,shine,hawkStock);
@@ -83523,7 +83531,8 @@ function hawkLeaf(root,bones){
        Object.assign(mesh.material.userData.u??={},lights,{uWingArc});
        return mesh;
     },
-    clear(){left.set(0,0,0,0);right.copy(left);lights.uPinionSize.value=1;},
+    nest(point,power){gift.set(point.x,point.y,point.z,power);},
+    clear(){gift.set(0,0,0,0);left.set(0,0,0,0);right.copy(left);lights.uPinionSize.value=1;},
     light(side,point,amount){
        if(!amount||CALM)return;
        root.updateWorldMatrix(true,false);
@@ -83672,7 +83681,7 @@ function makeHawk(free=false){
     body.rotation.x=.18-.19*wind-.3*attack-.61*breakdown+.29*release;
     body.rotation.z=-.11*Math.sin(t*2.7)+(d.b.move==='wing'?.67*attack:0);
     head.rotation.x=-.27-.11*beat+.31*wind-.76*breakdown;
-    head.rotation.y=.11*Math.cos(t*1.6);
+    head.rotation.y=.11*Math.cos(t*1.6);head.rotation.z=0;
     tail.rotation.x=.12+.19*beat+.57*attack-.661*(fan?.k||0);
     // Vesper takes the cut on a shoulder. The pinions follow the
     // leading edge and the tail fan is the last to change course.
@@ -114343,6 +114352,17 @@ function sparkSleeve(a,hand,reach){
 function sparkCupPose(w,q){
  const {t,reach}=sparkCupAge(q),d=q.side,key=d>0?'R':'L';
  const lift=ss(.334,.683,t),surprise=ss(.866,1.314,t);
+ // Empty hand first. Twist from the ribs to see what Vesper saved.
+ if(q.save<0){
+    const look=ss(.237,.647,q.saveAge);
+    const glance=ss(.896,.497,q.saveAge);
+    w.bx=lerp(w.bx,-.469-.132*look,glance);
+    w.bz=lerp(w.bz,d*(.156-.112*look),glance);
+    w.ty=lerp(w.ty,-d*(.247-.067*look),glance);
+    w.hy=lerp(w.hy,-d*(.911-.297*look),glance);
+    w.hx=lerp(w.hx,.513+.128*look,glance);
+    w['k'+key]=lerp(w['k'+key],-.781,glance);
+ }
  const blend=(name,b)=>{w[name]=lerp(w[name],b,reach);};
  blend('bx',-.214-.036*lift);blend('bz',d*.09);
  blend('ty',-.148*d);blend('hy',-d*(.495+.219*lift));
@@ -114403,6 +114423,7 @@ function sparkCup(r,q,s,stage){
     crescentEcho(e,crewV(0,-.018,0),t-.346,q.save===2?1.147:.66,q.save===2);
     crescentFinish(e);
  }
+ sparkNest(stage.hawk,q,bird.position);
  const blink=ss(.066,.009,Math.abs(t-.495));
  for(const side of [-1,1]){
     j['eye'+side].scale.y=1-blink*.933;
@@ -116175,8 +116196,9 @@ function sparkClose(q){
 function sparkCatchCamera(q,p,slim,classic=false){
  const u=(q.saveAge-.237)/1.947,w=q.side,k=ss(0,1,u);
  const contact=classic?0:q.save>0?ss(.694,.154,u):.771*ss(.073,.379,u)*ss(.862,.447,u);
- const angle=w*lerp(.866-.596*k,-.383+.251*u,contact);
- const len=lerp(5.93+1.037*u+slim*2.78,2.341+.173*u+slim*1.733,contact);
+ const glance=!classic&&q.save<0?ss(.431,.146,u):0;
+ const angle=w*lerp(.866-.596*k-.432*glance,-.383+.251*u,contact);
+ const len=lerp(5.93+1.037*u+slim*2.78-glance*1.31,2.341+.173*u+slim*1.733,contact);
  const eye=sparkPoint(p,len*Math.sin(angle),lerp(.491+.54*u,1.053,contact),len*Math.cos(angle));
  const look=sparkPoint(p,w*lerp((1.083-.21*k)*(1-.893*slim),.402-.063*slim,contact),
     lerp(1.793+.29*k,1.271,contact),lerp(-.32,.336,contact));
@@ -116202,6 +116224,7 @@ function sparkShield(q,h,p,slim){
  h.root.rotation.set(-.042-.061*k,angle+.219*w,w*(-.321+.639*k),'YXZ');
  h.root.scale.setScalar((1.116-.516*slim)*(1+.131*k-dip*(q.save>0?.506:.187)));
  h.body.rotation.x=.104+.188*k;
+ sparkCover(q,h,camera);
 }
 function sparkFree(q,p,a,s){
  const u=(q.saveAge-.237)/1.947,k=ss(0,1,u),w=q.side,slim=1-ss(.49,1,camera.aspect);
@@ -116220,7 +116243,10 @@ function sparkFree(q,p,a,s){
  s.halo.material.opacity=.706;
  a.thread.root.visible=false;
  a.flare.visible=true;a.flare.position.copy(bird.position);
- a.flare.scale.setScalar(6.39+2.41*(1-u));a.flare.material.opacity=ss(.61,.031,u)*.517;
+ const carry=q.save<0?ss(1.039,.567,q.saveAge):0;
+ a.flare.scale.setScalar((6.39+2.41*(1-u))*(1-.694*carry));
+ a.flare.material.opacity=ss(.61,.031,u)*.517*(1-.627*carry);
+ sparkNest(a.hawk,q,bird.position);
 }
 
 let firstPacket=null;
@@ -117399,6 +117425,58 @@ function sparkEscort(q,h,lens){
     arm.rotation.z+=side*up*near;
     tip.rotation.z+=side*(.268*reach-.591*wing)*near;
  }
+}
+// Hold the inside eye just beyond the glove. Then the two hook lines
+// go taut and pull the hawk back into the old wide shot.
+function sparkCover(q,h,lens){
+ const t=q.saveAge,w=q.side,f=ss(1.848,.762,t);
+ if(!f)return;
+ const {root,head}=h,narrow=1-ss(.437,1.358,lens.aspect);
+ const lift=ss(.237,.671,t),turn=ss(.536,1.261,t);
+ const aid=q.save<0?ss(1.116,.357,t):0;
+ const depth=5.861-.843*lift+1.436*turn+aid*1.181;
+ const half=depth*Math.tan(lens.fov*DEG*.5);
+ const x=-w*(.623-.068*lift+.033*turn-.147*narrow)*Math.min(1.78,lens.aspect);
+ const y=.031+.189*lift-.42*narrow-.232*turn+.027*aid;
+ const inside=crewV(w*.384,.161,-.747);
+ const old=head.localToWorld(inside.clone()).applyMatrix4(lens.matrixWorldInverse);
+ const span=-old.z*Math.tan(lens.fov*DEG*.5);
+ const exit=ss(.724,1.848,t),width=Math.min(1.78,lens.aspect);
+ const sweep=Math.sin(Math.PI*exit);
+ const x0=lerp(x,old.x/span,exit)-w*width*sweep*(.114+.155*narrow+.173*ss(.466,.32,lens.aspect));
+ // Pass around the lit glove on the outside, then rise above the
+ // letter. Interpolating depth alone would take a shortcut over it.
+ const up=lerp(.456+.18*narrow,old.y/span,ss(1.518,1.848,t));
+ const y0=lerp(y,up,exit)-(.037+.036*narrow)*sweep;
+ const range=lerp(span,half,f);
+ const to=crewV(x0*range,y0*range,lerp(old.z,-depth,f)).applyMatrix4(lens.matrixWorld);
+ const scale=half*(.542+.045*lift-.201*turn)*Math.min(1,.987*lens.aspect);
+ const pose=new THREE.Euler(.087+.07*lift-.139*turn,Math.PI+w*(.532+.061*lift),
+    w*(.081-.171*turn),'YXZ');
+ const rotation=new THREE.Quaternion().setFromEuler(pose).premultiply(lens.quaternion);
+ root.quaternion.slerp(rotation,f);
+ root.scale.setScalar(lerp(root.scale.x,scale,f));
+ head.rotation.y+=f*w*(.496+.111*lift-.136*aid);
+ head.rotation.x+=f*(.143+.149*lift-.162*turn);
+ // Cup a wing under the courier. The elbow goes first when the ink
+ // grabs hold. The foot tucks in and the long feathers trail behind.
+ const pull=ss(.663,.97,t)*ss(1.39,1.048,t);
+ const fight=ss(.873,1.157,t)*ss(1.665,1.24,t);
+ for(const {arm,wing,d,foot} of h.feathers){
+    const under=d===-w?1:.46;
+    arm.rotation.z+=d*f*(-.494*under+.137*pull-.253*fight);
+    wing.rotation.z+=d*f*(-.239*under+.289*pull-.38*fight);
+    foot.rotation.x-=f*(.834+.103*w*d-.381*pull);
+ }
+ head.rotation.z=f*w*(-.213*lift+.323*pull-.209*fight);
+ head.rotation.x+=f*(.282*pull-.127*fight);
+ const eye=head.localToWorld(inside);
+ root.position.add(to.sub(eye));
+}
+function sparkNest(h,q,bird){
+ const t=q.saveAge;
+ const aid=q.save<0?ss(1.181,.493,t):0;
+ h.leaf.nest(bird,(.461+.184*aid)*ss(1.541,.853,t));
 }
 function sparkBeak(h){
  return h.head.localToWorld(crewV(0,-.269,-1.267));

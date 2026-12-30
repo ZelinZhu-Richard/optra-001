@@ -76,6 +76,12 @@ Six [wind-up scenes](src/74_theatre_stage.js) share a brass binding. A transform
 
 [The camera](src/74_duel_camera.js) leads a committed pass and solves for room around both fighters in the tilted view. A [second impression](src/74_duel_tracing.js) uses the original twelve pieces of the miniature or each vertex’s actual joint on the travelling coat. Both share one small texture. A depth comparison prints the hidden parts of the silhouette through a passing wing. The copy uses the original perspective projection, including film offsets, and leaves the depth buffer intact.
 
+### Under Her Wing
+
+[The inside eye](src/74_first_vesper.js) guides the close pass. Vesper banks under the letter and tucks her feet as the first binding tightens. To pull her away, the camera projects the old wide pose into its frame, traces an arc around the glove and returns to that pose at its original depth. A wider arc on narrow screens keeps the beak clear of the departing swallow.
+
+[On an assist](src/74_first_catch.js), the courier turns toward the empty hand before taking the swallow. Its final position lights the paper and moves a second glint across the iris. The light and head tilt reset on every pose, including seeks away from the catch. Calm keeps its original forward view. The whole exchange uses the existing catch result and clock.
+
 ### The Star Thief
 
 [The recovery ledger](src/52_magpie.js) lives on a single adventure flight. It observes accepted beats and the catch event after each 120 Hz step. A six-bit mask excludes past recoveries and each pass keeps the list of locks visible at contact. A single early beat leaves the second lock shut. All three opportunities use the existing steering, cooldown and slow-motion clocks.

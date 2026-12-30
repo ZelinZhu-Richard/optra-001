@@ -122,6 +122,14 @@ Watch for the feather that falls from Vesper’s wing. Tuck pins it to his hat o
 
 To start up the mountain, [hold a match](#a-match-for-the-sky) by the red flags. You can also tap once to light the grate and jump twice to open your letter. If you miss the lift, watch the little gold swallow. Try following the five gold seals or drop onto the moving train. You can come back for another run whenever you like.
 
+### Under Her Wing
+
+![Tuck offers the swallow a gloved hand as Vesper spreads a wing beneath them](under-her-wing.jpg)
+
+When Blackfin closes in, beat once to catch the swallow. Wait for the silver sight for a perfect catch. Miss the call and Vesper catches it in her beak. She stays close until it reaches your fingers.
+
+Watch which wing she folds beneath you. That’s where Blackfin’s ink will take hold. Follow the falling feather to Flyleaf Beach.
+
 ### The Star Thief
 
 ![Marble rolls past Tuck as two blue stars break free of the thief’s wings](star-thief.jpg)
