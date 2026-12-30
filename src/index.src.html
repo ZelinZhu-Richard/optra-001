@@ -743,6 +743,7 @@
     </div>
     <aside id="morrowCast"><small></small><b></b></aside>
     <div id="morrowViewer" hidden>
+      <button id="sunFrame" title="Make a playable photograph · F"><svg><use href="#iSize"/></svg>Photo</button>
       <div id="morrowHands" aria-hidden="true">
         <span><i></i></span><b></b><em></em>
       </div>
@@ -759,6 +760,26 @@
         </div>
       </div>
     </div>
+    <section id="sunStudio" aria-label="Photograph this flight" hidden>
+      <div id="sunGround">
+        <div id="sunEdge"><i></i></div>
+        <span id="sunSpot" aria-hidden="true" hidden></span>
+      </div>
+      <header>
+        <button id="sunBack"><svg><use href="#iNext"/></svg><span>Back</span></button>
+        <div id="sunHead"><small>Sun print</small><b></b></div>
+        <button id="sunReset"><svg><use href="#iLoop"/></svg>Reset</button>
+      </header>
+      <div id="sunBar">
+        <span id="sunGuide"></span>
+        <div id="sunDials">
+          <button id="sunLens" title="Change the lens · L"><svg><use href="#iGlass"/></svg><span>Dawn</span></button>
+          <label><input type="range" id="sunZoom" min="1" max="3.5" step=".01" value="1" aria-label="Zoom"><output for="sunZoom" id="sunPowers">1×</output></label>
+          <button id="sunPaper"><svg><use href="#iCamera"/></svg><span>Save PNG</span></button>
+        </div>
+        <span id="sunProgress" role="status" hidden></span>
+      </div>
+    </section>
     <div id="morrowNote" role="status" hidden></div>
   </section>
   <div id="sparkBreak" hidden>

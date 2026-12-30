@@ -192,9 +192,9 @@ function sparkKey(e){
  }else return;
  e.preventDefault();
 }
-function sparkPad(f){
+function sparkPad(f,dt){
  const r=sparkFlight;if(!r)return;
- if(r.board){morrowPad(r.board,f);return;}
+ if(r.board){morrowPad(r.board,f,dt);return;}
  if(r.paused){
     if(f.tap&(PAD.b|PAD.menu))sparkPause(false);
     else if(f.tap&PAD.a){

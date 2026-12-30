@@ -21,6 +21,7 @@ function morrowClothes(f){
  $('sparkBreak').querySelector('h2').textContent=f.drill?morrowStation(f.drill.i):race?'Against '+f.race.name:'Catch the Light';
 }
 function morrowLeave(d){
+ if(d.still)sunPrintExit(d,true);
  morrowClearNotice(d);show('morrowBoard',false);
  $('sparkFlight').classList.remove('atMorrow','inMorrow');
 }
@@ -36,6 +37,7 @@ function morrowCard(d){
  return d.finish?.run||morrowPilot(d).run;
 }
 function morrowExit(d){
+ if(d.still){sunPrintCancel(d);return;}
  morrowClearNotice(d);
  if(d.viewer){morrowCloseView(d);return;}
  if(d.finish){
@@ -129,7 +131,11 @@ function morrowBoardFrame(f,dt){
  const d=f.board;
  if(d.playing&&dt>0)morrowAdvance(d,dt);
  const size=canvas.width+'x'+canvas.height;
- if(!d.dirty&&d.size===size)return;
+ if(!d.dirty&&d.size===size){
+    if(d.still)sunPrintFrameStep(d);
+    return;
+ }
+ if(d.still)sunPrintResize(d.still);
  const run=morrowCard(d);
  const tick=clamp(Math.round(d.tick),Math.ceil(sparkLaunch*120)+1,run.tape.ticks-1);
  const before=d.head?.q.tick;
@@ -141,6 +147,7 @@ function morrowBoardFrame(f,dt){
  if(snap)morrowResetPose(f.q);
  morrowPaint(f.q,snap?.2:(tick-before)/120);
  if(d.viewer){morrowMeter(d);morrowListen(d,old);}
+ if(d.still)sunPrintFrameStep(d);
 }
 function morrowResetPose(q){
  if(sparkStage)for(const w of sparkStage.ribbons)w.history=null;

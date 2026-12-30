@@ -8220,6 +8220,60 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 #morrowTitle{text-align:center;position:absolute;left:50%;transform:translateX(-50%);width:max-content}
 #morrowTitle small{justify-content:center;margin-bottom:4px}
 #morrowTitle b{font-size:clamp(22px,2.26vw,39px)}
+/* Sun print. The four corners and dark margins are guides, not ink. */
+#sparkFlight #morrowBoard #sunFrame{position:absolute;top:calc(max(var(--bar),env(safe-area-inset-top)) + 51px);
+ right:max(3.1vw,env(safe-area-inset-right));border-radius:23px;--fill:#0f162a9e;border-color:#fff3d455}
+#morrowBoard.viewing.composing{background:none;touch-action:none}
+#morrowBoard.composing>header{display:none}
+#sunStudio,#sunGround,#sunStudio::after{position:absolute;inset:0}
+#sunGround{cursor:crosshair;touch-action:none;user-select:none}
+#sunGround:active{cursor:grabbing}
+#sunStudio::after{content:"";pointer-events:none;background:linear-gradient(#09132799,transparent min(150px,19vh),transparent 71%,#080f24ae)}
+#sunEdge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ box-shadow:0 0 0 100vmax #080e20e8;pointer-events:none}
+#sunEdge::before,#sunEdge::after,#sunEdge i::before,#sunEdge i::after{content:"";position:absolute;
+ height:17px;width:17px;border:solid #fff2ceae;border-width:2px 0 0 2px;top:8px;left:8px}
+#sunEdge::after{left:auto;right:8px;transform:rotate(90deg)}
+#sunEdge i::before{top:auto;bottom:8px;transform:rotate(-90deg)}
+#sunEdge i::after{left:auto;right:8px;top:auto;bottom:8px;transform:rotate(180deg)}
+#sunSpot{position:absolute;width:37px;height:37px;transform:translate(-50%,-50%);border:2px solid #fff4c9;
+ border-radius:50%;box-shadow:0 0 3px #27151099,inset 0 0 3px #27151099;pointer-events:none}
+#sunBack svg{transform:rotate(180deg)}
+#sunHead{position:absolute;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 6px #180d1f}
+#sunHead small{justify-content:center}
+#sunHead b{display:block;font:600 clamp(19px,2.02vw,35px)/1.22 var(--serif);white-space:nowrap}
+#sunBar{position:absolute;inset-inline:4vw;bottom:max(3vh,env(safe-area-inset-bottom));z-index:2;display:grid;
+ justify-items:center;gap:9px;pointer-events:none}
+#sunGuide,#sunProgress{font:600 clamp(13px,1.02vw,17px)/1.31 var(--sans);text-shadow:0 1px 5px #030813,0 1px 14px #080e22;text-align:center}
+#sunDials,#sunProgress{border:1px solid #ffeece63;border-radius:11px;background:#10192cef;box-shadow:0 5px 23px #14132133}
+#sunProgress{padding:14px 19px}
+#sunDials{box-sizing:border-box;width:min(575px,94vw);display:flex;justify-content:center;align-items:center;gap:9px;
+ padding:6px;pointer-events:auto}
+#sparkFlight #morrowBoard #sunPaper{--fill:linear-gradient(#ffe3a3,#ffc966);color:#27192a;min-width:130px;border-radius:6px}
+#sparkFlight #morrowBoard #sunLens{min-width:108px}
+#sunDials label{display:flex;align-items:center;flex:1;min-width:0;gap:9px;font-variant-numeric:tabular-nums}
+#sunZoom{color:var(--gold);accent-color:var(--gold);flex:1;min-width:0;height:38px;cursor:pointer}
+#sunZoom:focus-visible,#sunZoom.sel{outline:2px solid var(--gold);outline-offset:1px}
+#sunPowers{text-align:center;min-width:44px;font:700 14px var(--sans);color:var(--gold)}
+@media(max-width:560px){
+ #sunBar{inset-inline:1vw}
+ #sunDials,#sunDials label{gap:5px}
+ #sunDials{width:96vw}
+ #sunGuide{max-width:91vw}
+ #sunHead small{font-size:10px}
+ #sparkFlight #morrowBoard #sunFrame{font-size:13px;padding-inline:11px;gap:6px;right:max(4vw,env(safe-area-inset-right))}
+ #sparkFlight #morrowBoard #sunDials button{padding-inline:8px;gap:6px;min-width:0;font-size:14px}
+ #sunLens svg,#sunReset svg{display:none}
+}
+@media(max-width:353px){#sunPowers,#sunPaper svg{display:none}}
+@media(max-height:440px){
+ #sunBar{bottom:max(7px,env(safe-area-inset-bottom));gap:3px}
+ #sunDials{padding:3px}
+ #sunGuide{font-size:12px}
+ #sparkFlight #morrowBoard #sunFrame{padding-inline:10px;min-height:38px;font-size:13px}
+ #sunHead b{font-size:19px}
+}
+
 #morrowViewer{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;text-align:center}
 #morrowTools{width:min(837px,90vw);display:grid;gap:clamp(6px,1.49vh,22px);padding-bottom:max(3.73vh,env(safe-area-inset-bottom))}
 #morrowHands{position:absolute;top:calc(max(var(--bar),env(safe-area-inset-top)) + 51px);left:max(3.1vw,env(safe-area-inset-left));display:flex;align-items:center;

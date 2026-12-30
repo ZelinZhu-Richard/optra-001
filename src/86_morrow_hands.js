@@ -58,6 +58,7 @@ function morrowNav(dir,tab=false){
  morrowFocus(list[target]);
 }
 function morrowKey(d,e){
+ if(d.still){sunPrintKey(d,e);return;}
  const code=e.code,move=KEY[code];
  const v=d.viewer,focus=document.activeElement;
  const lateral=move==='cl'||move==='cr'||move==='l'||move==='r';
@@ -67,6 +68,7 @@ function morrowKey(d,e){
  else if(code==='Escape')morrowExit(d);
  else if(v&&(code==='KeyP'||code==='Space'&&!focus.matches('button')))morrowToggle(d);
  else if(v&&/^Digit[1-7]$/.test(code))morrowJump(d,Number(code[5])-1);
+ else if(v&&code==='KeyF')sunPrintOpen(d);
  else if(v&&code==='KeyR')morrowStart(d,v.station);
  else if(!v&&code==='KeyR')morrowStart(d);
  else if(v&&lateral)morrowSeekTo(d,d.tick+step*(e.shiftKey?1:30));
@@ -77,7 +79,8 @@ function morrowKey(d,e){
  }else return;
  e.preventDefault();
 }
-function morrowPad(d,f){
+function morrowPad(d,f,dt=1/60){
+ if(d.still){sunPrintPad(d,f,dt);return;}
  const {nav,tap}=f,v=d.viewer;
  if(tap&PAD.b){morrowExit(d);return;}
  if(tap&(PAD.lb|PAD.rb)){

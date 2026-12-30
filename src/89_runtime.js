@@ -31,7 +31,10 @@ function losePicture(){
  else if(mode==='loop')pauseTurn();
  else if(mode==='cinema')holdCinema(true);
  else if(mode==='squall')bindStormPause();
- else if(mode==='firstLight')sparkPause(true);
+ else if(mode==='firstLight'){
+    if(sparkFlight?.board?.still)sunPrintExit(sparkFlight.board,true);
+    sparkPause(true);
+ }
  else if(mode==='blackwater')wakePause(true);
  else if(mode==='theatre')toyRest();
  else if(mode==='homeFlight')wickPause(true);

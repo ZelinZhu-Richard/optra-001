@@ -24,6 +24,9 @@ const dayVolume=dayDepth+`
  uniform sampler2D sunDepth;
  uniform mat4 shade;
  uniform vec2 fan;
+ #ifdef SUN_PRINT
+    uniform vec2 offAxis;
+ #endif
  uniform float shadowOn;
  float sight(vec3 p){
     vec3 edge=abs(p-.5)*2.;
@@ -43,6 +46,9 @@ const dayVolume=dayDepth+`
     float s=hash(floor(gl_FragCoord.xy));
     float reach=min(57.,dist);
     vec3 dir=vec3((vP*2.-1.)*fan,-1.);
+    #ifdef SUN_PRINT
+       dir.xy+=offAxis*fan;
+    #endif
     float fog=0.;
     if(shadowOn>.01){
        vec3 p=(shade*vec4(0.,0.,0.,1.)).xyz;
@@ -84,6 +90,9 @@ const dayFilter=`varying vec2 vP;
 const dayPrint=dayDepth+`
  uniform vec4 grade,portrait;
  uniform vec3 glimmer;
+ #ifdef SUN_PRINT
+    uniform float exposureWeight;
+ #endif
  uniform vec3 gold;
  uniform sampler2D air,halation;
  vec3 focus(vec3 c,float amount,float d){
@@ -181,6 +190,9 @@ const dayPrint=dayDepth+`
     float grain=hash(floor(gl_FragCoord.xy));
     c+=(grain-.5)*(.0052+.008*smoothstep(.03,.47,lum));
     gl_FragColor=vec4(max(c,vec3(0.)),1.);
+    #ifdef SUN_PRINT
+       gl_FragColor.a=exposureWeight;
+    #endif
     #include <colorspace_fragment>
  }`;
 
@@ -198,7 +210,7 @@ function daybreakLevel(q,w,h,view){
  if(q.small&&!full||w*h>(q.small?2460000:5960000))return 0;
  return full||(!q.small&&q.far>.92&&w*h<=3120000)?2:1;
 }
-function daybreakPlate(){
+function daybreakPlate(printing=false){
  const pass=new THREE.Scene(),orth=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
  const plane=new THREE.PlaneGeometry(2,2);
  const rt=(deep=false)=>new THREE.WebGLRenderTarget(8,8,{depthBuffer:deep,type:THREE.HalfFloatType,
@@ -220,6 +232,12 @@ function daybreakPlate(){
  const stock=shade(dayPrint,{...common,gold:{value:new THREE.Color()},grade:{value:new THREE.Vector4()},
     portrait:{value:new THREE.Vector4()},glimmer:{value:new THREE.Vector3()},
     air:{value:air.texture},halation:{value:b.texture}});
+ if(printing){
+    volume.defines.SUN_PRINT=1;stock.defines.SUN_PRINT=1;
+    volume.uniforms.offAxis={value:new THREE.Vector2()};
+    stock.uniforms.exposureWeight={value:1};
+    plateBlending(stock);
+ }
  const tile=new THREE.Mesh(plane,volume);tile.frustumCulled=false;pass.add(tile);
  const v=new THREE.Vector3();
  function fit(w,h,level){
@@ -238,7 +256,7 @@ function daybreakPlate(){
     u.hop.value.set(k/source.width,k/source.height);
     u.diffuse.value=strength;render(target,filter);
  }
- function finish(w,h,level){
+ function finish(w,h,level,photo=null){
     const u=volume.uniforms,f=stock.uniforms;
     u.pixel.value.set(1/w,1/h);u.clip.value.set(camera.near,camera.far);
     const m=camera.projectionMatrix.elements;
@@ -249,7 +267,11 @@ function daybreakPlate(){
     const cover=on||early||!!prologue&&prologue.t<31;
     const dir=v.copy(U.uSun.value).transformDirection(camera.matrixWorldInverse);
     const forward=-dir.z;
-    const x=.5+.5*m[0]*dir.x/Math.max(.016,forward),y=.5+.5*m[5]*dir.y/Math.max(.016,forward);
+    let x=.5+.5*m[0]*dir.x/Math.max(.016,forward),y=.5+.5*m[5]*dir.y/Math.max(.016,forward);
+    if(photo){
+       u.offAxis.value.set(m[8],m[9]);
+       x-=.5*m[8];y-=.5*m[9];
+    }
     const reach=Math.max(Math.abs(x-.5),Math.abs(y-.5));
     const cast=(1-ss(.52,.82,reach))*ss(.09,.45,forward);
     const noon=ss(.095,2.65,sun.intensity)*(1-.78*U.uDusk.value);
@@ -261,7 +283,8 @@ function daybreakPlate(){
     u.sunDepth.value=shadow?.texture||null;
     u.shadowOn.value=shadow&&!early?intensity:0;
     u.shade.value.multiplyMatrices(sun.shadow.matrix,camera.matrixWorld);
-    const focal=-v.set(P.x,P.y+1.26,P.z).applyMatrix4(camera.matrixWorldInverse).z;
+    const actor=photo?U.uMe.value:P;
+    const focal=-v.set(actor.x,actor.y+1.26,actor.z).applyMatrix4(camera.matrixWorldInverse).z;
     let distance=Math.max(focal,.474),blur=on?.00149:0;
     if(early&&filmT<dispatchCut){
        distance=Math.max(.42,-v.copy(roundFilm.letters[5].position).applyMatrix4(camera.matrixWorldInverse).z);
@@ -282,7 +305,7 @@ function daybreakPlate(){
     u.lens.value.set(distance,level>1||cover?Math.min(6.91,blur*h):0,cover?.317:.196,cover?1.058:1.047);
     f.gold.value.setHex(cover?0xffb873:0xffd79d);
     f.grade.value.set(on?1.094:1.066,1,1,cover?.171:.089);
-    const framed=prologue&&!early&&!CALM&&!hillClassic&&!sparkFlight.board;
+    const framed=prologue&&!early&&!CALM&&!hillClassic&&(!sparkFlight.board||!!photo);
     const take=framed?sparkAperture(prologue):0;
     const print=f.portrait.value;
     print.x=0;f.glimmer.value.z=0;
@@ -296,10 +319,19 @@ function daybreakPlate(){
        }
        print.set(take,Math.min(courier,bird,hawk),Math.max(courier,bird,hawk),Math.min(6.91,.00468*h));
     }
+    // With a physical aperture the blur comes from converging rays.
+    if(photo?.mode){u.lens.value.y=0;print.w=0;}
     render(air,volume);
     diffuse(air,a,1.27,.81);diffuse(a,b,1.47,1);
     if(level>1){diffuse(b,a,2.14,.44);diffuse(a,b,2.839,.23);}
-    render(null,stock);
+    if(!photo){render(null,stock);return;}
+    const auto=renderer.autoClear,plate=photo.plate;
+    try{
+       f.exposureWeight.value=1/(plate.count+1);
+       renderer.autoClear=plate.count===0;
+       render(plate.buffer,stock);
+       plate.count++;
+    }finally{renderer.autoClear=auto;}
  }
  function dispose(){
     for(const o of [plane,main,air,a,b,volume,filter,stock])o.dispose();

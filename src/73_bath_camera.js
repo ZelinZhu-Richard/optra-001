@@ -1,7 +1,12 @@
 /* Progressive thin lens. Each sample really renders the town and its light
    volume again. No defocus kernel can smear a brass rail over the subject.
    A shot retains one extra colour surface, released on leaving the camera. */
-function wetDarkroom(s){
+function plateBlending(mat){
+ mat.transparent=true;mat.blending=THREE.CustomBlending;
+ mat.blendSrc=THREE.SrcAlphaFactor;mat.blendDst=THREE.OneMinusSrcAlphaFactor;
+ mat.blendSrcAlpha=THREE.OneFactor;mat.blendDstAlpha=THREE.ZeroFactor;
+}
+function wetDarkroom(s,above=false){
  if(s.darkroom)return s.darkroom;
  const fp=renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float');
  const u={...s.u,
@@ -28,11 +33,8 @@ function wetDarkroom(s){
        float d=clamp(metres,0.,232.);
        gl_FragColor=vec4(floor(d),floor(fract(d)*256.),0.,255.)/255.;
     }`);
- const sampler=waterPass(s.u,bathGrade);
- const mat=sampler.face.material;
- mat.transparent=true;mat.blending=THREE.CustomBlending;
- mat.blendSrc=THREE.SrcAlphaFactor;mat.blendDst=THREE.OneMinusSrcAlphaFactor;
- mat.blendSrcAlpha=THREE.OneFactor;mat.blendDstAlpha=THREE.ZeroFactor;
+ const sampler=above?null:waterPass(s.u,bathGrade);
+ if(sampler)plateBlending(sampler.face.material);
  return s.darkroom={u,fp,meter,showPlate,sampler,pixel:brineBuffer(1,1,false)};
 }
 function readBathDistance(s,x,y){
@@ -89,6 +91,9 @@ function developBathPhoto(s,plate){
     displayNegative(s,plate,out);
     renderer.readRenderTargetPixels(out,0,0,w,h,pixels);
  }finally{out.dispose();}
+ return plateCanvas(pixels,w,h);
+}
+function plateCanvas(pixels,w,h){
  turnPlate(pixels,w,h);
  const c=document.createElement('canvas');
  c.width=w;c.height=h;
