@@ -44,7 +44,7 @@ function sparkBeak(h){
 /* Vesper lends her beat. The white feather lands on the actual corner
    of the letter when the high ring turns silver. The light out on the
    far edge follows the player's own beat, including an early downstroke. */
-function sparkOffering(a,q,lens){
+function sparkOffering(a,q,lens,stock){
  const t=q.t,side=q.side,age=t-sparkLiftStart;
  if(CALM||t<=18.19||t>=20.93||!q.open)return;
  if(!a.gift){
@@ -85,6 +85,7 @@ function sparkOffering(a,q,lens){
  }
  const bead=path(launch,0);
  if(shineIn>.001){
+    a.hawk.leaf.light(-side,bead,shineIn*(launch>.74?-.94:.98));
     const {x,y,z}=bead;
     shine.dot(x,y,z,2.361,launch>.74?ice:gold,.928*shineIn);
     lines.star(x,y,z,.064,.471,pearl,shineIn,1.77*t,3);
@@ -96,6 +97,10 @@ function sparkOffering(a,q,lens){
     }
  }
  const answer=q.flow*ss(-.12,.33,age)*ss(20.93,20.163,t);
+ if(stock){
+    stock.uPageSpark.value.set(bead.x,bead.y,bead.z,shineIn);
+    stock.uPageWing.value.set(q.beat,answer);
+ }
  if(answer>.001)for(let j=0;j<2;j++){
     const {x,y,z}=a.ribbons[j].tip;
     shine.dot(x,y,z,2.94,ice,.668*answer);

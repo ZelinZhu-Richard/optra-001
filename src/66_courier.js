@@ -215,6 +215,7 @@ function makeBridle(leaf,hands,blue=false){
 const drawBridle=makeBridle(letter,TK.j);
 function closeFolds(){
  const L=letter;
+ clearPageLight(L.mesh.material.userData.u);
  drawSlipstream.clear();L.sheet.initialized=false;L.yaw=null;L.roll=L.pitch=L.bank=0;
 }
 function foldLetter(dt) {
@@ -252,13 +253,15 @@ function foldLetter(dt) {
  if(toss<.65)sparkUnseal(toss,L,a.position.array);
  for(let i=0;i<L.table.length;i++)a.aPressure.array[i]=surface.load[L.table[i]/3];
  a.position.needsUpdate=a.aPressure.needsUpdate=true;
- L.mesh.material.userData.u.uPageWeather.value.set(surface.soak,ss(0,12,P.air.hot),P.flare,ss(4,25,s.airspeed));
+ const stock=L.mesh.material.userData.u;
+ stock.uPageWeather.value.set(surface.soak,ss(0,12,P.air.hot),P.flare,ss(4,25,s.airspeed));
+ clearPageLight(stock);
  drawBridle(reach?{hand:catchQ.side>0?TK.j.eR:TK.j.eL,reach}:null,toss);
  sparkStars(L);
  if(mode==='firstLight'&&sparkStage?.root.visible){
     sparkWakes(sparkStage,sparkFlight.q,L,roundFilm.bird,camera);
     eddaThreads(sparkStage,sparkFlight.q,sparkFlight.spray);
-    sparkOffering(sparkStage,sparkFlight.q,camera);
+    sparkOffering(sparkStage,sparkFlight.q,camera,stock);
     replyLights(sparkStage,sparkFlight.q,sparkFlight.pair,camera);
  }
 }

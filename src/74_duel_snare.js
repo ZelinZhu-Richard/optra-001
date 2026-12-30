@@ -57,9 +57,15 @@ function snarePulse(d,t){
 function snareCord(v,h,d,t,side,freed){
  const b=d.b,loose=snareBroken(d,side,freed);
  if(loose>=1)return;
- const knot=v.root.worldToLocal(finHook(h,side));
- const horn=v.root.worldToLocal(finBarb(v,side));
+ const knot=finHook(h,side);
+ // The last pulse runs through this wing alone. The second cord still
+ // burns red until the second seal breaks.
  const alert=b.state==='wind'?ss(.013,.942,b.age/b.duration):0;
+ const hot=(.275+.339*alert)*ss(.122,0,loose);
+ const cool=ss(.03,.245,loose)*ss(.98,.346,loose);
+ h.leaf.light(side,knot,hot-.973*cool);
+ v.root.worldToLocal(knot);
+ const horn=v.root.worldToLocal(finBarb(v,side));
  const crack=snarePulse(d,t);
  const course=snareLine(knot,horn,side,t,alert,loose);
  const eye=v.root.worldToLocal(camera.position.clone());

@@ -116,3 +116,56 @@ test('the greeting sounds once as Vesper banks in and stays quiet on a late star
  play({heard:1},{t:18.43});
  assert.deepEqual(calls,[[0,.566]]);
 });
+
+test('the cloud crosses the sun before the sight closes and clears on a catch, assist or exit',t=>{
+ const kit=rigBoot({terrain:core,source:[
+    read('60_hour_sky'),read('60_ink_cloud'),
+    `const skyDome={material:{uniforms:{}}},camera=new THREE.PerspectiveCamera(56,16/9,.15,1400),roundFilm={ear:new THREE.Vector3()};
+    const {sparkLand,sparkStrike}=terrain;
+    const paint=()=>new THREE.Color(),key=()=>({value:paint()});
+    const U={uSunCol:key(),uSun:{value:new THREE.Vector3()},uSky0:key(),uSky1:key(),uSky2:key(),uDusk:{value:0}};
+    const scene={fog:{color:paint(),far:750}},hemi={color:paint(),groundColor:paint(),intensity:1},sun={color:paint(),intensity:1};
+    const tmpA=paint(),tmpB=paint();
+    function setDaylight(){U.uSunCol.value.setRGB(1,1,1);}`,
+    read('61_horizon').split('function model(')[0],read('74_first_light')
+ ].join('\n'),exports:['lightIsland','sparkSky','firstCloud','inkCloud','U']});
+ const draws=[],quiet=new THREE.Vector4(),caught=new Set();
+ let peak=0,steps=0;
+ const draw=q=>{
+    kit.lightIsland(.3,false);
+    kit.sparkSky(q);
+    return [kit.inkCloud.value.toArray(),kit.U.uSunCol.value.toArray()];
+ };
+ for(const side of [-1,1])for(const at of [26.459,27.653,Infinity]){
+    const q=core.sparkNew();let weight=0;
+    while(q.t<31.5){
+       core.sparkStep(q,{steer:q.t<8.6?side:0,tap:!q.save&&q.t>at});
+       if(q.t<20.36)continue;
+       const before=structuredClone(q),paint=draw(q),[a,c]=paint;
+       const shade=kit.firstCloud(q,true,quiet);
+       assert.equal(shade.x,a[0]);
+       assert.equal(shade.z,0);assert.equal(shade.w,0);
+       assert.ok(a.every(Number.isFinite)&&c.every(x=>x>=.45&&x<=1));
+       if(q.t>24.11&&!q.save){
+          assert.equal(a[0],1);
+          assert.ok(a[1]>.44&&c[0]<.5);
+          peak++;
+       }
+       if(q.saveAge>.49)assert.deepEqual(a,[0,0,0,0]);
+       assert.ok(Math.abs(weight-a[0])<.029);
+       weight=a[0];
+       assert.deepEqual(q,before);
+       if(q.tick%17===0)draws.push([before,paint]);
+       steps++;
+    }
+    caught.add(q.save);
+ }
+ assert.ok(peak>2200&&steps>7800);
+ assert.deepEqual([...caught],[1,2,-1]);
+ for(const [q,paint] of draws.reverse())assert.deepEqual(draw(q),paint);
+ draw({t:25,side:1,open:true,opened:2,saveAge:0});
+ assert.equal(kit.inkCloud.value.x,1);
+ kit.lightIsland(.3,true);
+ assert.deepEqual(kit.inkCloud.value.toArray(),[0,0,0,0]);
+ t.diagnostic(JSON.stringify({peak,steps}));
+});

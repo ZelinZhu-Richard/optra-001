@@ -28,8 +28,8 @@ function paperEye(parent,x,y,z,hue,size){
  const eye=gleam(hue,size,.78,parent);
  eye.position.set(x,y,z);return eye;
 }
-function jointModel(parent,s,x=0,y=0,z=0,shine=0){
- const m=model(s,{crease:.27},parent);
+function jointModel(parent,s,x=0,y=0,z=0,shine=0,stock={crease:.27}){
+ const m=model(s,stock,parent);
  m.position.set(x,y,z);
  m.userData.shine=shine;
  if(shine)m.material.emissive.setHex(shine);
@@ -39,6 +39,63 @@ function bodyGroup(){
  const root=branch(court.root),body=branch(root);
  root.visible=false;
  return {root,body};
+}
+/* The gold leaf and indigo share a single sheet. The colour of each
+   face selects the stock before wet ink, pleats and the hit tint. The
+   camera sees a moving reflection as the shoulders and wrists turn.
+   The two lights travel with the gift or Blackfin's actual cords. */
+const hawkStock={crease:.27,fragment:`
+ uniform vec3 uSky0,uSky2;
+ uniform vec4 uPinionL,uPinionR;
+ uniform float uPinionSize;
+ vec3 pinionLamp(vec4 at,vec3 face,vec3 toEye){
+    if(at.w==0.)return vec3(0.);
+    vec3 ray=((viewMatrix*vec4(at.xyz,1.)).xyz+toEye)/uPinionSize;
+    float d=dot(ray,ray);
+    float dotLight=abs(dot(ray,face))*inversesqrt(d+.014);
+    float flux=(.39+.61*dotLight)/(1.+d*.96);
+    return (at.w>0.?vec3(1.,.276,.034):vec3(.086,.743,1.))*abs(at.w)*flux;
+ }
+ `,extra:`
+ {
+    vec3 eye=normalize(vViewPosition),n=normalize(vNormal);
+    vec3 ray=reflect(-eye,n);
+    vec3 light=(viewMatrix*vec4(uSun,0.)).xyz;
+    float up=dot(ray,viewMatrix[1].xyz);
+    float rim=1.-clamp(abs(dot(n,eye)),0.,1.);
+    float cut=min(vD.x,min(vD.y,vD.z));
+    float line=1.-smoothstep(.002,.019+min(px,.059),cut);
+    float foil=step(.35,vColor.r)*step(.164,vColor.g)*(1.-step(.27,vColor.b)*step(.5,vColor.g));
+    float indigo=step(vColor.r*1.48,vColor.b);
+    float sunlit=clamp(dot(ray,light),0.,1.);
+    float band=1.-smoothstep(.014,.21,abs(up-.126));
+    vec3 reflection=mix(uSky0,uSky2,smoothstep(-.02,.79,up));
+    float gleam=.46*band+.33*rim*rim+1.4*pow(sunlit,46.);
+    c*=1.-.181*foil;
+    glow+=foil*(c*mix(vec3(.14,.068,.03),reflection,.37)+vec3(1.,.723,.285)*(gleam+.157*line));
+    vec3 silk=mix(vec3(.025,.109,.24),vec3(.151,.416,.61),rim);
+    glow+=indigo*silk*(.059+.174*line+.37*gleam+.139*rim);
+    glow+=indigo*reflection*(.02+.092*rim)*rim;
+    glow+=(pinionLamp(uPinionL,n,vViewPosition)+pinionLamp(uPinionR,n,vViewPosition))*(.272+.347*line+.412*rim+.372*foil);
+ }
+ `};
+function hawkLeaf(root){
+ const left=new THREE.Vector4(0,0,0,0),right=left.clone();
+ const lights={uPinionL:{value:left},uPinionR:{value:right},uPinionSize:{value:1}};
+ return {
+    press(parent,s,x=0,y=0,z=0,shine=0){
+       const mesh=jointModel(parent,s,x,y,z,shine,hawkStock);
+       Object.assign(mesh.material.userData.u??={},lights);
+       return mesh;
+    },
+    clear(){left.set(0,0,0,0);right.copy(left);lights.uPinionSize.value=1;},
+    light(side,point,amount){
+       if(!amount||CALM)return;
+       root.updateWorldMatrix(true,false);
+       lights.uPinionSize.value=Math.max(.01,root.matrixWorld.getMaxScaleOnAxis());
+       (side<0?left:right).set(point.x,point.y,point.z,amount);
+    }
+ };
 }
 /* The reverse side of a torn address is the same blue as the feather
    in Tuck's hat. Open the outer vanes only after their cord gives way. */
@@ -62,7 +119,7 @@ function hawkRelease(bone,amount){
           s.tri(b,tip(.234,-.143),tip(.168,.114),i%3?0x77fbff:0xffdc7e);
        }
     }
-    bone.sky=jointModel(wing,s,0,0,0,0x07304e);
+    bone.sky=bone.leaf.press(wing,s,0,0,0,0x07304e);
     bone.sky.castShadow=bone.sky.receiveShadow=false;
  }
  const m=bone.sky;
@@ -72,7 +129,7 @@ function hawkRelease(bone,amount){
 }
 function makeHawk(free=false){
  const {root,body}=bodyGroup();
- const bones=[],eyes=[],tail=branch(body,0,.03,.61);
+ const leaf=hawkLeaf(root),bones=[],eyes=[],tail=branch(body,0,.03,.61);
  const S=new Sheet(false).at(0,0,0),blue=0x345086,night=0x18253e,ink=0x212853,scarlet=0xe74222;
  jewel(S,0,0,0,.96,.94,1.55,ink,night,9);
  for(const d of [-1,1]){
@@ -85,7 +142,7 @@ function makeHawk(free=false){
  S.at(0,-.13,-1.19,Math.PI,Math.PI/2+.52);
  S.ring(10,.29,-.098,.272,.13,0xd48f41,gild).disc(10,.278,.131,scarlet);
  stampWax(S,'Wing',.214,.142,paleGild);
- jointModel(body,S);
+ leaf.press(body,S);
  const H=new Sheet(false).at(0,0,0);
  jewel(H,0,.12,.028,.75,.745,.78,night,blue,10);
  H.plate([0,.46,-.62],[0,-.276,-1.27],[.313,-.18,-.515],.031,gild);
@@ -106,14 +163,14 @@ function makeHawk(free=false){
  H.plate([0,.24,-.893],[0,.914,-.388],[.276,.613,-.491],.024,paleGild);
  H.plate([0,.24,-.893],[0,.914,-.388],[-.276,.613,-.491],.024,gild);
  H.plate([0,.873,-.468],[0,1.46,.312],[0,.446,.39],.084,scarlet);
- const head=jointModel(body,H,0,.49,-1.02);
+ const head=leaf.press(body,H,0,.49,-1.02);
  for(const d of [-1,1])eyes.push(paperEye(head,d*.396,.157,-.828,0xff7114,1.1));
  const fan=new Sheet(false);
  for(let i=-3;i<=3;i++){
     const w=Math.abs(i)/3;
     vane(fan,[.127*i,.214-.09*w,0],[.49*i,.33+.18*w,2.45-w*.62],.33,.19,w>.7?jet:ink,blue,gild);
  }
- jointModel(tail,fan);
+ leaf.press(tail,fan);
  for(const d of [-1,1]){
    const arm=branch(body,d*.61,.27,0),wing=branch(arm,d*1.58,.22,-.64);
    const a=new Sheet(false),b=new Sheet(false);
@@ -132,7 +189,7 @@ function makeHawk(free=false){
    }
    b.plate([0,.265,-.12],[d*3.59,.14,.907],[d*.47,.38,.64],.049,0xef9832,gild);
    b.plate([d*.334,.31,.17],[d*2.62,.236,.786],[d*1.01,.462,.713],.035,night,jet);
-   jointModel(arm,a);jointModel(wing,b);
+   leaf.press(arm,a);leaf.press(wing,b);
    const foot=branch(body,.37*d,-.51,-.051);
    const toes=new Sheet(false).at(0,0,0);
    toes.ring(6,.135,-.56,.197,.115,0xae6329,gild);
@@ -141,13 +198,14 @@ function makeHawk(free=false){
       toes.plate([0,-.46,0],[u,-.577,-.358],[u,-.795,-.282],.072,gild);
       toes.plate([u,-.6,-.35],[u,-.815,-.288],[u,-.76,-.19],.044,0x452437);
    }
-   jointModel(foot,toes);
-   const joint={arm,wing,foot,d};
+   leaf.press(foot,toes);
+   const joint={arm,wing,foot,d,leaf};
     if(free)hawkRelease(joint,1);
     bones.push(joint);
  }
  const shadow=contact(root,6.34,5.16,.72);
- return {root,body,head,eyes,tail,shadow,feathers:bones,move(d,t,v){
+ return {root,body,head,eyes,tail,shadow,leaf,feathers:bones,move(d,t,v){
+    leaf.clear();
     const {wind,attack,breakdown,charge,phase,release,intro}=v;
     const surge=d.b.phase?(d.b.state==='change'?ss(.01,1.76,d.b.age):1):0;
     const beat=lerp(Math.sin(4.03*t),Math.sin(5.34*t),surge),low=d.b.move==='stoop';

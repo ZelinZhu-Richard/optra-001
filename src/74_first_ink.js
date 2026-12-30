@@ -68,6 +68,7 @@ function finSnare(q,a,v,d,tip,lens){
     last=w;
  }
  const bind=ss(.072,.198,age),lit=ss(.021,.33,cast)*(.639+.361*Math.cos(t*14.614));
+ a.hawk.leaf.light(d,last,.99*bind);
  lines.star(last.x,last.y,last.z,.04+.078*bind,.232+.532*bind,0xffc74e,lit,t*3);
  shine.dot(last.x,last.y,last.z,2.111+bind*3.496,0xff4511,.536+.422*bind);
 }

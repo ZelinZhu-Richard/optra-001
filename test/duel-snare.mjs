@@ -113,3 +113,44 @@ test('the response runs from the impact tick, never from a press or a missed cut
     assert.equal(k.snarePulse(d,1.34),-1);
  }
 });
+
+test('only the wing that breaks free catches the blue light, even after a rewind',()=>{
+ const d=k.newDuel(),{uPinionL:l,uPinionR:r,uPinionSize:size}=hawk.head.material.userData.u;
+ const draw=(t,phase,progress,freed)=>{
+    Object.assign(d.b,{state:phase?'change':'wind',phase,age:progress,duration:1,move:'stoop'});
+    hawk.move(d,t,{wind:.27,attack:.36,phase:.21,breakdown:0,charge:.403,release:freed,intro:0});
+    for(const p of [l,r])assert.equal(p.value.w,0);
+    k.snarePlay(d,hawk,t,freed,true);
+    let pieces=0;
+    hawk.body.traverseVisible(o=>{
+       if(!o.isMesh||!o.material.userData.u?.uPinionL)return;
+       assert.equal(o.material.userData.u.uPinionL,l);
+       assert.equal(o.material.userData.u.uPinionR,r);
+       pieces++;
+    });
+    assert.ok(pieces>=9);
+    for(const side of [-1,1]){
+       const p=(side<0?l:r).value;
+       if(!p.w)continue;
+       const at=k.finHook(hawk,side);
+       assert.ok(new k.THREE.Vector3(p.x,p.y,p.z).distanceTo(at)<1e-8);
+    }
+    return [l.value.toArray(),r.value.toArray(),size.value];
+ };
+ const cues=[[1.17,0,.643,0],[2.364,1,.282,0],[3.254,1,.979,0],[4.59,1,1,.217],[6,1,1,1]];
+ const tape=cues.map(row=>draw(...row));
+ const power=tape.map(([a,b])=>[Math.sign(a[3]),Math.sign(b[3])]);
+ assert.deepEqual(power,[[1,1],[1,-1],[1,0],[-1,0],[0,0]]);
+ for(const row of cues.reverse())assert.deepEqual(draw(...row),tape.pop());
+ const quiet=k.quiet(),a=arrange(quiet);
+ for(const other of [a,...k.guardians.slice(1)]){
+    other.body.traverse(o=>{
+       if(!o.isMesh)return;
+       const light=o.material.userData.u?.uPinionL;
+       if(other===a&&light){assert.notEqual(light,l);assert.equal(light.value.w,0);}
+       else assert.equal(light,undefined);
+    });
+ }
+ a.leaf.light(-1,new k.THREE.Vector3(0,0,0),1);
+ assert.equal(a.head.material.userData.u.uPinionL.value.w,0);
+});

@@ -8,9 +8,9 @@ const read=key=>fs.readFileSync(new URL('../src/'+key+'.js',import.meta.url),'ut
 const game=boot('2026-12-29');
 const kit=rigBoot({
  terrain:game,source:[
-    'const {sparkPlace,sparkPoint,sparkStrike,sparkMarks,sparkBasis,sparkLiftStart,sparkWindow,sparkHeight,sparkParting,sparkLand,sparkSplice}=terrain,scene=new THREE.Scene(),paper=()=>new THREE.MeshBasicMaterial();',
+    'const {guardiansHome,sparkPlace,sparkPoint,sparkStrike,sparkMarks,sparkBasis,sparkLiftStart,sparkWindow,sparkHeight,sparkParting,sparkLand,sparkSplice}=terrain,scene=new THREE.Scene(),paper=()=>new THREE.MeshBasicMaterial();',
     read('12_solids').split('const SX =')[0],read('66_courier').split('/* A narrow silk')[0],
-    read('73_first_packet'),read('73_first_dive'),read('74_first_light'),
+    read('65_flex_paper'),read('73_first_packet'),read('73_first_dive'),read('74_first_light'),
     read('74_storm_ink'),read('74_first_crescent'),read('74_first_catch'),read('74_first_vesper'),
     read('73_guardians').split('/* Carmine')[0],read('61_seals'),read('72_court').split('function paintDie')[0],
     read('61_horizon').match(/function model\([\s\S]*?\n\}/)[0],
@@ -20,7 +20,8 @@ const kit=rigBoot({
      const roundFilm={bird:new THREE.Group(),wings:[new THREE.Group(),new THREE.Group()],halo:{material:{}}};
      const camera=new THREE.PerspectiveCamera(58,1,.08,1000);
      const P={},hawk=makeHawk(),waveAt=()=>0,clock=0,SKY={u:0,rain:0};
-     const a={root:scene,hawk,thread:sparkSeal(scene),flare:new THREE.Sprite(),
+     const stock=canopyPaper(null).userData.u;
+     const a={root:scene,hawk,stock,thread:sparkSeal(scene),flare:new THREE.Sprite(),
         ribbons:Array.from({length:3},()=>({tip:crewV(),ribbon:{}}))};
      function escort(q,aspect){
         camera.aspect=aspect;
@@ -31,7 +32,8 @@ const kit=rigBoot({
            a.ribbons[+(d>0)].tip.copy(tip);
         }
         if(a.gift)a.gift.root.visible=false;
-        sparkOffering(a,q,camera);
+        clearPageLight(stock);
+        sparkOffering(a,q,camera,stock);
         return a;
      }
      function strike(q,aspect){
@@ -357,4 +359,82 @@ test('Blackfin reaches around the catch ring, the barbs strike both wings and th
     assert.ok(bird.position.clone().project(camera).distanceTo(pos)<1e-7);
     assert.equal(a.blots.lines.used(),n);
  }
+});
+
+test('the pinion light follows the offered star and both hooked wrists through the cut',()=>{
+ const tape=[];
+ let offered=0,bound=0;
+ function draw(q,aspect,grip){
+    const before=structuredClone(q);
+    const a=(grip?kit.strike:kit.escort)(q,aspect);
+    const {hawk,gift}=a;
+    const {uPinionL:left,uPinionR:right,uPinionSize:size}=hawk.head.material.userData.u;
+    for(const side of [-1,1]){
+       const light=(side<0?left:right).value;
+       const pos=V(light.x,light.y,light.z);
+       if(!grip&&q.t>18.36&&q.t<19.748&&side===-q.side){
+          assert.ok(Math.abs(light.w)>.04);
+          const point=V().fromBufferAttribute(gift.root.children[1].geometry.attributes.anchor,0);
+          assert.ok(pos.distanceTo(point)<.0001);offered++;
+       }else if(grip&&q.saveAge>=.229){
+          assert.ok(light.w>.2);
+          assert.ok(pos.distanceTo(kit.finHook(hawk,side))<.0001);bound++;
+       }else if(!grip&&(side===q.side||q.t<18.19||q.t>20.93))assert.equal(light.w,0);
+       if(light.w)assert.equal(size.value,hawk.root.matrixWorld.getMaxScaleOnAxis());
+    }
+    assert.deepEqual(q,before);
+    return [left.value.toArray(),right.value.toArray(),size.value];
+ }
+ for(const side of [-1,1])for(const catchIt of [false,true]){
+    const q=game.sparkNew();
+    while(q.t<30.33){
+       game.sparkStep(q,{tap:catchIt&&!q.save&&q.t>27.653,steer:q.t<9?side:0});
+       if(q.tick%6||q.t<17.69||q.t>21.25&&q.t<26.92)continue;
+       for(const aspect of [.432,16/9,2.38]){
+          const args=[structuredClone(q),aspect,q.t>24];
+          tape.push([args,draw(...args)]);
+       }
+    }
+    assert.equal(q.save>0,catchIt);
+ }
+ assert.ok(offered>260&&bound>800);
+ for(const [args,want] of tape.reverse())assert.deepEqual(draw(...args),want);
+});
+
+test('Vesper’s light reaches the corresponding corner. Only a beat sends it back across the letter',()=>{
+ let landings=0,waves=0;
+ const frames=[];
+ function draw(q,aspect){
+    const {stock,ribbons}=kit.escort(q,aspect);
+    const {uPageSpark:{value:light},uPageWing:{value:across}}=stock;
+    if(q.t<=18.19||q.t>=20.93){
+       assert.deepEqual(light.toArray(),[0,0,0,0]);
+       assert.deepEqual(across.toArray(),[0,0]);
+    }else{
+       const point=V(light.x,light.y,light.z);
+       if(q.t>=game.sparkLiftStart&&q.t<game.sparkLiftStart+.14){
+          assert.ok(light.w>.63);
+          assert.ok(ribbons[+(q.side>0)].tip.distanceTo(point)<1e-7);
+          assert.ok(ribbons[+(q.side<0)].tip.distanceTo(point)>2.81);
+          landings++;
+       }
+       if(!q.beats)assert.equal(across.y,0);
+       if(across.y>.582){
+          assert.ok(q.beats&&q.beat>0);
+          assert.equal(across.x,q.beat);
+          waves++;
+       }
+    }
+    return [light.toArray(),across.toArray()];
+ }
+ for(const side of [-1,1])for(const press of [false,true]){
+    const q=game.sparkNew();
+    while(q.t<21.28){
+       game.sparkStep(q,{steer:q.t<9.2?side:0,tap:press&&q.t>game.sparkLiftStart&&!q.beats});
+       if(q.t<17.9||q.tick%3)continue;
+       for(const aspect of [.39,1,16/9])frames.push([structuredClone(q),aspect,draw(q,aspect)]);
+    }
+ }
+ assert.ok(landings>45&&waves>60);
+ for(const [q,aspect,state] of frames.reverse())assert.deepEqual(draw(q,aspect),state);
 });

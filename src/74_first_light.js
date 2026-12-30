@@ -271,6 +271,8 @@ function sparkSky(q){
  if(q.t<0){dispatchLight();return;}
  const t=q.t,u=1-ss(31.1,sparkLand,t);if(!u)return;
  const rescue=sparkClose(q);
+ const shade=firstCloud(q,CALM,inkCloud.value).x;
+ if(shade>0)U.uSunCol.value.multiplyScalar(1-.54*shade);
  const roll=ss(7.22,11.47,t)*ss(21.81,17,t);
  const cool=+(q.side<0)*roll,ink=ss(21,26.56,t)*ss(29.7,sparkStrike,t)*(q.save?ss(.59,.04,q.saveAge):1);
  const wash=(value,gold,blue,storm)=>value.lerp(tmpB.setHex(gold).lerp(tmpA.setHex(blue),cool).lerp(roundFilmTint.setHex(storm),ink),u);
@@ -421,6 +423,12 @@ function sparkVesper(q,a,p){
  else if(q.saveAge>=2.184)sparkDragged(q,hawk,p);
  else sparkGuard(q,hawk,camera);
  sparkBind(hawk,t,ss(.211,1.478,q.saveAge),0,false);
+ // The barbs have reached the wrist. Keep the light on the moving
+ // joints even through the reverse angle and the cut back to Tuck.
+ if(q.saveAge>=.237&&!CALM){
+    const glow=(.303+.687*ss(.683,.237,q.saveAge))*ss(33.65,32.51,t);
+    for(const d of [-1,1])hawk.leaf.light(d,finHook(hawk,d),glow);
+ }
 }
 function sparkSongbird(q,a,p){
  const t=q.t,cut=ss(23.44,26.81,t),catching=q.save?ss(1,.61,q.impact):0;

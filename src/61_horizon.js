@@ -1,4 +1,5 @@
 /* The cloud bank is drawn in the sky dome. Each layer has a sharp lit lip and a wash of shadow beneath. */
+const inkCloud=skyDome.material.uniforms.uInkCloud={value:new THREE.Vector4(0,0,0,0)};
 const solarOccultation=skyDome.material.uniforms.uOriel={value:new THREE.Vector3()};
 const polarInk=skyDome.material.uniforms.uPolar={value:0};
  const polarClock=skyDome.material.uniforms.uPolarTime={value:0};
@@ -9,6 +10,7 @@ uniform vec3 uSky0,uSky1,uSky2,uSun,uSunCol,uHaze;
 uniform sampler2D uNoise;
 uniform float uTime,uDusk,uPolar,uPolarTime;
 uniform vec3 uOriel;
+uniform vec4 uInkCloud;
 float grain(vec2 p){return texture2D(uNoise,p).g;}
 void main(){
  vec3 d=normalize(v);float a=atan(d.z,d.x),y=d.y;
@@ -33,6 +35,7 @@ void main(){
  c+=light*glow*.26*exp(-5.*r);
  c+=uSunCol*(exp(-r*4.2)*.46+exp(-r*17.)*.78)*(1.-coverage*.6);
  c=mix(c,vec3(1.7,1.26,.84),1.-smoothstep(.038,.04,r));
+ ${inkCloudShader}
  if(y<.145){
    for(int i=0;i<4;i++){
      float h=float(i);
@@ -87,6 +90,7 @@ void main(){
 }`;
 function lightIsland(f, title){
  solarOccultation.value.x=0;
+ inkCloud.value.set(0,0,0,0);
  setDaylight(f);
  const s=U.uSun.value;
  if(title){
