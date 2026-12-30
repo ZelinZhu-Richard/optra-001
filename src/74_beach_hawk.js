@@ -89,6 +89,7 @@ function beachHawk(post,t,distance,opening,thread){
  b.head.rotation.x+=k.glance;
  b.head.rotation.y+=towards*.26;
  if(thread)slingWing(b,thread);
+ b.watch(crewV(P.x,P.y+1.117,P.z));
  sparkBind(b,age,1,0,true);
  v.lines.clear();v.shine.clear();
  for(const {wing,d} of b.feathers)hawkString(v,age,k,wing,d);

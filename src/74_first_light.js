@@ -446,6 +446,7 @@ function sparkVesper(q,a,p){
  if(sparkClose(q))sparkShield(q,hawk,p,slim);
  else if(q.saveAge>=2.184)sparkDragged(q,hawk,p);
  else sparkGuard(q,hawk,camera);
+ hawk.watch(crewV(p.x,p.y+1.19,p.z));
  sparkBind(hawk,t,ss(.211,1.478,q.saveAge),0,false);
  // The barbs have reached the wrist. Keep the light on the moving
  // joints even through the reverse angle and the cut back to Tuck.
