@@ -86,6 +86,14 @@ The [opening shot](src/86_morrow_feather.js) uses Tuck’s actual recorded catch
 
 [Play rescue](src/86_morrow_rescue.js) starts a single catch lesson with the rival and countdown removed. When the last practice pose is recorded, the existing courier continues through the next step with the same controls, camera, audio and remainder on the clock. A separate copy holds the instant for later inspection. The optional screening edition can hold that step for a movie cut. Calm goes directly to the duel. The ordinary lesson still returns to the desk.
 
+### Last cut
+
+[The playhead](src/45_last_cut.js) reads the existing 183-pose duel review buffer. Its clock decelerates from real time to about one fifth speed. Each pose owns an exact camera time derived by inverting that curve. Seeking to a pose and pausing playback on it give the same framing. A triangular window over the unwrapped line between the fighters steers the camera and uses angular variance to lift it on a crossing. The fitter checks both planes of the printable frame. Calm opens at the end with a fixed bearing for the pair.
+
+[The portrait camera](src/74_last_cut.js) uses the two eyes on the posed head. It tries 32 views of Tuck, casting from each eye toward the lens through the real quill geometry and testing sleeve clearance. Hero pose can check up to eight earlier exposures for a visible face. The search is local to this view. A seek rebuilds the nib trail from the preceding stroke and keeps its clock separate from the journey.
+
+[The shutter](src/86_last_cut.js) shares the Sun print renderer. The full fight uses nine rays at 4K and a solo portrait uses 65. Smaller devices use five and 33 at HD. A direct pass works without floating point attachments. Each exposure is shown inside the output crop. Cancellation, resize, lost graphics and a change of duel invalidate the encoder callback. A Last cut PNG contains no fight log, save or flight data.
+
 ### Help Vesper
 
 [Help Vesper](src/86_morrow_rescue.js) resumes from a copy of the pilot’s last pose, even if the desk was wound back to the beat. It advances the flight and the [red thread](src/52_sling.js) at 120 Hz. The island and the lesson share one roll window and the same sequence of cues. Only the island can land the player, advance weather or start a real contest. The lesson temporarily lends the stage a courier and thread for each draw, then restores both.

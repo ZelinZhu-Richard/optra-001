@@ -24,10 +24,10 @@ function sunPrintDispose(p){
  }
 }
 function sunPrintReach(p,focus,fy=camera.projectionMatrix.elements[5]){
- const v=new THREE.Vector3(),q=sparkFlight.q;
+ const v=new THREE.Vector3(),q=sparkFlight?.q;
  const depth=m=>-m.getWorldPosition(v).applyMatrix4(camera.matrixWorldInverse).z;
- const near=[depth(hillRig?.worn?hillRig.j.head:TK.root)];
- if(sparkClose(q))near.push(depth(roundFilm.bird),depth(sparkStage.hawk.head));
+ const near=p.subjects?p.subjects.map(depth):[depth(hillRig?.worn?hillRig.j.head:TK.root)];
+ if(!p.subjects&&sparkClose(q))near.push(depth(roundFilm.bird),depth(sparkStage.hawk.head));
  const scale=fy*p.z/p.box.h;
  return sunPrintStop(focus,Math.min(focus,...near.filter(z=>z>.18))*.86,scale);
 }

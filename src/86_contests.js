@@ -25,6 +25,7 @@ function contestState(index,level,d=newDuel(index,level)){
 function setCourtScreen(type){
  clearFence();
  switchTo(type);foldSheetOpen();
+ show('lastCut',type==='duelResult'&&lastCutAvailable(duel));
  if(['duelReady','duelPause','duelResult'].includes(type))duelPaper(type);
  if(type==='duel'||type==='duelReel')canvas.focus({preventScroll:true});
 }
@@ -84,6 +85,7 @@ function reelShot(key){
 }
 function finishCourtReel(){
  if(!duel||mode!=='duelReel')return;
+ if(duel.edit){lastCutClose();return;}
  const arrival=duel.reel==='arrival';
  clearHands();fightingTuck.arc.clear();inkLayer.at=-1;
  duel.cut=true;duel.reel='';
@@ -147,6 +149,7 @@ function frameReel(dt){
 }
 function fightFrame(dt){
  if(!duel||mode==='duelPause'||duel.choosing)return;
+ if(duel.edit){lastCutFrame(duel.edit,dt);return;}
  duel.sceneT+=dt;
  if(mode==='duelReel'){frameReel(dt);return;}
  if(mode==='duelReady'||mode==='duelResult'){
@@ -165,6 +168,7 @@ function fightFrame(dt){
  duelSound(duel,dt);
  drawCourt(d,dt);
  if(d.outcome==='won'){
+    duel.endLight=liveT-d.time;
     if(duel.rescue){reelShot('free');return;}
     duel.score=recordDuel(d,duel.thread?.breath?.spent);
     // A player can open this duel from the map halfway up the thread.
@@ -202,6 +206,10 @@ function takeDuelInvitation(){
 }
 function contestKey(e){
  const k=e.code,back=k==='Escape',pause=k==='KeyP';
+ if(duel.edit){lastCutKey(duel.edit,e);return;}
+ if(mode==='duelResult'&&k==='KeyV'&&!e.altKey&&lastCutAvailable(duel)){
+    e.preventDefault();if(!e.repeat)lastCutOpen();return;
+ }
  if(mode==='duelReel'){
    if(back||k==='Space'||k==='Enter'){e.preventDefault();if(!e.repeat)finishCourtReel();}
    return;
@@ -227,6 +235,7 @@ function contestKey(e){
 }
 function lostContestFocus(){
  if(!duel)return;
+ if(duel.edit){lastCutHold(duel.edit);return;}
  if(mode==='duel')pauseDuel();
  else if(mode==='duelReel'&&duel.reel==='arrival')duel.disabled=true;
 }

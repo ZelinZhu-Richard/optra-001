@@ -88,10 +88,15 @@ function sunPrintBegin(d,deliver=sunPrintDownload){
  morrowFocus($('sunBack'));
 }
 function sunPrintDownload(file,tick,practice=false){
+ const name=(practice?'Deckle-Practice-':'Deckle-Dawn-')+tick+'.png';
+ const alt=practice?'A photograph of your practice catch':'A playable photograph from Race the Dawn';
+ offerStill(file,name,alt);
+}
+function offerStill(file,name,alt){
  const a=document.createElement('a'),url=URL.createObjectURL(file);
- a.href=url;a.download=(practice?'Deckle-Practice-':'Deckle-Dawn-')+tick+'.png';
+ a.href=url;a.download=name;
  const picture=$('imageCard'),view=$('imageView'),old=picture.alt;
- picture.src=url;picture.alt=practice?'A photograph of your practice catch':'A playable photograph from Race the Dawn';
+ picture.src=url;picture.alt=alt;
  view.addEventListener('close',()=>{
     if(picture.src===url){picture.removeAttribute('src');picture.alt=old;}
     URL.revokeObjectURL(url);

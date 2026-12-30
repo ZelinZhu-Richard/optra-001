@@ -22,6 +22,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Paint a wing | [The Other Wing](#the-other-wing) · Follow your flock over the sea to a folded heron |
 | Save the hawk on landing | [Vesper’s Thread](#vespers-thread) · Swing across the beach and roll through Blackfin’s ink |
 | Free Vesper in practice | [Silver Feather](#silver-feather) · Take over after star six and dive straight into a two-phase duel |
+| Keep a victory portrait | [Last cut](#last-cut) · Turn the camera around your winning blow and print a frame |
 | Step into the film | [Sun print](#sun-print) · Take the catch from *Under Her Wing* or make your own playable photograph |
 | Race a friend | [Race the Dawn](#race-the-dawn) · Fly against a letter, learn a turn and send a playable PNG |
 | Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
@@ -485,6 +486,15 @@ Choose **Try catch**. Steer past Blackfin, wait for the ring to turn silver, the
 On the title screen choose **Rescue Vesper** next to **Play trailer**, or open `#silver-feather`. Choose **Play rescue**. You take the letter just after star six. Beat once when the ring turns silver, then keep flying as Vesper dives toward the beach. No need to stop for the replay. Free her and choose **Your catch** to see exactly how your flight went.
 
 **See flight** opens Tuck’s original take. If you’d like to rehearse just the catch, choose **Try catch**. You can also play the rescue from the last marker in any dawn replay. On a controller, choose the gold button with **A**. On the cover **Y** also starts the rescue.
+
+### Last cut
+
+After freeing Vesper, Carmine or Palimpsest, choose **Last cut** in the top corner of the result. This works in **Rescue Vesper** too. The last three seconds slow down as the quill lands. With Calm, the picture waits for you on that last frame.
+
+Drag to orbit, then scroll or pinch to zoom. Scrub the timeline to catch the turn of a wrist. Choose **Both** to cycle through a solo portrait of Tuck, the guardian and the full fight. At the winning frame, **Hero pose** looks back through the swing for a clear view of Tuck. **Final hit** returns you to your previous angle. **Save 4K** or **Save HD** prints the picture inside the bright frame as a plain PNG. The take stays available until you leave the result.
+
+- **Keyboard** · V opens the take. K plays or pauses. Left and right step one frame, or 15 with Shift. WASD turns the camera, + and − zoom. C switches subject, H finds a portrait, End returns to the hit, R resets the view and P saves. Esc cancels a print or returns to the result.
+- **Controller** · X opens the take or toggles playback. Use the left stick to seek, right stick to orbit and LB or RB to zoom. Y jumps to the hit. Use the D-pad and A for the other controls. B goes back.
 
 ### Help Vesper
 

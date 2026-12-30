@@ -180,6 +180,10 @@ function menuPad(root,f,dt,first){
 const FENCE_PAD=[['partner',PAD.ls],['cut',PAD.x|PAD.rb],['heavy',PAD.y|PAD.rt],['gale',PAD.lb|PAD.lt],['roll',PAD.a],['mend',PAD.b],['rally',PAD.up|PAD.rs]];
 function useController(f,dt,first=false){
  const {tap,held,lift}=f,close=tap&(PAD.menu|PAD.b),ok=tap&PAD.a;
+ if(duel?.edit){lastCutPad(duel.edit,f,dt);return;}
+ if(mode==='duelResult'&&tap&PAD.x&&lastCutAvailable(duel)&&!document.querySelector('dialog[open]')){
+    lastCutOpen();return;
+ }
  if(mode==='firstLight'){sparkPad(f,dt);return;}
  if(mode==='blackwater'){wakePad(f);return;}
  if(mode==='homeFlight'){wickPad(f);return;}

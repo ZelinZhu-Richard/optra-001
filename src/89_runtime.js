@@ -41,6 +41,7 @@ function losePicture(){
  else if(mode==='play')pause('settings');
  else if(mode==='postcard')holdCard();
  else if(mode==='ferry')holdFlight(true);
+ else if(duel?.edit)lastCutLost(duel.edit);
  else if(duel)lostContestFocus();
  clearHands();releaseMouse();
  if(AC)AC.suspend();

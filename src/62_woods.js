@@ -157,11 +157,12 @@ function placeTrees(lens=camera,clear=null){
    }
  }
 }
-function renderWorld(stormTime=null,clear=null){
+function renderWorld(stormTime=null,clear=null,expose=null){
  U.uTideClock.value=(stormTime??(mode==='title'?U.uTime.value:clock))%swellCycle;
  U.uTideScale.value=stormTime==null?tideHeave(SKY.u,SKY.rain):1.24;
  if(pastThroughWatch()||renderPages())return;
  placeTrees(camera,clear);
  placeIsles();
+ if(expose&&expose())return;
  if(!throughDaybreak())renderer.render(scene,camera);
 }

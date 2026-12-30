@@ -387,6 +387,16 @@ Run `node --test test/first-mail.mjs test/silver-feather.mjs test/morrow-rescue.
 3. While the island is loading, choose **Rescue Vesper**. Cancel and try again. Back out with **Esc** or **B** and check focus returns to the hawk. From **More**, check the same shortcut, **Beat the wings** and the trailer on a short landscape screen.
 4. Try touch, keyboard and a controller. In Calm the cover should hold still, the flight should still accept a beat and the duel should start without the swing. **Game menu** should remove the link and leave the saved journey intact.
 
+### Last cut
+
+Run `node --test test/last-cut.mjs test/duel-reel.mjs test/sunprint.mjs`.
+
+1. Win the short rescue and choose **Last cut**. Check the same option after winning each adventure duel. Lose once and verify the usual review and practice routes instead. Try the original coat as well as the travelling coat.
+2. Scrub back over a roll and forward to the blow. Compare the trail, the two fighters and the framing after seeking away and back. At the end select **Hero pose** and **Final hit**. Look for the same frame and orbit on return.
+3. Try a phone in both orientations, a keyboard and a controller. With Calm, the shot should open paused. On a controller reach all seven controls with the D-pad and check that the two sticks seek and turn independently.
+4. Save landscape and portrait PNGs. Compare the full crop with the frame markings. Interrupt another print with a resize, a cancel and a graphics reset. A late encoder callback must leave the new shot alone.
+5. Go back. Compare focus, scroll, result, gear, medals and saved adventure. Try **Your catch** after a rescue, then **Rematch** or **Back to the island** after a full duel.
+
 ### Help Vesper
 
 Run `node --test test/morrow-rescue.mjs test/duel-reel.mjs test/sling.mjs`.

@@ -1407,6 +1407,26 @@
 <section hidden id="noonSheet" role="dialog" aria-labelledby="hourTitle"><div id="hourPage"></div></section>
 <section hidden id="duelPanel" role="dialog" aria-label="The storm letters">
   <div class="sheet" id="duelSheet"></div>
+  <button id="lastCut" hidden title="Watch and photograph your finish · V"><svg><use href="#iBacktime"/></svg>Last cut</button>
+</section>
+<section hidden id="lastTable" aria-label="Last cut · Victory replay">
+  <div id="lastGround"><div id="lastBorder"></div></div>
+  <header>
+    <button id="lastBack" title="Return to the result · Esc"><svg><use href="#iNext"/></svg><span>Back</span></button>
+    <div id="lastHead"><small>Last cut</small><b></b></div>
+    <button id="lastSave" title="Save this frame · P"><svg><use href="#iCamera"/></svg><span>Save 4K</span></button>
+  </header>
+  <footer>
+    <span id="lastStatus" role="status"></span>
+    <div id="lastRail">
+      <button id="lastPlay" aria-label="Play" title="Play or pause · Space"><svg><use href="#iPlay"/></svg></button>
+      <input id="lastTime" type="range" min="0" step="1" value="0" aria-label="Time before victory">
+      <span id="lastRead" aria-hidden="true"></span>
+      <button id="lastHit" title="Final hit · End"><svg><use href="#iSkip"/></svg><span>Final hit</span></button>
+      <button id="lastShot" title="Change subject · C"><svg><use href="#iSize"/></svg><span>Both</span></button>
+      <button id="lastReset" aria-label="Reset camera" title="Reset camera · R"><svg><use href="#iBacktime"/></svg></button>
+    </div>
+  </footer>
 </section>
 <section hidden id="duelLens" aria-label="Guardian duel">
   <div id="duelBorder"></div>

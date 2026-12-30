@@ -9164,6 +9164,96 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
  .touch #hawkWind{bottom:max(10px,env(safe-area-inset-bottom));left:6px;max-width:calc(100vw - 154px);min-width:0;transform:none}
 }
 
+/* Last cut — the centre of the viewfinder is the exact print crop. */
+#lastCut,#lastTable button{
+ color:var(--paper);background:#0f1b2deb;border:1px solid #ffedbe57;border-radius:7px;
+ min-height:43px;padding:0 15px;gap:8px;font:700 15px/1.1 var(--sans);white-space:nowrap;
+ box-shadow:0 3px 12px #09102333;pointer-events:auto}
+#lastCut{position:fixed;right:max(3vw,env(safe-area-inset-right));top:max(3.5vh,env(safe-area-inset-top));
+ color:#ffe5a6;box-shadow:inset 0 0 0 3px #15243d,0 4px 16px #16152347}
+#lastCut:hover,#lastTable button:hover{background:#364564;color:white;border-color:#ffe6a7}
+#lastTable{position:fixed;inset:0;z-index:8;overflow:hidden;color:var(--paper);pointer-events:none}
+#lastGround{position:absolute;inset:0;cursor:grab;touch-action:none;pointer-events:auto}
+#lastGround:active{cursor:grabbing}
+#lastBorder{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ box-shadow:0 0 0 100vmax #090e1ee0,inset 0 0 0 1px #ffe6ba4a;pointer-events:none}
+#lastTable::after{content:"";position:absolute;inset:0;
+ background:linear-gradient(#090e21ba,transparent min(152px,23vh),transparent 72%,#080d22d6)}
+#lastTable header,#lastTable footer{position:absolute;z-index:1;
+ left:max(min(3vw,3vh),env(safe-area-inset-left));right:max(min(3vw,3vh),env(safe-area-inset-right))}
+#lastTable header{top:max(3vh,env(safe-area-inset-top));display:grid;align-items:center;grid-template-columns:1fr auto 1fr}
+#lastHead{text-align:center;text-shadow:0 2px 8px #0d0b23}
+#lastHead small{display:block;font:700 11px/1.33 var(--sans);text-transform:uppercase;
+ color:#ffe2a3;letter-spacing:.227em;padding-left:.227em}
+#lastHead b{font:600 clamp(22px,2.14vw,36px)/1.12 var(--serif);letter-spacing:-.017em}
+#lastBack{justify-self:start}
+#lastBack svg{transform:rotate(180deg);width:17px}
+#lastTable #lastSave,#lastTable #lastPlay{background:linear-gradient(105deg,#ffedbd,#ffca72);color:#171729;
+ border-color:#ffe8c2;justify-self:end}
+#lastTable #lastSave:hover,#lastTable #lastPlay:hover{filter:brightness(1.1)}
+#lastTable footer{bottom:max(3.3vh,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:8px}
+#lastStatus{font:600 clamp(13px,1vw,17px)/1.3 var(--sans);text-align:center;
+ text-shadow:0 1px 4px #070a18,0 2px 10px #0c1023}
+#lastStatus:has(+[hidden]){background:#0d172bea;border-radius:7px;padding:13px 20px}
+#lastRail{display:grid;grid-template-columns:auto 1fr 65px auto auto auto;align-items:center;gap:8px;
+ width:min(737px,100%);padding:6px;pointer-events:auto;
+ border:1px solid #fff4d55e;background:#0a1428f2;border-radius:13px;box-shadow:0 6px 23px #0f0c283d}
+#lastRail button{padding:0 12px;min-height:41px;border-color:#fff5dc26;background:#233149;box-shadow:none}
+#lastRail #lastPlay,#lastRail #lastReset{padding:0;width:43px}
+#lastRail #lastShot{min-width:125px;gap:7px}
+#lastRail #lastShot svg{width:17px}
+#lastRail #lastHit{min-width:123px}
+#lastRail #lastHit svg{color:#ffdc8d}
+#lastRail button:hover{background:#33475f}
+#lastRead{text-align:center;font:600 14px/1 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+#lastTime{margin:0 4px;width:calc(100% - 8px);height:40px;appearance:none;cursor:ew-resize;touch-action:none;
+ background:linear-gradient(to right,#ffda87 var(--at,0%),#687081 var(--at,0%)) center / calc(100% - 10px) 3px no-repeat}
+#lastTime::-webkit-slider-thumb{appearance:none;background:#ffe298;border:2px solid #ffefcb;
+ box-shadow:0 0 0 3px #ffedbc19;width:14px;height:14px;border-radius:50%}
+#lastTime::-moz-range-thumb{background:#ffe298;border:2px solid #ffefcb;width:10px;height:10px;border-radius:50%}
+@media(max-width:630px){
+ #lastRail{gap:4px;padding:5px;grid-template-columns:auto 1fr 56px auto auto auto}
+ #lastRail button,#lastTable header button,#lastCut{font-size:14px;padding-inline:10px;gap:5px}
+ #lastRail #lastHit{min-width:88px}
+ #lastRail #lastHit svg,#lastRail #lastShot svg{display:none}
+ #lastRail #lastShot{min-width:92px;padding:0 5px}
+ #lastRead{font-size:13px}
+ #lastRail #lastReset,#lastRail #lastPlay{width:40px}
+}
+@media(max-width:480px) and (min-height:461px){
+ #lastRail{grid-template-columns:49px 1fr 1.21fr 59px;width:min(355px,100%);gap:5px}
+ #lastRail #lastTime{grid-column:2/4}
+ #lastRail #lastPlay,#lastRail #lastReset{width:100%}
+ #lastRail #lastHit{grid-column:1/3}
+ #lastRail #lastHit svg,#lastRail #lastShot svg{display:inline}
+}
+@media(max-width:430px),(max-height:410px){
+ #lastTable header button{padding-inline:9px;font-size:13px;min-height:39px}
+ #lastHead b{font-size:20px}
+ #lastHead small{font-size:10px}
+ #lastBack svg{width:14px}
+ #lastCut{padding:0 9px;font-size:13px;min-height:37px;gap:5px}
+ #lastCut svg{width:16px}
+}
+@media(max-width:379px){
+ #lastTable header #lastSave svg,#lastRail #lastShot svg{display:none}
+ #lastHead b{font-size:18px}
+}
+@media(max-height:460px){
+ #lastStatus:has(+#lastRail:not([hidden])){display:none}
+ #lastTable header{top:max(7px,env(safe-area-inset-top))}
+ #lastTable footer{bottom:max(7px,env(safe-area-inset-bottom))}
+ #lastRail{padding:4px}
+ #lastRail button,#lastTime{min-height:36px;height:36px}
+}
+@media(max-width:440px) and (max-height:460px){
+ #lastRail{grid-template-columns:39px 1fr 38px auto 39px}
+ #lastRail #lastRead,#lastRail #lastHit span{display:none}
+ #lastRail #lastHit{min-width:38px;padding:0}
+ #lastRail #lastHit svg{display:inline}
+ #lastCut{right:8px;top:8px}
+}
+
 
 </style>
 </head>
@@ -10554,6 +10644,26 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
 <section hidden id="noonSheet" role="dialog" aria-labelledby="hourTitle"><div id="hourPage"></div></section>
 <section hidden id="duelPanel" role="dialog" aria-label="The storm letters">
   <div class="sheet" id="duelSheet"></div>
+  <button id="lastCut" hidden title="Watch and photograph your finish · V"><svg><use href="#iBacktime"/></svg>Last cut</button>
+</section>
+<section hidden id="lastTable" aria-label="Last cut · Victory replay">
+  <div id="lastGround"><div id="lastBorder"></div></div>
+  <header>
+    <button id="lastBack" title="Return to the result · Esc"><svg><use href="#iNext"/></svg><span>Back</span></button>
+    <div id="lastHead"><small>Last cut</small><b></b></div>
+    <button id="lastSave" title="Save this frame · P"><svg><use href="#iCamera"/></svg><span>Save 4K</span></button>
+  </header>
+  <footer>
+    <span id="lastStatus" role="status"></span>
+    <div id="lastRail">
+      <button id="lastPlay" aria-label="Play" title="Play or pause · Space"><svg><use href="#iPlay"/></svg></button>
+      <input id="lastTime" type="range" min="0" step="1" value="0" aria-label="Time before victory">
+      <span id="lastRead" aria-hidden="true"></span>
+      <button id="lastHit" title="Final hit · End"><svg><use href="#iSkip"/></svg><span>Final hit</span></button>
+      <button id="lastShot" title="Change subject · C"><svg><use href="#iSize"/></svg><span>Both</span></button>
+      <button id="lastReset" aria-label="Reset camera" title="Reset camera · R"><svg><use href="#iBacktime"/></svg></button>
+    </div>
+  </footer>
 </section>
 <section hidden id="duelLens" aria-label="Guardian duel">
   <div id="duelBorder"></div>
@@ -18567,6 +18677,125 @@ function sealAdvice(d){
     }
  }
  return 'wait';
+}
+
+/* The last cut. Keep the last three seconds of a win on the same
+   contact sheet as a loss. The time curve only picks exposures.
+   A playhead can stop between two of them, a fighter never can. */
+function lastCutAvailable(a){
+ return !!(a?.d?.outcome==='won'&&!a.study&&!a.correction&&a.tape?.length>1&&
+    a.tape.at(-1).outcome==='won'&&a.tape.at(-1).real>a.tape[0].real);
+}
+function lastCutBook(tape,calm){
+ const end=tape.at(-1),begin=tape[0];
+ const length=Math.max(0,end.real-begin.real);
+ return {
+    tape,length,span:length*1.66,axis:toward(end.p,end.b),path:lastCutPath(tape),
+    hero:tape.length-1,at:calm?tape.length-1:0,elapsed:calm?length*1.66:0,
+    playing:!calm,still:calm,angle:0,rise:0,zoom:1,subject:0,dirty:true
+ };
+}
+function lastCutSeek(q,i){
+ q.playing=false;q.dirty=true;
+ q.at=clamp(Math.round(i),0,q.hero);
+ q.elapsed=q.span*lastCutFraction(q);
+}
+function lastCutFraction(q){
+ if(q.at===q.hero)return 1;
+ const u=(q.tape[q.at].real-q.tape[0].real)/q.length;
+ // Invert u = t * (1.66 - .66 * t) without subtracting close values.
+ return 2*u/(1.66+Math.sqrt(1.66**2-2.64*u));
+}
+function lastCutRun(q,dt){
+ if(!q.playing||!(dt>0))return;
+ const prev=q.at;
+ q.elapsed=Math.min(q.elapsed+dt,q.span);
+ if(q.elapsed===q.span){
+    q.at=q.hero;q.playing=false;
+ }else{
+    const u=q.elapsed/q.span;
+    const t=q.tape[0].real+q.length*u*(1.66-.66*u);
+    while(q.at<q.hero&&q.tape[q.at+1].real<=t+1e-9)q.at++;
+ }
+ if(q.at!==prev||!q.playing)q.dirty=true;
+}
+function lastCutTurn(q,x,y,zoom){
+ q.angle+=x;
+ q.rise=clamp(q.rise+y,-.53,1.036);
+ q.zoom=clamp(q.zoom*zoom,.6,3.2);
+ q.dirty=true;
+}
+/* Unwrap the line between the combatants from the finish backwards.
+   When a dodge crosses under a guardian the azimuth can reverse in
+   one tick. Ease the crane up ahead of the crossing and down after.
+   The curve is indexed by the tape so a reverse seek lands exactly. */
+function lastCutPath(tape){
+ const axis=[],out=[];
+ let a=toward(tape.at(-1).p,tape.at(-1).b);
+ for(let i=tape.length-1;i>=0;i--){
+    const {p,b}=tape[i];
+    if(Math.hypot(p.x-b.x,p.z-b.z)>.68){
+       const change=angDiff(toward(p,b),a);
+       a+=change< -3.09?TAU+change:change;
+    }
+    axis[i]=a;
+ }
+ for(let i=0;i<tape.length;i++){
+    let sum=0,total=0,square=0;
+    for(let k=i-34;k<=i+34;k++){
+       const x=axis[clamp(k,0,tape.length-1)],w=1-Math.abs(k-i)/35;
+       sum+=x*w;total+=w;square+=x*x*w;
+    }
+    const yaw=sum/total;
+    out.push({yaw,lift:ss(.084,1.78,square/total-yaw*yaw)});
+ }
+ return out;
+}
+/* Fit against both planes of the smaller, printable frame. In close
+   portraits aim at the posed head, even in a roll or a star dive. */
+function lastCutShot(q,aspect,air,face,head){
+ const d=q.tape[q.at],p=d.p,b=d.b;
+ const portrait=aspect<1,full=portrait?9/16:16/9;
+ const orbit=q.still?1:ss(0,1,lastCutFraction(q));
+ const self=q.subject===1,foe=q.subject===2,crab=d.index===1;
+ const path=q.path[q.at],lift=q.still?0:path.lift;
+ const course=q.still?q.axis:path.yaw;
+ const angle=self?course+(q.portrait?.turn??-2.498)+.224*(1-orbit):
+    foe?face.yaw+(.189-.189*orbit)+[.382,.141,-.713][d.index]:
+    course+(crab?.168+.254*orbit:.925+.273*orbit);
+ const yaw=angle+q.angle;
+ const pitch=self?(q.portrait?.tilt??-.372)+.196*(1-orbit):foe?.159-.127*orbit:
+    (crab?.282:.181)-.152*orbit+.687*lift;
+ const tilt=clamp(pitch+q.rise,-.46,1.26);
+ const sx=Math.sin(yaw),cz=Math.cos(yaw),up=Math.sin(tilt),flat=Math.cos(tilt);
+ const left={x:p.x,y:air+1.036,z:p.z};
+ const mid={x:b.x,y:[1.9,1.596,2.686][d.index],z:b.z};
+ const right=self?null:{x:lerp(mid.x,face.x,.34),y:lerp(mid.y,face.y,.66),z:lerp(mid.z,face.z,.34)};
+ const edge=portrait?.067:.234;
+ const target=self?{x:head.x-cz*edge,y:head.y+.094,z:head.z+sx*edge}:foe?face:{
+    x:lerp(left.x,right.x,.48),y:lerp(left.y,right.y,.39),z:lerp(left.z,right.z,.48)
+ };
+ const half=Math.tan((portrait?59:37)*Math.PI/360);
+ const ax=half*full,ay=half;
+ let distance=0;
+ function fit(pt,w,h){
+    const x=pt.x-target.x,y=pt.y-target.y,z=pt.z-target.z;
+    const side=x*cz-z*sx,run=x*sx+z*cz;
+    const high=y*flat-run*up;
+    const depth=run*flat+y*up;
+    distance=Math.max(distance,depth+Math.max((Math.abs(side)+w)/ax,(Math.abs(high)+h)/ay));
+ }
+ if(self)fit(target,.689,.941);
+ else if(foe)fit(target,[1.129,1.711,1.974][d.index],[1.039,1.244,1.491][d.index]);
+ else{
+    fit(left,1.05,1.757);fit(face,crab?1.683:1.24,1.203);fit(mid,crab?2.919:1.764,1.523);
+    if(crab)distance=Math.max(8.023,distance);
+ }
+ distance=Math.max(2.53,distance)*(1.166-.136*orbit+.075*lift);
+ const height=Math.max(.27,target.y+up*distance);
+ const eye={x:target.x+sx*flat*distance,y:height,z:target.z+cz*flat*distance};
+ const fov=360/Math.PI*Math.atan(half*Math.max(1,full/aspect)/q.zoom);
+ return {eye,target,fov};
 }
 
 /* Return to Sender. The player plants both feet for one beat.
@@ -58429,12 +58658,13 @@ function placeTrees(lens=camera,clear=null){
    }
  }
 }
-function renderWorld(stormTime=null,clear=null){
+function renderWorld(stormTime=null,clear=null,expose=null){
  U.uTideClock.value=(stormTime??(mode==='title'?U.uTime.value:clock))%swellCycle;
  U.uTideScale.value=stormTime==null?tideHeave(SKY.u,SKY.rain):1.24;
  if(pastThroughWatch()||renderPages())return;
  placeTrees(camera,clear);
  placeIsles();
+ if(expose&&expose())return;
  if(!throughDaybreak())renderer.render(scene,camera);
 }
 
@@ -111192,7 +111422,9 @@ function pointCourtCamera(d,dt,slide=0,third,claws){
  const tight=camera.aspect<.86;
  const clock=duel.sceneT;
  let fov=51;
- if(front){
+ if(reel&&duel.edit){
+   fov=lastCutLens(duel.edit,d);
+ }else if(front){
    faceGuardian(d,clock);
    courtEye.copy(portraitEye);courtLook.copy(portraitLook);
  }else if(intro){
@@ -111296,8 +111528,10 @@ function drawCourt(d,dt,u=0){
  const victory=reel&&duel.reel==='free';
  const receive=victory&&!CALM&&u>=giftCut;
  const freed=victory?(CALM?ss(.17,.96,ss(0,1,u)):ss(.161,.584,u)):0;
- const review=reel&&duel.reel==='review';
- const t=front||reel&&!review?duel.sceneT:d.time;
+ const review=reel&&duel.reel==='review',edit=reel&&duel.edit;
+ const solo=edit&&edit.subject;
+ const live=mode==='duel'||review||!!edit&&!solo;
+ const t=front||reel&&!review&&!edit?duel.sceneT:d.time;
  ++frameNo;liveT+=dt;U.uTime.value=liveT;
  U.uMe.value.copy(court.root.position);U.uRain.value=0;
  TK.root.visible=scarf.m.visible=tuckFoot.visible=letter.grp.visible=false;
@@ -111317,6 +111551,7 @@ function drawCourt(d,dt,u=0){
     else for(const feather of guardians[0].feathers)hawkRelease(feather,clear?1:ss(.151,.717,freed));
  }
  settleGuardian(d,entry,freed);
+ if(solo===1)poseFencer(d,t);
  pointCourtCamera(d,dt,u,mode==='duel'&&!duel.study?crossShoulder(d,d.dawn?.side||northSide()):null,
     d.index===1&&!duel.study?guardians[1].arms:null);
  lightIsland(d.card.light,false);
@@ -111326,27 +111561,31 @@ function drawCourt(d,dt,u=0){
  if(d.index===2){hemi.intensity*=1.28;sun.intensity*=1.18;}
  fallLeaves.hide();aimSun(...d.card.sky);breathe(liveT);seabirds(liveT,false);
  courtTrim(liveT);
- const snared=snarePlay(d,guardians[0],reel&&duel.reel==='arrival'?t-duel.span:t,freed,rescue,true);
+ const snared=snarePlay(d,guardians[0],reel&&duel.reel==='arrival'?t-duel.span:t,freed,rescue&&solo!==1,true);
  if(!d.index&&!snared)sparkBind(guardians[0],t,1,clear?1:ss(.016,.683,freed),true);
  const reverse=mode==='duel'&&d.partner&&!duel.study&&partnerCloseup(d);
- const fencer=!front&&(!victory||receive||CALM&&u<=.018);
- if(receive)guardians[d.index].root.visible=false;
+ const fencer=solo!==2&&!front&&(!victory||receive||CALM&&u<=.018);
+ if(receive||solo===1)guardians[d.index].root.visible=false;
  fightingTuck.root.visible=fightingTuck.foot.visible=fencer;
  const oath=reel&&duel.reel==='arrival'&&!CALM?courtOath(u):null;
  if(receive)poseFencer(courtThanksPlayer(d),t,fightingTuck,courtThanksPose(d.index,u,duel.score?.first||!!d.dawn));
- else if(fencer)poseFencer(reverse?partnerPortrait(d):d,t,fightingTuck,oath);
- else fightingTuck.arc.clear();
- if(reverse)inkLayer.mesh.visible=false;else forecastInk(d,t);
- courtSparks(d,t,reverse);
+ else if(!fencer)fightingTuck.arc.clear();
+ else if(solo!==1)poseFencer(reverse?partnerPortrait(d):d,t,fightingTuck,oath);
+ if(edit&&fencer&&duel.score?.first)quillSeals(fightingTuck.blade,journal.duels,d.index);
+ if(reverse||solo)inkLayer.mesh.visible=false;else forecastInk(d,t);
+ courtSparks(d,t,reverse||solo);
  const read=mode==='duel'&&!d.partner?(duel.study?duelDanger(d):silverRead(d)):null;
  wishCourt(d,t,beat,freed,read);
- vesperSails(d,t,beat,duel.study?null:read,!reverse&&(mode==='duel'||review));
- const seal=mode==='duel'&&!duel.study||review?sealAdvice(d):'';
- courtImpacts(d,duel.study?foldInkTime(d):t,read,mode==='duel'||review,u,seal);
+ vesperSails(d,t,beat,duel.study?null:read,!reverse&&live);
+ const seal=mode==='duel'&&!duel.study||review||edit?sealAdvice(d):'';
+ // The winning pose is the final simulation tick. Give the spark
+ // time to open without stepping the opponent beyond that frame.
+ const contact=edit&&edit.at===edit.hero?t+.078:t;
+ courtImpacts(d,duel.study?foldInkTime(d):contact,read,live,u,seal);
  showFold(d,review?duel.review:duel.study);
  foldImpression(duel.study,d);
  if(duel.thread&&reel&&duel.reel==='arrival')slingCross(duel.elapsed);
- courtTracing(d,(mode==='duel'||review)&&!reverse);
+ courtTracing(d,!edit&&live&&!reverse);
  if(mode==='duel'){
     if(duel.study)foldCoach(duel.study);
     else{
@@ -111354,12 +111593,12 @@ function drawCourt(d,dt,u=0){
        cutHud(d,t,read,seal);
     }
  }
- courtRally(d,t,!duel.study&&(mode==='duel'||review||victory&&!receive&&!!d.pair),
+ courtRally(d,t,!duel.study&&(live||victory&&!receive&&!!d.pair),
     mode==='duel'&&duel.offer);
- courtParry(d,t,read,!duel.study&&(mode==='duel'||review||victory&&!receive));
+ courtParry(d,t,read,!duel.study&&(live||victory&&!receive));
  if(reverse)guardians[d.index].root.visible=false;
- partnerDraw(d,t,!duel.study&&(mode==='duel'||review||victory&&!receive),reverse);
- renderWorld();
+ partnerDraw(d,t,!duel.study&&(live||victory&&!receive),reverse);
+ renderWorld(null,null,edit&&edit.expose);
 }
 
 /* Keep the travelling coat on the duelling floor. The miniature under
@@ -123630,6 +123869,119 @@ function giftCamera(bed,d){
  }
 }
 
+/* A still and the live rewind use the very same frame of the duel.
+   In particular, use the eyes after the guardian has folded its neck,
+   not the centre of its hit circle. */
+// Each win leaves the hand on a different side of the face. Scout
+// from both sides of the quill once, before the first Tuck portrait.
+// Use the real posed blade and the two glove centres. Keep that angle
+// throughout the take so the camera never hunts between exposures.
+function lastCutPortrait(q,at=q.hero){
+ const d=q.tape[at],actor=fightingTuck;
+ poseFencer(d,d.time);
+ if(duel.score?.first)quillSeals(actor.blade,journal.duels,d.index);
+ const {blade,root,j}=actor;
+ root.updateWorldMatrix(true,true);
+ const skin=!hillClassic&&actor.coat?.j;
+ const head=court.root.worldToLocal(j.head.getWorldPosition(crewV()));
+ const eyes=[-1,1].map(s=>skin?skin['eye'+s].getWorldPosition(crewV()):
+    j.head.localToWorld(crewV(s*.055,.105,-.14)));
+ const sleeves=[-1,1].map(s=>{
+    const wrist=skin?skin['hand'+s].getWorldPosition(crewV()):j[s>0?'eR':'eL'].localToWorld(crewV(0,-.255,0));
+    const elbow=(skin?skin['fore'+s]:j[s>0?'eR':'eL']).getWorldPosition(crewV());
+    return {wrist,elbow};
+ });
+ const steel=blade.root.children.filter(o=>o.isMesh&&o.visible);
+ const guard=blade.root.localToWorld(crewV(0,.014,-.18));
+ const handle=blade.root.localToWorld(crewV(0,0,.344));
+ const tip=blade.root.localToWorld(crewV(.16,.013,-1.91));
+ const ray=new THREE.Raycaster(),dir=crewV();
+ const front=(skin||j).head.getWorldDirection(crewV()).negate();
+ const frame={...q,at,subject:1,zoom:1,rise:0,angle:0};
+ const bearing=q.still?q.axis:q.path[at].yaw;
+ let best=-Infinity,choice;
+ for(const turn of [.64,.84,1.05,.434,-.39,-.78,1.235,-1.22])for(const tilt of [-.338,-.161,.068,.253]){
+    frame.portrait={turn:angDiff(d.p.yaw,bearing)-Math.PI+turn,tilt};
+    const {eye}=lastCutShot(frame,camera.aspect,0,null,head);
+    const lens=court.root.localToWorld(crewV().copy(eye));
+    let score=-Math.abs(turn-.643)*.212-Math.abs(tilt+.242)*.71;
+    for(const point of eyes){
+       dir.subVectors(lens,point);ray.far=dir.length();ray.set(point,dir.normalize());
+       score+=dir.dot(front);
+       for(const {wrist,elbow} of sleeves){
+          const reach=ray.ray.distanceSqToSegment(wrist,elbow);
+          score-=2.09*ss(.179,.079,Math.sqrt(reach));
+       }
+       if(blade.root.visible){
+          score-=1.63*ss(.3,.061,ray.ray.distanceToPoint(guard));
+          score-=1.76*ss(.201,.057,Math.sqrt(ray.ray.distanceSqToSegment(handle,guard)));
+          score-=.74*ss(1.18,.17,ray.ray.distanceToPoint(tip));
+          if(ray.intersectObjects(steel,false).length)score-=2.55;
+       }
+    }
+    if(score>best){best=score;choice=frame.portrait;}
+ }
+ return {...choice,at,score:best};
+}
+function lastCutFind(q){
+ // A wheel cut can put the guard directly across the face. Look
+ // back into this swing for a clearer frame. Never move a joint.
+ const end=q.tape[q.hero];
+ let pose;
+ for(const back of [2,4,6,8,10,13,16,20]){
+    const at=Math.max(0,q.hero-back),d=q.tape[at];
+    if(pose&&(end.p.action!==d.p.action||d.p.age>end.p.age))break;
+    const view=lastCutPortrait(q,at);
+    view.score-=Math.abs(end.real-d.real-.1)*1.67;
+    if(!pose||view.score>pose.score)pose=view;
+    if(!at)break;
+ }
+ return pose;
+}
+function lastCutLens(q,d){
+ const eyes=guardians[d.index].eyes,face=crewV();
+ const [a,b]=eyes.map(eye=>eye.getWorldPosition(crewV()));
+ court.root.worldToLocal(face.lerpVectors(a,b,.5));
+ face.yaw=Math.atan2(a.z-b.z,b.x-a.x)+Math.PI;
+ const head=q.subject===1?court.root.worldToLocal(fightingTuck.j.head.getWorldPosition(courtLook)):null;
+ const air=d.p.action==='dive'&&d.dive?.jump?courtDiveAir(d.p.age):0;
+ const shot=lastCutShot(q,camera.aspect,air,face,head);
+ courtEye.copy(shot.eye);courtLook.copy(shot.target);
+ courtFraming(0,0);
+ const tuck=fightingTuck.j.head;
+ if(q.subject===1){
+    const coat=!hillClassic&&fightingTuck.coat?.j;
+    const eyes=coat?[coat['eye-1'],coat.eye1]:[tuck];
+    const target=crewV();
+    for(const eye of eyes)target.add(eye.getWorldPosition(crewV()));
+    court.root.worldToLocal(target.divideScalar(eyes.length));
+    q.photo.subjects=eyes;
+    const axis=crewV().subVectors(courtLook,courtEye).normalize();
+    q.photo.focus=Math.max(.3,target.sub(courtEye).dot(axis));
+ }else{
+    q.photo.subjects=q.subject===2?eyes:[tuck,...eyes];
+    q.photo.focus=courtEye.distanceTo(courtLook);
+ }
+ return shot.fov;
+}
+function lastCutDraw(q){
+ const frame=q.tape[q.at],was=liveT;
+ try{
+    liveT=q.epoch+frame.time;
+    if(q.subject===1&&!q.portrait)q.portrait=lastCutPortrait(q);
+    // Rebuild the short nib trail even on a backwards seek. Never
+    // draw a line from a different shot into the held picture.
+    fightingTuck.arc.clear();inkLayer.at=-1;
+    if(q.subject!==2&&!CALM&&frame.p.action){
+       for(let i=Math.max(q.at-17,0);i<q.at;i++){
+          const old=q.tape[i];
+          if(old.p.action===frame.p.action&&frame.time-old.time<=.2)poseFencer(old,old.time);
+       }
+    }
+    drawCourt(frame,0);
+ }finally{liveT=was;}
+}
+
 /* The Night Library is built only on its first visit. The dawn scenes and
    the main game do not pay for a single line of its geometry. */
 function polarLight(crossing){
@@ -134782,10 +135134,10 @@ function sunPrintDispose(p){
  }
 }
 function sunPrintReach(p,focus,fy=camera.projectionMatrix.elements[5]){
- const v=new THREE.Vector3(),q=sparkFlight.q;
+ const v=new THREE.Vector3(),q=sparkFlight?.q;
  const depth=m=>-m.getWorldPosition(v).applyMatrix4(camera.matrixWorldInverse).z;
- const near=[depth(hillRig?.worn?hillRig.j.head:TK.root)];
- if(sparkClose(q))near.push(depth(roundFilm.bird),depth(sparkStage.hawk.head));
+ const near=p.subjects?p.subjects.map(depth):[depth(hillRig?.worn?hillRig.j.head:TK.root)];
+ if(!p.subjects&&sparkClose(q))near.push(depth(roundFilm.bird),depth(sparkStage.hawk.head));
  const scale=fy*p.z/p.box.h;
  return sunPrintStop(focus,Math.min(focus,...near.filter(z=>z>.18))*.86,scale);
 }
@@ -166824,6 +167176,7 @@ function contestState(index,level,d=newDuel(index,level)){
 function setCourtScreen(type){
  clearFence();
  switchTo(type);foldSheetOpen();
+ show('lastCut',type==='duelResult'&&lastCutAvailable(duel));
  if(['duelReady','duelPause','duelResult'].includes(type))duelPaper(type);
  if(type==='duel'||type==='duelReel')canvas.focus({preventScroll:true});
 }
@@ -166883,6 +167236,7 @@ function reelShot(key){
 }
 function finishCourtReel(){
  if(!duel||mode!=='duelReel')return;
+ if(duel.edit){lastCutClose();return;}
  const arrival=duel.reel==='arrival';
  clearHands();fightingTuck.arc.clear();inkLayer.at=-1;
  duel.cut=true;duel.reel='';
@@ -166946,6 +167300,7 @@ function frameReel(dt){
 }
 function fightFrame(dt){
  if(!duel||mode==='duelPause'||duel.choosing)return;
+ if(duel.edit){lastCutFrame(duel.edit,dt);return;}
  duel.sceneT+=dt;
  if(mode==='duelReel'){frameReel(dt);return;}
  if(mode==='duelReady'||mode==='duelResult'){
@@ -166964,6 +167319,7 @@ function fightFrame(dt){
  duelSound(duel,dt);
  drawCourt(d,dt);
  if(d.outcome==='won'){
+    duel.endLight=liveT-d.time;
     if(duel.rescue){reelShot('free');return;}
     duel.score=recordDuel(d,duel.thread?.breath?.spent);
     // A player can open this duel from the map halfway up the thread.
@@ -167001,6 +167357,10 @@ function takeDuelInvitation(){
 }
 function contestKey(e){
  const k=e.code,back=k==='Escape',pause=k==='KeyP';
+ if(duel.edit){lastCutKey(duel.edit,e);return;}
+ if(mode==='duelResult'&&k==='KeyV'&&!e.altKey&&lastCutAvailable(duel)){
+    e.preventDefault();if(!e.repeat)lastCutOpen();return;
+ }
  if(mode==='duelReel'){
    if(back||k==='Space'||k==='Enter'){e.preventDefault();if(!e.repeat)finishCourtReel();}
    return;
@@ -167026,6 +167386,7 @@ function contestKey(e){
 }
 function lostContestFocus(){
  if(!duel)return;
+ if(duel.edit){lastCutHold(duel.edit);return;}
  if(mode==='duel')pauseDuel();
  else if(mode==='duelReel'&&duel.reel==='arrival')duel.disabled=true;
 }
@@ -168783,6 +169144,319 @@ callPrints.set('glass',{
     IN.cam=CAM.yaw;CAM.x=P.x;CAM.z=P.z;
  }
 });
+
+/* A detachable view of a won duel. Keep the original result, scroll,
+   clock and tape intact, including on the way back to a practice flight. */
+function lastCutOpen(){
+ if(mode!=='duelResult'||duel?.edit||!lastCutAvailable(duel)||noPicture)return;
+ const q=duel.edit=lastCutBook(duel.tape,CALM);
+ q.epoch=duel.endLight??liveT-duel.d.time;
+ q.points=new Map();
+ q.name=duel.d.card.name;
+ q.scroll=$('duelPanel').scrollTop;
+ q.photo={x:.5,y:.5,z:1,mode:0,focus:4,s:null,plate:null,job:null};
+ q.expose=()=>lastCutPreview(q);
+ duel.reel='last';
+ switchTo('duelReel');show('duelReel',false);show('lastTable',true);
+ $('lastHead').lastElementChild.textContent=q.name;
+ $('lastTime').max=q.hero;
+ lastCutFrame(q,0);
+ $('lastPlay').focus({preventScroll:true});
+}
+function lastCutHold(q){
+ if(q.playing){q.playing=false;q.dirty=true;}
+ q.points.clear();hillQuiet();
+}
+function lastCutLost(q){
+ lastCutHold(q);q.photo.job=null;
+ sunPrintDispose(q.photo);q.size=null;
+}
+function lastCutClose(){
+ const q=duel?.edit;
+ if(!q)return;
+ if(q.photo.job){
+    lastCutCancel(q);return;
+ }
+ lastCutLost(q);
+ show('lastTable',false);
+ duel.edit=null;duel.reel='';
+ fightingTuck.arc.clear();inkLayer.at=-1;
+ switchTo('duelResult');drawCourt(duel.poster,0);
+ $('duelPanel').scrollTop=q.scroll;
+ $('lastCut').focus({preventScroll:true});
+}
+function lastCutToggle(q){
+ if(q.photo.job)return;
+ if(q.playing){lastCutHold(q);return;}
+ if(q.at===q.hero)lastCutSeek(q,0);
+ q.playing=true;q.dirty=true;
+}
+function lastCutStep(q,i){
+ if(q.photo.job)return;
+ lastCutHold(q);lastCutSeek(q,i);
+}
+function lastCutHero(q){
+ if(q.photo.job)return;
+ const pose=q.heroPose??=lastCutFind(q);
+ q.portrait??=lastCutPortrait(q);
+ const {subject,angle,rise,zoom}=q;
+ q.beforePose??={subject,angle,rise,zoom};
+ q.subject=1;q.angle=pose.turn-q.portrait.turn;q.rise=pose.tilt-q.portrait.tilt;q.zoom=1;
+ lastCutStep(q,pose.at);
+}
+function lastCutEnd(q){
+ if(q.photo.job)return;
+ if(q.beforePose){Object.assign(q,q.beforePose);q.beforePose=null;}
+ lastCutStep(q,q.hero);
+}
+function lastCutResize(q){
+ const p=q.photo;
+ q.points.clear();p.job=null;sunPrintDry(p);
+ if(!p.s&&!p.plain){
+    closeDaybreak();
+    try{p.s=sunPrintStudio();}catch{}
+    p.plain=!p.s;
+ }
+ p.box=sunPrintFrame(camera.aspect,TOUCHY||Q.small||p.hd,renderer.capabilities.maxTextureSize);
+ const edge=$('lastBorder');
+ edge.style.width=p.box.w*100+'%';edge.style.height=p.box.h*100+'%';
+ const save=$('lastSave'),{width,height}=p.box;
+ save.lastElementChild.textContent=Math.max(width,height)<3840?'Save HD':'Save 4K';
+ save.title='Save '+width+' × '+height+' PNG · P';
+ q.dirty=true;
+}
+function lastCutMeter(q){
+ const frame=q.tape[q.at],end=q.tape[q.hero],before=end.real-frame.real;
+ const play=$('lastPlay'),seek=$('lastTime');
+ if(q.state!==q.playing){
+    q.state=q.playing;
+    play.querySelector('use').setAttribute('href',q.playing?'#iHold':'#iPlay');
+    play.setAttribute('aria-label',q.playing?'Pause':'Play');
+ }
+ seek.value=q.at;seek.style.setProperty('--at',100*q.at/q.hero+'%');
+ seek.setAttribute('aria-valuetext',before?before.toFixed(2)+' seconds before victory':'Final hit');
+ setText('lastRead',(before?'−':'')+before.toFixed(2)+' s');
+ const pose=q.at===q.hero,hit=$('lastHit');
+ if(pose!==q.showingPose){
+    q.showingPose=pose;
+    hit.lastElementChild.textContent=pose?'Hero pose':'Final hit';
+    hit.querySelector('use').setAttribute('href',pose?'#iCompany':'#iSkip');
+    hit.setAttribute('aria-label',hit.lastElementChild.textContent);
+    hit.title=pose?'Find a portrait in this swing · H':'Final hit · End';
+ }
+ const button=$('lastShot'),name=['Both','Tuck',q.name][q.subject];
+ button.lastElementChild.textContent=name;
+ button.setAttribute('aria-label','Subject · '+name+'. Change subject');
+ const busy=!!q.photo.job;
+ $('lastStatus').setAttribute('aria-live',busy?'off':'polite');
+ show('lastRail',!busy);show('lastSave',!busy);
+ $('lastBack').lastElementChild.textContent=busy?'Cancel':'Back';
+ if(busy)return;
+ const guide=padUI?'Left stick to seek · Right to orbit · LB / RB zoom':touchUI?
+    'Drag to orbit · Pinch to zoom':'Drag to orbit · Scroll to zoom';
+ setText('lastStatus',q.note||guide);
+}
+function lastCutFrame(q,dt){
+ const p=q.photo;
+ if(noPicture)return;
+ const size=canvas.width+'x'+canvas.height+'@'+camera.aspect;
+ if(q.size!==size){q.size=size;lastCutResize(q);}
+ if(!p.job&&(q.pad!==padUI||q.touch!==touchUI)){
+    q.pad=padUI;q.touch=touchUI;
+    if(!q.dirty)lastCutMeter(q);
+ }
+ const from=q.tape[q.at].next;
+ lastCutRun(q,Math.min(dt,.1));
+ if(q.dirty){
+    q.dirty=false;
+    p.mode=p.s&&q.subject?1:0;
+    const d=q.tape[q.at];
+    if(d.next>from)hillVoices(()=>{
+       for(const e of d.events)if(e.id>from)markSound(d,e);
+    });
+    lastCutDraw(q);lastCutMeter(q);
+    q.note='';
+ }else if(p.job)lastCutDevelop(q);
+ else if(!q.playing&&p.s&&p.plate&&p.plate.count<p.plate.total){
+    try{sunPrintRay(p);}catch{lastCutPlain(q);}
+ }
+}
+function lastCutPlain(q){
+ sunPrintDispose(q.photo);q.photo.plain=true;q.photo.mode=0;
+ q.dirty=true;
+}
+function lastCutPreview(q){
+ const p=q.photo;
+ if(!p.s||p.job||q.playing&&!daybreakLevel(Q,canvas.width,canvas.height,'photo'))return false;
+ try{sunPrintProject(p);sunPrintRay(p);return true;}
+ catch{lastCutPlain(q);return false;}
+}
+function lastCutPhoto(q,deliver=offerStill){
+ if(!q||q.photo.job||noPicture)return;
+ // Flush any input that arrived between the last paint and the shutter.
+ lastCutHold(q);lastCutFrame(q,0);
+ const p=q.photo,{width,height}=p.box;
+ sunPrintDry(p);
+ p.job={deliver,width,height,hd:Math.max(width,height)<3840};
+ lastCutMeter(q);setText('lastStatus','Opening shutter…');
+ $('lastBack').focus({preventScroll:true});
+}
+function lastCutCancel(q){
+ q.photo.job=null;sunPrintDry(q.photo);
+ q.dirty=true;lastCutMeter(q);
+ $('lastSave').focus({preventScroll:true});
+}
+function lastCutFail(q){
+ const p=q.photo,hd=p.job.hd;
+ lastCutCancel(q);
+ if(!hd){p.hd=true;q.size=null;q.note='Try Save HD.';}
+ else if(p.s){lastCutPlain(q);q.note='Try again with the clear lens.';}
+ else q.note='Couldn’t save this frame. Try another moment.';
+}
+// The output has its own aspect. Show the developing photograph in
+// its actual rectangle, without stretching the image on a wide phone.
+function lastCutProof(p){
+ if(!p.s)return;
+ const old=renderer.getViewport(new THREE.Vector4());
+ const w=canvas.width/renderer.getPixelRatio(),h=canvas.height/renderer.getPixelRatio();
+ const x=w*p.box.w,y=h*p.box.h;
+ try{
+    renderer.setViewport((w-x)*.5,(h-y)*.5,x,y);
+    displayNegative(p.s,p.plate);
+ }finally{renderer.setViewport(old);}
+}
+function lastCutDevelop(q){
+ const p=q.photo,job=p.job;
+ if(job.encoding)return;
+ const here=()=>!noPicture&&duel?.edit===q&&p.job===job;
+ try{
+    if(!p.plate)sunPrintProject(p);
+    sunPrintRay(p);lastCutProof(p);
+    const {count,total,width,height}=p.plate;
+    if(count<total){
+       setText('lastStatus','Exposure '+count+' of '+total+' · '+width+' × '+height);return;
+    }
+    job.encoding=true;
+    setText('lastStatus','Developing '+width+' × '+height+'…');
+    const page=sunPrintDevelop(p);
+    sunPrintDry(p);
+    page.toBlob(file=>{
+       if(!here())return;
+       try{
+          if(!file)throw Error('No photograph');
+          job.deliver(file,'Deckle-'+q.name+'-'+q.at+'.png','Tuck and '+q.name+' · Last cut');
+          if(here())lastCutCancel(q);
+       }catch{if(here())lastCutFail(q);}
+    },'image/png');
+ }catch{if(here())lastCutFail(q);}
+}
+function lastCutNav(dir){
+ const list=[...$('lastTable').querySelectorAll('button,input')].filter(b=>b.getClientRects().length);
+ if(!list.length)return;
+ const from=list.indexOf(document.activeElement);
+ const i=from<0?0:typeof dir==='number'?(from+dir+list.length)%list.length:
+    padTarget(list.map(b=>b.getBoundingClientRect()),from,dir);
+ list[i].focus({preventScroll:true});
+}
+function lastCutKey(q,e){
+ const k=e.code;
+ if(e.metaKey||e.ctrlKey||e.altKey||$('imageView').open)return;
+ if(k==='Tab')lastCutNav(e.shiftKey?-1:1);
+ else if(k==='Escape'){if(!e.repeat)lastCutClose();}
+ else if(q.photo.job)return;
+ else if(k==='Space'&&!e.target.matches('button')||k==='KeyK'){
+    if(!e.repeat)lastCutToggle(q);
+ }else if(k==='KeyP'){if(!e.repeat)lastCutPhoto(q);}
+ else if(k==='KeyC'||k==='KeyR'){if(!e.repeat)$(k==='KeyC'?'lastShot':'lastReset').click();}
+ else if(k==='Home')lastCutStep(q,0);
+ else if(k==='End')lastCutEnd(q);
+ else if(k==='KeyH'){if(!e.repeat)lastCutHero(q);}
+ else if(['ArrowLeft','ArrowRight','Comma','Period'].includes(k)){
+    lastCutStep(q,q.at+(k==='ArrowLeft'||k==='Comma'?-1:1)*(e.shiftKey?15:1));
+ }else if(['Equal','NumpadAdd','Minus','NumpadSubtract'].includes(k)){
+    lastCutTurn(q,0,0,k==='Equal'||k==='NumpadAdd'?1.1:1/1.1);
+ }else if(['KeyA','KeyD','KeyS','KeyW'].includes(k)){
+    const step=e.shiftKey?.03:.1;
+    lastCutTurn(q,((k==='KeyD')-(k==='KeyA'))*step,((k==='KeyW')-(k==='KeyS'))*step,1);
+ }else return;
+ e.preventDefault();
+}
+function lastCutPad(q,f,dt){
+ if($('imageView').open){if(f.tap&(PAD.b|PAD.a))$('imageView').close();return;}
+ if(f.tap&(PAD.b|PAD.menu)||q.photo.job&&f.tap&PAD.a){lastCutClose();return;}
+ if(q.photo.job)return;
+ if(f.tap&PAD.x){lastCutToggle(q);return;}
+ if(f.tap&PAD.y){lastCutEnd(q);return;}
+ const b=document.activeElement;
+ if(f.tap&PAD.a){
+    if($('lastTable').contains(b)&&b.matches('button'))b.click();
+    else lastCutToggle(q);
+    return;
+ }
+ if(Math.abs(f.sx)>.12){
+    q.advance=(q.advance||0)+Math.sign(f.sx)*f.sx*f.sx*109*Math.min(.08,dt);
+    const ticks=Math.trunc(q.advance);
+    if(ticks){lastCutStep(q,q.at+ticks);q.advance-=ticks;}
+ }else{
+    q.advance=0;
+    if(f.nav)lastCutNav(f.nav);
+ }
+ const z=f.tap&PAD.rb?1.17:f.tap&PAD.lb?1/1.17:1;
+ const speed=2.26*Math.min(.08,dt);
+ if(z!==1||f.rx||f.ry)lastCutTurn(q,(f.rx||0)*speed,(f.ry||0)*speed,z);
+}
+function lastCutPoint(e){
+ const q=duel?.edit;
+ if(!q||q.photo.job)return;
+ const floor=$('lastGround'),id=e.pointerId,v=q.points.get(id);
+ if(e.type==='wheel'){
+    if(e.metaKey||e.ctrlKey)return;
+    e.preventDefault();
+    lastCutTurn(q,0,0,Math.exp(-clamp(e.deltaY*(e.deltaMode?.028:.0014),-.205,.205)));
+    return;
+ }
+ const x=e.clientX,y=e.clientY;
+ if(e.type==='pointerdown'){
+    if(e.button!==0||q.points.size>=2)return;
+    floor.setPointerCapture(id);
+    for(const other of q.points.values())other.drag=true;
+    q.points.set(id,{x,y,drag:q.points.size>0});
+ }else if(!v)return;
+ else if(e.type!=='pointermove'){
+    q.points.delete(id);
+    if(e.type==='pointerup'&&!v.drag)lastCutToggle(q);
+ }else{
+    if(!v.drag&&Math.hypot(x-v.x,y-v.y)<5)return;
+    v.drag=true;
+    const scale=3.76/Math.max(260,Math.min(floor.clientWidth,floor.clientHeight));
+    if(q.points.size===1)lastCutTurn(q,(v.x-x)*scale,(y-v.y)*scale,1);
+    else for(const other of q.points.values())if(other!==v){
+       const dist=(u,t)=>Math.max(12,Math.hypot(u-other.x,t-other.y));
+       lastCutTurn(q,0,0,dist(x,y)/dist(v.x,v.y));
+    }
+    v.x=x;v.y=y;
+ }
+}
+$('lastCut').onclick=lastCutOpen;
+$('lastPlay').onclick=()=>lastCutToggle(duel.edit);
+$('lastTime').oninput=e=>lastCutStep(duel.edit,+e.target.value);
+$('lastHit').onclick=()=>{
+ const q=duel.edit;
+ if(q.at===q.hero)lastCutHero(q);
+ else lastCutEnd(q);
+};
+$('lastShot').onclick=()=>{
+ const q=duel.edit;
+ q.beforePose=null;q.subject=(q.subject+1)%3;q.angle=q.rise=0;q.zoom=1;q.dirty=true;
+};
+$('lastReset').onclick=()=>{
+ const q=duel.edit;
+ q.beforePose=null;q.angle=q.rise=q.subject=0;q.zoom=1;q.dirty=true;
+};
+$('lastSave').onclick=()=>lastCutPhoto(duel.edit);
+$('lastBack').onclick=lastCutClose;
+for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','wheel'])
+ $('lastGround').addEventListener(type,lastCutPoint,{passive:false});
 
 /* The view stays level when Edda banks. Keep enough of the horizon
    in the frame that a player can follow the curve of the coast. */
@@ -170753,10 +171427,15 @@ function sunPrintBegin(d,deliver=sunPrintDownload){
  morrowFocus($('sunBack'));
 }
 function sunPrintDownload(file,tick,practice=false){
+ const name=(practice?'Deckle-Practice-':'Deckle-Dawn-')+tick+'.png';
+ const alt=practice?'A photograph of your practice catch':'A playable photograph from Race the Dawn';
+ offerStill(file,name,alt);
+}
+function offerStill(file,name,alt){
  const a=document.createElement('a'),url=URL.createObjectURL(file);
- a.href=url;a.download=(practice?'Deckle-Practice-':'Deckle-Dawn-')+tick+'.png';
+ a.href=url;a.download=name;
  const picture=$('imageCard'),view=$('imageView'),old=picture.alt;
- picture.src=url;picture.alt=practice?'A photograph of your practice catch':'A playable photograph from Race the Dawn';
+ picture.src=url;picture.alt=alt;
  view.addEventListener('close',()=>{
     if(picture.src===url){picture.removeAttribute('src');picture.alt=old;}
     URL.revokeObjectURL(url);
@@ -178371,6 +179050,10 @@ function menuPad(root,f,dt,first){
 const FENCE_PAD=[['partner',PAD.ls],['cut',PAD.x|PAD.rb],['heavy',PAD.y|PAD.rt],['gale',PAD.lb|PAD.lt],['roll',PAD.a],['mend',PAD.b],['rally',PAD.up|PAD.rs]];
 function useController(f,dt,first=false){
  const {tap,held,lift}=f,close=tap&(PAD.menu|PAD.b),ok=tap&PAD.a;
+ if(duel?.edit){lastCutPad(duel.edit,f,dt);return;}
+ if(mode==='duelResult'&&tap&PAD.x&&lastCutAvailable(duel)&&!document.querySelector('dialog[open]')){
+    lastCutOpen();return;
+ }
  if(mode==='firstLight'){sparkPad(f,dt);return;}
  if(mode==='blackwater'){wakePad(f);return;}
  if(mode==='homeFlight'){wickPad(f);return;}
@@ -178581,6 +179264,7 @@ function losePicture(){
  else if(mode==='play')pause('settings');
  else if(mode==='postcard')holdCard();
  else if(mode==='ferry')holdFlight(true);
+ else if(duel?.edit)lastCutLost(duel.edit);
  else if(duel)lostContestFocus();
  clearHands();releaseMouse();
  if(AC)AC.suspend();
