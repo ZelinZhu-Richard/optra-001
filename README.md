@@ -14,6 +14,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Dive straight into a fight | [Break the Fall](#break-the-fall) · Free a swallow and swing to Vesper before you land |
 | Catch a falling spark | [Catch the Light](#catch-the-light) · Bank through a flock, beat the wings and save the last light |
 | Win back a lost star | [The Star Thief](#the-star-thief) · Roll with your companion and open a gold cage |
+| Spring into flight | [A Match for the Sky](#a-match-for-the-sky) · Hold one match and watch two wings turn into a flock |
 | Fly with the swallows | [Wingmates](#wingmates) · Light the grate and beat five seals beside Lune or Marble |
 | Deliver a letter in flight | [Under the Whiskers](#under-the-whiskers) · Swing past Vermilion and fish the Star out of its arch |
 | Paint a wing | [The Other Wing](#the-other-wing) · Follow your flock over the sea to a folded heron |
@@ -108,7 +109,7 @@ Keep steering through the turn. Your partner will show you how to reach the high
 
 Watch for the feather that falls from Vesper’s wing. Tuck pins it to his hat on Flyleaf Beach. Open **Journal → Duels** whenever you want to help her. Free Vesper and the feather turns sky blue. Use **Tailwind** in a glide to see it shine.
 
-To start up the mountain, strike a match at the grate. Jump and tap Jump again to open your letter. If you miss the lift, watch the little gold swallow. Try following the five gold seals or drop onto the moving train. You can come back for another run whenever you like.
+To start up the mountain, [hold a match](#a-match-for-the-sky) by the red flags. You can also tap once to light the grate and jump twice to open your letter. If you miss the lift, watch the little gold swallow. Try following the five gold seals or drop onto the moving train. You can come back for another run whenever you like.
 
 ### The Star Thief
 
@@ -124,11 +125,23 @@ An early beat in each window frees one star. Silver frees up to two. Watch them 
 
 Only a flight through the centre earns a perfect mark. [Race the Dawn](#race-the-dawn) keeps your original line and score.
 
+### A Match for the Sky
+
+![Tuck springs above Flyleaf Beach with two wings of folded fire](a-match-for-the-sky.jpg)
+
+When Tuck lands beside the red flags, **hold F** for a moment. Watch the feathers gather at his shoulders. As soon as his boots leave the sand you can let go. His letter opens and forty-two swallows break away from the wings.
+
+* On a controller, **hold X**. On a phone, keep a finger on **Hold to fly** as you land or **Light** on the beach.
+* For separate taps, light the grate once, jump and jump again. Use **F → Space → Space**, **X → A → A** or **Light → Jump → Open**.
+* One match lights the sheltered grate. Walk away, climb, or steer inland to meet your friend. You can still choose [Help Vesper](#vespers-thread) before you strike.
+
+The shortcut is there for your first flight in a new adventure. You can always jump and open the letter yourself.
+
 ### Wingmates
 
 ![Marble surfaces beside the open letter as the train passes over Flyleaf](wingmates.jpg)
 
-That friend from your first turn knows a way up the mountain. On Flyleaf Beach **F** lights the grate. **Jump twice** in the rising paper and fly inland. On a controller use **X**, **A**, **A** and the stick. On a phone tap **Light**, **Jump**, **Jump** and steer.
+That friend from your first turn knows a way up the mountain. Take off at the red flags and steer inland. An arrow above the beach shows you which way to turn.
 
 Follow Lune or Marble through the five gold seals. Listen for the answering call and look for the small silver diamonds. Cross a seal together to wake the paper swallow inside it. Get three and your friend rolls over to lead the flock. The swallows will stay with you until you fold the letter. Get all five to see their tails turn gold.
 
@@ -404,7 +417,7 @@ Light the summit lamp and choose any three of eighteen memories. Open **Home fli
 Open [index.html](index.html) in a browser with JavaScript and WebGL 2. The downloaded file runs offline. While the scene loads, choose a destination or read **How to play**. Cancel a pending selection with **Esc** or the cross beside the progress bar. To play from a link, serve the repository root on a static web host. The GitHub file viewer displays the source.
 
 1. Choose **Start adventure**. Press **Space** to unfold, **A** or **D** to steer and **E** to beat. **Esc** takes you straight to the beach.
-2. At the red flags, press **F** to light the grate. Press **Space** to jump, then **Space** again to open the letter. Let the hot air lift you, then steer.
+2. At the red flags, **hold F** until Tuck jumps. You can also tap **F** and press **Space** twice. Let the hot air lift you, then steer.
 3. Press **G** to look toward your marker. If you prefer to hike, open **M → Map → Follow the trail** and look for a gold swallow.
 4. At the summit, save a postcard or watch your flight. Choose **Keep exploring** to sail, deliver the mail or return to a challenge.
 
@@ -593,7 +606,7 @@ Find the Wing letter under the water in the Inkwell, deliver it at Sitting Crane
 
 ![Tuck glides over the dragon train with a map of the island on the inside of the wing](hill.jpg)
 
-**Take off from Flyleaf Beach.** Watch the keeper’s letters scatter in the wind. When the golden swallow lands on Tuck’s hand, look for the red flags. Light the grate with **F**. Jump, open the letter with a second **Space** and let the hot air carry you up. Steer inland with **W**. The wind and the passing train decide where the five gold seals appear.
+**Take off from Flyleaf Beach.** Watch the keeper’s letters scatter in the wind. When the golden swallow lands on Tuck’s hand, look for the red flags. Hold **F** for your first flight, or light the grate with **F** and press **Space** twice to jump and open the letter. Steer inland with **W**. The wind and the passing train decide where the five gold seals appear.
 
 * **First Class.** Fly through three seals to stamp the wing. Each seal restores a pleat of stamina. Collect all five to leave a golden wake. Check the grate on the map for your record.
 * **Through ticket.** After the first seal, try holding **W + Shift**. Catch a second on the way down and land on the dragon train. The ticket records the carriage under your feet. Run up the roof. Jump from the crown, open the letter and catch the air from the gills.

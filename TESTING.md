@@ -130,6 +130,16 @@ Run `node --test test/packet.mjs test/first-dive.mjs test/first-wakes.mjs test/f
 
 For the short route, start a fresh adventure with motion on. Press **Space** during the model island shot. Leave the steering alone. Press **E** as the companion rolls, again at the high star and once as the last circle closes, each on silver. Expect one gold centre and five blue diamonds at Flyleaf Beach. Dive to Vesper with **X**. Restart before landing for a fresh score, or use Film studio to check that a rehearsal carries no extra stars home.
 
+### A Match for the Sky
+
+Run `node --test test/match-flight.mjs test/match-wings.mjs test/match-course.mjs`. The test flies the keyboard, a simulated pad and a pointer through eight frame schedules from 18 to 144 Hz. Each run has a second copy of the island using the two old jump presses. Compare positions, counters, course and packed save. Check early releases, a competing jump, a second finger, a pause, a disconnected pad, alternate journeys and a muted or interrupted sound context. Check the wing geometry in portrait and landscape, clearance above the moving ground and separation between departing birds.
+
+For a longer comparison run `DECKLE_COMPASS=1 node --test test/match-course.mjs`. The scripted pilot reads only the eight-way hint at intervals of 100 to 300 ms. It follows frames delayed by 4 to 64 simulation ticks. The comparison uses the previous compass on the same 43 weather dates, with both moving and fixed cameras. Count five-seal flights, flights with at least three shared seals, all arrow changes and changes less than 38 ticks apart.
+
+To check the link to Pale Finch run `DECKLE_COMPASS_YEAR=1 node --test test/match-course.mjs`. This flies 365 successive days starting December 30, 2026, with the actual inland hint, normalized stick directions, three delays, two cameras and the check for an available invitation. The test logs each group separately. These runs describe scripted input, with no estimate of how many people will finish.
+
+Start a new adventure. On the last orbit over the beach, pause and check both takeoff options. Resume and hold **F**, **X** on a pad or the **Hold to fly** button on a phone. Let go just after the jump. Check that one match is gone, the letter opens, the wings part and the inland arrow stays readable. Try a short tap, a manual double jump and a pause during the hold. Repeat from a standing start with reduced motion. On a touch screen at 280, 320, 360 and 390 pixels wide, drag upward from the lower left. Check the hint fits between the bag and **Shut** even as **Cast** appears. Help Vesper, leave the grate or start a trial and check that jumping still takes a separate press.
+
 ### Wingmates
 
 Run `node --test test/wingmates.mjs test/wingmates-rig.mjs`. Check the course endpoints and tangent on both sides in sixteen flights across the seasons, both edges of the 24-tick window, missed and repeated crossings, a stopped finish clock, the opening frame at six aspect ratios, the flock in a photograph, and identical saves and motion with and without the companion.

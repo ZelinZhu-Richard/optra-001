@@ -76,6 +76,14 @@ Six [wind-up scenes](src/74_theatre_stage.js) share a brass binding. A transform
 
 The camera, ring marks, perfect count, race splits and serialized inputs still use the original flight state. The landing hands the existing `wick.fall.caught` field the number carried home. Practice, linked films, races and rivals keep their original rules.
 
+### A Match for the Sky
+
+[The live input handler](src/88_match_flight.js) checks the first cold grate at Flyleaf. Only a confirmed strike can start a hold. After 90 simulation steps it supplies one ordinary Jump. It supplies another 34 steps later if the courier is still clear of the ground and able to unfold. A manual move takes priority. The hold ends on an early release, a pause, a change of journey or a lost controller. Only the existing buttons reach the 120 Hz simulation. Loading a saved journey or playing a recording never reads this handler.
+
+[The wings](src/74_match_wings.js) open from the courier’s body. Each side has ten long feathers, seven shorter feathers and four coverts. Three instanced paper meshes carry the two wings. At takeoff each feather retracts from its root to its tip. A swallow launches there, travelling with its row as the rows separate in depth. The vanes sweep back on a narrow screen. [Four pairs of paper sounds](src/71_match_flight.js) mark the hold and spring. Reduced motion keeps the input and leaves out the extra wings.
+
+[The First Class arrow](src/65_first_class.js) uses the same turn forecast as the seals. It keeps a local estimate of the time between a new direction appearing and the player turning that way. While the player is on course it looks 0.22 to 0.47 seconds into the bend and accounts for the shoulder camera. In headwinds and off course it favours the current bearing. Small reversals wait a third of a second. Big turns get through immediately. The estimate lives for one flight and never touches the player, the journal or the forecast.
+
 ### Wingmates
 
 `65_wingmates.js` reads the First Class forecast. Each shoulder point is inside the existing disk and in its plane. Time along the spline is measured in 120 Hz steps, with the velocity at a joint taken from its two neighbours. A clearance offset lifts the model when the letter banks underneath. Only the existing catch event can wake a bird, within 24 ticks either side of that seal’s forecast. The flock lives entirely outside the run, with a reference to the course that created it. Its wing tips follow the actual cloth anchors. Closing the glider ends the formation.
