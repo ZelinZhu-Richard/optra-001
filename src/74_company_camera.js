@@ -293,7 +293,12 @@ function crewSightline(v,q,a=crewLead(q)){
  for(const row of [v.heroes,v.reserve||[]])for(const r of row){
     if(!r)continue;
     if(r.role===crewRole(a))r.aperture.w=0;
-    else r.aperture.set(center.x/z,center.y/z,z,.836);
+    else if(v.fx?.tandem&&v.fx.pair?.source.role===r.role){
+       // The prior blade can still be in contact while two torsos share
+       // the same depth. Reveal the new lead until there is room to turn.
+       const gap=crewGap(a,v.pair?.p||v.fx.pair.source);
+       r.aperture.set(center.x/z,center.y/z,z+.897*ss(1.26,.304,gap),.782);
+    }else r.aperture.set(center.x/z,center.y/z,z,.836);
  }
 }
 

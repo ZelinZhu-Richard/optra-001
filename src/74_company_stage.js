@@ -26,6 +26,7 @@ function crewFoeCache(v,q){
  }
 }
 function crewHideParty(v){
+ v.pair=null;
  if(v.outingActors?.length){
     for(const {rig,wing} of v.outingActors){
        rig.aperture.w=0;
@@ -80,9 +81,14 @@ function crewShowActors(v,q,options={}){
  if(q.alba||v.alba)crewAlbaShow(v,q);
  if(q.vigil)crewVigilShow(v,q);
  crewRaiseIndex(v,q);
- for(const a of q.people||q.roster){
+ if(v.fx?.q===q){
+    v.fx.tandem=!!(options.tandem&&q.carbon);
+    if(v.fx.tandem)v.pair=crewTandemPose(v.fx,q,CALM);
+ }
+ for(const actor of q.people||q.roster){
+    const a=actor===v.pair?.source?v.pair.p:actor;
     if(!a.fade)continue;
-    const r=crewSeat(v,a,a.arm,a!==q.heroes[a.slot]);
+    const r=crewSeat(v,a,a.arm,actor!==q.heroes[a.slot]);
     r.mesh.visible=true;
     const lift=q.pleat?.active?.spring||q.spring;
     const spring=lift&&a===crewLead(q)?{time:q.t-lift.at,dash:lift.dash?sat((q.t-lift.dash.at+1)/lift.dash.span):lift.back?lift.back.age/lift.back.span:0}:null;

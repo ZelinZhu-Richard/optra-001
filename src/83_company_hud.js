@@ -28,6 +28,7 @@ function crewResetHUD(d){
  const u=d.overlay;
  u.hand='';u.cursor=0;u.indicator=0;u.hero=-1;u.last='';u.end=u.priority=0;u.lastSpeak=-400;
  u.results=[];u.messages=[];u.timing=null;u.combo=0;u.gift=0;u.seal=false;
+ u.lesson=null;$('crPrompt').classList.remove('crSignNow');
  $('crPrompt').hidden=true;$('crLive').textContent='';
  $('company').classList.remove('crCinema','crFlying');
 }

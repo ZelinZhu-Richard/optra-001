@@ -88,6 +88,7 @@ function crewCarbonHUD(d,q,u,x,y,boss){
        }
     }
  }
+ if(b.threat||u.lesson?.active)crewTandemHint(d,q);
  if(!b.threat&&target&&!b.focus)crewCourseMark(d,q,u,target);
  if(!b.threat&&!b.focus&&q.t<618&&p.time<874&&d.book.cues){
     const phrase=padUI?'Walk with LS   ·   View opens the map':touch?'Move on the left   ·   Drag to turn':'WASD to move  ·  M opens the map  ·  H to go solo';

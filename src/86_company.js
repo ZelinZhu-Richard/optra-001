@@ -272,7 +272,8 @@ function crewFinish(d){
 }
 function crewFXTick(d,q,dt,aspect){
  const v=d.view;
- crewShowActors(v,q);
+ const walking=!!(q.carbon&&d.part==='play'&&!d.entrance&&!d.post?.play&&!q.alba&&!q.foldTrial);
+ crewShowActors(v,q,{tandem:walking});
  if(d.retake?.q===q)crewAfterShow(v,d.retake);
  if(q.thread&&(d.part==='intro'||d.part==='outro'&&q.outcome==='won')){
     if(d.part==='outro')crewThreadCaption(d);
@@ -302,7 +303,7 @@ function crewFXTick(d,q,dt,aspect){
     }
  }
  if(q.carbon){
-    if(d.part==='play'&&!d.entrance&&!d.post?.play)crewOutingShow(v,q);
+    if(walking)crewOutingShow(v,q);
     crewCarbonView(v,q,dt);return;
  }
  crewFX(v,q);
@@ -320,7 +321,7 @@ function crewFrame(dt){
  if(d.post){crewLastFrame(d,dt,aspect);return;}
  if(d.crane){crewAlbaChapter(d,dt,aspect);return;}
  if(part==='play'){
-    crewDriveClock(d,q,dt);
+    crewDriveClock(d,q,dt,q.carbon?crewTandemTempo(d,q,CALM):1);
     if(q.transfer){crewSoundTransfer(d);return;}
     if(q.pleatSwitch)crewPleatSwitch(d,q);
     crewAudioFrame(d,q);

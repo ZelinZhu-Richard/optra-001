@@ -54,12 +54,17 @@ function crewInputSlices(c,src,count,now=performance.now()){
  list.length=0;
  return frames;
 }
-function crewDriveClock(d,q,dt){
+function crewDriveClock(d,q,dt,pace=1){
  const src=crewReadInput(d,dt);
  if(q.port&&crewEntrance(d,q,dt,src)){
     d.controls.sampleAt=performance.now();return;
  }
- d.carry=Math.min(13,d.carry+dt*120);
+ // Only the introductory handoff cue uses a slower playback rate.
+ // Look input stays real time. Any new action restores full speed.
+ if(src.tap&&pace!==1){
+    pace=1;d.overlay.lesson.until=d.age;
+ }
+ d.carry=Math.min(13,d.carry+dt*120*pace);
  const count=Math.floor(d.carry),clock=performance.now();
  const peer=q.thread?.person?crewReadRight(d):null;
  const slices=crewInputSlices(d.controls,src,count,clock);

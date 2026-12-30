@@ -169,6 +169,7 @@ function crewFieldInk(fx,q,v,e){
  else if(kind==='planetarium')crewNightChart(fx,q,e,amp);
  else if(kind==='lances')crewFallingPens(fx,e,amp);
  else if(kind==='cathedral')crewBellTower(fx,e,amp);
+ else if(kind==='duet'&&q.carbon&&fx.tandem)crewTandemInk(fx,q,v,e,amp);
  else if(kind==='duet')crewJointSeal(fx,e,amp);
  else if(kind==='copy')crewEchoInk(fx,q,v,e,amp);
  else if(kind==='rain'||kind==='water')crewShowers(fx,e,amp);
