@@ -62,6 +62,16 @@ The wind pulls [six envelopes](src/74_first_packet.js) out from under the courie
 
 [The second courier](src/74_morrow.js) uses the company’s character and wing skeletons. A pair of trails follows sampled world-space wing joints. Three camera-space openings in the foil shader leave the local courier and both paths through the fork visible. The pilots keep their physical coordinates, including during an overtake. Reduced motion removes the trails and opens the viewer paused.
 
+### Sun print
+
+The [silver take](src/58_morrow_tuck.js) is the 27,692-byte DZ2 record that drove the second take in *Under Her Wing*. The game reads it at the race desk. The short link selects a local record, so no scores or video need to travel in a URL. The original MP4 and the 4K PNG of the catch use the same bytes. A separately printed race with a different [shutter or a single different control](src/53_morrow.js) keeps its own Guest slot. Frame 245 corresponds to the nearest simulation sample at tick 3,774.
+
+[The viewfinder](src/26_sunprint.js) crops a perspective projection at full output resolution. It fits the long side into the original view, keeps the point under the pointer fixed when zooming, and limits panning to the photographed frustum. The off-axis projection is also applied to the [volume rays and the sun](src/63_daybreak.js).
+
+[The camera](src/74_sunprint.js) holds the scene on the selected replay tick. No actor, cloth or simulation steps between samples. A tap reads the depth through the centre of the lens. The [Underprint aperture](src/26_aperture.js) supplies diametrically opposite pairs and independent pixel jitter. Limiting the pupil by the nearest figure, the selected depth and the crop keeps a close gloved hand from turning into multiple outlines. The 4K focus lens integrates 65 samples on a half-float target. The Dawn and Clear lenses take nine. HD uses 33 and five respectively. The direct fallback draws one exposure to an sRGB buffer.
+
+[The printer](src/86_morrow_sunprint.js) returns the camera and render target on every exposure, including exceptions. It checks the pending job again after reading the encoded PNG. Closing, resizing or losing the scene invalidates the old job. The original 16 MiB file limit and the existing playback reader apply. A failed UHD print offers HD.
+
 ### The keeper’s round
 
 Six [wind-up scenes](src/74_theatre_stage.js) share a brass binding. A transform in the material clips the two rising layers to the tilted book. The gears, courier joints, matches, waterfall, stamps and moving shelves are functions of the same nine-second playhead. Seeking back does not simulate the island. [Closing the book](src/86_theatre.js) releases its meshes and materials. Tracking from the last page resolves the live address again before the next compass draw.

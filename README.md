@@ -21,6 +21,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Deliver a letter in flight | [Under the Whiskers](#under-the-whiskers) · Swing past Vermilion and fish the Star out of its arch |
 | Paint a wing | [The Other Wing](#the-other-wing) · Follow your flock over the sea to a folded heron |
 | Save the hawk on landing | [Vesper’s Thread](#vespers-thread) · Swing across the beach and roll through Blackfin’s ink |
+| Step into the film | [Sun print](#sun-print) · Take the catch from *Under Her Wing* or make your own playable photograph |
 | Race a friend | [Race the Dawn](#race-the-dawn) · Fly against a letter, learn a turn and send a playable PNG |
 | Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
 | Turn a dodge into a dive | [Star Dive](#star-dive) · Vault off a wing and cut on gold |
@@ -457,6 +458,18 @@ A clean centre earns two points and a rim earns one. Catch the spark on silver f
 * **On a controller**, use the shoulders to change rivals or stars. In the viewer, **X** pauses or plays and **Y** starts a practice pass. **B** goes back.
 * **Send a challenge.** Choose **Race PNG** or use the camera in the viewer to pick a frame. Drop the original PNG on another Deckle title screen or open it from **Film studio**. The recipient can race the flight or choose **See frame** for the moment you printed. Image compressors can strip the controls. Share the original file.
 * **Keep a flight.** Your opening, latest race and best race stay in this tab until you reload. Keep the PNG for later. Compact flights also offer **Copy link** when the game is served over HTTP or HTTPS.
+
+### Sun print
+
+![Tuck reaches for a swallow high over the cloud line](sun-print.jpg)
+
+Open `#under-her-wing` for the catch in *Under Her Wing*. Or open **Film studio → Race the Dawn**, choose **Tuck** and select **See frame**. Press **Try catch** to take over before the light reaches his hand. To beat him in a race, catch six centres and the silver spark, then check the time at star six. Tuck took 25.84 seconds.
+
+Select **Photo** or press **F** in any dawn replay. Zoom with the wheel, a pinch or **+** and **−**. Drag or use the arrow keys to frame the shot. Click or tap a fold to bring it into focus. Press **L** to cycle the lenses or **F** to focus on the centre. **Reset** restores the original framing.
+
+On a controller, use the right stick to frame, the shoulders to zoom, **X** for the lens and **Y** to focus on the centre. Choose **Save 4K** or **Save HD**. **B** or **Esc** cancels an exposure or returns to the paused replay.
+
+The PNG contains a clean photograph and the controls for that flight. Drop it on the title screen to race, or choose **See frame** to open the same instant through the game's camera. Keep the original PNG. The print remembers your crop and focus in its pixels. Small devices use HD, and the clear lens works without floating-point colour buffers.
 
 ### The keeper’s round
 

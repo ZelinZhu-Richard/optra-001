@@ -361,6 +361,15 @@ Run `node --test test/morrow.mjs test/morrow-flight.mjs test/morrow-rig.mjs` to 
 3. Print a result PNG and a frame from replay. Drop each original on the title screen. Verify both play against **Guest** and **See frame** on the second reaches the selected tick. Test a copied race link on a hosted copy, close it, then try a truncated fragment. Confirm the title can still resume the same adventure and that importing did not set a personal best.
 4. On a phone, check the buttons over the fork, the countdown, the replay slider and the edges of the result in both orientations. A desktop keyboard should reach each active control with Tab.
 
+### Sun print
+
+Run `node --test test/sunprint.mjs test/aperture.mjs test/morrow*.mjs test/hill-print.mjs`. Check the camera and the handoff in a browser too.
+
+1. Open `#under-her-wing`. Verify the viewer is paused at 31.45 seconds on the catch. Choose **Photo**, then try the left eye and Vesper’s brow. At the wide shot they should be at different distances. Switch between the lenses, move the crop with the pointer or a stick, reset, and cancel halfway through a print.
+2. Print again. At desktop size inspect the clean 3,840 × 2,160 image without any UI. Check the rotated portrait and HD cases. The frame corners should match the saved edges. Return to the same paused tick, then choose **Try catch**. Miss one and catch the next on silver. Practice should leave Tuck’s flight intact.
+3. Open the original PNG at the title. Tuck’s exact take should show **Under Her Wing**, 14 points and 25.84 seconds. Step one tick earlier with Shift and the left arrow, print again and reopen. The second print should show **Guest** and recall the earlier tick.
+4. Repeat at a small phone size and with reduced motion. Check the clear fallback without the sky pass. Resize and leave the viewer during encoding. Confirm an old job cannot save a photo over a different replay.
+
 ### The keeper’s round
 
 1. In **Letters**, open all six covers. Pause a scene, wind it to the end and back, and turn it with a drag. Resize a paused book. On reduced motion, the first press of **Show me** should give instruction one and wait.
