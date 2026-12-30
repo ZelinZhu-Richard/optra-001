@@ -262,7 +262,7 @@ function useController(f,dt,first=false){
     if(!wing)matchGrip('pad');
  }
  if(tap&PAD.b){
-    if(trip.high?.game||moraMounted()||supperInStory(trip.high)||trip.high?.film)IN.drop=1;
+    if(trip.hawk||trip.high?.game||moraMounted()||supperInStory(trip.high)||trip.high?.film)IN.drop=1;
     else if(canBarrel()||f.run&&sunFoot())IN.roll=1;
     else IN.drop=1;
  }

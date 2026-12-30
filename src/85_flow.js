@@ -38,6 +38,8 @@ function switchTo(next){
  if(next!=='play'&&redDressed)redUndress();
  if(next!=='play'&&wishDressed)wishUndress();
  if(next!=='play'&&starDressed)starUndress();
+ if(next!=='play'&&hawkDressed)hawkUndress();
+ if(next!=='play'&&hawkEar){hillQuiet();hawkEar=null;}
  if(next!=='play'&&otherDressed)otherPutAway();
  if(next!=='play'&&stairDressed)stairPutAway();
  if(next!=='play'&&northDressed)northUndress();

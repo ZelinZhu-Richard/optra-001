@@ -142,8 +142,10 @@ function readHands(dt) {
   if(mode==='play'&&(islandFlight()||onRoofs()||unsent.crossing)){
     const held=(a,b)=>down.has(a)||down.has(b)?1:0;
     IN.x=clamp(held('r','cr')-held('l','cl')+stick.mx+pad.x,-1,1);
-    IN.y=trip.stair||trip.north||onRoofs()||unsent.crossing?.boat?clamp(held('f','cu')-held('b','cd')+stick.my+pad.y,-1,1):0;
-    IN.sprint=false;IN.cam=CAM.yaw;IN.pitch=CAM.pitch;
+    IN.y=trip.stair||trip.north||trip.hawk||onRoofs()||unsent.crossing?.boat?clamp(held('f','cu')-held('b','cd')+stick.my+pad.y,-1,1):0;
+    IN.sprint=!!(trip.hawk&&(down.has('run')||pad.run||runLatch));
+    if(trip.hawk&&(pad.rx||pad.ry))turn(padAim(pad.rx)*dt*2.98,padAim(pad.ry)*dt*1.97,1);
+    IN.cam=CAM.yaw;IN.pitch=CAM.pitch;
     return;
   }
   if(mode==='play'&&trip.noon){noonRead(pad);return;}
@@ -172,6 +174,7 @@ function moveCamera(dt) {
   if(trip.wish&&mode==='play'){wishLens(trip.wish);return;}
   if(trip.north&&mode==='play'){northLens(trip.north);return;}
   if(trip.star&&mode==='play'){starLens(trip.star);return;}
+  if(trip.hawk&&mode==='play'){hawkLens(trip.hawk,dt);return;}
   if(freeMora()&&mode==='play'){roamFrame(freeMora(),dt);return;}
   if(nightFlying()&&mode==='play'){nightFrame(nightFlying());return;}
   if(inMora()&&mode==='play'){moraFrame(trip.high.game);return;}
@@ -446,23 +449,23 @@ function tickFrame(dt) {
   if(!trip.noon&&pendingFestival>0&&(pendingFestival-=dt)<=0){startFilm('festival');return;}
   afterDark=Math.max(0,afterDark-dt);
   readHands(dt);
-  if(IN.grab&&transferView.look)transferLook();
+  if(!trip.hawk&&IN.grab&&transferView.look)transferLook();
   if(solarPractice())dt=firstBeatTime(dt);
-  if(IN.gust&&!unsent.crossing&&journal.wick?.wake)ferryJoin(CALM);
+  if(!trip.hawk&&IN.gust&&!unsent.crossing&&journal.wick?.wake)ferryJoin(CALM);
   if(unsent.crossing&&CALM&&!unsent.crossing.calm)otherLand(unsent.crossing);
   else if(unsent.crossing||trip.classRun?.end)otherCast();
   if(trip.sling||trip.wish||trip.redStar)IN.grab=0;
-  else if(IN.grab&&!IN.jump&&!IN.use&&!IN.cast&&slingOffer())slingStart();
-  if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&noonNear()){IN.grab=0;noonInvite();return;}
-  if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&atLineStop()){callLine(false,CALM);}
-  if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
+  else if(!trip.hawk&&IN.grab&&!IN.jump&&!IN.use&&!IN.cast&&slingOffer())slingStart();
+  if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!trip.hawk&&!moraMounted()&&!trip.noon&&noonNear()){IN.grab=0;noonInvite();return;}
+  if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!trip.hawk&&!moraMounted()&&!trip.noon&&atLineStop()){callLine(false,CALM);}
+  if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!trip.hawk&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
     if(wildShot(trip.wild)||trip.wild?.phase==='meet'){
        skipWildShot();IN.grab=0;
     }else if(nearWild()){
        IN.grab=0;inviteWild(CALM);
     }
   }
-  if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
+  if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!trip.hawk&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
     if(atYesterday()&&yesterdayAvailable()){
        IN.grab=0;openYesterday();return;
     }

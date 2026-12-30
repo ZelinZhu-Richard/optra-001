@@ -36,7 +36,7 @@ function openDuels(){
  const call=!journal.duels.kite&&!freeMora()&&canChallenge(0)&&journal.wick?.fall;
  $('duels').innerHTML=`<div class="row spread"><h3>The storm letters</h3><span class="cap">${wins} of 3 freed</span></div>
    <p>Three letters became guardians. Free them to learn new skills, or find your own way up.</p>
-   ${call?firstPostInvite(call):sableTicket()+ferryTicket()+stairTicket()+northTicket()+starTicketButton()+wakePass()}
+   ${call?firstPostInvite(call):hawkOffer()+sableTicket()+ferryTicket()+stairTicket()+northTicket()+starTicketButton()+wakePass()}
    <div class="courses courtList">${GUARDIANS.map((g,i)=>{
       const can=canChallenge(i),won=journal.duels[g.id];
       return `<article class="${can?'':'asleep'}">
@@ -143,7 +143,7 @@ function duelPaper(next){
   ${index===2&&won&&stairKnown(journal)?'<button class="rideHawk" data-duel="stair"><span>Find the stair<span> to Mount Quire</span></span> <svg><use href="#iArrow"/></svg></button>':''}
   <button id="duelMain" class="go" data-duel="${info?'start':paused?'resume':won?'leave':'retry'}">${info?'Draw the quill':paused?'Resume duel':won?'Back to the island':'Try again'} <svg><use href="#iArrow"/></svg></button>
   </div>
-  <div class="row underDuel"><button data-duel="list">All duels</button>${won?'<button data-duel="retry">Rematch</button>':'<button data-duel="leave">Back to the island</button>'}</div>`;
+  <div class="row underDuel"><button data-duel="list">All duels</button>${won&&!index&&!hawkRefusal()?'<button data-duel="hawk" aria-label="Fly freely over Mount Quire with Vesper">Fly free</button>':''}${won?'<button data-duel="retry">Rematch</button>':'<button data-duel="leave">Back to the island</button>'}</div>`;
  if(info)fillDifficulty();
  $('duelPanel').scrollTop=0;$('duelMain').focus({preventScroll:true});
 }

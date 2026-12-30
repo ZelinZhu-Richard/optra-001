@@ -243,6 +243,8 @@ function guidance(dt){
  if(wishDressed)wishUndress();
  if(trip.north)return northGuide(trip.north);
  if(northDressed)northUndress();
+ if(trip.hawk)return hawkGuide(trip.hawk);
+ if(hawkDressed)hawkUndress();
  if(trip.star)return starGuide(trip.star);
  if(starLanding())return starArrival();
  if(starDressed)starUndress();

@@ -87,7 +87,12 @@ if(typeof ResizeObserver==='function'){
 function track(id){
  if(trip.trial>=0)return;
  if(!mapGoal(id))return;
- trip.focus=trip.focus===id?'none':id;hourDesk.guide=trip.focus===noonDial.id;saveRun();
+ trip.focus=trip.focus===id?'none':id;hourDesk.guide=trip.focus===noonDial.id;
+ if(trip.hawk){
+    const i=MAIL.findIndex(m=>m.id===trip.focus);
+    if(i>=0&&hawkOpen(trip.hawk,i))trip.hawk.to=i;
+ }
+ saveRun();
  const center=mapGoal();if(chartView.zoom>1&&center)chartView=frameMap(chartView.zoom,center.x,center.z);
  if(openPage==='mail')openMail();else redrawChart();
 }
@@ -122,6 +127,7 @@ $('pause').addEventListener('click',e=>{
  if(b.hasAttribute('data-sable-bells')&&mode==='pause'&&sableVisit(CALM)){
     resetGuidance();resetWingCamera();resume();moveCamera(1);return;
  }
+ if(b.hasAttribute('data-hawk-flight')&&mode==='pause'){hawkJoin();return;}
  if(b.hasAttribute('data-hawk-post')&&mode==='pause'&&canChallenge(0)&&mapGoal('court0')){
     ferryPin=b.hasAttribute('data-night-boat')?journal:null;
     trip.focus='court0';hourDesk.guide=false;resetGuidance();saveRun();
