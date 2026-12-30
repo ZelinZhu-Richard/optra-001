@@ -15,18 +15,19 @@ function morrowOpen(mail=null,feature=false){
  }
 }
 function morrowClothes(f){
- const board=!!f.board,race=!!f.race;
+ const board=!!f.board,race=!!f.race,rescue=!!f.drill?.follow;
  $('sparkFlight').classList.toggle('atMorrow',board);
  $('sparkFlight').classList.toggle('inMorrow',race);
  show('morrowBoard',board);show('morrowCount',false);show('morrowLap',false);
  const skip=$('sparkSkip');
  skip.firstElementChild.textContent=race?'Exit':'Skip';
- skip.setAttribute('aria-label',race?'Exit race':'Skip opening');
+ skip.setAttribute('aria-label',rescue?'Return to the flight':race?'Exit race':'Skip opening');
  skip.querySelector('use').setAttribute('href',race?'#iNext':'#iSkip');
- $('sparkBreak').querySelector('small').textContent=race?'Race the Dawn':'Prologue';
- $('sparkBreak').querySelector('h2').textContent=f.drill?morrowStation(f.drill.i):race?'Against '+f.race.name:'Catch the Light';
+ $('sparkBreak').querySelector('small').textContent=rescue?'Practice':race?'Race the Dawn':'Prologue';
+ $('sparkBreak').querySelector('h2').textContent=rescue?'Silver Feather':f.drill?morrowStation(f.drill.i):race?'Against '+f.race.name:'Catch the Light';
 }
 function morrowLeave(d){
+ morrowUncover(d);
  if(d.still)sunPrintExit(d,true);
  morrowClearNotice(d);show('morrowBoard',false);
  $('sparkFlight').classList.remove('atMorrow','inMorrow');
@@ -43,6 +44,7 @@ function morrowCard(d){
  return d.finish?.run||morrowPilot(d).run;
 }
 function morrowExit(d){
+ if(d.viewer?.cover){sparkEnd(true);return;}
  if(d.still){sunPrintCancel(d);return;}
  morrowClearNotice(d);
  if(d.viewer){morrowCloseView(d);return;}
@@ -137,6 +139,8 @@ function morrowPosterTime(run,d){
 function morrowBoardFrame(f,dt){
  const d=f.board;
  if(d.playing&&dt>0)morrowAdvance(d,dt);
+ const cover=d.viewer?.cover;
+ if(cover&&dt>0&&cover.time<5){cover.time=Math.min(5,cover.time+Math.min(.1,dt));d.dirty=true;}
  const size=canvas.width+'x'+canvas.height;
  if(!d.dirty&&d.size===size){
     if(d.still)sunPrintFrameStep(d);
@@ -151,10 +155,12 @@ function morrowBoardFrame(f,dt){
  const study=d.viewer?.study;
  d.head=study?morrowStudySeek(study,tick):morrowSeek(run,tick,d.head);
  d.size=size;d.dirty=false;
- f.q=d.head.q;
+ // Calm keeps the same composed portrait, with a stationary eye.
+ // The render-only flag never travels back into the stored take.
+ f.q=cover&&CALM?{...d.head.q,stillCover:true}:d.head.q;
  if(snap)morrowResetPose(f.q);
  morrowPaint(f.q,snap?.2:(tick-before)/120);
- if(d.viewer){morrowMeter(d);morrowListen(d,old);}
+ if(d.viewer&&!cover){morrowMeter(d);morrowListen(d,old);}
  if(d.still)sunPrintFrameStep(d);
 }
 function morrowResetPose(q){

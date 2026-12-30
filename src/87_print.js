@@ -125,8 +125,10 @@ function followCardLink(){
     if(lesson[1]&&!CALM)hourStudyTake(false,true);
     return;
  }
- if(hash==='#under-her-wing'&&mode==='title'&&!document.querySelector('dialog[open]')){
-    morrowOpen(null,true);return;
+ if((hash==='#under-her-wing'||hash==='#silver-feather')&&mode==='title'&&!document.querySelector('dialog[open]')){
+    if(hash==='#silver-feather')morrowFeather();
+    else morrowOpen(null,true);
+    return;
  }
  if(/^#dawn(?:-|$)/.test(hash)&&mode==='title'&&!document.querySelector('dialog[open]')){
     const mail=hash==='#dawn'?null:morrowOpenCode(hash.slice(6));

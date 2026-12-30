@@ -78,6 +78,12 @@ Only a final catch lesson records a [temporary strip](src/53_morrow_take.js). Ea
 
 By the time the ring can open, pitch and wing speed no longer affect the clock. A separate copy advances through the same slow motion with the catch withheld. It measures the first, middle and last silver ticks even when the pilot caught early. [The viewer](src/86_morrow_take.js) can hold the frame before the decisive press or match the two hands by time since impact. Switching back restores the practice tick and speed. The photo pipeline omits the tape in practice.
 
+### Silver Feather
+
+The [opening shot](src/86_morrow_feather.js) uses Tuck’s actual recorded catch. The [camera](src/74_morrow.js) moves under the letter after placing the actors, then stops. Calm uses one fixed view. Its portrait flag lives on a render copy.
+
+[Play rescue](src/86_morrow_rescue.js) starts a single catch lesson with the rival and countdown removed. When the last practice pose is recorded, the existing courier continues through the next step with the same controls, camera, audio and remainder on the clock. A separate copy holds the instant for later inspection. The optional screening edition can hold that step for a movie cut. Calm goes directly to the duel. The ordinary lesson still returns to the desk.
+
 ### Help Vesper
 
 [Help Vesper](src/86_morrow_rescue.js) resumes from a copy of the pilot’s last pose, even if the desk was wound back to the beat. It advances the flight and the [red thread](src/52_sling.js) at 120 Hz. The island and the lesson share one roll window and the same sequence of cues. Only the island can land the player, advance weather or start a real contest. The lesson temporarily lends the stage a courier and thread for each draw, then restores both.

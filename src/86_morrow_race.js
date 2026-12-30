@@ -1,20 +1,22 @@
 /* Fly the same dispatch. The rival never steers for the player, and a
    late tap, a skip or a rewind cannot be counted as a full race. */
-function morrowStart(d,i){
+function morrowStart(d,i,follow=null){
+ if(i!==6)follow=null;
  const pilot=morrowPilot(d);
  const practice=Number.isInteger(i),run=morrowCard(d);
  const race={...pilot,meet:d};
  let drill=null;
  if(practice){
     const start=morrowTakeoff(run,i);
-    drill={i,start,count:1.65,result:null};
+    drill={i,start,count:follow?0:1.65,result:null,follow};
+    if(follow)race.rescue=true;
     race.run=run;race.name=d.finish?'Replay':pilot.name;
  }
  startSound();morrowHold(d);morrowLeave(d);
  sparkRelease();finShut();closeFolds();letter.open=0;letter.grp.visible=false;
  // The trail is only an array of wing joints. Bake it before the first
  // camera move, not the first time a rival comes up beside the letter.
- if(!CALM&&sparkStage){
+ if(!follow&&!CALM&&sparkStage){
     const v=sparkStage.rival||(sparkStage.rival=morrowGlass(sparkStage.root));
     race.trail=morrowTrail(v,race);
  }
@@ -65,6 +67,7 @@ function morrowFinish(f,skip){
 }
 function morrowLap(f){
  const {race:r,q,drill}=f;
+ if(drill?.follow){morrowRescueCue(q);return;}
  const on=q.t>=0&&(!sparkClose(q)||q.saveAge>1.63)&&q.t<34.37;
  show('morrowLap',on);
  if(!on)return;

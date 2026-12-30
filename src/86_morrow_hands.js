@@ -30,6 +30,7 @@ function morrowDone(f){
     }
  }
  if(q.tick<d.until&&!morrowStudyReady(d.study))return false;
+ if(d.follow&&morrowStudyReady(d.study))return morrowRescueJoin(f);
  morrowFinish(f,false);return true;
 }
 function morrowGrade(i,n){
@@ -60,6 +61,7 @@ function morrowNav(dir,tab=false){
  morrowFocus(list[target]);
 }
 function morrowKey(d,e){
+ if(d.viewer?.cover){morrowFeatherKey(d,e);return;}
  if(d.still){sunPrintKey(d,e);return;}
  const code=e.code,move=KEY[code];
  const v=d.viewer,focus=document.activeElement;
@@ -82,6 +84,7 @@ function morrowKey(d,e){
  e.preventDefault();
 }
 function morrowPad(d,f,dt=1/60){
+ if(d.viewer?.cover){morrowFeatherPad(d,f);return;}
  if(d.still){sunPrintPad(d,f,dt);return;}
  const {nav,tap}=f,v=d.viewer;
  if(tap&PAD.b){morrowExit(d);return;}

@@ -113,6 +113,7 @@ function morrowMeter(d){
  const hands=padUI?'pad':touchUI?'touch':'key';
  if(v.trial||i===v.station&&hands===v.hands)return;
  v.hands=hands;v.station=i;
+ morrowRescueButton(i===6,false);
  const rack=$('morrowMarks');
  Array.from(rack.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
  const guide=$('morrowHint');

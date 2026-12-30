@@ -8259,6 +8259,42 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 #morrowTitle{text-align:center;position:absolute;left:50%;transform:translateX(-50%);width:max-content}
 #morrowTitle small{justify-content:center;margin-bottom:4px}
 #morrowTitle b{font-size:clamp(22px,2.26vw,39px)}
+/* Silver Feather. The close-up leaves the bottom third for the title. */
+#morrowBoard.viewing.featherBill{background:linear-gradient(#0b1626a3,transparent 21%,transparent 42%,#0a10266b 58%,#081221e6 85%,#091122)}
+#silverBill{position:absolute;inset:0;text-align:center;pointer-events:none;
+ display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+ padding:max(calc(var(--bar) + 9px),calc(env(safe-area-inset-top) + 9px)) 8px max(6.7vh,calc(env(safe-area-inset-bottom) + 14px))}
+#silverBill>strong{display:flex;align-items:center;gap:.48em;color:#fff4d8;
+ font:600 clamp(17px,min(2.46vw,3.41vh),38px)/1 var(--serif);letter-spacing:.128em;text-transform:uppercase;text-shadow:0 1px 8px #0e1529}
+#silverBill>strong svg{width:1.23em;height:1.05em;transform:rotate(-13deg);color:var(--gold)}
+#silverBill h2{margin:0;font:600 clamp(39px,min(10.9vw,12.72vh),155px)/.982 var(--serif);letter-spacing:-.047em;
+ text-shadow:0 3px 28px #0b132e91,0 2px 5px #10163466}
+#silverBill em{font-weight:500;color:#bcefff}
+#silverBill p{margin:1.67vh 0 3.6vh;color:#fff4da;line-height:1.2;text-shadow:0 2px 6px #10132b;
+ font:500 clamp(17px,min(4.93vw,2.78vh),34px)/1.13 var(--serif)}
+#silverBill nav{display:flex;align-items:center;justify-content:center;gap:14px;pointer-events:auto}
+#sparkFlight #morrowBoard #silverBill button{min-height:clamp(46px,6.67vh,72px);padding:0 clamp(17px,2.57vw,41px);
+ font-size:clamp(15px,min(3.83vw,1.97vh),21px);gap:.63em;border-radius:4px}
+#sparkFlight #morrowBoard #silverFly{color:#311d22;--fill:linear-gradient(#ffe9b7,#ffce70);
+ box-shadow:0 4px 16px #1b151c52,inset 0 0 0 1px #ffe2a1}
+#sparkFlight #morrowBoard #silverSee{--fill:#0a192b78;border-color:#fff3d38c}
+#sparkFlight #morrowBoard #silverSee svg{color:var(--gold)}
+@media(max-width:650px){
+ #silverBill{padding-bottom:max(8.1vh,calc(env(safe-area-inset-bottom) + 13px))}
+ #sparkFlight #morrowBoard #silverBill button{padding-inline:14px}
+ #sparkFlight #morrowBoard.featherBill #morrowBack{width:44px}
+ #sparkFlight #morrowBoard.featherBill #morrowBack span{display:none}
+ #silverBill nav{gap:9px}
+ #silverBill h2{font-size:min(14vw,11.9vh)}
+ #silverBill p{margin-block:1.7vh 3vh}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #silverBill{padding-bottom:max(3.9vh,env(safe-area-inset-bottom))}
+ #silverBill h2{font-size:12vh}
+ #silverBill p{display:none}
+ #silverBill nav{margin-top:3vh}
+ #sparkFlight #morrowBoard #silverBill button{min-height:40px;padding-inline:18px;font-size:14px}
+}
 /* Sun print. The four corners and dark margins are guides, not ink. */
 #sparkFlight #morrowBoard #sunFrame{position:absolute;top:calc(max(var(--bar),env(safe-area-inset-top)) + 51px);
  right:max(3.1vw,env(safe-area-inset-right));border-radius:23px;--fill:#0f162a9e;border-color:#fff3d455}
@@ -8357,6 +8393,10 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 #sparkFlight #morrowBoard #morrowSeek #morrowTry{flex:none;--fill:linear-gradient(#ffe3a3,#ffc966);width:auto;min-width:127px;padding:0 14px;white-space:nowrap}
 #sparkFlight #morrowBoard #morrowSeek.caught #morrowTry{min-width:0;color:var(--ivory);--fill:#101930aa;border-color:#fff1d777}
 #sparkFlight #morrowBoard #morrowSeek #morrowFollow{width:auto;white-space:nowrap;padding:0 16px;border-color:#f2ce82;color:#291b29;--fill:linear-gradient(#ffe4a9,#ffcc67)}
+@media (min-width:631px) and (max-width:830px), (max-height:518px) and (orientation:landscape){
+ #sparkFlight #morrowBoard #morrowSeek.uncut button:is(#morrowTry,#morrowFollow){padding-inline:9px}
+ #morrowSeek.uncut :is(#morrowTry,#morrowFollow) svg{display:none}
+}
 #morrowRoll{position:relative;width:136px;height:20px;pointer-events:none}
 #morrowRoll::before{content:"";position:absolute;height:2px;inset:9px 5px;background:linear-gradient(90deg,transparent,#fce5a4,transparent)}
 #morrowRoll i{position:absolute;left:50%;top:50%;width:11px;height:11px;border:2px solid #ffcf71;
@@ -8378,6 +8418,9 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  #morrowTime{grid-column:4;grid-row:1;justify-self:end;font-size:13px}
  #morrowSeek.caught{grid-template-columns:44px 48px minmax(0,1fr) minmax(0,1.18fr)}
  #morrowSeek.caught #morrowTime{grid-column:4}
+ #morrowSeek.uncut #morrowPrint{grid-area:1/4;justify-self:end}
+ #morrowSeek.uncut #morrowTime{margin-right:53px}
+ #morrowSeek.caught.uncut #morrowSlide{width:calc(100% - 143px)}
  #morrowSeek.caught #morrowSlide{grid-column:1/-1;justify-self:start;width:calc(100% - 97px)}
  #sparkFlight #morrowBoard #morrowSeek.caught button:is(#morrowTry,#morrowRate,#morrowFollow){font-size:13px;min-width:0;padding-inline:4px;width:100%}
  #morrowSeek.caught :is(#morrowTry,#morrowFollow) svg{display:none}
@@ -8401,7 +8444,10 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  #morrowSeek{width:min(93%,664px)}
  #morrowSeek.caught{width:min(97%,745px);gap:5px}
  #morrowSeek.caught #morrowSlide{width:0;min-width:29px}
- #morrowSeek.caught #morrowTime{min-width:4.21em;letter-spacing:0}
+ #morrowSeek.caught #morrowTime{min-width:4.21em;letter-spacing:0;margin:0}
+ #morrowSeek.uncut :is(#morrowTry,#morrowFollow) svg{display:none}
+ #morrowSeek.uncut #morrowPrint,#morrowSeek.uncut #morrowPlay{flex:none}
+ #morrowSeek.caught.uncut #morrowSlide{width:0}
  #sparkFlight #morrowBoard #morrowSeek.caught button:is(#morrowTry,#morrowRate,#morrowFollow){width:auto;flex-shrink:0;padding-inline:9px}
  #sparkFlight #morrowBoard #morrowSeek.caught #morrowRate{min-width:40px}
  #morrowTitle b{font-size:20px}
@@ -9807,6 +9853,17 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
       </div>
     </div>
     <aside id="morrowCast"><small></small><b></b></aside>
+    <section id="silverBill" aria-label="Silver Feather challenge" hidden>
+      <strong><svg aria-hidden="true"><use href="#iPlane"/></svg>Deckle</strong>
+      <div>
+        <h2>Silver <em>Feather</em></h2>
+        <p>Catch the spark. Cut Vesper free.</p>
+        <nav>
+          <button id="silverFly"><svg><use href="#iPlay"/></svg>Play rescue</button>
+          <button id="silverSee">See flight<svg><use href="#iCinema"/></svg></button>
+        </nav>
+      </div>
+    </section>
     <div id="morrowViewer" hidden>
       <button id="sunFrame" title="Make a playable photograph · F"><svg><use href="#iSize"/></svg>Photo</button>
       <button id="studySwap" title="Return to your practice" hidden><svg><use href="#iBacktime"/></svg>Your take</button>
@@ -9827,7 +9884,7 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
           <input type="range" id="morrowSlide" aria-label="Time in flight" min="0" max="6000" step="1" value="0">
           <output id="morrowTime" for="morrowSlide" aria-live="off"></output>
           <button id="morrowTry"><svg><use href="#iPlane"/></svg><span>Try this star</span></button>
-          <button id="morrowFollow" class="go" title="Dive to Vesper · Practice duel" hidden><svg><use href="#iWick"/></svg>Help Vesper</button>
+          <button id="morrowFollow" class="go" title="Dive to Vesper · Practice duel" hidden><svg><use href="#iWick"/></svg><span>Help Vesper</span></button>
           <button id="morrowPrint" aria-label="Download this frame as a playable race PNG"><svg><use href="#iCamera"/></svg></button>
         </div>
       </div>
@@ -117028,6 +117085,8 @@ function sparkPaint(q,dt,guide=null){
  sparkSnatch(q,a,p,roundFilm,camera);sparkStreams(q,a,p);kindredDraw(q,a);
  morrowDraw(a,q,p,sparkFlight?.race);
  if(cover)morrowLens(q,p,true);
+ const bill=sparkFlight.board?.viewer?.cover;
+ if(bill)morrowFeatherLens(bill);
  const saved=P,beat=trip.beat;
  // Render through the same joint, scarf and cloth solvers as the climb.
  // Restore the real courier before any event or automatic save can see him.
@@ -117059,7 +117118,7 @@ function sparkDivePose(w,t){
    curve as the main shot. Her wingframes open over the recovered spark.
    On an assist, the spark first appears at the beak instead of the letter. */
 function sparkClose(q){
- return !CALM&&q.save&&q.saveAge>=.237&&q.saveAge<2.184;
+ return (!CALM||q.stillCover===true)&&q.save&&q.saveAge>=.237&&q.saveAge<2.184;
 }
 function sparkCatchCamera(q,p,slim,classic=false){
  const u=(q.saveAge-.237)/1.947,w=q.side,k=ss(0,1,u);
@@ -124562,7 +124621,7 @@ function morrowStreak(v,race,head,alpha){
 function morrowDraw(a,q,p,race){
  let v=a.rival;
  if(v)v.root.visible=false;
- if(!race||q.t<1.45||q.t>=25.96)return;
+ if(!race||race.rescue||q.t<1.45||q.t>=25.96)return;
  if(!v)v=a.rival=morrowGlass(a.root);
  const head=race.head=morrowSeek(race.run,q.tick,race.head);
  const other=head.q,mark=sparkPlace(other);
@@ -124590,6 +124649,18 @@ function morrowLens(q,p,poster=false){
  const half=Math.tan(camera.fov*Math.PI/360);
  camera.rotateY(Math.atan(2*framing*half*camera.aspect));
  if(slim||poster)camera.rotateX(-Math.atan((slim?poster?.462:.42:.042)*half));
+ camera.updateMatrixWorld();
+}
+
+function morrowFeatherLens(cover){
+ // Drift under the canopy. Move the physical eye after positioning
+ // Vesper, keeping the little swallow above the type in portrait too.
+ const left=1-ss(0,5,cover.time),slim=ss(1.247,.66,camera.aspect);
+ const s=Math.tan(camera.fov*DEG*.5);
+ camera.translateX(-.124*left);camera.translateZ(.207*left);
+ camera.rotateY((.043*left+.052*slim)*s);
+ camera.rotateX(-Math.atan((.239+.182*slim)*s));
+ camera.rotateZ(.033*left);
  camera.updateMatrixWorld();
 }
 
@@ -167626,7 +167697,7 @@ function sparkEnd(skip=false){
  camera.position.copy(roundFilm.home);camera.quaternion.copy(roundFilm.back);
  camera.fov=58;camera.updateProjectionMatrix();
  if(rehearsal){
-    if(location.hash==='#firstlight'||board&&(location.hash==='#under-her-wing'||/^#dawn(?:-|$)/.test(location.hash)))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+    if(location.hash==='#firstlight'||board&&(location.hash==='#under-her-wing'||location.hash==='#silver-feather'||/^#dawn(?:-|$)/.test(location.hash)))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
     goHome();return;
  }
  switchTo('play');
@@ -167648,7 +167719,7 @@ function sparkSoundIcon(){
 }
 function sparkKeys(){
  const f=sparkFlight;
- if(f.rescue){morrowRescueKeys();return;}
+ if(f.rescue||f.drill?.follow){morrowRescueKeys(f);return;}
  if(!f.rehearsal&&f.q.t>=sparkLand){
     const touch=touchHints(),fire=padUI?'X':'F',jump=padUI?'A':'Space';
     const route=touch?'Hold the flight button to light the grate and fly. Or tap it, then tap Jump and Open.':
@@ -167683,7 +167754,7 @@ function sparkPause(on,first=false){
  if(on){
     hillQuiet();silenceWeather();sparkKeys();
     setText('sparkResume',first?'Take flight':'Resume');
-    setText('sparkOut',f.rescue?'Your catch':f.race?'Back to race':f.rehearsal?'Back to title':'Land on the beach');
+    setText('sparkOut',f.rescue?'Your catch':f.drill?.follow?'Back to film':f.race?'Back to race':f.rehearsal?'Back to title':'Land on the beach');
     setText('sparkRetry','Fly again');show('sparkRetry',!first);
     f.guide=0;sparkMenu(0);
  }else{
@@ -167700,7 +167771,7 @@ function sparkMenu(delta){
 function sparkBeginAgain(){
  if(!sparkFlight)return;
  if(sparkFlight.rescue){morrowRescueRepeat(sparkFlight.rescue);return;}
- if(sparkFlight.race?.meet){morrowStart(sparkFlight.race.meet,sparkFlight.drill?.i);return;}
+ if(sparkFlight.race?.meet){morrowStart(sparkFlight.race.meet,sparkFlight.drill?.i,sparkFlight.drill?.follow);return;}
  const practice=sparkFlight.rehearsal;
  if(sparkStage)sparkStage.root.visible=false;
  closeFolds();letter.open=0;letter.grp.visible=false;
@@ -169713,18 +169784,19 @@ function morrowOpen(mail=null,feature=false){
  }
 }
 function morrowClothes(f){
- const board=!!f.board,race=!!f.race;
+ const board=!!f.board,race=!!f.race,rescue=!!f.drill?.follow;
  $('sparkFlight').classList.toggle('atMorrow',board);
  $('sparkFlight').classList.toggle('inMorrow',race);
  show('morrowBoard',board);show('morrowCount',false);show('morrowLap',false);
  const skip=$('sparkSkip');
  skip.firstElementChild.textContent=race?'Exit':'Skip';
- skip.setAttribute('aria-label',race?'Exit race':'Skip opening');
+ skip.setAttribute('aria-label',rescue?'Return to the flight':race?'Exit race':'Skip opening');
  skip.querySelector('use').setAttribute('href',race?'#iNext':'#iSkip');
- $('sparkBreak').querySelector('small').textContent=race?'Race the Dawn':'Prologue';
- $('sparkBreak').querySelector('h2').textContent=f.drill?morrowStation(f.drill.i):race?'Against '+f.race.name:'Catch the Light';
+ $('sparkBreak').querySelector('small').textContent=rescue?'Practice':race?'Race the Dawn':'Prologue';
+ $('sparkBreak').querySelector('h2').textContent=rescue?'Silver Feather':f.drill?morrowStation(f.drill.i):race?'Against '+f.race.name:'Catch the Light';
 }
 function morrowLeave(d){
+ morrowUncover(d);
  if(d.still)sunPrintExit(d,true);
  morrowClearNotice(d);show('morrowBoard',false);
  $('sparkFlight').classList.remove('atMorrow','inMorrow');
@@ -169741,6 +169813,7 @@ function morrowCard(d){
  return d.finish?.run||morrowPilot(d).run;
 }
 function morrowExit(d){
+ if(d.viewer?.cover){sparkEnd(true);return;}
  if(d.still){sunPrintCancel(d);return;}
  morrowClearNotice(d);
  if(d.viewer){morrowCloseView(d);return;}
@@ -169835,6 +169908,8 @@ function morrowPosterTime(run,d){
 function morrowBoardFrame(f,dt){
  const d=f.board;
  if(d.playing&&dt>0)morrowAdvance(d,dt);
+ const cover=d.viewer?.cover;
+ if(cover&&dt>0&&cover.time<5){cover.time=Math.min(5,cover.time+Math.min(.1,dt));d.dirty=true;}
  const size=canvas.width+'x'+canvas.height;
  if(!d.dirty&&d.size===size){
     if(d.still)sunPrintFrameStep(d);
@@ -169849,10 +169924,12 @@ function morrowBoardFrame(f,dt){
  const study=d.viewer?.study;
  d.head=study?morrowStudySeek(study,tick):morrowSeek(run,tick,d.head);
  d.size=size;d.dirty=false;
- f.q=d.head.q;
+ // Calm keeps the same composed portrait, with a stationary eye.
+ // The render-only flag never travels back into the stored take.
+ f.q=cover&&CALM?{...d.head.q,stillCover:true}:d.head.q;
  if(snap)morrowResetPose(f.q);
  morrowPaint(f.q,snap?.2:(tick-before)/120);
- if(d.viewer){morrowMeter(d);morrowListen(d,old);}
+ if(d.viewer&&!cover){morrowMeter(d);morrowListen(d,old);}
  if(d.still)sunPrintFrameStep(d);
 }
 function morrowResetPose(q){
@@ -169898,6 +169975,50 @@ $('morrowLearn').onclick=()=>{
  morrowReview(d,d.lesson);
 };
 
+/* A direct invitation into the short flight. This is still the film
+   pilot’s actual replay. The camera moves once and comes to rest. */
+function morrowFeather(){
+ morrowOpen(null,true);
+ const d=sparkFlight?.board;
+ if(!d?.viewer)return;
+ d.viewer.cover={time:CALM?5:0};
+ $('morrowBoard').classList.add('featherBill');
+ show('morrowViewer',false);show('morrowTitle',false);show('silverBill',true);
+ $('morrowBack').lastElementChild.textContent='Game menu';
+ $('morrowBack').setAttribute('aria-label','Game menu');
+ d.head=null;d.dirty=true;morrowBoardFrame(sparkFlight,0);
+ morrowFocus($('silverFly'));
+}
+function morrowUncover(d){
+ if(!d.viewer?.cover)return;
+ d.viewer.cover=null;
+ show('silverBill',false);
+ $('morrowBoard').classList.remove('featherBill');
+}
+function morrowFeatherKey(d,e){
+ const k=e.code,move=KEY[k];
+ if(k==='Escape')morrowExit(d);
+ else if(k==='Tab')morrowNav(e.shiftKey?-1:1,true);
+ else if(move)morrowNav(['l','cl'].includes(move)?'left':['r','cr'].includes(move)?'right':['f','cu'].includes(move)?'up':'down');
+ else if(k==='KeyR'||k==='Space'&&!document.activeElement.matches('button'))morrowRescueRun(d);
+ else return;
+ e.preventDefault();
+}
+function morrowFeatherPad(d,f){
+ if(f.tap&PAD.b)morrowExit(d);
+ else if(f.tap&(PAD.menu|PAD.y))morrowRescueRun(d);
+ else if(f.tap&PAD.a){
+    const b=document.activeElement;
+    if($('morrowBoard').contains(b)&&b.matches('button'))b.click();
+    else morrowRescueRun(d);
+ }else if(f.nav)morrowNav(f.nav);
+}
+$('silverFly').onclick=()=>morrowRescueRun(sparkFlight?.board);
+$('silverSee').onclick=()=>{
+ const d=sparkFlight.board;
+ morrowUncover(d);morrowReview(d);morrowFocus($('morrowTry'));
+};
+
 /* A single-star lesson is a branch with no tape and no finish line.
    Accept steering during the count. Discard a held beat from the menu. */
 function morrowWait(f,dt){
@@ -169930,6 +170051,7 @@ function morrowDone(f){
     }
  }
  if(q.tick<d.until&&!morrowStudyReady(d.study))return false;
+ if(d.follow&&morrowStudyReady(d.study))return morrowRescueJoin(f);
  morrowFinish(f,false);return true;
 }
 function morrowGrade(i,n){
@@ -169960,6 +170082,7 @@ function morrowNav(dir,tab=false){
  morrowFocus(list[target]);
 }
 function morrowKey(d,e){
+ if(d.viewer?.cover){morrowFeatherKey(d,e);return;}
  if(d.still){sunPrintKey(d,e);return;}
  const code=e.code,move=KEY[code];
  const v=d.viewer,focus=document.activeElement;
@@ -169982,6 +170105,7 @@ function morrowKey(d,e){
  e.preventDefault();
 }
 function morrowPad(d,f,dt=1/60){
+ if(d.viewer?.cover){morrowFeatherPad(d,f);return;}
  if(d.still){sunPrintPad(d,f,dt);return;}
  const {nav,tap}=f,v=d.viewer;
  if(tap&PAD.b){morrowExit(d);return;}
@@ -170130,21 +170254,23 @@ $('morrowLink').onclick=()=>morrowCopyLink(sparkFlight?.board);
 
 /* Fly the same dispatch. The rival never steers for the player, and a
    late tap, a skip or a rewind cannot be counted as a full race. */
-function morrowStart(d,i){
+function morrowStart(d,i,follow=null){
+ if(i!==6)follow=null;
  const pilot=morrowPilot(d);
  const practice=Number.isInteger(i),run=morrowCard(d);
  const race={...pilot,meet:d};
  let drill=null;
  if(practice){
     const start=morrowTakeoff(run,i);
-    drill={i,start,count:1.65,result:null};
+    drill={i,start,count:follow?0:1.65,result:null,follow};
+    if(follow)race.rescue=true;
     race.run=run;race.name=d.finish?'Replay':pilot.name;
  }
  startSound();morrowHold(d);morrowLeave(d);
  sparkRelease();finShut();closeFolds();letter.open=0;letter.grp.visible=false;
  // The trail is only an array of wing joints. Bake it before the first
  // camera move, not the first time a rival comes up beside the letter.
- if(!CALM&&sparkStage){
+ if(!follow&&!CALM&&sparkStage){
     const v=sparkStage.rival||(sparkStage.rival=morrowGlass(sparkStage.root));
     race.trail=morrowTrail(v,race);
  }
@@ -170195,6 +170321,7 @@ function morrowFinish(f,skip){
 }
 function morrowLap(f){
  const {race:r,q,drill}=f;
+ if(drill?.follow){morrowRescueCue(q);return;}
  const on=q.t>=0&&(!sparkClose(q)||q.saveAge>1.63)&&q.t<34.37;
  show('morrowLap',on);
  if(!on)return;
@@ -170230,6 +170357,40 @@ function morrowGuideText(){
 /* The final lesson can continue all the way to Vesper's post. The
    desk remembers the exact frame we left. Neither the catch nor this
    little duel is an adventure, a rival, or a slot on the save desk. */
+function morrowRescueButton(visible,held){
+ const button=$('morrowFollow'),bar=$('morrowSeek');
+ show('morrowFollow',visible);
+ bar.classList.toggle('caught',visible);
+ bar.classList.toggle('uncut',visible&&!held);
+ button.lastElementChild.textContent=held?'Help Vesper':'Play rescue';
+ button.title=held?'Dive to Vesper · Practice duel':'Catch the spark and free Vesper in one flight';
+}
+function morrowRescueCue(q){
+ show('morrowLap',false);show('sparkChime',false);
+ // This take begins just past the sixth star. Keep the watch clear
+ // until the closing ring can teach the timing on its own.
+ if(q.t<25.77){
+    setText('sparkWord','Catch the spark on silver.');
+    $('sparkWord').style.opacity=1;
+    show('sparkWord',true);
+ }
+}
+function morrowRescueRun(d,follow={}){
+ if(!d?.viewer||d.still||d.viewer.station!==6||d!==sparkFlight?.board||mode!=='firstLight')return;
+ morrowStart(d,6,follow);
+}
+// Hold on to the approach for a later rewind, but keep flying the same
+// letter on this very tick. No desk, camera reset or second countdown.
+function morrowRescueJoin(f){
+ const {study:book,follow}=f.drill;
+ const previous={...f,q:morrowClone(f.q),board:f.race.meet,drill:null,race:null,paused:false};
+ const s=f.rescue={previous,book,follow,line:null,grade:0};
+ f.drill=f.race=null;
+ if(CALM){morrowRescueCourt(s);return true;}
+ morrowClothes(f);morrowRescueTitle();
+ if(follow.interlude)follow.interlude(f);
+ return f.paused||sparkFlight!==f;
+}
 function morrowRescueBegin(){
  const d=sparkFlight?.board,b=d?.viewer?.study;
  if(!b||duel||d.still||trip.kind!=='sparkReel'||mode!=='firstLight')return;
@@ -170237,33 +170398,54 @@ function morrowRescueBegin(){
  startSound();morrowHold(d);morrowLeave(d);sparkRelease();
  morrowRescueRepeat(s);
 }
-$('morrowFollow').onclick=morrowRescueBegin;
+$('morrowFollow').onclick=()=>{
+ const d=sparkFlight?.board;
+ if(d?.viewer?.study)morrowRescueBegin();
+ else morrowRescueRun(d);
+};
 function morrowRescueRepeat(s){
  s.line=null;slingView=null;
  if(CALM){s.grade=0;morrowRescueCourt(s);return;}
  const q=morrowStudySeek(s.book,s.book.hero).q;
  sparkStart(true,false,{q,tape:null,rescue:s,reply:s.previous.reply,spout:s.previous.spout});
+ morrowRescueTitle();
+}
+function morrowRescueTitle(){
  const skip=$('sparkSkip');
  skip.firstElementChild.textContent='Exit';
  skip.setAttribute('aria-label','Back to your catch');
  $('sparkBreak').querySelector('small').textContent='Practice';
  $('sparkBreak').querySelector('h2').textContent='Help Vesper';
 }
-function morrowRescueKeys(){
+function morrowRescueKeys(f){
  const flip=padUI?'A':touchUI?'Roll':'Space',blade=padUI?'X':touchUI?'Cut':'J';
- setText('sparkGuide','On the red thread, press '+flip+' as the diamonds meet. Hold '+blade+' to cut the ink. For a Silver Feather, catch and roll on silver, then win unhurt.');
+ const beat=padUI?'Y':touchUI?'the wing':'E';
+ const catchIt=f.drill?'Press '+beat+' as the ring turns silver. ':'';
+ const roll=CALM?'':'On the red thread, press '+flip+' as the diamonds meet. ';
+ setText('sparkGuide',catchIt+roll+'Hold '+blade+' to cut the ink. For a Silver Feather, hit every mark on silver and win unhurt.');
+}
+function morrowRescuePhrase(f){
+ const {line,follow}=f.rescue;
+ if(line){
+    if(line.tick>329)return '';
+    if(line.roll)return slingGrade(line)===2?'Perfect roll. Gust ready!':'Through the ink!';
+    return line.tick>slingLate?'Vesper shielded you.':'';
+ }
+ const {save,saveAge,t}=f.q;
+ if(saveAge<1.39){
+    if(!follow)return '';
+    return save===2?'Silver catch!':save>0?'You caught it!':'Vesper caught it!';
+ }
+ return t<30.891?'The ink caught her wing!':t<33.909?'Hold on, Vesper!':'';
 }
 function morrowRescueWords(f){
  const {line}=f.rescue;
- const n=line?.tick||0,rolled=line?.roll,grade=rolled?slingGrade(line):0;
+ const n=line?.tick||0,rolled=line?.roll;
  const prompt=line&&!rolled&&n<=slingLate;
  const ring=prompt&&n>=35;
  const silver=ring&&slingWindow(n)===2;
  const ready=n>=slingEarly;
- const t=f.q.t;
- const phrase=line?n>329?'':rolled?(grade===2?'Perfect roll. Gust ready!':'Through the ink!'):
-    n>slingLate?'Vesper shielded you.':'':f.q.saveAge<1.39?'':t<30.891?'The ink caught her wing!':
-    t<33.909?'Hold on, Vesper!':'';
+ const phrase=morrowRescuePhrase(f);
  const word=$('sparkWord'),action=$('sparkAction'),control=$('sparkControl');
  for(const id of ['sparkPlace','sparkChime','sparkMarks','sparkFork','sparkHelm','sparkRescue'])show(id,false);
  $('sparkFlight').style.setProperty('--bar','0vh');
@@ -170348,10 +170530,12 @@ function morrowRescueBack(s,title=false){
  }
  morrowRescueClose();
  const f=sparkFlight=s.previous,d=f.board;
+ sparkRelease();
  switchTo('firstLight');morrowClothes(f);
  if(title){sparkEnd(true);return;}
  beginHillScore();morrowAudio();
- d.head=null;d.dirty=true;morrowBoardFrame(f,0);
+ if(s.follow&&d.viewer?.study!==s.book)morrowReview(d,6,.5,s.book);
+ else{d.head=null;d.dirty=true;morrowBoardFrame(f,0);}
  morrowFocus($('morrowFollow'));
 }
 
@@ -170396,7 +170580,7 @@ function morrowRescueSheet(next){
 function morrowRescueAgain(s,part){
  if(part==='beat'){
     morrowRescueBack(s);
-    morrowStart(s.previous.board,6);
+    morrowStart(s.previous.board,6,s.follow);
  }else{
     // A replay of the swing starts with this pilot's own held frame.
     // Return to that frame first so an old camera can never follow.
@@ -170674,7 +170858,7 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lost
 function morrowStudyDesk(d,b){
  const v=d.viewer,slide=$('morrowSlide'),photo=$('sunFrame');
  show('morrowMarks',!b);show('morrowPrint',!b);
- show('morrowFollow',!!b);$('morrowSeek').classList.toggle('caught',!!b);
+ morrowRescueButton(!!b,!!b);
  show('morrowStudy',!!b);show('studySwap',!!v.recall);
  photo.title=b?'Photograph practice · F':'Make a playable photograph · F';
  if(b){
@@ -170837,6 +171021,7 @@ function morrowMeter(d){
  const hands=padUI?'pad':touchUI?'touch':'key';
  if(v.trial||i===v.station&&hands===v.hands)return;
  v.hands=hands;v.station=i;
+ morrowRescueButton(i===6,false);
  const rack=$('morrowMarks');
  Array.from(rack.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
  const guide=$('morrowHint');
@@ -177097,8 +177282,10 @@ function followCardLink(){
     if(lesson[1]&&!CALM)hourStudyTake(false,true);
     return;
  }
- if(hash==='#under-her-wing'&&mode==='title'&&!document.querySelector('dialog[open]')){
-    morrowOpen(null,true);return;
+ if((hash==='#under-her-wing'||hash==='#silver-feather')&&mode==='title'&&!document.querySelector('dialog[open]')){
+    if(hash==='#silver-feather')morrowFeather();
+    else morrowOpen(null,true);
+    return;
  }
  if(/^#dawn(?:-|$)/.test(hash)&&mode==='title'&&!document.querySelector('dialog[open]')){
     const mail=hash==='#dawn'?null:morrowOpenCode(hash.slice(6));

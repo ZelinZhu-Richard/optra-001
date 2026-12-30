@@ -154,7 +154,7 @@ function morrowStreak(v,race,head,alpha){
 function morrowDraw(a,q,p,race){
  let v=a.rival;
  if(v)v.root.visible=false;
- if(!race||q.t<1.45||q.t>=25.96)return;
+ if(!race||race.rescue||q.t<1.45||q.t>=25.96)return;
  if(!v)v=a.rival=morrowGlass(a.root);
  const head=race.head=morrowSeek(race.run,q.tick,race.head);
  const other=head.q,mark=sparkPlace(other);
@@ -182,5 +182,17 @@ function morrowLens(q,p,poster=false){
  const half=Math.tan(camera.fov*Math.PI/360);
  camera.rotateY(Math.atan(2*framing*half*camera.aspect));
  if(slim||poster)camera.rotateX(-Math.atan((slim?poster?.462:.42:.042)*half));
+ camera.updateMatrixWorld();
+}
+
+function morrowFeatherLens(cover){
+ // Drift under the canopy. Move the physical eye after positioning
+ // Vesper, keeping the little swallow above the type in portrait too.
+ const left=1-ss(0,5,cover.time),slim=ss(1.247,.66,camera.aspect);
+ const s=Math.tan(camera.fov*DEG*.5);
+ camera.translateX(-.124*left);camera.translateZ(.207*left);
+ camera.rotateY((.043*left+.052*slim)*s);
+ camera.rotateX(-Math.atan((.239+.182*slim)*s));
+ camera.rotateZ(.033*left);
  camera.updateMatrixWorld();
 }

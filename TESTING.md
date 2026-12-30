@@ -378,6 +378,14 @@ Run `node --test test/morrow-take.mjs test/morrow.mjs test/sunprint.mjs`.
 2. Press **Your beat** or **Silver**. Play to the last frame. Scrub, change speed, choose **Original** and then **Your take**. Confirm the same time, pitch, speed and steering. Try the pad and reduced motion.
 3. Use **Photo** in both views. Only the original should open as a race. Skip a retry, practise a different star, leave the viewer and check both the original and the race results again.
 
+### Silver Feather
+
+Run `node --test test/silver-feather.mjs test/morrow-rescue.mjs`. The first test group compares flight all the way to the beach at 12, 24, 30, 60, 90 and 144 Hz with the same inputs on the unbroken 120 Hz clock.
+
+1. Open `#silver-feather` at desktop, portrait and narrow landscape sizes. Check the lettering, both faces and the swallow. Let the camera settle. Try **See flight**, change stars and return to the catch. Check that the photo, print and practice controls remain available.
+2. Choose **Play rescue** directly and from a replay. Pause before the catch, retry, bank as you reach for the spark and finish without a stop. Check **Your catch** against the approach. Try the other wing and repeat with no catch.
+3. Try touch, keyboard and a controller. In Calm the cover should hold still, the flight should still accept a beat and the duel should start without the swing. **Game menu** should remove the link and leave the saved journey intact.
+
 ### Help Vesper
 
 Run `node --test test/morrow-rescue.mjs test/duel-reel.mjs test/sling.mjs`.

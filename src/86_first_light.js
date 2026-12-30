@@ -49,7 +49,7 @@ function sparkEnd(skip=false){
  camera.position.copy(roundFilm.home);camera.quaternion.copy(roundFilm.back);
  camera.fov=58;camera.updateProjectionMatrix();
  if(rehearsal){
-    if(location.hash==='#firstlight'||board&&(location.hash==='#under-her-wing'||/^#dawn(?:-|$)/.test(location.hash)))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+    if(location.hash==='#firstlight'||board&&(location.hash==='#under-her-wing'||location.hash==='#silver-feather'||/^#dawn(?:-|$)/.test(location.hash)))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
     goHome();return;
  }
  switchTo('play');
@@ -71,7 +71,7 @@ function sparkSoundIcon(){
 }
 function sparkKeys(){
  const f=sparkFlight;
- if(f.rescue){morrowRescueKeys();return;}
+ if(f.rescue||f.drill?.follow){morrowRescueKeys(f);return;}
  if(!f.rehearsal&&f.q.t>=sparkLand){
     const touch=touchHints(),fire=padUI?'X':'F',jump=padUI?'A':'Space';
     const route=touch?'Hold the flight button to light the grate and fly. Or tap it, then tap Jump and Open.':
@@ -106,7 +106,7 @@ function sparkPause(on,first=false){
  if(on){
     hillQuiet();silenceWeather();sparkKeys();
     setText('sparkResume',first?'Take flight':'Resume');
-    setText('sparkOut',f.rescue?'Your catch':f.race?'Back to race':f.rehearsal?'Back to title':'Land on the beach');
+    setText('sparkOut',f.rescue?'Your catch':f.drill?.follow?'Back to film':f.race?'Back to race':f.rehearsal?'Back to title':'Land on the beach');
     setText('sparkRetry','Fly again');show('sparkRetry',!first);
     f.guide=0;sparkMenu(0);
  }else{
@@ -123,7 +123,7 @@ function sparkMenu(delta){
 function sparkBeginAgain(){
  if(!sparkFlight)return;
  if(sparkFlight.rescue){morrowRescueRepeat(sparkFlight.rescue);return;}
- if(sparkFlight.race?.meet){morrowStart(sparkFlight.race.meet,sparkFlight.drill?.i);return;}
+ if(sparkFlight.race?.meet){morrowStart(sparkFlight.race.meet,sparkFlight.drill?.i,sparkFlight.drill?.follow);return;}
  const practice=sparkFlight.rehearsal;
  if(sparkStage)sparkStage.root.visible=false;
  closeFolds();letter.open=0;letter.grp.visible=false;

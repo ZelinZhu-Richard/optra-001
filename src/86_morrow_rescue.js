@@ -1,6 +1,40 @@
 /* The final lesson can continue all the way to Vesper's post. The
    desk remembers the exact frame we left. Neither the catch nor this
    little duel is an adventure, a rival, or a slot on the save desk. */
+function morrowRescueButton(visible,held){
+ const button=$('morrowFollow'),bar=$('morrowSeek');
+ show('morrowFollow',visible);
+ bar.classList.toggle('caught',visible);
+ bar.classList.toggle('uncut',visible&&!held);
+ button.lastElementChild.textContent=held?'Help Vesper':'Play rescue';
+ button.title=held?'Dive to Vesper · Practice duel':'Catch the spark and free Vesper in one flight';
+}
+function morrowRescueCue(q){
+ show('morrowLap',false);show('sparkChime',false);
+ // This take begins just past the sixth star. Keep the watch clear
+ // until the closing ring can teach the timing on its own.
+ if(q.t<25.77){
+    setText('sparkWord','Catch the spark on silver.');
+    $('sparkWord').style.opacity=1;
+    show('sparkWord',true);
+ }
+}
+function morrowRescueRun(d,follow={}){
+ if(!d?.viewer||d.still||d.viewer.station!==6||d!==sparkFlight?.board||mode!=='firstLight')return;
+ morrowStart(d,6,follow);
+}
+// Hold on to the approach for a later rewind, but keep flying the same
+// letter on this very tick. No desk, camera reset or second countdown.
+function morrowRescueJoin(f){
+ const {study:book,follow}=f.drill;
+ const previous={...f,q:morrowClone(f.q),board:f.race.meet,drill:null,race:null,paused:false};
+ const s=f.rescue={previous,book,follow,line:null,grade:0};
+ f.drill=f.race=null;
+ if(CALM){morrowRescueCourt(s);return true;}
+ morrowClothes(f);morrowRescueTitle();
+ if(follow.interlude)follow.interlude(f);
+ return f.paused||sparkFlight!==f;
+}
 function morrowRescueBegin(){
  const d=sparkFlight?.board,b=d?.viewer?.study;
  if(!b||duel||d.still||trip.kind!=='sparkReel'||mode!=='firstLight')return;
@@ -8,33 +42,54 @@ function morrowRescueBegin(){
  startSound();morrowHold(d);morrowLeave(d);sparkRelease();
  morrowRescueRepeat(s);
 }
-$('morrowFollow').onclick=morrowRescueBegin;
+$('morrowFollow').onclick=()=>{
+ const d=sparkFlight?.board;
+ if(d?.viewer?.study)morrowRescueBegin();
+ else morrowRescueRun(d);
+};
 function morrowRescueRepeat(s){
  s.line=null;slingView=null;
  if(CALM){s.grade=0;morrowRescueCourt(s);return;}
  const q=morrowStudySeek(s.book,s.book.hero).q;
  sparkStart(true,false,{q,tape:null,rescue:s,reply:s.previous.reply,spout:s.previous.spout});
+ morrowRescueTitle();
+}
+function morrowRescueTitle(){
  const skip=$('sparkSkip');
  skip.firstElementChild.textContent='Exit';
  skip.setAttribute('aria-label','Back to your catch');
  $('sparkBreak').querySelector('small').textContent='Practice';
  $('sparkBreak').querySelector('h2').textContent='Help Vesper';
 }
-function morrowRescueKeys(){
+function morrowRescueKeys(f){
  const flip=padUI?'A':touchUI?'Roll':'Space',blade=padUI?'X':touchUI?'Cut':'J';
- setText('sparkGuide','On the red thread, press '+flip+' as the diamonds meet. Hold '+blade+' to cut the ink. For a Silver Feather, catch and roll on silver, then win unhurt.');
+ const beat=padUI?'Y':touchUI?'the wing':'E';
+ const catchIt=f.drill?'Press '+beat+' as the ring turns silver. ':'';
+ const roll=CALM?'':'On the red thread, press '+flip+' as the diamonds meet. ';
+ setText('sparkGuide',catchIt+roll+'Hold '+blade+' to cut the ink. For a Silver Feather, hit every mark on silver and win unhurt.');
+}
+function morrowRescuePhrase(f){
+ const {line,follow}=f.rescue;
+ if(line){
+    if(line.tick>329)return '';
+    if(line.roll)return slingGrade(line)===2?'Perfect roll. Gust ready!':'Through the ink!';
+    return line.tick>slingLate?'Vesper shielded you.':'';
+ }
+ const {save,saveAge,t}=f.q;
+ if(saveAge<1.39){
+    if(!follow)return '';
+    return save===2?'Silver catch!':save>0?'You caught it!':'Vesper caught it!';
+ }
+ return t<30.891?'The ink caught her wing!':t<33.909?'Hold on, Vesper!':'';
 }
 function morrowRescueWords(f){
  const {line}=f.rescue;
- const n=line?.tick||0,rolled=line?.roll,grade=rolled?slingGrade(line):0;
+ const n=line?.tick||0,rolled=line?.roll;
  const prompt=line&&!rolled&&n<=slingLate;
  const ring=prompt&&n>=35;
  const silver=ring&&slingWindow(n)===2;
  const ready=n>=slingEarly;
- const t=f.q.t;
- const phrase=line?n>329?'':rolled?(grade===2?'Perfect roll. Gust ready!':'Through the ink!'):
-    n>slingLate?'Vesper shielded you.':'':f.q.saveAge<1.39?'':t<30.891?'The ink caught her wing!':
-    t<33.909?'Hold on, Vesper!':'';
+ const phrase=morrowRescuePhrase(f);
  const word=$('sparkWord'),action=$('sparkAction'),control=$('sparkControl');
  for(const id of ['sparkPlace','sparkChime','sparkMarks','sparkFork','sparkHelm','sparkRescue'])show(id,false);
  $('sparkFlight').style.setProperty('--bar','0vh');
@@ -119,10 +174,12 @@ function morrowRescueBack(s,title=false){
  }
  morrowRescueClose();
  const f=sparkFlight=s.previous,d=f.board;
+ sparkRelease();
  switchTo('firstLight');morrowClothes(f);
  if(title){sparkEnd(true);return;}
  beginHillScore();morrowAudio();
- d.head=null;d.dirty=true;morrowBoardFrame(f,0);
+ if(s.follow&&d.viewer?.study!==s.book)morrowReview(d,6,.5,s.book);
+ else{d.head=null;d.dirty=true;morrowBoardFrame(f,0);}
  morrowFocus($('morrowFollow'));
 }
 
@@ -167,7 +224,7 @@ function morrowRescueSheet(next){
 function morrowRescueAgain(s,part){
  if(part==='beat'){
     morrowRescueBack(s);
-    morrowStart(s.previous.board,6);
+    morrowStart(s.previous.board,6,s.follow);
  }else{
     // A replay of the swing starts with this pilot's own held frame.
     // Return to that frame first so an old camera can never follow.

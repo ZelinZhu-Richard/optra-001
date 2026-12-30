@@ -579,6 +579,8 @@ function sparkPaint(q,dt,guide=null){
  sparkSnatch(q,a,p,roundFilm,camera);sparkStreams(q,a,p);kindredDraw(q,a);
  morrowDraw(a,q,p,sparkFlight?.race);
  if(cover)morrowLens(q,p,true);
+ const bill=sparkFlight.board?.viewer?.cover;
+ if(bill)morrowFeatherLens(bill);
  const saved=P,beat=trip.beat;
  // Render through the same joint, scarf and cloth solvers as the climb.
  // Restore the real courier before any event or automatic save can see him.
@@ -610,7 +612,7 @@ function sparkDivePose(w,t){
    curve as the main shot. Her wingframes open over the recovered spark.
    On an assist, the spark first appears at the beak instead of the letter. */
 function sparkClose(q){
- return !CALM&&q.save&&q.saveAge>=.237&&q.saveAge<2.184;
+ return (!CALM||q.stillCover===true)&&q.save&&q.saveAge>=.237&&q.saveAge<2.184;
 }
 function sparkCatchCamera(q,p,slim,classic=false){
  const u=(q.saveAge-.237)/1.947,w=q.side,k=ss(0,1,u);
