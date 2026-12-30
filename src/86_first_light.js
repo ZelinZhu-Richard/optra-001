@@ -70,6 +70,15 @@ function sparkSoundIcon(){
 }
 function sparkKeys(){
  const f=sparkFlight;
+ if(!f.rehearsal&&f.q.t>=sparkLand){
+    const touch=touchHints(),fire=padUI?'X':'F',jump=padUI?'A':'Space';
+    const route=touch?'Hold the flight button to light the grate and fly. Or tap it, then tap Jump and Open.':
+       'Hold '+fire+' to light the grate and fly. Or tap '+fire+', then press '+jump+' twice.';
+    const help=CALM?'':touch?' Tap Help Vesper to follow the thread.':
+       ' Press '+(padUI?'Y':'E')+' to follow Vesper’s thread.';
+    setText('sparkGuide','At the red flags, choose your way up. '+route+help);
+    return;
+ }
  if(f.q.save&&diveAhead(f)){
     const dive=padUI?'press RB':touchUI?'tap Dive to Vesper':'press X';
     setText('sparkGuide','You freed the red swallow. When it offers its thread, '+dive+' to dive to Vesper. Or float down to the grate and choose your own way up.');

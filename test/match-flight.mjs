@@ -155,3 +155,23 @@ test('Each gathering rustle sounds once. A muted, interrupted or released grip n
  assert.equal(audio.heard[2][2],'lowpass');
  for(const [,gain,,start,end] of audio.heard)assert(gain<.16&&gain>0&&start>0&&end>0);
 });
+
+test('The last orbit explains both grips. Practice and quiet landings never advertise an absent thread',()=>{
+ const script=read('86_first_light');
+ const copy=new Function(`
+ const sparkLand=34.6,eddaLast=18,pocketOpen=()=>false,diveAhead=()=>false;
+ let sparkFlight,padUI,touchUI,CALM,text;
+ const touchHints=()=>touchUI&&!padUI,setText=(id,t)=>{if(id==='sparkGuide')text=t;};
+ ${script.slice(script.indexOf('function sparkKeys'),script.indexOf('function sparkPause'))}
+ return (t,pad,touch,calm=false,rehearsal=false)=>{
+   sparkFlight={q:{t},rehearsal};padUI=pad;touchUI=touch;CALM=calm;
+   sparkKeys();return text;
+ };
+ `)();
+ assert.match(copy(35,false,false),/Hold F.*tap F.*Space twice.*Press E/);
+ assert.match(copy(37,true,true),/Hold X.*tap X.*A twice.*Press Y/);
+ assert.match(copy(37,false,true),/Hold.*Jump and Open.*Tap Help Vesper/);
+ assert.doesNotMatch(copy(37,true,false,true),/Vesper|thread|Press Y/);
+ assert.doesNotMatch(copy(37,false,false,false,true),/grate|thread/);
+ assert.match(copy(24,false,false),/beat your wings/);
+});
