@@ -72,6 +72,12 @@ The [silver take](src/58_morrow_tuck.js) is the 27,692-byte DZ2 record that drov
 
 [The printer](src/86_morrow_sunprint.js) returns the camera and render target on every exposure, including exceptions. It checks the pending job again after reading the encoded PNG. Closing, resizing or losing the scene invalidates the old job. The original 16 MiB file limit and the existing playback reader apply. A failed UHD print offers HD.
 
+### Your catch
+
+Only a final catch lesson records a [temporary strip](src/53_morrow_take.js). Each pose and hand belongs to a real 120 Hz step after the sixth star. The recorder takes a copy of the marks before returning control to the live flight. It stops at the first held close-up. The strip has a 1,440-step ceiling and never enters the race rack, journey or film slots.
+
+By the time the ring can open, pitch and wing speed no longer affect the clock. A separate copy advances through the same slow motion with the catch withheld. It measures the first, middle and last silver ticks even when the pilot caught early. [The viewer](src/86_morrow_take.js) can hold the frame before the decisive press or match the two hands by time since impact. Switching back restores the practice tick and speed. The photo pipeline omits the tape in practice.
+
 ### The keeper’s round
 
 Six [wind-up scenes](src/74_theatre_stage.js) share a brass binding. A transform in the material clips the two rising layers to the tilted book. The gears, courier joints, matches, waterfall, stamps and moving shelves are functions of the same nine-second playhead. Seeking back does not simulate the island. [Closing the book](src/86_theatre.js) releases its meshes and materials. Tracking from the last page resolves the live address again before the next compass draw.

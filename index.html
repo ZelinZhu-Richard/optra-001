@@ -8246,6 +8246,12 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 /* Sun print. The four corners and dark margins are guides, not ink. */
 #sparkFlight #morrowBoard #sunFrame{position:absolute;top:calc(max(var(--bar),env(safe-area-inset-top)) + 51px);
  right:max(3.1vw,env(safe-area-inset-right));border-radius:23px;--fill:#0f162a9e;border-color:#fff3d455}
+#sparkFlight #morrowBoard #studySwap{position:absolute;top:calc(max(var(--bar),env(safe-area-inset-top)) + 100px);
+ right:max(3.1vw,env(safe-area-inset-right));border-radius:23px;--fill:#10192ed9;color:#fff2ce;border-color:#ffde9b9c}
+@media(max-width:630px),(max-height:440px){
+ #sparkFlight #morrowBoard #studySwap{font-size:13px;gap:6px;min-height:39px;top:calc(max(var(--bar),env(safe-area-inset-top)) + 96px);
+ right:max(4vw,env(safe-area-inset-right));padding-inline:10px}
+}
 #morrowBoard.viewing.composing{background:none;touch-action:none}
 #morrowBoard.composing>header{display:none}
 #sunStudio,#sunGround,#sunStudio::after{position:absolute;inset:0}
@@ -8307,6 +8313,18 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 #morrowHint{display:flex;align-items:center;justify-content:center;gap:13px;font-size:clamp(14px,1.18vw,19px);line-height:1.2;
  text-shadow:0 0 9px #06172d,0 2px 5px #06172d,0 0 2px #0e101d;text-wrap:balance}
 #morrowHint b{color:var(--gold);font:600 clamp(21px,1.86vw,32px)/1.11 var(--serif);white-space:nowrap}
+#morrowStudy{display:flex;align-items:center;justify-content:center;gap:clamp(7px,1.3vw,21px)}
+#sparkFlight #morrowBoard #morrowStudy button{gap:8px;padding:0 16px;--fill:#101930a8;border-color:#fff0d756;border-radius:23px}
+#sparkFlight #morrowBoard #morrowStudy button[aria-pressed="true"]{color:#fff3cd;border-color:var(--gold);--fill:#573346c9}
+#sparkFlight #morrowBoard #morrowStudy button svg{width:16px;height:16px;color:var(--gold)}
+@media(max-width:560px),(max-height:518px){
+ #sparkFlight #morrowBoard #morrowStudy button{font-size:13px;padding-inline:12px;min-height:37px;gap:5px}
+}
+@media(max-width:415px){
+ #morrowStudy{gap:5px}
+ #sparkFlight #morrowBoard #morrowStudy button{padding-inline:10px;min-height:41px}
+ #sparkFlight #morrowBoard #morrowStudy button svg{display:none}
+}
 #morrowMarks,#morrowSeek{display:flex;align-items:center;justify-content:center;gap:clamp(7px,1.3vw,21px)}
 #sparkFlight #morrowBoard #morrowMarks button{gap:9px;padding:0 12px;border-radius:27px;min-width:48px;--fill:#0a132888;border-color:#fff3df46}
 #sparkFlight #morrowBoard #morrowMarks button[aria-pressed="true"]{--fill:#382540;border-color:var(--gold);color:var(--gold)}
@@ -9756,12 +9774,18 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
     <aside id="morrowCast"><small></small><b></b></aside>
     <div id="morrowViewer" hidden>
       <button id="sunFrame" title="Make a playable photograph · F"><svg><use href="#iSize"/></svg>Photo</button>
+      <button id="studySwap" title="Return to your practice" hidden><svg><use href="#iBacktime"/></svg>Your take</button>
       <div id="morrowHands" aria-hidden="true">
         <span><i></i></span><b></b><em></em>
       </div>
       <div id="morrowTools">
         <div id="morrowHint" aria-live="polite"><b></b><span></span></div>
         <div id="morrowMarks" role="group" aria-label="Jump to a star or the spark"></div>
+        <div id="morrowStudy" role="group" aria-label="Catch practice" hidden>
+          <button id="studyBeat"><svg><use href="#iClock"/></svg><span>Your beat</span></button>
+          <button id="studyGrip"><svg><use href="#iWick"/></svg>The catch</button>
+          <button id="studyTurn"><svg><use href="#iBacktime"/></svg>Original</button>
+        </div>
         <div id="morrowSeek">
           <button id="morrowPlay" aria-label="Play"><svg><use href="#iPlay"/></svg></button>
           <button id="morrowRate" aria-label="Playback speed">1×</button>
@@ -46313,6 +46337,69 @@ function morrowHand(head){
 function morrowSignal(q){
  return !q.open?'Falling':q.t-q.opened<.32?'Unfold':q.save&&q.saveAge<.88?(q.save<0?'Vesper':'Catch'):
     q.beat>beatSpan-.326?'Beat':'';
+}
+
+/* A contact sheet for the final lesson. These are the player's poses,
+   including the live bank during the save. No race tape can be made
+   from the rival's first six stars and a different pilot's catch. */
+function morrowStudy(q){
+ return {start:q.tick,frames:[morrowClone(q)],hands:[{steer:0,dive:0,tap:false}],
+    pressed:0,contact:0,first:0,last:0,middle:0,hero:0};
+}
+function morrowSilver(book,at){
+ // Nothing can speed up the line now. Run the original 120 Hz clock
+ // with the catch withheld, including its slow turn through silver.
+ const guide=morrowClone(at);
+ guide.call=0;guide.queued=false;
+ for(let i=0;i<660&&!guide.save;i++){
+    sparkStep(guide,{});
+    if(sparkWindow(guide)===2){
+       if(!book.first)book.first=guide.tick;
+       book.last=guide.tick;
+       if(!book.middle&&guide.t>=sparkStrike)book.middle=guide.tick;
+    }
+ }
+}
+function morrowStudyFrame(book,q,hand){
+ if(book.frames.length>=1440||q.tick!==book.start+book.frames.length)return;
+ const prior=book.frames[book.frames.length-1];
+ if(!book.first&&q.t>=sparkStrike-1.42&&!prior.save)morrowSilver(book,prior);
+ if(hand.tap&&!prior.save&&prior.t>=sparkStrike-1.986&&!book.pressed)book.pressed=q.tick;
+ if(q.save&&!book.contact)book.contact=q.tick;
+ if(!book.hero&&q.save&&q.saveAge>=(q.save<0 ? .45 : .625))book.hero=q.tick;
+ book.frames.push(morrowClone(q));
+ book.hands.push({steer:clamp(hand.steer||0,-1,1),dive:clamp(hand.dive||0,-1,1),tap:!!hand.tap});
+}
+function morrowStudyReady(b){
+ return !!(b&&b.hero&&b.contact&&b.first&&b.middle&&b.last&&b.hands.length===b.frames.length);
+}
+function morrowStudySeek(book,tick){
+ const i=clamp(Math.round(tick)-book.start,0,book.frames.length-1);
+ return {q:morrowClone(book.frames[i]),hand:{...book.hands[i]}};
+}
+function morrowStudyMark(book){
+ const {pressed,first,last,middle}=book;
+ if(!pressed)return 'Beat once when the ring turns silver.';
+ const seconds=ticks=>morrowTime(Math.abs(ticks),Math.abs(ticks)<12?3:2);
+ if(pressed<first)return 'Wait '+seconds(first-pressed)+' longer for silver.';
+ if(pressed>last)return 'Beat '+seconds(pressed-last)+' sooner for silver.';
+ if(Math.abs(pressed-middle)<=1)return 'Right on the beat.';
+ return 'Both points. '+seconds(pressed-middle)+(pressed<middle?' before':' after')+' centre.';
+}
+
+function morrowStudyCue(b){
+ // The input is read at the start of the step. See the ring before
+ // the hit lights up, or the first full frame of silver if we missed.
+ return b.pressed?b.pressed-1:b.first;
+}
+function morrowStudyCompare(run,b,tick){
+ // Each flight has its own clock, hold and rescue animation. Match
+ // the two close-ups by gesture, never by absolute race time.
+ if(tick<b.contact)return Math.max(morrowTakeoff(run,6),run.catchAt-(b.contact-tick));
+ const wanted=tick>=b.hero?(run.last.save<0 ? .45 : .625):morrowStudySeek(b,tick).q.saveAge;
+ let head=morrowSeek(run,run.catchAt);
+ while(head.q.tick<run.tape.ticks-1&&head.q.saveAge<wanted)head=morrowSeek(run,head.q.tick+1,head);
+ return head.q.tick;
 }
 
 /* The Lion at Noon. There is no combat copy of Flyleaf Beach. The dial,
@@ -167738,6 +167825,7 @@ function sparkFrame(dt){
        if(gift)magpieSound(gift);
        sparkAccent(q,e,g);
     });
+    if(f.drill?.study)morrowStudyFrame(f.drill.study,q,input);
     pilotListen(f,q,input);
     if(f.tape&&q.t>=sparkLand)f.flight=morrowRemember(morrowCards,f);
     if(f.race&&q.next&&!f.race.stars?.[q.next-1]){
@@ -169661,7 +169749,8 @@ function morrowBoardFrame(f,dt){
  const before=d.head?.q.tick;
  const old=d.viewer&&d.playing&&d.head?{...d.head.q}:null;
  const snap=d.size!==size||!d.head||d.poster||tick<before||tick-before>19;
- d.head=morrowSeek(run,tick,d.head);
+ const study=d.viewer?.study;
+ d.head=study?morrowStudySeek(study,tick):morrowSeek(run,tick,d.head);
  d.size=size;d.dirty=false;
  f.q=d.head.q;
  if(snap)morrowResetPose(f.q);
@@ -169738,10 +169827,12 @@ function morrowDone(f){
  if(grade===null)return false;
  if(d.result===null){
     d.result=grade;d.until=q.tick+(d.i===6?124:86);
-    setText('morrowCount',morrowGrade(d.i,grade));
-    show('morrowCount',true);
+    if(!d.study){
+       setText('morrowCount',morrowGrade(d.i,grade));
+       show('morrowCount',true);
+    }
  }
- if(q.tick<d.until)return false;
+ if(q.tick<d.until&&!morrowStudyReady(d.study))return false;
  morrowFinish(f,false);return true;
 }
 function morrowGrade(i,n){
@@ -169908,7 +169999,7 @@ async function morrowPng(d){
  return new Blob([bytes],{type:'image/png'});
 }
 async function morrowSend(d){
- if(!d||d.printing)return;
+ if(!d||d.printing||d.viewer?.study)return;
  d.printing=true;
  morrowNotice(d,'Printing a playable PNG…');
  const run=morrowCard(d);
@@ -169964,6 +170055,7 @@ function morrowStart(d,i){
  if(drill){
     // Only inherit a reply that already happened. An imported winner's
     // future input cannot give the pilot a second companion in practice.
+    if(i===6)drill.study=morrowStudy(extra.q);
     const note=replyRead(run);
     extra.reply=replyBook();
     if(note&&note.tick<=drill.start)extra.reply.note=note;
@@ -169984,7 +170076,9 @@ function morrowFinish(f,skip){
     sparkFlight={...f,board:d,drill:null,race:null,paused:false};
     morrowClothes(sparkFlight);
     const score=f.drill.result;
-    morrowReview(d,f.drill.i,v.rate);
+    const shot=score!==null&&!skip&&morrowStudyReady(f.drill.study)?f.drill.study:null;
+    morrowReview(d,f.drill.i,shot ? .5 : v.rate,shot);
+    if(shot)return;
     if(score!==null)morrowShowTrial(d,score);
     else morrowFocus($('morrowTry'));
     return;
@@ -170043,11 +170137,12 @@ function sunPrintOpen(d){
  if(!d?.viewer||d.still||d.printing||noPicture)return;
  morrowClearNotice(d);morrowHold(d);morrowBoardFrame(sparkFlight,0);
  closeDaybreak();
- const p=d.still={mode:0,z:1,x:.5,y:.5,points:new Map(),s:null};
+ const p=d.still={practice:!!d.viewer.study,mode:0,z:1,x:.5,y:.5,points:new Map(),s:null};
  try{p.s=sunPrintStudio();}catch{}
  if(!p.s)p.mode=2;
  $('morrowBoard').classList.add('composing');
  show('morrowViewer',false);show('sunStudio',true);
+ $('sunHead').firstElementChild.textContent=p.practice?'Practice photo':'Sun print';
  $('sunHead').lastElementChild.textContent=morrowTime(d.head.q.tick);
  sunPrintResize(p);
  morrowFocus($('sunPaper'));
@@ -170077,7 +170172,7 @@ function sunPrintLabel(p){
  show('sunDials',!p.job);show('sunGuide',!p.job);show('sunProgress',!!p.job);
  show('sunReset',!p.job);show('sunLens',!!p.s);
  save.lastElementChild.textContent=hd?'Save HD':'Save 4K';
- save.title='Save a playable '+p.box.width+' × '+p.box.height+' PNG · S';
+ save.title=(p.practice?'Save a photo only · ':'Save a playable ')+p.box.width+' × '+p.box.height+' PNG · S';
  const title=['Dawn',p.focus?(p.focus<90?p.focus.toFixed(1)+' m':'Far'):'Focus','Clear'][p.mode];
  lens.lastElementChild.textContent=title;
  lens.setAttribute('aria-label','Lens · '+(p.mode===1?'Portrait · ':'')+title+'. Change lens');
@@ -170086,7 +170181,7 @@ function sunPrintLabel(p){
  setText('sunPowers',p.z.toFixed(1)+'×');
  const gesture=touchUI?'Pinch to zoom':padUI?'LB / RB zoom':'Scroll to zoom';
  const focus=p.s?(padUI?' · Y to focus':touchUI?' · Tap to focus':' · Click to focus'):'';
- setText('sunGuide',gesture+(padUI?' · Right stick to frame':' · Drag to frame')+focus);
+ setText('sunGuide',(p.practice?'Photo only · ':'')+gesture+(padUI?' · Right stick to frame':' · Drag to frame')+focus);
 }
 function sunPrintUpdate(p,keep=false){
  if(!keep){p.pick=null;show('sunSpot',false);}
@@ -170115,8 +170210,8 @@ function sunPrintCancel(d){
 function sunPrintBegin(d,deliver=sunPrintDownload){
  const p=d.still;
  if(!p||p.job||noPicture)return;
- const run=morrowCard(d),tick=d.head.q.tick,tape=morrowPack(run,tick);
- if(!tape){morrowNotice(d,'Choose a later moment.');return;}
+ const run=p.practice?null:morrowCard(d),tick=d.head.q.tick,tape=run&&morrowPack(run,tick);
+ if(!p.practice&&!tape){morrowNotice(d,'Choose a later moment.');return;}
  p.points.clear();morrowClearNotice(d);sunPrintDry(p);
  const {width,height}=p.box;
  p.job={deliver,run,tick,tape,width,height,hd:Math.max(width,height)<3840};
@@ -170124,11 +170219,11 @@ function sunPrintBegin(d,deliver=sunPrintDownload){
  show('sunSpot',false);setText('sunProgress','Opening shutter…');
  morrowFocus($('sunBack'));
 }
-function sunPrintDownload(file,tick){
+function sunPrintDownload(file,tick,practice=false){
  const a=document.createElement('a'),url=URL.createObjectURL(file);
- a.href=url;a.download='Deckle-Dawn-'+tick+'.png';
+ a.href=url;a.download=(practice?'Deckle-Practice-':'Deckle-Dawn-')+tick+'.png';
  const picture=$('imageCard'),view=$('imageView'),old=picture.alt;
- picture.src=url;picture.alt='A playable photograph from Race the Dawn';
+ picture.src=url;picture.alt=practice?'A photograph of your practice catch':'A playable photograph from Race the Dawn';
  view.addEventListener('close',()=>{
     if(picture.src===url){picture.removeAttribute('src');picture.alt=old;}
     URL.revokeObjectURL(url);
@@ -170140,9 +170235,10 @@ function sunPrintFail(d,p){
  const hd=p.job&&!p.job.hd;
  if(p.job)sunPrintCancel(d);
  else if(p.s){sunPrintDispose(p);p.mode=2;p.focus=0;sunPrintUpdate(p);}
- else{sunPrintExit(d);morrowNotice(d,'Try the race PNG instead.');return;}
+ else{sunPrintExit(d);morrowNotice(d,p.practice?'Couldn’t save this photo. Try another moment.':'Try the race PNG instead.');return;}
  if(hd){p.hd=true;sunPrintResize(p);}
- morrowNotice(d,hd?'Couldn’t develop that size. Try Save HD.':'Try the clear lens or the race PNG.');
+ morrowNotice(d,hd?'Couldn’t develop that size. Try Save HD.':p.practice?
+    (p.s?'Try the clear lens.':'Couldn’t save this photo. Try another moment.'):'Try the clear lens or the race PNG.');
 }
 function sunPrintFinish(d,p){
  const job=p.job;
@@ -170155,11 +170251,14 @@ function sunPrintFinish(d,p){
     if(!here())return;
     try{
        if(!image)throw Error('No print');
-       const data=new Uint8Array(await image.arrayBuffer());
-       if(!here())return;
-       const bytes=sunPrintSeal(data,job.tape,job.run,job.tick);
-       if(!bytes)throw Error('Unreadable print');
-       job.deliver(new Blob([bytes],{type:'image/png'}),job.tick);
+       if(p.practice)job.deliver(image,job.tick,true);
+       else{
+          const data=new Uint8Array(await image.arrayBuffer());
+          if(!here())return;
+          const bytes=sunPrintSeal(data,job.tape,job.run,job.tick);
+          if(!bytes)throw Error('Unreadable print');
+          job.deliver(new Blob([bytes],{type:'image/png'}),job.tick);
+       }
        p.job=null;sunPrintUpdate(p);
        if(!$('imageView').open)morrowFocus($('sunPaper'));
     }catch{if(here())sunPrintFail(d,p);}
@@ -170276,18 +170375,70 @@ $('sunLens').onclick=()=>sunPrintLens(sparkFlight.board.still);
 for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','wheel'])
  $('sunGround').addEventListener(type,sunPrintPoint,{passive:false});
 
+/* One moment in the practice viewer belongs to this pilot. The original
+   letter stays in morrowCard, so Try again always starts from star six. */
+function morrowStudyDesk(d,b){
+ const v=d.viewer,slide=$('morrowSlide'),photo=$('sunFrame');
+ show('morrowMarks',!b);show('morrowPrint',!b);
+ show('morrowStudy',!!b);show('studySwap',!!v.recall);
+ photo.title=b?'Photograph practice · F':'Make a playable photograph · F';
+ if(b){
+    const q=b.frames[b.hero-b.start],guide=$('morrowHint');
+    v.station=6;v.trial=true;
+    d.tick=b.hero;
+    slide.min=Math.max(b.start,morrowStudyCue(b)-175);
+    slide.max=b.hero;
+    $('morrowTitle').firstElementChild.textContent='Your practice';
+    guide.firstElementChild.textContent=q.save===1&&b.pressed>b.last?'Late catch · 1':morrowGrade(6,Math.max(0,q.save));
+    guide.lastElementChild.textContent=morrowStudyMark(b);
+    $('studyBeat').lastElementChild.textContent=b.pressed?'Your beat':'Silver';
+    $('studyBeat').title=b.pressed?'See the ring just before you pressed':'Go to the start of silver';
+    $('studyTurn').title='Return to the full flight';
+    $('morrowTry').lastElementChild.textContent='Try again';
+    $('morrowTry').setAttribute('aria-label','Practise the catch again');
+ }
+ v.low=+slide.min;v.high=+slide.max;
+}
+function morrowStudyMeter(b,q){
+ const tick=morrowStudyCue(b);
+ const on=Math.abs(q.tick-tick)<8;
+ $('studyBeat').setAttribute('aria-pressed',String(on));
+ $('studyGrip').setAttribute('aria-pressed',String(q.tick===b.hero));
+ const sign=$('morrowHands').lastElementChild;
+ if(on){sign.textContent=b.pressed?'Beat':'Silver';sign.hidden=false;}
+}
+$('studyBeat').onclick=()=>{
+ const d=sparkFlight.board,b=d.viewer.study;
+ morrowSeekTo(d,morrowStudyCue(b));
+};
+$('studyGrip').onclick=()=>{
+ const d=sparkFlight.board;
+ morrowSeekTo(d,d.viewer.study.hero);
+};
+$('studyTurn').onclick=()=>{
+ const d=sparkFlight.board,{study,rate}=d.viewer,tick=d.head.q.tick;
+ morrowReview(d,6,1,null,{study,tick,rate});
+ morrowFocus($('studySwap'));
+};
+$('studySwap').onclick=()=>{
+ const d=sparkFlight.board,{study,tick,rate}=d.viewer.recall;
+ morrowReview(d,6,rate,study);
+ if(tick!==study.hero)morrowSeekTo(d,tick);
+ morrowFocus($('studyTurn'));
+};
+
 /* The scoring clock starts at the seal. The viewer starts where Tuck
    leaves it. Hands, diamonds and sound all read the same flight. */
-function morrowReview(d,station,rate=1){
+function morrowReview(d,station,rate=1,study=null,recall=null){
  morrowClearNotice(d);
  const f=sparkFlight,run=morrowCard(d),solo=!d.finish;
  const pilot=morrowPilot(d);
  const picked=Number.isInteger(station);
  d.tick=picked?morrowSight(run,station):run.shutter||morrowTakeoff(run,0);
  d.poster=false;d.dirty=true;d.head=null;
- d.viewer={rate,station:-1};
+ d.viewer={rate,station:-1,study,recall};
  d.playing=!picked&&!run.shutter&&!CALM;f.board=d;
- f.race=solo?null:{run:pilot.run};
+ f.race=solo||study?null:{run:pilot.run};
  if(f.race&&!CALM&&sparkStage){
     const v=sparkStage.rival||(sparkStage.rival=morrowGlass(sparkStage.root));
     f.race.trail=morrowTrail(v,f.race);
@@ -170313,6 +170464,8 @@ function morrowReview(d,station,rate=1){
     b.onclick=()=>morrowJump(d,i);
     rack.append(b);
  });
+ morrowStudyDesk(d,study);
+ if(recall)d.tick=morrowStudyCompare(run,recall.study,recall.tick);
  morrowPlayIcon(d);
  morrowBoardFrame(f,0);
  morrowFocus($(picked?'morrowTry':'morrowPlay'));
@@ -170331,23 +170484,25 @@ function morrowPlayIcon(d){
 }
 function morrowSeekTo(d,tick){
  morrowClearNotice(d);morrowHold(d);
- d.viewer.trial=false;d.viewer.station=-1;
- d.tick=clamp(Math.round(tick),morrowTakeoff(morrowCard(d),0),morrowCard(d).tape.ticks-1);
+ if(!d.viewer.study){d.viewer.trial=false;d.viewer.station=-1;}
+ d.tick=clamp(Math.round(tick),d.viewer.low,d.viewer.high);
  d.dirty=true;
  morrowBoardFrame(sparkFlight,0);
 }
 function morrowJump(d,i){
  const to=clamp(i,0,6);
+ if(d.viewer.study){morrowReview(d,to);return;}
  morrowSeekTo(d,morrowSight(morrowCard(d),to));
 }
 function morrowToggle(d){
- const run=morrowCard(d);
+ const v=d.viewer;
  d.playing=!d.playing;
  if(d.playing){
-    morrowClearNotice(d);d.viewer.station=-1;d.viewer.trial=false;
+    morrowClearNotice(d);
+    if(!v.study){v.station=-1;v.trial=false;}
     startSound();
-    if(d.tick>=run.tape.ticks-1){
-       d.tick=morrowTakeoff(run,0);
+    if(d.tick>=v.high){
+       d.tick=v.low;
        d.dirty=true;d.head=null;
     }
  }
@@ -170360,18 +170515,21 @@ function morrowRate(d){
  setText('morrowRate',v.rate+'×');
 }
 function morrowAdvance(d,dt){
- const end=morrowCard(d).tape.ticks-1;
+ const end=d.viewer.high;
  d.tick=Math.min(end,d.tick+Math.min(.1,dt)*120*d.viewer.rate);
  d.dirty=d.dirty||d.head?.q.tick!==Math.round(d.tick);
  if(d.tick===end)morrowHold(d);
 }
 function morrowMeter(d){
  const {q,run}=d.head,v=d.viewer;
- const input=morrowHand(d.head),grip=$('morrowHands');
- const i=morrowCurrent(run,q.tick);
+ const input=d.head.hand||morrowHand(d.head),grip=$('morrowHands');
+ const i=v.study?6:morrowCurrent(run,q.tick);
  const time=morrowTime(q.tick);
  const slide=$('morrowSlide');
- slide.value=q.tick;slide.setAttribute('aria-valuetext',time+' · '+morrowPoints(q)+' points');
+ slide.value=q.tick;
+ const text=v.study?(q.tick===morrowStudyCue(v.study)?(v.study.pressed?'Your beat':'Silver'):
+    q.tick===v.study.hero?'The catch':'Practice'):morrowPoints(q)+' points';
+ slide.setAttribute('aria-valuetext',time+' · '+text);
  slide.style.setProperty('--play',((q.tick-slide.min)/(slide.max-slide.min)*100).toFixed(3)+'%');
  setText('morrowTime',time);
  grip.firstElementChild.firstElementChild.style.transform='translate('+16*input.steer+'px,'+-16*input.dive+'px)';
@@ -170380,6 +170538,7 @@ function morrowMeter(d){
  grip.lastElementChild.hidden=!sign;
  grip.children[1].textContent=!q.open?'':Math.abs(input.steer)>.15?(input.steer<0?'Left':'Right'):
     Math.abs(input.dive)>.15?(input.dive>0?'Dive':'Climb'):'Glide';
+ if(v.study){morrowStudyMeter(v.study,q);return;}
  const hands=padUI?'pad':touchUI?'touch':'key';
  if(v.trial||i===v.station&&hands===v.hands)return;
  v.hands=hands;v.station=i;

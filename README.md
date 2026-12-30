@@ -469,7 +469,15 @@ Select **Photo** or press **F** in any dawn replay. Zoom with the wheel, a pinch
 
 On a controller, use the right stick to frame, the shoulders to zoom, **X** for the lens and **Y** to focus on the centre. Choose **Save 4K** or **Save HD**. **B** or **Esc** cancels an exposure or returns to the paused replay.
 
-The PNG contains a clean photograph and the controls for that flight. Drop it on the title screen to race, or choose **See frame** to open the same instant through the game's camera. Keep the original PNG. The print remembers your crop and focus in its pixels. Small devices use HD, and the clear lens works without floating-point colour buffers.
+A full flight’s PNG contains a clean photograph and the controls for that flight. Drop it on the title screen to race, or choose **See frame** to open the same instant through the game's camera. Keep the original PNG. The print remembers your crop and focus in its pixels. Small devices use HD, and the clear lens works without floating-point colour buffers.
+
+### Your catch
+
+Choose **Try catch**. Steer past Blackfin, wait for the ring to turn silver, then beat once with **E**, **Y** or the wing. If Vesper gets there first, look where her beak and the spark meet.
+
+* **Your beat** shows the ring just before you pressed. Missed the whole window? **Silver** takes you to its first instant.
+* **The catch** brings back your close-up. Press play for the approach at half speed. **Original** switches to the flight you’re studying and **Your take** brings you back to the exact frame you left.
+* **Try again** starts just past star six. You can keep a **Photo** of your attempt. Practice pictures have no race data because the first six stars belonged to the original pilot. Leave the viewer to put the practice strip away.
 
 ### The keeper’s round
 

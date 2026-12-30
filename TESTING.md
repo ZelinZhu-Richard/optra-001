@@ -370,6 +370,14 @@ Run `node --test test/sunprint.mjs test/aperture.mjs test/morrow*.mjs test/hill-
 3. Open the original PNG at the title. Tuck’s exact take should show **Under Her Wing**, 14 points and 25.84 seconds. Step one tick earlier with Shift and the left arrow, print again and reopen. The second print should show **Guest** and recall the earlier tick.
 4. Repeat at a small phone size and with reduced motion. Check the clear fallback without the sky pass. Resize and leave the viewer during encoding. Confirm an old job cannot save a photo over a different replay.
 
+### Your catch
+
+Run `node --test test/morrow-take.mjs test/morrow.mjs test/sunprint.mjs`.
+
+1. From `#under-her-wing`, try the catch with a bank. Beat early, late, on silver and on a fresh try let Vesper catch it. Confirm the picture holds your attempt. Check the timing hint against the ring and the actual input.
+2. Press **Your beat** or **Silver**. Play to the last frame. Scrub, change speed, choose **Original** and then **Your take**. Confirm the same time, pitch, speed and steering. Try the pad and reduced motion.
+3. Use **Photo** in both views. Only the original should open as a race. Skip a retry, practise a different star, leave the viewer and check both the original and the race results again.
+
 ### The keeper’s round
 
 1. In **Letters**, open all six covers. Pause a scene, wind it to the end and back, and turn it with a drag. Resize a paused book. On reduced motion, the first press of **Show me** should give instruction one and wait.
