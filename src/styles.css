@@ -8652,3 +8652,118 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
 .ferryBack #northLine:not(:empty)+#northLetters{margin-top:6px}
 .ferryBack #northLine:empty{display:none}
 .ferryBack #northLetters i:nth-child(2n+1):not(:first-child){margin-left:.32em}
+
+/* The three calling cards share the portrait strip used by Bellwater. */
+#fencePads #partnerButton{right:139px;bottom:135px;width:55px;height:55px;
+ background:#153c4a;color:#adffeb;border:2px solid #9dffde;box-shadow:0 0 13px #43e7df80}
+#partnerToken{position:absolute;top:max(21px,env(safe-area-inset-top));left:max(23px,env(safe-area-inset-left));
+ display:flex;align-items:center;gap:9px;font-size:14px;padding:7px 13px 7px 8px;pointer-events:auto;
+ border:1px solid #abffdf;color:#c8ffed;background:#0e3142ee;border-radius:3px;box-shadow:0 2px 12px #152d3c61}
+#partnerToken kbd,#partnerBook kbd{display:inline-grid;place-items:center;
+ min-width:25px;height:25px;font:700 14px/1 system-ui;border-radius:4px;padding:0 4px}
+#partnerToken kbd{background:#c0ffe9;color:#11424c}
+.touch #partnerToken{display:none}
+#duelLens.signNow :is(#partnerButton,#partnerToken,#fenceTip){background:#fff1ac;color:#531a09;
+ border-color:#fff7bf;box-shadow:0 0 16px #ffc52bba;text-shadow:none}
+#duelLens.signNow #partnerToken kbd{background:#872414;color:#fff0ac}
+#duelLens.choosing>:not(#partnerBook){visibility:hidden}
+#partnerBook{position:absolute;z-index:6;inset:0;pointer-events:auto;display:grid;place-items:center;
+ background:radial-gradient(ellipse at 50% 50%,#062036bb,#061427c9 74%,#051021f0);
+ text-align:center;overflow:auto;overscroll-behavior:contain;
+ padding:max(12px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}
+.partnerTray{width:min(694px,100%);text-shadow:0 1px 8px #111628}
+#partnerBook .partnerCap{display:flex;align-items:center;justify-content:center;gap:17px;
+ font-size:clamp(10px,1.6vw,12px);letter-spacing:.19em;color:#ffdb87;font-weight:800;text-transform:uppercase}
+.partnerCap:before,.partnerCap:after{flex:1;max-width:74px;content:"";width:min(11vw,74px);height:1px;background:#e9b959af}
+#partnerTitle{font:600 clamp(36px,6.45vw,70px)/1.1 Deck,Georgia,serif;margin:7px 0 6px;
+ letter-spacing:-.036em;color:#fff1cd}
+#partnerNote{font:500 clamp(13px,1.75vw,17px)/1.35 var(--sans,system-ui);margin:0;text-wrap:balance;color:#ffeed6}
+#partnerNames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(9px,2vw,24px);margin:clamp(23px,5.8vh,57px) 7px 21px}
+#partnerNames button{position:relative;display:flex;align-items:center;flex-direction:column;border:1px solid #ffda87;
+ padding:clamp(15px,3.5vh,31px) 2px 0;color:#20354b;border-radius:4px;
+ background:linear-gradient(157deg,#fff9de 0 39%,#ffeabf 39.2% 44%,#ffedc8 44.2%);
+ box-shadow:inset 0 0 0 4px #fffbdd,inset 0 0 0 5px #c27b515c,0 5px 17px #0b122e62}
+#partnerNames button:focus-visible,#partnerNames button:hover,#partnerCancel:focus-visible{
+ outline:3px solid #fff4be;outline-offset:4px;box-shadow:0 0 32px #ffa62461}
+.partnerCoin{position:relative;width:min(13.4vw,20vh,133px);aspect-ratio:1}
+.partnerCoin .crFace{width:100%;height:100%;outline:1px solid #893e2f65;
+ box-shadow:0 0 0 3px #fff8d5,0 0 0 5px var(--cloth)}
+.partnerCoin i{display:grid;place-items:center;position:absolute;bottom:-4%;right:-7%;width:37%;aspect-ratio:1;
+ border:2px solid #fcdfa4;border-radius:50%;background:#122943;color:var(--tone)}
+.partnerCoin svg{width:70%;height:70%;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#partnerNames b{display:flex;justify-content:center;align-items:center;gap:7px;margin:16px 0 4px;
+ font:600 clamp(23px,3.8vw,43px)/1 Deck,Georgia,serif;letter-spacing:-.04em}
+#partnerNames kbd{background:#243147;color:#fff4cb}
+#partnerNames small{font:italic 500 clamp(13px,2vw,19px)/1.1 Deck,Georgia,serif;color:#603b2c}
+#partnerNames strong{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;width:calc(100% + 6px);margin:clamp(12px,2.5vh,25px) -3px -1px;
+ background:#102943;color:var(--shine);border-top:3px solid var(--tone);
+ font-size:clamp(11px,1.8vw,16px);font-weight:700;min-height:clamp(38px,6.5vh,53px);padding:6px 3px;border-radius:0 0 3px 3px;text-wrap:balance}
+#partnerNames strong em{font:italic 600 clamp(12px,1.7vw,16px)/1 Deck,Georgia,serif;color:#ffcf73}
+#partnerCancel{padding:6px 15px;display:inline-flex;gap:9px;align-items:center;color:#fff5d8;background:#16243cbd;
+ border:1px solid #fff4c269;border-radius:99px;min-height:42px;font-weight:700}
+#partnerCancel kbd{border:1px solid #fff2c4aa}
+@media(max-width:680px){
+ #partnerToken{top:auto;left:max(12px,env(safe-area-inset-left));bottom:max(171px,calc(env(safe-area-inset-bottom) + 165px));font-size:12px;padding:5px 8px}
+ #partnerNames{margin-inline:1px}
+ #partnerNames b{gap:4px}
+ #partnerNames small{min-height:2.2em}
+ #partnerNames strong{min-height:40px}
+ #partnerNames kbd{min-width:19px;height:19px;font-size:12px}
+ .partnerCoin{width:min(17.6vw,19vh)}
+}
+@media(max-height:540px){
+ #partnerBook{padding-block:7px}
+ #partnerTitle{font-size:32px;margin:2px 0}
+ #partnerNote{font-size:13px}
+ #partnerNames{margin-block:14px}
+ #partnerNames button{padding-top:12px}
+ .partnerCoin{width:min(14vw,16.7vh)}
+ #partnerNames b{margin-top:9px;font-size:25px}
+ #partnerNames strong{min-height:29px;margin-top:7px;font-size:13px;padding-block:3px;gap:1px}
+ #partnerNames strong em{font-size:12px}
+ #partnerNames small{font-size:14px;min-height:0}
+ #partnerToken{top:max(13px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));bottom:auto;font-size:12px;padding:5px 7px}
+}
+@media(max-height:390px){
+ #partnerNames{margin-block:10px}
+ #partnerNames b{margin-top:7px}
+ #partnerNames button{padding-top:9px}
+ #partnerTitle{font-size:27px}
+ #partnerBook{padding-block:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-bottom))}
+}
+@media(max-height:345px){
+ #partnerBook .partnerCap{display:none}
+ #partnerBook .partnerCoin{width:14.2vh}
+ #partnerNames strong{margin-top:5px}
+}
+@media(min-height:812px){
+ .touch #duelLens.callReady #fenceTip{bottom:max(23.5%,calc(206px + env(safe-area-inset-bottom)))}
+}
+@media(max-width:359px){
+ #partnerBook .partnerCap{gap:7px;letter-spacing:.12em}
+ #partnerNames b{font-size:19px}
+ #partnerNames small{font-size:12px}
+ #partnerNames strong{font-size:10.5px}
+}
+#duelLens.handOff :is(#guardianScore,#tuckScore,#fenceKeys,#strokeNum){visibility:hidden}
+#duelLens.handOff{box-shadow:inset 0 4.6vh #081428,inset 0 -4.6vh #081428}
+#duelLens.handOff #fenceTip{left:50%;transform:translateX(-50%);text-align:center;bottom:7.2%;width:max-content;
+ font-size:clamp(14px,1.29vw,21px);padding:9px 16px}
+.touch #duelLens:is(.handOff,.signing) #fencePads button:not(#partnerButton){visibility:hidden}
+#duelLens.writing #fenceTip::after{
+ content:"";position:absolute;inset:auto 0 -4px;height:4px;transform-origin:left center;
+ transform:scaleX(var(--signature));background:#ffcf5d;border-radius:2px}
+#duelLens.writing.signNow #fenceTip::after{background:#d26925}
+.touch #duelLens.writing #partnerButton:before{
+ content:"";position:absolute;inset:-7px;border-radius:50%;
+ background:conic-gradient(#ffdc6d calc(var(--signature) * 1turn),#2f2c413d 0);
+ mask:radial-gradient(closest-side,transparent calc(100% - 4px),black calc(100% - 3px))}
+@media(orientation:landscape) and (max-height:540px){
+ .touch #duelLens.signing #partnerButton{right:17px;bottom:61px;width:68px;height:68px;font-size:16px}
+}
+@media(max-width:680px){
+ .touch #duelLens.handOff #fenceTip{bottom:max(23vh,calc(201px + env(safe-area-inset-bottom)))}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .touch #duelLens.handOff #fenceTip{bottom:9%;left:50%}
+}

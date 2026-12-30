@@ -39,6 +39,7 @@ function courtImpacts(d,t,read,live,u){
     for(const e of d.events){
        const age=t-e.t;
        if(e.type==='swing'){hand=e.text;swing=e;}
+       if(e.type==='partner'){hand='';swing=null;}
        if(age<0||age>.554)continue;
        if(e.type==='hit'||e.type==='block'||e.type==='sealbreak'){
           const finish=e.type==='sealbreak',heavy=e.k>1.2,glance=e.type==='block';
@@ -95,7 +96,7 @@ function courtRecoil(d,t){
     if(hit.type!=='hit'&&hit.type!=='sealbreak'&&hit.type!=='block')continue;
     const age=t-hit.t;
     if(age>.941)continue;
-    const key=hit.type==='sealbreak'?'finish':hit.dive?'dive':hit.wing?'wing':hit.back?'back':hand;
+    const key=hit.type==='sealbreak'?'finish':hit.dive?'dive':hit.wing?'wing':hit.back?'back':hit.courier?['','first','second','heavy'][hit.courier]:hand;
     const launch=hit.dive||hit.wing||hit.back;
     const from=launch?d.events.find(e=>e.id===launch)?.side:0;
     const lateral=from?-from*.798:key==='second'?.97:key==='first'?-.97:

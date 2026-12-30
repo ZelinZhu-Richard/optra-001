@@ -35,7 +35,8 @@ const courtSparks=(()=>{
        .043*fall*e.k,length,.052*fall*e.k,a,1.36-lean+u*(1+noise),u*spin*5.4,j%3?base:bright);
    }
  };
- return function drawCourtEffects(d,t){
+ return function drawCourtEffects(d,t,reverse=false){
+   if(reverse){points.count=nibs.count=0;return;}
    const {b,p,index}=d;
    const cold=index===2,alarm=cold?0x64ffc8:0xff7716;
    const dark=cold?0x0e4666:0x7c1533;

@@ -177,7 +177,7 @@ function menuPad(root,f,dt,first){
  if(dest!==from)padFocus(nodes[dest]);
  else if(nav==='down'||nav==='up')scrollFromPad(focus,(nav==='down'?1:-1)*125);
 }
-const FENCE_PAD=[['cut',PAD.x|PAD.rb],['heavy',PAD.y|PAD.rt],['gale',PAD.lb|PAD.lt],['roll',PAD.a],['mend',PAD.b],['rally',PAD.up|PAD.rs]];
+const FENCE_PAD=[['partner',PAD.ls],['cut',PAD.x|PAD.rb],['heavy',PAD.y|PAD.rt],['gale',PAD.lb|PAD.lt],['roll',PAD.a],['mend',PAD.b],['rally',PAD.up|PAD.rs]];
 function useController(f,dt,first=false){
  const {tap,held,lift}=f,close=tap&(PAD.menu|PAD.b),ok=tap&PAD.a;
  if(mode==='firstLight'){sparkPad(f);return;}
@@ -229,7 +229,11 @@ function useController(f,dt,first=false){
  if(mode==='duel'){
     if(tap&(PAD.menu|PAD.view)){pauseDuel();return;}
     for(const [name,mask] of FENCE_PAD){
-      if(tap&mask)requestStrike('pad-'+name,name);
+      if(tap&mask){
+         const book=duel.choosing;
+         requestStrike('pad-'+name,name);
+         if(book||duel.choosing)return;
+      }
       if((lift&mask)&&!(held&mask))letStrikeGo('pad-'+name);
     }
     return;

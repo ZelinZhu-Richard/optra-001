@@ -3,11 +3,14 @@
    weather, camera and ascent clock remain intact until the courier returns. */
 let duel=null;
 const DUEL_KEY='deckle-duel-level';
-const duelActions={KeyX:'rally',KeyJ:'cut',KeyK:'heavy',KeyR:'gale',Space:'roll',KeyE:'mend'};
+const duelActions={KeyQ:'partner',KeyX:'rally',KeyJ:'cut',KeyK:'heavy',KeyR:'gale',Space:'roll',KeyE:'mend'};
 const duelWalk={KeyA:'l',KeyD:'r',KeyW:'f',KeyS:'b',ArrowLeft:'l',ArrowRight:'r',ArrowUp:'f',ArrowDown:'b'};
 const strikeButtons=[...$('fencePads').querySelectorAll('button')];
 function clearFence(){
  if(!duel)return;
+ if(duel.choosing)partnerClose(false);
+ $('duelLens').classList.remove('callReady','signing','writing','handOff','signNow');
+ show('partnerToken',false);show('partnerButton',false);
  if(!duel.study)loosenGrip(duel.d);
  duel.held.clear();strikeButtons.forEach(el=>el.classList.remove('dn'));
 }
@@ -138,7 +141,7 @@ function frameReel(dt){
  drawCourt(d,dt,u);
 }
 function fightFrame(dt){
- if(!duel||mode==='duelPause')return;
+ if(!duel||mode==='duelPause'||duel.choosing)return;
  duel.sceneT+=dt;
  if(mode==='duelReel'){frameReel(dt);return;}
  if(mode==='duelReady'||mode==='duelResult'){
@@ -166,6 +169,7 @@ function fightFrame(dt){
 }
 function requestStrike(code,action){
  if(!duel||mode!=='duel'||!action)return;
+ if((action==='partner'||duel.choosing)&&partnerOrder(action))return;
  if(action==='rally'){
     if(duel.study)return;
     if(duel.spring)starDiveCall(duel.d,northSide());
@@ -198,6 +202,7 @@ function contestKey(e){
     return;
  }
  if(mode!=='duel')return;
+ if(duel.choosing&&partnerFocus(e))return;
  if(back||pause){
    e.preventDefault();if(!e.repeat)pauseDuel();return;
  }

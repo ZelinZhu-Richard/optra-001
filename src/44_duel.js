@@ -42,7 +42,7 @@ function loosenGrip(d){
 }
 function beginAction(d,key){
  const {p,b,rules}=d;
- if(p.action||p.stun>0||!key||key==='dive'||key==='parry')return;
+ if(p.action||p.stun>0||!key||key==='dive'||key==='parry'||key==='partner')return;
  const gap=betweenDuelists(d)-d.card.radius;
  const finisher=b.state==='stagger'&&gap<3.8;
  if((key==='cut'||key==='heavy')&&finisher)key='finish';
@@ -174,6 +174,7 @@ function duelPlayer(d,dt){
  if(action&&p.age>=SWORD_MOVES[action].span){
     if(action==='dive')delete d.dive;
     if(action==='parry')delete d.parry;
+    if(action==='partner')delete d.partner;
     p.action='';
  }
  if(d.dive&&!p.action)starDiveLaunch(d);
@@ -181,7 +182,8 @@ function duelPlayer(d,dt){
  action=p.action;
  const dx=p.x,dz=p.z;
  const yaw=toward(p,b);
- if(action&&action!=='roll'&&p.age<SWORD_MOVES[action].wind*.7)p.yaw+=angDiff(yaw,p.yaw)*(1-Math.exp(-dt*19));
+ if(action==='partner')partnerWind(d,dt,yaw);
+ else if(action&&action!=='roll'&&p.age<SWORD_MOVES[action].wind*.7)p.yaw+=angDiff(yaw,p.yaw)*(1-Math.exp(-dt*19));
  if(p.stun>0){
     p.x+=p.vx*dt;p.z+=p.vz*dt;
     p.vx*=Math.exp(-dt*8);p.vz*=Math.exp(-dt*8);
@@ -202,7 +204,8 @@ function duelPlayer(d,dt){
        p.x-=Math.sin(p.yaw)*step;p.z-=Math.cos(p.yaw)*step;p.step=t;
     }
     if(p.age+dt>=move.wind&&!p.spent){
-       p.spent=1;releaseSwing(d);
+       p.spent=1;
+       if(action==='partner')partnerStrike(d);else releaseSwing(d);
     }
  }else{
     const k=6.68/Math.max(1,Math.hypot(input.x,input.y)),c=Math.cos(yaw),s=Math.sin(yaw);

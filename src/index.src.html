@@ -1371,11 +1371,22 @@
     <span><kbd>K</kbd> Heavy</span><span><kbd>R</kbd> Gust</span><span><kbd>E</kbd> Mend</span>
   </div>
   <div id="fencePads">
+    <button id="partnerButton" data-fence="partner" hidden>Call</button>
     <button id="wingButton" data-fence="rally" hidden>Wing</button>
     <button data-fence="mend">Mend</button><button data-fence="heavy">Heavy</button>
     <button data-fence="cut">Cut</button><button data-fence="gale">Gust</button><button data-fence="roll">Dodge</button>
   </div>
+  <button type="button" id="partnerToken" hidden><kbd id="partnerKey">Q</kbd><b id="partnerAction">Call a courier</b></button>
   <div id="fenceTip" role="status"></div>
+  <div id="partnerBook" hidden role="dialog" aria-modal="true" aria-labelledby="partnerTitle" aria-describedby="partnerNote">
+    <div class="partnerTray">
+      <span class="partnerCap">Bellwater post &nbsp; · &nbsp; Time paused</span>
+      <h2 id="partnerTitle">Who will you call?</h2>
+      <p id="partnerNote">Spend one Gust. Sign on gold for a stronger attack.</p>
+      <div id="partnerNames"></div>
+      <button type="button" id="partnerCancel" data-partner="0">Keep Gust</button>
+    </div>
+  </div>
   <div id="strokeNum" aria-hidden="true"></div>
 </section>
 <section id="duelReel" hidden>

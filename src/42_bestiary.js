@@ -94,6 +94,7 @@ const SWORD_MOVES={
  dive:{wind:.717,span:1.134,damage:29,guard:14,reach:2.413},
  mend:{wind:.53,span:.84},
  parry:{wind:.567,span:.901},
+ partner:{wind:.487,span:.801,reach:2.54},
  roll:{wind:.019,span:.569}
 };
 const swingKeys=['first','second','wheel'];

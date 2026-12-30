@@ -236,7 +236,9 @@ function pointCourtCamera(d,dt,slide=0,third,claws){
  if(mode==='duel'){
     if(d.p.action==='dive'&&d.dive?.jump)fov=courtDiveLens(d,fov);
     if(!CALM&&!duel.study&&(d.parry||d.rebound||duel.shot.parry))fov=courtParryLens(d,dt,fov);
+    if(!CALM&&!duel.study&&d.partner)fov=partnerOrbit(d,fov);
     courtRoom(d,dt,fov,third,claws);
+    if(!CALM&&!duel.study&&d.partner)fov=partnerLens(d,fov);
  }
  camera.position.copy(courtEye).add(court.root.position);
  camera.lookAt(courtLook.add(court.root.position));
@@ -309,29 +311,32 @@ function drawCourt(d,dt,u=0){
  courtTrim(liveT);
  const snared=snarePlay(d,guardians[0],reel&&duel.reel==='arrival'?t-duel.span:t,freed,rescue,true);
  if(!d.index&&!snared)sparkBind(guardians[0],t,1,clear?1:ss(.016,.683,freed),true);
+ const reverse=mode==='duel'&&d.partner&&!duel.study&&partnerCloseup(d);
  const fencer=!front&&(!victory||receive||CALM&&u<=.018);
  if(receive)guardians[d.index].root.visible=false;
  fightingTuck.root.visible=fightingTuck.foot.visible=fencer;
  const oath=reel&&duel.reel==='arrival'&&!CALM?courtOath(u):null;
  if(receive)poseFencer(courtThanksPlayer(d),t,fightingTuck,courtThanksPose(d.index,u,duel.score?.first));
- else if(fencer)poseFencer(d,t,fightingTuck,oath);
+ else if(fencer)poseFencer(reverse?partnerPortrait(d):d,t,fightingTuck,oath);
  else fightingTuck.arc.clear();
- forecastInk(d,t);
- courtSparks(d,t);
- const read=mode==='duel'?(duel.study?duelDanger(d):silverRead(d)):null;
+ if(reverse)inkLayer.mesh.visible=false;else forecastInk(d,t);
+ courtSparks(d,t,reverse);
+ const read=mode==='duel'&&!d.partner?(duel.study?duelDanger(d):silverRead(d)):null;
  wishCourt(d,t,beat,freed,read);
- vesperSails(d,t,beat,duel.study?null:read,mode==='duel'||review);
+ vesperSails(d,t,beat,duel.study?null:read,!reverse&&(mode==='duel'||review));
  courtImpacts(d,duel.study?foldInkTime(d):t,read,mode==='duel'||review,u);
  showFold(d,review?duel.review:duel.study);
  foldImpression(duel.study,d);
  if(duel.thread&&reel&&duel.reel==='arrival')slingCross(duel.elapsed);
- courtTracing(d,mode==='duel'||review);
+ courtTracing(d,(mode==='duel'||review)&&!reverse);
  if(mode==='duel'){
     if(duel.study)foldCoach(duel.study);else cutHud(d,t,read);
  }
  courtRally(d,t,!duel.study&&(mode==='duel'||review||victory&&!receive&&!!d.pair),
     mode==='duel'&&duel.offer);
  courtParry(d,t,read,!duel.study&&(mode==='duel'||review||victory&&!receive));
+ if(reverse)guardians[d.index].root.visible=false;
+ partnerDraw(d,t,!duel.study&&(mode==='duel'||review||victory&&!receive),reverse);
  renderWorld();
 }
 

@@ -56,7 +56,7 @@ function fightControls(){
  return `<dl class="fightHow">${(padUI?PAD_COMBAT:touchUI?
   [['Left stick','Move and circle'],['Dodge','Roll through a hit'],['Cut','Hold for a combo'],['Heavy','Crack the seal'],['Gust','Spend the blue bar'],['Mend','Use a patch']]:
   [['WASD','Move and circle'],['Space','Dodge through a hit'],['J / left click','Hold for a combo'],['K / right click','Heavy cut'],['R','Gust at full blue bar'],['E','Use a patch']])
-  .map(([control,action])=>`<div><dt>${control}</dt><dd>${action}</dd></div>`).join('')}${rallyCard()}</dl>`;
+  .map(([control,action])=>`<div><dt>${control}</dt><dd>${action}</dd></div>`).join('')}${rallyCard()}${partnerInstructions()}</dl>`;
 }
 function fillDifficulty(){
  const {card,level}=duel.d,best=journal.duels[card.id]?.best[level];
@@ -119,7 +119,7 @@ function duelPaper(next){
     <div><b>${record.hits}</b>hits</div><div><b>${record.perfect}</b>perfect folds</div><div><b>${record.stagger}</b>seals opened</div>
    </div>`}
   ${!active&&!won&&duel.review?.plan?foldStudyInvite():`<div class="resultLine">${won?`<b>${first?'Learned':'Ability'} · ${card.gift}</b> `:''}${details}</div>`}
-  ${!active?rallyLine(d):''}
+  ${!active?rallyLine(d)+partnerLine(d):''}
   ${won?`<span class="fightBest">${!record.damage?'Untouched  ·  ':''}${duel.score?.faster&&!first?'New best':'Best'} on ${rules.name}  ·  ${fmtRace(journal.duels[card.id].best[d.level])}</span>`:''}
   ${paused?`<div class="row duelPref"><button class="alt" id="fenceMute">${muted?'Sound off':'Sound on'}</button><button class="alt" id="fenceCalm">${CALM?'Calm camera':'Full motion'}</button><button class="alt" data-duel="retry">Retry</button></div>`:''}
   ${duel.thread&&!info&&!won?threadRetry(d):''}
@@ -223,13 +223,13 @@ function cutHud(d,t,read){
  const lens=$('duelLens');
  lens.classList.toggle('slip',slip);
  lens.classList.toggle('gilt',slip&&exact);
- const answer=d.dive?'':counterCue(d,read);
+ const answer=d.dive||d.partner?'':counterCue(d,read);
  if(slip)hint=touchUI?'Dodge now':(padUI?'A':'Space')+'   ·   Dodge now';
  else if(read?.queued)hint='Dodge ready';
  else if(answer)hint=counterCall(answer);
  if(lens.dataset.counter!==answer)lens.dataset.counter=answer;
  if(answer)lens.style.setProperty('--returning',sat(p.reward/2.04));
- const coach=duel.thread&&!d.dive?threadLesson(d,read,answer):'';
+ const coach=duel.thread&&!d.dive&&!d.partner?threadLesson(d,read,answer):'';
  if(lens.dataset.thread!==coach)lens.dataset.thread=coach;
  breathWatch(duel,read);
  if(coach)hint=threadTip(duel,coach,read);
@@ -240,6 +240,9 @@ function cutHud(d,t,read){
     const ink=parryComing(d);
     if(ink)hint=INK_MOVES[ink].shape==='wave'?'Watch the moving ring':'Watch the quills';
  }
+ if(p.ink===100&&d.input.held&&!open&&!turning&&!d.partner)setText('gustText','Release to call');
+ const delivery=partnerHud(d);
+ if(delivery)hint=delivery;
  setText('fenceTip',hint);show('fenceTip',!!hint);
  if(!CALM){
     const loss=(id,meter,amount)=>{const e=$(id);

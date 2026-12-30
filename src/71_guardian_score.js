@@ -97,6 +97,38 @@ function markSound(d,e){
     paperDrum(1.37);
     noise(.532,.231,'bandpass',3114,251,.7);
     break;
+  case 'partner':
+    // The paper fan, a click in the timing window and the seal are
+    // separate events. Waiting in the book never schedules a strike.
+    for(let i=0;i<3;i++)noise(.199,.118,'bandpass',1141+i*248,4436,.74,i*.068);
+    tone(e.k===3?82:164,e.k===3?131:303,.498,.081,'sine',.015,-.31);
+    if(e.k===1)tone(581,1424,.522,.023,'triangle',.033,-.45);
+    if(e.k===2)for(const side of [-1,1])tone(1583,646,.42,.022,'sine',.109*(1+side),side*.47);
+    if(e.k===3)paperDrum(.73,.142);
+    break;
+  case 'signedReady':
+    noise(.061,.117,'highpass',4126,1627,.69);
+    tine(f(11),.139,0,.247);
+    break;
+  case 'sign':
+    paperDrum(e.k===2?.839:.467);
+    sweepQuill(.387,.029);
+    if(e.k===2)tine(f(14),.121,.038,.55);
+    break;
+  case 'dispatch':
+    if(e.k===1){
+       for(let i=0;i<5;i++){
+          const delay=i*.031;
+          noise(.177,.092,'bandpass',2984+i*77,784,.77,delay);
+          tone(1306+i*65,381,.227,.021,'sine',delay,.226*(i-2));
+       }
+    }else if(e.k===2){
+       sweepQuill(.617);sweepQuill(.584,.133);
+    }else{
+       noise(.231,.282,'lowpass',811,3211,.5);
+       tone(254,57,.335,.131,'sine');
+    }
+    break;
   case 'roll':
     noise(.285,.18,'bandpass',1765,496,.81);
     noise(.107,.108,'highpass',2668,1303,.6,.104);break;
@@ -104,6 +136,13 @@ function markSound(d,e){
     sweepQuill(e.k*.8,Math.max(0,SWORD_MOVES[e.text].wind-.119));break;
   case 'hit':
   case 'sealbreak':
+    if(e.courier===3){
+       paperDrum(1.06,.093);
+       tone(113,41,.537,.157,'sine',.013);
+       noise(.471,.243,'lowpass',2282,193,.821,.064);
+    }
+    if(e.courier===2)tine(f(14),.139,.114,.713);
+    if(e.courier===1)tine(f(11),.129,.084,.494);
     if(e.dive){
        const heavy=e.stroke==='heavy';
        noise(.317,.171,'lowpass',heavy?1758:3871,174,.86);

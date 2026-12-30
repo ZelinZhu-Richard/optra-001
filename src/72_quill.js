@@ -182,7 +182,8 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
  const reach=form?.dive?.gold?.087+.423*ss(.462,.695,p.age):move==='finish'?.54:move==='heavy'?.25:move==='wheel'?.143:0;
  const extension=reach*(form?.weight||0);
  blade.root.scale.setScalar(1+extension);
- if(form?.parry)courtParryGrip(actor,form);
+ if(move==='partner'&&d.partner)partnerQuill(actor,d,form);
+ else if(form?.parry)courtParryGrip(actor,form);
  else if(form)courtGrip(actor,d,form);
  if(oath?.thanks)courtReceive(actor,oath);
  else if(oath?.weight)courtSalute(actor,oath);
