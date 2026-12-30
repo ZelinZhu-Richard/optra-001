@@ -128,6 +128,8 @@ To start up the mountain, [hold a match](#a-match-for-the-sky) by the red flags.
 
 When Blackfin closes in, beat once to catch the swallow. Wait for the silver sight for a perfect catch. Miss the call and Vesper catches it in her beak. She stays close until it reaches your fingers.
 
+Look at the glove as the bird lands. Two arcs of light follow the swallow. On a perfect catch they turn silver. The cords slide up one sleeve as Tuck lets go of the brass grip. The other hand holds the letter.
+
 Watch which wing she folds beneath you. That’s where Blackfin’s ink will take hold. Follow the falling feather to Flyleaf Beach.
 
 ### The Star Thief

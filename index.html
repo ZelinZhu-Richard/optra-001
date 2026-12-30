@@ -57994,7 +57994,8 @@ const dayFilter=`varying vec2 vP;
     gl_FragColor=vec4((x.rgb*2.+y.rgb)*(1./6.),mix(x.a,(x.a*2.+y.a)*(1./6.),diffuse));
  }`;
 const dayPrint=dayDepth+`
- uniform vec4 grade;
+ uniform vec4 grade,portrait;
+ uniform vec3 glimmer;
  uniform vec3 gold;
  uniform sampler2D air,halation;
  vec3 focus(vec3 c,float amount,float d){
@@ -58006,10 +58007,10 @@ const dayPrint=dayDepth+`
     // smear a sharp near silhouette out into the out-of-focus sky.
     vec2 v=vec2(.757,.653);
     for(int i=0;i<8;i++){
-       vec2 p=vP+v*k;
+       vec2 p=vP+v*k*(portrait.x>0.?sqrt(.131+float(i)*.121):1.);
        float a=smoothstep(.4,.85,meters(p)/max(.1,d));
        sum+=texture2D(image,p).rgb*a;n+=a;
-       v=mat2(.707107,.707107,-.707107,.707107)*v;
+       v=portrait.x>0.?mat2(-.737369,.67549,-.67549,-.737369)*v:mat2(.707107,.707107,-.707107,.707107)*v;
     }
     return mix(c,sum/n,smoothstep(.45,1.8,amount));
  }
@@ -58039,6 +58040,22 @@ const dayPrint=dayDepth+`
     vec3 c=texture2D(image,vP).rgb;
     c=antialias(c);
     float blur=lens.y*d*d;
+    // Two planes in the same negative. Hold the glider and Vesper's
+    // brow sharp, even on a miss when they approach in reverse order.
+    float back=0.;
+    if(portrait.x>0.){
+       float front=1.-smoothstep(.12,.76,z/portrait.y);
+       back=smoothstep(1.17,2.82,z/portrait.z);
+       float falloff=max(front*.54,back);
+       blur=mix(blur,portrait.w*falloff,portrait.x);
+    }
+    // Transparent pieces of foil have the sky's depth. Keep the
+    // glints close to the swallow, even over a distant cloud.
+    if(portrait.x>0.&&glimmer.z>0.){
+       vec2 off=(vP-glimmer.xy)*vec2(pixel.y/pixel.x,1.)*glimmer.z;
+       float mask=(1.-smoothstep(.318,.491,length(off)))*smoothstep(.29,.541,luma(c));
+       blur*=1.-mask;
+    }
     if(blur>.51)c=focus(c,blur,z);
     vec4 sky=texture2D(air,vP);
     vec4 cloud=texture2D(halation,vP);
@@ -58059,6 +58076,19 @@ const dayPrint=dayDepth+`
     c+=grade.z*vec3(.003,.0045,.0097)*(1.-smoothstep(.04,.217,lum));
     vec2 k=vP-.5;
     c*=lens.w*(1.-smoothstep(.077,.526,dot(k,k))*grade.w);
+    if(portrait.x>0.){
+       // Let the last daylight fall on the figures. The air behind
+       // them carries cooler ink under the low gold of the horizon.
+       float value=luma(c);
+       vec3 ink=c*(.727+.349*smoothstep(.009,.414,value));
+       vec3 low=vec3(.005,.002,.009);
+       ink=ink*mix(vec3(.89,.927,1.071),vec3(1.,.962,.943),smoothstep(.07,.613,value))+low;
+       ink=mix(vec3(luma(ink)),ink,.927);
+       vec3 farLight=mix(vec3(.587,.613,.764),vec3(.911,.805,.816),smoothstep(.183,.856,value));
+       ink*=mix(vec3(1.),farLight,back);
+       ink*=1.-.174*smoothstep(.07,.51,dot(k,k));
+       c=mix(c,ink,portrait.x);
+    }
     c=printStock(max(c,vec3(0.)));
     float grain=hash(floor(gl_FragCoord.xy));
     c+=(grain-.5)*(.0052+.008*smoothstep(.03,.47,lum));
@@ -58066,6 +58096,13 @@ const dayPrint=dayDepth+`
     #include <colorspace_fragment>
  }`;
 
+// Time the lens to the hands. There is no interpolation cache to
+// carry into the next shot, retry or scrub of a flight.
+function sparkAperture(q){
+ if(q.save)return ss(.237,.429,q.saveAge)*ss(2.184,1.312,q.saveAge);
+ const t=q.t;
+ return .782*ss(0,.176,t)*(q.open?ss(.823,.014,t-q.opened):1);
+}
 function daybreakLevel(q,w,h,view){
  if(q.preferred==='speed'||q.far<.789||q.ratio<.876)return 0;
  if(!['title','play','dispatch','firstLight','homeFlight','photo','pause','course'].includes(view))return 0;
@@ -58093,6 +58130,7 @@ function daybreakPlate(){
     fan:{value:new THREE.Vector2()},shadowOn:{value:0}});
  const filter=shade(dayFilter,{source:{value:null},hop:{value:new THREE.Vector2()},diffuse:{value:0}});
  const stock=shade(dayPrint,{...common,gold:{value:new THREE.Color()},grade:{value:new THREE.Vector4()},
+    portrait:{value:new THREE.Vector4()},glimmer:{value:new THREE.Vector3()},
     air:{value:air.texture},halation:{value:b.texture}});
  const tile=new THREE.Mesh(plane,volume);tile.frustumCulled=false;pass.add(tile);
  const v=new THREE.Vector3();
@@ -58156,6 +58194,20 @@ function daybreakPlate(){
     u.lens.value.set(distance,level>1||cover?Math.min(6.91,blur*h):0,cover?.317:.196,cover?1.058:1.047);
     f.gold.value.setHex(cover?0xffb873:0xffd79d);
     f.grade.value.set(on?1.094:1.066,1,1,cover?.171:.089);
+    const framed=prologue&&!early&&!CALM&&!hillClassic&&!sparkFlight.board;
+    const take=framed?sparkAperture(prologue):0;
+    const print=f.portrait.value;
+    print.x=0;f.glimmer.value.z=0;
+    if(take&&hillRig?.worn){
+       const depth=m=>Math.max(.247,-m.getWorldPosition(v).applyMatrix4(camera.matrixWorldInverse).z);
+       const courier=depth(hillRig.j.head),bird=depth(roundFilm.bird);
+       const hawk=prologue.save?depth(sparkStage.hawk.head):courier;
+       if(prologue.save){
+          roundFilm.bird.getWorldPosition(v).project(camera);
+          f.glimmer.value.set(.5+.5*v.x,.5+.5*v.y,2*bird/m[5]);
+       }
+       print.set(take,Math.min(courier,bird,hawk),Math.max(courier,bird,hawk),Math.min(6.91,.00468*h));
+    }
     render(air,volume);
     diffuse(air,a,1.27,.81);diffuse(a,b,1.47,1);
     if(level>1){diffuse(b,a,2.14,.44);diffuse(a,b,2.839,.23);}
@@ -61741,7 +61793,7 @@ function makeBridle(leaf,hands,blue=false){
    const x=side*leaf.W/3,y=edge*leaf.D*3/8;
    let i=0;for(;i<base.length;i+=3)if(Math.abs(base[i]-x)<.001&&Math.abs(base[i+2]-y)<.001)break;
    const j=pins.length*10;
-   pins.push({hand:side<0?hands.eL:hands.eR,anchor:i/3});
+   pins.push({hand:side<0?hands.eL:hands.eR,anchor:i/3,side,edge});
    for(let n=0;n<2;n++)for(let k=0;k<5;k++){
       ink.push(...new THREE.Color(blue?(k<3?0xfaffed:0x288dad):k===2?0xfcc956:k===3?0xffdd82:0xa96022).toArray());
       const s=j+k,t=j+(k+1)%5;
@@ -61753,16 +61805,17 @@ function makeBridle(leaf,hands,blue=false){
  geom.setAttribute('color',new THREE.Float32BufferAttribute(ink,3));
  const mesh=new THREE.Mesh(geom,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
  mesh.frustumCulled=false;leaf.grp.add(mesh);
- return (grip=null,toss=1)=>{
+ return (grip=null,toss=1,brass=null)=>{
    mesh.visible=leaf.open>.12;
    if(!mesh.visible)return;
-   const width=.0151*ss(.12,.67,leaf.open);
+   const width=(.0151-.0082*(brass?.focus||0))*ss(.12,.67,leaf.open);
    let i=0;
-   for(const {hand,anchor} of pins){
+   for(const {hand,anchor,side,edge} of pins){
       if(hand===grip?.hand)sparkSleeve(a,hand,grip.reach);
       else hand.localToWorld(a.set(0,-.255,0));
       leaf.grp.worldToLocal(a);
       b.fromBufferAttribute(leaf.mesh.geometry.attributes.position,anchor);
+      if(brass)brass.attach(a,b,hand,side,edge,anchor,hand===grip?.hand?grip.reach:0);
       // Pay out the left pair only as the far glove reaches the cords.
       if(hand===hands.eL&&toss<.253)a.lerp(b,ss(.253,.171,toss));
       c.subVectors(b,a).normalize();u.crossVectors(c,z).normalize();v.crossVectors(c,u);
@@ -61818,7 +61871,10 @@ function foldLetter(dt) {
  const stock=L.mesh.material.userData.u;
  stock.uPageWeather.value.set(surface.soak,ss(0,12,P.air.hot),P.flare,ss(4,25,s.airspeed));
  clearPageLight(stock);
- drawBridle(reach?{hand:catchQ.side>0?TK.j.eR:TK.j.eL,reach}:null,toss);
+ const fit=mode==='firstLight'&&want&&!hillClassic&&!CALM&&L.open>.136;
+ if(L.brass)L.brass.root.visible=fit;
+ const fittings=fit?(L.brass??=sparkBrass(L)).pose(sparkFlight.q,toss):null;
+ drawBridle(reach?{hand:catchQ.side>0?TK.j.eR:TK.j.eL,reach}:null,toss,fittings);
  sparkStars(L);
  if(mode==='firstLight'&&sparkStage?.root.visible){
     sparkWakes(sparkStage,sparkFlight.q,L,roundFilm.bird,camera);
@@ -114333,6 +114389,106 @@ function sparkTiePost(post,shown){
  }
 }
 
+/* The brass ferrules from Under Her Wing. The two shrouds of each
+   glove pull on opposite ends of the same bar. Its sockets live in
+   the old elbow space, so even the first pose after a seek is enough. */
+function sparkBar(){
+ const s=new Sheet(false);
+ s.ring(5,.0147,-.067,.0147,.067,0x6e2822,0x461427);
+ for(let k=-2;k<=2;k++){
+    const h=k*.024;
+    s.ring(5,.0154,h-.0019,.0155,h+.0019,0xf6a339,0xce6326);
+ }
+ for(const d of [-1,1]){
+    s.ring(6,.018,d*.057,.022,d*.071,0xb64612,0xefa32b);
+    s.ring(6,.022,d*.071,.02,d*.081,0xffde72,0xffc63c);
+    s.ring(6,.02,d*.081,.009,d*.089,0xffba39,0xe27214);
+    s.disc(12,.009,d*.089,0x923419,d);
+ }
+ return s;
+}
+function sparkRivet(){
+ const s=new Sheet(false);
+ s.ring(4,.075,0,.062,.005,0xd3281c,0xa11619,.15);
+ s.ring(6,.062,.005,.042,.007,0x691d23,0x8c2123);
+ s.ring(5,.042,.007,.034,.018,0xffcc52,0xffde7c);
+ s.ring(5,.034,.018,.013,.019,0xe48821,0xfbc141);
+ s.disc(10,.013,.019,0x82221d);
+ return s;
+}
+function sparkBrass(leaf){
+ const root=branch(leaf.grp),make=(s,n)=>{
+    const obj=flock(s,n,{shadow:false});
+    root.add(obj);return obj;
+ };
+ const bars=make(sparkBar(),2),rivets=make(sparkRivet(),4);
+ const into=new THREE.Matrix4(),wrist=new THREE.Matrix4(),rod=new THREE.Matrix4();
+ const up=crewV(0,1,0),p=crewV(),v=crewV(),a=crewV(),b=crewV();
+ const plane=new THREE.Quaternion(),twist=new THREE.Quaternion();
+ const corners=leaf.mesh.geometry.attributes.position;
+ const kit={root,bars,rivets,focus:0,
+    pose(q,toss){
+       leaf.grp.updateWorldMatrix(true,false);
+       into.copy(leaf.grp.matrixWorld).invert();
+       kit.focus=q.save?ss(.072,.312,q.saveAge)*ss(2.184,1.424,q.saveAge):0;
+       kit.size=Math.max(.0001,ss(.136,.736,leaf.open));
+       kit.toss=toss;
+       root.visible=true;
+       bars.instanceMatrix.needsUpdate=rivets.instanceMatrix.needsUpdate=true;
+       return kit;
+    },
+    attach(start,end,hand,side,edge,anchor,release){
+       const i=side<0?0:1;
+       const load=side<0?ss(.171,.253,kit.toss):1;
+       const r=Math.max(.0001,kit.size*load*(1-ss(0,.727,release)));
+       // The glove curls about its own Y axis. Its centre sits five
+       // millimetres below the curled pads, like the film crossbar.
+       if(edge<0){
+          twist.setFromAxisAngle(up,-side*.28);
+          plane.setFromAxisAngle(p.set(1,0,0),Math.PI/2).multiply(twist);
+          p.set(0,0,-.005*r).applyQuaternion(plane);
+          wrist.compose(p,plane,v.setScalar(r));
+          if(release)hand.updateWorldMatrix(true,false);
+          rod.multiplyMatrices(into,hand.matrixWorld).setPosition(start).multiply(wrist);
+          bars.setMatrixAt(i,rod);
+       }
+       start.set(0,.076*edge,0).applyMatrix4(rod);
+       // Read the actual triangle through the changing canopy. A fold
+       // can turn over, so carry the signed underside along with it.
+       const h=anchor-anchor%3;
+       p.fromBufferAttribute(corners,h);
+       a.fromBufferAttribute(corners,h+1).sub(p);
+       b.fromBufferAttribute(corners,h+2).sub(p);
+       v.crossVectors(b,a).normalize();
+       if(v.lengthSq()<.5)v.set(0,-1,0);
+       plane.setFromUnitVectors(up,v);
+       setInst(rivets,i*2+(edge>0?1:0),end.x,end.y,end.z,plane,kit.size);
+    }};
+ return kit;
+}
+// Keep the nine etched panels and their baked light samples in order.
+// A separate ring rises out of the existing wax stamp, with a bead
+// of foil pinched into each of its ten corners.
+function sparkSealingWax(h){
+ const s=new Sheet(false).at(0,-.243,-1.354,Math.PI,Math.PI/2+.54);
+ const slope=1-Math.cos(Math.PI/10);
+ s.ring(10,.279,.134,.284,.145,0x991021,0xbe2017,slope);
+ s.ring(10,.284,.145,.278,.151,0xe62f0d,0xf93b15,slope);
+ s.ring(10,.278,.151,.269,.154,0xffb027,0xffdf77,slope);
+ s.ring(10,.269,.154,.258,.152,0xf3360d,0xe62412,slope);
+ s.ring(10,.258,.152,.246,.138,0x9f170f,0xbd150e,slope);
+ for(let i=0;i<10;i++){
+    const knot=(a,r,height)=>[r*Math.cos(a),height,r*Math.sin(a)];
+    const a=i*TAU/10;
+    const l=knot(a-.037,.26,.154),r=knot(a+.037,.26,.154);
+    const outer=knot(a,.272,.16),inner=knot(a,.241,.144);
+    s.tri(l,inner,outer,0xffec95).tri(outer,inner,r,0xffbd39);
+ }
+ const lip=h.leaf.press(-1,h.body,s);
+ lip.castShadow=false;
+ return lip;
+}
+
 /* Return the swallow to the same open palm. On a late save let it
    arrive from Vesper's beak. The glider pulls on the sleeve as the
    wrist turns to take the weight. No camera, fabric or pose writes into the flight. */
@@ -114381,6 +114537,38 @@ function sparkPass(from,to,u,lens){
  const z=depth(from);
  return u*z/lerp(depth(to),z,u);
 }
+// Two strokes of gold leaf peel off the letter. Keep the six mail
+// stars on their own paths, each timed from the actual catch.
+function sparkOrbit(e,age,silver,side){
+ const {ink,light}=e,f=age/.58,k=1-(1-f)**3;
+ const energy=1-f*f,scale=silver?1.147:.66;
+ const radius=(.061+.193*k)*scale,turn=side*(1.26-1.728*f);
+ const tint=silver?0xbaffff:0xffea7b,lamp=silver?0x79edff:0xffac23;
+ light.dot(0,-.018,-.217,scale*(.66+.37*f),0xffb334,energy*.48);
+ for(let i=0;i<2;i++){
+    const phase=turn+i*Math.PI;
+    ink.trail((u,p)=>{
+       const a=phase+u*side*2.417;
+       const r=radius*(1+.041*Math.sin(a*3+f*4.63));
+       p.x=Math.cos(a)*r;
+       p.y=Math.sin(a)*r-.018;
+       p.z=r*(.19+.227*Math.cos(a)*Math.sin(a-.91));
+       if(!u){
+          const h=.037*scale*energy*(1+.27*Math.cos(f*4.7+i*2.6));
+          ink.star(p.x,p.y,p.z,h*.169,h,0xfffadd,energy,a*.387);
+          light.dot(p.x,p.y,p.z,h*6.87,lamp,.718*energy);
+       }
+    },36,.0032*scale*energy,tint,energy);
+ }
+ for(let i=0;i<6;i++){
+    const a=i*TAU/6+side*(.19-.879*k);
+    const r=radius*(.843+.39*Math.sin(a*2+f*4.7));
+    const h=scale*(.008+.013*Math.sin(i*7.42+f*5.144)**4)*energy;
+    const x=Math.cos(a)*r,y=Math.sin(a)*r-.018;
+    ink.star(x,y,r*.264,h*.209,h,0xfff7af,energy,i+.65*f);
+    light.dot(x,y,r*.264,h*6.27,lamp,.467*energy);
+ }
+}
 function sparkCup(r,q,s,stage){
  const {t,touch,reach}=sparkCupAge(q);
  if(!reach){crewHillGaze(r,stage.hawk.body.getWorldPosition(crewV()),1);return;}
@@ -114413,14 +114601,18 @@ function sparkCup(r,q,s,stage){
  bird.scale.setScalar(lerp(bird.scale.x,.29+.052*(1-settle),handoff));
  const flap=.353+.511*Math.sin(t*18.62)+.43*settle;
  for(let i=0;i<2;i++)wings[i].rotation.z=lerp(wings[i].rotation.z,(2*i-1)*flap,touch);
- s.halo.material.opacity=lerp(s.halo.material.opacity,.514,touch);
+ s.halo.material.opacity=lerp(s.halo.material.opacity,.064,touch);
  const glow=stage.flare;
- glow.position.copy(bird.position);
- glow.scale.setScalar(lerp(glow.scale.x,1.09,handoff));
- glow.material.opacity=lerp(glow.material.opacity,.219,touch);
+ // Keep the glow centred on the bird, but move the luminous card
+ // behind the glove along the view ray. Compensate for perspective
+ // so the halo holds its size while the fingertips cover the light.
+ const bias=.231*touch/Math.max(.24,bird.position.distanceTo(camera.position));
+ glow.position.copy(bird.position).lerp(camera.position,-bias);
+ glow.scale.setScalar(lerp(glow.scale.x,.986,handoff)*(1+bias));
+ glow.material.opacity=lerp(glow.material.opacity,.622,touch);
  if(t>.346&&t<.926){
     const e=crescentMount(bird,true);
-    crescentEcho(e,crewV(0,-.018,0),t-.346,q.save===2?1.147:.66,q.save===2);
+    sparkOrbit(e,t-.346,q.save===2,d);
     crescentFinish(e);
  }
  sparkNest(stage.hawk,q,bird.position);
@@ -115051,7 +115243,8 @@ function gazeLamp(r){
     uNearBird:{value:new THREE.Vector4(0,0,0,0)},
     uNearBrim:{value:new THREE.Vector4()},
     uNearUp:{value:new THREE.Vector4()},
-    uNearEyes:{value:new THREE.Vector4()}
+    uNearEyes:{value:new THREE.Vector4()},
+    uNearAcross:{value:new THREE.Vector3()}
  };
  r.lamp=lamp;
  gazeStock(r,lamp);
@@ -115073,7 +115266,7 @@ function gazeStock(r,lamp){
           if(skinIndex.x==uNearLens.y)vLens=1.;
        #endif`);
     s.fragmentShader=s.fragmentShader
-       .replace('#include <common>','#include <common>\nuniform vec4 uNearBird,uNearBrim,uNearUp,uNearEyes;varying float vLens;')
+       .replace('#include <common>','#include <common>\nuniform vec4 uNearBird,uNearBrim,uNearUp,uNearEyes;uniform vec3 uNearAcross;varying float vLens;')
        .replace('#include <opaque_fragment>',gazeFinish+'\n#include <opaque_fragment>');
  };
  m.customProgramCacheKey=()=>key+'Glove';
@@ -115086,18 +115279,41 @@ const gazeFinish=`
     vec3 silk=normalize(vNormal)*faceDirection;
     float rake=max(0.,dot(silk,toLight)*.73+.27);
     vec3 brim=-vViewPosition-(viewMatrix*vec4(uNearBrim.xyz,1.)).xyz;
-    float height=dot(brim,mat3(viewMatrix)*uNearUp.xyz);
+    vec3 above=mat3(viewMatrix)*uNearUp.xyz;
+    vec3 across=mat3(viewMatrix)*uNearAcross;
+    vec3 along=cross(across,above);
+    float height=dot(brim,above);
     // The lower edge of the boat is thirty millimetres below its hinge.
     float shade=smoothstep(-.276,-.083,height)*(1.-smoothstep(-.036,-.024,height));
     shade*=1.-smoothstep(.214,.326,length(brim));
     float under=uNearBird.w*shade;
     outgoingLight*=mix(vec3(1.),vec3(.343,.347,.512),under);
 
-    float influence=uNearBird.w/(.154+3.149*d);
+    // Project the ray to the light onto the underside of the folded
+    // paper boat. Its overhang blocks a different part of the swallow
+    // each time Tuck turns. The letter shrinks towards the two points.
+    float rise=dot(above,lamp);
+    float hit=(-.032-height)/max(.001,rise);
+    vec3 crossing=brim+lamp*clamp(hit,0.,1.);
+    float span=abs(dot(crossing,across));
+    float chord=abs(dot(crossing,along));
+    float corner=max(chord-.23,span+.253*chord-.389);
+    float folded=(1.-smoothstep(-.036,.035,corner))*smoothstep(.006,.084,rise);
+    folded*=smoothstep(0.,.214,hit)*(1.-smoothstep(.81,1.,hit));
+    float influence=uNearBird.w*(1.-.874*folded)/(.154+3.149*d);
+    // The thin edge of the paper takes the late sun through the back.
+    vec3 sunDir=mat3(viewMatrix)*uSun;
+    float edgeLight=(.238+.762*max(0.,dot(silk,sunDir)))*edge;
+    outgoingLight+=vec3(1.,.53,.21)*edgeLight*.474*uNearBird.w;
+    float cheek=smoothstep(-.214,-.092,height)*(1.-smoothstep(-.085,-.028,height));
+    cheek*=(1.-smoothstep(.216,.319,length(brim)))*uNearBird.w;
+    outgoingLight*=mix(vec3(1.),vec3(.637,.612,.808),cheek);
     float gold=pow(max(0.,dot(silk,normalize(toLight+v))),32.)*clamp(vTrim.x,0.,1.);
     vec3 lightPaper=diffuseColor.rgb*(.135+.796*rake);
     vec3 tip=vec3(.038*rake*rake+.472*gold);
-    outgoingLight+=(lightPaper+tip)*vec3(1.,.576,.222)*influence;
+    outgoingLight+=(lightPaper+tip)*vec3(1.,.578,.278)*influence;
+    float glint=clamp(dot(reflect(-v,silk),sunDir),0.,1.);
+    outgoingLight+=vec3(1.,.712,.438)*pow(glint,49.)*clamp(vTrim.x,0.,1.)*.421*uNearBird.w;
     // Keep the layers of red ink distinct on the sun-facing side.
     // Blend this out along with the handoff, including a late rescue.
     float peak=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));
@@ -115147,6 +115363,7 @@ function gazeFall(r,q,s,lens){
  lit.set(bird.x,bird.y,bird.z,take);
  m.uNearBrim.value.set(brim.x,brim.y,brim.z,shine);
  m.uNearUp.value.set(up.x,up.y,up.z,wing);
+ m.uNearAcross.value.set(1,0,0).transformDirection(j.hat.matrixWorld);
  m.uNearEyes.value.set(...gazeEye(j['pupil-1'],-1,bird,lens.position),...gazeEye(j.pupil1,1,bird,lens.position));
 }
 function saturateWing(z){
@@ -115726,6 +115943,7 @@ function sparkSteer(q,a,p,guide=null){
 function sparkBuild(){
  const root=branch(scene);root.visible=false;
  const hawk=makeHawk();root.add(hawk.root);hawk.shadow.visible=false;
+ hawk.seal=sparkSealingWax(hawk);
  const motes=new Sheet(false);
  motes.tri([-.72,0,0],[0,.84,0],[.72,0,0],0xffffc6).tri([0,-.84,0],[.72,0,0],[-.72,0,0],0xff8620);
  const glints=flock(motes,420,{shadow:false});glints.material.emissive.setHex(0xdf7821);root.add(glints);
@@ -116010,6 +116228,7 @@ function sparkCamera(q,p,classic=false){
 function sparkVesper(q,a,p){
  const t=q.t,hawk=a.hawk;
  hawk.root.visible=t>=12.6&&t<33.653;if(!hawk.root.visible)return;
+ if(hawk.seal)hawk.seal.visible=!hillClassic&&!CALM;
  const across=ss(12.6,17.89,t),dive=ss(20.34,26.17,t),clash=ss(26,27.85,t);
  const soar=ss(sparkStrike,31.47,t),clear=ss(31.36,34.13,t),give=q.save<0?ss(27.67,28.281,t)*ss(30.1,28.86,t):0;
  const wing=q.side||1,slim=1-ss(.53,1.24,camera.aspect);

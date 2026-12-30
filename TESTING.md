@@ -134,6 +134,12 @@ Run `node --test test/packet.mjs test/first-dive.mjs test/first-wakes.mjs test/f
 
 ### Under Her Wing
 
+Run `node --test test/brass.mjs test/first-lace.mjs test/hill-print.mjs` to check both grips, the four rivets, the wax border, focus timing and both arcs of light.
+
+* Follow the unfolding glider for at least a few frames before judging the cords. The line thickens as the page takes the weight. At the catch, look for two cords pulling on opposite ends of the grip and a darker palm under the glowing swallow.
+* Compare both sides on the full renderer and in Speed. The full renderer should keep both faces sharp while the far shore softens. Both should hold the bird in the hand.
+* A fresh adventure in Calm should start on the beach. A Calm rehearsal should open paused. The new fittings and lens treatment stay out of Calm and the classic coat.
+
 Run `node --test test/first-dive.mjs test/iris.mjs`. The rig sends rays from the lens to both of Tuck’s eyes, checks Vesper’s beak against the moving swallow and rewinds the lights. It covers both routes, all three outcomes and banks in either direction.
 
 * Catch on silver, catch early and wait for Vesper. On an assist, watch the swallow go from beak to glove as the courier turns to look.

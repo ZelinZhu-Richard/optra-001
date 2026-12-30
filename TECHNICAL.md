@@ -78,6 +78,12 @@ Six [wind-up scenes](src/74_theatre_stage.js) share a brass binding. A transform
 
 ### Under Her Wing
 
+Tuck and Vesper can be several metres apart in this shot. [Daybreak](src/63_daybreak.js) reads the active camera depth of the courier, bird and hawk. It holds the subjects in focus and spreads the background samples on a spiral. The foil is transparent, so a small region at the swallow’s projected depth protects its brightest sparks. This uses the existing colour and depth targets. The direct renderer keeps its own path.
+
+[The bars and ferrules](src/74_first_brass.js) share one mesh per fitting across both hands. Each pair of cords pulls on opposite ends of the same bar. Its centre follows the cuff when the courier releases a hand. Four rivets sit at the actual vertices of the unfolded page, facing along the underside normals. A separate lip of sealing wax preserves the vertex order of the traced hawk.
+
+[The brim](src/74_first_gaze.js) intercepts the ray between the moving swallow and the coat. [The halo](src/74_first_catch.js) slides back along the eye ray and grows to keep its apparent size. This lets the fingertips interrupt the light. Both strokes of foil and all six stars follow the catch clock.
+
 [The inside eye](src/74_first_vesper.js) guides the close pass. Vesper banks under the letter and tucks her feet as the first binding tightens. To pull her away, the camera projects the old wide pose into its frame, traces an arc around the glove and returns to that pose at its original depth. A wider arc on narrow screens keeps the beak clear of the departing swallow.
 
 [On an assist](src/74_first_catch.js), the courier turns toward the empty hand before taking the swallow. Its final position lights the paper and moves a second glint across the iris. The light and head tilt reset on every pose, including seeks away from the catch. Calm keeps its original forward view. The whole exchange uses the existing catch result and clock.
