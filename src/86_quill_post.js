@@ -134,7 +134,7 @@ function quillLeave(){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  duel=null;foldSheetOpen();goHome();
- if(cup)cupOpen(cup.viaStudio,cup.full,cup.single?race.item.index:-1);
+ if(cup)cupOpen(cup.viaStudio,cup.full,cup.single?race.item.index:-1,cup.shared);
  else $('titleFiles').focus({preventScroll:true});
 }
 function quillChoice(pick){

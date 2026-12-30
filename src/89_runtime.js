@@ -21,6 +21,7 @@ let noPicture=false;
 function losePicture(){
  if(noPicture)return;
  noPicture=true;
+ if(duel?.cupJob)cupPressEnd();
  if(mode==='under'){
     if(diving?.part==='photo')cancelWetPhoto(diving);
     else pauseWater();

@@ -9372,6 +9372,7 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
  #quillCup header{align-items:center}
  #cupTitle{font-size:clamp(29px,4.2vw,36px);margin:0}
  #quillCup .cupLead{position:absolute;top:var(--air);right:calc(var(--air) + 52px)}
+ #quillCup #cupAbout:has(+[hidden]){display:block;line-height:42px;font-weight:700;color:var(--honey)}
  #cupSwitch button{font-size:13px;min-height:34px;padding:0 12px}
  #cupCourts{gap:9px;margin:10px 0 12px}
  #cupCourts .cupImage{max-height:43vh}
@@ -9390,6 +9391,7 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
 }
 @media (max-height:480px) and (max-width:385px){
  #quillCup .cupLead{position:static;margin-top:5px}
+ #quillCup #cupAbout:has(+[hidden]){line-height:1.4}
  #cupSwitch{width:100%}
  #cupSwitch button{flex:1}
  #cupCourts{gap:5px;margin:7px 0}
@@ -9402,4 +9404,65 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
  #cupDoor i{left:41%}
  #cupDoor span{font-size:21px}
  #cupDoor small{font-size:12px}
+}
+
+/* A portable race across three courts. */
+#duelSheet .courtChoices:has(#cupMail){
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px
+}
+#duelSheet .courtChoices:has(#cupMail) button{font-size:clamp(13px,3.6vw,16px);margin:0;padding:8px 3px;min-width:0;min-height:44px}
+#duelSheet .courtChoices:has(#cupMail) svg{display:none}
+#duelSheet #cupMail{color:#fff8df;background:#193f4d;font-weight:700;border:1px solid #193f4d;border-radius:4px}
+#duelSheet #cupMail:hover{background:#195d63}
+#cupPress{--honey:#ffdc96;color:var(--paper);background:#111c2e;border:1px solid #987a51;padding:clamp(12px,2vw,26px);
+ width:min(96vw,1130px,max(575px,calc(170dvh - 298px)));max-width:96vw;max-height:96dvh;border-radius:7px;
+ box-shadow:0 20px 140px #03071288}
+#cupPress::backdrop{background:#080f1ed9;backdrop-filter:blur(9px)}
+#cupPress header,#cupPress footer{display:flex;align-items:center;gap:12px;justify-content:space-between}
+#cupPress header{margin-bottom:14px}
+#cupHeading{font-size:clamp(31px,5vw,47px);line-height:1.05;margin:0}
+#cupStop{display:grid;place-content:center;border:1px solid #e0c89a55;border-radius:50%;height:42px;width:42px}
+#cupLink svg,#cupStop svg,#cupSave svg{width:21px;height:21px}
+#cupStop:hover,#cupLink:hover{color:var(--honey);border-color:currentColor}
+#cupLink{display:flex;align-items:center;gap:8px;border:1px solid #e0c89a55;min-height:42px;
+ margin-left:auto;padding:0 14px;font-size:15px;font-weight:700;border-radius:4px}
+#cupNegative{position:relative;aspect-ratio:16/9;background:#081223}
+#cupPaper{display:block;width:100%;height:100%;position:absolute}
+#cupPrinting{position:absolute;inset:0;display:grid;place-content:center;text-align:center;
+ padding:20px;background:#071324ca;font-size:clamp(14px,2vw,21px);font-weight:700}
+#cupPress footer{margin-top:18px}
+#cupCaption{max-width:53ch;font-size:clamp(14px,1.68vw,17px);line-height:1.45}
+#cupSave{display:flex;align-items:center;justify-content:center;gap:12px;flex:none;
+ border-radius:3px;background:var(--honey);color:#102139;font-weight:700;padding:0 22px;min-height:48px}
+#cupSave:disabled{opacity:.6}
+#cupSave:hover:not(:disabled){background:#ffe6b2}
+@media (max-width:660px) and (min-height:481px){
+ #cupPress footer{flex-direction:column;align-items:stretch}
+}
+@media (max-width:445px), (max-height:480px){
+ #cupPress header{gap:7px}
+ #cupLink{min-height:36px;padding:0 9px;font-size:13px}
+ #cupLink svg{display:none}
+ #cupHeading{font-size:clamp(22px,7.15vw,31px)}
+}
+@media (min-height:481px) and (max-height:611px){
+ #cupPress{padding:10px 14px}
+ #cupPress header{margin-bottom:6px}
+ #cupHeading{font-size:clamp(22px,7.15vw,34px)}
+ #cupPress footer{margin-top:8px;gap:6px}
+ #cupCaption{font-size:14px}
+ #cupSave{min-height:42px}
+}
+@media (max-height:480px){
+ #cupPress{padding:8px 12px;width:min(92vw,calc(178dvh + 90px))}
+ #cupPress header{margin:0}
+ #cupHeading{font-size:25px}
+ #cupStop{height:34px;width:34px}
+ #cupNegative{height:min(66dvh,calc(100dvh - 117px),calc(51.75vw - 15px));width:auto;margin:2px auto}
+ #cupPress footer{margin-top:5px;gap:6px}
+ #cupCaption{font-size:12px;line-height:1.2}
+ #cupSave{padding:0 12px;font-size:13px;min-height:36px}
+ #cupSave svg{display:none}
+ #duelSheet .courtChoices:has(#cupMail){margin:6px 0 2px}
+ #duelSheet .courtChoices:has(#cupMail) button{min-height:34px;font-size:13px}
 }

@@ -107,7 +107,11 @@ async function openDeckleMedia(file){
     const head=new Uint8Array(await file.slice(0,moviePrefix).arrayBuffer());
     if(head[0]===137&&file.size<=cardPngLimit){
        const png=file.size===head.length?head:new Uint8Array(await file.arrayBuffer());
-       return readPaperPng(png,Math.max(CREW_AFTER_BYTES,CREW_LAST_BYTES),readPressTape)||{};
+       const bound=Math.max(CREW_AFTER_BYTES,CREW_LAST_BYTES);
+       return readPaperPng(png,cardPngLimit,bytes=>{
+          if(bytes[0]===68&&bytes[1]===85)return {cup:cupRead(bytes)};
+          return bytes.length<=bound?readPressTape(bytes):null;
+       })||{};
     }
     return readMovieNegative(head,readPressTape)||{};
  }catch{return {};}
@@ -121,10 +125,11 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing,noon,sun,dawn,quill}=await openDeckleMedia(file);
+ const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing,noon,sun,dawn,quill,cup}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
+ if(cup){await cupInvite(cup,req);return;}
  if(quill){
     titlePaper('Checking the winning cut…');
     const valid=()=>req===titleRequest&&mode==='title'&&!document.querySelector('dialog[open]');

@@ -5,9 +5,10 @@ import {control} from './duel_bench.mjs';
 import {rngOf} from './rng.mjs';
 const read=id=>fs.readFileSync(new URL('../src/'+id+'.js',import.meta.url),'utf8');
 const source=['00_util','42_bestiary','44_duel','45_foresight','45_parry','45_partner','45_quill',
-   '45_quill_cup','45_rally','45_review','45_star_dive','53_morrow_rescue','58_tape','58_morrow_print','58_quill_post','58_quill_cup','58_movie'];
+   '45_quill_cup','45_rally','45_review','45_star_dive','53_morrow_rescue','58_cup_print','58_morrow_print','58_movie','58_quill_cup','58_quill_post','58_tape'];
 const exports=['newDuel','takePicture','duelPicture','duelStep','orderDuel','loosenGrip','partnerCall','partnerSign',
  'quillBlank','quillPress','quillFrame','quillEdge','quillWorker','quillAdvance','quillPrefix','quillPack','quillRead',
+ 'cupPack','cupRead','cupFileLimit','cupPacket','cupSameStart','cupCode','cupDecode','cardTapeLimit',
  'betweenDuelists','cupLetters','cupEntry','cupTime','cupSplit','cupNext',
  'quillFeather','quillDecode','quillCode','quillRival','quillAttempt','quillRace','quillScore','quillHead','quillSteps','quillMaxTaps','quillMaxBytes','morrowTether',
  'cardCrc','stampPng','readPaperPng','movieLabel','readMovieNegative','readPressTape','isoBox','isoJoin','isoWords','isoText'];
@@ -381,4 +382,131 @@ test('the same two opening wins can still lose, edge ahead or come back with Gus
        else assert.equal(R.cupSplit(race.cup.rounds,R.quillScore(race,d)).lead,expected);
     }
  }
+});
+
+function cupTurn(list){
+ return list.map(w=>{
+    const race=R.quillRace(w),a=R.quillAttempt(race);
+    a.race=race;train(a);
+    assert.equal(a.d.outcome,'won');
+    return a;
+ });
+}
+const cupTools=new Function('R',`
+ const {cupRead,readPaperPng,readPressTape}=R,cardPngLimit=16777216;
+ const CREW_AFTER_BYTES=1584108,CREW_LAST_BYTES=260418,moviePrefix=66560;
+ ${read('86_film_input').match(/async function openDeckleMedia\([\s\S]+?\n\}/)[0]}
+ const quillCheck=async(item,valid)=>{
+    const work=R.quillWorker(item);
+    while(valid()){
+       const next=R.quillAdvance(work,227);
+       if(next!==0)return next===1?work:null;
+    }
+    return null;
+ };
+ ${read('86_quill_cup').match(/async function cupVerify\([\s\S]+?\n\}/)[0]}
+ return {openDeckleMedia,cupVerify};
+`)(R);
+function cupImage(bytes){
+ const chunk=(kind,n)=>R.isoJoin([R.isoWords(n),R.isoText(kind),new Uint8Array(n+4)]);
+ const cover=R.isoJoin([Uint8Array.of(137,80,78,71,13,10,26,10),
+    chunk('IHDR',13),chunk('IDAT',7),chunk('IEND',0)]);
+ return new Blob([R.stampPng(cover,bytes)],{type:'image/png'});
+}
+test('a playable Cup passes all three finishing strips on, including a reply to a reply',async()=>{
+ for(const full of [false,true]){
+    const house=cupMatches(full);
+    let matches=house;
+    for(let k=0;k<2;k++){
+       const turns=cupTurn(matches);
+       const bytes=R.cupPack(turns.map(R.cupPacket),full);
+       const {cup}=await cupTools.openDeckleMedia(cupImage(bytes));
+       assert.equal(cup.full,full);
+       assert.deepEqual(Object.keys(cup).sort(),['full','items']);
+       assert.equal(R.quillRead(bytes),null);
+       matches=await cupTools.cupVerify(cup,()=>true);
+       for(const [i,match] of matches.entries()){
+          assert.deepEqual(match.d,turns[i].d);
+          assert.deepEqual(match.tape,turns[i].tape);
+          assert.deepEqual(match.before,house[i].before);
+          assert.equal(match.item.at,turns[i].tape.length-1-[7,11,7][i]);
+       }
+    }
+ }
+});
+test('mixed starting lines, reordered courts and damaged or incomplete packets never open a Cup',async()=>{
+ const parts=cupTurn(cupMatches(false)).map(R.cupPacket);
+ const full=cupTurn(cupMatches(true)).map(R.cupPacket);
+ const [a,b,c]=parts;
+ const ok=R.cupPack(parts,false);
+ const gate=R.cupEntry(0,false),reply=R.quillRead(a);
+ assert.equal(R.cupSameStart(reply,gate),true);
+ const i=reply.pen.runs.findIndex(v=>v.until>gate.start);
+ reply.pen.runs[i].taps.shift();
+ assert.equal(R.cupSameStart(reply,gate),false);
+ reply.pen.runs[i].taps.unshift('clear');
+ reply.pen.runs[0].x=reply.pen.runs[0].x?0:1;
+ assert.equal(R.cupSameStart(reply,gate),false);
+ const tag=x=>{new DataView(x.buffer).setUint32(x.length-4,R.cardCrc(x,0,x.length-4));return x;};
+ const tweak=(b,i)=>{const f=b.slice();f[i]^=1;return tag(f);};
+ for(const q of [null,{},R.cupPack([a,b],false),R.cupPack([null,b,c],false),R.cupPack(parts,true),
+       R.cupPack([a,full[1],c],false),R.cupPack([b,a,c],false),R.cupPack([a,a,c],false),
+       R.cupPack([a,tweak(b,57),c],false),R.cupPack([a,tweak(b,60),c],false),
+       R.cupPack([a,tweak(b,4),c],false),ok.slice(1),ok.subarray(0,-1),
+       tweak(ok,0),tweak(ok,2),tweak(ok,3),tweak(ok,4),tweak(ok,10),tweak(ok,15),tweak(ok,ok.length-5),
+       tag(new Uint8Array([...ok,0])),new Uint8Array(R.cupFileLimit()+1)])assert.equal(R.cupRead(q),null);
+ const padded=new Uint8Array(ok.length+22);padded.set(ok,8);
+ assert.deepEqual(R.cupRead(padded.subarray(8,-14)),R.cupRead(ok));
+ const wrong=R.cupRead(R.cupPack([a,b,tweak(c,13)],false));
+ assert.ok(wrong);
+ assert.equal(await cupTools.cupVerify(wrong,()=>true),null);
+ let count=0;
+ assert.equal(await cupTools.cupVerify(R.cupRead(ok),()=>++count<25),null);
+ assert.ok(count>=25);
+ const {quill}=await cupTools.openDeckleMedia(cupImage(a));
+ assert.deepEqual(quill,R.quillRead(a));
+});
+test('a Cup address contains exactly the PNG tape, never a partial or rounded set of inputs',()=>{
+ for(const full of [true,false]){
+    const bytes=R.cupPack(cupTurn(cupMatches(full)).map(R.cupPacket),full);
+    const code=R.cupCode(bytes);
+    assert.ok(code.length>50&&code.length<=6144);
+    assert.deepEqual(R.cupDecode(code),R.cupRead(bytes));
+    assert.equal(R.quillDecode(code),null);
+    assert.equal(R.cupDecode(R.quillFeather),null);
+    for(const bad of [null,undefined,{},'',code+'=',code+'\n',code.slice(0,-2),code.slice(0,-1)+'!',code+'0','a'.repeat(6145)]){
+       assert.equal(R.cupDecode(bad),null);
+    }
+ }
+ assert.equal(R.cupCode(new Uint8Array(R.cardTapeLimit+1)),'');
+});
+test('a clean reply can beat the 8.717 s Cup and set a new mark with the same three starts',async()=>{
+ const home=cupMatches(false);
+ const play=(w,reply)=>{
+    const i=w.item.index,race=R.quillRace(w),a=R.quillAttempt(race),d=a.d;
+    a.race=race;
+    const strike=key=>{R.quillEdge(a,key);R.orderDuel(d,key);};
+    strike('cut');
+    for(let t=0;t<640&&!d.outcome;t++){
+       d.input.held=i===0&&reply&&t>=252?'heavy':'cut';
+       if(i===0&&reply&&t===252)strike('heavy');
+       if(i===2&&t===(reply?176:244))strike('gale');
+       if(!reply&&t%4===0)d.input.y=Number(R.betweenDuelists(d)>d.card.radius+1);
+       step(a);
+    }
+    const score=R.quillScore(race,d);
+    assert.equal(score.won,true);
+    assert.equal(score.hurt,i===2&&!reply?20:0);
+    return a;
+ };
+ const invite=async(list,reply)=>{
+    const parts=list.map(w=>R.cupPacket(play(w,reply)));
+    return cupTools.cupVerify(R.cupDecode(R.cupCode(R.cupPack(parts,false))),()=>true);
+ };
+ const challenge=await invite(home,false),answer=await invite(challenge,true);
+ const clips=matches=>matches.map(w=>R.quillRace(w).length);
+ assert.deepEqual(clips(challenge),[359,401,286]);
+ assert.deepEqual(clips(answer),[335,401,211]);
+ assert.equal(R.cupTime(clips(answer).reduce((a,b)=>a+b)),'7.892 s');
+ for(let i=0;i<3;i++)assert.deepEqual(answer[i].before,home[i].before);
 });

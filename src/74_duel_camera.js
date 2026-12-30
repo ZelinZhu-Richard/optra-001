@@ -168,15 +168,15 @@ function faceGuardian(d,t,spread=1){
 function foldInkTime(d){
  return d.time+(duel.study?.phase==='print'?duel.study.age:0);
 }
-function pointCourtCamera(d,dt,slide=0,third,claws){
+function pointCourtCamera(d,dt,slide=0,third,claws,print=null){
  const front=mode==='duelReady'||mode==='duelResult';
  const reel=mode==='duelReel',intro=reel&&duel.reel==='arrival';
  const reveal=reel&&duel.reel==='free',review=reel&&duel.reel==='review';
  const tight=camera.aspect<.86;
  const clock=duel.sceneT;
  let fov=51;
- if(reel&&duel.edit){
-   fov=lastCutLens(duel.edit,d);
+ if(print||reel&&duel.edit){
+   fov=lastCutLens(print||duel.edit,d);
  }else if(front){
    faceGuardian(d,clock);
    courtEye.copy(portraitEye);courtLook.copy(portraitLook);
@@ -275,14 +275,14 @@ function showFold(d,review){
  const v=ss(-1.04,-.69,d.real-k.when)*(1-ss(.19,.45,d.real-k.when));
  under.material.opacity=.946*v;mark.material.opacity=v;
 }
-function drawCourt(d,dt,u=0){
- const front=mode==='duelReady'||mode==='duelResult';
+function drawCourt(d,dt,u=0,print=null){
+ const front=!print&&(mode==='duelReady'||mode==='duelResult');
  const reel=mode==='duelReel';
  const entry=reel&&duel.reel==='arrival'?1-ss(.03,.48,u):0;
  const victory=reel&&duel.reel==='free';
  const receive=victory&&!CALM&&u>=giftCut;
  const freed=victory?(CALM?ss(.17,.96,ss(0,1,u)):ss(.161,.584,u)):0;
- const review=reel&&duel.reel==='review',edit=reel&&duel.edit;
+ const review=reel&&duel.reel==='review',edit=print||reel&&duel.edit;
  const solo=edit&&edit.subject;
  const live=mode==='duel'||review||!!edit&&!solo;
  const t=front||reel&&!review&&!edit?duel.sceneT:d.time;
@@ -297,7 +297,7 @@ function drawCourt(d,dt,u=0){
  if(!front&&!CALM&&d.dive?.jump)courtDiveAnswer(d,t,guardians[d.index]);
  if(reel&&duel.reel==='arrival'&&!CALM)courtReply(d,u);
  const rescue=!front&&!duel.study&&(duel.rescue||journal.wick?.fall&&(!journal.duels.kite||duel.score?.first));
- const clear=mode==='duelResult'&&duel.d.outcome==='won';
+ const clear=front&&mode==='duelResult'&&duel.d.outcome==='won';
  // Set the current wing shape before contact, then anchor the cords
  // to the raised wrists in the new camera's frame.
  if(!d.index){
@@ -307,7 +307,7 @@ function drawCourt(d,dt,u=0){
  settleGuardian(d,entry,freed);
  if(solo===1)poseFencer(d,t);
  pointCourtCamera(d,dt,u,mode==='duel'&&!duel.study?crossShoulder(d,d.dawn?.side||northSide()):null,
-    d.index===1&&!duel.study?guardians[1].arms:null);
+    d.index===1&&!duel.study?guardians[1].arms:null,print);
  lightIsland(d.card.light,false);
  courtSky(d,reel&&duel.reel==='arrival'?t-duel.span:t,freed,front);
  const dark=U.uDusk.value;

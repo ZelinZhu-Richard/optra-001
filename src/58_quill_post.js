@@ -108,11 +108,14 @@ function quillRead(bytes){
 function quillCode(packet){
  return packet&&packet.length<=1305?cardLinkCode(packet):'';
 }
-function quillDecode(code){
- if(typeof code!=='string'||code.length>1740||!/^[A-Za-z0-9_-]+$/.test(code))return null;
+function duelLink(code,limit,read){
+ if(typeof code!=='string'||code.length>limit||!/^[A-Za-z0-9_-]+$/.test(code))return null;
  try{
     const raw=atob(code.replaceAll('-','+').replaceAll('_','/'));
     const packet=Uint8Array.from(raw,c=>c.charCodeAt(0));
-    return quillCode(packet)===code?quillRead(packet):null;
+    return cardLinkCode(packet)===code?read(packet):null;
  }catch{return null;}
+}
+function quillDecode(code){
+ return duelLink(code,1740,quillRead);
 }

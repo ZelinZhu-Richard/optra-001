@@ -159,6 +159,19 @@
    <nav id="foNav" aria-label="Atlas pages"></nav>
  </footer>
 </section>
+<dialog id="cupPress" aria-labelledby="cupHeading" aria-describedby="cupCaption">
+  <header><h2 id="cupHeading">Pass the Cup</h2>
+    <button id="cupLink" hidden><svg aria-hidden="true"><use href="#iSend"/></svg>Copy link</button>
+    <button id="cupStop" aria-label="Close print"><svg aria-hidden="true"><use href="#iX"/></svg></button></header>
+  <div id="cupNegative">
+    <canvas id="cupPaper" width="1" height="1" role="img" aria-label="Three finishing shots from your Quill Cup"></canvas>
+    <span id="cupPrinting" role="status"></span>
+  </div>
+  <footer>
+    <p id="cupCaption" role="status"></p>
+    <button id="cupSave" disabled>Save playable PNG <svg aria-hidden="true"><use href="#iFiles"/></svg></button>
+  </footer>
+</dialog>
 <dialog id="quillCup" aria-labelledby="cupTitle" aria-describedby="cupAbout">
   <header>
     <div><div class="cupKicker"><svg aria-hidden="true"><use href="#iQuillCup"/></svg> Flyleaf invitational</div>

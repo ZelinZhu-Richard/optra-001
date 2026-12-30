@@ -112,7 +112,7 @@ function cupLens(d,full){
  if(pads)courtFraming(tight?Math.sign(-turn)*.056:0,.047);
  return fov;
 }
-function lastCutDraw(q){
+function lastCutDraw(q,print=false){
  const frame=q.tape[q.at],was=liveT;
  try{
     liveT=q.epoch+frame.time;
@@ -126,6 +126,6 @@ function lastCutDraw(q){
           if(old.p.action===frame.p.action&&frame.time-old.time<=.2)poseFencer(old,old.time);
        }
     }
-    drawCourt(frame,0);
+    drawCourt(frame,0,0,print?q:null);
  }finally{liveT=was;}
 }

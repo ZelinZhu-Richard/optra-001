@@ -520,6 +520,12 @@ Move or attack to start each clock. The blue diamond marks the guardian’s rema
 
 **Retry** keeps earlier wins. **Last cut** lets you save a playable reply to one fight. Choose **Race again** at the finish for a fresh scorecard. Leave the Cup to go back to your adventure. The race has no save slot.
 
+#### Pass the Cup
+
+Finish all three courts, even if Tuck wins on time. Choose **Pass the Cup** to turn the last swings into a single print. **Save playable PNG** keeps all three photographs, your exact inputs and the three starting lines together. A hosted game also offers **Copy link** when the controls fit.
+
+Send the original PNG as a file. Your friend can drop it on Deckle’s title or choose **More → Film studio → Open**. The **Mailed Cup** opens at the same length. Pick a guardian to watch your friend’s finish and try one duel. Race all three to put a new time on the print. The next player starts at the same bell, no matter how many hands the Cup has passed through.
+
 ### Help Vesper
 
 Choose **Help Vesper** after your catch. Even if she caught the light for you, you can still free her. Follow the swallow down to Flyleaf Beach. When the two diamonds meet, roll through the ink with **Space**, **A** or **Roll**.

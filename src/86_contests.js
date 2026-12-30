@@ -156,7 +156,7 @@ function frameReel(dt){
  drawCourt(d,dt,u);
 }
 function fightFrame(dt){
- if(!duel||mode==='duelPause'||duel.choosing)return;
+ if(!duel||mode==='duelPause'||duel.choosing||duel.plating)return;
  if(duel.edit){lastCutFrame(duel.edit,dt);return;}
  duel.sceneT+=dt;
  if(mode==='duelReel'){frameReel(dt);return;}

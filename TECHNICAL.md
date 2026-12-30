@@ -110,6 +110,12 @@ Only the held starting shot uses the print lens. The live camera has already com
 
 Choosing the next court copies the earlier splits and appends the current win. A result, a photo, a loss or a retry can never commit a split. Leaving discards the run. The ordinary challenge exporter still produces an individual replay starting at the same tick, including any pre-handoff inputs it needs.
 
+#### Pass the Cup
+
+[DU1](src/58_cup_print.js) wraps three DQ1 packets in court order, with a length for each, a race-length flag and an outer checksum. The same bytes travel in a PNG or in a `#cup-` fragment up to the postcard limit of 4,608 bytes. The reader checks the rules, the opening controls up to each bell and the release of every held input at the handoff. [The Cup menu](src/86_quill_cup.js) only accepts the race after all three victories replay. It recomputes the splits, damage, health markers and starting poses. Neither a saved journey nor a sender identity goes in the file.
+
+[The print](src/74_cup_print.js) poses each fight in turn on the result stage. Each 1,160 × 1,376 panel gets nine exposures on a float target at full size, or five at half size. A direct pass works without float support. The stage and camera return before the PNG encoder runs. Closing the dialog, resizing during exposure or losing the graphics context cancels the work. Late callbacks cannot deliver a file. An oversized or failed 4K print gets an HD attempt.
+
 ### Help Vesper
 
 [Help Vesper](src/86_morrow_rescue.js) resumes from a copy of the pilot’s last pose, even if the desk was wound back to the beat. It advances the flight and the [red thread](src/52_sling.js) at 120 Hz. The island and the lesson share one roll window and the same sequence of cues. Only the island can land the player, advance weather or start a real contest. The lesson temporarily lends the stage a courier and thread for each draw, then restores both.

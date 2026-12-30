@@ -9395,6 +9395,7 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
  #quillCup header{align-items:center}
  #cupTitle{font-size:clamp(29px,4.2vw,36px);margin:0}
  #quillCup .cupLead{position:absolute;top:var(--air);right:calc(var(--air) + 52px)}
+ #quillCup #cupAbout:has(+[hidden]){display:block;line-height:42px;font-weight:700;color:var(--honey)}
  #cupSwitch button{font-size:13px;min-height:34px;padding:0 12px}
  #cupCourts{gap:9px;margin:10px 0 12px}
  #cupCourts .cupImage{max-height:43vh}
@@ -9413,6 +9414,7 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
 }
 @media (max-height:480px) and (max-width:385px){
  #quillCup .cupLead{position:static;margin-top:5px}
+ #quillCup #cupAbout:has(+[hidden]){line-height:1.4}
  #cupSwitch{width:100%}
  #cupSwitch button{flex:1}
  #cupCourts{gap:5px;margin:7px 0}
@@ -9425,6 +9427,67 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
  #cupDoor i{left:41%}
  #cupDoor span{font-size:21px}
  #cupDoor small{font-size:12px}
+}
+
+/* A portable race across three courts. */
+#duelSheet .courtChoices:has(#cupMail){
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px
+}
+#duelSheet .courtChoices:has(#cupMail) button{font-size:clamp(13px,3.6vw,16px);margin:0;padding:8px 3px;min-width:0;min-height:44px}
+#duelSheet .courtChoices:has(#cupMail) svg{display:none}
+#duelSheet #cupMail{color:#fff8df;background:#193f4d;font-weight:700;border:1px solid #193f4d;border-radius:4px}
+#duelSheet #cupMail:hover{background:#195d63}
+#cupPress{--honey:#ffdc96;color:var(--paper);background:#111c2e;border:1px solid #987a51;padding:clamp(12px,2vw,26px);
+ width:min(96vw,1130px,max(575px,calc(170dvh - 298px)));max-width:96vw;max-height:96dvh;border-radius:7px;
+ box-shadow:0 20px 140px #03071288}
+#cupPress::backdrop{background:#080f1ed9;backdrop-filter:blur(9px)}
+#cupPress header,#cupPress footer{display:flex;align-items:center;gap:12px;justify-content:space-between}
+#cupPress header{margin-bottom:14px}
+#cupHeading{font-size:clamp(31px,5vw,47px);line-height:1.05;margin:0}
+#cupStop{display:grid;place-content:center;border:1px solid #e0c89a55;border-radius:50%;height:42px;width:42px}
+#cupLink svg,#cupStop svg,#cupSave svg{width:21px;height:21px}
+#cupStop:hover,#cupLink:hover{color:var(--honey);border-color:currentColor}
+#cupLink{display:flex;align-items:center;gap:8px;border:1px solid #e0c89a55;min-height:42px;
+ margin-left:auto;padding:0 14px;font-size:15px;font-weight:700;border-radius:4px}
+#cupNegative{position:relative;aspect-ratio:16/9;background:#081223}
+#cupPaper{display:block;width:100%;height:100%;position:absolute}
+#cupPrinting{position:absolute;inset:0;display:grid;place-content:center;text-align:center;
+ padding:20px;background:#071324ca;font-size:clamp(14px,2vw,21px);font-weight:700}
+#cupPress footer{margin-top:18px}
+#cupCaption{max-width:53ch;font-size:clamp(14px,1.68vw,17px);line-height:1.45}
+#cupSave{display:flex;align-items:center;justify-content:center;gap:12px;flex:none;
+ border-radius:3px;background:var(--honey);color:#102139;font-weight:700;padding:0 22px;min-height:48px}
+#cupSave:disabled{opacity:.6}
+#cupSave:hover:not(:disabled){background:#ffe6b2}
+@media (max-width:660px) and (min-height:481px){
+ #cupPress footer{flex-direction:column;align-items:stretch}
+}
+@media (max-width:445px), (max-height:480px){
+ #cupPress header{gap:7px}
+ #cupLink{min-height:36px;padding:0 9px;font-size:13px}
+ #cupLink svg{display:none}
+ #cupHeading{font-size:clamp(22px,7.15vw,31px)}
+}
+@media (min-height:481px) and (max-height:611px){
+ #cupPress{padding:10px 14px}
+ #cupPress header{margin-bottom:6px}
+ #cupHeading{font-size:clamp(22px,7.15vw,34px)}
+ #cupPress footer{margin-top:8px;gap:6px}
+ #cupCaption{font-size:14px}
+ #cupSave{min-height:42px}
+}
+@media (max-height:480px){
+ #cupPress{padding:8px 12px;width:min(92vw,calc(178dvh + 90px))}
+ #cupPress header{margin:0}
+ #cupHeading{font-size:25px}
+ #cupStop{height:34px;width:34px}
+ #cupNegative{height:min(66dvh,calc(100dvh - 117px),calc(51.75vw - 15px));width:auto;margin:2px auto}
+ #cupPress footer{margin-top:5px;gap:6px}
+ #cupCaption{font-size:12px;line-height:1.2}
+ #cupSave{padding:0 12px;font-size:13px;min-height:36px}
+ #cupSave svg{display:none}
+ #duelSheet .courtChoices:has(#cupMail){margin:6px 0 2px}
+ #duelSheet .courtChoices:has(#cupMail) button{min-height:34px;font-size:13px}
 }
 
 
@@ -9569,6 +9632,19 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
    <nav id="foNav" aria-label="Atlas pages"></nav>
  </footer>
 </section>
+<dialog id="cupPress" aria-labelledby="cupHeading" aria-describedby="cupCaption">
+  <header><h2 id="cupHeading">Pass the Cup</h2>
+    <button id="cupLink" hidden><svg aria-hidden="true"><use href="#iSend"/></svg>Copy link</button>
+    <button id="cupStop" aria-label="Close print"><svg aria-hidden="true"><use href="#iX"/></svg></button></header>
+  <div id="cupNegative">
+    <canvas id="cupPaper" width="1" height="1" role="img" aria-label="Three finishing shots from your Quill Cup"></canvas>
+    <span id="cupPrinting" role="status"></span>
+  </div>
+  <footer>
+    <p id="cupCaption" role="status"></p>
+    <button id="cupSave" disabled>Save playable PNG <svg aria-hidden="true"><use href="#iFiles"/></svg></button>
+  </footer>
+</dialog>
 <dialog id="quillCup" aria-labelledby="cupTitle" aria-describedby="cupAbout">
   <header>
     <div><div class="cupKicker"><svg aria-hidden="true"><use href="#iQuillCup"/></svg> Flyleaf invitational</div>
@@ -53519,6 +53595,74 @@ function summary() {
   return `Deckle no. ${DAY.n}, ${DAY.label}\n${f.wind}. ${f.rain}.\nLamp lit in ${fmtTime(STAT.done)}, mostly ${upWords[bestWay()]}\n${bars}\nAscent · ${ways}\nLetters ${STAT.found.length}/${LETTERS.length}, matches struck ${STAT.struck}, grass burnt ${burntShare()}%\n${reg.map((s, i) => i ? s.replace(/^the /, '') : s).join(' > ')}`;
 }
 
+/* DU1 is a three-court programme. Each panel is a normal playable duel.
+   Times, damage and even the state at handoff come from re-simulation.
+   Do not carry a winner's name, a score, or any part of a save file. */
+function cupFileLimit(){return 20+3*quillMaxBytes;}
+function cupPacket(a){
+ if(!a.pen||!a.tape?.length)return null;
+ const i=a.d.index;
+ const [subject,angle,rise,zoom,back]=[
+    [2,-.843,.101,1.037,7],[0,.862,-.128,1.923,11],[2,1.205,.061,1.161,7]
+ ][i];
+ return quillPack(a,{tape:a.tape,at:Math.max(0,a.tape.length-1-back),subject,angle,rise,zoom,still:true});
+}
+function cupPack(parts,full){
+ if(parts.length!==3||!parts.every(p=>p instanceof Uint8Array&&p.length<=quillMaxBytes))return null;
+ const bytes=new Uint8Array(20+parts.reduce((n,p)=>n+p.length,0));
+ const v=new DataView(bytes.buffer);
+ bytes.set([68,85,1,full?1:0]);
+ let pos=16;
+ for(const [i,part] of parts.entries()){
+    v.setUint32(4+i*4,part.length);
+    bytes.set(part,pos);pos+=part.length;
+ }
+ v.setUint32(pos,cardCrc(bytes,0,pos));
+ return bytes;
+}
+// The short race inherits the house run until the bell. A perfectly
+// legal victory with a different approach is a good single challenge,
+// but cannot set a new target on the Cup's starting line.
+function cupSameStart(a,b){
+ if(a.start!==b.start)return false;
+ // quillAttempt releases the sender’s held inputs on this exact tick.
+ // A borrowed hold must never carry an attack through the handoff.
+ const i=a.pen.runs.findIndex(cmd=>cmd.until>a.start);
+ if(i<0||(i?a.pen.runs[i-1].until:0)!==a.start||a.pen.runs[i].taps?.[0]!=='clear')return false;
+ if(!a.start)return true;
+ const left=quillPrefix(a.pen,a.start).runs,right=quillPrefix(b.pen,b.start).runs;
+ return left.length===right.length&&left.every((v,i)=>{
+    const u=right[i];
+    return v.until===u.until&&v.x===u.x&&v.y===u.y&&v.held===u.held&&
+      v.taps?.length===u.taps?.length&&(!v.taps||v.taps.every((key,j)=>key===u.taps[j]));
+ });
+}
+function cupRead(bytes){
+ if(!(bytes instanceof Uint8Array)||bytes.length<20||bytes.length>cupFileLimit()||
+    bytes[0]!==68||bytes[1]!==85||bytes[2]!==1||bytes[3]>1)return null;
+ const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),end=bytes.length-4;
+ if(v.getUint32(end)!==cardCrc(bytes,0,end))return null;
+ const full=bytes[3]===1,items=[];
+ let pos=16;
+ for(let i=0;i<3;i++){
+    const count=v.getUint32(4+i*4);
+    if(count>quillMaxBytes||pos+count>end)return null;
+    const item=quillRead(bytes.subarray(pos,pos+count));
+    const base=cupEntry(i,full);
+    if(!item||!base||item.index!==i||item.level!==base.level||item.dawn||!cupSameStart(item,base))return null;
+    items.push(item);pos+=count;
+ }
+ return pos===end?{items,full}:null;
+}
+// Use the postcard fragment budget. Never round a stick or drop a
+// button to fit a link. Longer takes travel in the PNG alone.
+function cupCode(bytes){
+ return bytes&&bytes.length<=cardTapeLimit?cardLinkCode(bytes):'';
+}
+function cupDecode(code){
+ return duelLink(code,cardTapeLimit*4/3,cupRead);
+}
+
 /* A film can replay the courier's actions but cannot load a save.
    DF1 carries a seed, difficulty, in/out points, shutter, at most 96
    shots and exactly one bounded run of the same 19-bit controls. */
@@ -55202,13 +55346,16 @@ function quillRead(bytes){
 function quillCode(packet){
  return packet&&packet.length<=1305?cardLinkCode(packet):'';
 }
-function quillDecode(code){
- if(typeof code!=='string'||code.length>1740||!/^[A-Za-z0-9_-]+$/.test(code))return null;
+function duelLink(code,limit,read){
+ if(typeof code!=='string'||code.length>limit||!/^[A-Za-z0-9_-]+$/.test(code))return null;
  try{
     const raw=atob(code.replaceAll('-','+').replaceAll('_','/'));
     const packet=Uint8Array.from(raw,c=>c.charCodeAt(0));
-    return quillCode(packet)===code?quillRead(packet):null;
+    return cardLinkCode(packet)===code?read(packet):null;
  }catch{return null;}
+}
+function quillDecode(code){
+ return duelLink(code,1740,quillRead);
 }
 
 /* A postcard identifies a quarter of a film frame (one display tick).
@@ -111703,6 +111850,114 @@ function crewPostalLight(fx,q){
  }
 }
 
+/* A single print of three different courts. Borrow the result stage,
+   never its clock or controls. The screen retains the original result
+   while a separate target takes a fresh set of rays from each angle. */
+function cupDry(a){
+ const plate=a.plating;
+ if(!plate)return;
+ a.plating=null;
+ sunPrintDispose(plate.p);
+ if(camera.aspect===plate.aspect)camera.aspect=plate.screen;
+ moveCourt(a.d.index);
+ fightingTuck.arc.clear();inkLayer.at=-1;
+ if(!noPicture&&duel===a&&mode==='duelResult')drawCourt(a.poster,0);
+}
+async function cupDevelop(a,work,hd,plain,valid){
+ const width=hd?580:1160,height=hd?688:1376,aspect=width/height;
+ const p={x:.5,y:.5,z:1,mode:0,focus:4,box:{w:1,h:1},job:{width,height,hd},plate:null};
+ const q=Object.assign(lastCutBook(work.tape,true),work.item.view,{
+    at:work.item.at,photo:p,epoch:0,expose:()=>true
+ });
+ const stage=a.plating={screen:camera.aspect,aspect,p};
+ try{
+    moveCourt(work.item.index);
+    camera.aspect=aspect;
+    if(!plain){
+       closeDaybreak();
+       p.s=sunPrintStudio();
+    }
+    lastCutDraw(q,true);
+    sunPrintProject(p);
+    const plate=p.plate;
+    while(plate.count<plate.total){
+       if(!valid()||a.plating!==stage)return null;
+       sunPrintRay(p);
+       if(plate.count<plate.total)await new Promise(resolve=>requestAnimationFrame(resolve));
+    }
+    return sunPrintDevelop(p);
+ }finally{
+    if(a.plating===stage)cupDry(a);
+ }
+}
+
+function cupMount(canvas,hd,works,full){
+ const s=hd?.5:1;
+ canvas.width=3840*s;canvas.height=2160*s;
+ const g=canvas.getContext('2d',{alpha:false});
+ if(!g)throw Error('No paper');
+ g.scale(s,s);
+ const ink='#101d30',gold='#ffd795',cream='#fff4dc';
+ const paint=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+ const words=(s,font,x,y,col=cream,align='left',width=3600)=>{
+    g.textAlign=align;g.font=font;g.fillStyle=col;
+    g.fillText(s,x,y,width);
+ };
+ function star(x,y,r,c=gold){
+    g.fillStyle=c;
+    g.beginPath();
+    g.moveTo(x,y-r);g.lineTo(x+.255*r,y-.255*r);g.lineTo(x+r,y);g.lineTo(x+.255*r,y+.255*r);
+    g.lineTo(x,y+r);g.lineTo(x-.255*r,y+.255*r);g.lineTo(x-r,y);g.lineTo(x-.255*r,y-.255*r);
+    g.fill();
+ }
+ const paper=g.createLinearGradient(0,0,3250,2090);
+ paper.addColorStop(0,'#1c3341');paper.addColorStop(.55,'#101d2d');paper.addColorStop(1,'#2d1e32');
+ paint(paper,0,0,3840,2160);
+ for(let x=-63;x<3900;x+=94){
+    g.save();g.translate(x,0);g.transform(1,0,-.89,1,0,0);
+    paint(x%188<94?'#cc4b33':'#f1c382',0,0,63,20);g.restore();
+ }
+ // Gold cup with the star cut out of the bowl.
+ g.save();g.translate(274,217);
+ g.strokeStyle='#e5b064';g.lineWidth=4;
+ for(const radius of [115,126]){
+    g.beginPath();g.arc(0,0,radius,0,TAU);g.stroke();
+ }
+ g.scale(4.7,4.7);g.translate(-20,-20);g.fillStyle=gold;g.strokeStyle=gold;g.lineWidth=2.5;
+ const badge=$('iQuillCup').querySelectorAll('path');
+ g.fill(new Path2D(badge[0].getAttribute('d')),'evenodd');
+ g.stroke(new Path2D(badge[1].getAttribute('d')));g.restore();
+ words('F L Y L E A F    I N V I T A T I O N A L','700 42px Body',476,143,gold);
+ words('Quill Cup','600 190px Book',467,313);
+ const targets=works.map(w=>w.item.pen.ticks-w.start);
+ const total=targets.reduce((a,b)=>a+b,0);
+ words(full?'F U L L    D U E L S':'C L O S I N G    S T R O K E S','700 43px Body',3770-62,143,gold,'right');
+ words(cupTime(total),'600 151px Deck',3708,307,cream,'right',1670);
+ paint('#f7d89966',132,1854,3576,3);
+ words('Your turn.','italic 600 110px Book',134,2035,gold);
+ words('Open this print in Deckle to race all three courts.','500 54px Body',729,2023);
+ star(3208,2002,33);
+ words('Deckle','600 100px Deck',3708,2035,cream,'right');
+ for(let i=0;i<3;i++){
+    const x=132+i*1208;
+    paint('#f2ce864a',x-3,393,1166,1382);
+    paint(ink,x,396,1160,1376);
+    star(x+580,1050,69,'#997952');
+ }
+ return (i,image)=>{
+    const x=132+i*1208,y=396,w=1160,h=1376;
+    g.drawImage(image,x,y,w,h);
+    const fade=g.createLinearGradient(0,y+h*.65,0,y+h);
+    fade.addColorStop(0,'#07132500');fade.addColorStop(1,'#070e20ed');
+    paint(fade,x,y,w,h);
+    paint('#101d30eb',x+40,y+40,112,92);
+    words('0'+(i+1),'700 47px Body',x+96,y+103,gold,'center');
+    words(GUARDIANS[i].name,'600 111px Book',x+52,y+h-146,cream,'left',w-104);
+    words(cupTime(targets[i]),'700 62px Body',x+58,y+h-59,gold,'left',w/2);
+    words(GUARDIANS[i].home,'500 43px Body',x+w-55,y+h-61,cream,'right',w/2-80);
+ };
+}
+
 /* A scale model of Minnow, hanging above the point at which Flyleaf's
    two sides meet. Its compass follows the actual triangles on the sand. */
 const flyleafSlip=(()=>{
@@ -111922,15 +112177,15 @@ function faceGuardian(d,t,spread=1){
 function foldInkTime(d){
  return d.time+(duel.study?.phase==='print'?duel.study.age:0);
 }
-function pointCourtCamera(d,dt,slide=0,third,claws){
+function pointCourtCamera(d,dt,slide=0,third,claws,print=null){
  const front=mode==='duelReady'||mode==='duelResult';
  const reel=mode==='duelReel',intro=reel&&duel.reel==='arrival';
  const reveal=reel&&duel.reel==='free',review=reel&&duel.reel==='review';
  const tight=camera.aspect<.86;
  const clock=duel.sceneT;
  let fov=51;
- if(reel&&duel.edit){
-   fov=lastCutLens(duel.edit,d);
+ if(print||reel&&duel.edit){
+   fov=lastCutLens(print||duel.edit,d);
  }else if(front){
    faceGuardian(d,clock);
    courtEye.copy(portraitEye);courtLook.copy(portraitLook);
@@ -112029,14 +112284,14 @@ function showFold(d,review){
  const v=ss(-1.04,-.69,d.real-k.when)*(1-ss(.19,.45,d.real-k.when));
  under.material.opacity=.946*v;mark.material.opacity=v;
 }
-function drawCourt(d,dt,u=0){
- const front=mode==='duelReady'||mode==='duelResult';
+function drawCourt(d,dt,u=0,print=null){
+ const front=!print&&(mode==='duelReady'||mode==='duelResult');
  const reel=mode==='duelReel';
  const entry=reel&&duel.reel==='arrival'?1-ss(.03,.48,u):0;
  const victory=reel&&duel.reel==='free';
  const receive=victory&&!CALM&&u>=giftCut;
  const freed=victory?(CALM?ss(.17,.96,ss(0,1,u)):ss(.161,.584,u)):0;
- const review=reel&&duel.reel==='review',edit=reel&&duel.edit;
+ const review=reel&&duel.reel==='review',edit=print||reel&&duel.edit;
  const solo=edit&&edit.subject;
  const live=mode==='duel'||review||!!edit&&!solo;
  const t=front||reel&&!review&&!edit?duel.sceneT:d.time;
@@ -112051,7 +112306,7 @@ function drawCourt(d,dt,u=0){
  if(!front&&!CALM&&d.dive?.jump)courtDiveAnswer(d,t,guardians[d.index]);
  if(reel&&duel.reel==='arrival'&&!CALM)courtReply(d,u);
  const rescue=!front&&!duel.study&&(duel.rescue||journal.wick?.fall&&(!journal.duels.kite||duel.score?.first));
- const clear=mode==='duelResult'&&duel.d.outcome==='won';
+ const clear=front&&mode==='duelResult'&&duel.d.outcome==='won';
  // Set the current wing shape before contact, then anchor the cords
  // to the raised wrists in the new camera's frame.
  if(!d.index){
@@ -112061,7 +112316,7 @@ function drawCourt(d,dt,u=0){
  settleGuardian(d,entry,freed);
  if(solo===1)poseFencer(d,t);
  pointCourtCamera(d,dt,u,mode==='duel'&&!duel.study?crossShoulder(d,d.dawn?.side||northSide()):null,
-    d.index===1&&!duel.study?guardians[1].arms:null);
+    d.index===1&&!duel.study?guardians[1].arms:null,print);
  lightIsland(d.card.light,false);
  courtSky(d,reel&&duel.reel==='arrival'?t-duel.span:t,freed,front);
  const dark=U.uDusk.value;
@@ -124491,7 +124746,7 @@ function cupLens(d,full){
  if(pads)courtFraming(tight?Math.sign(-turn)*.056:0,.047);
  return fov;
 }
-function lastCutDraw(q){
+function lastCutDraw(q,print=false){
  const frame=q.tape[q.at],was=liveT;
  try{
     liveT=q.epoch+frame.time;
@@ -124505,7 +124760,7 @@ function lastCutDraw(q){
           if(old.p.action===frame.p.action&&frame.time-old.time<=.2)poseFencer(old,old.time);
        }
     }
-    drawCourt(frame,0);
+    drawCourt(frame,0,0,print?q:null);
  }finally{liveT=was;}
 }
 
@@ -167838,7 +168093,7 @@ function frameReel(dt){
  drawCourt(d,dt,u);
 }
 function fightFrame(dt){
- if(!duel||mode==='duelPause'||duel.choosing)return;
+ if(!duel||mode==='duelPause'||duel.choosing||duel.plating)return;
  if(duel.edit){lastCutFrame(duel.edit,dt);return;}
  duel.sceneT+=dt;
  if(mode==='duelReel'){frameReel(dt);return;}
@@ -168054,6 +168309,107 @@ async function printNegative(d){
  const signed=stampPng(new Uint8Array(await image.arrayBuffer()),tape);
  if(!readFilmPng(signed))throw Error('Could not check the cover');
  return new Blob([signed],{type:'image/png'});
+}
+
+/* A result may be replayed, retried or left without printing anything.
+   Only the labelled Save button delivers a file. A closed dialog revokes
+   both the render job and any outstanding PNG encoder callback. */
+function cupPressEnd(){
+ const a=duel;
+ if(!a?.cupJob)return;
+ a.cupJob=null;
+ $('cupSave').disabled=true;
+ show('cupLink',false);
+ cupDry(a);
+ if($('cupPress').open)$('cupPress').close();
+ $('cupPaper').width=$('cupPaper').height=1;
+ if(!noPicture&&mode==='duelResult')$('cupMail')?.focus({preventScroll:true});
+}
+$('cupPress').addEventListener('close',()=>{if(!$('cupPress').open)cupPressEnd();});
+$('cupStop').onclick=cupPressEnd;
+addEventListener('resize',()=>{if(duel?.plating)cupPressEnd();});
+$('cupLink').onclick=async()=>{
+ const job=duel?.cupJob;
+ if(!job?.url||noPicture||!$('cupPress').open)return;
+ let note='Couldn’t copy here. Save the playable PNG instead.';
+ try{
+    await navigator.clipboard.writeText(job.url);
+    note='Link copied with your duel inputs. Open it to race all three.';
+ }catch{}
+ if(duel?.cupJob===job)setText('cupCaption',note);
+};
+$('cupSave').onclick=()=>{
+ const file=duel?.cupJob?.file;
+ if(!file||noPicture||!$('cupPress').open)return;
+ cupPressEnd();
+ offerStill(file,'Deckle-Quill-Cup.png','A playable Quill Cup with three duel times');
+};
+async function cupCompose(a,job,works,hd,valid){
+ const paper=$('cupPaper'),write=cupMount(paper,hd,works,a.race.cup.full);
+ for(let i=0;i<3;i++){
+    if(!valid())return null;
+    setText('cupPrinting','Printing '+GUARDIANS[i].name+' · '+(i+1)+' / 3');
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    if(!valid())return null;
+    let image;
+    try{image=await cupDevelop(a,works[i],hd,false,valid);}
+    catch{
+       if(valid())image=await cupDevelop(a,works[i],hd,true,valid);
+    }
+    if(!valid()||!image)return null;
+    write(i,image);
+    image.width=image.height=1;
+ }
+ setText('cupPrinting','Sealing your three duels…');
+ const png=await new Promise(resolve=>paper.toBlob(resolve,'image/png'));
+ if(!valid()||!png||png.size+12+job.bytes.length>cardPngLimit)return null;
+ const pixels=new Uint8Array(await png.arrayBuffer());
+ if(!valid())return null;
+ const page=stampPng(pixels,job.bytes);
+ const tape=readPaperPng(page,cupFileLimit(),b=>b);
+ if(!tape||tape.length!==job.bytes.length||!tape.every((b,i)=>b===job.bytes[i]))return null;
+ return new Blob([page],{type:'image/png'});
+}
+async function cupPressOpen(){
+ const a=duel,cup=a?.race?.cup;
+ if(mode!=='duelResult'||!cup||cup.single||a.edit||a.cupJob||noPicture||
+    a.d.outcome!=='won'||cup.prints.length!==2||document.querySelector('dialog[open]'))return;
+ const bytes=cupPack([...cup.prints,cupPacket(a)],cup.full);
+ const panel=$('cupPress'),job=a.cupJob={bytes,file:null};
+ const valid=()=>duel===a&&a.cupJob===job&&mode==='duelResult'&&panel.open&&!noPicture;
+ $('cupSave').disabled=true;
+ show('cupLink',false);
+ setText('cupCaption','Your duel inputs travel with this PNG. Open it in Film studio to race.');
+ show('cupPrinting',true);setText('cupPrinting','Checking all three duels…');
+ panel.showModal();$('cupStop').focus({preventScroll:true});
+ try{
+    const works=await cupVerify(cupRead(bytes),valid);
+    if(!works||!valid())throw Error('No verified Cup');
+    const code=cupCode(bytes);
+    if(code&&/^https?:$/.test(location.protocol)){
+       job.url=location.origin+location.pathname+'#cup-'+code;
+       show('cupLink',true);
+    }
+    const times=works.map(w=>GUARDIANS[w.item.index].name+' '+cupTime(w.item.pen.ticks-w.start));
+    $('cupPaper').setAttribute('aria-label','Three finishing shots. '+times.join(', '));
+    await document.fonts.ready;
+    const small=TOUCHY||Q.small||renderer.capabilities.maxTextureSize<3840;
+    for(const hd of small?[true]:[false,true]){
+       if(!valid())return;
+       try{job.file=await cupCompose(a,job,works,hd,valid);}
+       catch{if(hd)throw Error('Could not print');}
+       if(!valid())return;
+       if(job.file){
+          show('cupPrinting',false);
+          $('cupSave').disabled=false;
+          if(document.activeElement===$('cupStop'))$('cupSave').focus({preventScroll:true});
+          return;
+       }
+    }
+    throw Error('No print');
+ }catch{
+    if(valid())setText('cupPrinting','Couldn’t print the Cup. Close and try again.');
+ }
 }
 
 /* Keep the editor in 120 Hz time. Draw only what changes. The print
@@ -168540,7 +168896,11 @@ async function openDeckleMedia(file){
     const head=new Uint8Array(await file.slice(0,moviePrefix).arrayBuffer());
     if(head[0]===137&&file.size<=cardPngLimit){
        const png=file.size===head.length?head:new Uint8Array(await file.arrayBuffer());
-       return readPaperPng(png,Math.max(CREW_AFTER_BYTES,CREW_LAST_BYTES),readPressTape)||{};
+       const bound=Math.max(CREW_AFTER_BYTES,CREW_LAST_BYTES);
+       return readPaperPng(png,cardPngLimit,bytes=>{
+          if(bytes[0]===68&&bytes[1]===85)return {cup:cupRead(bytes)};
+          return bytes.length<=bound?readPressTape(bytes):null;
+       })||{};
     }
     return readMovieNegative(head,readPressTape)||{};
  }catch{return {};}
@@ -168554,10 +168914,11 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing,noon,sun,dawn,quill}=await openDeckleMedia(file);
+ const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing,noon,sun,dawn,quill,cup}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
+ if(cup){await cupInvite(cup,req);return;}
  if(quill){
     titlePaper('Checking the winning cut…');
     const valid=()=>req===titleRequest&&mode==='title'&&!document.querySelector('dialog[open]');
@@ -172650,12 +173011,27 @@ $('showAhead').onclick=()=>nextMoment(filmRoom);
 /* A cup borrows the existing challenge court. All of its clocks, including
    the blue mark, come from the controls in the three winning letters. */
 let cupBoard=null;
-function cupOpen(viaStudio=false,full=false,focus=-1){
+async function cupVerify(entry,valid){
+ if(!entry)return null;
+ const matches=[];
+ for(const item of entry.items){
+    if(!valid())return null;
+    const work=await quillCheck(item,valid);
+    if(!work||!valid())return null;
+    matches.push(work);
+ }
+ return matches.length===3?matches:null;
+}
+function cupOpen(viaStudio=false,full=false,focus=-1,shared=null){
  if(mode!=='title'||duel||noPicture||document.querySelector('dialog[open]'))return;
  const root=$('quillCup');
- const matches=cupLetters.map((_,i)=>cupEntry(i,false));
+ const matches=shared?shared.map(m=>m.item):cupLetters.map((_,i)=>cupEntry(i,false));
  if(matches.some(item=>!item))return;
- cupBoard={viaStudio,matches,full,pending:false};
+ cupBoard={viaStudio,matches,shared,full,pending:false};
+ show('cupSwitch',!shared);
+ setText('cupTitle',shared?'Mailed Cup':'Quill Cup');
+ setText('cupAbout',shared?(full?'Full duels':'Closing strokes'):
+    'Beat Tuck’s combined time across all three courts.');
  cupBusy(cupBoard,false);
  cupLength(full);
  root.showModal();
@@ -172665,7 +173041,7 @@ function cupOpen(viaStudio=false,full=false,focus=-1){
 }
 function cupLength(full){
  const board=cupBoard;
- if(!board||board.pending)return;
+ if(!board||board.pending||board.shared&&board.full!==full)return;
  board.full=full;
  $('cupFull').setAttribute('aria-pressed',String(full));
  $('cupFinish').setAttribute('aria-pressed',String(!full));
@@ -172678,7 +173054,8 @@ function cupLength(full){
     b.setAttribute('aria-label',GUARDIANS[i].name+' · '+(full?'Full duel':'Last cut')+' · '+cupTime(target));
  }
  $('cupStart').querySelector('b').textContent=cupTime(total);
- setText('cupNote','Choose a guardian to try one duel. Your adventure stays on the island.');
+ setText('cupNote',board.shared?'Beat the time on this print. Choose a guardian to try one duel.':
+    'Choose a guardian to try one duel. Your adventure stays on the island.');
 }
 function cupBusy(board,on){
  if(cupBoard&&cupBoard!==board)return;
@@ -172697,11 +173074,11 @@ async function cupTake(index){
  try{
     for(const i of single?[index]:board.matches.keys()){
        setText('cupNote','Opening '+GUARDIANS[i].name+'’s letter…');
-       const work=await quillCheck(cupEntry(i,board.full),valid);
+       const work=board.shared?.[i]||await quillCheck(cupEntry(i,board.full),valid);
        if(!work||!valid())return;
        matches.push(work);
     }
-    const cup={matches,rounds:[],full:board.full,viaStudio:board.viaStudio,single};
+    const cup={matches,rounds:[],prints:[],full:board.full,viaStudio:board.viaStudio,single,shared:board.shared};
     cupBoard=null;root.close();
     quillOpen(matches[0],cup);
  }finally{
@@ -172716,7 +173093,7 @@ function cupClose(){
  const board=cupBoard;
  if(!board||$('quillCup').open)return;
  cupBoard=null;
- if(location.hash==='#cup'){
+ if(location.hash==='#cup'||location.hash.startsWith('#cup-')){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
@@ -172731,8 +173108,25 @@ $('cupFinish').onclick=()=>cupLength(false);
 $('cupFull').onclick=()=>cupLength(true);
 $('cupStart').onclick=()=>cupTake(-1);
 for(const b of $('cupCourts').children)b.onclick=()=>cupTake(Number(b.dataset.court));
+async function cupInvite(entry,req,hash=null){
+ const valid=()=>req===titleRequest&&mode==='title'&&!noPicture&&
+    (hash===null||hash===location.hash)&&!document.querySelector('dialog[open]');
+ if(!valid())return;
+ titlePaper('Checking the three courts…');
+ const shared=await cupVerify(entry,valid);
+ if(req!==titleRequest)return;
+ titlePaper('');
+ if(!valid())return;
+ if(shared){cupOpen(false,entry.full,-1,shared);return;}
+ titlePaper('Couldn’t replay all three duels. Ask for the original Cup PNG.');
+ titleDropTimer=setTimeout(()=>titlePaper(''),2800);
+}
 function followCup(){
- if(location.hash==='#cup')cupOpen();
+ const hash=location.hash;
+ if(hash==='#cup')cupOpen();
+ else if(hash.startsWith('#cup-')&&mode==='title'&&!document.querySelector('dialog[open]')){
+    cupInvite(cupDecode(hash.slice(5)),++titleRequest,hash);
+ }
 }
 addEventListener('hashchange',followCup);
 
@@ -172741,6 +173135,7 @@ function cupAdvance(){
  if(mode!=='duelResult'||a?.edit||!a?.race?.cup)return;
  const next=cupNext(a.race,a.d);
  if(!next)return;
+ next.cup.prints=[...a.race.cup.prints,cupPacket(a)];
  moveCourt(next.item.index);
  quillStart(next);
 }
@@ -172748,7 +173143,7 @@ function cupAgain(){
  const cup=duel?.race?.cup;
  if(mode!=='duelResult'||duel.edit||!cup||cup.single)return;
  const race=quillRace(cup.matches[0]);
- race.cup={...cup,rounds:[]};
+ race.cup={...cup,rounds:[],prints:[]};
  moveCourt(race.item.index);
  quillStart(race);
 }
@@ -172777,8 +173172,8 @@ function cupScoreSheet(pause){
  if(complete){
     setText('challengeName',score.lead>0?'Cup won':score.lead===0?'A dead heat':'Three courts clear');
     const time=score.ticks+score.lead;
-    const verdict=score.lead>0?'You beat Tuck’s '+cupTime(time)+'.':
-       score.lead<0?'Beat '+cupTime(time)+' to win the Cup.':'You matched Tuck. One tick faster wins.';
+    const verdict=score.lead>0?(cup.shared?'You beat the mailed time of ':'You beat Tuck’s ')+cupTime(time)+'.':
+       score.lead<0?'Beat '+cupTime(time)+' to win the Cup.':'You matched '+(cup.shared?'the print':'Tuck')+'. One tick faster wins.';
     paper.querySelector('.lore').textContent=verdict+(score.hurt===0?' All three without a scratch.':'');
     paper.querySelector('.fightClock').textContent=cupTime(score.ticks);
     const splits=[...cup.rounds,line];
@@ -172786,7 +173181,7 @@ function cupScoreSheet(pause){
        b.querySelector('b').textContent=cupTime(splits[i].ticks);
        b.lastChild.textContent=GUARDIANS[cup.matches[i].item.index].name;
     }
-    count.textContent='Tuck · '+cupTime(time);
+    count.textContent=(cup.shared?'Rival':'Tuck')+' · '+cupTime(time);
     if(score.lead>0){
        const prize=document.createElement('span');
        prize.className='cupPrize'+(CALM?'':' cupLand');
@@ -172796,6 +173191,10 @@ function cupScoreSheet(pause){
     retry.textContent='Retry last';
     main.dataset.duel='cupAgain';
     main.firstChild.textContent='Race again ';
+    if(duel.pen&&cup.prints.length===2&&cup.prints.every(Boolean)){
+       main.insertAdjacentHTML('afterend','<button type="button" class="alt" id="cupMail">Pass the Cup</button>');
+       $('cupMail').onclick=cupPressOpen;
+    }
     return;
  }
  const next=cup.matches[score.count].item;
@@ -172941,7 +173340,7 @@ function quillLeave(){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  duel=null;foldSheetOpen();goHome();
- if(cup)cupOpen(cup.viaStudio,cup.full,cup.single?race.item.index:-1);
+ if(cup)cupOpen(cup.viaStudio,cup.full,cup.single?race.item.index:-1,cup.shared);
  else $('titleFiles').focus({preventScroll:true});
 }
 function quillChoice(pick){
@@ -180175,6 +180574,7 @@ let noPicture=false;
 function losePicture(){
  if(noPicture)return;
  noPicture=true;
+ if(duel?.cupJob)cupPressEnd();
  if(mode==='under'){
     if(diving?.part==='photo')cancelWetPhoto(diving);
     else pauseWater();

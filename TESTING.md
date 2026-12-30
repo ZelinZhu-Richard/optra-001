@@ -415,6 +415,14 @@ Run `node --test test/quill.mjs test/last-cut.mjs`. The short Cup cases use two 
 3. Win, open Last cut, save a playable reply and come back. Check that the total was unchanged. At the finish compare all three times, choose Retry last, then try Race again. Check the next race starts on Vesper with a fresh clock.
 4. Repeat with full duels and Calm on. Check a portrait phone, a short landscape display and controller focus. Return to your original journey and compare its slot, gear, route and clock.
 
+#### Pass the Cup
+
+Run `node --test test/quill.mjs test/last-cut.mjs test/sunprint.mjs test/crew-afterimage.mjs test/folio.mjs`.
+
+1. Finish on each side of the target. Check **Pass the Cup** appears after the third win. Stop during a print, resize, close with B, interrupt the encoder or simulate lost graphics. The last score, focus, costume, camera aspect and retry should survive. Check there’s no download on cancel.
+2. Save a 4K print and an HD one. Try the clear fallback without float support. Open each PNG from the title and from Film studio. Test a hosted link, a refused clipboard request and a recording too long for a link. Check the same three times and race length.
+3. Watch the second guardian, return, race the whole Cup, retry a loss and send another reply. Compare the starting poses and health markers against the original and the latest reply respectively. Check the regular Cup after closing the mailed one. Confirm that journey data and records stay unchanged.
+
 ### Help Vesper
 
 Run `node --test test/morrow-rescue.mjs test/duel-reel.mjs test/sling.mjs`.
