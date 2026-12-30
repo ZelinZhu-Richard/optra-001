@@ -610,8 +610,9 @@ function sparkClose(q){
 function sparkCatchCamera(q,p,slim,classic=false){
  const u=(q.saveAge-.237)/1.947,w=q.side,k=ss(0,1,u);
  const contact=classic?0:q.save>0?ss(.694,.154,u):.771*ss(.073,.379,u)*ss(.862,.447,u);
- const angle=w*lerp(.866-.596*k,-.383+.251*u,contact);
- const len=lerp(5.93+1.037*u+slim*2.78,2.341+.173*u+slim*1.733,contact);
+ const glance=!classic&&q.save<0?ss(.431,.146,u):0;
+ const angle=w*lerp(.866-.596*k-.432*glance,-.383+.251*u,contact);
+ const len=lerp(5.93+1.037*u+slim*2.78-glance*1.31,2.341+.173*u+slim*1.733,contact);
  const eye=sparkPoint(p,len*Math.sin(angle),lerp(.491+.54*u,1.053,contact),len*Math.cos(angle));
  const look=sparkPoint(p,w*lerp((1.083-.21*k)*(1-.893*slim),.402-.063*slim,contact),
     lerp(1.793+.29*k,1.271,contact),lerp(-.32,.336,contact));
@@ -637,6 +638,7 @@ function sparkShield(q,h,p,slim){
  h.root.rotation.set(-.042-.061*k,angle+.219*w,w*(-.321+.639*k),'YXZ');
  h.root.scale.setScalar((1.116-.516*slim)*(1+.131*k-dip*(q.save>0?.506:.187)));
  h.body.rotation.x=.104+.188*k;
+ sparkCover(q,h,camera);
 }
 function sparkFree(q,p,a,s){
  const u=(q.saveAge-.237)/1.947,k=ss(0,1,u),w=q.side,slim=1-ss(.49,1,camera.aspect);
@@ -655,5 +657,8 @@ function sparkFree(q,p,a,s){
  s.halo.material.opacity=.706;
  a.thread.root.visible=false;
  a.flare.visible=true;a.flare.position.copy(bird.position);
- a.flare.scale.setScalar(6.39+2.41*(1-u));a.flare.material.opacity=ss(.61,.031,u)*.517;
+ const carry=q.save<0?ss(1.039,.567,q.saveAge):0;
+ a.flare.scale.setScalar((6.39+2.41*(1-u))*(1-.694*carry));
+ a.flare.material.opacity=ss(.61,.031,u)*.517*(1-.627*carry);
+ sparkNest(a.hawk,q,bird.position);
 }

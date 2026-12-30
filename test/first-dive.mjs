@@ -327,6 +327,66 @@ test('Vesper starts with the swallow on an assist, then the real glove brings it
     assert.equal(bird.scale.x,s);assert.equal(!!flash(),shown);
  }
 });
+test('the eye and beak clear both routes around the glove and the wings stay behind the courier',()=>{
+ const {hawk,roundFilm:{bird}}=kit;
+ const ray=new THREE.Raycaster(),panels=[];
+ hawk.body.traverse(m=>{if(m.isMesh)panels.push(m);});
+ const gloves=[];
+ for(const side of [-1,1])for(const save of [-1,1,2])for(const bank of [-1,1]){
+    for(const q of rescue(side,save,bank)){
+       if(q.tick%11)continue;
+       const before=structuredClone(q);
+       for(const aspect of [.32,.461,.746,1,1.375,1.778,2.42]){
+          const r=pose(q,aspect);
+          const id=[side,save,bank,q.saveAge,aspect].join('/');
+          const sight=hawk.head.localToWorld(V(side*.384,.161,-.747)).project(camera);
+          const light=bird.position.clone().project(camera);
+          const beak=kit.sparkBeak(hawk).project(camera);
+          const distance=p=>Math.hypot((light.x-p.x)*aspect,light.y-p.y)/Math.min(1,aspect);
+          assert.ok(Math.abs(sight.x)<.921&&Math.abs(sight.y)<.76,id);
+          assert.ok(Math.abs(beak.x)<.799&&Math.abs(beak.y)<.748,id);
+          assert.ok(distance(sight)>.145,id);
+          if(q.saveAge>1.04)assert.ok(distance(sight)>.19,id);
+          if(q.saveAge>.932)assert.ok(distance(beak)>.046,id);
+          for(const d of [-1,1]){
+             const eye=at(r.j['eye'+d]);
+             ray.far=eye.distanceTo(camera.position);
+             ray.set(camera.position,eye.sub(camera.position).normalize());
+             assert.equal(ray.intersectObjects(panels,false).length,0,id);
+          }
+          const spot=hawk.head.material.userData.u.uNest.value;
+          assert.ok(V(spot.x,spot.y,spot.z).distanceTo(bird.position)<1e-6,id);
+          if(q.saveAge<.841)assert.ok(spot.w>.44,id);
+          if(q.saveAge>=1.542)assert.equal(spot.w,0,id);
+          if(aspect===.461&&q.tick%33===0)gloves.push([before,aspect,spot.toArray(),sight]);
+       }
+       assert.deepEqual(q,before);
+    }
+ }
+ for(const [q,aspect,spot,sight] of gloves.reverse()){
+    pose(q,aspect);
+    const now=hawk.head.localToWorld(V(q.side*.384,.161,-.747)).project(camera);
+    assert.ok(sight.distanceTo(now)<1e-7);
+    assert.deepEqual(hawk.head.material.userData.u.uNest.value.toArray(),spot);
+ }
+});
+test('leaving the rescue clears the extra light and tilt, including a backward seek',()=>{
+ const {hawk}=kit;
+ for(const side of [-1,1]){
+    const q=game.sparkNew();
+    for(const sample of rescue(side,-1))if(sample.saveAge>.427){
+       pose(sample,1.28);
+       assert.ok(Math.abs(hawk.head.rotation.z)>.01);
+       assert.ok(hawk.head.material.userData.u.uNest.value.w>.46);
+       break;
+    }
+    while(q.t<18.462)game.sparkStep(q,{steer:q.t<12?side:0});
+    kit.escort(q,1.28);
+    assert.equal(hawk.head.rotation.z,0);
+    assert.deepEqual(hawk.head.material.userData.u.uNest.value.toArray(),[0,0,0,0]);
+ }
+});
+
 test('the burst crossing the rescue lens never throws a large diamond over the face',()=>{
  let n=0;
  for(const q of rescue(-1,2,1))for(const aspect of [.4,.876,1.623]){

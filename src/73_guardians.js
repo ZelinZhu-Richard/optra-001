@@ -58,7 +58,7 @@ const hawkStock={crease:.27,
  uniform vec3 uSky0,uSky2;
  uniform vec4 uPinionL,uPinionR;
  uniform float uPinionSize;
- uniform vec4 uHawkGaze;
+ uniform vec4 uHawkGaze,uNest;
  vec3 pinionLamp(vec4 at,vec3 face,vec3 toEye){
     if(at.w==0.)return vec3(0.);
     vec3 ray=((viewMatrix*vec4(at.xyz,1.)).xyz+toEye)/uPinionSize;
@@ -100,6 +100,7 @@ const hawkStock={crease:.27,
     glow+=(pinionLamp(uPinionL,n,vViewPosition)+pinionLamp(uPinionR,n,vViewPosition))*(.272+.347*line+.412*rim+.372*foil);
     // The ivory triangles are 0.141 m high. Project both eyes onto
     // the sheet along its long fold, before turning the head.
+    if(uNest.w>.0)glow+=pinionLamp(uNest,n,vViewPosition)*(.42+.3*rim+.274*foil);
     if(uHawkGaze.x>.5&&vColor.r>.99&&vColor.b>.411&&vColor.b<.442&&vColor.g>.84){
        vec3 local=vec3(abs(vL.x),vL.yz)-vec3(.38375,.16056,-.74730);
        vec2 paper=vec2(dot(local,vec3(.78553,.15889,.59808)),
@@ -119,10 +120,16 @@ const hawkStock={crease:.27,
        vec2 fleck=abs(uv-vec2(.019*sign(vL.x),.023));
        float gem=1.-smoothstep(.025-soft,.025+soft,max(fleck.x,fleck.y)+.34*min(fleck.x,fleck.y));
        float echo=1.-smoothstep(.011-soft,.011+soft,length(uv+vec2(.026*sign(vL.x),.037)));
+       // A second point of light glides across the eye with the swallow.
+       vec3 spark=(viewMatrix*vec4(uNest.xyz,1.)).xyz+vViewPosition;
+       vec2 glint=spark.xy*inversesqrt(dot(spark,spark)+.007)*.043;
+       glint.x*=-sign(vL.x);
+       float gift=1.-smoothstep(.024-soft,.024+soft,length(uv-glint));
        float shut=uHawkGaze.w;
        float lid=smoothstep(.091-.108*shut-soft,.091-.108*shut+soft,abs(paper.y));
        c=mix(mix(c,glass,iris),dark,lid);
        glow=((1.-iris)*vec3(.29,.162,.041)+iris*glass*.21+vec3(1.,.99,.853)*(gem+echo*.61))*(1.-lid);
+       glow+=vec3(1.,.58,.109)*uNest.w*iris*(.193+gift)*(1.-lid);
     }
  }
  `};
@@ -153,7 +160,8 @@ function hawkEtch(mesh,index){
 }
 function hawkLeaf(root,bones){
  const left=new THREE.Vector4(0,0,0,0),right=left.clone();
- const lights={uHawkGaze:{value:new THREE.Vector4(0,0,0,0)},uPinionL:{value:left},uPinionR:{value:right},uPinionSize:{value:1}};
+ const gift=new THREE.Vector4(0,0,0,0);
+ const lights={uNest:{value:gift},uHawkGaze:{value:new THREE.Vector4(0,0,0,0)},uPinionL:{value:left},uPinionR:{value:right},uPinionSize:{value:1}};
  return {
     press(index,parent,s,x=0,y=0,z=0,shine=0){
        const mesh=jointModel(parent,s,x,y,z,shine,hawkStock);
@@ -167,7 +175,8 @@ function hawkLeaf(root,bones){
        Object.assign(mesh.material.userData.u??={},lights,{uWingArc});
        return mesh;
     },
-    clear(){left.set(0,0,0,0);right.copy(left);lights.uPinionSize.value=1;},
+    nest(point,power){gift.set(point.x,point.y,point.z,power);},
+    clear(){gift.set(0,0,0,0);left.set(0,0,0,0);right.copy(left);lights.uPinionSize.value=1;},
     light(side,point,amount){
        if(!amount||CALM)return;
        root.updateWorldMatrix(true,false);
@@ -316,7 +325,7 @@ function makeHawk(free=false){
     body.rotation.x=.18-.19*wind-.3*attack-.61*breakdown+.29*release;
     body.rotation.z=-.11*Math.sin(t*2.7)+(d.b.move==='wing'?.67*attack:0);
     head.rotation.x=-.27-.11*beat+.31*wind-.76*breakdown;
-    head.rotation.y=.11*Math.cos(t*1.6);
+    head.rotation.y=.11*Math.cos(t*1.6);head.rotation.z=0;
     tail.rotation.x=.12+.19*beat+.57*attack-.661*(fan?.k||0);
     // Vesper takes the cut on a shoulder. The pinions follow the
     // leading edge and the tail fan is the last to change course.

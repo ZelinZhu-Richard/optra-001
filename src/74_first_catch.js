@@ -17,6 +17,17 @@ function sparkSleeve(a,hand,reach){
 function sparkCupPose(w,q){
  const {t,reach}=sparkCupAge(q),d=q.side,key=d>0?'R':'L';
  const lift=ss(.334,.683,t),surprise=ss(.866,1.314,t);
+ // Empty hand first. Twist from the ribs to see what Vesper saved.
+ if(q.save<0){
+    const look=ss(.237,.647,q.saveAge);
+    const glance=ss(.896,.497,q.saveAge);
+    w.bx=lerp(w.bx,-.469-.132*look,glance);
+    w.bz=lerp(w.bz,d*(.156-.112*look),glance);
+    w.ty=lerp(w.ty,-d*(.247-.067*look),glance);
+    w.hy=lerp(w.hy,-d*(.911-.297*look),glance);
+    w.hx=lerp(w.hx,.513+.128*look,glance);
+    w['k'+key]=lerp(w['k'+key],-.781,glance);
+ }
  const blend=(name,b)=>{w[name]=lerp(w[name],b,reach);};
  blend('bx',-.214-.036*lift);blend('bz',d*.09);
  blend('ty',-.148*d);blend('hy',-d*(.495+.219*lift));
@@ -77,6 +88,7 @@ function sparkCup(r,q,s,stage){
     crescentEcho(e,crewV(0,-.018,0),t-.346,q.save===2?1.147:.66,q.save===2);
     crescentFinish(e);
  }
+ sparkNest(stage.hawk,q,bird.position);
  const blink=ss(.066,.009,Math.abs(t-.495));
  for(const side of [-1,1]){
     j['eye'+side].scale.y=1-blink*.933;

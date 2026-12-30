@@ -37,6 +37,58 @@ function sparkEscort(q,h,lens){
     tip.rotation.z+=side*(.268*reach-.591*wing)*near;
  }
 }
+// Hold the inside eye just beyond the glove. Then the two hook lines
+// go taut and pull the hawk back into the old wide shot.
+function sparkCover(q,h,lens){
+ const t=q.saveAge,w=q.side,f=ss(1.848,.762,t);
+ if(!f)return;
+ const {root,head}=h,narrow=1-ss(.437,1.358,lens.aspect);
+ const lift=ss(.237,.671,t),turn=ss(.536,1.261,t);
+ const aid=q.save<0?ss(1.116,.357,t):0;
+ const depth=5.861-.843*lift+1.436*turn+aid*1.181;
+ const half=depth*Math.tan(lens.fov*DEG*.5);
+ const x=-w*(.623-.068*lift+.033*turn-.147*narrow)*Math.min(1.78,lens.aspect);
+ const y=.031+.189*lift-.42*narrow-.232*turn+.027*aid;
+ const inside=crewV(w*.384,.161,-.747);
+ const old=head.localToWorld(inside.clone()).applyMatrix4(lens.matrixWorldInverse);
+ const span=-old.z*Math.tan(lens.fov*DEG*.5);
+ const exit=ss(.724,1.848,t),width=Math.min(1.78,lens.aspect);
+ const sweep=Math.sin(Math.PI*exit);
+ const x0=lerp(x,old.x/span,exit)-w*width*sweep*(.114+.155*narrow+.173*ss(.466,.32,lens.aspect));
+ // Pass around the lit glove on the outside, then rise above the
+ // letter. Interpolating depth alone would take a shortcut over it.
+ const up=lerp(.456+.18*narrow,old.y/span,ss(1.518,1.848,t));
+ const y0=lerp(y,up,exit)-(.037+.036*narrow)*sweep;
+ const range=lerp(span,half,f);
+ const to=crewV(x0*range,y0*range,lerp(old.z,-depth,f)).applyMatrix4(lens.matrixWorld);
+ const scale=half*(.542+.045*lift-.201*turn)*Math.min(1,.987*lens.aspect);
+ const pose=new THREE.Euler(.087+.07*lift-.139*turn,Math.PI+w*(.532+.061*lift),
+    w*(.081-.171*turn),'YXZ');
+ const rotation=new THREE.Quaternion().setFromEuler(pose).premultiply(lens.quaternion);
+ root.quaternion.slerp(rotation,f);
+ root.scale.setScalar(lerp(root.scale.x,scale,f));
+ head.rotation.y+=f*w*(.496+.111*lift-.136*aid);
+ head.rotation.x+=f*(.143+.149*lift-.162*turn);
+ // Cup a wing under the courier. The elbow goes first when the ink
+ // grabs hold. The foot tucks in and the long feathers trail behind.
+ const pull=ss(.663,.97,t)*ss(1.39,1.048,t);
+ const fight=ss(.873,1.157,t)*ss(1.665,1.24,t);
+ for(const {arm,wing,d,foot} of h.feathers){
+    const under=d===-w?1:.46;
+    arm.rotation.z+=d*f*(-.494*under+.137*pull-.253*fight);
+    wing.rotation.z+=d*f*(-.239*under+.289*pull-.38*fight);
+    foot.rotation.x-=f*(.834+.103*w*d-.381*pull);
+ }
+ head.rotation.z=f*w*(-.213*lift+.323*pull-.209*fight);
+ head.rotation.x+=f*(.282*pull-.127*fight);
+ const eye=head.localToWorld(inside);
+ root.position.add(to.sub(eye));
+}
+function sparkNest(h,q,bird){
+ const t=q.saveAge;
+ const aid=q.save<0?ss(1.181,.493,t):0;
+ h.leaf.nest(bird,(.461+.184*aid)*ss(1.541,.853,t));
+}
 function sparkBeak(h){
  return h.head.localToWorld(crewV(0,-.269,-1.267));
 }
