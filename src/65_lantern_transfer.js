@@ -89,10 +89,13 @@ function transferPlan(book,p,q,yaw,follow,hand,t,thermal,diving,prior,fixed=fals
 /* The courier can ignore the ticket and finish the entire slalom.
    Take a route off the board if the wind or stick leaves no landing. */
 function transferRead(s,p,q,yaw,follow,input,t,thermal){
- if(s.q!==q||q.tick<s.read){
+ // At the fifth gate the seal timer freezes. A chosen dive can still
+ // be above the carriage while the result is being shown.
+ const now=q.tick+(q.end?Math.max(0,Math.round(q.end*120)-1):0);
+ if(s.q!==q||now<s.read){
     Object.assign(s,{q,read:-1,born:-1,dir:-1,close:false,down:false,seen:-1,scan:-1,ease:false,brake:26});
  }
- const now=q.tick,diving=!!input.sprint;
+ const diving=!!input.sprint;
  s.read=now;
  if(s.close)return false;
  if(!diving&&(s.down||s.born>=0&&now-s.born>=137)){

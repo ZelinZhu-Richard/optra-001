@@ -15,13 +15,15 @@ function transferHint(kind,dir){
 }
 function transferOffer(note,q,clear){
  const s=transferView;
- if(!clear||mode!=='play'||!isAdventure()||!q?.gates||q.end||!q.hit||
+ const shown=q===s.q&&s.born>=0;
+ if(!clear||mode!=='play'||!isAdventure()||!q?.gates||!q.hit||
+    q.end&&!(shown&&s.down&&IN.sprint)||
     !classAvailable()||!lineAllowed()||caravan.duty||P.feathered||P.burning||P.tired||
     P.y<31||trip.focus==='mark'||trip.focus==='road'||trip.firefly?.tick<96||
-    (q.hit>=3||!note)&&!(s.q===q&&s.born>=0))return note;
+    (q.hit>=3||!note)&&!shown)return note;
  // The ordinary compass can ask for a sideways correction between seals.
  // Once offered, use the landing estimate throughout that turn.
- if(!IN.sprint&&(Math.hypot(IN.x,IN.y)<.71||CAM.idle<.32||IN.y<.15&&!(s.q===q&&s.born>=0)))return note;
+ if(!IN.sprint&&(Math.hypot(IN.x,IN.y)<.71||CAM.idle<.32||IN.y<.15&&!shown))return note;
  if(s.q!==q&&!lineNear(lineDistance(clock+1.58),P.x,P.y,P.z,78,s.probe||(s.probe={})))return note;
  const follow=!CALM&&CAM.idle>1&&!wantsAim()&&(touchUI||dragLook)&&!padUI;
  if(!transferRead(s,P,q,CAM.yaw,follow,IN,clock,trip.thermal))return note;

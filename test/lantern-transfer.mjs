@@ -136,6 +136,13 @@ test('A late dive still leaves two boots on the roof when the courier lets go',(
     assert.equal(x.night,true);
  }
 });
+test('Finishing the seal course above the carriage keeps the touchdown cue until release',()=>{
+ for(const wait of [83,106]){
+    const x=travel({day:'2028-04-05',touch:true,interval:44,back:true,wait});
+    assert.ok(x.open&&x.release>x.action);assert.equal(x.given,1);
+    assert.equal(x.leaves,0);assert.equal(x.night,true);
+ }
+});
 test('An invitation changes no input, flight data, roof, journal or stored journey',()=>{
  for(const opt of [{day:'2027-01-03'},{day:'2027-01-19'},{follow:false,pad:true}]){
     const a=travel({...opt,active:false,ignore:true});
