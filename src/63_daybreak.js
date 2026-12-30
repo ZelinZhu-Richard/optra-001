@@ -82,7 +82,8 @@ const dayFilter=`varying vec2 vP;
     gl_FragColor=vec4((x.rgb*2.+y.rgb)*(1./6.),mix(x.a,(x.a*2.+y.a)*(1./6.),diffuse));
  }`;
 const dayPrint=dayDepth+`
- uniform vec4 grade;
+ uniform vec4 grade,portrait;
+ uniform vec3 glimmer;
  uniform vec3 gold;
  uniform sampler2D air,halation;
  vec3 focus(vec3 c,float amount,float d){
@@ -94,10 +95,10 @@ const dayPrint=dayDepth+`
     // smear a sharp near silhouette out into the out-of-focus sky.
     vec2 v=vec2(.757,.653);
     for(int i=0;i<8;i++){
-       vec2 p=vP+v*k;
+       vec2 p=vP+v*k*(portrait.x>0.?sqrt(.131+float(i)*.121):1.);
        float a=smoothstep(.4,.85,meters(p)/max(.1,d));
        sum+=texture2D(image,p).rgb*a;n+=a;
-       v=mat2(.707107,.707107,-.707107,.707107)*v;
+       v=portrait.x>0.?mat2(-.737369,.67549,-.67549,-.737369)*v:mat2(.707107,.707107,-.707107,.707107)*v;
     }
     return mix(c,sum/n,smoothstep(.45,1.8,amount));
  }
@@ -127,6 +128,22 @@ const dayPrint=dayDepth+`
     vec3 c=texture2D(image,vP).rgb;
     c=antialias(c);
     float blur=lens.y*d*d;
+    // Two planes in the same negative. Hold the glider and Vesper's
+    // brow sharp, even on a miss when they approach in reverse order.
+    float back=0.;
+    if(portrait.x>0.){
+       float front=1.-smoothstep(.12,.76,z/portrait.y);
+       back=smoothstep(1.17,2.82,z/portrait.z);
+       float falloff=max(front*.54,back);
+       blur=mix(blur,portrait.w*falloff,portrait.x);
+    }
+    // Transparent pieces of foil have the sky's depth. Keep the
+    // glints close to the swallow, even over a distant cloud.
+    if(portrait.x>0.&&glimmer.z>0.){
+       vec2 off=(vP-glimmer.xy)*vec2(pixel.y/pixel.x,1.)*glimmer.z;
+       float mask=(1.-smoothstep(.318,.491,length(off)))*smoothstep(.29,.541,luma(c));
+       blur*=1.-mask;
+    }
     if(blur>.51)c=focus(c,blur,z);
     vec4 sky=texture2D(air,vP);
     vec4 cloud=texture2D(halation,vP);
@@ -147,6 +164,19 @@ const dayPrint=dayDepth+`
     c+=grade.z*vec3(.003,.0045,.0097)*(1.-smoothstep(.04,.217,lum));
     vec2 k=vP-.5;
     c*=lens.w*(1.-smoothstep(.077,.526,dot(k,k))*grade.w);
+    if(portrait.x>0.){
+       // Let the last daylight fall on the figures. The air behind
+       // them carries cooler ink under the low gold of the horizon.
+       float value=luma(c);
+       vec3 ink=c*(.727+.349*smoothstep(.009,.414,value));
+       vec3 low=vec3(.005,.002,.009);
+       ink=ink*mix(vec3(.89,.927,1.071),vec3(1.,.962,.943),smoothstep(.07,.613,value))+low;
+       ink=mix(vec3(luma(ink)),ink,.927);
+       vec3 farLight=mix(vec3(.587,.613,.764),vec3(.911,.805,.816),smoothstep(.183,.856,value));
+       ink*=mix(vec3(1.),farLight,back);
+       ink*=1.-.174*smoothstep(.07,.51,dot(k,k));
+       c=mix(c,ink,portrait.x);
+    }
     c=printStock(max(c,vec3(0.)));
     float grain=hash(floor(gl_FragCoord.xy));
     c+=(grain-.5)*(.0052+.008*smoothstep(.03,.47,lum));
@@ -154,6 +184,13 @@ const dayPrint=dayDepth+`
     #include <colorspace_fragment>
  }`;
 
+// Time the lens to the hands. There is no interpolation cache to
+// carry into the next shot, retry or scrub of a flight.
+function sparkAperture(q){
+ if(q.save)return ss(.237,.429,q.saveAge)*ss(2.184,1.312,q.saveAge);
+ const t=q.t;
+ return .782*ss(0,.176,t)*(q.open?ss(.823,.014,t-q.opened):1);
+}
 function daybreakLevel(q,w,h,view){
  if(q.preferred==='speed'||q.far<.789||q.ratio<.876)return 0;
  if(!['title','play','dispatch','firstLight','homeFlight','photo','pause','course'].includes(view))return 0;
@@ -181,6 +218,7 @@ function daybreakPlate(){
     fan:{value:new THREE.Vector2()},shadowOn:{value:0}});
  const filter=shade(dayFilter,{source:{value:null},hop:{value:new THREE.Vector2()},diffuse:{value:0}});
  const stock=shade(dayPrint,{...common,gold:{value:new THREE.Color()},grade:{value:new THREE.Vector4()},
+    portrait:{value:new THREE.Vector4()},glimmer:{value:new THREE.Vector3()},
     air:{value:air.texture},halation:{value:b.texture}});
  const tile=new THREE.Mesh(plane,volume);tile.frustumCulled=false;pass.add(tile);
  const v=new THREE.Vector3();
@@ -244,6 +282,20 @@ function daybreakPlate(){
     u.lens.value.set(distance,level>1||cover?Math.min(6.91,blur*h):0,cover?.317:.196,cover?1.058:1.047);
     f.gold.value.setHex(cover?0xffb873:0xffd79d);
     f.grade.value.set(on?1.094:1.066,1,1,cover?.171:.089);
+    const framed=prologue&&!early&&!CALM&&!hillClassic&&!sparkFlight.board;
+    const take=framed?sparkAperture(prologue):0;
+    const print=f.portrait.value;
+    print.x=0;f.glimmer.value.z=0;
+    if(take&&hillRig?.worn){
+       const depth=m=>Math.max(.247,-m.getWorldPosition(v).applyMatrix4(camera.matrixWorldInverse).z);
+       const courier=depth(hillRig.j.head),bird=depth(roundFilm.bird);
+       const hawk=prologue.save?depth(sparkStage.hawk.head):courier;
+       if(prologue.save){
+          roundFilm.bird.getWorldPosition(v).project(camera);
+          f.glimmer.value.set(.5+.5*v.x,.5+.5*v.y,2*bird/m[5]);
+       }
+       print.set(take,Math.min(courier,bird,hawk),Math.max(courier,bird,hawk),Math.min(6.91,.00468*h));
+    }
     render(air,volume);
     diffuse(air,a,1.27,.81);diffuse(a,b,1.47,1);
     if(level>1){diffuse(b,a,2.14,.44);diffuse(a,b,2.839,.23);}

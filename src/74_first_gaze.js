@@ -6,7 +6,8 @@ function gazeLamp(r){
     uNearBird:{value:new THREE.Vector4(0,0,0,0)},
     uNearBrim:{value:new THREE.Vector4()},
     uNearUp:{value:new THREE.Vector4()},
-    uNearEyes:{value:new THREE.Vector4()}
+    uNearEyes:{value:new THREE.Vector4()},
+    uNearAcross:{value:new THREE.Vector3()}
  };
  r.lamp=lamp;
  gazeStock(r,lamp);
@@ -28,7 +29,7 @@ function gazeStock(r,lamp){
           if(skinIndex.x==uNearLens.y)vLens=1.;
        #endif`);
     s.fragmentShader=s.fragmentShader
-       .replace('#include <common>','#include <common>\nuniform vec4 uNearBird,uNearBrim,uNearUp,uNearEyes;varying float vLens;')
+       .replace('#include <common>','#include <common>\nuniform vec4 uNearBird,uNearBrim,uNearUp,uNearEyes;uniform vec3 uNearAcross;varying float vLens;')
        .replace('#include <opaque_fragment>',gazeFinish+'\n#include <opaque_fragment>');
  };
  m.customProgramCacheKey=()=>key+'Glove';
@@ -41,18 +42,41 @@ const gazeFinish=`
     vec3 silk=normalize(vNormal)*faceDirection;
     float rake=max(0.,dot(silk,toLight)*.73+.27);
     vec3 brim=-vViewPosition-(viewMatrix*vec4(uNearBrim.xyz,1.)).xyz;
-    float height=dot(brim,mat3(viewMatrix)*uNearUp.xyz);
+    vec3 above=mat3(viewMatrix)*uNearUp.xyz;
+    vec3 across=mat3(viewMatrix)*uNearAcross;
+    vec3 along=cross(across,above);
+    float height=dot(brim,above);
     // The lower edge of the boat is thirty millimetres below its hinge.
     float shade=smoothstep(-.276,-.083,height)*(1.-smoothstep(-.036,-.024,height));
     shade*=1.-smoothstep(.214,.326,length(brim));
     float under=uNearBird.w*shade;
     outgoingLight*=mix(vec3(1.),vec3(.343,.347,.512),under);
 
-    float influence=uNearBird.w/(.154+3.149*d);
+    // Project the ray to the light onto the underside of the folded
+    // paper boat. Its overhang blocks a different part of the swallow
+    // each time Tuck turns. The letter shrinks towards the two points.
+    float rise=dot(above,lamp);
+    float hit=(-.032-height)/max(.001,rise);
+    vec3 crossing=brim+lamp*clamp(hit,0.,1.);
+    float span=abs(dot(crossing,across));
+    float chord=abs(dot(crossing,along));
+    float corner=max(chord-.23,span+.253*chord-.389);
+    float folded=(1.-smoothstep(-.036,.035,corner))*smoothstep(.006,.084,rise);
+    folded*=smoothstep(0.,.214,hit)*(1.-smoothstep(.81,1.,hit));
+    float influence=uNearBird.w*(1.-.874*folded)/(.154+3.149*d);
+    // The thin edge of the paper takes the late sun through the back.
+    vec3 sunDir=mat3(viewMatrix)*uSun;
+    float edgeLight=(.238+.762*max(0.,dot(silk,sunDir)))*edge;
+    outgoingLight+=vec3(1.,.53,.21)*edgeLight*.474*uNearBird.w;
+    float cheek=smoothstep(-.214,-.092,height)*(1.-smoothstep(-.085,-.028,height));
+    cheek*=(1.-smoothstep(.216,.319,length(brim)))*uNearBird.w;
+    outgoingLight*=mix(vec3(1.),vec3(.637,.612,.808),cheek);
     float gold=pow(max(0.,dot(silk,normalize(toLight+v))),32.)*clamp(vTrim.x,0.,1.);
     vec3 lightPaper=diffuseColor.rgb*(.135+.796*rake);
     vec3 tip=vec3(.038*rake*rake+.472*gold);
-    outgoingLight+=(lightPaper+tip)*vec3(1.,.576,.222)*influence;
+    outgoingLight+=(lightPaper+tip)*vec3(1.,.578,.278)*influence;
+    float glint=clamp(dot(reflect(-v,silk),sunDir),0.,1.);
+    outgoingLight+=vec3(1.,.712,.438)*pow(glint,49.)*clamp(vTrim.x,0.,1.)*.421*uNearBird.w;
     // Keep the layers of red ink distinct on the sun-facing side.
     // Blend this out along with the handoff, including a late rescue.
     float peak=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));
@@ -102,6 +126,7 @@ function gazeFall(r,q,s,lens){
  lit.set(bird.x,bird.y,bird.z,take);
  m.uNearBrim.value.set(brim.x,brim.y,brim.z,shine);
  m.uNearUp.value.set(up.x,up.y,up.z,wing);
+ m.uNearAcross.value.set(1,0,0).transformDirection(j.hat.matrixWorld);
  m.uNearEyes.value.set(...gazeEye(j['pupil-1'],-1,bird,lens.position),...gazeEye(j.pupil1,1,bird,lens.position));
 }
 function saturateWing(z){

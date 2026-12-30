@@ -179,7 +179,7 @@ function makeBridle(leaf,hands,blue=false){
    const x=side*leaf.W/3,y=edge*leaf.D*3/8;
    let i=0;for(;i<base.length;i+=3)if(Math.abs(base[i]-x)<.001&&Math.abs(base[i+2]-y)<.001)break;
    const j=pins.length*10;
-   pins.push({hand:side<0?hands.eL:hands.eR,anchor:i/3});
+   pins.push({hand:side<0?hands.eL:hands.eR,anchor:i/3,side,edge});
    for(let n=0;n<2;n++)for(let k=0;k<5;k++){
       ink.push(...new THREE.Color(blue?(k<3?0xfaffed:0x288dad):k===2?0xfcc956:k===3?0xffdd82:0xa96022).toArray());
       const s=j+k,t=j+(k+1)%5;
@@ -191,16 +191,17 @@ function makeBridle(leaf,hands,blue=false){
  geom.setAttribute('color',new THREE.Float32BufferAttribute(ink,3));
  const mesh=new THREE.Mesh(geom,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
  mesh.frustumCulled=false;leaf.grp.add(mesh);
- return (grip=null,toss=1)=>{
+ return (grip=null,toss=1,brass=null)=>{
    mesh.visible=leaf.open>.12;
    if(!mesh.visible)return;
-   const width=.0151*ss(.12,.67,leaf.open);
+   const width=(.0151-.0082*(brass?.focus||0))*ss(.12,.67,leaf.open);
    let i=0;
-   for(const {hand,anchor} of pins){
+   for(const {hand,anchor,side,edge} of pins){
       if(hand===grip?.hand)sparkSleeve(a,hand,grip.reach);
       else hand.localToWorld(a.set(0,-.255,0));
       leaf.grp.worldToLocal(a);
       b.fromBufferAttribute(leaf.mesh.geometry.attributes.position,anchor);
+      if(brass)brass.attach(a,b,hand,side,edge,anchor,hand===grip?.hand?grip.reach:0);
       // Pay out the left pair only as the far glove reaches the cords.
       if(hand===hands.eL&&toss<.253)a.lerp(b,ss(.253,.171,toss));
       c.subVectors(b,a).normalize();u.crossVectors(c,z).normalize();v.crossVectors(c,u);
@@ -256,7 +257,10 @@ function foldLetter(dt) {
  const stock=L.mesh.material.userData.u;
  stock.uPageWeather.value.set(surface.soak,ss(0,12,P.air.hot),P.flare,ss(4,25,s.airspeed));
  clearPageLight(stock);
- drawBridle(reach?{hand:catchQ.side>0?TK.j.eR:TK.j.eL,reach}:null,toss);
+ const fit=mode==='firstLight'&&want&&!hillClassic&&!CALM&&L.open>.136;
+ if(L.brass)L.brass.root.visible=fit;
+ const fittings=fit?(L.brass??=sparkBrass(L)).pose(sparkFlight.q,toss):null;
+ drawBridle(reach?{hand:catchQ.side>0?TK.j.eR:TK.j.eL,reach}:null,toss,fittings);
  sparkStars(L);
  if(mode==='firstLight'&&sparkStage?.root.visible){
     sparkWakes(sparkStage,sparkFlight.q,L,roundFilm.bird,camera);

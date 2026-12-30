@@ -46,6 +46,38 @@ function sparkPass(from,to,u,lens){
  const z=depth(from);
  return u*z/lerp(depth(to),z,u);
 }
+// Two strokes of gold leaf peel off the letter. Keep the six mail
+// stars on their own paths, each timed from the actual catch.
+function sparkOrbit(e,age,silver,side){
+ const {ink,light}=e,f=age/.58,k=1-(1-f)**3;
+ const energy=1-f*f,scale=silver?1.147:.66;
+ const radius=(.061+.193*k)*scale,turn=side*(1.26-1.728*f);
+ const tint=silver?0xbaffff:0xffea7b,lamp=silver?0x79edff:0xffac23;
+ light.dot(0,-.018,-.217,scale*(.66+.37*f),0xffb334,energy*.48);
+ for(let i=0;i<2;i++){
+    const phase=turn+i*Math.PI;
+    ink.trail((u,p)=>{
+       const a=phase+u*side*2.417;
+       const r=radius*(1+.041*Math.sin(a*3+f*4.63));
+       p.x=Math.cos(a)*r;
+       p.y=Math.sin(a)*r-.018;
+       p.z=r*(.19+.227*Math.cos(a)*Math.sin(a-.91));
+       if(!u){
+          const h=.037*scale*energy*(1+.27*Math.cos(f*4.7+i*2.6));
+          ink.star(p.x,p.y,p.z,h*.169,h,0xfffadd,energy,a*.387);
+          light.dot(p.x,p.y,p.z,h*6.87,lamp,.718*energy);
+       }
+    },36,.0032*scale*energy,tint,energy);
+ }
+ for(let i=0;i<6;i++){
+    const a=i*TAU/6+side*(.19-.879*k);
+    const r=radius*(.843+.39*Math.sin(a*2+f*4.7));
+    const h=scale*(.008+.013*Math.sin(i*7.42+f*5.144)**4)*energy;
+    const x=Math.cos(a)*r,y=Math.sin(a)*r-.018;
+    ink.star(x,y,r*.264,h*.209,h,0xfff7af,energy,i+.65*f);
+    light.dot(x,y,r*.264,h*6.27,lamp,.467*energy);
+ }
+}
 function sparkCup(r,q,s,stage){
  const {t,touch,reach}=sparkCupAge(q);
  if(!reach){crewHillGaze(r,stage.hawk.body.getWorldPosition(crewV()),1);return;}
@@ -78,14 +110,18 @@ function sparkCup(r,q,s,stage){
  bird.scale.setScalar(lerp(bird.scale.x,.29+.052*(1-settle),handoff));
  const flap=.353+.511*Math.sin(t*18.62)+.43*settle;
  for(let i=0;i<2;i++)wings[i].rotation.z=lerp(wings[i].rotation.z,(2*i-1)*flap,touch);
- s.halo.material.opacity=lerp(s.halo.material.opacity,.514,touch);
+ s.halo.material.opacity=lerp(s.halo.material.opacity,.064,touch);
  const glow=stage.flare;
- glow.position.copy(bird.position);
- glow.scale.setScalar(lerp(glow.scale.x,1.09,handoff));
- glow.material.opacity=lerp(glow.material.opacity,.219,touch);
+ // Keep the glow centred on the bird, but move the luminous card
+ // behind the glove along the view ray. Compensate for perspective
+ // so the halo holds its size while the fingertips cover the light.
+ const bias=.231*touch/Math.max(.24,bird.position.distanceTo(camera.position));
+ glow.position.copy(bird.position).lerp(camera.position,-bias);
+ glow.scale.setScalar(lerp(glow.scale.x,.986,handoff)*(1+bias));
+ glow.material.opacity=lerp(glow.material.opacity,.622,touch);
  if(t>.346&&t<.926){
     const e=crescentMount(bird,true);
-    crescentEcho(e,crewV(0,-.018,0),t-.346,q.save===2?1.147:.66,q.save===2);
+    sparkOrbit(e,t-.346,q.save===2,d);
     crescentFinish(e);
  }
  sparkNest(stage.hawk,q,bird.position);

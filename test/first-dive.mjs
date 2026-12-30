@@ -302,6 +302,16 @@ test('Vesper starts with the swallow on an assist, then the real glove brings it
           }
           if(reach){
              const palm=r.plunge.j['palm'+side];
+             const light=kit.a.flare.position.clone().project(camera);
+             assert.ok(Math.hypot(light.x-pos.x,light.y-pos.y)<1e-7,reason);
+             const axes=r.lamp;
+             const horizontal=axes.uNearAcross.value;
+             assert.ok(Math.abs(horizontal.length()-1)<1e-7,reason);
+             assert.ok(Math.abs(horizontal.dot(axes.uNearUp.value))<1e-7,reason);
+             if(sparkCupAge(q).touch>.99){
+                assert.ok(kit.a.flare.position.distanceTo(bird.position)>.228,reason);
+                assert.ok(light.z>pos.z,reason);
+             }
              const wrist=palm.localToWorld(V(.078*side,-.122,.012));
              const e=at(r.j['fore'+side]),hand=at(r.j['hand'+side]);
              e.sub(hand).normalize().multiplyScalar(.059).add(hand);

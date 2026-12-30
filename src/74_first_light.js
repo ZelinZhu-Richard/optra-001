@@ -140,6 +140,7 @@ function sparkSteer(q,a,p,guide=null){
 function sparkBuild(){
  const root=branch(scene);root.visible=false;
  const hawk=makeHawk();root.add(hawk.root);hawk.shadow.visible=false;
+ hawk.seal=sparkSealingWax(hawk);
  const motes=new Sheet(false);
  motes.tri([-.72,0,0],[0,.84,0],[.72,0,0],0xffffc6).tri([0,-.84,0],[.72,0,0],[-.72,0,0],0xff8620);
  const glints=flock(motes,420,{shadow:false});glints.material.emissive.setHex(0xdf7821);root.add(glints);
@@ -424,6 +425,7 @@ function sparkCamera(q,p,classic=false){
 function sparkVesper(q,a,p){
  const t=q.t,hawk=a.hawk;
  hawk.root.visible=t>=12.6&&t<33.653;if(!hawk.root.visible)return;
+ if(hawk.seal)hawk.seal.visible=!hillClassic&&!CALM;
  const across=ss(12.6,17.89,t),dive=ss(20.34,26.17,t),clash=ss(26,27.85,t);
  const soar=ss(sparkStrike,31.47,t),clear=ss(31.36,34.13,t),give=q.save<0?ss(27.67,28.281,t)*ss(30.1,28.86,t):0;
  const wing=q.side||1,slim=1-ss(.53,1.24,camera.aspect);
