@@ -106,6 +106,139 @@ test('the foil strike is finite, rewindable, compact and quiet in reduced motion
  }
 });
 
+test('a tap at every gold seal starts the finisher through hit stops, locked swings and slow time',()=>{
+ const kit=new Function(source(['00_util','42_bestiary','44_duel','45_review','45_star_dive','45_partner','45_parry','45_foresight'])+
+    '\nreturn {sealAdvice,duelStep,orderDuel,duelPicture}')();
+ const seen=new Set();
+ for(let i=0;i<3;i++)for(const key of ['first','wheel','heavy','gale','dive','partner','roll'])for(const slow of [0,.346,.97]){
+    const d=D.newDuel(i,i);
+    Object.assign(d.b,{state:'stagger',age:.027,duration:2.64*d.rules.space});
+    assert.equal(kit.sealAdvice(d),'approach');
+    d.b.z=d.p.z-d.card.radius-2.15;
+    const m=D.SWORD_MOVES[key];
+    Object.assign(d.p,{action:key,age:m.wind,spent:1});
+    if(key==='dive')d.dive={jump:{yaw:0},stroke:{text:'cut'}};
+    if(key==='partner')d.partner={start:{yaw:0,id:1,k:1},sign:{k:2}};
+    if(key==='roll'){
+       const away=kit.duelPicture(d);
+       for(let i=0;i<43;i++)kit.duelStep(away);
+       assert.ok(D.betweenDuelists(away)-away.card.radius>3.8);
+       assert.equal(kit.sealAdvice(away),'approach');
+       const press=kit.duelPicture(away);
+       kit.orderDuel(press,'cut');
+       for(let i=0;i<36;i++){
+          kit.duelStep(press);
+          assert.notEqual(press.p.action,'finish');
+       }
+       d.p.rollZ=-1;
+    }
+    d.stop=.076;d.slow=slow;
+    let queued=0;
+    for(let n=0;n<184;n++){
+       const before=structuredClone(d);
+       const next=kit.sealAdvice(d),q=kit.duelPicture(d);
+       assert.deepEqual(d,before);
+       kit.orderDuel(q,'cut');
+       for(let j=0;j<25&&q.p.action!=='finish';j++)kit.duelStep(q);
+       const accepted=q.p.action==='finish';
+       assert.equal(next,accepted?'cut':'wait',[i,key,slow,n,next,q.p.action].join('/'));
+       seen.add(next);
+       if(accepted){
+          const held=kit.duelPicture(d);
+          held.input.held='heavy';
+          assert.equal(kit.sealAdvice(held),'held');
+          kit.orderDuel(held,'roll');
+          assert.equal(kit.sealAdvice(held),'cut');
+          kit.orderDuel(d,'cut');
+          assert.equal(kit.sealAdvice(d),'held');
+          for(let j=0;j<25&&d.p.action!=='finish';j++)kit.duelStep(d);
+          assert.equal(kit.sealAdvice(d),'finish');
+          queued=1;break;
+       }
+       kit.duelStep(d);
+    }
+    assert.equal(queued,1);
+ }
+ assert.deepEqual([...seen].sort(),['cut','wait']);
+});
+
+test('the string rings once per opening, with no delayed bell after unmuting',()=>{
+ const ring=source(['71_guardian_score']).match(/function sealPluck\([\s\S]*?\n\}/)[0];
+ const taps=[];
+ const play=new Function('AC','muted','tone','fight','cue',ring+'\nsealPluck(fight,cue);');
+ const state={d:D.newDuel(0,1)};
+ const cue=(c,m=false,status='running')=>play({state:status},m,(...args)=>taps.push(args),state,c);
+ for(const key of ['','wait','approach'])cue(key);
+ assert.equal(taps.length,0);
+ state.d.record.stagger++;
+ cue('cut');
+ assert.equal(taps.length,3);
+ for(const key of ['cut','approach','cut','held','finish',''])cue(key);
+ assert.equal(taps.length,3);
+ for(const quiet of [true,false]){
+    state.d.record.stagger++;
+    cue('held',quiet,quiet?'running':'suspended');
+    cue('cut');
+    assert.equal(taps.length,3);
+ }
+ state.d.record.stagger++;
+ cue('held');cue('held');
+ assert.equal(taps.length,6);
+});
+test('an expired press, an active roll and the last tick of a stagger give distinct instructions',()=>{
+ const {sealAdvice}=new Function(source(['00_util','42_bestiary','44_duel','45_review','45_foresight'])+'\nreturn {sealAdvice}')();
+ const d=D.newDuel(0,1);
+ d.b.z=d.p.z-d.card.radius-1.9;
+ Object.assign(d.b,{state:'stagger',age:2.637,duration:2.64});
+ Object.assign(d.input,{press:'cut',until:0});
+ assert.equal(sealAdvice(d),'cut');
+ d.input.held='heavy';
+ assert.equal(sealAdvice(d),'held');
+ d.input.press='roll';d.input.until=.24;
+ assert.equal(sealAdvice(d),'cut');
+ Object.assign(d.p,{action:'heavy',age:.01});
+ assert.equal(sealAdvice(d),'wait');
+ D.duelStep(d);
+ assert.equal(sealAdvice(d),'');
+});
+
+test('the second fold gives room for a whole patch, once, across every court',()=>{
+ const turnPatch=new Function('SWORD_MOVES',source(['83_duel_ui']).match(/function turnPatch\([\s\S]*?\n\}/)[0]+'\nreturn turnPatch;')(D.SWORD_MOVES);
+ for(let i=0;i<3;i++){
+    const d=D.newDuel(i,i);
+    Object.assign(d.b,{state:'change',age:.582,duration:2.08,phase:1});
+    d.p.hp=23;
+    assert.ok(turnPatch(d));
+    for(const reject of [
+       q=>q.b.age=.35,q=>q.b.age=1.3,q=>q.b.state='wind',
+       q=>q.p.hp=69,q=>q.p.heals=0,q=>q.input.held='cut',q=>q.p.action='roll',
+       q=>q.p.stun=.02,q=>q.input.press='gale'
+    ]){
+       const q=structuredClone(d);
+       reject(q);assert.equal(turnPatch(q),false);
+    }
+    const patches=d.p.heals;
+    D.orderDuel(d,'mend');
+    for(let n=0;n<108;n++){
+       D.duelStep(d);
+       assert.equal(turnPatch(d),false);
+    }
+    assert.equal(d.p.hp,65);
+    assert.equal(d.p.heals,patches-1);
+    assert.equal(d.p.action,'');assert.equal(d.b.state,'change');
+ }
+});
+test('gold calls distinguish a held stroke, a new tap and a distant seal on every input',()=>{
+ const wording=source(['83_duel_ui']).match(/function sealCall\([\s\S]*?\n\}/)[0];
+ const make=new Function('touchUI','padUI',wording+'\nreturn sealCall;');
+ for(const [phone,pad,action,move] of [[0,0,'J','W'],[1,0,'Cut','Move'],[0,1,'X','Stick'],[1,1,'X','Stick']]){
+    const cue=make(phone,pad);
+    assert.ok(cue('cut').startsWith(action));assert.ok(cue('approach').startsWith(move));
+    assert.equal(cue('wait'),'Watch the seal');assert.equal(cue('held'),'Cut ready');
+    assert.equal(cue('finish'),'');
+ }
+});
+
 const proof=new Function(source(['00_util','42_bestiary','44_duel','45_review','45_foresight'])+
  '\nreturn {counterCue,counterTrial,counterStrokes,duelStep,duelPicture,orderDuel,loosenGrip}')();
 function tryCounter(d,key){

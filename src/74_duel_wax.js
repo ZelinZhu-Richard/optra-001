@@ -66,7 +66,7 @@ function courtWaxMoment(d,t){
  return {x:blow.x,y:CALM?2.039:1.46,z:blow.z,weight:ss(CALM?.19:.617,CALM?.031:.224,since),
     take:1,remain:0,split:CALM?0:sat(since/.617),close:true};
 }
-function courtWaxPrint(v,d,t,live){
+function courtWaxPrint(v,d,t,live,seal){
  for(const mark of courtWax)if(mark)mark.root.visible=false;
  const cue=live&&courtWaxMoment(d,t);
  if(!cue||!cue.weight)return;
@@ -89,8 +89,10 @@ function courtWaxPrint(v,d,t,live){
  }
  if(split||!remain)return;
  const a=root.position,plane=edgePlane(lines,a.x,a.y,a.z,k*depth);
- shine.dot(a.x,a.y,a.z,4.731*k*depth,close?0xffd032:0x77fff2,.432*weight);
- const clock=remain*(1-take),bright=close?edgeGold:edgePearl;
+ const ready=close&&seal!=='wait';
+ if(ready&&seal)courtWaxThread(v,fightingTuck,root,cue,d.b,t,seal);
+ shine.dot(a.x,a.y,a.z,4.731*k*depth,ready?0xffd032:0x77fff2,.432*weight);
+ const clock=remain*(1-take),bright=ready?edgeGold:edgePearl;
  for(let i=0;i<48;i++){
     const arc=f=>{
        const theta=Math.PI*.5-f*TAU/48;
@@ -99,5 +101,33 @@ function courtWaxPrint(v,d,t,live){
     const left=arc(i),right=arc(i+.91);
     lines.line(...left,...right,.073*depth,.073*depth,bright[0],weight*(1-take));
     if(i<clock*48)lines.line(...left,...right,.043*depth,.043*depth,i%4?bright[2]:bright[3],weight);
+ }
+}
+
+/* The crease runs all the way out to the nib. Its bow straightens as
+   the player commits the strike. Both ends use this frame's matrices. */
+function courtWaxThread(v,actor,root,cue,b,t,seal){
+ const blade=actor.blade.root;
+ if(!blade.visible||!['cut','held','finish'].includes(seal))return;
+ const {weight,take}=cue,w=weight*ss(.942,.274,take);
+ if(!w)return;
+ const tip=court.root.worldToLocal(blade.localToWorld(crewV(.16,.013,-1.91)));
+ const start=court.root.worldToLocal(root.localToWorld(crewV(0,-.82,.21)));
+ v.shine.dot(tip.x,tip.y,tip.z,1.207,edgeGold[2],.68*w);
+ if(CALM)return;
+ const span=tip.distanceTo(start),height=ss(.292,2.97,span)*(.417-.328*take);
+ if(span<.189)return;
+ const lead=(b.age*1.94)%1,curve=crewV().subVectors(tip,start);
+ const wing=curve.cross(crewV().subVectors(v.lines.eye,start)).normalize();
+ const p=start.clone(),q=crewV();
+ for(let j=1;j<=23;j++){
+    const u=j/23,arch=Math.sin(Math.PI*u);
+    q.copy(start).lerp(tip,u).addScaledVector(wing,height*arch);
+    q.y+=.074*arch*Math.sin(u*7.91-t*8.43);
+    const light=ss(.196,0,Math.abs(lead-u));
+    v.lines.line(p.x,p.y,p.z,q.x,q.y,q.z,.047,.047,edgeGold[0],w*.76);
+    const width=.018+.036*light;
+    v.lines.line(p.x,p.y,p.z,q.x,q.y,q.z,width,width,light>.18?edgeGold[3]:edgeGold[2],w);
+    p.copy(q);
  }
 }

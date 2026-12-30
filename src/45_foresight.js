@@ -112,3 +112,24 @@ function counterCue(d,read){
  if(p.reward>end+.502&&counterTrial(d,'heavy'))return 'heavy';
  return p.reward>.312&&betweenDuelists(d)>d.card.radius+2.32?'close':'fold';
 }
+
+/* A stagger can start in the middle of a dive or a committed stroke.
+   Give the player the same single tap they can make right now. Stops,
+   slow time and the existing buffer all belong to the recorded fight. */
+function sealAdvice(d){
+ const {b,p,input}=d;
+ if(b.state!=='stagger'||d.outcome)return '';
+ if(p.action==='finish')return 'finish';
+ if(betweenDuelists(d)-d.card.radius>=3.8)return 'approach';
+ const q=duelPicture(d);
+ loosenGrip(q);orderDuel(q,'cut');
+ while(q.input.press&&!q.outcome&&q.real<=q.input.until){
+    duelStep(q);
+    if(q.p.action==='finish'){
+       const pressed=input.press==='cut'||input.press==='heavy';
+       const queued=input.press&&input.until>=q.real;
+       return (queued?pressed:input.held)?'held':'cut';
+    }
+ }
+ return 'wait';
+}

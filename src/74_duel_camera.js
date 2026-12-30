@@ -324,13 +324,18 @@ function drawCourt(d,dt,u=0){
  const read=mode==='duel'&&!d.partner?(duel.study?duelDanger(d):silverRead(d)):null;
  wishCourt(d,t,beat,freed,read);
  vesperSails(d,t,beat,duel.study?null:read,!reverse&&(mode==='duel'||review));
- courtImpacts(d,duel.study?foldInkTime(d):t,read,mode==='duel'||review,u);
+ const seal=mode==='duel'&&!duel.study||review?sealAdvice(d):'';
+ courtImpacts(d,duel.study?foldInkTime(d):t,read,mode==='duel'||review,u,seal);
  showFold(d,review?duel.review:duel.study);
  foldImpression(duel.study,d);
  if(duel.thread&&reel&&duel.reel==='arrival')slingCross(duel.elapsed);
  courtTracing(d,(mode==='duel'||review)&&!reverse);
  if(mode==='duel'){
-    if(duel.study)foldCoach(duel.study);else cutHud(d,t,read);
+    if(duel.study)foldCoach(duel.study);
+    else{
+       sealPluck(duel,seal);
+       cutHud(d,t,read,seal);
+    }
  }
  courtRally(d,t,!duel.study&&(mode==='duel'||review||victory&&!receive&&!!d.pair),
     mode==='duel'&&duel.offer);

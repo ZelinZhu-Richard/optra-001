@@ -18,7 +18,7 @@ function rallyLine(d){
 }
 function parryComing(d){
  const {b}=d;
- if(b.state==='wind'&&parryInk(b.move)&&b.duration-b.age>.512)return b.move;
+ if(b.state==='wind'&&parryInk(b.move)&&b.duration-b.age>Math.min(.53,b.duration*.5))return b.move;
  const a=duelContact(d);
  return a&&parryInk(a.move)?a.move:'';
 }
@@ -41,7 +41,7 @@ function rallySignal(d,read,coach,answer){
     const ring=INK_MOVES[read.move].shape==='wave';
     button.setAttribute('aria-label',ring?'Return the ring':'Return a quill');
     const action=touchUI&&!padUI?'Return':rallyKey()+'   ·   Return';
-    return action+(guard===2?' now!':' on silver');
+    return guard===2?action+' now!':action;
  }
  if(lift){
     button.setAttribute('aria-label','Ride '+northName());

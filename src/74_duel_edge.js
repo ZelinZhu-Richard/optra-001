@@ -26,11 +26,11 @@ function courtWarning(a,d,read){
  }
  if(read.now)shine.dot(p.x,.27,p.z,3.31,w[2],.61*k);
 }
-function courtImpacts(d,t,read,live,u){
+function courtImpacts(d,t,read,live,u,seal){
  const a=courtFoil??={lines:chaseInk(court.root,18,1248),shine:chaseGlows(court.root,19,28)};
  const {lines,shine}=a;
  lines.clear();shine.clear();
- courtWaxPrint(a,d,t,live);
+ courtWaxPrint(a,d,t,live,seal);
  if(live){
     courtWarning(a,d,read);
     courtGust(a,d,t);

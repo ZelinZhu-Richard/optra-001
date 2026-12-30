@@ -43,6 +43,18 @@ function crossClick(state,seal){
  tone(1896,1552,.083,.044,'sine');
  noise(.049,.081,'bandpass',2930,871,.61,.041);
 }
+// A thread pulled taut. Sound it once when the tap can take, even
+// if the player backs away and steps into range again.
+function sealPluck(state,cue){
+ if(cue!=='cut'&&cue!=='held')return;
+ const n=state.d.record.stagger;
+ if(n===state.plucked)return;
+ state.plucked=n;
+ if(!AC||muted||AC.state!=='running')return;
+ tone(1674,1331,.136,.053,'triangle',.002,.091);
+ tone(3892,3596,.042,.019);
+ tone(1342,1327,.263,.036,'sine',.029,.196);
+}
 function crossFlutter(d,e){
  const call=d.events.find(a=>a.id===e.wing);
  if(!call||!d.events.some(a=>a.id===call.source&&a.type==='sealbreak'))return;

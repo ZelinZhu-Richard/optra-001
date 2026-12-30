@@ -49,6 +49,7 @@ test('the red swallow and cue follow one hand, and the spine of the quill really
        assert.equal(k.button.textContent,'Return');
        assert.equal(k.duel.guard,lead>.3?1:2);
        assert.match(hint,i===2?/^Return/:i===1?/D-pad/:/^X/);
+       assert.ok(hint.endsWith(lead>.3?'Return':'Return now!'));
        k.pointCourtCamera(d,1/30);
        k.courtParry(d,d.time,read,true);
        assert.ok(k.rig().lines.used()>0);

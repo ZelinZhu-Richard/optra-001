@@ -191,7 +191,22 @@ function patchKept(d,t){
  if(last?.type!=='needle')return false;
  return d.events.some(e=>e.type==='hurt'&&e.id>last.id&&e.t<=t&&t-e.t<.846);
 }
-function cutHud(d,t,read){
+// The guardian folds back for a little over two seconds. Leave
+// the first beat to the wing, and room for the full stitch at the end.
+function turnPatch(d){
+ const {p,b,input}=d;
+ if(b.state!=='change'||b.age<=.449||b.duration-b.age<SWORD_MOVES.mend.span||
+    p.action||p.stun>0||p.hp>=69||!p.heals||input.press||input.held)return false;
+ return !d.events.some(e=>e.type==='mend'&&d.time-e.t<=b.age);
+}
+function sealCall(cue){
+ if(cue==='approach')return padUI?'Stick  ·  Move close':touchUI?'Move close to the seal':'W  ·  Move close';
+ if(cue==='wait')return 'Watch the seal';
+ if(cue==='held')return 'Cut ready';
+ if(cue==='cut')return padUI?'X  ·  Finishing cut':touchUI?'Cut now':'J  ·  Finishing cut';
+ return '';
+}
+function cutHud(d,t,read,seal=sealAdvice(d)){
  const {p,b,card}=d;
  const meter=(id,u)=>{$(id).style.transform='scaleX('+sat(u)+')';};
  setText('guardianName',card.name);
@@ -220,17 +235,18 @@ function cutHud(d,t,read){
  show('windRead',active);
  if(active){
    const warning=INK_MOVES[b.move]?.name||'';
-   setText('windName',open?'Seal open':freeing?'One wing free':turning?'Second fold':warning);
+   const mark=seal==='finish'?'Finishing cut':seal==='wait'?'Guard broken':'Seal open';
+   setText('windName',open?mark:freeing?'One wing free':turning?'Second fold':warning);
    meter('windLevel',b.state==='strike'?1:(open?1-b.age/b.duration:b.age/b.duration));
    $('windRead').classList.toggle('fixed',hasWind&&b.duration-b.age<=Math.min(.53,b.duration*.5));
  }
  let hint=d.answerUntil>d.real?d.answer:'';
- if(freeing)hint=b.age>.449?'Cut the last thread':'';
- else if(open&&p.action==='finish')hint='';
- else if(open)hint=betweenDuelists(d)-card.radius<3.8?(padUI?'X  ·  Finishing cut':touchUI?'Cut now':'J  ·  Finishing cut'):'Move close and cut';
+ if(turning&&!journal.duels[card.id]&&turnPatch(d))hint=firstFightHint(d);
+ else if(freeing)hint=b.age>.449&&p.action!=='mend'?'Cut the last thread':'';
+ else if(open)hint=sealCall(seal);
  else if(patchKept(d,t))hint='Interrupted · Patch kept';
  else if(!hint&&p.action==='gale')hint=gustReceipt(d,t);
- else if(!busy&&!hint&&d.real<8.62&&!journal.duels[card.id])hint=firstFightHint(d);
+ else if(!turning&&!busy&&!hint&&d.real<8.62&&!journal.duels[card.id])hint=firstFightHint(d);
  else if(!busy&&!hint&&!hasWind&&p.ink===100&&d.record.gales===0&&d.real<50)hint=padUI?'LB  ·  Gust clears flying ink':touchUI?'Gust clears flying ink':'R  ·  Gust clears flying ink';
  // The old attack bar measures a wind-up. This cue follows the attack
  // itself, including a moving wave after the wind-up has disappeared.
@@ -257,7 +273,8 @@ function cutHud(d,t,read){
  }
  if(p.ink===100&&d.input.held&&!open&&!turning&&!d.partner)setText('gustText','Release to call');
  const delivery=partnerHud(d);
- if(delivery)hint=delivery;
+ if(delivery&&(!open||seal==='wait'))hint=delivery;
+ if(lens.dataset.seal!==seal)lens.dataset.seal=seal;
  setText('fenceTip',hint);show('fenceTip',!!hint);
  if(!CALM){
     const loss=(id,meter,amount)=>{const e=$(id);

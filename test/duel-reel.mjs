@@ -29,9 +29,9 @@ const reel=duelKit([
     scene.updateMatrixWorld(true);
  }
  const ink={lines:chaseInk(court.root,18,1248),shine:chaseGlows(court.root,19,28)};
- function mark(d,t=d.time,live=true){
+ function mark(d,t=d.time,live=true,seal){
     const {lines,shine}=ink;
-    lines.clear();shine.clear();courtWaxPrint(ink,d,t,live);
+    lines.clear();shine.clear();courtWaxPrint(ink,d,t,live,seal);
     lines.finish();shine.finish();scene.updateMatrixWorld(true);
     return courtWax[d.index];
  }
@@ -195,6 +195,41 @@ test('the quill never crosses the eyes and the seal stays inside the picture thr
        }
     }
     assert.deepEqual(d,state);
+ }
+});
+
+test('a gold thread joins the moving quill to the actual die and winds back into a frozen take',()=>{
+ for(const calm of [false,true])for(const classic of [false,true]){
+    const rig=calm?reel.courtTest(true):reel;
+    rig.testCoat(classic);
+    for(let i=0;i<3;i++){
+       const d=rig.newDuel(i),{p,b}=d;
+       b.z=p.z-d.card.radius-1.731;
+       b.state='stagger';b.duration=2.64;b.age=.458;
+       rig.stage(d,classic?331:1248,710);rig.arrive(null);
+       const record=structuredClone(d);
+       const paper=rig.mark(d,d.time,true,'wait'),{lines}=rig.ink;
+       const n=lines.used();
+       const read=id=>{
+          const a=lines.mesh.geometry.attributes.position;
+          return V().fromBufferAttribute(a,id).lerp(V().fromBufferAttribute(a,id+1),.5);
+       };
+       for(const seal of ['cut','held','cut']){
+          rig.mark(d,d.time,true,seal);
+          if(calm){assert.equal(lines.used(),n);continue;}
+          const seam=rig.court.root.worldToLocal(paper.root.localToWorld(V(0,-.82,.21)));
+          const nib=rig.court.root.worldToLocal(rig.fightingTuck.blade.root.localToWorld(V(.16,.013,-1.91)));
+          assert.equal(lines.used(),n+46);
+          assert.ok(seam.distanceTo(read(0))<1e-5);
+          assert.ok(nib.distanceTo(read(46*4-2))<1e-5);
+          rig.mark(d,d.time,true,'wait');
+          assert.equal(lines.used(),n);
+       }
+       rig.mark(d,d.time,false,'cut');
+       assert.equal(lines.used(),0);
+       assert.deepEqual(d,record);
+    }
+    rig.testCoat(false);
  }
 });
 
