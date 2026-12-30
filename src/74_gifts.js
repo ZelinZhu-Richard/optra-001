@@ -150,7 +150,7 @@ function drawGifts(t){
  northRider(live);stairPlay(live);
  if(live&&trip.redStar)redPose(trip.redStar);
  if(live&&trip.wish)wishPose(trip.wish);
- if(live&&trip.sling)slingPose(trip.sling);
+ if((live||mode==='firstLight')&&trip.sling)slingPose(trip.sling);
  const gust=live&&P.state==='glide'?trip.tailwind:0;
  gustGroup.visible=gust>.012;
  if(!gustGroup.visible)return;

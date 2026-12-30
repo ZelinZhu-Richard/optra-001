@@ -127,14 +127,14 @@ function courtRally(d,t,live,offer){
  }
  if(!live)return;
  const boarding=mode==='duel'&&duel.spring;
- if((d.dive&&!offer)||boarding)return courtDivePrint(d,t,boarding?northSide():0);
+ if((d.dive&&!offer)||boarding)return courtDivePrint(d,t,boarding?d.dawn?.side||northSide():0);
  const arc=rallyArc(d,t);
  const gate=arc||!offer?null:rallyGate(d);
  if(!arc&&!gate)return;
  const v=rallyWings??=rallyRig(court.root);
  v.root.visible=true;
  v.lines.clear();v.shine.clear();
- const m=arc||rallyPerch(d,gate,northSide());
+ const m=arc||rallyPerch(d,gate,d.dawn?.side||northSide());
  rallyPaper(v,m,t,gate);
  if(!CALM){
     const source=gate?.source||d.events.find(e=>e.id===arc.e.source);

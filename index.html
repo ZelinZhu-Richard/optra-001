@@ -531,6 +531,22 @@ kbd{display:inline-block;font:700 13px/1.32 Body,sans-serif;min-width:24px;paddi
 .fightClock,.fightBest{font-size:14px;font-weight:700;color:#226557;letter-spacing:.03em;font-variant-numeric:tabular-nums}
 .fightResult{display:flex;justify-content:space-between;margin-block:18px;padding:14px 0;border-block:1px solid #b89c6f6e;gap:7px}
 .fightResult div{flex:1;text-align:center;font-size:13px;color:var(--soft)}
+.morrowRibbon{display:flex;justify-content:space-evenly;gap:4px;margin:18px 0;padding:16px 0;border-block:1px solid #b89c6f6e}
+.morrowRibbon div{flex:1;text-align:center;color:#254333;font:700 13px/1.2 var(--sans)}
+.morrowRibbon .blank{color:#8c3927}
+.morrowRibbon i{display:block;transform:rotate(45deg);width:16px;height:16px;box-sizing:border-box;border:2px solid currentColor;margin:0 auto 11px}
+.morrowRibbon .fleck i{background:linear-gradient(135deg,#183745 45%,#1f6878 46%);box-shadow:0 0 0 2px #e8bc6c}
+.morrowRibbon .fleck i::before{content:"";display:block;margin:2px;width:8px;height:8px;background:#e8f9ff}
+.morrowRead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.morrowPin{width:clamp(50px,5vw,76px);float:right;margin:6px -10px 0 7px}
+#duelSheet:has(.morrowPin) h2{font-size:clamp(30px,3.3vw,43px)}
+@media(max-height:550px),(max-width:400px){
+ .morrowRibbon{margin-block:9px;padding-block:9px}
+ .morrowRibbon div{font-size:12px}
+ .morrowRibbon i{width:12px;height:12px;margin-bottom:7px}
+ .morrowRibbon .fleck i::before{width:5px;height:5px;margin:1.5px}
+ .morrowPin{width:42px}
+}
 .fightResult b{display:block;color:var(--ink);font:600 34px/1 var(--serif)}
 .fightBest{display:block;margin-top:12px;letter-spacing:0}
 .duelPref{margin-top:16px;gap:6px}
@@ -8339,6 +8355,14 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 #sparkFlight #morrowBoard #morrowSeek button{width:44px;padding:0;--fill:#0e193378;border-color:#fff1d777}
 #sparkFlight #morrowBoard #morrowSeek #morrowRate{width:55px}
 #sparkFlight #morrowBoard #morrowSeek #morrowTry{flex:none;--fill:linear-gradient(#ffe3a3,#ffc966);width:auto;min-width:127px;padding:0 14px;white-space:nowrap}
+#sparkFlight #morrowBoard #morrowSeek.caught #morrowTry{min-width:0;color:var(--ivory);--fill:#101930aa;border-color:#fff1d777}
+#sparkFlight #morrowBoard #morrowSeek #morrowFollow{width:auto;white-space:nowrap;padding:0 16px;border-color:#f2ce82;color:#291b29;--fill:linear-gradient(#ffe4a9,#ffcc67)}
+#morrowRoll{position:relative;width:136px;height:20px;pointer-events:none}
+#morrowRoll::before{content:"";position:absolute;height:2px;inset:9px 5px;background:linear-gradient(90deg,transparent,#fce5a4,transparent)}
+#morrowRoll i{position:absolute;left:50%;top:50%;width:11px;height:11px;border:2px solid #ffcf71;
+ background:#381d2e;box-shadow:0 0 6px #120a25;transform:translate(-50%,-50%) translateX(var(--apart)) rotate(45deg)}
+#morrowRoll i+i{transform:translate(-50%,-50%) translateX(calc(-1 * var(--apart))) rotate(45deg)}
+#morrowRoll.joined i{border-color:white;background:#93f2ff;box-shadow:0 0 16px #b3fcff}
 #morrowCount{top:max(14vh,77px);left:50%;transform:translateX(-50%);color:#fff6dd;background:#101a32d6;
  text-align:center;border-block:1px solid #f2cb7fba;white-space:nowrap;font:600 clamp(25px,3vw,48px)/1.07 var(--serif);padding:7px 23px}
 @media(max-width:630px){
@@ -8352,6 +8376,11 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  #morrowSeek{display:grid;grid-template-columns:44px 55px 1fr 44px;gap:5px 8px}
  #morrowSlide{grid-column:1/4;grid-row:1;margin:2px 11px;width:calc(100% - 30px)}
  #morrowTime{grid-column:4;grid-row:1;justify-self:end;font-size:13px}
+ #morrowSeek.caught{grid-template-columns:44px 48px minmax(0,1fr) minmax(0,1.18fr)}
+ #morrowSeek.caught #morrowTime{grid-column:4}
+ #morrowSeek.caught #morrowSlide{grid-column:1/-1;justify-self:start;width:calc(100% - 97px)}
+ #sparkFlight #morrowBoard #morrowSeek.caught button:is(#morrowTry,#morrowRate,#morrowFollow){font-size:13px;min-width:0;padding-inline:4px;width:100%}
+ #morrowSeek.caught :is(#morrowTry,#morrowFollow) svg{display:none}
  #morrowMarks{gap:2px}
  #sparkFlight #morrowBoard #morrowMarks button{flex:1;min-width:0;padding:0 5px;gap:6px;font-size:13px}
  #morrowMarks i{width:9px;height:9px}
@@ -8370,6 +8399,11 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  #morrowHint b{font-size:18px}
  #morrowSeek,#morrowMarks{display:flex;gap:7px}
  #morrowSeek{width:min(93%,664px)}
+ #morrowSeek.caught{width:min(97%,745px);gap:5px}
+ #morrowSeek.caught #morrowSlide{width:0;min-width:29px}
+ #morrowSeek.caught #morrowTime{min-width:4.21em;letter-spacing:0}
+ #sparkFlight #morrowBoard #morrowSeek.caught button:is(#morrowTry,#morrowRate,#morrowFollow){width:auto;flex-shrink:0;padding-inline:9px}
+ #sparkFlight #morrowBoard #morrowSeek.caught #morrowRate{min-width:40px}
  #morrowTitle b{font-size:20px}
  #morrowTime{font-size:12px}
  #morrowSlide{margin:0 5px}
@@ -9729,6 +9763,7 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
   <div id="sparkFork" hidden><span><svg><use href="#iWind"/></svg>Blue Choir</span><span>Sun Fleet<svg><use href="#iPlane"/></svg></span></div>
   <div id="sparkHelm" hidden><kbd>A</kbd><kbd>D</kbd><span></span></div>
   <div id="sparkControl" hidden>
+    <div id="morrowRoll" aria-hidden="true" hidden><i></i><i></i></div>
     <button id="sparkAction" aria-describedby="sparkHint"><kbd>Space</kbd><span>Open your letter</span></button>
     <button id="sparkRescue" aria-keyshortcuts="E" hidden><kbd>E</kbd><span>Help Vesper</span></button>
     <div id="sparkHint"></div>
@@ -9792,6 +9827,7 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
           <input type="range" id="morrowSlide" aria-label="Time in flight" min="0" max="6000" step="1" value="0">
           <output id="morrowTime" for="morrowSlide" aria-live="off"></output>
           <button id="morrowTry"><svg><use href="#iPlane"/></svg><span>Try this star</span></button>
+          <button id="morrowFollow" class="go" title="Dive to Vesper · Practice duel" hidden><svg><use href="#iWick"/></svg>Help Vesper</button>
           <button id="morrowPrint" aria-label="Download this frame as a playable race PNG"><svg><use href="#iCamera"/></svg></button>
         </div>
       </div>
@@ -41793,18 +41829,22 @@ function slingRelease(){
  if(P.y-groundAt(P.x,P.z)>1.16){setState('glide');P.vy=Math.max(-9,P.vy);}
  else if(P.state!=='ground')P.vy=clamp(P.vy,-3,3);
 }
+function slingBeat(q,roll,emit){
+ const n=++q.tick;
+ if(n===slingEarly)emit('cue',q);
+ if(n===slingSilver&&!q.roll)emit('silver',q);
+ if(roll&&!q.roll&&slingWindow(n)){q.roll=n;emit('roll',q);}
+ if(n===slingLate+1)emit(q.roll?'through':'shield',q);
+ if(n===slingSpan-19)emit('wing',q);
+ return n;
+}
 function slingStep(q){
  const roll=IN.jump,release=IN.drop;
  lineHands();IN.mora=0;
  if(release){
     slingRelease();onSling('release',q);return;
  }
- const n=++q.tick;
- if(n===slingEarly)onSling('cue',q);
- if(n===slingSilver&&!q.roll)onSling('silver',q);
- if(roll&&!q.roll&&slingWindow(n)){q.roll=n;onSling('roll',q);}
- if(n===slingLate+1)onSling(q.roll?'through':'shield',q);
- if(n===slingSpan-19)onSling('wing',q);
+ const n=slingBeat(q,roll,onSling);
  slingBody(q);
  if(n===slingSpan){
     trip.sling=null;
@@ -46337,6 +46377,32 @@ function morrowHand(head){
 function morrowSignal(q){
  return !q.open?'Falling':q.t-q.opened<.32?'Unfold':q.save&&q.saveAge<.88?(q.save<0?'Vesper':'Catch'):
     q.beat>beatSpan-.326?'Beat':'';
+}
+
+/* A second chance at the two knots from the film. Use the same moves,
+   hit tests and clock as Vesper's post. Only this copy has short cords.
+   The opening and the race keep their own records. */
+function morrowTether(grade,q){
+ const d=newDuel(0,0);
+ d.dawn={side:q.side,save:q.save,roll:grade};
+ d.card={...d.card,hp:240,poise:70,shift:.55};
+ d.b.hp=d.card.hp;
+ d.p.ink=grade===2?100:grade===1?60:d.p.ink;
+ return d;
+}
+function morrowSwing(){
+ return {x:0,y:groundAt(0,187),z:187,dive:1,tick:0,roll:0};
+}
+
+function morrowSilverWing(d){
+ const q=d.dawn;
+ return !!(q&&d.outcome==='won'&&q.save===2&&(q.roll===null||q.roll===2)&&d.record.damage===0);
+}
+function morrowEncore(d){
+ if(!d.dawn||d.outcome!=='won')return 'retry';
+ if(d.dawn.save!==2)return 'beat';
+ if(d.dawn.roll!==null&&d.dawn.roll!==2)return 'swing';
+ return 'retry';
 }
 
 /* A contact sheet for the final lesson. These are the player's poses,
@@ -83430,11 +83496,11 @@ function packetPose(r,cover,eye,t,v,slim){
    navy, gold and vermilion edges as her wing. Pin a vane to each fold.
    Only the ink changes when Tuck frees her. */
 const plumeStep=.042,plumeCount=9;
-function plumeRig(free=false){
- const r=crewTailor(free?'day-feather':'ink-feather',g=>{
+function plumeRig(free=false,silver=false){
+ const r=crewTailor(silver?'silver-feather':free?'day-feather':'ink-feather',g=>{
     g.joint(null,'root');
-    const blue=free?0x388fde:0x27407f,navy=free?0x145aa1:0x161b47;
-    const red=free?0x7cebee:0xf03918,edge=free?0xfffae2:0xffba3b;
+    const blue=silver?0xe3f8ff:free?0x388fde:0x27407f,navy=silver?0x68a9dc:free?0x145aa1:0x161b47;
+    const red=silver?0x70f9fd:free?0x7cebee:0xf03918,edge=silver?0xffffff:free?0xfffae2:0xffba3b;
     for(let i=0;i<plumeCount;i++){
        const f=i/(plumeCount-1),h=plumeStep;
        const stem='vane'+i;
@@ -111134,7 +111200,7 @@ function drawCourt(d,dt,u=0){
  if(!d.index)vesperHunt(d,t,beat);
  if(!front&&!CALM&&d.dive?.jump)courtDiveAnswer(d,t,guardians[d.index]);
  if(reel&&duel.reel==='arrival'&&!CALM)courtReply(d,u);
- const rescue=!front&&!duel.study&&journal.wick?.fall&&(!journal.duels.kite||duel.score?.first);
+ const rescue=!front&&!duel.study&&(duel.rescue||journal.wick?.fall&&(!journal.duels.kite||duel.score?.first));
  const clear=mode==='duelResult'&&duel.d.outcome==='won';
  // Set the current wing shape before contact, then anchor the cords
  // to the raised wrists in the new camera's frame.
@@ -111143,7 +111209,7 @@ function drawCourt(d,dt,u=0){
     else for(const feather of guardians[0].feathers)hawkRelease(feather,clear?1:ss(.151,.717,freed));
  }
  settleGuardian(d,entry,freed);
- pointCourtCamera(d,dt,u,mode==='duel'&&!duel.study?crossShoulder(d,northSide()):null,
+ pointCourtCamera(d,dt,u,mode==='duel'&&!duel.study?crossShoulder(d,d.dawn?.side||northSide()):null,
     d.index===1&&!duel.study?guardians[1].arms:null);
  lightIsland(d.card.light,false);
  courtSky(d,reel&&duel.reel==='arrival'?t-duel.span:t,freed,front);
@@ -111159,7 +111225,7 @@ function drawCourt(d,dt,u=0){
  if(receive)guardians[d.index].root.visible=false;
  fightingTuck.root.visible=fightingTuck.foot.visible=fencer;
  const oath=reel&&duel.reel==='arrival'&&!CALM?courtOath(u):null;
- if(receive)poseFencer(courtThanksPlayer(d),t,fightingTuck,courtThanksPose(d.index,u,duel.score?.first));
+ if(receive)poseFencer(courtThanksPlayer(d),t,fightingTuck,courtThanksPose(d.index,u,duel.score?.first||!!d.dawn));
  else if(fencer)poseFencer(reverse?partnerPortrait(d):d,t,fightingTuck,oath);
  else fightingTuck.arc.clear();
  if(reverse)inkLayer.mesh.visible=false;else forecastInk(d,t);
@@ -111242,12 +111308,13 @@ function courtCoat(d,t,actor,form){
  courtPlume(actor,d,t,form?.bound);
 }
 function courtPlume(actor,d,t,bound=false){
- const fall=journal.wick?.fall;
+ const fall=d.dawn||journal.wick?.fall;
  if(actor.pin)actor.pin.mesh.visible=false;
  if(!fall)return;
- const free=!bound&&!!journal.duels.kite,key=free?'blue':'bound';
+ const free=!bound&&!!(d.dawn?d.outcome==='won':journal.duels.kite);
+ const silver=free&&d.dawn&&morrowSilverWing(d),key=silver?'silverPin':free?'blue':'bound';
  if(!actor[key]){
-    const u=actor[key]=plumeRig(free);
+    const u=actor[key]=plumeRig(free,silver);
     actor.root.add(u.mesh);
  }
  const r=actor.pin=actor[key],{p}=d,old=hillClassic;
@@ -112096,7 +112163,7 @@ function courtStrike(u,d,t,phase,clear,front){
 
 /* A model of the thing the guardian leaves in Tuck's keeping. Each gift
    is creased from a single sheet, down to the teeth of the little seal. */
-function giftFold(index){
+function giftFold(index,silver=false){
  const s=new Sheet(false),paper=0xfff5cf,light=0xffd46c,dark=0x5f1d35;
  const polar=(a,r,z=0)=>[r*Math.cos(a),r*Math.sin(a),z];
  const ridge=(x,y,r,b,c,col,hot,k=6)=>{
@@ -112107,6 +112174,9 @@ function giftFold(index){
  };
  if(index===0){
     // The hawk's feather. A nick in the vane for every gust.
+    const deep=silver?[0x1e567a,0x93dbfa,0x71fff7]:[0x153c6a,0x116a91,0x37cfc3];
+    const pale=silver?[0x4583b4,0xe7faff,0xc4edff]:[0xbe4b14,0xffa40f,light];
+    const edge=silver?[light,0xffffff]:[paper,light];
     const stem=(t,off=0,z=0)=>[.483*t*t+off-.167,-1.38+2.76*t,.22*t*t+z];
     for(let i=0;i<21;i++){
        const u=i/21,v=u+1/21;
@@ -112118,11 +112188,11 @@ function giftFold(index){
           const a=stem(t),p=stem(t+.068),v=.92+.189*d;
           const b=stem(t+.071,d*v*r,-.132),c=stem(t+.139,d*v*r*(1.097-.023*i),-.105);
           const m=stem(t+.069,d*v*r*.57,.027);
-          const shade=i===3||i===4||i===9;
-          s.tri(a,b,m,shade?0x153c6a:0xbe4b14);
-          s.tri(a,p,m,shade?0x116a91:0xffa40f);
-          s.tri(m,p,c,shade?0x37cfc3:light);
-          s.tri(m,b,c,i%3?light:paper);
+          const ink=i===3||i===4||i===9?deep:pale;
+          s.tri(a,b,m,ink[0]);
+          s.tri(a,p,m,ink[1]);
+          s.tri(m,p,c,ink[2]);
+          s.tri(m,b,c,edge[i%3?1:0]);
        }
     }
     ridge(-.142,-.886,.122,.076,.18,0x17416d,0x33ecdd);
@@ -112169,7 +112239,8 @@ function courtGift(a,d,u){
  for(const m of prizeFolds)if(m)m.visible=false;
  if(mode!=='duelReel'||duel.reel!=='free'||u<.138||CALM)return;
  const {lines,shine}=a,{index:i,b}=d;
- const m=prizeFolds[i]??=flatModel(giftFold(i),court.root);
+ const silver=d.dawn&&morrowSilverWing(d);
+ const m=prizeFolds[silver?3:i]??=flatModel(giftFold(i,!!silver),court.root);
  const tall=ss(1.134,.432,camera.aspect),near=u>=giftCut;
  const fly=ss(.138,giftCut,u),land=ss(.538,.784,u);
  const start=ss(.138,.292,u),end=1-ss(.617,.79,u);
@@ -112193,7 +112264,7 @@ function courtGift(a,d,u){
  m.visible=true;m.position.copy(q);m.quaternion.copy(camera.quaternion);
  m.rotateZ((i===0?-.571:.113)+.23*Math.sin(8.63*u));
  m.rotateY(spin);m.rotateX(.279-.174*fly);m.scale.setScalar(scale);
- const hue=d.card.accent;
+ const hue=silver?0x83edff:d.card.accent;
  const glitter=ss(.729,.618,u)*start;
  if(glitter)for(const hand of [-1,1]){
     let p=q;
@@ -112934,7 +113005,7 @@ function parryBird(v,at,yaw,t,size,pitch,turn){
  for(const {s,leaf} of bird.wings)leaf.rotation.z=s*(.289+.93*Math.cos(t*26.554));
 }
 function parryWatch(v,d,t,read,grade){
- const {p,b}=d,side=northSide(),yaw=toward(p,b),c=Math.cos(yaw),s=Math.sin(yaw);
+ const {p,b}=d,side=d.dawn?.side||northSide(),yaw=toward(p,b),c=Math.cos(yaw),s=Math.sin(yaw);
  const u=grade?ss(.521,.173,read.left):0;
  const pre=b.state==='wind'?ss(.042,.573,b.age):1;
  const m=d.parry,swipe=m?ss(0,Math.min(.186,m.lead),t-m.t):0;
@@ -113466,14 +113537,14 @@ function courtRally(d,t,live,offer){
  }
  if(!live)return;
  const boarding=mode==='duel'&&duel.spring;
- if((d.dive&&!offer)||boarding)return courtDivePrint(d,t,boarding?northSide():0);
+ if((d.dive&&!offer)||boarding)return courtDivePrint(d,t,boarding?d.dawn?.side||northSide():0);
  const arc=rallyArc(d,t);
  const gate=arc||!offer?null:rallyGate(d);
  if(!arc&&!gate)return;
  const v=rallyWings??=rallyRig(court.root);
  v.root.visible=true;
  v.lines.clear();v.shine.clear();
- const m=arc||rallyPerch(d,gate,northSide());
+ const m=arc||rallyPerch(d,gate,d.dawn?.side||northSide());
  rallyPaper(v,m,t,gate);
  if(!CALM){
     const source=gate?.source||d.events.find(e=>e.id===arc.e.source);
@@ -117965,7 +118036,7 @@ function sparkStars(L){
    and the fire exactly as they were. The flight tape still finishes
    at the beach before the island begins counting time. */
 function diveFriend(f){
- return !CALM&&!f.rehearsal&&!f.race&&!f.board&&!f.drill&&f.q.manual;
+ return !CALM&&(!!f.rescue||!f.rehearsal&&!f.race&&!f.board&&!f.drill&&f.q.manual);
 }
 function diveAhead(f){
  return !!(f&&diveFriend(f)&&!f.dive&&f.q.t<=33.831);
@@ -120403,7 +120474,7 @@ function drawGifts(t){
  northRider(live);stairPlay(live);
  if(live&&trip.redStar)redPose(trip.redStar);
  if(live&&trip.wish)wishPose(trip.wish);
- if(live&&trip.sling)slingPose(trip.sling);
+ if((live||mode==='firstLight')&&trip.sling)slingPose(trip.sling);
  const gust=live&&P.state==='glide'?trip.tailwind:0;
  gustGroup.visible=gust>.012;
  if(!gustGroup.visible)return;
@@ -131194,7 +131265,7 @@ function slingSilk(v,a,b,q){
 }
 function slingDraw(){
  const q=trip.sling;
- if(!q||mode!=='play'&&mode!=='photo'){
+ if(!q||mode!=='play'&&mode!=='photo'&&mode!=='firstLight'){
     if(slingStage)slingStage.root.visible=false;
     return;
  }
@@ -131210,7 +131281,7 @@ function slingDraw(){
  slingSilk(v,from,to,q);
  slingSweep(v,b,q);
  slingGuard(v,q);
- slingCross(mode==='play'?(q.tick-slingSpan)*STEP:-1);
+ slingCross(mode==='photo'?-1:(q.tick-slingSpan)*STEP);
  v.lines.finish();v.shine.finish();
 }
 
@@ -146893,8 +146964,8 @@ onFerry=(event,q)=>{
 };
 
 let northDressed=false;
-function northName(){
- return northSide()<0?'Lune':'Marble';
+function northName(side=northSide()){
+ return side<0?'Lune':'Marble';
 }
 function northCleared(){
  return canUseGifts()&&northKnown(journal,STAT);
@@ -157128,7 +157199,7 @@ function dragonAddress(d,page,summit){
 }
 function duelInvitation(){
  const d=duel?.d,role=d?.deliveries?.last;
- if(mode!=='duelResult'||d?.outcome!=='won'||duel.correction||!partnerLetters[role]||
+ if(mode!=='duelResult'||d?.outcome!=='won'||duel.rescue||duel.correction||!partnerLetters[role]||
     companyDesk||quireStopReason())return 0;
  return role;
 }
@@ -157141,6 +157212,7 @@ function duelOutingButton(role){
  </button>`;
 }
 function duelPaper(next){
+ if(duel.rescue){morrowRescueSheet(next);return;}
  if((duel.correction&&next==='duelResult')||(duel.study&&next==='duelPause')){foldStudyPaper(next);return;}
  const {d}=duel,{card,index,record,rules}=d;
  const info=next==='duelReady',paused=next==='duelPause',won=d.outcome==='won';
@@ -157252,9 +157324,10 @@ function sealCall(cue){
 function cutHud(d,t,read,seal=sealAdvice(d)){
  const {p,b,card}=d;
  const meter=(id,u)=>{$(id).style.transform='scaleX('+sat(u)+')';};
- setText('guardianName',card.name);
+ setText('guardianName',d.dawn?'Blackfin’s ink':card.name);
  setText('guardianPhase',b.phase?'II':'I');
  const percentage=Math.ceil(b.hp/card.hp*100);
+ if(duel.foeMeter==null)$('foeMeter').setAttribute('aria-label',d.dawn?'Ink binding Vesper’s wings':'Guardian health');
  if(duel.foeMeter!==percentage){
    $('foeMeter').setAttribute('aria-valuenow',percentage);duel.foeMeter=percentage;
    meter('foeLevel',b.hp/card.hp);
@@ -157272,7 +157345,7 @@ function cutHud(d,t,read,seal=sealAdvice(d)){
  setText('gustText',p.ink>=100?(padUI?'LB · Gust ready':touchUI?'Gust ready':'R · Gust ready'):'Gust '+Math.floor(p.ink)+'%');
  setText('combatClock',fmtTime(breathTime(duel)));
  const hasWind=b.state==='wind',open=b.state==='stagger',turning=b.state==='change';
- const freeing=turning&&!d.index&&journal.wick?.fall&&!journal.duels.kite&&!CALM;
+ const freeing=turning&&!d.index&&(d.dawn||journal.wick?.fall&&!journal.duels.kite&&!CALM);
  const busy=p.stun>0||p.action&&SWORD_MOVES[p.action].span-p.age>.145;
  const active=hasWind||open||turning||b.state==='strike';
  show('windRead',active);
@@ -159284,8 +159357,11 @@ function partnerHud(d){
 function rallyKey(){
  return padUI?'D-pad ↑':touchUI?'Wing':'X';
 }
+function rallyFriend(d=duel?.d){
+ return northName(d?.dawn?.side);
+}
 function rallyCard(){
- return `<div class="rallyCard"><dt>${rallyKey()}</dt><dd>Ride a perfect fold. Call ${northName()} after a combo or heavy hit. Return quills and rings on silver.</dd></div>`;
+ return `<div class="rallyCard"><dt>${rallyKey()}</dt><dd>Ride a perfect fold. Call ${rallyFriend()} after a combo or heavy hit. Return quills and rings on silver.</dd></div>`;
 }
 function rallyLine(d){
  const q=d.pair;
@@ -159294,7 +159370,7 @@ function rallyLine(d){
  if(!q&&!h)return n?`<div class="rallyLine">${n} sent back · ${d.returns.silver} on silver</div>`:'';
  const twins=q?`${q.cuts} twin cut${q.cuts===1?'':'s'}`:'';
  const dives=h?`${h.hits} dive${h.hits===1?'':'s'}`:'';
- const label=[northName(),twins,dives].filter(Boolean).join(' · ');
+ const label=[rallyFriend(d),twins,dives].filter(Boolean).join(' · ');
  return `<div class="rallyLine">${label} · ${(q?.gold||0)+(h?.gold||0)} on gold${n?' · '+n+' sent back':''}</div>`;
 }
 function parryComing(d){
@@ -159304,12 +159380,12 @@ function parryComing(d){
  return a&&parryInk(a.move)?a.move:'';
 }
 function rallySignal(d,read,coach,answer){
- const lift=duel.spring=d.p.reward>0&&!read?.now&&!read?.queued&&starDiveOffer(d,northSide());
+ const lift=duel.spring=d.p.reward>0&&!read?.now&&!read?.queued&&starDiveOffer(d,d.dawn?.side||northSide());
  const gate=lift?null:rallyGate(d);
  const shown=!!gate&&rallyClear(d,gate,read,coach,answer,duel.offer===gate.source);
  duel.offer=shown?gate.source:null;
  const button=$('wingButton'),lens=$('duelLens');
- const guard=duel.guard=!lift&&!shown&&read?.move?parryOffer(d,northSide(),read):0;
+ const guard=duel.guard=!lift&&!shown&&read?.move?parryOffer(d,d.dawn?.side||northSide(),read):0;
  show('wingButton',!!(shown||lift||guard));
  const label=guard?'Return':'Wing';
  if(button.textContent!==label)button.textContent=label;
@@ -159325,16 +159401,16 @@ function rallySignal(d,read,coach,answer){
     return guard===2?action+' now!':action;
  }
  if(lift){
-    button.setAttribute('aria-label','Ride '+northName());
+    button.setAttribute('aria-label','Ride '+rallyFriend());
     return starDiveInvite(answer);
  }
  if(air)return starDiveTip(d);
  if(!shown)return '';
  const cross=gate.source.type==='sealbreak';
  if(cross&&gate.grade===2)crossClick(duel,gate.source);
- button.setAttribute('aria-label',(cross?'Crosscut with ':'Call ')+northName());
+ button.setAttribute('aria-label',(cross?'Crosscut with ':'Call ')+rallyFriend());
  const name=cross?'Crosscut':'Twin Cut';
- return rallyKey()+'   ·   '+(gate.grade===2?name+' now':gate.age<rallyGold?(cross?name:northName())+' on gold':'Call '+northName());
+ return rallyKey()+'   ·   '+(gate.grade===2?name+' now':gate.age<rallyGold?(cross?name:rallyFriend())+' on gold':'Call '+rallyFriend());
 }
 
 function starDiveInvite(answer){
@@ -159344,7 +159420,7 @@ function starDiveInvite(answer){
        answer==='heavy'?(padUI?'Y':touchUI?'Heavy':'K'):(padUI?'LB':touchUI?'Gust':'R');
     return (answer==='cut'?'Hold ':'')+button+'   ·   '+lift+' ride';
  }
- return lift+'   ·   Ride '+northName();
+ return lift+'   ·   Ride '+rallyFriend();
 }
 function starDiveTip(d){
  const {jump,stroke}=d.dive;
@@ -166615,8 +166691,7 @@ function clearFence(){
  if(!duel.study)loosenGrip(duel.d);
  duel.held.clear();strikeButtons.forEach(el=>el.classList.remove('dn'));
 }
-function contestState(index,level){
- const d=newDuel(index,level);
+function contestState(index,level,d=newDuel(index,level)){
  return {
    d,poster:duelPicture(d),accum:0,sceneT:0,played:0,beat:0,beatAt:0,
    cut:true,shot:{eye:new THREE.Vector3(),look:new THREE.Vector3(),yaw:0,fov:54},
@@ -166643,6 +166718,7 @@ function inviteGuardian(index,thread=null){
 }
 function leaveDuel(list=false){
  if(!duel)return;
+ if(duel.rescue){morrowRescueBack(duel.rescue);return;}
  clearFence();clearHands();
  court.root.visible=false;camera.clearViewOffset();
  duel=null;foldSheetOpen();
@@ -166675,11 +166751,11 @@ function reelShot(key){
  }
  inkLayer.at=-1;fightingTuck.arc.clear();
  setCourtScreen('duelReel');
- setText('duelReelHead',arrival?d.rules.name+'  ·  '+d.card.home:review?'Last three seconds':'The storm letters');
+ setText('duelReelHead',arrival?(duel.rescue?'Practice':d.rules.name)+'  ·  '+d.card.home:review?'Last three seconds':'The storm letters');
  setText('duelReelName',arrival?d.card.name:review?INK_MOVES[d.record.lastMove]?.name||d.card.name:d.card.name+' is free');
  const call=duel.thread?(duel.thread.grade?'Cut the ink binding her wings.':'She shielded you. Cut her free.') :
     dragonAddress(d,journal.wick?.north,journal.summit)?.call||d.card.title;
- setText('duelReelLine',arrival?call:review?'Watch the ink.':duel.score?.first?d.card.gift+' learned':'The seal holds.');
+ setText('duelReelLine',duel.rescue?morrowRescueLine(duel,key):arrival?call:review?'Watch the ink.':duel.score?.first?d.card.gift+' learned':'The seal holds.');
  $('duelReelScrub').hidden=!review;
  $('duelReelFoot').style.opacity=arrival&&!CALM?'0':'';
 }
@@ -166700,6 +166776,11 @@ function finishCourtReel(){
 }
 function startContest(again=false,level=duel?.d.level){
  if(!duel)return;
+ if(duel.rescue){
+    const s=duel.rescue;
+    s.slow=duel.thread.breath.enabled;
+    clearFence();morrowRescueCourt(s);return;
+ }
  const {index}=duel.d,thread=duel.thread;
  startSound();clearFence();
  duel=contestState(index,level);inkLayer.at=-1;
@@ -166761,6 +166842,7 @@ function fightFrame(dt){
  duelSound(duel,dt);
  drawCourt(d,dt);
  if(d.outcome==='won'){
+    if(duel.rescue){reelShot('free');return;}
     duel.score=recordDuel(d,duel.thread?.breath?.spent);
     // A player can open this duel from the map halfway up the thread.
     // Without the captive wing the returning courier has a free glide.
@@ -166773,9 +166855,10 @@ function requestStrike(code,action){
  if((action==='partner'||duel.choosing)&&partnerOrder(action))return;
  if(action==='rally'){
     if(duel.study)return;
-    if(duel.spring)starDiveCall(duel.d,northSide());
-    else if(duel.offer)rallyCall(duel.d,northSide());
-    else if(duel.guard)parryCall(duel.d,northSide());
+    const d=duel.d,side=d.dawn?.side||northSide();
+    if(duel.spring)starDiveCall(d,side);
+    else if(duel.offer)rallyCall(d,side);
+    else if(duel.guard)parryCall(d,side);
     return;
  }
  if(duel.study){foldStudyAction(action);return;}
@@ -166828,6 +166911,11 @@ $('cutAway').onclick=finishCourtReel;
 $('duelSheet').addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b||!duel)return;
+ if(duel.rescue){
+    const pick=b.dataset.duel;
+    if(pick==='home'){morrowRescueBack(duel.rescue,true);return;}
+    if(pick==='beat'||pick==='swing'){morrowRescueAgain(duel.rescue,pick);return;}
+ }
  if(b.hasAttribute('data-retry-level')&&duel.thread&&(mode==='duelPause'||mode==='duelResult')){
    const n=+b.dataset.retryLevel;
    if(DUEL_RULES[n]){store.set(DUEL_KEY,n);startContest(true,n);}
@@ -167526,6 +167614,7 @@ function sparkEnd(skip=false){
  const {rehearsal,q,race,board,thief}=sparkFlight;
  const dive=!skip&&q.t>=sparkLand?sparkFlight.dive:null;
  if(race?.meet&&!board){morrowFinish(sparkFlight,skip);return;}
+ if(sparkFlight.rescue){morrowRescueBack(sparkFlight.rescue);return;}
  if(board)morrowLeave(board);
  sparkRelease();sparkFlight=null;finShut();packetStow();
  if(sparkStage)sparkStage.root.visible=false;
@@ -167559,6 +167648,7 @@ function sparkSoundIcon(){
 }
 function sparkKeys(){
  const f=sparkFlight;
+ if(f.rescue){morrowRescueKeys();return;}
  if(!f.rehearsal&&f.q.t>=sparkLand){
     const touch=touchHints(),fire=padUI?'X':'F',jump=padUI?'A':'Space';
     const route=touch?'Hold the flight button to light the grate and fly. Or tap it, then tap Jump and Open.':
@@ -167593,7 +167683,7 @@ function sparkPause(on,first=false){
  if(on){
     hillQuiet();silenceWeather();sparkKeys();
     setText('sparkResume',first?'Take flight':'Resume');
-    setText('sparkOut',f.race?'Back to race':f.rehearsal?'Back to title':'Land on the beach');
+    setText('sparkOut',f.rescue?'Your catch':f.race?'Back to race':f.rehearsal?'Back to title':'Land on the beach');
     setText('sparkRetry','Fly again');show('sparkRetry',!first);
     f.guide=0;sparkMenu(0);
  }else{
@@ -167609,6 +167699,7 @@ function sparkMenu(delta){
 }
 function sparkBeginAgain(){
  if(!sparkFlight)return;
+ if(sparkFlight.rescue){morrowRescueRepeat(sparkFlight.rescue);return;}
  if(sparkFlight.race?.meet){morrowStart(sparkFlight.race.meet,sparkFlight.drill?.i);return;}
  const practice=sparkFlight.rehearsal;
  if(sparkStage)sparkStage.root.visible=false;
@@ -167624,7 +167715,7 @@ function sparkTap(){
 // The last orbit is on the beach already. A match lit here has exactly
 // the same cost and result as a match lit on the next ordinary frame.
 function sparkAshore(){
- return mode==='firstLight'&&!sparkFlight.rehearsal&&sparkFlight.q.t>=sparkStrike+.266;
+ return mode==='firstLight'&&(!sparkFlight.rehearsal||!!sparkFlight.rescue)&&sparkFlight.q.t>=sparkStrike+.266;
 }
 function sparkCanLight(f){
  return f&&!f.rehearsal&&f.q.t>=sparkLight;
@@ -167702,6 +167793,7 @@ function sparkPad(f,dt){
  else if(f.tap&(PAD.a|PAD.x|PAD.y))sparkTap();
 }
 function sparkWords(q,input,guide=null){
+ if(sparkFlight.rescue){morrowRescueWords(sparkFlight);return;}
  const t=q.t,slim=camera.aspect<.73,window=sparkWindow(q),visit=t>=sparkLand;
  const rise=t>18.736&&t<20.5,high=t>=sparkLiftStart&&t<sparkLiftEnd;
  const match=sparkCanLight(sparkFlight),dive=offerDive(sparkFlight);
@@ -167809,6 +167901,7 @@ function sparkFrame(dt){
  const f=sparkFlight;if(!f)return;
  if(f.board){morrowBoardFrame(f,dt);return;}
  if(f.paused||f.drill&&morrowWait(f,dt))return;
+ if(f.rescue?.line){morrowRescueSwing(f,dt);return;}
  const q=f.q;
  const has=(a,b)=>+(down.has(a)||down.has(b));
  const input={steer:has('r','cr')-has('l','cl')+f.dragX+(padUI?f.padX:0),
@@ -167833,6 +167926,10 @@ function sparkFrame(dt){
     }
     input.tap=f.tap=false;f.clock-=STEP;
     if(f.drill&&morrowDone(f))return;
+    if(f.rescue){
+       if(!f.dive&&offerDive(f))callDive(f);
+       if(q.t>=sparkLand){morrowRescueCast(f);return;}
+    }
     if(f.dive&&q.t>=sparkLand){sparkEnd();return;}
     if(f.race?.meet&&!f.drill&&q.t>=sparkLand){sparkEnd();return;}
  }
@@ -170130,6 +170227,203 @@ function morrowGuideText(){
  return dive+' to dive. '+(touchUI?'Tap the wing':'Press '+action)+' on silver for the high star.';
 }
 
+/* The final lesson can continue all the way to Vesper's post. The
+   desk remembers the exact frame we left. Neither the catch nor this
+   little duel is an adventure, a rival, or a slot on the save desk. */
+function morrowRescueBegin(){
+ const d=sparkFlight?.board,b=d?.viewer?.study;
+ if(!b||duel||d.still||trip.kind!=='sparkReel'||mode!=='firstLight')return;
+ const s={previous:sparkFlight,book:b,line:null,grade:0};
+ startSound();morrowHold(d);morrowLeave(d);sparkRelease();
+ morrowRescueRepeat(s);
+}
+$('morrowFollow').onclick=morrowRescueBegin;
+function morrowRescueRepeat(s){
+ s.line=null;slingView=null;
+ if(CALM){s.grade=0;morrowRescueCourt(s);return;}
+ const q=morrowStudySeek(s.book,s.book.hero).q;
+ sparkStart(true,false,{q,tape:null,rescue:s,reply:s.previous.reply,spout:s.previous.spout});
+ const skip=$('sparkSkip');
+ skip.firstElementChild.textContent='Exit';
+ skip.setAttribute('aria-label','Back to your catch');
+ $('sparkBreak').querySelector('small').textContent='Practice';
+ $('sparkBreak').querySelector('h2').textContent='Help Vesper';
+}
+function morrowRescueKeys(){
+ const flip=padUI?'A':touchUI?'Roll':'Space',blade=padUI?'X':touchUI?'Cut':'J';
+ setText('sparkGuide','On the red thread, press '+flip+' as the diamonds meet. Hold '+blade+' to cut the ink. For a Silver Feather, catch and roll on silver, then win unhurt.');
+}
+function morrowRescueWords(f){
+ const {line}=f.rescue;
+ const n=line?.tick||0,rolled=line?.roll,grade=rolled?slingGrade(line):0;
+ const prompt=line&&!rolled&&n<=slingLate;
+ const ring=prompt&&n>=35;
+ const silver=ring&&slingWindow(n)===2;
+ const ready=n>=slingEarly;
+ const t=f.q.t;
+ const phrase=line?n>329?'':rolled?(grade===2?'Perfect roll. Gust ready!':'Through the ink!'):
+    n>slingLate?'Vesper shielded you.':'':f.q.saveAge<1.39?'':t<30.891?'The ink caught her wing!':
+    t<33.909?'Hold on, Vesper!':'';
+ const word=$('sparkWord'),action=$('sparkAction'),control=$('sparkControl');
+ for(const id of ['sparkPlace','sparkChime','sparkMarks','sparkFork','sparkHelm','sparkRescue'])show(id,false);
+ $('sparkFlight').style.setProperty('--bar','0vh');
+ $('sparkWash').style.opacity=0;
+ control.classList.remove('hasThread','wake');word.classList.remove('overHand');
+ show('sparkWord',!!phrase);
+ if(phrase){
+    setText('sparkWord',phrase);
+    word.style.opacity=1;
+ }
+ show('sparkControl',!!prompt);show('morrowRoll',!!ring);
+ if(prompt){
+    action.classList.remove('smallBeat','charging');
+    action.classList.toggle('silver',!!silver);action.classList.toggle('ready',ready);
+    action.firstElementChild.textContent=padUI?'A':'Space';
+    action.lastElementChild.textContent=silver?'Roll now!':'Roll';
+    setText('sparkHint',silver?'Through the ink':'Roll on silver');
+    const rail=$('morrowRoll');
+    rail.classList.toggle('joined',!!silver);
+    rail.style.setProperty('--apart',(57*(1-ss(34,slingSilver,n))).toFixed(3)+'px');
+ }
+}
+function morrowRescueCast(f){
+ const s=f.rescue;
+ sparkRelease();finShut();packetStow();closeFolds();
+ letter.open=0;letter.grp.visible=false;
+ if(sparkStage)sparkStage.root.visible=false;
+ s.line=morrowSwing();
+ if(f.dive?.offset.lengthSq()>.01){
+    camera.position.copy(f.dive.offset).add(P);camera.position.y+=slingLift;
+    camera.quaternion.copy(f.dive.turn);camera.fov=f.dive.fov;
+    camera.updateProjectionMatrix();camera.updateMatrixWorld();
+ }
+ slingWindup(s.line);slingVoice('draw',s.line);
+ morrowRescueSwing(f,0);
+}
+function morrowRescueSwing(f,dt){
+ const s=f.rescue,q=s.line;
+ f.clock+=Math.min(.1,dt);
+ while(f.clock>=STEP&&q.tick<slingSpan){
+    f.clock-=STEP;
+    slingBeat(q,f.tap,slingVoice);
+    f.tap=false;
+ }
+ if(q.tick===slingSpan){
+    s.grade=slingGrade(q);
+    morrowRescueCourt(s);return;
+ }
+ // The usual shoulder camera, cloth and ink all use the island rig.
+ // Give it a temporary courier, the same way the opening flight does.
+ const saved=P,thread=trip.sling;
+ try{
+    P={...saved,air:{...saved.air}};trip.sling=q;
+    slingBody(q);slingLens(q);draw(dt);
+ }finally{P=saved;trip.sling=thread;}
+ morrowRescueWords(f);
+}
+function morrowRescueClose(){
+ sparkRelease();finShut();packetStow();hillQuiet();silenceWeather();
+ show('morrowRoll',false);show('sparkBreak',false);
+ $('sparkTools').inert=$('sparkControl').inert=false;
+ if(sparkStage)sparkStage.root.visible=false;
+ if(slingCurtain)slingCurtain.root.visible=false;
+ if(slingStage)slingStage.root.visible=false;
+ slingView=null;clearHands();
+}
+function morrowRescueCourt(s){
+ morrowRescueClose();sparkFlight=null;
+ startSound();
+ duel=contestState(0,0,morrowTether(s.line?s.grade:null,s.book.frames[s.book.hero-s.book.start]));
+ duel.rescue=s;duel.thread={grade:s.grade,breath:breathNew(s.slow!==false)};
+ moveCourt(0);inkLayer.at=-1;fightingTuck.arc.clear();
+ if(CALM)guardianVoice(0,.71);
+ reelShot('arrival');
+ drawCourt(duel.d,0,0);
+}
+function morrowRescueBack(s,title=false){
+ if(duel){
+    clearFence();fightingTuck.arc.clear();court.root.visible=false;
+    camera.clearViewOffset();duel=null;foldSheetOpen();
+    if(AC)AC.resume();
+ }
+ morrowRescueClose();
+ const f=sparkFlight=s.previous,d=f.board;
+ switchTo('firstLight');morrowClothes(f);
+ if(title){sparkEnd(true);return;}
+ beginHillScore();morrowAudio();
+ d.head=null;d.dirty=true;morrowBoardFrame(f,0);
+ morrowFocus($('morrowFollow'));
+}
+
+function morrowRescueLine(a,scene){
+ if(scene==='review')return 'Watch the ink.';
+ if(scene==='free')return morrowSilverWing(a.d)?'A silver feather for a flawless rescue.':'Two wings. No strings.';
+ const roll=padUI?'A':touchUI?'Dodge':'Space',cut=padUI?'X':touchUI?'Cut':'J';
+ return roll+' on silver. Hold '+cut+' to cut the threads.';
+}
+function morrowRescueSheet(next){
+ const {d,thread}=duel,{record}=d;
+ const pause=next==='duelPause',won=d.outcome==='won';
+ const silver=morrowSilverWing(d),part=morrowEncore(d);
+ const title=pause?'Help Vesper':silver?'Silver Feather':won?'Free to fly':'Try the dive again';
+ const again=part==='beat'?'Retry catch':part==='swing'?'Retry roll':silver?'Rematch':'Retry duel';
+ const result=silver?'Vesper has the wind again. Follow her red thread at Flyleaf Beach in your adventure to learn Tailwind.':
+    won?'Vesper is free. For a Silver Feather, '+(d.dawn.roll===null?'catch on silver':'catch and roll on silver')+' and win unhurt.':
+    INK_MOVES[record.lastMove]?.advice||'Roll as the diamonds meet. Strike back while her wings are down.';
+ const line=pause?'Two cords hold her wings. Dodge her dive, move close and cut while she recovers.':result;
+ const speed=thread.breath;
+ $('duelSheet').innerHTML=`<div class="row spread"><span class="cap">Flyleaf Beach · Practice</span>
+  <span class="fightClock">${fmtRace(breathTime(duel))}</span></div>
+  ${silver?morrowSilverPin():''}<h2 id="challengeName">${title}</h2><p class="lore">${line}</p>
+  ${pause?fightControls():won?morrowRibbons(d):`<div class="fightResult">
+    <div><b>${record.hits}</b>hits</div><div><b>${record.perfect}</b>perfect folds</div>
+    <div><b>${d.b.phase}</b>${d.b.phase===1?'thread':'threads'} cut</div></div>`}
+  ${pause?`<div class="row duelPref">
+    <button class="alt" id="fenceMute">${muted?'Sound off':'Sound on'}</button>
+    <button class="alt" id="fenceCalm">${CALM?'Calm camera':'Full motion'}</button>
+    <button class="alt" data-duel="retry">Retry</button></div>`:''}
+  ${!won?`<button class="alt" id="fencePace" aria-pressed="${speed.enabled}">${threadPace(speed)}</button>`:''}
+  <div class="courtChoices">
+    <button id="duelMain" class="go" data-duel="${pause?'resume':won?'home':'retry'}">${pause?'Resume duel':won?'Game menu':'Try again'} <svg><use href="#iArrow"/></svg></button>
+  </div>
+  <div class="row underDuel"><button data-duel="leave">Your catch</button>
+    ${won?`<button data-duel="${part}">${again}</button>`:'<button data-duel="home">Game menu</button>'}
+  </div>`;
+ $('duelPanel').scrollTop=0;
+ $('duelMain').focus({preventScroll:true});
+}
+
+function morrowRescueAgain(s,part){
+ if(part==='beat'){
+    morrowRescueBack(s);
+    morrowStart(s.previous.board,6);
+ }else{
+    // A replay of the swing starts with this pilot's own held frame.
+    // Return to that frame first so an old camera can never follow.
+    morrowRescueBack(s);
+    morrowRescueBegin();
+ }
+}
+function morrowRibbons(d){
+ const {dawn:q,record:r}=d;
+ const badge=(ok,word)=>`<div class="${ok?'fleck':'blank'}"><i aria-hidden="true"></i>
+    <span class="morrowRead">${ok?'Earned':'Missed'} </span>${word}</div>`;
+ const roll=q.roll===null?'':badge(q.roll===2,'Silver roll');
+ return `<div class="morrowRibbon" role="group" aria-label="Silver Feather">
+    ${badge(q.save===2,'Silver catch')}${roll}${badge(!r.damage,'Unhurt')}</div>`;
+}
+function morrowSilverPin(){
+ return `<svg viewBox="0 0 70 90" aria-hidden="true" class="morrowPin">
+  <circle cx="32" cy="49" r="28" fill="#163a4b"/><circle cx="32" cy="49" r="25" fill="none" stroke="#edc073" stroke-dasharray="1 2"/>
+  <path fill="#d5923e" d="M7 86 21 65 17 37 44 13 68 0 61 31 52 45 43 49 47 51 37 59 24 66Z"/>
+  <path fill="#e7fbfe" d="M21 64 19 38 43 16 65 4 58 32 49 43 38 49 44 51 36 57Z"/>
+  <path fill="#7ab6d7" d="M22 62 33 39 65 4 45 33 52 39 36 47 37 54Z"/>
+  <path fill="#33698c" d="m19 38 6 3 8-2-6 10 1 6-6 7Zm15 5 8-8 11 4-13 4-10 9Z"/>
+  <path fill="#fff9cb" d="m8 84 25-46L65 4 36 41Z"/>
+  <path fill="#fff" d="m26 47 3 6 7 1-7 2-2 8-2-8-7-1 7-2Z"/>
+ </svg>`;
+}
+
 /* A photograph from a rival, the opening flight or a player's race.
    It is a normal DZ2 letter. The crop and lens live only in the PNG.
    On return the viewer can still step, practise or race the original. */
@@ -170380,6 +170674,7 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lost
 function morrowStudyDesk(d,b){
  const v=d.viewer,slide=$('morrowSlide'),photo=$('sunFrame');
  show('morrowMarks',!b);show('morrowPrint',!b);
+ show('morrowFollow',!!b);$('morrowSeek').classList.toggle('caught',!!b);
  show('morrowStudy',!!b);show('studySwap',!!v.recall);
  photo.title=b?'Photograph practice · F':'Make a playable photograph · F';
  if(b){

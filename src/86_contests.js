@@ -14,8 +14,7 @@ function clearFence(){
  if(!duel.study)loosenGrip(duel.d);
  duel.held.clear();strikeButtons.forEach(el=>el.classList.remove('dn'));
 }
-function contestState(index,level){
- const d=newDuel(index,level);
+function contestState(index,level,d=newDuel(index,level)){
  return {
    d,poster:duelPicture(d),accum:0,sceneT:0,played:0,beat:0,beatAt:0,
    cut:true,shot:{eye:new THREE.Vector3(),look:new THREE.Vector3(),yaw:0,fov:54},
@@ -42,6 +41,7 @@ function inviteGuardian(index,thread=null){
 }
 function leaveDuel(list=false){
  if(!duel)return;
+ if(duel.rescue){morrowRescueBack(duel.rescue);return;}
  clearFence();clearHands();
  court.root.visible=false;camera.clearViewOffset();
  duel=null;foldSheetOpen();
@@ -74,11 +74,11 @@ function reelShot(key){
  }
  inkLayer.at=-1;fightingTuck.arc.clear();
  setCourtScreen('duelReel');
- setText('duelReelHead',arrival?d.rules.name+'  ·  '+d.card.home:review?'Last three seconds':'The storm letters');
+ setText('duelReelHead',arrival?(duel.rescue?'Practice':d.rules.name)+'  ·  '+d.card.home:review?'Last three seconds':'The storm letters');
  setText('duelReelName',arrival?d.card.name:review?INK_MOVES[d.record.lastMove]?.name||d.card.name:d.card.name+' is free');
  const call=duel.thread?(duel.thread.grade?'Cut the ink binding her wings.':'She shielded you. Cut her free.') :
     dragonAddress(d,journal.wick?.north,journal.summit)?.call||d.card.title;
- setText('duelReelLine',arrival?call:review?'Watch the ink.':duel.score?.first?d.card.gift+' learned':'The seal holds.');
+ setText('duelReelLine',duel.rescue?morrowRescueLine(duel,key):arrival?call:review?'Watch the ink.':duel.score?.first?d.card.gift+' learned':'The seal holds.');
  $('duelReelScrub').hidden=!review;
  $('duelReelFoot').style.opacity=arrival&&!CALM?'0':'';
 }
@@ -99,6 +99,11 @@ function finishCourtReel(){
 }
 function startContest(again=false,level=duel?.d.level){
  if(!duel)return;
+ if(duel.rescue){
+    const s=duel.rescue;
+    s.slow=duel.thread.breath.enabled;
+    clearFence();morrowRescueCourt(s);return;
+ }
  const {index}=duel.d,thread=duel.thread;
  startSound();clearFence();
  duel=contestState(index,level);inkLayer.at=-1;
@@ -160,6 +165,7 @@ function fightFrame(dt){
  duelSound(duel,dt);
  drawCourt(d,dt);
  if(d.outcome==='won'){
+    if(duel.rescue){reelShot('free');return;}
     duel.score=recordDuel(d,duel.thread?.breath?.spent);
     // A player can open this duel from the map halfway up the thread.
     // Without the captive wing the returning courier has a free glide.
@@ -172,9 +178,10 @@ function requestStrike(code,action){
  if((action==='partner'||duel.choosing)&&partnerOrder(action))return;
  if(action==='rally'){
     if(duel.study)return;
-    if(duel.spring)starDiveCall(duel.d,northSide());
-    else if(duel.offer)rallyCall(duel.d,northSide());
-    else if(duel.guard)parryCall(duel.d,northSide());
+    const d=duel.d,side=d.dawn?.side||northSide();
+    if(duel.spring)starDiveCall(d,side);
+    else if(duel.offer)rallyCall(d,side);
+    else if(duel.guard)parryCall(d,side);
     return;
  }
  if(duel.study){foldStudyAction(action);return;}
@@ -227,6 +234,11 @@ $('cutAway').onclick=finishCourtReel;
 $('duelSheet').addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b||!duel)return;
+ if(duel.rescue){
+    const pick=b.dataset.duel;
+    if(pick==='home'){morrowRescueBack(duel.rescue,true);return;}
+    if(pick==='beat'||pick==='swing'){morrowRescueAgain(duel.rescue,pick);return;}
+ }
  if(b.hasAttribute('data-retry-level')&&duel.thread&&(mode==='duelPause'||mode==='duelResult')){
    const n=+b.dataset.retryLevel;
    if(DUEL_RULES[n]){store.set(DUEL_KEY,n);startContest(true,n);}

@@ -378,6 +378,15 @@ Run `node --test test/morrow-take.mjs test/morrow.mjs test/sunprint.mjs`.
 2. Press **Your beat** or **Silver**. Play to the last frame. Scrub, change speed, choose **Original** and then **Your take**. Confirm the same time, pitch, speed and steering. Try the pad and reduced motion.
 3. Use **Photo** in both views. Only the original should open as a race. Skip a retry, practise a different star, leave the viewer and check both the original and the race results again.
 
+### Help Vesper
+
+Run `node --test test/morrow-rescue.mjs test/duel-reel.mjs test/sling.mjs`.
+
+1. Try the catch in `#under-her-wing`, wind back and choose **Help Vesper**. The flight starts at your catch. Pause in the air, leave and check the exact earlier frame. Repeat on both routes. Check the name of your wing partner.
+2. Miss, roll early and roll on silver. Check the starting Gust meter, then try each courier on a silver attempt. Dodge and cut both cords. Stand still for a loss and watch the last dive. Check retries, touch controls and the controller.
+3. Win unhurt after two silver marks. Watch the silver feather land and check the pin. Take damage, heal and win again. Check that only the first win earned silver. Retry the first missed mark. With Calm on, the swing and roll mark should both be absent.
+4. Exit through **Your catch** and through **Game menu**. Compare the original flight, race records, save slots and adventure medals. Follow the real thread in a new journey and check that Vesper has her usual health and requires a real win for Tailwind.
+
 ### The keeper’s round
 
 1. In **Letters**, open all six covers. Pause a scene, wind it to the end and back, and turn it with a drag. Resize a paused book. On reduced motion, the first press of **Show me** should give instruction one and wait.

@@ -2,11 +2,11 @@
    navy, gold and vermilion edges as her wing. Pin a vane to each fold.
    Only the ink changes when Tuck frees her. */
 const plumeStep=.042,plumeCount=9;
-function plumeRig(free=false){
- const r=crewTailor(free?'day-feather':'ink-feather',g=>{
+function plumeRig(free=false,silver=false){
+ const r=crewTailor(silver?'silver-feather':free?'day-feather':'ink-feather',g=>{
     g.joint(null,'root');
-    const blue=free?0x388fde:0x27407f,navy=free?0x145aa1:0x161b47;
-    const red=free?0x7cebee:0xf03918,edge=free?0xfffae2:0xffba3b;
+    const blue=silver?0xe3f8ff:free?0x388fde:0x27407f,navy=silver?0x68a9dc:free?0x145aa1:0x161b47;
+    const red=silver?0x70f9fd:free?0x7cebee:0xf03918,edge=silver?0xffffff:free?0xfffae2:0xffba3b;
     for(let i=0;i<plumeCount;i++){
        const f=i/(plumeCount-1),h=plumeStep;
        const stem='vane'+i;

@@ -5,6 +5,7 @@ import {duelKit} from './duel-riglib.mjs';
 
 const read=unit=>fs.readFileSync(new URL('../src/'+unit+'.js',import.meta.url),'utf8');
 const reel=duelKit([
+ read('53_morrow_rescue'),
  read('72_court').match(/function flatModel\([\s\S]*?\n\}/)[0],read('74_duel_gift'),
  read('73_guardians'),read('74_edge'),read('74_duel_edge'),read('74_duel_talons'),read('74_duel_ground'),read('74_storm_ink'),read('74_duel_wax'),
  read('74_duel_camera').split('const escapeArrow=')[0],
@@ -50,7 +51,7 @@ const reel=duelKit([
     return prizeFolds[d.index];
  }
  `
-].join('\n'),['guardians','courtRecoil','settleGuardian','vesperHunt','groundInk','stage','arrive','courtOath','courtOathLens','poseGuardian','receipt','giftCut','courtSealTarget','quillSeat','courtWaxMoment','mark','ink']);
+].join('\n'),['prizeFolds','guardians','courtRecoil','settleGuardian','vesperHunt','groundInk','stage','arrive','courtOath','courtOathLens','poseGuardian','receipt','giftCut','courtSealTarget','quillSeat','courtWaxMoment','mark','ink']);
 const {crewV:V}=reel;
 const point=o=>o.getWorldPosition(V());
 function lens(c){
@@ -381,4 +382,41 @@ test('wing joints, claws and vertebrae settle on their own timing in either dire
     assert.deepEqual(d,frozen);
  }
  t.diagnostic(frames+' poses including the inked floor, with no retained motion');
+});
+
+test('the Silver Feather follows the same lens and seat, then stays out of the next real fight',()=>{
+ const q=reel,a=q.fightingTuck;
+ for(const classic of [false,true]){
+    q.testCoat(classic);
+    for(const [w,h] of screens){
+       const d=win(q,0);
+       d.dawn={side:-1,save:2,roll:2};
+       q.journal.duels={};delete q.journal.wick;
+       const journal=structuredClone(q.journal),pure=structuredClone(d);
+       q.stage(d,w,h);
+       q.receipt(q.giftCut-1e-6);
+       const silver=q.prizeFolds[3],start=point(silver).project(q.camera);
+       assert.ok(silver.visible);
+       q.receipt(q.giftCut);
+       const end=point(silver).project(q.camera);
+       assert.ok(Math.hypot(start.x-end.x,start.y-end.y)<1e-6);
+       q.receipt(.784);
+       assert.ok(q.courtSealTarget(0).distanceTo(q.court.root.worldToLocal(point(silver)))<1e-6);
+       assert.equal(a.pin,a.bound);
+       q.receipt(.912);
+       assert.equal(a.pin,a.silverPin);assert.ok(a.pin.mesh.visible);
+       assert.ok(a.blade.enamel?.every(m=>!m.visible)??true);
+       assert.deepEqual(d,pure);
+       d.record.damage=1;
+       const plain=q.receipt(.643);
+       assert.ok(!silver.visible&&plain.visible&&plain!==silver);
+       q.receipt(.931);
+       assert.equal(a.pin,a.blue);
+       assert.ok(!a.silverPin.mesh.visible);
+       q.ready(q.newDuel(0));
+       assert.ok(!a.pin.mesh.visible);
+       assert.deepEqual(q.journal,journal);
+    }
+ }
+ q.testCoat(false);
 });

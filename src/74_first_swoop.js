@@ -3,7 +3,7 @@
    and the fire exactly as they were. The flight tape still finishes
    at the beach before the island begins counting time. */
 function diveFriend(f){
- return !CALM&&!f.rehearsal&&!f.race&&!f.board&&!f.drill&&f.q.manual;
+ return !CALM&&(!!f.rescue||!f.rehearsal&&!f.race&&!f.board&&!f.drill&&f.q.manual);
 }
 function diveAhead(f){
  return !!(f&&diveFriend(f)&&!f.dive&&f.q.t<=33.831);

@@ -75,18 +75,22 @@ function slingRelease(){
  if(P.y-groundAt(P.x,P.z)>1.16){setState('glide');P.vy=Math.max(-9,P.vy);}
  else if(P.state!=='ground')P.vy=clamp(P.vy,-3,3);
 }
+function slingBeat(q,roll,emit){
+ const n=++q.tick;
+ if(n===slingEarly)emit('cue',q);
+ if(n===slingSilver&&!q.roll)emit('silver',q);
+ if(roll&&!q.roll&&slingWindow(n)){q.roll=n;emit('roll',q);}
+ if(n===slingLate+1)emit(q.roll?'through':'shield',q);
+ if(n===slingSpan-19)emit('wing',q);
+ return n;
+}
 function slingStep(q){
  const roll=IN.jump,release=IN.drop;
  lineHands();IN.mora=0;
  if(release){
     slingRelease();onSling('release',q);return;
  }
- const n=++q.tick;
- if(n===slingEarly)onSling('cue',q);
- if(n===slingSilver&&!q.roll)onSling('silver',q);
- if(roll&&!q.roll&&slingWindow(n)){q.roll=n;onSling('roll',q);}
- if(n===slingLate+1)onSling(q.roll?'through':'shield',q);
- if(n===slingSpan-19)onSling('wing',q);
+ const n=slingBeat(q,roll,onSling);
  slingBody(q);
  if(n===slingSpan){
     trip.sling=null;

@@ -1,6 +1,6 @@
 let northDressed=false;
-function northName(){
- return northSide()<0?'Lune':'Marble';
+function northName(side=northSide()){
+ return side<0?'Lune':'Marble';
 }
 function northCleared(){
  return canUseGifts()&&northKnown(journal,STAT);

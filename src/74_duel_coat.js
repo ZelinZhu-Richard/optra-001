@@ -52,12 +52,13 @@ function courtCoat(d,t,actor,form){
  courtPlume(actor,d,t,form?.bound);
 }
 function courtPlume(actor,d,t,bound=false){
- const fall=journal.wick?.fall;
+ const fall=d.dawn||journal.wick?.fall;
  if(actor.pin)actor.pin.mesh.visible=false;
  if(!fall)return;
- const free=!bound&&!!journal.duels.kite,key=free?'blue':'bound';
+ const free=!bound&&!!(d.dawn?d.outcome==='won':journal.duels.kite);
+ const silver=free&&d.dawn&&morrowSilverWing(d),key=silver?'silverPin':free?'blue':'bound';
  if(!actor[key]){
-    const u=actor[key]=plumeRig(free);
+    const u=actor[key]=plumeRig(free,silver);
     actor.root.add(u.mesh);
  }
  const r=actor.pin=actor[key],{p}=d,old=hillClassic;

@@ -37,6 +37,7 @@ function sparkEnd(skip=false){
  const {rehearsal,q,race,board,thief}=sparkFlight;
  const dive=!skip&&q.t>=sparkLand?sparkFlight.dive:null;
  if(race?.meet&&!board){morrowFinish(sparkFlight,skip);return;}
+ if(sparkFlight.rescue){morrowRescueBack(sparkFlight.rescue);return;}
  if(board)morrowLeave(board);
  sparkRelease();sparkFlight=null;finShut();packetStow();
  if(sparkStage)sparkStage.root.visible=false;
@@ -70,6 +71,7 @@ function sparkSoundIcon(){
 }
 function sparkKeys(){
  const f=sparkFlight;
+ if(f.rescue){morrowRescueKeys();return;}
  if(!f.rehearsal&&f.q.t>=sparkLand){
     const touch=touchHints(),fire=padUI?'X':'F',jump=padUI?'A':'Space';
     const route=touch?'Hold the flight button to light the grate and fly. Or tap it, then tap Jump and Open.':
@@ -104,7 +106,7 @@ function sparkPause(on,first=false){
  if(on){
     hillQuiet();silenceWeather();sparkKeys();
     setText('sparkResume',first?'Take flight':'Resume');
-    setText('sparkOut',f.race?'Back to race':f.rehearsal?'Back to title':'Land on the beach');
+    setText('sparkOut',f.rescue?'Your catch':f.race?'Back to race':f.rehearsal?'Back to title':'Land on the beach');
     setText('sparkRetry','Fly again');show('sparkRetry',!first);
     f.guide=0;sparkMenu(0);
  }else{
@@ -120,6 +122,7 @@ function sparkMenu(delta){
 }
 function sparkBeginAgain(){
  if(!sparkFlight)return;
+ if(sparkFlight.rescue){morrowRescueRepeat(sparkFlight.rescue);return;}
  if(sparkFlight.race?.meet){morrowStart(sparkFlight.race.meet,sparkFlight.drill?.i);return;}
  const practice=sparkFlight.rehearsal;
  if(sparkStage)sparkStage.root.visible=false;
@@ -135,7 +138,7 @@ function sparkTap(){
 // The last orbit is on the beach already. A match lit here has exactly
 // the same cost and result as a match lit on the next ordinary frame.
 function sparkAshore(){
- return mode==='firstLight'&&!sparkFlight.rehearsal&&sparkFlight.q.t>=sparkStrike+.266;
+ return mode==='firstLight'&&(!sparkFlight.rehearsal||!!sparkFlight.rescue)&&sparkFlight.q.t>=sparkStrike+.266;
 }
 function sparkCanLight(f){
  return f&&!f.rehearsal&&f.q.t>=sparkLight;
@@ -213,6 +216,7 @@ function sparkPad(f,dt){
  else if(f.tap&(PAD.a|PAD.x|PAD.y))sparkTap();
 }
 function sparkWords(q,input,guide=null){
+ if(sparkFlight.rescue){morrowRescueWords(sparkFlight);return;}
  const t=q.t,slim=camera.aspect<.73,window=sparkWindow(q),visit=t>=sparkLand;
  const rise=t>18.736&&t<20.5,high=t>=sparkLiftStart&&t<sparkLiftEnd;
  const match=sparkCanLight(sparkFlight),dive=offerDive(sparkFlight);
@@ -320,6 +324,7 @@ function sparkFrame(dt){
  const f=sparkFlight;if(!f)return;
  if(f.board){morrowBoardFrame(f,dt);return;}
  if(f.paused||f.drill&&morrowWait(f,dt))return;
+ if(f.rescue?.line){morrowRescueSwing(f,dt);return;}
  const q=f.q;
  const has=(a,b)=>+(down.has(a)||down.has(b));
  const input={steer:has('r','cr')-has('l','cl')+f.dragX+(padUI?f.padX:0),
@@ -344,6 +349,10 @@ function sparkFrame(dt){
     }
     input.tap=f.tap=false;f.clock-=STEP;
     if(f.drill&&morrowDone(f))return;
+    if(f.rescue){
+       if(!f.dive&&offerDive(f))callDive(f);
+       if(q.t>=sparkLand){morrowRescueCast(f);return;}
+    }
     if(f.dive&&q.t>=sparkLand){sparkEnd();return;}
     if(f.race?.meet&&!f.drill&&q.t>=sparkLand){sparkEnd();return;}
  }

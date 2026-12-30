@@ -1,6 +1,6 @@
 /* A model of the thing the guardian leaves in Tuck's keeping. Each gift
    is creased from a single sheet, down to the teeth of the little seal. */
-function giftFold(index){
+function giftFold(index,silver=false){
  const s=new Sheet(false),paper=0xfff5cf,light=0xffd46c,dark=0x5f1d35;
  const polar=(a,r,z=0)=>[r*Math.cos(a),r*Math.sin(a),z];
  const ridge=(x,y,r,b,c,col,hot,k=6)=>{
@@ -11,6 +11,9 @@ function giftFold(index){
  };
  if(index===0){
     // The hawk's feather. A nick in the vane for every gust.
+    const deep=silver?[0x1e567a,0x93dbfa,0x71fff7]:[0x153c6a,0x116a91,0x37cfc3];
+    const pale=silver?[0x4583b4,0xe7faff,0xc4edff]:[0xbe4b14,0xffa40f,light];
+    const edge=silver?[light,0xffffff]:[paper,light];
     const stem=(t,off=0,z=0)=>[.483*t*t+off-.167,-1.38+2.76*t,.22*t*t+z];
     for(let i=0;i<21;i++){
        const u=i/21,v=u+1/21;
@@ -22,11 +25,11 @@ function giftFold(index){
           const a=stem(t),p=stem(t+.068),v=.92+.189*d;
           const b=stem(t+.071,d*v*r,-.132),c=stem(t+.139,d*v*r*(1.097-.023*i),-.105);
           const m=stem(t+.069,d*v*r*.57,.027);
-          const shade=i===3||i===4||i===9;
-          s.tri(a,b,m,shade?0x153c6a:0xbe4b14);
-          s.tri(a,p,m,shade?0x116a91:0xffa40f);
-          s.tri(m,p,c,shade?0x37cfc3:light);
-          s.tri(m,b,c,i%3?light:paper);
+          const ink=i===3||i===4||i===9?deep:pale;
+          s.tri(a,b,m,ink[0]);
+          s.tri(a,p,m,ink[1]);
+          s.tri(m,p,c,ink[2]);
+          s.tri(m,b,c,edge[i%3?1:0]);
        }
     }
     ridge(-.142,-.886,.122,.076,.18,0x17416d,0x33ecdd);
@@ -73,7 +76,8 @@ function courtGift(a,d,u){
  for(const m of prizeFolds)if(m)m.visible=false;
  if(mode!=='duelReel'||duel.reel!=='free'||u<.138||CALM)return;
  const {lines,shine}=a,{index:i,b}=d;
- const m=prizeFolds[i]??=flatModel(giftFold(i),court.root);
+ const silver=d.dawn&&morrowSilverWing(d);
+ const m=prizeFolds[silver?3:i]??=flatModel(giftFold(i,!!silver),court.root);
  const tall=ss(1.134,.432,camera.aspect),near=u>=giftCut;
  const fly=ss(.138,giftCut,u),land=ss(.538,.784,u);
  const start=ss(.138,.292,u),end=1-ss(.617,.79,u);
@@ -97,7 +101,7 @@ function courtGift(a,d,u){
  m.visible=true;m.position.copy(q);m.quaternion.copy(camera.quaternion);
  m.rotateZ((i===0?-.571:.113)+.23*Math.sin(8.63*u));
  m.rotateY(spin);m.rotateX(.279-.174*fly);m.scale.setScalar(scale);
- const hue=d.card.accent;
+ const hue=silver?0x83edff:d.card.accent;
  const glitter=ss(.729,.618,u)*start;
  if(glitter)for(const hand of [-1,1]){
     let p=q;

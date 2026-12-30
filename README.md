@@ -21,6 +21,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Deliver a letter in flight | [Under the Whiskers](#under-the-whiskers) · Swing past Vermilion and fish the Star out of its arch |
 | Paint a wing | [The Other Wing](#the-other-wing) · Follow your flock over the sea to a folded heron |
 | Save the hawk on landing | [Vesper’s Thread](#vespers-thread) · Swing across the beach and roll through Blackfin’s ink |
+| Free Vesper in practice | [Help Vesper](#help-vesper) · Turn your catch into a dive and a two-phase duel for a Silver Feather |
 | Step into the film | [Sun print](#sun-print) · Take the catch from *Under Her Wing* or make your own playable photograph |
 | Race a friend | [Race the Dawn](#race-the-dawn) · Fly against a letter, learn a turn and send a playable PNG |
 | Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
@@ -478,6 +479,16 @@ Choose **Try catch**. Steer past Blackfin, wait for the ring to turn silver, the
 * **Your beat** shows the ring just before you pressed. Missed the whole window? **Silver** takes you to its first instant.
 * **The catch** brings back your close-up. Press play for the approach at half speed. **Original** switches to the flight you’re studying and **Your take** brings you back to the exact frame you left.
 * **Try again** starts just past star six. You can keep a **Photo** of your attempt. Practice pictures have no race data because the first six stars belonged to the original pilot. Leave the viewer to put the practice strip away.
+
+### Help Vesper
+
+Choose **Help Vesper** after your catch. Even if she caught the light for you, you can still free her. Follow the swallow down to Flyleaf Beach. When the two diamonds meet, roll through the ink with **Space**, **A** or **Roll**.
+
+Dodge on silver. Move in and hold **J**, **X** on a controller, or **Cut** to free both wings. A silver roll gives you a full Gust. Spend it on **R** or call Sen, Orris or Miri with **Q**. Tap again on gold.
+
+For a **Silver Feather**, catch and roll on silver and win without taking a hit. With Calm on you go straight from the catch to the duel and need only the catch and an unhurt win. Retry from your first missed mark or choose **Your catch** to wind back to the exact frame.
+
+This rescue is practice. For the full fight and Tailwind, choose **Game menu**, then follow Vesper’s red thread in your adventure.
 
 ### The keeper’s round
 

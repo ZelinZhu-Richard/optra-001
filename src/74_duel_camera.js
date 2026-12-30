@@ -291,7 +291,7 @@ function drawCourt(d,dt,u=0){
  if(!d.index)vesperHunt(d,t,beat);
  if(!front&&!CALM&&d.dive?.jump)courtDiveAnswer(d,t,guardians[d.index]);
  if(reel&&duel.reel==='arrival'&&!CALM)courtReply(d,u);
- const rescue=!front&&!duel.study&&journal.wick?.fall&&(!journal.duels.kite||duel.score?.first);
+ const rescue=!front&&!duel.study&&(duel.rescue||journal.wick?.fall&&(!journal.duels.kite||duel.score?.first));
  const clear=mode==='duelResult'&&duel.d.outcome==='won';
  // Set the current wing shape before contact, then anchor the cords
  // to the raised wrists in the new camera's frame.
@@ -300,7 +300,7 @@ function drawCourt(d,dt,u=0){
     else for(const feather of guardians[0].feathers)hawkRelease(feather,clear?1:ss(.151,.717,freed));
  }
  settleGuardian(d,entry,freed);
- pointCourtCamera(d,dt,u,mode==='duel'&&!duel.study?crossShoulder(d,northSide()):null,
+ pointCourtCamera(d,dt,u,mode==='duel'&&!duel.study?crossShoulder(d,d.dawn?.side||northSide()):null,
     d.index===1&&!duel.study?guardians[1].arms:null);
  lightIsland(d.card.light,false);
  courtSky(d,reel&&duel.reel==='arrival'?t-duel.span:t,freed,front);
@@ -316,7 +316,7 @@ function drawCourt(d,dt,u=0){
  if(receive)guardians[d.index].root.visible=false;
  fightingTuck.root.visible=fightingTuck.foot.visible=fencer;
  const oath=reel&&duel.reel==='arrival'&&!CALM?courtOath(u):null;
- if(receive)poseFencer(courtThanksPlayer(d),t,fightingTuck,courtThanksPose(d.index,u,duel.score?.first));
+ if(receive)poseFencer(courtThanksPlayer(d),t,fightingTuck,courtThanksPose(d.index,u,duel.score?.first||!!d.dawn));
  else if(fencer)poseFencer(reverse?partnerPortrait(d):d,t,fightingTuck,oath);
  else fightingTuck.arc.clear();
  if(reverse)inkLayer.mesh.visible=false;else forecastInk(d,t);

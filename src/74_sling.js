@@ -140,7 +140,7 @@ function slingSilk(v,a,b,q){
 }
 function slingDraw(){
  const q=trip.sling;
- if(!q||mode!=='play'&&mode!=='photo'){
+ if(!q||mode!=='play'&&mode!=='photo'&&mode!=='firstLight'){
     if(slingStage)slingStage.root.visible=false;
     return;
  }
@@ -156,7 +156,7 @@ function slingDraw(){
  slingSilk(v,from,to,q);
  slingSweep(v,b,q);
  slingGuard(v,q);
- slingCross(mode==='play'?(q.tick-slingSpan)*STEP:-1);
+ slingCross(mode==='photo'?-1:(q.tick-slingSpan)*STEP);
  v.lines.finish();v.shine.finish();
 }
 

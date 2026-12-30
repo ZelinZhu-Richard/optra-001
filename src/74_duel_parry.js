@@ -49,7 +49,7 @@ function parryBird(v,at,yaw,t,size,pitch,turn){
  for(const {s,leaf} of bird.wings)leaf.rotation.z=s*(.289+.93*Math.cos(t*26.554));
 }
 function parryWatch(v,d,t,read,grade){
- const {p,b}=d,side=northSide(),yaw=toward(p,b),c=Math.cos(yaw),s=Math.sin(yaw);
+ const {p,b}=d,side=d.dawn?.side||northSide(),yaw=toward(p,b),c=Math.cos(yaw),s=Math.sin(yaw);
  const u=grade?ss(.521,.173,read.left):0;
  const pre=b.state==='wind'?ss(.042,.573,b.age):1;
  const m=d.parry,swipe=m?ss(0,Math.min(.186,m.lead),t-m.t):0;

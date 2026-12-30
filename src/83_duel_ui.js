@@ -85,7 +85,7 @@ function dragonAddress(d,page,summit){
 }
 function duelInvitation(){
  const d=duel?.d,role=d?.deliveries?.last;
- if(mode!=='duelResult'||d?.outcome!=='won'||duel.correction||!partnerLetters[role]||
+ if(mode!=='duelResult'||d?.outcome!=='won'||duel.rescue||duel.correction||!partnerLetters[role]||
     companyDesk||quireStopReason())return 0;
  return role;
 }
@@ -98,6 +98,7 @@ function duelOutingButton(role){
  </button>`;
 }
 function duelPaper(next){
+ if(duel.rescue){morrowRescueSheet(next);return;}
  if((duel.correction&&next==='duelResult')||(duel.study&&next==='duelPause')){foldStudyPaper(next);return;}
  const {d}=duel,{card,index,record,rules}=d;
  const info=next==='duelReady',paused=next==='duelPause',won=d.outcome==='won';
@@ -209,9 +210,10 @@ function sealCall(cue){
 function cutHud(d,t,read,seal=sealAdvice(d)){
  const {p,b,card}=d;
  const meter=(id,u)=>{$(id).style.transform='scaleX('+sat(u)+')';};
- setText('guardianName',card.name);
+ setText('guardianName',d.dawn?'Blackfin’s ink':card.name);
  setText('guardianPhase',b.phase?'II':'I');
  const percentage=Math.ceil(b.hp/card.hp*100);
+ if(duel.foeMeter==null)$('foeMeter').setAttribute('aria-label',d.dawn?'Ink binding Vesper’s wings':'Guardian health');
  if(duel.foeMeter!==percentage){
    $('foeMeter').setAttribute('aria-valuenow',percentage);duel.foeMeter=percentage;
    meter('foeLevel',b.hp/card.hp);
@@ -229,7 +231,7 @@ function cutHud(d,t,read,seal=sealAdvice(d)){
  setText('gustText',p.ink>=100?(padUI?'LB · Gust ready':touchUI?'Gust ready':'R · Gust ready'):'Gust '+Math.floor(p.ink)+'%');
  setText('combatClock',fmtTime(breathTime(duel)));
  const hasWind=b.state==='wind',open=b.state==='stagger',turning=b.state==='change';
- const freeing=turning&&!d.index&&journal.wick?.fall&&!journal.duels.kite&&!CALM;
+ const freeing=turning&&!d.index&&(d.dawn||journal.wick?.fall&&!journal.duels.kite&&!CALM);
  const busy=p.stun>0||p.action&&SWORD_MOVES[p.action].span-p.age>.145;
  const active=hasWind||open||turning||b.state==='strike';
  show('windRead',active);

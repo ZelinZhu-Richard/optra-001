@@ -3,8 +3,11 @@
 function rallyKey(){
  return padUI?'D-pad ↑':touchUI?'Wing':'X';
 }
+function rallyFriend(d=duel?.d){
+ return northName(d?.dawn?.side);
+}
 function rallyCard(){
- return `<div class="rallyCard"><dt>${rallyKey()}</dt><dd>Ride a perfect fold. Call ${northName()} after a combo or heavy hit. Return quills and rings on silver.</dd></div>`;
+ return `<div class="rallyCard"><dt>${rallyKey()}</dt><dd>Ride a perfect fold. Call ${rallyFriend()} after a combo or heavy hit. Return quills and rings on silver.</dd></div>`;
 }
 function rallyLine(d){
  const q=d.pair;
@@ -13,7 +16,7 @@ function rallyLine(d){
  if(!q&&!h)return n?`<div class="rallyLine">${n} sent back · ${d.returns.silver} on silver</div>`:'';
  const twins=q?`${q.cuts} twin cut${q.cuts===1?'':'s'}`:'';
  const dives=h?`${h.hits} dive${h.hits===1?'':'s'}`:'';
- const label=[northName(),twins,dives].filter(Boolean).join(' · ');
+ const label=[rallyFriend(d),twins,dives].filter(Boolean).join(' · ');
  return `<div class="rallyLine">${label} · ${(q?.gold||0)+(h?.gold||0)} on gold${n?' · '+n+' sent back':''}</div>`;
 }
 function parryComing(d){
@@ -23,12 +26,12 @@ function parryComing(d){
  return a&&parryInk(a.move)?a.move:'';
 }
 function rallySignal(d,read,coach,answer){
- const lift=duel.spring=d.p.reward>0&&!read?.now&&!read?.queued&&starDiveOffer(d,northSide());
+ const lift=duel.spring=d.p.reward>0&&!read?.now&&!read?.queued&&starDiveOffer(d,d.dawn?.side||northSide());
  const gate=lift?null:rallyGate(d);
  const shown=!!gate&&rallyClear(d,gate,read,coach,answer,duel.offer===gate.source);
  duel.offer=shown?gate.source:null;
  const button=$('wingButton'),lens=$('duelLens');
- const guard=duel.guard=!lift&&!shown&&read?.move?parryOffer(d,northSide(),read):0;
+ const guard=duel.guard=!lift&&!shown&&read?.move?parryOffer(d,d.dawn?.side||northSide(),read):0;
  show('wingButton',!!(shown||lift||guard));
  const label=guard?'Return':'Wing';
  if(button.textContent!==label)button.textContent=label;
@@ -44,16 +47,16 @@ function rallySignal(d,read,coach,answer){
     return guard===2?action+' now!':action;
  }
  if(lift){
-    button.setAttribute('aria-label','Ride '+northName());
+    button.setAttribute('aria-label','Ride '+rallyFriend());
     return starDiveInvite(answer);
  }
  if(air)return starDiveTip(d);
  if(!shown)return '';
  const cross=gate.source.type==='sealbreak';
  if(cross&&gate.grade===2)crossClick(duel,gate.source);
- button.setAttribute('aria-label',(cross?'Crosscut with ':'Call ')+northName());
+ button.setAttribute('aria-label',(cross?'Crosscut with ':'Call ')+rallyFriend());
  const name=cross?'Crosscut':'Twin Cut';
- return rallyKey()+'   ·   '+(gate.grade===2?name+' now':gate.age<rallyGold?(cross?name:northName())+' on gold':'Call '+northName());
+ return rallyKey()+'   ·   '+(gate.grade===2?name+' now':gate.age<rallyGold?(cross?name:rallyFriend())+' on gold':'Call '+rallyFriend());
 }
 
 function starDiveInvite(answer){
@@ -63,7 +66,7 @@ function starDiveInvite(answer){
        answer==='heavy'?(padUI?'Y':touchUI?'Heavy':'K'):(padUI?'LB':touchUI?'Gust':'R');
     return (answer==='cut'?'Hold ':'')+button+'   ·   '+lift+' ride';
  }
- return lift+'   ·   Ride '+northName();
+ return lift+'   ·   Ride '+rallyFriend();
 }
 function starDiveTip(d){
  const {jump,stroke}=d.dive;

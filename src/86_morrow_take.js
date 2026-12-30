@@ -3,6 +3,7 @@
 function morrowStudyDesk(d,b){
  const v=d.viewer,slide=$('morrowSlide'),photo=$('sunFrame');
  show('morrowMarks',!b);show('morrowPrint',!b);
+ show('morrowFollow',!!b);$('morrowSeek').classList.toggle('caught',!!b);
  show('morrowStudy',!!b);show('studySwap',!!v.recall);
  photo.title=b?'Photograph practice · F':'Make a playable photograph · F';
  if(b){

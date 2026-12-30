@@ -78,6 +78,12 @@ Only a final catch lesson records a [temporary strip](src/53_morrow_take.js). Ea
 
 By the time the ring can open, pitch and wing speed no longer affect the clock. A separate copy advances through the same slow motion with the catch withheld. It measures the first, middle and last silver ticks even when the pilot caught early. [The viewer](src/86_morrow_take.js) can hold the frame before the decisive press or match the two hands by time since impact. Switching back restores the practice tick and speed. The photo pipeline omits the tape in practice.
 
+### Help Vesper
+
+[Help Vesper](src/86_morrow_rescue.js) resumes from a copy of the pilot’s last pose, even if the desk was wound back to the beat. It advances the flight and the [red thread](src/52_sling.js) at 120 Hz. The island and the lesson share one roll window and the same sequence of cues. Only the island can land the player, advance weather or start a real contest. The lesson temporarily lends the stage a courier and thread for each draw, then restores both.
+
+[The practice duel](src/53_morrow_rescue.js) copies Vesper’s Story card with shorter cords. A silver roll starts with a full Gust. The wing caller, camera and counterattacks use the original pilot’s route. No journal entry is needed. Calm bypasses the swing and records an absent roll, distinct from a miss. A clean rescue uses its own folded silver feather and a nine-panel pin. Accumulated damage survives healing. Victory goes directly to the shot and result, bypassing the adventure’s records, gifts and invitations.
+
 ### The keeper’s round
 
 Six [wind-up scenes](src/74_theatre_stage.js) share a brass binding. A transform in the material clips the two rising layers to the tilted book. The gears, courier joints, matches, waterfall, stamps and moving shelves are functions of the same nine-second playhead. Seeking back does not simulate the island. [Closing the book](src/86_theatre.js) releases its meshes and materials. Tracking from the last page resolves the live address again before the next compass draw.
