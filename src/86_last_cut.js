@@ -12,9 +12,13 @@ function lastCutOpen(){
  duel.reel='last';
  switchTo('duelReel');show('duelReel',false);show('lastTable',true);
  $('lastHead').lastElementChild.textContent=q.name;
+ $('lastHead').firstElementChild.textContent=duel.mail?'Challenge':'Last cut';
+ $('lastTable').classList.toggle('challenge',!!duel.mail);
+ $('lastBack').title=duel.mail?'Return to the game menu · Esc':'Return to the result · Esc';
+ if(duel.mail)quillPortrait(q);
  $('lastTime').max=q.hero;
  lastCutFrame(q,0);
- $('lastPlay').focus({preventScroll:true});
+ $(duel.mail?'lastPost':'lastPlay').focus({preventScroll:true});
 }
 function lastCutHold(q){
  if(q.playing){q.playing=false;q.dirty=true;}
@@ -33,6 +37,7 @@ function lastCutClose(){
  lastCutLost(q);
  show('lastTable',false);
  duel.edit=null;duel.reel='';
+ if(duel.mail){quillLeave();return;}
  fightingTuck.arc.clear();inkLayer.at=-1;
  switchTo('duelResult');drawCourt(duel.poster,0);
  $('duelPanel').scrollTop=q.scroll;
@@ -41,12 +46,17 @@ function lastCutClose(){
 function lastCutToggle(q){
  if(q.photo.job)return;
  if(q.playing){lastCutHold(q);return;}
- if(q.at===q.hero)lastCutSeek(q,0);
+ if(q.fromPrint){
+    // A tight portrait can hide the attacking wing a few beats earlier.
+    // Show the whole exchange on first play. Photo recovers the exact crop.
+    q.subject=q.angle=q.rise=0;q.zoom=1;
+ }
+ if(q.at===q.hero||q.fromPrint){q.fromPrint=false;lastCutSeek(q,0);}
  q.playing=true;q.dirty=true;
 }
 function lastCutStep(q,i){
  if(q.photo.job)return;
- lastCutHold(q);lastCutSeek(q,i);
+ lastCutHold(q);q.fromPrint=false;lastCutSeek(q,i);
 }
 function lastCutHero(q){
  if(q.photo.job)return;
@@ -73,9 +83,6 @@ function lastCutResize(q){
  p.box=sunPrintFrame(camera.aspect,TOUCHY||Q.small||p.hd,renderer.capabilities.maxTextureSize);
  const edge=$('lastBorder');
  edge.style.width=p.box.w*100+'%';edge.style.height=p.box.h*100+'%';
- const save=$('lastSave'),{width,height}=p.box;
- save.lastElementChild.textContent=Math.max(width,height)<3840?'Save HD':'Save 4K';
- save.title='Save '+width+' × '+height+' PNG · P';
  q.dirty=true;
 }
 function lastCutMeter(q){
@@ -102,12 +109,14 @@ function lastCutMeter(q){
  button.setAttribute('aria-label','Subject · '+name+'. Change subject');
  const busy=!!q.photo.job;
  $('lastStatus').setAttribute('aria-live',busy?'off':'polite');
- show('lastRail',!busy);show('lastSave',!busy);
+ show('lastRail',!busy);show('lastSave',!busy);quillLabels(q,busy);
  $('lastBack').lastElementChild.textContent=busy?'Cancel':'Back';
  if(busy)return;
  const guide=padUI?'Left stick to seek · Right to orbit · LB / RB zoom':touchUI?
     'Drag to orbit · Pinch to zoom':'Drag to orbit · Scroll to zoom';
- setText('lastStatus',q.note||guide);
+ const target=duel.mail&&'Beat '+quillSeconds(duel.mail.length)+' · '+
+    (padUI?'Select Take over':touchUI?'Tap Take over':'Press T to take over');
+ setText('lastStatus',q.note||target||(q.playable?'Includes duel controls · Drop the PNG on the title to play':guide));
 }
 function lastCutFrame(q,dt){
  const p=q.photo;
@@ -150,7 +159,7 @@ function lastCutPhoto(q,deliver=offerStill){
  lastCutHold(q);lastCutFrame(q,0);
  const p=q.photo,{width,height}=p.box;
  sunPrintDry(p);
- p.job={deliver,width,height,hd:Math.max(width,height)<3840};
+ p.job={deliver,width,height,hd:Math.max(width,height)<3840,mail:q.playable};
  lastCutMeter(q);setText('lastStatus','Opening shutter…');
  $('lastBack').focus({preventScroll:true});
 }
@@ -197,6 +206,16 @@ function lastCutDevelop(q){
        if(!here())return;
        try{
           if(!file)throw Error('No photograph');
+          if(job.mail){
+             quillPrint(q,job,file,here).then(()=>{
+                if(here())lastCutCancel(q);
+             },()=>{
+                if(!here())return;
+                q.playable=false;q.note='Duel unavailable. Save a plain photo instead.';
+                lastCutCancel(q);
+             });
+             return;
+          }
           job.deliver(file,'Deckle-'+q.name+'-'+q.at+'.png','Tuck and '+q.name+' · Last cut');
           if(here())lastCutCancel(q);
        }catch{if(here())lastCutFail(q);}
@@ -220,6 +239,8 @@ function lastCutKey(q,e){
  else if(k==='Space'&&!e.target.matches('button')||k==='KeyK'){
     if(!e.repeat)lastCutToggle(q);
  }else if(k==='KeyP'){if(!e.repeat)lastCutPhoto(q);}
+ else if(k==='KeyT'){if(!e.repeat)quillToggle();}
+ else if(k==='KeyF'&&duel.mail){if(!e.repeat)quillPortrait(q);}
  else if(k==='KeyC'||k==='KeyR'){if(!e.repeat)$(k==='KeyC'?'lastShot':'lastReset').click();}
  else if(k==='Home')lastCutStep(q,0);
  else if(k==='End')lastCutEnd(q);

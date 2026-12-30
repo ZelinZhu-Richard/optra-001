@@ -85,7 +85,7 @@ function dragonAddress(d,page,summit){
 }
 function duelInvitation(){
  const d=duel?.d,role=d?.deliveries?.last;
- if(mode!=='duelResult'||d?.outcome!=='won'||duel.rescue||duel.correction||!partnerLetters[role]||
+ if(mode!=='duelResult'||d?.outcome!=='won'||duel.race||duel.rescue||duel.correction||!partnerLetters[role]||
     companyDesk||quireStopReason())return 0;
  return role;
 }
@@ -98,6 +98,7 @@ function duelOutingButton(role){
  </button>`;
 }
 function duelPaper(next){
+ if(duel.race){quillSheet(next);return;}
  if(duel.rescue){morrowRescueSheet(next);return;}
  if((duel.correction&&next==='duelResult')||(duel.study&&next==='duelPause')){foldStudyPaper(next);return;}
  const {d}=duel,{card,index,record,rules}=d;
@@ -229,7 +230,7 @@ function cutHud(d,t,read,seal=sealAdvice(d)){
  $('duelBorder').style.opacity=CALM?0:sat(p.hurt*2.92);
  setText('blotCount',p.heals===1?'1 patch':p.heals+' patches');
  setText('gustText',p.ink>=100?(padUI?'LB · Gust ready':touchUI?'Gust ready':'R · Gust ready'):'Gust '+Math.floor(p.ink)+'%');
- setText('combatClock',fmtTime(breathTime(duel)));
+ setText('combatClock',duel.race?quillClock(duel):fmtTime(breathTime(duel)));
  const hasWind=b.state==='wind',open=b.state==='stagger',turning=b.state==='change';
  const freeing=turning&&!d.index&&(d.dawn||journal.wick?.fall&&!journal.duels.kite&&!CALM);
  const busy=p.stun>0||p.action&&SWORD_MOVES[p.action].span-p.age>.145;
@@ -277,6 +278,7 @@ function cutHud(d,t,read,seal=sealAdvice(d)){
  const delivery=partnerHud(d);
  if(delivery&&(!open||seal==='wait'))hint=delivery;
  if(lens.dataset.seal!==seal)lens.dataset.seal=seal;
+ if(duel.waiting)hint='Beat '+quillSeconds(duel.race.length)+' · Move or attack';
  setText('fenceTip',hint);show('fenceTip',!!hint);
  if(!CALM){
     const loss=(id,meter,amount)=>{const e=$(id);

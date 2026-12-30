@@ -121,10 +121,19 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing,noon,sun,dawn}=await openDeckleMedia(file);
+ const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing,noon,sun,dawn,quill}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
+ if(quill){
+    titlePaper('Checking the winning cut…');
+    const valid=()=>req===titleRequest&&mode==='title'&&!document.querySelector('dialog[open]');
+    const work=await quillCheck(quill,valid);
+    if(req!==titleRequest)return;
+    titlePaper('');
+    if(!valid())return;
+    if(work&&!noPicture){quillOpen(work);return;}
+ }
  if(after){
     titlePaper('Replaying the clock…');
     const valid=()=>req===titleRequest&&mode==='title'&&!document.querySelector('dialog[open]');

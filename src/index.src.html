@@ -1414,6 +1414,9 @@
   <header>
     <button id="lastBack" title="Return to the result · Esc"><svg><use href="#iNext"/></svg><span>Back</span></button>
     <div id="lastHead"><small>Last cut</small><b></b></div>
+    <button id="lastPrint" hidden title="Return to the original photo · F"><svg><use href="#iCamera"/></svg>Photo</button>
+    <button id="lastLink" hidden title="Copy the playable duel address"><svg><use href="#iSend"/></svg>Copy link</button>
+    <button id="lastPost" hidden><svg><use href="#iPlane"/></svg><span>Playable</span></button>
     <button id="lastSave" title="Save this frame · P"><svg><use href="#iCamera"/></svg><span>Save 4K</span></button>
   </header>
   <footer>
@@ -1439,7 +1442,7 @@
   </div>
   <div id="guardianScore">
     <div class="combatName"><b id="guardianName"></b><span id="guardianPhase"></span></div>
-    <div class="hpTrack" role="meter" aria-label="Guardian health" aria-valuemin="0" aria-valuemax="100" id="foeMeter"><i id="foeLevel"></i><i id="foeLoss" aria-hidden="true"></i></div>
+    <div class="hpTrack" role="meter" aria-label="Guardian health" aria-valuemin="0" aria-valuemax="100" id="foeMeter"><i id="foeLevel"></i><i id="foeLoss" aria-hidden="true"></i><span id="quillMark" hidden aria-hidden="true"></span></div>
     <div class="poiseTrack"><i id="sealLevel"></i></div>
     <div id="windRead"><span id="windName"></span><i id="windLevel"></i></div>
   </div>

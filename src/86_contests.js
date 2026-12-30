@@ -11,12 +11,15 @@ function clearFence(){
  if(duel.choosing)partnerClose(false);
  $('duelLens').classList.remove('callReady','signing','writing','handOff','signNow');
  show('partnerToken',false);show('partnerButton',false);
- if(!duel.study)loosenGrip(duel.d);
+ if(!duel.study){
+    if(duel.d.input.press)quillEdge(duel,'clear');
+    loosenGrip(duel.d);
+ }
  duel.held.clear();strikeButtons.forEach(el=>el.classList.remove('dn'));
 }
 function contestState(index,level,d=newDuel(index,level)){
  return {
-   d,poster:duelPicture(d),accum:0,sceneT:0,played:0,beat:0,beatAt:0,
+   d,poster:duelPicture(d),pen:quillBlank(),accum:0,sceneT:0,played:0,beat:0,beatAt:0,
    cut:true,shot:{eye:new THREE.Vector3(),look:new THREE.Vector3(),yaw:0,fov:54},
    floatAt:new THREE.Vector3(),held:new Map(),tape:[],reel:'',score:null,
    review:null,span:0,elapsed:0,disabled:false
@@ -25,6 +28,7 @@ function contestState(index,level,d=newDuel(index,level)){
 function setCourtScreen(type){
  clearFence();
  switchTo(type);foldSheetOpen();
+ show('quillMark',type==='duel'&&!!duel.race);
  show('lastCut',type==='duelResult'&&lastCutAvailable(duel));
  if(['duelReady','duelPause','duelResult'].includes(type))duelPaper(type);
  if(type==='duel'||type==='duelReel')canvas.focus({preventScroll:true});
@@ -42,6 +46,7 @@ function inviteGuardian(index,thread=null){
 }
 function leaveDuel(list=false){
  if(!duel)return;
+ if(duel.race){quillLeave();return;}
  if(duel.rescue){morrowRescueBack(duel.rescue);return;}
  clearFence();clearHands();
  court.root.visible=false;camera.clearViewOffset();
@@ -79,7 +84,10 @@ function reelShot(key){
  setText('duelReelName',arrival?d.card.name:review?INK_MOVES[d.record.lastMove]?.name||d.card.name:d.card.name+' is free');
  const call=duel.thread?(duel.thread.grade?'Cut the ink binding her wings.':'She shielded you. Cut her free.') :
     dragonAddress(d,journal.wick?.north,journal.summit)?.call||d.card.title;
- setText('duelReelLine',duel.rescue?morrowRescueLine(duel,key):arrival?call:review?'Watch the ink.':duel.score?.first?d.card.gift+' learned':'The seal holds.');
+ const encore=duel.race&&key==='free';
+ const freed=encore?(quillScore(duel.race,d).ahead?'You beat the original cut!':'Your cut is complete.'):
+   duel.score?.first?d.card.gift+' learned':'The seal holds.';
+ setText('duelReelLine',duel.rescue?morrowRescueLine(duel,key):arrival?call:review?'Watch the ink.':freed);
  $('duelReelScrub').hidden=!review;
  $('duelReelFoot').style.opacity=arrival&&!CALM?'0':'';
 }
@@ -158,18 +166,19 @@ function fightFrame(dt){
  }
  if(mode!=='duel')return;
  if(duel.study){foldStudyFrame(dt);return;}
+ if(duel.waiting&&quillWaiting(duel))return;
  const {d,tape}=duel;
  duel.accum+=breathDelta(duel,dt);
  d.input.x=clamp((+down.has('r'))-(+down.has('l'))+stick.mx+controller.frame.x,-1,1);
  d.input.y=clamp((+down.has('f'))-(+down.has('b'))+stick.my+controller.frame.y,-1,1);
  while(duel.accum>=DUEL_DT&&!d.outcome){
-    duel.accum-=DUEL_DT;duelStep(d);takePicture(tape,d);
+    duel.accum-=DUEL_DT;quillFrame(duel);duelStep(d);takePicture(tape,d);
  }
  duelSound(duel,dt);
  drawCourt(d,dt);
  if(d.outcome==='won'){
     duel.endLight=liveT-d.time;
-    if(duel.rescue){reelShot('free');return;}
+    if(duel.race||duel.rescue){reelShot('free');return;}
     duel.score=recordDuel(d,duel.thread?.breath?.spent);
     // A player can open this duel from the map halfway up the thread.
     // Without the captive wing the returning courier has a free glide.
@@ -183,16 +192,17 @@ function requestStrike(code,action){
  if(action==='rally'){
     if(duel.study)return;
     const d=duel.d,side=d.dawn?.side||northSide();
-    if(duel.spring)starDiveCall(d,side);
-    else if(duel.offer)rallyCall(d,side);
-    else if(duel.guard)parryCall(d,side);
+    const dir=side===-1?'L':'R';
+    if(duel.spring){if(starDiveCall(d,side))quillEdge(duel,'dive'+dir);}
+    else if(duel.offer){if(rallyCall(d,side))quillEdge(duel,'pair'+dir);}
+    else if(duel.guard&&parryCall(d,side))quillEdge(duel,'back'+dir);
     return;
  }
  if(duel.study){foldStudyAction(action);return;}
  if(action==='cut'||action==='heavy'){
    duel.held.set(code,action);duel.d.input.held=action;
  }
- orderDuel(duel.d,action);
+ quillEdge(duel,action);orderDuel(duel.d,action);
 }
 function letStrikeGo(code){
  if(!duel||!duel.held.delete(code))return;
@@ -243,6 +253,7 @@ $('cutAway').onclick=finishCourtReel;
 $('duelSheet').addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b||!duel)return;
+ if(duel.race&&quillChoice(b.dataset.duel))return;
  if(duel.rescue){
     const pick=b.dataset.duel;
     if(pick==='home'){morrowRescueBack(duel.rescue,true);return;}

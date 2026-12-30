@@ -23,6 +23,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Save the hawk on landing | [Vesper’s Thread](#vespers-thread) · Swing across the beach and roll through Blackfin’s ink |
 | Free Vesper in practice | [Silver Feather](#silver-feather) · Take over after star six and dive straight into a two-phase duel |
 | Keep a victory portrait | [Last cut](#last-cut) · Turn the camera around your winning blow and print a frame |
+| Play someone’s last hit | [Pass the quill](#pass-the-quill) · Take over a winning duel, finish faster and send it back |
 | Step into the film | [Sun print](#sun-print) · Take the catch from *Under Her Wing* or make your own playable photograph |
 | Race a friend | [Race the Dawn](#race-the-dawn) · Fly against a letter, learn a turn and send a playable PNG |
 | Find a lost letter | [The keeper’s round](#the-keepers-round) · Turn the tiny island in your hands, follow the seal and watch a house wake up |
@@ -495,6 +496,17 @@ Drag to orbit, then scroll or pinch to zoom. Scrub the timeline to catch the tur
 
 - **Keyboard** · V opens the take. K plays or pauses. Left and right step one frame, or 15 with Shift. WASD turns the camera, + and − zoom. C switches subject, H finds a portrait, End returns to the hit, R resets the view and P saves. Esc cancels a print or returns to the result.
 - **Controller** · X opens the take or toggles playback. Use the left stick to seek, right stick to orbit and LB or RB to zoom. Y jumps to the hit. Use the D-pad and A for the other controls. B goes back.
+
+### Pass the quill
+
+Try the last **3.033 seconds** of *Silver Feather*. Add `#quill` to the game address, or drop the original film or challenge PNG on the title. On a phone, use the folder and choose **Open a playable PNG or MP4**.
+
+- **Watch** · The challenge opens on the sender’s photograph. Play shows the exchange from the wide angle. **Photo** (F) returns to the sender’s frame and lens.
+- **Take over** (T) · Take Tuck’s place at the start of the challenge. The clock waits for your first move or attack. The blue diamond follows the sender’s hits on the guardian. Get to zero health before the diamond does. You can still finish after the clock runs out.
+- **Send a reply** · Win, then choose **Last cut**. Pick a moment, turn on **Playable** (T) and choose **Save duel**. Your friend gets your finish with the same starting position and time on the original duel clock. On a hosted copy, **Copy link** works for short recordings.
+- **Make your own** · Win any of the three guardian duels or the short rescue. The first challenge starts about three seconds before your final hit. Ordinary pictures contain just the picture. A playable one adds the duel controls, rules and camera. Use the original file because image and video sites often discard those controls.
+
+The challenge has its own court. Your medals, best times and saved climb stay on the island.
 
 ### Help Vesper
 

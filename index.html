@@ -9254,6 +9254,28 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
  #lastCut{right:8px;top:8px}
 }
 
+/* Keep the challenge switch out of the centred viewfinder. */
+.fightResult.quillTimes div{flex:1.28}
+.fightResult.quillTimes div:last-child{flex:.94}
+.fightResult.quillTimes b{font-size:clamp(18px,5.9vw,25px);white-space:nowrap;font-variant-numeric:tabular-nums}
+#lastPost,#lastLink,#lastPrint{position:absolute;top:calc(100% + 7px)}
+#lastPost{right:0}
+#lastPrint,#lastLink{left:0}
+#quillMark{position:absolute;z-index:1;top:50%;width:11px;height:11px;
+ transform:translate(-50%,-50%) rotate(45deg);background:#adf8ff;border:2px solid #086497;
+ outline:1px solid #fff7cf;box-shadow:0 0 7px #082339}
+#lastTable.challenge #lastPost{background:linear-gradient(105deg,#ffedbd,#ffca72);color:#171729;border-color:#ffe8c2}
+#lastTable.challenge #lastSave{color:var(--paper);background:#0f1b2deb;border-color:#ffedbe57}
+#lastTable.challenge #lastPost:hover{filter:brightness(1.1)}
+#lastTable #lastPost[aria-pressed=true]{
+ border-color:#97dbc7;background:#134944;color:#daffed}
+#lastPost[aria-pressed=true]::before{content:'✓'}
+#lastPost[aria-pressed=true] svg{display:none}
+@media(max-width:630px){
+ #lastTable #lastPost,#lastTable #lastLink,#lastTable #lastPrint{padding-inline:10px;font-size:13px;min-height:38px}
+ #lastTable #lastPost svg,#lastTable #lastLink svg,#lastTable #lastPrint svg{display:none}
+}
+
 
 </style>
 </head>
@@ -10651,6 +10673,9 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
   <header>
     <button id="lastBack" title="Return to the result · Esc"><svg><use href="#iNext"/></svg><span>Back</span></button>
     <div id="lastHead"><small>Last cut</small><b></b></div>
+    <button id="lastPrint" hidden title="Return to the original photo · F"><svg><use href="#iCamera"/></svg>Photo</button>
+    <button id="lastLink" hidden title="Copy the playable duel address"><svg><use href="#iSend"/></svg>Copy link</button>
+    <button id="lastPost" hidden><svg><use href="#iPlane"/></svg><span>Playable</span></button>
     <button id="lastSave" title="Save this frame · P"><svg><use href="#iCamera"/></svg><span>Save 4K</span></button>
   </header>
   <footer>
@@ -10676,7 +10701,7 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
   </div>
   <div id="guardianScore">
     <div class="combatName"><b id="guardianName"></b><span id="guardianPhase"></span></div>
-    <div class="hpTrack" role="meter" aria-label="Guardian health" aria-valuemin="0" aria-valuemax="100" id="foeMeter"><i id="foeLevel"></i><i id="foeLoss" aria-hidden="true"></i></div>
+    <div class="hpTrack" role="meter" aria-label="Guardian health" aria-valuemin="0" aria-valuemax="100" id="foeMeter"><i id="foeLevel"></i><i id="foeLoss" aria-hidden="true"></i><span id="quillMark" hidden aria-hidden="true"></span></div>
     <div class="poiseTrack"><i id="sealLevel"></i></div>
     <div id="windRead"><span id="windName"></span><i id="windLevel"></i></div>
   </div>
@@ -18956,6 +18981,135 @@ function partnerStrike(d){
  d.deliveries={last:role,hits:(d.deliveries?.hits||0)+1,gold:(d.deliveries?.gold||0)+Number(gold)};
  if(!b.hp){releaseGuardian(d);return;}
  addGuardCrack(d,crack);
+}
+
+/* Pass the quill. Record only duel controls, outside duelStep. A
+   held button, a queued swing and a second signature can all happen
+   on the same tick. Keep their order even at low frame rates. */
+const quillSteps=300*120,quillMaxTaps=16;
+const quillKeys=['clear','cut','heavy','roll','mend','gale',
+   'Sen','Miri','Orris','sign','diveL','diveR','pairL','pairR','backL','backR'];
+const quillHolds=['','cut','heavy'];
+function quillBlank(){
+ return {ticks:0,runs:[],taps:null};
+}
+function quillEdge(a,key){
+ if(!a?.pen||a.study||a.d.outcome)return;
+ const taps=a.pen.taps??=[];
+ // Invalid or very long input should cost only the playable copy.
+ if(taps.length>=quillMaxTaps||!quillKeys.includes(key)){a.pen=null;return;}
+ taps.push(key);
+}
+function quillFrame(a){
+ const book=a.pen;
+ if(!book)return;
+ if(book.ticks>=quillSteps){a.pen=null;return;}
+ const {x,y,held}=a.d.input,{runs,taps}=book,last=runs.at(-1);
+ book.ticks++;
+ if(!taps&&last&&last.x===x&&last.y===y&&last.held===held)last.until++;
+ else runs.push({until:book.ticks,x,y,held,taps});
+ book.taps=null;
+}
+// A friend can keep a better finish and mail that one. Copy up to
+// the branch, including a tap on the FIRST tick of a shortened hold.
+function quillPrefix(book,ticks){
+ const pen=quillBlank();
+ for(const cmd of book.runs){
+    if(pen.ticks>=ticks)break;
+    pen.ticks=Math.min(cmd.until,ticks);
+    pen.runs.push({...cmd,until:pen.ticks});
+ }
+ return pen;
+}
+function quillPress(d,key){
+ if(key==='clear'){loosenGrip(d);return true;}
+ const i=quillKeys.indexOf(key);
+ if(i<=0)return false;
+ if(i<=5){orderDuel(d,key);return true;}
+ // The only player actions sensitive to a held cut are available
+ // after it is released. Its final state is sampled just before step.
+ d.input.held='';
+ if(i<9)return partnerCall(d,i-5);
+ if(i===9)return partnerSign(d);
+ const side=i%2?1:-1;
+ if(i<12)return starDiveCall(d,side);
+ if(i<14)return rallyCall(d,side);
+ return parryCall(d,side);
+}
+// The first sender chooses the opening exposure of their final
+// strip. Every reply starts on that same tick, even if its own
+// final strip starts earlier or later.
+function quillGate(ticks){return Math.max(0,2*Math.ceil(ticks/2)-364);}
+function quillWorker(item){
+ const {index,level,dawn}=item;
+ const d=dawn?morrowTether(dawn.roll,dawn):newDuel(index,level);
+ const tape=[duelPicture(d)];
+ const start=item.start;
+ return {d,tape,item,at:0,run:0,start,before:start?null:tape.slice(),marks:[{tick:0,hp:d.b.hp}]};
+}
+// Validate a bounded number of commands per turn. Only a replay
+// which wins on the exact final tick can reach the live court.
+function quillAdvance(work,limit=480){
+ const {d,item,tape}=work,{ticks,runs}=item.pen;
+ const end=Math.min(ticks,work.at+limit);
+ for(;work.at<end;work.at++){
+    const cmd=runs[work.run];
+    if(d.outcome||!cmd)return -1;
+    if(!work.at||runs[work.run-1]?.until===work.at){
+       if(cmd.taps)for(const k of cmd.taps)if(!quillPress(d,k))return -1;
+    }
+    const input=d.input;
+    input.x=cmd.x;input.y=cmd.y;input.held=cmd.held;
+    duelStep(d);
+    // Keep a strip leading into the handoff too. A faster winner
+    // can send their own full three seconds back to the sender.
+    const n=work.at+1;
+    if((n>=work.start-364&&n<=work.start||n>=ticks-364)&&(n%2===0||d.outcome))takePicture(tape,d);
+    if(n===work.start)work.before=tape.slice();
+    if(d.b.hp!==work.marks.at(-1).hp)work.marks.push({tick:n,hp:d.b.hp});
+    if(n===cmd.until)work.run++;
+ }
+ if(work.at<ticks)return 0;
+ return d.outcome==='won'&&work.run===runs.length&&item.at<tape.length&&
+    work.before&&Math.round(work.before.at(-1).real*120)===work.start&&
+    item.check===quillResult(d)?1:-1;
+}
+function quillResult(d){
+ // A cross-platform check of discrete outcomes without storing a score.
+ const {hits,perfect,damage,stagger,cuts,gales}=d.record;
+ const values=[d.next,d.p.hp,d.p.heals,d.p.swings,d.b.phase,d.b.cycle,
+    hits,perfect,damage,stagger,cuts,gales,d.dives?.gold||0,d.returns?.silver||0,
+    d.deliveries?.gold||0,d.pair?.gold||0];
+ let sum=0;
+ for(const value of values)sum=(Math.imul(sum,65599)+value)>>>0;
+ return sum;
+}
+function quillRace({item,tape,before,marks}){
+ const first=before.at(-1),end=tape.at(-1),start=item.start;
+ return {item,tape,before,start,marks,length:Math.round(end.real*120)-start,damage:first.record.damage};
+}
+function quillAttempt(race){
+ const {before,start,item}=race;
+ const d=duelPicture(before.at(-1));
+ loosenGrip(d);
+ const pen=quillPrefix(item.pen,start);
+ const practice={d,pen,tape:before.slice()};
+ quillEdge(practice,'clear');
+ return practice;
+}
+function quillRival(race,tick){
+ const list=race.marks;
+ let a=0,b=list.length;
+ while(a+1<b){
+    const i=(a+b)>>1;
+    if(list[i].tick>tick)b=i;else a=i;
+ }
+ return list[a].hp;
+}
+function quillScore(race,d){
+ const ticks=Math.round(d.real*120)-race.start;
+ const lead=race.length-ticks,hurt=d.record.damage-race.damage;
+ return {ticks,lead,hurt,won:d.outcome==='won',ahead:d.outcome==='won'&&lead>0};
 }
 
 /* Twin Cut. A friend answers a committed hit. Read the player's attack
@@ -54705,6 +54859,125 @@ function makePostcard(index=0,recording){
    get tick(){return tick;},get ghost(){return ghost;},get farthest(){return farthest;}};
 }
 
+/* DQ 1. A finished guardian challenge contains its rules, lens and
+   control holds. Keep full precision on an analogue stick. Only the
+   duel verifier may create the live actors for this photograph. */
+// Silver Feather. The same inputs travel inside the finished film.
+// The shortcut must pass the same reader and simulation as a shared link.
+const quillFeather='RFEBAAABBAIGFqwBvrLHer_qeDoojockP8an752yLQ8_8KHKwIMSb8AFPLF4k2xVv9WhysCDEm8EqgAgAABkQAcBTkAJADJAAwCgQAoAgkABAA8QALkAAApRAQBfAQCcAABpQAMAPBAAPFEBAA8BADNBDHdkEDo';
+const quillHead=58,quillMaxBytes=quillHead+quillSteps*(19+quillMaxTaps)+4;
+function quillFits(cmd){
+ const x=morrowFlag(cmd.x),y=morrowFlag(cmd.y);
+ return 3+(x===3?8:0)+(y===3?8:0)+(cmd.taps?.length||0);
+}
+function quillPack(a,q){
+ const {d,pen}=a;
+ if(!pen||d.outcome!=='won'||!pen.ticks||pen.ticks>quillSteps||
+    Math.round(d.real*120)!==pen.ticks||q.tape.at(-1).real!==d.real)return null;
+ let size=quillHead+4;
+ for(const cmd of pen.runs)size+=quillFits(cmd);
+ if(size>quillMaxBytes)return null;
+ const bytes=new Uint8Array(size),v=new DataView(bytes.buffer),s=d.dawn;
+ bytes.set([68,81,1,d.index,d.level,s?s.side+2:0,s?s.save+2:0,s?(s.roll??3):0]);
+ v.setUint16(8,pen.ticks);bytes[10]=q.at;
+ bytes[11]=q.subject+(q.still?4:0);
+ v.setUint32(12,quillResult(d));
+ v.setUint16(56,a.race?.start??quillGate(pen.ticks));
+ v.setFloat64(16,Math.abs(q.angle)>64?q.angle%TAU:q.angle);
+ v.setFloat64(24,q.rise);v.setFloat64(32,q.zoom);
+ if(q.subject===1){
+    if(!q.portrait)return null;
+    v.setFloat64(40,q.portrait.turn);v.setFloat64(48,q.portrait.tilt);
+ }
+ let p=quillHead,at=0;
+ for(const {until,x,y,held,taps} of pen.runs){
+    const nx=morrowFlag(x),ny=morrowFlag(y),n=taps?.length||0;
+    const hold=quillHolds.indexOf(held);
+    if(hold<0||n>quillMaxTaps||until<=at||until>pen.ticks)return null;
+    // The high bit is reserved. In the two-byte count, 0 spans
+    // are invalid. An optional tap list uses 1..16 low nibbles.
+    v.setUint16(p,until-at);p+=2;at=until;
+    bytes[p++]=hold|(nx<<2)|(ny<<4)|(n?64:0);
+    if(nx===3){v.setFloat64(p,x);p+=8;}
+    if(ny===3){v.setFloat64(p,y);p+=8;}
+    if(n)for(let i=0;i<n;i++){
+       const key=quillKeys.indexOf(taps[i]);
+       if(key<0)return null;
+       bytes[p++]=key+(i+1<n?16:0);
+    }
+ }
+ if(at!==pen.ticks||p!==size-4)return null;
+ v.setUint32(p,cardCrc(bytes,0,p));
+ return bytes;
+}
+function quillRead(bytes){
+ if(!(bytes instanceof Uint8Array)||bytes.length<quillHead+7||bytes.length>quillMaxBytes||
+    bytes[0]!==68||bytes[1]!==81||bytes[2]!==1)return null;
+ const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),end=bytes.length-4;
+ if(v.getUint32(end)!==cardCrc(bytes,0,end))return null;
+ const index=bytes[3],level=bytes[4],ticks=v.getUint16(8),at=bytes[10],flags=bytes[11];
+ if(!GUARDIANS[index]||!DUEL_RULES[level]||!ticks||ticks>quillSteps||at>182||
+    flags>=8||(flags&3)===3)return null;
+ let dawn=null;
+ if(bytes[5]){
+    const side=bytes[5]-2,save=bytes[6]-2,roll=bytes[7];
+    if(index||level||Math.abs(side)!==1||![-1,1,2].includes(save)||roll>3)return null;
+    dawn={side,save,roll:roll===3?null:roll};
+ }else if(bytes[6]||bytes[7])return null;
+ const angle=v.getFloat64(16),rise=v.getFloat64(24),zoom=v.getFloat64(32);
+ const turn=v.getFloat64(40),tilt=v.getFloat64(48),subject=flags&3;
+ // Hero pose can pick a lower angle than its initial portrait.
+ // The largest automatic drop is -.338 minus .253 radians.
+ if(!(Math.abs(angle)<=64&&rise>=(subject===1?-.592:-.53)&&rise<=1.036&&zoom>=.6&&zoom<=3.2&&
+    Math.abs(turn)<=9&&Math.abs(tilt)<=.5)||subject!==1&&(turn!==0||tilt!==0))return null;
+ const start=v.getUint16(56);
+ if(start>=ticks||start%2)return null;
+ const pen=quillBlank(),check=v.getUint32(12);
+ let p=quillHead;
+ function axis(code){
+    if(code!==3)return code===2?-1:code;
+    if(p+8>end)return NaN;
+    const x=v.getFloat64(p);p+=8;
+    return x&&Math.abs(x)<1?x:NaN;
+ }
+ while(p<end){
+    if(p+3>end)return null;
+    const span=v.getUint16(p);p+=2;
+    const cmd=bytes[p++],held=quillHolds[cmd&3];
+    if(!span||cmd>=128||held===undefined||pen.ticks+span>ticks)return null;
+    const x=axis(cmd>>2&3),y=axis(cmd>>4&3);
+    if(!Number.isFinite(x+y))return null;
+    let taps=null;
+    if(cmd&64){
+       taps=[];
+       for(;;){
+          if(p>=end||taps.length>=quillMaxTaps)return null;
+          const code=bytes[p++];
+          if(code>31)return null;
+          taps.push(quillKeys[code&15]);
+          if(code<16)break;
+       }
+    }
+    pen.ticks+=span;pen.runs.push({x,y,held,taps,until:pen.ticks});
+ }
+ if(pen.ticks!==ticks)return null;
+ const view={angle,rise,zoom,subject,still:!!(flags&4)};
+ if(subject===1)view.portrait={turn,tilt};
+ return {index,level,dawn,pen,at,check,view,start};
+}
+
+function quillCode(packet){
+ return packet&&packet.length<=1305?cardLinkCode(packet):'';
+}
+function quillDecode(code){
+ if(typeof code!=='string'||code.length>1740||!/^[A-Za-z0-9_-]+$/.test(code))return null;
+ try{
+    const raw=atob(code.replaceAll('-','+').replaceAll('_','/'));
+    const packet=Uint8Array.from(raw,c=>c.charCodeAt(0));
+    return quillCode(packet)===code?quillRead(packet):null;
+ }catch{return null;}
+}
+
 /* A postcard identifies a quarter of a film frame (one display tick).
    The long edition also carries the original actions. Only the known
    print can open. A file cannot supply arbitrary controls or a save. */
@@ -55300,6 +55573,7 @@ function readTurnMedia(bytes){
  return run;
 }
 function readPressTape(bytes){
+ if(bytes[0]===68&&bytes[1]===81)return {quill:quillRead(bytes)};
  if(bytes[0]===68&&bytes[1]===90)return {dawn:morrowRead(bytes)};
  if(bytes[0]===68&&bytes[1]===83)return {sun:readSunEnvelope(bytes)};
  if(bytes[0]===68&&bytes[1]===78)return {noon:noonPrintRead(bytes)};
@@ -157673,7 +157947,7 @@ function dragonAddress(d,page,summit){
 }
 function duelInvitation(){
  const d=duel?.d,role=d?.deliveries?.last;
- if(mode!=='duelResult'||d?.outcome!=='won'||duel.rescue||duel.correction||!partnerLetters[role]||
+ if(mode!=='duelResult'||d?.outcome!=='won'||duel.race||duel.rescue||duel.correction||!partnerLetters[role]||
     companyDesk||quireStopReason())return 0;
  return role;
 }
@@ -157686,6 +157960,7 @@ function duelOutingButton(role){
  </button>`;
 }
 function duelPaper(next){
+ if(duel.race){quillSheet(next);return;}
  if(duel.rescue){morrowRescueSheet(next);return;}
  if((duel.correction&&next==='duelResult')||(duel.study&&next==='duelPause')){foldStudyPaper(next);return;}
  const {d}=duel,{card,index,record,rules}=d;
@@ -157817,7 +158092,7 @@ function cutHud(d,t,read,seal=sealAdvice(d)){
  $('duelBorder').style.opacity=CALM?0:sat(p.hurt*2.92);
  setText('blotCount',p.heals===1?'1 patch':p.heals+' patches');
  setText('gustText',p.ink>=100?(padUI?'LB · Gust ready':touchUI?'Gust ready':'R · Gust ready'):'Gust '+Math.floor(p.ink)+'%');
- setText('combatClock',fmtTime(breathTime(duel)));
+ setText('combatClock',duel.race?quillClock(duel):fmtTime(breathTime(duel)));
  const hasWind=b.state==='wind',open=b.state==='stagger',turning=b.state==='change';
  const freeing=turning&&!d.index&&(d.dawn||journal.wick?.fall&&!journal.duels.kite&&!CALM);
  const busy=p.stun>0||p.action&&SWORD_MOVES[p.action].span-p.age>.145;
@@ -157865,6 +158140,7 @@ function cutHud(d,t,read,seal=sealAdvice(d)){
  const delivery=partnerHud(d);
  if(delivery&&(!open||seal==='wait'))hint=delivery;
  if(lens.dataset.seal!==seal)lens.dataset.seal=seal;
+ if(duel.waiting)hint='Beat '+quillSeconds(duel.race.length)+' · Move or attack';
  setText('fenceTip',hint);show('fenceTip',!!hint);
  if(!CALM){
     const loss=(id,meter,amount)=>{const e=$(id);
@@ -159728,7 +160004,7 @@ function partnerClose(focus=true){
 function partnerChoose(role){
  if(!duel?.choosing||mode!=='duel')return;
  partnerClose();
- if(role)partnerCall(duel.d,role);
+ if(role&&partnerCall(duel.d,role))quillEdge(duel,partnerLetters[role].name);
 }
 function partnerBook(){
  const desk=$('partnerBook');
@@ -159766,7 +160042,7 @@ function partnerOrder(action){
  if(action!=='partner')return false;
  if(duel.study)return true;
  const d=duel.d;
- if(d.partner)partnerSign(d);
+ if(d.partner){if(partnerSign(d))quillEdge(duel,'sign');}
  else if(partnerReady(d))partnerBook();
  return true;
 }
@@ -167162,12 +167438,15 @@ function clearFence(){
  if(duel.choosing)partnerClose(false);
  $('duelLens').classList.remove('callReady','signing','writing','handOff','signNow');
  show('partnerToken',false);show('partnerButton',false);
- if(!duel.study)loosenGrip(duel.d);
+ if(!duel.study){
+    if(duel.d.input.press)quillEdge(duel,'clear');
+    loosenGrip(duel.d);
+ }
  duel.held.clear();strikeButtons.forEach(el=>el.classList.remove('dn'));
 }
 function contestState(index,level,d=newDuel(index,level)){
  return {
-   d,poster:duelPicture(d),accum:0,sceneT:0,played:0,beat:0,beatAt:0,
+   d,poster:duelPicture(d),pen:quillBlank(),accum:0,sceneT:0,played:0,beat:0,beatAt:0,
    cut:true,shot:{eye:new THREE.Vector3(),look:new THREE.Vector3(),yaw:0,fov:54},
    floatAt:new THREE.Vector3(),held:new Map(),tape:[],reel:'',score:null,
    review:null,span:0,elapsed:0,disabled:false
@@ -167176,6 +167455,7 @@ function contestState(index,level,d=newDuel(index,level)){
 function setCourtScreen(type){
  clearFence();
  switchTo(type);foldSheetOpen();
+ show('quillMark',type==='duel'&&!!duel.race);
  show('lastCut',type==='duelResult'&&lastCutAvailable(duel));
  if(['duelReady','duelPause','duelResult'].includes(type))duelPaper(type);
  if(type==='duel'||type==='duelReel')canvas.focus({preventScroll:true});
@@ -167193,6 +167473,7 @@ function inviteGuardian(index,thread=null){
 }
 function leaveDuel(list=false){
  if(!duel)return;
+ if(duel.race){quillLeave();return;}
  if(duel.rescue){morrowRescueBack(duel.rescue);return;}
  clearFence();clearHands();
  court.root.visible=false;camera.clearViewOffset();
@@ -167230,7 +167511,10 @@ function reelShot(key){
  setText('duelReelName',arrival?d.card.name:review?INK_MOVES[d.record.lastMove]?.name||d.card.name:d.card.name+' is free');
  const call=duel.thread?(duel.thread.grade?'Cut the ink binding her wings.':'She shielded you. Cut her free.') :
     dragonAddress(d,journal.wick?.north,journal.summit)?.call||d.card.title;
- setText('duelReelLine',duel.rescue?morrowRescueLine(duel,key):arrival?call:review?'Watch the ink.':duel.score?.first?d.card.gift+' learned':'The seal holds.');
+ const encore=duel.race&&key==='free';
+ const freed=encore?(quillScore(duel.race,d).ahead?'You beat the original cut!':'Your cut is complete.'):
+   duel.score?.first?d.card.gift+' learned':'The seal holds.';
+ setText('duelReelLine',duel.rescue?morrowRescueLine(duel,key):arrival?call:review?'Watch the ink.':freed);
  $('duelReelScrub').hidden=!review;
  $('duelReelFoot').style.opacity=arrival&&!CALM?'0':'';
 }
@@ -167309,18 +167593,19 @@ function fightFrame(dt){
  }
  if(mode!=='duel')return;
  if(duel.study){foldStudyFrame(dt);return;}
+ if(duel.waiting&&quillWaiting(duel))return;
  const {d,tape}=duel;
  duel.accum+=breathDelta(duel,dt);
  d.input.x=clamp((+down.has('r'))-(+down.has('l'))+stick.mx+controller.frame.x,-1,1);
  d.input.y=clamp((+down.has('f'))-(+down.has('b'))+stick.my+controller.frame.y,-1,1);
  while(duel.accum>=DUEL_DT&&!d.outcome){
-    duel.accum-=DUEL_DT;duelStep(d);takePicture(tape,d);
+    duel.accum-=DUEL_DT;quillFrame(duel);duelStep(d);takePicture(tape,d);
  }
  duelSound(duel,dt);
  drawCourt(d,dt);
  if(d.outcome==='won'){
     duel.endLight=liveT-d.time;
-    if(duel.rescue){reelShot('free');return;}
+    if(duel.race||duel.rescue){reelShot('free');return;}
     duel.score=recordDuel(d,duel.thread?.breath?.spent);
     // A player can open this duel from the map halfway up the thread.
     // Without the captive wing the returning courier has a free glide.
@@ -167334,16 +167619,17 @@ function requestStrike(code,action){
  if(action==='rally'){
     if(duel.study)return;
     const d=duel.d,side=d.dawn?.side||northSide();
-    if(duel.spring)starDiveCall(d,side);
-    else if(duel.offer)rallyCall(d,side);
-    else if(duel.guard)parryCall(d,side);
+    const dir=side===-1?'L':'R';
+    if(duel.spring){if(starDiveCall(d,side))quillEdge(duel,'dive'+dir);}
+    else if(duel.offer){if(rallyCall(d,side))quillEdge(duel,'pair'+dir);}
+    else if(duel.guard&&parryCall(d,side))quillEdge(duel,'back'+dir);
     return;
  }
  if(duel.study){foldStudyAction(action);return;}
  if(action==='cut'||action==='heavy'){
    duel.held.set(code,action);duel.d.input.held=action;
  }
- orderDuel(duel.d,action);
+ quillEdge(duel,action);orderDuel(duel.d,action);
 }
 function letStrikeGo(code){
  if(!duel||!duel.held.delete(code))return;
@@ -167394,6 +167680,7 @@ $('cutAway').onclick=finishCourtReel;
 $('duelSheet').addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b||!duel)return;
+ if(duel.race&&quillChoice(b.dataset.duel))return;
  if(duel.rescue){
     const pick=b.dataset.duel;
     if(pick==='home'){morrowRescueBack(duel.rescue,true);return;}
@@ -168012,10 +168299,19 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing,noon,sun,dawn}=await openDeckleMedia(file);
+ const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing,noon,sun,dawn,quill}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
+ if(quill){
+    titlePaper('Checking the winning cut…');
+    const valid=()=>req===titleRequest&&mode==='title'&&!document.querySelector('dialog[open]');
+    const work=await quillCheck(quill,valid);
+    if(req!==titleRequest)return;
+    titlePaper('');
+    if(!valid())return;
+    if(work&&!noPicture){quillOpen(work);return;}
+ }
  if(after){
     titlePaper('Replaying the clock…');
     const valid=()=>req===titleRequest&&mode==='title'&&!document.querySelector('dialog[open]');
@@ -169159,9 +169455,13 @@ function lastCutOpen(){
  duel.reel='last';
  switchTo('duelReel');show('duelReel',false);show('lastTable',true);
  $('lastHead').lastElementChild.textContent=q.name;
+ $('lastHead').firstElementChild.textContent=duel.mail?'Challenge':'Last cut';
+ $('lastTable').classList.toggle('challenge',!!duel.mail);
+ $('lastBack').title=duel.mail?'Return to the game menu · Esc':'Return to the result · Esc';
+ if(duel.mail)quillPortrait(q);
  $('lastTime').max=q.hero;
  lastCutFrame(q,0);
- $('lastPlay').focus({preventScroll:true});
+ $(duel.mail?'lastPost':'lastPlay').focus({preventScroll:true});
 }
 function lastCutHold(q){
  if(q.playing){q.playing=false;q.dirty=true;}
@@ -169180,6 +169480,7 @@ function lastCutClose(){
  lastCutLost(q);
  show('lastTable',false);
  duel.edit=null;duel.reel='';
+ if(duel.mail){quillLeave();return;}
  fightingTuck.arc.clear();inkLayer.at=-1;
  switchTo('duelResult');drawCourt(duel.poster,0);
  $('duelPanel').scrollTop=q.scroll;
@@ -169188,12 +169489,17 @@ function lastCutClose(){
 function lastCutToggle(q){
  if(q.photo.job)return;
  if(q.playing){lastCutHold(q);return;}
- if(q.at===q.hero)lastCutSeek(q,0);
+ if(q.fromPrint){
+    // A tight portrait can hide the attacking wing a few beats earlier.
+    // Show the whole exchange on first play. Photo recovers the exact crop.
+    q.subject=q.angle=q.rise=0;q.zoom=1;
+ }
+ if(q.at===q.hero||q.fromPrint){q.fromPrint=false;lastCutSeek(q,0);}
  q.playing=true;q.dirty=true;
 }
 function lastCutStep(q,i){
  if(q.photo.job)return;
- lastCutHold(q);lastCutSeek(q,i);
+ lastCutHold(q);q.fromPrint=false;lastCutSeek(q,i);
 }
 function lastCutHero(q){
  if(q.photo.job)return;
@@ -169220,9 +169526,6 @@ function lastCutResize(q){
  p.box=sunPrintFrame(camera.aspect,TOUCHY||Q.small||p.hd,renderer.capabilities.maxTextureSize);
  const edge=$('lastBorder');
  edge.style.width=p.box.w*100+'%';edge.style.height=p.box.h*100+'%';
- const save=$('lastSave'),{width,height}=p.box;
- save.lastElementChild.textContent=Math.max(width,height)<3840?'Save HD':'Save 4K';
- save.title='Save '+width+' × '+height+' PNG · P';
  q.dirty=true;
 }
 function lastCutMeter(q){
@@ -169249,12 +169552,14 @@ function lastCutMeter(q){
  button.setAttribute('aria-label','Subject · '+name+'. Change subject');
  const busy=!!q.photo.job;
  $('lastStatus').setAttribute('aria-live',busy?'off':'polite');
- show('lastRail',!busy);show('lastSave',!busy);
+ show('lastRail',!busy);show('lastSave',!busy);quillLabels(q,busy);
  $('lastBack').lastElementChild.textContent=busy?'Cancel':'Back';
  if(busy)return;
  const guide=padUI?'Left stick to seek · Right to orbit · LB / RB zoom':touchUI?
     'Drag to orbit · Pinch to zoom':'Drag to orbit · Scroll to zoom';
- setText('lastStatus',q.note||guide);
+ const target=duel.mail&&'Beat '+quillSeconds(duel.mail.length)+' · '+
+    (padUI?'Select Take over':touchUI?'Tap Take over':'Press T to take over');
+ setText('lastStatus',q.note||target||(q.playable?'Includes duel controls · Drop the PNG on the title to play':guide));
 }
 function lastCutFrame(q,dt){
  const p=q.photo;
@@ -169297,7 +169602,7 @@ function lastCutPhoto(q,deliver=offerStill){
  lastCutHold(q);lastCutFrame(q,0);
  const p=q.photo,{width,height}=p.box;
  sunPrintDry(p);
- p.job={deliver,width,height,hd:Math.max(width,height)<3840};
+ p.job={deliver,width,height,hd:Math.max(width,height)<3840,mail:q.playable};
  lastCutMeter(q);setText('lastStatus','Opening shutter…');
  $('lastBack').focus({preventScroll:true});
 }
@@ -169344,6 +169649,16 @@ function lastCutDevelop(q){
        if(!here())return;
        try{
           if(!file)throw Error('No photograph');
+          if(job.mail){
+             quillPrint(q,job,file,here).then(()=>{
+                if(here())lastCutCancel(q);
+             },()=>{
+                if(!here())return;
+                q.playable=false;q.note='Duel unavailable. Save a plain photo instead.';
+                lastCutCancel(q);
+             });
+             return;
+          }
           job.deliver(file,'Deckle-'+q.name+'-'+q.at+'.png','Tuck and '+q.name+' · Last cut');
           if(here())lastCutCancel(q);
        }catch{if(here())lastCutFail(q);}
@@ -169367,6 +169682,8 @@ function lastCutKey(q,e){
  else if(k==='Space'&&!e.target.matches('button')||k==='KeyK'){
     if(!e.repeat)lastCutToggle(q);
  }else if(k==='KeyP'){if(!e.repeat)lastCutPhoto(q);}
+ else if(k==='KeyT'){if(!e.repeat)quillToggle();}
+ else if(k==='KeyF'&&duel.mail){if(!e.repeat)quillPortrait(q);}
  else if(k==='KeyC'||k==='KeyR'){if(!e.repeat)$(k==='KeyC'?'lastShot':'lastReset').click();}
  else if(k==='Home')lastCutStep(q,0);
  else if(k==='End')lastCutEnd(q);
@@ -172074,6 +172391,200 @@ $('showBack').onclick=cinemaBack;
 $('showTake').onclick=$('showFollow').onclick=$('filmCue').onclick=()=>takeCinema();
 $('showStudio').onclick=()=>filmDisplay(true);
 $('showAhead').onclick=()=>nextMoment(filmRoom);
+
+/* The playable copy is an explicit choice. An ordinary Last cut
+   photograph still carries pixels only. Check again after the last
+   asynchronous step so cancelling the shutter cannot produce a file. */
+async function quillCheck(item,valid){
+ if(!item)return null;
+ const w=quillWorker(item);
+ let wall=performance.now();
+ while(valid()){
+    const ok=quillAdvance(w);
+    if(ok)return ok>0?w:null;
+    if(performance.now()-wall>=7){
+       await new Promise(resolve=>requestAnimationFrame(resolve));
+       wall=performance.now();
+    }
+ }
+ return null;
+}
+async function quillPrint(q,job,file,here){
+ const bytes=quillPack(duel,q);
+ if(!bytes||file.size+12+bytes.length>cardPngLimit)throw Error('Print too large');
+ const page=stampPng(new Uint8Array(await file.arrayBuffer()),bytes);
+ if(!here())return;
+ const item=readPaperPng(page,quillMaxBytes,quillRead);
+ const check=await quillCheck(item,here);
+ if(!here())return;
+ if(!check)throw Error('Cannot reproduce duel');
+ const name='Deckle-'+q.name+'-Challenge.png';
+ job.deliver(new Blob([page],{type:'image/png'}),name,'Take over the last cut against '+q.name);
+}
+function quillLabels(q,busy){
+ const b=$('lastPost'),save=$('lastSave'),mail=duel.mail;
+ const {width,height}=q.photo.box;
+ const label=[busy,!!mail,q.playable,!!duel.pen,width,height].join('/');
+ if(label===q.postLabel)return;
+ q.postLabel=label;
+ show('lastPrint',!!mail&&!busy);
+ const canPost=duel.pen?.ticks===Math.round(duel.d.real*120)&&duel.pen?.ticks>0;
+ show('lastPost',!busy&&(!!mail||canPost));
+ show('lastLink',!busy&&q.playable&&/^https?:$/.test(location.protocol));
+ if(busy)return;
+ if(mail){
+    b.removeAttribute('aria-pressed');
+    b.lastElementChild.textContent='Take over';
+    b.title='Try to beat this finish · T';
+ }else{
+    b.setAttribute('aria-pressed',String(!!q.playable));
+    b.lastElementChild.textContent='Playable';
+    b.title='Include duel controls in the photo · T';
+ }
+ const res=Math.max(width,height)<3840?'HD':'4K';
+ save.lastElementChild.textContent=q.playable?'Save duel':'Save '+res;
+ save.title='Save '+width+' × '+height+(q.playable?' playable':'')+' PNG · P';
+}
+function quillPortrait(q){
+ const {at,view}=duel.mail.item;
+ lastCutHold(q);
+ Object.assign(q,view);q.still=CALM||view.still;
+ q.beforePose=null;q.fromPrint=true;
+ lastCutSeek(q,at);
+}
+$('lastPrint').onclick=()=>{
+ if(duel?.mail&&duel.edit&&!duel.edit.photo.job)quillPortrait(duel.edit);
+};
+function quillToggle(){
+ const a=duel,q=a?.edit;
+ if(!q||q.photo.job)return;
+ if(a.mail){quillStart(a.mail);return;}
+ if(!a.pen?.ticks||a.pen.ticks!==Math.round(a.d.real*120))return;
+ q.playable=!q.playable;
+ lastCutMeter(q);
+}
+$('lastPost').onclick=quillToggle;
+function quillSeconds(n){return (Math.abs(n)/120).toFixed(3)+' s';}
+function quillClock(a){
+ const {lead}=quillScore(a.race,a.d);
+ const hp=quillRival(a.race,Math.round(a.d.real*120));
+ if(a.otherHp!==hp){
+    a.otherHp=hp;
+    $('quillMark').style.left=100*hp/a.d.card.hp+'%';
+ }
+ return (lead<0?'+':'')+(Math.abs(lead)/120).toFixed(2);
+}
+// Only the title admits an outside duel. No invitations, save slots,
+// weather, journey seals or stored best times belong to a borrowed cut.
+function quillOpen(w){
+ if(mode!=='title'||duel||noPicture)return;
+ startSound();resetRun();freshJournal();trip.kind='quill';prepScene();
+ const race=quillRace(w);
+ moveCourt(w.item.index);
+ quillShow(race);
+}
+function quillShow(race){
+ const {item,tape}=race;
+ clearHands();
+ if(duel)clearFence();
+ const d=duelPicture(tape.at(-1));
+ duel=contestState(d.index,d.level,d);
+ duel.mail=race;duel.tape=tape;duel.pen=null;
+ inkLayer.at=-1;fightingTuck.arc.clear();
+ switchTo('duelResult');lastCutOpen();
+ if(AC&&!document.hidden)AC.resume();
+}
+function quillStart(race){
+ if(noPicture)return;
+ if(duel.edit){
+    lastCutLost(duel.edit);show('lastTable',false);
+ }
+ startSound();clearHands();clearFence();
+ const a=quillAttempt(race),{d}=a;
+ duel=Object.assign(contestState(d.index,d.level,d),a,{
+    race,waiting:true,played:d.next,sceneT:d.time
+ });
+ inkLayer.at=-1;fightingTuck.arc.clear();
+ setCourtScreen('duel');drawCourt(d,0);
+}
+function quillWaiting(a){
+ const {d}=a,f=controller.frame;
+ if(!down.size&&!(a.pen?.taps?.length>1)&&!d.input.press&&!d.input.held&&
+    d.next===a.race.before.at(-1).next&&Math.hypot(stick.mx,stick.my)<.14&&Math.hypot(f.x,f.y)<.14){
+    const key=[canvas.width,canvas.height,camera.aspect,touchUI,padUI,CALM].join('/');
+    if(a.still!==key){a.still=key;a.cut=true;drawCourt(d,0);}
+    return true;
+ }
+ a.waiting=false;
+ return false;
+}
+function quillLeave(){
+ clearFence();clearHands();hillQuiet();
+ court.root.visible=false;camera.clearViewOffset();inkLayer.at=-1;fightingTuck.arc.clear();
+ if(location.hash.startsWith('#quill-')||location.hash==='#quill'){
+    try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+ }
+ duel=null;foldSheetOpen();goHome();
+ $('titleFiles').focus({preventScroll:true});
+}
+function quillChoice(pick){
+ const race=duel.race;
+ if(pick==='retry')quillStart(race);
+ else if(pick==='original')quillShow(race);
+ else if(pick==='home')quillLeave();
+ else return false;
+ return true;
+}
+function quillSheet(next){
+ const {d,race}=duel,{ticks,lead,hurt,won,ahead}=quillScore(race,d);
+ const pause=next==='duelPause';
+ const title=pause?d.card.name:!won?'Try another fold':ahead?'A faster finish':lead===0?'An exact tie':'A new ending';
+ const target=quillSeconds(race.length);
+ const reply=duel.pen?' Open Last cut and turn on Playable to send yours back.':'';
+ const result=!won?INK_MOVES[d.record.lastMove]?.advice||d.card.tip:
+    (lead===0?'You matched the original cut.':quillSeconds(lead)+(ahead?' faster than ':' behind ')+'the original cut.')+reply;
+ const line=pause?'Finish before the clock reaches zero. The blue diamond follows the original hit points. Your adventure stays on the island.':result;
+ $('duelSheet').innerHTML=`<div class="row spread"><span class="cap">Pass the quill</span>
+    <span class="fightClock">${quillSeconds(ticks)}</span></div>
+    <h2 id="challengeName">${title}</h2><p class="lore">${line}</p>
+    ${pause?fightControls():`<div class="fightResult quillTimes">
+      <div><b>${target}</b>original</div><div><b>${quillSeconds(ticks)}</b>your time</div>
+      <div><b>${hurt}</b>damage</div></div>`}
+    ${pause?`<div class="row duelPref"><button class="alt" id="fenceMute">${muted?'Sound off':'Sound on'}</button>
+    <button class="alt" id="fenceCalm">${CALM?'Calm camera':'Full motion'}</button>
+    <button class="alt" data-duel="retry">Retry</button></div>`:''}
+    <div class="courtChoices"><button id="duelMain" class="go" data-duel="${pause?'resume':'retry'}">
+    ${pause?'Resume duel':'Try again'} <svg><use href="#iArrow"/></svg></button></div>
+    <div class="row underDuel"><button data-duel="original">Original cut</button><button data-duel="home">Game menu</button></div>`;
+ $('duelPanel').scrollTop=0;
+ $('duelMain').focus({preventScroll:true});
+}
+
+$('lastLink').onclick=async()=>{
+ const q=duel?.edit;
+ if(!q?.playable||q.photo.job||!/^https?:$/.test(location.protocol))return;
+ lastCutHold(q);lastCutFrame(q,0);
+ const code=quillCode(quillPack(duel,q));
+ let note='Too long for a link. Save a playable PNG.';
+ if(code){
+    try{
+       await navigator.clipboard.writeText(location.origin+location.pathname+'#quill-'+code);
+       note='Link copied with duel controls.';
+    }catch{note='Couldn’t copy here. Save a playable PNG.';}
+ }
+ if(duel?.edit===q&&!q.photo.job){q.note=note;lastCutMeter(q);q.note='';}
+};
+async function followQuill(){
+ const hash=location.hash;
+ if(mode!=='title'||hash!=='#quill'&&!hash.startsWith('#quill-')||document.querySelector('dialog[open]'))return;
+ const item=quillDecode(hash==='#quill'?quillFeather:hash.slice(7));
+ if(!item)return;
+ const req=++titleRequest;
+ const valid=()=>req===titleRequest&&mode==='title'&&location.hash===hash&&!document.querySelector('dialog[open]')&&!noPicture;
+ const w=await quillCheck(item,valid);
+ if(w&&valid())quillOpen(w);
+}
+addEventListener('hashchange',followQuill);
 
 /* The recorder advances the simulation clock by a fixed number of ticks
    per frame. A busy GPU changes how long a print takes, never its speed. */
@@ -179901,7 +180412,7 @@ function runFirstSheet(now){
   if(canTravel){folioDeepLink();followCompanyLink();}
   frame(now);
   if(canTravel){
-    followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();crewLastLink();
+    followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();crewLastLink();followQuill();
   }
   if(HOLD.on&&printedCover)liftFirstSheet();
   watchSideways();

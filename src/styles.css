@@ -9230,3 +9230,25 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
  #lastRail #lastHit svg{display:inline}
  #lastCut{right:8px;top:8px}
 }
+
+/* Keep the challenge switch out of the centred viewfinder. */
+.fightResult.quillTimes div{flex:1.28}
+.fightResult.quillTimes div:last-child{flex:.94}
+.fightResult.quillTimes b{font-size:clamp(18px,5.9vw,25px);white-space:nowrap;font-variant-numeric:tabular-nums}
+#lastPost,#lastLink,#lastPrint{position:absolute;top:calc(100% + 7px)}
+#lastPost{right:0}
+#lastPrint,#lastLink{left:0}
+#quillMark{position:absolute;z-index:1;top:50%;width:11px;height:11px;
+ transform:translate(-50%,-50%) rotate(45deg);background:#adf8ff;border:2px solid #086497;
+ outline:1px solid #fff7cf;box-shadow:0 0 7px #082339}
+#lastTable.challenge #lastPost{background:linear-gradient(105deg,#ffedbd,#ffca72);color:#171729;border-color:#ffe8c2}
+#lastTable.challenge #lastSave{color:var(--paper);background:#0f1b2deb;border-color:#ffedbe57}
+#lastTable.challenge #lastPost:hover{filter:brightness(1.1)}
+#lastTable #lastPost[aria-pressed=true]{
+ border-color:#97dbc7;background:#134944;color:#daffed}
+#lastPost[aria-pressed=true]::before{content:'✓'}
+#lastPost[aria-pressed=true] svg{display:none}
+@media(max-width:630px){
+ #lastTable #lastPost,#lastTable #lastLink,#lastTable #lastPrint{padding-inline:10px;font-size:13px;min-height:38px}
+ #lastTable #lastPost svg,#lastTable #lastLink svg,#lastTable #lastPrint svg{display:none}
+}

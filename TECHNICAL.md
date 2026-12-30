@@ -92,7 +92,15 @@ The [opening shot](src/86_morrow_feather.js) uses Tuck’s actual recorded catch
 
 [The portrait camera](src/74_last_cut.js) uses the two eyes on the posed head. It tries 32 views of Tuck, casting from each eye toward the lens through the real quill geometry and testing sleeve clearance. Hero pose can check up to eight earlier exposures for a visible face. The search is local to this view. A seek rebuilds the nib trail from the preceding stroke and keeps its clock separate from the journey.
 
-[The shutter](src/86_last_cut.js) shares the Sun print renderer. The full fight uses nine rays at 4K and a solo portrait uses 65. Smaller devices use five and 33 at HD. A direct pass works without floating point attachments. Each exposure is shown inside the output crop. Cancellation, resize, lost graphics and a change of duel invalidate the encoder callback. A Last cut PNG contains no fight log, save or flight data.
+[The shutter](src/86_last_cut.js) shares the Sun print renderer. The full fight uses nine rays at 4K and a solo portrait uses 65. Smaller devices use five and 33 at HD. A direct pass works without floating point attachments. Each exposure is shown inside the output crop. Cancellation, resize, lost graphics and a change of duel invalidate the encoder callback. By default a Last cut PNG contains only the picture.
+
+### Pass the quill
+
+[The recorder](src/45_quill.js) observes inputs outside the 120 Hz simulation. It preserves the order of discrete taps, compresses held commands into runs and keeps analogue axes at their original precision. A guardian or rescue challenge needs no player file. A five-minute limit and a ceiling of sixteen taps per tick bound the recording. Exceeding either leaves the local duel, replay and plain photo available.
+
+[The DQ1 envelope](src/58_quill_post.js) contains the rules, rescue conditions if any, lens, selected frame, start tick, controls and a check of the discrete outcome. It travels in the same extra PNG chunk or MP4 box as other playable mail. Links accept up to 1,305 bytes. The 119-byte Silver Feather take at `#quill` goes through the same reader. A checksum catches broken copies. [The verifier](src/86_quill_post.js) replays the duel in batches and requires a win on the stated tick. The checksum and result check do not authenticate a sender.
+
+The sender’s closing strip, the poses leading to the handoff and the original changes of guardian health all come from the replay. Each retry copies the same pose and clears held inputs. Replies keep the original command prefix up to that tick. A faster reply can therefore show a stroke from before the handoff. A slower one can start its film after it. The opponent’s health marker advances on simulation ticks. Borrowed courts bypass journey scoring.
 
 ### Help Vesper
 

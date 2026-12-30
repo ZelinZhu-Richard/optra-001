@@ -24,7 +24,7 @@ function partnerClose(focus=true){
 function partnerChoose(role){
  if(!duel?.choosing||mode!=='duel')return;
  partnerClose();
- if(role)partnerCall(duel.d,role);
+ if(role&&partnerCall(duel.d,role))quillEdge(duel,partnerLetters[role].name);
 }
 function partnerBook(){
  const desk=$('partnerBook');
@@ -62,7 +62,7 @@ function partnerOrder(action){
  if(action!=='partner')return false;
  if(duel.study)return true;
  const d=duel.d;
- if(d.partner)partnerSign(d);
+ if(d.partner){if(partnerSign(d))quillEdge(duel,'sign');}
  else if(partnerReady(d))partnerBook();
  return true;
 }

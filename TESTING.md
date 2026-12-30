@@ -393,9 +393,18 @@ Run `node --test test/last-cut.mjs test/duel-reel.mjs test/sunprint.mjs`.
 
 1. Win the short rescue and choose **Last cut**. Check the same option after winning each adventure duel. Lose once and verify the usual review and practice routes instead. Try the original coat as well as the travelling coat.
 2. Scrub back over a roll and forward to the blow. Compare the trail, the two fighters and the framing after seeking away and back. At the end select **Hero pose** and **Final hit**. Look for the same frame and orbit on return.
-3. Try a phone in both orientations, a keyboard and a controller. With Calm, the shot should open paused. On a controller reach all seven controls with the D-pad and check that the two sticks seek and turn independently.
+3. Try a phone in both orientations, a keyboard and a controller. With Calm, the shot should open paused. On a controller reach every visible control with the D-pad and check that the two sticks seek and turn independently.
 4. Save landscape and portrait PNGs. Compare the full crop with the frame markings. Interrupt another print with a resize, a cancel and a graphics reset. A late encoder callback must leave the new shot alone.
 5. Go back. Compare focus, scroll, result, gear, medals and saved adventure. Try **Your catch** after a rescue, then **Rematch** or **Back to the island** after a full duel.
+
+### Pass the quill
+
+Run `node --test test/quill.mjs test/last-cut.mjs`.
+
+1. Open `#quill`, the Silver Feather challenge PNG and the unmodified MP4 separately. Compare the opening portrait, the first play with both fighters and the return to **Photo**. Try Calm and a narrow phone.
+2. Choose **Take over** and wait. The guardian should have 62 health and the clock should hold at 3.03. Pause, retry, then hold Heavy (K or Y) from rest. The target is 3.033 s. This reply should finish in 1.400 s with no damage. Check the gap, original time and blue marker.
+3. Open **Last cut** on the reply. Enable **Playable**, print and open the reply at the title. Check for the same handoff and a 1.400 s target. Play a slower answer, retry, inspect the original and return to the game menu. Compare the saved journey, difficulty, medals and best times.
+4. Repeat with each full guardian, a held touch cut and fractional stick input. Try a short copied link, a recording too long for a link, a plain PNG and a damaged packet. A late file read or cancelled print must leave the current scene alone.
 
 ### Help Vesper
 
