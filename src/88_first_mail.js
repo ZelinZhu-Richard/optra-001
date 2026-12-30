@@ -6,6 +6,7 @@ function openingAddress(id,race=false){
   case 'begin': return 'Mount Quire';
   case 'folioDoor': return 'World atlas';
   case 'companyDoor': return 'The Drowned Press';
+  case 'silverDoor': return 'Rescue Vesper';
   case 'minuteDoor': return 'The Last Post';
   case 'turnDoor': return 'The Endless Letter';
   case 'matinee': return 'Film studio';

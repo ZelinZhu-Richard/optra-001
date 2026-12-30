@@ -80,6 +80,8 @@ By the time the ring can open, pitch and wing speed no longer affect the clock. 
 
 ### Silver Feather
 
+The hawk on the title shares the trailer row on both menu pages. A selection during shader warmup goes through the ordinary opening queue. The live viewer remembers which door to focus on return. It opens the same in-memory flight as `#silver-feather`.
+
 The [opening shot](src/86_morrow_feather.js) uses Tuck’s actual recorded catch. The [camera](src/74_morrow.js) moves under the letter after placing the actors, then stops. Calm uses one fixed view. Its portrait flag lives on a render copy.
 
 [Play rescue](src/86_morrow_rescue.js) starts a single catch lesson with the rival and countdown removed. When the last practice pose is recorded, the existing courier continues through the next step with the same controls, camera, audio and remainder on the clock. A separate copy holds the instant for later inspection. The optional screening edition can hold that step for a movie cut. Calm goes directly to the duel. The ordinary lesson still returns to the desk.

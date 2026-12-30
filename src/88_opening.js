@@ -3,7 +3,7 @@
 function frontRows(more,cancel){
  const middle=more?[['turnDoor','wingsDoor'],['noonDoor','sunRoadDoor'],['daily','matinee'],['openCards','frontBack']]:
                      [['folioDoor'],['companyDoor'],['guide','morePaths']];
- return [['begin'],...middle,['minuteDoor'],[...(cancel?['unqueue']:[]),'titleFiles','titleSound','fullscreen']];
+ return [['begin'],...middle,['silverDoor','minuteDoor'],[...(cancel?['unqueue']:[]),'titleFiles','titleSound','fullscreen']];
 }
 function frontNext(more,cancel,from,nav){
  const rows=frontRows(more,cancel);

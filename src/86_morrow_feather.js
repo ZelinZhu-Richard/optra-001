@@ -4,6 +4,7 @@ function morrowFeather(){
  morrowOpen(null,true);
  const d=sparkFlight?.board;
  if(!d?.viewer)return;
+ d.fromSilver=true;
  d.viewer.cover={time:CALM?5:0};
  $('morrowBoard').classList.add('featherBill');
  show('morrowViewer',false);show('morrowTitle',false);show('silverBill',true);
@@ -36,6 +37,7 @@ function morrowFeatherPad(d,f){
     else morrowRescueRun(d);
  }else if(f.nav)morrowNav(f.nav);
 }
+$('silverDoor').onclick=()=>{if(mode==='title')morrowFeather();};
 $('silverFly').onclick=()=>morrowRescueRun(sparkFlight?.board);
 $('silverSee').onclick=()=>{
  const d=sparkFlight.board;

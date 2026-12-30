@@ -50,7 +50,9 @@ function sparkEnd(skip=false){
  camera.fov=58;camera.updateProjectionMatrix();
  if(rehearsal){
     if(location.hash==='#firstlight'||board&&(location.hash==='#under-her-wing'||location.hash==='#silver-feather'||/^#dawn(?:-|$)/.test(location.hash)))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
-    goHome();return;
+    goHome();
+    if(board?.fromSilver)$('silverDoor').focus({preventScroll:true});
+    return;
  }
  switchTo('play');
  if(everLocked&&!locked)dragLook=true;

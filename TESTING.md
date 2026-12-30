@@ -380,11 +380,12 @@ Run `node --test test/morrow-take.mjs test/morrow.mjs test/sunprint.mjs`.
 
 ### Silver Feather
 
-Run `node --test test/silver-feather.mjs test/morrow-rescue.mjs`. The first test group compares flight all the way to the beach at 12, 24, 30, 60, 90 and 144 Hz with the same inputs on the unbroken 120 Hz clock.
+Run `node --test test/first-mail.mjs test/silver-feather.mjs test/morrow-rescue.mjs`. The first test group compares flight all the way to the beach at 12, 24, 30, 60, 90 and 144 Hz with the same inputs on the unbroken 120 Hz clock.
 
 1. Open `#silver-feather` at desktop, portrait and narrow landscape sizes. Check the lettering, both faces and the swallow. Let the camera settle. Try **See flight**, change stars and return to the catch. Check that the photo, print and practice controls remain available.
 2. Choose **Play rescue** directly and from a replay. Pause before the catch, retry, bank as you reach for the spark and finish without a stop. Check **Your catch** against the approach. Try the other wing and repeat with no catch.
-3. Try touch, keyboard and a controller. In Calm the cover should hold still, the flight should still accept a beat and the duel should start without the swing. **Game menu** should remove the link and leave the saved journey intact.
+3. While the island is loading, choose **Rescue Vesper**. Cancel and try again. Back out with **Esc** or **B** and check focus returns to the hawk. From **More**, check the same shortcut, **Beat the wings** and the trailer on a short landscape screen.
+4. Try touch, keyboard and a controller. In Calm the cover should hold still, the flight should still accept a beat and the duel should start without the swing. **Game menu** should remove the link and leave the saved journey intact.
 
 ### Help Vesper
 

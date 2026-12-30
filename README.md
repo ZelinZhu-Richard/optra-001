@@ -482,7 +482,7 @@ Choose **Try catch**. Steer past Blackfin, wait for the ring to turn silver, the
 
 ### Silver Feather
 
-Open `#silver-feather` and choose **Play rescue**. You take the letter just after star six. Beat once when the ring turns silver, then keep flying as Vesper dives toward the beach. No need to stop for the replay. Free her and choose **Your catch** to see exactly how your flight went.
+On the title screen choose **Rescue Vesper** next to **Play trailer**, or open `#silver-feather`. Choose **Play rescue**. You take the letter just after star six. Beat once when the ring turns silver, then keep flying as Vesper dives toward the beach. No need to stop for the replay. Free her and choose **Your catch** to see exactly how your flight went.
 
 **See flight** opens Tuck’s original take. If you’d like to rehearse just the catch, choose **Try catch**. You can also play the rescue from the last marker in any dawn replay. On a controller, choose the gold button with **A**. On the cover **Y** also starts the rescue.
 

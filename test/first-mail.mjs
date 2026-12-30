@@ -220,3 +220,27 @@ test('the field guide starts where Start adventure will place Tuck, and updates 
  }
  assert.ok(template.indexOf('id="freefall"')<template.indexOf('id="takeoff"'));
 });
+
+test('Rescue Vesper shares the trailer row and a single cancellable opening order',()=>{
+ const {frontNext}=bindMenu();
+ for(const warm of [false,true]){
+    for(const more of [false,true]){
+       assert.equal(frontNext(more,warm,more?'openCards':'guide','down'),'silverDoor');
+       assert.equal(frontNext(more,warm,'silverDoor','right'),'minuteDoor');
+       assert.equal(frontNext(more,warm,'minuteDoor','left'),'silverDoor');
+       assert.equal(frontNext(more,warm,'silverDoor','up'),more?'openCards':'guide');
+       assert.equal(frontNext(more,warm,'begin','right'),'minuteDoor');
+    }
+ }
+ const {get,box,send}=makeMailbox();
+ send('begin');
+ assert.equal(send('silverDoor'),true);
+ assert.equal(get('firstNote').textContent,'Rescue Vesper');
+ assert.ok(!get('begin').classList.contains('onOrder'));
+ assert.ok(get('silverDoor').classList.contains('onOrder'));
+ assert.equal(send('Escape','keydown'),true);
+ assert.ok(!get('silverDoor').classList.contains('onOrder'));
+ send('minuteDoor');send('silverDoor');
+ assert.deepEqual(box.finish(),{id:'silverDoor',race:false,title:'Rescue Vesper'});
+ assert.equal(box.finish(),null);
+});
