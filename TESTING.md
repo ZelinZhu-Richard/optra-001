@@ -140,6 +140,14 @@ To check the link to Pale Finch run `DECKLE_COMPASS_YEAR=1 node --test test/matc
 
 Start a new adventure. On the last orbit over the beach, pause and check both takeoff options. Resume and hold **F**, **X** on a pad or the **Hold to fly** button on a phone. Let go just after the jump. Check that one match is gone, the letter opens, the wings part and the inland arrow stays readable. Try a short tap, a manual double jump and a pause during the hold. Repeat from a standing start with reduced motion. On a touch screen at 280, 320, 360 and 390 pixels wide, drag upward from the lower left. Check the hint fits between the bag and **Shut** even as **Cast** appears. Help Vesper, leave the grate or start a trial and check that jumping still takes a separate press.
 
+### Catch the Lantern Line
+
+Run `node --test test/lantern-transfer.mjs test/transfer-fare.mjs`. Check the two seals, touchdown, the through ticket, an optional turn, the run to Orra and the first shift on keyboard, touch and controller. The refusal case compares the full stored journey, inputs, weather, roof and flight with an unassisted run. The two late arrivals and the flight through the last seal protect the release cue. The graphics tests exercise 720 camera poses and 400 steps on the moving train.
+
+For a longer check run `DECKLE_TRANSFER=1 node --test test/lantern-transfer.mjs`. This repeats 90 weather dates, five reaction delays and two camera settings. Count absent offers and replies after expiry separately from attempts made while the ticket is still visible. These are scripted pilots.
+
+On the beach, light the grate and follow the compass. When the sky train appears, first ignore it. Check the five seals and the invitation to Pale Finch. Try again with **Shift**, **RT** or **Dive**. Release on the cue, stop, look back toward Orra and run under the lights. At the first lamp send Mallow’s gold spark back. Check the controller with reduced motion and the touch controls at 280 and 320 pixels wide and in landscape.
+
 ### Wingmates
 
 Run `node --test test/wingmates.mjs test/wingmates-rig.mjs`. Check the course endpoints and tangent on both sides in sixteen flights across the seasons, both edges of the 24-tick window, missed and repeated crossings, a stopped finish clock, the opening frame at six aspect ratios, the flock in a photograph, and identical saves and motion with and without the companion.

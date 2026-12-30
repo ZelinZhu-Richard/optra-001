@@ -84,6 +84,14 @@ The camera, ring marks, perfect count, race splits and serialized inputs still u
 
 [The First Class arrow](src/65_first_class.js) uses the same turn forecast as the seals. It keeps a local estimate of the time between a new direction appearing and the player turning that way. While the player is on course it looks 0.22 to 0.47 seconds into the bend and accounts for the shoulder camera. In headwinds and off course it favours the current bearing. Small reversals wait a third of a second. Big turns get through immediately. The estimate lives for one flight and never touches the player, the journal or the forecast.
 
+### Catch the Lantern Line
+
+[The landing forecast](src/65_lantern_transfer.js) advances a private copy of the glider and seal counters at 24 Hz, sharing one pair of moving train surfaces between candidate routes. For each of three headings it tries a dive now and a dive 750 ms later. Both must reach the roof with two seals. Their contact points must lie inside the eaves and within 19 metres of one another along the train. Once the courier dives, two stronger corrections become available. The estimate allows extra time to release the controls after a slow response. If the last seal has already stopped the course clock, the result timer continues the countdown.
+
+[The invitation](src/81_transfer.js) appears only in live play. Ignoring it leaves the ordinary compass in charge. The 120 Hz roof collision and the existing First Class rules award the ticket. The forecast supplies no control inputs. On the roof, an explicit Look turns the camera toward the tail of the train. The normal bearing key still faces the engine.
+
+[The ticket](src/74_transfer_fare.js) has two punched edges, a raised wax star and a pair of folded wings. The renderer projects the leading stamp into view and follows the lantern joints on the bending train. Reduced motion holds the wings still and omits the trails.
+
 ### Wingmates
 
 `65_wingmates.js` reads the First Class forecast. Each shoulder point is inside the existing disk and in its plane. Time along the spline is measured in 120 Hz steps, with the velocity at a joint taken from its two neighbours. A clearance offset lifts the model when the letter banks underneath. Only the existing catch event can wake a bird, within 24 ticks either side of that seal’s forecast. The flock lives entirely outside the run, with a reference to the course that created it. Its wing tips follow the actual cloth anchors. Closing the glider ends the formation.

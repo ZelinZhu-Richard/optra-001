@@ -15,6 +15,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Catch a falling spark | [Catch the Light](#catch-the-light) · Bank through a flock, beat the wings and save the last light |
 | Win back a lost star | [The Star Thief](#the-star-thief) · Roll with your companion and open a gold cage |
 | Spring into flight | [A Match for the Sky](#a-match-for-the-sky) · Hold one match and watch two wings turn into a flock |
+| Catch the sky train | [Catch the Lantern Line](#catch-the-lantern-line) · Dive out of the slalom and return a spark on a moving roof |
 | Fly with the swallows | [Wingmates](#wingmates) · Light the grate and beat five seals beside Lune or Marble |
 | Deliver a letter in flight | [Under the Whiskers](#under-the-whiskers) · Swing past Vermilion and fish the Star out of its arch |
 | Paint a wing | [The Other Wing](#the-other-wing) · Follow your flock over the sea to a folded heron |
@@ -136,6 +137,19 @@ When Tuck lands beside the red flags, **hold F** for a moment. Watch the feather
 * One match lights the sheltered grate. Walk away, climb, or steer inland to meet your friend. You can still choose [Help Vesper](#vespers-thread) before you strike.
 
 The shortcut is there for your first flight in a new adventure. You can always jump and open the letter yourself.
+
+### Catch the Lantern Line
+
+![Tuck chases a winged ticket under a pair of lanterns above the harbour](catch-the-lantern-line.jpg)
+
+**Listen for a whistle between the gold seals.** When the wind brings a carriage within reach, a red ticket appears below your flight. Keep following the seals to race your friend, or take a shortcut to [Night Shift](#the-lantern-line).
+
+1. Hold **Shift** and steer in the direction on the ticket. On a controller, squeeze **RT** and steer. On a phone, tap **Dive** while dragging.
+2. Catch at least two seals and aim for the lit roof. Let go when the ticket says to. A winged stamp marks the carriage where you landed.
+3. Stop for a moment. If you’re facing the engine, press **E**, **Y** or **Look** to turn toward Orra. Follow the arches to the last car.
+4. Ask to help with **E**, **Y** or **Help**. Run toward Mallow. When the gold ring closes, use **F**, **X** or **Fan** to send the spark back.
+
+Missed the train? Ring the bell by the red flags at Flyleaf Halt. You can always board there.
 
 ### Wingmates
 

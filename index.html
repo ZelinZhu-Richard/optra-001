@@ -8833,6 +8833,50 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
 }
 .touch:has(.lightHold) #pads #pUse{background:#892e17;color:#fff3db;box-shadow:0 0 0 2px #ffe690}
 
+/* The notch and central perforation match the through ticket in the journal. */
+#helper #taskHint:has(.transferHint){
+ --railBlue:#0d2843;
+ border:none;padding:0;backdrop-filter:none;background:transparent;box-shadow:none;
+ color:#fff9da;max-width:96vw;text-shadow:none;
+}
+.transferHint{
+ display:flex;gap:8px;align-items:center;line-height:1.25;font-size:14px;font-weight:700;
+ white-space:nowrap;padding:7px 18px;min-height:41px;background:var(--railBlue);
+ border-block:2px solid #ffdb80;
+ clip-path:polygon(0 0,100% 0,100% 35%,calc(100% - 5px) 50%,100% 65%,100% 100%,0 100%,0 65%,5px 50%,0 35%);
+}
+.transferHint.ticket-offer{background:linear-gradient(105deg,#8e280f 0,#a4340d 39%,#7d1d0a 96%)}
+.transferHint.ticket-ride{color:#faf1bf}
+.transferHint.ticket-brake{color:var(--railBlue);background:#fff1b5;border-color:#c94c21}
+.transferHint kbd{margin:0;font-size:13px;padding:3px 7px;box-shadow:none;color:#152943;background:#ffedbd}
+.transferHint i{
+ display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
+ font:900 26px/.9 var(--serif);color:#ffde85;
+}
+.transferHint.ticket-offer:after{content:"";height:18px;border-left:1px dashed #ffedc8a8;order:-1}
+.transferHint.ticket-walk{border-color:#b1f1ed}
+.touch #helper #taskHint:has(.transferHint):not(:empty){bottom:max(20px,env(safe-area-inset-bottom));left:50%}
+.touch .transferHint{font-size:13px;padding:6px 12px;gap:5px;min-height:38px}
+.touch .transferHint kbd{font-size:12px;padding:2px 5px;min-width:0}
+@media(max-width:510px){
+ .touch #helper #taskHint:has(.transferHint):not(:empty){left:calc(50% + 16px)}
+ .touch .transferHint{font-size:12px;padding:4px 8px;gap:3px}
+ .touch .transferHint.ticket-offer:after{display:none}
+}
+@media(max-width:358px){
+ .touch .transferHint{display:block;font-size:11px;max-width:calc(100vw - 200px);white-space:normal;padding:3px 8px}
+ .touch .transferHint kbd{padding:1px 3px;font-size:11px}
+ .touch .transferHint i{font-size:21px;width:17px;height:18px}
+ .touch #helper #taskHint:has(.transferHint):not(:empty){bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(max-width:510px) and (min-height:510px){
+ .touch #helper #taskHint:has(.ticket-turn,.ticket-walk):not(:empty){
+    top:max(98px,76px + env(safe-area-inset-top));bottom:auto;left:50%;
+ }
+ .touch .transferHint:is(.ticket-turn,.ticket-walk){display:flex;max-width:88vw;padding-inline:14px}
+}
+.touch:has(.ticket-turn) #pGrab{background:#ffe49a;color:#153449;box-shadow:0 0 0 2px #ffeec6}
+
 
 </style>
 </head>
@@ -60055,6 +60099,143 @@ const drawFlyleaf=(()=>{
    verts.needsUpdate=true;
  };
 })();
+
+/* A second line over Flyleaf. Try holding the dive now and after
+   one reaction beat. All candidates see the same moving roof. The
+   forecast has its own sky, carriage beds, wind and seal crossings. */
+function transferAtlas(){
+ return {now:lineBed(),last:lineBed(),prev:{},probe:{},here:{},sky:{},air:{},before:{},floor:{},routes:[]};
+}
+const transferSteps=[0,7,1,6,2];
+function transferSweep(book,p,q,bearing,follow,input,when,thermal,diving){
+ // One look ahead moves through five 120 Hz simulation ticks.
+ const stride=5,dt=stride/120,angle=Math.PI/4;
+ // Before the choice, only try forward and its two neighbours. While
+ // diving, allow a stronger correction if the roof starts to slip away.
+ const count=diving?5:6,paths=book.routes;
+ const mag=Math.hypot(input.x,input.y)||1,ex=input.x/mag,ey=input.y/mag;
+ const drift=shoulderTurn(ex,ey,p.speed,dt),aim=Math.atan2(ex,ey);
+ for(let i=0;i<count;i++){
+    const f=paths[i]||(paths[i]={lane:{prev:{}}});
+    f.dir=transferSteps[diving?i:Math.floor(i/2)];
+    f.dead=f.landed=false;
+    f.delay=!diving&&(i&1)?18:0;
+    f.x=p.x;f.y=p.y;f.z=p.z;f.vx=p.vx;f.vy=p.vy;f.vz=p.vz;
+    f.state='glide';f.wet=p.wet;f.yaw=p.yaw;f.dive=p.dive;f.bearing=bearing;
+    f.turn=shoulderTurn(Math.sin(f.dir*angle),Math.cos(f.dir*angle),p.speed,dt);
+    Object.assign(f.lane,{gates:q.gates,hit:q.hit,bits:q.bits,next:q.next,tick:q.tick,off:q.off,flash:q.flash,since:q.since});
+    Object.assign(f.lane.prev,q.prev);
+ }
+ const {sky,air,before,floor}=book;
+ let live=count;
+ lineDeck(book.now,lineDistance(when));
+ for(let j=1;j<=82&&live;j++){
+    const t=j*dt;
+    const tmp=book.last;book.last=book.now;book.now=tmp;
+    lineDeck(book.now,lineDistance(when+t));
+    readWeather(when+t,sky);
+    for(let i=0;i<count;i++){
+       const f=paths[i];
+       if(f.dead)continue;
+       const x=f.x,y=f.y,z=f.z;
+       airAt(x,y+1.4,z,air,sky);
+       lineCurrent(book,f,air,dt);
+       if(thermal>0)liftAtFlyleaf(f,air,thermal);
+       const active=j>f.delay,head=(active?f.dir*angle:aim)-f.bearing;
+       glideVelocity(f,air,dt,Math.sin(head),-Math.cos(head),1,0,active,0);
+       if(follow)f.bearing+=active?f.turn:drift;
+       f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;
+       if(f.y>31){
+          const foot=lineFloor(book.now,f.x,f.y,f.z,1.35,floor);
+          if(foot&&f.y<=foot.y&&lineFloor(book.last,x,y,z,1.65,before)&&y>=before.y-.034){
+             if(f.lane.hit>=2&&y-before.y-f.y+foot.y>dt*.02){
+                f.landed=true;f.u=foot.u;f.v=foot.v;f.car=foot.car;f.t=t;
+             }
+          }else{
+             const lane=f.lane;
+             if(lane.next>=classCount)continue;
+             lane.tick=q.tick+j*stride-1;
+             const off=lane.off;
+             if(classScore(lane,f,dt)!=='left'){
+                lane.off=clamp(off+(lane.off-off)*stride,0,115);
+                if(lane.off<=114)continue;
+             }
+          }
+       }
+       f.dead=true;live--;
+    }
+    thermal-=dt;
+ }
+ return paths;
+}
+function transferPlan(book,p,q,yaw,follow,hand,t,thermal,diving,prior,fixed=false){
+ const paths=transferSweep(book,p,q,yaw,follow,hand,t,thermal,diving);
+ const angle=Math.atan2(hand.x,hand.y);
+ let best=null,cost=Infinity;
+ for(let i=0;i<(diving?5:6);i+=diving?1:2){
+    const a=paths[i],b=paths[diving?i:i+1];
+    if(fixed&&a.dir!==prior)continue;
+    if(!a.landed||!b.landed)continue;
+    // Both the immediate and the 750 ms response must clear the
+    // curved eaves and arrive within about one carriage of each other.
+    const edge=Math.max(Math.abs(a.v),Math.abs(b.v));
+    if(!diving&&(edge>3.57||a.t<.86||Math.abs(a.u-b.u)>19))continue;
+    const step=Math.abs(angDiff(angle,a.dir*Math.PI/4));
+    // A foot can catch the last fold and still slide off over the next
+    // few steps. Prefer space to stand even when that means a turn.
+    const rank=edge+step*1.85+(a.dir===prior?-3.82:0)+ss(3.66,4.96,edge)*6;
+    if(rank<cost){best=a;cost=rank;}
+ }
+ return best;
+}
+/* The courier can ignore the ticket and finish the entire slalom.
+   Take a route off the board if the wind or stick leaves no landing. */
+function transferRead(s,p,q,yaw,follow,input,t,thermal){
+ // At the fifth gate the seal timer freezes. A chosen dive can still
+ // be above the carriage while the result is being shown.
+ const now=q.tick+(q.end?Math.max(0,Math.round(q.end*120)-1):0);
+ if(s.q!==q||now<s.read){
+    Object.assign(s,{q,read:-1,born:-1,dir:-1,close:false,down:false,seen:-1,scan:-1,ease:false,brake:26});
+ }
+ const diving=!!input.sprint;
+ s.read=now;
+ if(s.close)return false;
+ if(!diving&&(s.down||s.born>=0&&now-s.born>=137)){
+    s.close=true;return false;
+ }
+ if(diving!==s.down){
+    s.down=diving;s.scan=-1;
+    if(s.born>=0)s.brake=clamp((now-s.born)*.42+11,22,54);
+ }
+ if(now>=s.scan){
+    s.scan=now+(diving?9:12);
+    const book=s.book||(s.book=transferAtlas());
+    const a=transferPlan(book,p,q,yaw,follow,input,t,thermal,diving||s.born>=0,s.dir,!diving&&s.born>=0);
+    if(a&&(diving||a.t>.53)){
+       if(s.born<0)s.born=now;
+       s.seen=now;s.dir=a.dir;s.u=a.u;s.v=a.v;s.until=now+a.t*120;
+    }
+ }
+ if(s.born<0)return false;
+ if(now-s.seen>(diving?18:13)){
+    if(!diving)s.close=true;
+    return false;
+ }
+ // Give a slower hand a little longer to let go of the stick. The
+ // signal never applies a brake or changes the character's velocity.
+ if(diving&&s.until-now<=s.brake)s.ease=true;
+ return true;
+}
+function transferFoot(note,p,train,yaw){
+ const f=train.rider,side=Math.abs(f.v);
+ const look=lerp(10.6,4.3,ss(1.47,4.42,side));
+ const near=lineSpot(train.now,Math.max(4,f.u-look),0,0,note.near||(note.near={}));
+ const dx=near.x-p.x,dz=near.z-p.z;
+ const aim=Math.atan2(dx-.2*p.vx,-dz+.2*p.vz)+yaw;
+ const prev=note.heading;
+ if(prev!=null&&Math.abs(angDiff(aim,prev*Math.PI/4))<lerp(.699,.435,ss(1.22,3.12,side)))return prev;
+ return note.heading=(Math.round(aim*4/Math.PI)%8+8)%8;
+}
 
 /* The six birds are made from the keeper's stationery. They fly in the
    courier's moving frame, so banking, diving and turning all change the
@@ -133973,6 +134154,236 @@ function ticketGhost(d){
  otherTicket.print(s,d.q.tick);
 }
 
+/* Orra's through ticket. Two punched scallops, a star in a red seal
+   and a pair of jointed paper wings. Local +Z is the printed face. */
+function fareStub(){
+ const s=new Sheet(false).at(0,0,0);
+ const ink=0x112f4f,moon=0xffedac,blue=0x126977;
+ for(const d of [-1,1]){
+    const outline=[[0,.253],[.572,.253],[.627,.183],[.627,.076],
+       [.588,.063],[.556,.036],[.543,0],[.556,-.036],[.588,-.063],[.627,-.076],[.627,-.183],[.572,-.253],[0,-.253]];
+    const dot=(i,k,z)=>[outline[i][0]*d*k,outline[i][1]*k,z];
+    for(let i=1;i<outline.length;i++){
+       const a=dot(i-1,1,0),b=dot(i,1,0),c=dot(i,.898,.011),e=dot(i-1,.898,.011);
+       s.quad(a,b,c,e,i===2||i===11?0xff9822:moon);
+       s.tri([d*.31,0,.012],c,e,i<7?ink:blue);
+    }
+    for(const y of [-.173,-.091,-.009,.073,.155]){
+       s.box(d*.413,y,.017,.012,.044,.008,moon);
+    }
+    const x=d*.276;
+    s.tri([x,-.078,.024],[x+.046,0,.024],[x,.078,.024],moon)
+     .tri([x,-.078,.024],[x-.046,0,.024],[x,.078,.024],0x80eaf4);
+ }
+ const at=(i,r,z)=>[r*Math.cos(TAU*i/16),r*Math.sin(TAU*i/16),z];
+ for(let i=0;i<16;i++){
+    const f=at(i,.173,.022),g=at(i+1,.173,.022);
+    s.quad(at(i,.197,.021),at(i+1,.197,.021),g,f,0xffc243);
+    s.tri(f,g,[0,0,.047],i%3?0xed3f1f:0xb51d19);
+    const r=j=>j%2?.052:j%4?.092:.149;
+    s.tri(at(i,r(i),.054),at(i+1,r(i+1),.054),[0,0,.089],i%2?0xffcc47:0xfff8c4);
+ }
+ return s;
+}
+function farePlume(d){
+ const s=new Sheet(false).at(0,0,0);
+ for(let i=0;i<4;i++){
+    const a=[0,.065-i*.046,.029*i],b=[d*(.752-.104*i),.593-.228*i,-.276-.138*i];
+    const x=[d*(.389-.062*i),.356-i*.176,-.089-.083*i];
+    const c=[d*(.348-.05*i),.177-i*.129,-.082-.084*i];
+    const y=[d*(.473-.065*i),.384-i*.204,-.116-.094*i];
+    s.tri(a,x,c,i===0?0xfffbcd:0x9ff8fa).tri(c,x,b,i&1?0x15a9bf:0x21c7ce)
+     .tri(c,[0,a[1]-.087,a[2]],a,0x196588)
+     .tri(b,y,x,0xfff3aa);
+    s.tri([d*(.642-.11*i),.405-.193*i,-.207-.137*i],c,b,i===0?0xffae3b:0x126093);
+ }
+ return s;
+}
+function fareArrow(){
+ const s=new Sheet(false).at(0,0,0);
+ for(const d of [-1,1]){
+    const tip=[0,.77,.06],tail=[d*.724,-.3,0],fold=[0,.094,.108],heel=[0,-.203,0];
+    s.tri(tip,tail,fold,d>0?0xffef98:0xffffdf).tri(tail,fold,heel,d>0?0x1391b9:0x044672);
+    s.tri(tip,[d*.584,-.05,.023],tail,0x6beaff);
+ }
+ return s;
+}
+function fareArt(){
+ const root=branch(scene),stub=branch(root),wings=[];
+ root.name='Through ticket';
+ flatModel(fareStub(),stub);
+ for(const d of [-1,1]){
+    const hinge=branch(stub,d*.427,.087,-.049);
+    flatModel(farePlume(d),hinge);wings.push(hinge);
+ }
+ const arrow=flatModel(fareArrow(),root);arrow.name='Meet Orra';
+ const halo=gleam(0x63f2ff,2.8,.513,stub);
+ return {root,stub,wings,halo,arrow,mark:{},tip:{},ring:{},at:0,ink:chaseInk(root,14,316),dots:chaseGlows(root,15,54)};
+}
+/* Each joint already carries two lamps. Bring up their scalloped
+   streamers in sequence as the courier runs towards the guard. */
+function fareLanterns(a,s,bed,r,fly,time,calm){
+ const ink=a.ink,dots=a.dots,f=r.rider;
+ ink.clear();dots.clear();
+ if(!calm&&fly){
+    // Mark the deck itself as the pierced stub folds away. These
+    // brackets rotate with the roof even across a fold or a bank.
+    const q=lineSpot(bed,a.u,clamp(a.v,-3.68,3.68),.23,a.ring);
+    const ease=ss(0,17,s.read-s.born);
+    const land=1-ss(0,115,s.until-s.read);
+    const size=(s.down?1.951:1.67)*(1+.042*Math.sin(time*12)-.48*land);
+    for(let i=0;i<4;i++){
+       let x,y,z;
+       for(let j=0;j<=9;j++){
+          const turn=(i+j*.079)*TAU/4+time*.93,u=size*Math.sin(turn),v=size*Math.cos(turn);
+          const X=q.x+q.ax*u+q.rx*v,Y=q.y+q.ay*u+q.ry*v,Z=q.z+q.az*u+q.rz*v;
+          if(j)ink.line(x,y,z,X,Y,Z,.081,.074,i%2?0xffd165:0xa5ffff,ease);
+          else dots.dot(X,Y,Z,1.137,0x74e9ff,ease*.88);
+          x=X;y=Y;z=Z;
+       }
+    }
+    dots.dot(q.x,q.y,q.z,6.31,0x46edff,.422*ease);
+ }else if(!calm&&s.walk&&f&&f.u>17.1){
+    const ride=ss(.849,1.739,r.aboard/120);
+    for(let i=1;i<=8;i++){
+       const distance=f.u-i*lineLength;
+       if(distance< -3.5||distance>32)continue;
+       const q=bed.joints[i],approach=ss(32,13,distance),release=ss(10,-3.5,distance);
+       const light=ride*approach*(1-release),reach=ss(24,8,distance);
+       for(const d of [-1,1]){
+          const red=d>0?0xff6a1c:0x18bfd5;
+          for(let stripe=0;stripe<2;stripe++){
+             const power=light*(stripe?.7:1);
+             let px,py,pz;
+             for(let j=0;j<=24;j++){
+                const k=j/24,tail=k*(.254+reach*.746),th=tail*1.54;
+                const stir=tail*Math.sin(time*5.81+tail*10+i);
+                const z=d*(6.832*Math.cos(th)+.162*stir+release*4.2*tail+.048*stripe);
+                const y=1.885+(4.421+release*4.46-.4*stripe)*Math.sin(th)+.217*stir;
+                const x=-.35-.646*stir-.926*tail*tail;
+                const X=q.x+x*q.ax+y*q.nx+z*q.rx;
+                const Y=q.y+x*q.ay+y*q.ny+z*q.ry;
+                const Z=q.z+x*q.az+y*q.nz+z*q.rz;
+                const w=(1.48-k)*(.048+(stripe?.01:.038));
+                if(j)ink.line(px,py,pz,X,Y,Z,w,w*.99,stripe?0xfff2a7:red,power,power);
+                if(!stripe&&(j===0||j%4===0)){
+                   const end=j===24;
+                   dots.dot(X,Y,Z,end?2.77:j?.613:3.839,end?0xffbf4b:0xffe58a,light*(end?.726:.573));
+                }
+                px=X;py=Y;pz=Z;
+             }
+          }
+       }
+    }
+ }
+ ink.finish();dots.finish();
+}
+
+/* The art rides the same triangular panels as the courier. Until the
+   wheels are under us, the number is a forecast. After the crossing
+   the ticket takes its position from the actual carriage. */
+function fareFlight(a,s,bed,r,fly,clockTime,calm){
+ const step=clockTime-a.at;
+ a.at=clockTime;
+ let u,v,h,size,dip,turn=0,fold=0;
+ const f=r.rider;
+ const pulse=calm?0:Math.sin(9.1*clockTime);
+ if(fly){
+    const newTrip=s.show!==a.leg||step<0||step>.26||calm;
+    a.leg=s.show;
+    // Damp the display within a coach. Always cross to a new one
+    // immediately when the forecast changes car.
+    a.u=newTrip||Math.abs(a.u-s.u)>5?s.u:damp(a.u,s.u,11,step);
+    a.v=newTrip?s.v:damp(a.v,s.v,13,step);
+    const fade=calm?1:ss(0,18,s.read-s.born);
+    u=a.u;v=clamp(a.v*.52,-2.7,2.7);
+    h=(s.down?2.12:3.77)+.162*pulse;
+    dip=.146*pulse;
+    fold=calm?.19:.162+.176*pulse;
+    size=(s.down?1.949:1.72)*fade*ss(.22,.91,(s.until-s.read)/120);
+ }else{
+    a.leg=null;
+    const t=r.aboard/120;
+    if(a.coach!==f||t<a.aboard){
+       a.coach=f;a.toss=null;
+       a.startU=f.u;a.startV=f.v;
+       const frame=lineSpot(bed,f.u,f.v,0,a.mark);
+       const dx=-Math.sin(CAM.yaw),dz=-Math.cos(CAM.yaw);
+       a.normal=dx*frame.ax+dz*frame.az;
+       a.across=dx*frame.rx+dz*frame.rz;
+    }
+    a.aboard=t;
+    if(a.toss==null&&(s.turned||t>1.83||Math.abs(f.u-a.startU)>1.39||t>.82&&!s.look)){
+       a.toss=t;
+       a.orbit=CAM.bearing?-CAM.bearing.dYaw:angDiff(Math.PI,Math.atan2(a.across,a.normal));
+    }
+    const welcome=calm?1:a.toss==null?0:ss(a.toss,a.toss+.813,t);
+    const lift=calm?0:Math.sin(welcome*Math.PI);
+    const tip=ss(32,16,f.u);
+    // The stub springs open in the player's sight, glides round the
+    // shoulder and skims the roof until the last coach comes into view.
+    const lane=Math.min(12.7,Math.max(1.3,f.u-letterSeat));
+    const reach=lerp(8.6,4.2,tip);
+    u=f.u-Math.min(lane,reach);
+    v=lerp(-.41+.727*(calm?0:Math.cos(t*2.74)),letterEdge,tip)+pulse*.194;
+    h=lerp(2.932,2.767,tip)+.165*pulse;
+    dip=.125*pulse;turn=-.18*lift;
+    fold=.23+(calm?0:Math.sin(t*13.91)*.346);
+    size=lerp(1.097,.512,tip)*(calm?1:ss(.007,.251,t))*(1+.194*lift);
+    if(welcome<1){
+       // Project the initial view down to the carriage. Follow the
+       // optional turn, then peel away on the tangent to the next coach.
+       const alpha=(a.orbit||0)*welcome;
+       const x=a.normal*Math.cos(alpha)-a.across*Math.sin(alpha);
+       const z=a.normal*Math.sin(alpha)+a.across*Math.cos(alpha);
+       const radius=lerp(3.15,5.44,welcome),bias=ss(.37,1,welcome);
+       u=lerp(f.u+radius*x-.716*z,u,bias);
+       v=lerp(f.v+radius*z+.716*x,v,bias);
+       h+=.49*lift;
+    }
+ }
+ const q=lineSpot(bed,u,v,h,a.mark);
+ const d=Math.hypot(q.x-camera.position.x,q.y-camera.position.y,q.z-camera.position.z);
+ const k=size*ss(1.95,4.69,d);
+ const m=a.stub;
+ m.visible=k>.025;
+ if(m.visible){
+    m.position.set(q.x,q.y,q.z);
+    m.quaternion.copy(camera.quaternion);
+    m.rotateY(turn+.291*pulse);
+    m.rotateX(.112-.157*pulse);
+    m.rotateZ(dip);
+    m.scale.setScalar(k);
+    for(let i=0;i<2;i++){
+       a.wings[i].rotation.set(-.361+.171*pulse,(i?1:-1)*(.157-.3*fold),(i?1:-1)*fold);
+    }
+    a.halo.material.opacity=.472+.126*pulse;
+ }
+ // A white and turquoise tip on the panels points toward the last
+ // coach. It clears the hat in a downhill shot.
+ a.arrow.visible=!fly&&!!s.walk&&f.u>18.8;
+ if(a.arrow.visible){
+    const m=a.arrow,p=lineSpot(bed,f.u-5.72,0,.111,a.tip);
+    const z=calm?.791:.91+.116*pulse;
+    m.matrixAutoUpdate=false;
+    m.matrix.set(-p.rx*z,-p.ax*z,p.nx*z,p.x,-p.ry*z,-p.ay*z,p.ny*z,p.y,-p.rz*z,-p.az*z,p.nz*z,p.z,0,0,0,1);
+    m.matrixWorldNeedsUpdate=true;
+ }
+}
+let fareFilm=null;
+function drawTransfer(){
+ if(fareFilm)fareFilm.root.visible=false;
+ if(mode!=='play'||!isAdventure()||!lanternArt?.root.visible)return;
+ const s=transferView,r=caravan,q=trip.classRun;
+ const fly=s.show&&s.show===q&&P.state==='glide'&&!r.rider&&(!q.end||s.down);
+ const walk=r.rider&&transferOnRoof(r)&&!s.left&&r.rider.u>17.1;
+ if(!fly&&!walk)return;
+ if(!fareFilm)fareFilm=fareArt();
+ fareFilm.root.visible=true;
+ fareFlight(fareFilm,s,lanternArt.run,r,fly,clock,CALM);
+ fareLanterns(fareFilm,s,lanternArt.run,r,fly,clock,CALM);
+}
+
 /* A moving hull leaves broken rings on the same swell as the skiff.
    A sheet of spray breaks into hundreds of separate paper droplets. */
 function libraryWake(){
@@ -143049,6 +143460,7 @@ function shipLog(){
  $('decklog').classList.toggle('crest',crest);
 }
 function guidance(dt){
+ transferView.show=transferView.walk=transferView.look=null;
  saffronOpen();
  sunControl();
  if(trip.noon||passage)wickPutAway();
@@ -143373,12 +143785,12 @@ function guidance(dt){
     const welcome=wingmateInvite(trip.classRun);
     if(welcome)({target,cap,obj,icon}=welcome);
  }
- const classNote=outreach&&firstClassPrompt(trip.classRun);
+ const classNote=transferOffer(outreach&&firstClassPrompt(trip.classRun),trip.classRun,outreach);
  if(classNote){
     if(sayLast==='flying'){sayT=0;$('say').classList.remove('on');}
     ({target,cap,obj,call,icon}=classNote);
  }
- const rail=linePrompt(sayKey);
+ const rail=transferRoof(linePrompt(sayKey));
  if(!rail&&classNote&&trip.classRun.end){
     otherShown=otherOffer(trip.classRun);
     if(otherShown){
@@ -143823,9 +144235,9 @@ function shiftClothes(){
     gustKey='';
  }
 }
-function turnForTrain(){
+function turnForTrain(reverse=false){
  if(mode!=='play'||!caravan.rider&&!caravan.duty)return false;
- const yaw=angDiff(caravan.cam,CAM.yaw);
+ const yaw=angDiff(caravan.cam+(reverse?Math.PI:0),CAM.yaw);
  CAM.bearing={yaw:CAM.yaw,pitch:CAM.pitch,dYaw:yaw,dPitch:-.15-CAM.pitch,t:0,span:CALM?.001:.272+Math.abs(yaw)*.146};
  CAM.idle=0;
  return true;
@@ -145302,6 +145714,85 @@ function soundSwoop(q,first){
     if(first)paperVoice(1,12,.35,2.04,.067,.066);
  }
 };
+
+/* The five seals keep the compass until the courier actually dives.
+   These notes have no input handlers and make no marks in the journal. */
+const transferView={};
+function transferHint(kind,dir){
+ const pad=padUI,touch=!pad&&touchHints(),walk=kind==='walk';
+ const key=pad?'RT':touch?'Dive':'Shift';
+ const heading=['W','W + D','D','S + D','S','S + A','A','W + A'][dir];
+ const arrow='<i aria-hidden="true" style="transform:rotate('+45*dir+'deg)">↑</i>';
+ const steer=pad?'LS':touch?'Drag':heading;
+ const lift=touch?'Lift your thumb':pad?'Let go of the stick':'Release the keys';
+ const prompt=kind==='brake'?lift:walk?arrow+'<kbd>'+steer+'</kbd> Meet Orra':
+    kind==='ride'?arrow+'<kbd>'+steer+'</kbd> Keep diving':
+    'Sky train '+arrow+'<kbd>'+((pad||touch)?key:key+' + '+heading)+'</kbd>';
+ return '<span class="transferHint ticket-'+kind+'">'+prompt+'</span>';
+}
+function transferOffer(note,q,clear){
+ const s=transferView;
+ const shown=q===s.q&&s.born>=0;
+ if(!clear||mode!=='play'||!isAdventure()||!q?.gates||!q.hit||
+    q.end&&!(shown&&s.down&&IN.sprint)||
+    !classAvailable()||!lineAllowed()||caravan.duty||P.feathered||P.burning||P.tired||
+    P.y<31||trip.focus==='mark'||trip.focus==='road'||trip.firefly?.tick<96||
+    (q.hit>=3||!note)&&!shown)return note;
+ // The ordinary compass can ask for a sideways correction between seals.
+ // Once offered, use the landing estimate throughout that turn.
+ if(!IN.sprint&&(Math.hypot(IN.x,IN.y)<.71||CAM.idle<.32||IN.y<.15&&!shown))return note;
+ if(s.q!==q&&!lineNear(lineDistance(clock+1.58),P.x,P.y,P.z,78,s.probe||(s.probe={})))return note;
+ const follow=!CALM&&CAM.idle>1&&!wantsAim()&&(touchUI||dragLook)&&!padUI;
+ if(!transferRead(s,P,q,CAM.yaw,follow,IN,clock,trip.thermal))return note;
+ if(!s.down&&!note)return note;
+ if(s.whistled!==q){
+    s.whistled=q;
+    if(!s.down)hillVoices(()=>airWhistle(.257,1.186));
+ }
+ s.show=q;
+ if(!s.down)return {...note,call:transferHint('offer',s.dir)};
+ const car=1+clamp(Math.floor(s.u/lineLength),0,lineCars-1);
+ return {cap:'Lantern Line  ·  Car '+car,obj:s.ease?'Touch down':'Land on the roof',
+    call:transferHint(s.ease?'brake':'ride',s.dir),icon:'',target:null};
+}
+function transferOnRoof(r){
+ return mode==='play'&&isAdventure()&&r.rider&&r.through&&!r.duty&&!r.call&&
+    lineAllowed()&&!P.fade&&!P.on&&P.state==='ground'&&!P.carry&&!trip.cut&&!trip.wing&&r.aboard<3600;
+}
+function transferRoof(note){
+ const s=transferView,r=caravan,f=r.rider;
+ if(!note||!transferOnRoof(r))return note;
+ if(s.rider!==f||r.aboard<s.last){
+    s.rider=f;s.heading=null;s.start=f.u;s.left=false;s.turned=false;
+ }
+ s.last=r.aboard;
+ if(f.u>s.start+8.8)s.left=true;
+ if(s.left)return note;
+ if(lineWaiting()){
+    if(!journal.line.wins)note.obj='Orra’s last flame';
+    return note;
+ }
+ if(f.u<17.1||r.aboard<83)return note;
+ const d=transferFoot(s,P,r,CAM.yaw);
+ s.walk=f;
+ if(!s.turned&&f.u>23&&Math.abs(angDiff(r.cam+Math.PI,CAM.yaw))>.74&&
+    r.aboard<736&&P.speed<1.8&&!CAM.bearing&&!wantsAim()){
+    s.look=f;
+    if(touchUI){show('pGrab',true);setText('pGrab','Look');}
+    const key=padUI?'Y':touchHints()?'Look':'E';
+    return {...note,call:'<span class="transferHint ticket-turn"><kbd>'+key+'</kbd> Face Orra</span>'};
+ }
+ return {...note,call:s.turned&&CAM.bearing?'':transferHint('walk',d)};
+}
+function transferLook(){
+ const s=transferView,r=caravan;
+ if(!s.look||s.look!==r.rider||!transferOnRoof(r)||lineWaiting()||wantsAim()||
+    P.speed>1.8||IN.jump||IN.use||IN.drop||IN.cast||Math.hypot(IN.x,IN.y)>.24)return;
+ // A deliberate look back. The normal bearing control still faces the
+ // engine. A drag cancels either turn, even on a banking carriage.
+ s.turned=true;s.look=null;
+ turnForTrain(true);
+}
 
 /* Use the objective's space for a short postmark between actions. The
    objective and the map keep working underneath. Read the other shore's
@@ -175180,7 +175671,7 @@ function draw(dt,priming=false,letterNight=0) {
   const personDt=mode==='postcard'&&trip.swallow?0:dt;
   const priorStride=hillStride;
   readLedge();
-  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;if(onRoofs())roofPose(passage);else hillFooting(); if((mode==='play'||mode==='photo')&&saffronDistance()<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);roofDraw();drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);wingmateDraw();wingmateFlight();otherDraw();ferryDraw();if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);sparkFirstFire();matchWingDraw();ledgeBird();skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);sableDraw();slingDraw();wishDraw();redDraw();postExchange();wickKeepsake(t);pocketDraw();plumeWear(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
+  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;if(onRoofs())roofPose(passage);else hillFooting(); if((mode==='play'||mode==='photo')&&saffronDistance()<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);roofDraw();drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);wingmateDraw();wingmateFlight();otherDraw();ferryDraw();if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();drawTransfer();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);sparkFirstFire();matchWingDraw();ledgeBird();skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);sableDraw();slingDraw();wishDraw();redDraw();postExchange();wickKeepsake(t);pocketDraw();plumeWear(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
   if(mode==='talk'||mode==='play'&&inQuayGlass())TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
   if(mode==='yesterday')aimSun(yesterdayBay.x,yesterdayBay.y,yesterdayBay.z);
   else aimSun(P.x,P.y,P.z);
@@ -175259,6 +175750,7 @@ function tickFrame(dt) {
   if(!trip.noon&&pendingFestival>0&&(pendingFestival-=dt)<=0){startFilm('festival');return;}
   afterDark=Math.max(0,afterDark-dt);
   readHands(dt);
+  if(IN.grab&&transferView.look)transferLook();
   if(solarPractice())dt=firstBeatTime(dt);
   if(IN.gust&&!unsent.crossing&&journal.wick?.wake)ferryJoin(CALM);
   if(unsent.crossing&&CALM&&!unsent.crossing.calm)otherLand(unsent.crossing);
