@@ -3832,6 +3832,8 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 #crSub span:first-child{grid-row:1}
 #crSub span:nth-child(2){grid-row:2}
 #crPrompt{left:50%;bottom:clamp(87px,12vh,135px);transform:translateX(-50%);max-width:min(51vw,540px);width:max-content;padding:7px 18px;pointer-events:none;background:linear-gradient(90deg,transparent,#0c1d32d6 6%,#0c1d32d6 94%,transparent);font:500 clamp(13px,1.191vw,16px)/1.323 var(--sans);text-align:center;letter-spacing:.006em;text-shadow:0 1px 2px #0b1422;text-wrap:balance}
+#company #crPrompt.crSignNow{color:#281729;background:linear-gradient(95deg,#ffda89,#fff6cb 42%,#ffc769);font-weight:800;
+ text-shadow:none;border:1px solid #fff9da;border-radius:4px;box-shadow:0 2px 1px #5d352a,0 3px 15px #21162261}
 #crMove{position:absolute;display:none;width:102px;height:102px;left:19%;top:74%;transform:translate(-50%,-50%);border:1.5px solid #ffedc954;border-radius:50%;background:#10202c2e;pointer-events:none}
 #crMove i{position:absolute;inset:15px;border:2px solid #ffedc933;border-radius:50%}
 #crMove b{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;background:#fff8e52e;border:1px solid #fff4cfb3;border-radius:50%}
@@ -8541,6 +8543,21 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
  #duelSheet:has(.rallyCard,.rallyLine) .lore{font-size:14px}
 }
 
+#duelSheet .duelOuting{
+ display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+ padding:7px 13px 7px 10px;margin:11px 0 7px;
+ font:700 16px/1.15 var(--sans);background:#fffcf1;color:#18394a;
+ border:1px solid #44695385;border-radius:5px}
+#duelSheet .duelOuting:is(:hover,:focus-visible){background:#f7eacd;border-color:#965b34}
+#duelSheet .duelOuting .crFace{height:38px;width:38px;box-shadow:0 0 0 1px #a77d4b}
+#duelSheet .duelOuting small{display:block;font:500 13px/1.24 var(--sans);margin-top:2px;color:#42535c}
+#duelSheet .duelOuting :is(kbd,svg){margin-left:auto;flex:none}
+#duelSheet .duelOuting svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.8;fill:none}
+@media(max-height:690px),(max-width:370px){
+ #duelSheet .duelOuting{padding:4px 10px;gap:9px;min-height:39px;margin:6px 0 4px;font-size:15px}
+ #duelSheet .duelOuting .crFace{width:29px;height:29px}
+ #duelSheet .duelOuting small{display:none}
+}
 #duelSheet .courtChoices{display:contents}
 @media(max-height:539px),(max-aspect-ratio:9/10) and (max-height:920px){
  #duelSheet .courtChoices:has(.rideHawk){display:grid;grid-template-columns:1fr 1.1fr;column-gap:7px;margin-block:7px 4px}
@@ -27840,7 +27857,11 @@ function crewCarbonHoops(f){
 function crewCarbonBegin(paper,book,p,pos,options={}){
  const f=crewQuire(paper);
  Object.assign(f,{counters:{},nests:[],routes:true,nav:crewQuireNav,budget:143,after:crewCarbonAfter});
- const fresh=!p.visited,front=fresh?book.front:p.lead;
+ const sender=[1,2,3].includes(options.sender)?options.sender:0;
+ const fresh=!p.visited,front=sender||(fresh?book.front:p.lead);
+ // An explicit invitation changes just that seat, as if the player
+ // selected their new friend in the roster before calling the party.
+ if(sender)book.hand&=~(1<<sender);
  const q=crewNew({field:f,book,pos,stage:'field',level:book.level,front,clock:options.clock||0});
  q.playlist={type:'carbon',title:'The Carbon Fleet',id:0};
  const c=q.carbon={log:book.port,ledger:p,presses:crewStampDesk(),save:true,last:null,age:0,clear:0,threat:0,
@@ -27857,7 +27878,10 @@ function crewCarbonBegin(paper,book,p,pos,options={}){
  crewWakeCarbon(q);
  paper.weather(crewLead(q),q.climate);
  crewSaddle(q);
- if(fresh&&!options.quiet)c.dialog={kind:'call',id:0};
+ if(fresh&&!options.quiet){
+    c.dialog={kind:'call',id:0};
+    if(sender)c.dialog.sender=sender;
+ }
  return q;
 }
 function crewCarbonSave(q,active=true){
@@ -27992,6 +28016,7 @@ function crewCarbonAfter(q){
     c.ledger.falls++;c.dialog={kind:'rescue',id:c.ward};c.save=true;return;
  }
  crewCarbonVisit(q);
+ crewOutingStamp(q);
  if(!(q.t%563))c.save=true;
 }
 
@@ -31448,6 +31473,290 @@ function crewPlanGardens(f){
        crewSapling(f,p.town,x,p.y,z,h,choices[p.town][(i+p.id)%3],p.type!=='copse');
     }
  }
+}
+
+/* Side by Side. A view borrows the three resting seats on Mount Quire.
+   Never put these bodies in the roster. The leader still owns every
+   footstep, collision, item and attack in the combat simulation.
+
+   Only a live view requests footprints. Copy the leader's position at
+   40 Hz, independent of the display rate, and do the terrain queries
+   between draws, outside the simulation and the capture of a print. */
+const crewOutings=new WeakMap();
+function crewOutingFoot(q){
+ const h=crewLead(q);
+ const busy=!!(q.outcome||q.carbon.threat||q.carbon.dialog||q.plane||q.stag?.on||q.foldTrial||
+    q.alba||h.hp<=0||h.climb||h.travel||h.swim||h.aim||h.stun||h.action&&!h.glide);
+ const guests=q.heroes.map(o=>({slot:o.slot,role:crewRole(o),arm:o.arm,
+    clear:o.hp>0&&!o.stay&&!o.fade&&crewRole(o)!==8}));
+ return {t:q.t,x:h.x,y:h.y,z:h.z,yaw:h.yaw,vx:h.vx,vz:h.vz,vy:h.vy,guests,
+    ground:h.ground,glide:!!h.glide,front:q.front,busy};
+}
+function crewOutingStamp(q){
+ const a=crewOutings.get(q);
+ if(!a||q.t%3&&q.front===(a.next.at(-1)||a.last)?.front)return;
+ // Waking a parked stage must not play a long trail through the camera.
+ if(a.next.length>=24)a.next.length=0;
+ a.next.push(crewOutingFoot(q));
+}
+function crewOutingStart(q){
+ const first=crewOutingFoot(q);
+ const a={heading:first.yaw,front:q.front,last:null,next:[first],past:[],mates:[],quiet:0,air:0};
+ let seat=0;
+ for(let i=0;i<4;i++){
+    a.mates.push({seat:i===q.front?-1:seat++,person:null,wait:0});
+ }
+ crewOutings.set(q,a);
+ return a;
+}
+// Match the four-person shot to the first playable frame. At Vesper’s
+// post Tuck is looking across the shore, away from First impression.
+function crewOutingWelcome(q,eye){
+ const h=crewLead(q),post=crewCarbonAim(q);
+ if(post?.id===0&&crewGap(h,post)>6&&crewGap(h,post)<26&&
+    q.field.paper.clip({x:h.x,y:h.y+1.31,z:h.z},{x:post.x,y:post.y+1.31,z:post.z},.187)>=1){
+    eye.yaw=q.controls.yaw=q.controls.dir=h.yaw=h.oyaw=crewYaw(h,post);
+ }
+ const a=crewOutingStart(q);
+ a.quiet=4;crewOutingUpdate(q);
+ for(const m of a.mates)if(m.person)m.person.fade=1;
+}
+function crewOutingSafe(f,p,x,z,high){
+ // This is a foothold test, including the face of a bridge when
+ // there are two or three viable floors in the same column.
+ const s=f.paper;
+ if(x*x+z*z>(f.radius-.5)**2)return;
+ const y=s.floor(x,z,high);
+ if(!Number.isFinite(y)||y<s.water(x,z)-.158||y>high+.021)return;
+ if(s.slope(x,z)<.741&&y<s.bed(x,z)+.164)return;
+ if(s.blocks(x,y+.566,z,p.r*.833)||s.blocks(x,y+p.height-.285,z,p.r*.844))return;
+ if(s.roof(x,y+.178,z,p.height)<p.height-.218)return;
+ return y;
+}
+const crewOutingLanes=[[-1.451,.924],[1.328,1.184],[2.467,2.428]];
+const crewOutingSky=[[-2.419,7.264,1.619],[3.129,7.231,1.521],[.686,12.748,3.392]];
+function crewOutingRoom(a,h,p,x,z){
+ if(Math.hypot(h.x-x,h.z-z)<.969)return false;
+ for(const m of a.mates){
+    const u=m.person;
+    if(!u||p===u||u.fade<.123||m.seat<0)continue;
+    if(Math.hypot(u.x-x,u.z-z)<1.076)return false;
+ }
+ return true;
+}
+function crewOutingClearStep(a,h,p,x,z){
+ const farther=(o,min)=>{
+    const d=Math.hypot(o.x-x,o.z-z);
+    return d>=min||d>crewGap(o,p)+.003;
+ };
+ if(!farther(h,.988))return false;
+ for(const m of a.mates)if(m.person&&m.person!==p&&!m.person.glide&&
+    !farther(m.person,1.066))return false;
+ return true;
+}
+function crewOutingWay(a,h,index){
+ let left=1.362+1.321*index,near=h;
+ for(const old of a.past){
+    const span=crewGap(near,old);
+    if(span>left&&old.ground){
+       const k=left/span;
+       return {x:lerp(near.x,old.x,k),y:lerp(near.y,old.y,k),z:lerp(near.z,old.z,k)};
+    }
+    left-=span;near=old;
+    if(left<0)break;
+ }
+}
+function crewOutingGoal(a,h,m){
+ const [side,along]=crewOutingLanes[m.seat];
+ const base={x:h.x,y:h.y,z:h.z,yaw:a.heading};
+ return crewPoint(base,side,0,along);
+}
+function crewOutingPlace(a,h,m,f,guest){
+ const slot=guest.slot;
+ const p=crewActor(slot,h,null,1,crewRole(guest));
+ p.arm=guest.arm;
+ const target=crewOutingGoal(a,h,m);
+ const base={x:h.x,y:h.y,z:h.z,yaw:a.heading};
+ const side=Math.sign(crewOutingLanes[m.seat][0]);
+ for(const goal of [target,crewOutingWay(a,h,m.seat),crewPoint(base,side*1.445,0,-1.876),
+    crewPoint(base,-side*1.548,0,1.371),crewPoint(base,side*2.77,0,-1.142)]){
+    if(!goal||!crewOutingRoom(a,h,p,goal.x,goal.z))continue;
+    // Walk the entire chord before showing a newly arrived companion.
+    const n=Math.ceil(crewGap(h,goal)/.255);
+    let y=h.y;
+    for(let j=1;j<=n;j++){
+       const x=lerp(h.x,goal.x,j/n),z=lerp(h.z,goal.z,j/n);
+       const next=crewQuireNav(f,p,x,z,y,.255);
+       if(next==null||Math.abs(next-y)>.412){y=null;break;}
+       y=next;
+    }
+    if(y==null||crewOutingSafe(f,p,goal.x,goal.z,y+.095)==null)continue;
+    Object.assign(p,{x:goal.x,y,z:goal.z,yaw:a.heading,fade:0,stride:slot*1.53,flight:0});
+    m.person=p;m.wait=m.block=0;
+    return p;
+ }
+ m.wait=12+slot;
+}
+function crewOutingFade(m,speed=1/8){
+ const p=m.person;
+ if(!p)return;
+ // Fold the actual sail as soon as the corridor closes. A stationary
+ // spread wing would sweep through the others during a reversal.
+ if(p.glide)p.sail=Math.max(0,Math.min(13,p.sail-4));
+ p.fade=Math.max(0,p.fade-(p.glide?1/6:speed));
+ if(p.fade===0)m.person=null;
+}
+// Try the wanted stride first. At a door or tree, slide around it
+// toward the latest footprint known to be on the same side.
+function crewOutingWalk(a,h,m,f){
+ const p=m.person;
+ const way=crewOutingWay(a,h,m.seat);
+ const aim=crewOutingGoal(a,h,m);
+ let goal=aim;
+ if(way){
+    const y=crewOutingSafe(f,p,aim.x,aim.z,h.y+.651);
+    if(m.block>0||y==null||Math.abs(y-h.y)>1.097)goal=way;
+ }
+ let dx=goal.x-p.x,dz=goal.z-p.z;
+ // Separation takes priority over returning to the exact line.
+ const avoid=(o,span)=>{
+    const gap=crewGap(p,o);
+    if(gap>.001&&gap<span){
+       const k=(span-gap)*4.261/gap;
+       dx+=(p.x-o.x)*k;dz+=(p.z-o.z)*k;
+    }
+ };
+ avoid(h,1.394);
+ // Step out of the way before the leader reaches a blind corner.
+ if(crewGap(p,h)<2.054)avoid({x:h.x+h.vx*.117,z:h.z+h.vz*.117},1.087);
+ for(const other of a.mates)if(other!==m&&other.person?.fade>.07)avoid(other.person,1.248);
+ const len=Math.hypot(dx,dz);
+ const pace=Math.min(12.4,Math.hypot(h.vx,h.vz)+Math.max(0,len-.13)*4.812);
+ const distance=Math.min(pace/40,len*.313);
+ const before={x:p.x,y:p.y,z:p.z};
+ const bias=m.seat===1?-1:1;
+ let stepped=distance<.0012;
+ if(!stepped){
+    const yaw=Math.atan2(-dx,-dz);
+    for(const turn of [0,.633,-.633,1.207,-1.207,1.912,-1.912]){
+       const x=p.x-Math.sin(yaw+turn*bias)*distance,z=p.z-Math.cos(yaw+turn*bias)*distance;
+       if(!crewOutingClearStep(a,h,p,x,z))continue;
+       const y=crewQuireNav(f,p,x,z,p.y,distance);
+       if(y==null||Math.abs(p.y-y)>.218+distance*.825||crewOutingSafe(f,p,x,z,y+.057)==null)continue;
+       p.x=x;p.y=y;p.z=z;stepped=true;break;
+    }
+ }
+ m.block=stepped?Math.max(0,m.block-1):m.block+3;
+ p.vx=lerp(p.vx,(p.x-before.x)*40,.419);p.vz=lerp(p.vz,(p.z-before.z)*40,.419);
+ p.stride+=crewGap(before,p)*2.17;
+ const moving=Math.hypot(p.vx,p.vz)>.626;
+ const look=moving?Math.atan2(-p.vx,-p.vz):a.heading+angDiff(crewYaw(p,h),a.heading)*.278;
+ crewFace(p,look,moving?.337:.128);
+ // If the last free step would cross the leader, fold back into the letter.
+ p.fade=Math.min(1,p.fade+.082,ss(.781,1.091,crewGap(p,h)));
+}
+
+function crewOutingSoar(a,h,m,f,guest){
+ const s=f.paper;
+ const [side,fwd,lift]=crewOutingSky[m.seat];
+ const point=crewPoint({x:h.x,y:h.y,z:h.z,yaw:a.heading},side,lift,fwd);
+ point.yaw=a.heading;
+ const blocks=at=>s.floor(at.x,at.z,at.y+1.631)>at.y-.583||
+    s.water(at.x,at.z)>at.y-.347||s.blocks(at.x,at.y+1.043,at.z,.537);
+ const cut=(from,goal)=>s.clip({x:from.x,y:from.y+1.344,z:from.z},
+    {x:goal.x,y:goal.y+1.344,z:goal.z},.293)<.999;
+ const left=crewPoint(point,-2.49,.564,0),right=crewPoint(point,2.49,.564,0);
+ let p=m.person;
+ // A short hop never brings out three full wings. Open above an
+ // empty corridor and close again before a bridge or a cliff face.
+ if(a.air<9||p&&!p.glide||blocks(point)||cut(h,point)||cut(left,right)||
+    p&&(crewGap(p,point)>.977||cut(p,point))){
+    crewOutingFade(m);return;
+ }
+ if(!p){
+    p=m.person=crewActor(guest.slot,point,null,1,crewRole(guest));
+    Object.assign(p,{arm:guest.arm,ground:false,glide:true,sail:0,flight:23,vx:h.vx,vy:h.vy,vz:h.vz});
+    m.block=0;
+ }else{
+    p.vx=(point.x-p.x)*40;p.vz=(point.z-p.z)*40;p.vy=(point.y-p.y)*40;
+    p.x=point.x;p.z=point.z;p.y=point.y;crewFace(p,a.heading,.317);
+ }
+ p.sail=Math.min(30,p.sail+2);p.flight+=3;
+ p.fade=Math.min(1,p.fade+.089);
+}
+function crewOutingStep(a,q,h){
+ if(h.front!==a.front){
+    const next=a.mates[h.front],prev=a.mates[a.front];
+    prev.seat=next.seat;next.seat=-1;next.person=prev.person=null;
+    prev.wait=7;a.front=h.front;
+ }
+ const gap=a.last?crewGap(h,a.last):0;
+ if(a.last&&(h.t-a.last.t>12||h.t<a.last.t||gap>2.46||Math.abs(h.y-a.last.y)>2.41)){
+    for(const m of a.mates){m.person=null;m.wait=0;}
+    a.heading=h.yaw;a.past=[];a.quiet=0;
+ }
+ const speed=Math.hypot(h.vx,h.vz);
+ if(speed>1.136||h.glide){
+    // All four sails drift together. A gust changes the ground track
+    // without changing the pilot's heading or the view down the wing.
+    const face=h.glide?h.yaw:Math.atan2(-h.vx,-h.vz);
+    const turn=clamp(angDiff(face,a.heading),-.844,.844);
+    // Turn the whole flight around the leader. Chasing three separate
+    // chords cuts the inside of a hairpin and tangles the wings.
+    a.heading+=h.glide?clamp(turn*.141,-.037,.037):turn*.113;
+ }
+ const jumped=a.last?.ground&&!h.ground&&h.vy>6&&!h.glide&&!h.busy;
+ a.last=h;
+ if(h.ground&&(!a.past.length||crewGap(h,a.past[0])>.219)){
+    a.past.unshift(h);
+    if(a.past.length>37)a.past.pop();
+ }
+ a.air=h.glide?a.air+1:0;
+ a.quiet=h.busy?0:a.quiet+1;
+ for(let i=0;i<4;i++){
+    const m=a.mates[i],p=m.person,guest=h.guests[i];
+    // Keep only the last complete stride for displays faster than 40 Hz.
+    m.before=p?{id:p,x:p.x,y:p.y,z:p.z,yaw:p.yaw,stride:p.stride}:null;
+    if(i===h.front||!guest.clear||p&&(p.role!==guest.role||p.arm!==guest.arm)){m.person=null;continue;}
+    if(a.quiet<5||m.wait>0){
+       if(m.wait>0)m.wait--;
+       crewOutingFade(m);continue;
+    }
+    if(h.glide){crewOutingSoar(a,h,m,q.field,guest);continue;}
+    if(p&&(p.glide||crewGap(p,h)>6.7||Math.abs(h.y-p.y)>4.6||m.block>24)){
+       crewOutingFade(m);
+       if(!m.person)m.wait=3;
+       continue;
+    }
+    if(!p){
+       if(!h.ground)continue;
+       if(!crewOutingPlace(a,h,m,q.field,guest))continue;
+    }
+    crewOutingWalk(a,h,m,q.field);
+    if(jumped&&p)p.liftoff=h.t-h.t%3+3+m.seat*6;
+    if(p?.liftoff&&p.liftoff<=h.t){
+       if(h.t===p.liftoff){p.launch=p.y;p.kick=8.729-.199*m.seat;}
+       // The walker still solves the terrain under the arc. Land on
+       // the new step, even if it is higher than the launch point.
+       if(h.t>p.liftoff&&!crewOutingLeap(p,q.field,h.t))p.liftoff=null;
+    }
+ }
+}
+function crewOutingLeap(p,f,t){
+ if(!p.liftoff||t<=p.liftoff||t-p.liftoff>123)return;
+ const age=t-p.liftoff,seconds=age*CREW_DT;
+ const y=p.launch+seconds*(p.kick-12.45*(age+1)*CREW_DT);
+ if(!(y>p.y))return;
+ const rise=y-p.y;
+ if(f.paper.roof(p.x,p.y+.149,p.z,p.height+rise)<p.height+rise-.149||
+    f.paper.blocks(p.x,y+p.height-.247,p.z,p.r*.819))return;
+ return {y,vy:p.kick-24.9*seconds,flight:Math.min(age,(y-p.y)*32),ground:false};
+}
+function crewOutingUpdate(q){
+ const a=crewOutings.get(q)||crewOutingStart(q);
+ for(const h of a.next)crewOutingStep(a,q,h);
+ a.next.length=0;
+ return a;
 }
 
 /* Overprint. A ring of immutable poses at 60 Hz, an adjoining list
@@ -94292,7 +94601,12 @@ function crewSightline(v,q,a=crewLead(q)){
  for(const row of [v.heroes,v.reserve||[]])for(const r of row){
     if(!r)continue;
     if(r.role===crewRole(a))r.aperture.w=0;
-    else r.aperture.set(center.x/z,center.y/z,z,.836);
+    else if(v.fx?.tandem&&v.fx.pair?.source.role===r.role){
+       // The prior blade can still be in contact while two torsos share
+       // the same depth. Reveal the new lead until there is room to turn.
+       const gap=crewGap(a,v.pair?.p||v.fx.pair.source);
+       r.aperture.set(center.x/z,center.y/z,z+.897*ss(1.26,.304,gap),.782);
+    }else r.aperture.set(center.x/z,center.y/z,z,.836);
  }
 }
 
@@ -100043,6 +100357,7 @@ function crewFieldInk(fx,q,v,e){
  else if(kind==='planetarium')crewNightChart(fx,q,e,amp);
  else if(kind==='lances')crewFallingPens(fx,e,amp);
  else if(kind==='cathedral')crewBellTower(fx,e,amp);
+ else if(kind==='duet'&&q.carbon&&fx.tandem)crewTandemInk(fx,q,v,e,amp);
  else if(kind==='duet')crewJointSeal(fx,e,amp);
  else if(kind==='copy')crewEchoInk(fx,q,v,e,amp);
  else if(kind==='rain'||kind==='water')crewShowers(fx,e,amp);
@@ -101819,6 +102134,77 @@ function crewCityTree(S,p,near){
  if(p.sort==='pine')crewTreeCypress(S,p,pal,near);
  else crewCanopy(S,p,near);
  S.reset();
+}
+
+/* Side by Side. Use the very same hands, hair, outfits, foot planting
+   and wing rigs as a player switch. Borrow only genuinely empty seats.
+   Close the aperture before reusing a seat for play or a close-up. */
+function crewOutingBetween(m,q,tick){
+ const p=m.person,b=m.before;
+ if(b?.id!==p||tick>=3)return p;
+ const k=clamp(tick/3,0,1);
+ const x=lerp(b.x,p.x,k),z=lerp(b.z,p.z,k);
+ let y=lerp(b.y,p.y,k);
+ if(!p.glide){
+    const floor=crewOutingSafe(q.field,p,x,z,y+.155);
+    if(floor==null||Math.abs(floor-y)>.166)return p;
+    y=floor;
+ }
+ return {...p,x,y,z,yaw:b.yaw+angDiff(p.yaw,b.yaw)*k,stride:lerp(b.stride,p.stride,k)};
+}
+function crewOutingShow(v,q){
+ if(!q.carbon||q.plane||q.alba||q.foldTrial||q.stag?.on||q.outcome||q.carbon.dialog)return;
+ const a=crewOutingUpdate(q),h=crewLead(q);
+ if(!v.outingActors)v.outingActors=[];
+ const eye=crewV(h.x,h.y+h.height*.869,h.z);
+ const center=crewV(h.x,h.y+h.height*.518,h.z).applyMatrix4(v.cam.matrixWorldInverse);
+ const depth=Math.max(.1,-center.z);
+ for(const m of a.mates){
+    const o=m.person;
+    if(!o?.fade||o.slot===q.front||o.role!==crewRole(q.heroes[o.slot]))continue;
+    if((q.people||q.roster).some(u=>u.slot===o.slot&&u.fade))continue;
+    let p=crewOutingBetween(m,q,q.t-a.last.t);
+    const leap=crewOutingLeap(p,q.field,q.t);
+    if(leap)p={...p,...leap};
+    const rig=crewSeat(v,p),time=q.clock*CREW_DT+p.slot*.791;
+    rig.mesh.visible=true;
+    const side=m.seat===1?-1:1;
+    const reach=leap?{side,point:crewPoint(p,side*.524,p.height*.921,.337,crewV()),amount:ss(0,17,p.flight)}:null;
+    crewPose(rig,p,time,{floor:q.field.floor,wind:q.climate.windX,relax:p.glide?0:1,reach});
+    // Once they catch their breath, look back at the leader.
+    if(!p.glide){
+       const look=ss(2.4,.476,Math.hypot(p.vx,p.vz))*(.79+.204*Math.sin(time*1.27));
+       rig.j.neck.rotation.y+=clamp(angDiff(crewYaw(p,h),p.yaw),-.54,.54)*look;
+       rig.j.neck.rotation.x+=clamp((eye.y-p.y-p.height*.853)/crewGap(h,p),-.227,.213)*look;
+       if(rig.j.pupil1)crewHillGaze(rig,eye,look);
+    }
+    rig.aperture.set(center.x/depth,center.y/depth,depth+.38,h.height*.596);
+    let wing=null;
+    if(p.sail){
+       if(!v.sails)v.sails=[];
+       crewSailCourier(v,q,p);wing=v.sails[p.slot];
+       wing.show.x*=p.fade;wing.aperture.copy(rig.aperture);
+    }
+    v.outingActors.push({rig,p,wing});
+ }
+}
+function crewOutingInk(fx,v,q){
+ for(const {p} of v.outingActors){
+    crewFootInk(fx,q,p);
+    if(CALM||p.fade>=1)continue;
+    // Two white folds close over the wax as each figure slips away.
+    const c=crewDyeFor(p.slot),k=p.fade,u=Math.sin(Math.PI*k);
+    const hinge=crewPolar(p,p.yaw+Math.PI,.279,p.height*(1.16-.814*k));
+    const wing=.54*u,tip=.224*Math.sin(TAU*k),alpha=.935*u;
+    for(const d of [-1,1]){
+       const a=crewPolar(hinge,p.yaw+1.13*d,wing,tip);
+       const b=crewPolar(hinge,p.yaw+2.21*d,wing*.68,tip*.364);
+       const tail=crewPolar(hinge,p.yaw+Math.PI,wing*.497,-.084);
+       fx.paint.band(hinge,a,b,tail,0xfff8dd,alpha);
+       fx.add.dash(a,hinge,.023,c,alpha);
+    }
+    fx.add.card(hinge,.114,.14,c,alpha,5,k);
+ }
 }
 
 /* A single lens for two simultaneous players. Project the feet, hair,
@@ -104531,7 +104917,11 @@ function crewFX(v,q){
     if(q.plane.race)crewRaceInk(fx,v,q);
     crewAeroInk(fx,v,q);
  }
- else for(const a of q.people||q.roster)if(a.fade)crewFootInk(fx,q,a);
+ else for(const actor of q.people||q.roster){
+    const a=actor===v.pair?.source?v.pair.p:actor;
+    if(a.fade)crewFootInk(fx,q,a);
+ }
+ if(v.outingActors?.length)crewOutingInk(fx,v,q);
  for(const [o] of v.foes)crewFootInk(fx,q,o);
  for(const r of fx.spirits)if(r)r.mesh.visible=false;
  const flock=q.beasts?.length||0,parade=flock&&q.beasts.find(b=>b.dive);
@@ -106275,6 +106665,14 @@ function crewFoeCache(v,q){
  }
 }
 function crewHideParty(v){
+ v.pair=null;
+ if(v.outingActors?.length){
+    for(const {rig,wing} of v.outingActors){
+       rig.aperture.w=0;
+       if(wing){wing.aperture.w=0;wing.mesh.visible=false;}
+    }
+    v.outingActors.length=0;
+ }
  if(v.benches)crewBenchHide(v);
  if(v.letterwing)v.letterwing.mesh.visible=false;
  if(v.beasts)for(const r of v.beasts.values())r.mesh.visible=false;
@@ -106322,9 +106720,14 @@ function crewShowActors(v,q,options={}){
  if(q.alba||v.alba)crewAlbaShow(v,q);
  if(q.vigil)crewVigilShow(v,q);
  crewRaiseIndex(v,q);
- for(const a of q.people||q.roster){
+ if(v.fx?.q===q){
+    v.fx.tandem=!!(options.tandem&&q.carbon);
+    if(v.fx.tandem)v.pair=crewTandemPose(v.fx,q,CALM);
+ }
+ for(const actor of q.people||q.roster){
+    const a=actor===v.pair?.source?v.pair.p:actor;
     if(!a.fade)continue;
-    const r=crewSeat(v,a,a.arm,a!==q.heroes[a.slot]);
+    const r=crewSeat(v,a,a.arm,actor!==q.heroes[a.slot]);
     r.mesh.visible=true;
     const lift=q.pleat?.active?.spring||q.spring;
     const spring=lift&&a===crewLead(q)?{time:q.t-lift.at,dash:lift.dash?sat((q.t-lift.dash.at+1)/lift.dash.span):lift.back?lift.back.age/lift.back.span:0}:null;
@@ -106740,6 +107143,211 @@ function crewSwimInk(fx,q){
        near=base;far=tip;alpha=amount;
     }
  }
+}
+
+/* Counterstep. A well timed exchange can leave two people standing
+   on the same square. The incoming player and every unfinished strike
+   stay where the battle put them. Once the last edge has passed, the
+   outgoing courier springs to one side and signs from there. */
+function crewTandemSpot(q,a,h,u){
+ const f=q.field,s=f.paper;
+ const start={x:a.x,y:a.y,z:a.z,yaw:u.heading};
+ // The incoming courier is still moving. Keep the entire approach open.
+ const goal={x:u.origin.x+u.dx,z:u.origin.z+u.dz};
+ let best=null,score=-Infinity;
+ const bias=(a.slot%2?1:-1)*(a.role>=4?-1:1);
+ for(const side of [bias,-bias])for(const [span,rise] of [[1.38,.35],[1.33,-.513],[.933,.07]]){
+    const end=crewPoint(start,side*span,0,rise);
+    const path=[start],distance=crewGap(start,end),n=Math.ceil(distance/.218);
+    let y=a.y;
+    for(let i=1;i<=n;i++){
+       const x=lerp(a.x,end.x,i/n),z=lerp(a.z,end.z,i/n);
+       y=crewQuireNav(f,a,x,z,y,distance/n);
+       if(y==null||Math.abs(y-a.y)>.68||crewOutingSafe(f,a,x,z,y+.059)==null||
+          s.roof(x,y+.131,z,a.height+.36)<a.height+.203)break;
+       path.push({x,y,z});
+    }
+    if(path.length<=n)continue;
+    const spot=path[n];
+    const room=Math.min(crewGap(spot,h),crewGap(spot,goal));
+    if(room<.832||q.foes.some(o=>!o.gone&&o.hp>0&&!o.asleep&&Math.abs(o.y-spot.y)<1.632&&crewGap(o,spot)<o.r+a.r+.081))continue;
+    const quality=room+.41*span+.2*rise;
+    if(quality>score){score=quality;best={path,side};}
+ }
+ return best;
+}
+function crewTandemMark(fx,q){
+ const h=crewLead(q),u=h.action;
+ if(u?.duet&&u.key==='tag'&&u.age===1&&u.perfect&&h.ground&&!h.swim){
+    fx.pair={lead:h,source:q.roster[u.duet.from],move:u,at:q.t,start:0};
+ }
+ const x=fx.pair;
+ if(!x)return;
+ const a=x.source;
+ if(h!==x.lead||!a.hp||!h.hp||q.t-x.at>104||q.plane||q.stag?.on||q.foldTrial||q.outcome||
+    a.role===8||!a.ground||a.travel||a.swim||a.climb){
+    fx.pair=null;return;
+ }
+ if(!x.hit&&x.move.duet.spent){
+    x.hit=q.effects.find(e=>e.kind==='duet'&&e.born>=x.at&&e.ownerRole===a.role&&e.to===h.role);
+ }
+ if(x.start){
+    // If the player cuts back through the exit, finish dissolving
+    // instead of sliding the already planted partner out of the way.
+    const end=x.step?.path.at(-1)||a;
+    const room=crewGap(h,end);
+    if(!x.leave&&q.t-x.start>=12&&room<1.107&&Math.abs(h.y-end.y)<1.371)x.leave=q.t;
+    if(x.leave)x.opacity=Math.min(x.opacity??1,ss(10,0,q.t-x.leave),ss(.523,1.107,room));
+    return;
+ }
+ // This condition also covers the second edge of a multi-hit attack.
+ if(a.action&&crewFormOf(a).strikes.some(e=>a.action.age<=(e.end??e.at)))return;
+ if(x.move!==u&&!x.hit){fx.pair=null;return;}
+ x.start=q.t;
+ if(crewGap(a,h)<1.423)x.step=crewTandemSpot(q,a,h,x.move);
+}
+function crewTandemPose(fx,q,calm){
+ const x=fx.pair;
+ if(!x?.start)return;
+ const a=x.source,e=x.hit,age=q.t-x.start;
+ const stay=e?ss(44,24,e.age):ss(32,16,age);
+ if(!stay&&!a.fade)return;
+ const p={...a,fade:Math.max(a.fade,stay)};
+ if(x.step){
+    const {path}=x.step;
+    const t=ss(0,calm?19:14,age);
+    const point=t*(path.length-1),i=Math.min(path.length-2,Math.floor(point));
+    const b=path[i],c=path[i+1],k=point-i;
+    p.x=lerp(b.x,c.x,k);p.z=lerp(b.z,c.z,k);
+    const ground=lerp(b.y,c.y,k);
+    const floor=crewOutingSafe(q.field,p,p.x,p.z,ground+.149);
+    const hop=Math.sin(Math.PI*t)*(calm?.063:.246);
+    p.y=(floor!=null&&Math.abs(floor-ground)<.18?floor:ground)+hop;
+    p.ground=hop<.012;p.flight=hop*67;
+    p.vx=p.vz=0;
+    p.stride=(a.slot%2?1:-1)*1.371;
+    if(!p.ground&&p.action)p.action=null;
+    if(e||x.move.aim)crewFace(p,crewYaw(p,e||x.move.aim),t);
+ }else if(crewGap(p,x.lead)<1.096){
+    // Narrow ledges cannot carry two bodies. Keep the playable one legible.
+    p.fade*=1-.826*ss(0,11,age)*ss(1.096,.613,crewGap(p,x.lead));
+ }
+ if(x.leave)p.fade*=x.opacity;
+ return {p,source:a,hit:e,start:x.at,side:x.step?.side||1};
+}
+
+/* Draw from both actual hands. A missed tag never has a field, and
+   the gold centre is struck only when the field actually pulses. */
+function crewTandemInk(fx,q,v,e,amp){
+ const {paint,add}=fx,{age,slot}=e;
+ const paper=crewDyeFor(slot),ink=crewDyeFor(slot,'ink'),gold=crewDyeFor(slot,'bright');
+ const arrive=ss(-1,e.delay,age),out=ss(e.delay,e.life,age);
+ const live=amp*ss(59,29,age),power=ss(e.delay+22,e.delay,age)*arrive;
+ const beat=e.pulse?power:0;
+ const forward=crewV().crossVectors(add.across,add.up);
+ const across=add.across,up=add.up;
+ // Lift the seal clear of the weapon flash once its second blow lands.
+ const rise=CALM?0:ss(e.delay-2,29,age);
+ const axis=crewV(e.x,e.y+1.081+rise*1.093,e.z).addScaledVector(forward,.431);
+ const at=(x,y,z=0)=>axis.clone().addScaledVector(across,x).addScaledVector(up,y).addScaledVector(forward,z);
+ const polar=(angle,r,z=0)=>at(Math.cos(angle)*r,Math.sin(angle)*r,z);
+ if(!CALM&&age<35){
+    for(const role of [e.ownerRole,e.to]){
+       const guest=role===e.ownerRole;
+       const r=(guest?v.reserve:v.heroes)[slot];
+       if(!r?.mesh.visible||r.role!==role||!r.show.x)continue;
+       const d=role===1||role===7?-1:1;
+       const hand=r.j['hand'+d].getWorldPosition(crewV());
+       const sign=(guest?-1:1)*(v.pair?.side||1);
+       const near=ss(8,35,age),far=ss(-4,e.delay,age);
+       const fade=ss(35,15,age)*Math.min(1,r.show.x*1.47);
+       const color=guest?paper:gold;
+       let last=hand;
+       for(let i=0;i<=12;i++){
+          const t=lerp(near,far,i/12),bend=Math.sin(t*Math.PI);
+          const point=hand.clone().lerp(axis,t).addScaledVector(across,sign*bend*.641)
+             .addScaledVector(up,bend*(guest?.871:-.316)).addScaledVector(forward,bend*.338);
+          if(i){
+             paint.dash(last,point,.028+.022*bend,ink,.866*fade);
+             add.dash(last,point,.016+.018*bend,color,.946*fade);
+          }
+          last=point;
+       }
+       crewFlair(fx,last,sign*age*.077,fade*.717,.469,paper,gold);
+    }
+ }
+ if(live<=.001)return;
+ const size=(.55+.394*arrive+.426*out)*(CALM?.89:1);
+ const spin=CALM?.246:.81*arrive+out*1.924;
+ if(slot===0){
+    // The two piston heads stamp a twelve-tooth cog.
+    for(let i=0;i<12;i++){
+       const angle=spin+TAU*i/12;
+       const r=size*(.987+.217*beat);
+       const l=polar(angle-.143,r,.053),b=polar(angle+.143,r,.053);
+       const end=polar(angle,r*1.227,.023);
+       paint.band(polar(angle-.232,r*.759),l,b,polar(angle+.232,r*.759),ink,live*.803);
+       paint.face(l,b,end,i%2?paper:gold,live*.94);
+       add.dash(b,end,.029,gold,live);
+       if(i%2===0)add.dash(end,polar(angle,r*(1.421+.466*out),.35),.041,paper,live*.874,0,3,.14);
+    }
+    crewCelestialLoop(fx,axis,across,up,size*.762,gold,live,-spin,.047,32);
+ }else if(slot===1){
+    // The two crossing cuts peel into four flight feathers.
+    for(const d of [-1,1])for(const k of [-1,1]){
+       const l=at(d*.137,k*.03),b=at(d*size*.423,k*size*.818,.148);
+       const tip=at(d*size*1.474,k*size*(.926+.411*out),-.514),fold=at(d*size*.741,k*size*.491,.269);
+       paint.face(l,b,tip,paper,.733*live);
+       paint.face(l,fold,tip,ink,.671*live);
+       add.dash(l,tip,.044,gold,live,live*.413,3,.027);
+       if(k>0)crewFlair(fx,tip,d*.713,live,.29,paper,gold);
+    }
+ }else if(slot===2){
+    // Two paper crescents pass in front of and behind the orrery.
+    for(const d of [-1,1]){
+       const turn=.618+spin+(d>0?Math.PI:0);
+       const curve=(t,thin)=>{
+          const r=size*(.615+.48*Math.sin(t*Math.PI)*(thin?.091:.731));
+          return polar(turn+t*2.426,r,d*.312*Math.sin(t*Math.PI));
+       };
+       for(let i=0;i<16;i++){
+          const t=i/16,u=(i+1)/16;
+          const a=curve(t,false),b=curve(u,false);
+          paint.band(a,b,curve(u,true),curve(t,true),d>0?crewPaper:paper,.916*live);
+          add.dash(a,b,.033,gold,live);
+       }
+       crewFlair(fx,curve(.993,false),turn,live,.566,0xffdb93,gold);
+    }
+ }else{
+    // Hammer, bell and the rings of the shared ward.
+    for(let j=0;j<3;j++){
+       const r=size*(.435+.319*j+.297*beat),bias=.37*j-.349;
+       const side=across.clone().addScaledVector(forward,bias).normalize();
+       crewCelestialLoop(fx,axis,side,up,r,j===1?paper:gold,live,spin,j===1?.058:.025,36,j===2?6:0);
+    }
+    for(const d of [-1,1]){
+       const top=at(0,size*.86),a=at(d*size*.596,size*.02),bottom=at(0,-size*.918,.072);
+       paint.face(top,a,bottom,d>0?ink:paper,live*.594);
+       add.dash(a,bottom,.046,gold,live,.268*live);
+    }
+ }
+ crewNorthStar(fx,axis,spin*.263,.29*arrive+.213*beat,live*.786,paper,gold);
+ if(!CALM&&beat)add.card(axis,1.426,1.216,paper,beat*.234);
+}
+
+function crewTandemReady(q){
+ if(!q.carbon||q.carbon.ledger.won||q.carbon.dialog||!q.carbon.threat||q.outcome||q.foldTrial||
+    q.ember||q.plane||q.stag?.on||q.tagCool||q.spring||q.assist<3||q.duetMask)return;
+ const h=crewLead(q),b=q.reserve[q.front];
+ if(!h.ground||h.hp<=0||h.action&&crewFormOf(h).cinema&&h.action.age<crewFormOf(h).cinema+5||
+    h.swim||h.climb||h.travel||h.stun||b.entry||b.stay||b.action||b.hp<=0)return;
+ // At range Sen can land a shot while Tavi is too far away to help.
+ // Check from the place where the other courier would actually arrive.
+ const target=crewTarget(q,{...b,x:h.x,y:h.y,z:h.z},'tag');
+ if(!target||target.safety||target.statue||target.home||target.nest!==0)return;
+ const reach=crewRanged(b)?13.5:2.39;
+ if(crewGap(target,h)-target.r>reach||Math.abs(h.y-target.y)>1.837)return;
+ return b;
 }
 
 /* Bead-headed needles land at the last locked footprints, with a
@@ -107244,6 +107852,7 @@ function crewThreadFilm(d,v,q,aspect){
 function crewBindFX(v,q){
  const fx=v.fx||crewPaintFX(v);
  if(fx.q&&fx.q!==q)fx.q.onSample=null;
+ fx.pair=null;fx.tandem=false;
  fx.q=q;fx.runs=[];fx.swim=[];fx.sailWake=[];fx.tick=-1;fx.swipes.length=0;fx.last=0;
  fx.shots.clear();fx.past.clear();fx.sheets.clear();fx.shapes.clear();
  for(const r of fx.spirits)if(r)r.mesh.visible=false;
@@ -107255,6 +107864,7 @@ function crewBindFX(v,q){
 function crewSamplePaint(fx,q){
  if(fx.tick===q.t)return;
  const now=fx.tick=q.t;
+ if(fx.tandem&&q.carbon)crewTandemMark(fx,q);
  if(fx.swim?.length||crewLead(q).swim)crewSwimMark(fx,q);
  if(fx.sailWake?.length||crewLead(q).sail&&q.book?.pleat?.wing)crewGliderMark(fx,q);
  if(q.field.arts)crewTravelMark(fx,q);
@@ -148549,7 +149159,12 @@ function crewCarbonLines(q,t){
  const target=t.kind==='rescue'&&crewCarbonAim(q);
  switch(t.kind){
     case 'call':return [
-       ['The Carbon Fleet','The first ship sailed across the sky. For three mornings, we took it for a cloud.','fleet'],
+       t.sender?[crewCharacter(t.sender).name,[
+          '',
+          'Keep the arrow. I’ll come too. See that cloud up there? Look for the sails.',
+          'Give me your hand. That cut needs a stitch. And that cloud has a captain.',
+          'I thought you’d never ask. See the ship up there? That’s where I lost my anchor.'
+       ][t.sender],'fleet']:['The Carbon Fleet','The first ship sailed across the sky. For three mornings, we took it for a cloud.','fleet'],
        ['Captain Rusk','Six letters went missing on this island. Hand over the originals. I have a crew to bring home.','rusk'],
        ['Miri','She’s lifting the colours off the seals. Even our footsteps are coming out twice.','miri'],
        ['Four couriers','Clear a patrol to learn Overprint. Recover any four colours to draw out Captain Rusk.','group'],
@@ -148698,6 +149313,7 @@ function crewCarbonHUD(d,q,u,x,y,boss){
        }
     }
  }
+ if(b.threat||u.lesson?.active)crewTandemHint(d,q);
  if(!b.threat&&target&&!b.focus)crewCourseMark(d,q,u,target);
  if(!b.threat&&!b.focus&&q.t<618&&p.time<874&&d.book.cues){
     const phrase=padUI?'Walk with LS   ·   View opens the map':touch?'Move on the left   ·   Drag to turn':'WASD to move  ·  M opens the map  ·  H to go solo';
@@ -149709,6 +150325,7 @@ function crewResetHUD(d){
  const u=d.overlay;
  u.hand='';u.cursor=0;u.indicator=0;u.hero=-1;u.last='';u.end=u.priority=0;u.lastSpeak=-400;
  u.results=[];u.messages=[];u.timing=null;u.combo=0;u.gift=0;u.seal=false;
+ u.lesson=null;$('crPrompt').classList.remove('crSignNow');
  $('crPrompt').hidden=true;$('crLive').textContent='';
  $('company').classList.remove('crCinema','crFlying');
 }
@@ -152615,6 +153232,42 @@ function crewStampRow(q,u,cx,ty){
  c.restore();
 }
 
+/* First impression gives a new crew time to see one real opening.
+   Hints and the camera can be disabled independently. The cue never
+   queues a command, changes a tick, or chooses a target for the player. */
+function crewTandemHint(d,q){
+ const u=d.overlay,badge=$('crPrompt'),prev=u.lesson;
+ const b=d.part==='play'&&d.book.cues&&!d.post&&crewTandemReady(q);
+ if(!b||u.priority>3&&d.age<u.end){
+    if(prev?.active){
+       prev.active=false;
+       if(u.last===prev.text){u.end=0;badge.hidden=true;}
+       badge.classList.remove('crSignNow');
+    }
+    return;
+ }
+ const word=padUI?'D-pad '+['↑','→','↓','←'][q.front]:touchUI?'Tap '+crewBio(crewLead(q)).name:'Z';
+ const label=word+'  ·  Call '+crewBio(b).name;
+ const lesson=u.lesson||(u.lesson={left:.64});
+ if(!lesson.active||lesson.text!==label||u.last!==label||badge.hidden){
+    crewSay(d,label,.17,3);
+    if(u.last!==label)return;
+    badge.classList.add('crSignNow');lesson.active=true;lesson.text=label;
+    if(!lesson.spoken){
+       lesson.spoken=true;
+       crewLiveWords(d,word+' to attack with '+crewBio(b).name+'.');
+    }
+ }else u.end=d.age+.17;
+}
+function crewTandemTempo(d,q,calm,dt=0){
+ const lesson=d.overlay?.lesson;
+ // Menus advance the desk clock. Count just the frames spent playing.
+ if(!lesson||d.part!=='play')return 1;
+ lesson.left=Math.max(0,lesson.left-dt);
+ if(!lesson.active||calm||!d.book.cues||!d.book.cinema||d.post||q.foldTrial||q.alba)return 1;
+ return 1-.692*ss(0,.182,lesson.left);
+}
+
 function crewThreadCrest(){
  return `<svg viewBox="-22 -22 44 44" fill="none" aria-hidden="true">
   <path fill="#e74231" stroke="#ffe1a6" d="M-14-10 -1-20 12-10 -1 6Z"/>
@@ -153222,6 +153875,20 @@ function dragonAddress(d,page,summit){
     reply:'A second feather settles in your hat. Fly from the lantern maker’s to find the missing words.'
  };
 }
+function duelInvitation(){
+ const d=duel?.d,role=d?.deliveries?.last;
+ if(mode!=='duelResult'||d?.outcome!=='won'||duel.correction||!partnerLetters[role]||
+    companyDesk||quireStopReason())return 0;
+ return role;
+}
+function duelOutingButton(role){
+ if(!role)return '';
+ const name=partnerLetters[role].name;
+ return `<button class="duelOuting" data-duel="together" aria-label="Travel with ${name}. Lead four couriers on Mount Quire.">
+    ${crewFaceArt(role)}<span>Travel with ${name}<small>Four couriers on Mount Quire</small></span>
+    ${padUI||touchUI?'<svg><use href="#iArrow"/></svg>':'<kbd>H</kbd>'}
+ </button>`;
+}
 function duelPaper(next){
  if((duel.correction&&next==='duelResult')||(duel.study&&next==='duelPause')){foldStudyPaper(next);return;}
  const {d}=duel,{card,index,record,rules}=d;
@@ -153262,6 +153929,7 @@ function duelPaper(next){
   ${won?`<span class="fightBest">${!record.damage?'Untouched  ·  ':''}${duel.score?.faster&&!first?'New best':'Best'} on ${rules.name}  ·  ${fmtRace(journal.duels[card.id].best[d.level])}</span>`:''}
   ${paused?`<div class="row duelPref"><button class="alt" id="fenceMute">${muted?'Sound off':'Sound on'}</button><button class="alt" id="fenceCalm">${CALM?'Calm camera':'Full motion'}</button><button class="alt" data-duel="retry">Retry</button></div>`:''}
   ${duel.thread&&!info&&!won?threadRetry(d):''}
+  ${won?duelOutingButton(duelInvitation()):''}
   <div class="courtChoices">
   ${!index&&journal.duels.kite&&(won||info)?'<button class="rideHawk" data-duel="blackfin" aria-label="Fly to Blackfin with Vesper"><span>Fly to Blackfin<span> with Vesper</span></span> <svg><use href="#iArrow"/></svg></button>':''}
   ${index===2&&won&&stairKnown(journal)?'<button class="rideHawk" data-duel="stair"><span>Find the stair<span> to Mount Quire</span></span> <svg><use href="#iArrow"/></svg></button>':''}
@@ -159035,7 +159703,8 @@ function crewFinish(d){
 }
 function crewFXTick(d,q,dt,aspect){
  const v=d.view;
- crewShowActors(v,q);
+ const walking=!!(q.carbon&&d.part==='play'&&!d.entrance&&!d.post?.play&&!q.alba&&!q.foldTrial);
+ crewShowActors(v,q,{tandem:walking});
  if(d.retake?.q===q)crewAfterShow(v,d.retake);
  if(q.thread&&(d.part==='intro'||d.part==='outro'&&q.outcome==='won')){
     if(d.part==='outro')crewThreadCaption(d);
@@ -159064,7 +159733,10 @@ function crewFXTick(d,q,dt,aspect){
        }
     }
  }
- if(q.carbon){crewCarbonView(v,q,dt);return;}
+ if(q.carbon){
+    if(walking)crewOutingShow(v,q);
+    crewCarbonView(v,q,dt);return;
+ }
  crewFX(v,q);
  crewExpose(v,q,{fade:d.part==='outro'?ss(.796,1.55,d.finished)*.44:0});
 }
@@ -159080,7 +159752,7 @@ function crewFrame(dt){
  if(d.post){crewLastFrame(d,dt,aspect);return;}
  if(d.crane){crewAlbaChapter(d,dt,aspect);return;}
  if(part==='play'){
-    crewDriveClock(d,q,dt);
+    crewDriveClock(d,q,dt,q.carbon?crewTandemTempo(d,q,CALM,dt):1);
     if(q.transfer){crewSoundTransfer(d);return;}
     if(q.pleatSwitch)crewPleatSwitch(d,q);
     crewAudioFrame(d,q);
@@ -160066,7 +160738,7 @@ for(const e of ['pointerdown','pointermove','pointerup','pointercancel','lostpoi
 // The island's tree shader has separate sight lines to the player and
 // a subject. During a duel they follow the active lead and their target.
 // The original courier remains at the checkpoint during a fitting.
-function crewCarbonClearing(q,portrait){
+function crewCarbonClearing(q,portrait,walkers){
  const a=crewLead(q);
  if(portrait)return {x:portrait.x,y:portrait.y+1.79,z:portrait.z,w:1.198};
  const foe=q.foldTrial?.foe||crewFind(q,q.focus||q.soft);
@@ -160078,6 +160750,16 @@ function crewCarbonClearing(q,portrait){
     const gap=crewGap(a,p);
     if(gap<12&&Math.abs(a.y-p.y)<6)
        return {x:p.x,y:p.y+1.69,z:p.z,w:.856*ss(12,5,gap)};
+ }
+ if(walkers?.length&&!a.glide){
+    let x=0,y=0,z=0,n=0;
+    for(const {p} of walkers){
+       if(p.glide||!p.fade)continue;
+       x+=(p.x-a.x)*p.fade;z+=(p.z-a.z)*p.fade;
+       y+=(p.y+p.height*.615-a.y)*p.fade;
+       n+=p.fade;
+    }
+    if(n>.01)return {x:a.x+x/n,y:a.y+y/n,z:a.z+z/n,w:.568*ss(0,1.5,n)};
  }
  return null;
 }
@@ -160105,12 +160787,12 @@ function crewCarbonView(v,q,dt,portrait=null,fold=null){
  else if(v.chapter)crewCarbonLights(v,q);
  else crewFX(v,q);
  crewExpose(v,q,{bloom:fold?.265:.231,blur:fold?.326:.183+.64*(v.eye.cut||0),fade:fold?fold.fade:v.coastFade||0,
-    clearing:crewCarbonClearing(q,portrait)});
+    clearing:crewCarbonClearing(q,portrait,v.outingActors)});
  }finally{
     if(alba){v.firmament.visible=false;skyDome.visible=sky;rainMesh.visible=rain;}
  }
 }
-function callIslandCompany(continuing=false){
+function callIslandCompany(continuing=false,sender=0){
  if(companyDesk||!['play','pause'].includes(mode)||!isAdventure())return;
  let reason=continuing?'':quireStopReason();
  if(reason){
@@ -160120,16 +160802,16 @@ function callIslandCompany(continuing=false){
  if(mode==='pause')switchTo('play');
  const d=openCompany(false,'island');if(!d)return;
  d.lensHome={near:camera.near,far:camera.far};
- crewCarbonStart(d,false);
+ crewCarbonStart(d,false,sender);
 }
-function crewCarbonStart(d,recover){
+function crewCarbonStart(d,recover,sender=0){
  const p=journal.carbon;
  if(recover){
     crewCarbonSave(d.q);
     quireLeave(d.q,true);
  }
  const pos={x:P.x,y:P.y,z:P.z,yaw:P.yaw};
- const q=crewCarbonBegin(quirePaper(true),d.book,p,pos,{clock:Math.round(clock/STEP)});
+ const q=crewCarbonBegin(quirePaper(true),d.book,p,pos,{clock:Math.round(clock/STEP),sender});
  d.q=q;quireLink(q);
  if(recover){
     crewLead(q).safety=367;q.vigor=100;
@@ -160143,6 +160825,7 @@ function crewCarbonStart(d,recover){
  else{
     crewChange(d,'play');
     if(recover)crewSay(d,'Back on your feet. Your colours are safe.',3.25);
+    else if(sender)crewSay(d,crewCharacter(sender).name+' takes the lead. '+(padUI||touchUI?'Pause and choose Go solo to return to Tuck.':'Press H to return to Tuck.'),4.2);
     crewChime('port');
  }
 }
@@ -160186,7 +160869,9 @@ function crewCarbonNext(d,skip=false){
  }
  if(c.dialog.kind==='rescue'){crewCarbonStart(d,true);return;}
  const repeat=c.dialog.memory?c.dialog.id:null;
+ const invitation=c.dialog.kind==='call'&&c.dialog.sender;
  crewSilence(d);c.dialog=null;
+ if(invitation)crewOutingWelcome(q,v.eye);
  d.reading=0;d.introTime=0;v.reel=null;v.eye.start=true;
  v.cam.clearViewOffset();v.coastFade=0;
  crewCarbonCloseFilm(v);
@@ -160250,7 +160935,9 @@ function crewCarbonCommand(d,word,n){
           crewStore(d);
           if(d.backAtlas==='mail'){
              const repeat=c.dialog.memory?c.dialog.id:null;
- crewSilence(d);c.dialog=null;d.view.cam.clearViewOffset();d.view.eye.start=true;d.view.reel=null;
+ const invitation=c.dialog.kind==='call'&&c.dialog.sender;
+ crewSilence(d);c.dialog=null;
+ if(invitation)crewOutingWelcome(q,v.eye);d.view.cam.clearViewOffset();d.view.eye.start=true;d.view.reel=null;
              crewCarbonCloseFilm(d.view);
           }
           crewUnpause(d);
@@ -160504,12 +161191,17 @@ function crewInputSlices(c,src,count,now=performance.now()){
  list.length=0;
  return frames;
 }
-function crewDriveClock(d,q,dt){
+function crewDriveClock(d,q,dt,pace=1){
  const src=crewReadInput(d,dt);
  if(q.port&&crewEntrance(d,q,dt,src)){
     d.controls.sampleAt=performance.now();return;
  }
- d.carry=Math.min(13,d.carry+dt*120);
+ // Only the introductory handoff cue uses a slower playback rate.
+ // Look input stays real time. Any new action restores full speed.
+ if(src.tap&&pace!==1){
+    pace=1;d.overlay.lesson.left=0;
+ }
+ d.carry=Math.min(13,d.carry+dt*120*pace);
  const count=Math.floor(d.carry),clock=performance.now();
  const peer=q.thread?.person?crewReadRight(d):null;
  const slices=crewInputSlices(d.controls,src,count,clock);
@@ -162823,6 +163515,12 @@ function letStrikeGo(code){
  if(!duel||!duel.held.delete(code))return;
  duel.d.input.held=[...duel.held.values()].at(-1)||'';
 }
+function takeDuelInvitation(){
+ const role=duelInvitation();
+ if(!role)return;
+ leaveDuel(false);
+ callIslandCompany(false,role);
+}
 function contestKey(e){
  const k=e.code,back=k==='Escape',pause=k==='KeyP';
  if(mode==='duelReel'){
@@ -162835,6 +163533,9 @@ function contestKey(e){
  }
  if(mode==='duelReady'||mode==='duelResult'){
     if(back){e.preventDefault();if(!e.repeat)leaveDuel(false);}
+    if(k==='KeyH'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&duelInvitation()){
+       e.preventDefault();if(!e.repeat)takeDuelInvitation();
+    }
     return;
  }
  if(mode!=='duel')return;
@@ -162885,6 +163586,7 @@ $('duelSheet').addEventListener('click',e=>{
    case 'retry':startContest(true);break;
    case 'start':startContest();break;
    case 'blackfin':wakeInvite();break;
+   case 'together':takeDuelInvitation();break;
    case 'stair':
       if(mode==='duelResult'&&duel.d.index===2&&duel.d.outcome==='won'&&stairKnown(journal)){
          leaveDuel();stairGuidePost();

@@ -25,6 +25,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Surf on a wax seal | [The Red Wake](#the-red-wake) · Catch a letter on silver and call your wing on gold |
 | Swing past the dragon | [A Light for Carmine](#a-light-for-carmine) · Catch three lights and read the warden’s claws |
 | Fight beside Sen, Miri or Orris | [Special Delivery](#special-delivery) · Spend a full Gust and sign on gold |
+| Travel with the party | [Side by Side](#side-by-side) · Take a friend home from a duel and meet the first patrol |
 | Bat a volley back | [Return to Sender](#return-to-sender) · Catch a flying quill or a moving ring on silver |
 | Catch a broken seal | [Crosscut](#crosscut) · Call a friend through the two halves on gold |
 | Free a guardian | [The Three Seals](#the-three-seals) · Roll through the ink and crack a seal with the quill |
@@ -216,6 +217,16 @@ Run forward along her back. Jump from each gold stripe with **Space**, **A** or 
 **Ring the bell** at the bow with **E**, **Y** or **Bell**. The lights stay over Sable, even on a later visit. Beat your wings as Blackfin jumps beside you. With Calm camera, the ride begins on the deck and the bell takes you straight to shore.
 
 **Q**, **B** or **Land** takes you to Pale Finch early. Lights only count once you ring. A saved crossing resumes on the heron’s pier. Find its three seals and [beat the wings](#beat-the-wings), or use **Fly back** to return to your exact spot at Vesper’s post.
+
+### Side by Side
+
+![Four couriers on Mount Quire above Flyleaf Beach](side-by-side.jpg)
+
+**Take someone home from a duel.** Call Sen, Miri or Orris with a full Gust. Win the fight on dry ground and choose **Travel with** on the result sheet. The last courier who answered leads the party right where you left Tuck. You can also call your usual party with **H** on Mount Quire.
+
+Try a running jump. Watch it travel down the line. Find a high ledge and open your letter in the air. The other three couriers will unfold their own wings and bank with you. In a narrow passage they fall in behind you or fold away until there’s room. Press **H** again or choose **Go solo** at pause to pick up your letters.
+
+**Land your first duet.** Walk inland from Flyleaf Beach to *First impression*. Get close and hold Attack. On gold, press **Z**, tap the active portrait or press that courier’s direction on the D-pad. Your partner takes the lead. If the new strike connects, the two of you leave a signature on the field. Try it with each of the [four pairs](#the-other-hand).
 
 ### Special Delivery
 

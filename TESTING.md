@@ -184,6 +184,14 @@ Run `node --test test/night-boat.mjs test/night-boat-rig.mjs test/other-wing.mjs
 
 After rescuing Blackfin, use the new Duels entry, walk to Vesper’s post and try the boat, ordinary rematch and kite independently. Miss a jump twice. Keep moving. Look for the swallow’s thread and the assisted jump. Check early landing before the bell, the pause chart, reloading a crossing and Fly back after the bell. On a phone verify Boat, Jump, Bell and Land. Repeat with Calm camera, then ensure the original Pale Finch visit still works.
 
+### Side by Side
+
+Run `node --test test/crew-outing.mjs test/crew-tandem.mjs test/crew-clock.mjs test/crew-island.mjs`. The tests exercise the eight couriers, five wings, eighteen walking routes, twenty approaches in the air, 1,200 portrait frames in crosswinds and six reloads through the existing journey format. The first patrol runs with and without the companion view at different display rates. Timed exchanges include live edges, late calls, misses, walls, tight ceilings and 224 responses at seven display rates. The patrol sweep runs all eight leads on three difficulties at fourteen sites. It checks both the initial step and a player doubling back through the exit.
+
+On a fresh island, call a guest in an island duel. Win, then check that Back to the island still has focus. Choose Travel with and follow the guest to the party’s opening scene. Go solo after a jump and check the position and inventory. Repeat from Vesper’s post after the opening swing. Try this on a phone and with Calm camera.
+
+Walk toward First impression and hold Attack at close range. Check the handoff hint with the keyboard, active portrait and D-pad. Pause while it is lit. Resume and press the indicated control. A successful attack should light one of four crests. Try a ranged handoff from too far away and verify that a miss has no crest. Disable hints and repeat. The action must remain available at the normal rate.
+
 ### Special Delivery
 
 Run `node --test test/partner.mjs test/partner-rig.mjs`. The fixtures exercise 324 combinations of reach, timing, difficulty, courier and guardian. Another 27 runs earn the meter from ordinary opening positions. The rig checks both costumes, two-hand contact, the nock, both knife tips, reverse playback and the camera through six aspect ratios.

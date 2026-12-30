@@ -138,6 +138,16 @@ The bell collapses the boards along the keel. The same bones climb through the b
 
 Only the bell banks the optional three-bit masks `wick.wake.lamps` and `wick.wake.stars`. Gold must be a subset of lit. Unposted lights, the boat and the courier’s jump state are transient. The existing borrowed visit stores the courier’s return point and loads on the pier. Bellwater’s ferry, the original heron, its seals and its races retain their own records.
 
+### Side by Side
+
+[Travel](src/49_company_outing.js) keeps a short trail in a weak map keyed by the live island fight. Each third battle tick copies the leader’s position, plus an extra sample on a switch. The view solves three paths from those samples. Walkers try an offset lane, then the last clear stretch of the leader’s path. Each step checks the height of the chosen floor, slope, water, overhangs, nearby walls and other feet. A jump launches each traveler at a different time. In the air one shared turn rate keeps the wings apart. A ray across the full span checks clearance.
+
+[The stage](src/74_company_outing.js) borrows only idle seats. It interpolates strides between samples and uses the current outfit, canopy and skeleton. Each foreground body and sail opens a sightline to the leader. A first invitation within sight of First impression frames the patrol as the group portrait ends. Resumed parties keep their original bearing. The masks clear before the same meshes return to a portrait, tag or close-up. These figures have no combat IDs in the roster and never enter an island record.
+
+[Counterstep](src/74_company_tandem.js) watches the existing handoff, strike and field events. After the last live edge passes, a second pose of the retiring courier takes a short step onto clear ground. The active body stays at its simulated position. Two strokes run from the actual rigged wrists to a crest over the impact. The field’s recorded pulse lights the centre. A miss carries no crest.
+
+[First impression](src/83_company_tandem.js) checks the other courier’s range before displaying the active partner control. For one early opening, the live presentation gives a player up to 0.64 seconds of slower playback. Look input stays at normal speed. An action restores the normal clock immediately. Menus preserve the remaining time. Calm camera, disabled cinematics or disabled cues keep the normal rate. Combat still advances in the existing 120 Hz steps. Replays use their own clocks.
+
 ### Special Delivery
 
 [The call](src/45_partner.js) spends an idle, full Gust only when a courier is chosen. The [three portraits](src/83_partner.js) stop both the duel accumulator and its presentation clock. No choice, clock or courier is written to the island save. A second press signed between 206 and 361 ms of duel time earns gold. Hit-stop cannot consume that window. The three figures share one 487 ms windup and one 801 ms commitment. Sen specializes in damage, Orris in guard pressure and Miri in healing. A new event replaces the signature record so [review frames](src/45_review.js) taken before the press remain unchanged.
