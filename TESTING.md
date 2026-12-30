@@ -395,6 +395,12 @@ Run `node --test test/wake-*.mjs test/blackwater.mjs test/wick-swallow.mjs test/
 2. Try a held guard, a tap on silver, then release and tap again at the seal. Verify the extra charge, a full-bank dive and the cut. Win with the silver wing, three silver answers at different knots, three silver cuts and no wounds. Check the second bird appears on the first bell and **Twin Lights** appears on the result. Repeat with a missed catch.
 3. On Tempest, let the first three attacks connect. Switch difficulty and fly again. Check the first seal and both counters reset. Exit to **Game menu**. Repeat on a narrow screen, in Calm and with a controller. Play the adventure version to confirm the usual record and Night Boat are still available there.
 
+#### Fly the crossing
+
+1. Open `#twin-lights` with no saved flight. Choose **Watch & play**. Seek backwards and forwards through the three seals and the final reveal. Blur the viewer. It should stay paused when you return.
+2. Step in just before the first parry and wait, including holding Y on a controller. The clock should stand still. Use T, RB or **Tap to resume**. Check a live press can replace a pilot tap and skip the rest of the recording. An entry after the last cut starts a fresh flight.
+3. Beat 27.750 seconds with all three silver answers. Compare the split on the third knot with the time on the results page. Try a shared crossing. The two results should read differently. Return to the menu and try Beat the Wings. Run the same route from Film studio and check focus on **Twin Lights** when you leave.
+
 ### Last cut
 
 Run `node --test test/last-cut.mjs test/duel-reel.mjs test/sunprint.mjs`.

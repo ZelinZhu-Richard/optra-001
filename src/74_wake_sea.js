@@ -158,13 +158,19 @@ function wakePlate(v,q,k,m){
  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();camera.updateMatrixWorld(true);
 }
 function wakePicture(v,q,poster=false){
- const k=wakeLine(q,camera.aspect,CALM),p=wakeBird(q,k),m=wakeMonster(q,k);
+ const k=wakeLine(q,camera.aspect,CALM&&!q.jacket),p=wakeBird(q,k),m=wakeMonster(q,k);
  ++frameNo;
  v.sea.position.set(k.x,0,k.z);v.sea.rotation.y=k.yaw;
  v.sea.updateMatrixWorld(true);
  wakeMask(v,q,k,m);wakePilot(v,q,k,p);wakeLens(v,q,k,p,m);
  v.mount.visible=!poster;
  if(poster)wakePlate(v,q,k,m);
+ if(q.jacket){
+    const m=camera.projectionMatrix.elements,tall=camera.aspect<1.05;
+    m[8]=tall?0:-Math.min(.52,.733/camera.aspect);
+    m[9]=tall?-.342:0;
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+ }
  wakeSky(q,v,k);
  v.lines.clear();v.shine.clear();v.cues.clear();
  const surge=k.calm?.091:Math.min(1,k.danger*.41+k.intro+k.snap+ss(140,213,k.end)*ss(381,236,k.end));

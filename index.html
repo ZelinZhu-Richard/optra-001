@@ -9490,6 +9490,106 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
  #duelSheet .courtChoices:has(#cupMail) button{min-height:34px;font-size:13px}
 }
 
+/* Twin Lights. The live jacket and the film both look out from Vesper's back. */
+#studioFlights{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+#programme #wakeDoor{
+ position:relative;isolation:isolate;justify-content:flex-start;overflow:hidden;gap:9px;
+ text-align:left;min-height:68px;margin-top:var(--gap);padding:10px 16px;
+ border:1px solid #88e0d094;border-radius:3px;background:linear-gradient(106deg,#102438,#15505c 54%,#307285);color:#fff3da
+}
+#programme #wakeDoor:hover{border-color:#92f1ea}
+#wakeDoor span{font:600 24px/1 var(--serif);text-shadow:0 1px 4px #060d20}
+#wakeDoor small{display:block;margin-top:3px;font:500 13px/1.3 var(--sans)}
+#programme #wakeDoor .wakeBell{position:absolute;z-index:-1;right:7%;width:41%;height:111%;top:-4%;stroke:none;transform:rotate(-9deg)}
+#programme #wakeDoor>svg:last-child{margin-left:auto}
+#studioFlights #cupDoor i{left:43%}
+@media(max-width:770px){
+ #studioFlights{grid-template-columns:1fr;gap:0}
+ #programme #wakeDoor{padding-inline:12px;min-height:61px}
+ #wakeDoor span{font-size:21px}#wakeDoor small{font-size:12px}
+ #programme #wakeDoor .wakeBell{right:6%}
+}
+@media(min-width:611px) and (max-height:501px) and (orientation:landscape){
+ #programme #studioFlights{grid-area:5/1/6/3;gap:var(--gap);grid-template-columns:1fr 1fr}
+ #programme #studioLatest{grid-area:6/1/7/3}
+ #studioFlights #cupDoor,#programme #wakeDoor{margin-top:0;min-height:57px;padding-block:7px}
+}
+#wakeCover,#wakeReel{position:absolute;inset:0;pointer-events:auto;
+ text-shadow:0 1px 6px #06152e9c;background:linear-gradient(90deg,#081833e6 0%,#0e2336a8 32%,#0c273427 65%,transparent 83%),
+ linear-gradient(#0b173045,transparent 47%,#06152c87)}
+#wakeCover{display:flex;align-items:center;padding-left:max(6vw,var(--side))}
+#wakeCover h2{margin:0;text-align:left;color:#fff9e8;letter-spacing:-.058em;font:500 min(8.9vw,17vh,144px)/1.02 var(--serif)}
+#wakeCover h2 em{color:#ffe39a;font-weight:500}
+.wakeBook{padding-bottom:1vh}
+.wakeLogo{display:flex;align-items:center;gap:11px;color:#ffedb3;
+ font:700 clamp(11px,1.55vw,18px)/1.2 var(--sans);letter-spacing:.235em;text-transform:uppercase}
+#inkWake .wakeLogo svg{width:1.86em;height:1.86em;stroke-width:1.32}
+#wakeCover p{font:500 clamp(15px,1.569vw,27px)/1.28 var(--serif);margin:1.16em 0 1.38em;max-width:42vw;text-wrap:balance}
+#wakeCover nav{display:flex;gap:clamp(9px,1vw,18px)}
+#inkWake #wakeCover nav button,#inkWake #wakeTake{
+ min-height:clamp(46px,6.8vh,67px);padding:.6em 1.35em;gap:.55em;box-shadow:0 3px 11px #0a1b2e47;
+ color:#132238;background:linear-gradient(170deg,#ffedaa,#ffbd54);font:700 clamp(14px,1.35vw,21px)/1.1 var(--sans)}
+#inkWake #wakeCover #wakeSee{
+ color:#fff3d0;background:#092135c9;border:1px solid #ffedd6aa}
+#inkWake #wakeCover nav button:hover,#inkWake #wakeTake:hover{filter:brightness(1.14)}
+#inkWake #wakeCover #wakeSee:hover{background:#17435b}
+#inkWake #wakeClose,#inkWake #wakeIndex,#inkWake #wakeVolume{
+ position:absolute;top:var(--air);left:var(--side);color:#fff9e9;gap:6px;
+ background:#08152b9c;border:1px solid #fef3d547;border-radius:22px;padding-inline:13px;
+ font:700 14px/1.3 var(--sans)}
+#wakeIndex .flip,#wakeClose .flip{transform:scaleX(-1)}
+#inkWake #wakeVolume{z-index:2;left:auto;right:max(var(--side),env(safe-area-inset-right));width:43px}
+#inkWake #wakeClose:hover,#inkWake #wakeIndex:hover,#inkWake #wakeVolume:hover{background:#0a2035}
+#wakeReel{background:linear-gradient(#0516253d,transparent 22%,transparent 73%,#03162b8a);touch-action:none}
+#wakeRail{position:absolute;bottom:var(--foot);left:50%;transform:translateX(-50%);display:flex;align-items:center;
+ width:min(92%,886px);padding:8px 10px;gap:15px;border:1px solid #fffbdd42;background:#08192cd4;border-radius:7px}
+#inkWake #wakeScreen{padding:8px;width:41px}
+#inkWake #wakeTake{font-size:15px;min-height:45px;white-space:nowrap;padding:.7em 1.14em}
+#wakeTake kbd{font:700 14px var(--sans);border:1px solid #4d3a2087;color:inherit;background:none;padding:1px 5px}
+#wakeSeek{pointer-events:auto;accent-color:#ffd782;height:40px;flex:1;min-width:20px;margin:0;cursor:pointer}
+#wakeSeek:focus-visible{outline:2px solid #ffe79d}
+#wakeClock{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+#wakePace,#inkWake #wakeYours{position:absolute;left:50%;transform:translateX(-50%);
+ top:calc(var(--air) + 3px);font-size:15px;font-weight:700;letter-spacing:.023em;
+ padding:7px 13px;background:#09162abc;border:1px solid #fee3ac42;border-radius:4px;
+ color:#fff1c1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#wakePace.lead{color:#bafffd}
+#inkWake #wakeYours{top:28%;font-size:18px;padding:9px 16px;color:#fff;border-color:#fff0be81}
+@media(max-aspect-ratio:1049/1000){
+ #wakeCover{padding:0 8px var(--foot);justify-content:center;align-items:flex-end;text-align:center;
+  background:linear-gradient(#06173333,transparent 35%,#0718343d 49%,#08172eb8 63%,#08182ff5 95%)}
+ #wakeCover h2{text-align:center;font-size:min(16vw,12.4vh);line-height:1.09}
+ .wakeLogo,#wakeCover nav{justify-content:center}
+ #wakeCover p{max-width:94vw;font-size:clamp(16px,3.7vw,24px);margin:.93em auto 1.27em}
+ .wakeBook{padding-bottom:min(4vh,39px)}
+}
+@media(max-width:760px),(max-height:490px){
+ #wakeCover p{font-size:16px;line-height:1.19;margin:.7em auto 1em}
+ #inkWake #wakeCover nav button{font-size:14px;padding:.6em .91em;gap:.4em}
+ #inkWake #wakeCover nav svg{height:16px;width:16px}
+ #inkWake #wakeClose,#inkWake #wakeVolume,#inkWake #wakeIndex{font-size:13px;min-height:38px}
+ #wakeRail{gap:7px;padding:5px}
+ #inkWake #wakeTake{min-height:41px;font-size:14px;padding-inline:10px}
+ #wakePace{font-size:12px;padding:7px}
+ #wakeClock{font-size:12px}
+ #inkWake #wakeYours{font-size:16px}
+}
+@media(max-width:570px){
+ #wakeClock{display:none}
+ #wakePace{top:calc(var(--air) + 42px)}
+ #inkWake #wakeYours{top:26%}
+}
+@media(max-width:354px),(max-height:460px) and (max-width:645px){
+ #inkWake #wakeCover nav button{font-size:13px;padding-inline:10px}
+ .wakeBook{padding-bottom:0}
+ #wakeCover p{max-width:85vw}
+}
+@media(min-aspect-ratio:105/100) and (max-height:460px){
+ #wakeCover{padding-top:24px;padding-left:max(4.6vw,var(--side))}
+ #wakeCover p{margin-inline:0;max-width:48vw}
+ .wakeBook{padding:0}
+}
+
 
 </style>
 </head>
@@ -9563,7 +9663,7 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
         <button class="secondary" id="noonDoor" title="Rehearse the Flyleaf Beach encounter. Your adventure stays safe."><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="15" cy="15" r="9.7"/><path d="M15 1v7m0 14v7M1 15h7m14 0h7M4.8 4.8l4 4m12.4 12.4 4 4m0-20.4-4 4M8.8 21.2l-4 4"/><path d="m15 8-4 7 4 7 4-7Z" fill="currentColor" stroke="none"/></svg>The Lion at Noon<small>Duel</small></button>
         <button class="secondary" id="sunRoadDoor" title="Try Oriel’s bow on the Sun Road. Your adventure stays safe."><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4Q16 7 16 16T28 28L4 4Zm1 23L27 5M17 7l10-2-2 10"/><path d="M5 20v7h7"/></svg>Sun Road</button>
         <button class="secondary" id="daily"><svg><use href="#iClock"/></svg>Daily ascent</button>
-        <button class="secondary" id="matinee" title="Quill Cup, The Lantern Line, The Sun Road, The Minute Mail and The Threadstorm"><svg><use href="#iCinema"/></svg>Film studio</button>
+        <button class="secondary" id="matinee" title="Twin Lights, Quill Cup, The Lantern Line, The Sun Road, The Minute Mail and The Threadstorm"><svg><use href="#iCinema"/></svg>Film studio</button>
         <button class="secondary" id="openCards" title="Play, rewind and take over short flights"><svg><use href="#iCard"/></svg>Postcards</button>
         <button class="secondary" id="frontBack"><svg><use href="#iArrow"/></svg>Back</button>
       </nav>
@@ -9732,11 +9832,25 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
     <span><strong>The Sun Road</strong><small>Take over any of 18 scenes</small></span>
     <b>1:03</b><svg><use href="#iPlay"/></svg>
   </button>
+  <div id="studioFlights">
   <button id="cupDoor">
     <svg aria-hidden="true"><use href="#iQuillCup"/></svg>
     <span>Quill Cup<small>Race three guardians</small></span>
     <i aria-hidden="true"><b></b><b></b><b></b></i><svg aria-hidden="true"><use href="#iArrow"/></svg>
   </button>
+  <button id="wakeDoor">
+    <svg aria-hidden="true" class="wakeBell" viewBox="0 0 128 72">
+      <circle cx="63" cy="36" r="33" fill="#ffdb95"/>
+      <path fill="#327379" d="M1 6 54 24 63 9 74 24 127 6 104 36 118 46 83 43 72 69H57L45 43 9 46 21 35Z"/>
+      <path fill="#0c2b43" d="M1 6 42 38 18 34ZM127 6 86 38 110 34ZM30 24 59 35 42 42ZM98 24 69 35 86 42ZM63 9 71 29 55 29Z"/>
+      <path fill="#ffcc69" d="m19 18 39 15-8 3Zm90 0L70 33l8 3ZM46 41 63 53 80 41 70 62H56Z"/>
+      <path fill="#fff9d2" d="m63 15 4 7-4 6-4-6Zm-25 17 16 5-9 1Zm52 0-16 5 9 1ZM63 27l6 13 8 6H50l8-6Z"/>
+      <circle cx="63.5" cy="50" r="3.5" fill="#76f3ff"/>
+    </svg>
+    <span>Twin Lights<small>Race the night bell</small></span>
+    <svg aria-hidden="true"><use href="#iArrow"/></svg>
+  </button>
+  </div>
   <div id="sparkProgramme">
     <button id="sparkReel"><span>Catch the Light<small>Play the opening</small></span>
       <svg class="sparkPrint" aria-hidden="true" viewBox="0 0 144 76">
@@ -10126,6 +10240,28 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
  </div>
 </section>
 <section id="inkWake" hidden aria-label="Blackfin · Below the Ink">
+  <button id="wakeVolume" aria-label="Mute sound" hidden><svg><use href="#iSound"/></svg></button>
+  <div id="wakeCover" hidden>
+    <div class="wakeBook" role="group" aria-labelledby="wakeFilmTitle">
+      <div class="wakeLogo"><svg aria-hidden="true"><use href="#iPlane"/></svg> Deckle</div>
+      <h2 id="wakeFilmTitle">Twin <em>Lights</em></h2>
+      <p>Ride Vesper. Cut the three knots before Tuck.</p>
+      <nav aria-label="Twin Lights">
+        <button id="wakeRace"><svg aria-hidden="true"><use href="#iPlay"/></svg>Play chase</button>
+        <button id="wakeSee"><svg aria-hidden="true"><use href="#iCinema"/></svg>Watch &amp; play</button>
+      </nav>
+    </div>
+    <button id="wakeClose"><svg class="flip"><use href="#iNext"/></svg><span>Game menu</span></button>
+  </div>
+  <div id="wakeReel" hidden>
+    <button id="wakeIndex" aria-label="Back to Twin Lights"><svg class="flip"><use href="#iNext"/></svg>Twin Lights</button>
+    <div id="wakeRail">
+      <button id="wakeScreen" aria-label="Pause film"><svg><use href="#iHold"/></svg></button>
+      <input type="range" id="wakeSeek" min="0" max="4980" value="0" step="1" aria-label="Flight position">
+      <span id="wakeClock"></span>
+      <button id="wakeTake"><kbd>T</kbd><span>Take over</span></button>
+    </div>
+  </div>
   <div id="wakeField">
     <div id="wakeHands"></div>
     <div id="wakeBorder"></div>
@@ -10139,6 +10275,8 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
       <button id="wakeHold" aria-label="Pause"><svg><use href="#iHold"/></svg></button>
     </div>
     <div id="wakeGain" role="status"></div>
+    <div id="wakePace" hidden></div>
+    <button id="wakeYours" hidden aria-live="polite"></button>
     <div id="wakeSpeech" role="status"></div>
     <div id="wakePlay">
       <div id="wakeBank" aria-label="Energy for a dive" role="meter" aria-valuemin="0"></div>
@@ -48686,6 +48824,40 @@ function wakeBird(q,k){
     clash:ss(102,207,cut)*ss(337,207,cut),
     wind:1-ss(-4,14,strike)*ss(76,26,strike)
  };
+}
+
+/* Tuck's crossing. A positive tick starts a Beat, a negative one
+   starts a Dive. The value names the completed step before the tap.
+   No positions or outcomes are copied into a live crossing. */
+const wakeReelHands=[759,823,-874,1060,2086,2150,-2215,2401,3081,3145,-3483,3669];
+const wakeReelEnd=4980;
+const wakeReelSplits=[721,2062,3330];
+const wakeReelMarks=[0,361,1365,2706,3871,wakeReelEnd];
+function wakeReelStart(){
+ const q=wakeNew(0,-1);
+ q.echo=wakeEcho(true);
+ return q;
+}
+function wakeReelStep(q,emit){
+ if(q.tick>=wakeReelEnd)return;
+ const beat=wakeReelHands.includes(q.tick),dive=wakeReelHands.includes(-q.tick);
+ wakeEchoStep(q,{beat,dive},emit);
+}
+function wakeReelAt(tick){
+ const q=wakeReelStart(),stop=Number.isFinite(tick)?clamp(Math.floor(tick),0,wakeReelEnd):0;
+ for(let i=0;i<stop;i++)wakeReelStep(q);
+ return q;
+}
+function wakeReelNext(tick,direction){
+ const t=tick+(direction<0?-18:0);
+ if(direction<0)return wakeReelMarks.findLast(n=>n<t)??0;
+ return wakeReelMarks.find(n=>n>t)??wakeReelEnd;
+}
+function wakeReelTime(n){
+ return (n/120).toFixed(3);
+}
+function wakeReelLead(delta){
+ return delta===0?'Level':wakeReelTime(Math.abs(delta))+' s '+(delta<0?'ahead':'behind');
 }
 
 /* A Light to Take Home. The night clerk's folded letter is bound to this
@@ -138807,13 +138979,19 @@ function wakePlate(v,q,k,m){
  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();camera.updateMatrixWorld(true);
 }
 function wakePicture(v,q,poster=false){
- const k=wakeLine(q,camera.aspect,CALM),p=wakeBird(q,k),m=wakeMonster(q,k);
+ const k=wakeLine(q,camera.aspect,CALM&&!q.jacket),p=wakeBird(q,k),m=wakeMonster(q,k);
  ++frameNo;
  v.sea.position.set(k.x,0,k.z);v.sea.rotation.y=k.yaw;
  v.sea.updateMatrixWorld(true);
  wakeMask(v,q,k,m);wakePilot(v,q,k,p);wakeLens(v,q,k,p,m);
  v.mount.visible=!poster;
  if(poster)wakePlate(v,q,k,m);
+ if(q.jacket){
+    const m=camera.projectionMatrix.elements,tall=camera.aspect<1.05;
+    m[8]=tall?0:-Math.min(.52,.733/camera.aspect);
+    m[9]=tall?-.342:0;
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+ }
  wakeSky(q,v,k);
  v.lines.clear();v.shine.clear();v.cues.clear();
  const surge=k.calm?.091:Math.min(1,k.danger*.41+k.intro+k.snap+ss(140,213,k.end)*ss(381,236,k.end));
@@ -162326,8 +162504,9 @@ function wakeBindings(){
  $('wakeAudio').setAttribute('aria-pressed',String(!muted));
  $('wakeSound').setAttribute('aria-label',muted?'Sound on':'Mute sound');
  $('wakeSound').querySelector('use').setAttribute('href',muted?'#iMute':'#iSound');
- if(f.part==='play')return;
- const watch=f.returnTo?null:journal.wick?.wake;
+ if(f.race)wakeReelBindings(f);
+ if(f.part==='play'||f.part==='cover'||f.part==='film')return;
+ const watch=f.practice?null:journal.wick?.wake;
  show('wakeWatch',f.part==='ready'&&!!watch);
  if(watch){
     setText('wakeWatch',watch.show?'Hide Blackfin at sea':'Show Blackfin at sea');
@@ -162355,22 +162534,23 @@ function wakeMenu(f,part){
  const q=f.q,level=DUEL_RULES[q.level].name;
  show('wakeField',false);show('wakePanel',true);
  $('wakePanel').dataset.part=part;
- setText('wakeChapter',f.returnTo?level+'  ·  Practice':pause?'Below the Ink  ·  Paused':won?level+'  ·  Three knots cut':lost?level+'  ·  Flight ended':'Flyleaf Beach  ·  Below the Ink');
- setText('wakeName',pause?'Take a breath':won?f.returnTo&&wakeTwinLights(q)?'Twin Lights':'The night boat':lost?'One more flight':'Blackfin');
+ setText('wakeChapter',f.practice?level+'  ·  Practice':pause?'Below the Ink  ·  Paused':won?level+'  ·  Three knots cut':lost?level+'  ·  Flight ended':'Flyleaf Beach  ·  Below the Ink');
+ setText('wakeName',pause?'Take a breath':won?f.practice&&wakeTwinLights(q)?'Twin Lights':'The night boat':lost?'One more flight':'Blackfin');
  const plea='Vesper hears a bell inside the ink. It belonged to a night boat that never came home.';
- const story=won?f.returnTo&&wakeTwinLights(q)?
+ const story=won?f.practice&&wakeTwinLights(q)?
     '“I lit a lamp for one lost bird. Two came home.”  — The night clerk':
     '“I thought I’d lost you at sea. All this time, you were looking for my lamp.”  — The night clerk':
     lost?q.last?.kind==='quill'?'Let the gold ring close. Beat when it touches silver, or turn aside to let the quill pass.':
        q.last?.kind==='wave'?'A low wave crosses the whole channel. Beat when the arrows turn silver to lift over it.':
        'Fly to a gold star. Let go of the stick once you’re in the gap.' :
-    pause?(f.returnTo?'Beat again as the swallow reaches the knot. A silver echo adds two charges to your dive.':'The tide is holding still. Your island is just where you left it.'):
+    pause?(f.practice?'Beat again as the swallow reaches the knot. A silver echo adds two charges to your dive.':'The tide is holding still. Your island is just where you left it.'):
     journal.wick?.wake?'One more race across the water. Cut the three knots and ring the night bell.':plea;
  setText('wakeStory',story);
- const levels=!pause&&(!won||!!f.returnTo);
+ const levels=!f.race&&!pause&&(!won||!!f.returnTo);
  show('wakeLevels',levels);show('wakeAdvice',levels);show('wakeGuide',!won&&!lost);
  show('wakeStats',won||lost);
- if(f.returnTo&&(won||lost))wakeEchoResult(q,won);
+ if(f.race&&won)wakeReelResult(f);
+ else if(f.returnTo&&(won||lost))wakeEchoResult(q,won);
  else if(won||lost){
     const records=[[q.parries,'returns'],[q.perfect,'perfect'],[won?fmtRace(q.finish*STEP):q.knots+' / 3',won?'time':'knots']];
     const mark=won?[(f.verdict?.faster?'New best':'Sea glass'),(!q.damage?'Untouched':''),
@@ -162378,9 +162558,9 @@ function wakeMenu(f,part){
     $('wakeStats').innerHTML=`<div>${records.map(([n,h])=>`<span><b>${n}</b>${h}</span>`).join('')}</div>`+
        (won?`<p>${mark}</p><p>${journal.wick?.wake?.show?'At Vesper’s post, board the Night Boat for Pale Finch. ':''}Choose Sea glass in the clerk’s letter to take her home.</p>`:'');
  }
- setText('wakeExit',f.returnTo?'Back to rescue':'To the island');
- setText('wakeList',f.returnTo?'Game menu':'All duels');
- $('wakeStart').firstElementChild.textContent=won?(f.returnTo?'Back to rescue':'Back to the island'):lost?'Fly again':pause?'Resume':'Ride with Vesper';
+ setText('wakeExit',f.race?'Twin Lights':f.returnTo?'Back to rescue':'To the island');
+ setText('wakeList',f.practice?'Game menu':'All duels');
+ $('wakeStart').firstElementChild.textContent=won?(f.race?'Back to the cover':f.returnTo?'Back to rescue':'Back to the island'):lost?'Fly again':pause?'Resume':'Ride with Vesper';
  show('wakeExit',!won);show('wakeList',!pause);show('wakeRetry',pause||won);
  setText('wakeRetry',won?'Fly again':'Retry');
  show('wakeAudio',pause);show('wakeCalm',pause||part==='ready');
@@ -176928,12 +177108,14 @@ function wakeInvite(){
  const side=journal.wick?.fall?.side||1;
  wakeCross(level,side);
 }
-function wakeCross(level,side,returnTo=null){
- const view=wakeStage(returnTo?{kite:true}:journal.duels);
- const f=wakeTrip={level,side,part:'ready',view,returnTo,q:wakeNew(level,side),
+function wakeCross(level,side,returnTo=null,race=null){
+ const practice=!!(race||returnTo);
+ const view=wakeStage(practice?{kite:true}:journal.duels);
+ const f=wakeTrip={level,side,part:'ready',view,practice,returnTo,race,q:wakeNew(level,side),
     clock:0,presses:new Set(),hand:null,drag:0,stick:0,jolt:false,beat:false,dive:false,focus:0,
     verdict:null,score:null,read:'',cadence:0,breath:0};
  switchTo('blackwater');
+ if(race){wakeReelCover(f);return;}
  if(returnTo){wakeBindings();wakeLaunch();return;}
  wakeMenu(f,'ready');
 }
@@ -176944,7 +177126,9 @@ function wakeFreeHands(f){
 function wakeReturn(list=false){
  const f=wakeTrip;if(!f)return;
  wakeFreeHands(f);clearHands();hillQuiet();silenceWeather();
+ if(f.race&&!list){wakeReelCover(f);return;}
  wakeRemove(f.view);wakeTrip=null;
+ if(f.race){wakeReelExit(f);return;}
  if(f.returnTo){morrowChaseBack(f.returnTo,list);return;}
  switchTo('play');
  camera.fov=CAM.fov;camera.updateProjectionMatrix();moveCamera(0);
@@ -176958,7 +177142,8 @@ function wakeLaunch(retry=false){
  f.clock=f.breath=f.cadence=0;
  f.score=f.verdict=null;
  f.q=wakeNew(f.level,f.side);
- if(f.returnTo)f.q.echo=wakeEcho(morrowSilverWing(f.returnTo.d));
+ if(f.race)wakeReelPlay(f);
+ else if(f.returnTo)f.q.echo=wakeEcho(morrowSilverWing(f.returnTo.d));
  if(retry)wakeStep(f.q,{dive:true});
  f.view.wings=null;
  f.part='play';f.read='';
@@ -176967,6 +177152,7 @@ function wakeLaunch(retry=false){
 }
 function wakePause(on){
  const f=wakeTrip;if(!f||mode!=='blackwater')return;
+ if(f.part==='film'){wakeReelPause(f,on);return;}
  if(on&&f.part==='play'){
     wakeFreeHands(f);hillQuiet();silenceWeather();
     wakeMenu(f,'pause');
@@ -176977,6 +177163,7 @@ function wakePause(on){
  }
 }
 function wakeShow(f){
+ if(f.part==='cover'||f.part==='film'){wakeReelShow(f);return;}
  const poster=f.part!=='play'&&f.part!=='pause';
  if(poster){
     const q={...wakeNew(f.level,f.side),at:327+f.breath*120,t:195,state:'ride'};
@@ -176985,13 +177172,17 @@ function wakeShow(f){
     wakePicture(f.view,q,true);
  }else{
     wakePicture(f.view,f.q);
-    if(f.part==='play')wakeFlightWords(f);
+    if(f.part==='play'){
+       wakeFlightWords(f);
+       if(f.race)wakeReelPace(f);
+    }
  }
 }
 function wakeEvent(f,event,key){
  const q=f.q;
  wakeAccent(q,event,key);
- if(!f.returnTo&&event==='break'&&q.knots===3&&!f.verdict){
+ if(f.race&&event==='break')wakeReelSplit(f);
+ if(!f.practice&&event==='break'&&q.knots===3&&!f.verdict){
     f.verdict=wakeSave(q,journal);
     if(f.verdict)saveRun();
  }
@@ -177001,6 +177192,7 @@ function wakeEvent(f,event,key){
 }
 function wakeFrame(dt){
  const f=wakeTrip;if(!f)return;
+ if(f.part==='cover'||f.part==='film'){wakeReelFrame(f,dt);return;}
  if(f.part!=='play'){
     if(f.part==='pause'||CALM)return;
     f.cadence+=dt;
@@ -177010,7 +177202,11 @@ function wakeFrame(dt){
  const has=(a,b)=>+(down.has(a)||down.has(b));
  const input={steer:has('r','cr')-has('l','cl')+f.drag+(padUI?f.stick:0),
     beat:f.beat,dive:f.dive,held:f.presses.size>0||padUI&&f.jolt};
- const step=f.returnTo?wakeEchoStep:wakeStep;
+ if(f.race?.waiting){
+    if(!input.beat&&!input.dive&&Math.abs(input.steer)<.18)return;
+    f.race.waiting=false;
+ }
+ const step=f.practice?wakeEchoStep:wakeStep;
  f.clock+=Math.min(.1,dt);
  while(f.clock>=STEP&&f.part==='play'){
     step(f.q,input,(e,k)=>wakeEvent(f,e,k));f.clock-=STEP;
@@ -177030,12 +177226,16 @@ function wakeMove(delta){
 function wakeBack(){
  const f=wakeTrip;
  if(f.part==='play'||f.part==='pause')wakePause(f.part==='play');
- else wakeReturn(!f.returnTo);
+ else wakeReturn(!f.practice||f.part==='cover');
 }
 function wakeKey(e){
  const f=wakeTrip;if(!f)return;
  const c=e.code,back=c==='Escape'||c==='KeyP';
+ if(f.part==='cover'||f.part==='film'){wakeReelKey(f,e);return;}
  if(back){e.preventDefault();if(!e.repeat)wakeBack();return;}
+ if(f.part==='play'&&f.race?.waiting&&c==='KeyT'){
+    e.preventDefault();if(!e.repeat)wakeReelResume(f);return;
+ }
  if(f.part!=='play'){
     if(c==='Tab'||KEY[c]){
        e.preventDefault();wakeMove(c==='Tab'?(e.shiftKey?-1:1):['l','cl','f','cu'].includes(KEY[c])?-1:1);
@@ -177058,7 +177258,9 @@ function wakeDiveButton(f){
 }
 function wakePad(s){
  const f=wakeTrip;if(!f)return;
+ if(f.part==='cover'||f.part==='film'){wakeReelPad(f,s);return;}
  if(s.tap&(PAD.b|PAD.menu)){wakeBack();return;}
+ if(f.part==='play'&&f.race?.waiting&&s.tap&PAD.rb){wakeReelResume(f);return;}
  if(f.part!=='play'){
     if(s.tap&PAD.a){
        const el=document.activeElement;
@@ -177088,14 +177290,14 @@ $('wakeCalm').onclick=()=>{
 };
 $('wakeWatch').onclick=()=>{
  const w=journal.wick?.wake;
- if(!w||wakeTrip?.part!=='ready'||wakeTrip.returnTo)return;
+ if(!w||wakeTrip?.part!=='ready'||wakeTrip.practice)return;
  w.show=!w.show;saveRun();sfx('pick');wakeBindings();
 };
 $('wakeAudio').onclick=()=>{toggleAudio();wakeBindings();};
 $('wakeSound').onclick=()=>{toggleAudio();wakeBindings();canvas.focus({preventScroll:true});};
 $('wakeLevels').onclick=e=>{
  const b=e.target.closest('[data-wake-level]'),f=wakeTrip;
- if(!b||!f||f.part==='play'||f.part==='pause')return;
+ if(!b||!f||f.race||f.part==='play'||f.part==='pause')return;
  f.level=+b.dataset.wakeLevel;wakeBindings();
 };
 $('wakeHands').oncontextmenu=e=>e.preventDefault();
@@ -177139,6 +177341,233 @@ for(const id of ['wakeHands','wakeFlap','wakeDive']){
 addEventListener('resize',()=>{
  const f=wakeTrip;if(f&&f.part!=='play')wakeShow(f);
 });
+
+/* A crossing from the title. Nothing on the island is active, even
+   when taking the reins in the middle of a turn or a hit stop. */
+function openWakeReel(studio=false){
+ if(mode!=='title'||duel||wakeTrip||noPicture||document.querySelector('dialog[open]'))return;
+ resetRun();freshJournal();trip.kind='wakeRace';prepScene();
+ wakeCross(0,-1,null,{studio,waiting:false});
+}
+function followWakeReel(){
+ if(location.hash==='#twin-lights')openWakeReel();
+}
+addEventListener('hashchange',followWakeReel);
+$('wakeDoor').onclick=()=>studioPlay(()=>openWakeReel(true));
+function wakeReelCover(f){
+ wakeFreeHands(f);
+ f.part='cover';f.clock=f.breath=f.cadence=0;
+ f.q=wakeReelStart();f.race.waiting=false;
+ f.view.wings=null;
+ show('wakeCover',true);show('wakeReel',false);
+ show('wakePanel',false);show('wakeField',false);
+ show('wakeVolume',true);show('wakeYours',false);show('wakePace',false);
+ $('wakeClose').lastElementChild.textContent=f.race.studio?'Film studio':'Game menu';
+ wakeBindings();wakeShow(f);$('wakeRace').focus({preventScroll:true});
+}
+function wakeReelExit(f){
+ for(const id of ['wakeCover','wakeVolume','wakeReel','wakeYours','wakePace'])show(id,false);
+ if(location.hash==='#twin-lights'){
+    try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+ }
+ goHome();
+ if(f.race.studio){studioBill();$('wakeDoor').focus();}
+ else $('silverDoor').focus({preventScroll:true});
+}
+function wakeReelWatch(){
+ const f=wakeTrip;if(f?.part!=='cover')return;
+ startSound();wakeFreeHands(f);
+ f.q=wakeReelStart();f.part='film';f.score=null;f.clock=0;f.race.paused=false;
+ f.view.wings=null;
+ show('wakeCover',false);show('wakeReel',true);
+ wakeBindings();wakeShow(f);$('wakeTake').focus({preventScroll:true});
+}
+function wakeReelPause(f,on){
+ if(f.part!=='film')return;
+ if(!on&&f.q.tick===wakeReelEnd){f.q=wakeReelStart();f.view.wings=null;}
+ f.clock=0;f.score=null;f.race.paused=on;
+ if(on){hillQuiet();silenceWeather();}
+ else startSound();
+ wakeReelBindings(f);
+}
+function wakeReelSeek(f,tick){
+ if(f.part!=='film')return;
+ wakeReelPause(f,true);
+ f.q=wakeReelAt(tick);f.view.wings=null;
+ wakeShow(f);
+}
+function wakeReelShow(f){
+ if(f.part==='cover'){
+    const t=CALM?1:sat(f.breath/6.7);
+    const q={...f.q,t:8+46*ss(0,1,t),at:26+t*318,jacket:true};
+    wakePicture(f.view,q);
+    return;
+ }
+ wakePicture(f.view,f.q);
+ wakeReelBindings(f);
+}
+function wakeReelFrame(f,dt){
+ if(f.part==='cover'){
+    if(CALM||f.breath>=6.7)return;
+    f.cadence+=dt;
+    if(f.cadence>=1/30){
+       f.breath+=f.cadence;f.cadence=0;wakeReelShow(f);
+    }
+    return;
+ }
+ if(f.race.paused)return;
+ f.clock+=Math.min(.1,dt);
+ while(f.clock>=STEP&&f.q.tick<wakeReelEnd){
+    wakeReelStep(f.q,(e,n)=>wakeAccent(f.q,e,n));
+    f.clock-=STEP;
+ }
+ if(f.q.tick===wakeReelEnd)wakeReelPause(f,true);
+ else wakeScore(f);
+ wakeReelShow(f);
+}
+function wakeReelTake(){
+ const f=wakeTrip;if(f?.part!=='film')return;
+ wakeReelPause(f,true);
+ if(f.q.knots<3)f.race.cross=f.q;
+ wakeLaunch();
+}
+function wakeReelPlay(f){
+ const r=f.race;
+ r.waiting=!!r.cross;
+ f.q=r.cross||wakeReelStart();r.cross=null;
+ r.entry=f.q.tick;r.split=null;
+ show('wakeCover',false);show('wakeReel',false);show('wakeVolume',false);
+}
+function wakeReelResume(f){
+ if(f?.part!=='play'||!f.race?.waiting)return;
+ f.race.waiting=false;
+ show('wakeYours',false);canvas.focus({preventScroll:true});
+}
+$('wakeYours').onclick=()=>wakeReelResume(wakeTrip);
+function wakeReelBindings(f){
+ if(f.race.waiting)wakeReelPace(f);
+ const play=!f.race.paused,button=$('wakeScreen');
+ const sound=$('wakeVolume');
+ sound.setAttribute('aria-label',muted?'Sound on':'Mute sound');
+ sound.querySelector('use').setAttribute('href',muted?'#iMute':'#iSound');
+ if(f.part!=='film')return;
+ const ended=f.q.knots===3;
+ const time=t=>Math.floor(t/7200)+':'+String(Math.floor(t/120)%60).padStart(2,'0');
+ const clock=time(f.q.tick);
+ setText('wakeClock',clock+' / '+time(wakeReelEnd));
+ $('wakeSeek').value=f.q.tick;
+ $('wakeSeek').setAttribute('aria-valuetext',clock);
+ const label=play?'Pause film':f.q.tick===wakeReelEnd?'Replay film':'Resume film';
+ if(button.title!==label){
+    button.title=label;button.setAttribute('aria-label',label);
+    button.querySelector('use').setAttribute('href',play?'#iHold':f.q.tick===wakeReelEnd?'#iLoop':'#iPlay');
+ }
+ const take=$('wakeTake');
+ take.firstElementChild.hidden=touchHints();
+ take.firstElementChild.textContent=padUI?'Y':'T';
+ const act=ended?'Race Tuck':'Take over';
+ if(take.lastElementChild.textContent!==act)take.lastElementChild.textContent=act;
+}
+function wakeReelSplit(f){
+ const q=f.q;
+ f.race.split={at:q.tick,delta:q.tick-q.start-wakeReelSplits[q.knots-1]};
+}
+function wakeReelPace(f){
+ const {q,race:r}=f,wait=r.waiting;
+ const split=r.split;
+ const mark=split&&q.tick-split.at<181,ride=q.state==='ride';
+ show('wakeYours',wait);
+ if(wait)setText('wakeYours',touchHints()?'Tap to resume':padUI?'RB  ·  Resume flight':'T  ·  Resume flight');
+ show('wakePace',!!mark||ride);
+ if(mark||ride){
+    const elapsed=q.tick-q.start;
+    setText('wakePace',mark?wakeReelLead(split.delta):wakeReelTime(elapsed)+' / '+wakeReelTime(wakeReelSplits[2]));
+    $('wakePace').classList.toggle('lead',!!mark&&split.delta<=0);
+ }
+}
+function wakeReelResult(f){
+ const q=f.q,s=q.finish-wakeReelSplits[2];
+ const relay=f.race.entry>q.start;
+ const title=relay?'Joined Tuck':!s?'Dead heat':s<0?'You beat Tuck':'Tuck got there first';
+ const badge=wakeTwinLights(q)?'Three silver cuts. Two birds home. ':'';
+ const mark=relay?'You took over at '+wakeReelTime(f.race.entry)+' s. Fly from the start for a full time.':
+    'Hold Beat to guard. Release and tap again on silver to charge a dive sooner.';
+ $('wakeStats').innerHTML=`<div><span><b>${wakeReelTime(q.finish)}</b>${relay?'Together':'Your time'}</span>
+    <span><b>${wakeReelTime(wakeReelSplits[2])}</b>Tuck</span><span><b>${q.echo.perfect}</b>Silver echoes</span></div>
+    <p>${title}${s?'  ·  '+wakeReelLead(s):''}</p><p>${badge}${mark}</p>`;
+}
+
+function wakeReelTurn(f,d){
+ const ids=f.part==='film'?['wakeIndex','wakeVolume','wakeScreen','wakeSeek','wakeTake']:
+    ['wakeClose','wakeVolume','wakeRace','wakeSee'];
+ const n=Math.max(0,ids.indexOf(document.activeElement?.id));
+ $(ids[(n+d+ids.length)%ids.length]).focus({preventScroll:true});
+}
+function wakeReelKey(f,e){
+ const c=e.code,film=f.part==='film';
+ const seek=document.activeElement===$('wakeSeek');
+ if(c==='Escape'||c==='KeyP'){
+    e.preventDefault();if(!e.repeat)wakeBack();return;
+ }
+ if(c==='Tab'){
+    e.preventDefault();wakeReelTurn(f,e.shiftKey?-1:1);return;
+ }
+ if(c==='ArrowRight'||c==='ArrowLeft'||c==='ArrowUp'||c==='ArrowDown'){
+    e.preventDefault();
+    const d=c==='ArrowLeft'||c==='ArrowUp'?-1:1;
+    if(film&&(seek||c==='ArrowRight'||c==='ArrowLeft')){
+       wakeReelSeek(f,e.shiftKey?wakeReelNext(f.q.tick,d):f.q.tick+d*120);
+    }else wakeReelTurn(f,d);
+    return;
+ }
+ if(film&&['Home','End'].includes(c)){
+    e.preventDefault();wakeReelSeek(f,c==='Home'?0:wakeReelEnd);return;
+ }
+ if(!['KeyK','KeyT','KeyE','Space','Enter'].includes(c))return;
+ e.preventDefault();if(e.repeat)return;
+ if(film&&c==='KeyT')wakeReelTake();
+ else if(film&&(c==='KeyK'||c==='Space'||seek))wakeReelPause(f,!f.race.paused);
+ else if(c==='Enter'&&document.activeElement?.matches('#inkWake button'))document.activeElement.click();
+ else if(c==='KeyE'||c==='Enter'||c==='Space'){
+    if(film)wakeReelTake();
+    else wakeLaunch();
+ }
+}
+function wakeReelPad(f,s){
+ const film=f.part==='film';
+ if(s.tap&PAD.b){wakeBack();return;}
+ if(film&&s.tap&(PAD.menu|PAD.x)){
+    wakeReelPause(f,!f.race.paused);return;
+ }
+ if(s.tap&PAD.y){
+    if(film)wakeReelTake();else wakeReelWatch();
+    return;
+ }
+ if(s.tap&PAD.a){
+    const el=document.activeElement;
+    if(el?.matches('#inkWake button'))el.click();
+    else if(film)wakeReelTake();
+    else wakeLaunch();
+    return;
+ }
+ if(s.nav){
+    const d=s.nav==='left'||s.nav==='up'?-1:1;
+    if(film&&(s.nav==='left'||s.nav==='right'))wakeReelSeek(f,wakeReelNext(f.q.tick,d));
+    else wakeReelTurn(f,d);
+ }
+}
+$('wakeClose').onclick=()=>wakeReturn(true);
+$('wakeRace').onclick=()=>wakeLaunch();
+$('wakeSee').onclick=wakeReelWatch;
+$('wakeVolume').onclick=()=>{toggleAudio();wakeBindings();};
+$('wakeIndex').onclick=()=>wakeReturn();
+$('wakeScreen').onclick=()=>{
+ const f=wakeTrip;if(f?.part==='film')wakeReelPause(f,!f.race.paused);
+};
+$('wakeTake').onclick=wakeReelTake;
+$('wakeSeek').oninput=e=>{
+ const f=wakeTrip;if(f?.part==='film')wakeReelSeek(f,+e.target.value);
+};
 
 /* The letter can be opened over a parked ascent or the printed summit.
    Reading, turning the lantern and choosing a route never tick the island. */
@@ -181446,7 +181875,7 @@ function runFirstSheet(now){
   if(canTravel){folioDeepLink();followCompanyLink();}
   frame(now);
   if(canTravel){
-    followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();crewLastLink();followQuill();followCup();
+    followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();crewLastLink();followQuill();followCup();followWakeReel();
   }
   if(HOLD.on&&printedCover)liftFirstSheet();
   watchSideways();

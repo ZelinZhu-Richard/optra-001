@@ -92,6 +92,12 @@ The [opening shot](src/86_morrow_feather.js) uses Tuck’s actual recorded catch
 
 An answer needs a fresh Beat edge after a returned wave or quill. Age is measured on the live 120 Hz clock, which stops on contact. Ticks 19 through 77 accept the answer. Ticks 36 through 62 add two charges, capped by the current knot. A full bank, a dive or an approaching parry takes priority. Three different successful knots set three distinct bits. If you have the Silver Feather, took no damage and made all three silver cuts, [a second swallow](src/74_wake_echo.js) unfolds from the clapper. Their feather poses and trails can be sampled at any tick. Calm keeps the answering bird beside Vesper while the timing ring stays on the seal.
 
+#### Fly the crossing
+
+The [pilot](src/53_wake_reel.js) consists of twelve signed press times. The sign chooses Beat or Dive. A seek replays from launch, including each frame of contact hold. The [handoff](src/86_wake_reel.js) moves that exact object into live play, discards the pilot’s remaining inputs and resets the fractional frame clock. A held Y from the player never advances the waiting pose. The three times are measured from the end of the launch to contact, in the same ticks as the flight. The camera, aspect and screen refresh can change without changing those times.
+
+The title starts with its own practice state. A later entry reports the shared time separately. Leaving goes back to the title or the Film studio entry that opened it. The earned-wing path from a completed rescue still returns to the same duel.
+
 ### Last cut
 
 [The playhead](src/45_last_cut.js) reads the existing 183-pose duel review buffer. Its clock decelerates from real time to about one fifth speed. Each pose owns an exact camera time derived by inverting that curve. Seeking to a pose and pausing playback on it give the same framing. A triangular window over the unwrapped line between the fighters steers the camera and uses angular variance to lift it on a crossing. The fitter checks both planes of the printable frame. Calm opens at the end with a fixed bearing for the pair.

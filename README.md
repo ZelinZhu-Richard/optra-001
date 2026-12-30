@@ -23,6 +23,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Save the hawk on landing | [Vesper’s Thread](#vespers-thread) · Swing across the beach and roll through Blackfin’s ink |
 | Free Vesper in practice | [Silver Feather](#silver-feather) · Take over after star six and dive straight into a two-phase duel |
 | Ride out to sea after the rescue | [Twin Lights](#twin-lights) · Call the swallow back on the return stroke |
+| Race a film | [Fly the crossing](#fly-the-crossing) · Step into Tuck’s flight or beat his 27.750 seconds |
 | Keep a victory portrait | [Last cut](#last-cut) · Turn the camera around your winning blow and print a frame |
 | Race through three duels | [Quill Cup](#quill-cup) · Beat Tuck's time with your own finish at each court |
 | Play someone’s last hit | [Pass the quill](#pass-the-quill) · Take over a winning duel, finish faster and send it back |
@@ -501,6 +502,16 @@ Choose **Chase Blackfin** on the winning **Silver Feather** screen. You’re now
 For **Twin Lights**, earn the Silver Feather and stay unhurt at sea. Land a silver Echo and a silver cut at each of the three knots. Watch the bell.
 
 Choose **Duellist** or **Tempest**, then **Fly again** to try a faster crossing. **Back to rescue** returns to the duel you won. You can still open **Last cut** or see **Your catch**. This chase is practice. To earn Tailwind and board the Night Boat, follow the red thread in your [adventure](#below-the-ink).
+
+#### Fly the crossing
+
+Open **More → Film studio → Twin Lights** or `#twin-lights`. Tuck’s time to beat is 27.750 seconds. Choose **Play chase** to start with his silver wing on Story. The clock starts when Vesper clears the beach and stops on the last cut. Each broken knot tells you how far ahead or behind you are.
+
+Choose **Watch & play** to ride along. Scrub the film and choose **Take over** any time before the final strike. The flight waits on that frame until you steer, beat or dive. Use **Resume flight** to let your wingbeat finish without making another move. If you joined partway through, the result shows how much you flew together. **Fly again** puts you on the start line.
+
+- **Keyboard** · T takes over and T again resumes. K pauses the film. Left and right seek one second. Hold Shift to jump between knots. Esc goes back.
+- **Controller** · Y starts the film or takes over. RB resumes. X pauses the film. Left and right jump between knots. B goes back.
+- **Touch** · Drag the brass dot to seek. Tap **Take over**, then tap **Beat**, **Dive** or **Tap to resume**.
 
 ### Last cut
 

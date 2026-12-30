@@ -14,12 +14,14 @@ function wakeInvite(){
  const side=journal.wick?.fall?.side||1;
  wakeCross(level,side);
 }
-function wakeCross(level,side,returnTo=null){
- const view=wakeStage(returnTo?{kite:true}:journal.duels);
- const f=wakeTrip={level,side,part:'ready',view,returnTo,q:wakeNew(level,side),
+function wakeCross(level,side,returnTo=null,race=null){
+ const practice=!!(race||returnTo);
+ const view=wakeStage(practice?{kite:true}:journal.duels);
+ const f=wakeTrip={level,side,part:'ready',view,practice,returnTo,race,q:wakeNew(level,side),
     clock:0,presses:new Set(),hand:null,drag:0,stick:0,jolt:false,beat:false,dive:false,focus:0,
     verdict:null,score:null,read:'',cadence:0,breath:0};
  switchTo('blackwater');
+ if(race){wakeReelCover(f);return;}
  if(returnTo){wakeBindings();wakeLaunch();return;}
  wakeMenu(f,'ready');
 }
@@ -30,7 +32,9 @@ function wakeFreeHands(f){
 function wakeReturn(list=false){
  const f=wakeTrip;if(!f)return;
  wakeFreeHands(f);clearHands();hillQuiet();silenceWeather();
+ if(f.race&&!list){wakeReelCover(f);return;}
  wakeRemove(f.view);wakeTrip=null;
+ if(f.race){wakeReelExit(f);return;}
  if(f.returnTo){morrowChaseBack(f.returnTo,list);return;}
  switchTo('play');
  camera.fov=CAM.fov;camera.updateProjectionMatrix();moveCamera(0);
@@ -44,7 +48,8 @@ function wakeLaunch(retry=false){
  f.clock=f.breath=f.cadence=0;
  f.score=f.verdict=null;
  f.q=wakeNew(f.level,f.side);
- if(f.returnTo)f.q.echo=wakeEcho(morrowSilverWing(f.returnTo.d));
+ if(f.race)wakeReelPlay(f);
+ else if(f.returnTo)f.q.echo=wakeEcho(morrowSilverWing(f.returnTo.d));
  if(retry)wakeStep(f.q,{dive:true});
  f.view.wings=null;
  f.part='play';f.read='';
@@ -53,6 +58,7 @@ function wakeLaunch(retry=false){
 }
 function wakePause(on){
  const f=wakeTrip;if(!f||mode!=='blackwater')return;
+ if(f.part==='film'){wakeReelPause(f,on);return;}
  if(on&&f.part==='play'){
     wakeFreeHands(f);hillQuiet();silenceWeather();
     wakeMenu(f,'pause');
@@ -63,6 +69,7 @@ function wakePause(on){
  }
 }
 function wakeShow(f){
+ if(f.part==='cover'||f.part==='film'){wakeReelShow(f);return;}
  const poster=f.part!=='play'&&f.part!=='pause';
  if(poster){
     const q={...wakeNew(f.level,f.side),at:327+f.breath*120,t:195,state:'ride'};
@@ -71,13 +78,17 @@ function wakeShow(f){
     wakePicture(f.view,q,true);
  }else{
     wakePicture(f.view,f.q);
-    if(f.part==='play')wakeFlightWords(f);
+    if(f.part==='play'){
+       wakeFlightWords(f);
+       if(f.race)wakeReelPace(f);
+    }
  }
 }
 function wakeEvent(f,event,key){
  const q=f.q;
  wakeAccent(q,event,key);
- if(!f.returnTo&&event==='break'&&q.knots===3&&!f.verdict){
+ if(f.race&&event==='break')wakeReelSplit(f);
+ if(!f.practice&&event==='break'&&q.knots===3&&!f.verdict){
     f.verdict=wakeSave(q,journal);
     if(f.verdict)saveRun();
  }
@@ -87,6 +98,7 @@ function wakeEvent(f,event,key){
 }
 function wakeFrame(dt){
  const f=wakeTrip;if(!f)return;
+ if(f.part==='cover'||f.part==='film'){wakeReelFrame(f,dt);return;}
  if(f.part!=='play'){
     if(f.part==='pause'||CALM)return;
     f.cadence+=dt;
@@ -96,7 +108,11 @@ function wakeFrame(dt){
  const has=(a,b)=>+(down.has(a)||down.has(b));
  const input={steer:has('r','cr')-has('l','cl')+f.drag+(padUI?f.stick:0),
     beat:f.beat,dive:f.dive,held:f.presses.size>0||padUI&&f.jolt};
- const step=f.returnTo?wakeEchoStep:wakeStep;
+ if(f.race?.waiting){
+    if(!input.beat&&!input.dive&&Math.abs(input.steer)<.18)return;
+    f.race.waiting=false;
+ }
+ const step=f.practice?wakeEchoStep:wakeStep;
  f.clock+=Math.min(.1,dt);
  while(f.clock>=STEP&&f.part==='play'){
     step(f.q,input,(e,k)=>wakeEvent(f,e,k));f.clock-=STEP;
@@ -116,12 +132,16 @@ function wakeMove(delta){
 function wakeBack(){
  const f=wakeTrip;
  if(f.part==='play'||f.part==='pause')wakePause(f.part==='play');
- else wakeReturn(!f.returnTo);
+ else wakeReturn(!f.practice||f.part==='cover');
 }
 function wakeKey(e){
  const f=wakeTrip;if(!f)return;
  const c=e.code,back=c==='Escape'||c==='KeyP';
+ if(f.part==='cover'||f.part==='film'){wakeReelKey(f,e);return;}
  if(back){e.preventDefault();if(!e.repeat)wakeBack();return;}
+ if(f.part==='play'&&f.race?.waiting&&c==='KeyT'){
+    e.preventDefault();if(!e.repeat)wakeReelResume(f);return;
+ }
  if(f.part!=='play'){
     if(c==='Tab'||KEY[c]){
        e.preventDefault();wakeMove(c==='Tab'?(e.shiftKey?-1:1):['l','cl','f','cu'].includes(KEY[c])?-1:1);
@@ -144,7 +164,9 @@ function wakeDiveButton(f){
 }
 function wakePad(s){
  const f=wakeTrip;if(!f)return;
+ if(f.part==='cover'||f.part==='film'){wakeReelPad(f,s);return;}
  if(s.tap&(PAD.b|PAD.menu)){wakeBack();return;}
+ if(f.part==='play'&&f.race?.waiting&&s.tap&PAD.rb){wakeReelResume(f);return;}
  if(f.part!=='play'){
     if(s.tap&PAD.a){
        const el=document.activeElement;
@@ -174,14 +196,14 @@ $('wakeCalm').onclick=()=>{
 };
 $('wakeWatch').onclick=()=>{
  const w=journal.wick?.wake;
- if(!w||wakeTrip?.part!=='ready'||wakeTrip.returnTo)return;
+ if(!w||wakeTrip?.part!=='ready'||wakeTrip.practice)return;
  w.show=!w.show;saveRun();sfx('pick');wakeBindings();
 };
 $('wakeAudio').onclick=()=>{toggleAudio();wakeBindings();};
 $('wakeSound').onclick=()=>{toggleAudio();wakeBindings();canvas.focus({preventScroll:true});};
 $('wakeLevels').onclick=e=>{
  const b=e.target.closest('[data-wake-level]'),f=wakeTrip;
- if(!b||!f||f.part==='play'||f.part==='pause')return;
+ if(!b||!f||f.race||f.part==='play'||f.part==='pause')return;
  f.level=+b.dataset.wakeLevel;wakeBindings();
 };
 $('wakeHands').oncontextmenu=e=>e.preventDefault();

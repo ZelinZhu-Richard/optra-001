@@ -24,7 +24,7 @@ function desk(kind,level,locked=false){
  const create=new Function('document','$','events','level','locked','padUI','touchUI',[
     read('00_util'),read('88_controller').split('function padVector')[0],
     'const STEP=1/120,DUEL_RULES=[{name:"Story"},{name:"Duellist"},{name:"Tempest"}],innerWidth=400;',
-    read('53_blackwater'),read('53_wake_echo'),read('83_wake_words'),
+    read('53_blackwater'),read('53_wake_echo'),read('53_wake_reel'),read('83_wake_words'),
     'const canvas=$("canvas"),addEventListener=document.addEventListener;',
     'let duel=null,mode="pause",muted=false,CALM=false,removed=0,saves=[];',
     'const journal={duels:locked?{}:{kite:{wins:1}}},DUEL_KEY="duels",store={get:()=>level};',
@@ -35,10 +35,11 @@ function desk(kind,level,locked=false){
     'const camera={updateProjectionMatrix:idle},moveCamera=idle,draw=idle,guidance=idle,AC=null,grabMouse=idle;',
     'const pause=()=>mode="pause",noonHolds=new Set(),wakeScore=idle,wakeAccent=idle;',
     'let rescue=null;const morrowSilverWing=d=>d.silver,morrowChaseBack=(a,m)=>{rescue=a;mode=m?"title":"duelResult"};',
-    read('86_wake'),
+    'const location={hash:""},goHome=()=>mode="title";',
+    read('86_wake'),read('86_wake_reel'),
     main.slice(0,main.indexOf("addEventListener('blur'")),
     main.split('\n').find(s=>s.startsWith("addEventListener('blur'")),
-    'return {wakeCross,wakeEchoAge,get rescue(){return rescue},wakeInvite,wakePass,wakeFrame,wakePad,wakeHit,wakeNeed,wakeCutWindow,wakeCommand,PAD,down,journal,saves,',
+    'return {wakeReelAt,wakeReelEnd,wakeReelStep,wakeReelSplits,wakeReelNext,wakeCross,wakeEchoAge,get rescue(){return rescue},wakeInvite,wakePass,wakeFrame,wakePad,wakeHit,wakeNeed,wakeCutWindow,wakeCommand,PAD,down,journal,saves,',
     'get f(){return wakeTrip},get removed(){return removed},get mode(){return mode}};'
  ].join('\n'));
  const w=create(document,$,events,level,locked,kind==='pad',kind==='touch');
@@ -175,4 +176,92 @@ test('a failed chase, difficulty change, pause or early exit cannot persist a pr
  assert.equal(w.mode,'title');assert.equal(w.f,null);
  assert.equal(w.removed,2);assert.equal(w.saves.length,0);
  assert.deepEqual(w.journal,{duels:{}});
+});
+
+test('every split in Twin Lights comes from twelve presses in one ordinary Story flight',()=>{
+ const {w}=desk('keyboard',0);
+ const q=w.wakeReelAt(0);
+ const cuts=[],marks=[0],keys=[];
+ const watch=new Set([53,360,361,758,759,760,770,774,780,793,837,879,984,1059,1060,1081,1082,
+    1085,1099,1339,1761,2101,2154,2222,2371,2884,3159,3210,3369,3412,3670,3690,3692,4500,4980]);
+ while(q.tick<w.wakeReelEnd){
+    w.wakeReelStep(q,(e,n)=>{
+       if(e==='dive'||e==='flap'||e==='echo'||e==='cut')keys.push(e);
+       if(e==='ride'||e==='free')marks.push(q.tick);
+       if(e==='break'){assert.equal(n,2);cuts.push(q.tick-q.start);}
+    });
+    if(watch.has(q.tick))assert.deepEqual(w.wakeReelAt(q.tick),q);
+ }
+ assert.deepEqual(cuts,w.wakeReelSplits);assert.equal(q.finish,3330);assert.equal(q.damage,0);
+ assert.equal(keys.length,12);assert.equal(q.echo.knots,7);assert.equal(q.marks,3);
+ marks.push(w.wakeReelEnd);
+ for(let i=0;i<marks.length-1;i++){
+    assert.equal(w.wakeReelNext(marks[i],1),marks[i+1]);
+    assert.equal(w.wakeReelNext(marks[i+1],-1),marks[i]);
+ }
+ assert.deepEqual(w.wakeReelAt(-20),w.wakeReelAt(NaN));
+ assert.deepEqual(w.wakeReelAt(99999999),q);
+ w.wakeReelStep(q);assert.equal(q.tick,4980);
+});
+for(const kind of ['keyboard','pad','touch']){
+ test(kind+' can study a knot, keep a held pose, resume without beating and return to the menu',()=>{
+    const {w,$,pad,events,change}=desk(kind,0,true);
+    w.wakeCross(0,-1,null,{studio:false});
+    const f=w.f;
+    assert.equal(f.part,'cover');
+    if(kind==='pad')pad(w.PAD.y);else $('wakeSee').click();
+    assert.equal(f.part,'film');
+    for(let i=0;i<3;i++)w.wakeFrame(1/12);
+    assert.ok(f.q.tick>0);
+    events.blur();assert.ok(f.race.paused);
+    for(const tick of [4325,1753,3550,180,759,1087]){
+       $('wakeSeek').oninput({target:{value:tick}});
+       w.wakeFrame(.1);assert.deepEqual(f.q,w.wakeReelAt(tick));
+    }
+    const kept=structuredClone(f.q);
+    if(kind==='pad')pad(w.PAD.y);
+    if(kind==='keyboard')change('KeyT');
+    if(kind==='touch')$('wakeTake').click();
+    assert.equal(f.part,'play');assert.ok(f.race.waiting);
+    for(let i=0;i<48;i++){
+       if(kind==='pad')pad(0,0,w.PAD.y);
+       w.wakeFrame(.1);
+    }
+    assert.deepEqual(f.q,kept);
+    if(kind==='pad')pad(w.PAD.rb);
+    if(kind==='keyboard')change('KeyT');
+    if(kind==='touch')$('wakeYours').click();
+    assert.equal(f.race.waiting,false);
+    w.wakeFrame(1/120);w.wakeReelStep(kept);
+    assert.deepEqual(f.q,kept);
+    change('Escape');$('wakeExit').click();assert.equal(f.part,'cover');
+    $('wakeSee').click();$('wakeSeek').oninput({target:{value:w.wakeReelEnd}});
+    $('wakeTake').click();
+    assert.equal(f.part,'play');assert.equal(f.race.entry,0);assert.equal(f.q.state,'rise');
+    assert.equal(f.q.knots,0);assert.ok(!f.race.waiting);
+    change('Escape');$('wakeExit').click();$('wakeClose').click();
+    assert.equal(w.f,null);assert.equal(w.mode,'title');assert.equal(w.saves.length,0);
+    assert.equal(w.removed,1);assert.deepEqual(w.journal,{duels:{}});
+ });
+}
+test('a held movie pose accepts a parry on the exact next step and keeps the race unbanked',()=>{
+ const {w,$,change}=desk('keyboard',0);
+ const before=structuredClone(w.journal);
+ w.wakeCross(0,-1,null,{studio:false});
+ $('wakeSee').click();$('wakeSeek').oninput({target:{value:759}});
+ change('KeyT');change('KeyE');
+ const f=w.f;
+ w.wakeFrame(1/120);
+ assert.deepEqual(f.q,w.wakeReelAt(760));
+ for(let i=0;i<1200&&f.part==='play';i++){
+    const q=f.q,h=w.wakeHit(q);
+    if(q.state==='ride'&&q.charge===w.wakeNeed(q))change('Space');
+    else if(h?.beat&&h.ready&&h.d<=10||w.wakeCutWindow(q)===2||w.wakeEchoAge(q)>=42)change('KeyE');
+    w.wakeFrame(.05);
+ }
+ assert.equal(f.part,'won');assert.equal(f.q.marks,3);assert.equal(f.q.echo.perfect,3);
+ assert.equal(f.race.split.delta,f.q.finish-3330);assert.ok(f.race.split.delta<0);
+ assert.equal(f.verdict,null);assert.equal(f.q.counted,false);assert.equal(w.saves.length,0);
+ assert.deepEqual(w.journal,before);assert.ok($('wakeLevels').hidden);
+ $('wakeRetry').click();assert.equal(f.race.entry,0);assert.equal(f.race.split,null);
 });

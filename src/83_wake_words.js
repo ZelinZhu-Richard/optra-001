@@ -26,8 +26,9 @@ function wakeBindings(){
  $('wakeAudio').setAttribute('aria-pressed',String(!muted));
  $('wakeSound').setAttribute('aria-label',muted?'Sound on':'Mute sound');
  $('wakeSound').querySelector('use').setAttribute('href',muted?'#iMute':'#iSound');
- if(f.part==='play')return;
- const watch=f.returnTo?null:journal.wick?.wake;
+ if(f.race)wakeReelBindings(f);
+ if(f.part==='play'||f.part==='cover'||f.part==='film')return;
+ const watch=f.practice?null:journal.wick?.wake;
  show('wakeWatch',f.part==='ready'&&!!watch);
  if(watch){
     setText('wakeWatch',watch.show?'Hide Blackfin at sea':'Show Blackfin at sea');
@@ -55,22 +56,23 @@ function wakeMenu(f,part){
  const q=f.q,level=DUEL_RULES[q.level].name;
  show('wakeField',false);show('wakePanel',true);
  $('wakePanel').dataset.part=part;
- setText('wakeChapter',f.returnTo?level+'  ·  Practice':pause?'Below the Ink  ·  Paused':won?level+'  ·  Three knots cut':lost?level+'  ·  Flight ended':'Flyleaf Beach  ·  Below the Ink');
- setText('wakeName',pause?'Take a breath':won?f.returnTo&&wakeTwinLights(q)?'Twin Lights':'The night boat':lost?'One more flight':'Blackfin');
+ setText('wakeChapter',f.practice?level+'  ·  Practice':pause?'Below the Ink  ·  Paused':won?level+'  ·  Three knots cut':lost?level+'  ·  Flight ended':'Flyleaf Beach  ·  Below the Ink');
+ setText('wakeName',pause?'Take a breath':won?f.practice&&wakeTwinLights(q)?'Twin Lights':'The night boat':lost?'One more flight':'Blackfin');
  const plea='Vesper hears a bell inside the ink. It belonged to a night boat that never came home.';
- const story=won?f.returnTo&&wakeTwinLights(q)?
+ const story=won?f.practice&&wakeTwinLights(q)?
     '“I lit a lamp for one lost bird. Two came home.”  — The night clerk':
     '“I thought I’d lost you at sea. All this time, you were looking for my lamp.”  — The night clerk':
     lost?q.last?.kind==='quill'?'Let the gold ring close. Beat when it touches silver, or turn aside to let the quill pass.':
        q.last?.kind==='wave'?'A low wave crosses the whole channel. Beat when the arrows turn silver to lift over it.':
        'Fly to a gold star. Let go of the stick once you’re in the gap.' :
-    pause?(f.returnTo?'Beat again as the swallow reaches the knot. A silver echo adds two charges to your dive.':'The tide is holding still. Your island is just where you left it.'):
+    pause?(f.practice?'Beat again as the swallow reaches the knot. A silver echo adds two charges to your dive.':'The tide is holding still. Your island is just where you left it.'):
     journal.wick?.wake?'One more race across the water. Cut the three knots and ring the night bell.':plea;
  setText('wakeStory',story);
- const levels=!pause&&(!won||!!f.returnTo);
+ const levels=!f.race&&!pause&&(!won||!!f.returnTo);
  show('wakeLevels',levels);show('wakeAdvice',levels);show('wakeGuide',!won&&!lost);
  show('wakeStats',won||lost);
- if(f.returnTo&&(won||lost))wakeEchoResult(q,won);
+ if(f.race&&won)wakeReelResult(f);
+ else if(f.returnTo&&(won||lost))wakeEchoResult(q,won);
  else if(won||lost){
     const records=[[q.parries,'returns'],[q.perfect,'perfect'],[won?fmtRace(q.finish*STEP):q.knots+' / 3',won?'time':'knots']];
     const mark=won?[(f.verdict?.faster?'New best':'Sea glass'),(!q.damage?'Untouched':''),
@@ -78,9 +80,9 @@ function wakeMenu(f,part){
     $('wakeStats').innerHTML=`<div>${records.map(([n,h])=>`<span><b>${n}</b>${h}</span>`).join('')}</div>`+
        (won?`<p>${mark}</p><p>${journal.wick?.wake?.show?'At Vesper’s post, board the Night Boat for Pale Finch. ':''}Choose Sea glass in the clerk’s letter to take her home.</p>`:'');
  }
- setText('wakeExit',f.returnTo?'Back to rescue':'To the island');
- setText('wakeList',f.returnTo?'Game menu':'All duels');
- $('wakeStart').firstElementChild.textContent=won?(f.returnTo?'Back to rescue':'Back to the island'):lost?'Fly again':pause?'Resume':'Ride with Vesper';
+ setText('wakeExit',f.race?'Twin Lights':f.returnTo?'Back to rescue':'To the island');
+ setText('wakeList',f.practice?'Game menu':'All duels');
+ $('wakeStart').firstElementChild.textContent=won?(f.race?'Back to the cover':f.returnTo?'Back to rescue':'Back to the island'):lost?'Fly again':pause?'Resume':'Ride with Vesper';
  show('wakeExit',!won);show('wakeList',!pause);show('wakeRetry',pause||won);
  setText('wakeRetry',won?'Fly again':'Retry');
  show('wakeAudio',pause);show('wakeCalm',pause||part==='ready');
