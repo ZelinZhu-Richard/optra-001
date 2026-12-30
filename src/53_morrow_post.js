@@ -2,7 +2,7 @@
    enter the standings. The ordinary opening leaves only a folded tape,
    so no second simulation runs on the way down to Flyleaf Beach. */
 function morrowRack(){
- return {first:null,last:null,best:null,mail:null};
+ return {first:null,last:null,best:null,mail:null,film:null};
 }
 function morrowRemember(rack,f){
  if(f.drill||!f.tape||f.tape.ticks!==f.q.tick||f.q.t<sparkLand)return null;
@@ -25,6 +25,7 @@ function morrowPilots(rack,side){
  }
  add('Lark','Post runner',morrowGuide(side,false),'lark');
  add('Starling','Champion',morrowGuide(-side,true),'starling');
+ add('Tuck','Under Her Wing',rack.film,'film');
  add('Guest','From a letter',rack.mail,'guest');
  add('Your flight','From the opening',rack.first,'solo');
  add('Your best','This visit',rack.best,'best');

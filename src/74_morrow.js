@@ -172,11 +172,15 @@ function morrowDraw(a,q,p,race){
 
 // Frame the title in the empty half of the sky. Stay in the lens used
 // by the flight, including the tight shot of the outstretched hand.
-function morrowLens(q,p){
+function morrowLens(q,p,poster=false){
  const slim=innerWidth<=670&&innerHeight>innerWidth*.98;
- const framing=slim?0:.147*ss(.74,1.276,camera.aspect)+.061;
+ // Block the film cover after Vesper has found her place in the shot.
+ // Leave a little room for the swallow between her beak and the dial.
+ const inset=ss(1.78,1.11,camera.aspect);
+ if(poster&&!slim){camera.fov+=13+13*inset;camera.updateProjectionMatrix();}
+ const framing=slim?0:poster?.128+.115*inset:.147*ss(.74,1.276,camera.aspect)+.061;
  const half=Math.tan(camera.fov*Math.PI/360);
  camera.rotateY(Math.atan(2*framing*half*camera.aspect));
- if(slim)camera.rotateX(-Math.atan(.42*half));
+ if(slim||poster)camera.rotateX(-Math.atan((slim?poster?.462:.42:.042)*half));
  camera.updateMatrixWorld();
 }

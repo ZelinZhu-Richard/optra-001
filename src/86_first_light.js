@@ -48,7 +48,7 @@ function sparkEnd(skip=false){
  camera.position.copy(roundFilm.home);camera.quaternion.copy(roundFilm.back);
  camera.fov=58;camera.updateProjectionMatrix();
  if(rehearsal){
-    if(location.hash==='#firstlight'||board&&/^#dawn(?:-|$)/.test(location.hash))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
+    if(location.hash==='#firstlight'||board&&(location.hash==='#under-her-wing'||/^#dawn(?:-|$)/.test(location.hash)))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
     goHome();return;
  }
  switchTo('play');

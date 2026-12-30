@@ -120,3 +120,42 @@ test('the clean PNG carries just the original flight and shutter, within the old
     assert.equal(sunPrintSeal({length:g.cardPngLimit},source,run,run.time),null);
  }
 });
+
+test('Under Her Wing replays the film’s 27,692 bytes across dates and opens at the outstretched glove',async()=>{
+ const {createHash}=await import('node:crypto');
+ const other=boot('2027-03-14'),rack=g.morrowRack();
+ const island=JSON.stringify([g.STAT,g.P,g.trip,g.journal]);
+ const r=rack.film=g.morrowTuck(),bytes=g.morrowPack(r);
+ assert.equal(bytes.length,27692);
+ // Input record from the silver take. The hook in the rig is sampled
+ // at 24 frames per second, the hands in the negative at 120.
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),
+    '98a6ff88c7017d1628ec59b84dce4c94485da36aa26e48a85c743acb35818349');
+ const run=other.morrowTuck();
+ assert.deepEqual(g.morrowRead(bytes),run);
+ assert.equal(r.score,14);assert.equal(r.last.side,-1);
+ assert.equal(r.shutter,3774);assert.equal(r.time,3101);
+ const q=g.morrowSeek(r,r.shutter).q;
+ near(q.saveAge,.625);assert.equal(q.save,2);
+ assert.deepEqual(g.morrowPilots(rack,-1).map(r=>r.name),['Lark','Starling','Tuck']);
+ assert.equal(JSON.stringify([g.STAT,g.P,g.trip,g.journal]),island);
+});
+test('only the film take at the film shutter shares the preset. Other letters keep their own slot',()=>{
+ const rack=g.morrowRack(),run=rack.film=g.morrowTuck();
+ const imported=g.morrowRead(g.morrowPack(run));
+ assert.ok(g.morrowSameShot(imported,run));
+ assert.ok(!g.morrowSameShot(null,run));
+ assert.ok(!g.morrowSameShot(imported,null));
+ const change=g.morrowRead(g.morrowPack(run,run.shutter-1));
+ assert.ok(!g.morrowSameShot(change,run));
+ rack.mail=change;
+ const choices=g.morrowPilots(rack,1);
+ assert.equal(choices[2].run,run);assert.equal(choices[3].run,change);
+ assert.equal(choices[3].name,'Guest');
+ for(const field of ['tap','steer','dive','until']){
+    const a=structuredClone(imported);
+    a.tape.runs[41][field]=field==='tap'?!a.tape.runs[41][field]:a.tape.runs[41][field]+.01;
+    assert.equal(g.morrowSameShot(a,run),false);
+ }
+ assert.equal(g.morrowSameShot(g.morrowRead(g.morrowPack(run,null)),run),false);
+});

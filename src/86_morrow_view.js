@@ -19,7 +19,7 @@ function morrowReview(d,station,rate=1){
  $('morrowBack').lastElementChild.textContent=solo?'Rivals':'Result';
  $('morrowBack').setAttribute('aria-label',solo?'Back to rivals':'Back to result');
  const title=$('morrowTitle');
- title.firstElementChild.textContent=solo?pilot.name:'Your flight';
+ title.firstElementChild.textContent=solo&&pilot.kind==='film'?pilot.label:solo?pilot.name:'Your flight';
  title.lastElementChild.textContent=sparkLanes[+(run.last.side<0)];
  const slide=$('morrowSlide');
  slide.min=morrowTakeoff(run,0);

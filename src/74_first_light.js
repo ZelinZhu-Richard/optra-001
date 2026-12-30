@@ -569,13 +569,16 @@ function sparkPaint(q,dt,guide=null){
  sparkCamera(q,p,hillClassic);eddaLens(q);
  if(sparkFlight.dive)diveAim(sparkFlight.dive,p,q.t);
  replyMove(a,sparkFlight,q,p);
- if(sparkFlight?.board?.poster)morrowLens(q,p);
+ const poster=sparkFlight.board?.poster;
+ const cover=poster&&sparkClose(q)&&morrowPilot(sparkFlight.board).kind==='film';
+ if(poster&&!cover)morrowLens(q,p);
  a.cloud(q,camera);
  eddaDawnBank(a,sparkFlight,q);
  sparkClocks(q,a);sparkSteer(q,a,p,guide);sparkConvoy(q,a);sparkVesper(q,a,p);sparkWashout(q,a);
  sparkSongbird(q,a,p);pilotSilk(a,q,roundFilm,camera,guide);crescentWake(sparkFlight);sparkBlackfin(q,a,p);
  sparkSnatch(q,a,p,roundFilm,camera);sparkStreams(q,a,p);kindredDraw(q,a);
  morrowDraw(a,q,p,sparkFlight?.race);
+ if(cover)morrowLens(q,p,true);
  const saved=P,beat=trip.beat;
  // Render through the same joint, scarf and cloth solvers as the climb.
  // Restore the real courier before any event or automatic save can see him.

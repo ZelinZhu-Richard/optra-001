@@ -1,12 +1,18 @@
 /* The race desk lives inside the same prologue as the opening, with a
    separate clock and no way to write an adventure or a film slot. */
-function morrowOpen(mail=null){
+function morrowOpen(mail=null,feature=false){
  if(mode!=='title')return;
- if(mail)morrowCards.mail=mail;
+ const film=morrowCards.film??=morrowTuck();
+ if(feature||morrowSameShot(mail,film))mail=film;
+ else if(mail)morrowCards.mail=mail;
  const pilots=morrowPilots(morrowCards,-1);
  const pick=mail?pilots.findIndex(x=>x.run===mail):0;
  const d={pilots,pick,finish:null,viewer:null,head:null,poster:true,dirty:true};
  sparkTitle(false,false,d);
+ if(feature&&film){
+    morrowReview(d);
+    morrowFocus($('morrowTry'));
+ }
 }
 function morrowClothes(f){
  const board=!!f.board,race=!!f.race;
@@ -102,14 +108,14 @@ function morrowBill(d,keep=false){
     setText('morrowRank',pilot.label);setText('morrowName',rival);
     $('morrowStats').firstElementChild.textContent=run.score+' / 14';
     $('morrowStats').lastElementChild.textContent=morrowTime(run.time);
-    setText('morrowWhy','Centre or silver catch +2    ·    Rim or early catch +1');
+    setText('morrowWhy',pilot.kind==='film'?'Choose See frame to try the catch from the film.':'Centre or silver catch +2    ·    Rim or early catch +1');
  }
  $('morrowGo').lastElementChild.textContent=result?'Race again':'Race '+who;
  $('morrowWatch').lastElementChild.textContent=result?'Replay':run.shutter?'See frame':'Watch';
  show('morrowLearn',!!result&&d.lesson>=0&&(run.score<14||pilot.run.score===14&&pilot.run.time<run.time));
  const local=!!result||!['starling','lark'].includes(pilot.kind);
  show('morrowMore',local);
- const link=local&&/^https?:$/.test(location.protocol)&&morrowCode(run);
+ const link=local&&/^https?:$/.test(location.protocol)&&morrowAddress(run);
  show('morrowLink',!!link);
  $('morrowLink').title='Copy a link to race this flight';
  $('morrowStill').title='Download a playable race PNG';
@@ -125,6 +131,7 @@ function morrowPosterTime(run,d){
  // A plate from the selected courier's actual line, with the foreground
  // framed for the letterpress title. Show the catch on the return page.
  if(d.finish)return run.catchAt-25;
+ if(morrowPilot(d).kind==='film')return run.shutter;
  return run.last.side<0?run.splits[1].tick-183:run.splits[2].tick-77;
 }
 function morrowBoardFrame(f,dt){

@@ -81,3 +81,12 @@ function morrowGuide(side,quick){
  }
  return morrowIndex(tape);
 }
+
+// A still with a different shutter remains a guest, even if its score,
+// crossing time and every control are identical to Tuck's.
+function morrowSameShot(run,film){
+ if(!run||!film||film.shutter!==run.shutter||film.tape.ticks!==run.tape.ticks)return false;
+ const a=film.tape.runs,b=run.tape.runs;
+ return a.length===b.length&&a.every((v,i)=>v.until===b[i].until&&v.steer===b[i].steer&&
+    v.dive===b[i].dive&&v.tap===b[i].tap);
+}

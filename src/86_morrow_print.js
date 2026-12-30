@@ -102,13 +102,18 @@ async function morrowSend(d){
  }catch{morrowNotice(d,'Couldn’t print this flight. Please try again.');}
  finally{d.printing=false;}
 }
+function morrowAddress(run){
+ if(run===morrowCards.film)return '#under-her-wing';
+ const code=morrowCode(run);
+ return code?'#dawn-'+code:'';
+}
 async function morrowCopyLink(d){
  if(!d||!/^https?:$/.test(location.protocol))return;
- const code=morrowCode(morrowCard(d));if(!code)return;
- const link=location.origin+location.pathname+'#dawn-'+code;
+ const hash=morrowAddress(morrowCard(d));if(!hash)return;
+ const link=location.origin+location.pathname+hash;
  try{
     await navigator.clipboard.writeText(link);
-    morrowNotice(d,'Race link copied. It includes this flight’s controls.');
+    morrowNotice(d,hash==='#under-her-wing'?'Copied a link to Tuck’s catch.':'Race link copied. It includes this flight’s controls.');
  }catch{morrowNotice(d,'Couldn’t copy a link here. Share the race PNG instead.');}
 }
 $('morrowStill').onclick=$('morrowPrint').onclick=()=>morrowSend(sparkFlight?.board);
