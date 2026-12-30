@@ -7832,6 +7832,25 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  .touch :is(.liftReprise,.liftSteps){gap:3px}
  .touch #taskHint .liftSteps kbd{padding-inline:4px;margin:0}
 }
+@media(max-width:510px){
+ /* Keep the flight bearing in the gap between the bag and Shut, clear
+    of the moving thumb, the page and the airborne Cast action. */
+ .touch #helper #taskHint:has(.firstHelm i):not(:empty){
+    bottom:max(22px,9px + env(safe-area-inset-bottom));
+    left:calc(50% + 16px);
+ }
+}
+@media(max-width:359px){
+ .touch #helper #taskHint:has(.firstHelm i):not(:empty){padding:4px 5px}
+ .touch .firstHelm:has(i){display:grid;grid-template-columns:22px auto;gap:1px 3px}
+ .touch .firstHelm i{grid-row:1 / 3}
+ .touch .firstHelm:has(i) kbd{padding:1px 4px}
+}
+@media(max-width:313px){
+ .touch #helper #taskHint:has(.firstHelm i):not(:empty){
+    left:calc(50% + 17px);bottom:max(9px,env(safe-area-inset-bottom));padding:3px;
+ }
+}
 .firstHelm i{font:900 27px/.95 var(--serif);color:#ffdc75;display:inline-flex;
  justify-content:center;align-items:center;width:22px;height:22px}
 @keyframes launchTwice{
