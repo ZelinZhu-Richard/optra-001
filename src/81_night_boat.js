@@ -38,6 +38,7 @@ function ferryHint(q,pad,touch){
  if(q.phase==='arrival')return say(q.tick<246?'Blackfin heard you':run+'   Run along her back');
  if(q.phase==='sky'){
     if(q.helm<277)return say(q.lit===7?'Three lights for Sable':'Over Sable',q.lit===7?'won':'');
+    if(sableInvite(q))return say(touch?'Visit Sable':bell+'   Visit Sable   ·   '+jump+'   Beat','jump');
     if(q.helm<862)return say(touch?'Beat your wings':jump+'   Beat your wings');
     return say('Pale Finch');
  }
@@ -57,6 +58,7 @@ function ferryHint(q,pad,touch){
 const ferryLetter=['I’ll','wait','till','you','come','home.'];
 function ferryGuide(q){
  document.body.classList.add('ferryBack');
+ if(q.isle)return sableGuide(q);
  const page=$('northPage'),lead=$('starLead'),row=$('northLetters');
  const touch=touchHints()&&!padUI,w=ferryHint(q,padUI,touch),near=q.phase==='deck'&&ferryNear(q);
  if(lead.dataset.cue!==w.mode)lead.dataset.cue=w.mode;
@@ -64,12 +66,12 @@ function ferryGuide(q){
  setText('starBail',touch?'':key('Q','Land')+'   Land at Pale Finch');
  const end=q.phase==='sky'&&q.helm>923;
  if(touchUI){
-    show('pGrab',near);show('pDrop',true);
+    show('pGrab',near||sableInvite(q));show('pDrop',true);
     show('pJump',q.phase==='deck'||q.phase==='sky'&&q.helm<902);
     setText('pJump',q.phase==='sky'?'Beat':'Jump');
-    setText('pGrab','Bell');setText('pDrop','Land');
+    setText('pGrab',sableInvite(q)?'Isle':'Bell');setText('pDrop','Land');
     $('pJump').dataset.starCue=!near&&w.mode==='jump'?'gold':'';
-    $('pGrab').dataset.starCue=near?'gold':'';
+    $('pGrab').dataset.starCue=near||sableInvite(q)?'gold':'';
  }
  lead.hidden=end;
  const keyNow=['boat',q.phase,q.lit,q.gold,end].join('.');
@@ -89,6 +91,7 @@ function ferryGuide(q){
  row.setAttribute('aria-label',s.length/2+' of 3 lights. '+s.join(' '));
 }
 function ferryChart(q){
+ if(q.isle)return sableChart(q);
  $('wingPlan').setAttribute('aria-label','Pale Finch and its folded heron');
  drawFinchPlan();
  const count=ferryGaps.filter((_,i)=>q.lit&(1<<i)).length;
@@ -96,6 +99,7 @@ function ferryChart(q){
  <h3>Passage for one</h3>
  <p>${q.phase==='sky'?'The bell has rung. Steer left and right. Tap <b>'+key('Space','Beat')+'</b> to catch the wind.':
     'Run forward and jump from the gold stripes with <b>'+key('Space','Jump')+'</b>. Steer into each light for gold. At the bow, ring the bell with <b>'+key('E','Bell')+'</b> to post the letter.'}</p>
+ ${sableInvite(q)?'<p>Press <b>'+key('E','Isle')+'</b> to drop into Sable and hear a reply. Or visit from Duels later.</p>':''}
  <p>Fly back from Pale Finch to return to Vesper’s post. ${q.phase==='sky'?'Your lights are on their way to Sable.':'Landing early leaves the lights aboard.'}</p>
  <button class="go" data-finch="touchdown">Land at Pale Finch <svg><use href="#iArrow"/></svg></button>`;
 }

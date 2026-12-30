@@ -145,6 +145,9 @@ function useWingJournal(button){
     if(f)f.focus({preventScroll:true});
     return;
  }
+ if(k==='reprise'&&unsent.crossing?.isle&&!unsent.crossing.isle.sail){
+    sableStart(unsent.crossing,true);resume();moveCamera(1);return;
+ }
  if(k==='touchdown'&&unsent.crossing){
     resume();otherLand(unsent.crossing);return;
  }

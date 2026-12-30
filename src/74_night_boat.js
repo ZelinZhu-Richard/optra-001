@@ -311,7 +311,7 @@ function ferryDraw(){
  ferryBeckon();ferryHarbour();
  if(ferryArt)ferryArt.root.visible=false;
  const q=unsent.crossing;
- if(!q?.boat||wingGlass.active||!['play','pause','photo'].includes(mode))return;
+ if(!q?.boat||q.isle||wingGlass.active||!['play','pause','photo'].includes(mode))return;
  const v=ferryArt??=ferryBuild(),t=q.tick*STEP;
  v.root.visible=true;v.lines.clear();v.shine.clear();
  const body=q.helm<628;

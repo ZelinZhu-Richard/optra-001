@@ -1,7 +1,7 @@
 /* Tuck wears the same coat on both shores. Feed the old traveling
    doll's pivots to the party skin in body space. No portal, hand grip
    or cast point ever has to know which pattern is on the doll. */
-function crewHillRig(){
+function crewHillRig(ghost=false,tone=CREW_CAST[0].color){
  const r=crewTailor('tuck-hill',g=>{
     g.joint(null,'root');
     g.joint('root','hip');g.joint('root','chest');
@@ -14,7 +14,7 @@ function crewHillRig(){
        S.rod([0,.007,-.018],[.048,.014,.071],.044,.054,0xfa4022,7);
        S.hoop([.025,.009,.023],[.54,.084,1],.057,.004,crewGold,11,4);
     });
- },CREW_CAST[0].color);
+ },tone,ghost);
  const {j}=r;
  r.i=r.role=0;
  j.coat.scale.set(1,.99,1);

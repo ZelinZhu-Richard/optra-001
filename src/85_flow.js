@@ -166,7 +166,7 @@ function pause(name='atlas'){
  setText('pauseTitle',adv?'Courier’s journal':trial?'Trial paused':'Daily ascent  ·  '+fmtTime(clock));
  setText('home',adv?(lastSaved?'Save & quit':'Return to title'):trial?'Leave trial':'Leave race');
  setText('restart',adv?'Start over':trial?'Retry trial':'Restart race');
- if(isHeronZone())setText('pauseTitle',unsent.crossing?.boat?'The Night Boat':airborneShoal?'Over Mount Quire':'The Unsent');
+ if(isHeronZone())setText('pauseTitle',unsent.crossing?.isle?'A Bell for Three':unsent.crossing?.boat?'The Night Boat':airborneShoal?'Over Mount Quire':'The Unsent');
  if(solarPractice()){
     setText('pauseTitle','The Sun Road  ·  Free flight');
     setText('home','Leave flight');setText('restart',roadBookmarks()?'Restart practice':'Fly again');
@@ -371,7 +371,20 @@ $('islandCoat').onchange=()=>{
  store.set('deckle-coat',hillClassic?'plain':'gilt');
  if(mode==='pause')draw(0);
 };
-$('motion').onclick=()=>{CALM=!CALM;store.set('deckle-calm',CALM);syncOptions();};
+$('motion').onclick=()=>{
+ CALM=!CALM;store.set('deckle-calm',CALM);
+ const q=unsent.crossing;
+ if(q?.isle){
+    const s=q.isle;
+    q.calm=CALM;
+    if(CALM){
+       if(s.drop)s.drop=1;
+       if(s.reel)s.reel=1;
+       if(s.sail)s.sail=sableSky-1;
+    }
+ }
+ syncOptions();
+};
 $('touchToggle').onclick=()=>{
  keyboardHints=false;
  if(padUI)controller.touch=!controller.touch;else setTouch(!touchUI);

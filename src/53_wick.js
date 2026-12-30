@@ -105,6 +105,7 @@ function wickRecord(raw,lit,kite){
        marks:n(w.marks,3)?w.marks:0,show:w.show!==false};
     if(b.wake&&n(w.lamps,7)&&w.lamps){
        b.wake.lamps=w.lamps;
+       if(w.lamps===7&&n(w.reply,4)&&w.reply)b.wake.reply=w.reply;
        if(n(w.stars,7)&&w.stars&&(w.stars&w.lamps)===w.stars)b.wake.stars=w.stars;
     }
  }

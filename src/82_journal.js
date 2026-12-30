@@ -119,6 +119,9 @@ $('pause').addEventListener('click',e=>{
     if(P.state==='ground'&&!P.carry)lookToward(lanternLaunch);
     else say('The lantern maker  ·  On your compass',3.6);
  }
+ if(b.hasAttribute('data-sable-bells')&&mode==='pause'&&sableVisit(CALM)){
+    resetGuidance();resetWingCamera();resume();moveCamera(1);return;
+ }
  if(b.hasAttribute('data-hawk-post')&&mode==='pause'&&canChallenge(0)&&mapGoal('court0')){
     ferryPin=b.hasAttribute('data-night-boat')?journal:null;
     trip.focus='court0';hourDesk.guide=false;resetGuidance();saveRun();

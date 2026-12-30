@@ -63,7 +63,8 @@ function stepPlayer(dt,study=false,shadow=LEE) {
   // post office, loose things, awards and route stay with the live Tuck.
   if(study){
     if(P.fade>0)return;
-    noonPress(trip.noon,dt);rookBeat(dt);IN.grab=IN.use=0;
+    if(study!=='sable'){noonPress(trip.noon,dt);rookBeat(dt);}
+    IN.grab=IN.use=0;
   }else{
     if(caravan.call)return lineLift(dt);
     if(caravan.duty||caravan.rider&&IN.grab)nightHands();

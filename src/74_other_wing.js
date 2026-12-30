@@ -42,7 +42,7 @@ function otherShot(q,p,aspect,start){
    roll:join*(1-land)*(.053*side*(opening-coast)-.067*q.bank+.011*hit*q.side)};
 }
 function otherLens(q){
- const a=(q.boat?ferryShot:otherShot)(q,P,camera.aspect,otherCamera?.q===q?otherCamera:null);
+ const a=(q.isle?sableShot:q.boat?ferryShot:otherShot)(q,P,camera.aspect,otherCamera?.q===q?otherCamera:null);
  const y=Math.max(a.y,groundAt(a.x,a.z)+1.274,1.92);
  camera.position.set(a.x,y,a.z);
  CAM.tx=a.tx;CAM.ty=a.ty;CAM.tz=a.tz;

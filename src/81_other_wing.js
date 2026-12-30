@@ -83,7 +83,7 @@ function otherGuide(q){
 }
 function otherPutAway(){
  otherDressed=false;
- document.body.classList.remove('otherBack','ferryBack');
+ document.body.classList.remove('otherBack','ferryBack','sableBack');
  $('northLetters').setAttribute('aria-label','The dragon’s six words');
  $('starLead').classList.remove('otherWait');
  $('starLead').style.removeProperty('--wing');

@@ -47,8 +47,9 @@ function ferryShot(q,p,aspect,start){
 function ferryDusk(q){
  if(!['play','pause','photo'].includes(mode))return;
  const t=q.tick*STEP,v=q.helm*STEP;
- const k=q.calm?.844:ss(.07,2.379,t)*ss(10.247,6.496,v);
- const night=q.calm?.829:ss(1.94,4.872,t)*ss(5.911,3.437,v);
+ const sky=q.isle?q.isle.sail*STEP:0;
+ const k=q.calm?.844:q.isle?ss(7.933,4.887,sky):ss(.07,2.379,t)*ss(10.247,6.496,v);
+ const night=q.calm?.829:q.isle?ss(5.967,1.617,sky)*lerp(ss(5.911,3.437,v),1,ss(0,181,q.isle.time)):ss(1.94,4.872,t)*ss(5.911,3.437,v);
  const wash=(c,m,n)=>c.lerp(tmpB.setHex(m).lerp(tmpA.setHex(n),night),k);
  const angle=2.849-.061*night;
  U.uSun.value.lerp(V3.set(-Math.sin(angle),.167,-Math.cos(angle)).normalize(),k).normalize();
@@ -64,4 +65,14 @@ function ferryDusk(q){
  sun.intensity=lerp(sun.intensity,3.193-.494*night,k);
  scene.fog.far=lerp(scene.fog.far,469,k);
  U.uDusk.value=lerp(U.uDusk.value,.167+.418*night,k);
+ if(q.isle){
+    const h=(q.calm||q.isle.direct?1:ss(0,214,q.isle.time))*ss(5.738,1.45,sky);
+    hemi.color.lerp(tmpA.setHex(0x7993ef),h);
+    hemi.groundColor.lerp(tmpA.setHex(0x9657e4),h);
+    sun.color.lerp(tmpA.setHex(0xff9260),h);
+    sun.intensity*=1-.381*h;
+    hemi.intensity*=1-.231*h;
+    U.uSky2.value.lerp(tmpA.setHex(0x071038),h);
+    U.uDusk.value=lerp(U.uDusk.value,.831,h);
+ }
 }

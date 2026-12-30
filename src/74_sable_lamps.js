@@ -47,12 +47,20 @@ function ferryTown(){
  return {root,homes:ferryPorts.map((p,i)=>flatModel(ferryFloat(i),root)),
     c:chaseInk(root,26,851),w:chaseGlows(root,27,71)};
 }
+function sableBasket(at,i,s,calm){
+ if(!s)return at;
+ const d=calm||s.direct?1:ss(0,203,s.time);
+ const a=(calm?+(s.finish>0):ss(.18,2.271,s.finish*STEP))*ss(5.66,2.947,s.sail*STEP);
+ const x=at.x+(i===1?-4.842*d:0)+a*[-7.7,4.842,7.075][i];
+ const y=at.y+a*(i===1?31.886:6.183);
+ return {x,y,z:at.z+(i===1?-1.44*d:0)-4.017*a};
+}
 function ferryHarbour(){
  if(ferrySky)ferrySky.root.visible=false;
  const r=journal.wick?.wake;
  if(!r||!canUseGifts()||!['play','pause','photo'].includes(mode)||wingGlass.active||passage||
     Math.abs(P.x+112)>264||Math.abs(P.z-326)>264)return;
- const q=unsent.crossing?.boat?unsent.crossing:null;
+ const q=unsent.crossing?.boat&&!unsent.crossing.isle?unsent.crossing:null;
  const lit=(r.lamps||0)|(q?.lit||0),gold=(r.stars||0)|(q?.gold||0);
  if(!lit)return;
  const v=ferrySky??=ferryTown(),{root,c,w}=v;
@@ -60,7 +68,7 @@ function ferryHarbour(){
  const t=CALM?0:clock;
  let last;
  for(let i=0;i<3;i++){
-    const k=1<<i,h=v.homes[i],at=ferryPorts[i];
+    const k=1<<i,h=v.homes[i],at=sableBasket(ferryPorts[i],i,unsent.crossing?.isle,CALM);
     h.visible=!!(lit&k);
     if(!h.visible){last=null;continue;}
     const star=!!(gold&k),glow=star?0xffb729:i===1?0x59ede2:0xfd5c1e;

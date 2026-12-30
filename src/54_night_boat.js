@@ -98,7 +98,7 @@ function ferryNotice(q,name,n){
  q.notice=name;q.flash=n;onFerry(name,q);
 }
 function ferryRing(q){
- q.phase='sky';q.depart=q.bow;
+ q.ring=false;q.phase='sky';q.depart=q.bow;
  const v=journal.wick.wake;
  if(q.lit)v.lamps=(v.lamps||0)|q.lit;
  if(q.gold)v.stars=(v.stars||0)|q.gold;
@@ -110,20 +110,23 @@ function ferryRing(q){
  q.angle=P.yaw;q.lane=0;q.flash=0;q.stroke=-360;
  onFerry('bell',q);
 }
+function ferryBeat(q,stick,jump,frame,last){
+ q.bank=damp(q.bank,stick,5.9,STEP);
+ q.lane=damp(q.lane,7.46*q.bank,2.475,STEP);
+ if(jump&&q.tick-q.stroke>82&&frame<last){
+    q.stroke=q.tick;q.flaps.push(frame);onFerry('flap',q);
+ }
+ q.lift=0;
+ while(q.flaps.length&&frame-q.flaps[0]>241)q.flaps.shift();
+ for(const n of q.flaps){
+    const age=(frame-n)*STEP;
+    q.lift+=6.436*ss(.021,.731,age)*ss(2,.786,age);
+ }
+}
 function ferryFlight(q,stick,jump){
  const t=q.helm*STEP,k=ss(.22,1.84,t)*ss(9.81,7.476,t);
  const p=otherLine(q.knots,t),face=Math.atan2(-p.vx,-p.vz);
- q.bank=damp(q.bank,stick,5.9,STEP);
- q.lane=damp(q.lane,7.46*q.bank,2.475,STEP);
- if(jump&&q.tick-q.stroke>82&&q.helm<902){
-    q.stroke=q.tick;q.flaps.push(q.helm);onFerry('flap',q);
- }
- q.lift=0;
- while(q.flaps.length&&q.helm-q.flaps[0]>241)q.flaps.shift();
- for(const n of q.flaps){
-    const age=(q.helm-n)*STEP;
-    q.lift+=6.436*ss(.021,.731,age)*ss(2,.786,age);
- }
+ ferryBeat(q,stick,jump,q.helm,902);
  const yaw=face+angDiff(q.angle,face)*ss(1.03,0,t);
  ferryFeet({x:p.x+q.lane*k*Math.cos(face),y:p.y+q.lift*k,z:p.z-q.lane*k*Math.sin(face),yaw},'glide',null,-.493*q.bank*k);
 }
@@ -209,6 +212,11 @@ function ferryRun(q){
  ferryFeet({...p,y:q.h,yaw},q.air?'air':'ground',speed,0,q.air?q.vy:0);
 }
 function ferryTick(q){
+ if(q.isle)return sableStep(q);
+ if(q.phase==='sky'){
+    if(q.ring&&sableInvite(q)&&!IN.drop&&!IN.jump)return sableStart(q);
+    q.ring=false;
+ }
  const jump=IN.jump,quit=IN.drop;
  q.tick++;
  if(q.phase==='sky')q.helm++;
