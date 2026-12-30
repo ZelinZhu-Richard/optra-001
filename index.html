@@ -8676,6 +8676,121 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
 .ferryBack #northLine:empty{display:none}
 .ferryBack #northLetters i:nth-child(2n+1):not(:first-child){margin-left:.32em}
 
+/* The three calling cards share the portrait strip used by Bellwater. */
+#fencePads #partnerButton{right:139px;bottom:135px;width:55px;height:55px;
+ background:#153c4a;color:#adffeb;border:2px solid #9dffde;box-shadow:0 0 13px #43e7df80}
+#partnerToken{position:absolute;top:max(21px,env(safe-area-inset-top));left:max(23px,env(safe-area-inset-left));
+ display:flex;align-items:center;gap:9px;font-size:14px;padding:7px 13px 7px 8px;pointer-events:auto;
+ border:1px solid #abffdf;color:#c8ffed;background:#0e3142ee;border-radius:3px;box-shadow:0 2px 12px #152d3c61}
+#partnerToken kbd,#partnerBook kbd{display:inline-grid;place-items:center;
+ min-width:25px;height:25px;font:700 14px/1 system-ui;border-radius:4px;padding:0 4px}
+#partnerToken kbd{background:#c0ffe9;color:#11424c}
+.touch #partnerToken{display:none}
+#duelLens.signNow :is(#partnerButton,#partnerToken,#fenceTip){background:#fff1ac;color:#531a09;
+ border-color:#fff7bf;box-shadow:0 0 16px #ffc52bba;text-shadow:none}
+#duelLens.signNow #partnerToken kbd{background:#872414;color:#fff0ac}
+#duelLens.choosing>:not(#partnerBook){visibility:hidden}
+#partnerBook{position:absolute;z-index:6;inset:0;pointer-events:auto;display:grid;place-items:center;
+ background:radial-gradient(ellipse at 50% 50%,#062036bb,#061427c9 74%,#051021f0);
+ text-align:center;overflow:auto;overscroll-behavior:contain;
+ padding:max(12px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}
+.partnerTray{width:min(694px,100%);text-shadow:0 1px 8px #111628}
+#partnerBook .partnerCap{display:flex;align-items:center;justify-content:center;gap:17px;
+ font-size:clamp(10px,1.6vw,12px);letter-spacing:.19em;color:#ffdb87;font-weight:800;text-transform:uppercase}
+.partnerCap:before,.partnerCap:after{flex:1;max-width:74px;content:"";width:min(11vw,74px);height:1px;background:#e9b959af}
+#partnerTitle{font:600 clamp(36px,6.45vw,70px)/1.1 Deck,Georgia,serif;margin:7px 0 6px;
+ letter-spacing:-.036em;color:#fff1cd}
+#partnerNote{font:500 clamp(13px,1.75vw,17px)/1.35 var(--sans,system-ui);margin:0;text-wrap:balance;color:#ffeed6}
+#partnerNames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(9px,2vw,24px);margin:clamp(23px,5.8vh,57px) 7px 21px}
+#partnerNames button{position:relative;display:flex;align-items:center;flex-direction:column;border:1px solid #ffda87;
+ padding:clamp(15px,3.5vh,31px) 2px 0;color:#20354b;border-radius:4px;
+ background:linear-gradient(157deg,#fff9de 0 39%,#ffeabf 39.2% 44%,#ffedc8 44.2%);
+ box-shadow:inset 0 0 0 4px #fffbdd,inset 0 0 0 5px #c27b515c,0 5px 17px #0b122e62}
+#partnerNames button:focus-visible,#partnerNames button:hover,#partnerCancel:focus-visible{
+ outline:3px solid #fff4be;outline-offset:4px;box-shadow:0 0 32px #ffa62461}
+.partnerCoin{position:relative;width:min(13.4vw,20vh,133px);aspect-ratio:1}
+.partnerCoin .crFace{width:100%;height:100%;outline:1px solid #893e2f65;
+ box-shadow:0 0 0 3px #fff8d5,0 0 0 5px var(--cloth)}
+.partnerCoin i{display:grid;place-items:center;position:absolute;bottom:-4%;right:-7%;width:37%;aspect-ratio:1;
+ border:2px solid #fcdfa4;border-radius:50%;background:#122943;color:var(--tone)}
+.partnerCoin svg{width:70%;height:70%;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#partnerNames b{display:flex;justify-content:center;align-items:center;gap:7px;margin:16px 0 4px;
+ font:600 clamp(23px,3.8vw,43px)/1 Deck,Georgia,serif;letter-spacing:-.04em}
+#partnerNames kbd{background:#243147;color:#fff4cb}
+#partnerNames small{font:italic 500 clamp(13px,2vw,19px)/1.1 Deck,Georgia,serif;color:#603b2c}
+#partnerNames strong{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;width:calc(100% + 6px);margin:clamp(12px,2.5vh,25px) -3px -1px;
+ background:#102943;color:var(--shine);border-top:3px solid var(--tone);
+ font-size:clamp(11px,1.8vw,16px);font-weight:700;min-height:clamp(38px,6.5vh,53px);padding:6px 3px;border-radius:0 0 3px 3px;text-wrap:balance}
+#partnerNames strong em{font:italic 600 clamp(12px,1.7vw,16px)/1 Deck,Georgia,serif;color:#ffcf73}
+#partnerCancel{padding:6px 15px;display:inline-flex;gap:9px;align-items:center;color:#fff5d8;background:#16243cbd;
+ border:1px solid #fff4c269;border-radius:99px;min-height:42px;font-weight:700}
+#partnerCancel kbd{border:1px solid #fff2c4aa}
+@media(max-width:680px){
+ #partnerToken{top:auto;left:max(12px,env(safe-area-inset-left));bottom:max(171px,calc(env(safe-area-inset-bottom) + 165px));font-size:12px;padding:5px 8px}
+ #partnerNames{margin-inline:1px}
+ #partnerNames b{gap:4px}
+ #partnerNames small{min-height:2.2em}
+ #partnerNames strong{min-height:40px}
+ #partnerNames kbd{min-width:19px;height:19px;font-size:12px}
+ .partnerCoin{width:min(17.6vw,19vh)}
+}
+@media(max-height:540px){
+ #partnerBook{padding-block:7px}
+ #partnerTitle{font-size:32px;margin:2px 0}
+ #partnerNote{font-size:13px}
+ #partnerNames{margin-block:14px}
+ #partnerNames button{padding-top:12px}
+ .partnerCoin{width:min(14vw,16.7vh)}
+ #partnerNames b{margin-top:9px;font-size:25px}
+ #partnerNames strong{min-height:29px;margin-top:7px;font-size:13px;padding-block:3px;gap:1px}
+ #partnerNames strong em{font-size:12px}
+ #partnerNames small{font-size:14px;min-height:0}
+ #partnerToken{top:max(13px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));bottom:auto;font-size:12px;padding:5px 7px}
+}
+@media(max-height:390px){
+ #partnerNames{margin-block:10px}
+ #partnerNames b{margin-top:7px}
+ #partnerNames button{padding-top:9px}
+ #partnerTitle{font-size:27px}
+ #partnerBook{padding-block:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-bottom))}
+}
+@media(max-height:345px){
+ #partnerBook .partnerCap{display:none}
+ #partnerBook .partnerCoin{width:14.2vh}
+ #partnerNames strong{margin-top:5px}
+}
+@media(min-height:812px){
+ .touch #duelLens.callReady #fenceTip{bottom:max(23.5%,calc(206px + env(safe-area-inset-bottom)))}
+}
+@media(max-width:359px){
+ #partnerBook .partnerCap{gap:7px;letter-spacing:.12em}
+ #partnerNames b{font-size:19px}
+ #partnerNames small{font-size:12px}
+ #partnerNames strong{font-size:10.5px}
+}
+#duelLens.handOff :is(#guardianScore,#tuckScore,#fenceKeys,#strokeNum){visibility:hidden}
+#duelLens.handOff{box-shadow:inset 0 4.6vh #081428,inset 0 -4.6vh #081428}
+#duelLens.handOff #fenceTip{left:50%;transform:translateX(-50%);text-align:center;bottom:7.2%;width:max-content;
+ font-size:clamp(14px,1.29vw,21px);padding:9px 16px}
+.touch #duelLens:is(.handOff,.signing) #fencePads button:not(#partnerButton){visibility:hidden}
+#duelLens.writing #fenceTip::after{
+ content:"";position:absolute;inset:auto 0 -4px;height:4px;transform-origin:left center;
+ transform:scaleX(var(--signature));background:#ffcf5d;border-radius:2px}
+#duelLens.writing.signNow #fenceTip::after{background:#d26925}
+.touch #duelLens.writing #partnerButton:before{
+ content:"";position:absolute;inset:-7px;border-radius:50%;
+ background:conic-gradient(#ffdc6d calc(var(--signature) * 1turn),#2f2c413d 0);
+ mask:radial-gradient(closest-side,transparent calc(100% - 4px),black calc(100% - 3px))}
+@media(orientation:landscape) and (max-height:540px){
+ .touch #duelLens.signing #partnerButton{right:17px;bottom:61px;width:68px;height:68px;font-size:16px}
+}
+@media(max-width:680px){
+ .touch #duelLens.handOff #fenceTip{bottom:max(23vh,calc(201px + env(safe-area-inset-bottom)))}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .touch #duelLens.handOff #fenceTip{bottom:9%;left:50%}
+}
+
 
 </style>
 </head>
@@ -10030,11 +10145,22 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
     <span><kbd>K</kbd> Heavy</span><span><kbd>R</kbd> Gust</span><span><kbd>E</kbd> Mend</span>
   </div>
   <div id="fencePads">
+    <button id="partnerButton" data-fence="partner" hidden>Call</button>
     <button id="wingButton" data-fence="rally" hidden>Wing</button>
     <button data-fence="mend">Mend</button><button data-fence="heavy">Heavy</button>
     <button data-fence="cut">Cut</button><button data-fence="gale">Gust</button><button data-fence="roll">Dodge</button>
   </div>
+  <button type="button" id="partnerToken" hidden><kbd id="partnerKey">Q</kbd><b id="partnerAction">Call a courier</b></button>
   <div id="fenceTip" role="status"></div>
+  <div id="partnerBook" hidden role="dialog" aria-modal="true" aria-labelledby="partnerTitle" aria-describedby="partnerNote">
+    <div class="partnerTray">
+      <span class="partnerCap">Bellwater post &nbsp; · &nbsp; Time paused</span>
+      <h2 id="partnerTitle">Who will you call?</h2>
+      <p id="partnerNote">Spend one Gust. Sign on gold for a stronger attack.</p>
+      <div id="partnerNames"></div>
+      <button type="button" id="partnerCancel" data-partner="0">Keep Gust</button>
+    </div>
+  </div>
   <div id="strokeNum" aria-hidden="true"></div>
 </section>
 <section id="duelReel" hidden>
@@ -16234,6 +16360,7 @@ const SWORD_MOVES={
  dive:{wind:.717,span:1.134,damage:29,guard:14,reach:2.413},
  mend:{wind:.53,span:.84},
  parry:{wind:.567,span:.901},
+ partner:{wind:.487,span:.801,reach:2.54},
  roll:{wind:.019,span:.569}
 };
 const swingKeys=['first','second','wheel'];
@@ -17404,7 +17531,7 @@ function loosenGrip(d){
 }
 function beginAction(d,key){
  const {p,b,rules}=d;
- if(p.action||p.stun>0||!key||key==='dive'||key==='parry')return;
+ if(p.action||p.stun>0||!key||key==='dive'||key==='parry'||key==='partner')return;
  const gap=betweenDuelists(d)-d.card.radius;
  const finisher=b.state==='stagger'&&gap<3.8;
  if((key==='cut'||key==='heavy')&&finisher)key='finish';
@@ -17536,6 +17663,7 @@ function duelPlayer(d,dt){
  if(action&&p.age>=SWORD_MOVES[action].span){
     if(action==='dive')delete d.dive;
     if(action==='parry')delete d.parry;
+    if(action==='partner')delete d.partner;
     p.action='';
  }
  if(d.dive&&!p.action)starDiveLaunch(d);
@@ -17543,7 +17671,8 @@ function duelPlayer(d,dt){
  action=p.action;
  const dx=p.x,dz=p.z;
  const yaw=toward(p,b);
- if(action&&action!=='roll'&&p.age<SWORD_MOVES[action].wind*.7)p.yaw+=angDiff(yaw,p.yaw)*(1-Math.exp(-dt*19));
+ if(action==='partner')partnerWind(d,dt,yaw);
+ else if(action&&action!=='roll'&&p.age<SWORD_MOVES[action].wind*.7)p.yaw+=angDiff(yaw,p.yaw)*(1-Math.exp(-dt*19));
  if(p.stun>0){
     p.x+=p.vx*dt;p.z+=p.vz*dt;
     p.vx*=Math.exp(-dt*8);p.vz*=Math.exp(-dt*8);
@@ -17564,7 +17693,8 @@ function duelPlayer(d,dt){
        p.x-=Math.sin(p.yaw)*step;p.z-=Math.cos(p.yaw)*step;p.step=t;
     }
     if(p.age+dt>=move.wind&&!p.spent){
-       p.spent=1;releaseSwing(d);
+       p.spent=1;
+       if(action==='partner')partnerStrike(d);else releaseSwing(d);
     }
  }else{
     const k=6.68/Math.max(1,Math.hypot(input.x,input.y)),c=Math.cos(yaw),s=Math.sin(yaw);
@@ -18016,20 +18146,97 @@ function parryStep(d){
  }
 }
 
+/* Special Delivery. Opening the three portraits is a pause owned by
+   the court. Only signing a courier onto the letter spends the Gust
+   and enters the duel. Their arrival and the optional second signature
+   belong to the same immutable frames as everything else in the review. */
+const partnerLetters=[
+ null,
+ {name:'Sen',weapon:'Wind bow',job:'Strike at range',color:0x53efbe,damage:59,guard:16,extra:23,crack:6},
+ {name:'Miri',weapon:'Twin knives',job:'Restore health',color:0x81caff,damage:28,guard:14,extra:11,crack:6},
+ {name:'Orris',weapon:'Brass anchor',job:'Break guard',color:0xffc342,damage:33,guard:61,extra:11,crack:29}
+];
+const partnerGold=.206,partnerLast=.361;
+function partnerTerms(role,force,sign=0){
+ const m=partnerLetters[role],n=sign===2?1:sign===1?.356:0;
+ return {damage:Math.round((m.damage+m.extra*n)*force),guard:m.guard+m.crack*n,heal:role===2?18+Math.round(13*n):0};
+}
+function partnerGrade(age){
+ return age>=partnerGold&&age<=partnerLast?2:1;
+}
+function partnerReady(d){
+ const {p,b}=d;
+ return !d.outcome&&d.stop<=0&&!d.partner&&!d.dive&&!d.rally&&!d.parry&&!d.rebound&&
+    p.ink===100&&!p.action&&!p.stun&&!p.hurt&&!d.input.held&&
+    !(d.input.press&&d.input.until>=d.real)&&b.state!=='stagger'&&b.state!=='change'&&
+    (b.phase===1||b.hp>d.card.hp*d.card.shift);
+}
+function partnerCall(d,role){
+ if(!Number.isInteger(role)||!partnerLetters[role]||!partnerReady(d))return false;
+ const {p,b}=d;
+ p.ink=0;p.action='partner';p.combo=0;p.age=p.spent=p.step=0;
+ p.vx=p.vz=0;p.yaw=toward(p,b);p.swings++;
+ p.iframes=Math.max(p.iframes,SWORD_MOVES.partner.span+.087);
+ d.slow=Math.max(d.slow,1.551);
+ d.input.press='';
+ d.record.cuts++;
+ const start=duelEvent(d,'partner',p,role,partnerLetters[role].name);
+ d.partner={start,sign:null};
+ return true;
+}
+function partnerWind(d,dt,yaw){
+ const {p,partner}=d;
+ p.yaw=partner.start.yaw+angDiff(yaw,partner.start.yaw)*ss(.35,.487,p.age+dt);
+ if(p.age<.383&&p.age+dt>=.383)duelEvent(d,'dispatch',p,partner.start.k);
+ if(!partner.sign&&p.age<partnerGold&&p.age+dt>=partnerGold)duelEvent(d,'signedReady',p,partner.start.k);
+}
+function partnerSign(d){
+ const {partner,p}=d;
+ if(d.outcome||!partner||partner.sign||p.spent||p.age<.051)return false;
+ const sign=duelEvent(d,'sign',p,partnerGrade(p.age),partner.start.text);
+ d.partner={...partner,sign};
+ return true;
+}
+function partnerStrike(d){
+ const {partner,p,b,card,record}=d;
+ const {start,sign}=partner,role=start.k,gold=sign?.k===2;
+ const {damage:amount,guard:crack,heal}=partnerTerms(role,d.rules.force,sign?.k);
+ p.reward=0;
+ if(role===2){
+    const restore=Math.min(100-p.hp,heal);
+    if(restore){
+       p.hp+=restore;
+       duelEvent(d,'mend',p,1,String(restore));
+    }
+ }
+ b.hp=Math.max(0,b.hp-amount);b.flash=.176;b.guardHold=3.85;
+ record.hits++;
+ d.stop=Math.max(d.stop,gold?.119:.082);
+ const hit=duelEvent(d,'hit',b,gold?1.93:1.31,String(amount));
+ hit.courier=role;hit.gold=gold;
+ hit.yaw=toward(p,b);
+ hit.x+=card.radius*.83*Math.sin(hit.yaw);
+ hit.z+=card.radius*.83*Math.cos(hit.yaw);
+ d.deliveries={last:role,hits:(d.deliveries?.hits||0)+1,gold:(d.deliveries?.gold||0)+Number(gold)};
+ if(!b.hp){releaseGuardian(d);return;}
+ addGuardCrack(d,crack);
+}
+
 /* Twin Cut. A friend answers a committed hit. Read the player's attack
    back from the same short tape as the review, without buffering a
    sword input or adding events to an ordinary duel. */
 const rallySpan=1.225,rallyGold=.419,rallyFade=.827;
 function rallyGate(d){
  const {b,events,time}=d;
- if(d.outcome||d.rally||d.rebound||d.p.action==='parry'||d.dive&&!d.p.spent||b.state==='stagger'||b.state==='change'||d.p.stun>0)return null;
+ if(d.outcome||d.partner||d.rally||d.rebound||d.p.action==='parry'||d.dive&&!d.p.spent||b.state==='stagger'||b.state==='change'||d.p.stun>0)return null;
  const last=d.pair?.last??-Infinity;
  // Leave time for the wing to clear the ink before another invitation.
  if(time-last<1.37)return null;
  let stroke='',source=null;
  for(const e of events){
     if(e.type==='swing')stroke=e.text;
-    if(e.type==='hurt'||e.type==='stagger'||e.type==='turn'){source=null;continue;}
+    if(e.type==='hurt'||e.type==='stagger'||e.type==='turn'||e.type==='partner'){source=null;continue;}
+    if(e.courier&&!e.gold)continue;
     if(source||time-e.t>rallySpan||e.t-last<1.07||e.wing||e.back)continue;
     if(e.type!=='sealbreak'&&e.type!=='hit'&&e.type!=='block')continue;
     // On a normal cut only a perfect reply can exceed the base hit.
@@ -65684,6 +65891,38 @@ function markSound(d,e){
     paperDrum(1.37);
     noise(.532,.231,'bandpass',3114,251,.7);
     break;
+  case 'partner':
+    // The paper fan, a click in the timing window and the seal are
+    // separate events. Waiting in the book never schedules a strike.
+    for(let i=0;i<3;i++)noise(.199,.118,'bandpass',1141+i*248,4436,.74,i*.068);
+    tone(e.k===3?82:164,e.k===3?131:303,.498,.081,'sine',.015,-.31);
+    if(e.k===1)tone(581,1424,.522,.023,'triangle',.033,-.45);
+    if(e.k===2)for(const side of [-1,1])tone(1583,646,.42,.022,'sine',.109*(1+side),side*.47);
+    if(e.k===3)paperDrum(.73,.142);
+    break;
+  case 'signedReady':
+    noise(.061,.117,'highpass',4126,1627,.69);
+    tine(f(11),.139,0,.247);
+    break;
+  case 'sign':
+    paperDrum(e.k===2?.839:.467);
+    sweepQuill(.387,.029);
+    if(e.k===2)tine(f(14),.121,.038,.55);
+    break;
+  case 'dispatch':
+    if(e.k===1){
+       for(let i=0;i<5;i++){
+          const delay=i*.031;
+          noise(.177,.092,'bandpass',2984+i*77,784,.77,delay);
+          tone(1306+i*65,381,.227,.021,'sine',delay,.226*(i-2));
+       }
+    }else if(e.k===2){
+       sweepQuill(.617);sweepQuill(.584,.133);
+    }else{
+       noise(.231,.282,'lowpass',811,3211,.5);
+       tone(254,57,.335,.131,'sine');
+    }
+    break;
   case 'roll':
     noise(.285,.18,'bandpass',1765,496,.81);
     noise(.107,.108,'highpass',2668,1303,.6,.104);break;
@@ -65691,6 +65930,13 @@ function markSound(d,e){
     sweepQuill(e.k*.8,Math.max(0,SWORD_MOVES[e.text].wind-.119));break;
   case 'hit':
   case 'sealbreak':
+    if(e.courier===3){
+       paperDrum(1.06,.093);
+       tone(113,41,.537,.157,'sine',.013);
+       noise(.471,.243,'lowpass',2282,193,.821,.064);
+    }
+    if(e.courier===2)tine(f(14),.139,.114,.713);
+    if(e.courier===1)tine(f(11),.129,.084,.494);
     if(e.dive){
        const heavy=e.stroke==='heavy';
        noise(.317,.171,'lowpass',heavy?1758:3871,174,.86);
@@ -67764,7 +68010,8 @@ function poseFencer(d,t,actor=fightingTuck,oath=null){
  const reach=form?.dive?.gold?.087+.423*ss(.462,.695,p.age):move==='finish'?.54:move==='heavy'?.25:move==='wheel'?.143:0;
  const extension=reach*(form?.weight||0);
  blade.root.scale.setScalar(1+extension);
- if(form?.parry)courtParryGrip(actor,form);
+ if(move==='partner'&&d.partner)partnerQuill(actor,d,form);
+ else if(form?.parry)courtParryGrip(actor,form);
  else if(form)courtGrip(actor,d,form);
  if(oath?.thanks)courtReceive(actor,oath);
  else if(oath?.weight)courtSalute(actor,oath);
@@ -108669,7 +108916,9 @@ function pointCourtCamera(d,dt,slide=0,third,claws){
  if(mode==='duel'){
     if(d.p.action==='dive'&&d.dive?.jump)fov=courtDiveLens(d,fov);
     if(!CALM&&!duel.study&&(d.parry||d.rebound||duel.shot.parry))fov=courtParryLens(d,dt,fov);
+    if(!CALM&&!duel.study&&d.partner)fov=partnerOrbit(d,fov);
     courtRoom(d,dt,fov,third,claws);
+    if(!CALM&&!duel.study&&d.partner)fov=partnerLens(d,fov);
  }
  camera.position.copy(courtEye).add(court.root.position);
  camera.lookAt(courtLook.add(court.root.position));
@@ -108742,29 +108991,32 @@ function drawCourt(d,dt,u=0){
  courtTrim(liveT);
  const snared=snarePlay(d,guardians[0],reel&&duel.reel==='arrival'?t-duel.span:t,freed,rescue,true);
  if(!d.index&&!snared)sparkBind(guardians[0],t,1,clear?1:ss(.016,.683,freed),true);
+ const reverse=mode==='duel'&&d.partner&&!duel.study&&partnerCloseup(d);
  const fencer=!front&&(!victory||receive||CALM&&u<=.018);
  if(receive)guardians[d.index].root.visible=false;
  fightingTuck.root.visible=fightingTuck.foot.visible=fencer;
  const oath=reel&&duel.reel==='arrival'&&!CALM?courtOath(u):null;
  if(receive)poseFencer(courtThanksPlayer(d),t,fightingTuck,courtThanksPose(d.index,u,duel.score?.first));
- else if(fencer)poseFencer(d,t,fightingTuck,oath);
+ else if(fencer)poseFencer(reverse?partnerPortrait(d):d,t,fightingTuck,oath);
  else fightingTuck.arc.clear();
- forecastInk(d,t);
- courtSparks(d,t);
- const read=mode==='duel'?(duel.study?duelDanger(d):silverRead(d)):null;
+ if(reverse)inkLayer.mesh.visible=false;else forecastInk(d,t);
+ courtSparks(d,t,reverse);
+ const read=mode==='duel'&&!d.partner?(duel.study?duelDanger(d):silverRead(d)):null;
  wishCourt(d,t,beat,freed,read);
- vesperSails(d,t,beat,duel.study?null:read,mode==='duel'||review);
+ vesperSails(d,t,beat,duel.study?null:read,!reverse&&(mode==='duel'||review));
  courtImpacts(d,duel.study?foldInkTime(d):t,read,mode==='duel'||review,u);
  showFold(d,review?duel.review:duel.study);
  foldImpression(duel.study,d);
  if(duel.thread&&reel&&duel.reel==='arrival')slingCross(duel.elapsed);
- courtTracing(d,mode==='duel'||review);
+ courtTracing(d,(mode==='duel'||review)&&!reverse);
  if(mode==='duel'){
     if(duel.study)foldCoach(duel.study);else cutHud(d,t,read);
  }
  courtRally(d,t,!duel.study&&(mode==='duel'||review||victory&&!receive&&!!d.pair),
     mode==='duel'&&duel.offer);
  courtParry(d,t,read,!duel.study&&(mode==='duel'||review||victory&&!receive));
+ if(reverse)guardians[d.index].root.visible=false;
+ partnerDraw(d,t,!duel.study&&(mode==='duel'||review||victory&&!receive),reverse);
  renderWorld();
 }
 
@@ -109383,6 +109635,7 @@ function courtImpacts(d,t,read,live,u){
     for(const e of d.events){
        const age=t-e.t;
        if(e.type==='swing'){hand=e.text;swing=e;}
+       if(e.type==='partner'){hand='';swing=null;}
        if(age<0||age>.554)continue;
        if(e.type==='hit'||e.type==='block'||e.type==='sealbreak'){
           const finish=e.type==='sealbreak',heavy=e.k>1.2,glance=e.type==='block';
@@ -109439,7 +109692,7 @@ function courtRecoil(d,t){
     if(hit.type!=='hit'&&hit.type!=='sealbreak'&&hit.type!=='block')continue;
     const age=t-hit.t;
     if(age>.941)continue;
-    const key=hit.type==='sealbreak'?'finish':hit.dive?'dive':hit.wing?'wing':hit.back?'back':hand;
+    const key=hit.type==='sealbreak'?'finish':hit.dive?'dive':hit.wing?'wing':hit.back?'back':hit.courier?['','first','second','heavy'][hit.courier]:hand;
     const launch=hit.dive||hit.wing||hit.back;
     const from=launch?d.events.find(e=>e.id===launch)?.side:0;
     const lateral=from?-from*.798:key==='second'?.97:key==='first'?-.97:
@@ -110613,6 +110866,204 @@ function courtParry(d,t,read,live){
  if(d.parry&&!d.p.spent||grade||aim)parryWatch(v,d,t,read,grade);
  else if(show)parryLetter(v,d,t,e);
  v.lines.finish();v.shine.finish();
+}
+
+/* A reverse on the two signatures, then a shoulder-to-seal tracking
+   shot. Work in court units until the final camera placement. The
+   arriving courier uses the same skinned kit as in The Drowned Press. */
+let partnerParty;
+function partnerSpot(e,x,y,z){
+ const s=Math.sin(e.yaw),c=Math.cos(e.yaw);
+ return crewV(e.x+c*x+s*z,y,e.z-s*x+c*z);
+}
+function partnerCloseup(d){
+ return !CALM&&d.partner&&d.p.age<.361;
+}
+function partnerPortrait(d){
+ // A rush can separate the bodies under the cut. Hold the two
+ // actors on their marks only in the reverse, never in the replay.
+ const {x,z,yaw}=d.partner.start;
+ const b={...d.b,x:x-4*Math.sin(yaw),z:z-4*Math.cos(yaw)};
+ return {...d,p:{...d.p,x,z,yaw},b};
+}
+function partnerLens(d,fov){
+ const {start}=d.partner,role=start.k,age=d.p.age;
+ if(partnerCloseup(d)){
+    // The two faces occupy the inner two thirds of the letter. A
+    // moving opponent is behind this camera for the duration of the cut.
+    const u=ss(-.05,.451,age),slim=ss(1.457,.427,camera.aspect);
+    const height=role===3?.104:role===2?-.011:.028;
+    const range=2.731+1.067*slim-.407*u;
+    const swing=.143-.276*u;
+    const x=.629+.011*u;
+    courtLook.copy(partnerSpot(start,x,1.289+height+.095*u,.046));
+    courtEye.copy(partnerSpot(start,x+range*Math.sin(swing),1.026+.188*u,-range*Math.cos(swing)));
+    courtFraming(0,0);
+    return 41.893+slim*10.522+2*ss(.294,.361,age)+2/DEG*Math.max(0,.817-camera.aspect)*.392;
+ }
+ return fov;
+}
+function partnerOrbit(d,fov){
+ const age=d.p.age,role=d.partner.start.k;
+ const swing=ss(.177,.353,age)*ss(.781,.469,age);
+ const amount=swing*ss(21.421,9.687,betweenDuelists(d));
+ const turn=amount*(.504+.823*ss(.489,1.837,camera.aspect))*(role===3?1:role===1?-.492:-.72);
+ const c=Math.cos(turn),s=Math.sin(turn);
+ const x=courtEye.x-courtLook.x,z=courtEye.z-courtLook.z;
+ courtEye.x=courtLook.x+x*c+z*s;courtEye.z=courtLook.z+z*c-x*s;
+ courtEye.y=lerp(courtEye.y,role===3?1.861:2.792,amount);
+ courtLook.y+=amount*(role===3?.771:.176);
+ return fov-amount*(4.75+ss(.882,1.633,camera.aspect)*(role===3?1.726:6.362));
+}
+function partnerStage(){
+ const root=branch(court.root);
+ return {root,actors:[],shadow:contact(root,2.69,1.142,.49),
+    lines:chaseInk(root,16,928),shine:chaseGlows(root,17,90)};
+}
+function partnerActor(v,role){
+ if(!v.actors[role]){
+    const r=crewRig(role);
+    v.root.add(r.mesh);
+    r.player=crewActor(role,{x:0,y:0,z:0,yaw:0},null,1);
+    v.actors[role]=r;
+ }
+ return v.actors[role];
+}
+function partnerPath(d,age){
+ const {start}=d.partner,{b,p}=d,i=start.k;
+ const at=Math.min(age,.487),brew=ss(-.047,.148,at);
+ const n=ss(.357,.489,at),out=ss(.501,.806,age);
+ const hit=d.events.findLast(e=>e.courier===i&&e.id>start.id);
+ const anchor=hit||b;
+ const side=i===2?-1:1;
+ const base=partnerSpot(start,1.223+.243*(1-brew),0,.213-.201*brew);
+ const yaw=start.yaw+(i===1?-.364:.229*(1-brew)-.16);
+ const target=crewV(anchor.x,hit?1.39:1.556,anchor.z);
+ const aim=hit?hit.yaw:toward(p,b);
+ const radius=d.card.radius*.83;
+ if(!hit){
+    target.x+=radius*Math.sin(aim);
+    target.z+=radius*Math.cos(aim);
+ }
+ const impact=aim+side*(i===3?.641:.904);
+ const gap=i===3?2.376:1.302;
+ const dest=crewV(target.x+gap*Math.sin(impact),0,target.z+gap*Math.cos(impact));
+ const jump=Math.sin(Math.PI*n);
+ const w=i===1?0:n;
+ const body=base.clone().lerp(dest,w);
+ const flare=CALM?0:out;
+ if(i!==1){
+    body.x+=Math.cos(aim)*(1.003*jump+1.486*side*flare);
+    body.z-=Math.sin(aim)*(1.003*jump+1.486*side*flare);
+ }
+ const face=crewYaw(base,b);
+ const end=i===1?face:impact;
+ const facing=yaw+angDiff(end,yaw)*ss(i===1?.159:.334,i===1?.417:.465,at);
+ const y=CALM?0:.361*(1-brew)+(i===1?0:i===3?2.691:.579)*jump+.62*flare;
+ body.y=y;
+ const life=ss(-.041,.025,age)*ss(.768,.637,age);
+ return {role:i,base,body,target,yaw:facing,life,age,brew,jump,aim,hit};
+}
+function partnerMotion(actor,d,g,t){
+ const {age,body,role,yaw,life,jump,target}=g;
+ const p=actor.player;
+ const on=ss(-.023,.457,age),cast=ss(.361,.487,age),lift=ss(.489,.743,age);
+ let key,stroke;
+ if(role===1){
+    key='heavy';stroke=1.52+6.41*on+12*ss(.382,.531,age)+37*lift;
+ }else if(role===2){
+    key='five';stroke=8*on+20.3*cast+38*lift;
+ }else{
+    key='three';stroke=31*on+11.6*cast+52*lift;
+ }
+ Object.assign(p,{x:body.x,y:body.y,z:body.z,yaw,fade:life,ground:body.y<.044,
+    flight:jump*14,action:{key,age:stroke,heading:yaw,aim:target,readyBow:true}});
+ crewPose(actor,p,t,{wind:CALM?0:3.673+7.04*cast});
+ actor.show.z=age>=partnerGold&&age<=partnerLast?.558:.212;
+ actor.mesh.updateWorldMatrix(true,true);
+ partnerContact(actor,g);
+}
+// Place the point of the brass anchor or the crossing of the two
+// knives on the very same seal used for the damage and recoil. Move
+// a whole figure during the lunge. Never stretch a forearm or a hilt.
+function partnerContact(actor,g){
+ const {role,age,target}=g;
+ const k=ss(.439,.486,age)*ss(.559,.494,age);
+ if(!k||role===1)return;
+ const {j}=actor;
+ let contact;
+ if(role===3){
+    contact=partnerJoint(j.weapon1,0,2.09,0);
+ }else{
+    // Points one blade length from both wrists lie on a circle.
+    // Choose the point nearest the seal, preserving the two grips.
+    const a=partnerJoint(j.hand1),b=partnerJoint(j['hand-1']);
+    const mid=a.clone().lerp(b,.5),axis=a.clone().sub(b).normalize();
+    const radius=Math.sqrt(Math.max(0,1.04**2-mid.distanceToSquared(a)));
+    const reach=target.clone().sub(mid);
+    reach.addScaledVector(axis,-reach.dot(axis)).setLength(radius);
+    // If that point would put her boots under the floor, keep
+    // both lengths and move along the same circle to its level arc.
+    if(mid.y+reach.y>target.y+g.body.y){
+       const up=crewV(0,1,0).addScaledVector(axis,-axis.y).normalize();
+       const high=clamp((target.y+g.body.y-mid.y)/Math.max(.001,up.y),-radius,radius);
+       reach.addScaledVector(up,-reach.dot(up)).setLength(Math.sqrt(Math.max(0,radius**2-high**2)));
+       reach.addScaledVector(up,high);
+    }
+    contact=mid.add(reach);
+    for(const side of [-1,1]){
+       const knife=j['weapon'+side];
+       const goal=knife.parent.worldToLocal(court.root.localToWorld(contact.clone()));
+       const ray=goal.sub(knife.position).normalize();
+       const u=crewV(0,1,0).applyQuaternion(knife.quaternion);
+       const rot=new THREE.Quaternion().setFromUnitVectors(u,ray).multiply(knife.quaternion);
+       knife.quaternion.slerp(rot,k);
+       j['hand'+side].quaternion.copy(knife.quaternion);
+    }
+ }
+ const delta=target.clone().sub(contact).multiplyScalar(k);
+ g.body.add(delta);g.body.y=Math.max(0,g.body.y);
+ actor.mesh.position.copy(g.body);
+ actor.mesh.updateWorldMatrix(true,true);
+}
+function partnerJoint(node,x=0,y=0,z=0){
+ return court.root.worldToLocal(node.localToWorld(crewV(x,y,z)));
+}
+function partnerDraw(d,t,live,reverse){
+ if(partnerParty)partnerParty.root.visible=false;
+ if(!live||!d.partner)return;
+ const age=d.p.age+Math.max(0,t-d.time);
+ if(age>=.794)return;
+ const v=partnerParty??=partnerStage(),g=partnerPath(d,age);
+ const actor=partnerActor(v,g.role);
+ v.root.visible=true;
+ for(const other of v.actors)if(other)other.mesh.visible=other===actor;
+ partnerMotion(actor,d,g,t);
+ v.shadow.position.set(g.body.x,.046,g.body.z);
+ v.shadow.rotation.z=g.yaw;
+ v.shadow.material.opacity=.493*g.life*ss(3.413,0,g.body.y);
+ v.lines.clear();v.shine.clear();
+ partnerInk(v,d,g,actor,reverse);
+ v.lines.finish();v.shine.finish();
+}
+
+// Hold both hands on either side of the gold line. Point the feather
+// up through the gap between the faces until the cut returns to court.
+function partnerQuill(actor,d,f){
+ const u=d.p.age,lift=ss(.024,.273,u),mix=ss(.458,.352,u);
+ const {blade:{root:blade},j}=actor;
+ courtGrip(actor,d,f);
+ if(!mix)return;
+ const h=crewV(.472+.033*lift,.793+.286*lift,-.278);
+ const tip=crewV(.093+.081*(1-lift),1.77,-.013-.142*(1-lift)).normalize();
+ const rot=new THREE.Quaternion().setFromUnitVectors(crewV(.16,.013,-1.91).normalize(),tip);
+ blade.position.lerp(h,mix);blade.quaternion.slerp(rot,mix);
+ f.weight=lerp(f.weight,1,mix);
+ j.aL.rotation.z+=mix*.44;
+ j.eL.rotation.x+=mix*.142;
+ j.torso.rotation.y=lerp(j.torso.rotation.y,-.176-.14*lift,mix);
+ j.head.rotation.y=lerp(j.head.rotation.y,-.349+.478*lift,mix);
+ if(hillClassic||actor!==fightingTuck)courtPlainHand(actor,1,blade.position,mix);
 }
 
 /* Two torn corners of the same letter. Pinch their seam shut on
@@ -124095,6 +124546,220 @@ function otherLook(r,q){
  crewHillGaze(r,eye,near);
 }
 
+/* Two halves of the same envelope open around the signatures. None
+   of this is a HUD projection. The original court and sky remain in
+   the gaps, even at the edge of the grounds or on a narrow screen. */
+function partnerFan(parent,role){
+ const root=branch(parent);
+ const [back,fold,edge]=[
+    [],[0x103944,0x176363,0x49d5ae],[0x25214e,0x433873,0x95bfff],[0x49253b,0x83372e,0xff9c3a]
+ ][role];
+ const vanes=[];
+ for(const side of [-1,1]){
+    for(let i=0;i<7;i++){
+       const r=2.978-.093*i;
+       const page=new Sheet(false);
+       const a=[0,0,0],b=[r*.713,-.294,-.071],c=[r,0,.025],d=[r*.718,.287,.014],ridge=[r*.681,.053,-.18];
+       page.tri(a,b,ridge,back).tri(b,c,ridge,fold)
+          .tri(c,d,ridge,edge).tri(d,a,ridge,fold)
+          .tri(a,[r*.737,-.218,-.093],ridge,i%2?back:fold)
+          .tri(b,c,[r*.753,-.211,-.113],0xffd574)
+          .tri([r*.408,.023,-.113],[r*.698,.07,-.181],[r*.679,.034,-.182],0xffe8b1);
+       const node=flatModel(page,root);
+       node.scale.x=side;
+       node.position.set(.026*side,0,i*.061);
+       vanes.push({node,side,i});
+    }
+ }
+ return {root,vanes};
+}
+function partnerOpen(v,d,g,actor){
+ const {age,role}=g;
+ const {start,sign}=d.partner;
+ const a=actor.fan??=partnerFan(v.root,role);
+ a.root.visible=true;
+ a.root.position.copy(partnerSpot(start,.619,.917,.801));
+ a.root.rotation.y=start.yaw;
+ const gold=sign?sign.k===2:age>=partnerGold;
+ const spread=ss(-.057,.18,age);
+ for(const {node,side,i} of a.vanes){
+    const f=ss(-.088+.023*i,.125+.023*i,age);
+    node.rotation.z=side*(.336+(i-3)*(.126+.165*f)+.073*spread);
+    node.rotation.y=side*(1-f)*.258;
+    node.scale.x=(.658+.342*f)*side;
+    node.scale.y=.5+.5*f;
+ }
+ const hue=partnerLetters[role].color;
+ const t0=sign?age-(sign.t-start.t):0;
+ const pin=partnerJoint(fightingTuck.blade.root,.027,.002,-.31);
+ const spot=(a,r,z)=>partnerSpot(start,.631+Math.cos(a)*r,1.289+Math.sin(a)*r,z);
+ const wax=gold?0xffdd74:hue;
+ const fade=ss(-.015,.073,age);
+ const radius=1.207-.293*ss(-.036,partnerGold,age)+.317*ss(0,.149,t0);
+ for(let k=0;k<96;k++){
+    const a=TAU*k/96+age*.433,b=TAU*(k+1)/96+age*.433;
+    wickStitch(v,spot(a,radius,.575),spot(b,radius,.575),.006,.006,0xffedab,fade);
+    const w=k%4?.003:.008;
+    wickStitch(v,spot(a,radius+.038,.569),spot(a,radius+(k%4?.074:.141),.569),w,w*.49,wax,fade);
+    if(k%8===0){
+       const p=spot(a,radius+.203,.569);
+       v.lines.star(p.x,p.y,p.z,.021,.074,0xffedab,fade,age*1.433);
+       v.shine.dot(p.x,p.y,p.z,.51,wax,.514*fade);
+    }
+ }
+ v.shine.dot(pin.x,pin.y,pin.z,gold?1.468:.912,wax,gold?.976:.527);
+ if(sign)redBurst(v,pin,t0/.186,wax,.672);
+ else if(gold)v.lines.star(pin.x,pin.y,pin.z,.055,.293,0xfff1bd,.902,age*4.21);
+}
+function partnerSpark(v,p,hue,k){
+ v.shine.dot(p.x,p.y,p.z,1.574*k,hue,.816);
+ v.lines.star(p.x,p.y,p.z,.029*k,.149*k,0xfff0aa,.89,.419);
+}
+function partnerInk(v,d,g,r,reverse){
+ for(const actor of v.actors)if(actor?.fan)actor.fan.root.visible=false;
+ const {age,role,life,hit,target}=g;
+ const hue=partnerLetters[role].color;
+ if(CALM)return;
+ if(reverse)partnerOpen(v,d,g,r);
+ const heart=partnerJoint(r.j.chest);
+ v.shine.dot(heart.x,heart.y,heart.z,2.76,hue,.248*life);
+ if(role===1)partnerArrows(v,g,r,hue);
+ if(role===2)partnerKnives(v,g,r,hue);
+ if(role===3)partnerAnchor(v,g,r,hue);
+ if(hit){
+    const u=(age-.487)/.298;
+    redBurst(v,target,u,hue,hit.gold?2.376:1.524);
+ }
+}
+
+// Five vanes unwind from the same nock. Recompute the curve from
+// the posed bow in every frame so even a moving target is met on time.
+function partnerArrows(v,g,r,hue){
+ const {age,target,aim,life}=g;
+ const at=partnerJoint(r.j['weapon-1'],0,0,-.348);
+ const head=partnerJoint(r.j.nock,0,0,-.969);
+ if(r.ready&&age<.487){
+    partnerSpark(v,head,hue,.731+age*1.083);
+    return;
+ }
+ const u=sat((age-.397)/.09);
+ const fade=ss(.58,.49,age)*life;
+ if(!fade)return;
+ const c=Math.cos(aim),s=Math.sin(aim);
+ for(let j=0;j<5;j++){
+    const a=TAU*j/5+.185;
+    const drift=Math.cos(a)*1.513,rise=.935+Math.sin(a)*1.294;
+    const fly=(t,p)=>{
+       const bow=Math.sin(Math.PI*t);
+       p.x=lerp(at.x,target.x,t)+bow*c*drift;
+       p.y=lerp(at.y,target.y,t)+bow*rise;
+       p.z=lerp(at.z,target.z,t)-bow*s*drift;
+       return p;
+    };
+    const top=fly(u,crewV()),heel=fly(Math.max(0,u-.061),crewV());
+    const wing=j%2?hue:0xffe8a2;
+    const path=(t,p)=>fly(Math.max(0,u-t*.891),p);
+    v.lines.trail(path,20,.067,0x1d887d,fade*.827);
+    v.lines.trail(path,20,.026,wing,fade);
+    wickStitch(v,heel,top,.071,.001,0xfff2c0,fade);
+    for(const side of [-1,1]){
+       const notch=fly(Math.max(0,u-.107),crewV());
+       notch.x+=c*.171*side;
+       notch.z-=s*.171*side;
+       notch.y+=.109;
+       wickStitch(v,heel,notch,.062,.002,wing,fade);
+    }
+    partnerSpark(v,top,hue,(.427+.67*Math.sin(u*Math.PI))*fade);
+ }
+}
+
+// Carry each cut out from its own hand, then sew the second end
+// of the blue thread through Tuck's coat back on the near side.
+function partnerKnives(v,g,r,hue){
+ const {age,target,aim,life,hit}=g;
+ const c=Math.cos(aim),s=Math.sin(aim);
+ const fade=life*ss(.356,.425,age)*ss(.639,.509,age);
+ for(const side of [-1,1]){
+    const at=partnerJoint(r.j['weapon'+side],0,1.04,0);
+    const tint=side===1?hue:0xe4a9ff;
+    partnerSpark(v,at,tint,(.54+.83*fade)*life);
+    if(!fade)continue;
+    // Trace both halves of the cut away from the moving blade.
+    // For the heartbeat on impact the X holds exactly on the seal.
+    const center=at.clone().lerp(target,ss(.433,.487,age));
+    const reach=ss(.372,.483,age)+.174*ss(.49,.568,age);
+    for(const half of [-1,1]){
+       const path=(t,p)=>{
+          const u=half*t*reach,across=side*u*2.147,arc=t*t*1.093*reach;
+          p.x=center.x+c*across+s*arc;
+          p.y=center.y+u*1.327+arc*.314;
+          p.z=center.z-s*across+c*arc;
+       };
+       v.lines.trail(path,18,.154,0x523094,fade*.824);
+       v.lines.trail(path,18,.109,tint,fade);
+       v.lines.trail(path,18,.042,0xffffd0,fade);
+    }
+ }
+ if(!hit)return;
+ const heal=partnerJoint(fightingTuck.j.torso,0,.25,0);
+ const start=partnerJoint(r.j.chest);
+ const u=ss(.483,.644,age);
+ const gold=hit.gold;
+ const loop=(t,p)=>{
+    const n=u*(1-t),b=Math.sin(Math.PI*n);
+    p.x=lerp(start.x,heal.x,n)+c*b*.76;
+    p.z=lerp(start.z,heal.z,n)-s*b*.76;
+    p.y=lerp(start.y,heal.y,n)+1.439*b;
+    return p;
+ };
+ const tip=loop(0,crewV());
+ v.lines.trail(loop,32,.085,0x42e5df,life);
+ v.lines.trail(loop,32,.031,0xffffc2,life);
+ v.shine.dot(tip.x,tip.y,tip.z,3.464,0x55ffce,life);
+ v.lines.star(tip.x,tip.y,tip.z,.054,.33,gold?0xffe589:0xbafff0,life);
+}
+function partnerAnchor(v,g,r,hue){
+ const {age,body,target,jump,hit}=g;
+ const at=partnerJoint(r.j.weapon1,0,2.09,0);
+ if(!hit){
+    partnerSpark(v,at,hue,.931+1.996*jump);
+    if(!jump)return;
+    for(let i=0;i<9;i++){
+       const t=TAU*i/9;
+       const x=.7*Math.cos(t),z=.7*Math.sin(t);
+       v.lines.line(body.x+x,body.y+.339,body.z+z,body.x+1.84*x,.076,body.z+1.84*z,.039,.004,
+          i%2?0xffce38:0xfff5bc,jump,.017);
+    }
+    const fly=ss(.397,.488,age);
+    wickStitch(v,at,target,.106*fly,.008,0xffcb43,fly);
+    wickStitch(v,at,target,.044*fly,.002,0xffffbc,fly);
+    return;
+ }
+ const u=sat((age-.487)/.301);
+ const fade=1-u;
+ const radius=(hit.gold?5.742:4.003)*Math.sin(1.53*u);
+ const r0=Math.max(.074,radius);
+ for(let k=0;k<57;k++){
+    const t=TAU*k/57;
+    const x=Math.cos(t),z=Math.sin(t);
+    const q=(u,l,y)=>crewV(target.x+Math.cos(u)*l,y,target.z+Math.sin(u)*l);
+    for(const thin of [false,true]){
+       const l=thin?r0*.83:r0;
+       const y=thin?.105:.167+.214*fade;
+       const a=q(t,l,y),b=q(t+TAU/57,l,y);
+       const w=thin?.022:.071;
+       wickStitch(v,a,b,w,w,thin?0xffffa5:hue,fade);
+    }
+    const h=hash2(611,k),l=r0*(.377+h*.787);
+    const height=.18+Math.sin(Math.PI*u)*(.384+h*h*1.571);
+    const col=k%3?0xff9a31:0x81292b;
+    const sf=.049+.086*h;
+    v.lines.line(target.x+x*l,height,target.z+z*l,target.x+x*l*1.097,height+sf,target.z+z*l*1.097,
+       sf*.811,.012,col,fade);
+    if(k%4===0)wickStitch(v,target,q(t,l,.238),.072,.004,0xffe08e,fade);
+ }
+}
+
 /* Keep the original house position, contact shadow, facing and sleeves for
    the classic coat. Bring out the workers in their best clothes up close. */
 function postPerson(host){
@@ -127964,7 +128629,8 @@ const courtSparks=(()=>{
        .043*fall*e.k,length,.052*fall*e.k,a,1.36-lean+u*(1+noise),u*spin*5.4,j%3?base:bright);
    }
  };
- return function drawCourtEffects(d,t){
+ return function drawCourtEffects(d,t,reverse=false){
+   if(reverse){points.count=nibs.count=0;return;}
    const {b,p,index}=d;
    const cold=index===2,alarm=cold?0x64ffc8:0xff7716;
    const dark=cold?0x0e4666:0x7c1533;
@@ -152529,7 +153195,7 @@ function fightControls(){
  return `<dl class="fightHow">${(padUI?PAD_COMBAT:touchUI?
   [['Left stick','Move and circle'],['Dodge','Roll through a hit'],['Cut','Hold for a combo'],['Heavy','Crack the seal'],['Gust','Spend the blue bar'],['Mend','Use a patch']]:
   [['WASD','Move and circle'],['Space','Dodge through a hit'],['J / left click','Hold for a combo'],['K / right click','Heavy cut'],['R','Gust at full blue bar'],['E','Use a patch']])
-  .map(([control,action])=>`<div><dt>${control}</dt><dd>${action}</dd></div>`).join('')}${rallyCard()}</dl>`;
+  .map(([control,action])=>`<div><dt>${control}</dt><dd>${action}</dd></div>`).join('')}${rallyCard()}${partnerInstructions()}</dl>`;
 }
 function fillDifficulty(){
  const {card,level}=duel.d,best=journal.duels[card.id]?.best[level];
@@ -152592,7 +153258,7 @@ function duelPaper(next){
     <div><b>${record.hits}</b>hits</div><div><b>${record.perfect}</b>perfect folds</div><div><b>${record.stagger}</b>seals opened</div>
    </div>`}
   ${!active&&!won&&duel.review?.plan?foldStudyInvite():`<div class="resultLine">${won?`<b>${first?'Learned':'Ability'} · ${card.gift}</b> `:''}${details}</div>`}
-  ${!active?rallyLine(d):''}
+  ${!active?rallyLine(d)+partnerLine(d):''}
   ${won?`<span class="fightBest">${!record.damage?'Untouched  ·  ':''}${duel.score?.faster&&!first?'New best':'Best'} on ${rules.name}  ·  ${fmtRace(journal.duels[card.id].best[d.level])}</span>`:''}
   ${paused?`<div class="row duelPref"><button class="alt" id="fenceMute">${muted?'Sound off':'Sound on'}</button><button class="alt" id="fenceCalm">${CALM?'Calm camera':'Full motion'}</button><button class="alt" data-duel="retry">Retry</button></div>`:''}
   ${duel.thread&&!info&&!won?threadRetry(d):''}
@@ -152696,13 +153362,13 @@ function cutHud(d,t,read){
  const lens=$('duelLens');
  lens.classList.toggle('slip',slip);
  lens.classList.toggle('gilt',slip&&exact);
- const answer=d.dive?'':counterCue(d,read);
+ const answer=d.dive||d.partner?'':counterCue(d,read);
  if(slip)hint=touchUI?'Dodge now':(padUI?'A':'Space')+'   ·   Dodge now';
  else if(read?.queued)hint='Dodge ready';
  else if(answer)hint=counterCall(answer);
  if(lens.dataset.counter!==answer)lens.dataset.counter=answer;
  if(answer)lens.style.setProperty('--returning',sat(p.reward/2.04));
- const coach=duel.thread&&!d.dive?threadLesson(d,read,answer):'';
+ const coach=duel.thread&&!d.dive&&!d.partner?threadLesson(d,read,answer):'';
  if(lens.dataset.thread!==coach)lens.dataset.thread=coach;
  breathWatch(duel,read);
  if(coach)hint=threadTip(duel,coach,read);
@@ -152713,6 +153379,9 @@ function cutHud(d,t,read){
     const ink=parryComing(d);
     if(ink)hint=INK_MOVES[ink].shape==='wave'?'Watch the moving ring':'Watch the quills';
  }
+ if(p.ink===100&&d.input.held&&!open&&!turning&&!d.partner)setText('gustText','Release to call');
+ const delivery=partnerHud(d);
+ if(delivery)hint=delivery;
  setText('fenceTip',hint);show('fenceTip',!!hint);
  if(!CALM){
     const loss=(id,meter,amount)=>{const e=$(id);
@@ -154549,6 +155218,130 @@ for(const k of ['pointerup','pointercancel','lostpointercapture'])canvas.addEven
  a.drag=null;
  if(k==='pointerup'&&!b.moved&&hourWatching())hourStudyToggle();
 });
+
+/* Special Delivery. Stop the same court beneath the three portraits.
+   Dismissing an envelope never issues a strike or spends a patch. */
+const partnerKeys={cut:1,heavy:3,mend:2};
+function partnerKey(){
+ return padUI?'L3':touchUI?'Call':'Q';
+}
+function partnerInstructions(){
+ const k=partnerKey();
+ return '<div class="rallyCard"><dt>'+k+'</dt><dd>Spend a full Gust to call a courier. Press '+(touchUI&&!padUI?'Sign':k)+' again on gold.</dd></div>';
+}
+function partnerLine(d){
+ const a=d.deliveries;
+ if(!a)return '';
+ return '<div class="rallyLine">'+partnerLetters[a.last].name+' · '+a.hits+(a.hits===1?' delivery':' deliveries')+' · '+a.gold+' on gold</div>';
+}
+function partnerClose(focus=true){
+ if(!duel?.choosing)return;
+ duel.choosing=false;
+ show('partnerBook',false);
+ $('duelLens').classList.remove('choosing');
+ $('fencePads').inert=$('partnerToken').inert=false;
+ if(focus)canvas.focus({preventScroll:true});
+}
+function partnerChoose(role){
+ if(!duel?.choosing||mode!=='duel')return;
+ partnerClose();
+ if(role)partnerCall(duel.d,role);
+}
+function partnerBook(){
+ const desk=$('partnerBook');
+ setText('partnerNote','Spend one Gust. '+(touchUI&&!padUI?'Tap Sign':'Press '+partnerKey())+' on gold for a stronger delivery.');
+ const keyNames=padUI?['','X','B','Y']:['','J','E','K'];
+ const cap=label=>touchUI&&!padUI?'':'<kbd>'+label+'</kbd>';
+ $('partnerNames').innerHTML=[1,3,2].map(i=>{
+    const m=partnerLetters[i],force=duel.d.rules.force;
+    const terms=partnerTerms(i,force),gold=partnerTerms(i,force,2);
+    const job=i===1?terms.damage+' damage':i===2?'Heal '+terms.heal+' HP':'Break '+terms.guard+' guard';
+    const bonus=i===1?gold.damage:i===2?gold.heal:gold.guard;
+    return `<button type="button" data-partner="${i}" style="${crewStyle(i)}" aria-label="${m.name}, ${m.weapon}. ${m.job}. ${job}. Sign on gold for ${bonus}.">
+       <span class="partnerCoin">${crewFaceArt(i)}<i>${crewIcon(crewArmID[i])}</i></span>
+       <b>${cap(keyNames[i])}${m.name}</b><small>${m.weapon}</small><strong>${job}<em>${bonus} on gold</em></strong>
+    </button>`;
+ }).join('');
+ $('partnerCancel').innerHTML=cap(padUI?'A':'Q')+'Keep Gust';
+ duel.choosing=true;
+ clearHands();
+ $('fencePads').inert=$('partnerToken').inert=true;
+ $('duelLens').classList.add('choosing');
+ show('partnerBook',true);
+ desk.querySelector('button').focus({preventScroll:true});
+}
+$('partnerBook').addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(b)partnerChoose(Number(b.dataset.partner));
+});
+function partnerOrder(action){
+ if(duel.choosing){
+    if(partnerKeys[action])partnerChoose(partnerKeys[action]);
+    else if(action==='partner'||action==='roll')partnerChoose(0);
+    return true;
+ }
+ if(action!=='partner')return false;
+ if(duel.study)return true;
+ const d=duel.d;
+ if(d.partner)partnerSign(d);
+ else if(partnerReady(d))partnerBook();
+ return true;
+}
+function partnerFocus(e){
+ const code=e.code;
+ if(code==='Escape'){
+    e.preventDefault();
+    if(!e.repeat)partnerChoose(0);
+    return true;
+ }
+ const list=[...$('partnerBook').querySelectorAll('button')];
+ const i=list.indexOf(document.activeElement);
+ const next=code==='Tab'?(e.shiftKey?-1:1):code==='ArrowLeft'||code==='ArrowUp'?-1:code==='ArrowRight'||code==='ArrowDown'?1:0;
+ if(next){
+    e.preventDefault();list[(i+next+list.length)%list.length].focus({preventScroll:true});return true;
+ }
+ if(code==='Enter'||code==='Space'){
+    e.preventDefault();
+    if(i>=0&&!e.repeat)list[i].click();
+    return true;
+ }
+ return !!duelWalk[code];
+}
+$('partnerToken').onclick=()=>requestStrike('call','partner');
+function partnerHud(d){
+ const {p,partner:h}=d;
+ const ready=!!partnerReady(d);
+ const signing=h&&!p.spent&&!h.sign;
+ const cue=!!(ready||signing);
+ const label=signing?'Sign':'Call';
+ const key=partnerKey(),name=touchUI&&!padUI?'Sign':key;
+ const gold=!!signing&&partnerGrade(p.age)===2;
+ const lens=$('duelLens');
+ lens.classList.toggle('handOff',!!partnerCloseup(d));
+ lens.classList.toggle('signNow',gold);
+ lens.classList.toggle('signing',!!(h&&!p.spent&&!CALM));
+ const writing=!!(signing&&!CALM&&p.age<=partnerLast);
+ lens.classList.toggle('writing',writing);
+ if(writing)lens.style.setProperty('--signature',gold?(partnerLast-p.age)/(partnerLast-partnerGold):p.age/partnerGold);
+ lens.classList.toggle('callReady',cue);
+ show('partnerButton',cue);show('partnerToken',cue);
+ if(cue){
+    setText('partnerButton',label);
+    $('partnerButton').setAttribute('aria-label',signing?'Sign the delivery':'Call a courier');
+    setText('partnerKey',key);setText('partnerAction',signing?'Sign':'Call a courier');
+ }
+ if(!h)return '';
+ const who=h.start.text;
+ if(p.spent){
+    const heal=d.events.find(e=>e.id>h.start.id&&e.type==='mend');
+    const blow=d.events.find(e=>e.id>h.start.id&&e.courier);
+    if(heal)return who+'  ·  +'+heal.text+' HP';
+    if(h.start.k===3)return d.b.state==='stagger'?'Orris  ·  Seal open':'Orris  ·  Guard hit';
+    if(blow)return who+'  ·  '+blow.text+' damage';
+ }
+ if(h.sign)return h.sign.k===2?who+'  ·  Signed in gold':who+'  ·  Signed';
+ return who+'  ·  '+(gold?name+' now!':p.age<partnerGold?name+' on gold':touchUI&&!padUI?'Tap Sign':name+' to sign');
+}
 
 /* Keep the six existing controls in place. The seventh pad occupies
    the open corner between Gust and Dodge for one reply only. */
@@ -161846,11 +162639,14 @@ function crewWatchFrame(d,dt,aspect){
    weather, camera and ascent clock remain intact until the courier returns. */
 let duel=null;
 const DUEL_KEY='deckle-duel-level';
-const duelActions={KeyX:'rally',KeyJ:'cut',KeyK:'heavy',KeyR:'gale',Space:'roll',KeyE:'mend'};
+const duelActions={KeyQ:'partner',KeyX:'rally',KeyJ:'cut',KeyK:'heavy',KeyR:'gale',Space:'roll',KeyE:'mend'};
 const duelWalk={KeyA:'l',KeyD:'r',KeyW:'f',KeyS:'b',ArrowLeft:'l',ArrowRight:'r',ArrowUp:'f',ArrowDown:'b'};
 const strikeButtons=[...$('fencePads').querySelectorAll('button')];
 function clearFence(){
  if(!duel)return;
+ if(duel.choosing)partnerClose(false);
+ $('duelLens').classList.remove('callReady','signing','writing','handOff','signNow');
+ show('partnerToken',false);show('partnerButton',false);
  if(!duel.study)loosenGrip(duel.d);
  duel.held.clear();strikeButtons.forEach(el=>el.classList.remove('dn'));
 }
@@ -161981,7 +162777,7 @@ function frameReel(dt){
  drawCourt(d,dt,u);
 }
 function fightFrame(dt){
- if(!duel||mode==='duelPause')return;
+ if(!duel||mode==='duelPause'||duel.choosing)return;
  duel.sceneT+=dt;
  if(mode==='duelReel'){frameReel(dt);return;}
  if(mode==='duelReady'||mode==='duelResult'){
@@ -162009,6 +162805,7 @@ function fightFrame(dt){
 }
 function requestStrike(code,action){
  if(!duel||mode!=='duel'||!action)return;
+ if((action==='partner'||duel.choosing)&&partnerOrder(action))return;
  if(action==='rally'){
     if(duel.study)return;
     if(duel.spring)starDiveCall(duel.d,northSide());
@@ -162041,6 +162838,7 @@ function contestKey(e){
     return;
  }
  if(mode!=='duel')return;
+ if(duel.choosing&&partnerFocus(e))return;
  if(back||pause){
    e.preventDefault();if(!e.repeat)pauseDuel();return;
  }
@@ -172648,7 +173446,7 @@ function menuPad(root,f,dt,first){
  if(dest!==from)padFocus(nodes[dest]);
  else if(nav==='down'||nav==='up')scrollFromPad(focus,(nav==='down'?1:-1)*125);
 }
-const FENCE_PAD=[['cut',PAD.x|PAD.rb],['heavy',PAD.y|PAD.rt],['gale',PAD.lb|PAD.lt],['roll',PAD.a],['mend',PAD.b],['rally',PAD.up|PAD.rs]];
+const FENCE_PAD=[['partner',PAD.ls],['cut',PAD.x|PAD.rb],['heavy',PAD.y|PAD.rt],['gale',PAD.lb|PAD.lt],['roll',PAD.a],['mend',PAD.b],['rally',PAD.up|PAD.rs]];
 function useController(f,dt,first=false){
  const {tap,held,lift}=f,close=tap&(PAD.menu|PAD.b),ok=tap&PAD.a;
  if(mode==='firstLight'){sparkPad(f);return;}
@@ -172700,7 +173498,11 @@ function useController(f,dt,first=false){
  if(mode==='duel'){
     if(tap&(PAD.menu|PAD.view)){pauseDuel();return;}
     for(const [name,mask] of FENCE_PAD){
-      if(tap&mask)requestStrike('pad-'+name,name);
+      if(tap&mask){
+         const book=duel.choosing;
+         requestStrike('pad-'+name,name);
+         if(book||duel.choosing)return;
+      }
       if((lift&mask)&&!(held&mask))letStrikeGo('pad-'+name);
     }
     return;

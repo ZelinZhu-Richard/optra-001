@@ -24,6 +24,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Call the friend you met at dawn | [Twin Cut](#twin-cut) · Follow a counter with a second strike |
 | Surf on a wax seal | [The Red Wake](#the-red-wake) · Catch a letter on silver and call your wing on gold |
 | Swing past the dragon | [A Light for Carmine](#a-light-for-carmine) · Catch three lights and read the warden’s claws |
+| Fight beside Sen, Miri or Orris | [Special Delivery](#special-delivery) · Spend a full Gust and sign on gold |
 | Bat a volley back | [Return to Sender](#return-to-sender) · Catch a flying quill or a moving ring on silver |
 | Catch a broken seal | [Crosscut](#crosscut) · Call a friend through the two halves on gold |
 | Free a guardian | [The Three Seals](#the-three-seals) · Roll through the ink and crack a seal with the quill |
@@ -215,6 +216,20 @@ Run forward along her back. Jump from each gold stripe with **Space**, **A** or 
 **Ring the bell** at the bow with **E**, **Y** or **Bell**. The lights stay over Sable, even on a later visit. Beat your wings as Blackfin jumps beside you. With Calm camera, the ride begins on the deck and the bell takes you straight to shore.
 
 **Q**, **B** or **Land** takes you to Pale Finch early. Lights only count once you ring. A saved crossing resumes on the heron’s pier. Find its three seals and [beat the wings](#beat-the-wings), or use **Fly back** to return to your exact spot at Vesper’s post.
+
+### Special Delivery
+
+![Miri and Tuck signing the same delivery against a fan of folded paper](special-delivery.jpg)
+
+A full Gust can clear the ink in front of you, or it can carry an urgent letter across the sea. **Release Cut and press Q** during any of the three island duels to call someone from Bellwater. Click the left stick on a controller or tap **Call** on a phone. The court holds still while you decide. **Keep Gust** returns to the fight for free.
+
+| Send for | Keyboard · pad | What arrives |
+| --- | --- | --- |
+| Sen | J · X | Five arrows fly from one bowstring and land together. 59 damage, or 82 on gold, on Duellist. |
+| Orris | K · Y | A two-handed anchor blow cracks 61 guard, or 90 on gold. Move in for a finishing cut if the seal breaks. |
+| Miri | E · B | Two knives strike the seal and carry 18 HP back to you, or 31 on gold. You keep every patch. |
+
+Choose a portrait to spend the Gust. **Press Q again when the quill flashes gold** for the stronger delivery, or click the left stick or tap **Sign**. Your courier strikes even if you miss the cue. A gold delivery can bring your wing back in for [Twin Cut](#twin-cut) when the guardian gives you room. **R** still sends your usual Gust.
 
 ### Return to Sender
 

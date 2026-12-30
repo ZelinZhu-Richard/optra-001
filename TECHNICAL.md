@@ -138,6 +138,12 @@ The bell collapses the boards along the keel. The same bones climb through the b
 
 Only the bell banks the optional three-bit masks `wick.wake.lamps` and `wick.wake.stars`. Gold must be a subset of lit. Unposted lights, the boat and the courier’s jump state are transient. The existing borrowed visit stores the courier’s return point and loads on the pier. Bellwater’s ferry, the original heron, its seals and its races retain their own records.
 
+### Special Delivery
+
+[The call](src/45_partner.js) spends an idle, full Gust only when a courier is chosen. The [three portraits](src/83_partner.js) stop both the duel accumulator and its presentation clock. No choice, clock or courier is written to the island save. A second press signed between 206 and 361 ms of duel time earns gold. Hit-stop cannot consume that window. The three figures share one 487 ms windup and one 801 ms commitment. Sen specializes in damage, Orris in guard pressure and Miri in healing. A new event replaces the signature record so [review frames](src/45_review.js) taken before the press remain unchanged.
+
+[The reverse shot](src/74_duel_partner.js) poses the same skinned characters who travel through the Drowned Press. The underlying fight keeps its actual positions through a rush. The anchor uses the tip of its moving shaft. Miri’s two blade tips meet on a circle one blade length from both hands. The lunge carries their crossing to the same point that starts the guardian’s recoil. [Paper vanes, the volley and the healing thread](src/74_partner_ink.js) use the current pose and clock. Rewinding needs no particle history. Reduced motion keeps the over-the-shoulder view and the text cue.
+
 ### Return to Sender
 
 `parryOffer` plants Tuck’s feet on an independent duel frame, then runs the live contact test before offering a return. Only a moving rim or a ray from a fan can qualify. A committed cut, a queued roll, a waiting wing or a perfect fold still owns its input. On contact, one ordinary or silver return leaves the quill, flies for a distance-dependent interval, then deals damage and guard pressure at the guardian’s current position. It can break a seal or end a duel.

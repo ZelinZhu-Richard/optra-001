@@ -184,6 +184,12 @@ Run `node --test test/night-boat.mjs test/night-boat-rig.mjs test/other-wing.mjs
 
 After rescuing Blackfin, use the new Duels entry, walk to Vesper’s post and try the boat, ordinary rematch and kite independently. Miss a jump twice. Keep moving. Look for the swallow’s thread and the assisted jump. Check early landing before the bell, the pause chart, reloading a crossing and Fly back after the bell. On a phone verify Boat, Jump, Bell and Land. Repeat with Calm camera, then ensure the original Pale Finch visit still works.
 
+### Special Delivery
+
+Run `node --test test/partner.mjs test/partner-rig.mjs`. The fixtures exercise 324 combinations of reach, timing, difficulty, courier and guardian. Another 27 runs earn the meter from ordinary opening positions. The rig checks both costumes, two-hand contact, the nock, both knife tips, reverse playback and the camera through six aspect ratios.
+
+On the island, open a guardian duel, earn a full Gust and release Cut. Press Q, click the left stick or tap Call. Check that the court is still. Cancel once and spend the same Gust on a courier. A second press on gold should make the delivery stronger. Try a phone in both orientations, including 568 × 320. Pause before choosing and during a strike. Try a stagger, a final hit, a loss and a last-three-seconds review. In reduced motion the camera stays on your side of the fight. Check that R still clears incoming ink without opening a portrait.
+
 ### Return to Sender
 
 Run `node --test test/return-ink*.mjs`. Cover fans and rings in every court at each difficulty, bad angles, a full ink pot, double impressions, hit stops, copied frames, stagger, phase changes and the last point of health. Check both grips, the launch point, the end of the curve and both characters in frame on six screen shapes.
