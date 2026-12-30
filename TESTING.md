@@ -254,6 +254,12 @@ Run `node --test test/wish.mjs test/wish-rig.mjs`. The first suite checks 1,209 
 
 In the game, finish dawn and take the three Saffron kites to the Star before freeing Carmine. Deliver the letter, wait for the little crab to wave and ride it. Catch all three lights, pause, resume and walk up to the guardian. Look for both silver stamps beneath the move name as he raises his claws. Try a second run with no catches and a third with an early glide. The ordinary updraft, the hawk’s thread and Pale Finch should all remain available on their own routes.
 
+### The Golden Thread
+
+Run `node --test test/foresight.mjs test/duel-reel.mjs test/return-ink-rig.mjs test/duel-patch.mjs`. Check a single tap on the earliest gold frame after a heavy hit, roll, dive or partner stroke. Repeat with Heavy held. Check a queued dodge, a stale tap, hit stop, a last-tick cut, both coats, a backward seek and Calm camera. Unmuting or returning to range must leave a spent sound silent.
+
+In the game, use a heavy hit to break the guard. Tap Cut once on gold, then try holding Heavy through the entire opening. Look for the two halves to fly apart in both cases. During a volley, try an early Return and a silver Return. Between phases, try one Mend with two patches and less than a quarter of your health. The prompt should clear when the patch starts.
+
 ### Crosscut
 
 Run `node --test test/duel-coat.mjs test/duel-reel.mjs test/duel-room.mjs test/duel-snare.mjs test/twin-cut.mjs test/twin-rig.mjs test/star-dive-rig.mjs test/north-rig.mjs`.

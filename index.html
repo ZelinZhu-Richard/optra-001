@@ -571,6 +571,10 @@ kbd{display:inline-block;font:700 13px/1.32 Body,sans-serif;min-width:24px;paddi
 #windLevel{position:absolute;left:0;bottom:0;width:100%;height:3px;background:#ffb552}
 .openSeal #windRead{background:#095045ed}
 .openSeal #windLevel{background:#aaffd6}
+#duelLens:is([data-seal=cut],[data-seal=held],[data-seal=finish]) #windRead{
+ background:#502623f5;color:#ffedb1
+}
+#duelLens:is([data-seal=cut],[data-seal=held],[data-seal=finish]) #windLevel{background:#ffda74}
 #tuckScore{left:max(25px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));width:clamp(179px,21vw,256px);padding:10px 16px 12px;background:linear-gradient(105deg,#0d2738f0,#13273ec7);border-left:3px solid #ffe4a6;border-radius:3px}
 #tuckScore .combatName:first-child{margin-bottom:4px}
 #tuckScore .combatName:last-child{margin-top:5px;font-size:12px;color:#d4f3ec}
@@ -7184,6 +7188,8 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  color:#123143;background:#a2ffec;box-shadow:0 0 0 2px #fffdda,0 0 17px #26dfef
 }
 #duelLens.slip #fenceTip{background:#092b3f;color:#a0f8ff;outline:2px solid #64e7ff;letter-spacing:.025em}
+#duelLens.slip #fenceKeys [data-duel-key=roll]{background:#aaf9ff;color:#0c2847;border-color:#efffff}
+#duelLens[data-seal=cut] #fenceKeys [data-duel-key=cut]{background:#ffdb74;color:#401528;border-color:#fff0b3}
 #duelLens.slip #fencePads [data-fence="roll"]{background:#086377;box-shadow:0 0 0 3px #a6f8ff}
 #duelLens.slip.gilt #fenceTip,#duelLens.slip.gilt #fencePads [data-fence="roll"]{
  color:#301623;background:#fff5c6;outline:2px solid #552336;box-shadow:0 0 0 4px #fedb68,0 3px 22px #ffaf479c;text-shadow:none}
@@ -8462,6 +8468,11 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
 #duelLens.slip[data-thread=silver] #fenceTip::after{
  background:#ddfeff;color:#112043;box-shadow:0 0 21px #27cadd;text-shadow:none;outline-color:white
 }
+#duelLens[data-seal=wait] #fenceTip{color:#c7fff1;background:#153245f5}
+#duelLens[data-seal=cut] :is(#fenceTip,#fencePads [data-fence=cut]){
+ background:#ffdb74;color:#401528;text-shadow:none;outline:2px solid #fff0b3
+}
+#duelLens[data-seal=held] #fenceTip{color:#ffefbb;background:#503025f7}
 #duelLens[data-thread=cut] #fencePads [data-fence=cut],
 #duelLens[data-thread=heavy] #fencePads [data-fence=heavy],
 #duelLens[data-thread=mend] #fencePads [data-fence=mend],
@@ -10323,7 +10334,7 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
     <div class="combatName"><span id="gustText"></span><span id="combatClock"></span></div>
   </div>
   <div id="fenceKeys" aria-hidden="true">
-    <span><kbd>WASD</kbd> Move</span><span><kbd>Space</kbd> Dodge</span><span><kbd>J</kbd> Cut</span>
+    <span><kbd>WASD</kbd> Move</span><span><kbd data-duel-key="roll">Space</kbd> Dodge</span><span><kbd data-duel-key="cut">J</kbd> Cut</span>
     <span><kbd>K</kbd> Heavy</span><span><kbd>R</kbd> Gust</span><span><kbd>E</kbd> Mend</span>
   </div>
   <div id="fencePads">
@@ -18242,6 +18253,27 @@ function counterCue(d,read){
  if(p.ink>=100&&counterTrial(d,'gale'))return 'gale';
  if(p.reward>end+.502&&counterTrial(d,'heavy'))return 'heavy';
  return p.reward>.312&&betweenDuelists(d)>d.card.radius+2.32?'close':'fold';
+}
+
+/* A stagger can start in the middle of a dive or a committed stroke.
+   Give the player the same single tap they can make right now. Stops,
+   slow time and the existing buffer all belong to the recorded fight. */
+function sealAdvice(d){
+ const {b,p,input}=d;
+ if(b.state!=='stagger'||d.outcome)return '';
+ if(p.action==='finish')return 'finish';
+ if(betweenDuelists(d)-d.card.radius>=3.8)return 'approach';
+ const q=duelPicture(d);
+ loosenGrip(q);orderDuel(q,'cut');
+ while(q.input.press&&!q.outcome&&q.real<=q.input.until){
+    duelStep(q);
+    if(q.p.action==='finish'){
+       const pressed=input.press==='cut'||input.press==='heavy';
+       const queued=input.press&&input.until>=q.real;
+       return (queued?pressed:input.held)?'held':'cut';
+    }
+ }
+ return 'wait';
 }
 
 /* Return to Sender. The player plants both feet for one beat.
@@ -66775,6 +66807,18 @@ function crossClick(state,seal){
  tone(1896,1552,.083,.044,'sine');
  noise(.049,.081,'bandpass',2930,871,.61,.041);
 }
+// A thread pulled taut. Sound it once when the tap can take, even
+// if the player backs away and steps into range again.
+function sealPluck(state,cue){
+ if(cue!=='cut'&&cue!=='held')return;
+ const n=state.d.record.stagger;
+ if(n===state.plucked)return;
+ state.plucked=n;
+ if(!AC||muted||AC.state!=='running')return;
+ tone(1674,1331,.136,.053,'triangle',.002,.091);
+ tone(3892,3596,.042,.019);
+ tone(1342,1327,.263,.036,'sine',.029,.196);
+}
 function crossFlutter(d,e){
  const call=d.events.find(a=>a.id===e.wing);
  if(!call||!d.events.some(a=>a.id===call.source&&a.type==='sealbreak'))return;
@@ -110380,13 +110424,18 @@ function drawCourt(d,dt,u=0){
  const read=mode==='duel'&&!d.partner?(duel.study?duelDanger(d):silverRead(d)):null;
  wishCourt(d,t,beat,freed,read);
  vesperSails(d,t,beat,duel.study?null:read,!reverse&&(mode==='duel'||review));
- courtImpacts(d,duel.study?foldInkTime(d):t,read,mode==='duel'||review,u);
+ const seal=mode==='duel'&&!duel.study||review?sealAdvice(d):'';
+ courtImpacts(d,duel.study?foldInkTime(d):t,read,mode==='duel'||review,u,seal);
  showFold(d,review?duel.review:duel.study);
  foldImpression(duel.study,d);
  if(duel.thread&&reel&&duel.reel==='arrival')slingCross(duel.elapsed);
  courtTracing(d,(mode==='duel'||review)&&!reverse);
  if(mode==='duel'){
-    if(duel.study)foldCoach(duel.study);else cutHud(d,t,read);
+    if(duel.study)foldCoach(duel.study);
+    else{
+       sealPluck(duel,seal);
+       cutHud(d,t,read,seal);
+    }
  }
  courtRally(d,t,!duel.study&&(mode==='duel'||review||victory&&!receive&&!!d.pair),
     mode==='duel'&&duel.offer);
@@ -110998,11 +111047,11 @@ function courtWarning(a,d,read){
  }
  if(read.now)shine.dot(p.x,.27,p.z,3.31,w[2],.61*k);
 }
-function courtImpacts(d,t,read,live,u){
+function courtImpacts(d,t,read,live,u,seal){
  const a=courtFoil??={lines:chaseInk(court.root,18,1248),shine:chaseGlows(court.root,19,28)};
  const {lines,shine}=a;
  lines.clear();shine.clear();
- courtWaxPrint(a,d,t,live);
+ courtWaxPrint(a,d,t,live,seal);
  if(live){
     courtWarning(a,d,read);
     courtGust(a,d,t);
@@ -113734,7 +113783,7 @@ function courtWaxMoment(d,t){
  return {x:blow.x,y:CALM?2.039:1.46,z:blow.z,weight:ss(CALM?.19:.617,CALM?.031:.224,since),
     take:1,remain:0,split:CALM?0:sat(since/.617),close:true};
 }
-function courtWaxPrint(v,d,t,live){
+function courtWaxPrint(v,d,t,live,seal){
  for(const mark of courtWax)if(mark)mark.root.visible=false;
  const cue=live&&courtWaxMoment(d,t);
  if(!cue||!cue.weight)return;
@@ -113757,8 +113806,10 @@ function courtWaxPrint(v,d,t,live){
  }
  if(split||!remain)return;
  const a=root.position,plane=edgePlane(lines,a.x,a.y,a.z,k*depth);
- shine.dot(a.x,a.y,a.z,4.731*k*depth,close?0xffd032:0x77fff2,.432*weight);
- const clock=remain*(1-take),bright=close?edgeGold:edgePearl;
+ const ready=close&&seal!=='wait';
+ if(ready&&seal)courtWaxThread(v,fightingTuck,root,cue,d.b,t,seal);
+ shine.dot(a.x,a.y,a.z,4.731*k*depth,ready?0xffd032:0x77fff2,.432*weight);
+ const clock=remain*(1-take),bright=ready?edgeGold:edgePearl;
  for(let i=0;i<48;i++){
     const arc=f=>{
        const theta=Math.PI*.5-f*TAU/48;
@@ -113767,6 +113818,34 @@ function courtWaxPrint(v,d,t,live){
     const left=arc(i),right=arc(i+.91);
     lines.line(...left,...right,.073*depth,.073*depth,bright[0],weight*(1-take));
     if(i<clock*48)lines.line(...left,...right,.043*depth,.043*depth,i%4?bright[2]:bright[3],weight);
+ }
+}
+
+/* The crease runs all the way out to the nib. Its bow straightens as
+   the player commits the strike. Both ends use this frame's matrices. */
+function courtWaxThread(v,actor,root,cue,b,t,seal){
+ const blade=actor.blade.root;
+ if(!blade.visible||!['cut','held','finish'].includes(seal))return;
+ const {weight,take}=cue,w=weight*ss(.942,.274,take);
+ if(!w)return;
+ const tip=court.root.worldToLocal(blade.localToWorld(crewV(.16,.013,-1.91)));
+ const start=court.root.worldToLocal(root.localToWorld(crewV(0,-.82,.21)));
+ v.shine.dot(tip.x,tip.y,tip.z,1.207,edgeGold[2],.68*w);
+ if(CALM)return;
+ const span=tip.distanceTo(start),height=ss(.292,2.97,span)*(.417-.328*take);
+ if(span<.189)return;
+ const lead=(b.age*1.94)%1,curve=crewV().subVectors(tip,start);
+ const wing=curve.cross(crewV().subVectors(v.lines.eye,start)).normalize();
+ const p=start.clone(),q=crewV();
+ for(let j=1;j<=23;j++){
+    const u=j/23,arch=Math.sin(Math.PI*u);
+    q.copy(start).lerp(tip,u).addScaledVector(wing,height*arch);
+    q.y+=.074*arch*Math.sin(u*7.91-t*8.43);
+    const light=ss(.196,0,Math.abs(lead-u));
+    v.lines.line(p.x,p.y,p.z,q.x,q.y,q.z,.047,.047,edgeGold[0],w*.76);
+    const width=.018+.036*light;
+    v.lines.line(p.x,p.y,p.z,q.x,q.y,q.z,width,width,light>.18?edgeGold[3]:edgeGold[2],w);
+    p.copy(q);
  }
 }
 
@@ -156071,7 +156150,22 @@ function patchKept(d,t){
  if(last?.type!=='needle')return false;
  return d.events.some(e=>e.type==='hurt'&&e.id>last.id&&e.t<=t&&t-e.t<.846);
 }
-function cutHud(d,t,read){
+// The guardian folds back for a little over two seconds. Leave
+// the first beat to the wing, and room for the full stitch at the end.
+function turnPatch(d){
+ const {p,b,input}=d;
+ if(b.state!=='change'||b.age<=.449||b.duration-b.age<SWORD_MOVES.mend.span||
+    p.action||p.stun>0||p.hp>=69||!p.heals||input.press||input.held)return false;
+ return !d.events.some(e=>e.type==='mend'&&d.time-e.t<=b.age);
+}
+function sealCall(cue){
+ if(cue==='approach')return padUI?'Stick  ·  Move close':touchUI?'Move close to the seal':'W  ·  Move close';
+ if(cue==='wait')return 'Watch the seal';
+ if(cue==='held')return 'Cut ready';
+ if(cue==='cut')return padUI?'X  ·  Finishing cut':touchUI?'Cut now':'J  ·  Finishing cut';
+ return '';
+}
+function cutHud(d,t,read,seal=sealAdvice(d)){
  const {p,b,card}=d;
  const meter=(id,u)=>{$(id).style.transform='scaleX('+sat(u)+')';};
  setText('guardianName',card.name);
@@ -156100,17 +156194,18 @@ function cutHud(d,t,read){
  show('windRead',active);
  if(active){
    const warning=INK_MOVES[b.move]?.name||'';
-   setText('windName',open?'Seal open':freeing?'One wing free':turning?'Second fold':warning);
+   const mark=seal==='finish'?'Finishing cut':seal==='wait'?'Guard broken':'Seal open';
+   setText('windName',open?mark:freeing?'One wing free':turning?'Second fold':warning);
    meter('windLevel',b.state==='strike'?1:(open?1-b.age/b.duration:b.age/b.duration));
    $('windRead').classList.toggle('fixed',hasWind&&b.duration-b.age<=Math.min(.53,b.duration*.5));
  }
  let hint=d.answerUntil>d.real?d.answer:'';
- if(freeing)hint=b.age>.449?'Cut the last thread':'';
- else if(open&&p.action==='finish')hint='';
- else if(open)hint=betweenDuelists(d)-card.radius<3.8?(padUI?'X  ·  Finishing cut':touchUI?'Cut now':'J  ·  Finishing cut'):'Move close and cut';
+ if(turning&&!journal.duels[card.id]&&turnPatch(d))hint=firstFightHint(d);
+ else if(freeing)hint=b.age>.449&&p.action!=='mend'?'Cut the last thread':'';
+ else if(open)hint=sealCall(seal);
  else if(patchKept(d,t))hint='Interrupted · Patch kept';
  else if(!hint&&p.action==='gale')hint=gustReceipt(d,t);
- else if(!busy&&!hint&&d.real<8.62&&!journal.duels[card.id])hint=firstFightHint(d);
+ else if(!turning&&!busy&&!hint&&d.real<8.62&&!journal.duels[card.id])hint=firstFightHint(d);
  else if(!busy&&!hint&&!hasWind&&p.ink===100&&d.record.gales===0&&d.real<50)hint=padUI?'LB  ·  Gust clears flying ink':touchUI?'Gust clears flying ink':'R  ·  Gust clears flying ink';
  // The old attack bar measures a wind-up. This cue follows the attack
  // itself, including a moving wave after the wind-up has disappeared.
@@ -156137,7 +156232,8 @@ function cutHud(d,t,read){
  }
  if(p.ink===100&&d.input.held&&!open&&!turning&&!d.partner)setText('gustText','Release to call');
  const delivery=partnerHud(d);
- if(delivery)hint=delivery;
+ if(delivery&&(!open||seal==='wait'))hint=delivery;
+ if(lens.dataset.seal!==seal)lens.dataset.seal=seal;
  setText('fenceTip',hint);show('fenceTip',!!hint);
  if(!CALM){
     const loss=(id,meter,amount)=>{const e=$(id);
@@ -158119,7 +158215,7 @@ function rallyLine(d){
 }
 function parryComing(d){
  const {b}=d;
- if(b.state==='wind'&&parryInk(b.move)&&b.duration-b.age>.512)return b.move;
+ if(b.state==='wind'&&parryInk(b.move)&&b.duration-b.age>Math.min(.53,b.duration*.5))return b.move;
  const a=duelContact(d);
  return a&&parryInk(a.move)?a.move:'';
 }
@@ -158142,7 +158238,7 @@ function rallySignal(d,read,coach,answer){
     const ring=INK_MOVES[read.move].shape==='wave';
     button.setAttribute('aria-label',ring?'Return the ring':'Return a quill');
     const action=touchUI&&!padUI?'Return':rallyKey()+'   ·   Return';
-    return action+(guard===2?' now!':' on silver');
+    return guard===2?action+' now!':action;
  }
  if(lift){
     button.setAttribute('aria-label','Ride '+northName());

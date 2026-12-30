@@ -212,6 +212,12 @@ An active ride saves its departure point and one quantized stick sample per tick
 
 [The camera](src/74_wish_lens.js) turns along the chord of the next bend independent of the player’s swing. A [second instance](src/74_wish_lamp.js) of the same lantern sits on the moving handle of Carmine’s wax stamp. A complete set of lights turns both claws silver on the existing roll signal. The [shoulder camera](src/74_duel_camera.js) projects the two moving stamps into camera space and solves for enough room above them and below the player’s feet. The lens eases back after the slam. None of these poses feeds back into the duel.
 
+### The Golden Thread
+
+[Seal advice](src/45_foresight.js) tries one tap on a copy of the current fight. The same 188 ms input buffer counts through hit stops, slow motion and the end of the previous stroke. Only a move that starts a finisher turns the wax gold. A queued strike takes precedence over a held one until the queue expires. A single [pluck](src/71_guardian_score.js) belongs to that opening, even if the player steps out and back.
+
+The [thread](src/74_duel_wax.js) joins a point on the raised stamp to the moving nib in court space. Its bow straightens as the stroke lands. Seeking through a recording reconstructs the pose from the recorded fight. Calm camera keeps the lit tip. The duel timeline, inputs, damage and stored events are unchanged.
+
 ### Crosscut
 
 The quill has an off-centre tip. `courtFeather` intersects its raised gold vein with a sphere centred on the grip, then turns that point through the impact. At close quarters the wrist comes in, leaving space for the guard. Against a rush that overlaps the player, the fleck and vein meet in front of the hand. The recorded contact stays where the duel put it. A later companion hit cannot retarget the sword.

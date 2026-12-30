@@ -30,6 +30,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Fight beside Sen, Miri or Orris | [Special Delivery](#special-delivery) · Spend a full Gust and sign on gold |
 | Travel with the party | [Side by Side](#side-by-side) · Take a friend home from a duel and meet the first patrol |
 | Bat a volley back | [Return to Sender](#return-to-sender) · Catch a flying quill or a moving ring on silver |
+| Time a finishing cut | [The Golden Thread](#the-golden-thread) · Listen for the pluck and cut through the wax |
 | Catch a broken seal | [Crosscut](#crosscut) · Call a friend through the two halves on gold |
 | Free a guardian | [The Three Seals](#the-three-seals) · Roll through the ink and crack a seal with the quill |
 | See the island through Vesper’s eyes | [The Letter in the Grass](#the-letter-in-the-grass) · Chase six addresses with a flock of your own |
@@ -324,6 +325,14 @@ The lantern maker remembers a crab who used to wave to every boat. Bring him the
 Swing with **A** and **D** or the left stick. A wooden tap comes from the side of the next light. Hold that direction until you touch it, then swing back. Each catch sends a spark up the strings. Miss one and you can still reach Carmine. Jump to glide away at any point.
 
 Deliver all three lights and watch the stars on Carmine’s claws. When they turn silver, dodge through the blow. If the seal breaks, step close and strike, then look for the [gold ring](#crosscut).
+
+### The Golden Thread
+
+![A line of gold runs from the tip of Tuck’s quill to Palimpsest’s seal](the-golden-thread.jpg)
+
+Heavy blows crack a guardian’s guard. Move close. Listen for the pluck as a golden thread catches the tip of your quill. Press **J**, tap **Cut** or press **X** on a controller. If you’re already holding Cut or Heavy, **Cut ready** means the next stroke is yours. The thread pulls tight and the wax splits. Watch for your friend on the other side.
+
+The button and the seal still light up with Calm camera. On your first rescue, if you’re hurt when the guardian changes stance, look for a chance to mend.
 
 ### Crosscut
 
