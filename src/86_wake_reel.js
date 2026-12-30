@@ -7,6 +7,7 @@ function openWakeReel(studio=false){
 }
 function followWakeReel(){
  if(location.hash==='#twin-lights')openWakeReel();
+ else if(location.hash==='#three-cuts')wakeCutInvite();
 }
 addEventListener('hashchange',followWakeReel);
 $('wakeDoor').onclick=()=>studioPlay(()=>openWakeReel(true));
@@ -23,7 +24,7 @@ function wakeReelCover(f){
 }
 function wakeReelExit(f){
  for(const id of ['wakeCover','wakeVolume','wakeReel','wakeYours','wakePace'])show(id,false);
- if(location.hash==='#twin-lights'){
+ if(location.hash==='#twin-lights'||location.hash==='#three-cuts'){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  goHome();
@@ -155,7 +156,7 @@ function wakeReelResult(f){
 
 function wakeReelTurn(f,d){
  const ids=f.part==='film'?['wakeIndex','wakeVolume','wakeScreen','wakeSeek','wakeTake']:
-    ['wakeClose','wakeVolume','wakeRace','wakeSee'];
+    ['wakeClose','wakeVolume','wakeRace','wakeSee','wakeCutPick'];
  const n=Math.max(0,ids.indexOf(document.activeElement?.id));
  $(ids[(n+d+ids.length)%ids.length]).focus({preventScroll:true});
 }

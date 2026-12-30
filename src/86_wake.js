@@ -32,6 +32,7 @@ function wakeFreeHands(f){
 function wakeReturn(list=false){
  const f=wakeTrip;if(!f)return;
  wakeFreeHands(f);clearHands();hillQuiet();silenceWeather();
+ if(f.cuts)wakeCutClear(f);
  if(f.race&&!list){wakeReelCover(f);return;}
  wakeRemove(f.view);wakeTrip=null;
  if(f.race){wakeReelExit(f);return;}
@@ -58,6 +59,7 @@ function wakeLaunch(retry=false){
 }
 function wakePause(on){
  const f=wakeTrip;if(!f||mode!=='blackwater')return;
+ if(f.part==='cuts'){wakeCutPause(f,on);return;}
  if(f.part==='film'){wakeReelPause(f,on);return;}
  if(on&&f.part==='play'){
     wakeFreeHands(f);hillQuiet();silenceWeather();
@@ -69,6 +71,7 @@ function wakePause(on){
  }
 }
 function wakeShow(f){
+ if(f.part==='cuts'){wakeCutDraw(f);return;}
  if(f.part==='cover'||f.part==='film'){wakeReelShow(f);return;}
  const poster=f.part!=='play'&&f.part!=='pause';
  if(poster){
@@ -98,6 +101,7 @@ function wakeEvent(f,event,key){
 }
 function wakeFrame(dt){
  const f=wakeTrip;if(!f)return;
+ if(f.part==='cuts'){wakeCutFrame(f,dt);return;}
  if(f.part==='cover'||f.part==='film'){wakeReelFrame(f,dt);return;}
  if(f.part!=='play'){
     if(f.part==='pause'||CALM)return;
@@ -131,12 +135,14 @@ function wakeMove(delta){
 }
 function wakeBack(){
  const f=wakeTrip;
+ if(f.part==='cuts'){wakeCutBack(f);return;}
  if(f.part==='play'||f.part==='pause')wakePause(f.part==='play');
  else wakeReturn(!f.practice||f.part==='cover');
 }
 function wakeKey(e){
  const f=wakeTrip;if(!f)return;
  const c=e.code,back=c==='Escape'||c==='KeyP';
+ if(f.part==='cuts'){wakeCutKey(f,e);return;}
  if(f.part==='cover'||f.part==='film'){wakeReelKey(f,e);return;}
  if(back){e.preventDefault();if(!e.repeat)wakeBack();return;}
  if(f.part==='play'&&f.race?.waiting&&c==='KeyT'){
@@ -164,6 +170,7 @@ function wakeDiveButton(f){
 }
 function wakePad(s){
  const f=wakeTrip;if(!f)return;
+ if(f.part==='cuts'){wakeCutPad(f,s);return;}
  if(f.part==='cover'||f.part==='film'){wakeReelPad(f,s);return;}
  if(s.tap&(PAD.b|PAD.menu)){wakeBack();return;}
  if(f.part==='play'&&f.race?.waiting&&s.tap&PAD.rb){wakeReelResume(f);return;}

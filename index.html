@@ -9590,6 +9590,108 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
  .wakeBook{padding:0}
 }
 
+/* One-button flight. The clock and the three stamps reflect the take. */
+#inkWake #wakeCutPick{padding:6px 3px;gap:.61em;margin-top:.72em;font-size:clamp(14px,1.27vw,20px);color:#fff7ce}
+#inkWake #wakeCutPick:hover{background:none;color:#9ffaff}
+#wakeCutPick span{border-left:1px solid #ffe8a778;padding-left:.76em;color:#fff;font-weight:500}
+#wakeCutter,#cutRide,#cutSlab{position:absolute;inset:0;pointer-events:auto}
+#cutRide{background:linear-gradient(#06142d42,transparent 17%,transparent 71%,#05122988);
+ touch-action:manipulation;cursor:pointer;text-align:center;text-shadow:0 2px 7px #061428}
+#inkWake #cutStand,#inkWake #cutJoin,#inkWake #cutAgain{
+ position:absolute;top:var(--air);color:#fff9e9;gap:6px;min-height:42px;left:var(--side);
+ background:#08152bba;border:1px solid #fef3d54d;border-radius:24px;padding-inline:13px;font-size:14px}
+#inkWake #cutStand{left:auto;right:calc(max(var(--side),env(safe-area-inset-right)) + 49px);width:43px}
+#inkWake #cutStand:hover,#inkWake #cutJoin:hover,#inkWake #cutAgain:hover{background:#123250}
+#inkWake #cutAgain{left:auto;right:var(--side);top:auto;bottom:var(--foot);color:#ffe497}
+#cutCoins{position:absolute;left:50%;top:calc(var(--air) + 2px);transform:translateX(-50%);display:flex;gap:8px;
+ align-items:center;justify-content:center;pointer-events:none;filter:drop-shadow(0 2px 4px #08152b79)}
+#cutCoins:before{content:"";position:absolute;left:5px;right:5px;top:50%;height:1px;background:#f8e4aa8f;z-index:-1}
+#inkWake #cutCoins svg{width:clamp(34px,4.2vh,53px);height:auto;aspect-ratio:1;fill:#dbe8f7b5;stroke:none;
+ background:#121831;border:1px solid #e7e5d880;border-radius:50%;padding:6px}
+#inkWake #cutCoins [data-stamp=next]{border-color:#ffeaa1;background:#a32123;fill:#ffedaf;box-shadow:inset 0 0 0 2px #df5920}
+#inkWake #cutCoins [data-stamp=silver]{border-color:#cefbff;fill:#062e3c;background:#9ffff8;box-shadow:0 0 11px #3afaff99}
+#inkWake #cutCoins [data-stamp=early]{border-color:#fff4c1;fill:#332314;background:#f6b64e}
+#inkWake #cutCoins [data-stamp=missed]{fill:#9d9fb4;background:#3e3846;border-style:dashed}
+#inkWake #cutTap{position:absolute;left:50%;bottom:calc(var(--foot) + clamp(32px,3vw,44px));padding:5px 21px 5px 6px;transform:translateX(-50%);
+ min-width:min(244px,82vw);border:1px solid #ffd57ebd;border-radius:60px;color:#ffeaa5;
+ background:#06172feb;box-shadow:0 8px 25px #0014316b;gap:14px;font-size:clamp(18px,2vw,28px);white-space:nowrap}
+#inkWake #cutTap[data-state=silver]{background:#a9fffa;color:#062032;border-color:white;box-shadow:0 0 24px #29e7ff9a}
+#inkWake #cutTap[data-state=struck]{background:#081a31ba;border-color:#fbf6d6ab;color:#fff7e4}
+#inkWake .cutDial{width:clamp(48px,7vh,73px);height:auto;stroke:currentColor;overflow:visible}
+.cutDial>circle{stroke-width:2;opacity:.38}
+.cutDial>circle#cutSweep{opacity:1;stroke-width:7;transform:rotate(-90deg);transform-origin:center;
+ stroke-dasharray:100;stroke-linecap:round}
+#cutTap kbd{font:700 .82em/1.2 var(--sans);margin:0;border:1px solid currentColor;background:none;
+ color:inherit;border-radius:5px;padding:4px 8px}
+#cutSay{flex:1}
+#cutHint{position:absolute;bottom:var(--foot);left:50%;width:max-content;max-width:94%;transform:translateX(-50%);pointer-events:none;
+ font:700 clamp(14px,1.54vw,23px)/1.3 var(--sans);text-wrap:balance;padding:.1em .58em;border-radius:4px;background:#08182d8a;color:#fff6d7}
+#cutHint:empty{display:none}
+#cutSlab{display:flex;align-items:safe center;padding:calc(var(--air) + 58px) 6vw var(--foot);
+ background:linear-gradient(90deg,#05152df7 9%,#0b1f3ed1 34%,#12214745 76%,#141b3233);overflow:auto;
+ overscroll-behavior:contain;scrollbar-width:thin;text-shadow:0 2px 11px #05182e}
+.cutBook{width:clamp(300px,42vw,650px);max-width:100%}
+#cutSlab h2{font:500 clamp(48px,min(6.32vw,11vh),107px)/1 var(--serif);letter-spacing:-.035em;text-align:inherit;
+ margin:.17em 0 .23em;color:#fff5d3}
+#cutSlab p{font:500 clamp(17px,1.56vw,26px)/1.38 var(--sans);margin:0;text-wrap:pretty}
+#inkWake #cutHold{gap:11px;padding:5px 3px;margin:.76em 0 .97em}
+#cutHold i{background:#12233c;border:1px solid #ffe292bb;width:37px;height:21px;padding:3px;border-radius:15px}
+#cutHold i:before{content:"";display:block;width:13px;height:13px;background:#fff2ba;border-radius:50%}
+#cutHold[aria-pressed=true] i{border-color:#d5fff6;background:#91fff5}
+#cutHold[aria-pressed=true] i:before{margin-left:auto;background:#123453}
+.cutButtons{display:flex;gap:8px;flex-wrap:wrap}
+#inkWake .cutButtons button{padding:.75em 1.23em;min-height:48px;white-space:nowrap;
+ font-size:clamp(16px,1.42vw,22px);border:1px solid #fff5d8a8;background:#0b2239ac}
+#inkWake #cutGo{background:linear-gradient(156deg,#ffedaa,#ffbc54);border:0;color:#122339}
+#inkWake #cutLeave{padding-inline:0;gap:5px;margin-top:11px}
+#inkWake .cutButtons button:hover{filter:brightness(1.13)}
+#inkWake #cutLeave:hover,#inkWake #cutHold:hover{color:var(--sky);background:none}
+#cutLeave svg{transform:scaleX(-1)}
+@media(max-aspect-ratio:1049/1000){
+ #inkWake #wakeCutPick{margin-top:.34em}
+ #cutSlab{background:linear-gradient(#06193066,#0d1f3677 34%,#081830e8 64%,#08162bf5);
+ justify-content:center;align-items:safe flex-end;text-align:center}
+ .cutBook{width:min(94vw,530px)}
+ .cutButtons{justify-content:center}
+ #cutSlab h2{font-size:min(13.6vw,83px)}
+}
+@media(max-width:670px),(max-height:530px){
+ #inkWake #wakeCutPick{font-size:14px;margin-top:.18em;min-height:36px}
+ #inkWake #cutJoin,#inkWake #cutStand,#inkWake #cutAgain{min-height:38px;font-size:13px}
+ #cutSlab h2{font-size:clamp(37px,min(11.2vw,13.6vh),61px)}
+ #cutSlab p{font-size:15px}
+ #inkWake #cutHold{font-size:14px;margin:4px 0}
+ #inkWake #cutLeave{margin-top:2px}
+ #inkWake .cutButtons button{font-size:15px;min-height:44px;padding:.67em 1em}
+ #inkWake #cutAgain{top:calc(var(--air) + 47px);bottom:auto}
+ #inkWake #cutCoins svg{width:32px;padding:5px}
+ #cutHint{font-size:14px;line-height:1.2}
+ #inkWake #cutTap{bottom:calc(var(--foot) + 25px)}
+}
+@media(max-width:423px){
+ #cutJoin span{position:absolute;clip-path:inset(50%)}
+ #inkWake #cutJoin{width:40px}
+ #cutCoins{left:calc(50% - 23px);gap:6px}
+ #cutSlab{padding-inline:4vw}
+ #inkWake #cutLeave{font-size:14px}
+}
+@media(max-width:350px){
+ #inkWake #cutCoins svg{width:27px;padding:4px}
+ #cutCoins{gap:5px;top:calc(var(--air) + 4px)}
+ #inkWake .cutButtons button{padding:.59em .81em}
+}
+@media(max-height:420px) and (min-aspect-ratio:105/100){
+ #cutSlab{padding:calc(var(--air) + 31px) 4vw 8px}
+ .cutBook{width:min(82%,455px)}
+ #inkWake #cutSlab .wakeLogo{display:none}
+ #cutSlab h2{font-size:33px;margin-top:0}
+ #inkWake .cutButtons button{min-height:38px}
+ #inkWake #cutLeave{min-height:32px;margin-top:1px}
+ #inkWake #cutHold{min-height:34px}
+ #inkWake #cutTap{font-size:16px;bottom:calc(var(--foot) + 22px);min-width:180px}
+ #inkWake .cutDial{width:37px}
+}
+
 
 </style>
 </head>
@@ -10250,8 +10352,45 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
         <button id="wakeRace"><svg aria-hidden="true"><use href="#iPlay"/></svg>Play chase</button>
         <button id="wakeSee"><svg aria-hidden="true"><use href="#iCinema"/></svg>Watch &amp; play</button>
       </nav>
+      <button id="wakeCutPick"><svg aria-hidden="true"><use href="#iCut"/></svg>Three cuts <span>One button</span></button>
     </div>
     <button id="wakeClose"><svg class="flip"><use href="#iNext"/></svg><span>Game menu</span></button>
+  </div>
+  <div id="wakeCutter" hidden>
+    <div id="cutRide" hidden>
+      <button id="cutStand" title="Pause (P)" aria-label="Pause the flight"><svg aria-hidden="true"><use href="#iHold"/></svg></button>
+      <button id="cutJoin" title="Take over (T)"><svg aria-hidden="true"><use href="#iWind"/></svg><span>Take over</span></button>
+      <button id="cutTap" aria-describedby="cutHint">
+        <svg class="cutDial" viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r="35"/>
+          <circle id="cutSweep" cx="40" cy="40" r="35" pathLength="100"/>
+          <use href="#iCut" x="24" y="24" width="32" height="32"/>
+        </svg>
+        <span id="cutSay" role="status"></span><kbd id="cutKey">E</kbd>
+      </button>
+      <span id="cutHint"></span>
+      <button id="cutAgain" title="Retry a knot (R)" hidden><svg aria-hidden="true"><use href="#iBacktime"/></svg><span></span></button>
+    </div>
+    <div id="cutSlab" role="dialog" aria-modal="true" aria-labelledby="cutTitle" hidden>
+      <div class="cutBook">
+        <div class="wakeLogo"><svg aria-hidden="true"><use href="#iPlane"/></svg> Deckle</div>
+        <h2 id="cutTitle">Three Cuts</h2>
+        <p id="cutRead"></p>
+        <div id="cutHoldLine">
+          <button id="cutHold" aria-pressed="false"><i></i>Pause on silver</button>
+        </div>
+        <div class="cutButtons">
+          <button id="cutGo"></button>
+          <button id="cutReset">Start over</button>
+        </div>
+        <button id="cutLeave"><svg aria-hidden="true" class="flip"><use href="#iNext"/></svg> Twin Lights</button>
+      </div>
+    </div>
+    <div id="cutCoins" role="img" aria-label="Three uncut knots">
+      <svg viewBox="0 0 32 32"><path d="m16 2 4.1 9.6 10 1.1-7.6 6.9 2.1 9.9-8.6-5.1-8.6 5.1 2.1-9.9-7.6-6.9 10-1.1Z"/></svg>
+      <svg viewBox="0 0 32 32"><path d="m29 4-3 9-13 4.5L25 16l-3.4 5-10.4.9 8.1 2-5.7 4.1-9-2.2L2 17.5Z"/></svg>
+      <svg viewBox="0 0 32 32"><path d="M21 2a13.4 13.4 0 1 0 9 19C15.3 26.9 8.4 9.6 21 2Z"/></svg>
+    </div>
   </div>
   <div id="wakeReel" hidden>
     <button id="wakeIndex" aria-label="Back to Twin Lights"><svg class="flip"><use href="#iNext"/></svg>Twin Lights</button>
@@ -48700,6 +48839,81 @@ function makeSwarm(){
  return {list,update,get checks(){return tests;},get pairs(){return turns;},get twin(){return showTwin;}};
 }
 
+/* The pilot still flies the recorded route. Only the three edge inputs
+   at the knots belong to the player. The film and the live rehearsal use
+   this same clock. No island, storage, renderer or frame rate in here. */
+const wakeCutNames=['Star','Wing','Moon'];
+function wakeCutsDive(k){return 1-wakeReelHands[k*4+2];}
+function wakeCutsNew(){
+ return {q:wakeReelStart(),head:0,rest:0,marks:[null,null,null],taps:[-1,-1,-1]};
+}
+function wakeCutsOpen(r){
+ const q=r.q;
+ return !r.rest&&q.state==='dive'&&!q.hold&&r.taps[q.phase]<0&&q.t<wakeStrike;
+}
+function wakeCutsRank(r){
+ if(!wakeCutsOpen(r))return 0;
+ // wakeStep advances the clock before wakeUnbind tests the press.
+ // The quill also accepts a buffered press in the approach to gold.
+ const q=r.q;
+ return wakeCutWindow({state:'dive',t:q.t+1})||+(q.t+1>=96);
+}
+function wakeCutsStep(r,tap=false,emit){
+ if(r.head>=wakeReelEnd)return;
+ const i=r.head++;
+ if(r.rest){r.rest--;return;}
+ const q=r.q,k=q.phase;
+ const strike=tap&&wakeCutsRank(r)>0;
+ if(strike)r.taps[k]=i;
+ const beat=q.state==='dive'?strike:wakeReelHands.includes(i);
+ wakeEchoStep(q,{beat,dive:wakeReelHands.includes(-i)},(...event)=>{
+    const [e,n]=event;
+    if(e==='break'){
+       r.marks[k]=n;
+       // Silver holds the real flight nine ticks longer. During spare
+       // exposures of the recorded impact, leave this take untouched.
+       r.rest=23-q.hold;
+    }
+    if(emit)emit(...event);
+ });
+}
+function wakeCutsFirstMiss(r){
+ return r.marks.findIndex(k=>k!==null&&k!==2);
+}
+function wakeCutsAt(head,taps=[]){
+ const r=wakeCutsNew();
+ const n=Number.isFinite(head)?clamp(Math.floor(head),0,wakeReelEnd):0;
+ while(r.head<n)wakeCutsStep(r,taps[r.q.phase]===r.head);
+ return r;
+}
+function wakeCutsRetry(r,k=wakeCutsFirstMiss(r)){
+ if(!Number.isInteger(k)||k<0||k>2||wakeCutsDive(k)>r.head)return wakeCutsNew();
+ return wakeCutsAt(wakeCutsDive(k)-92,r.taps);
+}
+
+function wakeCutsDue(r){
+ return wakeCutsOpen(r)&&wakeCutsRank(r)===2;
+}
+function wakeCutsLine(r){
+ const q=r.q;
+ if(!wakeCutsOpen(r))return null;
+ return {k:q.phase,rank:wakeCutsRank(r),span:sat((174-q.t)/174)};
+}
+function wakeCutsFeedback(r){
+ const q=r.q,k=q.phase;
+ if(q.state!=='dive'||q.t>367||r.taps[k]<0&&r.marks[k]===null)return null;
+ if(r.marks[k]===null&&!q.skill)return 'Early';
+ return (r.marks[k]??q.skill)===2?'Silver':r.taps[k]>=0?'Early':'Missed';
+}
+function wakeCutsClock(r,until,hold=false,emit){
+ const stop=Number.isFinite(until)?clamp(Math.floor(until),0,wakeReelEnd):0;
+ while(r.head<stop){
+    if(hold&&wakeCutsDue(r))break;
+    wakeCutsStep(r,false,emit);
+ }
+ return r.head;
+}
+
 /* The spark rescued on the last approach rides with the courier. In
    this practice flight alone, call it into a returned quill or wave.
    The clock starts at contact, including the hold at the tip. */
@@ -56165,6 +56379,7 @@ function readTurnMedia(bytes){
  return run;
 }
 function readPressTape(bytes){
+ if(bytes[0]===68&&bytes[1]===84)return {cuts:wakeCutRead(bytes)};
  if(bytes[0]===68&&bytes[1]===81)return {quill:quillRead(bytes)};
  if(bytes[0]===68&&bytes[1]===90)return {dawn:morrowRead(bytes)};
  if(bytes[0]===68&&bytes[1]===83)return {sun:readSunEnvelope(bytes)};
@@ -56195,6 +56410,22 @@ function joinTurnRecords(mine,latest,baseline){
  const conflict=!!latest.live&&latest.live!==baseline&&latest.live!==mine.live;
  const from=conflict?latest:mine;
  return {slot:{best,live:from.live||null,rival:from.rival||null},conflict};
+}
+
+/* A movie is also a ticket to Three Cuts. This identifies one specific
+   fixed-clock crossing. No movie frames, URLs or supplied code are opened. */
+function wakeCutStamp(){
+ const b=new Uint8Array(10+2*wakeReelHands.length);
+ b.set([68,84,1,24,1,188]); // DT 1, 24 fps, 444 frames before flight
+ const view=new DataView(b.buffer);
+ view.setUint16(6,wakeReelEnd);
+ view.setUint16(8,120);
+ wakeReelHands.forEach((v,i)=>view.setInt16(10+i*2,v));
+ return b;
+}
+function wakeCutRead(b){
+ if(!(b instanceof Uint8Array)||b.length!==10+2*wakeReelHands.length)return false;
+ return wakeCutStamp().every((v,i)=>v===b[i]);
 }
 
 /* The picture carries only a line through the wake and the times at the
@@ -162505,7 +162736,7 @@ function wakeBindings(){
  $('wakeSound').setAttribute('aria-label',muted?'Sound on':'Mute sound');
  $('wakeSound').querySelector('use').setAttribute('href',muted?'#iMute':'#iSound');
  if(f.race)wakeReelBindings(f);
- if(f.part==='play'||f.part==='cover'||f.part==='film')return;
+ if(f.part==='play'||f.part==='cover'||f.part==='film'||f.part==='cuts')return;
  const watch=f.practice?null:journal.wick?.wake;
  show('wakeWatch',f.part==='ready'&&!!watch);
  if(watch){
@@ -169280,10 +169511,11 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing,noon,sun,dawn,quill,cup}=await openDeckleMedia(file);
+ const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing,noon,sun,dawn,quill,cup,cuts}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
+ if(cuts&&wakeCutInvite())return;
  if(cup){await cupInvite(cup,req);return;}
  if(quill){
     titlePaper('Checking the winning cut…');
@@ -177126,6 +177358,7 @@ function wakeFreeHands(f){
 function wakeReturn(list=false){
  const f=wakeTrip;if(!f)return;
  wakeFreeHands(f);clearHands();hillQuiet();silenceWeather();
+ if(f.cuts)wakeCutClear(f);
  if(f.race&&!list){wakeReelCover(f);return;}
  wakeRemove(f.view);wakeTrip=null;
  if(f.race){wakeReelExit(f);return;}
@@ -177152,6 +177385,7 @@ function wakeLaunch(retry=false){
 }
 function wakePause(on){
  const f=wakeTrip;if(!f||mode!=='blackwater')return;
+ if(f.part==='cuts'){wakeCutPause(f,on);return;}
  if(f.part==='film'){wakeReelPause(f,on);return;}
  if(on&&f.part==='play'){
     wakeFreeHands(f);hillQuiet();silenceWeather();
@@ -177163,6 +177397,7 @@ function wakePause(on){
  }
 }
 function wakeShow(f){
+ if(f.part==='cuts'){wakeCutDraw(f);return;}
  if(f.part==='cover'||f.part==='film'){wakeReelShow(f);return;}
  const poster=f.part!=='play'&&f.part!=='pause';
  if(poster){
@@ -177192,6 +177427,7 @@ function wakeEvent(f,event,key){
 }
 function wakeFrame(dt){
  const f=wakeTrip;if(!f)return;
+ if(f.part==='cuts'){wakeCutFrame(f,dt);return;}
  if(f.part==='cover'||f.part==='film'){wakeReelFrame(f,dt);return;}
  if(f.part!=='play'){
     if(f.part==='pause'||CALM)return;
@@ -177225,12 +177461,14 @@ function wakeMove(delta){
 }
 function wakeBack(){
  const f=wakeTrip;
+ if(f.part==='cuts'){wakeCutBack(f);return;}
  if(f.part==='play'||f.part==='pause')wakePause(f.part==='play');
  else wakeReturn(!f.practice||f.part==='cover');
 }
 function wakeKey(e){
  const f=wakeTrip;if(!f)return;
  const c=e.code,back=c==='Escape'||c==='KeyP';
+ if(f.part==='cuts'){wakeCutKey(f,e);return;}
  if(f.part==='cover'||f.part==='film'){wakeReelKey(f,e);return;}
  if(back){e.preventDefault();if(!e.repeat)wakeBack();return;}
  if(f.part==='play'&&f.race?.waiting&&c==='KeyT'){
@@ -177258,6 +177496,7 @@ function wakeDiveButton(f){
 }
 function wakePad(s){
  const f=wakeTrip;if(!f)return;
+ if(f.part==='cuts'){wakeCutPad(f,s);return;}
  if(f.part==='cover'||f.part==='film'){wakeReelPad(f,s);return;}
  if(s.tap&(PAD.b|PAD.menu)){wakeBack();return;}
  if(f.part==='play'&&f.race?.waiting&&s.tap&PAD.rb){wakeReelResume(f);return;}
@@ -177342,6 +177581,224 @@ addEventListener('resize',()=>{
  const f=wakeTrip;if(f&&f.part!=='play')wakeShow(f);
 });
 
+/* Three Cuts is a rehearsal. Tuck flies the route while the player
+   decides when to cut. Leaving it drops all three decisions. */
+function wakeCutInvite(){
+ if(mode!=='title'||noPicture||document.querySelector('dialog[open]'))return false;
+ openWakeReel();
+ if(!wakeTrip?.race||wakeTrip.part!=='cover')return false;
+ wakeCutEnter(wakeTrip,true);
+ return true;
+}
+function wakeCutEnter(f,ready=false){
+ if(f?.part!=='cover'||!f.race)return;
+ wakeFreeHands(f);
+ f.part='cuts';f.cuts={run:wakeCutsNew(),hold:CALM,freeze:false,sheet:'',hint:0};
+ f.score=null;f.q=f.cuts.run.q;f.view.wings=null;
+ show('wakeCover',false);show('wakeReel',false);
+ show('wakeField',false);show('wakePanel',false);
+ show('wakeCutter',true);show('wakeVolume',true);
+ wakeCutPage(f,ready?'ready':'');
+}
+function wakeCutClear(f){
+ if(!f?.cuts)return;
+ wakeFreeHands(f);show('wakeCutter',false);
+ f.cuts=null;
+}
+function wakeCutExit(){
+ const f=wakeTrip;
+ if(f?.part!=='cuts')return;
+ wakeReturn();$('wakeCutPick').focus({preventScroll:true});
+}
+function wakeCutJoin(){
+ const f=wakeTrip;
+ if(f?.part!=='cuts'||f.cuts.sheet||f.q.knots===3)return;
+ f.race.cross=f.q;
+ wakeCutClear(f);
+ wakeLaunch();
+}
+function wakeCutPage(f,sheet){
+ const c=f.cuts,r=c.run;
+ c.sheet=sheet;c.freeze=false;
+ wakeFreeHands(f);f.clock=0;f.score=null;
+ show('cutRide',!sheet);show('cutSlab',!!sheet);
+ if(sheet){
+    hillQuiet();silenceWeather();
+    const done=sheet==='result',start=sheet==='ready',miss=wakeCutsFirstMiss(r),win=wakeTwinLights(r.q);
+    const key=padUI?'Press Y':touchHints()?'Tap':'Press E';
+    const action=key+' when the ring turns silver.';
+    setText('cutTitle',start?'Three Cuts':!done?'Flight paused':win?'Twin Lights':'One light');
+    setText('cutRead',start?'Tuck flies. '+action+' Hit all three to bring both birds home.':
+       !done?action+' Pause on silver to hold each ring until you’re ready.':
+       win?'“I lit a lamp for one lost bird. Two came home.”  — The night clerk':
+       r.q.marks+' of 3 on silver. '+wakeCutNames[miss]+(r.marks[miss]?' was early.':' slipped past.')+' Try again from there.');
+    setText('cutGo',start?'Play three cuts':!done?'Resume':win?'Fly again':'Retry '+wakeCutNames[miss]);
+    show('cutReset',!start&&!(done&&win));
+    $('cutHold').setAttribute('aria-pressed',String(c.hold));
+    $('cutSlab').scrollTop=0;
+    $('cutGo').focus({preventScroll:true});
+ }else{
+    startSound();
+    canvas.focus({preventScroll:true});
+ }
+ wakeBindings();wakeCutDraw(f);
+}
+function wakeCutPause(f,on){
+ const c=f.cuts;
+ if(on&&!c.sheet)wakeCutPage(f,'pause');
+ else if(!on&&c.sheet==='pause')wakeCutPage(f,'');
+}
+function wakeCutRestart(f,fromMiss){
+ if(f?.part!=='cuts')return;
+ const c=f.cuts;
+ c.run=fromMiss?wakeCutsRetry(c.run):wakeCutsNew();
+ f.q=c.run.q;c.hint=0;f.view.wings=null;
+ wakeCutPage(f,'');
+}
+function wakeCutDraw(f){
+ const c=f.cuts,r=c.run,q=r.q;
+ wakePicture(f.view,c.sheet==='ready'?{...q,t:25,at:185,jacket:true}:q);
+ const stamps=$('cutCoins');
+ const key=r.marks.join('/')+' '+q.phase;
+ if(stamps.dataset.print!==key){
+    stamps.dataset.print=key;
+    const labels=r.marks.map((v,k)=>{
+       const word=v===null?k===q.phase?'next':'waiting':['missed','early','silver'][v];
+       stamps.children[k].dataset.stamp=word;
+       return wakeCutNames[k]+' '+word;
+    });
+    stamps.setAttribute('aria-label',labels.join(', '));
+ }
+ if(c.sheet)return;
+ const ring=$('cutTap'),phase=wakeCutsLine(r),name=wakeCutNames[q.phase];
+ const prompt=wakeCutsFeedback(r),first=r.head<318,prepare=wakeCutsDive(q.phase)-r.head;
+ const waiting=!phase&&!prompt;
+ const keyText=padUI?'Y':touchHints()?'Tap':'E';
+ const on=!!(first||phase||prompt||prepare>=0&&prepare<154);
+ const missed=wakeCutsFirstMiss(r);
+ show('cutJoin',q.knots<3);
+ show('cutAgain',missed>=0);
+ if(missed>=0){
+    const word='Retry '+wakeCutNames[missed],label=$('cutAgain').lastElementChild;
+    if(label.textContent!==word)label.textContent=word;
+ }
+ if(!on||waiting){
+    show('cutTap',false);
+    const lead=keyText==='Tap'?'Tap':'Press '+keyText;
+    setText('cutHint',first?'Tuck flies. '+lead+' on silver.':on?name+' ahead':q.state==='dawn'&&q.t>388?(wakeTwinLights(q)?'Two birds home':'One light still burning'):'');
+    return;
+ }
+ show('cutTap',true);
+ const silver=phase?.rank===2;
+ const flag=silver?'silver':prompt?'struck':'wait';
+ if(ring.dataset.state!==flag)ring.dataset.state=flag;
+ const sweep=$('cutSweep');
+ sweep.style.strokeDashoffset=phase?String(100*phase.span):'0';
+ setText('cutSay',prompt?name+' · '+prompt:silver?'Cut now':name+' · Wait');
+ setText('cutKey',keyText);show('cutKey',!prompt);
+ setText('cutHint',prompt?(prompt==='Silver'?'':prompt==='Early'?'Wait for silver':'Cut when the ring turns silver'):
+    silver?(c.hold?'Paused on silver':''):r.head<c.hint?'Too soon. Watch the ring.':'Cut on silver');
+}
+
+function wakeCutTap(f){
+ if(f?.part!=='cuts'||f.cuts.sheet)return;
+ const c=f.cuts;
+ if(!wakeCutsRank(c.run)){
+    if(wakeCutsOpen(c.run))c.hint=c.run.head+46;
+    return;
+ }
+ f.beat=true;
+}
+function wakeCutFrame(f,dt){
+ const c=f.cuts,r=c.run;
+ if(c.sheet||c.freeze&&!f.beat)return;
+ if(c.freeze){c.freeze=false;startSound();}
+ f.clock+=Math.min(.1,dt);
+ const tell=(e,k)=>wakeAccent(f.q,e,k);
+ while(f.clock>=STEP&&r.head<wakeReelEnd){
+    if(!f.beat&&c.hold&&wakeCutsDue(r)){
+       c.freeze=true;f.clock=0;hillQuiet();silenceWeather();break;
+    }
+    wakeCutsStep(r,f.beat,tell);
+    f.beat=false;f.clock-=STEP;
+ }
+ if(r.head>=wakeReelEnd){wakeCutPage(f,'result');return;}
+ if(!c.freeze)wakeScore(f);
+ wakeCutDraw(f);
+}
+function wakeCutBack(f){
+ const pane=f.cuts.sheet;
+ if(pane==='ready'||pane==='result')wakeCutExit();
+ else wakeCutPause(f,!pane);
+}
+function wakeCutMove(f,d){
+ const pane=f.cuts.sheet;
+ const ids=pane?['cutGo','cutReset','cutHold','cutLeave','wakeVolume']:
+    ['cutStand','cutJoin','wakeVolume','cutTap','cutAgain'];
+ const options=ids.map($).filter(b=>!b.hidden);
+ const pos=options.indexOf(document.activeElement);
+ const n=pos<0?(d<0?options.length-1:0):(pos+d+options.length)%options.length;
+ options[n].focus({preventScroll:true});
+ options[n].scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function wakeCutKey(f,e){
+ const k=e.code;
+ const dir=['ArrowLeft','ArrowUp'].includes(k)?-1:['ArrowRight','ArrowDown'].includes(k)?1:0;
+ if(k==='Tab'||dir){
+    e.preventDefault();wakeCutMove(f,dir||(e.shiftKey?-1:1));return;
+ }
+ const command=['Space','Enter','KeyE','KeyJ'].includes(k);
+ if(!command&&!['Escape','KeyP','KeyK','KeyR','KeyT'].includes(k))return;
+ e.preventDefault();if(e.repeat)return;
+ if(k==='Escape'||k==='KeyP'||k==='KeyK'){wakeCutBack(f);return;}
+ if(k==='KeyR'){wakeCutRestart(f,wakeCutsFirstMiss(f.cuts.run)>=0);return;}
+ if(k==='KeyT'){wakeCutJoin();return;}
+ const button=document.activeElement;
+ if((k==='Enter'||k==='Space')&&button?.matches('#inkWake button')&&button.getClientRects().length)button.click();
+ else if(f.cuts.sheet)$('cutGo').click();
+ else wakeCutTap(f);
+}
+function wakeCutPad(f,s){
+ const tap=s.tap;
+ if(tap&(PAD.menu|PAD.b)){wakeCutBack(f);return;}
+ if(s.nav){wakeCutMove(f,s.nav==='left'||s.nav==='up'?-1:1);return;}
+ if(f.cuts.sheet){
+    if(tap&PAD.a){
+       const b=document.activeElement;
+       if(b?.matches('#inkWake button')&&b.getClientRects().length)b.click();
+       else $('cutGo').click();
+    }
+    return;
+ }
+ if(tap&PAD.rb)wakeCutJoin();
+ else if(tap&PAD.lb&&wakeCutsFirstMiss(f.cuts.run)>=0)wakeCutRestart(f,true);
+ else if(tap&PAD.a&&document.activeElement?.matches('#inkWake button')&&document.activeElement.getClientRects().length)document.activeElement.click();
+ else if(tap&(PAD.y|PAD.a|PAD.x))wakeCutTap(f);
+}
+$('wakeCutPick').onclick=()=>wakeCutEnter(wakeTrip);
+$('cutStand').onclick=()=>wakePause(true);
+$('cutJoin').onclick=wakeCutJoin;
+$('cutHold').onclick=()=>{
+ const c=wakeTrip?.cuts;
+ if(!c)return;
+ c.hold=!c.hold;
+ $('cutHold').setAttribute('aria-pressed',String(c.hold));
+};
+$('cutGo').onclick=()=>{
+ const f=wakeTrip;if(!f?.cuts)return;
+ if(f.cuts.sheet==='result')wakeCutRestart(f,true);
+ else wakeCutPage(f,'');
+};
+$('cutAgain').onclick=()=>wakeCutRestart(wakeTrip,true);
+$('cutReset').onclick=()=>wakeCutRestart(wakeTrip,false);
+$('cutLeave').onclick=wakeCutExit;
+$('cutTap').onclick=e=>{if(!e.detail)wakeCutTap(wakeTrip);};
+$('cutRide').onpointerdown=e=>{
+ if(e.isPrimary===false||e.button!==0||e.target.closest('button:not(#cutTap)'))return;
+ e.preventDefault();
+ wakeCutTap(wakeTrip);
+};
+
 /* A crossing from the title. Nothing on the island is active, even
    when taking the reins in the middle of a turn or a hit stop. */
 function openWakeReel(studio=false){
@@ -177351,6 +177808,7 @@ function openWakeReel(studio=false){
 }
 function followWakeReel(){
  if(location.hash==='#twin-lights')openWakeReel();
+ else if(location.hash==='#three-cuts')wakeCutInvite();
 }
 addEventListener('hashchange',followWakeReel);
 $('wakeDoor').onclick=()=>studioPlay(()=>openWakeReel(true));
@@ -177367,7 +177825,7 @@ function wakeReelCover(f){
 }
 function wakeReelExit(f){
  for(const id of ['wakeCover','wakeVolume','wakeReel','wakeYours','wakePace'])show(id,false);
- if(location.hash==='#twin-lights'){
+ if(location.hash==='#twin-lights'||location.hash==='#three-cuts'){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  goHome();
@@ -177499,7 +177957,7 @@ function wakeReelResult(f){
 
 function wakeReelTurn(f,d){
  const ids=f.part==='film'?['wakeIndex','wakeVolume','wakeScreen','wakeSeek','wakeTake']:
-    ['wakeClose','wakeVolume','wakeRace','wakeSee'];
+    ['wakeClose','wakeVolume','wakeRace','wakeSee','wakeCutPick'];
  const n=Math.max(0,ids.indexOf(document.activeElement?.id));
  $(ids[(n+d+ids.length)%ids.length]).focus({preventScroll:true});
 }

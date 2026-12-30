@@ -24,6 +24,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Free Vesper in practice | [Silver Feather](#silver-feather) · Take over after star six and dive straight into a two-phase duel |
 | Ride out to sea after the rescue | [Twin Lights](#twin-lights) · Call the swallow back on the return stroke |
 | Race a film | [Fly the crossing](#fly-the-crossing) · Step into Tuck’s flight or beat his 27.750 seconds |
+| Bring both birds home | [Three Cuts](#three-cuts) · Tuck flies. You choose when to cut each knot. |
 | Keep a victory portrait | [Last cut](#last-cut) · Turn the camera around your winning blow and print a frame |
 | Race through three duels | [Quill Cup](#quill-cup) · Beat Tuck's time with your own finish at each court |
 | Play someone’s last hit | [Pass the quill](#pass-the-quill) · Take over a winning duel, finish faster and send it back |
@@ -512,6 +513,16 @@ Choose **Watch & play** to ride along. Scrub the film and choose **Take over** a
 - **Keyboard** · T takes over and T again resumes. K pauses the film. Left and right seek one second. Hold Shift to jump between knots. Esc goes back.
 - **Controller** · Y starts the film or takes over. RB resumes. X pauses the film. Left and right jump between knots. B goes back.
 - **Touch** · Drag the brass dot to seek. Tap **Take over**, then tap **Beat**, **Dive** or **Tap to resume**.
+
+#### Three Cuts
+
+Open **Three cuts** from Twin Lights or start at `#three-cuts`. Tuck rides Vesper through the storm. You have one stroke at each knot. Wait for the ring to turn silver, then tap the picture or press E or Y. Hit Star, Wing and Moon on silver to bring a second swallow home when the bell rings.
+
+- Turn on **Pause on silver** if you’d like a little time to line up each shot. The ring waits as long as you need. In Calm this starts on.
+- Choose **Retry** or press R or LB during the flight to go back to the first missed knot. Your earlier silver cuts stay with you.
+- To fly the rest yourself, choose **Take over**, press T or tap RB before the third knot breaks. Your cuts come with you. Resume with T, RB or the prompt on the screen.
+
+This is practice. You can leave at any time without changing your adventure.
 
 ### Last cut
 

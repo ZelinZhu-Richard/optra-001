@@ -98,6 +98,14 @@ The [pilot](src/53_wake_reel.js) consists of twelve signed press times. The sign
 
 The title starts with its own practice state. A later entry reports the shared time separately. Leaving goes back to the title or the Film studio entry that opened it. The earned-wing path from a completed rescue still returns to the same duel.
 
+#### Three Cuts
+
+[Three Cuts](src/53_wake_cuts.js) replaces just the three presses inside the dives. The opening, guards, echoes and dives still use Tuck’s twelve signed inputs. The simulation decides each cut. A silver impact holds for 23 ticks, a normal one for 14. During the nine extra ticks of a normal impact the film clock advances and the simulation stays still. All 27 outcomes therefore reach each new knot on the same film frame. The simulation keeps its own tick count for scoring and live play.
+
+The [practice screen](src/86_wake_cuts.js) can stop at the first eligible tick before applying a press. Retry rebuilds from launch to 92 ticks before the missed dive and keeps only earlier choices. Takeover passes the actual flight to the race. Pausing, leaving and trying again use no adventure slots.
+
+The [movie stamp](src/58_wake_stamp.js) describes the 24 fps print with 444 opening frames, 4,980 ticks at 120 Hz and the exact twelve presses. Only that 34-byte payload opens the rehearsal. No video decoding or external fetch is needed to read the invitation.
+
 ### Last cut
 
 [The playhead](src/45_last_cut.js) reads the existing 183-pose duel review buffer. Its clock decelerates from real time to about one fifth speed. Each pose owns an exact camera time derived by inverting that curve. Seeking to a pose and pausing playback on it give the same framing. A triangular window over the unwrapped line between the fighters steers the camera and uses angular variance to lift it on a crossing. The fitter checks both planes of the printable frame. Calm opens at the end with a fixed bearing for the pair.

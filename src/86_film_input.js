@@ -125,10 +125,11 @@ function titlePaper(text){
 async function openAtTitle(file){
  const req=++titleRequest;
  titlePaper('Opening…');
- const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing,noon,sun,dawn,quill,cup}=await openDeckleMedia(file);
+ const {film,card,turn,yesterday,minute,ticket,folio,post,after,wing,noon,sun,dawn,quill,cup,cuts}=await openDeckleMedia(file);
  if(req!==titleRequest)return;
  titlePaper('');
  if(mode!=='title'||document.querySelector('dialog[open]'))return;
+ if(cuts&&wakeCutInvite())return;
  if(cup){await cupInvite(cup,req);return;}
  if(quill){
     titlePaper('Checking the winning cut…');

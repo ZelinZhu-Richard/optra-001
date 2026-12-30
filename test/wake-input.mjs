@@ -20,11 +20,12 @@ function desk(kind,level,locked=false){
           (listeners[type]||this['on'+type])({pointerType:'touch',pointerId:id,clientX:x,clientY:360,preventDefault(){}});
        }};
  })();
+ $('cutCoins').children=[0,1,2].map(i=>$('stamp'+i));
  $('wakeLevels').children=[0,1,2].map(i=>$('choice'+i));
  const create=new Function('document','$','events','level','locked','padUI','touchUI',[
     read('00_util'),read('88_controller').split('function padVector')[0],
     'const STEP=1/120,DUEL_RULES=[{name:"Story"},{name:"Duellist"},{name:"Tempest"}],innerWidth=400;',
-    read('53_blackwater'),read('53_wake_echo'),read('53_wake_reel'),read('83_wake_words'),
+    read('53_blackwater'),read('53_wake_cuts'),read('53_wake_echo'),read('53_wake_reel'),read('83_wake_words'),
     'const canvas=$("canvas"),addEventListener=document.addEventListener;',
     'let duel=null,mode="pause",muted=false,CALM=false,removed=0,saves=[];',
     'const journal={duels:locked?{}:{kite:{wins:1}}},DUEL_KEY="duels",store={get:()=>level};',
@@ -36,7 +37,7 @@ function desk(kind,level,locked=false){
     'const pause=()=>mode="pause",noonHolds=new Set(),wakeScore=idle,wakeAccent=idle;',
     'let rescue=null;const morrowSilverWing=d=>d.silver,morrowChaseBack=(a,m)=>{rescue=a;mode=m?"title":"duelResult"};',
     'const location={hash:""},goHome=()=>mode="title";',
-    read('86_wake'),read('86_wake_reel'),
+    read('86_wake'),read('86_wake_cuts'),read('86_wake_reel'),
     main.slice(0,main.indexOf("addEventListener('blur'")),
     main.split('\n').find(s=>s.startsWith("addEventListener('blur'")),
     'return {wakeReelAt,wakeReelEnd,wakeReelStep,wakeReelSplits,wakeReelNext,wakeCross,wakeEchoAge,get rescue(){return rescue},wakeInvite,wakePass,wakeFrame,wakePad,wakeHit,wakeNeed,wakeCutWindow,wakeCommand,PAD,down,journal,saves,',
@@ -264,4 +265,64 @@ test('a held movie pose accepts a parry on the exact next step and keeps the rac
  assert.equal(f.verdict,null);assert.equal(f.q.counted,false);assert.equal(w.saves.length,0);
  assert.deepEqual(w.journal,before);assert.ok($('wakeLevels').hidden);
  $('wakeRetry').click();assert.equal(f.race.entry,0);assert.equal(f.race.split,null);
+});
+
+for(const kind of ['keyboard','touch','pad']){
+ test(kind+' can recut a miss, stop on silver without timeout and go home with an unchanged journal',()=>{
+    const {w,$,pad,change,events}=desk(kind,0,true);
+    const before=structuredClone(w.journal);
+    w.wakeCross(0,-1,null,{studio:false});
+    const f=w.f;
+    $('wakeCutPick').click();
+    assert.equal(f.part,'cuts');
+    const until=n=>{
+       for(let i=0;i<600&&f.cuts.run.head<n;i++)w.wakeFrame(Math.min(12,n-f.cuts.run.head)/120+1e-11);
+       assert.equal(f.cuts.run.head,n);
+    };
+    const cut=()=>{
+       if(kind==='pad')pad(w.PAD.y);
+       else if(kind==='touch')$('cutRide').onpointerdown({target:{closest:()=>null},button:0,isPrimary:true,preventDefault(){}});
+       else change('KeyE');
+    };
+    until(974);cut();until(2390);cut();until(4980);
+    assert.deepEqual(f.cuts.run.marks,[1,2,0]);assert.equal(f.cuts.sheet,'result');
+    assert.equal($('cutGo').textContent,'Retry Star');
+    $('cutHold').click();$('cutGo').click();assert.equal(f.cuts.run.head,783);
+    for(const n of [1049,2390,3658]){
+       until(n);w.wakeFrame(.1);assert.ok(f.cuts.freeze);
+       const q=structuredClone(f.q);
+       for(let j=0;j<144;j++)w.wakeFrame(.1);
+       assert.deepEqual(f.q,q);
+       events.blur();assert.equal(f.cuts.sheet,'pause');
+       w.wakeFrame(.1);assert.deepEqual(f.q,q);
+       $('cutGo').click();w.wakeFrame(.05);assert.ok(f.cuts.freeze);
+       cut();w.wakeFrame(.01);assert.equal(f.q.skill,2);
+    }
+    until(4980);
+    assert.equal(f.q.marks,3);assert.deepEqual(f.cuts.run.marks,[2,2,2]);
+    assert.equal(f.cuts.sheet,'result');assert.equal($('cutTitle').textContent,'Twin Lights');
+    $('cutLeave').click();assert.equal(f.part,'cover');assert.ok(!f.cuts&&$('wakeCutter').hidden);
+    $('wakeClose').click();assert.equal(w.mode,'title');
+    assert.deepEqual(w.journal,before);assert.equal(w.saves.length,0);
+ });
+}
+test('a one-button cut and a full takeover share the same contact on the next simulation tick',()=>{
+ const {w,$,change}=desk('keyboard',0,true);
+ w.wakeCross(0,-1,null,{studio:false});
+ const f=w.f;
+ $('wakeCutPick').click();
+ for(let i=0;i<1052;i++)w.wakeFrame(1/120);
+ assert.equal(f.cuts.run.head,1052);
+ const expect=w.wakeReelAt(1052);
+ assert.deepEqual(f.q,expect);
+ change('KeyT');assert.ok(f.race.waiting);
+ assert.equal(f.part,'play');
+ assert.equal(f.race.entry,1052);
+ for(let j=0;j<30;j++)w.wakeFrame(.05);
+ assert.deepEqual(f.q,expect);
+ change('KeyE');w.wakeFrame(1/120);assert.equal(f.q.skill,2);
+ assert.ok(!f.cuts);
+ change('Escape');$('wakeExit').click();$('wakeRace').click();
+ assert.equal(f.part,'play');assert.equal(f.q.tick,0);assert.equal(f.race.entry,0);
+ assert.ok(!f.race.waiting&&$('wakeCutter').hidden);
 });

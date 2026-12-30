@@ -27,7 +27,7 @@ function wakeBindings(){
  $('wakeSound').setAttribute('aria-label',muted?'Sound on':'Mute sound');
  $('wakeSound').querySelector('use').setAttribute('href',muted?'#iMute':'#iSound');
  if(f.race)wakeReelBindings(f);
- if(f.part==='play'||f.part==='cover'||f.part==='film')return;
+ if(f.part==='play'||f.part==='cover'||f.part==='film'||f.part==='cuts')return;
  const watch=f.practice?null:journal.wick?.wake;
  show('wakeWatch',f.part==='ready'&&!!watch);
  if(watch){

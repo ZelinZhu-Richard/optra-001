@@ -9566,3 +9566,105 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
  #wakeCover p{margin-inline:0;max-width:48vw}
  .wakeBook{padding:0}
 }
+
+/* One-button flight. The clock and the three stamps reflect the take. */
+#inkWake #wakeCutPick{padding:6px 3px;gap:.61em;margin-top:.72em;font-size:clamp(14px,1.27vw,20px);color:#fff7ce}
+#inkWake #wakeCutPick:hover{background:none;color:#9ffaff}
+#wakeCutPick span{border-left:1px solid #ffe8a778;padding-left:.76em;color:#fff;font-weight:500}
+#wakeCutter,#cutRide,#cutSlab{position:absolute;inset:0;pointer-events:auto}
+#cutRide{background:linear-gradient(#06142d42,transparent 17%,transparent 71%,#05122988);
+ touch-action:manipulation;cursor:pointer;text-align:center;text-shadow:0 2px 7px #061428}
+#inkWake #cutStand,#inkWake #cutJoin,#inkWake #cutAgain{
+ position:absolute;top:var(--air);color:#fff9e9;gap:6px;min-height:42px;left:var(--side);
+ background:#08152bba;border:1px solid #fef3d54d;border-radius:24px;padding-inline:13px;font-size:14px}
+#inkWake #cutStand{left:auto;right:calc(max(var(--side),env(safe-area-inset-right)) + 49px);width:43px}
+#inkWake #cutStand:hover,#inkWake #cutJoin:hover,#inkWake #cutAgain:hover{background:#123250}
+#inkWake #cutAgain{left:auto;right:var(--side);top:auto;bottom:var(--foot);color:#ffe497}
+#cutCoins{position:absolute;left:50%;top:calc(var(--air) + 2px);transform:translateX(-50%);display:flex;gap:8px;
+ align-items:center;justify-content:center;pointer-events:none;filter:drop-shadow(0 2px 4px #08152b79)}
+#cutCoins:before{content:"";position:absolute;left:5px;right:5px;top:50%;height:1px;background:#f8e4aa8f;z-index:-1}
+#inkWake #cutCoins svg{width:clamp(34px,4.2vh,53px);height:auto;aspect-ratio:1;fill:#dbe8f7b5;stroke:none;
+ background:#121831;border:1px solid #e7e5d880;border-radius:50%;padding:6px}
+#inkWake #cutCoins [data-stamp=next]{border-color:#ffeaa1;background:#a32123;fill:#ffedaf;box-shadow:inset 0 0 0 2px #df5920}
+#inkWake #cutCoins [data-stamp=silver]{border-color:#cefbff;fill:#062e3c;background:#9ffff8;box-shadow:0 0 11px #3afaff99}
+#inkWake #cutCoins [data-stamp=early]{border-color:#fff4c1;fill:#332314;background:#f6b64e}
+#inkWake #cutCoins [data-stamp=missed]{fill:#9d9fb4;background:#3e3846;border-style:dashed}
+#inkWake #cutTap{position:absolute;left:50%;bottom:calc(var(--foot) + clamp(32px,3vw,44px));padding:5px 21px 5px 6px;transform:translateX(-50%);
+ min-width:min(244px,82vw);border:1px solid #ffd57ebd;border-radius:60px;color:#ffeaa5;
+ background:#06172feb;box-shadow:0 8px 25px #0014316b;gap:14px;font-size:clamp(18px,2vw,28px);white-space:nowrap}
+#inkWake #cutTap[data-state=silver]{background:#a9fffa;color:#062032;border-color:white;box-shadow:0 0 24px #29e7ff9a}
+#inkWake #cutTap[data-state=struck]{background:#081a31ba;border-color:#fbf6d6ab;color:#fff7e4}
+#inkWake .cutDial{width:clamp(48px,7vh,73px);height:auto;stroke:currentColor;overflow:visible}
+.cutDial>circle{stroke-width:2;opacity:.38}
+.cutDial>circle#cutSweep{opacity:1;stroke-width:7;transform:rotate(-90deg);transform-origin:center;
+ stroke-dasharray:100;stroke-linecap:round}
+#cutTap kbd{font:700 .82em/1.2 var(--sans);margin:0;border:1px solid currentColor;background:none;
+ color:inherit;border-radius:5px;padding:4px 8px}
+#cutSay{flex:1}
+#cutHint{position:absolute;bottom:var(--foot);left:50%;width:max-content;max-width:94%;transform:translateX(-50%);pointer-events:none;
+ font:700 clamp(14px,1.54vw,23px)/1.3 var(--sans);text-wrap:balance;padding:.1em .58em;border-radius:4px;background:#08182d8a;color:#fff6d7}
+#cutHint:empty{display:none}
+#cutSlab{display:flex;align-items:safe center;padding:calc(var(--air) + 58px) 6vw var(--foot);
+ background:linear-gradient(90deg,#05152df7 9%,#0b1f3ed1 34%,#12214745 76%,#141b3233);overflow:auto;
+ overscroll-behavior:contain;scrollbar-width:thin;text-shadow:0 2px 11px #05182e}
+.cutBook{width:clamp(300px,42vw,650px);max-width:100%}
+#cutSlab h2{font:500 clamp(48px,min(6.32vw,11vh),107px)/1 var(--serif);letter-spacing:-.035em;text-align:inherit;
+ margin:.17em 0 .23em;color:#fff5d3}
+#cutSlab p{font:500 clamp(17px,1.56vw,26px)/1.38 var(--sans);margin:0;text-wrap:pretty}
+#inkWake #cutHold{gap:11px;padding:5px 3px;margin:.76em 0 .97em}
+#cutHold i{background:#12233c;border:1px solid #ffe292bb;width:37px;height:21px;padding:3px;border-radius:15px}
+#cutHold i:before{content:"";display:block;width:13px;height:13px;background:#fff2ba;border-radius:50%}
+#cutHold[aria-pressed=true] i{border-color:#d5fff6;background:#91fff5}
+#cutHold[aria-pressed=true] i:before{margin-left:auto;background:#123453}
+.cutButtons{display:flex;gap:8px;flex-wrap:wrap}
+#inkWake .cutButtons button{padding:.75em 1.23em;min-height:48px;white-space:nowrap;
+ font-size:clamp(16px,1.42vw,22px);border:1px solid #fff5d8a8;background:#0b2239ac}
+#inkWake #cutGo{background:linear-gradient(156deg,#ffedaa,#ffbc54);border:0;color:#122339}
+#inkWake #cutLeave{padding-inline:0;gap:5px;margin-top:11px}
+#inkWake .cutButtons button:hover{filter:brightness(1.13)}
+#inkWake #cutLeave:hover,#inkWake #cutHold:hover{color:var(--sky);background:none}
+#cutLeave svg{transform:scaleX(-1)}
+@media(max-aspect-ratio:1049/1000){
+ #inkWake #wakeCutPick{margin-top:.34em}
+ #cutSlab{background:linear-gradient(#06193066,#0d1f3677 34%,#081830e8 64%,#08162bf5);
+ justify-content:center;align-items:safe flex-end;text-align:center}
+ .cutBook{width:min(94vw,530px)}
+ .cutButtons{justify-content:center}
+ #cutSlab h2{font-size:min(13.6vw,83px)}
+}
+@media(max-width:670px),(max-height:530px){
+ #inkWake #wakeCutPick{font-size:14px;margin-top:.18em;min-height:36px}
+ #inkWake #cutJoin,#inkWake #cutStand,#inkWake #cutAgain{min-height:38px;font-size:13px}
+ #cutSlab h2{font-size:clamp(37px,min(11.2vw,13.6vh),61px)}
+ #cutSlab p{font-size:15px}
+ #inkWake #cutHold{font-size:14px;margin:4px 0}
+ #inkWake #cutLeave{margin-top:2px}
+ #inkWake .cutButtons button{font-size:15px;min-height:44px;padding:.67em 1em}
+ #inkWake #cutAgain{top:calc(var(--air) + 47px);bottom:auto}
+ #inkWake #cutCoins svg{width:32px;padding:5px}
+ #cutHint{font-size:14px;line-height:1.2}
+ #inkWake #cutTap{bottom:calc(var(--foot) + 25px)}
+}
+@media(max-width:423px){
+ #cutJoin span{position:absolute;clip-path:inset(50%)}
+ #inkWake #cutJoin{width:40px}
+ #cutCoins{left:calc(50% - 23px);gap:6px}
+ #cutSlab{padding-inline:4vw}
+ #inkWake #cutLeave{font-size:14px}
+}
+@media(max-width:350px){
+ #inkWake #cutCoins svg{width:27px;padding:4px}
+ #cutCoins{gap:5px;top:calc(var(--air) + 4px)}
+ #inkWake .cutButtons button{padding:.59em .81em}
+}
+@media(max-height:420px) and (min-aspect-ratio:105/100){
+ #cutSlab{padding:calc(var(--air) + 31px) 4vw 8px}
+ .cutBook{width:min(82%,455px)}
+ #inkWake #cutSlab .wakeLogo{display:none}
+ #cutSlab h2{font-size:33px;margin-top:0}
+ #inkWake .cutButtons button{min-height:38px}
+ #inkWake #cutLeave{min-height:32px;margin-top:1px}
+ #inkWake #cutHold{min-height:34px}
+ #inkWake #cutTap{font-size:16px;bottom:calc(var(--foot) + 22px);min-width:180px}
+ #inkWake .cutDial{width:37px}
+}

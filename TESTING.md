@@ -401,6 +401,14 @@ Run `node --test test/wake-*.mjs test/blackwater.mjs test/wick-swallow.mjs test/
 2. Step in just before the first parry and wait, including holding Y on a controller. The clock should stand still. Use T, RB or **Tap to resume**. Check a live press can replace a pilot tap and skip the rest of the recording. An entry after the last cut starts a fresh flight.
 3. Beat 27.750 seconds with all three silver answers. Compare the split on the third knot with the time on the results page. Try a shared crossing. The two results should read differently. Return to the menu and try Beat the Wings. Run the same route from Film studio and check focus on **Twin Lights** when you leave.
 
+#### Three Cuts
+
+Run `node --test test/three-cuts.mjs test/wake-*.mjs`. The trajectory cases compare all 27 combinations of silver, early and missed cuts against the flight one tick at a time.
+
+1. Open `#three-cuts` with Calm off. Take Star on silver, Wing on gold and let Moon go. Wait for the single swallow at dawn. The result should offer **Retry Wing**.
+2. Turn on **Pause on silver**. Retry and leave the Wing prompt up for a few seconds. Check that Star is still silver. Tap the picture, pause and resume on the next approach, then take Moon with Y or E. Check for two birds and **Twin Lights**.
+3. Try **Three cuts** from the Twin Lights cover. Take over on a held ring and wait. Resume by touch or RB. Look for the same seal, angle and flight state. Return through the cover, check the original save and play Beat the Wings. Repeat in Calm and on a narrow screen.
+
 ### Last cut
 
 Run `node --test test/last-cut.mjs test/duel-reel.mjs test/sunprint.mjs`.
