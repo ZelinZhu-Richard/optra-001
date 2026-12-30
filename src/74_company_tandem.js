@@ -99,7 +99,9 @@ function crewTandemInk(fx,q,v,e,amp){
  const beat=e.pulse?power:0;
  const forward=crewV().crossVectors(add.across,add.up);
  const across=add.across,up=add.up;
- const axis=crewV(e.x,e.y+1.081,e.z).addScaledVector(forward,.431);
+ // Lift the seal clear of the weapon flash once its second blow lands.
+ const rise=CALM?0:ss(e.delay-2,29,age);
+ const axis=crewV(e.x,e.y+1.081+rise*1.093,e.z).addScaledVector(forward,.431);
  const at=(x,y,z=0)=>axis.clone().addScaledVector(across,x).addScaledVector(up,y).addScaledVector(forward,z);
  const polar=(angle,r,z=0)=>at(Math.cos(angle)*r,Math.sin(angle)*r,z);
  if(!CALM&&age<35){
@@ -124,7 +126,7 @@ function crewTandemInk(fx,q,v,e,amp){
           }
           last=point;
        }
-       crewFlair(fx,last,sign*age*.077,fade,.643,paper,gold);
+       crewFlair(fx,last,sign*age*.077,fade*.717,.469,paper,gold);
     }
  }
  if(live<=.001)return;
@@ -182,8 +184,8 @@ function crewTandemInk(fx,q,v,e,amp){
        add.dash(a,bottom,.046,gold,live,.268*live);
     }
  }
- crewNorthStar(fx,axis,spin*.263,.386*arrive+.375*beat,live,paper,gold);
- if(!CALM&&beat)add.card(axis,1.876,1.391,paper,beat*.442);
+ crewNorthStar(fx,axis,spin*.263,.29*arrive+.213*beat,live*.786,paper,gold);
+ if(!CALM&&beat)add.card(axis,1.426,1.216,paper,beat*.234);
 }
 
 function crewTandemReady(q){

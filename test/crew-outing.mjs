@@ -134,6 +134,37 @@ test('Sharp banks, low approaches and reversals keep three wings clear over twen
  t.diagnostic(JSON.stringify({high,flying}));
  assert(high>5500&&flying>high*3*.97);
 });
+test('A crosswind drifts all four pilots past the phone portraits without hiding a face',t=>{
+ let frames=0,drift=0;
+ for(let i=0;i<8;i++)for(const windX of [-8,8]){
+    const q=start(0,187,i%4,16383,i>=4?15:0),h=C.crewLead(q);
+    q.field.paper={...q.field.paper,weather(at,out){out.windX=windX;out.windZ=-3;}};
+    const v=make(q);
+    C.crewOutingUpdate(q);
+    Object.assign(h,{y:h.y+48,vy:-2,ground:false,flight:27});
+    for(let j=0;j<366;j++){
+       step(q,{y:1,tap:j===2?K.jump:0});
+       if(j%4!==3)continue;
+       C.crewShowActors(v,q);
+       C.crewFollow(v,q,1/30,375/812,{calm:i%2===1});
+       C.crewOutingShow(v,q);v.cam.updateMatrixWorld(true);
+       if(j<66)continue;
+       frames++;
+       assert.equal(v.outingActors.length,3);
+       for(const {p,wing} of v.outingActors){
+          assert(wing&&wing.mesh.visible);
+          const pt=C.crewV(p.x,p.y+p.height*.75,p.z).project(v.cam);
+          // The active portrait expands to the left of the right rail.
+          assert(pt.x>-.91&&pt.x<.72&&pt.y>-.28&&pt.y<.76);
+       }
+    }
+    assert(h.x*Math.sign(windX)>10);
+    drift+=Math.abs(h.x);
+    C.crewCloseStage(v);
+ }
+ t.diagnostic(JSON.stringify({frames,drift}));
+});
+
 test('Every outfit and wing borrows only empty seats, keeps the leader visible, then gives the stage back cleanly',t=>{
  const cast=new Set(),sails=new Set();
  let frames=0;

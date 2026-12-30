@@ -57,7 +57,7 @@ function crewOutingSafe(f,p,x,z,high){
  return y;
 }
 const crewOutingLanes=[[-1.451,.924],[1.328,1.184],[2.467,2.428]];
-const crewOutingSky=[[-2.618,7.114,1.537],[4.162,6.286,1.304],[1.221,11.833,3.8]];
+const crewOutingSky=[[-2.419,7.264,1.619],[3.129,7.231,1.521],[.686,12.748,3.392]];
 function crewOutingRoom(a,h,p,x,z){
  if(Math.hypot(h.x-x,h.z-z)<.969)return false;
  for(const m of a.mates){
@@ -123,7 +123,10 @@ function crewOutingPlace(a,h,m,f,guest){
 function crewOutingFade(m,speed=1/8){
  const p=m.person;
  if(!p)return;
- p.fade=Math.max(0,p.fade-speed);
+ // Fold the actual sail as soon as the corridor closes. A stationary
+ // spread wing would sweep through the others during a reversal.
+ if(p.glide)p.sail=Math.max(0,Math.min(13,p.sail-4));
+ p.fade=Math.max(0,p.fade-(p.glide?1/6:speed));
  if(p.fade===0)m.person=null;
 }
 // Try the wanted stride first. At a door or tree, slide around it
@@ -216,8 +219,10 @@ function crewOutingStep(a,q,h){
     a.heading=h.yaw;a.past=[];a.quiet=0;
  }
  const speed=Math.hypot(h.vx,h.vz);
- if(speed>1.136){
-    const face=Math.atan2(-h.vx,-h.vz);
+ if(speed>1.136||h.glide){
+    // All four sails drift together. A gust changes the ground track
+    // without changing the pilot's heading or the view down the wing.
+    const face=h.glide?h.yaw:Math.atan2(-h.vx,-h.vz);
     const turn=clamp(angDiff(face,a.heading),-.844,.844);
     // Turn the whole flight around the leader. Chasing three separate
     // chords cuts the inside of a hairpin and tangles the wings.

@@ -4,7 +4,7 @@
 // The island's tree shader has separate sight lines to the player and
 // a subject. During a duel they follow the active lead and their target.
 // The original courier remains at the checkpoint during a fitting.
-function crewCarbonClearing(q,portrait){
+function crewCarbonClearing(q,portrait,walkers){
  const a=crewLead(q);
  if(portrait)return {x:portrait.x,y:portrait.y+1.79,z:portrait.z,w:1.198};
  const foe=q.foldTrial?.foe||crewFind(q,q.focus||q.soft);
@@ -16,6 +16,16 @@ function crewCarbonClearing(q,portrait){
     const gap=crewGap(a,p);
     if(gap<12&&Math.abs(a.y-p.y)<6)
        return {x:p.x,y:p.y+1.69,z:p.z,w:.856*ss(12,5,gap)};
+ }
+ if(walkers?.length&&!a.glide){
+    let x=0,y=0,z=0,n=0;
+    for(const {p} of walkers){
+       if(p.glide||!p.fade)continue;
+       x+=(p.x-a.x)*p.fade;z+=(p.z-a.z)*p.fade;
+       y+=(p.y+p.height*.615-a.y)*p.fade;
+       n+=p.fade;
+    }
+    if(n>.01)return {x:a.x+x/n,y:a.y+y/n,z:a.z+z/n,w:.568*ss(0,1.5,n)};
  }
  return null;
 }
@@ -43,7 +53,7 @@ function crewCarbonView(v,q,dt,portrait=null,fold=null){
  else if(v.chapter)crewCarbonLights(v,q);
  else crewFX(v,q);
  crewExpose(v,q,{bloom:fold?.265:.231,blur:fold?.326:.183+.64*(v.eye.cut||0),fade:fold?fold.fade:v.coastFade||0,
-    clearing:crewCarbonClearing(q,portrait)});
+    clearing:crewCarbonClearing(q,portrait,v.outingActors)});
  }finally{
     if(alba){v.firmament.visible=false;skyDome.visible=sky;rainMesh.visible=rain;}
  }
