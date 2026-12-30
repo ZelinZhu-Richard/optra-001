@@ -79,7 +79,9 @@ function transferPlan(book,p,q,yaw,follow,hand,t,thermal,diving,prior,fixed=fals
     const edge=Math.max(Math.abs(a.v),Math.abs(b.v));
     if(!diving&&(edge>3.57||a.t<.86||Math.abs(a.u-b.u)>19))continue;
     const step=Math.abs(angDiff(angle,a.dir*Math.PI/4));
-    const rank=edge+step*1.85+(a.dir===prior?-3.82:0);
+    // A foot can catch the last fold and still slide off over the next
+    // few steps. Prefer space to stand even when that means a turn.
+    const rank=edge+step*1.85+(a.dir===prior?-3.82:0)+ss(3.66,4.96,edge)*6;
     if(rank<cost){best=a;cost=rank;}
  }
  return best;

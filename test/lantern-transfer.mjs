@@ -129,6 +129,13 @@ test('Only an actual roof crossing punches the ticket. All three hands can follo
     assert.equal(ui.roof({obj:'Mallow'}).obj,'Mallow');
  }
 });
+test('A late dive still leaves two boots on the roof when the courier lets go',()=>{
+ for(const [day,wait] of [['2027-04-29',89],['2027-09-20',116]]){
+    const x=travel({day,wait,back:true});
+    assert.ok(x.open);assert.equal(x.given,1);assert.equal(x.leaves,0);
+    assert.equal(x.night,true);
+ }
+});
 test('An invitation changes no input, flight data, roof, journal or stored journey',()=>{
  for(const opt of [{day:'2027-01-03'},{day:'2027-01-19'},{follow:false,pad:true}]){
     const a=travel({...opt,active:false,ignore:true});
