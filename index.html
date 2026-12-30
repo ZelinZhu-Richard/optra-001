@@ -144,18 +144,32 @@ h3{font-size:32px}p{margin:0;text-wrap:pretty}
 #title .unfold{transform-origin:left center;animation:frontLeaf .255s ease-out}
 .foot{position:absolute;bottom:var(--low);left:max(4vw,env(safe-area-inset-left));right:var(--edge);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 .foot>*{pointer-events:auto}
-#minuteDoor{
- position:absolute;right:var(--edge);bottom:calc(var(--low) + clamp(63px,8.3vh,94px));height:48px;
- gap:11px;font:600 clamp(15px,1.26vw,19px)/1.2 var(--sans);text-shadow:0 1px 7px #021934,0 1px 2px #081228;
- color:#fff8dd;padding:0 3px
+#titleShorts{
+ position:absolute;right:var(--edge);bottom:calc(var(--low) + clamp(63px,8.3vh,94px));
+ display:flex;align-items:center;gap:clamp(21px,2.85vw,51px)
 }
-#minuteDoor span{
+#titleShorts button{
+ height:48px;gap:10px;font:600 clamp(15px,1.26vw,19px)/1.2 var(--sans);white-space:nowrap;
+ text-shadow:0 1px 7px #021934,0 1px 2px #081228,0 0 12px #071c2d;color:#fff8dd;padding:0 4px
+}
+#titleShorts span{
  width:36px;height:36px;display:grid;place-items:center;border:1px solid #ffe6aaa6;outline:1px solid #ffe6aa99;outline-offset:3px;
  color:#ffedbb;background:#0a203bab;border-radius:50%;margin-right:4px;transition:transform .25s,background-color .25s
 }
 #minuteDoor svg{height:17px;width:17px;margin-left:2px}
-#minuteDoor small{color:#ffe2a8;font-size:.685em;letter-spacing:.12em;font-weight:760}
-#minuteDoor:is(:hover,:focus-visible) span{background:#b83423;transform:scale(1.08)}
+#silverDoor svg{stroke:none;width:88%;height:88%;margin-right:2px}
+#titleShorts #silverDoor span{background:#1a344b;border-color:#d1f3ff;outline-color:#d1f3ff99}
+#titleShorts em{font-style:normal}
+#titleShorts small{color:#ffe2a8;font-size:.685em;letter-spacing:.12em;font-weight:760}
+#titleShorts #silverDoor small{color:#c6f4ff}
+#title #titleShorts button:is(:hover,:focus-visible) span{background:#b83423;transform:scale(1.08)}
+@media(max-width:990px),(max-height:570px){
+ #titleShorts{gap:20px}
+ #titleShorts button{height:39px;font-size:14px;gap:8px}
+ #titleShorts span{height:29px;width:29px}
+ #minuteDoor svg{height:14px;width:14px}
+}
+@media(max-width:790px){#titleShorts small{display:none}}
 @media(min-aspect-ratio:9/10) and (max-height:570px),(max-height:374px){
  #title{--opening:min(39vw,55vh);--low:max(3vh,env(safe-area-inset-bottom));--row:clamp(30px,7.68vh,39px);--btn:clamp(36px,10vh,48px)}
  .cover{top:44%;left:max(25%,122px)}
@@ -164,15 +178,17 @@ h3{font-size:32px}p{margin:0;text-wrap:pretty}
  .menuChoices .secondary,#extraChoices #turnDoor{font-size:14px}
  .moreRow .secondary,#extraChoices .secondary{font-size:13px}
  #begin{min-height:0;font-size:15px}
- #minuteDoor{height:38px;bottom:var(--low);right:calc(var(--edge) + 173px);font-size:14px}
- #minuteDoor span{height:28px;width:28px}
+ #titleShorts{bottom:var(--low);right:calc(var(--edge) + 173px)}
  #weather b{font-size:16px}#weather small{font-size:11px}
  .foot .round{height:38px;width:38px}.utilities{gap:7px}
 }
 @media(max-height:430px){.crest{display:none}.sub{margin:1.5% 0 4%}.cover{top:43%}}
 @media(max-height:347px){.sub{display:none}#title h1{margin-bottom:6%}}
-@media(max-height:570px) and (max-width:724px){
- #minuteDoor{bottom:calc(var(--low) + 50px);right:var(--edge)}
+@media(max-height:570px) and (max-width:960px){
+ #titleShorts{bottom:calc(var(--low) + 50px);right:var(--edge)}
+}
+@media(max-height:570px) and (min-width:961px){
+ .pad-ui #titleShorts{bottom:calc(var(--low) + 50px);right:var(--edge)}
 }
 @media(max-aspect-ratio:9/10) and (min-height:375px){
  #title{
@@ -187,20 +203,18 @@ h3{font-size:32px}p{margin:0;text-wrap:pretty}
  .menuChoices .secondary,#extraChoices #turnDoor{font-size:clamp(14px,3.9vw,18px)}
  .moreRow .secondary,#extraChoices .secondary{font-size:clamp(13px,3.6vw,16px)}
  #begin{font-size:clamp(16px,4.7vw,19px)}
- #minuteDoor{
-  height:43px;bottom:calc(var(--low) + clamp(51px,7.2vh,89px));right:50%;transform:translateX(50%);white-space:nowrap;
-  font-size:15px;gap:9px
- }
- #minuteDoor span{height:26px;width:26px}
- #minuteDoor svg{height:14px}
+ #titleShorts{bottom:calc(var(--low) + clamp(48px,7.2vh,89px));right:50%;transform:translateX(50%)}
+ #titleShorts button{height:43px;font-size:clamp(13px,3.67vw,16px);gap:8px}
+ #titleShorts span{height:27px;width:27px}
  .foot{left:max(5vw,env(safe-area-inset-left))}
  .foot .round{height:40px;width:40px}
  #weather b{font-size:clamp(15px,4.45vw,20px)}
 }
 @media(max-aspect-ratio:9/10) and (min-height:375px) and (max-height:649px){
- #title{--tray:calc(var(--low) + 53px);--row:clamp(30px,6.05vh,38px);--btn:clamp(36px,7.6vh,47px)}
- #minuteDoor{right:auto;left:max(5vw,env(safe-area-inset-left));bottom:var(--low);transform:none;height:38px;font-size:13px}
- #minuteDoor small,#title #weather,.pad-ui #title #padLegend,.takingMail #minuteDoor{display:none}
+ #title{--tray:calc(var(--low) + 89px);--row:clamp(30px,6.05vh,38px);--btn:clamp(36px,7.6vh,47px)}
+ #titleShorts{bottom:calc(var(--low) + 43px)}
+ #titleShorts button{height:38px}
+ #title #weather,.pad-ui #title #padLegend{display:none}
  #title .foot{justify-content:flex-end}
  #title .foot #firstMail{margin-right:auto}
  #title .foot .round{width:36px;height:36px}
@@ -221,9 +235,8 @@ h3{font-size:32px}p{margin:0;text-wrap:pretty}
  #companyDoor small{letter-spacing:.035em;font-size:9px}
  .menuChoices .secondary,.menuChoices #extraChoices .secondary{gap:8px}
  #extraChoices #daily,#extraChoices #openCards{padding-left:9%}
- #minuteDoor small{display:none}
- #minuteDoor{font-size:13px;gap:5px}
- #minuteDoor span{width:25px;height:25px}
+ #titleShorts button{font-size:13px;gap:5px}
+ #titleShorts span{width:25px;height:25px}
  #minuteDoor svg{width:13px;height:13px}
 }
 @media(max-width:406px) and (aspect-ratio > 9/10),(max-width:406px) and (max-height:374px){
@@ -235,10 +248,19 @@ h3{font-size:32px}p{margin:0;text-wrap:pretty}
  #title #begin{font-size:14px}
 }
 @media(max-width:560px) and (max-height:375px){.foot .round{height:35px;width:35px}}
-@media(max-width:387px) and (max-height:375px){
- #minuteDoor b{font-size:0}
- #minuteDoor{width:40px}
- #minuteDoor span{margin:0}
+@media(max-width:562px) and (aspect-ratio > 9/10),(max-width:562px) and (max-height:374px){
+ #titleShorts{gap:14px}
+ #titleShorts em{display:none}
+ #minuteDoor b::first-letter{text-transform:uppercase}
+}
+@media(max-width:465px) and (aspect-ratio > 9/10),(max-width:465px) and (max-height:374px){
+ #titleShorts button{flex-direction:column;justify-content:flex-end;font-size:12px;gap:7px;height:50px}
+ #titleShorts span{margin:0}
+}
+@media(max-width:365px) and (aspect-ratio > 9/10),(max-width:365px) and (max-height:374px){
+ #titleShorts{gap:5px}
+ #titleShorts b{font-size:0}
+ #titleShorts button{width:40px;height:37px;gap:0;justify-content:center}
 }
 @media(max-width:1064px){.takingMail.pad-ui #title #padLegend{display:none}}
 #weather svg{width:27px;height:27px;color:var(--gold);stroke-width:1.4}
@@ -6096,10 +6118,16 @@ body.cutting #view{box-shadow:0 1px 0 #fff0c628,0 9px 30px #050a0d73}
 }
 /* The original courier and the free heron flight. */
 #title #begin:has(#soloFlag:not([hidden])){gap:4%}
+.menuChoices{container:choices / inline-size}
+@container choices (width < 284px){
+ #title #begin #soloFlag:not([hidden])+svg{display:none}
+ #title #begin:has(#soloFlag:not([hidden])){padding-inline:5.7%;gap:3%}
+}
+@container choices (width < 246px){#title #begin #soloFlag{display:none}}
 #begin #soloFlag{margin-left:auto;text-transform:uppercase;font-size:.56em;font-weight:750;letter-spacing:.12em;line-height:1;color:#fff1cf;border:1px solid #fff0c574;border-radius:2px;padding:.38em .46em}
 #begin #soloFlag:not([hidden])+svg{margin-left:0}
 #title #extraChoices{container:extra / inline-size;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr)}
-#title #extraChoices :is(#turnDoor,#wingsDoor){grid-column:auto;gap:.62em;min-width:0;padding-right:0;font-size:clamp(13px,min(1.24vw,2vh),18px);text-align:left}
+#title #extraChoices :is(#turnDoor,#wingsDoor){grid-column:auto;gap:.62em;min-width:0;padding-right:0;font-size:clamp(13px,min(1.24vw,2vh),16px);text-align:left}
 #title #extraChoices #turnDoor{padding-left:12%;letter-spacing:-.018em}
 @container extra (width < 362px){.fullArticle{display:none}}
 #title #extraChoices #wingsDoor{padding-left:6%;color:#ffeabd}
@@ -6569,6 +6597,15 @@ button.noonStamp small{color:#ffcd77}
 @container extra (max-width:285px){
  #title #extraChoices :is(#sunRoadDoor,#noonDoor){font-size:12.5px}
  #title #extraChoices #noonDoor svg{width:15px;height:15px}
+}
+@container extra (max-width:274px){
+ #title #extraChoices :is(#wingsDoor,#noonDoor){gap:4px;letter-spacing:-.022em}
+ #title #extraChoices :is(#wingsDoor,#noonDoor) svg{width:14px;height:14px}
+}
+@container extra (max-width:245px){
+ #title #extraChoices :is(#wingsDoor,#noonDoor,#turnDoor,#sunRoadDoor,#daily,#matinee,#openCards,#frontBack){padding-left:7%;justify-content:flex-start;font-size:12.5px}
+ #title #extraChoices #wingsDoor{font-size:12px;padding-left:5%;letter-spacing:-.031em}
+ #title #extraChoices button svg{display:none}
 }
 .sunFlying #helper :is(#objective,#marker,#region,#taskHint),.sunFlying #hud :is(#say,#bag,#note),.sunLesson #hud :is(#pUse,#pWing,#pCast,#pGift,#pSun,#pPage,#pRoll){display:none!important}
 #sunHud{inset:0;color:#fff8e3;pointer-events:none;font:600 clamp(15px,1.87vh,22px)/1.3 Body,system-ui,sans-serif;background:linear-gradient(#09203961,transparent 19%,transparent 77%,#0c133358);text-shadow:0 1px 5px #08122b}
@@ -9202,7 +9239,21 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
       </nav>
     </div>
   </div>
-  <button class="secondary" id="minuteDoor" title="The Last Post · Watch or take control of eight couriers"><span><svg><use href="#iPlay"/></svg></span><b>Play trailer</b><small>90 S</small></button>
+  <div id="titleShorts">
+    <button class="secondary" id="silverDoor" title="Silver Feather · Try a flight and a duel without changing your adventure" aria-label="Rescue Vesper · One minute challenge">
+      <span><svg viewBox="0 0 40 40" aria-hidden="true" stroke="none">
+        <path fill="#94bbd3" d="M3 30 11 11 37 3 30 27 19 36Z"/>
+        <path fill="#edf8ff" d="M3 30 11 11 37 3 20 23Z"/>
+        <path fill="#254363" d="m4 29 16-7 17-19-7 23-11 10-3-11Z"/>
+        <path fill="#fff8da" d="m10 12 12 6 15-15-14 20Z"/>
+        <path fill="#fcbd60" d="m2 32 12-14 8 8-9 4 2-3Z"/>
+        <path fill="#fff" d="m2 32 12-14 2 6Z"/>
+        <path fill="#ffbc57" d="m24 23 8-9-3 9Z"/>
+        <circle cx="28" cy="20" r="2.1" fill="#102641"/><circle cx="27" cy="19" r="1" fill="#fff"/>
+      </svg></span><b>Rescue<em> Vesper</em></b><small>1 MIN</small>
+    </button>
+    <button class="secondary" id="minuteDoor" aria-label="Play trailer · 90 seconds" title="The Last Post · Watch or take control of eight couriers"><span><svg><use href="#iPlay"/></svg></span><b><em>Play </em>trailer</b><small>90 S</small></button>
+  </div>
   <div id="titleDrop" role="status" hidden></div>
   <div class="foot">
     <div id="firstMail" hidden>
@@ -167698,7 +167749,9 @@ function sparkEnd(skip=false){
  camera.fov=58;camera.updateProjectionMatrix();
  if(rehearsal){
     if(location.hash==='#firstlight'||board&&(location.hash==='#under-her-wing'||location.hash==='#silver-feather'||/^#dawn(?:-|$)/.test(location.hash)))try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
-    goHome();return;
+    goHome();
+    if(board?.fromSilver)$('silverDoor').focus({preventScroll:true});
+    return;
  }
  switchTo('play');
  if(everLocked&&!locked)dragLook=true;
@@ -169981,6 +170034,7 @@ function morrowFeather(){
  morrowOpen(null,true);
  const d=sparkFlight?.board;
  if(!d?.viewer)return;
+ d.fromSilver=true;
  d.viewer.cover={time:CALM?5:0};
  $('morrowBoard').classList.add('featherBill');
  show('morrowViewer',false);show('morrowTitle',false);show('silverBill',true);
@@ -170013,6 +170067,7 @@ function morrowFeatherPad(d,f){
     else morrowRescueRun(d);
  }else if(f.nav)morrowNav(f.nav);
 }
+$('silverDoor').onclick=()=>{if(mode==='title')morrowFeather();};
 $('silverFly').onclick=()=>morrowRescueRun(sparkFlight?.board);
 $('silverSee').onclick=()=>{
  const d=sparkFlight.board;
@@ -177749,6 +177804,7 @@ function openingAddress(id,race=false){
   case 'begin': return 'Mount Quire';
   case 'folioDoor': return 'World atlas';
   case 'companyDoor': return 'The Drowned Press';
+  case 'silverDoor': return 'Rescue Vesper';
   case 'minuteDoor': return 'The Last Post';
   case 'turnDoor': return 'The Endless Letter';
   case 'matinee': return 'Film studio';
@@ -177971,7 +178027,7 @@ function matchPrompt(){
 function frontRows(more,cancel){
  const middle=more?[['turnDoor','wingsDoor'],['noonDoor','sunRoadDoor'],['daily','matinee'],['openCards','frontBack']]:
                      [['folioDoor'],['companyDoor'],['guide','morePaths']];
- return [['begin'],...middle,['minuteDoor'],[...(cancel?['unqueue']:[]),'titleFiles','titleSound','fullscreen']];
+ return [['begin'],...middle,['silverDoor','minuteDoor'],[...(cancel?['unqueue']:[]),'titleFiles','titleSound','fullscreen']];
 }
 function frontNext(more,cancel,from,nav){
  const rows=frontRows(more,cancel);
