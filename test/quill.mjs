@@ -5,9 +5,10 @@ import {control} from './duel_bench.mjs';
 import {rngOf} from './rng.mjs';
 const read=id=>fs.readFileSync(new URL('../src/'+id+'.js',import.meta.url),'utf8');
 const source=['00_util','42_bestiary','44_duel','45_foresight','45_parry','45_partner','45_quill',
-   '45_rally','45_review','45_star_dive','53_morrow_rescue','58_tape','58_morrow_print','58_quill_post','58_movie'];
+   '45_quill_cup','45_rally','45_review','45_star_dive','53_morrow_rescue','58_tape','58_morrow_print','58_quill_post','58_quill_cup','58_movie'];
 const exports=['newDuel','takePicture','duelPicture','duelStep','orderDuel','loosenGrip','partnerCall','partnerSign',
  'quillBlank','quillPress','quillFrame','quillEdge','quillWorker','quillAdvance','quillPrefix','quillPack','quillRead',
+ 'betweenDuelists','cupLetters','cupEntry','cupTime','cupSplit','cupNext',
  'quillFeather','quillDecode','quillCode','quillRival','quillAttempt','quillRace','quillScore','quillHead','quillSteps','quillMaxTaps','quillMaxBytes','morrowTether',
  'cardCrc','stampPng','readPaperPng','movieLabel','readMovieNegative','readPressTape','isoBox','isoJoin','isoWords','isoText'];
 const R=new Function('const morrowLimit=5000,filmTapeLimit=66304;\n'+source.map(read).join('\n')+'\n'+read('58_turn_code').match(/function readPressTape\([\s\S]+?\n\}/)[0]+'\nreturn {'+exports+'}')();
@@ -261,4 +262,123 @@ test('only canonical short links are accepted and a longer recording still fits 
  assert.ok(b.length>1305);
  assert.equal(R.quillCode(b),'');
  assert.deepEqual(develop(b).tape,a.tape);
+});
+
+function cupMatches(full){
+ return R.cupLetters.map((code,i)=>{
+    const item=R.cupEntry(i,full),w=R.quillWorker(item);
+    for(let batch=0;batch<item.pen.ticks;batch+=143){
+       assert.equal(R.quillAdvance(w,143),batch+143<item.pen.ticks?0:1);
+    }
+    return w;
+ });
+}
+test('the three Cup prints are ordinary winning letters with exact 60 Hz handoffs',()=>{
+ const short=cupMatches(false),full=cupMatches(true);
+ assert.equal(short.length,3);
+ assert.deepEqual(short.map(w=>w.item.index),[0,1,2]);
+ assert.deepEqual(short.map(w=>w.start),[2732,3660,6404]);
+ assert.deepEqual(short.map(w=>w.item.at),[98,79,55]);
+ assert.deepEqual(short.map(w=>R.quillRace(w).length),[363,364,364]);
+ assert.deepEqual(full.map(w=>R.quillRace(w).length),[3095,4024,6768]);
+ for(const [i,w] of short.entries()){
+    const v=full[i],race=R.quillRace(w);
+    assert.equal(w.item.dawn,null);
+    assert.equal(v.start,0);
+    assert.equal(v.before.length,1);
+    assert.equal(Math.round(w.before.at(-1).real*120),w.start);
+    assert.deepEqual(w.d,v.d);
+    assert.deepEqual(w.tape,v.tape);
+    assert.deepEqual(w.marks,v.marks);
+    const bytes=encode({pen:w.item.pen,d:w.d,race,tape:w.tape},{...w.item.view,at:w.item.at});
+    assert.equal(R.quillCode(bytes),R.cupLetters[i]);
+ }
+ assert.equal(R.cupEntry(3,false),null);
+ assert.equal(R.cupEntry(-1,true),null);
+});
+test('one Cup clock adds original ticks before rounding and displays a carried minute',()=>{
+ const short=cupMatches(false),full=cupMatches(true);
+ for(const [list,text] of [[short,'9.092 s'],[full,'1:55.725']]){
+    const won=list.map(w=>R.quillScore(R.quillRace(w),w.d));
+    const total=R.cupSplit(won);
+    assert.deepEqual([total.count,total.lead],[3,0]);
+    assert.equal(R.cupTime(total.ticks),text);
+    assert.equal(total.hurt,won.reduce((n,s)=>n+s.hurt,0));
+ }
+ assert.equal(R.cupTime(-1),'0.008 s');
+ assert.equal(R.cupTime(7199),'59.992 s');
+ assert.equal(R.cupTime(7200),'1:00.000');
+ assert.equal(R.cupTime(7201),'1:00.008');
+});
+test('retries, pauses, losses and repeat openings of the result never bank extra rounds',()=>{
+ const matches=cupMatches(false);
+ const race={...R.quillRace(matches[0]),cup:{matches,rounds:[]}};
+ const a=R.quillAttempt(race),before=JSON.stringify(a.d);
+ assert.equal(R.cupNext(race,a.d),null);
+ assert.equal(R.cupNext(race,{...matches[0].d,outcome:'lost'}),null);
+ const r2=R.cupNext(race,matches[0].d);
+ const retry=R.cupNext(race,matches[0].d);
+ assert.deepEqual(r2.cup.rounds,retry.cup.rounds);
+ assert.equal(JSON.stringify(R.quillAttempt(race).d),before);
+ assert.deepEqual(race.cup.rounds,[]);
+ assert.equal(r2.item.index,1);
+ assert.equal(r2.cup.rounds.length,1);
+ const r3=R.cupNext(r2,matches[1].d);
+ assert.equal(r3.item.index,2);
+ assert.equal(r2.cup.rounds.length,1);
+ assert.equal(r3.cup.rounds.length,2);
+ assert.equal(R.cupNext(r3,matches[2].d),null);
+ const prior=r3.cup.rounds,s=R.quillScore(r3,matches[2].d);
+ const won=R.cupSplit(prior,s);
+ assert.deepEqual(won,{count:3,ticks:1091,lead:0,hurt:0});
+ assert.equal(R.cupSplit(prior,{...s,ticks:s.ticks-1,lead:1}).lead,1);
+ assert.equal(R.cupSplit(prior,{...s,ticks:s.ticks+1,lead:-1}).lead,-1);
+ assert.deepEqual(R.cupSplit(prior,{...s,won:false}),R.cupSplit(prior));
+ assert.equal(prior.length,2);
+});
+test('both Cup lengths accept new inputs and play back the reply on the same starting tick',()=>{
+ for(const full of [false,true])for(const w of cupMatches(full)){
+    const race=R.quillRace(w),a=R.quillAttempt(race);
+    a.race=race;
+    train(a);
+    assert.equal(a.d.outcome,'won',w.item.index+' at '+w.start);
+    const reply=develop(encode(a),213);
+    assert.ok(reply);
+    assert.equal(reply.start,w.start);
+    assert.deepEqual(reply.before,w.before);
+    assert.deepEqual(reply.d,a.d);
+    assert.deepEqual(reply.tape,a.tape);
+ }
+});
+test('the same two opening wins can still lose, edge ahead or come back with Gust',()=>{
+ const matches=cupMatches(false);
+ for(const [finish,expected] of [['cut',-108],['heavy',4],['gale',45]]){
+    let race={...R.quillRace(matches[0]),cup:{matches,rounds:[]}};
+    for(let i=0;i<3;i++){
+       const a=R.quillAttempt(race),d=a.d;
+       a.race=race;
+       const hold=i===2&&finish==='heavy'?'heavy':'cut';
+       const press=k=>{
+          const n=d.input.until;
+          R.orderDuel(d,k);
+          if(d.input.until!==n)R.quillEdge(a,k);
+       };
+       press(hold);
+       let gust=false;
+       for(let tick=0;tick<1000&&!d.outcome;tick++){
+          if(tick%4===0){
+             if(i===2&&finish==='gale'&&!gust&&tick>0&&d.p.ink>=100&&!d.p.action){
+                press('gale');gust=true;
+             }
+             d.input.held=hold;
+             d.input.y=R.betweenDuelists(d)>d.card.radius+1?1:0;
+          }
+          step(a);
+       }
+       assert.equal(d.outcome,'won');
+       assert.deepEqual(develop(encode(a)).d,d);
+       if(i!==2)race=R.cupNext(race,d);
+       else assert.equal(R.cupSplit(race.cup.rounds,R.quillScore(race,d)).lead,expected);
+    }
+ }
 });

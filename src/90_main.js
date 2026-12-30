@@ -552,7 +552,7 @@ function runFirstSheet(now){
   if(canTravel){folioDeepLink();followCompanyLink();}
   frame(now);
   if(canTravel){
-    followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();crewLastLink();followQuill();
+    followCardLink();followFilmLink();followTurnLink();followYesterdayLink();followMinuteLink();followTicketLink();crewLastLink();followQuill();followCup();
   }
   if(HOLD.on&&printedCover)liftFirstSheet();
   watchSideways();

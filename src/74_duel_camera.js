@@ -241,6 +241,7 @@ function pointCourtCamera(d,dt,slide=0,third,claws){
     if(!CALM&&!duel.study&&d.partner)fov=partnerOrbit(d,fov);
     courtRoom(d,dt,fov,third,claws);
     if(!CALM&&!duel.study&&d.partner)fov=partnerLens(d,fov);
+    if(!CALM&&duel.waiting&&duel.race?.cup)fov=cupLens(d,duel.race.cup.full);
  }
  camera.position.copy(courtEye).add(court.root.position);
  camera.lookAt(courtLook.add(court.root.position));

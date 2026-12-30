@@ -82,12 +82,14 @@ function quillClock(a){
 }
 // Only the title admits an outside duel. No invitations, save slots,
 // weather, journey seals or stored best times belong to a borrowed cut.
-function quillOpen(w){
+function quillOpen(w,cup=null){
  if(mode!=='title'||duel||noPicture)return;
  startSound();resetRun();freshJournal();trip.kind='quill';prepScene();
  const race=quillRace(w);
  moveCourt(w.item.index);
- quillShow(race);
+ if(cup)race.cup=cup;
+ if(cup&&!cup.single)quillStart(race);
+ else quillShow(race);
 }
 function quillShow(race){
  const {item,tape}=race;
@@ -102,7 +104,7 @@ function quillShow(race){
 }
 function quillStart(race){
  if(noPicture)return;
- if(duel.edit){
+ if(duel?.edit){
     lastCutLost(duel.edit);show('lastTable',false);
  }
  startSound();clearHands();clearFence();
@@ -125,17 +127,21 @@ function quillWaiting(a){
  return false;
 }
 function quillLeave(){
+ const race=duel.mail||duel.race,cup=race?.cup;
  clearFence();clearHands();hillQuiet();
  court.root.visible=false;camera.clearViewOffset();inkLayer.at=-1;fightingTuck.arc.clear();
  if(location.hash.startsWith('#quill-')||location.hash==='#quill'){
     try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}
  }
  duel=null;foldSheetOpen();goHome();
- $('titleFiles').focus({preventScroll:true});
+ if(cup)cupOpen(cup.viaStudio,cup.full,cup.single?race.item.index:-1);
+ else $('titleFiles').focus({preventScroll:true});
 }
 function quillChoice(pick){
  const race=duel.race;
  if(pick==='retry')quillStart(race);
+ else if(pick==='cupNext'&&race.cup)cupAdvance();
+ else if(pick==='cupAgain'&&race.cup)cupAgain();
  else if(pick==='original')quillShow(race);
  else if(pick==='home')quillLeave();
  else return false;
@@ -162,6 +168,7 @@ function quillSheet(next){
     <div class="courtChoices"><button id="duelMain" class="go" data-duel="${pause?'resume':'retry'}">
     ${pause?'Resume duel':'Try again'} <svg><use href="#iArrow"/></svg></button></div>
     <div class="row underDuel"><button data-duel="original">Original cut</button><button data-duel="home">Game menu</button></div>`;
+ if(race.cup)cupScoreSheet(pause);
  $('duelPanel').scrollTop=0;
  $('duelMain').focus({preventScroll:true});
 }

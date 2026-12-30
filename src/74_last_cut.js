@@ -93,6 +93,25 @@ function lastCutLens(q,d){
  }
  return shot.fov;
 }
+// Frame the two silhouettes at the starting bell. Only the still uses
+// the print lens. The chase camera is already aimed for the first input.
+function cupLens(d,full){
+ const q=lastCutBook([d],true);
+ const wide=camera.aspect>=1;
+ const pads=wide&&touchUI&&innerHeight<=540;
+ const [turn,rise,zoom]=full?
+    [[.421,.024,1.02],[-.385,-.131,.993],[.387,.027,1.01]][d.index]:
+    [[1.225,.043,1.036],[-.425,-.112,1.039],[-1.086,.503,.873]][d.index];
+ // In landscape put the courier between the clock and the touch pad.
+ const tight=pads&&(full||d.index===1);
+ q.angle=turn*(tight?.43:1)-(d.index===1?.422:1.198);
+ q.rise=rise;
+ q.zoom=zoom*(pads?.906:wide?1:.935);
+ q.photo={};
+ const fov=lastCutLens(q,d);
+ if(pads)courtFraming(tight?Math.sign(-turn)*.056:0,.047);
+ return fov;
+}
 function lastCutDraw(q){
  const frame=q.tape[q.at],was=liveT;
  try{

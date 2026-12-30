@@ -1,6 +1,6 @@
 {
   "name": "deckle-the-last-light",
-  "version": "5.49.0",
+  "version": "5.50.0",
   "description": "A self-contained, paper-crafted 3D courier adventure",
   "private": true,
   "type": "module",

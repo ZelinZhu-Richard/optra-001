@@ -23,6 +23,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Save the hawk on landing | [Vesper’s Thread](#vespers-thread) · Swing across the beach and roll through Blackfin’s ink |
 | Free Vesper in practice | [Silver Feather](#silver-feather) · Take over after star six and dive straight into a two-phase duel |
 | Keep a victory portrait | [Last cut](#last-cut) · Turn the camera around your winning blow and print a frame |
+| Race through three duels | [Quill Cup](#quill-cup) · Beat Tuck's time with your own finish at each court |
 | Play someone’s last hit | [Pass the quill](#pass-the-quill) · Take over a winning duel, finish faster and send it back |
 | Step into the film | [Sun print](#sun-print) · Take the catch from *Under Her Wing* or make your own playable photograph |
 | Race a friend | [Race the Dawn](#race-the-dawn) · Fly against a letter, learn a turn and send a playable PNG |
@@ -507,6 +508,17 @@ Try the last **3.033 seconds** of *Silver Feather*. Add `#quill` to the game add
 - **Make your own** · Win any of the three guardian duels or the short rescue. The first challenge starts about three seconds before your final hit. Ordinary pictures contain just the picture. A playable one adds the duel controls, rules and camera. Use the original file because image and video sites often discard those controls.
 
 The challenge has its own court. Your medals, best times and saved climb stay on the island.
+
+### Quill Cup
+
+On the title, open **More → Film studio** and choose **Quill Cup**, or add `#cup` to the game address. Try a guardian’s picture to practise against that one letter. Choose **Race all three** to put your times together.
+
+* **Last 3 seconds** · Take over just before each finish. Beat **9.092 seconds** across Flyleaf Beach, The Dog-Ear and The Back Pages. Look at Tuck’s boots, the seal and the Gust bar before you start. A heavy stroke or a well-timed Gust can turn the whole race around.
+* **Full duels** · Take the same three fights from the opening bell. Tuck’s time to beat is **1:55.725**.
+
+Move or attack to start each clock. The blue diamond marks the guardian’s remaining health in Tuck’s fight. You can fall behind on one court and make up the time on another. A tie takes one more try.
+
+**Retry** keeps earlier wins. **Last cut** lets you save a playable reply to one fight. Choose **Race again** at the finish for a fresh scorecard. Leave the Cup to go back to your adventure. The race has no save slot.
 
 ### Help Vesper
 

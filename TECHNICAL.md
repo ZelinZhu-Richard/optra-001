@@ -102,6 +102,14 @@ The [opening shot](src/86_morrow_feather.js) uses Tuck’s actual recorded catch
 
 The sender’s closing strip, the poses leading to the handoff and the original changes of guardian health all come from the replay. Each retry copies the same pose and clears held inputs. Replies keep the original command prefix up to that tick. A faster reply can therefore show a stroke from before the handoff. A slower one can start its film after it. The opponent’s health marker advances on simulation ticks. Borrowed courts bypass journey scoring.
 
+### Quill Cup
+
+The three stills come from the original playable prints. Each entry in `58_quill_cup.js` holds that print’s control bytes. Both lengths use the same inputs. For a full duel the handoff moves to tick zero. For a short one it stays at the original mark. Before leaving the menu each letter goes through the normal replay check. Cancelling invalidates the whole batch.
+
+Only the held starting shot uses the print lens. The live camera has already computed the ordinary chase pose, and Calm stays on the live camera throughout. The race takes its time from the 120 Hz simulation clock. A 60 Hz film strip can begin between three seconds and the next exposure before impact. The targets are 363, 364 and 364 ticks in the sprint, or 3,095, 4,024 and 6,768 in full. Round the sum once for the display.
+
+Choosing the next court copies the earlier splits and appends the current win. A result, a photo, a loss or a retry can never commit a split. Leaving discards the run. The ordinary challenge exporter still produces an individual replay starting at the same tick, including any pre-handoff inputs it needs.
+
 ### Help Vesper
 
 [Help Vesper](src/86_morrow_rescue.js) resumes from a copy of the pilot’s last pose, even if the desk was wound back to the beat. It advances the flight and the [red thread](src/52_sling.js) at 120 Hz. The island and the lesson share one roll window and the same sequence of cues. Only the island can land the player, advance weather or start a real contest. The lesson temporarily lends the stage a courier and thread for each draw, then restores both.

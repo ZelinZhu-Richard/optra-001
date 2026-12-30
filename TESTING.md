@@ -406,6 +406,15 @@ Run `node --test test/quill.mjs test/last-cut.mjs`.
 3. Open **Last cut** on the reply. Enable **Playable**, print and open the reply at the title. Check for the same handoff and a 1.400 s target. Play a slower answer, retry, inspect the original and return to the game menu. Compare the saved journey, difficulty, medals and best times.
 4. Repeat with each full guardian, a held touch cut and fractional stick input. Try a short copied link, a recording too long for a link, a plain PNG and a damaged packet. A late file read or cancelled print must leave the current scene alone.
 
+### Quill Cup
+
+Run `node --test test/quill.mjs test/last-cut.mjs`. The short Cup cases use two identical opening wins, then vary the last stroke. The expected margins are −108, +4 and +45 ticks.
+
+1. Open More → Film studio → Quill Cup and try `#cup` from a cold start. Toggle the length, open each guardian and back out. Check focus on the original choice. Cancel while a letter is opening and open the programme again.
+2. Race all three. Wait before moving on every court, including after a resize and after returning from pause. Check the first two times against 3.025 s and 3.033 s. Lose and retry a round. Check that the previous score holds.
+3. Win, open Last cut, save a playable reply and come back. Check that the total was unchanged. At the finish compare all three times, choose Retry last, then try Race again. Check the next race starts on Vesper with a fresh clock.
+4. Repeat with full duels and Calm on. Check a portrait phone, a short landscape display and controller focus. Return to your original journey and compare its slot, gear, route and clock.
+
 ### Help Vesper
 
 Run `node --test test/morrow-rescue.mjs test/duel-reel.mjs test/sling.mjs`.

@@ -211,7 +211,9 @@ function sealCall(cue){
 function cutHud(d,t,read,seal=sealAdvice(d)){
  const {p,b,card}=d;
  const meter=(id,u)=>{$(id).style.transform='scaleX('+sat(u)+')';};
- setText('guardianName',d.dawn?'Blackfin’s ink':card.name);
+ const cup=duel.waiting&&duel.race?.cup;
+ const round=cup&&!cup.single?(cup.rounds.length+1)+' / '+cup.matches.length+' · ':'';
+ setText('guardianName',d.dawn?'Blackfin’s ink':round+card.name);
  setText('guardianPhase',b.phase?'II':'I');
  const percentage=Math.ceil(b.hp/card.hp*100);
  if(duel.foeMeter==null)$('foeMeter').setAttribute('aria-label',d.dawn?'Ink binding Vesper’s wings':'Guardian health');
@@ -293,7 +295,7 @@ function cutHud(d,t,read,seal=sealAdvice(d)){
     }
     loss('foeLoss',b.hp/card.hp,foe/card.hp);loss('tuckLoss',p.hp/100,tuck/100);
  }else{$('foeLoss').style.width=$('tuckLoss').style.width='0px';}
- const event=d.events.findLast(e=>['block','hit','hurt','sealbreak','mend'].includes(e.type)&&t-e.t<.62);
+ const event=!cup&&d.events.findLast(e=>['block','hit','hurt','sealbreak','mend'].includes(e.type)&&t-e.t<.62);
  const popup=$('strokeNum');show('strokeNum',!!event&&!CALM);
  if(event&&!CALM){
     const age=t-event.t;

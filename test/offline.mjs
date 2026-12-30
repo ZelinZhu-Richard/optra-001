@@ -7,7 +7,7 @@ for(const s of scripts)new Function(s);
 const markup=html.split('<script>')[0],game=scripts.at(-1);
 assert.ok(!/\/\*(SOURCE|STYLES|THREE|WIDE|TALL)\*\//.test(html));
 assert.equal((markup.match(/data:image\/jpeg;base64,/g)||[]).length,2);
-const prints=['lantern','minute','ravel','crew','iro'];
+const prints=['lantern','minute','ravel','crew','iro','cup-vesper','cup-carmine','cup-palimpsest'];
 assert.equal((markup.match(/data:image\/webp;base64,/g)||[]).length,prints.length);
 for(const id of prints){
  const data=fs.readFileSync(new URL('../src/art/'+id+'.webp',import.meta.url),'base64');
