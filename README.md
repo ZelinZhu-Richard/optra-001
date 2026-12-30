@@ -13,6 +13,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Light the first spark | [Light the way](#light-the-way) · Raise Mount Quire in your hands and follow a golden swallow |
 | Dive straight into a fight | [Break the Fall](#break-the-fall) · Free a swallow and swing to Vesper before you land |
 | Catch a falling spark | [Catch the Light](#catch-the-light) · Bank through a flock, beat the wings and save the last light |
+| Win back a lost star | [The Star Thief](#the-star-thief) · Roll with your companion and open a gold cage |
 | Fly with the swallows | [Wingmates](#wingmates) · Light the grate and beat five seals beside Lune or Marble |
 | Deliver a letter in flight | [Under the Whiskers](#under-the-whiskers) · Swing past Vermilion and fish the Star out of its arch |
 | Paint a wing | [The Other Wing](#the-other-wing) · Follow your flock over the sea to a folded heron |
@@ -106,6 +107,20 @@ Keep steering through the turn. Your partner will show you how to reach the high
 Watch for the feather that falls from Vesper’s wing. Tuck pins it to his hat on Flyleaf Beach. Open **Journal → Duels** whenever you want to help her. Free Vesper and the feather turns sky blue. Use **Tailwind** in a glide to see it shine.
 
 To start up the mountain, strike a match at the grate. Jump and tap Jump again to open your letter. If you miss the lift, watch the little gold swallow. Try following the five gold seals or drop onto the moving train. You can come back for another run whenever you like.
+
+### The Star Thief
+
+![Marble rolls past Tuck as two blue stars break free of the thief’s wings](star-thief.jpg)
+
+Miss a star on your first flight and look for the black bird with a gold cage under its wing. You can take the light back. Press **E**, **Y** on a controller or tap the wing button when it turns silver.
+
+* Roll with **Lune** or **Marble** after the third ring.
+* Rise for the high star.
+* Catch the spark when Blackfin closes his claws.
+
+An early beat in each window frees one star. Silver frees up to two. Watch them fly onto your letter. A blue diamond means you won one back. All six can light the mountain, even if you missed five rings.
+
+Only a flight through the centre earns a perfect mark. [Race the Dawn](#race-the-dawn) keeps your original line and score.
 
 ### Wingmates
 

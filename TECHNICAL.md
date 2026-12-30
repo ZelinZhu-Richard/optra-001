@@ -68,6 +68,14 @@ Six [wind-up scenes](src/74_theatre_stage.js) share a brass binding. A transform
 
 [The camera](src/74_duel_camera.js) leads a committed pass and solves for room around both fighters in the tilted view. A [second impression](src/74_duel_tracing.js) uses the original twelve pieces of the miniature or each vertex’s actual joint on the travelling coat. Both share one small texture. A depth comparison prints the hidden parts of the silhouette through a passing wing. The copy uses the original perspective projection, including film offsets, and leaves the depth buffer intact.
 
+### The Star Thief
+
+[The recovery ledger](src/52_magpie.js) lives on a single adventure flight. It observes accepted beats and the catch event after each 120 Hz step. A six-bit mask excludes past recoveries and each pass keeps the list of locks visible at contact. A single early beat leaves the second lock shut. All three opportunities use the existing steering, cooldown and slow-motion clocks.
+
+[The thief](src/74_magpie.js) suspends two gimbals from the actual shears hinges. On the last pass the locks follow Blackfin’s ink splines. A successful beat opens a path between each lock and the next corner of the deformed canopy. The glider’s stamp frame uses both tangents from its live cloth grid. The arrival clock advances with the fixed ticks through the catch hold, before the close-up.
+
+The camera, ring marks, perfect count, race splits and serialized inputs still use the original flight state. The landing hands the existing `wick.fall.caught` field the number carried home. Practice, linked films, races and rivals keep their original rules.
+
 ### Wingmates
 
 `65_wingmates.js` reads the First Class forecast. Each shoulder point is inside the existing disk and in its plane. Time along the spline is measured in 120 Hz steps, with the velocity at a joint taken from its two neighbours. A clearance offset lifts the model when the letter banks underneath. Only the existing catch event can wake a bird, within 24 ticks either side of that seal’s forecast. The flock lives entirely outside the run, with a reference to the course that created it. Its wing tips follow the actual cloth anchors. Closing the glider ends the formation.

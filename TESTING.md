@@ -124,6 +124,12 @@ Run `node --test test/packet.mjs test/first-dive.mjs test/first-wakes.mjs test/f
 3. Open **Photo** on both coats. Look for the red edges of the feather. Return to **Duels**, free Vesper, return to the beach and check the blue feather. Save, quit, continue, glide and use Tailwind. Check the glow again with reduced motion on.
 4. Skip a new opening before the catch. The hat should be bare. Repeat with a studio flight over an existing adventure and verify the saved hat still matches the original flight.
 
+### The Star Thief
+
+`node --test test/magpie.mjs test/magpie-rig.mjs test/morrow-flight.mjs` checks the two locks, presses on cooldown, a spectator landing, the catch hold and both flocks. It compares decoded input tapes with the original flight, replays a mixed-rate flight, measures actual stamp positions and checks the two pursuers on four screen shapes.
+
+For the short route, start a fresh adventure with motion on. Press **Space** during the model island shot. Leave the steering alone. Press **E** as the companion rolls, again at the high star and once as the last circle closes, each on silver. Expect one gold centre and five blue diamonds at Flyleaf Beach. Dive to Vesper with **X**. Restart before landing for a fresh score, or use Film studio to check that a rehearsal carries no extra stars home.
+
 ### Wingmates
 
 Run `node --test test/wingmates.mjs test/wingmates-rig.mjs`. Check the course endpoints and tangent on both sides in sixteen flights across the seasons, both edges of the 24-tick window, missed and repeated crossings, a stopped finish clock, the opening frame at six aspect ratios, the flock in a photograph, and identical saves and motion with and without the companion.
