@@ -301,7 +301,10 @@ function crewFXTick(d,q,dt,aspect){
        }
     }
  }
- if(q.carbon){crewCarbonView(v,q,dt);return;}
+ if(q.carbon){
+    if(d.part==='play'&&!d.entrance&&!d.post?.play)crewOutingShow(v,q);
+    crewCarbonView(v,q,dt);return;
+ }
  crewFX(v,q);
  crewExpose(v,q,{fade:d.part==='outro'?ss(.796,1.55,d.finished)*.44:0});
 }

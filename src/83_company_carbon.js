@@ -15,7 +15,12 @@ function crewCarbonLines(q,t){
  const target=t.kind==='rescue'&&crewCarbonAim(q);
  switch(t.kind){
     case 'call':return [
-       ['The Carbon Fleet','The first ship sailed across the sky. For three mornings, we took it for a cloud.','fleet'],
+       t.sender?[crewCharacter(t.sender).name,[
+          '',
+          'Keep the arrow. I’ll come too. See that cloud up there? Look for the sails.',
+          'Give me your hand. That cut needs a stitch. And that cloud has a captain.',
+          'I thought you’d never ask. See the ship up there? That’s where I lost my anchor.'
+       ][t.sender],'fleet']:['The Carbon Fleet','The first ship sailed across the sky. For three mornings, we took it for a cloud.','fleet'],
        ['Captain Rusk','Six letters went missing on this island. Hand over the originals. I have a crew to bring home.','rusk'],
        ['Miri','She’s lifting the colours off the seals. Even our footsteps are coming out twice.','miri'],
        ['Four couriers','Clear a patrol to learn Overprint. Recover any four colours to draw out Captain Rusk.','group'],

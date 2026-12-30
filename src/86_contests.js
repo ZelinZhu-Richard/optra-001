@@ -187,6 +187,12 @@ function letStrikeGo(code){
  if(!duel||!duel.held.delete(code))return;
  duel.d.input.held=[...duel.held.values()].at(-1)||'';
 }
+function takeDuelInvitation(){
+ const role=duelInvitation();
+ if(!role)return;
+ leaveDuel(false);
+ callIslandCompany(false,role);
+}
 function contestKey(e){
  const k=e.code,back=k==='Escape',pause=k==='KeyP';
  if(mode==='duelReel'){
@@ -199,6 +205,9 @@ function contestKey(e){
  }
  if(mode==='duelReady'||mode==='duelResult'){
     if(back){e.preventDefault();if(!e.repeat)leaveDuel(false);}
+    if(k==='KeyH'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&duelInvitation()){
+       e.preventDefault();if(!e.repeat)takeDuelInvitation();
+    }
     return;
  }
  if(mode!=='duel')return;
@@ -249,6 +258,7 @@ $('duelSheet').addEventListener('click',e=>{
    case 'retry':startContest(true);break;
    case 'start':startContest();break;
    case 'blackfin':wakeInvite();break;
+   case 'together':takeDuelInvitation();break;
    case 'stair':
       if(mode==='duelResult'&&duel.d.index===2&&duel.d.outcome==='won'&&stairKnown(journal)){
          leaveDuel();stairGuidePost();

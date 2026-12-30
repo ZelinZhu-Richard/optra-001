@@ -21,6 +21,7 @@ function crewFX(v,q){
     crewAeroInk(fx,v,q);
  }
  else for(const a of q.people||q.roster)if(a.fade)crewFootInk(fx,q,a);
+ if(v.outingActors?.length)crewOutingInk(fx,v,q);
  for(const [o] of v.foes)crewFootInk(fx,q,o);
  for(const r of fx.spirits)if(r)r.mesh.visible=false;
  const flock=q.beasts?.length||0,parade=flock&&q.beasts.find(b=>b.dive);

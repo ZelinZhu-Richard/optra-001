@@ -48,7 +48,7 @@ function crewCarbonView(v,q,dt,portrait=null,fold=null){
     if(alba){v.firmament.visible=false;skyDome.visible=sky;rainMesh.visible=rain;}
  }
 }
-function callIslandCompany(continuing=false){
+function callIslandCompany(continuing=false,sender=0){
  if(companyDesk||!['play','pause'].includes(mode)||!isAdventure())return;
  let reason=continuing?'':quireStopReason();
  if(reason){
@@ -58,16 +58,16 @@ function callIslandCompany(continuing=false){
  if(mode==='pause')switchTo('play');
  const d=openCompany(false,'island');if(!d)return;
  d.lensHome={near:camera.near,far:camera.far};
- crewCarbonStart(d,false);
+ crewCarbonStart(d,false,sender);
 }
-function crewCarbonStart(d,recover){
+function crewCarbonStart(d,recover,sender=0){
  const p=journal.carbon;
  if(recover){
     crewCarbonSave(d.q);
     quireLeave(d.q,true);
  }
  const pos={x:P.x,y:P.y,z:P.z,yaw:P.yaw};
- const q=crewCarbonBegin(quirePaper(true),d.book,p,pos,{clock:Math.round(clock/STEP)});
+ const q=crewCarbonBegin(quirePaper(true),d.book,p,pos,{clock:Math.round(clock/STEP),sender});
  d.q=q;quireLink(q);
  if(recover){
     crewLead(q).safety=367;q.vigor=100;
@@ -81,6 +81,7 @@ function crewCarbonStart(d,recover){
  else{
     crewChange(d,'play');
     if(recover)crewSay(d,'Back on your feet. Your colours are safe.',3.25);
+    else if(sender)crewSay(d,crewCharacter(sender).name+' takes the lead. '+(padUI||touchUI?'Pause and choose Go solo to return to Tuck.':'Press H to return to Tuck.'),4.2);
     crewChime('port');
  }
 }

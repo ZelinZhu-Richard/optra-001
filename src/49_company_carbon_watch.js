@@ -1,7 +1,11 @@
 function crewCarbonBegin(paper,book,p,pos,options={}){
  const f=crewQuire(paper);
  Object.assign(f,{counters:{},nests:[],routes:true,nav:crewQuireNav,budget:143,after:crewCarbonAfter});
- const fresh=!p.visited,front=fresh?book.front:p.lead;
+ const sender=[1,2,3].includes(options.sender)?options.sender:0;
+ const fresh=!p.visited,front=sender||(fresh?book.front:p.lead);
+ // An explicit invitation changes just that seat, as if the player
+ // selected their new friend in the roster before calling the party.
+ if(sender)book.hand&=~(1<<sender);
  const q=crewNew({field:f,book,pos,stage:'field',level:book.level,front,clock:options.clock||0});
  q.playlist={type:'carbon',title:'The Carbon Fleet',id:0};
  const c=q.carbon={log:book.port,ledger:p,presses:crewStampDesk(),save:true,last:null,age:0,clear:0,threat:0,
@@ -18,7 +22,10 @@ function crewCarbonBegin(paper,book,p,pos,options={}){
  crewWakeCarbon(q);
  paper.weather(crewLead(q),q.climate);
  crewSaddle(q);
- if(fresh&&!options.quiet)c.dialog={kind:'call',id:0};
+ if(fresh&&!options.quiet){
+    c.dialog={kind:'call',id:0};
+    if(sender)c.dialog.sender=sender;
+ }
  return q;
 }
 function crewCarbonSave(q,active=true){
@@ -153,5 +160,6 @@ function crewCarbonAfter(q){
     c.ledger.falls++;c.dialog={kind:'rescue',id:c.ward};c.save=true;return;
  }
  crewCarbonVisit(q);
+ crewOutingStamp(q);
  if(!(q.t%563))c.save=true;
 }

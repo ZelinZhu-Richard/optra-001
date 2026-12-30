@@ -26,6 +26,13 @@ function crewFoeCache(v,q){
  }
 }
 function crewHideParty(v){
+ if(v.outingActors?.length){
+    for(const {rig,wing} of v.outingActors){
+       rig.aperture.w=0;
+       if(wing){wing.aperture.w=0;wing.mesh.visible=false;}
+    }
+    v.outingActors.length=0;
+ }
  if(v.benches)crewBenchHide(v);
  if(v.letterwing)v.letterwing.mesh.visible=false;
  if(v.beasts)for(const r of v.beasts.values())r.mesh.visible=false;

@@ -83,6 +83,20 @@ function dragonAddress(d,page,summit){
     reply:'A second feather settles in your hat. Fly from the lantern maker’s to find the missing words.'
  };
 }
+function duelInvitation(){
+ const d=duel?.d,role=d?.deliveries?.last;
+ if(mode!=='duelResult'||d?.outcome!=='won'||duel.correction||!partnerLetters[role]||
+    companyDesk||quireStopReason())return 0;
+ return role;
+}
+function duelOutingButton(role){
+ if(!role)return '';
+ const name=partnerLetters[role].name;
+ return `<button class="duelOuting" data-duel="together" aria-label="Travel with ${name}. Lead four couriers on Mount Quire.">
+    ${crewFaceArt(role)}<span>Travel with ${name}<small>Four couriers on Mount Quire</small></span>
+    ${padUI||touchUI?'<svg><use href="#iArrow"/></svg>':'<kbd>H</kbd>'}
+ </button>`;
+}
 function duelPaper(next){
  if((duel.correction&&next==='duelResult')||(duel.study&&next==='duelPause')){foldStudyPaper(next);return;}
  const {d}=duel,{card,index,record,rules}=d;
@@ -123,6 +137,7 @@ function duelPaper(next){
   ${won?`<span class="fightBest">${!record.damage?'Untouched  ·  ':''}${duel.score?.faster&&!first?'New best':'Best'} on ${rules.name}  ·  ${fmtRace(journal.duels[card.id].best[d.level])}</span>`:''}
   ${paused?`<div class="row duelPref"><button class="alt" id="fenceMute">${muted?'Sound off':'Sound on'}</button><button class="alt" id="fenceCalm">${CALM?'Calm camera':'Full motion'}</button><button class="alt" data-duel="retry">Retry</button></div>`:''}
   ${duel.thread&&!info&&!won?threadRetry(d):''}
+  ${won?duelOutingButton(duelInvitation()):''}
   <div class="courtChoices">
   ${!index&&journal.duels.kite&&(won||info)?'<button class="rideHawk" data-duel="blackfin" aria-label="Fly to Blackfin with Vesper"><span>Fly to Blackfin<span> with Vesper</span></span> <svg><use href="#iArrow"/></svg></button>':''}
   ${index===2&&won&&stairKnown(journal)?'<button class="rideHawk" data-duel="stair"><span>Find the stair<span> to Mount Quire</span></span> <svg><use href="#iArrow"/></svg></button>':''}
