@@ -76,6 +76,14 @@ Six [wind-up scenes](src/74_theatre_stage.js) share a brass binding. A transform
 
 The camera, ring marks, perfect count, race splits and serialized inputs still use the original flight state. The landing hands the existing `wick.fall.caught` field the number carried home. Practice, linked films, races and rivals keep their original rules.
 
+### Borrowed Light
+
+[The hawk’s paper](src/73_guardians.js) reads the dye of the individual facets to separate foil and indigo. Each rig carries a pair of local highlights. The joints supply the world positions and the radius follows the scale of the model. Resetting both lights before each pose keeps a cut on one wing from crossing to the other in a photo or rewind.
+
+[The spark](src/74_first_vesper.js) starts at Vesper’s wrist. Its destination comes from the vertex of the moving page used by the ribbon on that side. [The page shader](src/65_flex_paper.js) takes the existing wingbeat and draws the two halves of a silver print in the coordinates of the original unfolded sheet. The print travels with the creases.
+
+[The cloud](src/60_ink_cloud.js) moves two torn edges across the solar disc on the fleet approach. It samples the existing paper grain in the sky pass. A catch or an assist clears both layers. Calm camera holds the grain still and leaves the ink off the page. These effects read the flight clock and never write a tick or an award.
+
 ### A Match for the Sky
 
 [The live input handler](src/88_match_flight.js) checks the first cold grate at Flyleaf. Only a confirmed strike can start a hold. After 90 simulation steps it supplies one ordinary Jump. It supplies another 34 steps later if the courier is still clear of the ground and able to unfold. A manual move takes priority. The hold ends on an early release, a pause, a change of journey or a lost controller. Only the existing buttons reach the 120 Hz simulation. Loading a saved journey or playing a recording never reads this handler.

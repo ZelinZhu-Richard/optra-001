@@ -7055,7 +7055,20 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 #sparkBreak button:hover,#sparkBreak button.sel{background:#fff0cc;color:#142337}
 .touch #sparkControl{bottom:max(9vh,calc(env(safe-area-inset-bottom) + 16px));left:auto;right:7vw;align-items:flex-end;max-width:60vw}
 .touch #sparkAction{font:700 16px/1.12 var(--sans);border-radius:30px;min-height:54px;padding:10px 17px}
-#sparkWord.overHand{bottom:auto;top:max(16.3vh,89px);padding:0 4vw}
+/* While the player steers, keep the whole sentence in the space
+   between the score and the controls. The high star passes just below
+   this row on the turn with Vesper. Portrait needs a second row. */
+#sparkWord.overHand{bottom:auto;top:max(var(--top),env(safe-area-inset-top));min-height:42px;align-content:center;
+ left:max(var(--edge),env(safe-area-inset-left));right:max(var(--edge),env(safe-area-inset-right));
+ padding:0 clamp(195px,17vw,290px);font-size:clamp(18px,2.74vw,37px)}
+@media(max-width:610px) and (orientation:landscape){
+ #sparkWord.overHand{padding-inline:156px;font-size:17px;min-height:36px;line-height:1.01}
+}
+@media(max-width:610px) and (orientation:portrait),(max-width:450px){
+ #sparkWord.overHand{top:calc(max(var(--top),env(safe-area-inset-top)) + 62px);min-height:0;
+  padding:0 3vw;font-size:clamp(18px,5.63vw,23px)}
+ #sparkFlight.inMorrow #sparkWord.overHand{margin-top:8px}
+}
 .touch #sparkAction kbd{display:none}
 .touch #sparkAction.smallBeat{min-height:48px;font-size:14px;padding:9px 14px;opacity:.85}
 .touch #sparkHint{text-align:right;max-width:49vw}
@@ -7068,6 +7081,10 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  #sparkProgramme button{padding:10px 6px;gap:6px}#sparkProgramme button svg:first-child{display:none}
  #sparkProgramme small{font-size:10.5px}
 }
+@media(max-width:305px){
+ #sparkMarks{gap:6px;padding-inline:3px}
+ #sparkMarks i{width:9px;height:9px}
+}
 @media(max-height:455px) and (orientation:landscape){
  #sparkFlight{--top:7px;--edge:14px;--bot:5vh}
  #sparkPlace{top:10%}#sparkPlace strong{font-size:32px}
@@ -7075,7 +7092,6 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
  #sparkAction{min-height:38px;padding-block:4px}#sparkControl{gap:4px}
  #sparkBreak{gap:8px}#sparkBreak nav{margin:0}
  #sparkWord{font-size:22px}
- .touch #sparkWord.overHand{top:18vh;padding-inline:20vw}
  .touch #sparkControl{right:4vw;bottom:max(6vh,calc(env(safe-area-inset-bottom) + 8px))}
 }
 
@@ -55148,6 +55164,61 @@ const glassOfHours=`
  #endif
 `;
 
+/* During the last approach the sun passes through the sight on the
+   Sun Fleet side. Sweep a bank of paper over the sun in world space.
+   On the other branch the same bank slips over the opposite shoulder.
+   X is the wash, Y the leading edge, Z the wind, W the parting cut. */
+function firstCloud(q,quiet,out){
+ const t=q.t;
+ const close=ss(20.619,23.918,t);
+ const open=q.save?ss(.013,.487,q.saveAge):0;
+ const weight=close*(1-open);
+ if(weight<.001)return out.set(0,0,0,0);
+ const advance=quiet?.536:lerp(-.648,.49,ss(20.84,24.061,t))+.157*ss(24.061,27.26,t);
+ const drift=quiet?0:clamp(t-21.6,-1,7);
+ return out.set(weight,advance,drift,quiet?0:open);
+}
+const inkCloudShader=`
+ if(uInkCloud.x>.0&&r<1.224){
+    vec3 across=normalize(cross(uSun,vec3(0.,1.,0.)));
+    vec3 rise=cross(across,uSun);
+    vec2 ink=vec2(dot(across,d),dot(rise,d));
+    float travel=uInkCloud.z;
+    float wash=uInkCloud.x*(1.-smoothstep(.69,1.224,r));
+    // The deep layer travels more slowly. Cut the nearer, finer
+    // paper from a different part of the same grain field.
+    for(int layer=0;layer<2;layer++){
+       float tier=float(layer);
+       vec2 uv=ink*vec2(.47,1.28)+vec2(.317,.381+tier*.397);
+       uv.x+=.11*ink.y-.017*travel*(1.+.83*tier);
+       uv.y-=.103*sin(3.87*ink.x-.23*travel)+.0073*travel;
+       float paper=grain(uv);
+       float flakes=grain(uv*vec2(3.,3.7)+vec2(.047,.0063*travel));
+       float fibres=grain(uv*vec2(11.14,7.14))-.5;
+       float edge=.49*(paper-.5)+.227*(flakes-.5)+.071*fibres;
+       float run=uInkCloud.y-ink.x-.35*ink.y-.214*tier;
+       float depth=run+edge;
+       float height=.306+.061*tier+ink.y+.148*ink.x-.69*edge;
+       float rag=min(depth,height);
+       float split=r-.796*uInkCloud.w+edge*.214;
+       rag=mix(rag,min(rag,split),smoothstep(.0,.13,uInkCloud.w));
+       float cloud=smoothstep(-.111,.0,rag)*(.34+.52*smoothstep(-.007,.014,rag));
+       float fold=exp(-abs(rag)*84.)+.336*exp(-abs(rag-.054+edge*.23)*161.);
+       float backlit=exp(-r*3.89);
+       float under=.86*exp(-max(0.,rag)*8.7);
+       vec3 dye=mix(vec3(.077,.036,.115),vec3(.148,.106,.253),paper);
+       dye*=.787+.42*flakes+.19*fibres;
+       vec3 glaze=mix(vec3(.578,.114,.063),vec3(.205,.141,.232),tier);
+       vec3 rim=mix(vec3(1.,.42,.147),vec3(.416,.354,.687),tier);
+       vec3 shade=dye+glaze*(under+.169*paper)*(.475+backlit);
+       shade+=rim*fold*(.49+backlit);
+       c=mix(c,shade,cloud*wash);
+    }
+    float spot=1.-smoothstep(.036,.04,r);
+    c+=wash*vec3(1.,.419,.116)*(.122*spot+.126*exp(-17.59*r));
+ }
+`;
+
 /* ---------- paper, light and distance ---------- */
 const TOUCHY = matchMedia('(pointer: coarse)').matches; let CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas=document.createElement('canvas');
@@ -55863,6 +55934,7 @@ function bindDogEar(s){
 }
 
 /* The cloud bank is drawn in the sky dome. Each layer has a sharp lit lip and a wash of shadow beneath. */
+const inkCloud=skyDome.material.uniforms.uInkCloud={value:new THREE.Vector4(0,0,0,0)};
 const solarOccultation=skyDome.material.uniforms.uOriel={value:new THREE.Vector3()};
 const polarInk=skyDome.material.uniforms.uPolar={value:0};
  const polarClock=skyDome.material.uniforms.uPolarTime={value:0};
@@ -55873,6 +55945,7 @@ uniform vec3 uSky0,uSky1,uSky2,uSun,uSunCol,uHaze;
 uniform sampler2D uNoise;
 uniform float uTime,uDusk,uPolar,uPolarTime;
 uniform vec3 uOriel;
+uniform vec4 uInkCloud;
 float grain(vec2 p){return texture2D(uNoise,p).g;}
 void main(){
  vec3 d=normalize(v);float a=atan(d.z,d.x),y=d.y;
@@ -55897,6 +55970,7 @@ void main(){
  c+=light*glow*.26*exp(-5.*r);
  c+=uSunCol*(exp(-r*4.2)*.46+exp(-r*17.)*.78)*(1.-coverage*.6);
  c=mix(c,vec3(1.7,1.26,.84),1.-smoothstep(.038,.04,r));
+ ${inkCloudShader}
  if(y<.145){
    for(int i=0;i<4;i++){
      float h=float(i);
@@ -55951,6 +56025,7 @@ void main(){
 }`;
 function lightIsland(f, title){
  solarOccultation.value.x=0;
+ inkCloud.value.set(0,0,0,0);
  setDaylight(f);
  const s=U.uSun.value;
  if(title){
@@ -59943,13 +60018,18 @@ function flyleafSteer(){
 /* Airmail is thin enough to read against the sun. The printed track,
    airmail border and stamp are the game map, even on the reverse side.
    Wet pulp loses its warm transmitted light. Raised folds catch the sun. */
+function clearPageLight(stock){
+ stock.uPageSpark.value.set(0,0,0,0);
+ stock.uPageWing.value.set(0,0);
+}
 function canopyPaper(map){
  const m=new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,flatShading:true});
- m.userData.u={uPageWeather:{value:new THREE.Vector4()},uPressureMap:{value:0}};
+ m.userData.u={uPageWeather:{value:new THREE.Vector4()},uPressureMap:{value:0},
+    uPageSpark:{value:new THREE.Vector4(0,0,0,0)},uPageWing:{value:new THREE.Vector2()}};
  return inject(m,
     'varying vec3 vLeafWorld;varying float vLoad;attribute float aPressure;',
     'vLeafWorld=(modelMatrix*vec4(position,1.)).xyz;vLoad=aPressure;',
-    'varying vec3 vLeafWorld;varying float vLoad;uniform vec4 uPageWeather;uniform float uPressureMap;',
+    'varying vec3 vLeafWorld;varying float vLoad;uniform vec4 uPageWeather,uPageSpark;uniform vec2 uPageWing;uniform float uPressureMap;',
     `
      vec2 pagePoint=vMapUv;
      vec2 fibre=texture2D(uNoise,pagePoint*vec2(1.6,2.4)).rb;
@@ -59981,6 +60061,35 @@ function canopyPaper(map){
      outgoingLight/=1.+.763*max(0.,shine-.85);
      float rim=1.-smoothstep(.0,.021,min(min(pagePoint.x,1.-pagePoint.x),min(pagePoint.y,1.-pagePoint.y)));
      outgoingLight+=rim*vec3(.96,.62,.16)*(.37*through+.173*uPageWeather.w+.663*heat);
+     // The borrowed light touches the real trailing corner. Carry a
+     // trace of it along the fibres, including on the reverse face.
+     if(uPageSpark.w>.0){
+        vec3 gap=uPageSpark.xyz-vLeafWorld;
+        float touch=uPageSpark.w/(1.+3.631*dot(gap,gap));
+        outgoingLight+=vec3(.116,.712,.854)*touch*(.52+pageInk+rim);
+     }
+     if(uPageWing.y>.0){
+        // Seven paired pinions, folded into the map. Quantize the
+        // slope of the vane before testing its two tapered halves.
+        vec2 p=vec2(abs(pagePoint.x*2.-1.)-.183,pagePoint.y-.421);
+        float band=p.y/max(.051,p.x)*5.38;
+        float i=floor(band+.5);
+        float along=p.x/max(.21,.771-.018*i*i+.023*i);
+        float across=(band-i)*p.x;
+        float side=.196*min(1.72*along,2.38*(1.-along));
+        float dist=abs(across)-side;
+        float front=1.-smoothstep(.417,1.174,uPageWing.x);
+        float tooth=.86+.28*fibre.x;
+        float f=1.-smoothstep(.001,.028,dist);
+        float cap=1.-smoothstep(.0,.083,abs(dist));
+        float pulse=1.-smoothstep(.0,.497,abs(along-1.34*front));
+        if(abs(i)<=3.&&along>0.&&along<1.){
+           float power=uPageWing.y*f*tooth*smoothstep(.0,.169,along);
+           vec3 dye=mix(vec3(.042,.257,.386),vec3(.38,.845,1.01),smoothstep(-.01,.01,across));
+           outgoingLight=mix(outgoingLight,dye,power*(.387+.367*pulse));
+           outgoingLight+=power*(cap*.31+.516*pulse)*vec3(.638,1.,1.06);
+        }
+     }
      if(uPressureMap>.5){
         float flow=clamp(vLoad/29.,-1.,1.);
         vec3 signColor=flow>0.?vec3(1.,.48,.045):vec3(.033,.65,.99);
@@ -61366,6 +61475,7 @@ function makeBridle(leaf,hands,blue=false){
 const drawBridle=makeBridle(letter,TK.j);
 function closeFolds(){
  const L=letter;
+ clearPageLight(L.mesh.material.userData.u);
  drawSlipstream.clear();L.sheet.initialized=false;L.yaw=null;L.roll=L.pitch=L.bank=0;
 }
 function foldLetter(dt) {
@@ -61403,13 +61513,15 @@ function foldLetter(dt) {
  if(toss<.65)sparkUnseal(toss,L,a.position.array);
  for(let i=0;i<L.table.length;i++)a.aPressure.array[i]=surface.load[L.table[i]/3];
  a.position.needsUpdate=a.aPressure.needsUpdate=true;
- L.mesh.material.userData.u.uPageWeather.value.set(surface.soak,ss(0,12,P.air.hot),P.flare,ss(4,25,s.airspeed));
+ const stock=L.mesh.material.userData.u;
+ stock.uPageWeather.value.set(surface.soak,ss(0,12,P.air.hot),P.flare,ss(4,25,s.airspeed));
+ clearPageLight(stock);
  drawBridle(reach?{hand:catchQ.side>0?TK.j.eR:TK.j.eL,reach}:null,toss);
  sparkStars(L);
  if(mode==='firstLight'&&sparkStage?.root.visible){
     sparkWakes(sparkStage,sparkFlight.q,L,roundFilm.bird,camera);
     eddaThreads(sparkStage,sparkFlight.q,sparkFlight.spray);
-    sparkOffering(sparkStage,sparkFlight.q,camera);
+    sparkOffering(sparkStage,sparkFlight.q,camera,stock);
     replyLights(sparkStage,sparkFlight.q,sparkFlight.pair,camera);
  }
 }
@@ -82895,8 +83007,8 @@ function paperEye(parent,x,y,z,hue,size){
  const eye=gleam(hue,size,.78,parent);
  eye.position.set(x,y,z);return eye;
 }
-function jointModel(parent,s,x=0,y=0,z=0,shine=0){
- const m=model(s,{crease:.27},parent);
+function jointModel(parent,s,x=0,y=0,z=0,shine=0,stock={crease:.27}){
+ const m=model(s,stock,parent);
  m.position.set(x,y,z);
  m.userData.shine=shine;
  if(shine)m.material.emissive.setHex(shine);
@@ -82906,6 +83018,63 @@ function bodyGroup(){
  const root=branch(court.root),body=branch(root);
  root.visible=false;
  return {root,body};
+}
+/* The gold leaf and indigo share a single sheet. The colour of each
+   face selects the stock before wet ink, pleats and the hit tint. The
+   camera sees a moving reflection as the shoulders and wrists turn.
+   The two lights travel with the gift or Blackfin's actual cords. */
+const hawkStock={crease:.27,fragment:`
+ uniform vec3 uSky0,uSky2;
+ uniform vec4 uPinionL,uPinionR;
+ uniform float uPinionSize;
+ vec3 pinionLamp(vec4 at,vec3 face,vec3 toEye){
+    if(at.w==0.)return vec3(0.);
+    vec3 ray=((viewMatrix*vec4(at.xyz,1.)).xyz+toEye)/uPinionSize;
+    float d=dot(ray,ray);
+    float dotLight=abs(dot(ray,face))*inversesqrt(d+.014);
+    float flux=(.39+.61*dotLight)/(1.+d*.96);
+    return (at.w>0.?vec3(1.,.276,.034):vec3(.086,.743,1.))*abs(at.w)*flux;
+ }
+ `,extra:`
+ {
+    vec3 eye=normalize(vViewPosition),n=normalize(vNormal);
+    vec3 ray=reflect(-eye,n);
+    vec3 light=(viewMatrix*vec4(uSun,0.)).xyz;
+    float up=dot(ray,viewMatrix[1].xyz);
+    float rim=1.-clamp(abs(dot(n,eye)),0.,1.);
+    float cut=min(vD.x,min(vD.y,vD.z));
+    float line=1.-smoothstep(.002,.019+min(px,.059),cut);
+    float foil=step(.35,vColor.r)*step(.164,vColor.g)*(1.-step(.27,vColor.b)*step(.5,vColor.g));
+    float indigo=step(vColor.r*1.48,vColor.b);
+    float sunlit=clamp(dot(ray,light),0.,1.);
+    float band=1.-smoothstep(.014,.21,abs(up-.126));
+    vec3 reflection=mix(uSky0,uSky2,smoothstep(-.02,.79,up));
+    float gleam=.46*band+.33*rim*rim+1.4*pow(sunlit,46.);
+    c*=1.-.181*foil;
+    glow+=foil*(c*mix(vec3(.14,.068,.03),reflection,.37)+vec3(1.,.723,.285)*(gleam+.157*line));
+    vec3 silk=mix(vec3(.025,.109,.24),vec3(.151,.416,.61),rim);
+    glow+=indigo*silk*(.059+.174*line+.37*gleam+.139*rim);
+    glow+=indigo*reflection*(.02+.092*rim)*rim;
+    glow+=(pinionLamp(uPinionL,n,vViewPosition)+pinionLamp(uPinionR,n,vViewPosition))*(.272+.347*line+.412*rim+.372*foil);
+ }
+ `};
+function hawkLeaf(root){
+ const left=new THREE.Vector4(0,0,0,0),right=left.clone();
+ const lights={uPinionL:{value:left},uPinionR:{value:right},uPinionSize:{value:1}};
+ return {
+    press(parent,s,x=0,y=0,z=0,shine=0){
+       const mesh=jointModel(parent,s,x,y,z,shine,hawkStock);
+       Object.assign(mesh.material.userData.u??={},lights);
+       return mesh;
+    },
+    clear(){left.set(0,0,0,0);right.copy(left);lights.uPinionSize.value=1;},
+    light(side,point,amount){
+       if(!amount||CALM)return;
+       root.updateWorldMatrix(true,false);
+       lights.uPinionSize.value=Math.max(.01,root.matrixWorld.getMaxScaleOnAxis());
+       (side<0?left:right).set(point.x,point.y,point.z,amount);
+    }
+ };
 }
 /* The reverse side of a torn address is the same blue as the feather
    in Tuck's hat. Open the outer vanes only after their cord gives way. */
@@ -82929,7 +83098,7 @@ function hawkRelease(bone,amount){
           s.tri(b,tip(.234,-.143),tip(.168,.114),i%3?0x77fbff:0xffdc7e);
        }
     }
-    bone.sky=jointModel(wing,s,0,0,0,0x07304e);
+    bone.sky=bone.leaf.press(wing,s,0,0,0,0x07304e);
     bone.sky.castShadow=bone.sky.receiveShadow=false;
  }
  const m=bone.sky;
@@ -82939,7 +83108,7 @@ function hawkRelease(bone,amount){
 }
 function makeHawk(free=false){
  const {root,body}=bodyGroup();
- const bones=[],eyes=[],tail=branch(body,0,.03,.61);
+ const leaf=hawkLeaf(root),bones=[],eyes=[],tail=branch(body,0,.03,.61);
  const S=new Sheet(false).at(0,0,0),blue=0x345086,night=0x18253e,ink=0x212853,scarlet=0xe74222;
  jewel(S,0,0,0,.96,.94,1.55,ink,night,9);
  for(const d of [-1,1]){
@@ -82952,7 +83121,7 @@ function makeHawk(free=false){
  S.at(0,-.13,-1.19,Math.PI,Math.PI/2+.52);
  S.ring(10,.29,-.098,.272,.13,0xd48f41,gild).disc(10,.278,.131,scarlet);
  stampWax(S,'Wing',.214,.142,paleGild);
- jointModel(body,S);
+ leaf.press(body,S);
  const H=new Sheet(false).at(0,0,0);
  jewel(H,0,.12,.028,.75,.745,.78,night,blue,10);
  H.plate([0,.46,-.62],[0,-.276,-1.27],[.313,-.18,-.515],.031,gild);
@@ -82973,14 +83142,14 @@ function makeHawk(free=false){
  H.plate([0,.24,-.893],[0,.914,-.388],[.276,.613,-.491],.024,paleGild);
  H.plate([0,.24,-.893],[0,.914,-.388],[-.276,.613,-.491],.024,gild);
  H.plate([0,.873,-.468],[0,1.46,.312],[0,.446,.39],.084,scarlet);
- const head=jointModel(body,H,0,.49,-1.02);
+ const head=leaf.press(body,H,0,.49,-1.02);
  for(const d of [-1,1])eyes.push(paperEye(head,d*.396,.157,-.828,0xff7114,1.1));
  const fan=new Sheet(false);
  for(let i=-3;i<=3;i++){
     const w=Math.abs(i)/3;
     vane(fan,[.127*i,.214-.09*w,0],[.49*i,.33+.18*w,2.45-w*.62],.33,.19,w>.7?jet:ink,blue,gild);
  }
- jointModel(tail,fan);
+ leaf.press(tail,fan);
  for(const d of [-1,1]){
    const arm=branch(body,d*.61,.27,0),wing=branch(arm,d*1.58,.22,-.64);
    const a=new Sheet(false),b=new Sheet(false);
@@ -82999,7 +83168,7 @@ function makeHawk(free=false){
    }
    b.plate([0,.265,-.12],[d*3.59,.14,.907],[d*.47,.38,.64],.049,0xef9832,gild);
    b.plate([d*.334,.31,.17],[d*2.62,.236,.786],[d*1.01,.462,.713],.035,night,jet);
-   jointModel(arm,a);jointModel(wing,b);
+   leaf.press(arm,a);leaf.press(wing,b);
    const foot=branch(body,.37*d,-.51,-.051);
    const toes=new Sheet(false).at(0,0,0);
    toes.ring(6,.135,-.56,.197,.115,0xae6329,gild);
@@ -83008,13 +83177,14 @@ function makeHawk(free=false){
       toes.plate([0,-.46,0],[u,-.577,-.358],[u,-.795,-.282],.072,gild);
       toes.plate([u,-.6,-.35],[u,-.815,-.288],[u,-.76,-.19],.044,0x452437);
    }
-   jointModel(foot,toes);
-   const joint={arm,wing,foot,d};
+   leaf.press(foot,toes);
+   const joint={arm,wing,foot,d,leaf};
     if(free)hawkRelease(joint,1);
     bones.push(joint);
  }
  const shadow=contact(root,6.34,5.16,.72);
- return {root,body,head,eyes,tail,shadow,feathers:bones,move(d,t,v){
+ return {root,body,head,eyes,tail,shadow,leaf,feathers:bones,move(d,t,v){
+    leaf.clear();
     const {wind,attack,breakdown,charge,phase,release,intro}=v;
     const surge=d.b.phase?(d.b.state==='change'?ss(.01,1.76,d.b.age):1):0;
     const beat=lerp(Math.sin(4.03*t),Math.sin(5.34*t),surge),low=d.b.move==='stoop';
@@ -112371,9 +112541,15 @@ function snarePulse(d,t){
 function snareCord(v,h,d,t,side,freed){
  const b=d.b,loose=snareBroken(d,side,freed);
  if(loose>=1)return;
- const knot=v.root.worldToLocal(finHook(h,side));
- const horn=v.root.worldToLocal(finBarb(v,side));
+ const knot=finHook(h,side);
+ // The last pulse runs through this wing alone. The second cord still
+ // burns red until the second seal breaks.
  const alert=b.state==='wind'?ss(.013,.942,b.age/b.duration):0;
+ const hot=(.275+.339*alert)*ss(.122,0,loose);
+ const cool=ss(.03,.245,loose)*ss(.98,.346,loose);
+ h.leaf.light(side,knot,hot-.973*cool);
+ v.root.worldToLocal(knot);
+ const horn=v.root.worldToLocal(finBarb(v,side));
  const crack=snarePulse(d,t);
  const course=snareLine(knot,horn,side,t,alert,loose);
  const eye=v.root.worldToLocal(camera.position.clone());
@@ -114401,6 +114577,7 @@ function finSnare(q,a,v,d,tip,lens){
     last=w;
  }
  const bind=ss(.072,.198,age),lit=ss(.021,.33,cast)*(.639+.361*Math.cos(t*14.614));
+ a.hawk.leaf.light(d,last,.99*bind);
  lines.star(last.x,last.y,last.z,.04+.078*bind,.232+.532*bind,0xffc74e,lit,t*3);
  shine.dot(last.x,last.y,last.z,2.111+bind*3.496,0xff4511,.536+.422*bind);
 }
@@ -115034,6 +115211,8 @@ function sparkSky(q){
  if(q.t<0){dispatchLight();return;}
  const t=q.t,u=1-ss(31.1,sparkLand,t);if(!u)return;
  const rescue=sparkClose(q);
+ const shade=firstCloud(q,CALM,inkCloud.value).x;
+ if(shade>0)U.uSunCol.value.multiplyScalar(1-.54*shade);
  const roll=ss(7.22,11.47,t)*ss(21.81,17,t);
  const cool=+(q.side<0)*roll,ink=ss(21,26.56,t)*ss(29.7,sparkStrike,t)*(q.save?ss(.59,.04,q.saveAge):1);
  const wash=(value,gold,blue,storm)=>value.lerp(tmpB.setHex(gold).lerp(tmpA.setHex(blue),cool).lerp(roundFilmTint.setHex(storm),ink),u);
@@ -115184,6 +115363,12 @@ function sparkVesper(q,a,p){
  else if(q.saveAge>=2.184)sparkDragged(q,hawk,p);
  else sparkGuard(q,hawk,camera);
  sparkBind(hawk,t,ss(.211,1.478,q.saveAge),0,false);
+ // The barbs have reached the wrist. Keep the light on the moving
+ // joints even through the reverse angle and the cut back to Tuck.
+ if(q.saveAge>=.237&&!CALM){
+    const glow=(.303+.687*ss(.683,.237,q.saveAge))*ss(33.65,32.51,t);
+    for(const d of [-1,1])hawk.leaf.light(d,finHook(hawk,d),glow);
+ }
 }
 function sparkSongbird(q,a,p){
  const t=q.t,cut=ss(23.44,26.81,t),catching=q.save?ss(1,.61,q.impact):0;
@@ -116495,7 +116680,7 @@ function sparkBeak(h){
 /* Vesper lends her beat. The white feather lands on the actual corner
    of the letter when the high ring turns silver. The light out on the
    far edge follows the player's own beat, including an early downstroke. */
-function sparkOffering(a,q,lens){
+function sparkOffering(a,q,lens,stock){
  const t=q.t,side=q.side,age=t-sparkLiftStart;
  if(CALM||t<=18.19||t>=20.93||!q.open)return;
  if(!a.gift){
@@ -116536,6 +116721,7 @@ function sparkOffering(a,q,lens){
  }
  const bead=path(launch,0);
  if(shineIn>.001){
+    a.hawk.leaf.light(-side,bead,shineIn*(launch>.74?-.94:.98));
     const {x,y,z}=bead;
     shine.dot(x,y,z,2.361,launch>.74?ice:gold,.928*shineIn);
     lines.star(x,y,z,.064,.471,pearl,shineIn,1.77*t,3);
@@ -116547,6 +116733,10 @@ function sparkOffering(a,q,lens){
     }
  }
  const answer=q.flow*ss(-.12,.33,age)*ss(20.93,20.163,t);
+ if(stock){
+    stock.uPageSpark.value.set(bead.x,bead.y,bead.z,shineIn);
+    stock.uPageWing.value.set(q.beat,answer);
+ }
  if(answer>.001)for(let j=0;j<2;j++){
     const {x,y,z}=a.ribbons[j].tip;
     shine.dot(x,y,z,2.94,ice,.668*answer);

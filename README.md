@@ -13,6 +13,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Light the first spark | [Light the way](#light-the-way) · Raise Mount Quire in your hands and follow a golden swallow |
 | Dive straight into a fight | [Break the Fall](#break-the-fall) · Free a swallow and swing to Vesper before you land |
 | Catch a falling spark | [Catch the Light](#catch-the-light) · Bank through a flock, beat the wings and save the last light |
+| Return Vesper’s light | [Borrowed Light](#borrowed-light) · Beat once as her feather reaches the corner of your letter |
 | Win back a lost star | [The Star Thief](#the-star-thief) · Roll with your companion and open a gold cage |
 | Spring into flight | [A Match for the Sky](#a-match-for-the-sky) · Hold one match and watch two wings turn into a flock |
 | Catch the sky train | [Catch the Lantern Line](#catch-the-lantern-line) · Dive out of the slalom and return a spark on a moving roof |
@@ -125,6 +126,14 @@ Miss a star on your first flight and look for the black bird with a gold cage un
 An early beat in each window frees one star. Silver frees up to two. Watch them fly onto your letter. A blue diamond means you won one back. All six can light the mountain, even if you missed five rings.
 
 Only a flight through the centre earns a perfect mark. [Race the Dawn](#race-the-dawn) keeps your original line and score.
+
+### Borrowed Light
+
+![Vesper and the courier on the way to the high star](borrowed-light.jpg)
+
+When the flight climbs toward the high star, look for a spark leaving Vesper’s wing. Beat once as it touches the corner of Tuck’s letter. Use **E**, **Y** on a controller or the wing button on touch. A pair of silver wings opens across the map.
+
+Watch Blackfin’s claws as the sky darkens. One more beat on silver catches the spark. Keep flying if you miss it. A friend will make the catch for you.
 
 ### A Match for the Sky
 

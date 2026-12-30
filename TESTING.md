@@ -130,6 +130,12 @@ Run `node --test test/packet.mjs test/first-dive.mjs test/first-wakes.mjs test/f
 
 For the short route, start a fresh adventure with motion on. Press **Space** during the model island shot. Leave the steering alone. Press **E** as the companion rolls, again at the high star and once as the last circle closes, each on silver. Expect one gold centre and five blue diamonds at Flyleaf Beach. Dive to Vesper with **X**. Restart before landing for a fresh score, or use Film studio to check that a rehearsal carries no extra stars home.
 
+### Borrowed Light
+
+Run `node --test test/blackfin.mjs test/duel-snare.mjs test/first-dive.mjs`. Check both banks, the high star with and without a beat, a late catch, assistance, each freed wing, a rewind and the return to the island.
+
+In a new adventure open the letter with **Space**. Choose either flock. Above the high star, press **E** as the feather lands on the paper. Look for seven silver feathers on each half of the glider. Follow the spark past the dark edge of the cloud and beat again at Blackfin’s claws. Repeat in Calm camera and let both beats pass. The controls and sight should stay readable in portrait and landscape. The sky over the beach should clear on both runs.
+
 ### A Match for the Sky
 
 Run `node --test test/match-flight.mjs test/match-wings.mjs test/match-course.mjs`. The test flies the keyboard, a simulated pad and a pointer through eight frame schedules from 18 to 144 Hz. Each run has a second copy of the island using the two old jump presses. Compare positions, counters, course and packed save. Check early releases, a competing jump, a second finger, a pause, a disconnected pad, alternate journeys and a muted or interrupted sound context. Check the wing geometry in portrait and landscape, clearance above the moving ground and separation between departing birds.
