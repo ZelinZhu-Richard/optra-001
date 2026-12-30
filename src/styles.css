@@ -6975,6 +6975,8 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 #sparkMarks i.pure{background:#fff9d0;border-color:#ffdb68;box-shadow:0 0 12px #ffd55d,0 0 26px #ffd55d99}
 #sparkMarks i.pure:after{content:"";position:absolute;inset:3px;background:#c45618}
 #sparkMarks i.lost{opacity:.53;border-color:#ddd}
+#sparkMarks i.reclaimed{background:#144962;border-color:#dcfffa;box-shadow:0 0 12px #52f9f8}
+#sparkMarks i.reclaimed:after{content:"";position:absolute;inset:15%;border-radius:50%;background:#a3fffb;box-shadow:0 0 5px #5dfdfd}
 #sparkChime{left:max(var(--edge),env(safe-area-inset-left));top:calc(max(var(--top),env(safe-area-inset-top),var(--bar,0px) + 5px) + 42px);
  text-align:left;padding-left:4px;letter-spacing:.1em;color:#fff5c8;text-transform:uppercase;font:700 clamp(11px,1vw,14px)/1.25 var(--sans)}
 #sparkAction.charging{position:relative;overflow:hidden}

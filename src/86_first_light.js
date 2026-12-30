@@ -13,6 +13,7 @@ function sparkStart(rehearsal=false,link=false,options=null){
  const q=sparkNew(),r=roundFilm;
  sparkFlight={q,rehearsal,tape:morrowTape(),reply:replyBook(),spout:eddaBook(),paused:false,bound:false,guide:0,
     clock:0,tap:false,hand:null,padX:0,padY:0,dragX:0,dragY:0,...options};
+ sparkFlight.thief=magpieStart(sparkFlight,CALM);
  filmT=0;r.beat=-1;r.rustled=false;
  moveCamera(1);r.home.copy(camera.position);r.back.copy(camera.quaternion);
  switchTo('firstLight');canvas.focus({preventScroll:true});beginHillScore();
@@ -33,7 +34,7 @@ function sparkRelease(){
 }
 function sparkEnd(skip=false){
  if(!sparkFlight)return;
- const {rehearsal,q,race,board}=sparkFlight;
+ const {rehearsal,q,race,board,thief}=sparkFlight;
  const dive=!skip&&q.t>=sparkLand?sparkFlight.dive:null;
  if(race?.meet&&!board){morrowFinish(sparkFlight,skip);return;}
  if(board)morrowLeave(board);
@@ -52,7 +53,7 @@ function sparkEnd(skip=false){
  }
  switchTo('play');
  if(everLocked&&!locked)dragLook=true;
- if(!skip||q.t>=sparkLand)sparkDelivered(q);
+ if(!skip||q.t>=sparkLand)sparkDelivered(magpieHome(q,thief));
  if(dive)flyIntoSling(dive);
  draw(0);guidance(0);drawBag();drawVane(0);drawStrip(0);
 }
@@ -82,7 +83,8 @@ function sparkKeys(){
     open+(toy?' to light the little lamp and unfold as you dive. ':' to open the letter. ');
  const invite=!CALM&&!sparkFlight.drill&&sparkFlight.q.t<eddaLast&&!sparkFlight.spout?.note;
  const wake=invite?' Beat on silver to wake Edda.':'';
- setText('sparkGuide',start+steer+' through the stars and '+action+' to beat your wings.'+wake+(sparkFlight.drill?'':' After the third star, match your partner’s beat.')+' Catch the spark when the ring closes.'+(sparkFlight.race?' '+morrowGuideText():''));
+ const claim=sparkFlight.thief&&sparkFlight.q.t<sparkStrike+.2?' A silver beat can win back two lost stars.':'';
+ setText('sparkGuide',start+steer+' through the stars and '+action+' to beat your wings.'+wake+(sparkFlight.drill?'':' After the third star, match your partner’s beat.')+' Catch the spark when the ring closes.'+claim+(sparkFlight.race?' '+morrowGuideText():''));
 }
 function sparkPause(on,first=false){
  const f=sparkFlight;if(!f)return;
@@ -221,13 +223,15 @@ function sparkWords(q,input,guide=null){
  const wake=pocketOpen(sparkFlight);
  const reach=t<0&&!CALM&&!sparkFlight.drill&&(t>=-.581||!sparkFlight.race);
  const duet=sparkFlight.pair,reply=duet?.window;
+ const thief=sparkFlight.thief,stolen=magpieFrame(q,thief);
  const prompt=match||dive||call||reply||(t>=0||reach)&&t<sparkLand&&!q.queued&&(!q.open||rise||touchUI&&t<24.02||t>25.77&&!q.save);
  const line=sparkFlight.drill?'':t<0?reach&&!wake?'':'Six letters lost. One last spark.':
-    t>=11.231&&t<replyAsk?'The night clerk gave us her last light.':
+    t>=11.231&&t<replyAsk?thief&&q.caught<2?'Hey! That’s my starlight!':'The night clerk gave us her last light.':
     duet?.paired&&duet.age>=.62&&duet.age<1.858&&t<15.81?duet.gold?'In perfect time!':duet.blue?'Lune answered!':'Marble answered!':
     t>=15.81&&t<18.38?'Vesper! Follow that spark.':
     t>=22.9&&t<25.44?'Blackfin’s after the spark!':
     q.save&&q.saveAge>1.418&&t<30.892?'The ink caught Vesper!':
+    q.saveAge>.245&&q.saveAge<=1.418&&thief?.win[2]&&q.caught+thief.count===6?'All six stars. And the spark!':
     q.save&&q.saveAge>.245&&q.saveAge<=1.418?q.save===2?'A perfect catch!':q.save>0?'You caught it!':'Vesper caught it!':
     visit&&!match&&t<37.72?CALM||hillClassic?'Carry the light back to the summit.':
        q.save<0?'My turn to catch you, Vesper.':'Hold on, Vesper. I see the thread!':'';
@@ -257,7 +261,8 @@ function sparkWords(q,input,guide=null){
  }
  if(heading){
     const place=$('sparkPlace');
-    place.firstElementChild.textContent=t<12?'Above Mount Quire':sparkAward(q)+'  ·  '+q.caught+' / 6';
+    const home=magpieHome(q,thief);
+    place.firstElementChild.textContent=t<12?'Above Mount Quire':sparkAward(home)+'  ·  '+home.caught+' / 6';
     place.lastElementChild.textContent=heading;
     place.style.opacity=t<12?ss(8.66,9.1,t)*ss(11.23,10.819,t):ss(30.87,31.44,t)*ss(34.27,33.6,t);
  }
@@ -265,16 +270,18 @@ function sparkWords(q,input,guide=null){
  if(showScore){
     const marks=$('sparkMarks');
     for(let i=0;i<q.next;i++){
-       const e=marks.children[i],name=['lost','fleck','pure'][q.marks[i]];
+       const e=marks.children[i],name=thief?.lit&1<<i?'reclaimed':['lost','fleck','pure'][q.marks[i]];
        if(e.className!==name)e.className=name;
     }
-    marks.setAttribute('aria-label',q.caught+' of six stars caught. '+q.perfect+' perfect.');
+    marks.setAttribute('aria-label',(q.caught+(thief?.count||0))+' of six stars caught. '+q.perfect+' perfect.'+(thief?.count?' '+thief.count+' won back.':''));
     const echo=!!breath?.grade&&!q.next;
     const streak=echo?breath.age:t-q.last,k=q.marks[q.next-1];
     const label=echo?(breath.grade===2?'The library wakes!':'Edda answers!'):k?(q.streak>=3?q.streak+' in a row':k===2?'Perfect':'Caught'):(q.next>1?'Keep flying':'');
-    setText('sparkChime',label);
-    $('sparkChime').style.opacity=ss(0,.085,streak)*ss(1.116,.762,streak);
-    $('sparkChime').style.transform='translateY('+(CALM?0:4*ss(.32,0,streak))+'px)';
+    const since=thief?.count?(q.tick-thief.glow)*STEP:10;
+    const back=since<1.478,age=back?since:streak;
+    setText('sparkChime',back?(thief.last.stars.length===2?'Two stars back!':'Star won back!'):label);
+    $('sparkChime').style.opacity=ss(0,.085,age)*(back?ss(1.478,1.038,since):ss(1.116,.762,streak));
+    $('sparkChime').style.transform='translateY('+(CALM?0:4*ss(.32,0,age))+'px)';
  }
  if(prompt){
     const b=$('sparkAction');
@@ -293,6 +300,7 @@ function sparkWords(q,input,guide=null){
        reply?(q.beat?'':reply===2?'Now!':t<replySilver?(CALM?'On silver':'Watch the lights meet'):'Together!'):
        rise?(q.beat?'':high?'Now!':t<sparkLiftStart?'High star ahead':''):
        helm?tip.words:'');
+    if(stolen&&!stolen.win)magpieHint(stolen,q,reply,rise,high,window);
  }
  const fade=Math.max(ss(.49,-.04,t)*ss(-.64,-.01,t)*.28,q.hit*.19,q.impact*.51);
  $('sparkWash').style.opacity=CALM?0:fade;
@@ -315,6 +323,8 @@ function sparkFrame(dt){
     if(f.tape)morrowWrite(f.tape,input);
     sparkStep(q,input,(e,g)=>{
        if(e==='beat'){f.reply?.beat(q);f.spout?.beat(q);}
+       const gift=f.thief&&magpiePress(q,f.thief,e,g);
+       if(gift)magpieSound(gift);
        sparkAccent(q,e,g);
     });
     pilotListen(f,q,input);

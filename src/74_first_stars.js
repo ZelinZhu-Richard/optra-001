@@ -69,21 +69,24 @@ function sparkStars(L){
  const live=mode==='firstLight';
  const island=(mode==='play'||mode==='pause'||mode==='photo')&&canUseGifts()&&!isHeronZone()&&!wingGlass.active;
  const q=live?sparkFlight.q:island?journal.wick?.fall:null;
- if(!q?.caught)return;
+ const stolen=live&&sparkFlight.thief;
+ const count=(q?.caught||0)+(stolen?.count||0);
+ if(!count)return;
  const v=sparkTrim||(sparkTrim=sparkMint(L)),verts=L.mesh.geometry.attributes.position;
  v.root.visible=true;v.lines.clear();v.shine.clear();
  const age=live&&q.marks[q.next-1]&&!CALM?q.t-q.last:8;
  const pure=q.perfect===6&&q.save===2,blue=q.side<0;
  v.pins.geometry=v.dies[+blue];
- for(let i=0;i<q.caught;i++){
-    const a=i===q.caught-1?age:8;
+ for(let i=0;i<count;i++){
+    const recovered=stolen?.count?magpiePin(q,stolen,i):null;
+    const a=recovered??(i===count-1?age:8);
     const frame=sparkFacet(v,i,verts);
     const scale=.166*ss(.843,1,L.open)*ss(.227,.466,a)*(1+.74*ss(.293,.438,a)*ss(.74,.453,a));
     v.pins.setMatrixAt(i,frame.scale(v.h.setScalar(scale)));
-    if(a<.92)sparkCatchTrail(v,i%2?1:-1,q.t,a,blue);
+    if(recovered===null&&a<.92)sparkCatchTrail(v,i%2?1:-1,q.t,a,blue);
     const blink=pure&&!CALM?.53+.32*Math.cos((live?q.t:clock)*5-i):0;
     if(blink)v.shine.dot(v.a.x,v.a.y,v.a.z,.54,blue?0x6cefff:0xffe666,blink);
  }
- v.pins.count=q.caught;v.pins.instanceMatrix.needsUpdate=true;
+ v.pins.count=count;v.pins.instanceMatrix.needsUpdate=true;
  v.lines.finish();v.shine.finish();
 }
