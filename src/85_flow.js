@@ -16,6 +16,7 @@ function clearHands(){
  for(const b of document.querySelectorAll('#pads button'))b.classList.remove('dn');
 }
 function switchTo(next){
+ if(next==='firstLight'||mode==='firstLight')gazeDress(roundFilm,next==='firstLight');
  if(next!=='play')matchHand=null;
  dawnCost=null;
  if(summitStage&&next!=='ignite')summitStage.root.visible=false;

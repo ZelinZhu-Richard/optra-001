@@ -327,11 +327,35 @@ function sparkSight(q,p,yaw){
  const forward=Math.atan2(p.x-line.x,p.z-line.z);
  return yaw+angDiff(forward,yaw)*mix;
 }
+// Leave a little air over the raised wing before diving in close.
+// The first frame of the opening orbit inherits this exact radius.
+function sparkArm(t,short){
+ const show=CALM?0:.674*ss(1.171,.267,t)+.23*ss(.671,.414,camera.aspect);
+ return 3.14+short*1.51+(CALM?.41:ss(0,3.6,t))*.93+show;
+}
+// As the lens turns about the glider, the swallow swings in an arc
+// that still fits a tall phone. Keep its depth and its two hinges.
+function sparkSlip(bird,dt){
+ if(dt<=.046||dt>=1.447||CALM)return;
+ const p=bird.position.clone().applyMatrix4(camera.matrixWorldInverse);
+ const height=-p.z*Math.tan(camera.fov*Math.PI/360);
+ if(height<=.1)return;
+ const half=height*camera.aspect;
+ const limit=Math.max(.318,.954-.973*bird.scale.x/half);
+ const start=.59*limit,room=limit-start;
+ const x=Math.abs(p.x)/half;
+ if(x<=start)return;
+ const aim=start+room*Math.tanh((x-start)/room);
+ const u=ss(.046,.309,dt)*ss(1.447,1.197,dt);
+ p.x=lerp(p.x,Math.sign(p.x)*aim*half,u);
+ p.y+=.214*height*ss(.024,.691,x-aim)*u;
+ bird.position.copy(p.applyMatrix4(camera.matrixWorld));
+}
 function sparkCamera(q,p,classic=false){
  const t=q.t,short=1-ss(.477,1.19,camera.aspect);
  if(sparkClose(q))return sparkCatchCamera(q,p,short,classic);
  if(!q.open){
-    const tilt=CALM?.41:ss(0,3.6,t),angle=lerp(.089,.763,tilt),gap=(3.14+short*1.51)+tilt*.93;
+    const tilt=CALM?.41:ss(0,3.6,t),angle=lerp(.089,.763,tilt),gap=sparkArm(t,short);
     const eye=sparkPoint(p,-gap*Math.sin(angle),.768+.51*tilt,gap*Math.cos(angle));
     sparkFloat(camera,eye);
     const look=sparkPoint(p,.091,1.025+.049*tilt,.773);
@@ -382,7 +406,7 @@ function sparkCamera(q,p,classic=false){
  if(!CALM&&age<1){
     const arc=ss(0,1,age),back=ss(.12,1,age),frame=ss(0,.81,age);
     const angle=lerp(lerp(.089,.763,tilt),Math.PI+Math.atan2(offset,length),arc);
-    const gap=lerp(3.14+short*1.51+tilt*.93,Math.hypot(length,offset),back);
+    const gap=lerp(sparkArm(q.opened,short),Math.hypot(length,offset),back);
     const eye=sparkPoint(p,-gap*Math.sin(angle),lerp(.768+.51*tilt,y,ss(.244,1,age)),gap*Math.cos(angle));
     const lift=.252*Math.sin(Math.PI*ss(0,.59,age));
     const look=sparkPoint(p,lerp(.091,offset*.633,back),lerp(1.025+.049*tilt,dy,frame)+lift,lerp(.773,.341,arc));
@@ -448,6 +472,7 @@ function sparkSongbird(q,a,p){
        p.yaw+lerp(2.451-.42*Math.cos(4.3*t),-.79*Math.cos(t*1.81),wing),
        lerp(.286*Math.sin(t*3.54),.41*Math.sin(t*2.112),wing),'YXZ');
     bird.scale.setScalar(lerp((.493+.061*Math.cos(3.71*t))*(1-.186*slim),1.821*(1-shortBird(t)),flight));
+    if(q.open)sparkSlip(bird,t-q.opened);
     const k=lerp(.523+.742*Math.sin(t*12.36),.125+.68*Math.sin(t*13.212),wing);
     s.wings[0].rotation.z=-k;s.wings[1].rotation.z=k;s.halo.material.opacity=.451+.199*wing;
     a.thread.root.visible=a.flare.visible=false;

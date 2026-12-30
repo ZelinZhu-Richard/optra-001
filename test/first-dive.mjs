@@ -11,7 +11,7 @@ const kit=rigBoot({
     'const {guardiansHome,sparkPlace,sparkPoint,sparkStrike,sparkMarks,sparkBasis,sparkLiftStart,sparkWindow,sparkHeight,sparkParting,sparkLand,sparkSplice}=terrain,scene=new THREE.Scene(),paper=()=>new THREE.MeshBasicMaterial();',
     read('12_solids').split('const SX =')[0],read('66_courier').split('/* A narrow silk')[0],
     read('65_flex_paper'),read('73_first_packet'),read('73_first_dive'),read('74_first_light'),
-    read('74_storm_ink'),read('74_first_crescent'),read('74_first_catch'),read('74_first_vesper'),
+    read('74_storm_ink'),read('74_first_crescent'),read('74_first_catch'),read('74_first_gaze'),read('74_first_signet'),read('74_first_vesper'),
     read('73_guardians').split('/* Carmine')[0],read('61_seals'),read('72_court').split('function paintDie')[0],
     read('61_horizon').match(/function model\([\s\S]*?\n\}/)[0],
     read('61_horizon').match(/function gleam\([\s\S]*?function contact\([\s\S]*?\n\}/)[0],
@@ -56,6 +56,7 @@ const kit=rigBoot({
        art.spots.push({p:crewV(x,y,z),s,h});
      }
      const r=crewHillRig(),J=TK.j;
+     gazeLamp(r);
      TK.body.add(r.mesh);
      function pose(q,aspect){
         const p=sparkPlace(q),w={};
@@ -82,12 +83,13 @@ const kit=rigBoot({
         crewHillPose(r,J,q.t,1,.24);
         if(close)sparkCup(r,q,roundFilm,a);
         else plungeChase(r,q,roundFilm.bird.position,camera);
+        gazeFall(r,q,roundFilm,camera);
         scene.updateMatrixWorld(true);
         return r;
      }
      const flash=()=>crescentInk?.root.visible?crescentInk:null;`
  ].join('\n'),
- exports:['pose','plungeStow','plungeSilk','roundFilm','camera','flash','hawk','sparkCupAge','sparkSleeve','spray','J','sparkPass','escort','sparkBeak','strike','finCurl','finHook','finBarb','finAperture']
+ exports:['pose','sparkCamera','sparkSongbird','a','gazeDress','gazeFall','plungeStow','plungeSilk','roundFilm','camera','flash','hawk','sparkCupAge','sparkSleeve','spray','J','sparkPass','escort','sparkBeak','strike','finCurl','finHook','finBarb','finAperture']
 });
 const {THREE,crewV:V,pose,camera}=kit;
 const at=node=>node.getWorldPosition(V());
@@ -136,6 +138,112 @@ test('the crosswind never overstretches a seam or moves the scarf pin',()=>{
  const old=p.array.slice();
  kit.plungeSilk(p,n,H,{t:1.3,open:true,opened:.48},0);
  assert.deepEqual(p.array,old);
+});
+
+test('the swallow keeps its hinges, ink and the tip of both wings inside the opening shot',()=>{
+ const {gazeDress,sparkCamera,sparkSongbird,roundFilm:s,a}=kit;
+ const bird=new THREE.Group(),body=new THREE.Mesh(),wings=[new THREE.Mesh(),new THREE.Mesh()];
+ bird.add(...wings,body);
+ const model={bird,wings};
+ const original=bird.children.map(o=>[o.geometry,o.material]);
+ const joints=bird.children.slice();
+ gazeDress(model,true);
+ const pin=model.signet;
+ const points=pin.map(({node,cut},i)=>{
+    assert.equal(node,joints[i]);
+    const {position,normal}=cut.attributes;
+    assert.ok(position.count>=84&&normal.array.every(Number.isFinite));
+    const seen=new Map();
+    for(let n=0;n<position.count;n++){
+       const pos=V().fromBufferAttribute(position,n);
+       assert.ok(pos.toArray().every(Number.isFinite));
+       assert.ok(V().fromBufferAttribute(normal,n).length()>.99);
+       seen.set(pos.toArray().join(),pos);
+    }
+    if(i<2)assert.ok([...seen.values()].some(p=>p.distanceTo(V(i?.77:-.77,.015,.395))<.00001));
+    return [...seen.values()];
+ });
+ gazeDress(model,false);
+ for(let i=0;i<3;i++){
+    assert.equal(joints[i].geometry,original[i][0]);assert.equal(joints[i].material,original[i][1]);
+ }
+ gazeDress(model,true);
+ assert.equal(pin,model.signet);
+ const v=V(),view=new THREE.Matrix4();
+ const mounts=[...s.wings,s.bird];
+ // The rig kit keeps these hinges separate to exercise the individual
+ // beats. Place them at their physical attachment points for this shot.
+ const saved=s.wings.map(m=>m.position.clone());
+ for(const [i,m] of s.wings.entries()){s.bird.add(m);m.position.set((i*2-1)*.066,.039,-.038);}
+ try{
+    for(const aspect of [.38,.507,1.154,1.239,16/9,2.5])for(const open of [.42,1,2.037,3.12])for(const steer of [-1,0,1]){
+       const q=game.sparkNew();
+       camera.aspect=aspect;
+       while(!q.open||q.t-q.opened<1.46){
+          game.sparkStep(q,{steer,dive:.8*steer,tap:!q.open&&q.t>=open});
+          if(q.t<0||q.tick%3)continue;
+          const position=game.sparkPlace(q);
+          sparkCamera(q,position);sparkSongbird(q,a,position);
+          s.bird.updateMatrixWorld(true);
+          for(const [i,m] of mounts.entries()){
+             view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(m.matrixWorld);
+             for(const vertex of points[i]){
+                v.copy(vertex).applyMatrix4(view);
+                if(!(v.z<1&&v.z>0&&Math.abs(v.x)<1&&Math.abs(v.y)<1))
+                   assert.fail([aspect,open,q.t,steer,i,v.toArray()].join(' '));
+             }
+          }
+       }
+    }
+ }finally{
+    s.bird.remove(...s.wings);
+    for(const [i,m] of s.wings.entries())m.position.copy(saved[i]);
+ }
+});
+
+test('the folded brim, pupil highlights and open glove see the same bird on a catch and a rescue',()=>{
+ const {roundFilm:{bird},gazeFall}=kit,replay=[];
+ for(const side of [-1,1])for(const save of [2,-1,1]){
+    let lit=0,clear=0;
+    for(const q of rescue(side,save)){
+       const aspect=q.tick%2?.452:2.08,before=structuredClone(q);
+       const r=pose(q,aspect),h=r.lamp,b=h.uNearBird.value,shade=h.uNearBrim.value;
+       const {uNearLens}=r.mesh.material.userData.u;
+       assert.equal(r.spec[uNearLens.value.x].name,'pupil-1');
+       assert.equal(r.spec[uNearLens.value.y].name,'pupil1');
+       assert.deepEqual(q,before);
+       if(b.w===0){clear++;continue;}
+       assert.ok(V(b.x,b.y,b.z).distanceTo(bird.position)<1e-7);
+       const origin=at(r.j.hat),up=at(r.j.hat).sub(r.j.hat.localToWorld(V(0,-1,0))).normalize();
+       assert.ok(V(shade.x,shade.y,shade.z).distanceTo(origin)<1e-7);
+       const axis=h.uNearUp.value;
+       assert.ok(V(axis.x,axis.y,axis.z).distanceTo(up)<1e-7);
+       assert.ok(axis.w>=0&&axis.w<=1&&shade.w>=0&&shade.w<=1);
+       const eyes=h.uNearEyes.value.toArray();
+       for(let i=0;i<4;i+=2){
+          assert.ok(Math.abs(eyes[i]+(i-1)*.004)<=.0131);
+          assert.ok(Math.abs(eyes[i+1]+.004)<=.0191);
+       }
+       if(shade.w>.5){
+          const {u}=r.plunge.mesh.material.userData;
+          assert.equal(u.uNearBird,h.uNearBird);
+          assert.equal(u.uNearLens.value.x,-1);
+          assert.equal(u.uNearLens.value.y,-1);
+          lit++;
+       }
+       if(q.tick%16===1)replay.push([before,aspect,eyes,b.toArray()]);
+       gazeFall(r,null);
+       assert.equal(h.uNearBird.value.w,0);
+    }
+    assert.ok(lit>12&&clear>3,side+' '+save+' '+lit+' '+clear);
+ }
+ for(const [q,aspect,eyes,lamp] of replay.reverse()){
+    const r=pose(q,aspect);
+    for(const [p,k] of [[eyes,'uNearEyes'],[lamp,'uNearBird']]){
+       const next=r.lamp[k].value.toArray();
+       assert.ok(next.every((v,i)=>Math.abs(v-p[i])<1e-7));
+    }
+ }
 });
 
 function* rescue(side,save,bank=0){
