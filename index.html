@@ -8893,6 +8893,77 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
 }
 .touch:has(.ticket-turn) #pGrab{background:#ffe49a;color:#153449;box-shadow:0 0 0 2px #ffeec6}
 
+/* Vesper's compass sits between the two map controls. Keep the flight
+   words out of the path of the address, the stick and all four keys. */
+#duels .wakePass.grassPass{background:linear-gradient(118deg,#13243e,#15505e 63%,#235d70);border-color:#194456}
+#duels .wakePass.grassPass:disabled{opacity:.8}
+#duelSheet .underDuel button[data-duel=hawk]{color:#9b301e;text-decoration:underline;text-underline-offset:3px}
+.hawkBack #hud :is(#say,#vane,#vT,#bag,#note,#feathers,#strip,#pUse,#pWing,#pRoll,#pCast,#pThought,#pGift,#pPage,#pSun),
+.hawkBack #helper :is(#taskHint,#objective,#marker,#region,#wickSlip,#linePlus){display:none!important}
+.hawkBack #helper #mapButton{right:auto;left:max(14px,env(safe-area-inset-left))}
+#hawkSeal,#hawkWind{
+ left:50%;transform:translateX(-50%);text-align:center;width:max-content;max-width:96vw;
+ color:#fff8df;text-shadow:0 1px 4px #0b1634,0 1px 14px #0c122d}
+#hawkSeal:before,#hawkWind:before{
+ content:"";position:absolute;z-index:-1;pointer-events:none;inset:-30px -55% -26px;
+ background:radial-gradient(ellipse closest-side,#101a38a1 20%,#0c203b68 60%,transparent)}
+#hawkSeal{top:max(13px,env(safe-area-inset-top));max-width:calc(100vw - 136px);min-width:min(210px,50vw)}
+#hawkPlace{font:italic 600 clamp(23px,2.73vw,33px)/1 var(--serif)}
+#hawkStamps{display:flex;align-items:center;justify-content:center;gap:7px;margin:10px auto 6px;max-width:208px}
+#hawkStamps:before,#hawkStamps:after{content:"";flex:1;border-top:1px solid #ffeab6}
+#hawkStamps i{width:17px;height:12px;display:block;background:#152342;box-shadow:0 1px 4px #0005;border:1.5px solid #ffe4a5;position:relative}
+#hawkStamps i:before{content:"";position:absolute;inset:0;background:#ffe4a5;clip-path:polygon(0 0,50% 51%,100% 0,100% 22%,50% 75%,0 22%)}
+#hawkStamps i.to{background:#cf461e;transform:scale(1.23)}
+#hawkStamps i.lit{background:#b3eeff}
+#hawkStamps i.gold{background:#ffcc40;border-color:#ffed99;box-shadow:0 0 8px #fba830}
+#hawkStamps i:is(.lit,.gold):before{background:#683223}
+#hawkBearing{font:700 13.5px/1.21 var(--sans);font-variant-numeric:tabular-nums}
+#hawkBearing b{display:inline-block;font:bold 17px/1 var(--sans);margin-right:8px;color:#ffe195}
+#hawkWind{bottom:max(4.1vh,env(safe-area-inset-bottom));min-width:min(280px,72vw)}
+#hawkCall{display:block;font:700 clamp(17px,1.95vw,22px)/1.17 var(--sans);white-space:pre-wrap}
+#hawkKeys{display:block;font:700 clamp(13px,1.22vw,15px)/1.28 var(--sans);margin-top:5px;color:#ffe9b0}
+#hawkWind[data-glow=letter] #hawkCall{font:italic 600 clamp(24px,3.25vw,38px)/1.12 var(--serif)}
+#hawkWind:is([data-glow=gold],[data-glow=near]) #hawkCall{
+ width:fit-content;margin-inline:auto;padding:5px 13px;color:#102b40;background:#c6faff;box-shadow:0 2px 8px #1d153181;text-shadow:none;
+ clip-path:polygon(1% 1%,97% 3%,100% 89%,74% 98%,22% 95%,0 100%)}
+#hawkWind[data-glow=gold] #hawkCall{background:#ffda65;color:#411e23}
+.hawkBack.touch #hud #pads{--key:clamp(52px,min(15vw,19vh),75px);--gap:calc(var(--key) + 11px);width:calc(var(--gap) * 2);height:calc(var(--gap) * 2)}
+.hawkBack.touch #hud #pads :is(#pJump,#pDrop,#pRun,#pGrab){
+ display:grid;place-items:center;width:var(--key)!important;height:var(--key)!important;
+ font:700 clamp(13px,min(3.7vw,4.2vh),17px)/1 var(--sans)!important;
+ color:#fff5dc;border:1px solid #fbe4abb0;background:#102c46d6;box-shadow:0 2px 14px #1420434f;padding:0}
+.hawkBack.touch #hud #pads #pJump{background:#bf3720f5!important}
+.hawkBack.touch #hud #pads #pGrab{right:var(--gap);bottom:var(--gap)}
+.hawkBack.touch #hud #pads #pRun{right:0;bottom:var(--gap)}
+.hawkBack.touch #hud #pads #pDrop{right:var(--gap);bottom:0}
+.hawkBack.touch #hud #pads button.dn{outline:3px solid #ffcf68;outline-offset:1px}
+@media(max-width:730px){
+ #hawkSeal{max-width:calc(100vw - 124px);top:max(9px,env(safe-area-inset-top))}
+ #hawkStamps{gap:5px;margin:6px auto 3px}
+ #hawkStamps i{width:14px;height:10px}
+ #hawkBearing{font-size:12px}
+ .hawkBack #hud #menu{right:max(9px,env(safe-area-inset-right))}
+ .hawkBack #helper #mapButton{left:max(9px,env(safe-area-inset-left))}
+ .touch #hawkWind{bottom:max(20px,env(safe-area-inset-bottom));max-width:calc(100vw - 303px);min-width:min(226px,41vw)}
+}
+@media(max-width:565px){
+ .touch #hawkWind{max-width:93vw;min-width:61vw;bottom:calc(max(12px,env(safe-area-inset-bottom)) + clamp(52px,min(15vw,19vh),75px) * 2 + 35px)}
+ #hawkWind[data-glow=letter] #hawkCall{font-size:21px}
+}
+@media(max-width:345px),(max-height:419px){
+ #hawkPlace{font-size:20px}
+ #hawkStamps{margin:5px auto 4px}
+ #hawkCall{font-size:15px}
+ #hawkKeys{font-size:12px;margin-top:3px}
+ #hawkWind[data-glow=letter] #hawkCall{font-size:19px}
+}
+@media(max-height:419px) and (min-width:566px){
+ #hawkWind[data-glow=letter]{bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@media(max-width:565px) and (max-height:510px){
+ .touch #hawkWind{bottom:max(10px,env(safe-area-inset-bottom));left:6px;max-width:calc(100vw - 154px);min-width:0;transform:none}
+}
+
 
 </style>
 </head>
@@ -9818,6 +9889,15 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
  <div id="northPage" hidden>
     <span id="northLine"></span>
     <div id="northLetters" role="img" aria-label="The dragon’s six words" hidden><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ </div>
+ <div id="hawkSeal" hidden>
+    <div id="hawkPlace"></div>
+    <div id="hawkStamps" role="img" aria-label="Six addresses"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <span id="hawkBearing"><b aria-hidden="true">➤</b><span></span></span>
+ </div>
+ <div id="hawkWind" hidden>
+    <strong id="hawkCall" role="status" aria-live="polite" aria-atomic="true"></strong>
+    <small id="hawkKeys"></small>
  </div>
  <div id="starWrit" hidden>
     <div id="starCount" aria-label="Lanterns" role="img"><i></i><i></i><i></i><i></i></div>
@@ -40317,7 +40397,7 @@ function northStep(){
 /* Gifts work in the persistent adventure only. Count feathers spent, not
    feathers available, so winning on a mountainside grants the gift at once. */
 const windSpan=1.58,quillSpan=.628,quillLaunch=.097,quillImpact=.288;
-const islandFlight=()=>!!(trip.sling||trip.redStar||trip.wish||trip.stair||trip.north||trip.star);
+const islandFlight=()=>!!(trip.sling||trip.redStar||trip.wish||trip.stair||trip.north||trip.star||trip.hawk);
 const canUseGifts=()=>isAdventure()&&trip.trial<0;
 const hasGift=id=>canUseGifts()&&!!journal.duels[id];
 const maxGusts=()=>hasGift('wyrm')?2:hasGift('kite')?1:0;
@@ -40332,7 +40412,7 @@ function resetGifts(){
  clearSilk();clearMirror();trip.beat=trip.roost=0;trip.beaten=false;
  trip.firefly=null;IN.fan=0;
  Object.assign(trip,{spent:0,tailwind:0,resting:0,cut:null,queueWind:0,queueCut:0});
- trip.classRun=trip.redStar=trip.wish=trip.stair=trip.north=trip.star=trip.sling=null;
+ trip.classRun=trip.redStar=trip.wish=trip.stair=trip.north=trip.star=trip.sling=trip.hawk=null;
  trip.sun=trip.swoop=trip.brush=trip.chord=trip.barrel=null;IN.roll=IN.gust=IN.slash=0;
 }
 function callTailwind(){
@@ -43485,6 +43565,188 @@ function beatPose(remaining=trip.beat){
  if(!remaining)return 0;
  const u=beatSpan-remaining;
  return ss(0,.195,u)-1.79*ss(.184,.487,u)+.91*ss(.5,.934,u)-.12*ss(.88,beatSpan,u);
+}
+
+/* The letter in the grass. Vesper reads real ink. Before you have
+   the letter she looks for the page (even while it's swinging).
+   Afterwards she looks for the house. No address earns a delivery. */
+const hawkField=MAIL.length,hawkSix=(1<<hawkField)-1;
+const hawkTarget=i=>i===hawkField?GLYPH:STAT.found.includes(MAIL[i].id)?MAIL[i]:postBoxFor(MAIL[i].id);
+const hawkBearing=w=>angDiff(Math.atan2(P.x-w.x,P.z-w.z),P.yaw);
+const hawkReach=i=>i===hawkField?23:17;
+const hawkOpen=(q,i)=>!(q.lit&1<<i);
+const hawkFlight=q=>q.tick-q.beat;
+let onHawk=()=>{};
+function hawkNext(q,manual=false){
+ if(q.lit===hawkSix)return hawkField;
+ let next=0,best=Infinity;
+ for(let j=1;j<=hawkField;j++){
+    const i=(j+q.to)%hawkField;
+    if(!hawkOpen(q,i))continue;
+    if(manual)return i;
+    const w=hawkTarget(i),d=horiz(P,w);
+    const cost=d+(q.tick?20*Math.abs(hawkBearing(w)):0);
+    if(cost<best){best=cost;next=i;}
+ }
+ return next;
+}
+function hawkRefusal(){
+ if(!hasGift('kite'))return 'Free Vesper first.';
+ if(islandCompany||islandFlight()||trip.noon||trip.wing||trip.barrel||trip.tailwind>0||trip.swoop||
+    trip.chord||trip.classRun||trip.road?.queued||trip.road?.held||highRead()||P.tumble||
+    isSailing()||onLibrary()||inChoir()||Math.hypot(P.x,P.z)>moraBorder-5||P.y>139||
+    P.y<waterAt(P.x,P.z)-.012||quireStopReason())return 'Stand on dry ground on Mount Quire with empty hands.';
+ if(P.tired||P.stam<12)return 'Rest until you can glide.';
+ if(rayHit(P.x,P.y+1.3,P.z,0,1,0,14)<14||nearSurface(P.x,P.y+1.873,P.z,.814))return 'Step out under open sky.';
+ return '';
+}
+function hawkLaunch(){
+ if(hawkRefusal())return false;
+ const q={tick:0,turn:0,pressure:0,wall:0,evade:0,cut:0,tilt:0,low:0,beat:-187,spent:true,lit:0,gold:0,marks:[],to:0,last:-1,at:-1,inside:-1};
+ const pin=MAIL.findIndex(m=>m.id===trip.focus);
+ q.to=pin<0?hawkNext(q):pin;
+ solarClear();highClear();
+ trip.hawk=q;
+ const w=hawkTarget(q.to);
+ P.yaw=Math.atan2(P.x-w.x,P.z-w.z);
+ P.state='air';P.airT=.24;P.jumped=true;
+ P.speed=P.vx=P.vz=P.coy=P.jbuf=P.flare=P.dive=P.bank=0;
+ P.vy=3.469;
+ hawkHands();
+ onHawk('start',q);
+ return true;
+}
+// Q and a midair save release the same letter, under the old glider
+// format. Keep the handoff safe even at the bottom of a fast plunge.
+function hawkGlider(){
+ const scale=Math.min(1,13.451/Math.max(.1,P.speed));
+ return {state:'glide',vx:P.vx*scale,vy:clamp(P.vy,1.735,6.488),vz:P.vz*scale,dive:0};
+}
+function hawkLetGo(q){
+ const v=hawkGlider();
+ // A voluntary drop above a fresh print puts the address on the
+ // compass. Keep an explicit map pin and unrelated objectives intact.
+ if(q.last>=0&&q.last<hawkField&&q.tick-q.at<=174&&
+    (['lamp','none','court0'].includes(trip.focus)||mailFor(trip.focus))&&
+    !completed(MAIL[q.last].id)&&horiz(P,hawkTarget(q.last))<23)trip.focus=MAIL[q.last].id;
+ trip.hawk=null;
+ setState(v.state);
+ Object.assign(P,v);
+ P.speed=Math.hypot(P.vx,P.vz);P.jbuf=P.coy=P.bank=P.flare=0;
+ P.airT=.347;P.jumped=true;
+ onHawk('glide',q);
+}
+function hawkHands(){
+ IN.jump=IN.grab=IN.drop=IN.fan=IN.use=IN.cast=IN.slash=IN.roll=IN.wing=IN.gust=IN.sunTap=IN.sunbow=IN.mora=0;
+}
+// A hard dive under a lip can leave both spheres pressing upward
+// into the ceiling. If even the slide stalls, Vesper dips one wing
+// toward the clearer channel. A manual turn always wins.
+function hawkChannel(turn){
+ const yaw=P.yaw-turn,x=-Math.sin(yaw),z=-Math.cos(yaw);
+ let distance=rayHit(P.x,P.y+.604,P.z,x,0,z,17);
+ for(let k=1;k<distance;k+=.84){
+    const a=P.x+k*x,b=P.z+k*z;
+    if(Math.max(groundAt(a,b),waterAt(a,b))>P.y-.42)return k;
+ }
+ return distance;
+}
+function hawkBank(q){
+ const steer=clamp(IN.x,-1,1);
+ if(q.evade){
+    if(steer*Math.sign(q.evade)<-.158)q.evade=0;
+    else q.evade-=Math.sign(q.evade);
+ }
+ else if(q.tick>180&&P.speed<2.75&&Math.abs(P.vy)<11.46){
+    if(++q.wall===27){
+       let best=-Infinity;
+       for(const turn of [1.697,-1.697,2.311,-2.311,2.833,-2.833]){
+          if(Math.abs(steer)>.158&&turn*steer<0)continue;
+          const clearance=hawkChannel(turn)-.417*Math.abs(turn);
+          if(clearance>best){best=clearance;q.cut=turn;}
+       }
+       q.evade=92*Math.sign(q.cut);
+       q.wall=0;
+    }
+ }else q.wall=0;
+ return q.evade&&Math.abs(steer)<=.158?Math.sign(q.evade)*ss(0,46,Math.abs(q.evade)):steer;
+}
+const hawkDamping=7.644,hawkCarry=1/Math.expm1(hawkDamping*STEP);
+const hawkGain=p=>lerp(.267,1,ss(23,69,p));
+const hawkRate=speed=>2.392-.361*ss(17,31,speed);
+function hawkThrust(q){
+ const start=ss(38,184,q.tick),flight=hawkFlight(q);
+ const edge=ss(moraBorder-31,moraBorder-3,Math.hypot(P.x,P.z));
+ const guide=clamp(2*angDiff(Math.atan2(P.x,P.z),P.yaw),-1,1);
+ // A tap trims the heading. Keep a wing down to make a tight turn.
+ const stick=hawkBank(q);
+ q.pressure=Math.abs(stick)<.075?0:clamp((q.pressure*stick>0?q.pressure:0)+stick,-73,73);
+ const gain=q.evade?1:hawkGain(Math.abs(q.pressure));
+ const turn=lerp(stick*gain,-guide,edge);
+ q.turn=damp(q.turn,turn,hawkDamping,STEP);
+ P.yaw-=q.turn*STEP*hawkRate(P.speed);
+ const h=clamp(IN.y,-1,1),dive=ss(-.1,-1,h),rise=ss(.06,1,h);
+ const stroke=ss(1,36,flight)*ss(172,63,flight);
+ const wing=q.at<0?0:ss(0,29,q.tick-q.at)*ss(200,77,q.tick-q.at);
+ const burst=Math.max(stroke,wing);
+ const air=airAt(P.x,P.y+.91,P.z,P.air);
+ const altitude=P.y-Math.max(groundAt(P.x,P.z),waterAt(P.x,P.z));
+ // Trade height for speed. The upstroke wins back height, especially
+ // in real thermals. Left alone, she settles into a low coastal glide.
+ const climb=12.71*rise-18.52*dive+7.86*burst-lerp(.32,5.713,ss(12,53,altitude));
+ const pace=(15.582-4.68*rise+10.783*dive+6.244*burst+(IN.sprint?4.86:0))*start*(1-.23*edge);
+ const gust=.154*start,yaw=P.yaw-q.cut*ss(0,62,Math.abs(q.evade));
+ return {vx:-Math.sin(yaw)*pace+gust*clamp(air.x,-19,19),
+    vz:-Math.cos(yaw)*pace+gust*clamp(air.z,-19,19),
+    vy:lerp(14.966,climb+.643*clamp(air.y,-7,17),start)};
+}
+function hawkInside(q){
+ if(q.lit&1<<hawkField)return -1;
+ const field=q.lit===hawkSix;
+ let found=-1,best=Infinity;
+ for(let i=field?hawkField:0;i<(field?hawkField+1:hawkField);i++){
+    if(!hawkOpen(q,i))continue;
+    const d=horiz(P,hawkTarget(i));
+    if(d>hawkReach(i))continue;
+    if(d<best){best=d;found=i;}
+ }
+ return found;
+}
+function hawkStamp(q,i){
+ q.spent=true;
+ q.last=i;q.at=q.tick;
+ q.marks.push({i,at:q.tick,x:P.x,y:P.y,z:P.z,yaw:P.yaw});
+ q.lit|=1<<i;
+ if(horiz(P,hawkTarget(i))<=hawkReach(i)*.5)q.gold|=1<<i;
+ if(i<hawkField)q.to=hawkNext(q);
+ q.inside=-1;
+ onHawk(i===hawkField?'open':q.gold&1<<i?'centre':'mark',q);
+}
+function hawkStep(q){
+ const beat=IN.jump,seek=IN.grab,glide=IN.drop;
+ hawkHands();
+ if(P.fade||P.state!=='air'||!hasGift('kite')){trip.hawk=null;return;}
+ if(glide){hawkLetGo(q);return;}
+ q.tick++;
+ if(seek&&q.lit>hawkSix&&q.tick-q.at>926){
+    q.lit=q.gold=0;q.last=q.at=q.inside=-1;q.marks=[];q.spent=true;
+    q.to=hawkNext(q);
+    onHawk('seek',q);
+ }else if(seek&&q.lit<hawkSix){
+    q.to=hawkNext(q,true);
+    onHawk('seek',q);
+ }
+ if(beat&&q.tick>=39&&(hawkFlight(q)>=88||q.inside>=0)){
+    q.beat=q.tick;q.spent=false;
+    onHawk('beat',q);
+ }
+ // Both free mounts use the same two-ball solver, including the
+ // back of the waterfall, the moving decks and the lip of the coast.
+ moraGlide(q,hawkThrust(q));
+ const was=q.inside;
+ q.inside=hawkInside(q);
+ if(q.inside>=0&&!q.spent&&hawkFlight(q)<=44)hawkStamp(q,q.inside);
+ else if(q.inside!==was&&q.inside>=0)onHawk('near',q);
 }
 
 /* A paper boomerang. The outbound curve is planned once, with control
@@ -51148,6 +51410,13 @@ function stepIslandMatter(inParty){
 function playerAndPostStep(){
   if(airborneShoal){migrationStep(STEP);return;}
   if(onRoofs()){callStep(STEP);return;}
+  if(trip.hawk){
+    const {x,y,z}=P;
+    hawkStep(trip.hawk);
+    airAt(P.x,P.y+1.4,P.z,P.air);
+    logStep(STEP,x,y,z,false,true);journeyStep(STEP);
+    return;
+  }
   if(trip.sling){
     const {x,y,z}=P,q=trip.sling;
     slingStep(q);
@@ -51879,8 +52148,9 @@ function recordBest(list,date,time){
 function snapshot(){
  const a=unsent.returnTo||skyAnchor()||passage?.anchor||carbonAnchor()||P;
  const {x,y,z,yaw,stam,max,matches,wet,safe}=a;
- return {v:2,day:DAY.key,clock,...(a===P&&trip.noon?noonLeaf():{}),line:lineRecord(a),walkers:walkerRecord(),heron:heronRecord(),S:STAT,P:{x,y,z,yaw,stam,max,matches,wet,safe,state:a.state,
-     vx:a.vx,vy:a.vy,vz:a.vz,dive:a.dive,free:!a.carry&&!a.burning&&!a.fade&&!a.on},
+ const exit=a===P&&trip.hawk?hawkGlider():a;
+ return {v:2,day:DAY.key,clock,...(a===P&&trip.noon?noonLeaf():{}),line:lineRecord(a),walkers:walkerRecord(),heron:heronRecord(),S:STAT,P:{x,y,z,yaw,stam,max,matches,wet,safe,state:exit.state,
+     vx:exit.vx,vy:exit.vy,vz:exit.vz,dive:exit.dive,free:!a.carry&&!a.burning&&!a.fade&&!a.on},
    currents:currents.map(v=>v.heat||0),thermal:trip.thermal,
    flight:{classRun:a===P&&isAdventure()?readFirstClass(trip.classRun,P,journal.firstClass):null,
       ...(a===P&&trip.redStar?{redStar:northLeaf(trip.redStar)}:{}),
@@ -63574,6 +63844,7 @@ function soundscape(dt) {
   if(trip.wish){wishScore(trip.wish);return;}
   if(trip.north){northScore(trip.north);return;}
   if(trip.star){starScore(trip.star);return;}
+  if(trip.hawk){hawkScore(trip.hawk);return;}
   if(noonUnderlay(trip.noon)||lineUnderlay()||wildUnderlay(trip.wild))return;
   whispers(dt);
   tuneT-=dt;if(tuneT<0&&trip.trial<0){
@@ -67912,6 +68183,67 @@ function starHomeSound(book,was,now){
     if(book.gold===15)paperVoice(5,15,.033,1.536,.032,.25);
  }
 }
+
+/* The island's six house voices join in the order their escort
+   arrived. Let the weather pick the contour of the answering phrase. */
+let hawkEar=null;
+function hawkBar(q,line,j){
+ const list=[],n=Math.min(6,q.marks.length),bar=j%12;
+ const pick=line[Math.floor(j/3)%line.length]??0;
+ const base=[-2,0,1,3,0,-1,1,0][Math.floor(j/12)%8];
+ const add=(v,d,len,gain,side)=>list.push({v,d,len,gain,side});
+ if(bar%6===0)add(3,base,3.12,.088,-.243);
+ if(!n){
+    if(bar===3||bar===9)add(4,base+4+pick%3,1.436,.058,bar===3?-.31:.31);
+    return list;
+ }
+ // Each bird answers from its own side of the saddle.
+ const i=[0,4,1,3,2,5].indexOf(bar>>1);
+ if(!(bar%2)&&i<n){
+    const m=q.marks[i],bright=q.gold&1<<m.i;
+    add(m.i,base+3+pick%3+[0,2,4,3,2,5][i],1.78,bright?.076:.059,i%2?.539:-.539);
+ }
+ if(q.lit>hawkSix&&bar%3===1)add(1,base+[10,7,6,9][Math.floor(bar/3)],2.21,.044,bar%2?.29:-.29);
+ return list;
+}
+function hawkScore(q){
+ const j=Math.floor(q.tick/38);
+ if(hawkEar?.q!==q)hawkEar={q,line:tuneLine(),j:j-1};
+ setLoop('hiss',.018+ss(12,34,P.speed)*.087,1637-.34*P.y+P.speed*14.3);
+ if(hawkEar.j===j)return;
+ hawkEar.j=j;
+ hillVoices(()=>{
+    for(const p of hawkBar(q,hawkEar.line,j))paperVoice(p.v,p.d,0,p.len,p.gain,p.side);
+ });
+}
+function hawkSound(event,q){
+ if(event==='glide'){hawkEar=null;hillQuiet();return;}
+ hillVoices(()=>{
+    if(event==='beat'||event==='start'){
+       noise(.46,.211,'bandpass',1273,222,.624);
+       tone(166,71,.337,.062);
+       if(event==='start')sfx('hawkCry',undefined,0,0,.64);
+    }else if(event==='near'||event==='seek'){
+       const w=hawkTarget(event==='near'?q.inside:q.to);
+       const pan=-.84*Math.sin(hawkBearing(w));
+       paperVoice(1,event==='near'?10:6,0,.478,.066,pan);
+    }else if(q.last>=0){
+       if(event==='open'){
+          for(let j=0;j<6;j++)paperVoice(q.marks[j].i,j+4,j*.157,2.737,.077,j%2?.457:-.457);
+          paperVoice(3,0,.31,4.414,.089,0);
+          sfx('hawkCry',undefined,0,0,.46);
+          return;
+       }
+       paperVoice(q.last,4+q.marks.length,.02,1.813,.104,.096);
+       if(event==='centre')paperVoice(5,10,.098,1.07,.084,-.193);
+    }
+ });
+}
+onHawk=(event,q)=>{
+ if(event==='start'){starTakeOff(q);CAM.idle=9;}
+ if(event==='glide')hawkFliesOff(q);
+ hawkSound(event,q);
+};
 
 /* Each household is one subtly different voice of the island's seeded punched-paper tune. */
 function paperVoice(voice,degree,at,length,gain,pan){
@@ -131170,7 +131502,7 @@ function starPose(q,h){
  const {hold,slash,split,j,contact:k}=h;
  const reach=ss(-13,1,j)*ss(32,13,j),turn=q.turn,draw=split*(1-slash),back=split*slash;
  const pick=(a,b)=>lerp(a,b,k);
- const soar=ss(1942,2035,q.tick),curl=soar*ss(2154,2051,q.tick);
+ const soar=trip.hawk===q?0:ss(1942,2035,q.tick),curl=soar*ss(2154,2051,q.tick);
  const sweep=Math.sin(q.tick*.032)*(CALM?.054:.246);
  const {body,root,j:l}=TK;
  root.rotation.set(h.pitch*k,h.yaw,h.bank,'YXZ');
@@ -131287,6 +131619,8 @@ function starDepart(v){
  return true;
 }
 function starRideArt(live,t){
+ if(live&&trip.hawk){hawkDraw(starBird(),trip.hawk);return;}
+ if(starEscort?.post?.root.visible)hawkAway(starEscort);
  const q=live&&trip.star;
  if(q){
     const v=starBird();
@@ -134718,6 +135052,402 @@ const drawPinions=(()=>{
    }
  };
 })();
+
+/* The chalk envelope takes flight in six strokes. Each of the six
+   birds you brought along keeps its place after the others scatter. */
+const hawkFold=[[-1,1],[1,1],[1,-1],[-1,-1],[-1,1],[0,-.25],[1,1]];
+function hawkSwallow(v,bright,p,yaw,pitch,roll,size,flap){
+ const {flock,flap:wing}=v.post.birds[+bright];
+ const i=flock.count++;
+ Q4.setFromEuler(E3.set(pitch,yaw,roll,'YXZ'));
+ setInst(flock,i,p.x,p.y,p.z,Q4,size);
+ wing.setX(i,flap);
+}
+// The seventh light travels out of the letter and onto the nib of
+// the quill. Keep it there for the rest of this flight. In Calm the
+// seal fades out in place, and the tip warms without any flying arc.
+function hawkLantern(v,h,yaw,t,span,high){
+ const {last,receive}=h;
+ if(last<89)return;
+ const {wax}=v.post;
+ const light=ss(89,157,last),fly=ss(451,634,last);
+ const land=ss(592,656,last);
+ const tip=featherGear.blade.root.localToWorld(crewV(.16,.013,-1.91));
+ const seal=starPilotPoint(P,yaw,20.96,0,high-span*.1465);
+ const tilt=CALM?0:.077*Math.sin(t*4.35);
+ const roll=CALM?0:Math.sin(fly*Math.PI);
+ const arc=(u,p)=>{
+    const hump=Math.sin(u*Math.PI);
+    p.copy(seal).lerp(tip,u);
+    p.x+=Math.cos(yaw)*4.16*hump;p.z-=Math.sin(yaw)*4.16*hump;
+    p.y+=2.38*hump;
+    return p;
+ };
+ if(!CALM&&fly>0)arc(fly,wax.position);
+ else wax.position.copy(seal);
+ const shrink=CALM?ss(589,469,last):1-fly;
+ const size=span*.156*light*shrink;
+ wax.visible=size>.006;
+ wax.rotation.set(0,yaw,tilt-.809*roll,'YXZ');
+ wax.scale.setScalar(size);
+ v.shine.dot(...wax.position,3.63*size,0xff561a,.59*light);
+ if(roll>.006){
+    const p=crewV(),r=crewV();
+    arc(fly,p);
+    for(let i=1;i<=22;i++){
+       const f=i/22,z=fly*(1-.483*f);
+       arc(z,r);
+       wickStitch(v,p,r,.183*(1-f),.166*(1-f),0xffb031,.881*roll*(1-f));
+       wickStitch(v,p,r,.062*(1-f),.056*(1-f),0xfffbdc,roll);
+       if(i%3===0)v.shine.dot(...p,2.813,0xffbf37,.616*roll);
+       p.copy(r);
+    }
+ }
+ if(!land)return;
+ const bright=CALM?.362:receive;
+ v.shine.dot(...tip,2.44+3.35*bright,0xff9a21,land*(.44+.63*bright));
+ v.shine.dot(...tip,.84+1.273*bright,0xfff0ac,land);
+ if(CALM)return;
+ const run=ss(596,735,last),wave=ss(596,649,last)*ss(813,701,last);
+ if(!wave)return;
+ for(const {d,arm,wing} of v.b.feathers){
+    const at=arm.localToWorld(crewV(d*.25,0,.248));
+    const end=wing.localToWorld(crewV(d*2.627,.18,1.883));
+    at.lerp(end,run);
+    v.b.leaf.light(d,at,wave*2.147);
+    v.shine.dot(...at,3.181,0xffc842,.742*wave);
+ }
+}
+function hawkSkyLetter(v,q,h,t){
+ const opening=ss(0,148,h.last),go=ss(452,838,h.last);
+ const u=CALM?0:t;
+ const {orbit,tall}=hawkLookout(q,h),yaw=P.yaw-orbit*.694;
+ const span=Math.min(14.46-3.39*tall,23.18*camera.aspect);
+ const rise=8.67+6.34*tall+10*q.tilt;
+ const tie=ss(89,157,h.last)*ss(627,456,h.last);
+ const high=P.y+rise;
+ hawkLantern(v,h,yaw,u,span,high);
+ if(go>=1)return;
+ const n=CALM?11:29;
+ for(let line=0;line<6;line++){
+    const [a,b]=hawkFold[line],[c,d]=hawkFold[line+1];
+    if(tie){
+       const p=starPilotPoint(P,yaw,22.41,a*span,high+b*span*.586);
+       const end=starPilotPoint(P,yaw,22.41,c*span,high+d*span*.586);
+       const w=span*.013;
+       wickStitch(v,p,end,1.966*w,1.966*w,line<4?0x102451:0x731c21,.895*tie);
+       wickStitch(v,p,end,.904*w,.904*w,line<4?0xffdf6a:0xff6931,.971*tie);
+    }
+    for(let j=0;j<n;j++){
+       const f=j/n,i=line*n+j,r=hash2(617,i),w=hash2(27,i),side=i%2?1:-1;
+       const dissolve=ss(.35*w,1,go),fly=ss(r*.22,1,opening);
+       if(!fly||dissolve===1)continue;
+       const wave=CALM?0:Math.sin(f*TAU+u*3.514+line);
+       const x=span*lerp(a,c,f);
+       const y=span*.586*lerp(b,d,f);
+       const distance=lerp(9.343+19.334*r,22,fly)+.32*wave+31*r*dissolve;
+       const across=lerp(side*(3.31+6.67*w),x,fly)+(x+side*26.471)*dissolve;
+       const height=lerp(-.826+12.47*r,rise+y,fly)+.147*wave+(6.24+22.341*w)*dissolve;
+       const p=starPilotPoint(P,yaw,distance,across,P.y+height);
+       const pitch=lerp(.219,q.tilt*.352,fly)+.56*dissolve;
+       const roll=wave*.211+side*.517*(1-fly+dissolve);
+       const size=(CALM?.071:.048)*span*fly*ss(1,.721,dissolve);
+       hawkSwallow(v,line<4,p,yaw+side*.45*(1-fly+dissolve),pitch,roll,size,
+          .194+(CALM?0:.659*Math.sin(u*10.13+4*f+i*.648)));
+       if(j%5===0)v.shine.dot(...p,4.28*size,line<4?0xffae24:0xfeefab,.494*fly*(1-dissolve));
+    }
+ }
+}
+function hawkCompanions(v,q,h,t){
+ const tall=ss(1.33,.477,camera.aspect),length=q.marks.length;
+ const turn=CALM?0:q.turn;
+ for(let k=0;k<Math.min(hawkField,length);k++){
+    const m=q.marks[k],bright=!!(q.gold&1<<m.i),dt=q.tick-m.at;
+    const sail=ss(0,162,dt),r=ss(0,77,dt),d=k%2?1:-1,j=k>>1;
+    const a=CALM?0:t*2.421+k*2;
+    const dx=d*(4.784+.959*j+.273*Math.sin(a))*(1-.34*tall)+turn*.498;
+    const at=starPilotPoint(P,P.yaw,3.617+j*2.15,dx,
+       P.y+1.095+.417*j+.391*Math.cos(a)+q.tilt*4.893-turn*dx*.11);
+    const from=hawkTarget(m.i);
+    if(sail<1){
+       at.x=lerp(from.x,at.x,sail);at.z=lerp(from.z,at.z,sail);
+       at.y=lerp(m.y+1.523,at.y,sail)+Math.sin(sail*Math.PI)*(CALM?.284:4.146);
+    }
+    const roll=d*.228*Math.sin(a)-turn*.407+(CALM?0:d*TAU*r);
+    const yaw=P.yaw+turn*.182+.18*Math.cos(a);
+    const side=bright?.517:.419;
+    const s=(side+.226*(1-sail))*ss(0,36,dt)*ss(1,3,v.lines.eye.distanceTo(at));
+    hawkSwallow(v,bright,at,yaw,.361*q.tilt,roll,s,CALM?.269:.7*Math.sin(t*10.177+4*k)+.156);
+    if(s>.002){
+       const tail=crewV(0,.05,2.36*s).applyQuaternion(Q4).add(at);
+       wickStitch(v,at,tail,s*.14,0,bright?0xffb62b:0xb5faff,.867,.06);
+       v.shine.dot(...at,3.614*s,bright?0xffc728:0x89faff,.319);
+    }
+ }
+}
+function hawkDraw(v,q){
+ const post=v.post??=hawkSeals(v);
+ if(v.seen!==q){v.seen=q;v.ribbon.clear();v.tracks=null;}
+ v.root.visible=v.mount.visible=post.root.visible=true;
+ post.seal.visible=post.wax.visible=false;v.end=null;v.call=null;
+ for(const b of post.birds)b.flock.count=0;
+ v.lines.clear();v.shine.clear();
+ const h=hawkMove(q),t=CALM?0:q.tick*STEP;
+ hawkRide(v,q,h);
+ const target=q.inside<0?q.to:q.inside;
+ if(q.lit>hawkSix)hawkSkyLetter(v,q,h,t);
+ else if(q.lit===hawkSix)hawkThread(v,q,hawkField,true,t);
+ else for(let i=0;i<hawkField;i++)if(hawkOpen(q,i))hawkThread(v,q,i,i===target,t);
+ hawkCompanions(v,q,h,t);
+ for(const {flock,flap} of post.birds){
+    flock.visible=flock.count>0;
+    if(flock.visible)flock.instanceMatrix.needsUpdate=flap.needsUpdate=true;
+ }
+ v.lines.finish();v.shine.finish();
+}
+function hawkAway(v){
+ v.post.root.visible=false;
+ v.lines.clear();v.lines.finish();v.shine.clear();v.shine.finish();
+}
+
+/* Vesper in the open air. Use the same articulated bird, saddle and
+   passenger as Saffron. The wingbeat pushes back against the turn. */
+function hawkMove(q){
+ const n=q.tick,t=n*STEP,age=hawkFlight(q),last=q.at<0?1e4:n-q.at;
+ const strike=ss(0,17,age)*ss(94,26,age),reach=ss(0,25,last)*ss(88,38,last);
+ const lift=ss(0,138,n),speed=ss(12,35,P.speed),end=q.lit>hawkSix;
+ const soar=CALM?0:ss(1,96,last)*ss(297,128,last)*(end?.71:.31);
+ const stroke=t*(CALM?.417:1.293)+.176*strike;
+ const heat=ss(0,24,last)*ss(195,57,last);
+ const heave=(CALM?.27:1)*(.107*Math.sin(4.03*stroke)+strike*.127-.212*reach);
+ const dive=ss(-.07,-.76,q.tilt);
+ const pitch=clamp(q.tilt*.633,-.571,.439)+.08*strike;
+ const bank=-q.turn*(CALM?.195:.717)+soar;
+ const receive=end?ss(421,606,last)*ss(873,698,last):0;
+ return {yaw:P.yaw,stroke,pitch,bank,heave,dive,lift,speed,heat,strike,reach,last,
+    receive,contact:ss(16,91,n),hold:.67*strike,split:reach,slash:ss(8,37,last),j:last-27};
+}
+function hawkRide(v,q,h){
+ const {mount,b,seat}=v,{pitch,bank,yaw,heave,lift,stroke,dive,strike,last}=h;
+ const start=1-ss(0,97,q.tick),small=.872-.214*q.low;
+ mount.position.set(P.x,P.y,P.z);
+ mount.rotation.set(pitch,yaw,bank,'YXZ');
+ b.root.position.set((CALM?1:4.51)*start,-.455+heave-1.4*start, -1.643*start-.163*small);
+ b.root.scale.setScalar(small*ss(1,34,q.tick));
+ seat.scale.setScalar(1.267);
+ starFlap(v,stroke,.36*dive+.23*strike,.247*h.speed+.493*strike,q.turn);
+ starLinkWing(v,q,start);
+ if(!CALM){
+    for(const {arm,wing,d} of b.feathers){
+       const beat=ss(0,12,hawkFlight(q))*ss(39,13,hawkFlight(q))-.86*ss(15,38,hawkFlight(q))*ss(85,42,hawkFlight(q));
+       arm.rotation.z+=d*beat*.341;wing.rotation.z+=d*(.109*beat-.143*dive);
+       if(h.heat)b.leaf.light(d,wing.localToWorld(crewV(d*2.431,.16,1.873)),h.heat*1.326);
+    }
+ }
+ starPose(q,h);
+ if(h.receive){
+    const put=h.receive,l=TK.j,blade=featherGear.blade;
+    l.head.rotation.x+=.262*put;
+    l.head.rotation.y-=.424*put;
+    l.aR.rotation.x=lerp(l.aR.rotation.x,.736,put);
+    l.aR.rotation.z=lerp(l.aR.rotation.z,2.391,put);
+    l.eR.rotation.x=lerp(l.eR.rotation.x,.173,put);
+    inHand(blade,TK,lerp(1.872-.611*h.hold,1.211,put),
+       lerp(.043+.572*h.hold,1.287,put),-.381);
+    blade.root.scale.multiplyScalar(1+.21*put);
+ }
+ v.ribbon.sample(featherGear.blade.root,q.tick*STEP,!CALM&&last<53,0xfdb735,'swift',last*STEP);
+ starBraid(v,clock,CALM?0:lift*(.528+.421*Math.max(strike,h.heat)));
+}
+function hawkFliesOff(q){
+ const v=starEscort;
+ if(v?.seen!==q||!v.root.visible)return;
+ const h=hawkMove(q);
+ v.end={at:v.b.root.getWorldPosition(crewV()),clock,yaw:h.yaw,stroke:h.stroke,bank:h.bank,book:journal,ground:false};
+}
+// Keep the rider low while the envelope opens overhead. The flock
+// follows the course as the camera arcs, never the player's free look.
+function hawkLookout(q,h){
+ const tall=ss(1.4,.439,camera.aspect);
+ const letter=q.lit>hawkSix?ss(0,143,h.last)*ss(767,518,h.last):0;
+ const sweep=!letter||CALM?0:ss(72,286,h.last)*ss(699,422,h.last)*(1-ss(.07,.68,Math.abs(q.turn)));
+ return {tall,letter,sweep,orbit:sweep*(.397-.241*tall)};
+}
+// The optional lookout is a camera move only. No heading or other
+// flight input comes from the display. Feel out cliffs with three rays.
+function hawkLens(q,dt){
+ const h=hawkMove(q),{tall,letter,sweep:arc,orbit}=hawkLookout(q,h);
+ const begin=ss(0,143,q.tick);
+ const focus=q.at<0?0:ss(0,97,h.last)*ss(211,96,h.last);
+ const launch=starLensStart?.q===q?starLensStart:null;
+ CAM.bearing=null;CAM.idle+=dt;CAM.silk=CAM.castAim=CAM.cant=0;
+ const alpha=dt>.225?1:1-Math.exp(-dt*(CALM?15.715:8.638));
+ const gaze=ss(.526,1.219,CAM.idle);
+ let yaw=P.yaw+(CALM?0:q.turn*.137-orbit);
+ if(launch&&begin<1)yaw=launch.yaw+begin*angDiff(yaw,launch.yaw);
+ CAM.yaw+=gaze*alpha*angDiff(yaw,CAM.yaw);
+ const dive=clamp(q.tilt*.414,-.397,.298);
+ const follow=-.254+dive-.047*tall-(CALM?0:.118*focus);
+ const pitch=lerp(follow,-.116-.052*tall+.484*dive,letter);
+ CAM.pitch=lerp(CAM.pitch,pitch,alpha*.76*gaze);
+ const zoom=1-.19*q.low;
+ const span=zoom*(10.911+10.8*tall+1.772*h.speed+3.978*arc);
+ const dist=lerp(launch?.dist??6.6,span,begin);
+ const a=CAM.yaw,l=dist*Math.cos(CAM.pitch);
+ const aim=crewV(P.x,P.y+1.38+.43*tall,P.z);
+ const eye=crewV(P.x+l*Math.sin(a),aim.y+.463-dist*Math.sin(CAM.pitch),P.z+l*Math.cos(a));
+ const clear=quireCast(aim,eye,.33);
+ const k=clear<1?Math.max(.042,clear-.037):1;
+ camera.position.copy(aim).lerp(eye,k);
+ CAM.dist=k*dist;
+ const lead=begin*(1.751+2.246*arc)*gaze;
+ CAM.tx=P.x-Math.sin(a)*lead;CAM.tz=P.z-Math.cos(a)*lead;
+ CAM.ty=aim.y+lead*(.126+.258*CAM.pitch)+(1.908+2.782*tall)*letter*gaze;
+ camera.lookAt(CAM.tx,CAM.ty,CAM.tz);
+ if(!CALM)camera.rotateZ(h.bank*.152*gaze);
+ CAM.fov=lerp(launch?.fov??58,CALM?60+8.182*tall:63.47+9.831*tall+h.speed*6.661-2.175*h.heat,begin);
+ camera.fov=CAM.fov;camera.updateProjectionMatrix();
+}
+
+/* A seal on the end of a gold thread. The page at the bottom is
+   the very same letter (or door) that Tuck can reach on foot. */
+function hawkKite(){
+ const s=new Sheet(false).at(0,0,0);
+ const p=(u,v,z=0)=>[u,v,z];
+ for(const d of [-1,1]){
+    const lip=p(d*1.45,.88),base=p(d*1.45,-.84),centre=p(0,-.172,.182);
+    const middle=p(0,.88,.042);
+    s.tri(lip,centre,middle,d<0?0xfffbdd:0xffe8a9)
+     .tri(lip,base,centre,d<0?0xf2a93e:0xd47128)
+     .tri(base,p(0,-.84),centre,d<0?0xffcb4d:0xffdd85)
+     .tri(lip,p(d*1.45,.69,.077),p(0,-.292,.19),0xc33822);
+    for(let j=0;j<3;j++){
+       const a=p(d*1.401,.704-.439*j,-.09),b=p(d*(2.763-.312*j),1.473-.763*j,-.261);
+       const tip=p(d*(2.267-.297*j),.461-.537*j,.051);
+       s.tri(a,tip,b,j===1?0xf85518:0xffb21d)
+        .tri(a,tip,p(d*1.403,.38-.43*j),j===1?0xad2727:0xf67d17);
+       s.tri(a,p(d*(2.423-.309*j),.928-.712*j,.013),b,0xffef9c);
+    }
+    s.tri(p(0,.174,.263),p(d*.367,-.118,.279),p(0,-.514,.261),d<0?0xff3611:0x9a2225)
+     .tri(p(0,.012,.292),p(.137*d,-.14,.289),p(0,-.31,.293),0xffdc4a);
+ }
+ return s;
+}
+// The seventh postmark. Two folded tails, a crimped edge and a
+// compass pressed into the hot face. Share the kite's unlit paper.
+function hawkWax(){
+ const s=new Sheet(false).at(0,0,0);
+ for(const d of [-1,1]){
+    const a=[d*.13,-.31,-.12],b=[d*.74,-.41,-.14],c=[d*.993,-1.494,.037];
+    const m=[d*.584,-1.296,.146];
+    s.tri(a,b,m,0x971128).tri(b,c,m,0xf74117).tri(a,m,[d*.317,-1.76,.042],0xca1b19);
+ }
+ const at=(i,r,z)=>[r*Math.cos(i*TAU/24),r*Math.sin(i*TAU/24),z];
+ for(let j=0;j<24;j++){
+    const edge=i=>at(i,i%2?.973:1.033,0);
+    const point=i=>at(i,i%6===0?.621:i%3===0?.315:.191,.202);
+    const gold=j>=2&&j<11;
+    const tip=at(j,.791,.124),next=at(j+1,.791,.124);
+    s.tri(edge(j),edge(j+1),tip,gold?0xff9642:0x761426)
+     .tri(edge(j+1),next,tip,gold?0xffbc5d:0xa81616)
+     .tri(tip,next,[0,0,.174],j<12?0xe92914:0xba1221)
+     .tri(point(j),point(j+1),[0,0,.28],j%6<3?0xfff8b5:0xffbd35);
+ }
+ return s;
+}
+function hawkSeals(v){
+ const root=branch(v.root);
+ const birds=[0,2].map(i=>kindredFlight(root,1,126,otherPaper(i)));
+ const geo=sheetGeo(hawkKite()),paper=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false});
+ const seal=new THREE.Mesh(geo,paper),wax=new THREE.Mesh(sheetGeo(hawkWax()),paper);
+ root.add(seal,wax);
+ return {root,birds,seal,wax};
+}
+function hawkThread(v,q,i,chosen,t){
+ const a=hawkTarget(i),field=i===hawkField;
+ const d=horiz(P,a);
+ if(!chosen&&d>74)return;
+ const floor=(a.y??groundAt(a.x,a.z))+.86;
+ const weight=chosen?1:.31;
+ const alt=Math.max(floor,waterAt(a.x,a.z));
+ const near=q.inside===i,gold=d<=hawkReach(i)*.5;
+ const color=gold?0xffebb1:near?0xffd851:chosen?0xffb627:0xffedbb;
+ const draw=ss(2.376,8.248,d),far=ss(12,128,d);
+ const width=.033+.203*far;
+ const h=lerp(Math.max(alt+7,P.y+2.53+far*3.57),alt+39,ss(35,171,d));
+ const height=h-floor;
+ const x=a.x,z=a.z;
+ const foil=crewV(x,h,z),base=crewV(x,floor,z);
+ wickStitch(v,base,foil,width*.856,width*1.488,color,weight*.84);
+ wickStitch(v,base,foil,width*.561,width*.722,0xffffcd,weight);
+ v.shine.dot(x,h,z,lerp(3.783,13,far),color,weight*.634*draw);
+ if(!chosen)return;
+ const yaw=Math.atan2(camera.position.x-x,camera.position.z-z);
+ const c=Math.cos(yaw),s=Math.sin(yaw),anchor=alt+.896;
+ const scale=(.776+1.713*far)*draw;
+ const {seal}=v.post;
+ seal.position.copy(foil);seal.rotation.set(0,yaw,.094*Math.sin(t*2.1),'YXZ');
+ seal.scale.setScalar(scale);
+ seal.visible=draw>.013;
+ if(draw>.01){
+    const point=(u,y,p)=>crewV(x+c*u+s*p,h+y,z-s*u+c*p);
+    const ring=(a,r)=>point(scale*Math.cos(a)*r,scale*Math.sin(a)*r,-.379*scale);
+    for(let j=0;j<40;j++){
+       const a=TAU*j/40,w=scale*(j%5===0?.213:.083);
+       const p=ring(a,3.165),b=ring(a+.134,3.165);
+       wickStitch(v,p,b,w,w,j%5?color:0xfffbd1,draw);
+       if(j%5===0){
+          v.shine.dot(...p,1.234*scale,color,.56*draw);
+          wickStitch(v,ring(a,3.25),ring(a,3.84),.084*scale,0,0xfff0a4,draw);
+       }
+    }
+    for(let j=0;j<7;j++){
+       const u=(t*.214+j/7)%1,r=.159+.511*far;
+       const centre=point(r*Math.sin(t*1.713+j),-height*(1-u),0);
+       v.shine.dot(...centre,1.051+r*3.711,color,.347*draw);
+    }
+ }
+ if(d>75)return;
+ // A horizontal footprint shows the whole sweep and the smaller
+ // gold centre. Every point is placed on this side of the terrain.
+ const visible=ss(75,44,d);
+ for(const k of [1,.5]){
+    const r=hawkReach(i)*k;
+    const ink=k>.5?0x71f4ff:0xffc135;
+    const dot=a=>{
+       const u=x+r*Math.cos(a),w=z+r*Math.sin(a);
+       return crewV(u,Math.max(anchor,groundAt(u,w)+.851,waterAt(u,w)+.91),w);
+    };
+    let prev=dot(0);
+    for(let j=1;j<=40;j++){
+       const p=dot(j*TAU/40);
+       const w=near?.181:.117;
+       if(!field||k===1)wickStitch(v,p,prev,w,w,ink,visible*.83);
+       if(j%5===0)v.shine.dot(...p,1.94,ink,.44*visible);
+       prev=p;
+    }
+ }
+ if(field)hawkChalk(v,visible);
+}
+function hawkChalk(v,u){
+ const {x,z,w,h,a}=GLYPH;
+ const c=Math.cos(a),s=Math.sin(a);
+ const point=(b,d)=>{
+    const X=x+c*b*w-s*d*h,Z=z+s*b*w+c*d*h;
+    return crewV(X,groundAt(X,Z)+.266,Z);
+ };
+ const corners=[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1],[0,.25],[1,-1]];
+ for(let i=1;i<corners.length;i++){
+    const [a,b]=corners[i-1],[c,d]=corners[i];
+    let p=point(a,b);
+    for(let j=1;j<=24;j++){
+       const at=point(lerp(a,c,j/24),lerp(b,d,j/24));
+       wickStitch(v,p,at,.36,.36,0xffce43,u);
+       if(j%4===0)v.shine.dot(...p,3.6,0xffc534,.59*u);
+       p=at;
+    }
+ }
+}
 
 /* The colour changes at the very same ticks as the input windows.
    Draw the rim, the moving shutter and a geometric change of shape. The
@@ -143669,6 +144399,8 @@ function guidance(dt){
  if(wishDressed)wishUndress();
  if(trip.north)return northGuide(trip.north);
  if(northDressed)northUndress();
+ if(trip.hawk)return hawkGuide(trip.hawk);
+ if(hawkDressed)hawkUndress();
  if(trip.star)return starGuide(trip.star);
  if(starLanding())return starArrival();
  if(starDressed)starUndress();
@@ -145984,6 +146716,158 @@ function transferLook(){
  turnForTrain(true);
 }
 
+/* A flight can begin from any safe patch of Quire. The storm court
+   and the island book share this invitation. Pausing keeps the saddle.
+   A saved page opens on a glide, just like leaving by hand. */
+function hawkOffer(){
+ if(!hasGift('kite'))return '';
+ const q=trip.hawk,reason=q?'':hawkRefusal();
+ return `<button class="wakePass grassPass" data-hawk-flight ${reason?'disabled':''}>
+   <svg viewBox="0 0 78 67" aria-hidden="true">
+    <circle cx="39" cy="33" r="28" fill="#ffa22a"/>
+    <path fill="#f8dc90" d="M2 13 27 23 22 33 9 27ZM76 13 51 23 56 33 69 27Z"/>
+    <path fill="#fa5a22" d="M27 23 23 40 12 31 22 33 12 24ZM51 23 55 40 66 31 56 33 66 24Z"/>
+    <path fill="#ffeeb7" d="M20 23H58V47H20Z"/>
+    <path fill="#c94428" d="M20 23 39 32 58 23 39 39Z"/>
+    <path fill="#fffce1" d="M20 23 39 34 58 23Z"/>
+    <path fill="#ad2422" d="M39 30 44 36 39 41 34 36Z"/>
+    <path fill="#243960" d="M19 51 27 54 28 51 35 58 41 55 48 58 57 53 56 57 65 54 48 64 40 61 32 64Z"/>
+   </svg>
+   <span><small>${q?'On the wing':'Free flight  ·  Mount Quire'}</small>
+     <b>${q?'Back to Vesper':'Fly with Vesper'}</b>
+     <span>${reason||'Find six seals in one flight. Drop off to explore. Saves reopen on your glider.'}</span></span>
+   <svg><use href="#iArrow"/></svg></button>`;
+}
+function hawkJoin(){
+ if(trip.hawk){if(mode==='pause')resume();return;}
+ if(hawkRefusal())return;
+ hourDesk.guide=false;
+ clearHands();resetGuidance();
+ if(mode==='pause')resume();
+ hawkLaunch();
+}
+const hawkPlaces=['The thicket','The Dog-Ear','Vellum Falls','The Inkwell','The Spindle','The Old Post','East shore'];
+function hawkTitle(i){
+ return i===hawkField||!STAT.found.includes(MAIL[i].id)?hawkPlaces[i]:MAIL[i].place;
+}
+// The response estimate is used only by the text prompt, for one
+// flight. It never changes input, steering, the save, or the replay.
+let hawkLook=null;
+function hawkCue(q,angle,d){
+ const cross=Math.cos(P.yaw)*P.air.x-Math.sin(P.yaw)*P.air.z;
+ angle+=clamp(.145*cross/Math.max(11,P.speed),-.145,.145);
+ if(hawkLook?.q!==q)hawkLook={q,at:0,delay:28,side:0};
+ const look=hawkLook,p=Math.abs(q.pressure),dir=Math.sign(q.pressure);
+ if(look.side&&dir===look.side&&p<=25){
+    const ticks=q.tick-p-look.at;
+    if(ticks>7&&ticks<=51)look.delay=.25*look.delay+.75*ticks;
+    look.side=0;
+ }
+ // Predict the beak's bearing after the player releases the stick.
+ // The residual turn is a geometric series, followed by the current
+ // pressure ramp during the reaction interval.
+ const t=look.delay;
+ // A late release makes even the shortest tap swing farther. Leave
+ // enough slack to avoid asking for opposite taps all the way home.
+ const trim=t+4;
+ const slack=trim*(hawkGain(trim*.211)+hawkGain(trim*.789))*.288*hawkRate(P.speed)*STEP;
+ const width=clamp(.756*hawkReach(q.to)/Math.max(1,d),Math.max(.14,slack),.74);
+ const delta=dir*t*(hawkGain(p+t*.211)+hawkGain(p+t*.789))*.5;
+ const lead=angle+(delta+q.turn*hawkCarry)*hawkRate(P.speed)*STEP;
+ if(p&&lead*dir>=-width*.126||!p&&Math.abs(q.turn)>.105&&Math.abs(lead)<.62){
+    look.side=0;return 'Level out';
+ }
+ if(!p&&Math.abs(lead)<width){look.side=0;return '';}
+ const side=lead<0?1:-1;
+ if(!p&&look.side!==side){look.side=side;look.at=q.tick;}
+ return side>0?'Right  →':'←  Left';
+}
+function hawkWords(q,keys){
+ const {stick,up,beat,drop,find,run,touch}=keys;
+ const chord=(key,action)=>touch?action:key+'   '+action;
+ const hint=touch?'':'  ·  '+drop+'  Glide';
+ const status=(call,guide='',tone='')=>({call,guide,tone});
+ const end=q.lit>hawkSix,age=q.tick-q.at;
+ if(end){
+    if(age<258)return status('I used to count six lights below.', 'A letter from Vesper','letter');
+    if(age<579)return status('Now there’s a seventh.','A letter from Vesper','letter');
+    if(age<927)return status('It’s the one I carry.', '— Vesper','letter');
+    return status('Seven lights  ·  '+solarPop(q.gold)+' gold',chord(find,'Fly again')+hint,'gold');
+ }
+ const i=q.inside;
+ if(i>=0){
+    const a=hawkTarget(i),r=hawkReach(i),centre=horiz(P,a)<=r*.5;
+    // If the current track crosses gold, let the player see it first.
+    // A glancing pass still gets the whole outer window for a catch.
+    const x=a.x-P.x,z=a.z-P.z;
+    if(!centre&&x*P.vx+z*P.vz>0&&Math.abs(x*P.vz-z*P.vx)<r*.463*Math.hypot(P.vx,P.vz))
+       return status('Wait for gold',chord(beat,'Beat in the middle'),'near');
+    return status(chord(beat,centre?'Beat on gold':'Beat now'),i===hawkField?'Open the letter':'Gold in the middle',centre?'gold':'near');
+ }
+ if(q.at>=0&&age<147){
+    const perfect=!!(q.gold&1<<q.last);
+    return status(perfect?'Gold seal':'Seal caught',q.lit===hawkSix?'Find the chalk envelope':chord(drop,'Glide down here'),perfect?'gold':'');
+ }
+ const dest=hawkTarget(q.to),d=horiz(P,dest),angle=hawkBearing(dest);
+ const turn=hawkCue(q,angle,d);
+ if(q.tick<299&&!q.lit&&d>35)return status('Six seals in one flight',stick+'  Bank  ·  '+up+'  Climb or dive');
+ if(turn)return status(turn,turn==='Level out'?(touch||stick==='Stick'?'Release the stick':'Release A / D'):stick+'  Bank'+hint);
+ if(q.lit===hawkSix)return status('Find the chalk envelope',chord(beat,'Beat over the field'));
+ if(d<41)return status('Over the envelope',chord(beat,'Beat when it lights up'));
+ if(!q.lit)return status('Fly over the seal',chord(beat,'Beat above it')+hint);
+ return status(chord(find,'Next address')+hint,chord(run,'Rush')+'  ·  '+up+'  Climb or dive');
+}
+let hawkDressed=false;
+function hawkUndress(){
+ document.body.classList.remove('hawkBack');
+ show('hawkSeal',false);show('hawkWind',false);
+ runLatch=false;$('pRun').classList.remove('dn');
+ hawkLook=null;hawkDressed=false;
+}
+function hawkGuide(q){
+ if(!hawkDressed){
+    hawkDressed=true;
+    document.body.classList.add('hawkBack');
+    show('hawkSeal',true);show('hawkWind',true);show('marker',false);
+    hideWildHud();wickPutAway();
+    $('pGrab').classList.remove('takeHawk');
+    $('pDrop').classList.remove('hot');
+    $('pRun').classList.remove('gold','swooping');
+ }
+ prevRegion=niceRegion();
+ const i=q.inside>=0?q.inside:q.to,end=q.lit>hawkSix;
+ const touch=touchHints()&&!padUI;
+ const keys={touch,stick:padUI?'Stick':touch?'Stick':'A / D',up:padUI||touch?'↑ / ↓':'W / S',
+    beat:padUI?'A':'Space',drop:padUI?'B':'Q',find:padUI?'Y':'E',run:padUI?'RT':'Shift'};
+ const {call,guide,tone}=hawkWords(q,keys);
+ if(touchUI){
+    for(const [id,text] of [['pJump','Beat'],['pDrop','Glide'],['pRun','Rush'],['pGrab',end?'Again':'Next']]){
+       show(id,id!=='pGrab'||q.lit<hawkSix||end&&q.tick-q.at>926);
+       setText(id,text);
+    }
+ }
+ const word=$('hawkWind'),meter=$('hawkStamps'),bearing=$('hawkBearing');
+ if(word.dataset.glow!==tone)word.dataset.glow=tone;
+ setText('hawkCall',call);setText('hawkKeys',guide);
+ setText('hawkPlace',end?'The letter in the grass':hawkTitle(i));
+ const count=Math.min(q.marks.length,6);
+ const label=count+' of 6 seals, '+solarPop(q.gold&hawkSix)+' gold';
+ if(meter.getAttribute('aria-label')!==label)meter.setAttribute('aria-label',label);
+ for(let j=0;j<6;j++){
+    const slot=meter.children[j],kind=q.gold&1<<j?'gold':q.lit&1<<j?'lit':i===j?'to':'';
+    if(slot.className!==kind)slot.className=kind;
+ }
+ show('hawkStamps',tone!=='letter');
+ show('hawkBearing',!end);
+ if(!end){
+    const w=hawkTarget(i),angle=hawkBearing(w);
+    const dist=Math.round(horiz(P,w)),direction=Math.abs(angle)<.171?'Ahead':angle>0?'Left':'Right';
+    const line=direction+'  ·  '+dist+' m';
+    if(line!==bearing.lastElementChild.textContent)bearing.lastElementChild.textContent=line;
+    bearing.firstElementChild.style.transform='rotate('+(-angle-Math.PI*.5).toFixed(3)+'rad)';
+ }
+}
+
 /* Use the objective's space for a short postmark between actions. The
    objective and the map keep working underneath. Read the other shore's
    larger book only on arrival, not in guidance's frame loop. */
@@ -147810,7 +148694,12 @@ if(typeof ResizeObserver==='function'){
 function track(id){
  if(trip.trial>=0)return;
  if(!mapGoal(id))return;
- trip.focus=trip.focus===id?'none':id;hourDesk.guide=trip.focus===noonDial.id;saveRun();
+ trip.focus=trip.focus===id?'none':id;hourDesk.guide=trip.focus===noonDial.id;
+ if(trip.hawk){
+    const i=MAIL.findIndex(m=>m.id===trip.focus);
+    if(i>=0&&hawkOpen(trip.hawk,i))trip.hawk.to=i;
+ }
+ saveRun();
  const center=mapGoal();if(chartView.zoom>1&&center)chartView=frameMap(chartView.zoom,center.x,center.z);
  if(openPage==='mail')openMail();else redrawChart();
 }
@@ -147845,6 +148734,7 @@ $('pause').addEventListener('click',e=>{
  if(b.hasAttribute('data-sable-bells')&&mode==='pause'&&sableVisit(CALM)){
     resetGuidance();resetWingCamera();resume();moveCamera(1);return;
  }
+ if(b.hasAttribute('data-hawk-flight')&&mode==='pause'){hawkJoin();return;}
  if(b.hasAttribute('data-hawk-post')&&mode==='pause'&&canChallenge(0)&&mapGoal('court0')){
     ferryPin=b.hasAttribute('data-night-boat')?journal:null;
     trip.focus='court0';hourDesk.guide=false;resetGuidance();saveRun();
@@ -154811,7 +155701,7 @@ function openDuels(){
  const call=!journal.duels.kite&&!freeMora()&&canChallenge(0)&&journal.wick?.fall;
  $('duels').innerHTML=`<div class="row spread"><h3>The storm letters</h3><span class="cap">${wins} of 3 freed</span></div>
    <p>Three letters became guardians. Free them to learn new skills, or find your own way up.</p>
-   ${call?firstPostInvite(call):sableTicket()+ferryTicket()+stairTicket()+northTicket()+starTicketButton()+wakePass()}
+   ${call?firstPostInvite(call):hawkOffer()+sableTicket()+ferryTicket()+stairTicket()+northTicket()+starTicketButton()+wakePass()}
    <div class="courses courtList">${GUARDIANS.map((g,i)=>{
       const can=canChallenge(i),won=journal.duels[g.id];
       return `<article class="${can?'':'asleep'}">
@@ -154918,7 +155808,7 @@ function duelPaper(next){
   ${index===2&&won&&stairKnown(journal)?'<button class="rideHawk" data-duel="stair"><span>Find the stair<span> to Mount Quire</span></span> <svg><use href="#iArrow"/></svg></button>':''}
   <button id="duelMain" class="go" data-duel="${info?'start':paused?'resume':won?'leave':'retry'}">${info?'Draw the quill':paused?'Resume duel':won?'Back to the island':'Try again'} <svg><use href="#iArrow"/></svg></button>
   </div>
-  <div class="row underDuel"><button data-duel="list">All duels</button>${won?'<button data-duel="retry">Rematch</button>':'<button data-duel="leave">Back to the island</button>'}</div>`;
+  <div class="row underDuel"><button data-duel="list">All duels</button>${won&&!index&&!hawkRefusal()?'<button data-duel="hawk" aria-label="Fly freely over Mount Quire with Vesper">Fly free</button>':''}${won?'<button data-duel="retry">Rematch</button>':'<button data-duel="leave">Back to the island</button>'}</div>`;
  if(info)fillDifficulty();
  $('duelPanel').scrollTop=0;$('duelMain').focus({preventScroll:true});
 }
@@ -158921,6 +159811,8 @@ function switchTo(next){
  if(next!=='play'&&redDressed)redUndress();
  if(next!=='play'&&wishDressed)wishUndress();
  if(next!=='play'&&starDressed)starUndress();
+ if(next!=='play'&&hawkDressed)hawkUndress();
+ if(next!=='play'&&hawkEar){hillQuiet();hawkEar=null;}
  if(next!=='play'&&otherDressed)otherPutAway();
  if(next!=='play'&&stairDressed)stairPutAway();
  if(next!=='play'&&northDressed)northUndress();
@@ -164570,6 +165462,11 @@ $('duelSheet').addEventListener('click',e=>{
    case 'finishStudy':finishFoldStudy();break;
    case 'retry':startContest(true);break;
    case 'start':startContest();break;
+   case 'hawk':
+      if(mode==='duelResult'&&!duel.d.index&&duel.d.outcome==='won'&&!hawkRefusal()){
+         leaveDuel();hawkJoin();
+      }
+      break;
    case 'blackfin':wakeInvite();break;
    case 'together':takeDuelInvitation();break;
    case 'stair':
@@ -175285,7 +176182,7 @@ function useController(f,dt,first=false){
     if(!wing)matchGrip('pad');
  }
  if(tap&PAD.b){
-    if(trip.high?.game||moraMounted()||supperInStory(trip.high)||trip.high?.film)IN.drop=1;
+    if(trip.hawk||trip.high?.game||moraMounted()||supperInStory(trip.high)||trip.high?.film)IN.drop=1;
     else if(canBarrel()||f.run&&sunFoot())IN.roll=1;
     else IN.drop=1;
  }
@@ -175636,8 +176533,10 @@ function readHands(dt) {
   if(mode==='play'&&(islandFlight()||onRoofs()||unsent.crossing)){
     const held=(a,b)=>down.has(a)||down.has(b)?1:0;
     IN.x=clamp(held('r','cr')-held('l','cl')+stick.mx+pad.x,-1,1);
-    IN.y=trip.stair||trip.north||onRoofs()||unsent.crossing?.boat?clamp(held('f','cu')-held('b','cd')+stick.my+pad.y,-1,1):0;
-    IN.sprint=false;IN.cam=CAM.yaw;IN.pitch=CAM.pitch;
+    IN.y=trip.stair||trip.north||trip.hawk||onRoofs()||unsent.crossing?.boat?clamp(held('f','cu')-held('b','cd')+stick.my+pad.y,-1,1):0;
+    IN.sprint=!!(trip.hawk&&(down.has('run')||pad.run||runLatch));
+    if(trip.hawk&&(pad.rx||pad.ry))turn(padAim(pad.rx)*dt*2.98,padAim(pad.ry)*dt*1.97,1);
+    IN.cam=CAM.yaw;IN.pitch=CAM.pitch;
     return;
   }
   if(mode==='play'&&trip.noon){noonRead(pad);return;}
@@ -175666,6 +176565,7 @@ function moveCamera(dt) {
   if(trip.wish&&mode==='play'){wishLens(trip.wish);return;}
   if(trip.north&&mode==='play'){northLens(trip.north);return;}
   if(trip.star&&mode==='play'){starLens(trip.star);return;}
+  if(trip.hawk&&mode==='play'){hawkLens(trip.hawk,dt);return;}
   if(freeMora()&&mode==='play'){roamFrame(freeMora(),dt);return;}
   if(nightFlying()&&mode==='play'){nightFrame(nightFlying());return;}
   if(inMora()&&mode==='play'){moraFrame(trip.high.game);return;}
@@ -175940,23 +176840,23 @@ function tickFrame(dt) {
   if(!trip.noon&&pendingFestival>0&&(pendingFestival-=dt)<=0){startFilm('festival');return;}
   afterDark=Math.max(0,afterDark-dt);
   readHands(dt);
-  if(IN.grab&&transferView.look)transferLook();
+  if(!trip.hawk&&IN.grab&&transferView.look)transferLook();
   if(solarPractice())dt=firstBeatTime(dt);
-  if(IN.gust&&!unsent.crossing&&journal.wick?.wake)ferryJoin(CALM);
+  if(!trip.hawk&&IN.gust&&!unsent.crossing&&journal.wick?.wake)ferryJoin(CALM);
   if(unsent.crossing&&CALM&&!unsent.crossing.calm)otherLand(unsent.crossing);
   else if(unsent.crossing||trip.classRun?.end)otherCast();
   if(trip.sling||trip.wish||trip.redStar)IN.grab=0;
-  else if(IN.grab&&!IN.jump&&!IN.use&&!IN.cast&&slingOffer())slingStart();
-  if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&noonNear()){IN.grab=0;noonInvite();return;}
-  if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&atLineStop()){callLine(false,CALM);}
-  if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
+  else if(!trip.hawk&&IN.grab&&!IN.jump&&!IN.use&&!IN.cast&&slingOffer())slingStart();
+  if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!trip.hawk&&!moraMounted()&&!trip.noon&&noonNear()){IN.grab=0;noonInvite();return;}
+  if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!trip.hawk&&!moraMounted()&&!trip.noon&&atLineStop()){callLine(false,CALM);}
+  if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!trip.hawk&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
     if(wildShot(trip.wild)||trip.wild?.phase==='meet'){
        skipWildShot();IN.grab=0;
     }else if(nearWild()){
        IN.grab=0;inviteWild(CALM);
     }
   }
-  if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
+  if(IN.grab&&!onRoofs()&&!trip.stair&&!trip.north&&!trip.star&&!trip.hawk&&!moraMounted()&&!trip.noon&&!airborneShoal&&!caravan.call&&!caravan.duty&&!caravan.rider){
     if(atYesterday()&&yesterdayAvailable()){
        IN.grab=0;openYesterday();return;
     }

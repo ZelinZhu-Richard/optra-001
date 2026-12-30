@@ -32,6 +32,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Bat a volley back | [Return to Sender](#return-to-sender) · Catch a flying quill or a moving ring on silver |
 | Catch a broken seal | [Crosscut](#crosscut) · Call a friend through the two halves on gold |
 | Free a guardian | [The Three Seals](#the-three-seals) · Roll through the ink and crack a seal with the quill |
+| See the island through Vesper’s eyes | [The Letter in the Grass](#the-letter-in-the-grass) · Chase six addresses with a flock of your own |
 | Fly from the hawk’s post to the lantern maker | [The Hawk and the Star](#the-hawk-and-the-star) · Catch three kites and cut four lanterns free |
 | Return the dragon’s ink | [The Dragon’s Letter](#the-dragons-letter) · Ride the friend you met at dawn and uncover a missing sentence |
 | Race along a dragon’s back | [The Dragon Stair](#the-dragon-stair) · Leap over tears in the paper and carry the answer to Mount Quire |
@@ -377,6 +378,20 @@ On Flyleaf Beach, the hawk still has ink around her wings. Follow the path to he
 Watch the mark under your boots. Roll through it as it closes. A perfect fold leaves a gold edge on your quill. Strike back while it lasts. **Hold J** for a three-cut combination, or commit both hands with **K**. When the guardian drops and a wax seal opens, close the gap and strike before its rim runs out. At full blue, **R** sweeps away loose quills and ripples. **E** stitches a patch. You keep the patch if a hit interrupts the stitch.
 
 Each guardian you free stamps the quill. Vesper gives you Tailwind, Carmine unlocks Quillcut and Palimpsest gives you a second gust in the air. The next time you draw the blade, look at its guard.
+
+### The Letter in the Grass
+
+![Vesper and the courier fly past Vellum Falls as folded swallows scatter](the-letter-in-the-grass.jpg)
+
+Once Vesper is free, choose **Fly free** at the end of the fight. Or stand under open sky on Mount Quire and choose **M → Duels → Fly with Vesper**. She takes off from your feet.
+
+Pick a letter on the map to head for that page. If you’ve already picked it up, she’ll look for its house. Bank with **A / D**, climb with **W**, dive with **S**, rush with **Shift** and change your destination with **E**. A short tap nudges her beak. Hold to swing a wing right around. Let go when you see **Level out**.
+
+Beat with **Space** above a seal. If she’s lined up, wait for **Beat on gold**. On a glancing pass, **Beat now** catches silver. Each address sends a little bird to fly with you. Listen for its voice in the wind. Bring all six together in one flight and look east. Once you’ve read the letter, **E** starts another round in midair.
+
+**Q** opens your own letter right where you are. You can drop down to solve any of the puzzles or deliver the mail yourself. Saving on Vesper’s back reopens on your glider. The flock gathers afresh on each ride.
+
+On a controller use the left stick, **RT** to rush, **Y** to change course, **A** to beat and **B** to glide. On a phone steer with your thumb and tap **Rush**, **Next**, **Beat** or **Glide**.
 
 ### The Hawk and the Star
 

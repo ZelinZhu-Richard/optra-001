@@ -294,6 +294,14 @@ Run `node --test test/duel-coat.mjs test/duel-reel.mjs test/duel-wind.mjs test/d
 3. Sweep away a fan, then try a double wave. Listen for the second rim before and after clearing it. Take damage and use a patch. A hit before the heart closes should leave the patch in the bag.
 4. Test a defeat and its guided replay, a victory, a rematch and a return to the island. After a reload the earned marks should appear on the next blade. Check a narrow touch screen with Gust ready and three patches.
 
+### The Letter in the Grass
+
+Run `node --test test/vesper.mjs test/vesper-guide.mjs test/vesper-rig.mjs`. The tests take the first dive through a win, launch from either approach, exercise an overhang, compare drops with a v2 save and steer using just the words on the HUD. They also check both chase lenses, the envelope, the score and the original six puzzles.
+
+* Free Vesper. Look for **Fly free** after winning and **Fly with Vesper** in the Duels book. Check a low ceiling and an earlier save with her gift. Launch from Flyleaf Beach with a letter pinned, then try again after picking it up.
+* Change the destination and beat over a different seal. The closer seal should count once. Catch the next in the middle. Look for a gold print and listen for an extra house voice. Pause, resume, and use the right stick or drag to look around.
+* Bring six escorts to the chalk envelope. Check the letter in portrait and landscape. Look for the seal to reach the raised quill. In Calm camera the tip should warm as the seal fades in place. Fly again, then drop over a new seal. Look for the real letter’s puzzle and the old jump and grab controls. Reload a midair save and check the ordinary glider and unchanged bag.
+
 ### The Hawk and the Star
 
 Run `npm run test:star`. It includes the physical rig, the ink tethers, air steering, cut and landing windows, interrupted saves, the crossing through the arch and all sixteen lantern combinations. The 365-day route starts on the beach, supplies the two duel results and plays the approach, casts, flight, walk, Quillcut, collection, delivery and reload. Each flight checks the courier against terrain, water and the solid world on every tick.

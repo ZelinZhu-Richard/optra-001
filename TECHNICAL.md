@@ -252,6 +252,16 @@ A weak reference from a Gust event retains each erased projectile and ripple for
 
 The [salute](src/74_duel_oath.js) ends on the playable camera. The [reverse shot](src/74_duel_thanks.js) matches a gift across a cut by projected position and scale, landing it on a [physical socket](src/74_duel_enamel.js) on the blade. The seals read the existing victory ledger. Neither film adds time to the duel.
 
+### The Letter in the Grass
+
+[Free flight](src/52_vesper.js) uses the island’s existing wind, water, updrafts and two-sphere collision solver. A short bank trims the heading. Pressure builds through a held turn. A wingbeat carries speed into the climb and can catch one seal within 44 ticks of the stroke. If a dive is caught under an overhang, Vesper probes six channels for a way out. A manual turn takes precedence.
+
+The six addresses live at the current positions of the loose pages or, for letters already in the bag, their houses. The bit masks and ordered marks belong to this ride alone. The chalk envelope uses bit seven. [A mid-flight save](src/56_record.js) borrows the glider release velocities and writes the existing v2 snapshot without releasing the rider.
+
+[The written directions](src/81_vesper.js) project the residual exponential turn plus the current stick response over a short reaction interval. The estimate lasts one flight and only affects the words. [The chase camera](src/74_vesper_roam.js) yields to free look. The saddle, Tuck’s grip and Vesper’s articulated wings come from The Hawk and the Star.
+
+Each arrival adds its house’s voice to [a twelve-step phrase](src/71_vesper.js) in that flight’s order. At the last seal [two flocks](src/74_vesper_flock.js) trace the envelope in the grass overhead. A travelling wax seal shrinks to a point at the quill’s moving tip. The light passes along both wings. The six escorts follow the same turn. Calm camera removes roll and the circling shot and uses eleven birds per fold.
+
 ### The Hawk and the Star
 
 The [coastal flight](src/52_star_flight.js) starts at the courier’s true position and velocity on the third Saffron line. Successive cubic Hermite segments carry both through the coast at 120 Hz. Steering adds a signed offset in the horizontal moving frame. [Vesper’s saddle](src/74_star_rider.js) carries the same dressed character. Each [hanging lantern](src/74_star_lanterns.js) has an approach position in this frame. A successful cut draws the moving knot to the quill tip over the valid interval. A miss leaves it hanging. Input, sound, the alignment bar and the wind stream all use the flight tick.
