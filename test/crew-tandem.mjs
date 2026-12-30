@@ -178,3 +178,45 @@ test('No step can cross a low doorway or a solid wall',()=>{
     assert.equal(C.crewTandemSpot(q,a,b,u),null);
  }
 });
+
+test('The counterstep works at every patrol in both directions on three difficulties, including running back through the exit',t=>{
+ let runs=0,frames=0,folds=0;
+ for(const level of [0,1,2])for(const [index,place] of C.CREW_CARBON.entries())for(let i=0;i<8;i++){
+    const x=place[1],z=place[2]+9;
+    const book=C.crewReadRecord({level,hand:i>=4?15:0});
+    const ledger=W.readCarbonLedger({visited:true,lead:i%4,won:index===13?31:0});
+    const q=C.crewCarbonBegin(S,book,ledger,{x,y:S.bed(x,z),z,yaw:0},{quiet:true});
+    const fx={};
+    let last=null;
+    for(let j=0;j<1200;j++){
+       if(q.carbon.dialog||q.outcome)break;
+       const h=C.crewLead(q),b=q.reserve[q.front],now=q.t;
+       const next=q.carbon.threat&&!q.tagCool&&q.assist&&h.ground&&!b.stay&&!b.entry&&b.hp>0;
+       const tap=next&&j%(1+i+level)===0?K.handoff:0;
+       C.crewSeriesStep(q,{y:j<152?1:0,held:j>74?K.cut:0,tap});
+       if(now!==q.t)C.crewTandemMark(fx,q);
+       const u=C.crewTandemPose(fx,q,false);
+       if(!u)continue;
+       const {p,hit}=u,lead=C.crewLead(q);
+       frames++;
+       assert.notEqual(p.role,lead.role);
+       assert(Number.isFinite(p.x+p.y+p.z+p.yaw));
+       if(fx.pair.step){
+          assert(!S.blocks(p.x,p.y+.477,p.z,p.r*.776)&&!S.blocks(p.x,p.y+p.height-.234,p.z,p.r*.738));
+          const y=S.floor(p.x,p.z,p.y+.127);
+          assert(y<=p.y+.107&&p.y-y<=.431&&p.y>=S.water(p.x,p.z)-.226);
+          if(last?.id===fx.pair)assert(C.crewGap(last.p,p)<.471);
+       }
+       if(hit&&hit.age>=11&&hit.age<29&&p.fade>.633&&q.t-fx.pair.start>=12)assert(C.crewGap(p,lead)>=.85);
+       if(fx.pair.leave){
+          folds++;
+          if(last?.id===fx.pair)assert(fx.pair.opacity<=last.opacity);
+       }
+       last={id:fx.pair,p,opacity:fx.pair.opacity??1};
+    }
+    assert(q.stats.duets>0,[level,index,i].join('/'));
+    runs++;
+ }
+ t.diagnostic(JSON.stringify({runs,frames,folds}));
+ assert(frames>120000&&folds>100);
+});

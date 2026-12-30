@@ -44,7 +44,15 @@ function crewTandemMark(fx,q){
  if(!x.hit&&x.move.duet.spent){
     x.hit=q.effects.find(e=>e.kind==='duet'&&e.born>=x.at&&e.ownerRole===a.role&&e.to===h.role);
  }
- if(x.start)return;
+ if(x.start){
+    // If the player cuts back through the exit, finish dissolving
+    // instead of sliding the already planted partner out of the way.
+    const end=x.step?.path.at(-1)||a;
+    const room=crewGap(h,end);
+    if(!x.leave&&q.t-x.start>=12&&room<1.107&&Math.abs(h.y-end.y)<1.371)x.leave=q.t;
+    if(x.leave)x.opacity=Math.min(x.opacity??1,ss(10,0,q.t-x.leave),ss(.523,1.107,room));
+    return;
+ }
  // This condition also covers the second edge of a multi-hit attack.
  if(a.action&&crewFormOf(a).strikes.some(e=>a.action.age<=(e.end??e.at)))return;
  if(x.move!==u&&!x.hit){fx.pair=null;return;}
@@ -77,6 +85,7 @@ function crewTandemPose(fx,q,calm){
     // Narrow ledges cannot carry two bodies. Keep the playable one legible.
     p.fade*=1-.826*ss(0,11,age)*ss(1.096,.613,crewGap(p,x.lead));
  }
+ if(x.leave)p.fade*=x.opacity;
  return {p,source:a,hit:e,start:x.at,side:x.step?.side||1};
 }
 
