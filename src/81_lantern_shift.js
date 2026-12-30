@@ -20,9 +20,9 @@ function shiftClothes(){
     gustKey='';
  }
 }
-function turnForTrain(){
+function turnForTrain(reverse=false){
  if(mode!=='play'||!caravan.rider&&!caravan.duty)return false;
- const yaw=angDiff(caravan.cam,CAM.yaw);
+ const yaw=angDiff(caravan.cam+(reverse?Math.PI:0),CAM.yaw);
  CAM.bearing={yaw:CAM.yaw,pitch:CAM.pitch,dYaw:yaw,dPitch:-.15-CAM.pitch,t:0,span:CALM?.001:.272+Math.abs(yaw)*.146};
  CAM.idle=0;
  return true;

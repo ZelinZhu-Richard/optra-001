@@ -224,6 +224,7 @@ function shipLog(){
  $('decklog').classList.toggle('crest',crest);
 }
 function guidance(dt){
+ transferView.show=transferView.walk=transferView.look=null;
  saffronOpen();
  sunControl();
  if(trip.noon||passage)wickPutAway();
@@ -548,12 +549,12 @@ function guidance(dt){
     const welcome=wingmateInvite(trip.classRun);
     if(welcome)({target,cap,obj,icon}=welcome);
  }
- const classNote=outreach&&firstClassPrompt(trip.classRun);
+ const classNote=transferOffer(outreach&&firstClassPrompt(trip.classRun),trip.classRun,outreach);
  if(classNote){
     if(sayLast==='flying'){sayT=0;$('say').classList.remove('on');}
     ({target,cap,obj,call,icon}=classNote);
  }
- const rail=linePrompt(sayKey);
+ const rail=transferRoof(linePrompt(sayKey));
  if(!rail&&classNote&&trip.classRun.end){
     otherShown=otherOffer(trip.classRun);
     if(otherShown){

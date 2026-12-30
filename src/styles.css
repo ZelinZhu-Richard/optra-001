@@ -8809,3 +8809,47 @@ body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
  box-shadow:inset 0 0 0 1.5px #ffd873;
 }
 .touch:has(.lightHold) #pads #pUse{background:#892e17;color:#fff3db;box-shadow:0 0 0 2px #ffe690}
+
+/* The notch and central perforation match the through ticket in the journal. */
+#helper #taskHint:has(.transferHint){
+ --railBlue:#0d2843;
+ border:none;padding:0;backdrop-filter:none;background:transparent;box-shadow:none;
+ color:#fff9da;max-width:96vw;text-shadow:none;
+}
+.transferHint{
+ display:flex;gap:8px;align-items:center;line-height:1.25;font-size:14px;font-weight:700;
+ white-space:nowrap;padding:7px 18px;min-height:41px;background:var(--railBlue);
+ border-block:2px solid #ffdb80;
+ clip-path:polygon(0 0,100% 0,100% 35%,calc(100% - 5px) 50%,100% 65%,100% 100%,0 100%,0 65%,5px 50%,0 35%);
+}
+.transferHint.ticket-offer{background:linear-gradient(105deg,#8e280f 0,#a4340d 39%,#7d1d0a 96%)}
+.transferHint.ticket-ride{color:#faf1bf}
+.transferHint.ticket-brake{color:var(--railBlue);background:#fff1b5;border-color:#c94c21}
+.transferHint kbd{margin:0;font-size:13px;padding:3px 7px;box-shadow:none;color:#152943;background:#ffedbd}
+.transferHint i{
+ display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
+ font:900 26px/.9 var(--serif);color:#ffde85;
+}
+.transferHint.ticket-offer:after{content:"";height:18px;border-left:1px dashed #ffedc8a8;order:-1}
+.transferHint.ticket-walk{border-color:#b1f1ed}
+.touch #helper #taskHint:has(.transferHint):not(:empty){bottom:max(20px,env(safe-area-inset-bottom));left:50%}
+.touch .transferHint{font-size:13px;padding:6px 12px;gap:5px;min-height:38px}
+.touch .transferHint kbd{font-size:12px;padding:2px 5px;min-width:0}
+@media(max-width:510px){
+ .touch #helper #taskHint:has(.transferHint):not(:empty){left:calc(50% + 16px)}
+ .touch .transferHint{font-size:12px;padding:4px 8px;gap:3px}
+ .touch .transferHint.ticket-offer:after{display:none}
+}
+@media(max-width:358px){
+ .touch .transferHint{display:block;font-size:11px;max-width:calc(100vw - 200px);white-space:normal;padding:3px 8px}
+ .touch .transferHint kbd{padding:1px 3px;font-size:11px}
+ .touch .transferHint i{font-size:21px;width:17px;height:18px}
+ .touch #helper #taskHint:has(.transferHint):not(:empty){bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(max-width:510px) and (min-height:510px){
+ .touch #helper #taskHint:has(.ticket-turn,.ticket-walk):not(:empty){
+    top:max(98px,76px + env(safe-area-inset-top));bottom:auto;left:50%;
+ }
+ .touch .transferHint:is(.ticket-turn,.ticket-walk){display:flex;max-width:88vw;padding-inline:14px}
+}
+.touch:has(.ticket-turn) #pGrab{background:#ffe49a;color:#153449;box-shadow:0 0 0 2px #ffeec6}

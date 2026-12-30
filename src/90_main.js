@@ -446,6 +446,7 @@ function tickFrame(dt) {
   if(!trip.noon&&pendingFestival>0&&(pendingFestival-=dt)<=0){startFilm('festival');return;}
   afterDark=Math.max(0,afterDark-dt);
   readHands(dt);
+  if(IN.grab&&transferView.look)transferLook();
   if(solarPractice())dt=firstBeatTime(dt);
   if(IN.gust&&!unsent.crossing&&journal.wick?.wake)ferryJoin(CALM);
   if(unsent.crossing&&CALM&&!unsent.crossing.calm)otherLand(unsent.crossing);
