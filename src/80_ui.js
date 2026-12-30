@@ -26,17 +26,17 @@ const showKeys = () => {
    [padUI?'Y':tap?'Beat':'E','Beat your wings. Catch the spark on silver.']
  ]);
  $('takeoff').innerHTML=keyHTML(padUI?[
-   ['X','Light the grate by the flags.'],
+   ['X','Tap to light the grate. Hold to fly.'],
    ['A','Jump, then press again to glide.'],
    ['Stick','Move left stick. Look with right.'],
    ['View','Find mail, trails and duels.']
  ]:tap?[
-   ['Match','Light the grate by the flags.'],
+   ['Light','Tap for fire. Hold to fly.'],
    ['Jump','Jump, then tap Open.'],
    ['Stick','Move. Look on the right.'],
    ['Map','Find mail, trails and duels.']
  ]:[
-   ['F','Light the grate by the flags.'],
+   ['F','Tap to light the grate. Hold to fly.'],
    ['Space','Jump, then press again to glide.'],
    ['W A S D','Steer. Use the mouse or arrows to look.'],
    ['M','Find mail, trails and duels.']

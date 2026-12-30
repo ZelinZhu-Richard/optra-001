@@ -83,6 +83,7 @@ onPost=m=>{
 };
 onVent=(v,source)=>{
  if(mode==='postcard')return;
+ matchLight(v,source);
  const q=v.site;puff(q.x,q.y+.6,q.z,28,'ember');
  if(v.site===GRATE){said.grate=1;sayT=0;$('say').classList.remove('on');}
  if(source==='coat'){puff(P.x,P.y+1,P.z,11,'scrap');say('The grate took the flame from your coat.',3.2);}

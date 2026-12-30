@@ -135,3 +135,23 @@ test('The shortcut belongs to the first cold grate. Other matches, flights, tria
  assert(w.currents[0].heat>0);
  w.P.x=0;d.grip();assert(!d.press);
 });
+
+test('Each gathering rustle sounds once. A muted, interrupted or released grip never catches up',()=>{
+ const audio=new Function(`
+ const matchLeap=90,a={tick:0},heard=[];
+ let muted=false;
+ const AC={state:'running'},noise=(...args)=>heard.push(args);
+ ${read('71_match_flight')}
+ return {heard,step(tick,quiet=false,state='running'){
+    AC.state=state;muted=quiet;a.tick=tick;matchRustle(a);
+ }};
+ `)();
+ for(let j=0;j<=124;j++){
+    audio.step(j,j>=47&&j<53,j>=72&&j<80?'interrupted':'running');
+    audio.step(j,false);
+ }
+ assert.equal(audio.heard.length,4);
+ assert.equal(audio.heard[0][2],'bandpass');
+ assert.equal(audio.heard[2][2],'lowpass');
+ for(const [,gain,,start,end] of audio.heard)assert(gain<.16&&gain>0&&start>0&&end>0);
+});
