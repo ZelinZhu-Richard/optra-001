@@ -12,10 +12,15 @@ function wakeInvite(){
  }
  startSound();saveRun();
  const side=journal.wick?.fall?.side||1;
- const f=wakeTrip={level,side,part:'ready',view:wakeStage(journal.duels),q:wakeNew(level,side),
+ wakeCross(level,side);
+}
+function wakeCross(level,side,returnTo=null){
+ const view=wakeStage(returnTo?{kite:true}:journal.duels);
+ const f=wakeTrip={level,side,part:'ready',view,returnTo,q:wakeNew(level,side),
     clock:0,presses:new Set(),hand:null,drag:0,stick:0,jolt:false,beat:false,dive:false,focus:0,
     verdict:null,score:null,read:'',cadence:0,breath:0};
  switchTo('blackwater');
+ if(returnTo){wakeBindings();wakeLaunch();return;}
  wakeMenu(f,'ready');
 }
 function wakeFreeHands(f){
@@ -26,6 +31,7 @@ function wakeReturn(list=false){
  const f=wakeTrip;if(!f)return;
  wakeFreeHands(f);clearHands();hillQuiet();silenceWeather();
  wakeRemove(f.view);wakeTrip=null;
+ if(f.returnTo){morrowChaseBack(f.returnTo,list);return;}
  switchTo('play');
  camera.fov=CAM.fov;camera.updateProjectionMatrix();moveCamera(0);
  draw(0);guidance(0);drawBag();drawStrip(0);
@@ -38,6 +44,7 @@ function wakeLaunch(retry=false){
  f.clock=f.breath=f.cadence=0;
  f.score=f.verdict=null;
  f.q=wakeNew(f.level,f.side);
+ if(f.returnTo)f.q.echo=wakeEcho(morrowSilverWing(f.returnTo.d));
  if(retry)wakeStep(f.q,{dive:true});
  f.view.wings=null;
  f.part='play';f.read='';
@@ -70,7 +77,7 @@ function wakeShow(f){
 function wakeEvent(f,event,key){
  const q=f.q;
  wakeAccent(q,event,key);
- if(event==='break'&&q.knots===3&&!f.verdict){
+ if(!f.returnTo&&event==='break'&&q.knots===3&&!f.verdict){
     f.verdict=wakeSave(q,journal);
     if(f.verdict)saveRun();
  }
@@ -89,9 +96,10 @@ function wakeFrame(dt){
  const has=(a,b)=>+(down.has(a)||down.has(b));
  const input={steer:has('r','cr')-has('l','cl')+f.drag+(padUI?f.stick:0),
     beat:f.beat,dive:f.dive,held:f.presses.size>0||padUI&&f.jolt};
+ const step=f.returnTo?wakeEchoStep:wakeStep;
  f.clock+=Math.min(.1,dt);
  while(f.clock>=STEP&&f.part==='play'){
-    wakeStep(f.q,input,(e,k)=>wakeEvent(f,e,k));f.clock-=STEP;
+    step(f.q,input,(e,k)=>wakeEvent(f,e,k));f.clock-=STEP;
     input.beat=f.beat=input.dive=f.dive=false;
  }
  if(f.part==='play'){wakeScore(f);wakeShow(f);}
@@ -108,7 +116,7 @@ function wakeMove(delta){
 function wakeBack(){
  const f=wakeTrip;
  if(f.part==='play'||f.part==='pause')wakePause(f.part==='play');
- else wakeReturn(true);
+ else wakeReturn(!f.returnTo);
 }
 function wakeKey(e){
  const f=wakeTrip;if(!f)return;
@@ -166,7 +174,7 @@ $('wakeCalm').onclick=()=>{
 };
 $('wakeWatch').onclick=()=>{
  const w=journal.wick?.wake;
- if(!w||wakeTrip?.part!=='ready')return;
+ if(!w||wakeTrip?.part!=='ready'||wakeTrip.returnTo)return;
  w.show=!w.show;saveRun();sfx('pick');wakeBindings();
 };
 $('wakeAudio').onclick=()=>{toggleAudio();wakeBindings();};

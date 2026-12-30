@@ -5,7 +5,7 @@ import {boot} from './core.mjs';
 import {rigBoot} from './crew-riglib.mjs';
 const W=boot();
 const read=f=>fs.readFileSync(new URL('../src/'+f+'.js',import.meta.url),'utf8');
-const ink=['53_blackwater','53_wake_line','73_blackfin','73_wake_rider','73_wick_rider',
+const ink=['53_blackwater','53_wake_line','53_wake_echo','73_wick_swallow','74_wake_echo','73_blackfin','73_wake_rider','73_wick_rider',
  '74_storm_ink','74_wick_comet','74_wake_sea','74_blackfin','74_edge','74_wake_knots','74_wake_bell','74_wake_gates','74_wake_wave'].map(read);
 const lib=rigBoot({
  source:[
@@ -21,7 +21,7 @@ const lib=rigBoot({
   ...ink
  ].join('\n'),exports:['camera','wakeStage','wakeLine','wakeBird','wakeMonster','wakeMask','wakeBonds',
  'wakePilot','wakeLens','wakeNew','wakeAim','wakeStep','wakeStrike','wakeLength','finBreakers',
- 'wakeNeed','wakeHit','wakeCutWindow','wakePaths','wakeSafe','wakeBarrier','wakeNeedle','wakeRebound','wakeCutCue','wakeSongs']
+ 'wakeNeed','wakeHit','wakeCutWindow','wakePaths','wakeSafe','wakeBarrier','wakeNeedle','wakeRebound','wakeCutCue','wakeSongs','wakeEchoBird','wakeEcho','wakeSecondBird']
 });
 const v=lib.wakeStage(),{camera}=lib;
 function frame(q,aspect,calm){
@@ -144,6 +144,42 @@ test('the night bell stays on the jaw and in the frame through the entire reveal
        assert.equal(pin.parent,v.fin.j.chin);
        point.copy(v.clapper);v.sea.localToWorld(point);point.project(camera);
        assert.ok(Math.abs(point.x)<.79&&Math.abs(point.y)<.83&&point.z<1,'bell '+[side,aspect,t,point.x,point.y]);
+    }
+ }
+});
+
+test('the passenger banks independently, flies to the seal and brings a second rig out of the bell',()=>{
+ const rig=v;
+ const screen=p=>rig.sea.localToWorld(p.clone()).project(camera);
+ for(const side of [-1,1])for(const aspect of [.373,.79,1.777,2.7]){
+    const q=Object.assign(lib.wakeNew(0,side),{echo:lib.wakeEcho(true)});
+    for(let t=0;t<137;t+=6){
+       q.t=q.at=t;
+       const {k}=frame(q,aspect,false);
+       lib.wakeEchoBird(rig,q,k);
+       const s=screen(v.star.mesh.position);
+       assert.ok(Math.abs(s.x)<1&&Math.abs(s.y)<1&&s.z<1,'launch '+[side,aspect,t,s.x,s.y]);
+    }
+    q.state='ride';q.t=452;q.at=952;q.last={when:907,grade:2,kind:'quill'};
+    for(const calm of [false,true]){
+       const {k}=frame(q,aspect,calm);
+       v.cues.clear();v.lines.clear();v.shine.clear();
+       lib.wakeEchoBird(rig,q,k);
+       const p=rig.star.mesh.position;
+       if(calm)assert.ok(p.distanceTo(v.mount.position)<5);
+       else assert.ok(p.distanceTo(v.target)<1.15);
+    }
+    Object.assign(q,{phase:2,state:'dawn',knots:3,marks:3});
+    for(let t=368;t<1100;t+=23){
+       q.t=t;q.at=3729+t;
+       const {k}=frame(q,aspect,false);
+       v.shine.clear();
+       lib.wakeEchoBird(rig,q,k);lib.wakeSecondBird(rig,q,k);
+       assert.notEqual(rig.star.mesh.skeleton,rig.twin.mesh.skeleton);
+       for(const bird of [rig.star,rig.twin]){
+          for(const j of bird.mesh.skeleton.bones)assert.ok(j.matrixWorld.elements.every(Number.isFinite));
+       }
+       if(t===368)assert.ok(rig.twin.mesh.position.distanceTo(rig.clapper)<1e-8);
     }
  }
 });

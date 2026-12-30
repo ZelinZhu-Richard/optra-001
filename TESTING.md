@@ -387,6 +387,14 @@ Run `node --test test/first-mail.mjs test/silver-feather.mjs test/morrow-rescue.
 3. While the island is loading, choose **Rescue Vesper**. Cancel and try again. Back out with **Esc** or **B** and check focus returns to the hawk. From **More**, check the same shortcut, **Beat the wings** and the trailer on a short landscape screen.
 4. Try touch, keyboard and a controller. In Calm the cover should hold still, the flight should still accept a beat and the duel should start without the swing. **Game menu** should remove the link and leave the saved journey intact.
 
+### Twin Lights
+
+Run `node --test test/wake-*.mjs test/blackwater.mjs test/wick-swallow.mjs test/morrow-rescue.mjs`. The flight comparison checks both bearings and all three difficulties on every fixed step. The input cases exercise the handlers with a locked journal and an existing Vesper win. The rig cases follow the companion through the launch, the reflected quill and the bell stroke.
+
+1. From **Rescue Vesper**, play to a win. Open **Chase Blackfin**. Pause, resume, return to the result and try the chase again. Confirm that both **Last cut** and **Your catch** still show the original take. Check the adventure slots before and after.
+2. Try a held guard, a tap on silver, then release and tap again at the seal. Verify the extra charge, a full-bank dive and the cut. Win with the silver wing, three silver answers at different knots, three silver cuts and no wounds. Check the second bird appears on the first bell and **Twin Lights** appears on the result. Repeat with a missed catch.
+3. On Tempest, let the first three attacks connect. Switch difficulty and fly again. Check the first seal and both counters reset. Exit to **Game menu**. Repeat on a narrow screen, in Calm and with a controller. Play the adventure version to confirm the usual record and Night Boat are still available there.
+
 ### Last cut
 
 Run `node --test test/last-cut.mjs test/duel-reel.mjs test/sunprint.mjs`.

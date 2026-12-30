@@ -27,7 +27,7 @@ function wakeBindings(){
  $('wakeSound').setAttribute('aria-label',muted?'Sound on':'Mute sound');
  $('wakeSound').querySelector('use').setAttribute('href',muted?'#iMute':'#iSound');
  if(f.part==='play')return;
- const watch=journal.wick?.wake;
+ const watch=f.returnTo?null:journal.wick?.wake;
  show('wakeWatch',f.part==='ready'&&!!watch);
  if(watch){
     setText('wakeWatch',watch.show?'Hide Blackfin at sea':'Show Blackfin at sea');
@@ -35,7 +35,8 @@ function wakeBindings(){
  }
  for(const [i,b] of Array.from($('wakeLevels').children).entries())b.setAttribute('aria-pressed',String(i===f.level));
  const gentle=!f.level,tap=touchHints();
- const best=journal.wick?.wake?.best[f.level];
+ const best=watch?.best[f.level];
+ if(f.returnTo&&f.part==='won')setText('wakeRetry','Fly again · '+DUEL_RULES[f.level].name);
  setText('wakeAdvice',[
     'Vesper steers and keeps one heart. Hold Beat to guard.',
     'Five hearts. A silver cut heals one.',
@@ -54,26 +55,32 @@ function wakeMenu(f,part){
  const q=f.q,level=DUEL_RULES[q.level].name;
  show('wakeField',false);show('wakePanel',true);
  $('wakePanel').dataset.part=part;
- setText('wakeChapter',pause?'Below the Ink  ·  Paused':won?level+'  ·  Three knots cut':lost?level+'  ·  Flight ended':'Flyleaf Beach  ·  Below the Ink');
- setText('wakeName',pause?'Take a breath':won?'The night boat':lost?'One more flight':'Blackfin');
+ setText('wakeChapter',f.returnTo?level+'  ·  Practice':pause?'Below the Ink  ·  Paused':won?level+'  ·  Three knots cut':lost?level+'  ·  Flight ended':'Flyleaf Beach  ·  Below the Ink');
+ setText('wakeName',pause?'Take a breath':won?f.returnTo&&wakeTwinLights(q)?'Twin Lights':'The night boat':lost?'One more flight':'Blackfin');
  const plea='Vesper hears a bell inside the ink. It belonged to a night boat that never came home.';
- const story=won?'“I thought I’d lost you at sea. All this time, you were looking for my lamp.”  — The night clerk':
+ const story=won?f.returnTo&&wakeTwinLights(q)?
+    '“I lit a lamp for one lost bird. Two came home.”  — The night clerk':
+    '“I thought I’d lost you at sea. All this time, you were looking for my lamp.”  — The night clerk':
     lost?q.last?.kind==='quill'?'Let the gold ring close. Beat when it touches silver, or turn aside to let the quill pass.':
        q.last?.kind==='wave'?'A low wave crosses the whole channel. Beat when the arrows turn silver to lift over it.':
        'Fly to a gold star. Let go of the stick once you’re in the gap.' :
-    pause?'The tide is holding still. Your island is just where you left it.':
+    pause?(f.returnTo?'Beat again as the swallow reaches the knot. A silver echo adds two charges to your dive.':'The tide is holding still. Your island is just where you left it.'):
     journal.wick?.wake?'One more race across the water. Cut the three knots and ring the night bell.':plea;
  setText('wakeStory',story);
- show('wakeLevels',!pause&&!won);show('wakeAdvice',!pause&&!won);show('wakeGuide',!won&&!lost);
+ const levels=!pause&&(!won||!!f.returnTo);
+ show('wakeLevels',levels);show('wakeAdvice',levels);show('wakeGuide',!won&&!lost);
  show('wakeStats',won||lost);
- if(won||lost){
+ if(f.returnTo&&(won||lost))wakeEchoResult(q,won);
+ else if(won||lost){
     const records=[[q.parries,'returns'],[q.perfect,'perfect'],[won?fmtRace(q.finish*STEP):q.knots+' / 3',won?'time':'knots']];
     const mark=won?[(f.verdict?.faster?'New best':'Sea glass'),(!q.damage?'Untouched':''),
        (q.marks===3?'Three silver cuts':'')].filter(Boolean).join('  ·  '):'';
     $('wakeStats').innerHTML=`<div>${records.map(([n,h])=>`<span><b>${n}</b>${h}</span>`).join('')}</div>`+
        (won?`<p>${mark}</p><p>${journal.wick?.wake?.show?'At Vesper’s post, board the Night Boat for Pale Finch. ':''}Choose Sea glass in the clerk’s letter to take her home.</p>`:'');
  }
- $('wakeStart').firstElementChild.textContent=won?'Back to the island':lost?'Fly again':pause?'Resume':'Ride with Vesper';
+ setText('wakeExit',f.returnTo?'Back to rescue':'To the island');
+ setText('wakeList',f.returnTo?'Game menu':'All duels');
+ $('wakeStart').firstElementChild.textContent=won?(f.returnTo?'Back to rescue':'Back to the island'):lost?'Fly again':pause?'Resume':'Ride with Vesper';
  show('wakeExit',!won);show('wakeList',!pause);show('wakeRetry',pause||won);
  setText('wakeRetry',won?'Fly again':'Retry');
  show('wakeAudio',pause);show('wakeCalm',pause||part==='ready');
@@ -90,6 +97,11 @@ function wakeCommand(q){
  }
  if(q.state!=='ride')return [];
  if(q.charge===wakeNeed(q))return [dive,'Dive for the knot','Full charge'];
+ if(q.echo){
+    const age=wakeEchoAge(q);
+    if(age>=0)return [beat,age<19?'Wait for silver':wakeEchoRank(age)===2?'Echo now!':'Beat again',
+       age<19?'Release, then beat again':'Follow the swallow'];
+ }
  if(!h)return [];
  const {a,d}=h;
  if(h.beat){
@@ -121,9 +133,10 @@ function wakeFlightWords(f){
  const q=f.q,t=q.t,dive=q.state==='dive',ride=q.state==='ride',after=q.state==='dawn',intro=q.state==='rise';
  const full=q.charge===wakeNeed(q),h=wakeHit(q);
  const tap=touchHints();
- const silver=ride&&h?.window===2&&h.inRange||dive&&wakeCutWindow(q)===2;
+ const echo=q.echo?wakeEchoAge(q):-1;
+ const silver=ride&&h?.window===2&&h.inRange||dive&&wakeCutWindow(q)===2||echo>=0&&wakeEchoRank(echo)===2;
  const skip=padUI?'A':'Space';
- const line=intro?(t<118?'Do you hear it, Vesper?':'Cut the three knots.'):
+ const line=intro?(t<118?'Do you hear it, Vesper?':q.echo?'Guard, then beat again.':'Cut the three knots.'):
     after?(t<167?'':t<441?'A boat bell…':t<719?'She was looking for the light.':'Come on. We’ll take you home.'):
     dive&&(t>=214&&t<=418)?(q.skill===2?(q.heal>0?'Silver cut  ·  Heart restored':'Silver cut'):q.knots===3?'The last knot!':'Knot cut'):
     q.state==='fall'?'Vesper!':'';
@@ -164,12 +177,26 @@ function wakeFlightWords(f){
     $('wakeHearts').setAttribute('aria-label',q.hp+' hearts');
  }
  const g=q.last,age=g?q.at-g.when:999;
- const tag=(!after&&(!dive||q.t<53)&&age<=109)?
+ const answer=q.echo&&q.at-q.echo.at<79&&!after&&(!dive||q.t<54);
+ const tag=answer?(q.echo.rank===2?'Silver echo':'Echo')+'  +'+q.echo.gain:
+    (!after&&(!dive||q.t<53)&&age<=109)?
     g.grade<0?'Evaded':!g.grade?g.saved?'Vesper held on':'−1 heart':
     (g.grade===2?'Perfect':wakeQuill(g)?'Returned':'Clear')+(g.gain?'  +'+g.gain:''):'';
  show('wakeGain',!!tag);
  if(tag){
     setText('wakeGain',tag);$('wakeGain').classList.toggle('wound',!g.grade);
-    $('wakeGain').style.opacity=ss(110,82,age);
+    $('wakeGain').style.opacity=answer?ss(79,46,q.at-q.echo.at):ss(110,82,age);
  }
+}
+
+function wakeEchoResult(q,won){
+ const e=q.echo;
+ const play=[e.count+' '+(e.count===1?'echo':'echoes'),q.marks+' silver cut'+(q.marks===1?'':'s'),!q.damage&&won?'Untouched':''];
+ const notes=play.filter(Boolean).join('  ·  ');
+ const next=wakeTwinLights(q)?'Take the Night Boat out in your adventure. Follow Vesper’s thread on Flyleaf Beach.':
+    !e.silver?'Earn a Silver Feather on the rescue to bring a silver wing into the chase.':
+    'For Twin Lights, stay unhurt and land a silver echo and a silver cut at each knot.';
+ const report=[[q.parries,'returns'],[e.perfect,'silver echoes'],[won?fmtRace(q.finish*STEP):q.knots+' / 3',won?'time':'knots']];
+ $('wakeStats').innerHTML=`<div>${report.map(([n,h])=>`<span><b>${n}</b>${h}</span>`).join('')}</div>
+    <p>${notes}</p>${won?`<p>${next}</p>`:''}`;
 }

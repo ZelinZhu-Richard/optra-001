@@ -24,7 +24,7 @@ function desk(kind,level,locked=false){
  const create=new Function('document','$','events','level','locked','padUI','touchUI',[
     read('00_util'),read('88_controller').split('function padVector')[0],
     'const STEP=1/120,DUEL_RULES=[{name:"Story"},{name:"Duellist"},{name:"Tempest"}],innerWidth=400;',
-    read('53_blackwater'),read('83_wake_words'),
+    read('53_blackwater'),read('53_wake_echo'),read('83_wake_words'),
     'const canvas=$("canvas"),addEventListener=document.addEventListener;',
     'let duel=null,mode="pause",muted=false,CALM=false,removed=0,saves=[];',
     'const journal={duels:locked?{}:{kite:{wins:1}}},DUEL_KEY="duels",store={get:()=>level};',
@@ -34,10 +34,11 @@ function desk(kind,level,locked=false){
     'const switchTo=m=>mode=m,saveRun=()=>saves.push(structuredClone(journal)),touchHints=()=>touchUI,fmtRace=String;',
     'const camera={updateProjectionMatrix:idle},moveCamera=idle,draw=idle,guidance=idle,AC=null,grabMouse=idle;',
     'const pause=()=>mode="pause",noonHolds=new Set(),wakeScore=idle,wakeAccent=idle;',
+    'let rescue=null;const morrowSilverWing=d=>d.silver,morrowChaseBack=(a,m)=>{rescue=a;mode=m?"title":"duelResult"};',
     read('86_wake'),
     main.slice(0,main.indexOf("addEventListener('blur'")),
     main.split('\n').find(s=>s.startsWith("addEventListener('blur'")),
-    'return {wakeInvite,wakePass,wakeFrame,wakePad,wakeHit,wakeNeed,wakeCutWindow,wakeCommand,PAD,down,journal,saves,',
+    'return {wakeCross,wakeEchoAge,get rescue(){return rescue},wakeInvite,wakePass,wakeFrame,wakePad,wakeHit,wakeNeed,wakeCutWindow,wakeCommand,PAD,down,journal,saves,',
     'get f(){return wakeTrip},get removed(){return removed},get mode(){return mode}};'
  ].join('\n'));
  const w=create(document,$,events,level,locked,kind==='pad',kind==='touch');
@@ -119,4 +120,59 @@ test('losing focus cancels pointers and pending beats, then a loss gives a clean
  assert.equal(f.part,'lost');assert.equal(w.saves.length,1);
  $('wakeStart').click();assert.equal(f.q.state,'ride');assert.equal(f.q.hp,3);
  $('wakeHold').click();$('wakeExit').click();assert.equal(w.mode,'play');assert.equal(w.removed,1);
+});
+
+for(const kind of ['keyboard','touch','pad']){
+ test(kind+' returns from a full chase with the same rescued hawk and no adventure save',()=>{
+    const {w,$,pad,change}=desk(kind,0);
+    const original={d:{silver:true}};
+    const before=structuredClone(w.journal);
+    w.wakeCross(0,-1,original);
+    const f=w.f,q=f.q;
+    assert.equal(q.echo.silver,true);assert.equal(f.part,'play');
+    for(let i=0;i<2400&&f.part==='play';i++){
+       const h=w.wakeHit(q),dive=q.state==='ride'&&q.charge===w.wakeNeed(q);
+       const beat=w.wakeEchoAge(q)>=42||w.wakeCutWindow(q)===2||h?.beat&&h.ready&&h.d<12;
+       if(dive||beat){
+          if(kind==='pad')pad(dive?w.PAD.a:w.PAD.y);
+          else if(kind==='touch'){
+             const el=$(dive?'wakeDive':'wakeFlap');
+             el.fire('pointerdown',4);el.fire('pointerup',4);
+          }else change(dive?'Space':'KeyE');
+       }
+       w.wakeFrame(1/20);
+    }
+    assert.equal(f.part,'won');
+    assert.equal(q.echo.perfect,3);
+    assert.equal($('wakeName').textContent,'Twin Lights');
+    assert.equal(q.counted,false);assert.equal(f.verdict,null);
+    assert.equal($('wakeWatch').hidden,true);
+    $('wakeWatch').click();
+    if(kind==='pad')pad(w.PAD.b);else $('wakeStart').click();
+    assert.equal(w.f,null);assert.equal(w.removed,1);
+    assert.equal(w.rescue,original);assert.equal(w.mode,'duelResult');
+    assert.deepEqual(w.journal,before);assert.equal(w.saves.length,0);
+ });
+}
+test('a failed chase, difficulty change, pause or early exit cannot persist a practice visit',()=>{
+ const {w,$,change}=desk('keyboard',0,true);
+ const rescue={d:{silver:false}};
+ w.wakeCross(2,1,rescue);
+ const f=w.f;
+ for(let i=0;i<510;i++)w.wakeFrame(1/15);
+ assert.equal(f.part,'lost');
+ $('wakeLevels').onclick({target:{closest:()=>({dataset:{wakeLevel:'1'}})}});
+ $('wakeStart').click();
+ assert.equal(f.q.level,1);assert.equal(f.q.echo.silver,false);
+ assert.equal(f.q.echo.used,-1);assert.equal(f.q.echo.perfect,0);
+ change('Escape');
+ assert.equal(f.part,'pause');
+ $('wakeExit').click();
+ assert.equal(w.rescue,rescue);assert.equal(w.mode,'duelResult');
+ w.wakeCross(2,1,rescue);
+ for(let i=0;i<510;i++)w.wakeFrame(1/15);
+ $('wakeList').click();
+ assert.equal(w.mode,'title');assert.equal(w.f,null);
+ assert.equal(w.removed,2);assert.equal(w.saves.length,0);
+ assert.deepEqual(w.journal,{duels:{}});
 });

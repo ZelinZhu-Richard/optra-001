@@ -48,6 +48,9 @@ function wakeAccent(q,event,key){
        tone(169,33,.618,.189);tone(173,54,.423,.059,'triangle');
        noise(.48,.228,'lowpass',2972,92,.72);
        guardianVoice(0,.45);
+    }else if(event==='echo'){
+       sweepQuill(.446);
+       wakeToll(key,.388,.032);
     }else if(event==='full'){
        for(let i=0;i<3;i++)paperVoice(5,5+i*2,.086*(i+1),.835,.054,(i-1)*.46);
     }else if(event==='dive'){

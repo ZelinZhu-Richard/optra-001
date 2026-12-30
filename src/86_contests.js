@@ -256,6 +256,7 @@ $('duelSheet').addEventListener('click',e=>{
  if(duel.race&&quillChoice(b.dataset.duel))return;
  if(duel.rescue){
     const pick=b.dataset.duel;
+    if(pick==='sea'){morrowChase();return;}
     if(pick==='home'){morrowRescueBack(duel.rescue,true);return;}
     if(pick==='beat'||pick==='swing'){morrowRescueAgain(duel.rescue,pick);return;}
  }

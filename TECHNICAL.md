@@ -86,6 +86,12 @@ The [opening shot](src/86_morrow_feather.js) uses Tuck’s actual recorded catch
 
 [Play rescue](src/86_morrow_rescue.js) starts a single catch lesson with the rival and countdown removed. When the last practice pose is recorded, the existing courier continues through the next step with the same controls, camera, audio and remainder on the clock. A separate copy holds the instant for later inspection. The optional screening edition can hold that step for a movie cut. Calm goes directly to the duel. The ordinary lesson still returns to the desk.
 
+### Twin Lights
+
+[Chase Blackfin](src/86_morrow_rescue.js) keeps the finished rescue on the desk while the sea borrows the camera. It enters the original [Blackfin fight](src/53_blackwater.js) with the rescue bearing and a private [Echo](src/53_wake_echo.js) clock. Only an adventure visit can bank the third cut. The chase has no save key, achievement, tape format or permanent unlock. Going back restores the same recorded catch, duel and last stroke.
+
+An answer needs a fresh Beat edge after a returned wave or quill. Age is measured on the live 120 Hz clock, which stops on contact. Ticks 19 through 77 accept the answer. Ticks 36 through 62 add two charges, capped by the current knot. A full bank, a dive or an approaching parry takes priority. Three different successful knots set three distinct bits. If you have the Silver Feather, took no damage and made all three silver cuts, [a second swallow](src/74_wake_echo.js) unfolds from the clapper. Their feather poses and trails can be sampled at any tick. Calm keeps the answering bird beside Vesper while the timing ring stays on the seal.
+
 ### Last cut
 
 [The playhead](src/45_last_cut.js) reads the existing 183-pose duel review buffer. Its clock decelerates from real time to about one fifth speed. Each pose owns an exact camera time derived by inverting that curve. Seeking to a pose and pausing playback on it give the same framing. A triangular window over the unwrapped line between the fighters steers the camera and uses angular variance to lift it on a crossing. The fitter checks both planes of the printable frame. Calm opens at the end with a fixed bearing for the pair.

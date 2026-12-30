@@ -22,6 +22,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Paint a wing | [The Other Wing](#the-other-wing) · Follow your flock over the sea to a folded heron |
 | Save the hawk on landing | [Vesper’s Thread](#vespers-thread) · Swing across the beach and roll through Blackfin’s ink |
 | Free Vesper in practice | [Silver Feather](#silver-feather) · Take over after star six and dive straight into a two-phase duel |
+| Ride out to sea after the rescue | [Twin Lights](#twin-lights) · Call the swallow back on the return stroke |
 | Keep a victory portrait | [Last cut](#last-cut) · Turn the camera around your winning blow and print a frame |
 | Race through three duels | [Quill Cup](#quill-cup) · Beat Tuck's time with your own finish at each court |
 | Play someone’s last hit | [Pass the quill](#pass-the-quill) · Take over a winning duel, finish faster and send it back |
@@ -488,6 +489,18 @@ Choose **Try catch**. Steer past Blackfin, wait for the ring to turn silver, the
 On the title screen choose **Rescue Vesper** next to **Play trailer**, or open `#silver-feather`. Choose **Play rescue**. You take the letter just after star six. Beat once when the ring turns silver, then keep flying as Vesper dives toward the beach. No need to stop for the replay. Free her and choose **Your catch** to see exactly how your flight went.
 
 **See flight** opens Tuck’s original take. If you’d like to rehearse just the catch, choose **Try catch**. You can also play the rescue from the last marker in any dawn replay. On a controller, choose the gold button with **A**. On the cover **Y** also starts the rescue.
+
+### Twin Lights
+
+Choose **Chase Blackfin** on the winning **Silver Feather** screen. You’re now riding the hawk you just freed. The swallow follows on the side you caught it. Look for a silver wing if you earned the feather.
+
+- **Guard** with E, Y or Beat. On Story, hold it to return a quill or rise over a wave. Vesper will follow the stars if you leave the stick alone.
+- **Echo** by releasing and tapping the same button a second time as the swallow reaches the knot. An early or late answer adds one charge. A silver answer adds two. You can keep guarding if you prefer.
+- **Dive** with Space, A or Dive when the gauge fills. Press Beat once more as the ring closes on the knot. A silver cut gives back one heart.
+
+For **Twin Lights**, earn the Silver Feather and stay unhurt at sea. Land a silver Echo and a silver cut at each of the three knots. Watch the bell.
+
+Choose **Duellist** or **Tempest**, then **Fly again** to try a faster crossing. **Back to rescue** returns to the duel you won. You can still open **Last cut** or see **Your catch**. This chase is practice. To earn Tailwind and board the Night Boat, follow the red thread in your [adventure](#below-the-ink).
 
 ### Last cut
 

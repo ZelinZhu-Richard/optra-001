@@ -71,30 +71,30 @@ function wickFarWing(s,d){
  s.line([a,[1.14*d,.047,-.453],b],.047,c);
  s.line([a,[.843*d,.139,-.071],[1.724*d,.105,.069]],.019,emberRose);
 }
-function wickLongFeather(s,d,i){
- const g=emberQuill,c=emberSnow,o=emberOrange;
+function wickLongFeather(s,d,i,silver){
+ const g=silver?0xbcfcff:emberQuill,c=silver?0xffffff:emberSnow,o=silver?0x5caee6:emberOrange;
  const y=.036-.027*i;
  const x=d*(2.987-i*.334),z=-.024+i*.31;
  const n=.861-i*.08;
  s.gilt(.326);
  s.strip([[0,y,0],[x*.348,.063-i*.014,.075+z*.33],[x*.681,y,z*.728],[x,.22*n,z]],
-    [.171,.31,.212,0],[.063,.068,.067,.003],[0,1,0],i===0?g:i<4?0xff9724:o,i%2?o:g,i%2?g:c);
+    [.171,.31,.212,0],[.063,.068,.067,.003],[0,1,0],i===0?g:i<4?silver?0x85d8ff:0xff9724:o,i%2?o:g,i%2?g:c);
  s.plate([x*.344,y+.076,z*.334],[x*.477,y+.076,z*.386-.142],[x*.914,.185*n,z*.879],
-    .014,i<2?c:0xffae23,0xffde6d);
+    .014,i<2?c:silver?0x85d8ff:0xffae23,silver?0xe5ffff:0xffde6d);
  s.gilt(.72).line([[x*.253,.129,z*.241],[x*.632,y+.083,z*.661],[x,.22*n,z]], [.026,.019,.004],c,4);
  const u=x*.682,b=y+.088,w=z*.708;
  s.plate([u-.144*d,b,w],[u,b+.018,w-.084],[u+.205*d,b,w+.088],.01,emberRose,g);
  s.plate([u-.144*d,b,w],[u,b+.017,w+.092],[u+.205*d,b,w+.088],.01,o,emberRose);
 }
-function wickSwiftRig(){
- return crewTailor('wick-swallow',g=>{
+function wickSwiftRig(silver=0){
+ return crewTailor(silver?'wick-silver-'+silver:'wick-swallow',g=>{
     g.joint(null,'root',0,0,0,wickBreast);
     g.joint('root','head',0,.228,-1.492,wickHead);
     for(const d of [-1,1]){
        const wing=g.joint('root','wing'+d,d*.249,.009,-.44,s=>wickRootWing(s,d));
        const tip=g.joint(wing,'tip'+d,d*1.464,-.018,0,s=>wickFarWing(s,d));
        for(let i=0;i<7;i++)g.joint(tip,'quill'+d+'.'+i,.192*d,.039-i*.016,-.431+.145*i,
-          s=>wickLongFeather(s,d,i));
+          s=>wickLongFeather(s,d,i,d===silver));
        g.joint('root','tail'+d,.066*d,.029,.386,s=>{
           s.gilt(.537);
           s.strip([[0,0,0],[.272*d,.059,.73],[.664*d,.126,1.722],[1.169*d,.178,2.851]],

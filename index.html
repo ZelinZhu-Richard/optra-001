@@ -48562,6 +48562,46 @@ function makeSwarm(){
  return {list,update,get checks(){return tests;},get pairs(){return turns;},get twin(){return showTwin;}};
 }
 
+/* The spark rescued on the last approach rides with the courier. In
+   this practice flight alone, call it into a returned quill or wave.
+   The clock starts at contact, including the hold at the tip. */
+function wakeEcho(silver){
+ return {silver,used:-1,rank:0,count:0,perfect:0,knots:0,gain:0,at:-256};
+}
+function wakeTwinLights(q){
+ return !!(q.echo?.silver&&q.echo.knots===7&&q.marks===3&&!q.damage);
+}
+function wakeEchoAge(q){
+ const l=q.last;
+ if(!q.echo||q.state!=='ride'||!l||l.grade<1||!wakeQuill(l)||
+    q.echo.used===l.when||q.charge>=wakeNeed(q))return -1;
+ // A quick volley is still the player's next parry. Never borrow
+ // its timing window, even when the bank needs only one point.
+ const h=wakeHit(q);
+ if(h&&h.d<=wakeRules[q.level].beat+6)return -1;
+ const age=q.at-l.when;
+ return age>=0&&age<=77?age:-1;
+}
+function wakeEchoRank(age){
+ return age>=36&&age<=62?2:age>=19&&age<=77?1:0;
+}
+function wakeEchoTap(q,emit){
+ const e=q.echo,rank=wakeEchoRank(wakeEchoAge(q));
+ if(!rank)return false;
+ e.used=q.last.when;e.at=q.at;e.rank=rank;e.count++;
+ if(rank===2){e.perfect++;e.knots|=1<<q.phase;}
+ e.gain=Math.min(rank,wakeNeed(q)-q.charge);
+ emit('echo',rank);
+ wakeGain(q,rank,emit);
+ return true;
+}
+function wakeEchoStep(q,input={},emit=()=>{}){
+ // No synthetic button stays down. A physical dive gets precedence,
+ // including Space while a full bank is about to land.
+ if(input.beat&&!input.dive&&wakeEchoTap(q,emit))input={...input,beat:false};
+ wakeStep(q,input,emit);
+}
+
 /* The open reach between the coast and the Tide Post. Local -Z points
    along its tangent. Left and right are always the rider's, even when
    the current carries her around Quire in the opposite direction. */
@@ -70090,6 +70130,9 @@ function wakeAccent(q,event,key){
        tone(169,33,.618,.189);tone(173,54,.423,.059,'triangle');
        noise(.48,.228,'lowpass',2972,92,.72);
        guardianVoice(0,.45);
+    }else if(event==='echo'){
+       sweepQuill(.446);
+       wakeToll(key,.388,.032);
     }else if(event==='full'){
        for(let i=0;i<3;i++)paperVoice(5,5+i*2,.086*(i+1),.835,.054,(i-1)*.46);
     }else if(event==='dive'){
@@ -91728,30 +91771,30 @@ function wickFarWing(s,d){
  s.line([a,[1.14*d,.047,-.453],b],.047,c);
  s.line([a,[.843*d,.139,-.071],[1.724*d,.105,.069]],.019,emberRose);
 }
-function wickLongFeather(s,d,i){
- const g=emberQuill,c=emberSnow,o=emberOrange;
+function wickLongFeather(s,d,i,silver){
+ const g=silver?0xbcfcff:emberQuill,c=silver?0xffffff:emberSnow,o=silver?0x5caee6:emberOrange;
  const y=.036-.027*i;
  const x=d*(2.987-i*.334),z=-.024+i*.31;
  const n=.861-i*.08;
  s.gilt(.326);
  s.strip([[0,y,0],[x*.348,.063-i*.014,.075+z*.33],[x*.681,y,z*.728],[x,.22*n,z]],
-    [.171,.31,.212,0],[.063,.068,.067,.003],[0,1,0],i===0?g:i<4?0xff9724:o,i%2?o:g,i%2?g:c);
+    [.171,.31,.212,0],[.063,.068,.067,.003],[0,1,0],i===0?g:i<4?silver?0x85d8ff:0xff9724:o,i%2?o:g,i%2?g:c);
  s.plate([x*.344,y+.076,z*.334],[x*.477,y+.076,z*.386-.142],[x*.914,.185*n,z*.879],
-    .014,i<2?c:0xffae23,0xffde6d);
+    .014,i<2?c:silver?0x85d8ff:0xffae23,silver?0xe5ffff:0xffde6d);
  s.gilt(.72).line([[x*.253,.129,z*.241],[x*.632,y+.083,z*.661],[x,.22*n,z]], [.026,.019,.004],c,4);
  const u=x*.682,b=y+.088,w=z*.708;
  s.plate([u-.144*d,b,w],[u,b+.018,w-.084],[u+.205*d,b,w+.088],.01,emberRose,g);
  s.plate([u-.144*d,b,w],[u,b+.017,w+.092],[u+.205*d,b,w+.088],.01,o,emberRose);
 }
-function wickSwiftRig(){
- return crewTailor('wick-swallow',g=>{
+function wickSwiftRig(silver=0){
+ return crewTailor(silver?'wick-silver-'+silver:'wick-swallow',g=>{
     g.joint(null,'root',0,0,0,wickBreast);
     g.joint('root','head',0,.228,-1.492,wickHead);
     for(const d of [-1,1]){
        const wing=g.joint('root','wing'+d,d*.249,.009,-.44,s=>wickRootWing(s,d));
        const tip=g.joint(wing,'tip'+d,d*1.464,-.018,0,s=>wickFarWing(s,d));
        for(let i=0;i<7;i++)g.joint(tip,'quill'+d+'.'+i,.192*d,.039-i*.016,-.431+.145*i,
-          s=>wickLongFeather(s,d,i));
+          s=>wickLongFeather(s,d,i,d===silver));
        g.joint('root','tail'+d,.066*d,.029,.386,s=>{
           s.gilt(.537);
           s.strip([[0,0,0],[.272*d,.059,.73],[.664*d,.126,1.722],[1.169*d,.178,2.851]],
@@ -138304,6 +138347,117 @@ function wakeResonance(v,k){
  }
 }
 
+/* Vesper carries the little paper swallow back out over the water. Use
+   local sea space like the returning darts. Neither the wing cycle nor
+   the trail relies on samples from previous frames. */
+function wakeEchoPath(v,q,k){
+ const {calm,time:t,rise,slim,cut,end}=k,side=q.side;
+ const at=v.mount.position.clone();
+ const show=!calm&&rise<137?1:0;
+ const span=2.76-.998*slim;
+ // The side camera sweeps around the rider. Trace its bearing
+ // until the reverse so the bird never masks Tuck's eyes.
+ const a=.55+.93*rise/137,r=(1.564-.684*slim)*(1+.747*ss(7,137,rise));
+ at.x+=side*lerp(span,r*Math.cos(a),show);
+ at.y+=lerp(2.36,1.835,show)+.197*Math.sin(5.736*t);
+ at.z+=lerp(-1.66+.379*Math.cos(3.618*t),r*Math.sin(a),show);
+ const last=q.last;
+ const age=last&&last.grade>0&&wakeQuill(last)?q.at-last.when:999;
+ const clash=ss(46,172,cut)*ss(382,234,cut);
+ const loop=age<133&&!calm,home=at.clone();
+ let yaw=-side*.176,bank=side*.24,pitch=.079;
+ const reach=u=>{
+    const f=ss(0,45,u)*ss(133,61,u),curl=Math.sin(Math.PI*f);
+    const b=home.clone().lerp(v.target,f);
+    b.y+=curl*(u<50?1.65:-1.7);
+    b.x+=side*curl*(u<50?4:-2.7)*(1-.42*slim);
+    b.z+=1.14*f;
+    return b;
+ };
+ if(loop){
+    at.copy(reach(age));
+    const f=ss(0,36,age)*ss(132,64,age);
+    pitch+=.364*f-.65*ss(43,68,age)*ss(119,79,age);
+    bank+=side*1.119*Math.sin(age*.053)*f;
+    yaw-=side*TAU*(.5*ss(26,72,age)+.5*ss(89,131,age));
+ }
+ // Orbit the nib as Tuck leans out. At full extension the tip of
+ // the blade itself touches the knot, so keep its silhouette clear.
+ if(clash>0){
+    const bird=v.nib.clone().add(crewV(-1.47*k.side,1.526,.865));
+    at.lerp(bird,clash);pitch-=.316*clash;bank-=.613*k.side*clash;
+ }
+ if(end>137&&v.clapper){
+    const go=ss(152,370,end)*ss(834,592,end);
+    const ring=ss(370,592,end),a=TAU*ring;
+    const b=v.clapper.clone().add(crewV(side*2.738*Math.sin(a),-.297+1.863*(1-Math.cos(a)),-1.273));
+    at.lerp(b,go);bank+=side*.697*go;
+    yaw+=side*go*Math.PI*.733;pitch+=.28*go;
+ }
+ return {at,yaw,bank,pitch,reach,age,loop};
+}
+function wakeEchoBird(v,q,k){
+ const {calm,time:t,slim}=k,e=q.echo;
+ if(!v.star){
+    v.star=wickSwiftRig(e.silver?q.side:0);
+    v.star.mesh.castShadow=false;
+    v.sea.add(v.star.mesh);
+ }
+ const {at,yaw,bank,pitch,age,reach,loop}=wakeEchoPath(v,q,k);
+ const r=v.star,mesh=r.mesh;
+ const beat=q.at-e.at,lit=ss(74,2,beat);
+ const incoming=ss(0,42,age)*ss(133,61,age);
+ const size=(.229-.041*slim-.073*(1-ss(66,180,k.rise)))*(1+.607*incoming);
+ wickSwiftPose(r,{time:t*2.81,calm,turn:bank*.62,wing:129-(q.at*2.72)%129,tail:1,strike:lit},{pitch,bank});
+ mesh.visible=true;
+ mesh.rotation.set(pitch,yaw,bank,'YXZ');
+ mesh.position.copy(at);mesh.scale.setScalar(size);
+ mesh.updateMatrixWorld(true);
+ const color=e.silver?0x96faff:0xffd654;
+ v.shine.dot(at.x,at.y,at.z,6.216*size,color,.42+.39*lit);
+ if(loop&&age>1){
+    const bright=ss(0,11,age)*ss(133,95,age);
+    let a=at;
+    for(let i=1;i<=18;i++){
+       const b=reach(Math.max(0,age-i));
+       const g=1-i/18;
+       wickStitch(v,a,b,.144*g,.142*g,color,.77*bright);
+       wickStitch(v,a,b,.047*g,.046*g,0xffffe7,bright);
+       a=b;
+    }
+ }
+ const read=wakeEchoAge(q);
+ if(read>=0){
+    wakeAperture(v,v.target,2.136-.314*slim,.96*ss(36,0,read),
+       wakeEchoRank(read),ss(0,9,read));
+ }
+}
+
+/* A perfect pair of flights answers the night clerk's lamp. The second
+   swallow emerges from the clapper on the first clear stroke. */
+function wakeSecondBird(v,q,k){
+ const {calm,time:t,end}=k,side=-q.side;
+ if(!v.twin){
+    v.twin=wickSwiftRig(side);
+    v.twin.mesh.castShadow=false;v.sea.add(v.twin.mesh);
+ }
+ const r=v.twin,b=r.mesh,go=ss(368,457,end),home=ss(604,861,end);
+ const a=TAU*ss(370,592,end);
+ const start=v.clapper.clone();
+ start.x+=side*go*(2.741*Math.sin(a)+1.491);
+ start.y+=go*(.36+1.668*(1-Math.cos(a)));
+ start.z-=go*2.218;
+ const close=v.mount.position.clone().add(crewV(side*(2.76-.998*k.slim),2.537,-1.66));
+ start.lerp(close,home);
+ const pitch=.176*Math.cos(4.817*t),bank=side*(.497-.53*home);
+ wickSwiftPose(r,{time:t*2.79,calm,turn:bank*.62,wing:129-(q.at*2.72+25)%129,tail:1,strike:0},{pitch,bank});
+ b.visible=true;b.scale.setScalar(.001+go*(.283-.069*home));
+ b.position.copy(start);
+ b.rotation.set(pitch,side*lerp(2.002,-.117,home),bank,'YXZ');
+ b.updateMatrixWorld(true);
+ v.shine.dot(start.x,start.y,start.z,2.198,0xffef96,.56*go);
+}
+
 /* The post boat's run between South Bell and Flyleaf. The turn at each
    end is under water. Use island seconds so a photo holds both the spray
    and the fish, and the same sea greets Tuck after a trip to the desk. */
@@ -138505,7 +138659,7 @@ function wakeStage(wins){
  return v;
 }
 function wakeRemove(v){
- crewDropRig(v.rider);crewDropRig(v.eel);crewDropRig(v.white);folioFree(v.sc);
+ crewDropRig(v.rider);crewDropRig(v.eel);crewDropRig(v.white);crewDropRig(v.star);crewDropRig(v.twin);folioFree(v.sc);
  wickRestoreCamera(v.home);
 }
 function wakeMask(v,q,k,m){
@@ -138671,6 +138825,10 @@ function wakePicture(v,q,poster=false){
  if(h&&h.a.kind!=='quill')wakeBarrier(v,q,k,h);
  if(h?.beat)wakeNeedle(v,q,k,h);
  wakeRebound(v,q,k);wakeCutCue(v,q,k);
+ if(q.echo&&!poster)wakeEchoBird(v,q,k);
+ else if(v.star)v.star.mesh.visible=false;
+ if(q.echo&&!poster&&k.end>=368&&wakeTwinLights(q))wakeSecondBird(v,q,k);
+ else if(v.twin)v.twin.mesh.visible=false;
  v.lines.finish();v.shine.finish();v.cues.finish();
  const skim=U.uSkim.value.x;
  U.uSkim.value.x=0;
@@ -162169,7 +162327,7 @@ function wakeBindings(){
  $('wakeSound').setAttribute('aria-label',muted?'Sound on':'Mute sound');
  $('wakeSound').querySelector('use').setAttribute('href',muted?'#iMute':'#iSound');
  if(f.part==='play')return;
- const watch=journal.wick?.wake;
+ const watch=f.returnTo?null:journal.wick?.wake;
  show('wakeWatch',f.part==='ready'&&!!watch);
  if(watch){
     setText('wakeWatch',watch.show?'Hide Blackfin at sea':'Show Blackfin at sea');
@@ -162177,7 +162335,8 @@ function wakeBindings(){
  }
  for(const [i,b] of Array.from($('wakeLevels').children).entries())b.setAttribute('aria-pressed',String(i===f.level));
  const gentle=!f.level,tap=touchHints();
- const best=journal.wick?.wake?.best[f.level];
+ const best=watch?.best[f.level];
+ if(f.returnTo&&f.part==='won')setText('wakeRetry','Fly again · '+DUEL_RULES[f.level].name);
  setText('wakeAdvice',[
     'Vesper steers and keeps one heart. Hold Beat to guard.',
     'Five hearts. A silver cut heals one.',
@@ -162196,26 +162355,32 @@ function wakeMenu(f,part){
  const q=f.q,level=DUEL_RULES[q.level].name;
  show('wakeField',false);show('wakePanel',true);
  $('wakePanel').dataset.part=part;
- setText('wakeChapter',pause?'Below the Ink  ·  Paused':won?level+'  ·  Three knots cut':lost?level+'  ·  Flight ended':'Flyleaf Beach  ·  Below the Ink');
- setText('wakeName',pause?'Take a breath':won?'The night boat':lost?'One more flight':'Blackfin');
+ setText('wakeChapter',f.returnTo?level+'  ·  Practice':pause?'Below the Ink  ·  Paused':won?level+'  ·  Three knots cut':lost?level+'  ·  Flight ended':'Flyleaf Beach  ·  Below the Ink');
+ setText('wakeName',pause?'Take a breath':won?f.returnTo&&wakeTwinLights(q)?'Twin Lights':'The night boat':lost?'One more flight':'Blackfin');
  const plea='Vesper hears a bell inside the ink. It belonged to a night boat that never came home.';
- const story=won?'“I thought I’d lost you at sea. All this time, you were looking for my lamp.”  — The night clerk':
+ const story=won?f.returnTo&&wakeTwinLights(q)?
+    '“I lit a lamp for one lost bird. Two came home.”  — The night clerk':
+    '“I thought I’d lost you at sea. All this time, you were looking for my lamp.”  — The night clerk':
     lost?q.last?.kind==='quill'?'Let the gold ring close. Beat when it touches silver, or turn aside to let the quill pass.':
        q.last?.kind==='wave'?'A low wave crosses the whole channel. Beat when the arrows turn silver to lift over it.':
        'Fly to a gold star. Let go of the stick once you’re in the gap.' :
-    pause?'The tide is holding still. Your island is just where you left it.':
+    pause?(f.returnTo?'Beat again as the swallow reaches the knot. A silver echo adds two charges to your dive.':'The tide is holding still. Your island is just where you left it.'):
     journal.wick?.wake?'One more race across the water. Cut the three knots and ring the night bell.':plea;
  setText('wakeStory',story);
- show('wakeLevels',!pause&&!won);show('wakeAdvice',!pause&&!won);show('wakeGuide',!won&&!lost);
+ const levels=!pause&&(!won||!!f.returnTo);
+ show('wakeLevels',levels);show('wakeAdvice',levels);show('wakeGuide',!won&&!lost);
  show('wakeStats',won||lost);
- if(won||lost){
+ if(f.returnTo&&(won||lost))wakeEchoResult(q,won);
+ else if(won||lost){
     const records=[[q.parries,'returns'],[q.perfect,'perfect'],[won?fmtRace(q.finish*STEP):q.knots+' / 3',won?'time':'knots']];
     const mark=won?[(f.verdict?.faster?'New best':'Sea glass'),(!q.damage?'Untouched':''),
        (q.marks===3?'Three silver cuts':'')].filter(Boolean).join('  ·  '):'';
     $('wakeStats').innerHTML=`<div>${records.map(([n,h])=>`<span><b>${n}</b>${h}</span>`).join('')}</div>`+
        (won?`<p>${mark}</p><p>${journal.wick?.wake?.show?'At Vesper’s post, board the Night Boat for Pale Finch. ':''}Choose Sea glass in the clerk’s letter to take her home.</p>`:'');
  }
- $('wakeStart').firstElementChild.textContent=won?'Back to the island':lost?'Fly again':pause?'Resume':'Ride with Vesper';
+ setText('wakeExit',f.returnTo?'Back to rescue':'To the island');
+ setText('wakeList',f.returnTo?'Game menu':'All duels');
+ $('wakeStart').firstElementChild.textContent=won?(f.returnTo?'Back to rescue':'Back to the island'):lost?'Fly again':pause?'Resume':'Ride with Vesper';
  show('wakeExit',!won);show('wakeList',!pause);show('wakeRetry',pause||won);
  setText('wakeRetry',won?'Fly again':'Retry');
  show('wakeAudio',pause);show('wakeCalm',pause||part==='ready');
@@ -162232,6 +162397,11 @@ function wakeCommand(q){
  }
  if(q.state!=='ride')return [];
  if(q.charge===wakeNeed(q))return [dive,'Dive for the knot','Full charge'];
+ if(q.echo){
+    const age=wakeEchoAge(q);
+    if(age>=0)return [beat,age<19?'Wait for silver':wakeEchoRank(age)===2?'Echo now!':'Beat again',
+       age<19?'Release, then beat again':'Follow the swallow'];
+ }
  if(!h)return [];
  const {a,d}=h;
  if(h.beat){
@@ -162263,9 +162433,10 @@ function wakeFlightWords(f){
  const q=f.q,t=q.t,dive=q.state==='dive',ride=q.state==='ride',after=q.state==='dawn',intro=q.state==='rise';
  const full=q.charge===wakeNeed(q),h=wakeHit(q);
  const tap=touchHints();
- const silver=ride&&h?.window===2&&h.inRange||dive&&wakeCutWindow(q)===2;
+ const echo=q.echo?wakeEchoAge(q):-1;
+ const silver=ride&&h?.window===2&&h.inRange||dive&&wakeCutWindow(q)===2||echo>=0&&wakeEchoRank(echo)===2;
  const skip=padUI?'A':'Space';
- const line=intro?(t<118?'Do you hear it, Vesper?':'Cut the three knots.'):
+ const line=intro?(t<118?'Do you hear it, Vesper?':q.echo?'Guard, then beat again.':'Cut the three knots.'):
     after?(t<167?'':t<441?'A boat bell…':t<719?'She was looking for the light.':'Come on. We’ll take you home.'):
     dive&&(t>=214&&t<=418)?(q.skill===2?(q.heal>0?'Silver cut  ·  Heart restored':'Silver cut'):q.knots===3?'The last knot!':'Knot cut'):
     q.state==='fall'?'Vesper!':'';
@@ -162306,14 +162477,28 @@ function wakeFlightWords(f){
     $('wakeHearts').setAttribute('aria-label',q.hp+' hearts');
  }
  const g=q.last,age=g?q.at-g.when:999;
- const tag=(!after&&(!dive||q.t<53)&&age<=109)?
+ const answer=q.echo&&q.at-q.echo.at<79&&!after&&(!dive||q.t<54);
+ const tag=answer?(q.echo.rank===2?'Silver echo':'Echo')+'  +'+q.echo.gain:
+    (!after&&(!dive||q.t<53)&&age<=109)?
     g.grade<0?'Evaded':!g.grade?g.saved?'Vesper held on':'−1 heart':
     (g.grade===2?'Perfect':wakeQuill(g)?'Returned':'Clear')+(g.gain?'  +'+g.gain:''):'';
  show('wakeGain',!!tag);
  if(tag){
     setText('wakeGain',tag);$('wakeGain').classList.toggle('wound',!g.grade);
-    $('wakeGain').style.opacity=ss(110,82,age);
+    $('wakeGain').style.opacity=answer?ss(79,46,q.at-q.echo.at):ss(110,82,age);
  }
+}
+
+function wakeEchoResult(q,won){
+ const e=q.echo;
+ const play=[e.count+' '+(e.count===1?'echo':'echoes'),q.marks+' silver cut'+(q.marks===1?'':'s'),!q.damage&&won?'Untouched':''];
+ const notes=play.filter(Boolean).join('  ·  ');
+ const next=wakeTwinLights(q)?'Take the Night Boat out in your adventure. Follow Vesper’s thread on Flyleaf Beach.':
+    !e.silver?'Earn a Silver Feather on the rescue to bring a silver wing into the chase.':
+    'For Twin Lights, stay unhurt and land a silver echo and a silver cut at each knot.';
+ const report=[[q.parries,'returns'],[e.perfect,'silver echoes'],[won?fmtRace(q.finish*STEP):q.knots+' / 3',won?'time':'knots']];
+ $('wakeStats').innerHTML=`<div>${report.map(([n,h])=>`<span><b>${n}</b>${h}</span>`).join('')}</div>
+    <p>${notes}</p>${won?`<p>${next}</p>`:''}`;
 }
 
 /* The flight page sends a request to the same route planner that moves
@@ -168193,6 +168378,7 @@ $('duelSheet').addEventListener('click',e=>{
  if(duel.race&&quillChoice(b.dataset.duel))return;
  if(duel.rescue){
     const pick=b.dataset.duel;
+    if(pick==='sea'){morrowChase();return;}
     if(pick==='home'){morrowRescueBack(duel.rescue,true);return;}
     if(pick==='beat'||pick==='swing'){morrowRescueAgain(duel.rescue,pick);return;}
  }
@@ -172213,8 +172399,8 @@ function morrowRescueSheet(next){
  const silver=morrowSilverWing(d),part=morrowEncore(d);
  const title=pause?'Help Vesper':silver?'Silver Feather':won?'Free to fly':'Try the dive again';
  const again=part==='beat'?'Retry catch':part==='swing'?'Retry roll':silver?'Rematch':'Retry duel';
- const result=silver?'Vesper has the wind again. Follow her red thread at Flyleaf Beach in your adventure to learn Tailwind.':
-    won?'Vesper is free. For a Silver Feather, '+(d.dawn.roll===null?'catch on silver':'catch and roll on silver')+' and win unhurt.':
+ const result=silver?'Vesper dips a wing. There’s a bell ringing inside Blackfin. Ride with her to cut the three knots.':
+    won?'Vesper is free. Ride with her or '+(d.dawn.roll===null?'catch on silver':'catch and roll on silver')+' and win unhurt for a Silver Feather.':
     INK_MOVES[record.lastMove]?.advice||'Roll as the diamonds meet. Strike back while her wings are down.';
  const line=pause?'Two cords hold her wings. Dodge her dive, move close and cut while she recovers.':result;
  const speed=thread.breath;
@@ -172230,10 +172416,10 @@ function morrowRescueSheet(next){
     <button class="alt" data-duel="retry">Retry</button></div>`:''}
   ${!won?`<button class="alt" id="fencePace" aria-pressed="${speed.enabled}">${threadPace(speed)}</button>`:''}
   <div class="courtChoices">
-    <button id="duelMain" class="go" data-duel="${pause?'resume':won?'home':'retry'}">${pause?'Resume duel':won?'Game menu':'Try again'} <svg><use href="#iArrow"/></svg></button>
+    <button id="duelMain" class="go" data-duel="${pause?'resume':won?'sea':'retry'}">${pause?'Resume duel':won?'Chase Blackfin':'Try again'} <svg><use href="#iArrow"/></svg></button>
   </div>
   <div class="row underDuel"><button data-duel="leave">Your catch</button>
-    ${won?`<button data-duel="${part}">${again}</button>`:'<button data-duel="home">Game menu</button>'}
+    ${won?`<button data-duel="${part}">${again}</button>`:''}<button data-duel="home">Game menu</button>
   </div>`;
  $('duelPanel').scrollTop=0;
  $('duelMain').focus({preventScroll:true});
@@ -172268,6 +172454,26 @@ function morrowSilverPin(){
   <path fill="#fff9cb" d="m8 84 25-46L65 4 36 41Z"/>
   <path fill="#fff" d="m26 47 3 6 7 1-7 2-2 8-2-8-7-1 7-2Z"/>
  </svg>`;
+}
+
+/* Keep the win, its recorder and the exact catch on the desk. No
+   adventure court is entered and no part of the flight is banked. */
+function morrowChase(){
+ const a=duel;
+ if(mode!=='duelResult'||!a?.rescue||!a.d.dawn||a.d.outcome!=='won'||
+    a.edit||wakeTrip||noPicture||trip.kind!=='sparkReel')return;
+ startSound();clearFence();clearHands();hillQuiet();
+ fightingTuck.arc.clear();court.root.visible=false;camera.clearViewOffset();
+ duel=null;
+ wakeCross(0,a.d.dawn.side,a);
+}
+function morrowChaseBack(a,title){
+ duel=a;
+ if(title){morrowRescueBack(a.rescue,true);return;}
+ moveCourt(0);inkLayer.at=-1;fightingTuck.arc.clear();
+ setCourtScreen('duelResult');
+ drawCourt(a.poster,0);
+ if(AC&&!document.hidden)AC.resume();
 }
 
 /* A photograph from a rival, the opening flight or a player's race.
@@ -176720,10 +176926,15 @@ function wakeInvite(){
  }
  startSound();saveRun();
  const side=journal.wick?.fall?.side||1;
- const f=wakeTrip={level,side,part:'ready',view:wakeStage(journal.duels),q:wakeNew(level,side),
+ wakeCross(level,side);
+}
+function wakeCross(level,side,returnTo=null){
+ const view=wakeStage(returnTo?{kite:true}:journal.duels);
+ const f=wakeTrip={level,side,part:'ready',view,returnTo,q:wakeNew(level,side),
     clock:0,presses:new Set(),hand:null,drag:0,stick:0,jolt:false,beat:false,dive:false,focus:0,
     verdict:null,score:null,read:'',cadence:0,breath:0};
  switchTo('blackwater');
+ if(returnTo){wakeBindings();wakeLaunch();return;}
  wakeMenu(f,'ready');
 }
 function wakeFreeHands(f){
@@ -176734,6 +176945,7 @@ function wakeReturn(list=false){
  const f=wakeTrip;if(!f)return;
  wakeFreeHands(f);clearHands();hillQuiet();silenceWeather();
  wakeRemove(f.view);wakeTrip=null;
+ if(f.returnTo){morrowChaseBack(f.returnTo,list);return;}
  switchTo('play');
  camera.fov=CAM.fov;camera.updateProjectionMatrix();moveCamera(0);
  draw(0);guidance(0);drawBag();drawStrip(0);
@@ -176746,6 +176958,7 @@ function wakeLaunch(retry=false){
  f.clock=f.breath=f.cadence=0;
  f.score=f.verdict=null;
  f.q=wakeNew(f.level,f.side);
+ if(f.returnTo)f.q.echo=wakeEcho(morrowSilverWing(f.returnTo.d));
  if(retry)wakeStep(f.q,{dive:true});
  f.view.wings=null;
  f.part='play';f.read='';
@@ -176778,7 +176991,7 @@ function wakeShow(f){
 function wakeEvent(f,event,key){
  const q=f.q;
  wakeAccent(q,event,key);
- if(event==='break'&&q.knots===3&&!f.verdict){
+ if(!f.returnTo&&event==='break'&&q.knots===3&&!f.verdict){
     f.verdict=wakeSave(q,journal);
     if(f.verdict)saveRun();
  }
@@ -176797,9 +177010,10 @@ function wakeFrame(dt){
  const has=(a,b)=>+(down.has(a)||down.has(b));
  const input={steer:has('r','cr')-has('l','cl')+f.drag+(padUI?f.stick:0),
     beat:f.beat,dive:f.dive,held:f.presses.size>0||padUI&&f.jolt};
+ const step=f.returnTo?wakeEchoStep:wakeStep;
  f.clock+=Math.min(.1,dt);
  while(f.clock>=STEP&&f.part==='play'){
-    wakeStep(f.q,input,(e,k)=>wakeEvent(f,e,k));f.clock-=STEP;
+    step(f.q,input,(e,k)=>wakeEvent(f,e,k));f.clock-=STEP;
     input.beat=f.beat=input.dive=f.dive=false;
  }
  if(f.part==='play'){wakeScore(f);wakeShow(f);}
@@ -176816,7 +177030,7 @@ function wakeMove(delta){
 function wakeBack(){
  const f=wakeTrip;
  if(f.part==='play'||f.part==='pause')wakePause(f.part==='play');
- else wakeReturn(true);
+ else wakeReturn(!f.returnTo);
 }
 function wakeKey(e){
  const f=wakeTrip;if(!f)return;
@@ -176874,7 +177088,7 @@ $('wakeCalm').onclick=()=>{
 };
 $('wakeWatch').onclick=()=>{
  const w=journal.wick?.wake;
- if(!w||wakeTrip?.part!=='ready')return;
+ if(!w||wakeTrip?.part!=='ready'||wakeTrip.returnTo)return;
  w.show=!w.show;saveRun();sfx('pick');wakeBindings();
 };
 $('wakeAudio').onclick=()=>{toggleAudio();wakeBindings();};

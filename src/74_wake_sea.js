@@ -10,7 +10,7 @@ function wakeStage(wins){
  return v;
 }
 function wakeRemove(v){
- crewDropRig(v.rider);crewDropRig(v.eel);crewDropRig(v.white);folioFree(v.sc);
+ crewDropRig(v.rider);crewDropRig(v.eel);crewDropRig(v.white);crewDropRig(v.star);crewDropRig(v.twin);folioFree(v.sc);
  wickRestoreCamera(v.home);
 }
 function wakeMask(v,q,k,m){
@@ -176,6 +176,10 @@ function wakePicture(v,q,poster=false){
  if(h&&h.a.kind!=='quill')wakeBarrier(v,q,k,h);
  if(h?.beat)wakeNeedle(v,q,k,h);
  wakeRebound(v,q,k);wakeCutCue(v,q,k);
+ if(q.echo&&!poster)wakeEchoBird(v,q,k);
+ else if(v.star)v.star.mesh.visible=false;
+ if(q.echo&&!poster&&k.end>=368&&wakeTwinLights(q))wakeSecondBird(v,q,k);
+ else if(v.twin)v.twin.mesh.visible=false;
  v.lines.finish();v.shine.finish();v.cues.finish();
  const skim=U.uSkim.value.x;
  U.uSkim.value.x=0;

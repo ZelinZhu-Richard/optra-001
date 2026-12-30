@@ -195,8 +195,8 @@ function morrowRescueSheet(next){
  const silver=morrowSilverWing(d),part=morrowEncore(d);
  const title=pause?'Help Vesper':silver?'Silver Feather':won?'Free to fly':'Try the dive again';
  const again=part==='beat'?'Retry catch':part==='swing'?'Retry roll':silver?'Rematch':'Retry duel';
- const result=silver?'Vesper has the wind again. Follow her red thread at Flyleaf Beach in your adventure to learn Tailwind.':
-    won?'Vesper is free. For a Silver Feather, '+(d.dawn.roll===null?'catch on silver':'catch and roll on silver')+' and win unhurt.':
+ const result=silver?'Vesper dips a wing. There’s a bell ringing inside Blackfin. Ride with her to cut the three knots.':
+    won?'Vesper is free. Ride with her or '+(d.dawn.roll===null?'catch on silver':'catch and roll on silver')+' and win unhurt for a Silver Feather.':
     INK_MOVES[record.lastMove]?.advice||'Roll as the diamonds meet. Strike back while her wings are down.';
  const line=pause?'Two cords hold her wings. Dodge her dive, move close and cut while she recovers.':result;
  const speed=thread.breath;
@@ -212,10 +212,10 @@ function morrowRescueSheet(next){
     <button class="alt" data-duel="retry">Retry</button></div>`:''}
   ${!won?`<button class="alt" id="fencePace" aria-pressed="${speed.enabled}">${threadPace(speed)}</button>`:''}
   <div class="courtChoices">
-    <button id="duelMain" class="go" data-duel="${pause?'resume':won?'home':'retry'}">${pause?'Resume duel':won?'Game menu':'Try again'} <svg><use href="#iArrow"/></svg></button>
+    <button id="duelMain" class="go" data-duel="${pause?'resume':won?'sea':'retry'}">${pause?'Resume duel':won?'Chase Blackfin':'Try again'} <svg><use href="#iArrow"/></svg></button>
   </div>
   <div class="row underDuel"><button data-duel="leave">Your catch</button>
-    ${won?`<button data-duel="${part}">${again}</button>`:'<button data-duel="home">Game menu</button>'}
+    ${won?`<button data-duel="${part}">${again}</button>`:''}<button data-duel="home">Game menu</button>
   </div>`;
  $('duelPanel').scrollTop=0;
  $('duelMain').focus({preventScroll:true});
@@ -250,4 +250,24 @@ function morrowSilverPin(){
   <path fill="#fff9cb" d="m8 84 25-46L65 4 36 41Z"/>
   <path fill="#fff" d="m26 47 3 6 7 1-7 2-2 8-2-8-7-1 7-2Z"/>
  </svg>`;
+}
+
+/* Keep the win, its recorder and the exact catch on the desk. No
+   adventure court is entered and no part of the flight is banked. */
+function morrowChase(){
+ const a=duel;
+ if(mode!=='duelResult'||!a?.rescue||!a.d.dawn||a.d.outcome!=='won'||
+    a.edit||wakeTrip||noPicture||trip.kind!=='sparkReel')return;
+ startSound();clearFence();clearHands();hillQuiet();
+ fightingTuck.arc.clear();court.root.visible=false;camera.clearViewOffset();
+ duel=null;
+ wakeCross(0,a.d.dawn.side,a);
+}
+function morrowChaseBack(a,title){
+ duel=a;
+ if(title){morrowRescueBack(a.rescue,true);return;}
+ moveCourt(0);inkLayer.at=-1;fightingTuck.arc.clear();
+ setCourtScreen('duelResult');
+ drawCourt(a.poster,0);
+ if(AC&&!document.hidden)AC.resume();
 }
