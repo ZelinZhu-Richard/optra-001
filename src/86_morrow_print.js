@@ -87,7 +87,7 @@ async function morrowPng(d){
  return new Blob([bytes],{type:'image/png'});
 }
 async function morrowSend(d){
- if(!d||d.printing)return;
+ if(!d||d.printing||d.viewer?.study)return;
  d.printing=true;
  morrowNotice(d,'Printing a playable PNG…');
  const run=morrowCard(d);

@@ -148,7 +148,8 @@ function morrowBoardFrame(f,dt){
  const before=d.head?.q.tick;
  const old=d.viewer&&d.playing&&d.head?{...d.head.q}:null;
  const snap=d.size!==size||!d.head||d.poster||tick<before||tick-before>19;
- d.head=morrowSeek(run,tick,d.head);
+ const study=d.viewer?.study;
+ d.head=study?morrowStudySeek(study,tick):morrowSeek(run,tick,d.head);
  d.size=size;d.dirty=false;
  f.q=d.head.q;
  if(snap)morrowResetPose(f.q);

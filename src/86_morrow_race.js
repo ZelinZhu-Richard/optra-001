@@ -22,6 +22,7 @@ function morrowStart(d,i){
  if(drill){
     // Only inherit a reply that already happened. An imported winner's
     // future input cannot give the pilot a second companion in practice.
+    if(i===6)drill.study=morrowStudy(extra.q);
     const note=replyRead(run);
     extra.reply=replyBook();
     if(note&&note.tick<=drill.start)extra.reply.note=note;
@@ -42,7 +43,9 @@ function morrowFinish(f,skip){
     sparkFlight={...f,board:d,drill:null,race:null,paused:false};
     morrowClothes(sparkFlight);
     const score=f.drill.result;
-    morrowReview(d,f.drill.i,v.rate);
+    const shot=score!==null&&!skip&&morrowStudyReady(f.drill.study)?f.drill.study:null;
+    morrowReview(d,f.drill.i,shot ? .5 : v.rate,shot);
+    if(shot)return;
     if(score!==null)morrowShowTrial(d,score);
     else morrowFocus($('morrowTry'));
     return;

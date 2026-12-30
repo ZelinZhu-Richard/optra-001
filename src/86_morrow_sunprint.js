@@ -5,11 +5,12 @@ function sunPrintOpen(d){
  if(!d?.viewer||d.still||d.printing||noPicture)return;
  morrowClearNotice(d);morrowHold(d);morrowBoardFrame(sparkFlight,0);
  closeDaybreak();
- const p=d.still={mode:0,z:1,x:.5,y:.5,points:new Map(),s:null};
+ const p=d.still={practice:!!d.viewer.study,mode:0,z:1,x:.5,y:.5,points:new Map(),s:null};
  try{p.s=sunPrintStudio();}catch{}
  if(!p.s)p.mode=2;
  $('morrowBoard').classList.add('composing');
  show('morrowViewer',false);show('sunStudio',true);
+ $('sunHead').firstElementChild.textContent=p.practice?'Practice photo':'Sun print';
  $('sunHead').lastElementChild.textContent=morrowTime(d.head.q.tick);
  sunPrintResize(p);
  morrowFocus($('sunPaper'));
@@ -39,7 +40,7 @@ function sunPrintLabel(p){
  show('sunDials',!p.job);show('sunGuide',!p.job);show('sunProgress',!!p.job);
  show('sunReset',!p.job);show('sunLens',!!p.s);
  save.lastElementChild.textContent=hd?'Save HD':'Save 4K';
- save.title='Save a playable '+p.box.width+' × '+p.box.height+' PNG · S';
+ save.title=(p.practice?'Save a photo only · ':'Save a playable ')+p.box.width+' × '+p.box.height+' PNG · S';
  const title=['Dawn',p.focus?(p.focus<90?p.focus.toFixed(1)+' m':'Far'):'Focus','Clear'][p.mode];
  lens.lastElementChild.textContent=title;
  lens.setAttribute('aria-label','Lens · '+(p.mode===1?'Portrait · ':'')+title+'. Change lens');
@@ -48,7 +49,7 @@ function sunPrintLabel(p){
  setText('sunPowers',p.z.toFixed(1)+'×');
  const gesture=touchUI?'Pinch to zoom':padUI?'LB / RB zoom':'Scroll to zoom';
  const focus=p.s?(padUI?' · Y to focus':touchUI?' · Tap to focus':' · Click to focus'):'';
- setText('sunGuide',gesture+(padUI?' · Right stick to frame':' · Drag to frame')+focus);
+ setText('sunGuide',(p.practice?'Photo only · ':'')+gesture+(padUI?' · Right stick to frame':' · Drag to frame')+focus);
 }
 function sunPrintUpdate(p,keep=false){
  if(!keep){p.pick=null;show('sunSpot',false);}
@@ -77,8 +78,8 @@ function sunPrintCancel(d){
 function sunPrintBegin(d,deliver=sunPrintDownload){
  const p=d.still;
  if(!p||p.job||noPicture)return;
- const run=morrowCard(d),tick=d.head.q.tick,tape=morrowPack(run,tick);
- if(!tape){morrowNotice(d,'Choose a later moment.');return;}
+ const run=p.practice?null:morrowCard(d),tick=d.head.q.tick,tape=run&&morrowPack(run,tick);
+ if(!p.practice&&!tape){morrowNotice(d,'Choose a later moment.');return;}
  p.points.clear();morrowClearNotice(d);sunPrintDry(p);
  const {width,height}=p.box;
  p.job={deliver,run,tick,tape,width,height,hd:Math.max(width,height)<3840};
@@ -86,11 +87,11 @@ function sunPrintBegin(d,deliver=sunPrintDownload){
  show('sunSpot',false);setText('sunProgress','Opening shutter…');
  morrowFocus($('sunBack'));
 }
-function sunPrintDownload(file,tick){
+function sunPrintDownload(file,tick,practice=false){
  const a=document.createElement('a'),url=URL.createObjectURL(file);
- a.href=url;a.download='Deckle-Dawn-'+tick+'.png';
+ a.href=url;a.download=(practice?'Deckle-Practice-':'Deckle-Dawn-')+tick+'.png';
  const picture=$('imageCard'),view=$('imageView'),old=picture.alt;
- picture.src=url;picture.alt='A playable photograph from Race the Dawn';
+ picture.src=url;picture.alt=practice?'A photograph of your practice catch':'A playable photograph from Race the Dawn';
  view.addEventListener('close',()=>{
     if(picture.src===url){picture.removeAttribute('src');picture.alt=old;}
     URL.revokeObjectURL(url);
@@ -102,9 +103,10 @@ function sunPrintFail(d,p){
  const hd=p.job&&!p.job.hd;
  if(p.job)sunPrintCancel(d);
  else if(p.s){sunPrintDispose(p);p.mode=2;p.focus=0;sunPrintUpdate(p);}
- else{sunPrintExit(d);morrowNotice(d,'Try the race PNG instead.');return;}
+ else{sunPrintExit(d);morrowNotice(d,p.practice?'Couldn’t save this photo. Try another moment.':'Try the race PNG instead.');return;}
  if(hd){p.hd=true;sunPrintResize(p);}
- morrowNotice(d,hd?'Couldn’t develop that size. Try Save HD.':'Try the clear lens or the race PNG.');
+ morrowNotice(d,hd?'Couldn’t develop that size. Try Save HD.':p.practice?
+    (p.s?'Try the clear lens.':'Couldn’t save this photo. Try another moment.'):'Try the clear lens or the race PNG.');
 }
 function sunPrintFinish(d,p){
  const job=p.job;
@@ -117,11 +119,14 @@ function sunPrintFinish(d,p){
     if(!here())return;
     try{
        if(!image)throw Error('No print');
-       const data=new Uint8Array(await image.arrayBuffer());
-       if(!here())return;
-       const bytes=sunPrintSeal(data,job.tape,job.run,job.tick);
-       if(!bytes)throw Error('Unreadable print');
-       job.deliver(new Blob([bytes],{type:'image/png'}),job.tick);
+       if(p.practice)job.deliver(image,job.tick,true);
+       else{
+          const data=new Uint8Array(await image.arrayBuffer());
+          if(!here())return;
+          const bytes=sunPrintSeal(data,job.tape,job.run,job.tick);
+          if(!bytes)throw Error('Unreadable print');
+          job.deliver(new Blob([bytes],{type:'image/png'}),job.tick);
+       }
        p.job=null;sunPrintUpdate(p);
        if(!$('imageView').open)morrowFocus($('sunPaper'));
     }catch{if(here())sunPrintFail(d,p);}

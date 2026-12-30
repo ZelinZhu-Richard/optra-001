@@ -336,6 +336,7 @@ function sparkFrame(dt){
        if(gift)magpieSound(gift);
        sparkAccent(q,e,g);
     });
+    if(f.drill?.study)morrowStudyFrame(f.drill.study,q,input);
     pilotListen(f,q,input);
     if(f.tape&&q.t>=sparkLand)f.flight=morrowRemember(morrowCards,f);
     if(f.race&&q.next&&!f.race.stars?.[q.next-1]){

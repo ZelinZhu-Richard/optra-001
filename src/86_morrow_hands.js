@@ -24,10 +24,12 @@ function morrowDone(f){
  if(grade===null)return false;
  if(d.result===null){
     d.result=grade;d.until=q.tick+(d.i===6?124:86);
-    setText('morrowCount',morrowGrade(d.i,grade));
-    show('morrowCount',true);
+    if(!d.study){
+       setText('morrowCount',morrowGrade(d.i,grade));
+       show('morrowCount',true);
+    }
  }
- if(q.tick<d.until)return false;
+ if(q.tick<d.until&&!morrowStudyReady(d.study))return false;
  morrowFinish(f,false);return true;
 }
 function morrowGrade(i,n){

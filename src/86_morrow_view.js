@@ -1,15 +1,15 @@
 /* The scoring clock starts at the seal. The viewer starts where Tuck
    leaves it. Hands, diamonds and sound all read the same flight. */
-function morrowReview(d,station,rate=1){
+function morrowReview(d,station,rate=1,study=null,recall=null){
  morrowClearNotice(d);
  const f=sparkFlight,run=morrowCard(d),solo=!d.finish;
  const pilot=morrowPilot(d);
  const picked=Number.isInteger(station);
  d.tick=picked?morrowSight(run,station):run.shutter||morrowTakeoff(run,0);
  d.poster=false;d.dirty=true;d.head=null;
- d.viewer={rate,station:-1};
+ d.viewer={rate,station:-1,study,recall};
  d.playing=!picked&&!run.shutter&&!CALM;f.board=d;
- f.race=solo?null:{run:pilot.run};
+ f.race=solo||study?null:{run:pilot.run};
  if(f.race&&!CALM&&sparkStage){
     const v=sparkStage.rival||(sparkStage.rival=morrowGlass(sparkStage.root));
     f.race.trail=morrowTrail(v,f.race);
@@ -35,6 +35,8 @@ function morrowReview(d,station,rate=1){
     b.onclick=()=>morrowJump(d,i);
     rack.append(b);
  });
+ morrowStudyDesk(d,study);
+ if(recall)d.tick=morrowStudyCompare(run,recall.study,recall.tick);
  morrowPlayIcon(d);
  morrowBoardFrame(f,0);
  morrowFocus($(picked?'morrowTry':'morrowPlay'));
@@ -53,23 +55,25 @@ function morrowPlayIcon(d){
 }
 function morrowSeekTo(d,tick){
  morrowClearNotice(d);morrowHold(d);
- d.viewer.trial=false;d.viewer.station=-1;
- d.tick=clamp(Math.round(tick),morrowTakeoff(morrowCard(d),0),morrowCard(d).tape.ticks-1);
+ if(!d.viewer.study){d.viewer.trial=false;d.viewer.station=-1;}
+ d.tick=clamp(Math.round(tick),d.viewer.low,d.viewer.high);
  d.dirty=true;
  morrowBoardFrame(sparkFlight,0);
 }
 function morrowJump(d,i){
  const to=clamp(i,0,6);
+ if(d.viewer.study){morrowReview(d,to);return;}
  morrowSeekTo(d,morrowSight(morrowCard(d),to));
 }
 function morrowToggle(d){
- const run=morrowCard(d);
+ const v=d.viewer;
  d.playing=!d.playing;
  if(d.playing){
-    morrowClearNotice(d);d.viewer.station=-1;d.viewer.trial=false;
+    morrowClearNotice(d);
+    if(!v.study){v.station=-1;v.trial=false;}
     startSound();
-    if(d.tick>=run.tape.ticks-1){
-       d.tick=morrowTakeoff(run,0);
+    if(d.tick>=v.high){
+       d.tick=v.low;
        d.dirty=true;d.head=null;
     }
  }
@@ -82,18 +86,21 @@ function morrowRate(d){
  setText('morrowRate',v.rate+'×');
 }
 function morrowAdvance(d,dt){
- const end=morrowCard(d).tape.ticks-1;
+ const end=d.viewer.high;
  d.tick=Math.min(end,d.tick+Math.min(.1,dt)*120*d.viewer.rate);
  d.dirty=d.dirty||d.head?.q.tick!==Math.round(d.tick);
  if(d.tick===end)morrowHold(d);
 }
 function morrowMeter(d){
  const {q,run}=d.head,v=d.viewer;
- const input=morrowHand(d.head),grip=$('morrowHands');
- const i=morrowCurrent(run,q.tick);
+ const input=d.head.hand||morrowHand(d.head),grip=$('morrowHands');
+ const i=v.study?6:morrowCurrent(run,q.tick);
  const time=morrowTime(q.tick);
  const slide=$('morrowSlide');
- slide.value=q.tick;slide.setAttribute('aria-valuetext',time+' · '+morrowPoints(q)+' points');
+ slide.value=q.tick;
+ const text=v.study?(q.tick===morrowStudyCue(v.study)?(v.study.pressed?'Your beat':'Silver'):
+    q.tick===v.study.hero?'The catch':'Practice'):morrowPoints(q)+' points';
+ slide.setAttribute('aria-valuetext',time+' · '+text);
  slide.style.setProperty('--play',((q.tick-slide.min)/(slide.max-slide.min)*100).toFixed(3)+'%');
  setText('morrowTime',time);
  grip.firstElementChild.firstElementChild.style.transform='translate('+16*input.steer+'px,'+-16*input.dive+'px)';
@@ -102,6 +109,7 @@ function morrowMeter(d){
  grip.lastElementChild.hidden=!sign;
  grip.children[1].textContent=!q.open?'':Math.abs(input.steer)>.15?(input.steer<0?'Left':'Right'):
     Math.abs(input.dive)>.15?(input.dive>0?'Dive':'Climb'):'Glide';
+ if(v.study){morrowStudyMeter(v.study,q);return;}
  const hands=padUI?'pad':touchUI?'touch':'key';
  if(v.trial||i===v.station&&hands===v.hands)return;
  v.hands=hands;v.station=i;

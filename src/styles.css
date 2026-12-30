@@ -8223,6 +8223,12 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 /* Sun print. The four corners and dark margins are guides, not ink. */
 #sparkFlight #morrowBoard #sunFrame{position:absolute;top:calc(max(var(--bar),env(safe-area-inset-top)) + 51px);
  right:max(3.1vw,env(safe-area-inset-right));border-radius:23px;--fill:#0f162a9e;border-color:#fff3d455}
+#sparkFlight #morrowBoard #studySwap{position:absolute;top:calc(max(var(--bar),env(safe-area-inset-top)) + 100px);
+ right:max(3.1vw,env(safe-area-inset-right));border-radius:23px;--fill:#10192ed9;color:#fff2ce;border-color:#ffde9b9c}
+@media(max-width:630px),(max-height:440px){
+ #sparkFlight #morrowBoard #studySwap{font-size:13px;gap:6px;min-height:39px;top:calc(max(var(--bar),env(safe-area-inset-top)) + 96px);
+ right:max(4vw,env(safe-area-inset-right));padding-inline:10px}
+}
 #morrowBoard.viewing.composing{background:none;touch-action:none}
 #morrowBoard.composing>header{display:none}
 #sunStudio,#sunGround,#sunStudio::after{position:absolute;inset:0}
@@ -8284,6 +8290,18 @@ body.onMora #sunHud #chimeGate:not([hidden]){display:block}
 #morrowHint{display:flex;align-items:center;justify-content:center;gap:13px;font-size:clamp(14px,1.18vw,19px);line-height:1.2;
  text-shadow:0 0 9px #06172d,0 2px 5px #06172d,0 0 2px #0e101d;text-wrap:balance}
 #morrowHint b{color:var(--gold);font:600 clamp(21px,1.86vw,32px)/1.11 var(--serif);white-space:nowrap}
+#morrowStudy{display:flex;align-items:center;justify-content:center;gap:clamp(7px,1.3vw,21px)}
+#sparkFlight #morrowBoard #morrowStudy button{gap:8px;padding:0 16px;--fill:#101930a8;border-color:#fff0d756;border-radius:23px}
+#sparkFlight #morrowBoard #morrowStudy button[aria-pressed="true"]{color:#fff3cd;border-color:var(--gold);--fill:#573346c9}
+#sparkFlight #morrowBoard #morrowStudy button svg{width:16px;height:16px;color:var(--gold)}
+@media(max-width:560px),(max-height:518px){
+ #sparkFlight #morrowBoard #morrowStudy button{font-size:13px;padding-inline:12px;min-height:37px;gap:5px}
+}
+@media(max-width:415px){
+ #morrowStudy{gap:5px}
+ #sparkFlight #morrowBoard #morrowStudy button{padding-inline:10px;min-height:41px}
+ #sparkFlight #morrowBoard #morrowStudy button svg{display:none}
+}
 #morrowMarks,#morrowSeek{display:flex;align-items:center;justify-content:center;gap:clamp(7px,1.3vw,21px)}
 #sparkFlight #morrowBoard #morrowMarks button{gap:9px;padding:0 12px;border-radius:27px;min-width:48px;--fill:#0a132888;border-color:#fff3df46}
 #sparkFlight #morrowBoard #morrowMarks button[aria-pressed="true"]{--fill:#382540;border-color:var(--gold);color:var(--gold)}
