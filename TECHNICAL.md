@@ -112,6 +112,16 @@ Only the new call input adds a launch. It takes no slot in the sword queue. The 
 
 The launch and running totals are replaced as whole values, so an independent dodge forecast can resolve an in-flight attack without touching the original. A recorded hit stores the approach angle and point of contact. Those determine the outgoing path even if the opponent turns after impact. No extra adventure or movie fields are required.
 
+### A Bell for Three
+
+The sky invitation needs a separate press over Sable, after posting the three lights. The journal can also visit from land using Pale Finch’s return berth. A descent that begins late in the strait gets extra time to turn, then clears the ridge before losing height. The lens swings around the courier and settles facing north. Three inlaid circles sample the terrain at the feet of the existing lanterns.
+
+On the island, the 120 Hz solo motion solver handles footsteps, jumping, gliding, slope contacts and landing. A take holds at most 1,201 poses including both endpoints. The two stored takes and the live one share a clock that waits for movement. Each echo holds its rope on the last frame. The reply waits until all three have arrived. Separate skeletons share Tuck’s garment geometry. Each rope follows the hand at the end of a two-link arm.
+
+The watch reuses the starting dial. Its hands lift from the three compass bearings in the player’s order. Three instanced flocks of 114 swallows turn from their orbits to the flight path. Bank and beat share the boat’s lift routine. Calm camera keeps the stage fixed during the takes, shows the result still and skips both flights.
+
+The optional `wick.wake.reply` stores one plus the best star count, from 1 to 4, only when `lamps` is 7. All three recordings stay in memory. A reload opens the original Pale Finch pier with the route home intact.
+
 ### The Night Boat
 
 The 120 Hz step constructs nineteen rib frames at the pitch of the freed Blackfin skin. `ferrySpot` interpolates the two supporting ribs and their lateral directions. The vertex shader uses the same interpolation for each board. Foot speed is measured relative to the boards. Jump velocity inherits a fraction of their vertical motion. A short input buffer, a grace period at the edges and a separate rescue count at each gap accommodate late presses.

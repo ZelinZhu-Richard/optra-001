@@ -166,6 +166,12 @@ Run `npm run test:duet`. The tests include missed and connected swings, early an
 3. Try a heavy hit against Carmine, then a Gust against Palimpsest. A gold pass can knock quills out of the air. Open a seal and finish it with a normal cut. Lose a round and practice the final dodge. The Wing action should stay out of the lesson.
 4. Check the short and tall phone layouts in both orientations, plus Calm camera. Leaving a victory, a loss or a lesson must return the courier and the island clock to the original point.
 
+### A Bell for Three
+
+Run `node --test test/sable.mjs test/sable-rig.mjs test/night-boat.mjs test/night-boat-rig.mjs test/other-wing.mjs test/heron.mjs`. Check every order, 64 initial headings, the ten-second ring buffer, slow sticks, early presses, cliff recovery, skipping and repeating, and saves during a take, rewind, wait, answer or flight. The rig suite checks actual echo bone matrices, grip points, flight framing at five aspect ratios, and approach sight lines through the terrain.
+
+Post all three lights on the boat. Let one crossing finish normally. On the next, choose Isle near the end of the invitation. Hold back to trigger the red thread, ring without stars and check that the echo waits for a slower player. Open the chart, restart and take the stars. Check the bell ropes, paper double, clock, three flocks and the return to Pale Finch. Repeat using Duels, a phone, a controller, the classic coat and Calm camera. Fly back to the original post.
+
 ### The Night Boat
 
 Run `node --test test/night-boat.mjs test/night-boat-rig.mjs test/other-wing.mjs test/other-wing-rig.mjs test/heron.mjs`. Tests vary the phase of the sea, stick travel, jump direction, camera aspect, bank and flap cadence. The rig fixture compares the animated rib matrices, deck inputs and the actual contact positions. Save checks include a partially sealed wing and prior Bellwater trips.

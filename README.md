@@ -31,6 +31,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Race along a dragon’s back | [The Dragon Stair](#the-dragon-stair) · Leap over tears in the paper and carry the answer to Mount Quire |
 | Take the library to sea | [The Rooftop Express](#the-rooftop-express) · Run across Edda’s books and read Blot a bedtime story |
 | Ride the friend you saved | [The Night Boat](#the-night-boat) · Jump between moving decks and post a letter above Sable |
+| Play beside two echoes | [A Bell for Three](#a-bell-for-three) · Leave a recording at each rope to hear the island’s reply |
 | Chase Blackfin | [Below the Ink](#below-the-ink) · Turn Blackfin’s attacks and dive for the knots |
 | Take the clerk a lantern | [A Light to Take Home](#a-light-to-take-home) · Pick three memories and a flight home |
 | Find the original flying game | [Beat the wings](#beat-the-wings) · Solo Tuck, the heron and Upstroke |
@@ -175,6 +176,18 @@ Your first turn at dawn brings a friend to the duels. Blue Choir brings Lune, th
 Roll through Vesper’s dive, then **hold J** to counter. Watch your shoulder while she recovers. When the ring turns gold, press **X** to send your friend across the quill. A gold strike does more damage, cracks more of the seal and scatters flying quills along the way. On a phone tap **Wing**. On a controller use **D-pad up** or click the right stick.
 
 Look for another opening after the third cut in a combo, a heavy hit, Gust or a finisher. Your own swing still has to finish. If the seal opens, get close and cut.
+
+### A Bell for Three
+
+![The clock opens its wings over the strait as three flocks lift from Sable](a-bell-for-three.jpg)
+
+Once you’ve sent all three lanterns from [The Night Boat](#the-night-boat), look down as you fly past Sable. Press **E**, **Y** or **Isle** to land. You can visit later from steady ground through **M → Duels → A Bell for Three**. With Calm camera, use this second route.
+
+1. Run from the clock toward any bell. **A**, **W** and **D** line up with the three circles. On touch or controller, steer left, up or right.
+2. Press **E**, **Y** or **Ring** in the circle. Your last ten seconds of movement become an echo. It sets off when you move again and waits at the rope.
+3. Pick a second bell, then take the third together. For gold, jump through each star with **Space**, **A** on a controller or **Jump**. You can ring the bells in any order and take as long as you need.
+
+When the sky opens, press **E**, **Y** or **Fly**. Follow the answer to [Pale Finch](#the-unsent) and beat your wings on the way. **Q**, **B** or **Land** takes you straight to the pier. **Fly back** returns you to your route. Opening the chart on Sable also lets you start the bells over. The reply and your best star count stay in the journal. The echoes disappear when you leave.
 
 ### The Night Boat
 
