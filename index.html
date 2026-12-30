@@ -8667,6 +8667,13 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
  .touch #sparkControl.wake #sparkAction{min-height:45px}
 }
 
+/* Separate the optional landing from the letter's bell. */
+body.ferryBack.touch #hud #pGrab:not([hidden]){display:flex!important;align-items:center;justify-content:center}
+body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
+.ferryBack #northLine:not(:empty)+#northLetters{margin-top:6px}
+.ferryBack #northLine:empty{display:none}
+.ferryBack #northLetters i:nth-child(2n+1):not(:first-child){margin-left:.32em}
+
 
 </style>
 </head>
@@ -46711,6 +46718,10 @@ function wickRecord(raw,lit,kite){
     const best=[0,1,2].map(i=>n(w.best[i],10368000)&&w.best[i]>0?w.best[i]:null);
     if(best.some(Boolean))b.wake={wins:w.wins,best,clean:w.clean===true,
        marks:n(w.marks,3)?w.marks:0,show:w.show!==false};
+    if(b.wake&&n(w.lamps,7)&&w.lamps){
+       b.wake.lamps=w.lamps;
+       if(n(w.stars,7)&&w.stars&&(w.stars&w.lamps)===w.stars)b.wake.stars=w.stars;
+    }
  }
  const picks=wickNames(raw.picks);
  if(picks)b.picks=picks;
@@ -48394,6 +48405,231 @@ function flyWingbeat(){
  return true;
 }
 
+/* The Night Boat. A second route to the Pale Finch pier. The deck,
+   Tuck's feet and the skin all use one articulated keel. Distances
+   are metres along the sleeping fish, measured from its tail. */
+const ferrySize=2.48,ferryStep=1.064*ferrySize,ferryLength=16*ferryStep;
+const ferryAxis=Math.atan2(-126.29,150.355),ferryStart=462,ferrySpan=1230;
+const ferryGaps=[4,8,12].map(i=>i*ferryStep),ferryHalf=1.368;
+const ferryReach=[-1.18,1.18,-1.18];
+let onFerry=()=>{};
+const ferryWidth=i=>.133+1.13*(1-ss(1.21,18,i))+.096*Math.sin(i*.874);
+function ferryReady(){
+ return !!(journal.wick?.wake?.show&&hasGift('kite')&&nearestGuardian()===0&&
+    !callToFinch()&&northFree()&&!trip.classRun&&!trip.barrel&&!trip.road?.ride&&
+    !lineRide.mask&&!P.tired&&P.tumble<=0&&!skiff.catching&&!paperBird.flight&&
+    !paperBird.turning&&!unsent.crossing&&!trip.queueCut&&!trip.queueWind&&
+    trip.focus!=='road'&&trip.focus!=='mark'&&!pickupTarget());
+}
+function ferryNew(p){
+ return {boat:true,tick:0,phase:'arrival',origin:{x:p.x,y:p.y,z:p.z,yaw:p.yaw},
+    s:0,lane:0,along:0,across:0,jump:0,grace:0,air:false,h:0,vy:0,reel:0,
+    misses:[0,0,0],from:0,gap:-1,kindled:[0,0,0],flash:0,notice:'',lit:0,gold:0,stroke:-360,
+    helm:0,bank:0,lift:0,flaps:[],knots:null,bones:[],bow:0};
+}
+function ferryShape(q){
+ const t=q.tick*STEP,v=q.helm*STEP;
+ const a=ferryAxis,k=ss(.48,2.183,v),slide=ss(2.68,5.17,v);
+ const swim=72+88*(1-Math.exp(-.154*t));
+ const run=v?lerp(q.depart,176,ss(0,2.663,v))+v*2.27+14.22*ss(2.511,4.873,v):swim;
+ // A waiting boat heaves in place off Sable. At the bell she
+ // breaches beside the courier, then dives clear of the island.
+ const lift=ss(.427,2.371,v)*ss(4.733,2.776,v),turn=.786*ss(2.211,4.112,v)-.283*k;
+ const offset=8.573*k+50.69*slide;
+ let x=14.29+run*Math.sin(a)+offset*Math.cos(a);
+ let z=175.645+run*Math.cos(a)-offset*Math.sin(a);
+ let y=1.17+.745*Math.sin(t*1.84)+32.71*lift-37*ss(3.969,5.426,v);
+ q.bow=run;
+ for(let i=0;i<=18;i++){
+    const f=i/18,u=ss(0,5,i),wave=f*6.71;
+    const yaw=a+turn+(.078+.212*u)*Math.sin(t*.951-wave);
+    const pitch=.043*Math.sin(t*1.11)+.157*Math.cos(t*1.732-f*8.17)+
+       .974*ss(.24,1.24,v)*ss(2.882,1.941,v)-.673*ss(2.831,4.27,v);
+    const roll=.132*Math.sin(t*1.632-wave);
+    const deck=y+2.028+2.831*ferryWidth(i);
+    const b=q.bones[i]??={};
+    Object.assign(b,{x,y,z,yaw,pitch,roll,deck});
+    x-=ferryStep*Math.sin(yaw)*Math.cos(pitch);
+    y-=ferryStep*Math.sin(pitch);
+    z-=ferryStep*Math.cos(yaw)*Math.cos(pitch);
+ }
+}
+// At fractional ribs interpolate both ends of the plank. The launch
+// and landing tests therefore see the same moving edges as the art.
+function ferrySpot(q,s,d=0){
+ const u=16-s/ferryStep,i=clamp(Math.floor(u),0,17),f=u-i;
+ const a=q.bones[i],b=q.bones[i+1];
+ const yaw=lerp(a.yaw,b.yaw,f);
+ return {x:lerp(a.x-d*Math.cos(a.yaw),b.x-d*Math.cos(b.yaw),f),
+         z:lerp(a.z+d*Math.sin(a.yaw),b.z+d*Math.sin(b.yaw),f),
+         y:lerp(a.deck,b.deck,f),yaw};
+}
+function ferryJoin(calm=false){
+ if(!ferryReady()||!IN.gust||IN.jump||IN.grab||IN.slash||IN.use||IN.drop||
+    IN.roll||IN.cast||IN.mora||IN.wing||IN.fan)return false;
+ const q=ferryNew(P),{x,y,z,yaw,max,stam,matches,wet}=P;
+ unsent.returnTo={x,y,z,yaw,max,stam,matches,wet,vx:0,vy:0,vz:0,dive:0,state:'ground',safe:P.safe.slice(-3)};
+ paperBird.borrowed=true;unsent.aboard=true;unsent.recall='shore';unsent.crossing=q;
+ trip.tailwind=trip.thermal=trip.beat=trip.reflection=trip.roost=0;
+ trip.beaten=false;trip.swoop=trip.sun=null;
+ lineHands();IN.mora=0;
+ q.calm=calm;
+ if(calm)q.tick=ferryStart;
+ ferryShape(q);
+ if(calm)ferryArrival(q);
+ onFerry('start',q);
+ return true;
+}
+function ferryFeet(p,state,speed,bank=0,vy=null){
+ P.px=P.x;P.py=P.y;P.pz=P.z;
+ const vx=(p.x-P.x)/STEP,vz=(p.z-P.z)/STEP;
+ Object.assign(P,p,{vx,vy:vy??(p.y-P.y)/STEP,vz,state,bank,dive:0,flare:0,
+    nx:0,ny:1,nz:0,speed:speed??Math.hypot(vx,vz)});
+ airAt(P.x,P.y+1.4,P.z,P.air);
+}
+function ferryArrival(q){
+ const t=q.tick/ferryStart,a=q.origin,b=ferrySpot(q,0),u=ss(0,1,t);
+ const arc=ss(0,.422,t)*ss(1,.422,t);
+ const sway=7.15*Math.sin(Math.PI*u);
+ const face=b.yaw+Math.PI;
+ const p={x:lerp(a.x,b.x,u)-sway*Math.cos(ferryAxis),z:lerp(a.z,b.z,u)+sway*Math.sin(ferryAxis),
+    y:lerp(a.y,b.y,u)+arc*13.78,yaw:face+angDiff(a.yaw,face)*ss(.25,0,t)-.374*Math.sin(t*TAU)};
+ if(q.tick===ferryStart){
+    q.phase='deck';q.h=b.y;
+    ferryFeet(p,'ground',0,0,0);onFerry('board',q);
+ }else ferryFeet(p,'glide',null,.423*Math.sin(t*TAU));
+}
+const ferryGap=s=>ferryGaps.findIndex(edge=>Math.abs(s-edge)<ferryHalf);
+const ferryNear=q=>q.s>=ferryLength-3.14&&!q.air&&!q.reel;
+function ferryNotice(q,name,n){
+ q.notice=name;q.flash=n;onFerry(name,q);
+}
+function ferryRing(q){
+ q.phase='sky';q.depart=q.bow;
+ const v=journal.wick.wake;
+ if(q.lit)v.lamps=(v.lamps||0)|q.lit;
+ if(q.gold)v.stars=(v.stars||0)|q.gold;
+ const t=q.helm=0,a=onFinch(-23,28,-5),b=onFinch(-2,finch.h+.0004);
+ q.knots=[[t,P.x,P.y,P.z,-3,11,5],
+   [1.94,-103,32,317,-9,7,13],[3.53,-116,36,338,-8.2,-5.2,11.3],
+   [6.165,-161,25.2,365,-18,4,10],[8.132,a.x,a.y,a.z,-1,-4,11],
+   [ferrySpan*STEP,b.x,b.y,b.z,3.7*finchF,-.83,3.7*finchR]];
+ q.angle=P.yaw;q.lane=0;q.flash=0;q.stroke=-360;
+ onFerry('bell',q);
+}
+function ferryFlight(q,stick,jump){
+ const t=q.helm*STEP,k=ss(.22,1.84,t)*ss(9.81,7.476,t);
+ const p=otherLine(q.knots,t),face=Math.atan2(-p.vx,-p.vz);
+ q.bank=damp(q.bank,stick,5.9,STEP);
+ q.lane=damp(q.lane,7.46*q.bank,2.475,STEP);
+ if(jump&&q.tick-q.stroke>82&&q.helm<902){
+    q.stroke=q.tick;q.flaps.push(q.helm);onFerry('flap',q);
+ }
+ q.lift=0;
+ while(q.flaps.length&&q.helm-q.flaps[0]>241)q.flaps.shift();
+ for(const n of q.flaps){
+    const age=(q.helm-n)*STEP;
+    q.lift+=6.436*ss(.021,.731,age)*ss(2,.786,age);
+ }
+ const yaw=face+angDiff(q.angle,face)*ss(1.03,0,t);
+ ferryFeet({x:p.x+q.lane*k*Math.cos(face),y:p.y+q.lift*k,z:p.z-q.lane*k*Math.sin(face),yaw},'glide',null,-.493*q.bank*k);
+}
+
+// A miss winds the red swallow's thread back to the last solid deck.
+// Repeated misses on one reach earn a lift at that takeoff line.
+function ferryCatch(q,i){
+ q.misses[i]++;
+ q.reel=96;q.from=q.s;q.sink=q.h;q.gap=i;
+ q.along=q.across=q.vy=q.jump=q.grace=0;
+ ferryNotice(q,'catch',96);
+}
+function ferryPull(q){
+ const u=1-(--q.reel)/96;
+ q.s=lerp(q.from,ferryGaps[q.gap]-6.938,ss(.101,.936,u));
+ q.lane=damp(q.lane,0,6.84,STEP);
+ const p=ferrySpot(q,q.s,q.lane);
+ q.h=lerp(q.sink,p.y,ss(0,.851,u))+4.78*Math.sin(Math.PI*u);
+ if(!q.reel){q.air=false;q.gap=-1;q.h=p.y;}
+ ferryFeet({...p,y:q.h,yaw:p.yaw+Math.PI},q.reel?'glide':'ground',0,.271*Math.sin(u*TAU));
+}
+function ferryLight(q){
+ for(let i=0;i<3;i++){
+    const ds=q.s-ferryGaps[i],bit=1<<i;
+    if((q.gold&bit)||Math.abs(ds)>1.856)continue;
+    const delta=q.lane-ferryReach[i];
+    const diff=q.h+1.115-(ferrySpot(q,ferryGaps[i]).y+3.201);
+    const d=Math.hypot(ds,delta,diff*.811);
+    const gold=Math.hypot(ds,delta,.576*diff)<=1.055;
+    if(!gold&&((q.lit&bit)||d>2.073))continue;
+    q.lit|=bit;
+    if(gold)q.gold|=bit;
+    q.last=i;q.kindled[i]=q.tick;ferryNotice(q,gold?'star':'lamp',64);
+ }
+}
+function ferryRun(q){
+ if(q.reel){ferryPull(q);return;}
+ if(q.ring&&!IN.jump&&ferryNear(q)){ferryRing(q);return;}
+ q.ring=false;
+ const f=IN.y,d=IN.x;
+ q.along=damp(q.along,7.87*f,q.air?8.7:15.9,STEP);
+ q.across=damp(q.across,d*5.951,q.air?9.76:17.431,STEP);
+ // A forward leap carries over even with a short thumbstick throw.
+ if(q.air&&q.launch>0)q.along=Math.max(q.along,7.739*ss(0,.223,f));
+ const s=q.s,side=q.lane;
+ q.s=clamp(s+STEP*q.along,-2.11,ferryLength+.173);
+ q.lane=clamp(side+STEP*q.across,-2.526,2.526);
+ const gap=ferryGap(q.s),p=ferrySpot(q,q.s,q.lane);
+ if(q.jump)q.jump--;
+ if(IN.jump)q.jump=23;
+ if(q.grace)q.grace--;
+ const aid=f>0&&q.along>1.2&&ferryGaps.some((a,i)=>q.misses[i]>=2&&s<a-2.824&&q.s>=a-2.824);
+ if(!q.air){
+    q.leaping=false;q.grace=16;
+    const vy=(ferrySpot(q,s,side).y-q.h)/STEP;
+    q.vy=clamp(vy,-2.1,2.1);
+    if(gap>=0){q.air=true;q.gap=gap;q.launch=q.along;}
+    else q.h=p.y;
+ }
+ if(q.grace&&(q.jump||aid)){
+    q.grace=q.jump=0;q.air=true;q.leaping=true;
+    q.launch=q.along;
+    q.vy=11.592+clamp(q.vy,-2.1,2.1)*.371;
+    ferryNotice(q,aid?'help':'jump',25);
+ }
+ if(q.air){
+    q.vy-=25.146*STEP;
+    q.h+=q.vy*STEP;
+    if(gap>=0)q.gap=gap;
+    if(q.leaping)ferryLight(q);
+    if(gap<0&&q.vy<0&&q.h<=p.y+.013&&q.h>=p.y-.734){
+       q.air=false;q.h=p.y;q.vy=0;q.gap=-1;
+       onFerry('feet',q);
+    }else if(q.h<p.y-1.57){
+       if(q.gap<0){
+          q.h=p.y;q.air=false;q.vy=0;
+       }else ferryCatch(q,q.gap);
+    }
+ }
+ const speed=Math.hypot(q.s-s,q.lane-side)/STEP;
+ const aim=p.yaw+Math.PI+(speed>.41?Math.atan2(-q.across,q.along):0);
+ const yaw=P.yaw+angDiff(aim,P.yaw)*.144;
+ ferryFeet({...p,y:q.h,yaw},q.air?'air':'ground',speed,0,q.air?q.vy:0);
+}
+function ferryTick(q){
+ const jump=IN.jump,quit=IN.drop;
+ q.tick++;
+ if(q.phase==='sky')q.helm++;
+ if(q.flash)q.flash--;
+ if(!quit){
+    ferryShape(q);
+    if(q.phase==='arrival')ferryArrival(q);
+    else if(q.phase==='deck')ferryRun(q);
+    else ferryFlight(q,IN.x,jump);
+ }
+ lineHands();IN.mora=0;
+ if(quit||q.helm===ferrySpan||q.calm&&q.phase==='sky')otherLand(q);
+}
+
 /* The Other Wing. A flight into the original Pale Finch visit. The
    journey's clock and courier rest at a real beach berth. As on the
    chart, a save here opens on the pier. No stroke can turn a crease,
@@ -48511,9 +48747,11 @@ function otherLand(q){
  unsent.crossing=null;
  standAtFinch('shore');
  if(unsent.mask===7&&!unsent.solved)unsent.hoist=1.3;
- onOtherWing('land',q);
+ if(q.boat)onFerry('land',q);
+ else onOtherWing('land',q);
 }
 function otherStep(q){
+ if(q.boat)return ferryTick(q);
  const beat=IN.jump,land=IN.drop,stick=IN.x;
  lineHands();IN.mora=0;
  if(land||otherWind(q,stick,beat)){otherLand(q);return;}
@@ -50021,6 +50259,7 @@ let clock = 0, simAcc = 0, thingAcc = 0, stepAccum = 0, onLamp = () => {}, onSim
 function oneStep() {
   if(thought.active)return;
   if(unsent.crossing){
+     if(unsent.crossing.boat&&IN.grab)unsent.crossing.ring=true;
      IN.grab=0;stepIslandMatter(false);otherStep(unsent.crossing);return;
   }
   if(IN.roll&&(passage||airborneShoal||isHeronZone()))IN.roll=0;
@@ -119224,7 +119463,7 @@ function wearHillCoat(t){
        sparkCup(hillRig,sparkFlight.q,roundFilm,sparkStage);
     }
     if(trip.classRun)wingmateLook(hillRig);
-    if(unsent.crossing)otherLook(hillRig,unsent.crossing);
+    if(unsent.crossing&&!unsent.crossing.boat)otherLook(hillRig,unsent.crossing);
     if(plumeLanding()){
        const age=sparkFlight.q.t-sparkLand;
        hillRig.j.head.rotation.z+=.155*Math.sin(age*6.17)*ss(1.217,.541,age);
@@ -120518,6 +120757,399 @@ function morrowLens(q,p){
  camera.rotateY(Math.atan(2*framing*half*camera.aspect));
  if(slim)camera.rotateX(-Math.atan(.42*half));
  camera.updateMatrixWorld();
+}
+
+/* Blackfin at large. A deck vertex stores its distance from the stern,
+   height off the deck and distance to port. Give the print the same
+   two rib frames that carry the courier in ferrySpot. */
+let ferryArt=null,ferrySignal=null;
+function ferryPlanks(root){
+ const s=new Sheet(false).at(0,0,0);
+ const edge=0xec7132,lip=0xffd588,wood=0x311e36,blue=0x083354;
+ const colors=[0x66404a,0x855451,0x713f43,0x77484a,0x8b5050];
+ const rand=rng(7327);
+ const floor=(x,z,w,l,y,c)=>s.quad([x-w,y,z-l],[x-w,y,z+l],[x+w,y,z+l],[x+w,y,z-l],c);
+ for(let i=0;i<4;i++){
+    const back=i?ferryGaps[i-1]+ferryHalf:-3.71;
+    const fore=i<3?ferryGaps[i]-ferryHalf:ferryLength+1.624;
+    const n=Math.ceil((fore-back)/.592),step=(fore-back)/n;
+    for(let j=0;j<n;j++){
+       const z=back+step*(j+.5);
+       s.box(0,-.198,z,6.214,.396,step-.011,wood,colors[j%colors.length]);
+       floor(0,z,1.625,step*.49,.013,j%3?0x0e4158:0x164963);
+       for(const d of [-1,1]){
+          // Stitched brass borders and painted ripple filigree.
+          floor(1.63*d,z,.038,step*.5,.026,lip);
+          floor(1.746*d,z,.036,step*.5,.022,edge);
+          floor(1.98*d,z,.12,.036,.017,0xeca25d);
+          floor(2.66*d,z,.215,.026,.017,0xb46b51);
+          floor(2.13*d,z+.132,.065,.044,.017,0xeca25d);
+          floor(d*(2.2+.47*rand()),z+.188,.21*rand(),.012,.019,0x502e40);
+          s.box(3.04*d,-.108,z,.18,.49,step,0x9b2126,edge);
+          s.box(3.12*d,-.393,z,.12,.094,step,0xf8ab42);
+          s.box(2.975*d,.253,z,.096,.095,step+.013,0x85152b,0xf46b23);
+          if(j%3===0||j===n-1){
+             s.box(2.974*d,.124,z,.151,.69,.196,0xa82a23,lip);
+             s.box(2.974*d,.38,z,.219,.093,.244,edge,lip);
+             s.box(2.8*d,-.486,z,.178,.387,.387,wood);
+          }
+       }
+       if(j%2===1){
+          s.box(0,-.477,z,6.85,.229,.264,blue,0x175976);
+          s.box(0,-.46,z,6.933,.049,.118,lip);
+       }
+       if(j%4===1&&fore-z>3.14){
+          for(const d of [-1,1])s.tri([0,.064,z+.41],[d*.602,.064,z-.26],[0,.064,z-.027],0x7fbab6);
+       }
+    }
+    for(const z of [back+.097,fore-.097]){
+       s.box(0,.016,z,6.229,.086,.194,0xca4414,lip);
+       s.box(0,-.269,z,6.26,.201,.191,blue,edge);
+       for(const d of [-1,1]){
+          const x=2.978*d;
+          s.box(x,.414,z,.257,1.377,.239,0xad2625,edge);
+          s.at(x,.751,z).ring(6,.172,0,.221,.169,0xffaf32,0xffdc83);
+          s.ring(6,.221,.169,.118,.362,0xffed8b,0xffcb44);
+          s.ring(6,.27,.369,.047,.532,edge,lip);
+          s.at(0,0,0);
+          s.tri([x,.666,z],[x+d*.473,-.468,z-.786],[x,.132,z],0xe73718);
+       }
+    }
+    if(i<3){
+       const a=ferryGaps[i]-2.824;
+       for(const v of [-1,1]){
+          floor(0,a+v*.52,2.839,.054,.06,lip);
+          floor(0,a+v*.407,2.841,.029,.066,edge);
+       }
+       for(let j=-3;j<=3;j++){
+          const x=j*.741,h=a+.025;
+          for(const d of [-1,1])s.quad([x,.074,h+.344],[x+d*.315,.074,h-.061],
+             [x+d*.315,.074,h-.317],[x,.074,h+.065],j===0?0xfffaca:0xffc743);
+       }
+    }
+ }
+ const u={row:{value:Array.from({length:19},()=>crewV())},rail:{value:Array.from({length:19},()=>new THREE.Vector2())},
+    fold:{value:0},lamp:{value:crewV()},runner:{value:crewV()},stride:{value:ferryStep}};
+ const mat=new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,uniforms:u,
+    vertexShader:`uniform vec3 row[19];
+       uniform vec2 rail[19];
+       uniform float stride,fold;
+       varying vec3 tint,deck;
+       void main(){
+          float rib=16.-position.z/stride;
+          int i=int(clamp(floor(rib),0.,17.));
+          vec3 p=mix(row[i],row[i+1],rib-float(i));
+          float tuck=smoothstep(.0,.46,fold-.011*rib);
+          p.xz+=(1.-tuck)*position.x*mix(rail[i],rail[i+1],rib-float(i));
+          p.y+=position.y*(1.-tuck)-tuck*3.21;
+          tint=color*(.702+.332*abs(normal.y));
+          deck=position;
+          gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+       }`,
+    fragmentShader:`uniform vec3 runner,lamp;
+       varying vec3 tint,deck;
+       void main(){
+          vec2 v=deck.xz;
+          float dist=length((v-runner.xy)*vec2(1.,.727));
+          float shadow=(1.-smoothstep(.05,.847+.17*runner.z,dist))*(1.-smoothstep(.7,3.91,runner.z));
+          vec3 z=v.y-4.*vec3(1.,2.,3.)*${ferryStep.toFixed(6)};
+          vec3 dx=v.x-vec3(1.18,-1.18,1.18);
+          float g=dot(lamp,exp(-.214*(dx*dx+z*z)));
+          float edge=exp(-2.1*abs(abs(v.x)-2.993));
+          vec3 c=tint*(.971+.21*g-.68*shadow)+vec3(1.,.34,.042)*(.28*g+.183*edge);
+          gl_FragColor=vec4(c,1.);
+          #include <colorspace_fragment>
+       }`});
+ const mesh=new THREE.Mesh(sheetGeo(s),mat);
+ mesh.frustumCulled=false;root.add(mesh);
+ return {mesh,u};
+}
+function ferrySkin(v,q,t){
+ const {fin:r,deck}=v,m=r.mesh,h=q.bones[0];
+ m.position.set(h.x,h.y,h.z);
+ m.rotation.set(-h.pitch,h.yaw,h.roll,'YXZ');
+ m.scale.setScalar(ferrySize);
+ const v0=q.helm*STEP;
+ finBend(r,t,.081+.066*Math.sin(t*2.481)+.36*ss(0,.913,v0)*ss(3,2,v0),.963,.1,.23);
+ const inv=m.quaternion.clone().invert();
+ for(let i=0;i<19;i++){
+    const p=q.bones[i],b=r.j['rib'+i];
+    b.position.set(p.x-h.x,p.y-h.y,p.z-h.z).applyQuaternion(inv).multiplyScalar(1/ferrySize);
+    b.quaternion.setFromEuler(E3.set(-p.pitch,p.yaw,p.roll,'YXZ')).premultiply(inv);
+    deck.u.row.value[i].set(p.x,p.deck,p.z);
+    deck.u.rail.value[i].set(Math.cos(p.yaw),-Math.sin(p.yaw));
+ }
+ deck.u.fold.value=q.helm*STEP;
+ deck.u.runner.value.set(-q.lane,q.s,q.phase==='deck'?Math.max(0,P.y-ferrySpot(q,q.s).y):6);
+ deck.u.lamp.value.set(q.lit&1?.061:1,q.lit&2?.061:1,q.lit&4?.061:1);
+ m.updateMatrixWorld(true);
+}
+
+function ferryGlass(bright=true){
+ const s=new Sheet(false).at(0,0,0);
+ const ink=0x531935,gold=0xffb328,red=0xcc250e;
+ const light=bright?0xffffa2:0x5dede0,wax=bright?0xff9515:0x1b7990;
+ const p=[[.042,-.731],[.317,-.561],[.498,-.343],[.581,.074],[.49,.401],[.263,.584],[.046,.642]];
+ for(let k=1;k<p.length;k++){
+    const [a,b]=p[k-1],[c,d]=p[k];
+    s.ring(8,a,b,c,d,k===1?red:wax,k===1?gold:light,.181);
+ }
+ for(const [w,y] of [[.334,-.567],[.597,0],[.338,.508]]){
+    s.ring(8,w+.026,y-.031,w+.026,y+.031,red,gold,.096);
+ }
+ s.ring(8,.424,.542,.209,.704,ink,red);
+ s.ring(8,.14,.677,.065,.831,gold,red);
+ s.ring(7,.082,-.782,.116,-.719,ink,gold);
+ for(const d of [-1,1]){
+    s.tri([0,-.743,0],[d*.071,-.738,0],[d*.128,-1.301,-.171],red);
+    s.tri([d*.068,-.765,0],[d*.183,-1.061,-.164],[d*.141,-1.361,-.171],gold);
+    const z=.594*d;
+    s.quad([0,-.331,z],[.227,0,z],[0,.311,z],[-.227,0,z],ink);
+    s.quad([0,-.244,z*1.013],[.163,0,z*1.013],[0,.241,z*1.013],[-.163,0,z*1.013],gold);
+ }
+ return s;
+}
+function ferryGate(root){
+ const gate=branch(root),s=new Sheet(false);
+ for(const d of [-1,1]){
+    const x=2.319*d;
+    s.at(x,0,0,0,0,-d*.071);
+    s.box(0,2.12,0,.229,4.603,.226,0xc8331b,0xffac36);
+    s.box(0,3.04,0,.261,.222,.258,0x661332);
+    s.box(0,.542,0,.344,1.281,.353,0x1e2641,0xff9823);
+    for(const y of [.098,.831,1.112,2.892,3.154,4.362])s.box(0,y,0,.352,.059,.353,0xffb535);
+    s.ring(6,.236,4.483,.054,4.819,0xff4121,0xffcf54);
+    s.at(0,0,0);
+    const a=[d*3.447,4.893,0],b=[d*3.178,4.484,0],c=[0,4.142,0];
+    s.plate(a,b,c,.314,0xb51822,0x4c1830);
+    s.plate(a,c,[0,4.638,0],.35,0x182443,0xde7727);
+    s.tri([d*1.567,3.412,0],[d*2.168,3.412,0],[d*2.189,1.613,-.21],0xdf2913);
+    s.tri([d*1.569,3.413,0],[d*1.771,1.193,-.211],[d*1.921,2.118,-.156],0xff5914);
+    s.tri([d*1.73,3.394,0],[d*1.838,3.394,0],[d*1.869,2.117,-.193],0xffb947);
+ }
+ s.box(0,3.688,0,6.137,.216,.187,0x7b1523,0xffb023);
+ s.box(0,4.175,0,5.876,.273,.258,0xf33115,0xffb023);
+ s.box(0,3.93,0,.851,.713,.347,0x0d2038,0xffb436);
+ flatModel(s,gate);
+ const bell=crewTailor('ferryBell',g=>g.joint(null,'root',0,0,0,finBell),0xeb7317);
+ gate.add(bell.mesh);bell.mesh.position.set(0,3.91,-.182);bell.mesh.scale.setScalar(1.698);
+ return {gate,bell};
+}
+function ferryBuild(){
+ const root=branch(scene),fin=finRig(true);
+ root.add(fin.mesh);
+ const lamps=ferryGaps.map(()=>flatModel(ferryGlass(),root));
+ return {root,fin,deck:ferryPlanks(root),...ferryGate(root),lamps,sea:root,
+    birds:kindredFlight(root,1,9),lines:chaseInk(root,31,1560),shine:chaseGlows(root,32,158)};
+}
+function ferryHalo(v,p,r,a,col,t){
+ const c=v.lines;
+ let last;
+ for(let j=0;j<=42;j++){
+    const k=j*TAU/42+t*.782,side=r*Math.sin(k),h=r*Math.cos(k);
+    const x=p.x+side*Math.cos(p.yaw),y=p.y+h,z=p.z-side*Math.sin(p.yaw);
+    if(j)c.line(last.x,last.y,last.z,x,y,z,.031,.034,col,a);
+    if(j%7===0&&j<42)c.star(x,y,z,.071,.171,0xffef97,a,k);
+    last={x,y,z};
+ }
+}
+function ferryLights(v,q,t){
+ const {gate,bell,lines:c,shine:w}=v,helm=q.helm*STEP;
+ const a=ferrySpot(q,ferryLength+1.383);
+ const shrink=1-ss(.04,.492,helm);
+ gate.scale.setScalar(shrink);
+ gate.position.set(a.x,a.y-3.1*(1-shrink),a.z);gate.rotation.y=a.yaw;
+ bell.mesh.rotation.z=.107*Math.sin(t*2.441)+.681*Math.sin(helm*10.262)*ss(2.57,0,helm);
+ w.dot(a.x,a.y+2.726,a.z,4.73,0xff7613,.365*shrink);
+ if(q.phase==='deck'&&ferryNear(q))ferryHalo(v,{...a,y:a.y+2.638},1.211,.76,0xffca44,t);
+ for(let i=0;i<3;i++){
+    const bit=1<<i,lit=!!(q.lit&bit),gold=!!(q.gold&bit),l=v.lamps[i];
+    const p=ferrySpot(q,ferryGaps[i],ferryReach[i]);
+    const u=lit?ss(0,27,q.tick-q.kindled[i]):1-shrink;
+    const drift=u*(1-u);
+    p.y+=3.201+.134*Math.sin(t*2.984+i)+u*4.68;
+    p.x+=drift*Math.cos(p.yaw)*6.76;
+    p.z-=drift*Math.sin(p.yaw)*6.76;
+    const tint=gold?0xffb12f:0xff8e1d;
+    l.position.set(p.x,p.y,p.z);l.rotation.set(.16*Math.sin(t+i),p.yaw,.14*Math.cos(t*2.284+i),'YXZ');
+    l.scale.setScalar((1-u)*1.063);
+    l.visible=u<1;
+    if(!l.visible)continue;
+    w.dot(p.x,p.y,p.z,6.567*(1+drift*3),tint,.693*(1-u));
+    w.dot(p.x,p.y,p.z,2.841,0xffeca0,.891*(1-u));
+    ferryHalo(v,p,1.174+drift*6.536,1-u,gold?0xfffdbd:0xffdf61,t);
+    if(!q.calm){
+       for(let j=0;j<12;j++){
+          const h=(t*.64+j*.6463)%1,r=j*2.4+t;
+          const x=p.x+Math.sin(r)*(.773+h),y=p.y+h*3.962-1.821,z=p.z+Math.cos(r)*.893;
+          const k=Math.sin(h*Math.PI)*(1-u);
+          c.star(x,y,z,.024,.118*(1+h),0xffcf56,k,r);
+       }
+    }
+ }
+}
+
+function ferryFlock(v,q,t){
+ const flock=v.birds,flight=q.phase!=='deck',help=!!q.reel;
+ const n=flight?9:1;
+ for(let i=0;i<n;i++){
+    const d=i%2?1:-1;
+    const p=q.phase==='deck'?ferrySpot(q,Math.min(ferryLength+.434,q.s+3.894),-1.927):
+       {x:P.x,y:P.y,z:P.z,yaw:q.phase==='arrival'?ferryAxis:P.yaw+Math.PI};
+    const a=p.yaw,u=i*2.436+t*1.693;
+    const side=i?d*(3.377+.873*i)+Math.cos(u)*1.964:flight?2.34:0;
+    const f=!flight?0:i?5.614+i*1.456+3.33*Math.sin(u*.75):3.186;
+    const x=help?P.x+.813*Math.cos(u):p.x+Math.sin(a)*f+Math.cos(a)*side;
+    const y=(help?P.y+4.617:p.y+(i?4.431+.691*i:2.918))+(i?2.16:.218)*Math.sin(u*1.413);
+    const z=help?P.z+.731*Math.sin(u):p.z+Math.cos(a)*f-Math.sin(a)*side;
+    const yaw=a+Math.PI+Math.sin(u)*.24;
+    const pitch=Math.cos(u*1.413)*.18;
+    const bank=(i?.374:.186)*Math.cos(u);
+    const quat=Q4.setFromEuler(E3.set(pitch,yaw,bank,'YXZ'));
+    const size=(i?.441:help?.738:.536)*ss(4.337,10.771,Math.hypot(x-camera.position.x,y-camera.position.y,z-camera.position.z));
+    setInst(flock.flock,i,x,y,z,quat,size);
+    flock.flap.setX(i,.927*Math.sin(i*4.484+t*13.81));
+    if(!i){
+       v.shine.dot(x,y,z,2.736,0xff5022,.291);
+       if(help||q.tick<358){
+          const k=help?ss(96,77,q.reel)*ss(0,16,q.reel):ss(358,196,q.tick);
+          for(const wing of [-1,1]){
+             const px=P.x+wing*.542*Math.cos(P.yaw),pz=P.z-wing*.542*Math.sin(P.yaw);
+             v.lines.line(px,P.y+1.927,pz,x,y,z,.016,.025,0xff481b,k);
+          }
+       }
+    }
+ }
+ flock.flock.count=n;flock.flock.instanceMatrix.needsUpdate=flock.flap.needsUpdate=true;
+}
+function ferryWater(v,q,t){
+ const c=v.lines,w=v.shine,sky=q.helm*STEP;
+ finBreakers(v,v.fin,t,{island:true,surge:q.calm?.11:.56+.171*Math.cos(t*2.33)});
+ // The chine sheds two lines of gold foam from the cheek to the tail.
+ for(const d of [-1,1]){
+    let old;
+    for(let i=0;i<=70;i++){
+       const a=(i*.61+t*1.879)%1;
+       const s=ferryLength-48*i/70;
+       const width=3.741-.025*i+.26*Math.sin(.429*i+4.91*t);
+       const p=ferrySpot(q,s,d*width);
+       const y=waveAt(p.x,p.z,clock,SKY.u,SKY.rain,8)+.241;
+       const k=ss(6,17,i)*ss(71,55,i)*ss(1.764,0,sky);
+       if(old)c.line(old.x,old.y,old.z,p.x,y,p.z,.041,.14,0xaefafa,k*.681,k*.387);
+       if(!q.calm){
+          const x=p.x+d*a,z=p.z+.613*a;
+          const h=y+Math.sin(a*Math.PI)*(.294+hash2(i,34)*1.535);
+          c.star(x,h,z,.053,.14,0xffecb5,k*.711,t+i);
+          c.line(x,h,z,x+d*.17,h+.253-a*.538,z+.24,.019,.071,0xe4fcff,k*.76);
+          if(i%5===1)w.dot(x,h,z,1.674,0x08bafd,k*.613);
+       }
+       old={x:p.x,y,z:p.z};
+    }
+ }
+}
+function ferryBeckon(){
+ if(ferrySignal)ferrySignal.root.visible=false;
+ if(!journal.wick?.wake?.show||!canUseGifts()||!['play','pause','photo'].includes(mode)||
+    P.z<134||P.z>227||unsent.crossing||paperBird.borrowed||wingGlass.active||passage||islandFlight())return;
+ const p=guardiansHome[0],r=distanceTo(P,p);
+ if(r>45)return;
+ if(!ferrySignal){
+    const root=branch(scene),lamp=flatModel(ferryGlass(),root),glow=gleam(0xff9128,4.678,.531,root);
+    const bird=flatModel(kindredBird(false),root);
+    bird.position.set(0,1.386,0);bird.scale.setScalar(.76);
+    ferrySignal={root,lamp,glow,bird};
+ }
+ const {root,lamp,bird}=ferrySignal;
+ root.visible=true;
+ const t=CALM?0:clock;
+ root.position.set(p.x-1.414,p.y+3.281+.173*Math.sin(2.693*t),p.z-.67);
+ root.rotation.y=ferryAxis;
+ lamp.rotation.z=.137*Math.sin(t*2.441);
+ bird.rotation.set(.17*Math.cos(t*2),Math.PI,.134*Math.sin(t*4.361));
+ root.scale.setScalar(ss(45,30,r)*ss(1.543,4.75,camera.position.distanceTo(root.position)));
+}
+function ferryDraw(){
+ ferryBeckon();ferryHarbour();
+ if(ferryArt)ferryArt.root.visible=false;
+ const q=unsent.crossing;
+ if(!q?.boat||wingGlass.active||!['play','pause','photo'].includes(mode))return;
+ const v=ferryArt??=ferryBuild(),t=q.tick*STEP;
+ v.root.visible=true;v.lines.clear();v.shine.clear();
+ const body=q.helm<628;
+ v.deck.mesh.visible=q.helm<81;v.gate.visible=q.helm<59;v.fin.mesh.visible=body;
+ if(body){
+    ferrySkin(v,q,t);ferryLights(v,q,t);ferryWater(v,q,t);
+ }else for(const lamp of v.lamps)lamp.visible=false;
+ ferryFlock(v,q,t);
+ v.lines.finish();v.shine.finish();
+}
+
+/* Hold the runner low enough to see the next two decks. The mast is
+   fixed to the boat, so turning around on a plank never spins the view. */
+function ferryShot(q,p,aspect,start){
+ const t=q.tick*STEP,v=q.helm*STEP;
+ const tall=ss(1.471,.531,aspect),arrival=q.phase==='arrival';
+ const rise=q.calm?1:ss(.58,1.612,t),deck=q.calm?1:ss(2.073,3.842,t);
+ const join=start&&!q.calm?ss(0,1.586,t):1;
+ const leap=ss(0,1.155,v),dive=ss(1.384,2.528,v)*ss(5.596,3.561,v);
+ const night=ss(3.147,6.51,v),pier=ss(8.07,10.237,v);
+ const at=ferrySpot(q,q.s),ahead=ferrySpot(q,Math.min(q.s+6.68,ferryLength+.44));
+ const bow=Math.atan2(ahead.x-at.x,ahead.z-at.z);
+ const axis=ferryAxis+Math.PI;
+ const dir=axis+angDiff(at.yaw+Math.PI,axis)*.47+angDiff(bow+Math.PI,axis)*.53;
+ const floor=q.phase==='deck'?lerp(at.y,p.y,q.calm?.314:.462):p.y;
+ const arc=rise*(1-deck);
+ const show=leap*(1-night);
+ const body=axis+(dir-axis)*deck*(1-leap);
+ const salute=ss(.061,2.584,v),riseOver=ss(2.79,6.743,v);
+ let face=body+(q.calm?0:(.621-1.228*tall)*arc-2.834*salute*(1-riseOver));
+ face+=angDiff(p.yaw,body)*night;
+ let span=7.38+16.54*arc+9.877*show-.823*dive+6.027*tall*show+2.8*tall+1.452*night-3.13*pier;
+ let height=4.247+1.16*tall+6.46*arc-1.54*leap+4.515*dive+2.518*night-3.374*pier;
+ const fwd=2.891+2.512*arc+.929*leap+1.464*dive-3.113*pier;
+ const side=arrival?0:q.lane*(1-leap)*.297;
+ let tx=-Math.sin(body+angDiff(p.yaw,body)*night)*fwd-side*Math.cos(body);
+ let tz=-Math.cos(body+angDiff(p.yaw,body)*night)*fwd+side*Math.sin(body);
+ let ty=1.181+(floor-p.y)-3.578*arc-1.139*leap-1.74*dive+1.237*night;
+ const head=q.bones[0],look=show*ss(3.661,2.385,v)*.413;
+ const weight=look*Math.min(1,lerp(22,11.612,tall)/Math.max(.1,Math.hypot(head.x-p.x,head.z-p.z)));
+ tx=lerp(tx,weight*(head.x-p.x),show);tz=lerp(tz,weight*(head.z-p.z),show);
+ ty=lerp(ty,1.482+look*clamp(head.y-p.y,-10.214,9.574),show);
+ let fov=56.19+tall*9.45+arc*5.072+leap*6.216-pier*6.86;
+ height+=floor-p.y;
+ if(join<1){
+    const a=Math.atan2(start.x,start.z);
+    face=a+angDiff(face,a)*join;
+    span=lerp(Math.hypot(start.x,start.z),span,join);
+    height=lerp(start.y,height,join);
+    tx=lerp(start.tx,tx,join);ty=lerp(start.ty,ty,join);tz=lerp(start.tz,tz,join);
+    fov=lerp(start.fov,fov,join);
+ }
+ const x=p.x+span*Math.sin(face)-side*Math.cos(body);
+ const z=p.z+span*Math.cos(face)+side*Math.sin(body);
+ const roll=q.calm?0:join*(.051*arc-.077*dive-.053*q.bank*night*(1-pier));
+ return {x,y:p.y+height,z,tx:p.x+tx,ty:p.y+ty,tz:p.z+tz,roll,fov};
+}
+function ferryDusk(q){
+ if(!['play','pause','photo'].includes(mode))return;
+ const t=q.tick*STEP,v=q.helm*STEP;
+ const k=q.calm?.844:ss(.07,2.379,t)*ss(10.247,6.496,v);
+ const night=q.calm?.829:ss(1.94,4.872,t)*ss(5.911,3.437,v);
+ const wash=(c,m,n)=>c.lerp(tmpB.setHex(m).lerp(tmpA.setHex(n),night),k);
+ const angle=2.849-.061*night;
+ U.uSun.value.lerp(V3.set(-Math.sin(angle),.167,-Math.cos(angle)).normalize(),k).normalize();
+ wash(U.uSky0.value,0xffbf72,0xff9586);
+ wash(U.uSky1.value,0xf6855d,0x755a9b);
+ wash(U.uSky2.value,0x254280,0x071143);
+ wash(scene.fog.color,0xff9f7a,0x78539a);
+ wash(U.uSunCol.value,0xffdc91,0xffdaa8);
+ wash(hemi.color,0xffedd1,0xa7d8ff);
+ wash(hemi.groundColor,0xd47975,0xa573ce);
+ wash(sun.color,0xffdfa7,0xffccb2);
+ hemi.intensity=lerp(hemi.intensity,2.613-.616*night,k);
+ sun.intensity=lerp(sun.intensity,3.193-.494*night,k);
+ scene.fog.far=lerp(scene.fog.far,469,k);
+ U.uDusk.value=lerp(U.uDusk.value,.167+.418*night,k);
 }
 
 /* The slip in the bottle is a real rolled sheet, bound with red silk.
@@ -122698,6 +123330,7 @@ function otherBanks(root){
  return sparkCloudSheet(root,clouds);
 }
 function otherLight(q){
+ if(q.boat)return ferryDusk(q);
  if(CALM||!['play','pause','photo'].includes(mode))return;
  const t=q.tick*STEP,k=ss(.079,2.048,t)*ss(18.897,15.414,t);
  const wash=(c,amber,indigo)=>c.lerp(tmpB.setHex(amber).lerp(tmpA.setHex(indigo),night),k);
@@ -122762,7 +123395,7 @@ function otherShot(q,p,aspect,start){
    roll:join*(1-land)*(.053*side*(opening-coast)-.067*q.bank+.011*hit*q.side)};
 }
 function otherLens(q){
- const a=otherShot(q,P,camera.aspect,otherCamera?.q===q?otherCamera:null);
+ const a=(q.boat?ferryShot:otherShot)(q,P,camera.aspect,otherCamera?.q===q?otherCamera:null);
  const y=Math.max(a.y,groundAt(a.x,a.z)+1.274,1.92);
  camera.position.set(a.x,y,a.z);
  CAM.tx=a.tx;CAM.ty=a.ty;CAM.tz=a.tz;
@@ -122890,7 +123523,7 @@ function otherFrame(q,p){
 function otherDraw(){
  if(otherArt)otherArt.root.visible=false;
  const q=unsent.crossing;
- if(!q||CALM||wingGlass.active||!['play','pause','photo'].includes(mode))return;
+ if(!q||q.boat||CALM||wingGlass.active||!['play','pause','photo'].includes(mode))return;
  const v=otherArt??=otherMake();
  v.root.visible=true;
  const f=otherFrame(q,P),{t,basis,world,counts,j}=f;
@@ -124955,6 +125588,119 @@ function roofDraw(){
  roofBeacons(v,p,t);
  roofEcho(v,p);
  v.ink.finish();v.glow.finish();
+}
+
+/* Sable's signal balloons. Each one remembers a different reach of
+   the boat. A light hangs above the island once it has been posted.
+   Before the bell the thread is still tied to the moving deck. */
+const ferryPorts=[[-126,324],[-112,314],[-104,318]].map(([x,z],i)=>
+   ({x,y:groundAt(x,z)+[10.04,9.62,8.638][i],z}));
+let ferrySky=null;
+function ferryFloat(i){
+ const ink=0x171b40,brass=0xffac3b,light=0xffef98;
+ const wine=[0xb92824,0x116b7e,0xbc4820][i],silk=[0xf85012,0x45e4e6,0xff8e16][i];
+ const s=new Sheet(false).at(0,0,0);
+ s.ring(8,.222,-2.437,1.337,-1.367,ink,wine,.031);
+ s.ring(8,1.42,-1.386,1.406,-1.265,brass,light,.04);
+ s.ring(8,1.104,-1.283,1.127,-.536,ink,wine,.04);
+ s.ring(8,1.187,-.553,1.273,-.331,brass,light,.04);
+ s.disc(8,1.27,-.332,0x762135);
+ for(let j=0;j<8;j++){
+    const a=j*TAU/8,x=Math.sin(a),z=Math.cos(a);
+    s.at(x*1.211,-.944,z*1.211,a);
+    s.box(0,0,0,.533,.493,.06,light);
+    s.box(0,0,.046,.066,.52,.094,ink);
+    s.at(1.104*x,-.328,z*1.104,a,-.161);
+    s.box(0,.668,0,.059,1.488,.056,brass);
+ }
+ s.at(0,0,0);
+ s.ring(8,1.047,.889,1.728,1.786,brass,wine,.146);
+ s.ring(8,1.728,1.786,1.942,3.228,silk,light,.14);
+ s.ring(8,1.942,3.228,1.581,4.751,light,silk,.14);
+ s.ring(8,1.581,4.751,.852,5.483,wine,silk,.134);
+ for(const [h,r] of [[1.81,1.775],[3.213,2.026],[4.687,1.652]]){
+    s.ring(8,r,h-.062,r,h+.079,brass,wine,.146);
+ }
+ s.ring(8,1.36,5.284,.551,5.624,ink,wine,.1);
+ s.ring(8,.693,5.608,.184,5.982,wine,brass,.109);
+ s.ring(6,.122,5.962,.091,6.759,brass,light);
+ s.tri([0,6.701,0],[1.541,6.321,.076],[0,6.242,0],0xff4324);
+ for(const d of [-1,1]){
+    const pos=(x,y,z)=>[d*x,y,z];
+    const a=pos(1.192,1.417,0),b=pos(3.468,2.417,-.471),c=pos(2.147,1.237,.311);
+    s.tri(a,b,c,brass).tri(c,b,pos(4.017,2.514,-.721),wine);
+    s.tri(a,c,pos(1.313,1.118,.6),ink);
+    s.tri(pos(3.576,2.359,-.641),pos(3.722,2.264,-.591),pos(3.417,-.838,-.282),silk);
+ }
+ return s;
+}
+function ferryTown(){
+ const root=branch(scene);
+ return {root,homes:ferryPorts.map((p,i)=>flatModel(ferryFloat(i),root)),
+    c:chaseInk(root,26,851),w:chaseGlows(root,27,71)};
+}
+function ferryHarbour(){
+ if(ferrySky)ferrySky.root.visible=false;
+ const r=journal.wick?.wake;
+ if(!r||!canUseGifts()||!['play','pause','photo'].includes(mode)||wingGlass.active||passage||
+    Math.abs(P.x+112)>264||Math.abs(P.z-326)>264)return;
+ const q=unsent.crossing?.boat?unsent.crossing:null;
+ const lit=(r.lamps||0)|(q?.lit||0),gold=(r.stars||0)|(q?.gold||0);
+ if(!lit)return;
+ const v=ferrySky??=ferryTown(),{root,c,w}=v;
+ root.visible=true;c.clear();w.clear();
+ const t=CALM?0:clock;
+ let last;
+ for(let i=0;i<3;i++){
+    const k=1<<i,h=v.homes[i],at=ferryPorts[i];
+    h.visible=!!(lit&k);
+    if(!h.visible){last=null;continue;}
+    const star=!!(gold&k),glow=star?0xffb729:i===1?0x59ede2:0xfd5c1e;
+    const time=(q?.lit&k)?(q.tick-q.kindled[i])*STEP:10;
+    const u=ss(.156,1.332,time);
+    const x=at.x,y=at.y+.514*Math.sin(t*1.371+i*2.012)-4.83*(1-u),z=at.z;
+    const range=camera.position.distanceTo(at);
+    const size=ss(286,184,range)*(.963+i*.062)*ss(.004,1,u);
+    h.position.set(x,y,z);h.scale.setScalar(size);
+    h.rotation.set(.102*Math.cos(t*1.537+i),ferryAxis+.208*Math.sin(t*.771+i),.086*Math.cos(t*1.462+i),'YXZ');
+    const a=ss(0,.708,size);
+    w.dot(x,y+2.88,z,18.018,glow,.461*a);
+    w.dot(x,y-1.061,z,8.592,0xff8621,.626*a);
+    if(star){
+       w.dot(x,y+6.871,z,7.23,0xffd852,.782*a);
+       c.star(x,y+6.968,z,.21,.967,0xfff7b6,a,t*.664+i);
+    }
+    if(q&&time<1.328&&!CALM){
+       const launch=ferrySpot(q,ferryGaps[i],ferryReach[i]);
+       const d=ss(.088,1.271,time);
+       const route=s=>({x:lerp(launch.x,x,s)+Math.sin(Math.PI*s)*6.86*(i-1),
+          y:lerp(launch.y+3.4,y+2.44,s)+Math.sin(Math.PI*s)*13.417,z:lerp(launch.z,z,s)});
+       const tip=route(d),tail=Math.max(0,d-.47);
+       let prior=route(tail);
+       for(let j=1;j<=30;j++){
+          const p=route(lerp(tail,d,j/30));
+          c.line(prior.x,prior.y,prior.z,p.x,p.y,p.z,.032,.089,glow,j*.031);
+          prior=p;
+       }
+       w.dot(tip.x,tip.y,tip.z,5.692,0xffcb52,.845);
+       c.star(tip.x,tip.y,tip.z,.147,.783,0xfffcb9,.991,t*3.619);
+    }
+    if(last){
+       let prev;
+       for(let j=0;j<=23;j++){
+          const m=j/23;
+          const p={x:lerp(last.x,x,m),y:lerp(last.y,y,m)-1.875-2.626*Math.sin(m*Math.PI),z:lerp(last.z,z,m)};
+          if(prev)c.line(prev.x,prev.y,prev.z,p.x,p.y,p.z,.032,.049,0xffbd66,a*last.a);
+          if(j%3===1){
+             w.dot(p.x,p.y-.327,p.z,1.987,glow,.73*a*last.a);
+             c.star(p.x,p.y-.317,p.z,.134,.317,0xffe387,a*last.a,0);
+          }
+          prev=p;
+       }
+    }
+    last={x,y,z,a};
+ }
+ c.finish();w.finish();
 }
 
 /* Silk crosses the Lantern Line at the second Saffron eye. Slip
@@ -140046,7 +140792,7 @@ function guidance(dt){
     target=null;cap='Vesper';obj=beside?'The Marginal Hawk':'Follow the red threads';
     if(!beside)call='';
  }
- const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(redOffer(sayKey)||starOffer(fish,sayKey)||starDoorWord(sayKey)||saffronDelivery(sayKey)||wishOffer(sayKey)||stairWordAt(sayKey)||northWordAt(sayKey)||roofWordAt(sayKey));
+ const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(ferryOffer(sayKey,fish)||redOffer(sayKey)||starOffer(fish,sayKey)||starDoorWord(sayKey)||saffronDelivery(sayKey)||wishOffer(sayKey)||stairWordAt(sayKey)||northWordAt(sayKey)||roofWordAt(sayKey));
  if(route&&regionTime){regionTime=0;$('region').classList.remove('on');}
  if(route&&sayT>0){sayT=0;sayLast='';$('say').classList.remove('on');}
  const silkHint=route||!hawk&&silkGuide(fish,sayKey);
@@ -140162,17 +140908,18 @@ function drawFeathers(){
  const charged=bell&&canRingBell(),leaping=charged&&bellInTune(phase);
  const beat=!bell?'':!charged?'rest':leaping?'leap':!b?'call':phase>0?'listen':Math.ceil((bellWait-b.tick)/120);
  const ride=touchUI&&journal.wick?.wish!==undefined&&redReady();
- const next=[beat,+ride,+roll,+available,n,left,+ready,+flying,+touchUI,+padUI,+hasGift('seal'),P.state,+!!P.carry,+(P.match>0),+!!trip.cut].join('|');
+ const boat=!bell&&touchUI&&ferryReady();
+ const next=[beat,+ride,+boat,+roll,+available,n,left,+ready,+flying,+touchUI,+padUI,+hasGift('seal'),P.state,+!!P.carry,+(P.match>0),+!!trip.cut].join('|');
  if(gustKey===next)return;
  gustKey=next;
  const badge=$('feathers');
  show('feathers',(n>0&&flying)||roll);
  const btn=$('pRoll');
- show('pRoll',touchUI&&(roll||bell));
- btn.disabled=bell?!!b||!charged:!available;
- btn.setAttribute('aria-keyshortcuts',bell?'Q':'Z');
- btn.classList.toggle('toll',bell);
- setText('pRoll',!bell?'Roll':beat==='call'?'Bell':beat==='listen'?'Echo':beat==='leap'?'Now':beat==='rest'?'Rest':beat+' s');
+ show('pRoll',touchUI&&(roll||bell||boat));
+ btn.disabled=bell?!!b||!charged:!boat&&!available;
+ btn.setAttribute('aria-keyshortcuts',bell?'Q':boat?'R':'Z');
+ btn.classList.toggle('toll',bell||boat);
+ setText('pRoll',boat?'Boat':!bell?'Roll':beat==='call'?'Bell':beat==='listen'?'Echo':beat==='leap'?'Now':beat==='rest'?'Rest':beat+' s');
  badge.classList.toggle('inTune',leaping);
  $('pJump').classList.toggle('inTune',leaping);
  if(bell){
@@ -140758,6 +141505,140 @@ function addressPin(el,m){
  }
 }
 
+/* A request for passage leaves the hawk, the kite and the quill in
+   place. On the water the route borrows the heron’s map and berth. */
+let ferryPin=null;
+function ferryOffer(bind,fish){
+ if(!journal.wick?.wake?.show)return;
+ const pin=ferryPin===journal&&trip.focus==='court0';
+ if(!ferryReady()){
+    if(!pin||!canUseGifts()||!northFree()||P.state!=='ground'||P.carry||P.match||P.on||
+       P.tired||P.stun||P.burning||activeDelivery()||atLineStop()||readyGrate()||pickupTarget()||
+       distanceTo(P,guardiansHome[0])>22)return;
+    return {target:guardiansHome[0],icon:'☾',cap:'The Night Boat',obj:'Passage to Pale Finch',call:'Walk to Vesper’s post'};
+ }
+ if(!pin&&trip.focus==='silk0')return;
+ const kite=fish?.key===0;
+ const call=(padUI?'<kbd>RT + LB</kbd> ':bind('R','Boat',''))+(kite?'Blackfin':'Ride Blackfin')+
+    (kite?' &nbsp; '+bind('X','Cast','Kite'):'')+' &nbsp; '+bind('E','Duel',kite&&(!touchHints()||padUI)?'Duel':'Again');
+ return {target:null,cap:'The Night Boat',obj:'Passage to Pale Finch',call,icon:'☾'};
+}
+function ferryTicket(){
+ const w=journal.wick?.wake;
+ if(!w?.show||!hasGift('kite')||starBlocked()||passage||isHeronZone()||onSilkLine())return '';
+ const count=starCount(w.lamps||0),stars=starCount(w.stars||0);
+ const line=stars===3?'Three golden lights over Sable':count===3?'Sable lit  ·  '+stars+' of 3 gold':count+' of 3 lights for Sable';
+ return `<button class="wakePass starCall" data-hawk-post data-night-boat>
+   <svg viewBox="0 0 70 62" aria-hidden="true">
+     <circle fill="#19354a" cx="33" cy="31" r="28"/>
+     <path fill="#ffd25b" d="M10 41 22 28 41 31 58 15 55 34 38 45 21 41 14 52Z"/>
+     <path fill="#41afab" d="M3 35 22 31 34 38 60 23 67 40 51 35 35 47 21 38 8 43Z"/>
+     <path fill="#fff4b2" d="M29 6 32 16 40 18 32 21 29 28 26 21 18 18 26 16Z"/>
+   </svg>
+   <span><small>${line}</small><b>The Night Boat</b><span>Mark Vesper’s post  ·  Ride Blackfin to Pale Finch</span></span>
+   <svg><use href="#iArrow"/></svg>
+ </button>`;
+}
+function ferryHint(q,pad,touch){
+ const say=(text,mode='')=>({text,mode});
+ const run=touch?'Drag up':pad?'Stick up':'W',jump=touch?'Jump':pad?'A':'Space',bell=touch?'Bell':pad?'Y':'E';
+ if(q.phase==='arrival')return say(q.tick<246?'Blackfin heard you':run+'   Run along her back');
+ if(q.phase==='sky'){
+    if(q.helm<277)return say(q.lit===7?'Three lights for Sable':'Over Sable',q.lit===7?'won':'');
+    if(q.helm<862)return say(touch?'Beat your wings':jump+'   Beat your wings');
+    return say('Pale Finch');
+ }
+ const i=ferryGaps.findIndex(g=>g>q.s-.974);
+ if(q.reel)return say(q.misses[q.gap]>1?'Run. I’ll lift you.':'I’ve got you!');
+ if(ferryNear(q))return say(touch?'Ring the bell':bell+'   Ring the bell','jump');
+ if(q.flash&&(q.notice==='star'||q.notice==='lamp'))return say(q.notice==='lamp'?'Lantern lit':q.gold===7?'Three golden lights!':'Golden light!','won');
+ if(q.flash&&q.notice==='help')return say('Up we go!','won');
+ if(i<0)return say(run+'   To the bell');
+ if(q.air)return say(q.lane<ferryReach[i]-.75?'Lean right':q.lane>ferryReach[i]+.75?'Lean left':'Catch the light');
+ const d=ferryGaps[i]-q.s;
+ if(d<=4.32&&q.along>1.22)return say(touch?'Jump now':jump+'    Jump now','jump');
+ if(q.misses[i]>=2)return say(run+'   I’ll lift you');
+ if(q.s<1.81||q.along<.91)return say(run+'   Run to the gold');
+ return say(touch?'Jump on gold':jump+'    Jump on gold');
+}
+const ferryLetter=['I’ll','wait','till','you','come','home.'];
+function ferryGuide(q){
+ document.body.classList.add('ferryBack');
+ const page=$('northPage'),lead=$('starLead'),row=$('northLetters');
+ const touch=touchHints()&&!padUI,w=ferryHint(q,padUI,touch),near=q.phase==='deck'&&ferryNear(q);
+ if(lead.dataset.cue!==w.mode)lead.dataset.cue=w.mode;
+ setText('starWord',w.text);
+ setText('starBail',touch?'':key('Q','Land')+'   Land at Pale Finch');
+ const end=q.phase==='sky'&&q.helm>923;
+ if(touchUI){
+    show('pGrab',near);show('pDrop',true);
+    show('pJump',q.phase==='deck'||q.phase==='sky'&&q.helm<902);
+    setText('pJump',q.phase==='sky'?'Beat':'Jump');
+    setText('pGrab','Bell');setText('pDrop','Land');
+    $('pJump').dataset.starCue=!near&&w.mode==='jump'?'gold':'';
+    $('pGrab').dataset.starCue=near?'gold':'';
+ }
+ lead.hidden=end;
+ const keyNow=['boat',q.phase,q.lit,q.gold,end].join('.');
+ if(page.dataset.words===keyNow)return;
+ page.dataset.words=keyNow;
+ row.hidden=q.phase==='arrival'||end;
+ const line=q.phase==='arrival'?'The Night Boat':end?'Pale Finch':
+    q.phase==='sky'&&q.lit===7?'A letter for Sable':q.phase==='sky'?'Across the strait':'';
+ setText('northLine',line);
+ const s=[];
+ for(let i=0;i<6;i++){
+    const slot=row.children[i],bit=1<<(i>>1);
+    slot.textContent=(q.lit&bit)?ferryLetter[i]:i%2?'·':'✦';
+    slot.className=q.gold&bit?'shining':q.lit&bit?'inked':'';
+    if(q.lit&bit)s.push(ferryLetter[i]);
+ }
+ row.setAttribute('aria-label',s.length/2+' of 3 lights. '+s.join(' '));
+}
+function ferryChart(q){
+ $('wingPlan').setAttribute('aria-label','Pale Finch and its folded heron');
+ drawFinchPlan();
+ const count=ferryGaps.filter((_,i)=>q.lit&(1<<i)).length;
+ $('wingLetter').innerHTML=`<div class="cap">The Night Boat   ·   ${count} of 3 lights</div>
+ <h3>Passage for one</h3>
+ <p>${q.phase==='sky'?'The bell has rung. Steer left and right. Tap <b>'+key('Space','Beat')+'</b> to catch the wind.':
+    'Run forward and jump from the gold stripes with <b>'+key('Space','Jump')+'</b>. Steer into each light for gold. At the bow, ring the bell with <b>'+key('E','Bell')+'</b> to post the letter.'}</p>
+ <p>Fly back from Pale Finch to return to Vesper’s post. ${q.phase==='sky'?'Your lights are on their way to Sable.':'Landing early leaves the lights aboard.'}</p>
+ <button class="go" data-finch="touchdown">Land at Pale Finch <svg><use href="#iArrow"/></svg></button>`;
+}
+function ferrySound(event,q){
+ hillVoices(()=>{
+    if(event==='start'||event==='bell'||event==='land'){
+       const bell=event==='bell';
+       bronzeNote(bell?103.826:155.563,bell?.89:.493);
+       if(bell)bronzeNote(q.lit===7?311.126:207.652,.487,.117);
+       noise(1.904,.075,'bandpass',bell?281:778,bell?1425:187,.813);
+    }else if(event==='board'||event==='feet'){
+       noise(.129,.104,'lowpass',621,184,.532);
+       tine(124,.027,.003,.143);
+    }else if(event==='jump'||event==='help'||event==='flap'){
+       noise(.496,.067,'bandpass',287,1544,.736);
+    }else if(event==='catch'){
+       replyCallVoice(false,true);noise(.638,.116,'bandpass',1372,227,.723);
+    }else if(event==='lamp'||event==='star'){
+       const top=event==='star';
+       tine(scaleFor()(6+q.last+(top?3:0)),top?.062:.047,.007,.65);
+       if(top)replyCallVoice(q.last!==1,false);
+    }
+ });
+}
+onFerry=(event,q)=>{
+ if(event==='start'){
+    ferryPin=null;otherStartCamera(q);clearHands();afterDark=0;saveRun();
+ }else if(event==='bell')saveRun();
+ else if(event==='land'){
+    if(otherDressed)otherPutAway();
+    resetWingCamera();resetGuidance();moveCamera(1);saveRun();
+    say(unsent.solved?'Pale Finch  ·  Beat the Wings':'Pale Finch  ·  Gather the three seals.',2.73);
+ }
+ ferrySound(event,q);
+};
+
 let northDressed=false;
 function northName(){
  return northSide()<0?'Lune':'Marble';
@@ -140897,7 +141778,10 @@ function otherOffer(q){
  return w;
 }
 function otherCast(){
- if(unsent.crossing){IN.grab=0;return;}
+ if(unsent.crossing){
+    if(unsent.crossing.boat&&IN.grab)unsent.crossing.ring=true;
+    IN.grab=0;return;
+ }
  if(IN.grab&&!IN.jump&&!IN.use&&!IN.cast&&!IN.drop&&!IN.roll&&!IN.gust&&!IN.slash&&
     otherShown&&otherShown===otherOffer(trip.classRun))otherJoin(otherShown);
 }
@@ -140937,6 +141821,7 @@ function otherGuide(q){
     $('pGrab').classList.remove('slingOffer','takeHawk');
  }
  prevRegion=niceRegion();
+ if(q.boat)return ferryGuide(q);
  const touch=touchHints()&&!padUI,word=otherHint(q,padUI,touch);
  if(lead.dataset.cue!==word.mode)lead.dataset.cue=word.mode;
  setText('starWord',word.text);
@@ -140967,7 +141852,7 @@ function otherGuide(q){
 }
 function otherPutAway(){
  otherDressed=false;
- document.body.classList.remove('otherBack');
+ document.body.classList.remove('otherBack','ferryBack');
  $('northLetters').setAttribute('aria-label','The dragon’s six words');
  $('starLead').classList.remove('otherWait');
  $('starLead').style.removeProperty('--wing');
@@ -140975,6 +141860,7 @@ function otherPutAway(){
  stairPutAway();
 }
 function otherChart(q){
+ if(q.boat)return ferryChart(q);
  const count=q.marks.filter(m=>m.grade).length;
  $('wingPlan').setAttribute('aria-label','The folded heron at Pale Finch');
  drawFinchPlan();
@@ -143576,10 +144462,11 @@ $('pause').addEventListener('click',e=>{
     else say('The lantern maker  ·  On your compass',3.6);
  }
  if(b.hasAttribute('data-hawk-post')&&mode==='pause'&&canChallenge(0)&&mapGoal('court0')){
+    ferryPin=b.hasAttribute('data-night-boat')?journal:null;
     trip.focus='court0';hourDesk.guide=false;resetGuidance();saveRun();
     resume();
     if(hasGift('kite')&&P.state==='ground'&&!P.carry){
-       lookToward(horiz(P,watchPoints[0])<10?fishPin(skyfish[0]):watchPoints[0]);
+       lookToward(!ferryPin&&horiz(P,watchPoints[0])<10?fishPin(skyfish[0]):watchPoints[0]);
     }else if(P.state==='ground'&&!P.carry&&nearLaunch())faceMarker(watchPoints[0]);
     else say('Vesper’s post  ·  On your compass',3.6);
  }
@@ -150497,7 +151384,7 @@ function openDuels(){
  const call=!journal.duels.kite&&!freeMora()&&canChallenge(0)&&journal.wick?.fall;
  $('duels').innerHTML=`<div class="row spread"><h3>The storm letters</h3><span class="cap">${wins} of 3 freed</span></div>
    <p>Three letters became guardians. Free them to learn new skills, or find your own way up.</p>
-   ${call?firstPostInvite(call):stairTicket()+northTicket()+starTicketButton()+wakePass()}
+   ${call?firstPostInvite(call):ferryTicket()+stairTicket()+northTicket()+starTicketButton()+wakePass()}
    <div class="courses courtList">${GUARDIANS.map((g,i)=>{
       const can=canChallenge(i),won=journal.duels[g.id];
       return `<article class="${can?'':'asleep'}">
@@ -154136,7 +155023,7 @@ function wakeMenu(f,part){
     const mark=won?[(f.verdict?.faster?'New best':'Sea glass'),(!q.damage?'Untouched':''),
        (q.marks===3?'Three silver cuts':'')].filter(Boolean).join('  ·  '):'';
     $('wakeStats').innerHTML=`<div>${records.map(([n,h])=>`<span><b>${n}</b>${h}</span>`).join('')}</div>`+
-       (won?`<p>${mark}</p><p>${journal.wick?.wake?.show?'Look for her off Flyleaf Beach. ':''}Choose Sea glass in the clerk’s letter to take her home.</p>`:'');
+       (won?`<p>${mark}</p><p>${journal.wick?.wake?.show?'At Vesper’s post, board the Night Boat for Pale Finch. ':''}Choose Sea glass in the clerk’s letter to take her home.</p>`:'');
  }
  $('wakeStart').firstElementChild.textContent=won?'Back to the island':lost?'Fly again':pause?'Resume':'Ride with Vesper';
  show('wakeExit',!won);show('wakeList',!pause);show('wakeRetry',pause||won);
@@ -154593,7 +155480,7 @@ function pause(name='atlas'){
  setText('pauseTitle',adv?'Courier’s journal':trial?'Trial paused':'Daily ascent  ·  '+fmtTime(clock));
  setText('home',adv?(lastSaved?'Save & quit':'Return to title'):trial?'Leave trial':'Leave race');
  setText('restart',adv?'Start over':trial?'Retry trial':'Restart race');
- if(isHeronZone())setText('pauseTitle',airborneShoal?'Over Mount Quire':'The Unsent');
+ if(isHeronZone())setText('pauseTitle',unsent.crossing?.boat?'The Night Boat':airborneShoal?'Over Mount Quire':'The Unsent');
  if(solarPractice()){
     setText('pauseTitle','The Sun Road  ·  Free flight');
     setText('home','Leave flight');setText('restart',roadBookmarks()?'Restart practice':'Fly again');
@@ -170708,7 +171595,7 @@ function useController(f,dt,first=false){
     if((solarPractice()||inMora()||nightFlying()||nacreFight()||trip.high?.game?.kind===1||f.run&&journal.road?.shown!==false)&&solarGround()&&solarSafe())holdSun('pad');
     else IN.cast=1;
  }
- if(tap&PAD.lb)IN[P.state==='glide'||atHelm()?'gust':'slash']=1;
+ if(tap&PAD.lb)IN[P.state==='glide'||atHelm()||f.run&&journal.wick?.wake&&ferryReady()?'gust':'slash']=1;
 }
 function senseController(devices,now){
  const dt=clamp((now-controller.last)*.001,0,.085);controller.last=now;
@@ -171030,7 +171917,7 @@ const moveStick = e => { const dx = (e.clientX - stick.x) / 56, dy = (e.clientY 
 $('stick').addEventListener('pointerdown', e => { if (stick.id !== null) return; stick.id = e.pointerId; stick.x = e.clientX; stick.y = e.clientY; const i = $('stick').firstElementChild, r = $('stick').getBoundingClientRect(); i.style.left = e.clientX - r.left + 'px'; i.style.top = e.clientY - r.top + 'px'; i.classList.add('on'); try { $('stick').setPointerCapture(e.pointerId); } catch (_) { /* synthetic events have no capture */ } moveStick(e); e.preventDefault(); });
 $('stick').addEventListener('pointermove', e => { if (e.pointerId === stick.id) moveStick(e); }); const endStick = e => { if (e.pointerId !== stick.id) return; stick.id = null; stick.mx = stick.my = 0; stick.far = false; $('stick').firstElementChild.classList.remove('on'); }; for (const n of ['pointerup', 'pointercancel']) $('stick').addEventListener(n, endStick);
 canvas.addEventListener('pointerdown', e => { if(thought.active)return; if(mode==='dispatch'){finishDispatch();e.preventDefault();return;} if(weaving()&&mode==='play')return; if(mode==='duel'&&e.pointerType==='touch'&&!touchUI)setTouch(true);if(e.pointerType==='mouse'||(mode!=='play'&&mode!=='photo'))return; if (!touchUI) setTouch(true); if (look.id === null) { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; } }); canvas.addEventListener('pointermove', e => { if (e.pointerId !== look.id) return; turn(e.clientX - look.x, e.clientY - look.y, .0062); look.x = e.clientX; look.y = e.clientY; }); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => { if (e.pointerId === look.id) look.id = null; });
-for (const [id, k] of [['pJump', 'jump'], ['pWing','wing'], ['pUse', 'use'], ['pGrab', 'grab'], ['pDrop', 'drop'],['pCast','cast'],['pSun','roll'],['pRoll','roll']]) { const b = $(id); b.addEventListener('pointerdown', e => { IN[id==='pGrab'&&trip.redStar?redCommand(trip.redStar):id==='pRoll'&&bellFooting()?'drop':k] = id==='pGrab'&&lineWaiting()?3:1; b.classList.add('dn'); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); }
+for (const [id, k] of [['pJump', 'jump'], ['pWing','wing'], ['pUse', 'use'], ['pGrab', 'grab'], ['pDrop', 'drop'],['pCast','cast'],['pSun','roll'],['pRoll','roll']]) { const b = $(id); b.addEventListener('pointerdown', e => { IN[id==='pGrab'&&trip.redStar?redCommand(trip.redStar):id==='pRoll'&&bellFooting()?'drop':id==='pRoll'&&ferryReady()?'gust':k] = id==='pGrab'&&lineWaiting()?3:1; b.classList.add('dn'); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); }
 { const b = $('pRun'); b.addEventListener('pointerdown', e => { runLatch = !runLatch; b.classList.toggle('dn', runLatch); e.preventDefault(); }); }
 $('pPage').addEventListener('pointerdown',e=>{
  if(mode==='play'){turnFacing(false);e.preventDefault();}
@@ -171041,7 +171928,7 @@ function readHands(dt) {
   if(mode==='play'&&(islandFlight()||onRoofs()||unsent.crossing)){
     const held=(a,b)=>down.has(a)||down.has(b)?1:0;
     IN.x=clamp(held('r','cr')-held('l','cl')+stick.mx+pad.x,-1,1);
-    IN.y=trip.stair||trip.north||onRoofs()?clamp(held('f','cu')-held('b','cd')+stick.my+pad.y,-1,1):0;
+    IN.y=trip.stair||trip.north||onRoofs()||unsent.crossing?.boat?clamp(held('f','cu')-held('b','cd')+stick.my+pad.y,-1,1):0;
     IN.sprint=false;IN.cam=CAM.yaw;IN.pitch=CAM.pitch;
     return;
   }
@@ -171266,7 +172153,7 @@ function draw(dt,priming=false,letterNight=0) {
   const personDt=mode==='postcard'&&trip.swallow?0:dt;
   const priorStride=hillStride;
   readLedge();
-  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;if(onRoofs())roofPose(passage);else hillFooting(); if((mode==='play'||mode==='photo')&&saffronDistance()<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);roofDraw();drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);wingmateDraw();wingmateFlight();otherDraw();if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);sparkFirstFire();ledgeBird();skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);slingDraw();wishDraw();redDraw();postExchange();wickKeepsake(t);pocketDraw();plumeWear(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
+  poseTuck(personDt, t);if(mode==='play'&&!CALM&&trip.noon?.scene==='won')TK.root.visible=false;if(onRoofs())roofPose(passage);else hillFooting(); if((mode==='play'||mode==='photo')&&saffronDistance()<1.08)TK.root.visible=false;foldLetter(personDt, t);drawEmbers(dt,t);drawPinions(t);grassWing.draw();skiffArt(dt,t);drawWash(dt);returningLight(t);drawRegatta(t);drawChoir(t);drawLibrary(t);roofDraw();drawPrisms(t);wingFire(t);skySilk(paperBird.flight);skySwifts.fly(paperBird.flight);signalSwifts(paperBird.flight);glideRelayArt(paperBird.flight);drawMirror(t);drawGifts(t);drawMatchArc(t);takeLetter();playExchange();rideNightjar(dt);poseAnswer(paperBird.flight);TK.root.updateMatrixWorld(true);paintTurn();drawSlipstream.draw(personDt);drawFirstClass(t);wingmateDraw();wingmateFlight();otherDraw();ferryDraw();if(wingGlass.active)drawWingStudy();glideWithMarble(dt);silkCord();drawSilkStreams();windDial();drawVillages(t);fishArt(mode==='play'?silkTarget(CAM.yaw):null);pipPatrol.visit(dt); struckMatch.draw(t); moveScarf(personDt);drawWild();drawNoon();beachDial(t);drawSunRoad();drawLantern();paintFirefly();paintYesterday(t);drawThought(t); drawPlants(false); drawThings(dt, sat(thingAcc * 60), SHIFT.x, SHIFT.y, SHIFT.z); drawLetters(t, dt); drawWheels(dt); drawSails(dt);drawMail(t);sewFolds(t);shutterMesh.visible=!insidePost()||mode==='photo'||isFilm();drawTrial(t);flyGuide(t,dt);sparkFirstFire();ledgeBird();skyPost.sweep(dt);drawNight(t);breathe(t); drawWhale(dt, t);drawBlot(t); drawBirds(dt, t); drawBits(dt); fireDebris(dt); drawRibbons(dt); cloudMesh.visible=false;seabirds(t,mode==="title");atticSmoke(t);drawCover(t);wearHillCoat(t);slingDraw();wishDraw();redDraw();postExchange();wickKeepsake(t);pocketDraw();plumeWear(t);hillPrints.draw(personDt,priorStride);monitorGlass(); drawLights(dt, t);
   if(mode==='talk'||mode==='play'&&inQuayGlass())TK.root.visible=scarf.m.visible=tuckFoot.visible=false;
   if(mode==='yesterday')aimSun(yesterdayBay.x,yesterdayBay.y,yesterdayBay.z);
   else aimSun(P.x,P.y,P.z);
@@ -171345,7 +172232,8 @@ function tickFrame(dt) {
   afterDark=Math.max(0,afterDark-dt);
   readHands(dt);
   if(solarPractice())dt=firstBeatTime(dt);
-  if(unsent.crossing&&CALM)otherLand(unsent.crossing);
+  if(IN.gust&&!unsent.crossing&&journal.wick?.wake)ferryJoin(CALM);
+  if(unsent.crossing&&CALM&&!unsent.crossing.calm)otherLand(unsent.crossing);
   else if(unsent.crossing||trip.classRun?.end)otherCast();
   if(trip.sling||trip.wish||trip.redStar)IN.grab=0;
   else if(IN.grab&&!IN.jump&&!IN.use&&!IN.cast&&slingOffer())slingStart();

@@ -30,6 +30,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Return the dragon’s ink | [The Dragon’s Letter](#the-dragons-letter) · Ride the friend you met at dawn and uncover a missing sentence |
 | Race along a dragon’s back | [The Dragon Stair](#the-dragon-stair) · Leap over tears in the paper and carry the answer to Mount Quire |
 | Take the library to sea | [The Rooftop Express](#the-rooftop-express) · Run across Edda’s books and read Blot a bedtime story |
+| Ride the friend you saved | [The Night Boat](#the-night-boat) · Jump between moving decks and post a letter above Sable |
 | Chase Blackfin | [Below the Ink](#below-the-ink) · Turn Blackfin’s attacks and dive for the knots |
 | Take the clerk a lantern | [A Light to Take Home](#a-light-to-take-home) · Pick three memories and a flight home |
 | Find the original flying game | [Beat the wings](#beat-the-wings) · Solo Tuck, the heron and Upstroke |
@@ -174,6 +175,18 @@ Your first turn at dawn brings a friend to the duels. Blue Choir brings Lune, th
 Roll through Vesper’s dive, then **hold J** to counter. Watch your shoulder while she recovers. When the ring turns gold, press **X** to send your friend across the quill. A gold strike does more damage, cracks more of the seal and scatters flying quills along the way. On a phone tap **Wing**. On a controller use **D-pad up** or click the right stick.
 
 Look for another opening after the third cut in a combo, a heavy hit, Gust or a finisher. Your own swing still has to finish. If the seal opens, get close and cut.
+
+### The Night Boat
+
+![Blackfin leaps beside Tuck as the signal balloons light up below them](the-night-boat.jpg)
+
+Free Blackfin in [Below the Ink](#below-the-ink). In Adventure, choose **M → Duels → The Night Boat** to mark Vesper’s post. Stand beside it and press **R**, hold **RT** and tap **LB**, or touch **Boat**. If you hid Blackfin at sea, turn her back on in her flight menu.
+
+Run forward along her back. Jump from each gold stripe with **Space**, **A** or **Jump**. Catch the three lanterns to read a letter. Lean left, right, then left to catch them in gold. A red swallow pulls you back if you miss. After two falls at one gap, keep running and she’ll help with the leap.
+
+**Ring the bell** at the bow with **E**, **Y** or **Bell**. The lights stay over Sable, even on a later visit. Beat your wings as Blackfin jumps beside you. With Calm camera, the ride begins on the deck and the bell takes you straight to shore.
+
+**Q**, **B** or **Land** takes you to Pale Finch early. Lights only count once you ring. A saved crossing resumes on the heron’s pier. Find its three seals and [beat the wings](#beat-the-wings), or use **Fly back** to return to your exact spot at Vesper’s post.
 
 ### Return to Sender
 

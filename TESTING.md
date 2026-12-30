@@ -166,6 +166,12 @@ Run `npm run test:duet`. The tests include missed and connected swings, early an
 3. Try a heavy hit against Carmine, then a Gust against Palimpsest. A gold pass can knock quills out of the air. Open a seal and finish it with a normal cut. Lose a round and practice the final dodge. The Wing action should stay out of the lesson.
 4. Check the short and tall phone layouts in both orientations, plus Calm camera. Leaving a victory, a loss or a lesson must return the courier and the island clock to the original point.
 
+### The Night Boat
+
+Run `node --test test/night-boat.mjs test/night-boat-rig.mjs test/other-wing.mjs test/other-wing-rig.mjs test/heron.mjs`. Tests vary the phase of the sea, stick travel, jump direction, camera aspect, bank and flap cadence. The rig fixture compares the animated rib matrices, deck inputs and the actual contact positions. Save checks include a partially sealed wing and prior Bellwater trips.
+
+After rescuing Blackfin, use the new Duels entry, walk to Vesper’s post and try the boat, ordinary rematch and kite independently. Miss a jump twice. Keep moving. Look for the swallow’s thread and the assisted jump. Check early landing before the bell, the pause chart, reloading a crossing and Fly back after the bell. On a phone verify Boat, Jump, Bell and Land. Repeat with Calm camera, then ensure the original Pale Finch visit still works.
+
 ### Return to Sender
 
 Run `node --test test/return-ink*.mjs`. Cover fans and rings in every court at each difficulty, bad angles, a full ink pot, double impressions, hit stops, copied frames, stagger, phase changes and the last point of health. Check both grips, the launch point, the end of the curve and both characters in frame on six screen shapes.
