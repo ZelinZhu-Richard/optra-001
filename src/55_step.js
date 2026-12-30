@@ -22,6 +22,13 @@ function stepIslandMatter(inParty){
 function playerAndPostStep(){
   if(airborneShoal){migrationStep(STEP);return;}
   if(onRoofs()){callStep(STEP);return;}
+  if(trip.hawk){
+    const {x,y,z}=P;
+    hawkStep(trip.hawk);
+    airAt(P.x,P.y+1.4,P.z,P.air);
+    logStep(STEP,x,y,z,false,true);journeyStep(STEP);
+    return;
+  }
   if(trip.sling){
     const {x,y,z}=P,q=trip.sling;
     slingStep(q);

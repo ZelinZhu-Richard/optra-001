@@ -66,8 +66,9 @@ function recordBest(list,date,time){
 function snapshot(){
  const a=unsent.returnTo||skyAnchor()||passage?.anchor||carbonAnchor()||P;
  const {x,y,z,yaw,stam,max,matches,wet,safe}=a;
- return {v:2,day:DAY.key,clock,...(a===P&&trip.noon?noonLeaf():{}),line:lineRecord(a),walkers:walkerRecord(),heron:heronRecord(),S:STAT,P:{x,y,z,yaw,stam,max,matches,wet,safe,state:a.state,
-     vx:a.vx,vy:a.vy,vz:a.vz,dive:a.dive,free:!a.carry&&!a.burning&&!a.fade&&!a.on},
+ const exit=a===P&&trip.hawk?hawkGlider():a;
+ return {v:2,day:DAY.key,clock,...(a===P&&trip.noon?noonLeaf():{}),line:lineRecord(a),walkers:walkerRecord(),heron:heronRecord(),S:STAT,P:{x,y,z,yaw,stam,max,matches,wet,safe,state:exit.state,
+     vx:exit.vx,vy:exit.vy,vz:exit.vz,dive:exit.dive,free:!a.carry&&!a.burning&&!a.fade&&!a.on},
    currents:currents.map(v=>v.heat||0),thermal:trip.thermal,
    flight:{classRun:a===P&&isAdventure()?readFirstClass(trip.classRun,P,journal.firstClass):null,
       ...(a===P&&trip.redStar?{redStar:northLeaf(trip.redStar)}:{}),

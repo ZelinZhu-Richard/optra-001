@@ -2,7 +2,7 @@
 /* Gifts work in the persistent adventure only. Count feathers spent, not
    feathers available, so winning on a mountainside grants the gift at once. */
 const windSpan=1.58,quillSpan=.628,quillLaunch=.097,quillImpact=.288;
-const islandFlight=()=>!!(trip.sling||trip.redStar||trip.wish||trip.stair||trip.north||trip.star);
+const islandFlight=()=>!!(trip.sling||trip.redStar||trip.wish||trip.stair||trip.north||trip.star||trip.hawk);
 const canUseGifts=()=>isAdventure()&&trip.trial<0;
 const hasGift=id=>canUseGifts()&&!!journal.duels[id];
 const maxGusts=()=>hasGift('wyrm')?2:hasGift('kite')?1:0;
@@ -17,7 +17,7 @@ function resetGifts(){
  clearSilk();clearMirror();trip.beat=trip.roost=0;trip.beaten=false;
  trip.firefly=null;IN.fan=0;
  Object.assign(trip,{spent:0,tailwind:0,resting:0,cut:null,queueWind:0,queueCut:0});
- trip.classRun=trip.redStar=trip.wish=trip.stair=trip.north=trip.star=trip.sling=null;
+ trip.classRun=trip.redStar=trip.wish=trip.stair=trip.north=trip.star=trip.sling=trip.hawk=null;
  trip.sun=trip.swoop=trip.brush=trip.chord=trip.barrel=null;IN.roll=IN.gust=IN.slash=0;
 }
 function callTailwind(){
