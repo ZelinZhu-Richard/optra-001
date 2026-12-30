@@ -259,6 +259,7 @@ function useController(f,dt,first=false){
  }else if(tap&PAD.x){
     const wing=!caravan.duty&&(wildShot(trip.wild)||!!trip.wing||waxReady()&&(wildEngaged()||f.run||trip.waxFlash>0));
     IN[wing?'wing':'use']=1;
+    if(!wing)matchGrip('pad');
  }
  if(tap&PAD.b){
     if(trip.high?.game||moraMounted()||supperInStory(trip.high)||trip.high?.film)IN.drop=1;

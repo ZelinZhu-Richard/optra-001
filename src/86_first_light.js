@@ -131,10 +131,10 @@ function sparkAshore(){
 function sparkCanLight(f){
  return f&&!f.rehearsal&&f.q.t>=sparkLight;
 }
-function sparkMatch(){
+function sparkMatch(hand){
  const f=sparkFlight;
  if(!f||f.paused||!sparkCanLight(f))return;
- sparkEnd();IN.use=1;
+ sparkEnd();IN.use=1;matchGrip(hand);
 }
 function sparkPull(){
  const f=sparkFlight;
@@ -142,9 +142,9 @@ function sparkPull(){
  sparkEnd();
  slingStart();
 }
-function sparkActionPress(){
+function sparkActionPress(pointer){
  if(offerDive(sparkFlight))callDive(sparkFlight);
- else if(sparkCanLight(sparkFlight))sparkMatch();
+ else if(sparkCanLight(sparkFlight))sparkMatch(pointer);
  else sparkTap();
 }
 function sparkKey(e){
@@ -171,7 +171,7 @@ function sparkKey(e){
  }
  if(e.repeat){if(action)e.preventDefault();return;}
  if(c==='KeyX'&&offerDive(f))callDive(f);
- else if(sparkCanLight(f)&&c==='KeyF')sparkMatch();
+ else if(sparkCanLight(f)&&c==='KeyF')sparkMatch('key');
  else if(c==='KeyE'&&sparkCanLight(f)&&!CALM)sparkPull();
  else if(action)sparkTap();
  else if(c==='KeyP')sparkPause(true);
@@ -199,7 +199,7 @@ function sparkPad(f){
  if(f.tap&PAD.b)sparkEnd(true);
  else if(f.tap&PAD.menu)sparkPause(true);
  else if(f.tap&PAD.rb&&offerDive(r))callDive(r);
- else if(f.tap&PAD.x&&sparkCanLight(r))sparkMatch();
+ else if(f.tap&PAD.x&&sparkCanLight(r))sparkMatch('pad');
  else if(f.tap&PAD.y&&sparkCanLight(r)&&!CALM)sparkPull();
  else if(f.tap&(PAD.a|PAD.x|PAD.y))sparkTap();
 }
@@ -286,7 +286,7 @@ function sparkWords(q,input,guide=null){
  if(prompt){
     const b=$('sparkAction');
     const keycap=dive?(padUI?'RB':'X'):match?(padUI?'X':'F'):padUI?(q.open?'Y':'A'):(q.open?'E':'Space');
-    const action=dive?'Dive to Vesper':match?'Light the grate':wake?'Light the way':!q.open?'Unfold your letter':t>24?'Catch the spark':
+    const action=dive?'Dive to Vesper':match?'Hold to fly':wake?'Light the way':!q.open?'Unfold your letter':t>24?'Catch the spark':
        reply?(CALM?'Beat with ':'Roll with ')+(duet.blue?'Lune':'Marble'):
        rise&&t<sparkLiftStart&&!q.beat?'Rise on silver':'Beat your wings';
     if(b.firstElementChild.textContent!==keycap)b.firstElementChild.textContent=keycap;
@@ -366,7 +366,7 @@ $('sparkRescue').onpointerdown=e=>{
 };
 $('sparkAction').onclick=e=>{if(!e.detail)sparkActionPress();};
 $('sparkAction').onpointerdown=e=>{
- e.preventDefault();if(e.pointerType==='touch'&&!touchUI)setTouch(true);sparkActionPress();
+ e.preventDefault();if(e.pointerType==='touch'&&!touchUI)setTouch(true);sparkActionPress(e.pointerId);
 };
 $('sparkHands').onpointerdown=e=>{
  const f=sparkFlight;if(!f||f.paused||f.board)return;

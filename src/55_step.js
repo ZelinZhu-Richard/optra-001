@@ -100,7 +100,17 @@ function playerAndPostStep(){
   thoughtTick(STEP);
 }
 let haltStep=()=>false;
-function advance(dt) { stepAccum += dt; let n = 0; while (stepAccum >= STEP && n < 16) { stepAccum -= STEP; n++; oneStep(); if(haltStep()){stepAccum=0;break;} } if (n >= 16) stepAccum = 0; }
+function advance(dt,readLive=null) {
+ stepAccum+=dt;
+ let n=0;
+ while(stepAccum>=STEP&&n<16){
+    stepAccum-=STEP;n++;
+    if(readLive)readLive();
+    oneStep();
+    if(haltStep()){stepAccum=0;break;}
+ }
+ if(n>=16)stepAccum=0;
+}
 const FRESH = { P: JSON.stringify({ ...P, on: null, carry: null }), S: JSON.stringify(STAT) };
 function resetRun() {
   islandCompany=null;P.rainGrip=false;closeVillages();clearJourney(); resetHeron();clearHeronLog(); FIRES.length=0; for(const k of ['on','carry','good','good2','px','py','pz','jumped','squash','badT','goodT','climbing','wedge','wx','wy','wz','pin'])delete P[k];

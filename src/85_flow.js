@@ -7,6 +7,7 @@ let photoOrigin='play',photoCam;
 const isFilm=()=>mode==='ignite'||mode==='festival'||mode==='delivery';
 const releaseMouse=()=>{if(document.pointerLockElement)document.exitPointerLock?.();};
 function clearHands(){
+ matchHand=null;
  down.clear();dragging=null;clearHours();clearSunHands();
  trip.queueWind=trip.queueCut=0;
  Object.assign(IN,{x:0,y:0,mora:0,fan:0,wing:0,jump:0,use:0,grab:0,drop:0,cast:0,roll:0,gust:0,slash:0,sprint:false});
@@ -15,6 +16,7 @@ function clearHands(){
  for(const b of document.querySelectorAll('#pads button'))b.classList.remove('dn');
 }
 function switchTo(next){
+ if(next!=='play')matchHand=null;
  dawnCost=null;
  if(summitStage&&next!=='ignite')summitStage.root.visible=false;
  if(next!=='ignite')$('captions').classList.remove('stairEnd');

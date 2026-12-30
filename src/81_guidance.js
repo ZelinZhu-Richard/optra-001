@@ -246,6 +246,7 @@ function guidance(dt){
  if(starDressed)starUndress();
  shipLog();showRegion(dt);
  const m=mailFor(trip.focus),adv=isAdventure(),trial=TRIALS[trip.trial];
+ let lightButton=false;
  let target=trackedPoint(),obj='',cap='',call='',icon=m?String(MAIL.indexOf(m)+1):'✦';
  const sayKey=(k,t,action)=>`<kbd>${key(k,t)}</kbd> ${action}`;
  const jump=()=>sayKey('Space','Jump','Jump');
@@ -421,13 +422,20 @@ function guidance(dt){
    if(currents[0].heat<=0){
       if(P.state==='ground'){
          const close=distanceTo(P,GRATE)<6.8;
-         if(first&&touchHints()){
+         if(first&&close&&matchAtFlyleaf()){
+            lightButton=true;
+            const hold=touchHints()&&!padUI?'Hold <kbd>Light</kbd> to fly':'Hold <kbd>'+key('F','Light')+'</kbd> to light &amp; fly';
+            call='<span class="firstHelm grateKey">'+hold+'</span>';
+         }else if(first&&touchHints()){
             const hint=!P.matches?'Find a red matchbook':close?'<kbd>Match</kbd> Light grate':'Move to the grate';
             call='<span class="firstHelm'+(close&&P.matches?' grateKey':'')+'">'+hint+'</span>';
          }else call=!P.matches?'Walk over a red matchbook to refill':close?
             sayKey('F','Match',sparkGuide?'Light the grate':'Light the launch grate'):sayKey('W A S D','Move','Approach the brass grate');
       }
-   }else if(firstUpdraft())call=updraftCall();
+   }else if(firstUpdraft()){
+      lightButton=matchHand&&matchHand.tick<matchLeap;
+      call=matchPrompt()||updraftCall();
+   }
    else if(P.state==='ground'){
       call=sayKey('Space','Jump',first?touchHints()?'Jump, then tap Open':'Jump, then tap again to glide':'Jump into the rising air');
    }else if(P.state==='air')call=sayKey('Space','Open',first?'Unfold now!':'Unfold your letter');
@@ -565,8 +573,12 @@ function guidance(dt){
  if(thread){
     call=touchHints()&&!padUI?'<span class="threadButtons"><kbd>Light</kbd> the grate &nbsp; <kbd>Help</kbd> Vesper</span>':
        sayKey('F','Match','Light the grate')+' &nbsp; '+sayKey('E','Help','Help Vesper');
+    if(matchAtFlyleaf())call=touchHints()&&!padUI?
+       '<span class="threadButtons">Hold <kbd>Light</kbd> to fly &nbsp; <kbd>Help</kbd> Vesper</span>':
+       'Hold <kbd>'+key('F','Light')+'</kbd> to light &amp; fly &nbsp; '+sayKey('E','Help','Help Vesper');
     if(touchUI){setText('pGrab','Help');setText('pUse','Light');}
  }
+ if(touchUI&&lightButton)setText('pUse','Light');
  $('pGrab').classList.toggle('slingOffer',!!thread);
  if(callKey!==call){callKey=call;$('taskHint').innerHTML=call;}
  if(objectiveKey!==cap+obj){objectiveKey=cap+obj;$('objective').innerHTML=obj?`<small>${cap}</small><strong>${obj}</strong>`:'';}
