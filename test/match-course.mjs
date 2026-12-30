@@ -137,3 +137,91 @@ test('A delayed eight-way pilot sees fewer reversals and can still earn the gold
  assert.ok(after.finished>=before.finished);
  assert.ok(after.paired>=before.paired);
 });
+
+// End-to-end flight from the flags to the invitation over Pale Finch.
+// Both pilots read the inland arrow before the first seal comes into view.
+const coast=new Function(read('00_util')+read('65_first_handoff')+'return flyleafBearing;')();
+function fieldFlight(show,day,lag,move){
+ const side=day%2?-1:1,date=new Date(Date.UTC(2026,11,30+day)).toISOString().slice(0,10);
+ w.setWX(w.makeWeather(date));
+ w.resetRun();w.freshJournal();trip.kind='adventure';trip.focus='lamp';w.onOtherWing(()=>{});
+ w.journal.wick={fall:{side,save:2,caught:6,perfect:6}};
+ let bird;
+ w.onFirstClass((event,q)=>{
+   if(event==='begin')bird={...course(q,P,side),book:w.journal};
+   if(event==='caught')score(bird,q);
+ });
+ Object.assign(IN,{x:0,y:0,cam:0,jump:0,use:1,sprint:0});
+ let yaw=0,last=-1,at=-60,switches=0,quick=0,prev=-1,n=0,when=0;
+ // Frame lengths from 60 to 24 Hz. Check for turns every 133 to
+ // 267 ms, and normalize diagonals as with a circular thumbstick.
+ const cue={},pending=[],period=[16,20,24,28,32][day%5],pace=[4,4,2,5,3][day%5];
+ for(;n<3480;n++){
+    const q=bird?.q;
+    if(n%pace===0&&n>=220&&P.state==='glide'){
+      let dir;
+      if(q?.end){dir=0;}
+      else if(q){
+         const gate=q.gates[q.next];
+         const dx=P.x-gate.x,dy=P.y-gate.y,dz=P.z-gate.z;
+         const dist=Math.hypot(dx,dy,dz);
+         // Use the same visibility limits as firstClassPrompt. A pilot
+         // without a visible arrow simply keeps flying on the last line.
+         const forward=dx*gate.nx+dy*gate.ny+dz*gate.nz;
+         if(forward<=2.21&&dist<=32&&(q.tick<320||q.hit>0||dist<=15)){
+           dir=show(cue,q,yaw,move,IN,P.speed);
+           if(dir!==last){
+              if(n-at<38)quick++;
+              at=n;last=dir;switches++;
+           }
+         }
+      }else if(trip.classRun){
+        dir=prev=coast(P,yaw,prev);
+      }
+      if(dir!=null)pending.push([n+lag,dir]);
+      if(n>=when&&pending.length&&pending[0][0]<=n){
+         const due=pending.findLastIndex(p=>p[0]<=n);
+         const chosen=pending[due][1];pending.splice(0,due+1);
+         const [x,y]=keys[chosen],gain=1/Math.hypot(x,y);
+         IN.x=x*gain;IN.y=y*gain;
+         when=n+period;
+      }
+    }
+    if(n===90||n===124)IN.jump=1;
+    IN.cam=yaw;
+    w.step();
+    if(move&&(n+1)%pace===0)yaw+=turn(IN.x,IN.y,P.speed,pace/120);
+    if(bird?.q.end>.7||bird&&trip.classRun!==bird.q)break;
+ }
+ assert.ok(bird,'launch on '+date);
+ const {q}=bird;
+ return {five:+(q.hit===5),stamp:+(q.hit>=3),invited:+w.otherCan(bird),quick,switches};
+}
+
+test('The inland arrow and five turns can lead to a real invitation on both camera settings',t=>{
+ const days=process.env.DECKLE_COMPASS_YEAR==='1'?365:2;
+ const count=()=>({runs:0,five:0,stamp:0,invited:0,quick:0,switches:0});
+ const tally=(tot,row)=>{
+    tot.runs++;
+    for(const k in row)tot[k]+=row[k];
+ };
+ const before=count(),after=count();
+ for(const lag of [24,40,56])for(const follow of [false,true]){
+    const old=count(),now=count();
+    for(let day=0;day<days;day++){
+       const a=fieldFlight(previous,day,lag,follow);
+       const b=fieldFlight(heading,day,lag,follow);
+       tally(old,a);tally(before,a);
+       tally(now,b);tally(after,b);
+    }
+    if(days===365)t.diagnostic(JSON.stringify({lag,follow,old,now}));
+ }
+ t.diagnostic(JSON.stringify({days,before,after}));
+ assert.ok(after.invited>0);
+ assert.ok(after.quick<before.quick);
+ if(days===365){
+    assert.ok(after.five>=before.five);
+    assert.ok(after.stamp>=before.stamp);
+    assert.ok(after.invited>=before.invited);
+ }
+});
