@@ -308,6 +308,14 @@ Run `node --test test/duel-coat.mjs test/duel-reel.mjs test/duel-wind.mjs test/d
 3. Sweep away a fan, then try a double wave. Listen for the second rim before and after clearing it. Take damage and use a patch. A hit before the heart closes should leave the patch in the bag.
 4. Test a defeat and its guided replay, a victory, a rematch and a return to the island. After a reload the earned marks should appear on the next blade. Check a narrow touch screen with Gust ready and three patches.
 
+### Hawk’s Eye
+
+Run `node --test test/iris.mjs test/guardian-ground.mjs test/wake-rig.mjs`. The [eye and fold checks](test/iris.mjs) compare each panel to a separate CPU calculation, protect the corner order, and follow the final wing angles through asymmetric banks. The wake rig uses a plain breast without the imprint.
+
+1. Circle Vesper’s post. Watch the pupils, the two gold folds above the red seal and the shadow below the beak. Approach again from the other side.
+2. Dodge a windup, then watch a replay in reverse. The pupils stay on Tuck, the guard opens and the wings should cast the same shade at the same instant. Calm removes idle blinks.
+3. Free the hawk and fly. Look for blue irises and clean sky feathers. Return to the court for a rematch. Check that the eye colour and folds are independent on the two birds.
+
 ### The Letter in the Grass
 
 Run `node --test test/vesper.mjs test/vesper-guide.mjs test/vesper-rig.mjs`. The tests take the first dive through a win, launch from either approach, exercise an overhang, compare drops with a v2 save and steer using just the words on the HUD. They also check both chase lenses, the envelope, the score and the original six puzzles.

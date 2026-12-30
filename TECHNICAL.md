@@ -266,6 +266,12 @@ A weak reference from a Gust event retains each erased projectile and ripple for
 
 The [salute](src/74_duel_oath.js) ends on the playable camera. The [reverse shot](src/74_duel_thanks.js) matches a gift across a cut by projected position and scale, landing it on a [physical socket](src/74_duel_enamel.js) on the blade. The seals read the existing victory ledger. Neither film adds time to the duel.
 
+### Hawk’s Eye
+
+[Vesper’s eye](src/73_guardians.js) lives on the ivory triangle below each brow. Projecting Tuck’s position into the moving head puts both pupils on the same target even while the bird is banking. The head carries the catchlights. A brow closes on a stagger, and the amber irises turn blue during the release. The eyelid follows the pose clock so an old film still runs both ways.
+
+The [light study](art/vesper/README.md) traced both faces of all 956 folded triangles with the wings low, level and high. Each corner stores three bytes of shelter and one of warm reflected light on each side. The moving shoulders blend the three poses independently. The breast, crown and tail use the mean. The renderer applies the result before the travelling light from a gift or a barb. It uses the existing paper draws and no new texture. Only the 22,944 bytes of coefficients, encoded as text, travel with the model.
+
 ### The Letter in the Grass
 
 [Free flight](src/52_vesper.js) uses the island’s existing wind, water, updrafts and two-sphere collision solver. A short bank trims the heading. Pressure builds through a held turn. A wingbeat carries speed into the climb and can catch one seal within 44 ticks of the stroke. If a dive is caught under an overhang, Vesper probes six channels for a way out. A manual turn takes precedence.

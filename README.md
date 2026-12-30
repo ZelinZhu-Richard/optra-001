@@ -33,6 +33,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Time a finishing cut | [The Golden Thread](#the-golden-thread) · Listen for the pluck and cut through the wax |
 | Catch a broken seal | [Crosscut](#crosscut) · Call a friend through the two halves on gold |
 | Free a guardian | [The Three Seals](#the-three-seals) · Roll through the ink and crack a seal with the quill |
+| Look Vesper in the eye | [Hawk’s Eye](#hawks-eye) · Follow her gaze as you slip past her guard |
 | See the island through Vesper’s eyes | [The Letter in the Grass](#the-letter-in-the-grass) · Chase six addresses with a flock of your own |
 | Fly from the hawk’s post to the lantern maker | [The Hawk and the Star](#the-hawk-and-the-star) · Catch three kites and cut four lanterns free |
 | Return the dragon’s ink | [The Dragon’s Letter](#the-dragons-letter) · Ride the friend you met at dawn and uncover a missing sentence |
@@ -393,6 +394,12 @@ On Flyleaf Beach, the hawk still has ink around her wings. Follow the path to he
 Watch the mark under your boots. Roll through it as it closes. A perfect fold leaves a gold edge on your quill. Strike back while it lasts. **Hold J** for a three-cut combination, or commit both hands with **K**. When the guardian drops and a wax seal opens, close the gap and strike before its rim runs out. At full blue, **R** sweeps away loose quills and ripples. **E** stitches a patch. You keep the patch if a hit interrupts the stitch.
 
 Each guardian you free stamps the quill. Vesper gives you Tailwind, Carmine unlocks Quillcut and Palimpsest gives you a second gust in the air. The next time you draw the blade, look at its guard.
+
+### Hawk’s Eye
+
+![Vesper tracks Tuck with amber eyes between two rings of ink](hawk-eye.jpg)
+
+Watch the hawk as you circle the post. She follows you with her eyes. When she draws back to strike, she stops blinking. Break the two rings of ink and look again when she takes you flying. Her eyes have turned the colour of the open sky.
 
 ### The Letter in the Grass
 
