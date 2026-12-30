@@ -14,6 +14,7 @@ function plungeRig(r){
     });
  },crewDye[0].base);
  p.mesh.castShadow=p.mesh.receiveShadow=false;
+ if(r.lamp)gazeStock(p,r.lamp);
  r.mesh.add(p.mesh);
  return p;
 }

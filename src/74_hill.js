@@ -2,10 +2,12 @@
    miniature Tuck for the time echoes, paper puppets and the old coat. */
 let hillRig=null,hillClassic=false,hillPost=null;
 function wearHillCoat(t){
+ if(hillRig)hillRig.lamp.uNearBird.value.w=0;
  if(!TK.root.visible)return;
  const used=mode==='title'||!hillClassic;
  if(used&&!hillRig){
     hillRig=crewHillRig();
+    gazeLamp(hillRig);
     TK.body.add(hillRig.mesh);
  }
  if(!hillRig)return;
@@ -33,6 +35,7 @@ function wearHillCoat(t){
     }else if(mode==='firstLight'&&sparkClose(sparkFlight.q)&&P.state==='glide'){
        sparkCup(hillRig,sparkFlight.q,roundFilm,sparkStage);
     }
+    if(mode==='firstLight'&&!CALM)gazeFall(hillRig,sparkFlight.q,roundFilm,camera);
     if(trip.classRun)wingmateLook(hillRig);
     if(unsent.crossing&&!unsent.crossing.boat)otherLook(hillRig,unsent.crossing);
     if(plumeLanding()){
