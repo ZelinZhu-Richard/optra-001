@@ -179,15 +179,45 @@ function classMark(c){
  }
  c.restore();
 }
-/* This little flight strip is the only moving part of the seal prompt.
-   Sector hysteresis keeps the key from blinking at a diagonal. */
-let classSector=-1,classLeg=null;
-function classStrip(q,w){
- const angle=(q.guide??0)+CAM.yaw;
- const turn=Math.PI/4;
- if(q!==classLeg||Math.abs(angDiff(angle,turn*classSector))>turn*.639){
-    classSector=((Math.round(angle/turn)%8)+8)%8;classLeg=q;
+/* Give a pilot time to take the next bend. The compass alone remembers
+   the interval between showing a turn and seeing it on the stick. Never
+   change the gates, the recorded heading, the camera or the controls. */
+const classCompass={};
+function classHeadingCue(cue,q,yaw,follow,hand,speed){
+ const turn=Math.PI/4,same=cue.leg===q&&q.tick>=cue.shown;
+ const age=same?q.tick-cue.shown:0;
+ if(!same)cue.wait=.28;
+ else if(!cue.answered&&age>0&&Math.hypot(hand.x,hand.y)>.24&&
+    Math.abs(angDiff(Math.atan2(hand.x,hand.y),cue.sector*turn))<turn*.54){
+    cue.answered=true;
+    // An input already moving as the ink appears tells us nothing.
+    if(age>=8&&age<=78)cue.wait=lerp(cue.wait,age/120,.6);
  }
+ // The guide is a damped correction around the original flight path.
+ // Lead the bend, preserve the correction. Off course, trust the live
+ // bearing to the seal instead of the tangent we would have flown.
+ const slow=sat((cue.wait-.16)/.32);
+ const course=t=>Math.asin(classBearing(q.hand,q.tick/120+t,q.axis,q.beat));
+ const here=course(.09),guide=q.guide??here;
+ const drift=angDiff(guide,here);
+ const ahead=course(lerp(.22,.47,slow))+drift*lerp(.75,.54,slow);
+ const aim=ahead+angDiff(guide,ahead)*sat((Math.abs(drift)-.39)/.82);
+ const pan=follow?shoulderTurn(hand.x,hand.y,speed,lerp(.08,.19,slow)):0;
+ // In a headwind the long legs give the player time to correct.
+ // Following the live bearing matters more than seeing the next bend.
+ const wide=ss(26,37,q.beat);
+ const angle=aim+angDiff(guide,aim)*wide+yaw+pan*(1-wide);
+ const gap=same?Math.abs(angDiff(angle,cue.sector*turn))/turn:2;
+ // Hold diagonals for a third of a second. Let large turns through.
+ if(gap>1.5||(age>=40||cue.shown<0)&&gap>lerp(.58,.639,wide)){
+    cue.leg=q;cue.shown=same?q.tick:-40;cue.answered=!same;
+    cue.sector=(Math.round(angle/turn)%8+8)%8;
+ }
+ return cue.sector;
+}
+function classStrip(q,w){
+ const follow=mode==='play'&&!CALM&&CAM.idle>1&&!wantsAim()&&(touchUI||dragLook)&&!padUI;
+ const classSector=classHeadingCue(classCompass,q,CAM.yaw,follow,IN,P.speed);
  const dirs=['W','W + D','D','S + D','S','S + A','A','W + A'];
  const k=padUI?'LS':touchHints()?'Steer':dirs[classSector];
  let icons='';
