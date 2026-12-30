@@ -103,6 +103,10 @@ function wickRecord(raw,lit,kite){
     const best=[0,1,2].map(i=>n(w.best[i],10368000)&&w.best[i]>0?w.best[i]:null);
     if(best.some(Boolean))b.wake={wins:w.wins,best,clean:w.clean===true,
        marks:n(w.marks,3)?w.marks:0,show:w.show!==false};
+    if(b.wake&&n(w.lamps,7)&&w.lamps){
+       b.wake.lamps=w.lamps;
+       if(n(w.stars,7)&&w.stars&&(w.stars&w.lamps)===w.stars)b.wake.stars=w.stars;
+    }
  }
  const picks=wickNames(raw.picks);
  if(picks)b.picks=picks;

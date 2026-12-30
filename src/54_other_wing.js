@@ -115,9 +115,11 @@ function otherLand(q){
  unsent.crossing=null;
  standAtFinch('shore');
  if(unsent.mask===7&&!unsent.solved)unsent.hoist=1.3;
- onOtherWing('land',q);
+ if(q.boat)onFerry('land',q);
+ else onOtherWing('land',q);
 }
 function otherStep(q){
+ if(q.boat)return ferryTick(q);
  const beat=IN.jump,land=IN.drop,stick=IN.x;
  lineHands();IN.mora=0;
  if(land||otherWind(q,stick,beat)){otherLand(q);return;}
