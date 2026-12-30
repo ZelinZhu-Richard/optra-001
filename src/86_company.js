@@ -321,7 +321,7 @@ function crewFrame(dt){
  if(d.post){crewLastFrame(d,dt,aspect);return;}
  if(d.crane){crewAlbaChapter(d,dt,aspect);return;}
  if(part==='play'){
-    crewDriveClock(d,q,dt,q.carbon?crewTandemTempo(d,q,CALM):1);
+    crewDriveClock(d,q,dt,q.carbon?crewTandemTempo(d,q,CALM,dt):1);
     if(q.transfer){crewSoundTransfer(d);return;}
     if(q.pleatSwitch)crewPleatSwitch(d,q);
     crewAudioFrame(d,q);

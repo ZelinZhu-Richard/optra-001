@@ -229,3 +229,33 @@ test('A jump travels down the line and lands, while a low beam keeps the walkers
     assert(v.outingActors.every(o=>o.p.ground));C.crewCloseStage(v);
  }
 });
+
+test('An interrupted trip restores the active seat and summons fresh walkers from the existing save',()=>{
+ for(const sender of [1,2,3])for(const swap of [false,true]){
+    W.resetRun();Object.assign(W.journal.carbon,W.readCarbonLedger());
+    const b=C.crewReadRecord({hand:15});
+    const q=C.crewCarbonBegin(W.quirePaper(true),b,W.journal.carbon,W.P,{sender,quiet:true});
+    W.quireLink(q);
+    const s=C.crewOutingUpdate(q);
+    for(let i=0;i<117;i++){
+       step(q,{y:i<47?.72:0,tap:swap&&i===32?K.handoff:0});
+       if(i%4===0)C.crewOutingUpdate(q);
+    }
+    const role=sender+(swap?4:0);
+    assert.equal(C.crewLead(q).role,role);
+    C.crewCarbonSave(q);
+    const snap=W.snapshot(),live=W.packJourney(snap,b);
+    const clean=W.unpackJourney(live);
+    assert(W.validRecord(clean));assert(W.loadRecord(clean));
+    assert(W.journal.carbon.active);
+    const again=C.crewCarbonBegin(W.quirePaper(true),C.crewReadRecord(clean.couriers),W.journal.carbon,W.P);
+    W.quireLink(again);
+    assert.equal(C.crewLead(again).role,role);assert.equal(again.carbon.dialog,null);
+    assert(C.crewGap(C.crewLead(again),snap.P)<.01);
+    const view=C.crewOutingUpdate(again);
+    assert.notEqual(view,s);assert(!view.mates.some(m=>m.person));
+    for(let i=0;i<90;i++){step(again,{});C.crewOutingUpdate(again);}
+    assert.equal(view.mates.filter(m=>m.person?.fade===1).length,3);
+    assert(W.quireLeave(again));
+ }
+});

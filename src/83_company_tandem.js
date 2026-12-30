@@ -14,7 +14,7 @@ function crewTandemHint(d,q){
  }
  const word=padUI?'D-pad '+['↑','→','↓','←'][q.front]:touchUI?'Tap '+crewBio(crewLead(q)).name:'Z';
  const label=word+'  ·  Call '+crewBio(b).name;
- const lesson=u.lesson||(u.lesson={until:d.age+.64});
+ const lesson=u.lesson||(u.lesson={left:.64});
  if(!lesson.active||lesson.text!==label||u.last!==label||badge.hidden){
     crewSay(d,label,.17,3);
     if(u.last!==label)return;
@@ -25,9 +25,11 @@ function crewTandemHint(d,q){
     }
  }else u.end=d.age+.17;
 }
-function crewTandemTempo(d,q,calm){
+function crewTandemTempo(d,q,calm,dt=0){
  const lesson=d.overlay?.lesson;
- if(!lesson?.active||calm||!d.book.cues||!d.book.cinema||d.post||q.foldTrial||q.alba)return 1;
- const left=lesson.until-d.age;
- return left>0?1-.692*ss(0,.182,left):1;
+ // Menus advance the desk clock. Count just the frames spent playing.
+ if(!lesson||d.part!=='play')return 1;
+ lesson.left=Math.max(0,lesson.left-dt);
+ if(!lesson.active||calm||!d.book.cues||!d.book.cinema||d.post||q.foldTrial||q.alba)return 1;
+ return 1-.692*ss(0,.182,lesson.left);
 }

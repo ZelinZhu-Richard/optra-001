@@ -33,7 +33,7 @@ function tryCall(i,rate,delay,calm=false,device=0){
  let cue=0,press=0,paused=0,seen='',text='',span=0,duo=0;
  for(let j=1;j<=rate*10;j++){
     d.age=j/rate;
-    const tempo=ui.tempo(d,q,calm);
+    const tempo=ui.tempo(d,q,calm,dt);
     const tap=cue&&!press&&d.age-cue>=delay?K.handoff:0;
     if(tap){press=d.age;span=q.real;}
     d.controls.tap|=tap;d.input=orders(i,q.real+1);
@@ -86,7 +86,11 @@ test('A cue can expire without making a move. Silence, calm, a learned duet or a
  d.book.cues=false;ui.cue(d,q);assert(!d.overlay.lesson);
  d.book.cues=true;d.book.cinema=false;ui.cue(d,q);assert.equal(ui.tempo(d,q,false),1);
  d.book.cinema=true;assert(ui.tempo(d,q,false)<.35);assert.equal(ui.tempo(d,q,true),1);
- d.age+=.66;assert.equal(ui.tempo(d,q,false),1);
+ const beforePause=ui.tempo(d,q,false,.168);
+ d.part='rest';d.age+=4.6;
+ assert.equal(ui.tempo(d,q,false,4.6),1);
+ d.part='play';assert.equal(ui.tempo(d,q,false),beforePause);
+ assert.equal(ui.tempo(d,q,false,.48),1);
  d.overlay.priority=7;d.overlay.end=8;d.overlay.last='Enemy attack';
  ui.cue(d,q);assert(!prompt.classList.has('crSignNow'));
  for(const [o,k] of [[q,'tagCool'],[q,'duetMask'],[q.carbon.ledger,'won'],[q.reserve[0],'entry'],

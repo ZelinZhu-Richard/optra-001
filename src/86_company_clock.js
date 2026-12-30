@@ -62,7 +62,7 @@ function crewDriveClock(d,q,dt,pace=1){
  // Only the introductory handoff cue uses a slower playback rate.
  // Look input stays real time. Any new action restores full speed.
  if(src.tap&&pace!==1){
-    pace=1;d.overlay.lesson.until=d.age;
+    pace=1;d.overlay.lesson.left=0;
  }
  d.carry=Math.min(13,d.carry+dt*120*pace);
  const count=Math.floor(d.carry),clock=performance.now();
