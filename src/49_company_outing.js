@@ -32,6 +32,18 @@ function crewOutingStart(q){
  crewOutings.set(q,a);
  return a;
 }
+// Match the four-person shot to the first playable frame. At Vesper’s
+// post Tuck is looking across the shore, away from First impression.
+function crewOutingWelcome(q,eye){
+ const h=crewLead(q),post=crewCarbonAim(q);
+ if(post?.id===0&&crewGap(h,post)>6&&crewGap(h,post)<26&&
+    q.field.paper.clip({x:h.x,y:h.y+1.31,z:h.z},{x:post.x,y:post.y+1.31,z:post.z},.187)>=1){
+    eye.yaw=q.controls.yaw=q.controls.dir=h.yaw=h.oyaw=crewYaw(h,post);
+ }
+ const a=crewOutingStart(q);
+ a.quiet=4;crewOutingUpdate(q);
+ for(const m of a.mates)if(m.person)m.person.fade=1;
+}
 function crewOutingSafe(f,p,x,z,high){
  // This is a foothold test, including the face of a bridge when
  // there are two or three viable floors in the same column.

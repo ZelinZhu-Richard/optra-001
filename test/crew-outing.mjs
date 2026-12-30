@@ -195,7 +195,10 @@ test('Both dawn routes can swing to Vesper, invite each courier, and go solo on 
     assert.equal(W.nearestGuardian(),0);assert.equal(W.quireStopReason(),'');
     const b=C.crewReadRecord({hand:15}),q=C.crewCarbonBegin(W.quirePaper(true),b,W.journal.carbon,h,{sender});
     W.quireLink(q);assert.equal(q.carbon.dialog.sender,sender);
-    q.carbon.dialog=null;C.crewOutingUpdate(q);
+    const eye=C.crewLens(C.crewLead(q));
+    q.carbon.dialog=null;C.crewOutingWelcome(q,eye);
+    assert.equal(eye.yaw,C.crewYaw(C.crewLead(q),q.field.nests[0]));
+    assert.equal(C.crewOutingUpdate(q).mates.filter(m=>m.person?.fade===1).length,3);
     for(let j=0;j<138;j++){step(q,{});if(!(j%6))C.crewOutingUpdate(q);}
     assert.equal(C.crewLead(q).role,sender);
     assert.equal(C.crewOutingUpdate(q).mates.filter(m=>m.person?.fade===1).length,3);
@@ -257,5 +260,27 @@ test('An interrupted trip restores the active seat and summons fresh walkers fro
     for(let i=0;i<90;i++){step(again,{});C.crewOutingUpdate(again);}
     assert.equal(view.mates.filter(m=>m.person?.fade===1).length,3);
     assert(W.quireLeave(again));
+ }
+});
+
+test('At Vesper’s post a first-time guest can walk straight into a duet without touching the camera',()=>{
+ for(const sender of [1,2,3]){
+    W.resetRun();Object.assign(W.journal.carbon,W.readCarbonLedger());
+    W.journal.wick={fall:{side:-1,save:2,caught:6,perfect:6}};W.journal.duels={};
+    assert(W.slingStart(true));
+    for(let j=0;j<W.slingSpan;j++){W.IN.jump=j===W.slingSilver+5;W.step();}
+    const q=C.crewCarbonBegin(W.quirePaper(true),C.crewReadRecord(),W.journal.carbon,W.P,{sender});
+    const eye=C.crewLens(C.crewLead(q));
+    W.quireLink(q);q.carbon.dialog=null;C.crewOutingWelcome(q,eye);
+    let cue=0,press=0,duet=0;
+    for(let j=1;j<480;j++){
+       if(!cue&&C.crewTandemReady(q))cue=j;
+       const tap=cue&&!press&&j>=cue+13?K.handoff:0;
+       if(tap)press=j;
+       step(q,{y:j<260?1:0,yaw:eye.yaw,held:j>164?K.cut:0,tap});
+       if(q.stats.duets){duet=j;break;}
+    }
+    assert(cue>0&&duet>press&&duet<240);assert.equal(C.crewLead(q).role,sender+4);
+    W.quireLeave(q,true);
  }
 });

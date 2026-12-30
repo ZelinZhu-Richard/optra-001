@@ -125,7 +125,9 @@ function crewCarbonNext(d,skip=false){
  }
  if(c.dialog.kind==='rescue'){crewCarbonStart(d,true);return;}
  const repeat=c.dialog.memory?c.dialog.id:null;
+ const invitation=c.dialog.kind==='call'&&c.dialog.sender;
  crewSilence(d);c.dialog=null;
+ if(invitation)crewOutingWelcome(q,v.eye);
  d.reading=0;d.introTime=0;v.reel=null;v.eye.start=true;
  v.cam.clearViewOffset();v.coastFade=0;
  crewCarbonCloseFilm(v);
@@ -189,7 +191,9 @@ function crewCarbonCommand(d,word,n){
           crewStore(d);
           if(d.backAtlas==='mail'){
              const repeat=c.dialog.memory?c.dialog.id:null;
- crewSilence(d);c.dialog=null;d.view.cam.clearViewOffset();d.view.eye.start=true;d.view.reel=null;
+ const invitation=c.dialog.kind==='call'&&c.dialog.sender;
+ crewSilence(d);c.dialog=null;
+ if(invitation)crewOutingWelcome(q,v.eye);d.view.cam.clearViewOffset();d.view.eye.start=true;d.view.reel=null;
              crewCarbonCloseFilm(d.view);
           }
           crewUnpause(d);
