@@ -53,7 +53,7 @@ function starPose(q,h){
  const {hold,slash,split,j,contact:k}=h;
  const reach=ss(-13,1,j)*ss(32,13,j),turn=q.turn,draw=split*(1-slash),back=split*slash;
  const pick=(a,b)=>lerp(a,b,k);
- const soar=ss(1942,2035,q.tick),curl=soar*ss(2154,2051,q.tick);
+ const soar=trip.hawk===q?0:ss(1942,2035,q.tick),curl=soar*ss(2154,2051,q.tick);
  const sweep=Math.sin(q.tick*.032)*(CALM?.054:.246);
  const {body,root,j:l}=TK;
  root.rotation.set(h.pitch*k,h.yaw,h.bank,'YXZ');
@@ -170,6 +170,8 @@ function starDepart(v){
  return true;
 }
 function starRideArt(live,t){
+ if(live&&trip.hawk){hawkDraw(starBird(),trip.hawk);return;}
+ if(starEscort?.post?.root.visible)hawkAway(starEscort);
  const q=live&&trip.star;
  if(q){
     const v=starBird();

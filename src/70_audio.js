@@ -105,6 +105,7 @@ function soundscape(dt) {
   if(trip.wish){wishScore(trip.wish);return;}
   if(trip.north){northScore(trip.north);return;}
   if(trip.star){starScore(trip.star);return;}
+  if(trip.hawk){hawkScore(trip.hawk);return;}
   if(noonUnderlay(trip.noon)||lineUnderlay()||wildUnderlay(trip.wild))return;
   whispers(dt);
   tuneT-=dt;if(tuneT<0&&trip.trial<0){
