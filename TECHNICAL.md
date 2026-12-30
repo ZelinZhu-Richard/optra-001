@@ -16,6 +16,14 @@ The [two threads](src/74_first_thread.js) start at the swallow’s moving wingti
 
 The extra cues live on the active flight. They never change the input tape, the rolls or the outcome. Races and reduced motion keep their own openings.
 
+### Under the Brim
+
+[The compass](src/74_first_signet.js) is cut straight into the triangles on both sides of the swallow’s wings. The opening changes the three sheets on the trail guide’s double. The wing pivots and thread endpoints stay in place. Leaving the flight restores the old materials and geometry.
+
+[The freefall lens](src/74_first_light.js) allows room for the upstroke, then carries its radius into the turn round Tuck’s shoulder. On the turn a smooth limit in camera space lets the swallow pass across the narrow side of the view at the same depth. The race, steering and star tests read only flight state.
+
+[The coat and articulated gloves](src/74_first_gaze.js) share the swallow’s actual position. A second plane follows the hat hinge for the shade under the brim. The half vector from the camera and the bird is transformed into each pupil’s frame. A pair of little strokes opens and closes with the right wing, carried by the blink. The lighting fades before the next shot. Calm camera keeps its original freefall lens and omits the moving light.
+
 ### Edda’s Breath
 
 [The dawn crossing](src/74_first_edda.js) uses the whale and reading rooms from Hushlight. Her heading and pitch follow the tangent of a bounded arc. A separate lift on the far fin clears the summit and her glance at the pilot eases out before the flukes reach the tower. The first ring leaves the real sextant and settles at the original scoring point before silver. The return stroke starts at the deformed letter corners.

@@ -82494,6 +82494,7 @@ function plungeRig(r){
     });
  },crewDye[0].base);
  p.mesh.castShadow=p.mesh.receiveShadow=false;
+ if(r.lamp)gazeStock(p,r.lamp);
  r.mesh.add(p.mesh);
  return p;
 }
@@ -114839,6 +114840,116 @@ function sparkFirstFire(){
  v.lines.finish();v.shine.finish();
 }
 
+/* A sliver of sky under the paper boat. Work in the view used for
+   the actual draw. Only the hill coat and its articulated gloves have
+   this finish. They share the swallow, even between two film takes. */
+function gazeLamp(r){
+ const lamp={
+    uNearBird:{value:new THREE.Vector4(0,0,0,0)},
+    uNearBrim:{value:new THREE.Vector4()},
+    uNearUp:{value:new THREE.Vector4()},
+    uNearEyes:{value:new THREE.Vector4()}
+ };
+ r.lamp=lamp;
+ gazeStock(r,lamp);
+}
+function gazeStock(r,lamp){
+ const m=r.mesh.material,u=m.userData.u;
+ Object.assign(u,lamp);
+ const pupil=d=>r.spec.findIndex(b=>b.name==='pupil'+d);
+ u.uNearLens={value:new THREE.Vector2(pupil(-1),pupil(1))};
+ const compile=m.onBeforeCompile,key=m.customProgramCacheKey();
+ m.onBeforeCompile=s=>{
+    compile(s);
+    s.vertexShader=s.vertexShader
+       .replace('#include <common>','#include <common>\nuniform vec2 uNearLens;varying float vLens;')
+       .replace('#include <begin_vertex>',`#include <begin_vertex>
+       vLens=0.;
+       #ifdef USE_SKINNING
+          if(skinIndex.x==uNearLens.x)vLens=-1.;
+          if(skinIndex.x==uNearLens.y)vLens=1.;
+       #endif`);
+    s.fragmentShader=s.fragmentShader
+       .replace('#include <common>','#include <common>\nuniform vec4 uNearBird,uNearBrim,uNearUp,uNearEyes;varying float vLens;')
+       .replace('#include <opaque_fragment>',gazeFinish+'\n#include <opaque_fragment>');
+ };
+ m.customProgramCacheKey=()=>key+'Glove';
+}
+const gazeFinish=`
+ if(uNearBird.w>0.){
+    vec3 lamp=(viewMatrix*vec4(uNearBird.xyz,1.)).xyz+vViewPosition;
+    float d=dot(lamp,lamp);
+    vec3 toLight=lamp*inversesqrt(max(.00001,d));
+    vec3 silk=normalize(vNormal)*faceDirection;
+    float rake=max(0.,dot(silk,toLight)*.73+.27);
+    vec3 brim=-vViewPosition-(viewMatrix*vec4(uNearBrim.xyz,1.)).xyz;
+    float height=dot(brim,mat3(viewMatrix)*uNearUp.xyz);
+    // The lower edge of the boat is thirty millimetres below its hinge.
+    float shade=smoothstep(-.276,-.083,height)*(1.-smoothstep(-.036,-.024,height));
+    shade*=1.-smoothstep(.214,.326,length(brim));
+    float under=uNearBird.w*shade;
+    outgoingLight*=mix(vec3(1.),vec3(.343,.347,.512),under);
+
+    float influence=uNearBird.w/(.154+3.149*d);
+    float gold=pow(max(0.,dot(silk,normalize(toLight+v))),32.)*clamp(vTrim.x,0.,1.);
+    vec3 lightPaper=diffuseColor.rgb*(.135+.796*rake);
+    vec3 tip=vec3(.038*rake*rake+.472*gold);
+    outgoingLight+=(lightPaper+tip)*vec3(1.,.576,.222)*influence;
+    // Keep the layers of red ink distinct on the sun-facing side.
+    // Blend this out along with the handoff, including a late rescue.
+    float peak=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));
+    float excess=max(0.,peak-.741);
+    outgoingLight/=1.+.631*excess*uNearBird.w;
+
+    if(abs(vLens)>.5){
+       // Two wing strokes, caught inside the moving pupils. Keep their
+       // width in the ink's own units so a blink closes over them.
+       vec2 eye=vLens<0.?uNearEyes.xy:uNearEyes.zw;
+       vec2 xy=(vPlace.xy-eye)*vec2(1.,.91);
+       float fold=.197+.643*uNearUp.w;
+       vec2 feather=vec2(.014*(1.-.24*uNearUp.w),.014*fold);
+       float f=clamp(dot(vec2(abs(xy.x),xy.y),feather)/dot(feather,feather),0.,1.);
+       float dist=length(vec2(abs(xy.x),xy.y)-feather*f);
+       float mark=1.-smoothstep(.0006,.0061,dist+.0032*f);
+       float warm=.136/(1.+dot(xy,xy)*7450.);
+       vec3 reflection=vec3(1.,.535,.103)*warm+vec3(1.614,1.136,.497)*mark;
+       outgoingLight+=reflection*uNearBrim.w;
+    }
+ }
+`;
+function gazeEye(eye,d,point,viewer){
+ // A convex reflection travels halfway between the observer and
+ // the source. Avoid taking a matrix inverse through a closing lid.
+ const centre=eye.getWorldPosition(crewV());
+ const ray=point.clone().sub(centre).normalize().add(viewer.clone().sub(centre).normalize());
+ ray.normalize().applyQuaternion(eye.getWorldQuaternion(new THREE.Quaternion()).invert());
+ return [-.004*d+.013*ray.x,-.004+.019*ray.y];
+}
+function gazeFall(r,q,s,lens){
+ const m=r.lamp,lit=m.uNearBird.value;
+ lit.w=0;
+ if(!q)return;
+ const catchUp=sparkClose(q),age=q.t-q.opened;
+ if(!catchUp&&q.open&&age>=.742)return;
+ if(q.t<0)return;
+ const {j}=r,bird=s.bird.position;
+ const hand=catchUp?sparkCupAge(q):null;
+ const take=catchUp?ss(1.574,1.054,hand.t):q.open?ss(.742,.124,age):1;
+ if(take<=0)return;
+ const contact=catchUp?hand.touch:1;
+ const brim=j.hat.getWorldPosition(crewV());
+ const up=crewV(0,1,0).transformDirection(j.hat.matrixWorld);
+ const wing=saturateWing(s.wings[1].rotation.z);
+ const shine=take*contact*ss(2.491,.655,brim.distanceTo(bird));
+ lit.set(bird.x,bird.y,bird.z,take);
+ m.uNearBrim.value.set(brim.x,brim.y,brim.z,shine);
+ m.uNearUp.value.set(up.x,up.y,up.z,wing);
+ m.uNearEyes.value.set(...gazeEye(j['pupil-1'],-1,bird,lens.position),...gazeEye(j.pupil1,1,bird,lens.position));
+}
+function saturateWing(z){
+ return sat((z+.577)/1.831);
+}
+
 /* Blackfin casts two barbs from the crown. Wind around the outside
    of the sight. On the snap the swallow gets away, but the barbs
    follow Vesper's real wing joints through the cut. */
@@ -115599,11 +115710,35 @@ function sparkSight(q,p,yaw){
  const forward=Math.atan2(p.x-line.x,p.z-line.z);
  return yaw+angDiff(forward,yaw)*mix;
 }
+// Leave a little air over the raised wing before diving in close.
+// The first frame of the opening orbit inherits this exact radius.
+function sparkArm(t,short){
+ const show=CALM?0:.674*ss(1.171,.267,t)+.23*ss(.671,.414,camera.aspect);
+ return 3.14+short*1.51+(CALM?.41:ss(0,3.6,t))*.93+show;
+}
+// As the lens turns about the glider, the swallow swings in an arc
+// that still fits a tall phone. Keep its depth and its two hinges.
+function sparkSlip(bird,dt){
+ if(dt<=.046||dt>=1.447||CALM)return;
+ const p=bird.position.clone().applyMatrix4(camera.matrixWorldInverse);
+ const height=-p.z*Math.tan(camera.fov*Math.PI/360);
+ if(height<=.1)return;
+ const half=height*camera.aspect;
+ const limit=Math.max(.318,.954-.973*bird.scale.x/half);
+ const start=.59*limit,room=limit-start;
+ const x=Math.abs(p.x)/half;
+ if(x<=start)return;
+ const aim=start+room*Math.tanh((x-start)/room);
+ const u=ss(.046,.309,dt)*ss(1.447,1.197,dt);
+ p.x=lerp(p.x,Math.sign(p.x)*aim*half,u);
+ p.y+=.214*height*ss(.024,.691,x-aim)*u;
+ bird.position.copy(p.applyMatrix4(camera.matrixWorld));
+}
 function sparkCamera(q,p,classic=false){
  const t=q.t,short=1-ss(.477,1.19,camera.aspect);
  if(sparkClose(q))return sparkCatchCamera(q,p,short,classic);
  if(!q.open){
-    const tilt=CALM?.41:ss(0,3.6,t),angle=lerp(.089,.763,tilt),gap=(3.14+short*1.51)+tilt*.93;
+    const tilt=CALM?.41:ss(0,3.6,t),angle=lerp(.089,.763,tilt),gap=sparkArm(t,short);
     const eye=sparkPoint(p,-gap*Math.sin(angle),.768+.51*tilt,gap*Math.cos(angle));
     sparkFloat(camera,eye);
     const look=sparkPoint(p,.091,1.025+.049*tilt,.773);
@@ -115654,7 +115789,7 @@ function sparkCamera(q,p,classic=false){
  if(!CALM&&age<1){
     const arc=ss(0,1,age),back=ss(.12,1,age),frame=ss(0,.81,age);
     const angle=lerp(lerp(.089,.763,tilt),Math.PI+Math.atan2(offset,length),arc);
-    const gap=lerp(3.14+short*1.51+tilt*.93,Math.hypot(length,offset),back);
+    const gap=lerp(sparkArm(q.opened,short),Math.hypot(length,offset),back);
     const eye=sparkPoint(p,-gap*Math.sin(angle),lerp(.768+.51*tilt,y,ss(.244,1,age)),gap*Math.cos(angle));
     const lift=.252*Math.sin(Math.PI*ss(0,.59,age));
     const look=sparkPoint(p,lerp(.091,offset*.633,back),lerp(1.025+.049*tilt,dy,frame)+lift,lerp(.773,.341,arc));
@@ -115720,6 +115855,7 @@ function sparkSongbird(q,a,p){
        p.yaw+lerp(2.451-.42*Math.cos(4.3*t),-.79*Math.cos(t*1.81),wing),
        lerp(.286*Math.sin(t*3.54),.41*Math.sin(t*2.112),wing),'YXZ');
     bird.scale.setScalar(lerp((.493+.061*Math.cos(3.71*t))*(1-.186*slim),1.821*(1-shortBird(t)),flight));
+    if(q.open)sparkSlip(bird,t-q.opened);
     const k=lerp(.523+.742*Math.sin(t*12.36),.125+.68*Math.sin(t*13.212),wing);
     s.wings[0].rotation.z=-k;s.wings[1].rotation.z=k;s.halo.material.opacity=.451+.199*wing;
     a.thread.root.visible=a.flare.visible=false;
@@ -116542,6 +116678,82 @@ function replyMove(a,f,q,p){
  const pulse=ss(replySilver-.713,replySilver,q.t)*ss(replySilver+.592,replySilver,q.t);
  const glow=v.paired?Math.min(1,(v.gold?.32:.14)+v.lean*.72):pulse;
  replyGuide(r,v.side,line.at,line.yaw,line.pitch,line.bank,line.span,q.t,v.lean,glow,line.turn,CALM);
+}
+
+/* The stamped bird is the guide's stunt double. Exchange only the
+   sheets. Its wing tips, the silk and the closed hand keep the same
+   three joints. The dispatch reel and the trail guide keep their ink. */
+function gazeWing(d){
+ const s=new Sheet(false).at(0,0,0);
+ const p=(x,y,z)=>[x*d,y,z];
+ const shoulder=p(0,0,-.15),tip=p(.77,.015,.395),elbow=p(.417,.042,-.116);
+ const keel=p(.421,.071,.079),fold=p(.319,.023,.154),base=p(0,0,.1);
+ const out=p(.602,.025,.321),inset=p(.296,.014,.228);
+ // Print the compass directly into both sides of a single fold.
+ const rim=[shoulder,elbow,keel,base];
+ const inner=[p(.213,.029,-.104),p(.372,.051,-.011),p(.254,.047,.077),p(.087,.022,-.009)];
+ const centre=p(.236,.049,-.011);
+ for(let i=0;i<4;i++){
+    const n=(i+1)%4,a=inner[i],b=inner[n];
+    const ray=a.map((v,j)=>(v+b[j]+6*centre[j])*.125);
+    s.tri(rim[i],rim[n],a,i<2?0xffd462:0xff9516)
+     .tri(a,rim[n],b,i===0?0xffec9d:0xffbf33)
+     .tri(a,b,ray,0xd42c11)
+     .tri(a,ray,centre,0xfffada).tri(ray,b,centre,0xffee91);
+ }
+ const flash=p(.637,.028,.201),lip=p(.689,.021,.278);
+ s.tri(elbow,flash,keel,0xff8b0c).tri(flash,lip,keel,0xfff6bd)
+  .tri(lip,tip,keel,0xe75714).tri(keel,tip,fold,0xffc038)
+  .tri(fold,base,keel,0xff7412).tri(fold,base,inset,0xb7381e)
+  .tri(tip,out,fold,0xa12318).tri(inset,out,fold,0xffd864)
+  .tri(out,p(.698,.027,.418),fold,0xff7514);
+ return s;
+}
+function gazeHeart(){
+ const s=new Sheet(false).at(0,0,0);
+ const beak=[0,.068,-.45],chin=[0,-.044,-.256],nose=[0,.11,-.326];
+ const crown=[0,.183,-.208],neck=[0,.146,-.098],keel=[0,-.125,-.092];
+ const tail=[0,.035,.28],back=[0,.137,.046];
+ for(const d of [-1,1]){
+    const p=(x,y,z)=>[x*d,y,z],lip=p(.065,.044,-.29);
+    const ear=p(.122,.086,-.169),cheek=p(.117,.006,-.202),jaw=p(.094,-.049,-.15);
+    const side=p(.141,.003,-.046),fold=p(.081,.025,.207);
+    s.tri(beak,nose,lip,0xffdd47).tri(beak,lip,chin,0xb43a18)
+     .tri(nose,lip,crown,0xfff59d).tri(lip,crown,ear,0xffc120)
+     .tri(ear,neck,crown,0xf5600f).tri(ear,lip,cheek,0x9a311c)
+     .tri(cheek,lip,chin,0xffc52d).tri(cheek,chin,jaw,0xfffbdd)
+     .tri(jaw,chin,keel,0xffeda1).tri(ear,cheek,jaw,0xe75120)
+     .tri(neck,ear,side,0xe13b0c).tri(ear,side,jaw,0xfbc52a)
+     .tri(side,jaw,keel,0xff7d19).tri(back,neck,side,0xffb71c)
+     .tri(keel,side,fold,0xfc7612).tri(back,side,fold,0xf7940c)
+     .tri(keel,fold,tail,0xcc3021).tri(fold,tail,back,0xfff9bc);
+    // Ink eye and a fleck of foil. Its plane follows the cheek fold.
+    const eye=(x,y,n=0)=>p(.107+n+.414*x,y+.076,-.233+x);
+    const dot=eye(0,0,.004);
+    for(let j=0;j<10;j++){
+       const at=i=>eye(.032*Math.cos(i*TAU/10),.041*Math.sin(i*TAU/10));
+       s.tri(dot,at(j),at(j+1),j>=5?0x142049:0x271430);
+    }
+    s.tri(eye(-.016,.004,.01),eye(.01,.019,.01),eye(-.019,.03,.01),0xfffee8);
+    const fork=p(.277,.105,.551),inside=p(.118,.06,.416),spur=p(.242,.084,.334);
+    s.tri(side,fold,spur,0xffba1b).tri(fold,spur,inside,0xde3113)
+     .tri(inside,spur,fork,0xff8621).tri(inside,fold,tail,0xe94516)
+     .tri(fold,inside,fork,0xffe472);
+ }
+ return s;
+}
+function gazeDress(s,active){
+ const {bird,wings}=s;
+ if(active&&!s.signet){
+    const body=bird.children.find(o=>o.isMesh&&!wings.includes(o));
+    const ink=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false});
+    const cuts=[gazeWing(-1),gazeWing(1),gazeHeart()];
+    s.signet=[...wings,body].map((node,i)=>({node,bare:node.geometry,base:node.material,ink,cut:sheetGeo(cuts[i])}));
+ }
+ if(s.signet)for(const {node,base,bare,ink,cut} of s.signet){
+    node.geometry=active?cut:bare;
+    node.material=active?ink:base;
+ }
 }
 
 /* A pop-up cloud sea. Each patch has a real height, a wind vector and a
@@ -121550,10 +121762,12 @@ function supperLights(a,h){
    miniature Tuck for the time echoes, paper puppets and the old coat. */
 let hillRig=null,hillClassic=false,hillPost=null;
 function wearHillCoat(t){
+ if(hillRig)hillRig.lamp.uNearBird.value.w=0;
  if(!TK.root.visible)return;
  const used=mode==='title'||!hillClassic;
  if(used&&!hillRig){
     hillRig=crewHillRig();
+    gazeLamp(hillRig);
     TK.body.add(hillRig.mesh);
  }
  if(!hillRig)return;
@@ -121581,6 +121795,7 @@ function wearHillCoat(t){
     }else if(mode==='firstLight'&&sparkClose(sparkFlight.q)&&P.state==='glide'){
        sparkCup(hillRig,sparkFlight.q,roundFilm,sparkStage);
     }
+    if(mode==='firstLight'&&!CALM)gazeFall(hillRig,sparkFlight.q,roundFilm,camera);
     if(trip.classRun)wingmateLook(hillRig);
     if(unsent.crossing&&!unsent.crossing.boat)otherLook(hillRig,unsent.crossing);
     if(plumeLanding()){
@@ -159789,6 +160004,7 @@ function clearHands(){
  for(const b of document.querySelectorAll('#pads button'))b.classList.remove('dn');
 }
 function switchTo(next){
+ if(next==='firstLight'||mode==='firstLight')gazeDress(roundFilm,next==='firstLight');
  if(next!=='play')matchHand=null;
  dawnCost=null;
  if(summitStage&&next!=='ignite')summitStage.root.visible=false;

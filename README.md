@@ -86,6 +86,12 @@ Turn the little island with your steering hand. Press **Space**, **A** on a pad 
 
 Watch the two threads trailing from the swallow. Keep banking while they bow. When they draw tight, let go. You’ll hear a paper snap and see a flash race down the silk. If you miss a turn, the swallow stays to help with the next ones. The choice at the fork is yours.
 
+### Under the Brim
+
+![Tuck catches the golden swallow while Vesper flies alongside](under-the-brim.jpg)
+
+Look for the red compass on the swallow’s wing as you fall. Tuck wears the same one on his coat. Catch the swallow when Blackfin strikes and you’ll see its wings reflected in Tuck’s eyes. Miss the catch and watch who brings it back.
+
 ### Edda’s Breath
 
 ![Tuck wakes fifteen reading rooms on the back of a blue paper whale above Mount Quire](eddas-breath.jpg)

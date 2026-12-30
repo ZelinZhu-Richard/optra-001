@@ -92,6 +92,14 @@ In 864 paired scripted trials, tap too briefly to catch the fork. Follow only th
 
 In the in-app browser, press as the island opens and turn it. Pause, restart and let the letter go. Wait for automatic opening, skip to shore and try both banks. Repeat on a phone layout, including short landscape. Open **The Dispatch** and a race separately to check the original shots.
 
+### Under the Brim
+
+Run `node --test test/first-dive.mjs test/first-thread.mjs test/first-lace.mjs`. The dive tests project the corners of the moving wings through the freefall and turn. They also check the glove, the light under the hat and a second look at a pose after seeking back.
+
+* Watch the swallow at full upstroke during the first second of freefall. Unfold early and late in portrait and landscape, with a hard turn either way. Check that the threads still leave from the tips and the stars are reachable.
+* Catch the light on either side, then miss and wait for Vesper. In the close shot check the red compass, the reflection when Tuck opens his eyes and the ink on the bright side of the hat. Repeat with the old coat and Calm camera.
+* Skip, finish and restart. Play The Dispatch or follow the original trail guide and check that its gold wings are plain again.
+
 ### Edda’s Breath
 
 Run `node --test test/first-edda.mjs test/first-edda-rig.mjs`. The checks include delayed beats after manual and automatic unfolds, the tower and fin clearances, portrait framing, book crossings, silenced seeks and a reverse read through the original card codec.
