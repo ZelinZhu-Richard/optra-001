@@ -9,7 +9,10 @@ function otherOffer(q){
  return w;
 }
 function otherCast(){
- if(unsent.crossing){IN.grab=0;return;}
+ if(unsent.crossing){
+    if(unsent.crossing.boat&&IN.grab)unsent.crossing.ring=true;
+    IN.grab=0;return;
+ }
  if(IN.grab&&!IN.jump&&!IN.use&&!IN.cast&&!IN.drop&&!IN.roll&&!IN.gust&&!IN.slash&&
     otherShown&&otherShown===otherOffer(trip.classRun))otherJoin(otherShown);
 }
@@ -49,6 +52,7 @@ function otherGuide(q){
     $('pGrab').classList.remove('slingOffer','takeHawk');
  }
  prevRegion=niceRegion();
+ if(q.boat)return ferryGuide(q);
  const touch=touchHints()&&!padUI,word=otherHint(q,padUI,touch);
  if(lead.dataset.cue!==word.mode)lead.dataset.cue=word.mode;
  setText('starWord',word.text);
@@ -79,7 +83,7 @@ function otherGuide(q){
 }
 function otherPutAway(){
  otherDressed=false;
- document.body.classList.remove('otherBack');
+ document.body.classList.remove('otherBack','ferryBack');
  $('northLetters').setAttribute('aria-label','The dragon’s six words');
  $('starLead').classList.remove('otherWait');
  $('starLead').style.removeProperty('--wing');
@@ -87,6 +91,7 @@ function otherPutAway(){
  stairPutAway();
 }
 function otherChart(q){
+ if(q.boat)return ferryChart(q);
  const count=q.marks.filter(m=>m.grade).length;
  $('wingPlan').setAttribute('aria-label','The folded heron at Pale Finch');
  drawFinchPlan();

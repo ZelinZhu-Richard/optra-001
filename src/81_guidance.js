@@ -470,7 +470,7 @@ function guidance(dt){
     target=null;cap='Vesper';obj=beside?'The Marginal Hawk':'Follow the red threads';
     if(!beside)call='';
  }
- const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(redOffer(sayKey)||starOffer(fish,sayKey)||starDoorWord(sayKey)||saffronDelivery(sayKey)||wishOffer(sayKey)||stairWordAt(sayKey)||northWordAt(sayKey)||roofWordAt(sayKey));
+ const fish=silkTarget(CAM.yaw),route=!hawk&&!page&&(ferryOffer(sayKey,fish)||redOffer(sayKey)||starOffer(fish,sayKey)||starDoorWord(sayKey)||saffronDelivery(sayKey)||wishOffer(sayKey)||stairWordAt(sayKey)||northWordAt(sayKey)||roofWordAt(sayKey));
  if(route&&regionTime){regionTime=0;$('region').classList.remove('on');}
  if(route&&sayT>0){sayT=0;sayLast='';$('say').classList.remove('on');}
  const silkHint=route||!hawk&&silkGuide(fish,sayKey);
@@ -586,17 +586,18 @@ function drawFeathers(){
  const charged=bell&&canRingBell(),leaping=charged&&bellInTune(phase);
  const beat=!bell?'':!charged?'rest':leaping?'leap':!b?'call':phase>0?'listen':Math.ceil((bellWait-b.tick)/120);
  const ride=touchUI&&journal.wick?.wish!==undefined&&redReady();
- const next=[beat,+ride,+roll,+available,n,left,+ready,+flying,+touchUI,+padUI,+hasGift('seal'),P.state,+!!P.carry,+(P.match>0),+!!trip.cut].join('|');
+ const boat=!bell&&touchUI&&ferryReady();
+ const next=[beat,+ride,+boat,+roll,+available,n,left,+ready,+flying,+touchUI,+padUI,+hasGift('seal'),P.state,+!!P.carry,+(P.match>0),+!!trip.cut].join('|');
  if(gustKey===next)return;
  gustKey=next;
  const badge=$('feathers');
  show('feathers',(n>0&&flying)||roll);
  const btn=$('pRoll');
- show('pRoll',touchUI&&(roll||bell));
- btn.disabled=bell?!!b||!charged:!available;
- btn.setAttribute('aria-keyshortcuts',bell?'Q':'Z');
- btn.classList.toggle('toll',bell);
- setText('pRoll',!bell?'Roll':beat==='call'?'Bell':beat==='listen'?'Echo':beat==='leap'?'Now':beat==='rest'?'Rest':beat+' s');
+ show('pRoll',touchUI&&(roll||bell||boat));
+ btn.disabled=bell?!!b||!charged:!boat&&!available;
+ btn.setAttribute('aria-keyshortcuts',bell?'Q':boat?'R':'Z');
+ btn.classList.toggle('toll',bell||boat);
+ setText('pRoll',boat?'Boat':!bell?'Roll':beat==='call'?'Bell':beat==='listen'?'Echo':beat==='leap'?'Now':beat==='rest'?'Rest':beat+' s');
  badge.classList.toggle('inTune',leaping);
  $('pJump').classList.toggle('inTune',leaping);
  if(bell){

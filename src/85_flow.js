@@ -166,7 +166,7 @@ function pause(name='atlas'){
  setText('pauseTitle',adv?'Courier’s journal':trial?'Trial paused':'Daily ascent  ·  '+fmtTime(clock));
  setText('home',adv?(lastSaved?'Save & quit':'Return to title'):trial?'Leave trial':'Leave race');
  setText('restart',adv?'Start over':trial?'Retry trial':'Restart race');
- if(isHeronZone())setText('pauseTitle',airborneShoal?'Over Mount Quire':'The Unsent');
+ if(isHeronZone())setText('pauseTitle',unsent.crossing?.boat?'The Night Boat':airborneShoal?'Over Mount Quire':'The Unsent');
  if(solarPractice()){
     setText('pauseTitle','The Sun Road  ·  Free flight');
     setText('home','Leave flight');setText('restart',roadBookmarks()?'Restart practice':'Fly again');

@@ -8643,3 +8643,10 @@ body.starBack #hud #pGrab[data-star-cue=gold],#starLead[data-cue=gold] #starWord
  #sparkControl.wake{bottom:max(14.6vh,calc(var(--bot) + 46px))}
  .touch #sparkControl.wake #sparkAction{min-height:45px}
 }
+
+/* Separate the optional landing from the letter's bell. */
+body.ferryBack.touch #hud #pGrab:not([hidden]){display:flex!important;align-items:center;justify-content:center}
+body.ferryBack.touch #hud #pDrop:not([hidden]){right:8px;bottom:102px}
+.ferryBack #northLine:not(:empty)+#northLetters{margin-top:6px}
+.ferryBack #northLine:empty{display:none}
+.ferryBack #northLetters i:nth-child(2n+1):not(:first-child){margin-left:.32em}

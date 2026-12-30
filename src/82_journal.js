@@ -120,10 +120,11 @@ $('pause').addEventListener('click',e=>{
     else say('The lantern maker  ·  On your compass',3.6);
  }
  if(b.hasAttribute('data-hawk-post')&&mode==='pause'&&canChallenge(0)&&mapGoal('court0')){
+    ferryPin=b.hasAttribute('data-night-boat')?journal:null;
     trip.focus='court0';hourDesk.guide=false;resetGuidance();saveRun();
     resume();
     if(hasGift('kite')&&P.state==='ground'&&!P.carry){
-       lookToward(horiz(P,watchPoints[0])<10?fishPin(skyfish[0]):watchPoints[0]);
+       lookToward(!ferryPin&&horiz(P,watchPoints[0])<10?fishPin(skyfish[0]):watchPoints[0]);
     }else if(P.state==='ground'&&!P.carry&&nearLaunch())faceMarker(watchPoints[0]);
     else say('Vesper’s post  ·  On your compass',3.6);
  }

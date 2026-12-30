@@ -164,6 +164,7 @@ function otherBanks(root){
  return sparkCloudSheet(root,clouds);
 }
 function otherLight(q){
+ if(q.boat)return ferryDusk(q);
  if(CALM||!['play','pause','photo'].includes(mode))return;
  const t=q.tick*STEP,k=ss(.079,2.048,t)*ss(18.897,15.414,t);
  const wash=(c,amber,indigo)=>c.lerp(tmpB.setHex(amber).lerp(tmpA.setHex(indigo),night),k);

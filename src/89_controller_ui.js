@@ -272,7 +272,7 @@ function useController(f,dt,first=false){
     if((solarPractice()||inMora()||nightFlying()||nacreFight()||trip.high?.game?.kind===1||f.run&&journal.road?.shown!==false)&&solarGround()&&solarSafe())holdSun('pad');
     else IN.cast=1;
  }
- if(tap&PAD.lb)IN[P.state==='glide'||atHelm()?'gust':'slash']=1;
+ if(tap&PAD.lb)IN[P.state==='glide'||atHelm()||f.run&&journal.wick?.wake&&ferryReady()?'gust':'slash']=1;
 }
 function senseController(devices,now){
  const dt=clamp((now-controller.last)*.001,0,.085);controller.last=now;
