@@ -113,17 +113,13 @@ const LAMB = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: tr
   c*=mix(vec3(.58,.69,.76),vec3(1.06,1.02,1.),smoothstep(-.22,.45,dot(vNw,uSun)));
   /* wet: darker, richer */
   wetK=smoothstep(.12,.6,st.r+(nC-.5)*.2);vec3 w=c*c*.72+c*.12;c=mix(c,w,wetK*.85);
+  vec4 swash=vec4(0.);
   if(vW.y<.75&&vW.y>-.16&&vNw.y>.605&&length(vW.xz)>136.){
-     float wash=beachWash(vW.xz);
-     float dy=wash-vW.y+(nC-.5)*.068+(nB.g-.5)*.037;
-     float runup=smoothstep(-.034,.029,dy);
-     float edge=(1.-smoothstep(.018,.029+min(.058,px*.44),abs(dy)))*smoothstep(.01,.06,wash);
+     swash=swashPrint(vW.xz,vW.y,px);
+     swash.a*=smoothstep(136.,163.,length(vW.xz));
      float wet=smoothstep(.0,.39,.46-vW.y+(nA-.5)*.127);
      wetK=max(wetK,wet);
      c=mix(c,c*vec3(.684,.743,.869),wet*.93);
-     c=mix(c,vec3(.21,.571,.523),runup*(.36+.41*smoothstep(.025,.36,dy)));
-     float foam=edge*(.43+.58*smoothstep(.19,.51,nB.g))+runup*.37*smoothstep(.53,.63,nB.g);
-     c=mix(c,vec3(.975,.931,.829),min(1.,foam));
   }
   /* burnt: brown lip, black heart, a live edge while hot */
   float ch=st.g+(nB.g-.5)*.55*smoothstep(0.,.2,st.g)*(1.-st.g*.6)+(nC-.5)*.2*smoothstep(0.,.2,st.g);float lip=smoothstep(.12,.38,ch),core=smoothstep(.4,.62,ch);
@@ -135,7 +131,8 @@ const LAMB = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: tr
   if(wetK>.01){vec3 V=normalize(cameraPosition-vW);vec3 H=normalize(V+uSun);
    /* wet cliffs run with thin streaks, wet ground shines broadly */
    float run=texture2D(uNoise,vec2(dot(vW.xz,normalize(vec2(vNw.z,-vNw.x)+1e-4))*.8,gp.y*.035+uTime*.05)).g,wave=texture2D(uNoise,gp*.05+uTime*.004).g;vec3 nn=normalize(vNw+vec3(wave-.5,0.,wave-.5)*.35);
-   float s=pow(max(dot(nn,H),0.),mix(46.,22.,flatK))*mix(.24,.55,flatK)+pow(1.-max(dot(nn,V),0.),4.)*mix(.1,.22,flatK);s+=(1.-flatK)*smoothstep(.61,.7,run)*.24*(1.-smoothstep(.04,.3,px));outgoingLight+=mix(uSunCol,vec3(.8,.9,1.),.6)*s*wetK*.55*(1.-uDusk*.6);}`);
+   float s=pow(max(dot(nn,H),0.),mix(46.,22.,flatK))*mix(.24,.55,flatK)+pow(1.-max(dot(nn,V),0.),4.)*mix(.1,.22,flatK);s+=(1.-flatK)*smoothstep(.61,.7,run)*.24*(1.-smoothstep(.04,.3,px));outgoingLight+=mix(uSunCol,vec3(.8,.9,1.),.6)*s*wetK*.55*(1.-uDusk*.6);}
+  outgoingLight=mix(outgoingLight,swash.rgb,swash.a);`);
   const m = new THREE.Mesh(g, mat); m.receiveShadow = m.castShadow = true; m.matrixAutoUpdate = false; scene.add(m); g.computeBoundingSphere();
   sightSheet(m,38.5);
   /* depth first, set back a hair: hills behind hills are then never shaded */
@@ -225,6 +222,7 @@ U.uSkim={value:new THREE.Vector4(0,0,0,0)};
 U.uTideClock={value:0};U.uTideScale={value:1};
 const WATERF = `
  #ifdef SALT_WATER
+ ${shoreFront}
  varying vec4 vSwell;
  uniform vec4 uProw,uSkim;
  uniform float uPostLight;

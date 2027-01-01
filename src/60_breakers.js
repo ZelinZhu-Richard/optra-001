@@ -53,10 +53,11 @@ const saltLight=`
  float salt=smoothstep(157.,188.,length(vW.xz));
  float detail=1.-smoothstep(.23,2.5,px);
  vec2 surf=vW.xz;
- float streak=texture2D(uNoise,surf*vec2(.021,.132)+vec2(.011,.105)*uTime).g;
- float ripple=texture2D(uNoise,surf*vec2(.076,.21)-vec2(.031,.071)*uTime).r;
+ vec4 broad=texture2D(uNoise,surf*vec2(.021,.132)+vec2(.011,.105)*uTime);
+ vec4 fine=texture2D(uNoise,surf*vec2(.076,.21)-vec2(.031,.071)*uTime);
+ float streak=broad.g,ripple=fine.r;
  float breakLine=vSwell.z+(rip-.5)*.16+(streak-.5)*.17;
- float tip=smoothstep(.262,.316,breakLine)*smoothstep(.49,.66,streak)*detail;
+ float tip=smoothstep(.24,.354,breakLine)*smoothstep(.407,.658,streak*.57+fine.g*.43)*detail;
  float thread=1.-smoothstep(.01,.031+.051*px,abs(breakLine-.261));
  float roll=dep*.74+sin(n1*6.+uTime*1.28)*.18+uTime*.48+n2*.56;
  float margin=fract(roll);
@@ -64,22 +65,59 @@ const saltLight=`
  float foamPattern=smoothstep(.336,.59,n1*.47+streak*.30+ripple*.23);
  lace*=smoothstep(.12,.41,dep)*(1.-smoothstep(1.,3.78,dep))*foamPattern;
  vec2 grainSlope=vec2(n2-.5,rip-.5)*vec2(.127,.287)+vec2(ripple-.5,streak-.5)*.127;
+ grainSlope+=(vec2(fine.g,broad.r)-.5)*vec2(.221,.184)*detail;
  vec2 slope=grainSlope-vSwell.xy;
  vec3 normal=normalize(vec3(slope.x,1.,slope.y));
  vec3 view=reflect(-V,normal);
- float flicker=pow(clamp(dot(normal,H),0.,1.),111.);
+ float flicker=pow(clamp(dot(normal,H),0.,1.),183.);
  float wash=pow(1.-clamp(dot(V,normal),0.,1.),3.);
  vec3 reflectSky=mix(uSky0,uSky1,smoothstep(.0,.35,view.y));
- vec3 blue=vec3(.005,.066,.138)+vec3(.004,.103,.118)*(streak*.41+n1*.27+.18);
- vec3 deep=blue*mix(vec3(1.,1.24,1.2),vec3(.33,.39,.6),uDusk);
- vec3 water=mix(lit,deep,smoothstep(2.3,10.4,dep)*.94);
- water=mix(water,reflectSky,.083+.27*wash);
+ vec3 blue=vec3(.003,.038,.123)+vec3(.003,.133,.163)*(streak*.31+n1*.37+.13);
+ vec3 deep=blue*mix(vec3(.9,1.08,1.14),vec3(.29,.36,.51),uDusk);
+ // Bottle green above the reef. Keep the stepped lines of the original
+ // depth chart, but let the bottom show through between breaking waves.
+ float shoal=1.-smoothstep(1.71,8.64,dep);
+ vec3 water=mix(lit,deep,smoothstep(1.3,9.4,dep)*.962);
+ vec3 pearl=mix(vec3(.77,.971,.94),vec3(.093,.49,.71),uDusk);
+ float froth=0.;
+ if(shoal>.001){
+    float bedLight=smoothstep(.0,3.9,dep+.34*(n2-.5));
+    vec3 green=mix(vec3(.064,.632,.493),vec3(.003,.266,.309),bedLight);
+    vec3 sand=mix(vec3(.699,.539,.302),vec3(.161,.582,.431),smoothstep(-.064,.416,dep));
+    green=mix(sand,green,smoothstep(.018,.887,dep));
+    green*=mix(vec3(1.),vec3(.103,.269,.43),uDusk)*mix(vec3(1.),uSunCol,.286);
+    green*=.82+.23*n1+.23*(streak-.5)+.094*(gr-.5);
+    float glaze=1.-.36*smoothstep(.18,1.41,dep);
+    water=mix(water,green,shoal*glaze);
+    // Cross two drifting ridges of the paper grain in the sand's
+    // coordinates. The footprint filters out the narrow sun lines at range.
+    vec2 bedUV=surf*.064+.05*(vec2(streak,n1)-.5);
+    vec2 ray=texture2D(uNoise,bedUV+vec2(.007,-.009)*uTime).ga;
+    vec2 ray2=texture2D(uNoise,bedUV.yx*1.43+vec2(.003,.013)*uTime).ga;
+    vec2 net=abs(ray-.5+(ray2-.5)*.74);
+    float glow=1.-smoothstep(.0,.045+.108*px,min(net.x,net.y*.85));
+    glow*=smoothstep(.042,.417,dep)*(1.-smoothstep(.07,.56,px));
+    water+=glow*shoal*(.036+.084*ray.y)*(1.-.87*uDusk)*(1.-uRain*.85)*vec3(.79,1.,.89);
+    // Steep rock and very flat sand share the same thin advancing lip.
+    float line=dep+.15*(n2-.5)+.137*(ray.y-.5)+.04*sin(1.49*uTime+4.7*n1);
+    float cell=ray.x*.49+ray2.x*.28+fine.g*.23;
+    float tipLine=1.-smoothstep(.004,.027+.024*px,abs(line-.107+.117*(cell-.5)));
+    float bubbles=smoothstep(.47,.621,cell+.157*(ripple-.5));
+    float fringe=(1.-smoothstep(.024,.43,line))*(.117+.671*bubbles);
+    froth=max(fringe,tipLine*(.403+.45*cell))+.19*glow*(1.-bedLight);
+    lace*=.426+.68*bubbles;
+ }
+ water=mix(water,reflectSky,.04+.295*wash);
  float facets=step(.47,grainSlope.y+vSwell.y+n1);
  water*=.935+facets*.091+vSwell.z*.21;
- water+=uSunCol*(.18*flicker+smoothstep(.47,.76,flicker)*1.38+smoothstep(.87,.93,flicker)*.53)*(1.-uDusk*.69);
- vec3 pearl=mix(vec3(.79,.97,.94),vec3(.15,.61,.82),uDusk);
- water+=pearl*(.087*wv+.34*thread*foamPattern*detail+.45*tip)*smoothstep(.68,3.,dep);
- water=mix(water,pearl,clamp(tip*.52+lace*.72*detail,0.,.85));
+ float fleck=smoothstep(.325,.631,.61*broad.r+.39*ripple);
+ water+=uSunCol*(.27*flicker+fleck*(smoothstep(.43,.787,flicker)*1.01+smoothstep(.87,.93,flicker)*1.698))*(1.-uDusk*.69);
+ water+=pearl*(.046*wv+.216*thread*foamPattern*detail+.21*tip)*smoothstep(.68,3.,dep);
+ water=mix(water,pearl,clamp(tip*.48+lace*.7*detail+froth,0.,.96));
+ if(dep<.32&&max(abs(surf.x),abs(surf.y))<${HALF.toFixed(1)}){
+    vec4 lip=swashPrint(surf,-dep,px);
+    water=mix(water,lip.rgb,lip.a*(1.-smoothstep(.025,.32,dep)));
+ }
  // A soft keel shadow, lantern reflection and two sharp bow curls in
  // the plane of the water. They travel over the swell with the hull.
  if(uSkim.x>.02&&distance(vW.xz,uProw.xy)<8.1){
@@ -118,5 +156,23 @@ float beachWash(vec2 p) {
  float wave=.5+.5*sin(dot(p,vec2(.133,.092))+a*1.27+.56*sin(a*.66-p.y*.35));
  float h=.291+.052*cos(a*.42+dot(p,vec2(.34,-.33)));
  return coast*(.009+h*(.61+.42*uTideScale)*wave*wave);
+}
+// One edge spans the two adjoining meshes. Its fine paper tears travel
+// with the wave while dark wet patches stay behind on the sand.
+vec4 swashPrint(vec2 p,float height,float px){
+ float front=beachWash(p);
+ vec4 grain=texture2D(uNoise,p*.223+vec2(.0,.077)*front);
+ vec2 patches=texture2D(uNoise,p*.092+vec2(.128,.051)*front).ga;
+ float fleck=.58*grain.g+.42*grain.r;
+ float run=front-height+.075*(fleck-.5)+.091*(patches.y-.5);
+ float rim=1.-smoothstep(.003,.02+min(.041,.29*px),abs(run-.012));
+ float veil=1.-smoothstep(.0,.37,run);
+ float churn=smoothstep(.443,.622,.55*patches.x+.45*fleck+.082*veil);
+ float foam=max(rim*(.51+.62*fleck),churn*(.42+.58*veil));
+ vec3 sand=mix(vec3(.566,.416,.243),vec3(.093,.508,.41),.36+.42*patches.y);
+ sand*=mix(vec3(1.),vec3(.12,.223,.481),uDusk)*mix(vec3(1.),uSunCol,.287);
+ vec3 spray=mix(vec3(.968,.943,.86),vec3(.149,.514,.703),uDusk);
+ float alpha=smoothstep(-.025,.004,run)*(1.-smoothstep(.01,.334,height)*.35);
+ return vec4(mix(sand,spray,foam),mix(1.,alpha,smoothstep(-.013,.065,height)));
 }
 `;
