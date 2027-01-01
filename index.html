@@ -57317,10 +57317,21 @@ const glslSwell=`
    ${oceanSwell.map(([x,z,f,a,b])=>'{'+'vec2 q=vec2('+x.toFixed(4)+','+z.toFixed(4)+'); float angle=dot(q,p)-'+f.toFixed(4)+'*uTideClock+'+b.toFixed(3)+'; sum+=vec3(q*cos(angle),sin(angle))*'+a.toFixed(4)+';}').join('\n   ')}
    return sum;
  }`;
+// Distance to a tilted cylinder at the waterline. The horizontal
+// component of its unit axis shortens the radial coordinate along it.
+const saltContact=`
+ uniform vec4 uBreach,uSpine;
+ vec2 finPressure(vec2 point){
+    vec2 d=point-uBreach.xy;
+    return d-uSpine.xy*dot(d,uSpine.xy);
+ }
+`;
 const tideShader=`
  varying vec3 vW;
  varying vec4 vSwell;
+ varying vec3 vSaltScreen;
  ${glslSwell}
+ ${saltContact}
  void main(){
    vec4 w=modelMatrix*vec4(position,1.);
    vec2 p=w.xz+cameraPosition.xz;
@@ -57329,19 +57340,30 @@ const tideShader=`
    float k=smoothstep(166.,214.,length(p))*smoothstep(.16,5.3,depth)*uTideScale;
    k*=1.-smoothstep(64.,172.,range);
    vSwell=vec4(swellAt(p)*k,k);
+   if(uBreach.z>.05){
+      vec2 trace=finPressure(p);
+      float d=length(trace),x=d-uBreach.z;
+      float nearBody=(1.-smoothstep(0.,14.,abs(x)))*uBreach.w;
+      float phase=1.614*x-6.88*uSpine.z;
+      float bend=nearBody*(.17+.366*abs(uSpine.w));
+      vSwell.z+=bend*(.58+.62*cos(phase));
+      vSwell.xy-=bend*sin(phase)*trace/max(d,.01);
+   }
    w.xz=p;w.y+=vSwell.z;
    vW=w.xyz;
    gl_Position=projectionMatrix*viewMatrix*w;
+   vSaltScreen=gl_Position.xyw;
  }`;
 const saltLight=`
  // Angular glints on the crest of each swell and irregular ribbons of surf.
  float salt=smoothstep(157.,188.,length(vW.xz));
  float detail=1.-smoothstep(.23,2.5,px);
  vec2 surf=vW.xz;
- float streak=texture2D(uNoise,surf*vec2(.021,.132)+vec2(.011,.105)*uTime).g;
- float ripple=texture2D(uNoise,surf*vec2(.076,.21)-vec2(.031,.071)*uTime).r;
+ vec4 broad=texture2D(uNoise,surf*vec2(.021,.132)+vec2(.011,.105)*uTime);
+ vec4 fine=texture2D(uNoise,surf*vec2(.076,.21)-vec2(.031,.071)*uTime);
+ float streak=broad.g,ripple=fine.r;
  float breakLine=vSwell.z+(rip-.5)*.16+(streak-.5)*.17;
- float tip=smoothstep(.262,.316,breakLine)*smoothstep(.49,.66,streak)*detail;
+ float tip=smoothstep(.24,.354,breakLine)*smoothstep(.407,.658,streak*.57+fine.g*.43)*detail;
  float thread=1.-smoothstep(.01,.031+.051*px,abs(breakLine-.261));
  float roll=dep*.74+sin(n1*6.+uTime*1.28)*.18+uTime*.48+n2*.56;
  float margin=fract(roll);
@@ -57349,22 +57371,131 @@ const saltLight=`
  float foamPattern=smoothstep(.336,.59,n1*.47+streak*.30+ripple*.23);
  lace*=smoothstep(.12,.41,dep)*(1.-smoothstep(1.,3.78,dep))*foamPattern;
  vec2 grainSlope=vec2(n2-.5,rip-.5)*vec2(.127,.287)+vec2(ripple-.5,streak-.5)*.127;
+ grainSlope+=(vec2(fine.g,broad.r)-.5)*vec2(.221,.184)*detail;
  vec2 slope=grainSlope-vSwell.xy;
  vec3 normal=normalize(vec3(slope.x,1.,slope.y));
  vec3 view=reflect(-V,normal);
- float flicker=pow(clamp(dot(normal,H),0.,1.),111.);
+ float flicker=pow(clamp(dot(normal,H),0.,1.),183.);
  float wash=pow(1.-clamp(dot(V,normal),0.,1.),3.);
  vec3 reflectSky=mix(uSky0,uSky1,smoothstep(.0,.35,view.y));
- vec3 blue=vec3(.005,.066,.138)+vec3(.004,.103,.118)*(streak*.41+n1*.27+.18);
- vec3 deep=blue*mix(vec3(1.,1.24,1.2),vec3(.33,.39,.6),uDusk);
- vec3 water=mix(lit,deep,smoothstep(2.3,10.4,dep)*.94);
- water=mix(water,reflectSky,.083+.27*wash);
+ vec3 blue=vec3(.003,.038,.123)+vec3(.003,.133,.163)*(streak*.31+n1*.37+.13);
+ vec3 deep=blue*mix(vec3(.9,1.08,1.14),vec3(.29,.36,.51),uDusk);
+ // Bottle green above the reef. Keep the stepped lines of the original
+ // depth chart, but let the bottom show through between breaking waves.
+ float shoal=1.-smoothstep(1.71,8.64,dep);
+ vec3 water=mix(lit,deep,smoothstep(1.3,9.4,dep)*.962);
+ vec3 pearl=mix(vec3(.77,.971,.94),vec3(.093,.49,.71),uDusk);
+ float froth=0.;
+ if(shoal>.001){
+    float bedLight=smoothstep(.0,3.9,dep+.34*(n2-.5));
+    vec3 green=mix(vec3(.064,.632,.493),vec3(.003,.266,.309),bedLight);
+    vec3 sand=mix(vec3(.699,.539,.302),vec3(.161,.582,.431),smoothstep(-.064,.416,dep));
+    green=mix(sand,green,smoothstep(.018,.887,dep));
+    green*=mix(vec3(1.),vec3(.103,.269,.43),uDusk)*mix(vec3(1.),uSunCol,.286);
+    green*=.82+.23*n1+.23*(streak-.5)+.094*(gr-.5);
+    float glaze=1.-.36*smoothstep(.18,1.41,dep);
+    water=mix(water,green,shoal*glaze);
+    // Cross two drifting ridges of the paper grain in the sand's
+    // coordinates. The footprint filters out the narrow sun lines at range.
+    vec2 bedUV=surf*.064+.05*(vec2(streak,n1)-.5);
+    vec2 ray=texture2D(uNoise,bedUV+vec2(.007,-.009)*uTime).ga;
+    vec2 ray2=texture2D(uNoise,bedUV.yx*1.43+vec2(.003,.013)*uTime).ga;
+    vec2 net=abs(ray-.5+(ray2-.5)*.74);
+    float glow=1.-smoothstep(.0,.045+.108*px,min(net.x,net.y*.85));
+    glow*=smoothstep(.042,.417,dep)*(1.-smoothstep(.07,.56,px));
+    water+=glow*shoal*(.036+.084*ray.y)*(1.-.87*uDusk)*(1.-uRain*.85)*vec3(.79,1.,.89);
+    // Steep rock and very flat sand share the same thin advancing lip.
+    float line=dep+.15*(n2-.5)+.137*(ray.y-.5)+.04*sin(1.49*uTime+4.7*n1);
+    float cell=ray.x*.49+ray2.x*.28+fine.g*.23;
+    float tipLine=1.-smoothstep(.004,.027+.024*px,abs(line-.107+.117*(cell-.5)));
+    float bubbles=smoothstep(.47,.621,cell+.157*(ripple-.5));
+    float fringe=(1.-smoothstep(.024,.43,line))*(.117+.671*bubbles);
+    froth=max(fringe,tipLine*(.403+.45*cell))+.19*glow*(1.-bedLight);
+    lace*=.426+.68*bubbles;
+ }
+ water=mix(water,reflectSky,.04+.295*wash);
  float facets=step(.47,grainSlope.y+vSwell.y+n1);
  water*=.935+facets*.091+vSwell.z*.21;
- water+=uSunCol*(.18*flicker+smoothstep(.47,.76,flicker)*1.38+smoothstep(.87,.93,flicker)*.53)*(1.-uDusk*.69);
- vec3 pearl=mix(vec3(.79,.97,.94),vec3(.15,.61,.82),uDusk);
- water+=pearl*(.087*wv+.34*thread*foamPattern*detail+.45*tip)*smoothstep(.68,3.,dep);
- water=mix(water,pearl,clamp(tip*.52+lace*.72*detail,0.,.85));
+ // Reflect only the ink on the little plate. Zero alpha is open sky.
+ // Bend the print across the wave, leaving the foam and glints above it.
+ if(uSaltLens.x>.001){
+    vec2 glass=.5+.5*vSaltScreen.xy/vSaltScreen.z;
+    vec2 tilt=(viewMatrix*vec4(slope.x,0.,slope.y,0.)).xy;
+    vec2 grain=vec2(fine.g-.5,broad.r-.5);
+    vec2 split=vec2(uSaltLens.y,1.)*(vec2(.041,.084)*grain+
+          vec2(tilt.x*.104,.174*(rip-.5)+.157*vSwell.z+.19*tilt.y));
+    split*=uSaltLens.z;
+    vec2 uvGlass=glass+split;
+    float edge=1.-smoothstep(.46,.502,max(abs(uvGlass.x-.5),abs(uvGlass.y-.5)));
+    vec4 mark=.69*texture2D(uSaltPlate,uvGlass)+.31*texture2D(uSaltPlate,glass+split*.64);
+    float shine=uSaltLens.x*edge*(.439+.389*wash+.087*facets)*smoothstep(.01,.63,dep);
+    water+=shine*(mark.rgb-water*mark.a);
+ }
+ float fleck=smoothstep(.325,.631,.61*broad.r+.39*ripple);
+ water+=uSunCol*(.27*flicker+fleck*(smoothstep(.43,.787,flicker)*1.01+smoothstep(.87,.93,flicker)*1.698))*(1.-uDusk*.69);
+ water+=pearl*(.046*wv+.216*thread*foamPattern*detail+.21*tip)*smoothstep(.68,3.,dep);
+ water=mix(water,pearl,clamp(tip*.48+lace*.7*detail+froth,0.,.96));
+ if(uBreach.z>.05){
+    float d=length(finPressure(surf))-uBreach.z;
+    float surge=abs(uSpine.w),width=1.33+2.741*surge;
+    float spread=1.-smoothstep(.23,9.+6.*surge,d);
+    float wall=d+.91*(n1-.5)+1.13*(fine.g-.5)+.89*(streak-.5);
+    float roll=fract(.237*wall-uSpine.z*1.044);
+    float crest=1.-smoothstep(.016,.079+.112*px,abs(roll-.46));
+    float tissue=smoothstep(.356,.631,streak*.36+fine.g*.36+ripple*.28);
+    float curl=1.-smoothstep(.168,width,abs(wall-.31));
+    float spray=(.23+1.06*tissue)*curl+spread*(.44+.61*tissue)*crest;
+    vec3 froth=vec3(.713,1.16,1.22);
+    vec3 dye=mix(vec3(.004,.091,.193),vec3(.0,.304,.32),step(.0,uSpine.w));
+    vec3 wave=mix(water,dye,spread*(.19+.54*curl));
+    wave=mix(wave,froth,clamp(spray,0.,1.));
+    water=mix(water,wave,uBreach.w);
+ }
+ if(dep<.32&&max(abs(surf.x),abs(surf.y))<${HALF.toFixed(1)}){
+    vec4 lip=swashPrint(surf,-dep,px);
+    water=mix(water,lip.rgb,lip.a*(1.-smoothstep(.025,.32,dep)));
+ }
+ // Small curls at a glove or a wing tip. The two pressure points
+ // are sampled from this pose, even for a paused or reversed crossing.
+ if(abs(uWakePulse.x)>.001&&distance(surf,uWakeLine.xy)<9.2){
+    vec2 f=uWakeLine.zw,right=vec2(-f.y,f.x);
+    vec2 d=surf-uWakeLine.xy;
+    float x=dot(d,right),aft=-dot(d,f);
+    vec2 spray=texture2D(uNoise,surf*.283+vec2(.11,-.128)*uTideClock).ga;
+    float speed=uWakePulse.y,grain=.45*spray.x+.34*spray.y+.21*fine.g;
+    float chop=(grain-.5)*.264+(n1-.5)*.097;
+    float broken=smoothstep(.368,.631,grain);
+    float trace=0.,shade=0.;
+    if(uWakePulse.x>0.){
+       vec2 hit=vec2(distance(surf,uOars.xy),distance(surf,uOars.zw))+.54*chop;
+       vec2 curl=1.-smoothstep(vec2(.018),vec2(.067+.034*px),abs(hit-.183));
+       vec2 pad=1.-smoothstep(vec2(.047),vec2(.34),hit);
+       float hands=dot(curl*.65+pad*.47,uWakePulse.zw);
+       float body=length(vec2(x,(aft+.106)*mix(.883,.46,speed)))+chop*.56;
+       shade=1.-smoothstep(.187,.647,body);
+       float collar=1.-smoothstep(.022,.125+.08*speed,abs(body-.312));
+       float ring=fract(body*1.96-uTideClock*.604);
+       float wave=1.-smoothstep(.013,.078+.068*px,abs(ring-.33));
+       float rest=wave*(1.-smoothstep(.17,1.36,body))*(1.-speed);
+       float wake=abs(x)-.236-.295*aft+chop+.083*sin(3.2*aft-5.1*uTideClock+.61*x);
+       float arc=1.-smoothstep(.016,.147+.094*max(0.,aft),abs(wake));
+       float lengthwise=smoothstep(-.59,.28,aft)*(1.-smoothstep(.57,4.17,aft));
+       trace=.74*hands+(.12+.964*broken)*(.61*collar+.47*rest+.91*speed*lengthwise*arc);
+    }else{
+       vec2 back=-vec2(dot(surf-uOars.xy,f),dot(surf-uOars.zw,f));
+       vec2 outboard=vec2(-dot(surf-uOars.xy,right),dot(surf-uOars.zw,right));
+       vec2 trail=outboard-.21*back+chop*(.95+.23*back)+.055*sin(3.4*back-6.31*uTideClock);
+       vec2 span=smoothstep(vec2(-.51),vec2(.77),back)*(1.-smoothstep(vec2(1.03),vec2(6.95),back));
+       vec2 tail=max(back,vec2(0.));
+       vec2 foam=1.-smoothstep(vec2(.021),.154+.046*tail,abs(trail));
+       vec2 lace=1.-smoothstep(vec2(.016),vec2(.049+.081*px),abs(trail-.187-.093*tail));
+       trace=dot(span*(foam*(.21+1.16*broken)+(.31+.42*spray.x)*lace),uWakePulse.zw);
+       shade=.47*(1.-smoothstep(.126,1.81,length(vec2(x,1.472*aft))));
+    }
+    vec3 tint=water*(1.-.64*shade);
+    vec3 foam=mix(pearl,vec3(.016,.914,1.284),.48*uDusk);
+    water=mix(water,mix(tint,foam,clamp(trace,0.,1.)),abs(uWakePulse.x));
+ }
  // A soft keel shadow, lantern reflection and two sharp bow curls in
  // the plane of the water. They travel over the swell with the hull.
  if(uSkim.x>.02&&distance(vW.xz,uProw.xy)<8.1){
@@ -57376,10 +57507,20 @@ const saltLight=`
     float lean=side+.31*uSkim.z;
     float edge=knot+.064*(rip-.5)+vSwell.z*.25;
     float shadow=1.-smoothstep(.97,1.66,edge);
-    float amber=length(vec2(lean-.82,(fore-1.41)*.77));
-    float lamp=1.-smoothstep(.07,.87,amber+.21*(streak-.5));
-    float swash=fract(edge*.96-uTime*.64);
+    // The brass lantern moves with the tilting hull. Split its projected
+    // light into short warm slivers along the path to the eye.
+    float height=max(.03,uBoatLamp.y-vW.y);
+    vec2 sight=cameraPosition.xz-uBoatLamp.xz;
+    vec2 ray=sight*inversesqrt(max(.001,dot(sight,sight)));
+    vec2 target=uBoatLamp.xz+sight*height/(max(.1,cameraPosition.y-vW.y)+height);
+    vec2 hit=vW.xz-target;
+    float skew=dot(hit,vec2(ray.y,-ray.x))+.28*(fine.g-.5)+.13*vSwell.z;
+    float amber=length(vec2(skew*2.63,dot(hit,ray)*.57));
+    float lamp=1.-smoothstep(.04,1.31,amber);
+    float wick=lamp*lamp*(.32+1.28*smoothstep(.377,.612,broad.r*.39+streak*.61));
+    float swash=fract(edge*.96-uTime*.64+.223*(fine.g-.5));
     float rippleLine=(1.-smoothstep(.006,.043+.032*px,abs(swash-.51)))*(1.-smoothstep(.99,2.71,edge));
+    rippleLine*=smoothstep(.32,.61,streak)*(1.-.84*uSkim.y);
     float foam=1.-smoothstep(.022,.134+uSkim.y*.21,abs(edge-.895));
     float back=2.62-fore;
     float bow=abs(lean)-.252-.37*clamp(back,0.,7.);
@@ -57388,8 +57529,9 @@ const saltLight=`
     float fringe=gap*(1.-smoothstep(.025,.26+max(0.,back)*.093,purl))*uSkim.y;
     float light=mix(.61,1.,foamPattern)*(.48*foam+.48*rippleLine+.92*fringe);
     light+=gap*uSkim.y*(1.-smoothstep(.028,.072+px*.06,purl))*.33;
-    vec3 tone=water*(1.-shadow*.62)+lamp*vec3(.65,.289,.048)*(.24+uDusk*.64);
+    vec3 tone=water*(1.-shadow*.62);
     tone=mix(tone,pearl,clamp(light,0.,1.));
+    tone+=vec3(1.,.379,.044)*(.149+1.16*uDusk)*(.163*lamp+wick);
     water=mix(water,tone,uSkim.x);
  }
  lit=mix(lit,water,salt);
@@ -57403,6 +57545,24 @@ float beachWash(vec2 p) {
  float wave=.5+.5*sin(dot(p,vec2(.133,.092))+a*1.27+.56*sin(a*.66-p.y*.35));
  float h=.291+.052*cos(a*.42+dot(p,vec2(.34,-.33)));
  return coast*(.009+h*(.61+.42*uTideScale)*wave*wave);
+}
+// One edge spans the two adjoining meshes. Its fine paper tears travel
+// with the wave while dark wet patches stay behind on the sand.
+vec4 swashPrint(vec2 p,float height,float px){
+ float front=beachWash(p);
+ vec4 grain=texture2D(uNoise,p*.223+vec2(.0,.077)*front);
+ vec2 patches=texture2D(uNoise,p*.092+vec2(.128,.051)*front).ga;
+ float fleck=.58*grain.g+.42*grain.r;
+ float run=front-height+.075*(fleck-.5)+.091*(patches.y-.5);
+ float rim=1.-smoothstep(.003,.02+min(.041,.29*px),abs(run-.012));
+ float veil=1.-smoothstep(.0,.37,run);
+ float churn=smoothstep(.443,.622,.55*patches.x+.45*fleck+.082*veil);
+ float foam=max(rim*(.51+.62*fleck),churn*(.42+.58*veil));
+ vec3 sand=mix(vec3(.566,.416,.243),vec3(.093,.508,.41),.36+.42*patches.y);
+ sand*=mix(vec3(1.),vec3(.12,.223,.481),uDusk)*mix(vec3(1.),uSunCol,.287);
+ vec3 spray=mix(vec3(.968,.943,.86),vec3(.149,.514,.703),uDusk);
+ float alpha=smoothstep(-.025,.004,run)*(1.-smoothstep(.01,.334,height)*.35);
+ return vec4(mix(sand,spray,foam),mix(1.,alpha,smoothstep(-.013,.065,height)));
 }
 `;
 
@@ -57674,17 +57834,13 @@ const LAMB = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: tr
   c*=mix(vec3(.58,.69,.76),vec3(1.06,1.02,1.),smoothstep(-.22,.45,dot(vNw,uSun)));
   /* wet: darker, richer */
   wetK=smoothstep(.12,.6,st.r+(nC-.5)*.2);vec3 w=c*c*.72+c*.12;c=mix(c,w,wetK*.85);
+  vec4 swash=vec4(0.);
   if(vW.y<.75&&vW.y>-.16&&vNw.y>.605&&length(vW.xz)>136.){
-     float wash=beachWash(vW.xz);
-     float dy=wash-vW.y+(nC-.5)*.068+(nB.g-.5)*.037;
-     float runup=smoothstep(-.034,.029,dy);
-     float edge=(1.-smoothstep(.018,.029+min(.058,px*.44),abs(dy)))*smoothstep(.01,.06,wash);
+     swash=swashPrint(vW.xz,vW.y,px);
+     swash.a*=smoothstep(136.,163.,length(vW.xz));
      float wet=smoothstep(.0,.39,.46-vW.y+(nA-.5)*.127);
      wetK=max(wetK,wet);
      c=mix(c,c*vec3(.684,.743,.869),wet*.93);
-     c=mix(c,vec3(.21,.571,.523),runup*(.36+.41*smoothstep(.025,.36,dy)));
-     float foam=edge*(.43+.58*smoothstep(.19,.51,nB.g))+runup*.37*smoothstep(.53,.63,nB.g);
-     c=mix(c,vec3(.975,.931,.829),min(1.,foam));
   }
   /* burnt: brown lip, black heart, a live edge while hot */
   float ch=st.g+(nB.g-.5)*.55*smoothstep(0.,.2,st.g)*(1.-st.g*.6)+(nC-.5)*.2*smoothstep(0.,.2,st.g);float lip=smoothstep(.12,.38,ch),core=smoothstep(.4,.62,ch);
@@ -57696,7 +57852,8 @@ const LAMB = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: tr
   if(wetK>.01){vec3 V=normalize(cameraPosition-vW);vec3 H=normalize(V+uSun);
    /* wet cliffs run with thin streaks, wet ground shines broadly */
    float run=texture2D(uNoise,vec2(dot(vW.xz,normalize(vec2(vNw.z,-vNw.x)+1e-4))*.8,gp.y*.035+uTime*.05)).g,wave=texture2D(uNoise,gp*.05+uTime*.004).g;vec3 nn=normalize(vNw+vec3(wave-.5,0.,wave-.5)*.35);
-   float s=pow(max(dot(nn,H),0.),mix(46.,22.,flatK))*mix(.24,.55,flatK)+pow(1.-max(dot(nn,V),0.),4.)*mix(.1,.22,flatK);s+=(1.-flatK)*smoothstep(.61,.7,run)*.24*(1.-smoothstep(.04,.3,px));outgoingLight+=mix(uSunCol,vec3(.8,.9,1.),.6)*s*wetK*.55*(1.-uDusk*.6);}`);
+   float s=pow(max(dot(nn,H),0.),mix(46.,22.,flatK))*mix(.24,.55,flatK)+pow(1.-max(dot(nn,V),0.),4.)*mix(.1,.22,flatK);s+=(1.-flatK)*smoothstep(.61,.7,run)*.24*(1.-smoothstep(.04,.3,px));outgoingLight+=mix(uSunCol,vec3(.8,.9,1.),.6)*s*wetK*.55*(1.-uDusk*.6);}
+  outgoingLight=mix(outgoingLight,swash.rgb,swash.a);`);
   const m = new THREE.Mesh(g, mat); m.receiveShadow = m.castShadow = true; m.matrixAutoUpdate = false; scene.add(m); g.computeBoundingSphere();
   sightSheet(m,38.5);
   /* depth first, set back a hair: hills behind hills are then never shaded */
@@ -57786,8 +57943,15 @@ U.uSkim={value:new THREE.Vector4(0,0,0,0)};
 U.uTideClock={value:0};U.uTideScale={value:1};
 const WATERF = `
  #ifdef SALT_WATER
+ ${shoreFront}
+ ${saltContact}
  varying vec4 vSwell;
+ varying vec3 vSaltScreen;
+ uniform vec3 uSaltLens;
+ uniform sampler2D uSaltPlate;
  uniform vec4 uProw,uSkim;
+ uniform vec4 uWakeLine,uWakePulse,uOars;
+ uniform vec3 uBoatLamp;
  uniform float uPostLight;
  #ifdef NOON_SEA
  uniform vec4 uSunGlass;
@@ -57839,6 +58003,14 @@ const seaMat = waterMat(), inkMat = waterMat(new THREE.Vector4(.05, .1, .2, .42)
 {
   seaMat.defines={SALT_WATER:1};
   seaMat.uniforms.uPostLight={value:0};
+  seaMat.uniforms.uSaltLens={value:new THREE.Vector3()};
+  seaMat.uniforms.uSaltPlate={value:null};
+  seaMat.uniforms.uBoatLamp={value:new THREE.Vector3()};
+  seaMat.uniforms.uBreach={value:new THREE.Vector4()};
+  seaMat.uniforms.uSpine={value:new THREE.Vector4()};
+  seaMat.uniforms.uWakeLine={value:new THREE.Vector4()};
+  seaMat.uniforms.uWakePulse={value:new THREE.Vector4()};
+  seaMat.uniforms.uOars={value:new THREE.Vector4()};
   seaMat.vertexShader=tideShader;
   const sea=tideSheet=new THREE.Mesh(seaGeometry(),seaMat);
   sea.frustumCulled=false;
@@ -59341,7 +59513,7 @@ const cliffFaces=ISLES.map((q,i)=>{
  const land=new THREE.Mesh(sheetGeo(q.sheet),cliffInk);
  land.castShadow=land.receiveShadow=true;
  const objects=new THREE.Group();objects.add(land);
- if(q.tower?.p.length)model(q.tower,{crease:.31},objects);
+ const tower=q.tower?.p.length?model(q.tower,{crease:.31},objects):null;
  if(q.chime){
    const {x,y,z}=q.chimePivot;
    const chime=model(q.chime,{crease:.19},objects);chime.position.set(x,y,z);
@@ -59365,7 +59537,7 @@ const cliffFaces=ISLES.map((q,i)=>{
       w.mesh.position.set(...w.joint);
    }
  }
- return {q,objects,land};
+ return {q,objects,land,tower};
 });
 function placeIsles(lens=camera){
  if(!distantIsles.visible)return;
@@ -59755,14 +59927,22 @@ function placeTrees(lens=camera,clear=null){
    }
  }
 }
-function renderWorld(stormTime=null,clear=null,expose=null){
+function renderWorld(stormTime=null,clear=null,expose=null,fin=null){
  U.uTideClock.value=(stormTime??(mode==='title'?U.uTime.value:clock))%swellCycle;
  U.uTideScale.value=stormTime==null?tideHeave(SKY.u,SKY.rain):1.24;
  if(pastThroughWatch()||renderPages())return;
  placeTrees(camera,clear);
  placeIsles();
- if(expose&&expose())return;
- if(!throughDaybreak())renderer.render(scene,camera);
+ try{
+    const silver=laySeaPrint(fin||seaActor());
+    if(expose&&expose())return;
+    const graded=throughDaybreak();
+    if(!graded)renderer.render(scene,camera);
+    if(silver){
+       const main=graded?dawnCost:{level:0,calls:renderer.info.render.calls,tris:renderer.info.render.triangles};
+       main.calls+=silver.calls;main.tris+=silver.tris;dawnCost=main;
+    }
+ }finally{liftSeaPrint();}
 }
 
 /* A short exposure behind the brightest birds. Each row of the ring
@@ -61089,6 +61269,331 @@ function makeRelayLace(){
     points.needsUpdate=dye.needsUpdate=true;
  }
  return {weave,hide:()=>{fabric.visible=false;}};
+}
+
+/* The silver side of the sheet. One small, transparent plate holds
+   headlands, ink and the two faces of the paper boat. It borrows the
+   bends in the current sail and skeleton. No second island render. */
+function seaPrintStrength(lens,q){
+ const p=lens.position,r=Math.hypot(p.x,p.z);
+ if(q.preferred==='speed'||q.far<=.76||p.y<=.08||p.y>=76||r<=136)return 0;
+ const e=lens.matrixWorld.elements;
+ const outward=-(e[8]*p.x+e[10]*p.z)/r;
+ const coast=Math.max(ss(196,219,r),ss(7,19,p.y),ss(-.823,-.281,outward));
+ return coast*ss(.76,.91,q.far)*ss(136,185,r)*ss(.08,.89,p.y)*ss(76,33,p.y);
+}
+function seaPrintSize(w,h,small){
+ const edge=Math.min(small?320:544,Math.max(w,h)),k=edge/Math.max(1,w,h);
+ return [Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))];
+}
+function quireSilhouette(){
+ // One vertex per five cells. Reuse the coordinates of the actual folds.
+ const skip=5,n=N/skip,grid=new THREE.PlaneGeometry(1,1,n,n);
+ const ink=new THREE.BufferAttribute(new Float32Array(3*(n+1)**2),3);
+ for(let j=0,k=0;j<=N;j+=skip){
+    for(let i=0;i<=N;i+=skip,k++){
+       const v=i+j*NV,y=VY[v];
+       grid.attributes.position.setXYZ(k,VX[v],y,VZ[v]);
+       const p=Math.min(i,N-1)+Math.min(j,N-1)*N;
+       const dye=4*p;
+       ink.setXYZ(k,(tintData[dye]/255)**2,(tintData[dye+1]/255)**2,(tintData[dye+2]/255)**2);
+    }
+ }
+ grid.setAttribute('color',ink);grid.computeBoundingSphere();
+ return grid;
+}
+function seaPrintPlate(){
+ const target=new THREE.WebGLRenderTarget(1,1,{depthBuffer:true,stencilBuffer:false,generateMipmaps:false});
+ target.texture.name='The silver side';
+ const plate=new THREE.Scene(),clear=new THREE.Color();
+ const paint=new THREE.ShaderMaterial({
+   side:THREE.DoubleSide,vertexColors:true,
+   uniforms:{uSun:U.uSun,uSunCol:U.uSunCol,uDusk:U.uDusk,range:{value:1}},
+   vertexShader:`
+    #include <common>
+    #include <skinning_pars_vertex>
+    varying vec3 mirrorPoint,dye;
+    void main(){
+      #include <skinbase_vertex>
+      #include <begin_vertex>
+      #include <skinning_vertex>
+      vec4 world=modelMatrix*vec4(transformed,1.);
+      mirrorPoint=world.xyz;
+      #ifdef USE_SKINNING
+         // The swimmer reflects around the local crest. The translation
+         // of the inverted mesh is twice the height of that plane.
+         mirrorPoint.y-=modelMatrix[3].y*.5;
+      #endif
+      dye=color;
+      gl_Position=projectionMatrix*viewMatrix*world;
+    }`,
+   fragmentShader:`
+    uniform vec3 uSun,uSunCol;
+    uniform float uDusk,range;
+    varying vec3 mirrorPoint,dye;
+    void main(){
+      vec3 face=cross(dFdx(mirrorPoint),dFdy(mirrorPoint));
+      if(mirrorPoint.y>.0)discard;
+      face.y=-face.y;
+      float side=dot(face,uSun)*inversesqrt(max(dot(face,face),1.e-18));
+      float distanceFromEye=length(mirrorPoint-cameraPosition);
+      float fade=1.-smoothstep(43.,range,distanceFromEye);
+      vec3 colour=dye*(.365+.293*max(.0,side))+.007;
+      colour*=mix(vec3(1.),uSunCol,.38);
+      colour*=mix(vec3(1.),vec3(.394,.449,.761),uDusk);
+      // The near ink carries the luminous vermilion of the red seals.
+      colour+=vec3(.399,.054,.012)*max(0.,dye.r-1.4*dye.g)*(1.-smoothstep(46.,96.,distanceFromEye))*(1.-uDusk*.57);
+      gl_FragColor=vec4(colour*fade,fade);
+    }`
+ });
+ const reverse=new THREE.Matrix4().makeScale(1,-1,1);
+ function print(geom){
+    const m=new THREE.Mesh(geom,paint);
+    m.matrixAutoUpdate=false;m.matrix.copy(reverse);plate.add(m);return m;
+ }
+ const island=print(quireSilhouette());
+ const headlands=cliffFaces.map(({land,objects,tower})=>({
+    objects,out:print(land.geometry),tower:tower&&print(tower.geometry)
+ }));
+ const hull=print(skiffArt.hull.geometry),sail=print(skiffArt.sail.geometry);
+ sail.frustumCulled=false;
+ const blank=new THREE.BufferGeometry(),actor=new THREE.SkinnedMesh(blank,paint);
+ const leaf=print(blank);
+ const paper=new THREE.MeshBasicMaterial({map:pageTex,side:THREE.DoubleSide,toneMapped:false});
+ leaf.material=sail.material=paper;
+ leaf.frustumCulled=false;
+ actor.bindMode=THREE.DetachedBindMode;actor.frustumCulled=false;
+ actor.scale.y=-1;plate.add(actor);
+ function pose(fin){
+    const wake=seaMat.uniforms.uWakePulse.value.x;
+    const height=wake?2*seaLevel(P.x,P.z):0;
+    const mesh=fin?.mesh||(wake&&hillRig?.worn?hillRig.mesh:null);
+    actor.visible=!!mesh;
+    if(mesh){
+       // Deckle's rig stores world-space joints with identity bind matrices.
+       // The original mesh keeps its parent and owns the bone texture.
+       actor.geometry=mesh.geometry;
+       actor.skeleton=mesh.skeleton;
+       actor.position.y=fin?0:height;
+       if(!fin)mesh.updateWorldMatrix(true,true);
+    }
+    // The Glass gift already lays the map itself across the waves.
+    leaf.visible=wake<0&&!knowsSkip();
+    if(leaf.visible){
+       leaf.geometry=letter.mesh.geometry;
+       leaf.matrix.multiplyMatrices(reverse,letter.mesh.matrixWorld);
+       leaf.matrix.elements[13]+=height;
+       leaf.matrixWorldNeedsUpdate=true;
+    }
+    const boat=skiffArt.hull.parent;
+    hull.visible=sail.visible=boat.visible;
+    if(leaf.visible||sail.visible){
+       const t=U.uDusk.value;
+       paper.color.setRGB(.642-.486*t,.573-.391*t,.496-.162*t);
+    }
+    if(boat.visible){
+       boat.updateWorldMatrix(true,true);
+       hull.matrix.multiplyMatrices(reverse,skiffArt.hull.matrixWorld);
+       sail.matrix.multiplyMatrices(reverse,skiffArt.sail.matrixWorld);
+       hull.matrixWorldNeedsUpdate=sail.matrixWorldNeedsUpdate=true;
+    }
+    for(const {objects,out,tower} of headlands){
+       out.visible=distantIsles.visible&&objects.visible;
+       if(tower)tower.visible=out.visible;
+    }
+ }
+ function expose(fin,strength){
+    const small=TOUCHY||Q.far<.88;
+    const [w,h]=seaPrintSize(canvas.width,canvas.height,small);
+    if(w!==target.width||h!==target.height)target.setSize(w,h);
+    paint.uniforms.range.value=Math.min(398,Math.max(125,scene.fog.far*.814));
+    const previous=renderer.getRenderTarget(),auto=renderer.autoClear;
+    const opacity=renderer.getClearAlpha(),shadows=renderer.shadowMap.autoUpdate;
+    renderer.getClearColor(clear);
+    try{
+       pose(fin);
+       renderer.shadowMap.autoUpdate=false;renderer.autoClear=true;
+       renderer.setClearColor(0,0);renderer.setRenderTarget(target);
+       renderer.render(plate,camera);
+       const u=seaMat.uniforms;
+       u.uSaltPlate.value=target.texture;
+       u.uSaltLens.value.set(strength,h/w,CALM?.32:1);
+       return {calls:renderer.info.render.calls,tris:renderer.info.render.triangles};
+    }finally{
+       actor.skeleton=null;actor.geometry=leaf.geometry=blank;
+       renderer.setRenderTarget(previous);renderer.setClearColor(clear,opacity);
+       renderer.autoClear=auto;renderer.shadowMap.autoUpdate=shadows;
+    }
+ }
+ function dispose(){
+    target.dispose();island.geometry.dispose();blank.dispose();paint.dispose();paper.dispose();
+ }
+ return {expose,dispose};
+}
+let seaPrint=null,seaPrintOff=false;
+function seaActor(){
+ if(mode==='firstLight'&&sparkStage?.root.visible&&sparkStage.eelRig?.visible)return sparkStage.eel;
+ if(ferryArt?.root.visible&&ferryArt.fin.mesh.visible)return ferryArt.fin;
+ if(wakeSwimmer?.root.visible)return wakeSwimmer.fin;
+ return null;
+}
+function laySeaPrint(fin=seaActor()){
+ if(tideSheet.material!==seaMat||!tideSheet.visible||!canvas.width||!canvas.height)return null;
+ if(!fin&&!['play','firstLight','photo','pause','postcard','homeFlight','ferry','course'].includes(mode))return null;
+ if(fin)showSeaPressure(fin);
+ if(mode==='play'||mode==='postcard'||mode==='pause'||mode==='photo'){
+    seaStroke(P,seaMat.uniforms,TK,hillRig,letter,CALM);
+ }
+ if(seaPrint&&Q.preferred==='speed'){seaPrint.dispose();seaPrint=null;}
+ if(seaPrintOff)return null;
+ const strength=seaPrintStrength(camera,Q);
+ if(strength<.002)return null;
+ try{return (seaPrint??=seaPrintPlate()).expose(fin,strength);}
+ catch(err){
+    seaPrintOff=true;seaPrint?.dispose();seaPrint=null;
+    console.warn('Sea reflections unavailable. Using the painted sky.',err);
+    return null;
+ }
+}
+function liftSeaPrint(){
+ // Another camera may use this ocean through a portal or a watch.
+ seaMat.uniforms.uSaltLens.value.x=0;
+ seaMat.uniforms.uSaltPlate.value=null;
+ seaMat.uniforms.uWakePulse.value.x=0;
+ clearSeaPressure();
+}
+
+/* A wave folds up the side of the diving eel. A cross section normal
+   to its spine is circular. At sea level it stretches along the spine
+   by the reciprocal of its vertical component. Cap the stretch when
+   Blackfin lies almost flat so the ring never reaches the other shore. */
+function setSeaPressure(fin,u,calm){
+ const ring=fin?.waterline;
+ const impact=u.uBreach.value;
+ impact.set(0,0,0,0);
+ if(!ring||ring.radius<=.05)return false;
+ const {center,axis,radius,time,surge}=ring;
+ const y=Math.max(.54,Math.abs(axis.y));
+ const scale=Math.sqrt((1-y)/Math.max(1e-8,axis.x**2+axis.z**2));
+ impact.set(center.x,center.z,radius,ss(.053,1.04,radius)*(calm?.58:1));
+ // A stationary lip in Calm can follow the body without pulsing at it.
+ u.uSpine.value.set(axis.x*scale,axis.z*scale,calm?0:time,(fin.free?1:-1)*(calm?.071:Math.max(.014,surge)));
+ return true;
+}
+let saltSpray=null;
+function crestSheet(){
+ const u=seaMat.uniforms;
+ const ink=new THREE.ShaderMaterial({
+    uniforms:{uBreach:u.uBreach,uSpine:u.uSpine,uTideClock:U.uTideClock,uTideScale:U.uTideScale,
+       uSun:U.uSun,uDusk:U.uDusk,uNoise:U.uNoise},
+    transparent:true,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,
+    vertexShader:`
+     ${glslSwell}
+     ${saltContact}
+     uniform vec3 uSun;
+     varying vec4 vFoam;
+     varying vec2 vSea;
+     void main(){
+        float theta=uv.x*6.2831853;
+        vec2 dir=vec2(sin(theta),cos(theta));
+        float t=uSpine.z,force=abs(uSpine.w),f=uv.y;
+        // Continuous at the seam. Each long sheet splits into shorter
+        // fingers and curls outward at the lip.
+        float lobe=.51+.22*cos(7.*theta+3.58*t)+.18*sin(13.*theta-6.14*t);
+        float tooth=.5+.5*cos(31.*theta-4.58*t+1.47*sin(7.*theta+t));
+        float peak=lobe*lobe*(.69+.61*tooth);
+        float fold=.26+.46*lobe+.67*peak+.047*cos(54.*theta+4.*t);
+        float h=fold*uBreach.z*(.712+1.07*force);
+        float r=uBreach.z*(.92+.22*lobe+f*(.06+.32*tooth)+f*f*(.821+.532*force));
+        float along=dot(dir,uSpine.xy);
+        vec2 edge=dir+uSpine.xy*along/max(.54,1.-dot(uSpine.xy,uSpine.xy));
+        vec2 p=uBreach.xy+r*edge;
+        float curve=f*(2.67-1.91*f);
+        float y=swellAt(p).z*uTideScale*(1.-f)+curve*h-.34;
+        vFoam=vec4(f,lobe,tooth,.5+.5*dot(uSun.xz,dir));
+        vSea=p;
+        gl_Position=projectionMatrix*viewMatrix*vec4(p.x,y,p.y,1.);
+     }`,
+    fragmentShader:`
+     varying vec4 vFoam;
+     varying vec2 vSea;
+     uniform float uDusk;
+     uniform sampler2D uNoise;
+     uniform vec4 uSpine,uBreach;
+     void main(){
+        vec2 flecks=texture2D(uNoise,vSea*.148+uSpine.z*.043).gr;
+        float foam=flecks.x*.573+flecks.y*.427;
+        float front=vFoam.x+.436*(foam-.51)-.083*vFoam.z;
+        float lip=smoothstep(.48,.811,front);
+        float line=1.-smoothstep(.003,.046,abs(front-.711));
+        vec3 base=mix(vec3(.012,.268,.431),vec3(.062,.737,.798),vFoam.y+.136*vFoam.w);
+        vec3 pale=mix(vec3(.52,.947,1.081),vec3(1.161,1.216,1.035),vFoam.w);
+        vec3 ink=mix(base,pale,clamp(lip+line*.518+.743*smoothstep(.49,.671,foam),0.,1.));
+        ink*=mix(vec3(1.),vec3(.38,.81,1.113),uDusk);
+        float gap=smoothstep(.25,.47,foam+.18*vFoam.y);
+        float alpha=(.46+.45*lip)*gap*(1.-smoothstep(.885,1.,front));
+        gl_FragColor=vec4(ink,alpha*uBreach.w);
+        #include <colorspace_fragment>
+     }`
+ });
+ const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1,TOUCHY?149:213,6),ink);
+ mesh.frustumCulled=false;mesh.renderOrder=7;
+ mesh.visible=false;scene.add(mesh);return mesh;
+}
+function showSeaPressure(fin){
+ if(!setSeaPressure(fin,seaMat.uniforms,CALM)||CALM||Q.preferred==='speed'||Q.far<.8)return;
+ (saltSpray??=crestSheet()).visible=true;
+}
+function clearSeaPressure(){
+ seaMat.uniforms.uBreach.value.z=0;
+ if(saltSpray)saltSpray.visible=false;
+}
+
+/* The sea moves under the courier. Everything here belongs to the drawn
+   pose or the current exposure, never the physical crossing or its tape. */
+const swimSwell={},seaPalm=new THREE.Vector3();
+function floatCoat(p,body,calm){
+ if(!saltWater(p.x,p.z))return;
+ const h=seaLevel(p.x,p.z,swimSwell);
+ const reach=ss(.28,1.93,p.speed),wet=ss(-.07,-.71,p.y);
+ // Keep the face out of the water as the stroke extends along a slope.
+ body.position.y+=wet*(h-.126*reach);
+ if(!calm){
+    const slope=-Math.sin(p.yaw)*swimSwell.dx-Math.cos(p.yaw)*swimSwell.dz;
+    body.rotation.x+=wet*reach*Math.atan(slope);
+ }
+}
+function seaStroke(p,u,coat,rig,leaf,calm){
+ const pulse=u.uWakePulse.value,points=u.uOars.value;
+ pulse.x=0;
+ const swim=p.state==='swim';
+ if(!coat.root.visible||(!swim&&(p.state!=='glide'||p.y>4||leaf.open<=.45)))return;
+ if(!saltWater(p.x,p.z))return;
+ const lift=p.y-seaLevel(p.x,p.z);
+ const speed=swim?ss(.19,4.64,p.speed):ss(3,14,p.speed);
+ const strength=swim?ss(-.19,-.76,p.y):-ss(3.32,.26,lift)*speed*ss(.45,.97,leaf.open);
+ if(Math.abs(strength)<.001)return;
+ const forward=u.uWakeLine.value;
+ forward.set(p.x,p.z,-Math.sin(p.yaw),-Math.cos(p.yaw));
+ pulse.set(strength*(calm?.57:1),speed,0,0);
+ for(let i=0;i<2;i++){
+    const a=seaPalm;
+    let force;
+    if(swim){
+       if(rig?.worn)rig.j[i?'hand1':'hand-1'].getWorldPosition(a);
+       else (i?coat.j.eR:coat.j.eL).localToWorld(a.set(0,-.255,0));
+       force=ss(.312,.018,Math.abs(a.y-seaLevel(a.x,a.z)));
+    }else{
+       // Same moving edges as the pinions. A bank trails the lower wing
+       // more strongly, and a downstroke briefly deepens both lines.
+       const j=emberMargins.row[i][4];
+       leaf.mesh.localToWorld(a.fromArray(leaf.mesh.geometry.attributes.position.array,j));
+       const beat=calm?0:ss(.03,.762,-(leaf.foldWing||0));
+       force=ss(5.72,1.01,a.y-seaLevel(a.x,a.z))*(.66+.34*beat);
+    }
+    if(i){points.z=a.x;points.w=a.z;pulse.w=force;}
+    else{points.x=a.x;points.y=a.z;pulse.z=force;}
+ }
 }
 
 /* Windsocks sewn from paper scales. The mouth is open, with a dark throat
@@ -64038,6 +64543,7 @@ function poseTuck(dt, t) {
   /* crumpling on a hard landing, and springing back */
   if (P.squash) { POSE.sq = 1; P.squash = 0; } POSE.sq = P.stun > .3 ? damp(POSE.sq, .8, 8, dt) : damp(POSE.sq, 0, 7, dt); const q = POSE.sq; TK.body.scale.set(1 + q * .4, 1 - q * .5, 1 + q * .4);
   TK.body.rotation.set(A.bx, 0, A.bz); TK.body.position.y = .76 + A.by - q * .2; TK.root.position.set(P.x, P.y - (st === 'ground' ? .02 : 0), P.z); TK.root.rotation.set(0,P.yaw,0,'XYZ'); const u = tuckMat.userData.u.uFx.value; u.y = damp(u.y, P.wet, 6, dt); u.z = P.burning > 0 ? .35 : 0; u.x = P.burning > 0 ? .13 : damp(u.x, 0, 1, dt);
+  if(st==='swim')floatCoat(P,TK.body,CALM);
   if(supperSitting()){
     const q=supperPoint(0,-12.471,.405);
     TK.root.position.set(q.x,q.y,q.z);TK.root.rotation.set(0,-Math.PI*.5,0);
@@ -65995,7 +66501,15 @@ function soundscape(dt) {
   soundLeaf(gl?letter.sheet:null,letter.open);
   setLoop('wind', .035 + w * .013 + h * .03 + (gl ? .05 : 0), 260 + w * 42 + SKY.gust * 160); setLoop('hiss', gl ? .02 + rel * .0045 : P.state === 'air' && P.vy < -8 ? .05 : 0, 900 + rel * 70); setLoop('rain', SKY.rain * (under(P.x, P.y + 1, P.z) ? .07 : .16));
   let f = 0; for (const i of active) if (cFire[i] > .1) { const x = cellX(i) - P.x, z = cellZ(i) - P.z; f += cFire[i] / (1 + (x * x + z * z) / 60); } for (const q of FIRES) f += q.k * .8 / (1 + ((q.x - P.x) ** 2 + (q.y - P.y) ** 2 + (q.z - P.z) ** 2) / 24); f = 1 - Math.exp(-f * .55); setLoop('fire', f * .6); setLoop('roar', f * .3 + LAMPWICK.burning * .2 / (1 + ((P.x - LAMP.x) ** 2 + (P.z - LAMP.z) ** 2) / 100));
-  setLoop('falls', .34 / (1 + ((P.x - 106) ** 2 + (P.z - POOL.z) ** 2 + (clamp(P.y, 13, 58) - P.y) ** 2) / 320)); const sh = sat(1 - Math.abs(ringAt(COAST, Math.atan2(P.z, P.x)) - Math.hypot(P.x, P.z)) / 40); setLoop('sea', sh * (.07 + .05 * Math.sin(U.uTime.value * .7)));
+  setLoop('falls', .34 / (1 + ((P.x - 106) ** 2 + (P.z - POOL.z) ** 2 + (clamp(P.y, 13, 58) - P.y) ** 2) / 320));
+  const coast=ringAt(COAST,Math.atan2(P.z,P.x));
+  if(mode==='play'&&!trip.noon){
+     shoreSound(P,coast,seaEar);
+     setLoop('sea',seaEar.gain,seaEar.hz);
+  }else{
+     const sh=sat(1-Math.abs(coast-Math.hypot(P.x,P.z))/40);
+     setLoop('sea',sh*(.07+.05*Math.sin(U.uTime.value*.7)));
+  }
   if(mode==='play'&&hillStride&&P.state==='ground')stepAcc=0;
   else if (P.state === 'ground' && P.speed > .8) { stepAcc += P.speed * dt; if (stepAcc > 1.55) { stepAcc = 0; const i = cellOf(P.x, P.z); sfx(cWet[i] > .4 ? 'stepwet' : cMat[i] === M_TURF || cMat[i] === M_STRAW || cMat[i] === M_SAND ? 'stepsoft' : 'step', undefined, 0, 0, .6 + P.speed * .06); if (P.speed > 7) puff(P.x, P.y + .06, P.z, 1, 'dust'); } } else if (P.state === 'climb') { stepAcc += Math.hypot(P.vx, P.vy, P.vz) * dt; if (stepAcc > .85) { stepAcc = 0; sfx('grip'); } } else if (P.state === 'swim') { stepAcc += P.speed * dt; if (stepAcc > 1.7) { stepAcc = 0; sfx('splash', undefined, 0, 0, .16); puff(P.x, P.y + 1, P.z, 2, 'drop'); } }
   if(trip.stair){stairScore(trip.stair);return;}
@@ -66126,6 +66640,37 @@ function diveAudio(w,dt){
        if(q.flags&4&&n%6===5)wetGlass(f*4,.047,.224,3.9);
     }
  }
+}
+
+/* Shape the existing filtered noise bed in live play. On a retry
+   the sound comes straight from the water under the hull. */
+const seaEar={};
+function shoreSound(p,coast,out){
+ const r=Math.hypot(p.x,p.z),shore=sat(1-Math.abs(coast-r)/40);
+ out.gain=0;out.hz=520;
+ if(shore>0){
+    // Listen to the same run-up as the sand at the nearest bearing.
+    const k=coast/Math.max(1,r);
+    const wash=beachWash(p.x*k,p.z*k,clock,tideHeave(SKY.u,SKY.rain));
+    const edge=ss(.009,.318,wash);
+    out.gain=shore*(.042+.086*edge);
+    out.hz=383+342*edge;
+ }
+ const hull=p.state==='sail',swim=p.state==='swim';
+ if(!hull&&!swim&&(p.state!=='glide'||p.y>4.7))return;
+ if(!saltWater(p.x,p.z))return;
+ const h=seaLevel(p.x,p.z,out);
+ // Rate of change of wave height along the actual course. A boat
+ // running with the swell is quieter than one cutting across it.
+ const lift=out.vy+out.dx*p.vx+out.dz*p.vz;
+ const crest=ss(-.27,1.84,lift);
+ const speed=ss(.17,swim?4.78:18,p.speed);
+ const close=hull||swim?1:speed*ss(4.1,.19,p.y-h);
+ const rush=hull?.055+.059*speed+.046*crest:
+    swim?.061+.033*speed+.029*crest:.052+.057*crest;
+ const spray=hull?447+341*speed+474*crest:swim?421+179*speed+207*crest:926+443*crest;
+ out.gain=lerp(out.gain,Math.max(out.gain,rush),close);
+ out.hz=lerp(out.hz,spray,close);
 }
 
 /* A low, buckling paper horn. A quicker version of the same call crosses
@@ -91356,8 +91901,14 @@ const skiffArt=(()=>{
  for(const k of [.63,.671,.921])g.quad(leftEdge(k,0),leftEdge(k,.88),leftEdge(k+.024,.88),leftEdge(k+.024,0),0xffca5b);
  watchLantern(g,.741,.812,-1.753,.68);
  spar(g,[.69,.214,-1.76],[.74,.664,-1.758],.039,seaDark);
- const hull=model(g,{crease:.37},root);
- const bow=gleam(0xff7f25,3.45,.56,root);bow.position.set(.743,.858,-1.748);
+ const hull=model(g,{crease:.37,extra:`
+    vec3 pane=vL-vec3(.741,.788,-1.753);
+    float glass=(1.-smoothstep(.174,.198,abs(pane.y)))*(1.-step(.278,length(pane.xz)))*step(.49,c.r);
+    float reach=1.-smoothstep(.193,1.76,length(pane));
+    glow+=vec3(1.,.437,.061)*(.082+.29*uDusk)*reach*reach;
+    glow+=vec3(1.47,.743,.16)*glass*(.39+.81*uDusk);
+ `},root);
+ const bow=gleam(0xff7f25,3.45,.56,root);bow.position.set(.741,.788,-1.753);
  const rig=new THREE.Group();root.add(rig);rig.position.set(ox,1.423,oz);
  const boom=new Sheet(false);
  spar(boom,[0,0,0],[2.704,.405,0],.036,seaDark,seaBrass);
@@ -91403,7 +91954,7 @@ const skiffArt=(()=>{
    a.needsUpdate=true;scarfG.computeVertexNormals();
    if(tassel.visible){g.needsUpdate=true;tasselG.computeVertexNormals();}
  }
- return function drawSkiff(dt,t){
+ function drawSkiff(dt,t){
     const pickup=mode==='ferry'&&voyage?.u<.078&&voyage.route.hull;
     const folding=skiff.catching&&P.state==='glide'&&(skiff.airHull||skiff.folding>0);
     root.visible=!!pickup||(isSailing()||loftedSkiff()||folding)&&TK.root.visible&&mode!=='title'&&!isFilm()&&mode!=='route';
@@ -91443,7 +91994,8 @@ const skiffArt=(()=>{
     TK.j.aR.rotation.set(-.61,0,.42);TK.j.eR.rotation.x=.72;
     TK.j.aL.rotation.set(1.007,0,-.28);TK.j.eL.rotation.x=.49;
     TK.j.head.rotation.y+=skiff.helm*-.41;
- };
+ }
+ return Object.assign(drawSkiff,{hull,sail,bow});
 })();
 
 function chaseSkiff(dt){
@@ -92645,11 +93197,13 @@ function finClock(q,m){
  }
  c.finish();
 }
-function finSurface(r,out){
+function finSurface(r,out,axis=null){
  const next=crewV();
+ if(axis)axis.set(0,1,0);
  for(let i=0;i<=finRibs;i++){
     next.setFromMatrixPosition(r.j['rib'+i].matrixWorld);
     if(i>0&&out.y>0&&next.y<=0){
+       if(axis)axis.subVectors(out,next).normalize();
        const u=out.y/(out.y-next.y);
        out.lerp(next,u);
        return lerp(finWidth(i-1),finWidth(i),u)*r.mesh.scale.x;
@@ -92661,11 +93215,17 @@ function finSurface(r,out){
 }
 function finBreakers(v,r,t,atSea=null){
  const c=v.lines,w=v.shine;
- const b=crewV(),radius=finSurface(r,b);
+ // Keep the crossing in world space before the chase camera turns it
+ // into local coordinates. Seeking a film replaces it in a single pose.
+ const ring=r.waterline??={center:crewV(),axis:crewV()};
+ const radius=ring.radius=finSurface(r,ring.center,ring.axis);
+ ring.time=t;
+ ring.surge=atSea?atSea.surge:ss(22.021,22.568,t)*ss(24.356,22.424,t)+.69*ss(24.412,26.693,t);
  if(radius<.05)return;
- const over=(atSea?1:ss(21.69,22.451,t)*ss(26.312,24.046,t))*Math.min(1,radius*.8);
+ const b=ring.center.clone();
+ const over=(atSea?1:ss(21.69,22.451,t)*(CALM?ss(26.312,24.046,t):1))*Math.min(1,radius*.8);
  if(over<.002)return;
- const wash=atSea?atSea.surge:ss(22.021,22.568,t)*ss(24.356,22.424,t);
+ const wash=ring.surge;
  const tint=0x8bd4ff,white=0xfffae4,ink=atSea?.island?0x2095af:0x11162b;
  if(atSea&&!atSea.island){
     b.y=waveAt(b.x,b.z,t+17,.5,.5,8)+.276;
@@ -92681,7 +93241,7 @@ function finBreakers(v,r,t,atSea=null){
        const y=b.y+.314*amp+.46*wash*Math.sin(u*12);
        const h=radius*[.54,.14,.086,.046][j]*amp;
        if(a&&(!j||Math.cos(i*1.433+j)>.2-.467*(4-j))){
-          c.line(a.x,a.y,a.z,x,y,z,a.h,h,!j?ink:j%2?white:tint,over*(j<2?.99:.621));
+          c.line(a.x,a.y,a.z,x,y,z,a.h,h,!j?ink:j%2?white:tint,over*(j<2?.57:.422));
        }
        a={x,y,z,h};
     }
@@ -136408,6 +136968,8 @@ function sunPrintRay(p){
     sunPrintMatrix(p,camera.projectionMatrix.elements,!!p.job,ray);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     camera.updateMatrixWorld();
+    // Each aperture sample sees a different reflection in the crop.
+    if(p.sea)laySeaPrint();
     if(!s){sunPrintDirect(p);return;}
     renderer.setRenderTarget(s.sheet.main);
     renderer.render(scene,camera);
@@ -136423,6 +136985,7 @@ function sunPrintRay(p){
     s.sheet.finish(w,h,2,p);
     if(!p.job)displayNegative(s,b);
  }finally{
+    if(p.sea)liftSeaPrint();
     renderer.setRenderTarget(out);
     camera.position.copy(pos);camera.projectionMatrix.copy(proj);
     camera.projectionMatrixInverse.copy(inv);camera.updateMatrixWorld();
@@ -139241,7 +139804,7 @@ function wakePicture(v,q,poster=false){
  v.lines.finish();v.shine.finish();v.cues.finish();
  const skim=U.uSkim.value.x;
  U.uSkim.value.x=0;
- try{renderWorld(k.time+17);}
+ try{renderWorld(k.time+17,null,null,v.fin);}
  finally{U.uSkim.value.x=skim;}
 }
 
@@ -139453,6 +140016,7 @@ const drawWash=(()=>{
    const power=boat?ss(.21,14.03,P.speed):0;
    U.uProw.value.set(P.x,P.z,fx,fz);
    U.uSkim.value.set(boat?skiff.show:0,power,skiff.heel,skiff.peak);
+   if(boat)skiffArt.bow.getWorldPosition(seaMat.uniforms.uBoatLamp.value);
    stepTrails(boat,t,fx,fz,power);
    jets(CALM?0:clamp(change,0,.08),t,fx,fz,power);
  };
@@ -172895,7 +173459,7 @@ function sunPrintOpen(d){
  if(!d?.viewer||d.still||d.printing||noPicture)return;
  morrowClearNotice(d);morrowHold(d);morrowBoardFrame(sparkFlight,0);
  closeDaybreak();
- const p=d.still={practice:!!d.viewer.study,mode:0,z:1,x:.5,y:.5,points:new Map(),s:null};
+ const p=d.still={practice:!!d.viewer.study,sea:true,mode:0,z:1,x:.5,y:.5,points:new Map(),s:null};
  try{p.s=sunPrintStudio();}catch{}
  if(!p.s)p.mode=2;
  $('morrowBoard').classList.add('composing');

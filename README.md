@@ -13,6 +13,7 @@ The wind has torn six letters from the keeper’s bag. You have three matches an
 | Light the first spark | [Light the way](#light-the-way) · Raise Mount Quire in your hands and follow a golden swallow |
 | Dive straight into a fight | [Break the Fall](#break-the-fall) · Free a swallow and swing to Vesper before you land |
 | Catch a falling spark | [Catch the Light](#catch-the-light) · Bank through a flock, beat the wings and save the last light |
+| Skim the sea | [The Living Sea](#the-living-sea) · Dip a wing into its reflection or sail home by lamplight |
 | Return Vesper’s light | [Borrowed Light](#borrowed-light) · Beat once as her feather reaches the corner of your letter |
 | Win back a lost star | [The Star Thief](#the-star-thief) · Roll with your companion and open a gold cage |
 | Spring into flight | [A Match for the Sky](#a-match-for-the-sky) · Hold one match and watch two wings turn into a flock |
@@ -491,6 +492,16 @@ Choose **Try catch**. Steer past Blackfin, wait for the ring to turn silver, the
 On the title screen choose **Rescue Vesper** next to **Play trailer**, or open `#silver-feather`. Choose **Play rescue**. You take the letter just after star six. Beat once when the ring turns silver, then keep flying as Vesper dives toward the beach. No need to stop for the replay. Free her and choose **Your catch** to see exactly how your flight went.
 
 **See flight** opens Tuck’s original take. If you’d like to rehearse just the catch, choose **Try catch**. You can also play the rescue from the last marker in any dawn replay. On a controller, choose the gold button with **A**. On the cover **Y** also starts the rescue.
+
+### The Living Sea
+
+![A brass lamp and its gold reflection on the paper skiff beside the violet headlands](living-sea.jpg)
+
+Look down as you leave Flyleaf Beach. Sunlight runs across the sand beneath a thin sheet of green water. Fly low, bank gently and watch the lower wing draw the brighter line. After you learn **Upstroke**, beat just above a wave to leave a pair of bright curls.
+
+After you light the summit lamp, wade into the sea with empty hands. Press **E**, **Y** or **Sail** to fold the letter into a skiff. Listen for the rush at the bow as the next swell lifts you. At dusk, turn the camera toward the little brass lamp.
+
+To see the storm right away, open [Twin Lights](#twin-lights) and choose **Watch & play**. Pause at the first dive and scrub back across the wave that breaks against Blackfin.
 
 ### Twin Lights
 

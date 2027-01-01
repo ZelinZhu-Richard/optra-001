@@ -86,6 +86,16 @@ The [opening shot](src/86_morrow_feather.js) uses Tuck’s actual recorded catch
 
 [Play rescue](src/86_morrow_rescue.js) starts a single catch lesson with the rival and countdown removed. When the last practice pose is recorded, the existing courier continues through the next step with the same controls, camera, audio and remainder on the clock. A separate copy holds the instant for later inspection. The optional screening edition can hold that step for a movie cut. Calm goes directly to the duel. The ordinary lesson still returns to the desk.
 
+### The Living Sea
+
+Deckle embeds [Three.js 0.160.0](vendor/three-0.160.0/build/three.min.js). The [r160 ocean example](https://github.com/mrdoob/three.js/blob/r160/examples/webgl_shaders_ocean.html) and [Reflector](https://github.com/mrdoob/three.js/blob/r160/examples/jsm/objects/Reflector.js) are references. The single-file build uses the local renderer and its existing paper noise.
+
+[Sand and sea](src/60_breakers.js) sample one run-up function in world space. Two drifting samples of the grain make moving sunlight on the seabed. [The sound of the shore](src/70_sea.js) follows the same run-up. At sea, the filter opens as the wave rises along the hull's course. The slope and vertical velocity come from the existing [swell](src/22_tide.js).
+
+[The reflection](src/63_sea_glass.js) borrows the folded map, boat, headlands and the active skeleton. The main island uses every fifth terrain vertex. A single transparent target measures at most 320 pixels on its long edge for touch and 544 for desktop. The camera stays put while the geometry is reflected. Empty texels leave the sky visible. Speed skips the target. An aperture sample uses its own projection and releases the reflection before the next camera draws.
+
+[Blackfin](src/74_blackfin.js) meets the surface between two ribs. The projected axis sets the long direction of the foam and the [sheet of spray](src/63_sea_spray.js). In Calm the moving sheet stays hidden. [The courier](src/63_sea_touch.js) leaves two smaller disturbances at the gloves or at the real paper edges. All of these samples belong to the current drawing. The swimmer's collision plane, stamina, flight controls, save data and recorded inputs are unchanged.
+
 ### Twin Lights
 
 [Chase Blackfin](src/86_morrow_rescue.js) keeps the finished rescue on the desk while the sea borrows the camera. It enters the original [Blackfin fight](src/53_blackwater.js) with the rescue bearing and a private [Echo](src/53_wake_echo.js) clock. Only an adventure visit can bank the third cut. The chase has no save key, achievement, tape format or permanent unlock. Going back restores the same recorded catch, duel and last stroke.

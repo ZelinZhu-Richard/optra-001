@@ -33,6 +33,7 @@ The last command exits successfully if the rebuilt game and the published file a
 | `npm run test:sound` | Flies the sea passage both ways, changes pilots and checks the camera against the live skeleton. |
 | `npm run test:pleat` | Checks the folding streets, requests, glider powers, saves, camera, combat and both rescues. |
 | `npm run test:seals` | Flies the beach course at three launch times on 365 dates with a precise pilot and a delayed eight-way stick. |
+| `npm run test:sea` | Checks the reflection, the wave at Blackfin's ribs, the swimmer, the wing tips and the sound of the swell. Then sails the four-post route. |
 | `npm run test:folio` | Checks page motion, redirects, print data, save isolation and all nine miniature scenes on a real terrain grid. |
 | `npm run test:crew` | Verifies melee contacts, projectile guard timing, poses, switching, all lesson goals and story clears. Runs a further 365 seeded fights. |
 | `npm run test:ticket` | Compares contact against the full island, visits every master frame in shuffled order and solves missed attacks on 104 branches. Checks exact reloads and malformed data. |
@@ -386,6 +387,15 @@ Run `node --test test/first-mail.mjs test/silver-feather.mjs test/morrow-rescue.
 2. Choose **Play rescue** directly and from a replay. Pause before the catch, retry, bank as you reach for the spark and finish without a stop. Check **Your catch** against the approach. Try the other wing and repeat with no catch.
 3. While the island is loading, choose **Rescue Vesper**. Cancel and try again. Back out with **Esc** or **B** and check focus returns to the hawk. From **More**, check the same shortcut, **Beat the wings** and the trailer on a short landscape screen.
 4. Try touch, keyboard and a controller. In Calm the cover should hold still, the flight should still accept a beat and the duel should start without the swing. **Game menu** should remove the link and leave the saved journey intact.
+
+### The Living Sea
+
+Run `node --test test/sea-glass.mjs test/sailing.mjs test/wingbeat.mjs test/blackfin.mjs test/wake-rig.mjs test/sunprint.mjs`. Check the following with WebGL as well.
+
+1. Look south at Flyleaf Beach, then walk down to the foam. Check continuity at the wet edge. Swim out with either coat and watch each glove reach the surface. Check that inland ponds have no salt wake.
+2. After lighting the summit, sail offshore. Look at the sail and the line below the lantern at dusk. Turn across the swell and listen to the bow. Leap, unfurl and bank near the surface. Check both the ordinary wing and the Glass gift.
+3. Open `#twin-lights` and scrub in both directions across each dive. The wave should meet the same rib on each visit. Compare the spray in Calm and Speed. Open a dawn Sun print at the breach, crop off centre and compare the water in the preview and exported photograph.
+4. Alternate builds in the same browser. Record the GPU, viewport, pixel ratio, quality, frame intervals, CPU submission time, GPU timer samples when available, calls and triangles. Check touch layouts in both orientations. Record physical phone results separately.
 
 ### Twin Lights
 
