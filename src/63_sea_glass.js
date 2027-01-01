@@ -139,16 +139,24 @@ function seaActor(){
  if(wakeSwimmer?.root.visible)return wakeSwimmer.fin;
  return null;
 }
-function laySeaPrint(fin){
- if(seaPrint&&Q.preferred==='speed'){seaPrint.dispose();seaPrint=null;}
- if(seaPrintOff||tideSheet.material!==seaMat||!tideSheet.visible||!canvas.width||!canvas.height)return null;
+function laySeaPrint(fin=seaActor()){
+ if(tideSheet.material!==seaMat||!tideSheet.visible||!canvas.width||!canvas.height)return null;
  if(!fin&&!['play','firstLight','photo','pause','postcard','homeFlight','ferry','course'].includes(mode))return null;
+ if(fin)showSeaPressure(fin);
+ if(seaPrint&&Q.preferred==='speed'){seaPrint.dispose();seaPrint=null;}
+ if(seaPrintOff)return null;
  const strength=seaPrintStrength(camera,Q);
  if(strength<.002)return null;
- try{return (seaPrint??=seaPrintPlate()).expose(fin||seaActor(),strength);}
+ try{return (seaPrint??=seaPrintPlate()).expose(fin,strength);}
  catch(err){
     seaPrintOff=true;seaPrint?.dispose();seaPrint=null;
     console.warn('Sea reflections unavailable. Using the painted sky.',err);
     return null;
  }
+}
+function liftSeaPrint(){
+ // Another camera may use this ocean through a portal or a watch.
+ seaMat.uniforms.uSaltLens.value.x=0;
+ seaMat.uniforms.uSaltPlate.value=null;
+ clearSeaPressure();
 }

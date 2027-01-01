@@ -5,7 +5,7 @@ function sunPrintOpen(d){
  if(!d?.viewer||d.still||d.printing||noPicture)return;
  morrowClearNotice(d);morrowHold(d);morrowBoardFrame(sparkFlight,0);
  closeDaybreak();
- const p=d.still={practice:!!d.viewer.study,mode:0,z:1,x:.5,y:.5,points:new Map(),s:null};
+ const p=d.still={practice:!!d.viewer.study,sea:true,mode:0,z:1,x:.5,y:.5,points:new Map(),s:null};
  try{p.s=sunPrintStudio();}catch{}
  if(!p.s)p.mode=2;
  $('morrowBoard').classList.add('composing');

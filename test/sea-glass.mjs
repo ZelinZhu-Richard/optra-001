@@ -7,14 +7,15 @@ import {rigBoot} from './crew-riglib.mjs';
 const read=file=>fs.readFileSync(new URL('../src/'+file+'.js',import.meta.url),'utf8');
 const woods=read('62_woods');
 const scene=()=>rigBoot({source:[
- read('73_blackfin'),read('74_blackfin'),read('63_sea_glass'),
+ read('73_blackfin'),read('74_blackfin'),read('63_sea_glass'),read('63_sea_spray'),
  woods.slice(woods.indexOf('function renderWorld(')),`
  const N=10,NV=N+1,VX=[],VY=[],VZ=[],tintData=new Uint8Array(N*N*4).fill(122);
  for(let i=0;i<NV*NV;i++){VX.push(i%NV);VZ.push(i/NV|0);VY.push(Math.sin(i)*3);}
  const canvas={width:1040,height:480},camera=new THREE.PerspectiveCamera(58,2,.15,1400);
  const Q={preferred:'auto',far:1},TOUCHY=true,mode='play';
  const U={uSun:{},uSunCol:{},uDusk:{},uTideClock:{},uTideScale:{}};
- const seaMat={uniforms:{uSaltPlate:{value:null},uSaltLens:{value:new THREE.Vector3()}}};
+ const seaMat={uniforms:{uSaltPlate:{value:null},uSaltLens:{value:new THREE.Vector3()},
+    uBreach:{value:new THREE.Vector4()},uSpine:{value:new THREE.Vector4()}}};
  const tideSheet={visible:true,material:seaMat};
  const scene=new THREE.Scene(),cliffFaces=[],distantIsles={visible:true};
  scene.fog=new THREE.Fog(0,7,450);
@@ -35,7 +36,8 @@ const scene=()=>rigBoot({source:[
  };
  const status=()=>({disabled:seaPrintOff,plate:seaPrint,cost:dawnCost});
  `].join('\n'),exports:['renderer','camera','canvas','tideSheet','seaMat','scene','Q','U','boat','skiffArt',
-    'seaPrintStrength','seaPrintSize','seaPrintPlate','renderWorld','laySeaPrint','status','finRig','finBend','finSurface','finBreakers']});
+    'seaPrintStrength','seaPrintSize','seaPrintPlate','renderWorld','laySeaPrint','status','finRig','finBend',
+    'finSurface','finBreakers','setSeaPressure','clearSeaPressure']});
 function lens(s,x,y,z,yaw=0){
  const c=s.camera;
  c.position.set(x,y,z);c.rotation.set(0,yaw,0);c.updateMatrixWorld();
@@ -131,5 +133,46 @@ test('a camera exit or a failed main exposure cannot tint a later portal or the 
  assert.equal(u.uSaltPlate.value,null);assert.equal(u.uSaltLens.value.x,0);
  s.tideSheet.material={};s.renderWorld();
  assert.equal(shots,3);assert.equal(u.uSaltPlate.value,null);
+});
+test('the elliptical wave follows a tilted rib even when the stage moves or the film seeks backwards',()=>{
+ const s=scene(),r=s.finRig(),u=s.seaMat.uniforms,stage=new s.THREE.Group();
+ const v={lines:{line(){},star(){}},shine:{dot(){}},sea:stage};
+ stage.add(r.mesh);r.mesh.scale.setScalar(2);
+ r.j.rib0.position.set(-.5,1,0);r.j.rib1.position.set(.5,-1,0);
+ function at(x,z,yaw,t){
+    stage.position.set(x,0,z);stage.rotation.y=yaw;stage.updateMatrixWorld(true);
+    s.finBreakers(v,r,t,{surge:.8});
+    const ring=r.waterline;
+    assert.ok(ring.center.distanceTo(stage.position)<1e-9);
+    assert.ok(Math.abs(ring.axis.length()-1)<1e-10);
+    assert.ok(s.setSeaPressure(r,u,false));
+    const a=u.uSpine.value,p=u.uBreach.value;
+    assert.equal(p.z,ring.radius);assert.equal(a.z,t);
+    assert.ok(Math.abs(1-(a.x*a.x+a.y*a.y)-ring.axis.y)<1e-9);
+    const sample=[...p.toArray(),...a.toArray()];
+    s.clearSeaPressure();assert.equal(p.z,0);
+    return sample;
+ }
+ const near=at(-148,292,1.1,26.4);
+ assert.notDeepEqual(near,at(4,238,-1.3,28));
+ assert.deepEqual(near,at(-148,292,1.1,26.4));
+ assert.ok(s.setSeaPressure(r,u,true));
+ assert.ok(u.uBreach.value.w<near[3]);
+ assert.ok(Math.abs(u.uSpine.value.w)<Math.abs(near[7]));
+ stage.position.y=-32;stage.updateMatrixWorld(true);
+ s.finBreakers(v,r,29,{surge:1});
+ assert.equal(s.setSeaPressure(r,u,false),false);
+ assert.equal(u.uBreach.value.z,0);
+});
+test('the spray stays finite when the contact is vertical or nearly horizontal',()=>{
+ const s=scene(),u=s.seaMat.uniforms;
+ for(const y of [0,1e-9,.05,.4,.6,.99,1]){
+    const ring={axis:{x:Math.sqrt(1-y*y),y,z:0},radius:2.7,center:{x:8,z:256},time:12,surge:1};
+    assert.ok(s.setSeaPressure({waterline:ring,free:true},u,false));
+    const a=u.uSpine.value;
+    assert.ok(a.toArray().every(Number.isFinite));
+    assert.ok(1-a.x*a.x>=.54-1e-10);
+    assert.ok(a.w>0);
+ }
 });
 

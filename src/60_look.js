@@ -223,6 +223,7 @@ U.uTideClock={value:0};U.uTideScale={value:1};
 const WATERF = `
  #ifdef SALT_WATER
  ${shoreFront}
+ ${saltContact}
  varying vec4 vSwell;
  varying vec3 vSaltScreen;
  uniform vec3 uSaltLens;
@@ -283,6 +284,8 @@ const seaMat = waterMat(), inkMat = waterMat(new THREE.Vector4(.05, .1, .2, .42)
   seaMat.uniforms.uSaltLens={value:new THREE.Vector3()};
   seaMat.uniforms.uSaltPlate={value:null};
   seaMat.uniforms.uBoatLamp={value:new THREE.Vector3()};
+  seaMat.uniforms.uBreach={value:new THREE.Vector4()};
+  seaMat.uniforms.uSpine={value:new THREE.Vector4()};
   seaMat.vertexShader=tideShader;
   const sea=tideSheet=new THREE.Mesh(seaGeometry(),seaMat);
   sea.frustumCulled=false;

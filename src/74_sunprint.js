@@ -70,6 +70,8 @@ function sunPrintRay(p){
     sunPrintMatrix(p,camera.projectionMatrix.elements,!!p.job,ray);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     camera.updateMatrixWorld();
+    // Each aperture sample sees a different reflection in the crop.
+    if(p.sea)laySeaPrint();
     if(!s){sunPrintDirect(p);return;}
     renderer.setRenderTarget(s.sheet.main);
     renderer.render(scene,camera);
@@ -85,6 +87,7 @@ function sunPrintRay(p){
     s.sheet.finish(w,h,2,p);
     if(!p.job)displayNegative(s,b);
  }finally{
+    if(p.sea)liftSeaPrint();
     renderer.setRenderTarget(out);
     camera.position.copy(pos);camera.projectionMatrix.copy(proj);
     camera.projectionMatrixInverse.copy(inv);camera.updateMatrixWorld();

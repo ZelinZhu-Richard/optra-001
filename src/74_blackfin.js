@@ -95,11 +95,13 @@ function finClock(q,m){
  }
  c.finish();
 }
-function finSurface(r,out){
+function finSurface(r,out,axis=null){
  const next=crewV();
+ if(axis)axis.set(0,1,0);
  for(let i=0;i<=finRibs;i++){
     next.setFromMatrixPosition(r.j['rib'+i].matrixWorld);
     if(i>0&&out.y>0&&next.y<=0){
+       if(axis)axis.subVectors(out,next).normalize();
        const u=out.y/(out.y-next.y);
        out.lerp(next,u);
        return lerp(finWidth(i-1),finWidth(i),u)*r.mesh.scale.x;
@@ -111,11 +113,17 @@ function finSurface(r,out){
 }
 function finBreakers(v,r,t,atSea=null){
  const c=v.lines,w=v.shine;
- const b=crewV(),radius=finSurface(r,b);
+ // Keep the crossing in world space before the chase camera turns it
+ // into local coordinates. Seeking a film replaces it in a single pose.
+ const ring=r.waterline??={center:crewV(),axis:crewV()};
+ const radius=ring.radius=finSurface(r,ring.center,ring.axis);
+ ring.time=t;
+ ring.surge=atSea?atSea.surge:ss(22.021,22.568,t)*ss(24.356,22.424,t)+.69*ss(24.412,26.693,t);
  if(radius<.05)return;
- const over=(atSea?1:ss(21.69,22.451,t)*ss(26.312,24.046,t))*Math.min(1,radius*.8);
+ const b=ring.center.clone();
+ const over=(atSea?1:ss(21.69,22.451,t))*Math.min(1,radius*.8);
  if(over<.002)return;
- const wash=atSea?atSea.surge:ss(22.021,22.568,t)*ss(24.356,22.424,t);
+ const wash=ring.surge;
  const tint=0x8bd4ff,white=0xfffae4,ink=atSea?.island?0x2095af:0x11162b;
  if(atSea&&!atSea.island){
     b.y=waveAt(b.x,b.z,t+17,.5,.5,8)+.276;
@@ -131,7 +139,7 @@ function finBreakers(v,r,t,atSea=null){
        const y=b.y+.314*amp+.46*wash*Math.sin(u*12);
        const h=radius*[.54,.14,.086,.046][j]*amp;
        if(a&&(!j||Math.cos(i*1.433+j)>.2-.467*(4-j))){
-          c.line(a.x,a.y,a.z,x,y,z,a.h,h,!j?ink:j%2?white:tint,over*(j<2?.99:.621));
+          c.line(a.x,a.y,a.z,x,y,z,a.h,h,!j?ink:j%2?white:tint,over*(j<2?.57:.422));
        }
        a={x,y,z,h};
     }

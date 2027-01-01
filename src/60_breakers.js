@@ -32,11 +32,21 @@ const glslSwell=`
    ${oceanSwell.map(([x,z,f,a,b])=>'{'+'vec2 q=vec2('+x.toFixed(4)+','+z.toFixed(4)+'); float angle=dot(q,p)-'+f.toFixed(4)+'*uTideClock+'+b.toFixed(3)+'; sum+=vec3(q*cos(angle),sin(angle))*'+a.toFixed(4)+';}').join('\n   ')}
    return sum;
  }`;
+// Distance to a tilted cylinder at the waterline. The horizontal
+// component of its unit axis shortens the radial coordinate along it.
+const saltContact=`
+ uniform vec4 uBreach,uSpine;
+ vec2 finPressure(vec2 point){
+    vec2 d=point-uBreach.xy;
+    return d-uSpine.xy*dot(d,uSpine.xy);
+ }
+`;
 const tideShader=`
  varying vec3 vW;
  varying vec4 vSwell;
  varying vec3 vSaltScreen;
  ${glslSwell}
+ ${saltContact}
  void main(){
    vec4 w=modelMatrix*vec4(position,1.);
    vec2 p=w.xz+cameraPosition.xz;
@@ -45,6 +55,15 @@ const tideShader=`
    float k=smoothstep(166.,214.,length(p))*smoothstep(.16,5.3,depth)*uTideScale;
    k*=1.-smoothstep(64.,172.,range);
    vSwell=vec4(swellAt(p)*k,k);
+   if(uBreach.z>.05){
+      vec2 trace=finPressure(p);
+      float d=length(trace),x=d-uBreach.z;
+      float nearBody=(1.-smoothstep(0.,14.,abs(x)))*uBreach.w;
+      float phase=1.614*x-6.88*uSpine.z;
+      float bend=nearBody*(.17+.366*abs(uSpine.w));
+      vSwell.z+=bend*(.58+.62*cos(phase));
+      vSwell.xy-=bend*sin(phase)*trace/max(d,.01);
+   }
    w.xz=p;w.y+=vSwell.z;
    vW=w.xyz;
    gl_Position=projectionMatrix*viewMatrix*w;
@@ -131,6 +150,22 @@ const saltLight=`
  water+=uSunCol*(.27*flicker+fleck*(smoothstep(.43,.787,flicker)*1.01+smoothstep(.87,.93,flicker)*1.698))*(1.-uDusk*.69);
  water+=pearl*(.046*wv+.216*thread*foamPattern*detail+.21*tip)*smoothstep(.68,3.,dep);
  water=mix(water,pearl,clamp(tip*.48+lace*.7*detail+froth,0.,.96));
+ if(uBreach.z>.05){
+    float d=length(finPressure(surf))-uBreach.z;
+    float surge=abs(uSpine.w),width=1.33+2.741*surge;
+    float spread=1.-smoothstep(.23,9.+6.*surge,d);
+    float wall=d+.91*(n1-.5)+1.13*(fine.g-.5)+.89*(streak-.5);
+    float roll=fract(.237*wall-uSpine.z*1.044);
+    float crest=1.-smoothstep(.016,.079+.112*px,abs(roll-.46));
+    float tissue=smoothstep(.356,.631,streak*.36+fine.g*.36+ripple*.28);
+    float curl=1.-smoothstep(.168,width,abs(wall-.31));
+    float spray=(.23+1.06*tissue)*curl+spread*(.44+.61*tissue)*crest;
+    vec3 froth=vec3(.713,1.16,1.22);
+    vec3 dye=mix(vec3(.004,.091,.193),vec3(.0,.304,.32),step(.0,uSpine.w));
+    vec3 wave=mix(water,dye,spread*(.19+.54*curl));
+    wave=mix(wave,froth,clamp(spray,0.,1.));
+    water=mix(water,wave,uBreach.w);
+ }
  if(dep<.32&&max(abs(surf.x),abs(surf.y))<${HALF.toFixed(1)}){
     vec4 lip=swashPrint(surf,-dep,px);
     water=mix(water,lip.rgb,lip.a*(1.-smoothstep(.025,.32,dep)));

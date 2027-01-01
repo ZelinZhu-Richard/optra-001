@@ -163,8 +163,8 @@ function renderWorld(stormTime=null,clear=null,expose=null,fin=null){
  if(pastThroughWatch()||renderPages())return;
  placeTrees(camera,clear);
  placeIsles();
- const silver=laySeaPrint(fin);
  try{
+    const silver=laySeaPrint(fin||seaActor());
     if(expose&&expose())return;
     const graded=throughDaybreak();
     if(!graded)renderer.render(scene,camera);
@@ -172,9 +172,5 @@ function renderWorld(stormTime=null,clear=null,expose=null,fin=null){
        const main=graded?dawnCost:{level:0,calls:renderer.info.render.calls,tris:renderer.info.render.triangles};
        main.calls+=silver.calls;main.tris+=silver.tris;dawnCost=main;
     }
- }finally{
-    // Another view may use this same ocean through a portal or a watch.
-    seaMat.uniforms.uSaltLens.value.x=0;
-    seaMat.uniforms.uSaltPlate.value=null;
- }
+ }finally{liftSeaPrint();}
 }
