@@ -121,7 +121,7 @@ function finBreakers(v,r,t,atSea=null){
  ring.surge=atSea?atSea.surge:ss(22.021,22.568,t)*ss(24.356,22.424,t)+.69*ss(24.412,26.693,t);
  if(radius<.05)return;
  const b=ring.center.clone();
- const over=(atSea?1:ss(21.69,22.451,t))*Math.min(1,radius*.8);
+ const over=(atSea?1:ss(21.69,22.451,t)*(CALM?ss(26.312,24.046,t):1))*Math.min(1,radius*.8);
  if(over<.002)return;
  const wash=ring.surge;
  const tint=0x8bd4ff,white=0xfffae4,ink=atSea?.island?0x2095af:0x11162b;

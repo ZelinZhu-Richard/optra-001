@@ -11,7 +11,8 @@ function setSeaPressure(fin,u,calm){
  const y=Math.max(.54,Math.abs(axis.y));
  const scale=Math.sqrt((1-y)/Math.max(1e-8,axis.x**2+axis.z**2));
  impact.set(center.x,center.z,radius,ss(.053,1.04,radius)*(calm?.58:1));
- u.uSpine.value.set(axis.x*scale,axis.z*scale,time,(fin.free?1:-1)*(calm?.071:Math.max(.014,surge)));
+ // A stationary lip in Calm can follow the body without pulsing at it.
+ u.uSpine.value.set(axis.x*scale,axis.z*scale,calm?0:time,(fin.free?1:-1)*(calm?.071:Math.max(.014,surge)));
  return true;
 }
 let saltSpray=null;

@@ -162,6 +162,7 @@ test('the elliptical wave follows a tilted rib even when the stage moves or the 
  assert.notDeepEqual(near,at(4,238,-1.3,28));
  assert.deepEqual(near,at(-148,292,1.1,26.4));
  assert.ok(s.setSeaPressure(r,u,true));
+ assert.equal(u.uSpine.value.z,0);
  assert.ok(u.uBreach.value.w<near[3]);
  assert.ok(Math.abs(u.uSpine.value.w)<Math.abs(near[7]));
  stage.position.y=-32;stage.updateMatrixWorld(true);
