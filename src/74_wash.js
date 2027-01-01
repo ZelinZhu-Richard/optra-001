@@ -142,6 +142,7 @@ const drawWash=(()=>{
    const power=boat?ss(.21,14.03,P.speed):0;
    U.uProw.value.set(P.x,P.z,fx,fz);
    U.uSkim.value.set(boat?skiff.show:0,power,skiff.heel,skiff.peak);
+   if(boat)skiffArt.bow.getWorldPosition(seaMat.uniforms.uBoatLamp.value);
    stepTrails(boat,t,fx,fz,power);
    jets(CALM?0:clamp(change,0,.08),t,fx,fz,power);
  };

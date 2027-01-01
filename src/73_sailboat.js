@@ -54,8 +54,14 @@ const skiffArt=(()=>{
  for(const k of [.63,.671,.921])g.quad(leftEdge(k,0),leftEdge(k,.88),leftEdge(k+.024,.88),leftEdge(k+.024,0),0xffca5b);
  watchLantern(g,.741,.812,-1.753,.68);
  spar(g,[.69,.214,-1.76],[.74,.664,-1.758],.039,seaDark);
- const hull=model(g,{crease:.37},root);
- const bow=gleam(0xff7f25,3.45,.56,root);bow.position.set(.743,.858,-1.748);
+ const hull=model(g,{crease:.37,extra:`
+    vec3 pane=vL-vec3(.741,.788,-1.753);
+    float glass=(1.-smoothstep(.174,.198,abs(pane.y)))*(1.-step(.278,length(pane.xz)))*step(.49,c.r);
+    float reach=1.-smoothstep(.193,1.76,length(pane));
+    glow+=vec3(1.,.437,.061)*(.082+.29*uDusk)*reach*reach;
+    glow+=vec3(1.47,.743,.16)*glass*(.39+.81*uDusk);
+ `},root);
+ const bow=gleam(0xff7f25,3.45,.56,root);bow.position.set(.741,.788,-1.753);
  const rig=new THREE.Group();root.add(rig);rig.position.set(ox,1.423,oz);
  const boom=new Sheet(false);
  spar(boom,[0,0,0],[2.704,.405,0],.036,seaDark,seaBrass);
@@ -101,7 +107,7 @@ const skiffArt=(()=>{
    a.needsUpdate=true;scarfG.computeVertexNormals();
    if(tassel.visible){g.needsUpdate=true;tasselG.computeVertexNormals();}
  }
- return function drawSkiff(dt,t){
+ function drawSkiff(dt,t){
     const pickup=mode==='ferry'&&voyage?.u<.078&&voyage.route.hull;
     const folding=skiff.catching&&P.state==='glide'&&(skiff.airHull||skiff.folding>0);
     root.visible=!!pickup||(isSailing()||loftedSkiff()||folding)&&TK.root.visible&&mode!=='title'&&!isFilm()&&mode!=='route';
@@ -141,7 +147,8 @@ const skiffArt=(()=>{
     TK.j.aR.rotation.set(-.61,0,.42);TK.j.eR.rotation.x=.72;
     TK.j.aL.rotation.set(1.007,0,-.28);TK.j.eL.rotation.x=.49;
     TK.j.head.rotation.y+=skiff.helm*-.41;
- };
+ }
+ return Object.assign(drawSkiff,{hull,sail,bow});
 })();
 
 function chaseSkiff(dt){

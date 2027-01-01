@@ -25,7 +25,7 @@ const cliffFaces=ISLES.map((q,i)=>{
  const land=new THREE.Mesh(sheetGeo(q.sheet),cliffInk);
  land.castShadow=land.receiveShadow=true;
  const objects=new THREE.Group();objects.add(land);
- if(q.tower?.p.length)model(q.tower,{crease:.31},objects);
+ const tower=q.tower?.p.length?model(q.tower,{crease:.31},objects):null;
  if(q.chime){
    const {x,y,z}=q.chimePivot;
    const chime=model(q.chime,{crease:.19},objects);chime.position.set(x,y,z);
@@ -49,7 +49,7 @@ const cliffFaces=ISLES.map((q,i)=>{
       w.mesh.position.set(...w.joint);
    }
  }
- return {q,objects,land};
+ return {q,objects,land,tower};
 });
 function placeIsles(lens=camera){
  if(!distantIsles.visible)return;

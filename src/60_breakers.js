@@ -35,6 +35,7 @@ const glslSwell=`
 const tideShader=`
  varying vec3 vW;
  varying vec4 vSwell;
+ varying vec3 vSaltScreen;
  ${glslSwell}
  void main(){
    vec4 w=modelMatrix*vec4(position,1.);
@@ -47,6 +48,7 @@ const tideShader=`
    w.xz=p;w.y+=vSwell.z;
    vW=w.xyz;
    gl_Position=projectionMatrix*viewMatrix*w;
+   vSaltScreen=gl_Position.xyw;
  }`;
 const saltLight=`
  // Angular glints on the crest of each swell and irregular ribbons of surf.
@@ -110,6 +112,21 @@ const saltLight=`
  water=mix(water,reflectSky,.04+.295*wash);
  float facets=step(.47,grainSlope.y+vSwell.y+n1);
  water*=.935+facets*.091+vSwell.z*.21;
+ // Reflect only the ink on the little plate. Zero alpha is open sky.
+ // Bend the print across the wave, leaving the foam and glints above it.
+ if(uSaltLens.x>.001){
+    vec2 glass=.5+.5*vSaltScreen.xy/vSaltScreen.z;
+    vec2 tilt=(viewMatrix*vec4(slope.x,0.,slope.y,0.)).xy;
+    vec2 grain=vec2(fine.g-.5,broad.r-.5);
+    vec2 split=vec2(uSaltLens.y,1.)*(vec2(.041,.084)*grain+
+          vec2(tilt.x*.104,.174*(rip-.5)+.157*vSwell.z+.19*tilt.y));
+    split*=uSaltLens.z;
+    vec2 uvGlass=glass+split;
+    float edge=1.-smoothstep(.46,.502,max(abs(uvGlass.x-.5),abs(uvGlass.y-.5)));
+    vec4 mark=.69*texture2D(uSaltPlate,uvGlass)+.31*texture2D(uSaltPlate,glass+split*.64);
+    float shine=uSaltLens.x*edge*(.439+.389*wash+.087*facets)*smoothstep(.01,.63,dep);
+    water+=shine*(mark.rgb-water*mark.a);
+ }
  float fleck=smoothstep(.325,.631,.61*broad.r+.39*ripple);
  water+=uSunCol*(.27*flicker+fleck*(smoothstep(.43,.787,flicker)*1.01+smoothstep(.87,.93,flicker)*1.698))*(1.-uDusk*.69);
  water+=pearl*(.046*wv+.216*thread*foamPattern*detail+.21*tip)*smoothstep(.68,3.,dep);
@@ -129,10 +146,20 @@ const saltLight=`
     float lean=side+.31*uSkim.z;
     float edge=knot+.064*(rip-.5)+vSwell.z*.25;
     float shadow=1.-smoothstep(.97,1.66,edge);
-    float amber=length(vec2(lean-.82,(fore-1.41)*.77));
-    float lamp=1.-smoothstep(.07,.87,amber+.21*(streak-.5));
-    float swash=fract(edge*.96-uTime*.64);
+    // The brass lantern moves with the tilting hull. Split its projected
+    // light into short warm slivers along the path to the eye.
+    float height=max(.03,uBoatLamp.y-vW.y);
+    vec2 sight=cameraPosition.xz-uBoatLamp.xz;
+    vec2 ray=sight*inversesqrt(max(.001,dot(sight,sight)));
+    vec2 target=uBoatLamp.xz+sight*height/(max(.1,cameraPosition.y-vW.y)+height);
+    vec2 hit=vW.xz-target;
+    float skew=dot(hit,vec2(ray.y,-ray.x))+.28*(fine.g-.5)+.13*vSwell.z;
+    float amber=length(vec2(skew*2.63,dot(hit,ray)*.57));
+    float lamp=1.-smoothstep(.04,1.31,amber);
+    float wick=lamp*lamp*(.32+1.28*smoothstep(.377,.612,broad.r*.39+streak*.61));
+    float swash=fract(edge*.96-uTime*.64+.223*(fine.g-.5));
     float rippleLine=(1.-smoothstep(.006,.043+.032*px,abs(swash-.51)))*(1.-smoothstep(.99,2.71,edge));
+    rippleLine*=smoothstep(.32,.61,streak)*(1.-.84*uSkim.y);
     float foam=1.-smoothstep(.022,.134+uSkim.y*.21,abs(edge-.895));
     float back=2.62-fore;
     float bow=abs(lean)-.252-.37*clamp(back,0.,7.);
@@ -141,8 +168,9 @@ const saltLight=`
     float fringe=gap*(1.-smoothstep(.025,.26+max(0.,back)*.093,purl))*uSkim.y;
     float light=mix(.61,1.,foamPattern)*(.48*foam+.48*rippleLine+.92*fringe);
     light+=gap*uSkim.y*(1.-smoothstep(.028,.072+px*.06,purl))*.33;
-    vec3 tone=water*(1.-shadow*.62)+lamp*vec3(.65,.289,.048)*(.24+uDusk*.64);
+    vec3 tone=water*(1.-shadow*.62);
     tone=mix(tone,pearl,clamp(light,0.,1.));
+    tone+=vec3(1.,.379,.044)*(.149+1.16*uDusk)*(.163*lamp+wick);
     water=mix(water,tone,uSkim.x);
  }
  lit=mix(lit,water,salt);

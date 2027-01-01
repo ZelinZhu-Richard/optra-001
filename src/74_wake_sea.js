@@ -189,6 +189,6 @@ function wakePicture(v,q,poster=false){
  v.lines.finish();v.shine.finish();v.cues.finish();
  const skim=U.uSkim.value.x;
  U.uSkim.value.x=0;
- try{renderWorld(k.time+17);}
+ try{renderWorld(k.time+17,null,null,v.fin);}
  finally{U.uSkim.value.x=skim;}
 }

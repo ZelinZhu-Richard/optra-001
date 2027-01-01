@@ -157,12 +157,24 @@ function placeTrees(lens=camera,clear=null){
    }
  }
 }
-function renderWorld(stormTime=null,clear=null,expose=null){
+function renderWorld(stormTime=null,clear=null,expose=null,fin=null){
  U.uTideClock.value=(stormTime??(mode==='title'?U.uTime.value:clock))%swellCycle;
  U.uTideScale.value=stormTime==null?tideHeave(SKY.u,SKY.rain):1.24;
  if(pastThroughWatch()||renderPages())return;
  placeTrees(camera,clear);
  placeIsles();
- if(expose&&expose())return;
- if(!throughDaybreak())renderer.render(scene,camera);
+ const silver=laySeaPrint(fin);
+ try{
+    if(expose&&expose())return;
+    const graded=throughDaybreak();
+    if(!graded)renderer.render(scene,camera);
+    if(silver){
+       const main=graded?dawnCost:{level:0,calls:renderer.info.render.calls,tris:renderer.info.render.triangles};
+       main.calls+=silver.calls;main.tris+=silver.tris;dawnCost=main;
+    }
+ }finally{
+    // Another view may use this same ocean through a portal or a watch.
+    seaMat.uniforms.uSaltLens.value.x=0;
+    seaMat.uniforms.uSaltPlate.value=null;
+ }
 }

@@ -224,7 +224,11 @@ const WATERF = `
  #ifdef SALT_WATER
  ${shoreFront}
  varying vec4 vSwell;
+ varying vec3 vSaltScreen;
+ uniform vec3 uSaltLens;
+ uniform sampler2D uSaltPlate;
  uniform vec4 uProw,uSkim;
+ uniform vec3 uBoatLamp;
  uniform float uPostLight;
  #ifdef NOON_SEA
  uniform vec4 uSunGlass;
@@ -276,6 +280,9 @@ const seaMat = waterMat(), inkMat = waterMat(new THREE.Vector4(.05, .1, .2, .42)
 {
   seaMat.defines={SALT_WATER:1};
   seaMat.uniforms.uPostLight={value:0};
+  seaMat.uniforms.uSaltLens={value:new THREE.Vector3()};
+  seaMat.uniforms.uSaltPlate={value:null};
+  seaMat.uniforms.uBoatLamp={value:new THREE.Vector3()};
   seaMat.vertexShader=tideShader;
   const sea=tideSheet=new THREE.Mesh(seaGeometry(),seaMat);
   sea.frustumCulled=false;
