@@ -8,7 +8,7 @@ const read=file=>fs.readFileSync(new URL('../src/'+file+'.js',import.meta.url),'
 const woods=read('62_woods');
 const scene=()=>rigBoot({source:[
  read('73_blackfin'),read('74_blackfin'),read('22_tide'),
- read('63_sea_glass'),read('63_sea_spray'),read('63_sea_touch'),
+ read('63_sea_glass'),read('63_sea_spray'),read('63_sea_touch'),read('70_sea'),
  woods.slice(woods.indexOf('function renderWorld(')),`
  const N=10,NV=N+1,VX=[],VY=[],VZ=[],tintData=new Uint8Array(N*N*4).fill(122);
  for(let i=0;i<NV*NV;i++){VX.push(i%NV);VZ.push(i/NV|0);VY.push(Math.sin(i)*3);}
@@ -42,7 +42,7 @@ const scene=()=>rigBoot({source:[
  `].join('\n'),exports:['renderer','camera','canvas','tideSheet','seaMat','scene','Q','U','boat','skiffArt',
     'seaPrintStrength','seaPrintSize','seaPrintPlate','renderWorld','laySeaPrint','status','finRig','finBend',
     'finSurface','finBreakers','setSeaPressure','clearSeaPressure','floatCoat','seaStroke','seaLevel',
-    'P','TK','hillRig','letter','pageTex']});
+    'P','TK','hillRig','letter','pageTex','shoreSound','beachWash','tideHeave','SKY']});
 function lens(s,x,y,z,yaw=0){
  const c=s.camera;
  c.position.set(x,y,z);c.rotation.set(0,yaw,0);c.updateMatrixWorld();
@@ -269,5 +269,37 @@ test('the borrowed coat mirrors at the local crest without leaving a pose in a s
  assert.equal(mirror.skeleton,null);
  assert.equal(s.seaMat.uniforms.uWakePulse.value.x,0);
  assert.equal(s.status().disabled,false);
+});
+test('the wash heard from shore follows the visible foam and falls silent inland or aloft',()=>{
+ const s=scene(),out={},p=Object.freeze({x:0,y:2,z:193,state:'ground'});
+ s.shoreSound(p,197,out);
+ const wave=s.beachWash(0,197,0,s.tideHeave(s.SKY.u,s.SKY.rain));
+ const a=Math.min(1,Math.max(0,(wave-.009)/.309));
+ assert.ok(Math.abs(out.gain-.9*(.042+.086*a*a*(3-2*a)))<1e-10);
+ const aWing={...p,state:'glide',y:.1,z:303,vx:0,vz:15,speed:15};
+ s.shoreSound(aWing,197,out);assert.ok(out.gain>0&&out.hz>810);
+ for(const pose of [{...aWing,y:8},{...aWing,speed:0},{...p,z:12},{...aWing,z:12,state:'swim'}]){
+    s.shoreSound(pose,197,out);assert.equal(out.gain,0);
+ }
+});
+test('the skiff is louder going up the face of a swell, with bounded gain for all bearings',()=>{
+ const s=scene(),out={},a={x:229,z:220,y:0,speed:18,state:'sail'},wave={};
+ s.seaLevel(a.x,a.z,wave);
+ const k=a.speed/Math.hypot(wave.dx,wave.dz);
+ const read=k=>{
+    s.shoreSound(Object.freeze({...a,vx:k*wave.dx,vz:k*wave.dz}),197,out);
+    return [out.gain,out.hz];
+ };
+ const up=read(k),down=read(-k);
+ assert.ok(up[0]>down[0]&&up[1]>down[1]);
+ assert.deepEqual(up,read(k));
+ for(const state of ['glide','sail','swim']){
+    for(let i=0;i<60;i++){
+       const t=i*.11,p={...a,state,x:310*Math.cos(t),z:310*Math.sin(t),vx:30*Math.cos(5*t),vz:30*Math.sin(5*t),speed:30};
+       s.shoreSound(p,197,out);
+       assert.ok(out.gain>=0&&out.gain<=.161);
+       assert.ok(out.hz>=300&&out.hz<=1400);
+    }
+ }
 });
 
