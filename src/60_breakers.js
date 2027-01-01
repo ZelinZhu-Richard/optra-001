@@ -170,6 +170,47 @@ const saltLight=`
     vec4 lip=swashPrint(surf,-dep,px);
     water=mix(water,lip.rgb,lip.a*(1.-smoothstep(.025,.32,dep)));
  }
+ // Small curls at a glove or a wing tip. The two pressure points
+ // are sampled from this pose, even for a paused or reversed crossing.
+ if(abs(uWakePulse.x)>.001&&distance(surf,uWakeLine.xy)<9.2){
+    vec2 f=uWakeLine.zw,right=vec2(-f.y,f.x);
+    vec2 d=surf-uWakeLine.xy;
+    float x=dot(d,right),aft=-dot(d,f);
+    vec2 spray=texture2D(uNoise,surf*.283+vec2(.11,-.128)*uTideClock).ga;
+    float speed=uWakePulse.y,grain=.45*spray.x+.34*spray.y+.21*fine.g;
+    float chop=(grain-.5)*.264+(n1-.5)*.097;
+    float broken=smoothstep(.368,.631,grain);
+    float trace=0.,shade=0.;
+    if(uWakePulse.x>0.){
+       vec2 hit=vec2(distance(surf,uOars.xy),distance(surf,uOars.zw))+.54*chop;
+       vec2 curl=1.-smoothstep(vec2(.018),vec2(.067+.034*px),abs(hit-.183));
+       vec2 pad=1.-smoothstep(vec2(.047),vec2(.34),hit);
+       float hands=dot(curl*.65+pad*.47,uWakePulse.zw);
+       float body=length(vec2(x,(aft+.106)*mix(.883,.46,speed)))+chop*.56;
+       shade=1.-smoothstep(.187,.647,body);
+       float collar=1.-smoothstep(.022,.125+.08*speed,abs(body-.312));
+       float ring=fract(body*1.96-uTideClock*.604);
+       float wave=1.-smoothstep(.013,.078+.068*px,abs(ring-.33));
+       float rest=wave*(1.-smoothstep(.17,1.36,body))*(1.-speed);
+       float wake=abs(x)-.236-.295*aft+chop+.083*sin(3.2*aft-5.1*uTideClock+.61*x);
+       float arc=1.-smoothstep(.016,.147+.094*max(0.,aft),abs(wake));
+       float lengthwise=smoothstep(-.59,.28,aft)*(1.-smoothstep(.57,4.17,aft));
+       trace=.74*hands+(.12+.964*broken)*(.61*collar+.47*rest+.91*speed*lengthwise*arc);
+    }else{
+       vec2 back=-vec2(dot(surf-uOars.xy,f),dot(surf-uOars.zw,f));
+       vec2 outboard=vec2(-dot(surf-uOars.xy,right),dot(surf-uOars.zw,right));
+       vec2 trail=outboard-.21*back+chop*(.95+.23*back)+.055*sin(3.4*back-6.31*uTideClock);
+       vec2 span=smoothstep(vec2(-.51),vec2(.77),back)*(1.-smoothstep(vec2(1.03),vec2(6.95),back));
+       vec2 tail=max(back,vec2(0.));
+       vec2 foam=1.-smoothstep(vec2(.021),.154+.046*tail,abs(trail));
+       vec2 lace=1.-smoothstep(vec2(.016),vec2(.049+.081*px),abs(trail-.187-.093*tail));
+       trace=dot(span*(foam*(.21+1.16*broken)+(.31+.42*spray.x)*lace),uWakePulse.zw);
+       shade=.47*(1.-smoothstep(.126,1.81,length(vec2(x,1.472*aft))));
+    }
+    vec3 tint=water*(1.-.64*shade);
+    vec3 foam=mix(pearl,vec3(.016,.914,1.284),.48*uDusk);
+    water=mix(water,mix(tint,foam,clamp(trace,0.,1.)),abs(uWakePulse.x));
+ }
  // A soft keel shadow, lantern reflection and two sharp bow curls in
  // the plane of the water. They travel over the swell with the hull.
  if(uSkim.x>.02&&distance(vW.xz,uProw.xy)<8.1){

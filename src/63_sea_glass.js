@@ -46,6 +46,11 @@ function seaPrintPlate(){
       #include <skinning_vertex>
       vec4 world=modelMatrix*vec4(transformed,1.);
       mirrorPoint=world.xyz;
+      #ifdef USE_SKINNING
+         // The swimmer reflects around the local crest. The translation
+         // of the inverted mesh is twice the height of that plane.
+         mirrorPoint.y-=modelMatrix[3].y*.5;
+      #endif
       dye=color;
       gl_Position=projectionMatrix*viewMatrix*world;
     }`,
@@ -80,19 +85,39 @@ function seaPrintPlate(){
  const hull=print(skiffArt.hull.geometry),sail=print(skiffArt.sail.geometry);
  sail.frustumCulled=false;
  const blank=new THREE.BufferGeometry(),actor=new THREE.SkinnedMesh(blank,paint);
+ const leaf=print(blank);
+ const paper=new THREE.MeshBasicMaterial({map:pageTex,side:THREE.DoubleSide,toneMapped:false});
+ leaf.material=sail.material=paper;
+ leaf.frustumCulled=false;
  actor.bindMode=THREE.DetachedBindMode;actor.frustumCulled=false;
  actor.scale.y=-1;plate.add(actor);
  function pose(fin){
-    const mesh=fin?.mesh;
+    const wake=seaMat.uniforms.uWakePulse.value.x;
+    const height=wake?2*seaLevel(P.x,P.z):0;
+    const mesh=fin?.mesh||(wake&&hillRig?.worn?hillRig.mesh:null);
     actor.visible=!!mesh;
     if(mesh){
        // Deckle's rig stores world-space joints with identity bind matrices.
        // The original mesh keeps its parent and owns the bone texture.
        actor.geometry=mesh.geometry;
        actor.skeleton=mesh.skeleton;
+       actor.position.y=fin?0:height;
+       if(!fin)mesh.updateWorldMatrix(true,true);
+    }
+    // The Glass gift already lays the map itself across the waves.
+    leaf.visible=wake<0&&!knowsSkip();
+    if(leaf.visible){
+       leaf.geometry=letter.mesh.geometry;
+       leaf.matrix.multiplyMatrices(reverse,letter.mesh.matrixWorld);
+       leaf.matrix.elements[13]+=height;
+       leaf.matrixWorldNeedsUpdate=true;
     }
     const boat=skiffArt.hull.parent;
     hull.visible=sail.visible=boat.visible;
+    if(leaf.visible||sail.visible){
+       const t=U.uDusk.value;
+       paper.color.setRGB(.642-.486*t,.573-.391*t,.496-.162*t);
+    }
     if(boat.visible){
        boat.updateWorldMatrix(true,true);
        hull.matrix.multiplyMatrices(reverse,skiffArt.hull.matrixWorld);
@@ -122,13 +147,13 @@ function seaPrintPlate(){
        u.uSaltLens.value.set(strength,h/w,CALM?.32:1);
        return {calls:renderer.info.render.calls,tris:renderer.info.render.triangles};
     }finally{
-       actor.skeleton=null;actor.geometry=blank;
+       actor.skeleton=null;actor.geometry=leaf.geometry=blank;
        renderer.setRenderTarget(previous);renderer.setClearColor(clear,opacity);
        renderer.autoClear=auto;renderer.shadowMap.autoUpdate=shadows;
     }
  }
  function dispose(){
-    target.dispose();island.geometry.dispose();blank.dispose();paint.dispose();
+    target.dispose();island.geometry.dispose();blank.dispose();paint.dispose();paper.dispose();
  }
  return {expose,dispose};
 }
@@ -143,6 +168,9 @@ function laySeaPrint(fin=seaActor()){
  if(tideSheet.material!==seaMat||!tideSheet.visible||!canvas.width||!canvas.height)return null;
  if(!fin&&!['play','firstLight','photo','pause','postcard','homeFlight','ferry','course'].includes(mode))return null;
  if(fin)showSeaPressure(fin);
+ if(mode==='play'||mode==='postcard'||mode==='pause'||mode==='photo'){
+    seaStroke(P,seaMat.uniforms,TK,hillRig,letter,CALM);
+ }
  if(seaPrint&&Q.preferred==='speed'){seaPrint.dispose();seaPrint=null;}
  if(seaPrintOff)return null;
  const strength=seaPrintStrength(camera,Q);
@@ -158,5 +186,6 @@ function liftSeaPrint(){
  // Another camera may use this ocean through a portal or a watch.
  seaMat.uniforms.uSaltLens.value.x=0;
  seaMat.uniforms.uSaltPlate.value=null;
+ seaMat.uniforms.uWakePulse.value.x=0;
  clearSeaPressure();
 }

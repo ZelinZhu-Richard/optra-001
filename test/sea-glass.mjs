@@ -7,14 +7,16 @@ import {rigBoot} from './crew-riglib.mjs';
 const read=file=>fs.readFileSync(new URL('../src/'+file+'.js',import.meta.url),'utf8');
 const woods=read('62_woods');
 const scene=()=>rigBoot({source:[
- read('73_blackfin'),read('74_blackfin'),read('63_sea_glass'),read('63_sea_spray'),
+ read('73_blackfin'),read('74_blackfin'),read('22_tide'),
+ read('63_sea_glass'),read('63_sea_spray'),read('63_sea_touch'),
  woods.slice(woods.indexOf('function renderWorld(')),`
  const N=10,NV=N+1,VX=[],VY=[],VZ=[],tintData=new Uint8Array(N*N*4).fill(122);
  for(let i=0;i<NV*NV;i++){VX.push(i%NV);VZ.push(i/NV|0);VY.push(Math.sin(i)*3);}
  const canvas={width:1040,height:480},camera=new THREE.PerspectiveCamera(58,2,.15,1400);
  const Q={preferred:'auto',far:1},TOUCHY=true,mode='play';
- const U={uSun:{},uSunCol:{},uDusk:{},uTideClock:{},uTideScale:{}};
+ const U={uSun:{},uSunCol:{},uDusk:{value:0},uTideClock:{},uTideScale:{}};
  const seaMat={uniforms:{uSaltPlate:{value:null},uSaltLens:{value:new THREE.Vector3()},
+    uOars:{value:new THREE.Vector4()},uWakeLine:{value:new THREE.Vector4()},uWakePulse:{value:new THREE.Vector4()},
     uBreach:{value:new THREE.Vector4()},uSpine:{value:new THREE.Vector4()}}};
  const tideSheet={visible:true,material:seaMat};
  const scene=new THREE.Scene(),cliffFaces=[],distantIsles={visible:true};
@@ -22,7 +24,9 @@ const scene=()=>rigBoot({source:[
  const boat=new THREE.Group(),skiffArt={hull:new THREE.Mesh(),sail:new THREE.Mesh()};
  boat.add(skiffArt.hull,skiffArt.sail);boat.position.set(8,.91,319);
  boat.rotation.set(.37,.26,-.53);skiffArt.sail.position.set(-.2,.71,1.5);
- const clock=0,SKY={u:2,rain:0},swellCycle=6.28,tideHeave=()=>1,waveAt=()=>0;
+ const clock=0,SKY={u:2,rain:0},groundAt=()=>-12,saltWater=(x,z)=>x*x+z*z>160*160;
+ const pageTex=new THREE.Texture(),P={state:'ground'},TK={root:new THREE.Group(),j:{}};
+ const hillRig={worn:false},letter={open:0},emberMargins={row:[{4:0},{4:3}]},knowsSkip=()=>P.skip;
  const placeTrees=()=>{},placeIsles=()=>{},pastThroughWatch=()=>false;
  const throughDaybreak=()=>false,renderPages=()=>false;
  const wakeSwimmer=null,ferryArt=null;
@@ -37,7 +41,8 @@ const scene=()=>rigBoot({source:[
  const status=()=>({disabled:seaPrintOff,plate:seaPrint,cost:dawnCost});
  `].join('\n'),exports:['renderer','camera','canvas','tideSheet','seaMat','scene','Q','U','boat','skiffArt',
     'seaPrintStrength','seaPrintSize','seaPrintPlate','renderWorld','laySeaPrint','status','finRig','finBend',
-    'finSurface','finBreakers','setSeaPressure','clearSeaPressure']});
+    'finSurface','finBreakers','setSeaPressure','clearSeaPressure','floatCoat','seaStroke','seaLevel',
+    'P','TK','hillRig','letter','pageTex']});
 function lens(s,x,y,z,yaw=0){
  const c=s.camera;
  c.position.set(x,y,z);c.rotation.set(0,yaw,0);c.updateMatrixWorld();
@@ -174,5 +179,95 @@ test('the spray stays finite when the contact is vertical or nearly horizontal',
     assert.ok(1-a.x*a.x>=.54-1e-10);
     assert.ok(a.w>0);
  }
+});
+test('the salt swell moves only the swimming pose and the gloves draw at their own depths',()=>{
+ const s=scene(),{THREE:T,TK,letter}=s,u=s.seaMat.uniforms;
+ const p=Object.freeze({state:'swim',x:229,z:220,y:-1,speed:3.1,yaw:.377,stam:22});
+ const wave={},h=s.seaLevel(p.x,p.z,wave);
+ const body=new T.Group(),place=calm=>{
+    body.position.set(0,1.06,0);body.rotation.x=-1.12;
+    s.floatCoat(p,body,calm);
+ };
+ place(false);
+ assert.ok(Math.abs(body.position.y-(1.06+h-.126))<1e-10);
+ assert.ok(Math.abs(body.rotation.x+1.12)>1e-4);
+ place(true);assert.equal(body.rotation.x,-1.12);
+ const wet=body.position.y;
+ s.floatCoat({...p,x:25,z:38},body,false);assert.equal(body.position.y,wet);
+ const arm=(x,depth)=>{
+    const g=new T.Group();g.position.set(x,s.seaLevel(x,p.z)+depth+.255,p.z);return g;
+ };
+ TK.j.eL=arm(228.8,0);TK.j.eR=arm(229.3,.57);
+ const pulse=u.uWakePulse.value;
+ s.seaStroke(p,u,TK,null,letter,false);
+ assert.deepEqual(u.uOars.value.toArray(),[228.8,p.z,229.3,p.z]);
+ assert.equal(pulse.x,1);assert.equal(pulse.z,1);assert.equal(pulse.w,0);
+ const rig={worn:true,j:{'hand-1':arm(228.7,.16),hand1:arm(229.4,-.255)}};
+ s.seaStroke(p,u,TK,rig,letter,true);
+ assert.deepEqual(u.uOars.value.toArray(),[228.7,p.z,229.4,p.z]);
+ assert.ok(pulse.x>0&&pulse.x<1);assert.equal(pulse.z,0);assert.equal(pulse.w,1);
+ for(const off of [{x:5,z:18},{state:'air'},{y:.7}]){
+    s.seaStroke({...p,...off},u,TK,rig,letter,false);
+    assert.equal(pulse.x,0);
+ }
+});
+test('a banking letter leaves two distinct trails, tracks the beat and yields to the Glass gift',()=>{
+ const s=scene(),{THREE:T,letter,P,TK}=s,u=s.seaMat.uniforms;
+ const mesh=new T.Mesh();
+ const tips=new T.Float32BufferAttribute([-1.6,0,0,1.6,0,0],3);
+ mesh.geometry.setAttribute('position',tips);
+ mesh.position.set(213,2.24,228);mesh.rotation.z=.39;
+ Object.assign(letter,{open:1,foldWing:0,mesh});
+ Object.assign(P,{state:'glide',x:213,y:.46,z:228,yaw:0,speed:15});
+ const before={...P},read=(p,calm=false)=>{
+    s.seaStroke(p,u,TK,null,letter,calm);
+    return u.uWakePulse.value.clone();
+ };
+ const a=read(P);assert.ok(a.x<0&&a.z>a.w);
+ const pos=new T.Vector3().fromBufferAttribute(tips,0).applyMatrix4(mesh.matrixWorld);
+ assert.ok(Math.abs(pos.x-u.uOars.value.x)<1e-12);
+ letter.foldWing=-.78;
+ assert.ok(read(P).z>a.z);assert.ok(read(P,true).z<=a.z);
+ for(const off of [{speed:0},{y:4.5},{state:'climb'},{x:13,z:-2}]){
+    assert.equal(read({...P,...off}).x,0);
+ }
+ lens(s,P.x,2,P.z+4);
+ const plates=[];
+ s.renderer.render=world=>{
+    if(world===s.scene)return;
+    const copy=world.children.find(o=>o.geometry===mesh.geometry);
+    if(copy)assert.equal(copy.material.map,s.pageTex);
+    plates.push(!!copy?.visible);
+ };
+ s.renderWorld();assert.deepEqual(P,before);assert.equal(u.uWakePulse.value.x,0);
+ P.skip=true;s.renderWorld();assert.deepEqual(plates,[true,false]);
+ letter.open=.2;assert.equal(read(P).x,0);
+});
+test('the borrowed coat mirrors at the local crest without leaving a pose in a second camera',()=>{
+ const s=scene(),{P,hillRig:r,THREE:T}=s;
+ Object.assign(r,s.crewHillRig(),{worn:true});
+ Object.assign(P,{state:'swim',x:213,y:-1,z:228,yaw:.42,speed:3});
+ const h=s.seaLevel(P.x,P.z);
+ r.mesh.position.set(P.x,h+.086,P.z);r.mesh.rotation.x=-1.13;
+ lens(s,P.x,1.9,P.z+3);
+ let mirror;
+ s.renderer.render=world=>{
+    if(world===s.scene)return;
+    world.updateMatrixWorld(true);
+    mirror=world.children.find(o=>o.isSkinnedMesh);
+    assert.equal(mirror.skeleton,r.mesh.skeleton);
+    assert.equal(mirror.position.y,2*h);
+    const dot=mesh=>{
+       const v=new T.Vector3().fromBufferAttribute(mesh.geometry.attributes.position,78);
+       return mesh.applyBoneTransform(78,v).applyMatrix4(mesh.matrixWorld);
+    };
+    r.mesh.updateMatrixWorld(true);
+    const a=dot(r.mesh);a.y=2*h-a.y;
+    assert.ok(a.distanceTo(dot(mirror))<1e-5);
+ };
+ s.renderWorld();
+ assert.equal(mirror.skeleton,null);
+ assert.equal(s.seaMat.uniforms.uWakePulse.value.x,0);
+ assert.equal(s.status().disabled,false);
 });
 

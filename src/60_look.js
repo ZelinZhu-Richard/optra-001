@@ -229,6 +229,7 @@ const WATERF = `
  uniform vec3 uSaltLens;
  uniform sampler2D uSaltPlate;
  uniform vec4 uProw,uSkim;
+ uniform vec4 uWakeLine,uWakePulse,uOars;
  uniform vec3 uBoatLamp;
  uniform float uPostLight;
  #ifdef NOON_SEA
@@ -286,6 +287,9 @@ const seaMat = waterMat(), inkMat = waterMat(new THREE.Vector4(.05, .1, .2, .42)
   seaMat.uniforms.uBoatLamp={value:new THREE.Vector3()};
   seaMat.uniforms.uBreach={value:new THREE.Vector4()};
   seaMat.uniforms.uSpine={value:new THREE.Vector4()};
+  seaMat.uniforms.uWakeLine={value:new THREE.Vector4()};
+  seaMat.uniforms.uWakePulse={value:new THREE.Vector4()};
+  seaMat.uniforms.uOars={value:new THREE.Vector4()};
   seaMat.vertexShader=tideShader;
   const sea=tideSheet=new THREE.Mesh(seaGeometry(),seaMat);
   sea.frustumCulled=false;
